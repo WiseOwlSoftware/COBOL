@@ -32,7 +32,7 @@ public readonly record struct MessageWait(MessageWaitKind Kind, long Millisecond
 }
 
 /// <summary>
-/// How one SEND or RECEIVE ended, as the generated statement needs it (docs/rearchitecture/DESIGN-message-control.md §5.7).
+/// How one SEND or RECEIVE ended, as the generated statement needs it.
 /// <para><see cref="Successful"/> chooses the ON EXCEPTION or NOT ON EXCEPTION phrase whatever the checking (§0 Q8). <see cref="Raised"/> is the level-3
 /// exception-name the statement set to exist, non-null only when checking for it is enabled at the statement (§2023:14.6.13.1.1) and the unsuccessful
 /// execution is a condition at all; the generated code then runs the §2023:14.6.13.1.3 / §2023:14.6.13.1.4 selection over it, and <see cref="RaisedFatal"/> is
@@ -46,12 +46,12 @@ public readonly record struct MessageOutcome(
     [property: GeneratedCodeCallable] string? Raised, [property: GeneratedCodeCallable] bool RaisedFatal, [property: GeneratedCodeCallable] string? Detail);
 
 /// <summary>
-/// ⛔ THE ASYNCHRONOUS MESSAGING FACILITY'S STATEMENTS, AS GENERATED CODE CALLS THEM (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE;
-/// docs/rearchitecture/DESIGN-message-control.md §5.7, §4.5). Each entry runs the statement on the current run unit's
+/// The asynchronous messaging facility's statements, as generated code calls them (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE).
+/// Each entry runs the statement on the current run unit's
 /// <see cref="MessagingPeer"/> (which blocks until the protocol completes it) and then does the one thing the peer cannot: the statement's EXCEPTION CONDITION.
-/// The peer names an unsuccessful execution's condition; whether it is RAISED is the statement's own checking (§2023:14.6.13.1.1 — "it is raised only if checking
+/// The peer names an unsuccessful execution's condition; whether it is raised is the statement's own checking (§2023:14.6.13.1.1, "it is raised only if checking
 /// for that exception condition is enabled"), so the entry asks the statement's <see cref="EcCheckingProfile"/>, and only then sets the last exception status.
-/// <para>⛔ ONE MECHANISM FOR EVERY NAME. The message control system chooses the name (EC-MCS-NO-SERVER, EC-MCS-INVALID-TAG, the termination replies) and a server
+/// <para>One mechanism for every name. The message control system chooses the name (EC-MCS-NO-SERVER, EC-MCS-INVALID-TAG, the termination replies) and a server
 /// chooses the name its requestor learns (§2023:14.9.38.4 GR8, §0 Q6), so no compile-time flag could name it: the statement carries its profile into the run
 /// (<c>IProfiledStatement</c>), as an activating statement does for a name <c>GOBACK … RAISING LAST</c> stages. A level-1 or level-2 name a server forwards
 /// sets nothing (Q6: "Only the lowest level exception-names are associated with exception status indicators", §2023:14.6.13.1.1).</para>
@@ -104,7 +104,7 @@ public static class AsyncMessaging
         }
     }
 
-    /// <summary>⛔ A RECEIVED MESSAGE TAG IS WHAT THE MESSAGE HOLDS AT ITS POSITIONS (§2023:14.9.31.4 GR1b - "The content of identifier-1 is the content of the message
+    /// <summary>A RECEIVED message tag is what the message holds at its positions (§2023:14.9.31.4 GR1b - "The content of identifier-1 is the content of the message
     /// sent by that SEND statement"). <paramref name="decoded"/> is the receiving tag as its positions decode in this run unit (<see cref="MessageTagImage.TagOf"/>,
     /// the one decode a file record's tag takes): eight X"00" are NULL, and a token this run unit did not assign is an unresolved tag that keeps its positions. Such a
     /// token that is one the message carries a slot for is that slot's tag - the sending run unit's identifier, which this one learns from the slot alone.
@@ -137,7 +137,7 @@ public static class AsyncMessaging
         static bool MayHoldTags(Type element) => element == typeof(MessageTag) || element == typeof(object) || element.IsArray;
     }
 
-    /// <summary>The content of an ELEMENTARY message tag a message was received into: its 8 positions of the message <paramref name="image"/> (a shorter message
+    /// <summary>The content of an elementary message tag a message was received into: its 8 positions of the message <paramref name="image"/> (a shorter message
     /// leaves the rest spaces, §2023:14.9.31.4 GR1b, as a group move does), decoded and <see cref="Resolve"/>d as a group's tag is.</summary>
     [GeneratedCodeCallable]
     public static MessageTag TagOf(string image, MessageSlot[]? slots) =>

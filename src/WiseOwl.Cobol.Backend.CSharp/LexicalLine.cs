@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Backend.CSharp;
 
 /// <summary>
-/// ⛔ THE SEQUENCE POINT OF A LINE THE WRITER ITSELF EMITTED, READ WITHOUT A PARSE (DESIGN-listing.md section 6.9).
+/// The sequence point of a line the writer itself emitted, READ without a PARSE.
 /// <see cref="CSharpDirectiveWriter"/> must know where the first code of each line that Roslyn gives a sequence point begins and ends, and which
 /// locals a declaration with a constant initializer declares. The emitters write each line from a closed set of shapes, so the writer
 /// reads those shapes by their own text: the keyword a line begins with, the closing parenthesis of a header, the first semicolon outside
 /// a string, a declaration's name and its initializer. A parse of every line with Roslyn (and a second of every statement that declares
 /// a constant local) was most of a second parse of the generated file.
-/// <para>THE CONTRACT IS EXACTNESS OR REFUSAL: <see cref="TryRead"/> answers only a line whose shape it reads with certainty, and the
+/// <para>The contract is exactness or refusal: <see cref="TryRead"/> answers only a line whose shape it reads with certainty, and the
 /// same answer Roslyn's parser gives (<c>CSharpDirectiveWriter.ParsedSequencePoint</c>); any other line (a lambda, a switch expression, an
 /// interpolated or verbatim string, a comment before the point's end, a brace, a generic or array or nullable type, a keyword statement it
 /// does not name) is left to the parser. <c>CSharpDirectiveWriterTests</c> holds the two equal on every line of real programs' generated source and

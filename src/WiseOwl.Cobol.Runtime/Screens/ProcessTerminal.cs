@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The terminal of a run unit that is the process (docs/rearchitecture/DESIGN-screen-facility.md section 5.2). The process's
+/// The terminal of a run unit that is the process. The process's
 /// console belongs to the entry that is the process, by the rule <see cref="IO.StandardStreams"/> states for its encoding, so
 /// only that entry installs this terminal (<see cref="Install"/>); a run unit a host embeds keeps the terminal the host gave it.
 /// The device is chosen and constructed at the first call of a member, which is the run unit's first screen statement: a program

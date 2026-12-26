@@ -11,11 +11,11 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
-/// ⛔ THE ONE BUILDER OF <see cref="ActivationDescription"/>: the description of an operand
-/// crossing a UNIVERSAL object-reference dispatch, built from its data description entry for both sides — the caller's
+/// The one builder of <see cref="ActivationDescription"/>: the description of an operand
+/// crossing a UNIVERSAL object-reference dispatch, built from its data description entry for both sides, the caller's
 /// argument and RETURNING item (<c>UniversalInvokeBinder.OoBindUniversalInvoke</c>) and the method's formals and returning item
-/// (<c>UniversalDispatchEmitter.CobolInvokeCase</c>) — so the two descriptions a run-time relation compares were derived by the
-/// same code. The relations themselves (§2023:9.3.6 MATCH, §2023:14.8.2 / §2023:14.8.3 CONFORMANCE) are
+/// (<c>UniversalDispatchEmitter.CobolInvokeCase</c>), so the two descriptions a run-time relation compares were derived by the
+/// same code. The relations themselves (§2023:9.3.6 match, §2023:14.8.2 / §2023:14.8.3 CONFORMANCE) are
 /// <see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/> and <see cref="ReturningConformance"/>, in the runtime.
 /// <para>It is no string compared for equality, which could not express
 /// either relation: a group keyed like a <c>PIC X(n)</c> of its width would match one (§2023:9.3.6 3 e) says it does not), a
@@ -37,7 +37,7 @@ public static class ActivationDescriptions
     {
         var described = ItemDescriptions.OfObjectReference(d);
         if (classes is null) return described;
-        // The class facts by IDENTITY (the externalized names, DESIGN-external-repository §6.4): a description is
+        // The class facts by identity (the externalized names): a description is
         // compared with one of another, separately compiled group, whose words are its own.
         var facts = ObjectReferenceFacts.DescribedOperand(classes, d);
         return described with
@@ -59,7 +59,7 @@ public static class ActivationDescriptions
     /// is, so a rendered description spells one name one way.</summary>
     private static string[]? Folded(IReadOnlyList<string>? names) => names?.Select(CobolNames.Fold).ToArray();
 
-    /// <summary>The description of a PLACE an activation names — an argument or a RETURNING item: a reference-modified
+    /// <summary>The description of a PLACE an activation names, an argument or a RETURNING item: a reference-modified
     /// operand is the unique data item §2023:8.4.3.3.4 GR5 creates (<see cref="ItemDescriptions.OfReferenceModification"/>), any other place
     /// the item whose description it has (<see cref="ItemDescriptions.Of"/> of <see cref="Place.DescribedItem"/>: a level-66 alias has the
     /// renamed item's, §2023:13.18.45.4 GR1). Null for a place that describes no item and is not
@@ -67,7 +67,7 @@ public static class ActivationDescriptions
     public static ActivationDescription? OfPlace(Place p, OoClassTable? classes) =>
         p is RefModPlace r ? ItemDescriptions.OfReferenceModification(r) : p.DescribedItem is { } item ? ActivationDescriptions.Of(item, classes) : null;
 
-    /// <summary>⛔ THE DESCRIPTION OF ONE CALL ARGUMENT whose activated program is located by name at run time:
+    /// <summary>The description of one call argument whose activated program is located by name at run time:
     /// what §2023:14.9.4.4 GR3d compares with the activated program's registered formal
     /// (<c>ArgumentConformance.CallArgumentViolation</c>). An identifier is described as the place it is
     /// (<see cref="OfPlace"/>), an address-identifier as the unique pointer item it creates (<see cref="OfAddress"/>;
@@ -85,8 +85,8 @@ public static class ActivationDescriptions
         return a.Value is { } v ? OfValue(v) : null;
     }
 
-    /// <summary>The description of a BY CONTENT / BY VALUE argument that has NO STORAGE, as the sending operand ISO
-    /// §2023:14.8.2.3.3 rule 2 names — the one description the relation (<c>ArgumentConformance.CallArgumentViolation</c>) is
+    /// <summary>The description of a BY CONTENT / BY VALUE argument that has no storage, as the sending operand ISO
+    /// §2023:14.8.2.3.3 rule 2 names, the one description the relation (<c>ArgumentConformance.CallArgumentViolation</c>) is
     /// asked of, at bind time (<c>ParameterConformance.ContentConformanceReason</c>) and at run time alike: a nonnumeric literal is its category's Table 16 row; a
     /// numeric literal the numeric row of its own digits (the binder binds every written one, BY VALUE included, as a
     /// <see cref="BoundNumericLiteral"/>, §2023:14.9.4.4 GR8, so a computed operand is never one: <c>(3)</c> is an expression);
@@ -101,7 +101,7 @@ public static class ActivationDescriptions
     public static ActivationDescription? OfValue(BoundOperand value) => value switch
     {
         BoundPredefinedNull => new ActivationDescription { Shape = ActivationShape.PredefinedNull },
-        // §2023:14.9.25.3 SR5 / SR6 / SR7 read the sender apart (SPACE, ZERO, an ALL literal of '0' and '1' only): the ONE
+        // §2023:14.9.25.3 SR5 / SR6 / SR7 read the sender apart (SPACE, ZERO, an ALL literal of '0' and '1' only): the one
         // reader MoveTable16.FigurativeSenderOf, so the run-time relation asks the rules the bound MOVE asks.
         BoundFigurative or BoundAllLiteral => Value(ActivationShape.Literal,
             ActivationCategory.OfFigurative(MoveTable16.FigurativeSenderOf(value)), Table16Category.None),
@@ -109,10 +109,10 @@ public static class ActivationDescriptions
         BoundNumericLiteral n => Value(ActivationShape.Literal, ActivationCategory.Numeric, MoveTable16.SenderPosition(n).Heading),
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } ic } character =>
             Value(ActivationShape.Literal, CategoryName(ic.ResultCategory), MoveTable16.SenderPosition(character).Heading),
-        // ⛔ A NUMERIC FUNCTION'S VALUE IS A VALUE A MOVE SENDS, NOT AN ARITHMETIC EXPRESSION: §2023:15.4 puts the returned
+        // A NUMERIC function's VALUE is a VALUE a MOVE sends, not an arithmetic expression: §2023:15.4 puts the returned
         // value in "a temporary elementary data item", and a function-identifier is a MOVE sending operand (§2023:14.9.25.4 GR1: "identifier-1 ... is a function-identifier"), so §2023:14.8.2.2
         // rule 2's "the same as for a MOVE statement with the argument as the sending operand" admits it opposite a plain-group formal,
-        // where its digits are what GR4's move stores (docs/CONFORMANCE.md D-B4). It does not take the arithmetic expression's
+        // where its digits are what GR4's move stores (docs/conformance D-B4). It does not take the arithmetic expression's
         // shape: a group formal refuses it (an expression is no MOVE sender), and that would refuse legal source.
         // The value of FUNCTION LENGTH of a variable-length group is the same function lowered to a BoundBinary sum
         // (LengthBinder.VariableLengthGroupSum): BoundComputedOperand.FunctionValue says it is no arithmetic expression.
@@ -129,7 +129,7 @@ public static class ActivationDescriptions
     private static ActivationDescription Value(ActivationShape shape, string category, Table16Category table16) =>
         new() { Shape = shape, Category = category, Table16 = table16 };
 
-    /// <summary>⛔ THE DATA ITEM A LITERAL ARGUMENT IS CONSIDERED TO BE EQUIVALENT TO "for the purpose of determining an exact match" (§2014:9.3.6, §2023:9.3.6). An alphanumeric, boolean or
+    /// <summary>The data item a literal argument is considered to be equivalent to "for the purpose of determining an exact match" (§2014:9.3.6, §2023:9.3.6). An alphanumeric, boolean or
     /// national literal is "a data item with no PICTURE clause and a VALUE clause that specifies that literal", to which §2023:13.16.3 SR9 (§2014:13.16.2 SR9) gives an elementary item's
     /// PICTURE clause of the length of the literal (<see cref="ImpliedPicture"/>). A numeric one is an item of usage DISPLAY whose picture has a '9' for each digit, the literal's sign
     /// and its decimal separator. The implied character-string is read by the analyzer that reads a written one, so the two describe one item alike. Null for a literal no picture describes.</summary>
@@ -177,16 +177,16 @@ public static class ActivationDescriptions
     public static ActivationDescription? OfFormal(OoFormal formal, OoClassTable? classes) =>
         ActivationDescriptions.Of(formal.Item, classes) is { } d ? ItemDescriptions.With(d, formal.Optional, formal.ByValue) : null;
 
-    /// <summary>The description of an ADDRESS-IDENTIFIER argument: §2023:8.4.3.11.4 GR1 — "a unique data
+    /// <summary>The description of an address-identifier argument: §2023:8.4.3.11.4 GR1, "a unique data
     /// item of class pointer and category data-pointer", restricted to its operand's type when that is a
-    /// strongly-typed group or a restricted data-pointer (GR2, <see cref="StrongTypeModel.AddressOfRestriction"/>) —
+    /// strongly-typed group or a restricted data-pointer (GR2, <see cref="StrongTypeModel.AddressOfRestriction"/>),
     /// §2023:8.4.3.13.4 GR1 a program-address-identifier one of category program-pointer and §2023:8.4.3.12.4 GR1 a
-    /// function-address-identifier one of category function-pointer, each restricted by its prototype (GR3). Described exactly as <see cref="ItemDescriptions.Of"/> describes a pointer ITEM of the same restriction.
-    /// <paramref name="prototypeRestriction"/> is that prototype's two restrictions — the TO
+    /// function-address-identifier one of category function-pointer, each restricted by its prototype (GR3). Described exactly as <see cref="ItemDescriptions.Of"/> describes a pointer item of the same restriction.
+    /// <paramref name="prototypeRestriction"/> is that prototype's two restrictions, the TO
     /// phrase's name and the identity of the prototype's signature (<see cref="PrototypeSignatures.Identity(RestrictedPrototype)"/>), resolved by the invoking unit's
-    /// prototype table — null when it names none. The unique item has no TYPE clause, so it carries no
+    /// prototype table, null when it names none. The unique item has no TYPE clause, so it carries no
     /// <see cref="ActivationDescription.PointerType"/>: passed BY REFERENCE (an INVOKE argument, §2023:14.9.23.3 SR9) it is
-    /// of the type its USAGE clause states (docs/CONFORMANCE.md D-RP1).</summary>
+    /// of the type its USAGE clause states (docs/conformance D-RP1).</summary>
     internal static ActivationDescription OfAddress(BoundAddressOperand address, PrototypeSignatures.PrototypeRestriction? prototypeRestriction)
     {
         if (address.Data is { } data)
@@ -195,7 +195,7 @@ public static class ActivationDescriptions
             return Pointer(ActivationCategory.DataPointer, ItemDescriptions.Restriction(type), ItemDescriptions.Restriction(type),
                 ItemDescriptions.PointerPhrase(Usage.Pointer, ItemDescriptions.TypePhrase(type)));
         }
-        // The restrictions are IDENTITIES (the prototype's folded name, its signature class's); the
+        // The restrictions are identities (the prototype's folded name, its signature class's); the
         // phrase a reader sees names the prototype the identifier wrote (§2023:8.4.3.13.4 GR3: "a program-pointer restricted to
         // program-prototype-name-1").
         return Pointer(address.Function is null ? ActivationCategory.ProgramPointer : ActivationCategory.FunctionPointer,

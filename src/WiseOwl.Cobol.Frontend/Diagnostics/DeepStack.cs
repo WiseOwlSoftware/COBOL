@@ -5,7 +5,7 @@ using System.Runtime.ExceptionServices;
 namespace WiseOwl.Cobol.Frontend.Diagnostics;
 
 /// <summary>
-/// ⛔ A COMPILATION HAS A STACK OF ITS OWN. Every phase walks a tree by recursion, as deep as the source nests: an expression of 3,000 added terms is a tree 3,000 operators deep, an EVALUATE of
+/// A compilation has a stack of its own. Every phase walks a tree by recursion, as deep as the source nests: an expression of 3,000 added terms is a tree 3,000 operators deep, an EVALUATE of
 /// 1,500 WHEN phrases as many ELSE IFs. The caller's stack is the host's (1 MiB for the main thread of a Windows process), so on it a legal program would end the process. A compilation
 /// (<c>CompilerDriver.Compile</c>) and a pass over a finished module called apart from one (<c>Closures.Convert</c>, <c>BodyDivision.Divide</c>) run here.
 /// </summary>

@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Compiler.Binding.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE PASS THAT RESOLVES ONE SOURCE ELEMENT'S REPOSITORY SPECIFIERS TO THEIR PROTOTYPES, AND REPORTS (docs/rearchitecture/
-/// DESIGN-architecture-review.md section 8.3 (10) step 7: the store answers and a pass reports). The element's table declares the
+/// The pass that resolves one source element's REPOSITORY specifiers to their prototypes, and reports (docs/rearchitecture/
+/// The store answers and a pass reports). The element's table declares the
 /// specifiers in the order written and keeps the prototypes they resolve to (<see cref="PrototypeNames.ProgramSpecifiersInScope"/>,
 /// <see cref="PrototypeNames.FunctionSpecifiersInScope"/>, <see cref="PrototypeNames.NamesContainingDefinition"/>, and the one write per
 /// resolution, <see cref="PrototypeNames.ProgramPrototypesResolved"/> and <see cref="PrototypeNames.FunctionPrototypesResolved"/>); this
@@ -19,14 +19,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal static class RepositoryPrototypeBinder
 {
-    /// <summary>Make the program prototypes ONE source element may name (ISO §2023:8.4.6.8, Scope of program-prototype-names:
+    /// <summary>Make the program prototypes one source element may name (ISO §2023:8.4.6.8, Scope of program-prototype-names:
     /// "Program-prototype-names referenced within a source element shall be either the program-name of a containing program
     /// definition or a program-prototype-name declared in the REPOSITORY paragraph"). Both spellings register, so
-    /// §2023:14.9.4.3 SR16 and §2023:14.9.5.3 SR3 are ONE lookup:
+    /// §2023:14.9.4.3 SR16 and §2023:14.9.5.3 SR3 are one lookup:
     /// <list type="number">
     /// <item>every §2023:12.3.8.2 program-specifier visible to the element (its own and its container's; for a CLASS's OBJECT or
     /// FACTORY forest, the class-level REPOSITORY, which §2023:12.3.4 GR1 applies to every method), resolved
-    /// through GR10 by <paramref name="repository"/> AS OF <paramref name="position"/>: a definition specified LATER in the group
+    /// through GR10 by <paramref name="repository"/> AS OF <paramref name="position"/>: a definition specified later in the group
     /// is not a) and takes the element down to b) / c), c) being the external repository's entry; a specifier without a literal that
     /// none of the three answers names the program that declares its word (SR14; determination D-R3); one nothing
     /// answers is REPO-1 and is not registered;</item>
@@ -48,7 +48,7 @@ internal static class RepositoryPrototypeBinder
             // resolved (it would take c) and draw REPO-1: a definition does not precede itself); the self entry below is the
             // reference's target.
             if (table.Prototypes.NamesContainingDefinition(word, function: false)) continue;
-            // GR10 a) / b): the in-group definition SPECIFIED PREVIOUSLY, else the in-group program PROTOTYPE definition,
+            // GR10 a) / b): the in-group definition specified previously, else the in-group program PROTOTYPE definition,
             // supplies the details; c) the external repository entry that publishes the externalized name; else, without a literal, the
             // program the word alone names, whose own externalized name is what is called. None is REPO-1 (SR14), at the specifier,
             // and registers no prototype: a CALL through it is COBOL1760.
@@ -71,7 +71,7 @@ internal static class RepositoryPrototypeBinder
             }
         }
         // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored"). The prototype NAME
-        // is the referable word, its EXTERNALIZED name what a CALL activates.
+        // is the referable word, its externalized name what a CALL activates.
         // Each prototype answers the entry of what declared its name: the specifier, or the containing definition's program-name.
         foreach (var u in unit?.SelfAndContainers() ?? [])
             if (!u.IsFunction)
@@ -80,21 +80,21 @@ internal static class RepositoryPrototypeBinder
         table.Prototypes.ProgramPrototypesResolved(resolved);
     }
 
-    /// <summary>Make the user-defined functions ONE source element may reference, by the function-prototype-name it WRITES -- the
+    /// <summary>Make the user-defined functions one source element may reference, by the function-prototype-name it writes -- the
     /// function twin of <see cref="ResolvePrograms"/>, resolved by
-    /// <see cref="RepositoryResolver.ResolveFunction"/> as of <paramref name="position"/> (determination D-R3,
-    /// DESIGN-external-repository §8.3): §2023:12.3.8.4 GR11 a) / b) keyed by the EXTERNALIZED name -- literal-5 when the specifier
+    /// <see cref="RepositoryResolver.ResolveFunction"/> as of <paramref name="position"/> (determination D-R3):
+    /// §2023:12.3.8.4 GR11 a) / b) keyed by the externalized name -- literal-5 when the specifier
     /// writes <c>AS literal-5</c>, else the name itself (NOTE 2) -- over the definitions specified BEFORE this element and then the
-    /// prototypes, then c) the external repository's entry of that externalized name; when all miss and no literal is written, the function the WORD names
+    /// prototypes, then c) the external repository's entry of that externalized name; when all miss and no literal is written, the function the word names
     /// (§2023:8.4.6.7), in the group and then in the repository. No hit is REPO-1 at the specifier (SR10) and leaves the name
-    /// unmapped; a definition that FOLLOWS the element and has no prototype is such a name. A hit that is NOT the function the word
+    /// unmapped; a definition that follows the element and has no prototype is such a name. A hit that is not the function the word
     /// names, while a different function does carry the word, warns (COBOL2969): the externalized name wins, as GnuCOBOL's does.
     /// <para>The table starts from the group's functions by word as of <paramref name="position"/>
     /// (<see cref="GroupRepositoryProvider.FunctionsVisibleAt"/>: each word's first answer), which lets a reference to a function the
     /// element did not declare say which function it could have meant. A specifier naming the function definition it is written in
-    /// is IGNORED (§2023:12.3.8.3 SR11; the definition is <see cref="BoundUnit.SelfAndContainers"/>' function member) and the
+    /// is ignored (§2023:12.3.8.3 SR11; the definition is <see cref="BoundUnit.SelfAndContainers"/>' function member) and the
     /// name resolves to its own signature, registered LAST, as <see cref="ResolvePrograms"/> registers its self entry: a
-    /// function definition's own name is ALWAYS referable inside it (§2023:8.4.6.6), and a definition does not start strictly before
+    /// function definition's own name is always referable inside it (§2023:8.4.6.6), and a definition does not start strictly before
     /// itself. A class forest (<paramref name="unit"/> null) has the class REPOSITORY's specifiers (§2023:12.3.4 GR1)
     /// and no self entry.</para></summary>
     internal static void ResolveFunctions(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
@@ -114,7 +114,7 @@ internal static class RepositoryPrototypeBinder
             if (answer is null)
             {
                 // None of SR10's three alternatives, nor §2023:8.4.6.7's word for an entry without a literal, holds (REPO-1), or the word
-                // is several functions' (COBOL1508): refused at the specifier (DESIGN-external-repository §8.3), and the name is no
+                // is several functions' (COBOL1508): refused at the specifier, and the name is no
                 // function of the element.
                 resolved.Add((name, null));
                 repository.ReportUnanswered(specifier.At, RepositoryFamily.Function, name, specifier.ExternalizedName, specifier.ByLiteral, named, data.Edition);

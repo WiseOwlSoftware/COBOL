@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE PASS-1 BUILD OF A COMPILATION GROUP'S CLASS TABLE AND ITS STRUCTURAL SCREENS (OO deep-dive D1; docs/rearchitecture/
+/// The PASS-1 build of a compilation group's CLASS table and its structural screens (docs/rearchitecture/
 /// DESIGN-architecture-review.md §8.3 (13)): <see cref="Build"/> makes the <see cref="OoClassTable"/> from every class and
 /// interface definition the expansion left (<see cref="OoExpansion.Result"/>), before any unit binds, declaring each name in the group
 /// tier (<see cref="ObjectClassNames"/>) and asking the §2023:11.3.3 / §2023:11.6.3 / §2023:11.7.3 rules a definition's header and
@@ -36,9 +36,9 @@ internal static class OoClassTableBuilder
         var table = new OoClassTable(elements, expanded.Names, importer, sources, expanded.Skeletons);
         var usedCsNames = new HashSet<ClrTypeName>();
 
-        // §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1 — the AS phrase's literal, screened by the ONE screen
+        // §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1: the AS phrase's literal, screened by the one screen
         // every AS site shares, which knows that §2023:11.3.3 SR1 omits the zero-length exclusion. Absent, or on a
-        // rejected literal, the externalized name IS the declared word, mapped as the implementor defines (§2023:8.3.2.2).
+        // rejected literal, the externalized name is the declared word, mapped as the implementor defines (§2023:8.3.2.2).
         string Externalized(Core.ExternalizedNamePhraseContext? phrase, string declared,
             string kind, string rule)
         {
@@ -61,13 +61,13 @@ internal static class OoClassTableBuilder
             return formed ?? declared;
         }
 
-        // ── INTERFACES first (§2023:11.6) — classes' IMPLEMENTS then resolve regardless of source order ──
+        // ── Interfaces first (§2023:11.6): classes' IMPLEMENTS then resolve regardless of source order ──
         foreach (var ictx in interfaces ?? [])
         {
             string iname = ictx.interfaceName(0).GetText();
             using var atInterface = edition.At(ictx.interfaceName(0));   // every pass-1 report is positioned
             // COBOL-2002 introduction gate: OoConstructGate.CheckInterfaceDefinition (rearch 14g.3,
-            // recognition — fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
+            // recognition, fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
             var isym = NewInterfaceSymbol(ictx);
             ClrTypeName icsName = isym.ClrName;
             if (table.Names.NamesInterface(isym.Name) || table.Names.NamesClass(isym.Name)
@@ -81,8 +81,8 @@ internal static class OoClassTableBuilder
             // The END INTERFACE and END METHOD names are §2023:10.7.3 SR6 / SR5, asked by Validation.EndMarkerPass.
             AddPrototypes(isym);
         }
-        // The PARAMETERIZED interface definitions: out of the table and every lookup, but interface
-        // definitions all the same — their INTERFACE-ID and prototype rules are asked here, their formals bound later.
+        // The parameterized interface definitions: out of the table and every lookup, but interface
+        // definitions all the same, their INTERFACE-ID and prototype rules are asked here, their formals bound later.
         // A definition some expansion re-binds is asked through that expansion only (one fact, one diagnostic:
         // ExpansionNames.IsExpanded).
         foreach (var ictx in parameterizedInterfaces ?? [])
@@ -98,7 +98,7 @@ internal static class OoClassTableBuilder
         // The name the table holds a definition under: its word, or an expansion's name in the group (ExpansionNames.GroupNameOf).
         string GroupName(Antlr4.Runtime.ParserRuleContext definition, string word) => expanded.Origins.GetValueOrDefault(definition)?.GroupName ?? word;
 
-        // The C# type a definition emits. An expansion's type is named by its EXTERNALIZED name, which is its identity (§2023:9.3.12): two groups
+        // The C# type a definition emits. An expansion's type is named by its externalized name, which is its identity (§2023:9.3.12): two groups
         // that give it different words name one type, in its own assembly and in either group's. A written definition's is named by its
         // word (what ObjectRefDescriptor.Class gives a description with no type name of its own), or, when an expansion of that
         // externalized name takes the word's, by the word and a space, which no externalized name ends in (ExternalizedNames.Form).
@@ -123,11 +123,11 @@ internal static class OoClassTableBuilder
             return isym;
         }
 
-        // ⛔ THE ONE METHOD-HEADER BUILDER: a method symbol from its METHOD-ID paragraph, for an interface's
+        // The one METHOD-HEADER builder: a method symbol from its METHOD-ID paragraph, for an interface's
         // prototype (owner null), a class's instance method and its factory method alike. A GET/SET PROPERTY METHOD-ID
         // (§2023:11.7.4 GR6/GR7; a prototype too, §2023:11.7.2's format is shared by method definitions and
         // prototypes) joins the roster under the pinned accessor name (§2023:11.7.4 GR1a), so IMPLEMENTS conformance and
-        // NameMethodSlots pair a prototype accessor with a class accessor by ONE roster key. §2023:11.7.2 prints
+        // NameMethodSlots pair a prototype accessor with a class accessor by one roster key. §2023:11.7.2 prints
         // [AS literal-1] on the method-name-1 arm only: a property method's name is implementor-defined, so its selector
         // never has one. FINAL is a class method's attribute (a prototype's is refused, §2023:11.7.3 SR8). A prototype's
         // OVERRIDE is refused too (SR2), and is kept because SR4 speaks of a method definition without the phrase. The word is what the METHOD-ID wrote: the method-name, or the property-name of a property method.
@@ -169,8 +169,8 @@ internal static class OoClassTableBuilder
         static Antlr4.Runtime.ParserRuleContext? MethodWordNode(Core.MethodDefinitionContext m) =>
             m.methodPropertySelector() is { } sel ? sel.propertyName() : m.methodName().FirstOrDefault();
 
-        // PROTOTYPES (§2023:10.6.2 SR4): a header + optional LINKAGE-only data division, NO procedure body,
-        // NO OVERRIDE/FINAL attributes (§2023:11.7.3 SR2/SR8 — the OVERRIDE/FINAL wave's forward obligation).
+        // Prototypes (§2023:10.6.2 SR4): a header + optional LINKAGE-only data division, no procedure body,
+        // NO OVERRIDE/FINAL attributes (§2023:11.7.3 SR2/SR8, the OVERRIDE/FINAL wave's forward obligation).
         void AddPrototypes(OoInterfaceSymbol isym)
         {
             var ictx = sources.Of(isym);
@@ -184,7 +184,7 @@ internal static class OoClassTableBuilder
                     edition.Error(DiagnosticArms.MethodPrototypeOverrideOrFinal.OverridePhraseNotSpecifiedMethodPrototype, iname, pname);
                 if (m.FINAL() is not null)
                     edition.Error(DiagnosticArms.MethodPrototypeOverrideOrFinal.FinalClauseNotSpecifiedMethodPrototype, iname, pname);
-                // §2023:10.6.2 SR4 (its restrictions a) to f)) — the ONE prototype-body screen every prototype kind shares, asking
+                // §2023:10.6.2 SR4 (its restrictions a) to f)): the one prototype-body screen every prototype kind shares, asking
                 // of a method prototype only what the method placement tables that also screen it do not.
                 PrototypeUnitRules.ScreenBody($"interface '{iname}', method '{pname}'", m.optionsParagraph(),
                     m.environmentDivision(), m.dataDivision(), pd, methodPrototype: true, edition);
@@ -195,16 +195,16 @@ internal static class OoClassTableBuilder
                         $"interface '{iname}': a second method prototype named '{pname}'");
             }
         }
-        // Interface INHERITS resolution + cycle check (§2023:11.6.3 SR2/SR3/SR6). The INHERITS clause of a PARAMETERIZED
+        // Interface INHERITS resolution + cycle check (§2023:11.6.3 SR2/SR3/SR6). The INHERITS clause of a parameterized
         // interface is asked too: nothing resolves to a skeleton, so it cannot close a cycle, and a
         // base written as one of its parameter-names resolves as a formal, which each expansion's own clause answers.
         foreach (var isym in table.InterfaceDefinitions)
         {
-            // §2023:11.6.3 SR6: "A given interface-name shall not appear more than once in an INHERITS clause" — the rule is
-            // about the WRITTEN NAME (two spellings are one name under the Annex C fold, §2023:8.1.3.2 GR3b/GR4 b)), not the interface it resolves to:
-            // two different REPOSITORY names for one externalized interface (§2023:12.3.8.3 — INTERFACE R6X AS "E" and
+            // §2023:11.6.3 SR6: "A given interface-name shall not appear more than once in an INHERITS clause", the rule is
+            // about the written name (two spellings are one name under the Annex C fold, §2023:8.1.3.2 GR3b/GR4 b)), not the interface it resolves to:
+            // two different REPOSITORY names for one externalized interface (§2023:12.3.8.3, INTERFACE R6X AS "E" and
             // INTERFACE R6Y AS "E") are two interface-names, which no sentence of the standard forbids, so both are
-            // legal and name ONE base (docs/CONFORMANCE.md D-INH1).
+            // legal and name one base (docs/conformance D-INH1).
             var inherits = sources.Of(isym).interfaceName().Skip(1).Take(sources.Of(isym).interfaceName().Length - 2).ToList();
             var repeated = ObjectClassNames.RepeatsAnEarlierWord(inherits);
             for (int k = 0; k < inherits.Count; k++)
@@ -220,7 +220,7 @@ internal static class OoClassTableBuilder
                     continue;
                 }
                 // §2023:11.6.3 SR2: "Interface-name-2 shall be the name of an interface specified in the REPOSITORY
-                // paragraph of this source element" — the class-INHERITS rule's twin, same funnel.
+                // paragraph of this source element": the class-INHERITS rule's twin, same funnel.
                 // A name refused there that the group defines is inherited all the same: the refusal is reported, and the interface the
                 // programmer wrote is the recovery (ObjectClassNames.DefinedInterface).
                 if (OoNameResolution.Resolve(table.Names, edition, sources.Of(isym), inhCtx, OoNameWant.Interface,
@@ -247,11 +247,11 @@ internal static class OoClassTableBuilder
             string name = id.className(0).GetText();
             using var atClass = edition.At(id.className(0));
             // COBOL-2002 introduction gate: OoConstructGate.CheckClassDefinition (rearch 14g.3,
-            // recognition — fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
+            // recognition, fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
             var sym = NewClassSymbol(ctx);
             ClrTypeName csName = sym.ClrName;
             ScreenInheritsNames(id, name, edition);
-            // A class named like an interface is ONE report, not two: the interface already holds the emitted name, so
+            // A class named like an interface is one report, not two: the interface already holds the emitted name, so
             // the duplicate-class arm below would also have fired on the same definition.
             if (table.Names.NamesInterface(sym.Name))
             {
@@ -301,16 +301,16 @@ internal static class OoClassTableBuilder
             return sym;
         }
 
-        // The instance and factory method rosters of one class definition (the table's and the parameterized ones), in ONE
+        // The instance and factory method rosters of one class definition (the table's and the parameterized ones), in one
         // loop over the two halves. FACTORY methods (§2023:11.4) are a SEPARATE roster/interface (the factory and instance
         // definitions each describe their own interface, §2002:11.6.2 SR9, so an instance method and a factory method may share a
         // name: kb/Work PB7659). A factory METHOD-ID named NEW is an ordinary method:
         // New belongs to the standard class BASE's factory interface (§2023:16.2), so outside BASE's hierarchy NEW
-        // is just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3 — §2023:16.2
+        // is just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3, §2023:16.2
         // does not declare New FINAL) while `METHOD-ID. NEW.` is the SR4 a) redefinition (ResolveOverrides). No CS0542
         // guard on the factory half: its enclosing type is the factory class, a NamingConvention prefix family no
         // method-name or accessor name spells. §2023:11.7.3 SR6/SR7 (an accessor's header shape) are asked
-        // of the BOUND header, by OoDataBinder.BindMethodData — the parameter count and the ACTIVE-CLASS descriptor.
+        // of the bound header, by OoDataBinder.BindMethodData, the parameter count and the ACTIVE-CLASS descriptor.
         void AddMethods(OoClassSymbol sym)
         {
             var ctx = sources.Of(sym);
@@ -327,7 +327,7 @@ internal static class OoClassTableBuilder
         }
 
         // Resolve the superclass links AFTER all classes are registered (a base may be defined later in the file): every
-        // class-name the INHERITS clause writes, in the order written (§2002:9.3.9 — a subclass "inherits from one or more
+        // class-name the INHERITS clause writes, in the order written (§2002:9.3.9, a subclass "inherits from one or more
         // classes"). A name written twice is §2023:11.3.3 SR7 (ScreenInheritsNames) and links once.
         var linkedAt = new Dictionary<(OoClassSymbol Sub, OoClassSymbol Super), int>();   // which className() of the CLASS-ID paragraph made each link
         foreach (var sym in table.Classes) LinkSuperclasses(sym);
@@ -340,8 +340,8 @@ internal static class OoClassTableBuilder
                 if (repeated[k]) continue;
                 using var atBase = edition.At(written[k]);
                 // §2023:11.3.3 SR2: "Object-class-name-2 shall be the name of a class specified in the REPOSITORY
-                // paragraph of this source element" — an INSTANCE of §2023:8.4.6.4, so it resolves through the ONE
-                // funnel and NOT through this table's group-wide Find.
+                // paragraph of this source element": an instance of §2023:8.4.6.4, so it resolves through the one
+                // funnel and not through this table's group-wide Find.
                 if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), written[k], OoNameWant.Class,
                         $"class '{sym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope,
                         edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR2", "§2023:11.3.3 SR2", y2014: "§2014:11.3.2 SR2")).Class
@@ -358,11 +358,11 @@ internal static class OoClassTableBuilder
             }
         }
 
-        // §2023:11.3.3 SR3 / SR4 over the RESOLVED links (an AS-literal alias of the class's own name is still itself), and
-        // a cycle would emit circular C# base declarations — so the links are CUT and downstream walks stay finite.
+        // §2023:11.3.3 SR3 / SR4 over the resolved links (an AS-literal alias of the class's own name is still itself), and
+        // a cycle would emit circular C# base declarations, so the links are cut and downstream walks stay finite.
         // Every class ON a cycle breaks SR4 (one of its object-class-name-2s inherits from it), and one that merely
         // inherits INTO a cycle breaks nothing: so the cycle members are found first, over the uncut links, and only
-        // then reported and cut — cutting while walking left the later members of a cycle unreported and reported the
+        // then reported and cut, cutting while walking left the later members of a cycle unreported and reported the
         // class that led into it.
         var onCycle = new List<(OoClassSymbol Sym, OoClassSymbol Through, List<string> Chain)>();
         foreach (var sym in table.Classes)
@@ -392,7 +392,7 @@ internal static class OoClassTableBuilder
         }
         foreach (var (sym, _, _) in onCycle) sym.CutSuperclasses();
 
-        // An expansion that inherits from itself because the DEFINITION it expands names it in its INHERITS clause (not because an actual
+        // An expansion that inherits from itself because the definition it expands names it in its INHERITS clause (not because an actual
         // parameter does): the fault is the definition's, and the message names the definition. COBOL-2002 has the rule in words, the
         // second sentence of §2002:11.2.2 SR4; the later editions have no such sentence, and there the class the expansion declares
         // (§2023:12.3.8.4 GR5) names itself (§2023:11.3.3 SR3). Null when the class is no such expansion.
@@ -408,7 +408,7 @@ internal static class OoClassTableBuilder
             return DiagnosticArms.InheritsClauseRule.InheritsFromClassExpands.With(skeleton.Name, named.GetText(), later);
         }
 
-        // ⛔ THE EMITTED BASES AND THE CARRIED CLASSES: each class of several superclasses derives its emitted
+        // The emitted bases and the carried classes: each class of several superclasses derives its emitted
         // halves from one of them (ChooseEmittedBase) and carries every other class of its lineage as a COPY of its definitions
         // (OoClassSymbol.CopiedSuperclasses). A carried class has objects whose emitted type does not derive from its own, so every
         // reference to it is typed by its class interface. Decided here, once the links are final and before any data binds.
@@ -440,7 +440,7 @@ internal static class OoClassTableBuilder
                     BindCopySource(carried, sym);
             }
 
-        // ⛔ THE COPY SOURCE OF AN IMPORTED CLASS (docs/OO_DESIGN.md, "A copy of an imported class"): its carried definition, lexed again
+        // The COPY source of an imported CLASS: its carried definition, lexed again
         // under the edition and words map it was compiled under, becomes a class symbol by the same steps a written class takes (its
         // CLASS-ID, its method headers, its INHERITS links), named by the imported class's own C# type and in no name table, so every
         // reference its text makes to its own name or to another class reaches the class the repository answers. It binds here only as it
@@ -490,8 +490,8 @@ internal static class OoClassTableBuilder
             imported.CopySource = copy;
             table.AddCopySource(copy!, region);
         }
-        // ⛔ EVERY CLASS THAT MAY BE INHERITED IS REFERENCED THROUGH ITS CLASS INTERFACES (docs/OO_DESIGN.md, "A copy of an imported
-        // class", R3): a module compiled later may carry it as a copy on a lineage this compilation cannot see, and an object of that
+        // Every CLASS that may be inherited is referenced through its CLASS interfaces:
+        // a module compiled later may carry it as a copy on a lineage this compilation cannot see, and an object of that
         // subclass is an object of it (§2002:9.3.9) whose emitted type does not derive from its own. So every class this group
         // defines that is not FINAL (§2023:11.3.4 GR3: a FINAL class "shall not be the superclass for any other class") is carried.
         // An expansion is one of them wherever it is placed: it is "treated in all respects the same as if it were a class that is not a
@@ -499,8 +499,8 @@ internal static class OoClassTableBuilder
         foreach (var sym in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source && !c.IsFinal))
             sym.IsCarried = true;
 
-        // The PARAMETERIZED class definitions. OoExpansion keeps each out of the table — it is a
-        // skeleton, and its expansions are the classes — but it is a class definition all the same, and §2023:11.3.3's rules
+        // The parameterized class definitions. OoExpansion keeps each out of the table (it is a
+        // skeleton, and its expansions are the classes) but it is a class definition all the same, and §2023:11.3.3's rules
         // on object-class-name-2 are syntax rules of its CLASS-ID paragraph. SR7 is the shared ScreenInheritsNames
         // (each written name links in order); SR3 compares the written name (the skeleton's own name resolves to no
         // class); SR2 and SR5 resolve the base through the one §2023:8.4.6.4 funnel. A base written as one of the
@@ -557,16 +557,16 @@ internal static class OoClassTableBuilder
             }
         }
 
-        // OVERRIDE / FINAL resolution is NOT done here: a roster is complete only once its class's data has bound,
-        // because the accessors a PROPERTY clause defines (§2023:13.18.42.4 GR1/GR2) are a fact of the BOUND data — see
+        // OVERRIDE / FINAL resolution is not done here: a roster is complete only once its class's data has bound,
+        // because the accessors a PROPERTY clause defines (§2023:13.18.42.4 GR1/GR2) are a fact of the bound data, see
         // ResolveOverrides, which CompilationGroupBinder runs after every class's data binds.
 
-        // IMPLEMENTS capture (§2023:11.8.2 — the OBJECT/FACTORY paragraph headers). §2023:11.8.3 SR1 (OBJECT) and
-        // §2023:11.4.3 SR1 (FACTORY) are the SAME sentence — "Interface-name-1 shall be the name of an interface
-        // specified in the REPOSITORY paragraph of the containing class definition" — and both resolve
+        // IMPLEMENTS capture (§2023:11.8.2, the OBJECT/FACTORY paragraph headers). §2023:11.8.3 SR1 (OBJECT) and
+        // §2023:11.4.3 SR1 (FACTORY) are the same sentence, "Interface-name-1 shall be the name of an interface
+        // specified in the REPOSITORY paragraph of the containing class definition", and both resolve
         // through the §2023:8.4.6.4 funnel: a REPOSITORY requirement left
         // "staged" would accept an illegal program, so it is enforced. A
-        // PARAMETERIZED class's IMPLEMENTS clauses are asked too; a parameter-name there resolves as a
+        // parameterized class's IMPLEMENTS clauses are asked too; a parameter-name there resolves as a
         // formal, and conformance to whatever it names is each expansion's (§2023:9.3.8.2.4).
         foreach (var sym in table.ClassDefinitions)
         {
@@ -586,16 +586,16 @@ internal static class OoClassTableBuilder
                     // §2023:12.3.3 SR3 forbids a REPOSITORY inside either paragraph.
                     // A name refused there that the group defines is implemented all the same: the refusal is reported, and the
                     // interface the programmer wrote is the recovery (ObjectClassNames.DefinedInterface), so an object of the class is
-                    // not refused again as conforming to no such interface wherever it is used (kb/Work PB7362).
+                    // not refused again as conforming to no such interface wherever it is used.
                     if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), iref,
                             OoNameWant.Interface, $"class '{sym.DisplayName}' ({where}): IMPLEMENTS",
                             DiagnosticCatalog.InterfaceNameNotInScope, citation) is var implemented
                         && (implemented.Interface ?? (implemented.IsFormal ? null : table.Names.DefinedInterface(iref.GetText()))) is { } isym)
                     {
-                        // A REPEATED interface-name is legal and changes nothing: §2023:11.8.2/§2023:11.4.2
+                        // A repeated interface-name is legal and changes nothing: §2023:11.8.2/§2023:11.4.2
                         // print `IMPLEMENTS { interface-name-1 } …`, §2023:11.8.3/§2023:11.4.3 have exactly two syntax rules
-                        // (REPOSITORY membership; conformance) and neither forbids a repeat — where the standard
-                        // DOES forbid one it says so, §2023:11.3.3 SR7 and §2023:11.6.3 SR6 for the two INHERITS clauses. The
+                        // (REPOSITORY membership; conformance) and neither forbids a repeat, where the standard
+                        // does forbid one it says so, §2023:11.3.3 SR7 and §2023:11.6.3 SR6 for the two INHERITS clauses. The
                         // implemented set is what §2023:11.8.4 GR2 consumes, so the second occurrence is absorbed.
                         if (!into.Contains(isym))
                             into.Add(isym);
@@ -606,11 +606,11 @@ internal static class OoClassTableBuilder
         return table;
     }
 
-    /// <summary>The rules on the WRITTEN object-class-name-2 list of a CLASS-ID's INHERITS clause, asked of every class
-    /// definition (a parameterized one included): ISO §2023:11.3.3 SR7 — "A given class name shall not appear more than once
-    /// in an INHERITS clause". Several DISTINCT names are multiple inheritance, which every edition with
+    /// <summary>The rules on the written object-class-name-2 list of a CLASS-ID's INHERITS clause, asked of every class
+    /// definition (a parameterized one included): ISO §2023:11.3.3 SR7, "A given class name shall not appear more than once
+    /// in an INHERITS clause". Several distinct names are multiple inheritance, which every edition with
     /// classes provides (§2002:9.3.9): the links resolve in <c>Build</c>. The names compare as written words
-    /// (§2023:8.3.2.2 — case-insensitively), the reading the interface twin (§2023:11.6.3 SR6) takes.</summary>
+    /// (§2023:8.3.2.2, case-insensitively), the reading the interface twin (§2023:11.6.3 SR6) takes.</summary>
     private static void ScreenInheritsNames(Core.ClassIdParagraphContext id, string name, EditionContext edition)
     {
         var inherits = id.className().Skip(1).ToList();
@@ -622,8 +622,8 @@ internal static class OoClassTableBuilder
             edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromNamesMoreThanOnceGiven, name, inherits[k].GetText());
         }
     }
-    /// <summary>⛔ THE CLASS A CLASS OF SEVERAL SUPERCLASSES DERIVES ITS EMITTED HALVES FROM (docs/OO_DESIGN.md,
-    /// "multiple inheritance"). Every class of the lineage off that class's lineage is re-emitted from its own source as a copy
+    /// <summary>The CLASS a CLASS of several superclasses derives its emitted halves from.
+    /// Every class of the lineage off that class's lineage is re-emitted from its own source as a copy
     /// stacked above it (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), so the choice is
     /// the first class of <paramref name="sym"/>'s lineage, the superclasses in the order written before every other ancestor in
     /// lineage order, whose lineage (a) holds every class this compilation cannot copy (every class <paramref name="copyable"/> refuses:

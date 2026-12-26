@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
-/// <summary>An entry that carries a SOURCE or VALUE clause and no SUM clause (ISO §2023:13.18.54.4 GR6 — "the value added
+/// <summary>An entry that carries a SOURCE or VALUE clause and no SUM clause (ISO §2023:13.18.54.4 GR6, "the value added
 /// is that of the operand of the SOURCE or VALUE clause"), printable or not.
 /// <see cref="Category"/> is its PICTURE's category, which SR4's "numeric data item" asks.</summary>
 public sealed class ReportSourceFamily : ReportEntryFamily

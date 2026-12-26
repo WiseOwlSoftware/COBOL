@@ -8,11 +8,11 @@ using WiseOwl.Cobol.Compiler.Binding.Passes;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The data-binding state of ONE bound unit (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1),
+/// The data-binding state of one bound unit (
 /// step 1 of the <see cref="DataBinder"/> extract): the facts the data pipeline produces, in the two shapes the code has.
 /// <list type="bullet">
-/// <item>A VALUE SLICE is a record of the facts ONE producer writes, frozen when its producer is done and read only after
-/// it. Two slices have a second, LATE door that the PROCEDURE binders use for the compiler temporaries they mint
+/// <item>A value slice is a record of the facts one producer writes, frozen when its producer is done and read only after
+/// it. Two slices have a second, late door that the PROCEDURE binders use for the compiler temporaries they mint
 /// (<see cref="ForestSlice.AddTemporaryRoot"/>, <see cref="StorageTierSlice.ClaimTemporaryCell"/>); they are frozen when the
 /// procedure binders are done, which is the group tail. The slices are the unit's checking flags (<see cref="UnitChecking"/>,
 /// written by <see cref="CheckingFold"/>), what it inherits from its
@@ -22,10 +22,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// walk records for the screening passes (<see cref="Clauses"/>), the storage tier (<see cref="StorageTier"/>), the implicit
 /// registers (<see cref="Implicit"/>) and the report scope (<see cref="Reports"/>), each with the one writer its summary names
 /// and read-only views for everyone else.</item>
-/// <item>A FACT SET (<see cref="FactSet{T}"/>) accumulates across phases and is append-only, with an ordered read: the
+/// <item>A fact set (<see cref="FactSet{T}"/>) accumulates across phases and is append-only, with an ordered read: the
 /// four below, each with its declared appending phases.</item>
 /// </list>
-/// The procedure-bind state is NOT here: it is <see cref="ProcedureBindState"/>, which no data phase reads and which never
+/// The procedure-bind state is not here: it is <see cref="ProcedureBindState"/>, which no data phase reads and which never
 /// joins the bound unit's result.
 /// </summary>
 public sealed class DataBindState
@@ -57,7 +57,7 @@ public sealed class DataBindState
     /// (<see cref="ValidationClauseBindings"/>; written by the procedure phase's clause screen).</summary>
     internal ValidationClauseBindings ValidationBindings => field ??= new(Clauses);
 
-    /// <summary>The STATIC channels and the cell backings and bridges of the pointer pass (<see cref="StorageTierSlice"/>).</summary>
+    /// <summary>The static channels and the cell backings and bridges of the pointer pass (<see cref="StorageTierSlice"/>).</summary>
     public StorageTierSlice StorageTier { get; } = new();
 
     /// <summary>The DEBUG-ITEM family and EXCEPTION-OBJECT, which no entry declares (<see cref="ImplicitRegisters"/>).</summary>
@@ -75,7 +75,7 @@ public sealed class DataBindState
     /// <summary>What the entry walk kept of each screen description entry for the procedure phase.</summary>
     internal ScreenSection.ScreenEntries ScreenEntries { get; } = new();
 
-    /// <summary>The highest <see cref="PassPhase"/> whose producing pass has COMPLETED on this unit's forest (the P6 Step-6
+    /// <summary>The highest <see cref="PassPhase"/> whose producing pass has completed on this unit's forest (the P6 Step-6
     /// completion gate). Advanced by <c>DataBinder.BindResolve</c> (the per-unit prefix) and by <c>CompilationGroupBinder.Bind</c> (the
     /// group tail, which marks every binder of the group after each group pass); never regresses.</summary>
     internal PassPhase Watermark { get; private set; }
@@ -87,11 +87,11 @@ public sealed class DataBindState
     }
 
     /// <summary>The ALWAYS-ON completion gate: assert <paramref name="required"/> has been produced on this unit before
-    /// <paramref name="fact"/> is read/run — a mis-ordered pass in a production compiler is a silent miscompile, exactly when
+    /// <paramref name="fact"/> is read/run, a mis-ordered pass in a production compiler is a silent miscompile, exactly when
     /// the loud throw matters most. Cost is a per-pass-entry integer compare (immaterial). Was
-    /// <c>[Conditional("DEBUG")]</c> at first landing — CI's RELEASE test leg stripped the call sites and failed the
+    /// <c>[Conditional("DEBUG")]</c> at first landing: CI's RELEASE test leg stripped the call sites and failed the
     /// throw-expecting WatermarkTests ("no exception was thrown"), proving the Debug-only design created a whole
-    /// Release-divergence class for zero real saving (DEVLOG 774).</summary>
+    /// Release-divergence class for zero real saving.</summary>
     internal void Require(PassPhase required, string fact)
     {
         if (Watermark < required)
@@ -114,7 +114,7 @@ public sealed class DataBindState
             : throw new InvalidOperationException("DataBindState.UnitChecking is written once, by CheckingFold (kb/Work PB2296)");
     }
 
-    /// <summary>Group items used as a WHOLE character-image operand (MOVE / DISPLAY / compare / ACCEPT / record I-O /
+    /// <summary>Group items used as a whole character-image operand (MOVE / DISPLAY / compare / ACCEPT / record I-O /
     /// whole-group CORRESPONDING pair / boundary formal). Appended at FileRecordImageLeavesMarked by
     /// <c>MarkFileRecordImageLeavesPass</c> (the FILE record areas) and at UsageCollected by
     /// <see cref="Passes.UsageCollectionPass"/> (the boundary formals and the whole-group operands of the bound tree);
@@ -122,37 +122,37 @@ public sealed class DataBindState
     /// §2023:14.9.25.4 GR4: a whole-group move fills without conversion; see <see cref="DataItem.StoreAsImage"/>).</summary>
     public FactSet<DataItem> WholeGroupReferenced { get; }
 
-    /// <summary>Every elementary item some bind-time rule forces to store its CHARACTER IMAGE: Tier-B REDEFINES leaves
+    /// <summary>Every elementary item some bind-time rule forces to store its character image: Tier-B REDEFINES leaves
     /// (appended at RedefinesClassified, <c>ClassifyRedefinesClassesPass</c>), CALL-cell REDEFINES leaves, FILE record leaves
     /// and report print faces (appended by the per-unit resolve passes after FilesResolved; <see cref="FactSetContract"/> holds
     /// the phases), figurative-fill and
-    /// ref-mod-store receivers (appended at ProcedureBound, <c>MoveBinder</c>). Read EARLY by
+    /// ref-mod-store receivers (appended at ProcedureBound, <c>MoveBinder</c>). Read early by
     /// <see cref="ReferenceResolver"/>'s <c>NumericImagePlace</c> wrap decision (<see cref="IReadsEarly{T}"/>: a fact an
     /// earlier statement's bind recorded is visible to a later statement's), and read whole by <c>StorageFormPass</c>,
     /// which unions it with the compiler-temp re-sync and the whole-group promotion to compute
     /// <see cref="DataItem.Storage"/>.</summary>
     public FactSet<DataItem> ImageForcedItems { get; }
 
-    /// <summary>ELEMENTARY items a CHARACTER CHANNEL can write, appended at UsageCollected by
+    /// <summary>Elementary items a character channel can write, appended at UsageCollected by
     /// <see cref="Passes.UsageCollectionPass"/> beside <see cref="WholeGroupReferenced"/> and promoted by
     /// <c>StorageFormPass</c> exactly as a whole-referenced group's leaves are. A channel that delivers CHARACTERS rather
-    /// than a value — §2023:14.9.25.4 GR4's group move into an elementary receiver, and §2023:14.2.3 GR8's shared storage between a
+    /// than a value, §2023:14.9.25.4 GR4's group move into an elementary receiver, and §2023:14.2.3 GR8's shared storage between a
     /// BY REFERENCE argument and its formal parameter, where §2023:14.8.2.3.2 rule 1 admits a formal of any description "of
-    /// the same length", and the CALL RETURNING receiver — can deposit content that is not a numeric value, and a native
+    /// the same length", and the CALL RETURNING receiver, can deposit content that is not a numeric value, and a native
     /// carrier holds only a value.</summary>
     public FactSet<DataItem> CharacterChannelItems { get; }
 
-    /// <summary>The numeric stores through the rules of the MOVE statement whose receiver is a SIGN HOLDER and whose sender may
+    /// <summary>The numeric stores through the rules of the MOVE statement whose receiver is a sign holder and whose sender may
     /// be negative (<see cref="Bound.SendersSignStore"/>), appended at UsageCollected by
     /// <see cref="Passes.UsageCollectionPass"/> from every <see cref="Bound.BoundMove"/> and INITIALIZE store, and read whole by
     /// <c>StorageFormPass</c>, which promotes to its image each receiver such a store can hand a negative zero
-    /// (the store keeps the SENDER's sign, §2023:14.9.25.4 GR6d.2.a, and a native carrier holds only a value).</summary>
+    /// (the store keeps the sender's sign, §2023:14.9.25.4 GR6d.2.a, and a native carrier holds only a value).</summary>
     public FactSet<Bound.NumericStore> NumericStores { get; }
 
-    /// <summary>The parse nodes (and subscript tokens) the binder RESOLVED to a function activation or an object-property
+    /// <summary>The parse nodes (and subscript tokens) the binder resolved to a function activation or an object-property
     /// accessor invocation although the text carries no syntactic marker of one: a function-identifier written without
-    /// the word FUNCTION (§2023:8.4.3.2.3 SR2 — <c>UPPER-CASE (X)</c> under <c>REPOSITORY. FUNCTION ALL INTRINSIC</c>) and a
-    /// property reference (§2023:8.4.3.9 — <c>prop OF obj</c>, whose get/set accessor is a METHOD invocation). Appended at
+    /// the word FUNCTION (§2023:8.4.3.2.3 SR2, <c>UPPER-CASE (X)</c> under <c>REPOSITORY. FUNCTION ALL INTRINSIC</c>) and a
+    /// property reference (§2023:8.4.3.9, <c>prop OF obj</c>, whose get/set accessor is a METHOD invocation). Appended at
     /// ProcedureBound, where the binder makes the decision (<c>IntrinsicBinder.KeywordOmittedFunction</c>,
     /// <c>PositionBinder.IsFunctionBearing</c>, <c>ObjectPropertyResolver.ResolveObjectProperty</c>), and read whole by
     /// <see cref="Validation.FlagConformancePass"/> for ISO §2023:7.3.14.4 GR4 b ("the source element calls any function, or
@@ -160,7 +160,7 @@ public sealed class DataBindState
     /// not.</summary>
     public FactSet<object> ActivationSites { get; }
 
-    /// <summary>⛔ THE per-TYPE runtime carriers of the THROUGH ranges' <c>IN alphabet-name-1</c> phrase (ISO §2023:14.7.8 GR2 —
+    /// <summary>The per-TYPE runtime carriers of the THROUGH ranges' <c>IN alphabet-name-1</c> phrase (ISO §2023:14.7.8 GR2,
     /// "the collating sequence used for range evaluation is the collating sequence defined by that alphabet"), one per
     /// ALPHABET the phrase resolves to. Appended by <c>SpecialNamesBinder.TryResolveRangeAlphabet</c> in the
     /// entry walk (a level-88 VALUE THROUGH range) and while the procedure division binds (an EVALUATE WHEN range), and read

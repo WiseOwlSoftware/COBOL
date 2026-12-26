@@ -19,8 +19,8 @@ internal sealed class OoConstructGate(ConformanceWalk walk) : ConstructGate(walk
         map.On<CobolParserCore.InvokeArgumentContext>(CheckInvokeArgument);
     }
 
-    /// <summary>A class definition (CLASS-ID compilation unit, ISO §2023:11.2/§2023:11.3) — a COBOL-2002 introduction. The
-    /// where-string embeds the class-name (<c>className(0)</c> — the
+    /// <summary>A class definition (CLASS-ID compilation unit, ISO §2023:11.2/§2023:11.3): a COBOL-2002 introduction. The
+    /// where-string embeds the class-name (<c>className(0)</c>, the
     /// class's own name, not an INHERITS base).</summary>
     private void CheckClassDefinition(CobolParserCore.ClassDefinitionContext ctx)
     {
@@ -28,7 +28,7 @@ internal sealed class OoConstructGate(ConformanceWalk walk) : ConstructGate(walk
             $"class definition '{ctx.classIdParagraph().className(0).GetText()}' (CLASS-ID compilation unit)");
     }
 
-    /// <summary>An interface definition (INTERFACE-ID compilation unit, ISO §2023:11.5/§2023:11.6) — a COBOL-2002
+    /// <summary>An interface definition (INTERFACE-ID compilation unit, ISO §2023:11.5/§2023:11.6): a COBOL-2002
     /// introduction. The where-string embeds <c>interfaceName(0)</c> (the interface's own name).</summary>
     private void CheckInterfaceDefinition(CobolParserCore.InterfaceDefinitionContext ctx)
     {
@@ -36,9 +36,9 @@ internal sealed class OoConstructGate(ConformanceWalk walk) : ConstructGate(walk
             $"interface definition '{ctx.interfaceName(0).GetText()}' (INTERFACE-ID compilation unit)");
     }
 
-    /// <summary>The INVOKE statement (ISO §2023:14.9.23) — a COBOL-2002 introduction. <c>invokeStatement</c> is a
+    /// <summary>The INVOKE statement (ISO §2023:14.9.23): a COBOL-2002 introduction. <c>invokeStatement</c> is a
     /// dedicated grammar rule reached from exactly one place (<c>StatementBinder</c> → <c>OoBindInvoke</c>),
-    /// so presence IS the gate — and recognition fixes both halves of the bound arm's <c>case BoundInvoke</c>:
+    /// so presence is the gate, and recognition fixes both halves of the bound arm's <c>case BoundInvoke</c>:
     /// an INVOKE whose target resolves to neither a data item nor a class returns COBOL0823 before any
     /// node exists (it named no edition at --std 85), and <c>BoundInvoke</c> is equally the bound form of a
     /// PROPERTY get/set re-write and of NEW / SELF-NEW, which the where-string called "the INVOKE
@@ -46,14 +46,14 @@ internal sealed class OoConstructGate(ConformanceWalk walk) : ConstructGate(walk
     private void CheckInvokeStatement(CobolParserCore.InvokeStatementContext ctx) =>
         Check(Constructs.Invoke2002, "the INVOKE statement");
 
-    /// <summary>The INLINE METHOD INVOCATION (ISO §2023:8.4.3.4 — the §2023:8.4.3.1.2 Format 4 identifier), gated
+    /// <summary>The inline method invocation (ISO §2023:8.4.3.4, the §2023:8.4.3.1.2 Format 4 identifier), gated
     /// with the rest of the object-orientation facility at 2002.
-    /// <para>⛔ IT IS GATED ON RECOGNITION. The identifier(args) form has NO distinctive token (ambiguous with
+    /// <para>It is gated on RECOGNITION. The identifier(args) form has no distinctive token (ambiguous with
     /// subscripting and function-reference), so it could not yield a distinct COBOL0900 below 2023; the
-    /// REAL construct is led by the §2023:8.7.4 invocation operator
-    /// <c>::</c>, which is unambiguous with everything — so a below-2002 inline invocation names the
+    /// real construct is led by the §2023:8.7.4 invocation operator
+    /// <c>::</c>, which is unambiguous with everything, so a below-2002 inline invocation names the
     /// edition instead of failing as punctuation.</para>
-    /// <para>THE EDITION EDGE IS QUOTED from the edition texts: §2002:8.4.2.4 defines the
+    /// <para>the edition edge is quoted from the edition texts: §2002:8.4.2.4 defines the
     /// construct ("Inline method invocation references a temporary data item returned from invocation of a
     /// method") on an operand "of class object" (§2002:8.4.2.4.2 SR2); COBOL-85's identifier is a function-identifier
     /// or a qualified, subscripted, reference-modified data-name (§1985:IV.4.3.8.5), over three classes of data,

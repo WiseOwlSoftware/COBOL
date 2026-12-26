@@ -4,13 +4,13 @@ using System.ComponentModel;
 
 namespace WiseOwl.Cobol.Runtime.Repository;
 
-// ⛔ THE SIGNATURE HALF OF THE REPOSITORY SCHEMA (ISO §2023:8.13; docs/rearchitecture/DESIGN-external-repository.md §6.2)
+// The signature half of the REPOSITORY schema (ISO §2023:8.13)
 // A module compiled with --repository-update on carries, beside every unit's [CobolUnit], the
 // description of its formals and returning item (on the host entry's Call parameters and return value) and the rows of
 // the record's own tables (type declarations, dynamic-length structures, referenced prototypes) on the host-entry class;
 // a class's or an interface's methods carry [CobolMethod] and the same formal and returning attributes on the CLR methods
 // that implement them, and its properties [CobolProperty] on the type of their accessors.
-// Every attribute applied here obeys §6's rules: sealed, not inherited, the identity in ONE constructor, every other fact a
+// Every attribute applied here obeys §6's rules: sealed, not inherited, the identity in one constructor, every other fact a
 // named property of a primitive, string, one-dimensional array or int-backed enum type, none a System.Type, so a reader
 // decodes them from metadata without loading the assembly; a named argument is present only when the writer wrote it
 // (§2023:6.2 rule 2: nullability is presence), and a structured value is flattened into prefixed named arguments (rule 3). The
@@ -20,12 +20,12 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 // a formal's for the two that carry a formal.
 
 /// <summary>The fields of one data description entry (§2023:6.1 <c>DescriptionRecord</c> and its <c>PicRecord</c>), stated
-/// ONCE for every attribute that carries a description: <see cref="CobolDescriptionAttribute"/> (a formal's or the
+/// once for every attribute that carries a description: <see cref="CobolDescriptionAttribute"/> (a formal's or the
 /// returning item's tree), <see cref="CobolTypeDeclarationAttribute"/> and <see cref="CobolPrototypeDescriptionAttribute"/>.
 /// A non-nullable field the writer does not write reads as its default; a nullable field of the record is written exactly
 /// when the record has a value (<see cref="Occurs"/>, <see cref="OccursDependingEntry"/>, <see cref="DynStructure"/>, <see cref="TypeDeclaration"/>,
 /// <see cref="DigitPositions"/>, <see cref="CurrencyClass"/>, every nullable string); and a structured member exists exactly
-/// when its PRESENCE MARKER is written: <see cref="Category"/> for the elementary entry's PICTURE / USAGE profile,
+/// when its presence marker is written: <see cref="Category"/> for the elementary entry's PICTURE / USAGE profile,
 /// <see cref="OccursMax"/> for the OCCURS clause, <see cref="ClauseCharacterString"/> for the PICTURE clause identity,
 /// <see cref="LocalePicture"/> for a format-2 picture, the five <c>EditRule…</c> arrays for the editing rules.</summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
@@ -188,7 +188,7 @@ public abstract class CobolDescriptionFieldsAttribute(int ordinal, int parent) :
 }
 
 /// <summary>The fields of one formal parameter (ISO §2023:8.13 "the manner of receiving parameters (by reference or by value) and
-/// whether they are optional or not"), stated ONCE for the two attributes that carry a formal:
+/// whether they are optional or not"), stated once for the two attributes that carry a formal:
 /// <see cref="CobolFormalAttribute"/> (a unit's own) and <see cref="CobolPrototypeFormalAttribute"/> (a referenced
 /// prototype's). Never applied itself.</summary>
 /// <param name="position">The formal's position in the USING phrase.</param>
@@ -275,7 +275,7 @@ public sealed class CobolStructureAttribute(int index, string name) : Attribute
 }
 
 /// <summary>A prototype a restricted program- or function-pointer of the record names (ISO §2023:13.18.60.4 GR25 / GR26: the
-/// pointer's type is that prototype's SIGNATURE; §2023:6.4), its signature carried by the
+/// pointer's type is that prototype's signature; §2023:6.4), its signature carried by the
 /// <see cref="CobolPrototypeFormalAttribute"/>s and <see cref="CobolPrototypeDescriptionAttribute"/>s of the same index.</summary>
 /// <param name="index">The row's index in the record's referenced prototypes.</param>
 /// <param name="kind">A program or a function prototype.</param>
@@ -366,7 +366,7 @@ public sealed class CobolMethodAttribute(string name, string externalizedName) :
     /// <summary>The kind of each element of the method's RAISING phrase (ISO §2023:14.2.1); parallel to
     /// <see cref="RaisingIdentity"/> and <see cref="RaisingFactory"/> (§2023:6.2 rule 3).</summary>
     public RepositoryRaisingKind[]? RaisingKind { get; set; }
-    /// <summary>Each RAISING element's identity (DESIGN-external-repository §6.4).</summary>
+    /// <summary>Each RAISING element's identity.</summary>
     public string[]? RaisingIdentity { get; set; }
     /// <summary>Each RAISING element's FACTORY phrase.</summary>
     public bool[]? RaisingFactory { get; set; }
@@ -394,8 +394,8 @@ public sealed class CobolPropertyAttribute(string name, string externalizedName)
 }
 
 /// <summary>
-/// A PARAMETERIZED class or interface, published as a skeleton (ISO §2023:9.3.12, §2023:9.3.13, §2023:11.3.3 SR8; DESIGN-external-repository
-/// §6.2, §10.5): its formal parameters. It sits on the <c>public static class</c> that carries the definition's <see cref="CobolUnitAttribute"/>
+/// A parameterized class or interface, published as a skeleton (ISO §2023:9.3.12, §2023:9.3.13, §2023:11.3.3 SR8):
+/// its formal parameters. It sits on the <c>public static class</c> that carries the definition's <see cref="CobolUnitAttribute"/>
 /// (kind <see cref="RepositoryUnitKind.ParameterizedClass"/> or <see cref="RepositoryUnitKind.ParameterizedInterface"/>) beside its
 /// <see cref="CobolDefinitionAttribute"/>, which every skeleton carries; the definition itself emits nothing else (OoExpansion). The
 /// importer replaces each formal by its actual (ISO §2023:12.3.8.4 GR5 / GR8).
@@ -417,15 +417,15 @@ public sealed class CobolSkeletonAttribute : Attribute
 }
 
 /// <summary>
-/// A definition the module CARRIES so that another compilation can bind it again (DESIGN-external-repository §6.2, §10.5; docs/OO_DESIGN.md,
-/// "A copy of an imported class"): a skeleton's, on its <c>public static class</c> beside its <see cref="CobolSkeletonAttribute"/>, and that
+/// A definition the module carries so that another compilation can bind it again:
+/// a skeleton's, on its <c>public static class</c> beside its <see cref="CobolSkeletonAttribute"/>, and that
 /// of a published class that is not FINAL, on the class's type, when its module is compiled with <c>--repository-definitions on</c>.
 /// <para>The <see cref="Source"/> is the definition's on-channel token text after text manipulation, from <c>CLASS-ID</c> or
 /// <c>INTERFACE-ID</c> to the end marker, with the spacing the tokens had; the importer lexes it again under the recorded
 /// <see cref="Edition"/>, <see cref="Permissive"/> and <see cref="CobolWordsMap"/>. The remaining named arguments are the
 /// <c>CompileState</c> (every compile-time input that changes what the source means) and the specifier resolutions: for a skeleton both are
 /// part of the expansion's <see cref="CobolUnitAttribute.ExpansionKey"/>. A structured value is flattened into parallel arrays of one
-/// length (DESIGN-external-repository §6.2 rule 3).</para>
+/// length.</para>
 /// </summary>
 /// <param name="source">The definition's source text.</param>
 [method: GeneratedCodeCallable]

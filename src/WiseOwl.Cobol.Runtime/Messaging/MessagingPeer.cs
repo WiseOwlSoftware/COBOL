@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// ⛔ A RUN UNIT'S MESSAGING PEER: THE ONE EXECUTOR OF <see cref="MessagingProtocol"/>'S ACTIONS (docs/rearchitecture/DESIGN-message-control.md §5.4, §5.5, §5.6,
+/// A RUN unit's messaging peer: the one EXECUTOR of <see cref="MessagingProtocol"/>'S actions (
 /// §9 S2b). It owns the protocol, the <see cref="SocketTransport"/> and the deadline timers of one <see cref="RunUnit"/> and runs every statement to its
 /// completion on the run unit's thread: it starts the statement, then takes transport events (decoded, in the order they happened), the answers to its own
 /// actions and then the deadlines that have passed, until the protocol completes the statement. The protocol stays single-threaded; the pumps behind the
@@ -233,7 +233,7 @@ internal sealed class MessagingPeer
 
     private void Arm(ArmDeadline deadline)
     {
-        // ⛔ THE INTERVAL IS CONTINUE'S: the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.IntervalMilliseconds, the one rule for
+        // The interval IS CONTINUE'S: the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.IntervalMilliseconds, the one rule for
         // "the maximum meaningful value" the implementor specifies (§2023:14.9.9.4 GR1; one day, CobolTiming.MaxSeconds), so a wait is never longer than that - far
         // inside one timer's range (uint.MaxValue - 1 milliseconds), and one timer is the whole wait. A host that builds a MessageWait itself is held to the same rule.
         TimeSpan due = TimeSpan.FromMilliseconds(Math.Clamp(deadline.Milliseconds, 0, CobolTiming.MaxSeconds * 1000));

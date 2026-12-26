@@ -4,20 +4,20 @@
 namespace WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
-/// ⛔ THE FINISHED SYMBOL TABLE (docs/rearchitecture/DESIGN-listing.md sections 4.1 and 6.7.1): every name the compilation
+/// The finished symbol table: every name the compilation
 /// declared, in declaration order, each with the attributes the binder decided for it. The binder makes it once, when the bind
 /// is finished (<c>SymbolTable.Finish</c>), and hands it to the listing's collector; the listing's symbol-table views (the data
 /// map, the file map, the program map's attributes, the text margin) read only it.
 /// <para>It is plain values in a layer of its own (<c>compiler.symbols</c> in the allowed edges of DESIGN-architecture-review §8.1): it
-/// names no binder, emitter or Roslyn type, so the listing that reads it cannot reach the binder. Positions are RESULTANT (the
+/// names no binder, emitter or Roslyn type, so the listing that reads it cannot reach the binder. Positions are resultant (the
 /// frame of the listed pass's line map), placed on listing lines by the listing's one index.</para>
 /// </summary>
 /// <param name="Entries">Every entry, in declaration order; an entry's <see cref="SymbolEntry.Id"/> is its 1-based index here.</param>
 internal sealed record SymbolTableSnapshot(IReadOnlyList<SymbolEntry> Entries);
 
 /// <summary>The class of name an entry is (ISO §2023:8.3.2.2 lists the user-defined words by class). Every class is entered where the
-/// binder declares the name (<c>EntryStore</c>; DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids") and is an entry
-/// of the finished table, a data-name, FILLER entry or condition-name of a data description entry included (step 6b's remainder slice 5).</summary>
+/// binder declares the name (<c>EntryStore</c>) and is an entry
+/// of the finished table, a data-name, FILLER entry or condition-name of a data description entry included.</summary>
 internal enum NameClass
 {
     /// <summary>A program-name or a user-function-name.</summary>
@@ -76,8 +76,8 @@ internal enum NameClass
     ProgramPrototype,
     /// <summary>A program no source element of the compilation group defines, named by the literal of a CALL or CANCEL (§2023:14.9.4.3 SR2,
     /// §2023:14.9.5.3 SR2; §1985:X.5.2.3 SR1, §1985:X.5.3.3 SR1): a program compiled elsewhere, entered once per name where the first literal
-    /// that names it is bound. It is declared nowhere, so its entry stands at no position (DESIGN-listing.md section 6.7.1, "The
-    /// program-name literal").</summary>
+    /// that names it is bound. It is declared nowhere, so its entry stands at no position.
+    /// </summary>
     ExternalProgram,
     /// <summary>A function-prototype-name (ISO §2023:8.4.6.6): a REPOSITORY user-defined-function specifier's name, or the
     /// user-function-name of the containing function definition. Its entry stands at the specifier's word; the containing function
@@ -117,7 +117,7 @@ internal readonly record struct SymbolPosition(int Line, int Column)
 /// <param name="Name">The name as written, or <c>FILLER</c> for an entry with no data-name.</param>
 /// <param name="DeclaredAt">Where the name is declared: its <see cref="SymbolUse.Defined"/> occurrence.</param>
 /// <param name="Attributes">What the binder decided for it: one record per class.</param>
-/// <param name="Occurrences">Every reference the program WROTE to it (DESIGN-listing.md section 6.7.1), in the order the binder
+/// <param name="Occurrences">Every reference the program wrote to it, in the order the binder
 /// identified them: recorded by the table's identification funnels, classified by the statement funnel; empty unless the listing
 /// asked for the cross-reference (<c>EditionContext.RecordsReferences</c>).</param>
 /// <param name="Fold">The name's Annex C fold (the standard's equality of two spellings, <c>CobolNames.UpperFold</c>): the key the
@@ -125,7 +125,7 @@ internal readonly record struct SymbolPosition(int Line, int Column)
 internal sealed record SymbolEntry(int Id, NameClass Class, string Name, SymbolPosition DeclaredAt, SymbolAttributes Attributes,
     IReadOnlyList<SymbolOccurrence> Occurrences, string Fold);
 
-/// <summary>How an occurrence uses its name (DESIGN-listing.md section 6.7): the store kind of the position it is written at.</summary>
+/// <summary>How an occurrence uses its name: the store kind of the position it is written at.</summary>
 internal enum SymbolUse
 {
     /// <summary>The declaration (an entry's own position; no occurrence carries it).</summary>
@@ -139,7 +139,7 @@ internal enum SymbolUse
     Modified,
 }
 
-/// <summary>One reference the program wrote to a declared name (DESIGN-listing.md section 6.7.1).</summary>
+/// <summary>One reference the program wrote to a declared name.</summary>
 /// <param name="At">The resultant position of the reference's first token.</param>
 /// <param name="Length">The characters of the reference as written, qualifiers, subscripts and reference modification included.</param>
 /// <param name="Use">How the reference uses the name.</param>
@@ -154,14 +154,14 @@ internal closed record SymbolAttributes;
 
 /// <summary>The attributes of an entry whose class no view of the listing reads attributes of (a procedure-name, a configuration-section
 /// name, a prototype-name, a DEBUG-ITEM register, a VARYING counter, an object-class-name, interface-name or parameter-name): the entry is
-/// its class, name and position, which the cross-reference (listing step 7b) joins its occurrences to.</summary>
+/// its class, name and position, which the cross-reference joins its occurrences to.</summary>
 internal sealed record NameAttributes : SymbolAttributes
 {
     /// <summary>The one value.</summary>
     public static NameAttributes None { get; } = new();
 }
 
-/// <summary>A program's or function's attributes (DESIGN-listing.md section 6.5).</summary>
+/// <summary>A program's or function's attributes.</summary>
 /// <param name="Function">A user-defined function rather than a program.</param>
 /// <param name="Common">The COMMON clause.</param>
 /// <param name="Initial">The INITIAL clause.</param>
@@ -175,7 +175,7 @@ internal sealed record ProgramAttributes(bool Function, bool Common, bool Initia
 /// <summary>The section of the data division a data item is described in.</summary>
 internal enum DataSection { File, WorkingStorage, LocalStorage, Linkage, Communication, Report, Other }
 
-/// <summary>A data item's attributes (DESIGN-listing.md section 6.6).</summary>
+/// <summary>A data item's attributes.</summary>
 /// <param name="Level">The level-number as the entry writes it (66 for a RENAMES entry).</param>
 /// <param name="Parent">The entry of the group the item is subordinate to, or null for a level 1, 66 or 77 item.</param>
 /// <param name="Section">The section that describes it.</param>
@@ -246,7 +246,7 @@ internal sealed record IndexAttributes(int Table, string? NativeField, string? N
 /// <param name="Global">The GLOBAL phrase.</param>
 internal sealed record ConstantAttributes(string? Value, bool Global) : SymbolAttributes;
 
-/// <summary>A file-name's attributes (the file map, DESIGN-listing.md section 6.6).</summary>
+/// <summary>A file-name's attributes (the file map).</summary>
 /// <param name="SortMerge">A sort-merge file (an SD entry).</param>
 /// <param name="Organization">Its organization, as the ORGANIZATION clause spells it.</param>
 /// <param name="Access">Its access mode, as the ACCESS MODE clause spells it.</param>

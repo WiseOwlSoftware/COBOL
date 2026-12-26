@@ -7,12 +7,12 @@ using WiseOwl.Cobol.Runtime.IO;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE ONE RENDERER OF THE §2023:14.9.49.4 GR3 PER-TIER MATCH TEST over the raised exception-name <c>__ec</c> and its file
+/// The one renderer of the §2023:14.9.49.4 GR3 PER-TIER match test over the raised exception-name <c>__ec</c> and its file
 /// key <c>__f</c> (null for a condition with no file). Two selectors use it: the USE Format-3 selector <c>__EcDispatch</c>
 /// (<see cref="DeclarativeDispatchEmitter.EmitUseMachinery"/>) and the Format-3 PERFORM's WHEN matcher (<c>ControlFlowEmitter</c>), because
 /// §2023:14.9.28.4 GR17 makes the WHEN match the USE rule: "The rules for determining a match are specified in General rules 3a
 /// to 3g of the USE statement". Neither writes the tier tests itself: a second copy "mirroring" the first by a comment would
-/// disagree on a name the catalog does not resolve. The TIER is the bound operand's
+/// disagree on a name the catalog does not resolve. The tier is the bound operand's
 /// (<see cref="BoundExceptionSelector.Tier"/>, decided at bind from the catalog level); this type renders it. The Format-1
 /// file-name and open-mode tiers of a USE declarative are the I-O hook's switch (<see cref="UseTierEmitter"/>), which runs
 /// only for an I-O condition and so needs no exception-name test; its open-mode switch selects on
@@ -36,7 +36,7 @@ internal static class ExceptionSelectionEmitter
             () => b.Constant(new PrimitiveType(Primitive.Boolean), true));
     }
 
-    /// <summary>The ONE tier rule both forms render: which of the GR3 tests a tier conjoins, in which order. A switch over the
+    /// <summary>The one tier rule both forms render: which of the GR3 tests a tier conjoins, in which order. A switch over the
     /// <see cref="ExceptionSelectionTier"/> enum, a partial function on purpose: GR3 b)'s <see cref="ExceptionSelectionTier.OpenMode"/> has no
     /// exception-name test (it is <see cref="OpenModeTest"/>, an I-O hook switch), and an enum's unnamed values no switch can exclude.</summary>
     internal static T Select<T>(BoundExceptionSelector s, Func<T, T, T> and, Func<T> isIoName, Func<T> ofFile, Func<T> isName, Func<T> underLevel2, Func<T> always) => s.Tier switch
@@ -54,8 +54,8 @@ internal static class ExceptionSelectionEmitter
     public static int DeclaredModes(IEnumerable<FileOpenMode> modes) => modes.Aggregate(0, (mask, mode) => mask | 1 << (int)mode);
 
     /// <summary>The test of a WHEN phrase's GR3 b) open-mode tier for <paramref name="mode"/>, among the PERFORM's open-mode phrases
-    /// <paramref name="declaredModes"/>: an EC-I-O condition of a file whose selected mode is that mode. The ONE open mode the tier selects on for the file key is the mode the file
-    /// IS open in when one is declared for it, else the mode the executing OPEN or CLOSE is scoped to (<c>CobolFile.UseModeOf</c>, <c>OpenModeMachine.UseModeView</c>). A file is in a
+    /// <paramref name="declaredModes"/>: an EC-I-O condition of a file whose selected mode is that mode. The one open mode the tier selects on for the file key is the mode the file
+    /// is open in when one is declared for it, else the mode the executing OPEN or CLOSE is scoped to (<c>CobolFile.UseModeOf</c>, <c>OpenModeMachine.UseModeView</c>). A file is in a
     /// mode's scope when it is "open in the input mode or in the process of being opened in the input mode" (§2023:14.9.49.4 GR6, b) to e) alike), so an OPEN refused '41' on a file open
     /// in another mode meets two modes; where both are declared the text names no order and the open mode's runs, as GnuCOBOL's does (docs/conformance/3/D-USE-OPEN-MODE-BOTH.md). Both
     /// selectors of the tier use this one selection, the USE Format-1 switch (<see cref="UseTierEmitter"/>) and a Format-3 PERFORM's WHEN EXCEPTION INPUT | OUTPUT | I-O | EXTEND arms,

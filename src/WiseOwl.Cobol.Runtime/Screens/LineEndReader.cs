@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
 /// A character stream in which each line end is one line feed: a carriage return, a line feed, and a carriage return with its
-/// line feed (docs/rearchitecture/DESIGN-screen-facility.md section 5.4, "The key stream"). It never reads a character it does
+/// line feed. It never reads a character it does
 /// not return: a carriage return is given as a line feed at once, and the line feed that may follow it is dropped by the next
 /// read, whoever makes it. So the Enter of an operator who drives the program through a pipe ends the ACCEPT when it is
 /// written (§2023:9.2.3, termination "by the operator pressing the enter key"), and a line read from the same reader after

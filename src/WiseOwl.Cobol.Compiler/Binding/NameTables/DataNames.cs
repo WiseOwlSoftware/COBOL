@@ -16,7 +16,7 @@ internal readonly record struct DataEntryPlace(IReadOnlyList<Core.DataDescriptio
     public Core.DataDescriptionEntryContext Entry => Run[Index];
 }
 
-/// <summary>The data-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 12): its
+/// <summary>The data-names of one source element: its
 /// own and the containers' GLOBAL ones (a multimap), each method's in its <see cref="MethodTier"/>, the screen-names of the refused
 /// SCREEN SECTION and the data description entries by name, with the tiered lookup (<see cref="TryResolve"/>, the lapsed type
 /// members added) and the §2023:8.4.6.2.1 GR3 nearest-declaring narrowing (<see cref="NearestDeclaring{T}"/>). The element's table
@@ -26,16 +26,16 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
 {
     /// <summary>
     /// Every named data item of this source element and every GLOBAL one a container offered, keyed by data-name → the items
-    /// of that name (docs/rearchitecture/DESIGN-listing.md section 6.7.1; kb/Work PB5932, the closing slice of step 6b). COBOL
-    /// permits duplicate data-names told apart only by qualification (§2023:8.4.2.2.1), so this is a MULTIMAP: a single-valued
-    /// table would silently drop all but the last (DESIGN §3.5). The element's own entries first, in declaration order, then the
+    /// of that name (the closing slice of step 6b). COBOL
+    /// permits duplicate data-names told apart only by qualification (§2023:8.4.2.2.1), so this is a multimap: a single-valued
+    /// table would silently drop all but the last. The element's own entries first, in declaration order, then the
     /// inherited items as <see cref="InheritGlobalItem"/> joins them. A METHOD's own data-names are its <see cref="MethodTier"/>'.
     /// </summary>
     private readonly Dictionary<CobolName, List<DataItem>> _dataNames = [];
 
     /// <summary>The screen-names the SCREEN SECTION declares, also at an edition whose gate refuses the section
-    /// (screen-section-2002). Two questions need them: a reference to such a name is no §2023:8.4.2.1 UNDEFINED name
-    /// (kb/Work R32), and <c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c> are told from their token-identical device
+    /// (screen-section-2002). Two questions need them: a reference to such a name is no §2023:8.4.2.1 undefined name,
+    /// and <c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c> are told from their token-identical device
     /// formats only by the operand's declaration (<see cref="DeclaresScreenName"/>).</summary>
     private readonly HashSet<CobolName> _screenNames = [];
 
@@ -55,8 +55,8 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     }
 
     /// <summary>
-    /// ⛔ THE ENTRY OF A DATA DESCRIPTION ENTRY, made where the binder declares it (docs/rearchitecture/DESIGN-listing.md section 6.7.1,
-    /// "Step 6b, the entry ids" and "Step 6b, remainder slice 5"): every entry the data division writes (FILLER included: the data map
+    /// The entry of a data description entry, made where the binder declares it:
+    /// every entry the data division writes (FILLER included: the data map
     /// lists it), every entry a TYPE or SAME AS clause copies in (§2023:13.18.57.4 GR1: as though coded in place) and every entry of a
     /// description the standard defines implicitly (a CD's record area), each at the position the record places it
     /// (<see cref="DataItem.ReferenceSite"/>'s entry). It enters an entry whether or not the name joins the data-name table (a type
@@ -69,7 +69,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         entries.Enter(NameClass.Data, item.CobolName ?? "FILLER", NameKeys.PositionOf(item.ReferenceSite.DeclaredAt), item, item.WrittenName);
     }
 
-    /// <summary>The entry of the data-name or the condition-name a reference identified, the ONE candidate of its set
+    /// <summary>The entry of the data-name or the condition-name a reference identified, the one candidate of its set
     /// (<see cref="IdentifyDataName(WrittenQualifiedName, bool)"/>, <see cref="IdentifyConditionName"/>): its declaration's
     /// (<see cref="EnterDataItem"/>, <see cref="EnterConditionName"/>; an inherited GLOBAL item is the container's own object, so it
     /// answers the container's entry). A member a TYPE clause's copy lapses to (§2023:8.4.2.2.1 SR4) stands in a type declaration,
@@ -110,11 +110,11 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <summary>Whether the SCREEN SECTION declared any name (so a caller asks nothing of an element that has none).</summary>
     internal bool HasScreenNames => _screenNames.Count != 0;
 
-    /// <summary>⛔ THE ONE QUESTION "IS THIS WORD A DATA-NAME THIS SOURCE ELEMENT ITSELF DEFINES?" — the test behind every rule
+    /// <summary>The one question "IS THIS WORD A DATA-NAME THIS SOURCE ELEMENT ITSELF DEFINES?": the test behind every rule
     /// that reads "shall not be defined elsewhere in the source element" (§2023:13.18.38.3 SR30 for a CAPACITY register,
     /// §2023:13.18.64.3 SR2 for a report VARYING counter) and behind the report section's "also declared in ordinary storage"
     /// screens (§2023:8.4.2.1). A container's GLOBAL data-name is inherited into the table before the resolve passes run
-    /// (<see cref="InheritGlobalItem"/>), but it is defined in ANOTHER source element: this element's own declaration of the
+    /// (<see cref="InheritGlobalItem"/>), but it is defined in another source element: this element's own declaration of the
     /// spelling hides it (§2023:8.4.6.2.1 GR3), so it can neither duplicate nor be duplicated by it. Asking whether the table holds
     /// the spelling at all refuses a legal program.</summary>
     internal bool DeclaresOwnDataName(string name) =>
@@ -130,7 +130,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// name set's data-item row).</summary>
     internal List<DataItem>? ElementItems(CobolName key) => _dataNames.GetValueOrDefault(key);
 
-    /// <summary>Whether a data item of <paramref name="word"/> has been bound SO FAR in this element (own or inherited): a
+    /// <summary>Whether a data item of <paramref name="word"/> has been bound so far in this element (own or inherited): a
     /// diagnostic's positive hint only, never a verdict (a later sibling is not registered yet).</summary>
     internal bool HasBoundDataName(string word) => _dataNames.ContainsKey(NameKeys.Key(word));
 
@@ -144,9 +144,9 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
 
     /// <summary>Resolve a DATA-name in <paramref name="scope"/>: the method overlay first (§2023:8.4.6.2.1 rule 3a),
     /// else the unit's global multimap. False when the name is unknown in both. (← <c>LookupData</c> /
-    /// <c>LookupDataInScopeOf</c> — the anchor-root-vs-active-method decision is now the caller's explicit
-    /// <see cref="Scope"/>.) A method that declares the spelling in ANOTHER name class (a condition-name, an
-    /// index-name, a CAPACITY register, a constant-name — <see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>) makes the object's data-name of it
+    /// <c>LookupDataInScopeOf</c>, the anchor-root-vs-active-method decision is now the caller's explicit
+    /// <see cref="Scope"/>.) A method that declares the spelling in another name class (a condition-name, an
+    /// index-name, a CAPACITY register, a constant-name, <see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>) makes the object's data-name of it
     /// inaccessible (§2023:11.7.4 GR5 "the use of that word in this method refers to the declaration in this method"), so
     /// the lookup is false rather than the object's item.</summary>
     internal bool TryResolve(CobolName key, Scope scope, out List<DataItem> items)
@@ -183,18 +183,18 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         return false;
     }
 
-    /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3 — THE NEAREST-DECLARING-ELEMENT RULE for data-names and condition-names
+    /// <summary>ISO §2023:8.4.6.2.1 GR3: the NEAREST-DECLARING-ELEMENT rule for data-names and condition-names
     /// It is the data-name twin of the index-name table's depth tiers (<see cref="IndexNameTable.Candidates"/>). A
     /// contained program's name set holds its own names AND every container's global names (rule 1), so after the
-    /// reference's qualifiers have been applied over that WHOLE set (rule 1: "the normal rules for qualification …
+    /// reference's qualifiers have been applied over that whole set (rule 1: "the normal rules for qualification …
     /// are applied until one or more items is identified"), a plural survivor set is narrowed to the survivors
-    /// declared in the NEAREST source element: "a) If the name is declared in source element B, the item in source
+    /// declared in the nearest source element: "a) If the name is declared in source element B, the item in source
     /// element B is the referenced item. b) Otherwise … 1. The item in source element A if the name is declared in
     /// source element A. 2. The item in the containing source element …". Two survivors in that one element are still
-    /// ambiguous — the count stays the caller's verdict. <paramref name="declarationOf"/> maps a candidate to the data
+    /// ambiguous: the count stays the caller's verdict. <paramref name="declarationOf"/> maps a candidate to the data
     /// item that places it (a condition-name is placed by its conditional variable). Returns
-    /// <paramref name="candidates"/> itself when there is nothing to narrow — one survivor, or a unit that inherits
-    /// no global data — so the common reference allocates nothing.</summary>
+    /// <paramref name="candidates"/> itself when there is nothing to narrow (one survivor, or a unit that inherits
+    /// no global data) so the common reference allocates nothing.</summary>
     internal List<T> NearestDeclaring<T>(List<T> candidates, Func<T, DataItem> declarationOf)
     {
         if (candidates.Count < 2 || !forest.InheritsGlobalData) return candidates;
@@ -216,8 +216,8 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <summary>Every data description entry of this unit that declares a data-name (levels 01-49, 66 and 77; never a constant
     /// entry, a condition-name or FILLER), keyed by that name, and by the data-name-3 its CAPACITY IN phrase defines (§2023:13.18.38.3 SR30), each list in the order the entries were declared, BEFORE any of
     /// them binds: how a constant entry that measures an item described after it finds the entry to bind first (the entry order of
-    /// <c>DataBinder.EntryOrder.cs</c>). A table keyed by a COBOL name, so the symbol table's
-    /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1); its values are places in the source, never a symbol.</summary>
+    /// <c>DataBinder.EntryOrder.cs</c>). A table keyed by a COBOL name, so the symbol table's;
+    /// its values are places in the source, never a symbol.</summary>
     private readonly Dictionary<CobolName, List<DataEntryPlace>> _dataEntries = [];
 
     /// <summary>Declare the entry at <paramref name="place"/>, which writes the data-name <paramref name="name"/>, before the data

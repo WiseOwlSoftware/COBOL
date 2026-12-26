@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE PARSE-TREE REDUCTIONS OF AN OPERAND TO WHAT IT CONSISTS OF: the activation argument of §2023:14.9.4.4 GR8 /
+/// <summary>The parse-tree reductions of an operand to what it consists of: the activation argument of §2023:14.9.4.4 GR8 /
 /// §2023:14.9.23.4 GR4 (<see cref="Reduce(CobolParserCore.ExpressionArgumentContext?)"/>) and the bare
 /// operand a condition re-binds (<see cref="UnwrapBareBool"/>). They read parse contexts, resolve nothing and report
 /// nothing, so they live beside <see cref="SoleOperand"/> in the layer the parse trees are defined in, not in the
@@ -29,7 +29,7 @@ public static class ActivationArguments
         Core.LiteralContext? Literal, Core.NonNumericLiteralContext? NonNumericLiteral, string? SoleNumericLiteral,
         Core.DataReferenceContext? Reference, Core.BooleanExpressionContext? Bool, Core.ArithmeticExpressionContext? Arith);
 
-    /// <summary>⛔ THE ONE PARSE-TREE REDUCTION OF AN ACTIVATION ARGUMENT, ISO §2023:14.9.4.4 GR8 (CALL) and §2023:14.9.23.4 GR4
+    /// <summary>The one parse-tree reduction of an activation argument, ISO §2023:14.9.4.4 GR8 (CALL) and §2023:14.9.23.4 GR4
     /// (INVOKE), the same sentence: "An argument that consists merely of a single identifier or literal is regarded as
     /// an identifier or literal rather than an arithmetic or boolean expression". Every CALL spelling (BY CONTENT, BY
     /// VALUE, keyword-less) and every INVOKE argument asks it.
@@ -37,13 +37,13 @@ public static class ActivationArguments
     /// <c>dataReference</c> and every numeric literal, so a sole one of either is recovered from it.</para>
     /// <para>It is written once: a second copy in <c>CallBinder.Gr8Classify</c> or an inline block in
     /// <c>InvocationArgumentBinder.Bind</c> would let CALL and INVOKE disagree on whether a sole numeric literal folds. Pure: it reads
-    /// parse contexts, resolves nothing and reports nothing. It has NO bound-tree twin, and must not regain one:
+    /// parse contexts, resolves nothing and reports nothing. It has no bound-tree twin, and must not regain one:
     /// the expression binder drops grouping parentheses, so a literal "recovered" from a bound expression would take
     /// <c>(3)</c> for the literal 3. Each lane binds the <see cref="ArgumentOperand.SoleNumericLiteral"/> this answers as the
     /// literal operand (<c>-1.5E-3</c>, which the expression binder takes as a negation, included).</para>
-    /// <para>⛔ THE REDUCTION NEVER CROSSES A GROUPING PARENTHESIS. A condition may unwrap one (§2023:8.8.4.2.1: parentheses
+    /// <para>the reduction never crosses a grouping parenthesis. A condition may unwrap one (§2023:8.8.4.2.1: parentheses
     /// around a simple condition change nothing, which is <see cref="UnwrapBareBool"/>'s job); an argument may not, because
-    /// GR8's test is what the argument CONSISTS of. <c>(3)</c> and <c>(N)</c> are arithmetic expressions: unwrapped,
+    /// GR8's test is what the argument consists of. <c>(3)</c> and <c>(N)</c> are arithmetic expressions: unwrapped,
     /// <c>(3)</c> would be the literal 3 into a plain-group formal and <c>(N)</c> would cross BY REFERENCE, so the callee's
     /// store reached N. <c>(B"1")</c> is "a boolean expression enclosed in parentheses" (§2023:8.8.2), never literal-2.</para></summary>
     public static ArgumentOperand Reduce(Core.LiteralContext? literal, Core.DataReferenceContext? reference,
@@ -53,8 +53,8 @@ public static class ActivationArguments
         return new(literal, literal?.nonNumericLiteral(), soleNumeric, reference ?? SoleOperand.DataRef(arith), boolExpr, arith);
     }
 
-    /// <summary>The reduction of the ONE <c>expressionArgument</c> operand brace — CALL's keyword-less and BY
-    /// CONTENT operand, the INVOKE statement's, and the inline method invocation's argument — read off the rule that writes
+    /// <summary>The reduction of the one <c>expressionArgument</c> operand brace (CALL's keyword-less and BY
+    /// CONTENT operand, the INVOKE statement's, and the inline method invocation's argument) read off the rule that writes
     /// it once. Null (an argument written with another phrase) reduces to no operand. Its address-identifier arm is not an
     /// operand shape: the caller reads it first.</summary>
     public static ArgumentOperand Reduce(Core.ExpressionArgumentContext? argument) =>
@@ -73,7 +73,7 @@ public static class ActivationArguments
             _ => null,   // a B-NOT factor carries a B-op
         };
 
-    /// <summary>The ONE <c>booleanFactor</c> of a boolean expression with no binary or shift operator, else null.</summary>
+    /// <summary>The one <c>booleanFactor</c> of a boolean expression with no binary or shift operator, else null.</summary>
     private static Core.BooleanFactorContext? SoleFactor(Core.BooleanExpressionContext ctx)
     {
         var xor = ctx.booleanXorTerm();
@@ -81,7 +81,7 @@ public static class ActivationArguments
         var and = xor[0].booleanAndTerm();
         if (and.Length != 1) return null;
         var shift = and[0].booleanShiftTerm();
-        // A bare operand has a single shift term with NO shift suffix (a shift op means it is a real expression).
+        // A bare operand has a single shift term with no shift suffix (a shift op means it is a real expression).
         if (shift.Length != 1 || shift[0].booleanShiftSuffix().Length != 0) return null;
         return shift[0].booleanFactor();
     }

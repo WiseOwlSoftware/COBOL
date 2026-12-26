@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>One per-position predicate: its <see cref="Kind"/>, the clause it was read from, the width
 /// operand for the width kinds, and <see cref="Since"/>, the first edition whose rule states it.</summary>
-/// <param name="Since">⛔ THE EDITION THE PREDICATE'S WORDING STARTS IN. A function's argument rule can say
+/// <param name="Since">the edition the predicate's wording starts in. A function's argument rule can say
 /// less in an earlier edition than the clause it was read from: §1989:A.2.31.3 AR1 asks of ORD's argument "class alphabetic or
 /// alphanumeric", and the 1985 alphanumeric class holds the numeric edited and alphanumeric edited categories (§1985:IV.4.3.3),
 /// where the 2002 text and §2023:15.70.3 AR1 say "category". The screen asks a predicate only at an edition at or after

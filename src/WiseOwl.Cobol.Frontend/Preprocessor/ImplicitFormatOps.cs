@@ -5,30 +5,30 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE REFERENCE FORMAT'S SHARE OF ISO §2023:14.9.28.4 GR14's IMPLICIT PUSH ALL / POP ALL: "An implicit
+/// The REFERENCE FORMAT'S SHARE OF ISO §2023:14.9.28.4 GR14's IMPLICIT PUSH ALL / POP ALL: "An implicit
 /// PUSH ALL followed by TURN OFF ALL is assumed at the end of imperative-statement-1. Immediately preceding the END
 /// PERFORM phrase, there is an implicit POP ALL". ALL is every pushable directive (§2023:7.3.22.4 GR2), and the SOURCE FORMAT
-/// directive is one — so a <c>&gt;&gt;SOURCE FORMAT</c> written in a WHEN phrase's handler is undone before END-PERFORM,
+/// directive is one, so a <c>&gt;&gt;SOURCE FORMAT</c> written in a WHEN phrase's handler is undone before END-PERFORM,
 /// exactly as a <c>&gt;&gt;DEFINE</c> there is.
-/// <para>THE DIRECTIVE STATE LIVES WHERE THE DIRECTIVE IS PROCESSED, and the reference format is the one state that is
+/// <para>The directive state lives where the directive is processed, and the reference format is the one state that is
 /// settled BEFORE any parse: the §2023:6.5 logical conversion reads the physical lines in order with the format in effect as
 /// state (<see cref="LogicalLineConverter"/>), so the ops that restore it cannot be keyed to the conditional-
-/// compilation driver's state encounters (<see cref="ConditionalCompilationResult.KeyImplicitOps"/> — the driver
+/// compilation driver's state encounters (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>, the driver
 /// runs on the already-normalized text) nor to the post-COPY resultant lines the line-scoped timelines use. They are
 /// keyed to PHYSICAL lines of the text they were written in: the parse places them in the resultant-line frame, and
 /// <see cref="Place"/> maps each through the source-line map to its physical line and through the driver's record of the library
-/// texts to the inclusion it stands in, because the format is read per physical line and each text — the source text and every
-/// inclusion of a library text — is converted by its own walker with its own format state (§2023:7.3.24.3 GR5: a library text's
+/// texts to the inclusion it stands in, because the format is read per physical line and each text, the source text and every
+/// inclusion of a library text, is converted by its own walker with its own format state (§2023:7.3.24.3 GR5: a library text's
 /// format reverts when it ends).</para>
 /// <para><b>Where each op falls, in the line frame</b> (a reference format is a per-line property, so each op is a
-/// BOUNDARY between physical lines; <see cref="LogicalLineConverter"/> applies them): the PUSH takes effect after the
+/// boundary between physical lines; <see cref="LogicalLineConverter"/> applies them): the PUSH takes effect after the
 /// physical line that ends imperative-statement-1 ("at the end of"); the POP takes effect BEFORE the physical line that
-/// holds END-PERFORM ("immediately preceding the END PERFORM phrase") — so the END-PERFORM line itself is read in the
+/// holds END-PERFORM ("immediately preceding the END PERFORM phrase"), so the END-PERFORM line itself is read in the
 /// RESTORED format, because the phrase is text that follows the POP (§2023:7.3.24.3 1: a format governs "the source text …
 /// following the directive").</para>
-/// <para>Only a bracket that encloses a written format directive of its own text can change anything — it restores
-/// exactly the format it saved otherwise — so only those are kept, which is what lets an ordinary source converge on the
-/// first pass with no re-normalization (<c>Frontend.Parse</c>'s fixed point). A PUSH and a POP in DIFFERENT texts (an
+/// <para>Only a bracket that encloses a written format directive of its own text can change anything, it restores
+/// exactly the format it saved otherwise, so only those are kept, which is what lets an ordinary source converge on the
+/// first pass with no re-normalization (<c>Frontend.Parse</c>'s fixed point). A PUSH and a POP in different texts (an
 /// END-PERFORM written in a copybook) are each kept by the text it stands in when any text writes a format directive: what the
 /// one saves reaches the other through the stack the texts share (<see cref="SavedFormatFlow"/>).</para>
 /// </summary>
@@ -38,7 +38,7 @@ public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
 
     private ImplicitFormatOps(IReadOnlyDictionary<int, IReadOnlyList<DirectiveStackOp>> byInclusion) => _byInclusion = byInclusion;
 
-    /// <summary>No implicit op — the program every ordinary source converges on.</summary>
+    /// <summary>No implicit op: the program every ordinary source converges on.</summary>
     public static readonly ImplicitFormatOps None = new(new Dictionary<int, IReadOnlyList<DirectiveStackOp>>());
 
     /// <summary>The ops that stand in inclusion <paramref name="inclusion"/> of the run (<see cref="CommentEntryPin.Inclusion"/>), in
@@ -46,8 +46,8 @@ public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
     public IReadOnlyList<DirectiveStackOp> In(int inclusion) => _byInclusion.TryGetValue(inclusion, out var ops) ? ops : [];
 
     /// <summary>
-    /// Place <paramref name="ops"/> — the parse's PUSH/POP ops in token order and the RESULTANT-line frame
-    /// (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>) — on the texts they stand in, keeping the brackets of one
+    /// Place <paramref name="ops"/>, the parse's PUSH/POP ops in token order and the RESULTANT-line frame
+    /// (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>), on the texts they stand in, keeping the brackets of one
     /// text that enclose a format directive of it (<see cref="ReferenceFormatMap.DirectiveLines"/>) and, when any text writes a
     /// format directive, those that cross from one text into another.
     /// </summary>
@@ -86,7 +86,7 @@ public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
             : new(byInclusion.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<DirectiveStackOp>)kv.Value));
     }
 
-    /// <summary>Equal programs mean equal normalizer behavior — <c>Frontend.Parse</c>'s fixed-point test.</summary>
+    /// <summary>Equal programs mean equal normalizer behavior: <c>Frontend.Parse</c>'s fixed-point test.</summary>
     public bool Equals(ImplicitFormatOps? other) =>
         other is not null && _byInclusion.Count == other._byInclusion.Count
         && _byInclusion.All(kv => other._byInclusion.TryGetValue(kv.Key, out var theirs) && kv.Value.SequenceEqual(theirs));

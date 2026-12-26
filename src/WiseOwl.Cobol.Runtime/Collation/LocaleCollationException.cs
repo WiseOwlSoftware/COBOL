@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// ⛔ THE ONE FAILURE OF LOCALE-COLLATION RESOLUTION: the collation DATA a locale resolves through
-/// cannot be used — a site CLDR file (<c>WISEOWL_COBOL_CLDR_DIR</c>) or <c>.tailor</c> file (<c>WISEOWL_COBOL_COLLATION_DIR</c>) that
+/// The one failure of LOCALE-COLLATION resolution: the collation DATA a locale resolves through
+/// cannot be used, a site CLDR file (<c>WISEOWL_COBOL_CLDR_DIR</c>) or <c>.tailor</c> file (<c>WISEOWL_COBOL_COLLATION_DIR</c>) that
 /// is malformed, unreadable, written for another UCA version, or that asks for more than the builder can number.
-/// Every data problem on the resolution path raises THIS type, at the boundary where the data is read or applied:
+/// Every data problem on the resolution path raises this type, at the boundary where the data is read or applied:
 /// <see cref="Cldr.CldrLocaleLoader"/> (parsing a CLDR file), <see cref="TailoringRules"/> (parsing a <c>.tailor</c>),
 /// <see cref="CollationTable.WithTailoring"/> (a stale <c>@version</c>) and <see cref="Cldr.CldrTailoringBuilder"/>
-/// (numbering). A problem with ONE rule of a CLDR collation is not a failure of the locale: the builder skips the rule
+/// (numbering). A problem with one rule of a CLDR collation is not a failure of the locale: the builder skips the rule
 /// and lists it in <see cref="Locale.ResolvedLocaleCollation.Unsupported"/>.
 /// <para>The consumers each turn it into their defined outcome, never a crash: <see cref="Locale.LocaleCollationResolver.ResolveLocale"/>
 /// records it as <see cref="Locale.ResolvedLocaleCollation.Failure"/> over the root order (the nearest available order);

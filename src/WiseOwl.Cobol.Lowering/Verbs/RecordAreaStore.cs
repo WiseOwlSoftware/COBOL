@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE INPUT-OUTPUT STORE PRIMITIVES AS EMIT-TREE NODES (kb/Work PB6999; DESIGN-emit-tree.md sections 4 and 9): the store of a record image into a record area
+/// The input-output store primitives as EMIT-TREE nodes: the store of a record image into a record area
 /// (<see cref="SequentialIoEmitter.ImageInto"/>) and of a file's I-O status into its FILE STATUS item (<see cref="SequentialIoEmitter.EmitStoreFileStatus"/>), built from
 /// <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime member, with no text of its own. Each primitive returns the statement these build, and
 /// writes the text it always wrote, as one recorded run, only for a place this class refuses: a REDEFINES view's window, a level-66 alias, a group with no image (the loud
@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal static class RecordAreaStore
 {
     /// <summary>The statement that stores the record image <paramref name="image"/> into the record area <paramref name="record"/>, or false when a place has no tree.
-    /// A group record takes the WHOLE image, fitted to the record's BYTE extent (§2023:14.9.30.4 GR14, GR15 measure a record in bytes), through
+    /// A group record takes the whole image, fitted to the record's BYTE extent (§2023:14.9.30.4 GR14, GR15 measure a record in bytes), through
     /// <see cref="PlaceTree.WriteRecordAreaImage"/>. An elementary record decodes its storage bytes (§2023:14.9.30.4 GR13c; §2023:14.9.34.4 GR3) through
     /// <see cref="ReceivingStore.StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/>: a national record is not fitted first, because the decode fills a position the image
     /// is too short to hold with the national space (§2023:14.9.30.4 GR15); every other one is fitted to its bytes. <paramref name="storesIntoOwnItem"/> is

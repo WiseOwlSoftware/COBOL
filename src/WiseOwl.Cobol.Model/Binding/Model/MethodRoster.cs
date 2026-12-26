@@ -4,14 +4,14 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE ONE PLACE A METHOD NAME IS LOOKED UP ON A RECEIVER'S ROSTER. A receiver of a known
-/// description selects ONE roster (§2023:14.9.23.3 SR4): a class's FACTORY interface or its INSTANCE interface, both searched
+/// <summary>The one place a method name is looked up on a receiver's roster. A receiver of a known
+/// description selects one roster (§2023:14.9.23.3 SR4): a class's FACTORY interface or its instance interface, both searched
 /// over the inheritance chain (§2023:9.3.6), or an interface's prototype closure (SR4 e)). The roster is keyed by the
-/// EXTERNALIZED name (§2023:14.9.23.4 GR2a → §2023:8.3.2.2; §2023:11.7.4 GR1b: "literal-1, if specified, is the name of
-/// method that is externalized"), on every arm alike — the interface arm once compared method-name-1, so
+/// externalized name (§2023:14.9.23.4 GR2a → §2023:8.3.2.2; §2023:11.7.4 GR1b: "literal-1, if specified, is the name of
+/// method that is externalized"), on every arm alike, the interface arm once compared method-name-1, so
 /// <c>INVOKE I "Y"</c> of a prototype <c>METHOD-ID. X AS "Y"</c> was refused while the class arm found it.
-/// <para>Every reader that selects a method by name — an invocation through a typed receiver, SELF or SUPER, a property's
-/// accessor, the diagnostic-free probe of the statement funnel and the conformance walks — asks <see cref="Find"/>, never a
+/// <para>Every reader that selects a method by name (an invocation through a typed receiver, SELF or SUPER, a property's
+/// accessor, the diagnostic-free probe of the statement funnel and the conformance walks) asks <see cref="Find"/>, never a
 /// <c>factory ? FindFactoryMethod : FindMethod</c> of its own.</para></summary>
 public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymbol? Interface, IReadOnlyList<OoMethodSymbol>? Prototypes, bool Factory)
 {
@@ -30,12 +30,12 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
             : Factory ? cls.FindFactoryMethod(key) : cls.FindMethod(key);
 
     /// <summary>The method the roster's class declares itself under <paramref name="key"/>, its superclasses not searched (an interface's
-    /// closure has no such split: <see cref="Find"/>), or null — the class's own entry a conformance walk compares with what it inherits.</summary>
+    /// closure has no such split: <see cref="Find"/>), or null, the class's own entry a conformance walk compares with what it inherits.</summary>
     public OoMethodSymbol? FindOwn(ExternalizedMethodName key) =>
         Class is { } cls ? cls.OwnMethod(key, Factory) : Find(key);
 
     /// <summary>The method the roster's class inherits under <paramref name="key"/>: its superclasses searched in <see cref="OoClassSymbol.Lineage"/>
-    /// order without the class's own (§2023:9.3.6), or null — what an OVERRIDE overrides (§2023:11.7.3 SR3) and where an unqualified SUPER
+    /// order without the class's own (§2023:9.3.6), or null, what an OVERRIDE overrides (§2023:11.7.3 SR3) and where an unqualified SUPER
     /// search starts (§2023:8.4.3.8.4 GR3).</summary>
     public OoMethodSymbol? FindInherited(ExternalizedMethodName key)
     {
@@ -56,7 +56,7 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
         return null;
     }
 
-    /// <summary>⛔ THE METHODS AN INVOCATION OF <paramref name="key"/> CAN BIND, in the order resolution inspects them (<see cref="Resolve"/>):
+    /// <summary>The methods an invocation of <paramref name="key"/> can bind, in the order resolution inspects them (<see cref="Resolve"/>):
     /// each class of the lineage's own method of the name, but none whose resolution signature
     /// (<see cref="OoMethodSymbol.ResolutionSignature"/>) an earlier one has, because that one matches whatever the later one matches,
     /// and as exactly. At COBOL-2002 every method of the name has one signature, so the first is the only one (§2002:9.3.5). A
@@ -88,7 +88,7 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
         return candidates;
     }
 
-    /// <summary>⛔ METHOD RESOLUTION, THE ONE STATEMENT OF ITS STEPS (§2023:9.3.6, §2014:9.3.6; docs/OO_DESIGN.md, "Method resolution").
+    /// <summary>Method resolution, the one statement of its steps (§2023:9.3.6, §2014:9.3.6).
     /// <paramref name="candidates"/> are the methods of the name in the order the classes are inspected (<see cref="Candidates"/>: the
     /// class of the object, then each inherited class in the order of the INHERITS phrase, each before its own superclasses),
     /// and <paramref name="ask"/> how the invocation meets one of them.
@@ -101,7 +101,7 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
     /// <item>Step 6: otherwise null, EC-OO-METHOD when the statement runs.</item>
     /// </list>
     /// "A method invocation is considered to match exactly if all parameters match exactly": the returning item has to match, and its
-    /// exactness only ranks two methods of ONE class, which no class has (parametric polymorphism is not provided, COBOL0822). "All
+    /// exactness only ranks two methods of one class, which no class has (parametric polymorphism is not provided, COBOL0822). "All
     /// parameters passed by reference are exact matches", so for an invocation that passes every argument by reference the first
     /// method that matches is the answer: that is the search the universal dispatch makes at run time
     /// (<c>OoEmitter.CobolInvokeMembers</c>), in this same order.</summary>
@@ -110,7 +110,7 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
         ?? candidates.FirstOrDefault(m => ask(m) is MethodMatch.Truncating);
 }
 
-/// <summary>⛔ ONE CLR MEMBER OF A CLASS: the method-name, the half (§2023:11.4) and the digest of what the parameters and the returning item are
+/// <summary>One CLR member OF A CLASS: the method-name, the half (§2023:11.4) and the digest of what the parameters and the returning item are
 /// (<c>MethodSignatureKey</c>), which the member's C# name states. Methods that conform to each other have one, and a class has as many
 /// members of a name as it inherits methods that do not (§2023:11.3.3 has no rule against them; §2002:11.2.2 SR7 has).</summary>
 public readonly record struct MethodSlotKey(ExternalizedMethodName Name, bool Factory, string Digest);

@@ -5,12 +5,12 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>One attempt at an input-output operation under the RETRY discipline (ISO §2023:14.7.9.3): the I-O status the
-/// attempt produced and, when that status is a conflict, whether the holder of the locked resource is OUTSIDE the
+/// attempt produced and, when that status is a conflict, whether the holder of the locked resource is outside the
 /// executing run unit.
-/// <para>⛔ THE HOLDER DECIDES WHETHER WAITING CAN HELP. §2023:14.7.9.3 GR3 — <i>"If the FOREVER phrase is
+/// <para>The holder decides whether waiting can help. §2023:14.7.9.3 GR3 (<i>"If the FOREVER phrase is
 /// specified, the mass storage control system shall attempt to gain access to a locked resource until the
-/// input-output operation has been completed"</i> — is kept by polling only when something can release the
-/// resource while this statement waits. A file connector of the EXECUTING run unit cannot: the run unit is
+/// input-output operation has been completed"</i>) is kept by polling only when something can release the
+/// resource while this statement waits. A file connector of the executing run unit cannot: the run unit is
 /// executing this statement, so its other connectors cannot close a file or release a record lock until the
 /// statement ends. Another run unit, or another process of any language holding the host file, can. The
 /// in-run-unit case is the deadlock <see cref="RetryDiscipline.RetryLoop"/> detects (Annex A.1 item 109); the other is

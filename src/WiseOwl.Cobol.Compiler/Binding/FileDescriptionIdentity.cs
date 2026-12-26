@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE AGREEMENT RULES OF AN EXTERNAL FILE CONNECTOR'S FILE DESCRIPTION ENTRIES, one ROW per clause and edition's rule, read by the one loop
+/// The agreement rules of an external file connector's file description entries, one row per clause and edition's rule, read by the one loop
 /// that compares the entries of the run unit (<see cref="ExternalFileConnectorRules"/>), beside <see cref="FileEntryIdentity"/>, which is the same table for
 /// the file control entry. Each 1985 file description clause that a connector shares says that the clauses of the entries associated with it agree, and what
 /// "agree" means is the clause's own: LABEL RECORDS "must have the same specification" (§1985:VII.3.6.3 GR4; the relative file description imports it,
@@ -14,12 +14,12 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// LINAGE "the same corresponding values for integer-1, integer-2, integer-3, and integer-4" (§1985:VII.3.7.4 GR11b), RECORD "the same values for integer-1 or integer-2 and
 /// integer-3" (§1985:VII.3.8.4 GR2), VALUE OF "consistent", the implementor specifying "the consistency
 /// rules" (§1985:VII.3.9.4 GR2).
-/// <para>Most rules speak of the CLAUSES the entries write ("all LABEL RECORDS clauses in the run unit which are associated with this file connector"), so an
-/// entry that writes none has nothing to disagree with and is skipped (the RECORD-LENGTH row is the one exception: an entry that writes no RECORD clause is compared, with the others that write none, by the
-/// sizes of its record descriptions, the clause's own second sentence). Two rules speak of EVERY entry instead, and a row says so by its <see cref="Rule.AbsentCite"/>:
+/// <para>Most rules speak of the clauses the entries write ("all LABEL RECORDS clauses in the run unit which are associated with this file connector"), so an
+/// entry that writes none has nothing to disagree with and is skipped (the record-length row is the one exception: an entry that writes no RECORD clause is compared, with the others that write none, by the
+/// sizes of its record descriptions, the clause's own second sentence). Two rules speak of every entry instead, and a row says so by its <see cref="Rule.AbsentCite"/>:
 /// LINAGE, whose entries "must have: a. A LINAGE clause, if any file description entry has a LINAGE clause" (§1985:VII.3.7.4 GR11), and REPORT,
 /// "every file description entry in the run unit which is associated with that file connector must describe it as a report file" (§1985:XIII.3.3.4 GR3).</para>
-/// <para>⛔ FROM COBOL-2002 THE RULES ARE THE FILE DESCRIPTION ENTRY'S OWN (<see cref="LaterRules"/>): §2002:13.3.4.3 GR2, §2014:13.4.4.3 GR2 and §2023:13.4.5.4 GR2, "If the
+/// <para>FROM COBOL-2002 the rules are the file description entry's own (<see cref="LaterRules"/>): §2002:13.3.4.3 GR2, §2014:13.4.4.3 GR2 and §2023:13.4.5.4 GR2, "If the
 /// EXTERNAL clause is specified, all file description entries in the run unit that reference the same file connector as file-name shall obey the following
 /// rules". Items a), b), c) and e) (BLOCK CONTAINS, CODE-SET, LINAGE, REPORT) bind an entry that writes no clause when another writes one: "If any of the file
 /// description entries has a BLOCK CONTAINS clause, all shall have a BLOCK CONTAINS clause". Item d) is of the record sizes, however each entry states them:
@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>A LINAGE data-name operand is the external data item it names (GR11c: "The same corresponding external data items referenced by data-name-1, data-name-2,
 /// data-name-3, and data-name-4"), by the one identity the run time compares (<see cref="ExternalDataItemIdentity"/>); it is decided at compile time, so two
 /// programs of one source that page one external file by two different external counters are refused, not compiled clean.</para>
-/// <para>The implementor's consistency rule for VALUE OF (the clause's implementor-names name label fields this implementation never reads, docs/CONFORMANCE.md
+/// <para>The implementor's consistency rule for VALUE OF (the clause's implementor-names name label fields this implementation never reads, docs/conformance
 /// §3.7): two entries are consistent when every implementor-name they both write is given the same literal-1 VALUE (its class and value,
 /// never its spelling: ObsoleteFdClauseBinder.ValueOfLiteralValue); a data-name-1 holds its value at run time, so it agrees with anything at compile time.</para>
 /// </summary>
@@ -41,7 +41,7 @@ internal static class FileDescriptionIdentity
     internal const string Undecided = "~";
 
     /// <summary>One agreement rule: the clause as a diagnostic names it, the 1985 rule, and when two of its values agree.
-    /// <paramref name="AbsentCite"/> is the rule that an entry writing NO such clause breaks when another entry of the connector writes
+    /// <paramref name="AbsentCite"/> is the rule that an entry writing no such clause breaks when another entry of the connector writes
     /// one, or null when an entry that writes none has nothing to disagree with.</summary>
     internal sealed record Rule(FdClause Key, string Clause, string Cite, Func<string, string, bool> Agree, string? AbsentCite = null);
 
@@ -87,7 +87,7 @@ internal static class FileDescriptionIdentity
     };
 
     /// <summary>What <paramref name="f"/>'s entry specifies of its records' size, in the two halves §1985:VII.3.8.4 GR2 states: the integers of the RECORD clause it writes,
-    /// and — "If the RECORD clause is not specified, all record description entries associated with this file connector must be the same length" — the smallest and
+    /// and ("If the RECORD clause is not specified, all record description entries associated with this file connector must be the same length") the smallest and
     /// largest size of the record descriptions of an entry that writes none (<paramref name="byDescriptions"/>), in the shape of the clause that would say the same (equal
     /// sizes are a Format 1 integer-1). Each half is compared among the entries it describes; an entry with neither (a report file) has nothing to agree with.</summary>
     private static FdClauseValue? RecordOf(FileModel f, bool byDescriptions)

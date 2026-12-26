@@ -12,8 +12,8 @@ using WiseOwl.Cobol.Runtime.Screens;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ACCEPT format 3 (ISO/IEC 1989:2023 §2023:14.9.1), DISPLAY format 2 (§2023:14.9.11) and SET format 6 (§2023:14.9.39) as emit-tree nodes
-/// (docs/rearchitecture/DESIGN-screen-facility.md section 3.4). Each statement is one call of the screen record's engine (<see cref="ScreenSectionEmitter"/>), which
+/// ACCEPT format 3 (ISO/IEC 1989:2023 §2023:14.9.1), DISPLAY format 2 (§2023:14.9.11) and SET format 6 (§2023:14.9.39) as emit-tree nodes.
+/// Each statement is one call of the screen record's engine (<see cref="ScreenSectionEmitter"/>), which
 /// places the record, draws it and runs the field editor; what the statement itself writes is what the rules give the statement:
 /// <list type="bullet">
 /// <item>the operands of the AT phrase, each evaluated once, as the arguments of the call (line 1 and column 1 when the phrase does not write them);</item>

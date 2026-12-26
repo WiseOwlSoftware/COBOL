@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ RECORDS ARE NEVER LOST SILENTLY: WHERE NO I-O STATUS CAN SAY IT, STANDARD ERROR DOES. The implicit CLOSE (§2023:14.6.11 GR2) and the implicit
+/// <summary>Records are never lost silently: where no I-O status can say it, standard error does. The implicit CLOSE (§2023:14.6.11 GR2) and the implicit
 /// commit (§2023:9.1.18.5) have no statement whose I-O status, declarative or exception condition a program could still look at, and the
 /// WRITEs of the records concerned were successful; without this the loss has no trace. The run unit then ends with an error
 /// termination status (<c>RunUnit.Terminate</c>). An end that runs no CLOSE, a signal or an exception no one handles, reports the same loss (<see cref="RecordWriter"/>),
@@ -27,7 +27,7 @@ internal static class LostRecords
         RunUnitReport.Write($"WiseOwl COBOL: the file '{hostPath}' could not be written at the end of the process: records the program wrote may be missing from it");
 
     /// <summary>The OPEN of the relative or indexed file at <paramref name="hostPath"/> found that the pages of its last statements are not all on the medium, and
-    /// adopted the state of the last sync point (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.2, 2.2.1.6 R6).</summary>
+    /// adopted the state of the last sync point.</summary>
     public static void ReportOlderState(string hostPath) =>
         RunUnitReport.Write($"WiseOwl COBOL notice: the file '{hostPath}' was not closed by the program that last changed it, and what its last statements wrote is "
             + "not whole on the disk (a power failure, or damage): it is opened as it was at its last COMMIT, CLOSE or checkpoint, and later changes are lost");

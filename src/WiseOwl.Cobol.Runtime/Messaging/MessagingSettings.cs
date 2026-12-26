@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// ⛔ WHAT A HOST DECIDES ABOUT A RUN UNIT'S 2023 MESSAGING (docs/rearchitecture/DESIGN-message-control.md §5.5, §7.2): HOST CONFIGURATION like
+/// What a host decides about a RUN unit's 2023 messaging: host configuration like
 /// <see cref="RunUnit.Clock"/> (<see cref="RunUnit.HostConfiguration"/>), so two run units of one process can differ. A member left unset reads its
 /// environment variable when it is first asked, never before: a run unit that sends no message reads none.
 /// <list type="bullet">

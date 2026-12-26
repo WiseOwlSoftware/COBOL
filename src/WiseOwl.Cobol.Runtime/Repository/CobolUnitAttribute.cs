@@ -3,9 +3,9 @@
 namespace WiseOwl.Cobol.Runtime.Repository;
 
 /// <summary>
-/// The identity of one published unit (docs/rearchitecture/DESIGN-external-repository.md §5.3, §6.2):
+/// The identity of one published unit:
 /// its kind, its user-defined word and its externalized name (ISO §2023:8.3.2.2, §2023:8.13), carried by the unit's host-entry
-/// class — a program, a function or a prototype — or by its public CLR type — a class or an interface. Every unit of a
+/// class, a program, a function or a prototype, or by its public CLR type, a class or an interface. Every unit of a
 /// module carries one whether or not the module carries signatures (§2023:7.1), and the assembly's
 /// <see cref="CobolRepositoryAttribute.Units"/> index lists the same rows.
 /// <para>Like every attribute of the repository schema it is <c>sealed</c>, not inherited, takes its identity in one
@@ -56,14 +56,14 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     public RepositoryRaisingKind[]? RaisingKind { get; set; }
 
     /// <summary>Each RAISING element's identity: an exception-name as written, or the externalized name of the class or
-    /// interface it resolved to in the publishing element (DESIGN-external-repository §6.4).</summary>
+    /// interface it resolved to in the publishing element.</summary>
     public string[]? RaisingIdentity { get; set; }
 
     /// <summary>Each RAISING element's FACTORY phrase.</summary>
     public bool[]? RaisingFactory { get; set; }
 
     // The facts of a class or an interface (§2023:6.1 ClassRecord), written only with the signatures. Every other class identity
-    // is its externalized name (DESIGN-external-repository §6.4); the factory is a CLR type of its own, named here by its
+    // is its externalized name; the factory is a CLR type of its own, named here by its
     // type name in this type's namespace, never by a System.Type (§2023:6.2 "Anchoring").
 
     /// <summary>CLASS-ID … IS FINAL (ISO §2023:11.3.4 GR3: the class shall not be a superclass).</summary>
@@ -103,8 +103,8 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     /// factory methods' <see cref="CobolMethodAttribute"/>s and its own <see cref="CobolPropertyAttribute"/>s.</summary>
     public string? FactoryType { get; set; }
 
-    // An EXPANSION of a parameterized class or interface (kind Expansion; ISO §2023:9.3.12, §2023:9.3.13; DESIGN-external-repository §10.5):
-    // which definition it expands, with which actuals, the key that says what it MEANS and where it lives. Every identity is an
+    // An expansion of a parameterized class or interface (kind Expansion; ISO §2023:9.3.12, §2023:9.3.13):
+    // which definition it expands, with which actuals, the key that says what it means and where it lives. Every identity is an
     // externalized name (§2023:6.4).
 
     /// <summary>The externalized name of the parameterized definition this unit expands (ISO §2023:12.3.8.4 GR5 / GR8).</summary>

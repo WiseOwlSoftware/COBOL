@@ -12,10 +12,10 @@ using Core = CobolParserCore;
 /// <summary>FIND-STRING (§2023:15.37.2): its LAST, START AFTER and ANYCASE phrases among the operands.</summary>
 internal sealed class FindStringBinder(BinderContext ctx, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
 {
-    /// <summary>FIND-STRING (§2023:15.37) — <c>argument-1 argument-2 [LAST] [[START AFTER] argument-3] [ANYCASE]</c>
+    /// <summary>FIND-STRING (§2023:15.37): <c>argument-1 argument-2 [LAST] [[START AFTER] argument-3] [ANYCASE]</c>
     /// (§2023:15.37.2). The phrase words arrive as bare-word arguments (<see cref="IntrinsicArgumentBinder.KeywordWordOf"/>): LAST selects the
     /// last occurrence (rule 1); ANYCASE folds case (rule 4); START/AFTER are the optional argument-3 introducer
-    /// (noise — argument-3's mere presence selects the skip form, rule 2). The operand arguments are argument-1
+    /// (noise, argument-3's mere presence selects the skip form, rule 2). The operand arguments are argument-1
     /// (the haystack), argument-2 (the needle), and the optional integer argument-3 (the number of matches to
     /// ignore). The two flags ride on <see cref="BoundIntrinsicCall.FindLast"/> /
     /// <see cref="BoundIntrinsicCall.Anycase"/>; argument-3 (if given) is the third operand.</summary>
@@ -29,9 +29,9 @@ internal sealed class FindStringBinder(BinderContext ctx, IntrinsicArgumentBinde
                 IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.37.2"), why);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION FIND-STRING");
         }
-        // ⛔ A POSITIONAL WALK OVER THE §2023:15.37.2 FORMAT, not an order-free switch.
-        // An order-free walk would accept the phrase words ANYWHERE, REPEATED, and — the dangerous case — a dangling
-        // `START AFTER` with no argument-3, where the two written words would be silently DISCARDED and the call
+        // A positional walk over the §2023:15.37.2 FORMAT, not an order-free switch.
+        // An order-free walk would accept the phrase words anywhere, repeated, and (the dangerous case) a dangling
+        // `START AFTER` with no argument-3, where the two written words would be silently discarded and the call
         // degrade to the plain two-argument form. The general format fixes order and multiplicity; each slot
         // below is one bracket of it. (BindSubstitute/BindConvert walk positionally too.)
         //   slot 0/1 = argument-1/-2 · 2 = [LAST] open · 3 = LAST taken · 4 = START seen · 5 = AFTER seen ·

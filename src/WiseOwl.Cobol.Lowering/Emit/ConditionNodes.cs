@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ THE COLLATING ARGUMENT OF A CHARACTER COMPARISON AS DATA (ISO §2023:8.8.4.2.7 to §2023:8.8.4.2.10): the padding character a shorter operand is extended with (a space for
+/// The collating argument of a character comparison as data (ISO §2023:8.8.4.2.7 to §2023:8.8.4.2.10): the padding character a shorter operand is extended with (a space for
 /// alphanumeric and national operands, boolean zero <c>'0'</c> for boolean ones, §2023:8.8.4.2.8) or the <c>CobolCollation</c> carrier a non-native sequence names. The two never
 /// coexist (a boolean comparison is never collated), so the choice of the runtime's overload is a fact of this value, not of a text fragment.
 /// </summary>
@@ -21,7 +21,7 @@ internal readonly record struct Weights(EmitExpr? Collation = null, char Pad = '
 }
 
 /// <summary>
-/// ⛔ THE CONDITION KERNELS AS EMIT-TREE NODES (DESIGN-emit-tree.md section 4, the Conditions and ConditionNames families): every runtime member the condition renderers call,
+/// The condition kernels as EMIT-TREE nodes (the Conditions and ConditionNames families): every runtime member the condition renderers call,
 /// one method each, taking the operands as nodes and returning the call, so no condition rule is written twice (a node of this file is the one spelling of the member it names).
 /// The caller holds the <see cref="EmitBuilder.Family"/> scope the nodes are stamped with.
 /// </summary>

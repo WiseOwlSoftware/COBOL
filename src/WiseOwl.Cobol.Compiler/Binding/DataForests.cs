@@ -18,37 +18,37 @@ internal sealed class DataForests(DataBinder data)
 
     internal DataBindState State => _d.State;
 
-    /// <summary>Every TYPE DECLARATION this binder's forest holds: its own element's (<see cref="ForestSlice.TypeDeclarations"/>) and
-    /// each of its methods' (<see cref="OoMethodDataScope.TypeDeclarations"/>), in that order — what a pass over
-    /// the WHOLE forest walks (the completion of every declaration, the clause-resolution and declared forests). A
+    /// <summary>Every TYPE declaration this binder's forest holds: its own element's (<see cref="ForestSlice.TypeDeclarations"/>) and
+    /// each of its methods' (<see cref="OoMethodDataScope.TypeDeclarations"/>), in that order, what a pass over
+    /// the whole forest walks (the completion of every declaration, the clause-resolution and declared forests). A
     /// lookup BY NAME never reads it: the symbol table resolves a type-name (<see cref="TypeNames.TypeDeclarationOf"/>).</summary>
     internal IEnumerable<DataItem> AllTypeDecls() =>
         State.Forest.TypeDeclarations.Concat(_d.Oo.BoundMethods.SelectMany(static m => m.DataScope.TypeDeclarations));
 
     /// <summary>Every item that owns level-66 entries: a record's own, and the groups a TYPE clause applied a
-    /// TYPEDEF with RENAMES clauses to (<c>TypeExpansion.CloneRenamesOnto</c>). The ONE enumeration the
+    /// TYPEDEF with RENAMES clauses to (<c>TypeExpansion.CloneRenamesOnto</c>). The one enumeration the
     /// RENAMES passes walk, so an alias on a group inside a record is resolved and screened like a record's. A TYPEDEF
     /// template's own aliases (<c>01 U TYPEDEF. … 66 R RENAMES x.</c>) are owned by the template, which is off
     /// <see cref="ForestSlice.Roots"/>: <see cref="ClauseResolutionForest"/> reaches it.</summary>
     internal List<DataItem> RenamesOwners() => ClauseResolutionForest().Where(i => i.Renames66.Count > 0).ToList();
 
-    /// <summary>⛔ THE FOREST A POST-BUILD CLAUSE RESOLVER WALKS: the WORKING-STORAGE forest
-    /// (<see cref="AllItems"/>) AND the TYPEDEF templates — each template's level-1 entry and the members under it
+    /// <summary>The forest a post-build clause resolver walks: the WORKING-STORAGE forest
+    /// (<see cref="AllItems"/>) AND the TYPEDEF templates, each template's level-1 entry and the members under it
     /// (<see cref="TemplateItems"/>). A type declaration has no storage (ISO §2023:13.18.58.4 GR2) but its clauses are source
-    /// (§2023:4.3), and a clause that names another entry of the declaration — a RENAMES operand, an OCCURS KEY data-name, a
-    /// DEPENDING ON counter inside the type, a REDEFINES target — has an answer that does not wait for a use: an
+    /// (§2023:4.3), and a clause that names another entry of the declaration (a RENAMES operand, an OCCURS KEY data-name, a
+    /// DEPENDING ON counter inside the type, a REDEFINES target) has an answer that does not wait for a use: an
     /// unused template's `RENAMES NOSUCH` or `KEY IS NOSUCH` compiled clean while the same clause in a record was
     /// refused, because every resolver but REDEFINES walked <see cref="AllItems"/>, the roots. Each resolver of a clause
-    /// that names an item asks THIS forest (a drift test pins the list), and the rules that hold only of a PLACED
-    /// description — the DEPENDING ON name that a use site may supply (§2023:13.18.57.4 GR1, "coded in place"), the
-    /// CAPACITY register a table defines — ask <see cref="InTypeDeclaration"/> and leave a template alone.</summary>
+    /// that names an item asks this forest (a drift test pins the list), and the rules that hold only of a placed
+    /// description, the DEPENDING ON name that a use site may supply (§2023:13.18.57.4 GR1, "coded in place"), the
+    /// CAPACITY register a table defines, ask <see cref="InTypeDeclaration"/> and leave a template alone.</summary>
     internal IEnumerable<DataItem> ClauseResolutionForest() => AllItems().Concat(AllTypeDecls()).Concat(TemplateItems());
 
     /// <summary>Every item in the WORKING-STORAGE forest, in declaration (pre-order DFS) order.</summary>
     internal IEnumerable<DataItem> AllItems() => State.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf);
 
     /// <summary>The entry named <paramref name="name"/> whose level-number was refused, or null. Such an entry may be of the kind, or in the place, that a
-    /// reference to its name needs, so the rule that misses it there stands down (kb/Work PB9221).</summary>
+    /// reference to its name needs, so the rule that misses it there stands down.</summary>
     internal DataItem? UnplacedEntryNamed(string? name) =>
         name is null ? null : AllItems().FirstOrDefault(i => i is { LevelRefused: true, CobolName: { } own } && CobolNames.Same(own, name));
 
@@ -63,7 +63,7 @@ internal sealed class DataForests(DataBinder data)
         .Distinct(ReferenceEqualityComparer.Instance).Cast<DataItem>();
 
     /// <summary>The roots (a level-01 entry with no data-name too: ISO §2023:13.18.20.3 SR2 assumes FILLER, and its named
-    /// subordinates are legal clause operands) OUTSIDE any global record whose storage a program contained in this one reaches through a
+    /// subordinates are legal clause operands) outside any global record whose storage a program contained in this one reaches through a
     /// GLOBAL name of this one without naming it:
     /// <list type="bullet">
     /// <item>the items a GLOBAL file's own clauses name (<see cref="FileModel.ClauseOperandItems"/> - RELATIVE KEY, ASSIGN USING, RECORD
@@ -81,7 +81,7 @@ internal sealed class DataForests(DataBinder data)
     /// clause's arithmetic expressions name, which that statement evaluates for each occurrence (§2002:13.16.62.3 GR3), with no global-name
     /// rule either (§2002:13.16.62.2).</item>
     /// </list>
-    /// They are bridged and placed like a global root and are NOT inherited as names. One list: <see cref="GlobalPlaceableItems"/>,
+    /// They are bridged and placed like a global root and are not inherited as names. One list: <see cref="GlobalPlaceableItems"/>,
     /// <c>InheritStep</c>'s bridges and its member-name reservation all read it.</summary>
     internal IReadOnlyList<DataItem> GlobalOperandRoots()
     {
@@ -144,7 +144,7 @@ internal sealed class DataForests(DataBinder data)
         }
     }
 
-    /// <summary>The items of <see cref="PlaceableItems"/> a CONTAINED program's statements can ask a place of: the ones of
+    /// <summary>The items of <see cref="PlaceableItems"/> a contained program's statements can ask a place of: the ones of
     /// a global record (<see cref="DataItem.IsGlobalName"/>, ISO §2023:8.4.6.2.2 - a GLOBAL clause on the entry or on the file whose
     /// record it is), the ones of a root a GLOBAL name's own clauses name (<see cref="GlobalOperandRoots"/>) and the ones of a temporary the screen of
     /// those clauses made (<see cref="ValidationClauseBindings.ScreenTemps"/>). A contained program's <c>PlaceTable</c> takes these from each container and no others (a table over every container item built places no contained program could ask for).</summary>
@@ -155,7 +155,7 @@ internal sealed class DataForests(DataBinder data)
         return PlaceableItems().Where(i => i.IsGlobalName || operandRoots.Contains(i.Root) || (i.Root is { } root && screenTemps.Contains(root)));
     }
 
-    /// <summary>The SUBORDINATE items of this forest's own TYPEDEF templates (<see cref="AllTypeDecls"/>, kept
+    /// <summary>The subordinate items of this forest's own TYPEDEF templates (<see cref="AllTypeDecls"/>, kept
     /// off <see cref="ForestSlice.Roots"/>), pre-order in declaration order: the members the programmer wrote and the clones
     /// <c>ExpandTypes</c> composed inside a template for a member's TYPE clause. A type declaration
     /// has no storage (ISO §2023:13.18.58.4 GR2), so no storage pass walks it, but the syntax rules of a clause written in
@@ -166,57 +166,57 @@ internal sealed class DataForests(DataBinder data)
 
     /// <summary>
     /// Every SOURCE-DECLARED data item this unit binds, for the post-bind <c>VersionConformancePass</c> data-attribute
-    /// gates (Step 14g): the WS + LS + FILE-record + LINKAGE + OO-method forest (<see cref="ForestSlice.Roots"/> — the LINKAGE 01/77
-    /// items bind into it too, so <see cref="LinkageBinder.Roots"/> is a SUBSET of it and is not walked again) and the TYPEDEF
-    /// templates (<see cref="ForestSlice.TypeDeclarations"/>, kept OFF <c>Roots</c>) — pre-order DFS, declaration order. It EXCLUDES the products of post-bind expansion, which the binder
+    /// gates (Step 14g): the WS + LS + FILE-record + LINKAGE + OO-method forest (<see cref="ForestSlice.Roots"/>, the LINKAGE 01/77
+    /// items bind into it too, so <see cref="LinkageBinder.Roots"/> is a subset of it and is not walked again) and the TYPEDEF
+    /// templates (<see cref="ForestSlice.TypeDeclarations"/>, kept OFF <c>Roots</c>), pre-order DFS, declaration order. It excludes the products of post-bind expansion, which the binder
     /// never re-analyzed and so never gated: a <c>TYPE IS type-name</c> clone subtree (its items carry a non-null
-    /// <see cref="DataItem.TypeAnchor"/>; the once-per-source gate fired on the TEMPLATE in <see cref="ForestSlice.TypeDeclarations"/>) and the
+    /// <see cref="DataItem.TypeAnchor"/>; the once-per-source gate fired on the template in <see cref="ForestSlice.TypeDeclarations"/>) and the
     /// OO/UDF compiler temps (recorded in <see cref="CompilerTemps.Clones"/>; both share the source item's <c>PicInfo</c> by
-    /// reference — so they must NOT be dedup'd by <c>PicInfo</c> identity: a clone and its source share ONE <c>PicInfo</c>
+    /// reference, so they must not be dedup'd by <c>PicInfo</c> identity: a clone and its source share one <c>PicInfo</c>
     /// instance. (<c>PicInfo.PointerItem</c> is a factory, not a singleton, since a
-    /// restricted data-pointer carries its <c>TO type-name</c> — so the dedup hazard does not need that example to be
+    /// restricted data-pointer carries its <c>TO type-name</c>, so the dedup hazard does not need that example to be
     /// real, but the clone-sharing one is.) The result is exactly the set of items the binder's per-entry
     /// <c>UsageKeywords.ParseUsage</c>/<c>Analyze</c> gates fired for, once each.
     ///
-    /// <para>⛔ This is the WRITTEN-ENTRY forest and its exclusion of the clones is part of its contract — do not
-    /// widen it. A pass whose subject is a property of the COMPOSED entry rather than of the written clause list
+    /// <para>This is the WRITTEN-ENTRY forest and its exclusion of the clones is part of its contract: do not
+    /// widen it. A pass whose subject is a property of the composed entry rather than of the written clause list
     /// takes <see cref="CompositionForest"/> instead; that distinction is why the §2023:13.18.63.3 SR13/SR14 screen
     /// missed the whole TYPE population on its first landing.</para>
     /// </summary>
     public IEnumerable<DataItem> ConformanceForest() => WalkForest(writtenOnly: true);
 
-    /// <summary>Is <paramref name="item"/> an entry the programmer WROTE — no TYPE clone (its <c>TypeAnchor</c> is
+    /// <summary>Is <paramref name="item"/> an entry the programmer wrote, no TYPE clone (its <c>TypeAnchor</c> is
     /// null)? The one filter <see cref="ConformanceForest"/> applies, asked of a single subtree by
     /// <see cref="SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder"/>.</summary>
     internal static bool IsWrittenEntry(DataItem item) => StrongTypeModel.TypeAnchor(item) is null;
 
     /// <summary>
-    /// Every data item this unit binds AS COMPOSED — the same forest as <see cref="ConformanceForest"/> plus the
+    /// Every data item this unit binds as composed: the same forest as <see cref="ConformanceForest"/> plus the
     /// TYPE / SAME AS clone subtrees it excludes, pre-order DFS in declaration order, still without the OO/UDF
     /// compiler temps.
     ///
-    /// <para>⛔ TWO FORESTS, TWO KINDS OF SUBJECT — pick by what the rule is ABOUT, not by convenience.
+    /// <para>Two forests, two kinds of subject: pick by what the rule is about, not by convenience.
     /// <see cref="ConformanceForest"/> answers "which entries did the programmer WRITE, as written": it is the
     /// once-per-source-entry set the per-entry data-attribute gates fire over, and excluding the clones is right
-    /// there because the TEMPLATE carried the same clauses and was gated once. A rule whose subject is a property
-    /// of the COMPOSED entry has no such counterpart on the template: `01 R TYPE T VALUE "ABCD".` composes a
+    /// there because the template carried the same clauses and was gated once. A rule whose subject is a property
+    /// of the composed entry has no such counterpart on the template: `01 R TYPE T VALUE "ABCD".` composes a
     /// §2023:13.18.63.3 SR14 violation out of a VALUE clause the reference site wrote and a usage the template wrote,
-    /// and NEITHER entry carries it alone. Measured on the first landing of the SR13/SR14 screen: that program
-    /// compiled clean while its byte-identical inline spelling was rejected — the whole TYPE population escaped.
-    /// Use this forest for such a rule, and keep the item's OWN provenance (see <see cref="DataItem.ValueCopiedFrom"/>)
+    /// and neither entry carries it alone. Measured on the first landing of the SR13/SR14 screen: that program
+    /// compiled clean while its byte-identical inline spelling was rejected, the whole TYPE population escaped.
+    /// Use this forest for such a rule, and keep the item's own provenance (see <see cref="DataItem.ValueCopiedFrom"/>)
     /// to avoid re-reporting a clause the template already answered for.</para>
     /// </summary>
     public IEnumerable<DataItem> CompositionForest() => DeclaredForest();
 
     /// <summary>The shared spine of the two forests: <see cref="ForestSlice.Roots"/> + <see cref="ForestSlice.TypeDeclarations"/> templates, pre-order
     /// DFS in declaration order, pruning the OO/UDF compiler temps recorded in <see cref="CompilerTemps.Clones"/>.
-    /// ⛔ <see cref="LinkageBinder.Roots"/> is NOT concatenated: <c>BindEntries</c> puts every LINKAGE 01/77 on
+    /// <see cref="LinkageBinder.Roots"/> is not concatenated: <c>BindEntries</c> puts every LINKAGE 01/77 on
     /// <see cref="ForestSlice.Roots"/> as well (LinkageBinder.cs: "LINKAGE 01/77 items bind into the ordinary storage
-    /// forest"), so walking both would yield every linkage item TWICE to every per-item pass (a two-root
+    /// forest"), so walking both would yield every linkage item twice to every per-item pass (a two-root
     /// LINKAGE SECTION would give four items).</summary>
     internal IEnumerable<DataItem> DeclaredForest() => WalkForest(writtenOnly: false);
 
-    /// <summary>The ONE walk of both forests: an explicit stack, one iterator for the whole forest, never a recursive
+    /// <summary>The one walk of both forests: an explicit stack, one iterator for the whole forest, never a recursive
     /// iterator (a nested <c>yield</c> hands every item up through one <c>MoveNext</c> per level: <see cref="RecordTree.DescendantsOf"/>).
     /// <paramref name="writtenOnly"/> is <see cref="ConformanceForest"/>'s filter, <see cref="IsWrittenEntry"/> (no TYPE anchor among the item and
     /// its ancestors) answered by carrying the anchor DOWN the walk instead of walking up from every item: a typed item and everything below it
@@ -240,9 +240,9 @@ internal sealed class DataForests(DataBinder data)
                 continue;
             }
             var d = pending.Pop();
-            // Prune a synthesized compiler temp's WHOLE subtree: a group temp (a UDF group-RETURNING result)
-            // clones the callee's already-gated children — re-yielding them would double-fire the per-item
-            // data-attribute gates in the CALLER's unit (the same exclusion the elementary temp always had).
+            // Prune a synthesized compiler temp's whole subtree: a group temp (a UDF group-RETURNING result)
+            // clones the callee's already-gated children, re-yielding them would double-fire the per-item
+            // data-attribute gates in the caller's unit (the same exclusion the elementary temp always had).
             if (temps is not null && temps.Contains(d)) continue;
             if (writtenOnly && d.TypeName is not null) continue;   // a TYPE clone: this item and every descendant has a TypeAnchor
             yield return d;
@@ -257,15 +257,15 @@ internal sealed class DataForests(DataBinder data)
     internal IEnumerable<DataItem> SumCounterRegisters() =>
         State.Reports.Visible.SelectMany(r => r.SumFamilies).Select(f => f.Register).Where(r => r.SubscriptArity == 0);
 
-    /// <summary>Whether <paramref name="item"/> belongs to a TYPE DECLARATION's own subtree (a template member,
-    /// or a member a template's expansion copied in) — storage-less, and off the name index (§2023:13.18.58.4 GR1/GR2).</summary>
+    /// <summary>Whether <paramref name="item"/> belongs to a TYPE declaration's own subtree (a template member,
+    /// or a member a template's expansion copied in): storage-less, and off the name index (§2023:13.18.58.4 GR1/GR2).</summary>
     internal static bool InTypeDeclaration(DataItem item)
     {
         var root = item.Root;
         return root.IsTypedef;
     }
 
-    /// <summary>Whether a candidate condition-name is a TYPE DECLARATION's own member — one that §2023:8.4.2.2.1 SR4
+    /// <summary>Whether a candidate condition-name is a TYPE declaration's own member: one that §2023:8.4.2.2.1 SR4
     /// lets count against a reference but that names no storage to test (§2023:13.18.58.4 GR2).</summary>
     internal static bool IsTypeDeclarationCondition(Condition88 condition) => InTypeDeclaration(condition.Parent);
 

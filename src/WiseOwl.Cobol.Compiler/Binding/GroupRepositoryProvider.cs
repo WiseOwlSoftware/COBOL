@@ -8,31 +8,31 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE SEARCH OF THE COMPILATION GROUP THAT A REPOSITORY SPECIFIER RESOLVES THROUGH (ISO
-/// §2023:12.3.8.4 GR10 for a program-prototype-name, GR11 for a function-prototype-name — one sentence written twice,
-/// which is why it is one function here, <see cref="Find"/>; DESIGN-external-repository §8.0, §8.2, §8.3). It is the
+/// The one SEARCH of the compilation group that a REPOSITORY specifier resolves through (ISO
+/// §2023:12.3.8.4 GR10 for a program-prototype-name, GR11 for a function-prototype-name, one sentence written twice,
+/// which is why it is one function here, <see cref="Find"/>). It is the
 /// group's <see cref="IRepositoryProvider"/>: <see cref="RepositoryResolver"/> asks it first and applies the rules that
 /// span providers (determination D-R3) once, over every provider.
 /// <para>The rule, in full (<c>cite.py --check 12.3.8.4 "specified previously in the same compilation group"</c>):</para>
 /// <list type="number">
-/// <item>a) the externalized name of the prototype is the externalized name of a DEFINITION "specified PREVIOUSLY in
-/// the same compilation group" — the details come from that definition;</item>
+/// <item>a) the externalized name of the prototype is the externalized name of a definition "specified PREVIOUSLY in
+/// the same compilation group", the details come from that definition;</item>
 /// <item>b) otherwise, it is the externalized name of a PROTOTYPE definition "specified in the same compilation
-/// group" (NOT "previously": §2023:10.6.2 SR1 puts every prototype ahead of every other unit anyway) — the details come
+/// group" (NOT "previously": §2023:10.6.2 SR1 puts every prototype ahead of every other unit anyway), the details come
 /// from the prototype definition;</item>
-/// <item>c) otherwise the details come from the external repository — another provider's answer, never this one's.</item>
+/// <item>c) otherwise the details come from the external repository, another provider's answer, never this one's.</item>
 /// </list>
 /// <para><b>"Previously" is a POSITION, not a membership.</b> A membership test would make every definition in the group visible to every
-/// source element, so a REPOSITORY entry naming a definition that FOLLOWS the element would take a)'s details from it
+/// source element, so a REPOSITORY entry naming a definition that follows the element would take a)'s details from it
 /// (an order-blind table). The search takes the position of the referencing element
 /// (<see cref="BoundUnit.SourcePosition"/>, or a class's own start) and reads only the definitions that start strictly
 /// before it. A prototype and its definition must have the same signature (§2023:10.6.2 SR2/SR3, COBOL1513), so a) and
-/// b) never disagree on the details; the observable difference is a definition WITHOUT a prototype that follows its
+/// b) never disagree on the details; the observable difference is a definition without a prototype that follows its
 /// caller, which is c).</para>
-/// <para><b>Matched by EXTERNALIZED name</b> for a) and b) (GR10 a) / GR11 a) say "the externalized name" three
-/// times). A table that merges a prototype with a definition of the same WORD would drop the
+/// <para><b>Matched by externalized name</b> for a) and b) (GR10 a) / GR11 a) say "the externalized name" three
+/// times). A table that merges a prototype with a definition of the same word would drop the
 /// prototype's <c>AS literal-1</c> (§2023:11.5.4 GR2: literal-1 "is the name of the function prototype that is
-/// externalized to the operating environment") whenever a definition happens to share its word. The WORD has one
+/// externalized to the operating environment") whenever a definition happens to share its word. The word has one
 /// job: the candidates <see cref="Declaring"/> lists for D-R3 steps 2 and 3
 /// (§2023:12.3.8.3 SR14, SR10), the units the group tier of the symbol table keys under the word
 /// (<see cref="ProcedureUnitNames.Named"/>), read here in the rule's order.</para>
@@ -44,8 +44,8 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
     private readonly ElementBinders _binders;   // each unit's signature is its binder's linkage facts
     private readonly ProcedureUnitNames _unitNames;   // the group tier's units by word: the one answer to which carry a word
 
-    /// <summary>The group's FUNCTION-ID units (definitions and prototypes — §2023:9.4 puts them in the function namespace)
-    /// and its OUTERMOST PROGRAM-ID units (a contained program is part of its container's definition and is reachable
+    /// <summary>The group's FUNCTION-ID units (definitions and prototypes, §2023:9.4 puts them in the function namespace)
+    /// and its outermost PROGRAM-ID units (a contained program is part of its container's definition and is reachable
     /// only through §2023:14.9.4.3 SR15's AS NESTED, which has its own table), in source order.</summary>
     public GroupRepositoryProvider(IReadOnlyList<BoundUnit> units, ProcedureUnitNames unitNames, ElementBinders binders)
     {
@@ -56,8 +56,8 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
             else if (u.Parent is null) _programs.Add(u);
     }
 
-    /// <summary>⛔ GR10 / GR11 a) then b), as seen by a source element that starts at <paramref name="position"/>: the
-    /// units <paramref name="matches"/> accepts that may supply a prototype's details, in the rule's own order — every
+    /// <summary>GR10 / GR11 a) then b), as seen by a source element that starts at <paramref name="position"/>: the
+    /// units <paramref name="matches"/> accepts that may supply a prototype's details, in the rule's own order, every
     /// definition that starts strictly before the element, then every prototype definition, each in source order. The
     /// first is the unit that supplies the details (<see cref="Find"/>); none is c). The predicate is the
     /// externalized-name test for GR10 / GR11; for D-R3 steps 2 and 3, <paramref name="units"/> are already the units the symbol
@@ -89,7 +89,7 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
         Candidates(_unitNames.Named(word, functions: family == RepositoryFamily.Function), static _ => true, position)
             .Select(u => new NamedUnit(u.ExternalizedName, new GroupUnitOrigin(u).Describe(RepositoryIndexCache.KindWord(family))));
 
-    /// <summary>The user-defined functions a source element at <paramref name="position"/> can see by WORD, without a
+    /// <summary>The user-defined functions a source element at <paramref name="position"/> can see by word, without a
     /// REPOSITORY entry resolving them: every function unit that may supply details as of the element, in D-R3 step 2's order
     /// (each definition specified before the element, then each prototype, in source order), so each word's FIRST answer is its
     /// function. The symbol table keys them by word (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>), and the entries of the

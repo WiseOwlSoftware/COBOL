@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
-/// ⛔ <b>THE ALL-OR-NOTHING OPERAND-CLASS RULE</b> of the three character-manipulation verbs — ONE predicate for
+/// <b>The ALL-OR-NOTHING operand-class rule</b> of the three character-manipulation verbs, one predicate for
 /// one rule shape, stated three times by the standard:
 /// <list type="bullet">
 /// <item>STRING, ISO §2023:14.9.43.3 SR1: "If any one of literal-1, literal-2, identifier-1, identifier-2, or
@@ -21,21 +21,21 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// <para>Before this, STRING carried a private tally and UNSTRING and INSPECT enforced nothing:
 /// <c>UNSTRING S DELIMITED BY "," INTO NR</c> with an alphanumeric <c>S</c> and a national <c>NR</c> compiled clean
 /// and ran, and so did <c>INSPECT XS REPLACING ALL "," BY N";"</c>.</para>
-/// <para>The class of each operand is supplied by the caller from <c>OperandClass.ClassOf</c> (THE
-/// §2023:8.5.2.1 Table-2 reader), except where a verb's own rules answer differently (UNSTRING's numeric receiver —
+/// <para>The class of each operand is supplied by the caller from <c>OperandClass.ClassOf</c> (the
+/// §2023:8.5.2.1 Table-2 reader), except where a verb's own rules answer differently (UNSTRING's numeric receiver,
 /// see <c>StringUnstringBinder</c>). An operand whose class is not statically decidable passes
-/// <see langword="null"/> and contributes NO opinion — which is exactly what a FIGURATIVE constant is by the
+/// <see langword="null"/> and contributes no opinion, which is exactly what a figurative constant is by the
 /// standard's own wording (§2023:8.3.3.6.4 GR1; §2023:14.9.48.4 GR7; §2023:14.9.22.3 SR3: its class follows identifier-1), so it
 /// can never be the mismatch.</para>
 /// </summary>
 internal static class AllOrNothingClass
 {
-    /// <summary>True when some TRIGGERING operand is of class <paramref name="governing"/> and some operand of
+    /// <summary>True when some triggering operand is of class <paramref name="governing"/> and some operand of
     /// <paramref name="all"/> is of a decidable OTHER class. <paramref name="triggers"/> defaults to
     /// <paramref name="all"/>; INSPECT passes its elementary items and literals only ("references an ELEMENTARY
-    /// data item or literal of class …" — while every operand, a group included, must then conform).
+    /// data item or literal of class …", while every operand, a group included, must then conform).
     /// <para>Each operand is compared by its Table-2 CLASS COLUMN (<see cref="ItemClass.TableTwoClass"/>),
-    /// never by the lattice's refined member: a national numeric-edited item IS class national (compared raw, its
+    /// never by the lattice's refined member: a national numeric-edited item is class national (compared raw, its
     /// refined member would be "another class" and INSPECT would refuse the legal N" " beside it). UNSTRING's
     /// SR3 is CATEGORY-worded, but its SR2/SR4 admit no numeric-edited operand, so the projection cannot move it.</para></summary>
     public static bool Violated(EditionInfo edition, Table2Class governing, IReadOnlyCollection<Table2Class?> all,
@@ -54,7 +54,7 @@ internal static class AllOrNothingClass
         return false;
     }
 
-    /// <summary>The ONE message suffix for a violation, naming the rule the caller cites.</summary>
+    /// <summary>The one message suffix for a violation, naming the rule the caller cites.</summary>
     public static string Offence(Table2Class governing, string rule) =>
         $"mixes class {OperandClass.Name(governing).ToUpperInvariant()} with an operand of another class; {rule} requires "
         + $"that if any of the operands it names is of class {OperandClass.Name(governing)}, all of them shall be";

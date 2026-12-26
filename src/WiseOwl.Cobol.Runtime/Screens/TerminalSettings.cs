@@ -16,7 +16,7 @@ internal enum TerminalChoice
     None,
 }
 
-/// <summary>The environment settings of the terminal layer (docs/rearchitecture/DESIGN-screen-facility.md section 5.2), registered
+/// <summary>The environment settings of the terminal layer, registered
 /// in <see cref="RuntimeConfig"/>. A value the runtime cannot read stops the run, as for every other setting.</summary>
 internal static class TerminalSettings
 {
@@ -86,7 +86,7 @@ internal static class TerminalSettings
 }
 
 /// <summary>
-/// The dump of the virtual screen (docs/rearchitecture/DESIGN-screen-facility.md sections 5.2 and 6.2): after every screen
+/// The dump of the virtual screen: after every screen
 /// statement the engine hands the screen here, and when <see cref="TerminalSettings.DumpVariable"/> names a file the screen is
 /// appended to it as text. A test of what a statement draws reads the file.
 /// </summary>

@@ -6,15 +6,15 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// What a CONTAINED program inherits from the programs that contain it (ISO §2023:13.18.27.4 GR1: "A constant-name, data-name,
+/// What a contained program inherits from the programs that contain it (ISO §2023:13.18.27.4 GR1: "A constant-name, data-name,
 /// file-name, report-name, or screen-name described using a GLOBAL clause is a global name"; GR2: a contained program "may
 /// reference that name without describing it again"; §2023:8.4.6.2): the value slice of <see cref="DataBindState"/> whose one
-/// producer is <see cref="InheritStep"/> (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)),
+/// producer is <see cref="InheritStep"/>,
 /// which writes it BEFORE the unit's first data phase from its containers, nearest container first. Empty for an outermost
 /// program and for every OO source element.
 /// <para>A lookup reads the unit's own declarations first and this slice after (<see cref="FileNames.VisibleFiles"/>,
-/// <c>TypeNames.TypeDeclarationOf</c>), which is the §2023:8.4.6.2.1 GR3a rule — "if the name is declared in source
-/// element B, the item in source element B is the referenced item" — made structural: an own declaration never has to
+/// <c>TypeNames.TypeDeclarationOf</c>), which is the §2023:8.4.6.2.1 GR3a rule ("if the name is declared in source
+/// element B, the item in source element B is the referenced item") made structural: an own declaration never has to
 /// displace an inherited one.</para>
 /// </summary>
 public sealed class InheritedGlobals
@@ -24,19 +24,19 @@ public sealed class InheritedGlobals
     private readonly List<FileModel> _containerLocalFiles = [];
 
     /// <summary>How many containment levels out <paramref name="file"/> is declared: n for a GLOBAL file of the n-th
-    /// container (<c>FileNames.InheritFiles</c>), 0 for any other — the file-name twin of <see cref="ForestSlice.DeclaringDepth"/>
+    /// container (<c>FileNames.InheritFiles</c>), 0 for any other, the file-name twin of <see cref="ForestSlice.DeclaringDepth"/>
     /// and <see cref="ReportScope.Depth"/>, so a name a container declares as a file and a nearer element declares
     /// as something else resolves to the nearer declaration (§2023:8.4.6.2.1 GR3).</summary>
     public int FileDepth(FileModel file) => _fileDepths.GetValueOrDefault(file);
 
     /// <summary>The record areas of every containing program's files that are GLOBAL names (§2023:13.18.27.4 GR1: the record of a
-    /// GLOBAL FD, or a level-1 entry with its own GLOBAL clause), each mapped to the file that owns it — §2023:12.4.6.3.3 SR11's
-    /// "a file or record area … declared with the GLOBAL clause". Keyed by the record ITSELF, never by its name: the
+    /// GLOBAL FD, or a level-1 entry with its own GLOBAL clause), each mapped to the file that owns it, §2023:12.4.6.3.3 SR11's
+    /// "a file or record area … declared with the GLOBAL clause". Keyed by the record itself, never by its name: the
     /// record is a data item this unit inherits with its depth, so the one data-name lookup decides which record a written
     /// operand names, and this map only says whether that record is a GLOBAL record area and of which file.</summary>
     public IReadOnlyDictionary<DataItem, FileModel> RecordAreas => _recordAreas;
 
-    /// <summary>Every file of every containing program that is NOT a global name here — its FD has no GLOBAL clause
+    /// <summary>Every file of every containing program that is not a global name here: its FD has no GLOBAL clause
     /// (§2023:13.18.27.3 SR1d), so its file-name is not among the inherited file-names (<see cref="FileNames.InheritFiles"/>). It is still reachable through a record: a
     /// file-section level-1 entry may carry its own GLOBAL clause (SR1b), and the record-name is then visible here.
     /// Read by <c>FileOperandResolution.ResolveRecordName</c>, to refuse WRITE / REWRITE of such a record by §2023:14.9.51.3 SR21
@@ -45,24 +45,24 @@ public sealed class InheritedGlobals
 
     /// <summary>The containers' GLOBAL reports, nearest container first, each with how many containment levels out it
     /// lives (the <c>__outer</c> chain length a reference to its storage renders through). Like a GLOBAL FD, the report is
-    /// SHARED, never re-declared: the child's verbs hold the container's <see cref="ReportModel"/>. Offered here and made
+    /// shared, never re-declared: the child's verbs hold the container's <see cref="ReportModel"/>. Offered here and made
     /// visible by the unit's own data division at the end of its declaration half (<c>ReportSectionBinder.InheritContainerReports</c>),
     /// so the unit's own clauses that name a report item (FILE STATUS, ODO, ASSIGN USING) see them.</summary>
     public IReadOnlyList<(ReportModel Report, int Depth)> Reports { get; private set; } = [];
 
-    /// <summary>The nearest container's report that is NOT a global name here (its RD has no GLOBAL clause), or null: the report twin of
+    /// <summary>The nearest container's report that is not a global name here (its RD has no GLOBAL clause), or null: the report twin of
     /// <see cref="ContainerLocalFiles"/>, read by <c>CounterResolver.ReportOf</c> to say why its counters are no names of this program
     /// (§2023:8.4.6.2.5: "otherwise, they are local").</summary>
     public ReportModel? ContainerLocalReport { get; private set; }
 
-    /// <summary>The containers' named GLOBAL data roots, nearest container first, each with its containment distance —
+    /// <summary>The containers' named GLOBAL data roots, nearest container first, each with its containment distance,
     /// offered the same way and inherited at the same point (<c>DataBinder.InheritContainerGlobalData</c>): FILE STATUS,
     /// RECORD / RELATIVE KEY, OCCURS … DEPENDING ON and ASSIGN … USING of the unit's own data division resolve inside its
     /// data phases, so a container's GLOBAL item they name must already be visible.</summary>
     public IReadOnlyList<(DataItem Root, int Depth)> DataRoots { get; private set; } = [];
 
     /// <summary>The containers' DEFAULT and DESTINATION clauses as written and as each container bound them in its own scope, nearest container first. A contained program's VALIDATE statement may name a container's GLOBAL record (§2023:13.18.27.4
-    /// GR2), and the stage two of its elements is the clauses the CONTAINER's entries wrote, whose operands name what the container sees
+    /// GR2), and the stage two of its elements is the clauses the container's entries wrote, whose operands name what the container sees
     /// (<see cref="ValidationClauseBindings"/>, read by <c>ValidationClauseScope.ClausesOf</c>).</summary>
     internal IReadOnlyList<ValidationClauseBindings> ContainerValidationClauses { get; private set; } = [];
 

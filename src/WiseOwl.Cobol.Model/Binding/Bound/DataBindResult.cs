@@ -7,14 +7,14 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ WHAT THE DATA BINDING OF ONE SOURCE ELEMENT HANDS A BACKEND (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1),
-/// step 11 of the <c>DataBinder</c> extract; DESIGN-backend-abstraction.md §1.1): the frozen value slices and
-/// the answers code generation reads, made ONCE by <c>DataBinder.Result</c> after the group tail, when the procedure binders'
+/// What the data binding of one source element hands a backend (
+/// step 11 of the <c>DataBinder</c> extract): the frozen value slices and
+/// the answers code generation reads, made once by <c>DataBinder.Result</c> after the group tail, when the procedure binders'
 /// two late doors (<see cref="ForestSlice.AddTemporaryRoot"/>, <see cref="StorageTierSlice.ClaimTemporaryCell"/>) are shut.
 /// It holds no binder, no reference resolver and no parse context, so a backend that is not Roslyn's reads it without binding
 /// anything: <see cref="BoundUnit.Data"/>, <see cref="OoClassUnit.Data"/> / <see cref="OoClassUnit.FactoryData"/> and
 /// <see cref="BoundCompilation.InterfaceData"/> carry it in place of the binder.
-/// <para>A fact a backend needs that is not here is ADDED here, written by <c>DataBinder.Result</c>; an emitter never reaches
+/// <para>A fact a backend needs that is not here is added here, written by <c>DataBinder.Result</c>; an emitter never reaches
 /// back into the binder: the lowering and the back ends reference this assembly and not the binder's, so one that named
 /// <c>DataBinder</c>, <c>DataBindState</c> or a concern binder would not compile. The
 /// binder's own working state, the fact sets the passes append to and the procedure-bind state never join it. Its text
@@ -50,7 +50,7 @@ internal sealed class DataBindResult
     public required LinkageFacts Linkage { get; init; }
 
     /// <summary>The range-collation carriers of the ALPHABET clauses a THROUGH range's IN phrase names (ISO §2023:14.7.8 GR2), in
-    /// the order first named: the fields the backend declares in THIS unit's type, the whole read of the fact set
+    /// the order first named: the fields the backend declares in this unit's type, the whole read of the fact set
     /// <c>DataBindState.RangeCollations</c>. Each range's node carries its carrier's identity
     /// (<see cref="RangeCollationId"/>), which the backend's range reader (<c>Lowering.Emit.RangeCollationFields</c>) finds among
     /// this unit's carriers and, for a contained program rendering a GLOBAL condition-name, its containers'.</summary>
@@ -62,7 +62,7 @@ internal sealed class DataBindResult
     /// <summary>The edition the element was bound under (85, 2002, 2014 or 2023).</summary>
     public required int DialectLevel { get; init; }
 
-    /// <summary>The compilation's over-punch convention (kb/Work PB803).</summary>
+    /// <summary>The compilation's over-punch convention.</summary>
     public required SignEncoding SignEncoding { get; init; }
 
     /// <summary>The run-time representation of a USAGE DISPLAY numeric item (<see cref="NumericDisplayForm"/>).</summary>
@@ -72,17 +72,17 @@ internal sealed class DataBindResult
     /// seconds subfield is told it.</summary>
     public required bool LeapSecond { get; init; }
 
-    /// <summary>The element's WORKING-STORAGE and FILE SECTION are STATIC (a RECURSIVE-and-not-INITIAL program or a function;
+    /// <summary>The element's WORKING-STORAGE and FILE SECTION are static (a RECURSIVE-and-not-INITIAL program or a function;
     /// ISO §2023:13.5.4 GR1, §2023:14.6.2.3.3).</summary>
     public required bool UnitStaticWs { get; init; }
 
-    /// <summary>⛔ THE ONE condition for both EMITTING <c>__ResetStatics</c> and REGISTERING it as the element's initial-state
+    /// <summary>The one condition for both emitting <c>__ResetStatics</c> and registering it as the element's initial-state
     /// hook: static storage exists, or the unit-scoped file-registration flag does, so a run-unit re-run and a
     /// post-CANCEL activation re-register their connectors, or the static attribute settings of a screen record do
     /// (§2023:14.6.2.3.2).</summary>
     public required bool EmitsStaticReset { get; init; }
 
-    /// <summary>The dynamic tables whose named CAPACITY register THIS element declares (its own and its methods'): the
+    /// <summary>The dynamic tables whose named CAPACITY register this element declares (its own and its methods'): the
     /// registers its own class emits a profile for (ISO §2023:13.18.38.4 GR15).</summary>
     public required IReadOnlyList<DataItem> DeclaredCapacityRegisterTables { get; init; }
 

@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Listing.Text;
 
 namespace WiseOwl.Cobol.Listing;
 
-/// <summary>The formats a listing is written in (DESIGN-listing.md sections 4.2 and 8). A format joins with its renderer: a format
+/// <summary>The formats a listing is written in. A format joins with its renderer: a format
 /// the compiler cannot write is not a member.</summary>
 [Flags]
 public enum ListingFormats
@@ -25,7 +25,7 @@ public enum ListingFormats
 }
 
 /// <summary>
-/// ⛔ THE ONE TABLE OF LISTING FORMATS (DESIGN-listing.md sections 7 and 8): each format's command-line spelling, its file
+/// The one table of listing formats: each format's command-line spelling, its file
 /// extension and its renderer. The compiler's listing exit writes files through it and the command line prints to standard
 /// output through it, so a format added to <see cref="ListingFormats"/> is added here once and reaches both; every switch below
 /// throws on a member it does not know, and the Unit assembly's <c>ListingOutputTests</c> calls each one for every member.
@@ -69,14 +69,14 @@ public static class ListingOutput
         _ => throw Unknown(format),
     };
 
-    /// <summary>The encoding of every format: UTF-8 with no byte order mark (DESIGN-listing.md section 7.1; the JSON text RFC 8259
+    /// <summary>The encoding of every format: UTF-8 with no byte order mark (the JSON text RFC 8259
     /// section 8.1 requires; the charset the HTML page declares).</summary>
     public static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
 
     /// <summary>
     /// Write one format's rendering of <paramref name="document"/>, as <paramref name="request"/> asks for it, to
     /// <paramref name="output"/> in <see cref="Utf8"/>, and flush it; the stream stays open. This is a format's FILE: its bytes.
-    /// <para>⛔ STREAMED (DESIGN-listing.md section 9): each renderer writes to the stream as it renders, so no format is
+    /// <para>STREAMED: each renderer writes to the stream as it renders, so no format is
     /// ever held whole in memory, as a string or a buffer, on its way to its file. A listing of every section is several times the
     /// source's size (the object code), and holding it whole, then copying it into a string, then encoding it, cost three times its
     /// size per format.</para>
@@ -99,7 +99,7 @@ public static class ListingOutput
     /// <summary>
     /// Write one format's rendering of <paramref name="document"/> as CHARACTERS to <paramref name="output"/>, streamed as the
     /// <see cref="Stream"/> overload is, and flush it; the writer stays open. The command line's <c>--listing-output -</c> writes
-    /// through the process's standard output writer this way (DESIGN-listing.md section 8), so the
+    /// through the process's standard output writer this way, so the
     /// writer the process configured for its standard output (<c>StandardStreams.EnsureUtf8</c>: UTF-8 on a redirected handle,
     /// the wide-character interface on a Windows console) decides the encoding, and a listing read on a console shows its
     /// characters as themselves. Bytes written past that writer, to the raw handle, were read by a Windows console as UTF-16.

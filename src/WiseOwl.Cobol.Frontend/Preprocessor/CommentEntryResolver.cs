@@ -6,12 +6,12 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE COMMENT-ENTRY DECISION FOR THE CANDIDATES THE LOGICAL CONVERSION COULD NOT PLACE (docs/CONFORMANCE.md D-CE2).
+/// The comment-entry decision for the candidates the logical conversion could not place (docs/conformance D-CE2).
 /// §2023:6.5: "Source text and library text in fixed-form reference format are logically converted to free-form
 /// reference format before the application of replacing and conditional compilation actions" (cite-checked). The
 /// conversion decides whether a line opens a COBOL-85 comment-entry paragraph from the division the text stands in, and
-/// where that division depends on a stage that runs AFTER it — a <c>&gt;&gt;IF</c> group whose branches disagree on the
-/// division, a <c>&gt;&gt;COBOL-WORDS</c> directive that respells <c>DIVISION</c> — it does not guess: it CARRIES the
+/// where that division depends on a stage that runs AFTER it (a <c>&gt;&gt;IF</c> group whose branches disagree on the
+/// division, a <c>&gt;&gt;COBOL-WORDS</c> directive that respells <c>DIVISION</c>) it does not guess: it carries the
 /// candidate (<see cref="CommentEntryCarrier"/>), an inert slot of the logical text, and this stage decides it.
 /// <para><b>It runs where the answer is exact: on the text every stage has finished with, after conditional compilation
 /// (the omitted branches are gone and the selected one is all that is left), COPY and REPLACE (library text is in place,
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// division's paragraphs, and 2023 has no comment-entry at all. TextStages.Preprocess places it.</para>
 /// <para>A candidate that proves to be PROGRAM TEXT was hidden from exactly the stages that should have read it (its COPY and
 /// REPLACE statements, the replacing over its words, its directives), so the resolver does not leave it converted late: it
-/// NAMES the EARLIEST such candidate of the text (<see cref="Resolution.ProgramText"/>) and <c>Frontend</c> runs the text
+/// names the earliest such candidate of the text (<see cref="Resolution.ProgramText"/>) and <c>Frontend</c> runs the text
 /// stages again with that candidate read as the program text it is (<see cref="CommentEntryPins"/>), to a fixed point. Only
 /// the earliest is named because only it was decided on a text no pin still to come can change: the candidates after it
 /// were decided with it hidden, and a COPY statement in its paragraph may bring in the IDENTIFICATION DIVISION a later one
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 internal static class CommentEntryResolver
 {
-    /// <summary>The CARRIED candidate in progress: its slots in the text, and the lines carried.</summary>
+    /// <summary>The carried candidate in progress: its slots in the text, and the lines carried.</summary>
     private sealed class Candidate(bool inIdentificationDivision)
     {
         public bool InIdentificationDivision { get; } = inIdentificationDivision;
@@ -42,8 +42,8 @@ internal static class CommentEntryResolver
     /// <summary>The decision: the text, and the earliest candidate that proved to be program text.</summary>
     /// <param name="Text">The text with every carried candidate written as the conversion would have written it, had it known
     /// the division.</param>
-    /// <param name="ProgramText">The line, in its inclusion, that opens the EARLIEST candidate of the text that is program text;
-    /// null when none is — the fixed point <c>Frontend</c> iterates to.</param>
+    /// <param name="ProgramText">The line, in its inclusion, that opens the earliest candidate of the text that is program text;
+    /// null when none is, the fixed point <c>Frontend</c> iterates to.</param>
     public readonly record struct Resolution(MappedText Text, CommentEntryPin? ProgramText);
 
     /// <summary>Decide every carried candidate of <paramref name="text"/> and write it as the conversion would have, had it
@@ -71,7 +71,7 @@ internal static class CommentEntryResolver
             string file = origins[candidate.Slots[0]].Origin.File;
             var (resolved, resolvedOrigins) = LogicalLineConverter.ConvertCommentEntryCandidate(
                 candidate.Lines, file, candidate.InIdentificationDivision, gates);
-            // A converter pins the line that OPENS a paragraph, so only a candidate its header opens can be named.
+            // A converter pins the line that opens a paragraph, so only a candidate its header opens can be named.
             if (!candidate.InIdentificationDivision && candidate.Lines[0].IsHeader)
                 programText ??= new CommentEntryPin(file, candidate.Lines[0].Inclusion, candidate.Lines[0].Line.Number);
             for (int k = 0; k < candidate.Slots.Count; k++)

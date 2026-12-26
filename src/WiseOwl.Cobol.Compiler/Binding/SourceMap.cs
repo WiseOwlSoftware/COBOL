@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE PARSE CONTEXT OF EACH SOURCE ELEMENT, HELD BY THE BINDER (DESIGN-backend-abstraction §1.1,
-/// §1.3 L6; DESIGN-architecture-review §8.1). The bound compilation is the backend's whole input and carries no parse
+/// The parse context of each source element, held by the binder (
+/// §1.3 L6). The bound compilation is the backend's whole input and carries no parse
 /// context, and neither does a symbol of the class table, so the definition a <see cref="BoundUnit"/>, a class, an interface
 /// or a method was built from lives here, on the bind session, read only by the binders and the bind-time validation passes:
 /// a unit's is added by <c>SourceUnitForest.Collect</c> as each unit is made, and a CLASS-ID's, INTERFACE-ID's and METHOD-ID's
@@ -39,9 +39,9 @@ internal sealed class SourceMap
         ? definition
         : throw new InvalidOperationException($"the unit '{unit.Name}' is not in the bind session's source map (SourceUnitForest.Collect adds every unit it makes)");
 
-    /// <summary>The unit's own program-name token, for the diagnostic position. A CONTAINED unit's context is the
-    /// SYNTHETIC programUnit context Reparent builds (<c>new ProgramUnitContext(null!, -1)</c>), whose Start is null — so
-    /// positioning on it silently produced a diagnostic with NO source location at all, while the outermost arm of the same
+    /// <summary>The unit's own program-name token, for the diagnostic position. A contained unit's context is the
+    /// synthetic programUnit context Reparent builds (<c>new ProgramUnitContext(null!, -1)</c>), whose Start is null, so
+    /// positioning on it silently produced a diagnostic with no source location at all, while the outermost arm of the same
     /// message carried one. One accessor, every arm.</summary>
     public ParserRuleContext NameOf(BoundUnit unit)
     {
@@ -78,13 +78,13 @@ internal sealed class SourceMap
     }
 
     /// <summary>The CLASS-ID definition <paramref name="symbol"/> was built from. Every class of the compilation group has one; the
-    /// STANDARD class and an IMPORTED one do not, and no consumer of a group class's source should reach either, because neither is
+    /// STANDARD class and an imported one do not, and no consumer of a group class's source should reach either, because neither is
     /// in <see cref="OoClassTable.Classes"/>.</summary>
     public Core.ClassDefinitionContext Of(OoClassSymbol symbol) => _classes.TryGetValue(symbol, out var definition)
         ? definition
         : throw NoDefinition(symbol.Origin, "class", symbol.Name);
 
-    /// <summary>The INTERFACE-ID definition <paramref name="symbol"/> was built from; an IMPORTED interface has none (ISO §16 defines
+    /// <summary>The INTERFACE-ID definition <paramref name="symbol"/> was built from; an imported interface has none (ISO §16 defines
     /// no standard interface).</summary>
     public Core.InterfaceDefinitionContext Of(OoInterfaceSymbol symbol) => _interfaces.TryGetValue(symbol, out var definition)
         ? definition
@@ -106,11 +106,11 @@ internal sealed class SourceMap
         ? definition
         : throw NoDefinition(symbol.Origin, "method", symbol.Name);
 
-    /// <summary>What made the class <paramref name="symbol"/> an EXPANSION of a parameterized definition (ISO §2023:12.3.8.4 GR5): the
+    /// <summary>What made the class <paramref name="symbol"/> an expansion of a parameterized definition (ISO §2023:12.3.8.4 GR5): the
     /// skeleton, the REPOSITORY entry and the actuals; null for a class written as a class and for an imported one.</summary>
     public ExpansionOrigin? ExpansionOf(OoClassSymbol symbol) => _expansions.GetValueOrDefault(symbol);
 
-    /// <summary>What made the interface <paramref name="symbol"/> an EXPANSION (ISO §2023:12.3.8.4 GR8); null for an interface written
+    /// <summary>What made the interface <paramref name="symbol"/> an expansion (ISO §2023:12.3.8.4 GR8); null for an interface written
     /// as an interface and for an imported one.</summary>
     public ExpansionOrigin? ExpansionOf(OoInterfaceSymbol symbol) => _expansions.GetValueOrDefault(symbol);
 

@@ -2,18 +2,18 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE CENSUS OF REFERENCE SHAPES THE RESOLVER DEFERS. Every
+/// <summary>The census of reference shapes the resolver defers. Every
 /// deferred answer of the reference resolver (<c>RefOutcome.Deferred</c>) names one member, so the list of legal reference shapes WiseOwl COBOL has
-/// not built is THIS enum and nowhere else; <c>DeferredShapes.Describe</c> (beside the resolver's answer) gives each its text and its
+/// not built is this enum and nowhere else; <c>DeferredShapes.Describe</c> (beside the resolver's answer) gives each its text and its
 /// owner. A new deferral is a new member, and every member has a description.</summary>
 public enum DeferredShape
 {
     /// <summary>LINAGE-COUNTER / LINE-COUNTER / PAGE-COUNTER (§2023:8.4.3.14 / §2023:8.4.3.15) reached the resolver at a
     /// site that does not route the special register to its runtime source.</summary>
     UnroutedSpecialRegister,
-    /// <summary>A whole (unsubscripted) OCCURS DYNAMIC table (data-model D9) outside the contexts that take one.</summary>
+    /// <summary>A whole (unsubscripted) OCCURS DYNAMIC table outside the contexts that take one.</summary>
     DynamicWholeTable,
-    /// <summary>A string-canonical REDEFINES class whose backing is not reachable from the reference — the access
+    /// <summary>A string-canonical REDEFINES class whose backing is not reachable from the reference: the access
     /// path to the canonical's parent struct could not be built. A class within a FIXED, OCCURS DEPENDING or OCCURS
     /// DYNAMIC table is reached through the subscripted parent path.</summary>
     NestedClassBacking,

@@ -7,26 +7,26 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
-/// ⛔ THE *-ARG-OMITTED RULE, BIND HALF. ISO §2023:14.9.4.4 GR12, §2023:8.4.3.2.4 GR8 and §2023:14.9.23.4 GR10 are
-/// ONE rule written three times, keyed to the kind of the ACTIVATED element that owns the formal: "If a parameter
+/// The *-ARG-OMITTED rule, bind half. ISO §2023:14.9.4.4 GR12, §2023:8.4.3.2.4 GR8 and §2023:14.9.23.4 GR10 are
+/// one rule written three times, keyed to the kind of the activated element that owns the formal: "If a parameter
 /// for which the omitted-argument condition is true is referenced in [a called program | an activated function |
 /// an invoked method], except as an argument or in the omitted-argument condition, the [EC-PROGRAM | EC-FUNCTION
 /// | EC-OO]-ARG-OMITTED exception condition is set to exist."
 /// <para>Two facts realize it, and both key on <see cref="ElementKindOf"/> so they cannot disagree about which of
 /// the three names applies:</para>
 /// <list type="number">
-/// <item>THE REFERENCE: every formal parameter's root item carries an <see cref="OmittedFormalGuard"/>
+/// <item>the REFERENCE: every formal parameter's root item carries an <see cref="OmittedFormalGuard"/>
 /// (<see cref="MarkFormals"/>), so every access path rooted at it renders through the runtime guard
-/// <see cref="OmittedFormal"/> — the raise site.</item>
-/// <item>THE CHECKING SCOPE: every statement of the element queries >>TURN for the kind's name
+/// <see cref="OmittedFormal"/>, the raise site.</item>
+/// <item>the checking scope: every statement of the element queries >>TURN for the kind's name
 /// (the per-element-kind rows of <see cref="StatementRaiseDeclarations.AmbientRaises"/>), so the statement's §2023:7.3.25.4 scope sets the flag the raise tests. The name is queried for every statement, not only for a CALL / CANCEL
-/// (as if the ACTIVATOR raised it): otherwise the callee's referencing
+/// (as if the activator raised it): otherwise the callee's referencing
 /// statement would never enable it and the condition could not be raised at all, in any of the three kinds.</item>
 /// </list>
 /// </summary>
 internal static class OmittedArgumentBinder
 {
-    /// <summary>The activated-element kind of a source element — the ONE mapping from the binder's
+    /// <summary>The activated-element kind of a source element: the one mapping from the binder's
     /// <see cref="SourceElementKind"/> to the runtime's key. A prototype's procedure division is its kind's
     /// (§2023:14.2.2 SR10's nouns).</summary>
     internal static ActivatedElementKind ElementKindOf(SourceElementKind kind) => kind switch
@@ -38,7 +38,7 @@ internal static class OmittedArgumentBinder
     };
 
     /// <summary>Mark a PROGRAM or FUNCTION unit's formals (called once the unit's data is bound, before any
-    /// contained program bridges its GLOBAL roots — the bridge carries the presence member too). A no-op when the
+    /// contained program bridges its GLOBAL roots, the bridge carries the presence member too). A no-op when the
     /// compilation group enables the kind's condition nowhere: the reference then renders unguarded, because the
     /// raise could never fire (the zero-scaffolding invariant). The condition is the one the EDITION names for the element
     /// (<see cref="ExceptionNameRule.OmittedArgumentConditionName"/>: EC-PROGRAM-ARG-OMITTED for a function at 2002), and

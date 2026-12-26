@@ -6,43 +6,43 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE ONE ISO §2023:8.5.1.12 VARIABLE-LENGTH-GROUP COMPATIBILITY RELATION.
+/// The one ISO §2023:8.5.1.12 variable-length-group compatibility relation.
 /// <para>§2023:8.5.1.12.1: "a variable-length group is not equivalent to an alphanumeric data item and may not
 /// undergo a comparison or a move operation, in either direction, explicitly or otherwise, unless the other
 /// operand is a compatible group. Groups are compatible if all variable-length data items correspond and match
-/// as specified below." Three named consumers import it verbatim — §2023:14.8.2.2 ("If either the formal parameter or
+/// as specified below." Three named consumers import it verbatim, §2023:14.8.2.2 ("If either the formal parameter or
 /// the argument is a variable length group, the formal parameter and the argument shall be compatible, as
 /// described in 8.5.1.12"), §2023:14.8.3.2 (the same sentence over a RETURNING pair), and §2023:14.9.4.3 SR25, which makes
 /// both apply to a Format-2 CALL. Format 1 needs none of this: SR12 forbids the crossing outright
 /// ("Identifier-2 shall not reference a variable-length group"), which is why the relation belongs at the
 /// Format-2 / INVOKE boundary and nowhere else.</para>
-/// <para>THE THREE RULES are ONE positional walk rather than three passes, because they are three statements about
-/// the SAME left-to-right byte accounting — and that walk is the RUNTIME's <see cref="GroupCompatibility.Walk"/>,
+/// <para>the three rules are one positional walk rather than three passes, because they are three statements about
+/// the same left-to-right byte accounting, and that walk is the runtime's <see cref="GroupCompatibility.Walk"/>,
 /// over the atoms this class builds from a data description, so the bind-time screens here and the
 /// run-time relation a universal dispatch asks of two descriptions compiled apart are one copy of the rule. This class
 /// owns the atoms (<see cref="GroupAtoms"/>) and words the walk's reasons with item names:</para>
 /// <list type="number">
-/// <item>§2023:8.5.1.12.1 GR1 + §2023:8.5.1.12.2 sentence 2 — for each dynamic-capacity table in either group there is
+/// <item>§2023:8.5.1.12.1 GR1 + §2023:8.5.1.12.2 sentence 2, for each dynamic-capacity table in either group there is
 /// a corresponding table in the other: "at least one of them is a dynamic-capacity table and they occupy the
 /// same relative byte positions within their groups".</item>
-/// <item>§2023:8.5.1.12.1 GR2 + §2023:8.5.1.12.3 sentence 2 — corresponding tables MATCH "when the byte length of
-/// their elements is equal and their elements are compatible" (the element compatibility recurses HERE).</item>
-/// <item>§2023:8.5.1.12.1 GR3 + §2023:8.5.1.12.2 sentence 1 — for each dynamic-length elementary item in either group
+/// <item>§2023:8.5.1.12.1 GR2 + §2023:8.5.1.12.3 sentence 2, corresponding tables match "when the byte length of
+/// their elements is equal and their elements are compatible" (the element compatibility recurses here).</item>
+/// <item>§2023:8.5.1.12.1 GR3 + §2023:8.5.1.12.2 sentence 1, for each dynamic-length elementary item in either group
 /// there is a corresponding one in the other, correspondence being "start at the same relative byte positions
 /// within their groups"; §2023:8.5.1.12.3 sentence 1 then makes any two of them match "regardless of their
 /// definitions".</item>
 /// </list>
-/// <para>THE BYTE ACCOUNTING IS NOT RE-DERIVED HERE — it is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, which already
-/// satisfies §2023:8.5.1.12.3's two collapse conventions BY CONSTRUCTION: a dynamic-length elementary item's
+/// <para>the byte accounting is not re-derived here, it is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, which already
+/// satisfies §2023:8.5.1.12.3's two collapse conventions by construction: a dynamic-length elementary item's
 /// <c>ElementaryImageWidth</c> is 0 ("all dynamic-length elementary items are considered to be of zero length"),
 /// and a dynamic-capacity table carries no <c>Occurs</c>, so a parent sums <c>ByteWidth * (Occurs ?? 1)</c> =
-/// ONE element ("Dynamic-capacity tables that match each other are each considered to be the length of a single
-/// element of that table"). The one convention the walk must apply itself is §2023:8.5.1.12.3 sentence 3 — a
-/// dynamic-capacity table corresponding to a table that is NOT one "is considered to be the same length as the
-/// corresponding table" — which is a fact about a PAIR and therefore cannot live on either item.</para>
-/// <para>NESTING IS TRANSPARENT: the relation is stated over relative byte positions within the group, never
-/// over its declaration tree, so <see cref="Atoms"/> FLATTENS scalar subordinate groups. A subordinate entry
-/// carrying REDEFINES is dropped with its whole subtree — §2023:8.5.1.12.1: "In determining compatibility, any
+/// one element ("Dynamic-capacity tables that match each other are each considered to be the length of a single
+/// element of that table"). The one convention the walk must apply itself is §2023:8.5.1.12.3 sentence 3 (a
+/// dynamic-capacity table corresponding to a table that is not one "is considered to be the same length as the
+/// corresponding table") which is a fact about a pair and therefore cannot live on either item.</para>
+/// <para>nesting is transparent: the relation is stated over relative byte positions within the group, never
+/// over its declaration tree, so <see cref="Atoms"/> flattens scalar subordinate groups. A subordinate entry
+/// carrying REDEFINES is dropped with its whole subtree, §2023:8.5.1.12.1: "In determining compatibility, any
 /// subordinate data items that specify the REDEFINES clause, and all data items subordinate to those data
 /// items, are ignored."</para>
 /// </summary>
@@ -50,31 +50,31 @@ internal static class VariableLengthCompatibility
 {
     /// <summary>True for a VARIABLE-LENGTH GROUP (§2023:8.5.1.12.1 sentence 1: "a group item whose data description
     /// has at least one dynamic-length elementary item or dynamic-capacity table as a subordinate item"). The
-    /// ONE spelling — <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>'s dynamic axis answers the same question about a
+    /// one spelling: <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>'s dynamic axis answers the same question about a
     /// single item, and <c>RecordTree.HasVariableLengthSubordinate</c> is the walk both share. Asked of the
     /// entry's own form (<see cref="DataItem.IsGroupEntry"/>) so it agrees with <c>ItemCategory.GroupKindsOf</c>, which reads
     /// it, before the usage walk too.</summary>
     public static bool IsVariableLength(DataItem item) =>
         item.IsGroupEntry && RecordTree.HasVariableLengthSubordinate(item);
 
-    /// <summary>True for a VARIABLE-LENGTH DATA ITEM (§2023:8.5.1.11.1: "The term variable-length data item refers to
-    /// either a dynamic-capacity table or a dynamic-length elementary item") — the ITEM, not a group containing one
+    /// <summary>True for a variable-length data item (§2023:8.5.1.11.1: "The term variable-length data item refers to
+    /// either a dynamic-capacity table or a dynamic-length elementary item"), the item, not a group containing one
     /// (that is <see cref="IsVariableLength"/>). §2023:13.18.45.3 SR8 bars it from a RENAMES range.</summary>
     public static bool IsVariableLengthDataItem(DataItem item) =>
         item.IsDynamicTable || (item.IsDynamicLength && !item.IsGroup);
 
-    /// <summary>⛔ THE ONE "dynamic-length elementary item or variable-length group" SCREEN. The
-    /// standard bars that PAIR of shapes, in those words, from a family of operands and subjects — §2023:13.18.5.3 SR2
+    /// <summary>The one "dynamic-length elementary item or variable-length group" SCREEN. The
+    /// standard bars that pair of shapes, in those words, from a family of operands and subjects: §2023:13.18.5.3 SR2
     /// ("The subject of the entry shall not be a dynamic-length elementary item or a variable-length group"),
     /// §2023:13.10.3 SR12 ("Data-name-1 and data-name-2 shall not be dynamic-length elementary items or variable-length
     /// groups"), §2023:13.18.44.3 SR17 (REDEFINES, either side) and §2023:12.4.5.8.3 SR3 (FILE STATUS). Each consumer used
-    /// to spell its own walk, and the CONSTANT one asked about dynamic-capacity TABLES only, so a group made
-    /// variable-length by a DYNAMIC LENGTH leaf passed. Returns the phrase naming the shape found — the clause of
-    /// the consumer's diagnostic — or null when the item is neither.
+    /// to spell its own walk, and the CONSTANT one asked about dynamic-capacity tables only, so a group made
+    /// variable-length by a DYNAMIC LENGTH leaf passed. Returns the phrase naming the shape found (the clause of
+    /// the consumer's diagnostic) or null when the item is neither.
     /// <para>The group half is <see cref="IsVariableLength"/>, §2023:8.5.1.12.1's definition verbatim: "a group item
     /// whose data description has at least one dynamic-length elementary item or dynamic-capacity table as a
-    /// subordinate item". An item that IS itself a dynamic-capacity table is neither shape (its elements have a
-    /// fixed length), and an occurs-depending group is not a variable-length group — the standard names that
+    /// subordinate item". An item that is itself a dynamic-capacity table is neither shape (its elements have a
+    /// fixed length), and an occurs-depending group is not a variable-length group: the standard names that
     /// shape separately wherever it means it.</para></summary>
     public static string? DynamicLengthOrVariableLengthGroup(DataItem item, EditionInfo edition) =>
         item.IsDynamicLength && !item.IsGroup ? $"a dynamic-length elementary item ({edition.CiteRuleFrom2014("§2014:8.5.1.7", "§2023:8.5.1.10")})"
@@ -86,14 +86,14 @@ internal static class VariableLengthCompatibility
     /// <summary>The variable-length groups clause at the edition in force (the shape is COBOL-2014's).</summary>
     private static string GroupRule(EditionInfo edition) => edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1");
 
-    /// <summary>A group's §2023:8.5.1.12 atoms (<see cref="GroupAtom"/>, the runtime's model, which the ONE walk
+    /// <summary>A group's §2023:8.5.1.12 atoms (<see cref="GroupAtom"/>, the runtime's model, which the one walk
     /// <see cref="GroupCompatibility.Walk"/> reads) and where each comes from, the atoms of its tables' elements at every
     /// level included. <c>Sites</c> is keyed by the atom itself, because the pair may take a fixed table of variable-length
     /// elements as its occurrences' atoms (<see cref="GroupPair"/>), so an atom's index is not a fact of the group.</summary>
     private readonly record struct Laid(GroupAtom[] Atoms, Dictionary<GroupAtom, TableSite> Sites);
 
-    /// <summary>A table atom of <paramref name="c"/>: one occurrence's byte and character lengths, and — when the
-    /// element is a group — the element's own atoms, which §2023:8.5.1.12.3's "their elements are compatible" recurses
+    /// <summary>A table atom of <paramref name="c"/>: one occurrence's byte and character lengths, and (when the
+    /// element is a group) the element's own atoms, which §2023:8.5.1.12.3's "their elements are compatible" recurses
     /// into.</summary>
     private static GroupAtom TableAtom(DataItem c, GroupAtomKind kind, int occurrences, Sink sink) =>
         new(kind, RecordLayout.ItemSize(RecordLayout.Product(c.ByteWidth, occurrences)), RecordLayout.ItemSize(RecordLayout.Product(Sink.CharsOf(c), occurrences)),
@@ -130,7 +130,7 @@ internal static class VariableLengthCompatibility
             placed.Add(new PlacedItem(c, at, BitLayout.RunBits(c), Whole: true, null));
     }
 
-    /// <summary>⛔ THE ATOMS OF ITEMS PLACED BY THEIR BITS. The relation of §2023:8.5.1.12 is stated in bytes, so items that share a byte
+    /// <summary>The atoms of items placed by their bits. The relation of §2023:8.5.1.12 is stated in bytes, so items that share a byte
     /// (§2023:8.5.1.6.3) are one fixed atom, the filler that completes its last byte included, and an item that begins on a byte and shares none has
     /// an atom of its own: a table atom when it is a whole table, whatever items stand beside it. A table that shares a byte with another
     /// item is not one: §2023:8.5.1.12.2 pairs tables that "occupy the same relative byte positions", and the shared byte is not the table's.</summary>
@@ -185,17 +185,17 @@ internal static class VariableLengthCompatibility
         public Laid ToLaid() => new([.. Atoms], sites);
     }
 
-    /// <summary>The group's byte layout as a FLAT left-to-right atom sequence: REDEFINES subtrees dropped
+    /// <summary>The group's byte layout as a flat left-to-right atom sequence: REDEFINES subtrees dropped
     /// (§2023:8.5.1.12.1), scalar subordinate groups flattened (relative byte position is nesting-blind), a table
-    /// kept WHOLE (its element description is the recursion subject of §2023:8.5.1.12.3 sentence 2, not something to
+    /// kept whole (its element description is the recursion subject of §2023:8.5.1.12.3 sentence 2, not something to
     /// flatten through). A table with a fixed number of occurrences whose element is itself a variable-length group is a
-    /// table too: whether its occurrences' dynamic-length items are taken as items of the group is decided for the PAIR
+    /// table too: whether its occurrences' dynamic-length items are taken as items of the group is decided for the pair
     /// (<see cref="GroupAtom.HoldsVariableElements"/>).
-    /// <para>THE BYTE ACCOUNTING IS NOT RE-DERIVED HERE — it is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, which already
-    /// satisfies §2023:8.5.1.12.3's two collapse conventions BY CONSTRUCTION: a dynamic-length elementary item's
-    /// <c>ElementaryImageWidth</c> is 0, and a dynamic-capacity table carries no <c>Occurs</c>, so its atom is ONE
+    /// <para>The byte accounting is not re-derived here, it is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>, which already
+    /// satisfies §2023:8.5.1.12.3's two collapse conventions by construction: a dynamic-length elementary item's
+    /// <c>ElementaryImageWidth</c> is 0, and a dynamic-capacity table carries no <c>Occurs</c>, so its atom is one
     /// element.</para>
-    /// <para>⛔ USAGE BIT MEMBERS ARE LAID BY THE ONE BIT LAW (<see cref="BitLayout.RunsOf"/>). §2023:8.5.1.6.3
+    /// <para>usage bit members are laid by the one bit law (<see cref="BitLayout.RunsOf"/>). §2023:8.5.1.6.3
     /// puts "an elementary bit data item immediately following an elementary bit data item or bit group item of the
     /// same level" at "the next bit position in storage", so the members of a run SHARE bytes and a per-member byte
     /// sum misplaces everything after them; "all other bit data items" are "at the first bit position of the first
@@ -229,7 +229,7 @@ internal static class VariableLengthCompatibility
                 sink.Add(TableAtom(c, GroupAtomKind.DynamicTable, 1, sink), c);
             else if (c.Occurs is { } n)
             {
-                // A fixed-OCCURS or OCCURS DEPENDING table takes its MAXIMUM length — §2023:14.8.2.2's own sentence
+                // A fixed-OCCURS or OCCURS DEPENDING table takes its maximum length: §2023:14.8.2.2's own sentence
                 // for an occurs-depending group passed by reference, and §2023:8.5.1.12.3 sentence 3's "its fixed
                 // number of occurrences or the value of the DEPENDING operand, as applicable" resolved
                 // statically (the DEPENDING operand's run-time value is not a compile-time quantity).
@@ -248,8 +248,8 @@ internal static class VariableLengthCompatibility
     /// <summary>The atoms of a level-66 THROUGH alias. §2023:13.18.45.4 GR2 makes the alias "an
     /// alphanumeric group item that includes all elementary items starting with data-name-2 … and concluding
     /// with data-name-3", so its layout is the record's storage window the resolver already tiled into
-    /// <see cref="RenamesInfo.Span"/> — read HERE, never re-walked, so the alias's atoms and its carrier cannot
-    /// disagree about where a byte lies. A WHOLE table leaf in the window is a table atom (a fixed OCCURS table —
+    /// <see cref="RenamesInfo.Span"/>: read here, never re-walked, so the alias's atoms and its carrier cannot
+    /// disagree about where a byte lies. A whole table leaf in the window is a table atom (a fixed OCCURS table,
     /// §2023:13.18.45.3 SR8 bars "a variable-length data item, or an occurs-depending table" from the range, so no dynamic
     /// atom can arise and the alias is always a FIXED-length group); every other part, including a single occurrence
     /// or a partial slice of one, is plain bytes, because a table only part of which lies in the window is not a table
@@ -267,15 +267,15 @@ internal static class VariableLengthCompatibility
         return sink.ToLaid();
     }
 
-    /// <summary>⛔ THE GROUP'S §2023:8.5.1.12 ATOMS as the run time reads them (<see cref="GroupAtom"/>) — what a universal
-    /// dispatch carries in an <see cref="ActivationDescription"/> so the ONE walk can decide a pair compiled apart.
+    /// <summary>The GROUP'S §2023:8.5.1.12 atoms as the run time reads them (<see cref="GroupAtom"/>): what a universal
+    /// dispatch carries in an <see cref="ActivationDescription"/> so the one walk can decide a pair compiled apart.
     /// A USAGE BIT member is laid by §2023:8.5.1.6.3's bit runs (<see cref="Atoms"/>), so a
     /// group holding one has atoms like any other, a dynamic-capacity table of bit items included.
     /// <see langword="null"/> for a non-group.</summary>
     public static GroupAtom[]? GroupAtoms(DataItem g) =>
         ItemCategory.IsGroupItem(g) ? AtomsOf(g).Atoms : null;
 
-    /// <summary>True when a group's atoms have anything but fixed material — a table or a variable-length member, the
+    /// <summary>True when a group's atoms have anything but fixed material: a table or a variable-length member, the
     /// only atoms §2023:8.5.1.12.2's correspondence can pair. Fixed material alone states nothing beyond the group's length,
     /// which the runtime recovers from the carrier (<c>GroupCompatibility.FixedRun</c>), so the boundary does not emit
     /// it.</summary>
@@ -286,12 +286,12 @@ internal static class VariableLengthCompatibility
         return false;
     }
 
-    /// <summary>⛔ ISO §2023:8.5.1.12.1's PROHIBITION OVER AN OPERAND PAIR, for every operation it names — "a
+    /// <summary>ISO §2023:8.5.1.12.1's prohibition over an operand pair, for every operation it names: "a
     /// variable-length group is not equivalent to an alphanumeric data item and may not undergo a comparison or a
     /// move operation, in either direction, explicitly or otherwise, unless the other operand is a compatible
     /// group". Null when neither operand is a variable-length group or the pair is compatible; else the reason.
-    /// A null operand means "not a plain data item" — a literal, a figurative constant, a function result, or a
-    /// reference-modified operand (§2023:8.4.3.3.4 GR6 makes it an ELEMENTARY alphanumeric item) — which is a violation,
+    /// A null operand means "not a plain data item", a literal, a figurative constant, a function result, or a
+    /// reference-modified operand (§2023:8.4.3.3.4 GR6 makes it an elementary alphanumeric item), which is a violation,
     /// not a fall-through, because the rule is stated in terms of the OTHER operand. The MOVE (§2023:14.9.25.3 SR9, via
     /// <c>MoveTable16</c>) and the relation condition (<c>RelationConditionRules.CheckRelationalOperands</c>) both ask it,
     /// so the two operations cannot read the one sentence differently.</summary>
@@ -307,18 +307,18 @@ internal static class VariableLengthCompatibility
                 : Mismatch(a, b, edition);
     }
 
-    /// <summary>Null when <paramref name="one"/> and <paramref name="other"/> are COMPATIBLE per §2023:8.5.1.12,
+    /// <summary>Null when <paramref name="one"/> and <paramref name="other"/> are compatible per §2023:8.5.1.12,
     /// else the reason, worded for a diagnostic. Two FIXED-length groups are compatible outright (§2023:8.5.1.12.1:
     /// "Two fixed-length groups are always compatible, unless they are strongly typed and have different type
-    /// definitions" — the strong-typing half is §2023:14.8.2.2's own separate sentence and is checked by the caller,
+    /// definitions", the strong-typing half is §2023:14.8.2.2's own separate sentence and is checked by the caller,
     /// so this returns null for that pair rather than restating a rule that lives elsewhere).</summary>
     public static string? Mismatch(DataItem one, DataItem other, EditionInfo edition)
     {
         if (!IsVariableLength(one) && !IsVariableLength(other)) return null;
-        // §2023:8.5.1.12.1: compatibility is a relation between GROUPS ("unless the other operand is a compatible
-        // group"). An elementary counterpart — which §2023:14.8.2.2 SR1 would otherwise admit for a fixed-length
-        // group — has no atom sequence to correspond with.
-        // ⛔ The CATEGORY question, never the structural IsGroup: a level-66 THROUGH alias is a group item with
+        // §2023:8.5.1.12.1: compatibility is a relation between groups ("unless the other operand is a compatible
+        // group"). An elementary counterpart (which §2023:14.8.2.2 SR1 would otherwise admit for a fixed-length
+        // group) has no atom sequence to correspond with.
+        // The category question, never the structural IsGroup: a level-66 THROUGH alias is a group item with
         // no subordinates (§2023:13.18.45.4 GR2), and its atoms are its span (AliasAtoms).
         bool oneGroup = ItemCategory.IsGroupItem(one), otherGroup = ItemCategory.IsGroupItem(other);
         if (!oneGroup || !otherGroup)
@@ -328,12 +328,12 @@ internal static class VariableLengthCompatibility
         return GroupCompatibility.Walk(a.Atoms, b.Atoms) is { } why ? Reason(why, a, b, one, other, edition) : null;
     }
 
-    /// <summary>The CORRESPONDING TABLE PAIRS of a compatible group pair, in left-to-right order — each pair
+    /// <summary>The corresponding table pairs of a compatible group pair, in left-to-right order: each pair
     /// §2023:8.5.1.12.2 sentence 2 makes correspond ("at least one of them is a dynamic-capacity table and they occupy
     /// the same relative byte positions within their groups"), as (<paramref name="one"/>'s table,
-    /// <paramref name="other"/>'s table). It is the SAME walk that decides compatibility, so a pair is listed exactly
+    /// <paramref name="other"/>'s table). It is the same walk that decides compatibility, so a pair is listed exactly
     /// when the relation matched it. A table beyond the shorter group's last character corresponds only to "a
-    /// space-filled fixed-length table" (§2023:8.5.1.12.2's last sentence) — no table of the other group — and is not
+    /// space-filled fixed-length table" (§2023:8.5.1.12.2's last sentence) (no table of the other group) and is not
     /// listed. Consumer: the §2023:14.9.25.4 GR9 MOVE, whose §2023:14.6.9.2 element moves are per corresponding pair.
     /// Empty when the pair is not compatible or either side is not a group.</summary>
     public static IReadOnlyList<(TableSite One, TableSite Other)> CorrespondingTables(DataItem one, DataItem other)
@@ -345,9 +345,9 @@ internal static class VariableLengthCompatibility
             .Select(p => (a.Sites[pair.First[p.First]], b.Sites[pair.Second[p.Second]]))];
     }
 
-    /// <summary>WHERE an atom lies in its group, a corresponding table's above all: <paramref name="Table"/> is the declaring
-    /// item, and <paramref name="Part"/> is null for a table inside the group's own subtree — reached by the path from
-    /// the group's item — and the <see cref="RenamesSpanPart"/> of a table leaf in the span of a level-66 THROUGH alias
+    /// <summary>Where an atom lies in its group, a corresponding table's above all: <paramref name="Table"/> is the declaring
+    /// item, and <paramref name="Part"/> is null for a table inside the group's own subtree (reached by the path from
+    /// the group's item) and the <see cref="RenamesSpanPart"/> of a table leaf in the span of a level-66 THROUGH alias
     /// (§2023:13.18.45.4 GR2), which owns no subordinates: the table is the record's, at the outer occurrences the part names.</summary>
     public readonly record struct TableSite(DataItem Table, RenamesSpanPart? Part);
 
@@ -388,7 +388,7 @@ internal static class VariableLengthCompatibility
             return $"corresponding tables '{x.DisplayName}' and '{y.DisplayName}' do not match: "
                 + $"their elements are {m.FirstLength} and {m.SecondLength} bytes "
                 + $"({matching} — the byte length of their elements shall be equal)";
-        // §2023:8.5.1.12.3 sentence 2's second conjunct — "their elements are compatible": a group element recursed into
+        // §2023:8.5.1.12.3 sentence 2's second conjunct, "their elements are compatible": a group element recursed into
         // the same walk (over the tables' own atoms); an elementary element opposite a group one does not.
         var inner = m.Inner!;
         string innerText = inner.Kind is GroupMismatchKind.ElementShapeDiffers

@@ -9,11 +9,11 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ ITEM IDENTIFICATION, DONE ONCE (ISO §2023:14.6.4) — the ONE mechanism that turns a
-/// <see cref="Place"/> whose address is computed from RUN-TIME values (a subscript, a reference-modification
-/// start/length, a Tier-B window offset) into a place whose address is FROZEN at the moment the statement begins.
-/// <para>§2023:14.6.4 GR7 — "the identifiers within a statement are evaluated in left to right order as the first
-/// operation of the execution of that statement" — and a verb whose own general rules add no other timing (INSPECT
+/// Item identification, done once (ISO §2023:14.6.4): the one mechanism that turns a
+/// <see cref="Place"/> whose address is computed from run-time values (a subscript, a reference-modification
+/// start/length, a Tier-B window offset) into a place whose address is frozen at the moment the statement begins.
+/// <para>§2023:14.6.4 GR7 ("the identifiers within a statement are evaluated in left to right order as the first
+/// operation of the execution of that statement") and a verb whose own general rules add no other timing (INSPECT
 /// §2023:14.9.22.4 GR6: "Item identification for any identifier is done only once as the first operation in the
 /// execution of the INSPECT statement"; GR19 extends it across a format 3's two passes) owes exactly that. A
 /// <see cref="Place"/> carries its subscripts as RENDER-TIME text, so an emitter that simply renders it at each point
@@ -25,20 +25,20 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// </summary>
 internal static class PlaceIdentification
 {
-    /// <summary>⛔ THE ONE TEST OF WHETHER A STORE EVALUATES ITS SENDING VALUE FIRST (kb/Work PB6874): both the sender and the receiver identify an item at run time, so
+    /// <summary>The one test of whether a store evaluates its sending value first: both the sender and the receiver identify an item at run time, so
     /// §2023:14.9.25.4 GR1's order (the sending operand is identified before the receiving one) is observable. <see cref="SenderFirst"/> and every family whose store
     /// keeps the order itself ask this, so the rule is stated once.</summary>
     public static bool SenderFirstApplies(BoundOperand sender, Place receiver) =>
         ItemIdentification.IdentifiesAtRunTime(sender) && ItemIdentification.IdentifiesAtRunTime(receiver);
 
-    /// <summary>⛔ THE SENDING OPERAND IS EVALUATED BEFORE THE RECEIVING OPERAND IS IDENTIFIED — the
+    /// <summary>The sending operand is evaluated before the receiving operand is identified: the
     /// store <paramref name="store"/> of <paramref name="value"/> (the sending value) into
     /// <paramref name="receiver"/>, ordered so that every run-time step of evaluating the sender happens before any
     /// run-time step of identifying the receiver.
     /// <para><b>The rule.</b> ISO §2023:14.9.25.4 GR1: "If identifier-1 is reference-modified, subscripted, or is a
     /// function-identifier, the reference modifier, subscript, or function-identifier is evaluated only once,
     /// immediately before data is moved to the first of the receiving operands", and "Item identification for
-    /// identifier-2 is performed immediately before the data is moved to the respective data item" — the sender
+    /// identifier-2 is performed immediately before the data is moved to the respective data item", the sender
     /// first, then each receiver. Which exception condition a statement raises when both sides fail is observable:
     /// §2023:14.9.49.4 GR11 selects the declarative by "the first one that occurs in the order of evaluation of the
     /// statement that causes the exception to exist".</para>
@@ -65,7 +65,7 @@ internal static class PlaceIdentification
     /// block, and no store nests another, so one name serves every statement.</summary>
     internal const string SendingValueLocal = "__sending";
 
-    /// <summary>⛔ AN IDENTIFICATION POINT AS NODES: each fragment of <paramref name="step"/> is a <see cref="LocalDecl"/> of <paramref name="family"/> holding the position or
+    /// <summary>An identification point as nodes: each fragment of <paramref name="step"/> is a <see cref="LocalDecl"/> of <paramref name="family"/> holding the position or
     /// the root's storage <see cref="PlaceTree"/> builds, and its local is declared to the place tree, so a place that names it (the debugging family's stores, which identify a
     /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes. An identification again assigns the local its statement-start step declared (§2023:14.6.4 GR7).
     /// A fragment the place tree cannot build is refused (<see cref="UnbuiltPlaceException"/>). The tests of an operand's bounds

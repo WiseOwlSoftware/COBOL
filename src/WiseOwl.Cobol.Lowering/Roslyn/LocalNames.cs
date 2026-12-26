@@ -4,22 +4,22 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
-/// <summary>A method local the Roslyn backend declares ITSELF — a hoisted identification, a leaf or sort loop counter, a
-/// recreation's element cell — named where the backend writes its declaration. A model node built over it (a position
+/// <summary>A method local the Roslyn backend declares itself (a hoisted identification, a leaf or sort loop counter, a
+/// recreation's element cell) named where the backend writes its declaration. A model node built over it (a position
 /// over the backend's own loop counter) carries it like any <see cref="MethodLocal"/>; the binder never makes one.</summary>
 internal sealed record CSharpLocal(string Name) : MethodLocal
 {
     /// <summary>The integer position the backend's own local <paramref name="name"/> holds (a loop counter).</summary>
     public static PositionLocal Position(string name) => new(new CSharpLocal(name));
 
-    /// <summary>The one-based occurrence <c>(local + 1)</c> of a zero-based loop local — the code generator's own enumerations (a table SORT's element loop) address the table
+    /// <summary>The one-based occurrence <c>(local + 1)</c> of a zero-based loop local: the code generator's own enumerations (a table SORT's element loop) address the table
     /// through it.</summary>
     public static Position OneBased(string zeroBasedLocal) =>
         new PositionGroup(new PositionBinary(Position(zeroBasedLocal), PositionOperator.Add, new PositionConstant(1)));
 }
 
 /// <summary>
-/// ⛔ THE ONE SPELLING OF A METHOD LOCAL IN THE GENERATED C# (DESIGN-backend-abstraction.md §1.3 L8). The
+/// The one spelling of a method local in the generated C# (DESIGN-backend-abstraction.md §1.3 L8). The
 /// neutral tree names a local by its identity (<see cref="MethodLocal"/>); this is where the Roslyn backend turns that
 /// identity into a C# identifier, so the declaration and every read of one local spell it alike. Every name is in the
 /// <c>__</c> space no COBOL word can reach (§2023:8.3.2.1: a hyphen or underscore is never the first character of a
@@ -27,7 +27,7 @@ internal sealed record CSharpLocal(string Name) : MethodLocal
 /// with a name the lowering numbers. A method's
 /// data roots and their Tier-B backings are the exception: each is spelled by the allocated CLR name of its
 /// storage (<see cref="DataItem.ClrName"/>, <see cref="RedefinesClass.BackingClrName"/>), unique in the class by allocation
-/// (DESIGN-backend-abstraction §1.1) and declared by no member, because the class suppresses a method root's field.
+/// and declared by no member, because the class suppresses a method root's field.
 /// </summary>
 internal static class LocalNames
 {

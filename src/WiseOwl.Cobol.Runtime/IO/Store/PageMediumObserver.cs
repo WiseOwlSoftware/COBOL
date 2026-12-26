@@ -2,11 +2,11 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE ONE FAULT SEAM OF THE PAGED STORE ENGINE'S MEDIUM (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.12;
-/// DESIGN-communication-facility.md §8): a test's wrapper of the medium every client of the engine opens its store through, per
+/// <summary>The one fault seam of the paged store engine's medium:
+/// a test's wrapper of the medium every client of the engine opens its store through, per
 /// async flow (the <see cref="RetryDiscipline.PauseObserver"/> precedent), so a case can refuse, tear or kill at any page write
-/// through a real client — a keyed store behind a file connector (<c>KeyedStore</c>) or the message control system's store
-/// (<c>McsStore</c>, DESIGN-communication-facility.md §9 item 3, not yet built) — with one fake medium (<c>DyingPageMedium</c>, <c>RefusingPageMedium</c>) and no second seam.</summary>
+/// through a real client, a keyed store behind a file connector (<c>KeyedStore</c>) or the message control system's store
+/// (<c>McsStore</c>, not yet built), with one fake medium (<c>DyingPageMedium</c>, <c>RefusingPageMedium</c>) and no second seam.</summary>
 internal static class PageMediumObserver
 {
     private static readonly AsyncLocal<Func<IPageMedium, IPageMedium>?> Wrapper = new();
@@ -20,6 +20,6 @@ internal static class PageMediumObserver
     }
 
     /// <summary>The medium a client of the engine hands its <see cref="PagedFile"/>: <paramref name="medium"/> itself, or the
-    /// calling flow's wrapper of it. The ONE place a client reads the seam.</summary>
+    /// calling flow's wrapper of it. The one place a client reads the seam.</summary>
     public static IPageMedium Observe(IPageMedium medium) => Wrapper.Value?.Invoke(medium) ?? medium;
 }

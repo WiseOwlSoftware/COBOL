@@ -3,14 +3,14 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE FORM OF A STORAGE AREA SEVERAL DESCRIPTIONS SHARE: the characters every view of the area windows (ISO §2023:13.18.44.4 GR1). A class of
+/// The one form of a storage area several descriptions share: the characters every view of the area windows (ISO §2023:13.18.44.4 GR1). A class of
 /// REDEFINES entries declares one as its field, in its record or its program, and a <see cref="StorageCell"/> holds one for storage that is reached from
 /// elsewhere (EXTERNAL, BASED, ADDRESS OF, a BY REFERENCE argument).
-/// <para>⛔ A REFERENCE THROUGH A VIEW COSTS THE VIEW, NEVER THE AREA. A store writes its own positions in place (<see cref="StoreWindow"/>,
+/// <para>A reference through a view costs the view, never the area. A store writes its own positions in place (<see cref="StoreWindow"/>,
 /// <see cref="StoreBitWindow"/>, <see cref="StoreNationalWindow"/>) and a view's read copies its own positions alone, so a loop over the elements of a table
 /// is linear in the table. The whole area as a string (<see cref="Image"/>) is composed when something asks for it and kept until the next store, and a store
 /// of the whole area keeps the string it is given.</para>
-/// <para>⛔ A COPY OF THIS VALUE SHARES THE CHARACTERS WITH THE ORIGINAL, as a copy of a record struct shares the array of a table, so a record's content is
+/// <para>A copy of this value shares the characters with the original, as a copy of a record struct shares the array of a table, so a record's content is
 /// copied through its image or its leaves and never by copying the struct.</para>
 /// </summary>
 [GeneratedCodeCallable]

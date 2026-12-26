@@ -6,13 +6,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The storage window of a level-66 <c>RENAMES data-name-2 THROUGH data-name-3</c> entry and the record's parts that tile it.
-/// The alias is the record's STORAGE WINDOW from data-name-2's first bit to data-name-3's last
+/// The alias is the record's storage window from data-name-2's first bit to data-name-3's last
 /// (§2023:13.18.45.4 GR2: "an alphanumeric group item" over the record's storage), so it reads and writes as one elementary
 /// alphanumeric item of the window's width.
-/// <para>⛔ EVERY OFFSET IS THE RECORD'S ONE OFFSET WALK (<see cref="RecordLayout.BitOffsetsInRootWithEveryIndexOne"/>): the window and its parts are measured on the basis the storage is laid out on, a redefiner at its target's offset
+/// <para>Every offset is the record's one offset walk (<see cref="RecordLayout.BitOffsetsInRootWithEveryIndexOne"/>): the window and its parts are measured on the basis the storage is laid out on, a redefiner at its target's offset
 /// (§2023:13.18.44.4 GR1). The tiler keeps no walk of its own summing the earlier siblings' bytes: that would be a second statement of the
 /// layout that the next layout rule would have to remember.</para>
-/// <para>⛔ EVERY MEASURE IS IN BITS, the unit §2023:8.5.1.6.3 lays bit items in: an offset, a width (<see cref="RecordLayout.OccupiedBits"/>; a national
+/// <para>every measure is in bits, the unit §2023:8.5.1.6.3 lays bit items in: an offset, a width (<see cref="RecordLayout.OccupiedBits"/>; a national
 /// position is two bytes, D-N1), the stride of a table. A bit leaf measured in bytes, from the byte it begins in, seems to end before
 /// it does (<c>PIC 1(8)</c> that begins at bit 4 reaches into a second byte), and legal source then "does not tile".</para>
 /// </summary>
@@ -48,20 +48,20 @@ internal sealed class RenamesWindowTiler
 
     /// <summary>Tiles the bits <paramref name="first"/> to <paramref name="last"/> of the record with the owner's leaves into
     /// <paramref name="span"/>, in storage order; false when some bit of them belongs to no leaf and to no implicit filler.
-    /// <para>Every leaf of the owner with its storage extent is a candidate, REDEFINES views INCLUDED: a view reads the storage it
+    /// <para>Every leaf of the owner with its storage extent is a candidate, REDEFINES views included: a view reads the storage it
     /// overlays exactly as the redefined entry does (NC252A's <c>RDF8-5 THRU RDF8-6</c> lies inside a double redefinition of an
     /// OCCURS 36 table, and only those two views tile that window). Views are never counted twice because the tiling advances by
     /// what it covered.</para>
-    /// <para>⛔ A LEAF UNDER AN OCCURS GROUP LIVES ONCE PER OCCURRENCE OF THAT GROUP. §2023:13.18.45.3 SR3 bars an
-    /// OCCURS only on the three NAMED operands, so a table may lie INSIDE the window, and its elementary items repeat at the
+    /// <para>A leaf under an OCCURS GROUP lives once per occurrence of that GROUP. §2023:13.18.45.3 SR3 bars an
+    /// OCCURS only on the three named operands, so a table may lie inside the window, and its elementary items repeat at the
     /// GROUP's stride: S4 of <c>05 ST OCCURS 2. 10 S4 PIC X.</c> is two cells, one per ST. The walk carries the enclosing table
     /// groups, and each leaf contributes one RUN per combination of their occurrences that the window reaches (a run = the leaf's
     /// own occurrences within one outer occurrence); only the occurrences the window intersects are visited, so a large
     /// table elsewhere in the record costs nothing. A table whose extent is not fixed (dynamic-capacity) lies outside every legal
     /// window (§2023:13.18.45.3 SR8) and is not entered.</para>
-    /// <para>GREEDY TILING: at each position take the LONGEST whole leaf (or whole table cell) that starts exactly there and fits
+    /// <para>greedy tiling: at each position take the longest whole leaf (or whole table cell) that starts exactly there and fits
     /// inside the window; else the most specific (narrowest) leaf cell containing the position, as a partial slice up to the
-    /// window's end or the cell's end. ⛔ EVERY CANDIDATE IS ADDRESSABLE, because a part is a range of STORAGE
+    /// window's end or the cell's end. Every candidate is addressable, because a part is a range of storage
     /// (<see cref="RenamesSpanPart"/>): a slice whose boundary falls on the odd byte of a national
     /// character, and an interior byte only half a national character covers (an alphanumeric REDEFINES view shorter than the
     /// national item it redefines), are bytes of the record's storage like any other, and the alias is "an alphanumeric group

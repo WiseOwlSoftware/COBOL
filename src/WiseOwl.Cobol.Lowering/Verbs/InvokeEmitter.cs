@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE TYPED INVOKE AS NODES (ISO §2023:14.9.23; the ObjectOrientedStatements family): New, the invocation of a method of the class or interface the receiver is described with, the
+/// The typed INVOKE as nodes (ISO §2023:14.9.23; the ObjectOrientedStatements family): New, the invocation of a method of the class or interface the receiver is described with, the
 /// invocation that locates no method, and the question to an object whose class resolves the name by a search of its own. Its arguments and its RETURNING delivery are
 /// <see cref="InvokeArgumentEmitter"/>'s, the method it names <see cref="MethodCallNodes"/>'.
 /// </summary>
@@ -21,7 +21,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
 
-    /// <summary>The statements of one bound INVOKE (deep-dive D5/D6 — the binder already resolved the call form and validated §2023:14.8.2 strict conformance; this states the
+    /// <summary>The statements of one bound INVOKE (the binder already resolved the call form and validated §2023:14.8.2 strict conformance; this states the
     /// type-preserving marshaling).</summary>
     public ImmutableArray<EmitStmt> EmitInvoke(BoundInvoke inv) => inv.Form switch
     {
@@ -33,13 +33,13 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         _ => throw new InvalidOperationException($"InvokeEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')"),
     };
 
-    /// <summary>Every invocation of the standard class BASE's New (ISO §2023:16.2.1) — through a class-name (§2023:14.9.23.3
-    /// SR3), a FACTORY OF reference (§2023:14.9.23.3 SR4 a/c) or SELF/SUPER in a factory method (§2023:14.9.23.3 SR4 f/h) —
-    /// reaches the ONE body <c>__FACTORY_BASE.__New</c> on the factory object the form names, so
-    /// §2023:16.2.1.2 GR1 (creation of the factory's RUNTIME class through its covariant <c>__Create</c>) and GR2 (NULL +
+    /// <summary>Every invocation of the standard class BASE's New (ISO §2023:16.2.1), through a class-name (§2023:14.9.23.3
+    /// SR3), a FACTORY OF reference (§2023:14.9.23.3 SR4 a/c) or SELF/SUPER in a factory method (§2023:14.9.23.3 SR4 f/h),
+    /// reaches the one body <c>__FACTORY_BASE.__New</c> on the factory object the form names, so
+    /// §2023:16.2.1.2 GR1 (creation of the factory's runtime class through its covariant <c>__Create</c>) and GR2 (NULL +
     /// EC-OO-RESOURCE when the object cannot be created) hold identically for all of them. The receiving item is
     /// set to NULL before the call because GR2 says "the returned object reference is set to NULL" and
-    /// EC-OO-RESOURCE, when checking for it is enabled, is raised from inside New — before any value could be
+    /// EC-OO-RESOURCE, when checking for it is enabled, is raised from inside New, before any value could be
     /// delivered. The result is narrowed to the receiving item's type: the binder's §2023:14.8.3.3 check proved it
     /// conforms, and New's declared result is <c>BASE</c>.</summary>
     private ImmutableArray<EmitStmt> EmitNew(BoundInvoke inv)
@@ -52,10 +52,10 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         var newMethod = RuntimeRefs.__FACTORY_BASE.__New;
         EmitExpr call;
         if (inv.Form is InvokeForm.NewSelf)
-            call = b.Call(newMethod, b.Load(b.ThisAt(self)));   // SELF in a factory method: the RUNTIME factory, virtually (§2023:14.9.23.3 SR4f) — an override runs
+            call = b.Call(newMethod, b.Load(b.ThisAt(self)));   // SELF in a factory method: the runtime factory, virtually (§2023:14.9.23.3 SR4f), an override runs
         else if (inv.Form is InvokeForm.NewSuper)
             // SUPER: New as GR3 selects it on the runtime class, through the SUPER entry (§2023:8.4.3.8.4 GR3; SR4 h), reached
-            // non-virtually there — never the caller's override
+            // non-virtually there, never the caller's override
             call = calls.SuperCall(b, self, inv.Method, newMethod, entry: true);
         else if (inv.Form is InvokeForm.NewSuperOf)
             call = calls.SuperCall(b, self, inv.Method, newMethod, entry: false);   // object-class-name-1 OF SUPER: GR4's New, non-virtually
@@ -80,10 +80,10 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         return body.ToImmutable();
     }
 
-    /// <summary>⛔ NO METHOD IS LOCATED (<see cref="BoundInvoke.NoMatch"/>, kb/Work PB7491, PB9811): the source conforms (§2023:14.9.23.3 SR4, SR5c) and the search finds no
+    /// <summary>No method is located (<see cref="BoundInvoke.NoMatch"/>): the source conforms (§2023:14.9.23.3 SR4, SR5c) and the search finds no
     /// method, because an argument does not match its formal (§2023:9.3.6 rule 3) or the class named before OF SUPER has no method of the name (§2023:8.4.3.8.4 GR4). The
     /// operands were identified ahead of this node (§2023:14.9.23.4 GR7a); a null identifier-1 is still GR5's EC-OO-NULL, which terminates the statement first; then GR7b's
-    /// EC-OO-METHOD in place of the activation — nothing is passed, nothing returned.</summary>
+    /// EC-OO-METHOD in place of the activation, nothing is passed, nothing returned.</summary>
     private ImmutableArray<EmitStmt> EmitNotLocated(BoundInvoke inv, string why)
     {
         var b = ObjectNodes.Open(ctx, out var tree, out var family);
@@ -102,13 +102,13 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
     private static ImmutableArray<EmitStmt> ReceivingElements(TreeEmission tree, BoundInvoke inv) =>
         [.. tree.Places.ReferenceElements([.. (inv.Args ?? []).Where(a => a.WriteBack).Select(a => a.Source), inv.Returning], AccessDir.Receiving)];
 
-    /// <summary>The instance-call marshaling (D6; §2023:14.9.23.4 GR6/GR7a/GR8): every formal crosses as its argument's CARRIER, its AREA and its omitted flag
-    /// (<see cref="OoSignatureNodes.Parameters"/>). ⛔ A BY REFERENCE identifier argument's carrier is a VIEW over the argument itself (ISO §2023:14.2.3 GR8 — "the activated runtime
+    /// <summary>The instance-call marshaling (D6; §2023:14.9.23.4 GR6/GR7a/GR8): every formal crosses as its argument's carrier, its AREA and its omitted flag
+    /// (<see cref="OoSignatureNodes.Parameters"/>). A BY REFERENCE identifier argument's carrier is a view over the argument itself (ISO §2023:14.2.3 GR8, "the activated runtime
     /// element operates as if the formal parameter occupies the same storage area as the argument"): each access reads the argument in the formal's crossing form
     /// (<see cref="InvokeArgumentEmitter.ArgumentValue"/>) and each store reaches it back (<see cref="InvokeArgumentEmitter.InvokeArgumentStore"/>), so there is no copy-out, and its area is the cell it lives in (an area formal
-    /// is laid over it). Subscripts evaluate once at the beginning (GR7a — the binder's <c>BoundIdentify</c> froze them). Every other argument is a detached cell: BY CONTENT
-    /// crossings CONVERT into the formal's description per §2023:14.8.2.3.3 (COMPUTE/MOVE/SET), composing the formal's value or image through the OWNER class's internal profiles.
-    /// The RETURNING delivery follows the call — identifier-4's store is the FINAL effect (GR8).</summary>
+    /// is laid over it). Subscripts evaluate once at the beginning (GR7a, the binder's <c>BoundIdentify</c> froze them). Every other argument is a detached cell: BY CONTENT
+    /// crossings CONVERT into the formal's description per §2023:14.8.2.3.3 (COMPUTE/MOVE/SET), composing the formal's value or image through the owner class's internal profiles.
+    /// The RETURNING delivery follows the call: identifier-4's store is the FINAL effect (GR8).</summary>
     private ImmutableArray<EmitStmt> EmitInstanceInvoke(BoundInvoke inv)
     {
         var b = ObjectNodes.Open(ctx, out var tree, out var family);
@@ -146,7 +146,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             var a = args[i];
             var crossing = OoSignatureNodes.FormalCrossingType(a.Formal);
             var pointer = new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [crossing]);
-            // ⛔ THE OMITTED ARGUMENT — spelled, or trailing-omitted: its carrier is a placeholder cell of the formal's crossing type, never read by the callee, paired with TRUE
+            // The omitted argument: spelled, or trailing-omitted: its carrier is a placeholder cell of the formal's crossing type, never read by the callee, paired with TRUE
             // (§2023:14.9.23.4 GR9).
             if (a.Omitted)
             {
@@ -155,9 +155,9 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
                 argList.Add(b.Constant(Bool, true));
                 continue;
             }
-            // ⛔ A FORWARDED FORMAL (§2023:8.8.4.8.4 GR1c): an argument that is itself a whole formal parameter of this source element carries its presence on, and — because
-            // §2023:14.9.23.4 GR10 / §2023:14.9.4.4 GR12 exempt a reference "as an argument" — it is read only when it is present (a view reads lazily; a detached cell's value is
-            // taken under the presence test). The recognition is the ONE ElementEmissionScope.WholeFormalProbe the CALL arm uses.
+            // A forwarded formal (§2023:8.8.4.8.4 GR1c): an argument that is itself a whole formal parameter of this source element carries its presence on, and (because
+            // §2023:14.9.23.4 GR10 / §2023:14.9.4.4 GR12 exempt a reference "as an argument") it is read only when it is present (a view reads lazily; a detached cell's value is
+            // taken under the presence test). The recognition is the one ElementEmissionScope.WholeFormalProbe the CALL arm uses.
             var forwarded = a.Source is { } fsrc ? ctx.Element.WholeFormalProbe(fsrc) : null;
             EmitExpr Presence() => forwarded is { } probe ? facts.Omitted(probe) : b.Constant(Bool, false);
             var profile = arguments.OwnerProfile(b, inv, a.Formal);
@@ -187,8 +187,8 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         body.AddRange(unit.Steps(values));
         for (int i = 0; i < values.Length; i++) body.Add(b.LocalDecl(cells[i].Cell, values[i]));
 
-        // The trailing __retLen of an ANY LENGTH RETURNING item (OoSignatureNodes; §2023:13.18.2.4 GR1b): the length of the item the result is delivered to — and, when the
-        // statement has no RETURNING phrase, GR1 is silent, so the declared PICTURE length (docs/CONFORMANCE.md; the program ABI's CobolArgAdapt.ReturningSeed agrees).
+        // The trailing __retLen of an ANY LENGTH RETURNING item (OoSignatureNodes; §2023:13.18.2.4 GR1b): the length of the item the result is delivered to, and, when the
+        // statement has no RETURNING phrase, GR1 is silent, so the declared PICTURE length (docs/conformance; the program ABI's CobolArgAdapt.ReturningSeed agrees).
         if (inv.ReturningSource is { IsAnyLength: true, Pic: { } anyRetPic })
             argList.Add(inv.Returning is { } anyRecv ? MethodBoundary.ReceiverLength(b, tree, anyRecv) : b.Constant(Int, Math.Max(1, anyRetPic.Length)));
 
@@ -205,8 +205,8 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         var call = modules.Linked(b, InvokeCall(b, tree, inv, presented, argList.ToImmutable()), m.DisplayName);
         if (inv.ReturningSource is { } rs && inv.Returning is { } recv)
         {
-            // GR8 — capture the result AT RETURN and store into identifier-4 LAST (the final effect of the INVOKE; every BY REFERENCE argument already holds the method's
-            // stores — its carrier was a view over it).
+            // GR8, capture the result AT RETURN and store into identifier-4 LAST (the final effect of the INVOKE; every BY REFERENCE argument already holds the method's
+            // stores, its carrier was a view over it).
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
             if (length is not null) body.Add(length.Received);
@@ -214,7 +214,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             if (inv.ReturningVia is { } via)
             {
                 // A returning item that matches identifier-4 by §2023:9.3.6 rule 7 without conforming to it: received unchanged into a temporary of its
-                // own description, then MOVEd (kb/Work PB7521).
+                // own description, then MOVEd.
                 // An ANY LENGTH result has the length of identifier-4 already (§2023:13.18.2.4 GR1b, __retLen above), which the temporary takes with it.
                 var received = b.Load(b.LocalAt(result));
                 body.Add(rs.IsAnyLength ? tree.Places.Write(via, received) : arguments.ReturningDelivery(b, tree, rs, via, received));
@@ -233,7 +233,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
     }
 
     /// <summary>The call of the method an INVOKE names, on the object its form names: SELF's object (§2023:8.4.3.8.4 GR1), a SUPER call (GR3/GR4, <see cref="MethodCallNodes.SuperCall"/>), the
-    /// factory singleton of a class-name (never null — no GR5 guard, brief D11; virtual dispatch through the factory hierarchy realizes §2023:9.3.6 factory resolution), or
+    /// factory singleton of a class-name (never null, no GR5 guard; virtual dispatch through the factory hierarchy realizes §2023:9.3.6 factory resolution), or
     /// identifier-1's reference through the null-receiver guard (GR5). The method is named in the type that declares it: the standard class BASE's in the runtime (§2023:16.2),
     /// an interface's prototype in the interface, any other in the type that renders its owner's definitions.</summary>
     private Call InvokeCall(EmitBuilder b, TreeEmission tree, BoundInvoke inv, OoMethodSymbol m, ImmutableArray<EmitExpr> args)

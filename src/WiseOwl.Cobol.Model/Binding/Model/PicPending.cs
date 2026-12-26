@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The deferred declaration verdict <see cref="DataItem.Pending"/> carries between entry bind and the
-/// <c>DescriptionInheritance.UsageInheritanceWalk</c> adjudication (P5.11c — the explicit discriminant replacing the former
+/// <c>DescriptionInheritance.UsageInheritanceWalk</c> adjudication (the explicit discriminant replacing the former
 /// reference-identity sentinel PicInfos <c>NationalUsagePending</c>/<c>BitUsagePending</c>/<c>RecoveryItem</c>).</summary>
 public enum PicPending
 {

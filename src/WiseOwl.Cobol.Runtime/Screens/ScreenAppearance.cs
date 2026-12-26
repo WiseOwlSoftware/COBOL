@@ -15,7 +15,7 @@ internal struct ScreenAttributeSetting
 
     /// <summary>Turn attributes on or off: the latest setting of each attribute stands. HIGHLIGHT and LOWLIGHT are the two
     /// intensities of one entry (§2023:13.17.2 admits one of them in an entry), so turning one on turns the other off for the
-    /// entry (docs/rearchitecture/DESIGN-screen-facility.md row U12), and an entry never has both on. One call cannot name both:
+    /// entry, and an entry never has both on. One call cannot name both:
     /// "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement" (§2023:14.9.39.3 SR16), which the compiler
     /// diagnoses.</summary>
     /// <exception cref="ArgumentException"><paramref name="attributes"/> names HIGHLIGHT and LOWLIGHT.</exception>
@@ -49,8 +49,8 @@ internal struct ScreenAttributeSetting
 }
 
 /// <summary>
-/// The attributes and colors an entry of a layout has through its hierarchy (docs/rearchitecture/DESIGN-screen-facility.md section
-/// 2.5). Pure functions of the layout, the settings of SET ATTRIBUTE and the values of the color operands.
+/// The attributes and colors an entry of a layout has through its hierarchy.
+/// Pure functions of the layout, the settings of SET ATTRIBUTE and the values of the color operands.
 /// </summary>
 /// <remarks>
 /// One rule decides each attribute and each color: the nearest level of the hierarchy that specifies it, from the entry itself to

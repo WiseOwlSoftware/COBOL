@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE ENCLOSING OCCURRENCE A SEARCH'S WHEN PHRASE NAMES (ISO §2023:14.9.37.4 GR1: "The
+/// <summary>The enclosing occurrence a SEARCH's when phrase names (ISO §2023:14.9.37.4 GR1: "The
 /// subscript that is used to determine the occurrence of each superordinate table to search is specified by the user
 /// in the WHEN phrases"). The WHEN condition binds through a resolver constructed over this reading
 /// (<see cref="ReferenceResolver.Naming"/>), and <see cref="Named"/> is then the
@@ -17,14 +17,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// occurs-depending table has one bound for every occurrence of the enclosing tables; and the whole table SEARCH references
 /// is that occurrence's for every nested table. When a condition references the table at two occurrences,
 /// the first reference in source order names it.</para>
-/// <para>⛔ A SUBSCRIPT THAT BEARS A FUNCTION CARRIES ITS PRE-OPS WITH IT. Such a subscript is lowered to a D18
-/// temp whose store (and the activation feeding it) the WHEN condition's per-evaluation wrapper runs INSIDE the
-/// condition, but the scan bound is read BEFORE the first condition evaluation — so the positions alone name a
+/// <para>A subscript that bears a function carries its pre-ops with it. Such a subscript is lowered to a D18
+/// temp whose store (and the activation feeding it) the WHEN condition's per-evaluation wrapper runs inside the
+/// condition, but the scan bound is read BEFORE the first condition evaluation, so the positions alone name a
 /// temp nobody has stored yet (a NullReferenceException on the first probe; on a repeated statement the previous
 /// execution's value, silently the wrong occurrence). The occurrence's pre-ops are therefore kept too
 /// (<see cref="EnclosingOccurrence.PreOps"/>) and the SEARCH runs them once ahead of the scan to determine the
 /// occurrence it bounds (§2023:14.9.37.4 GR1); the WHEN condition still evaluates its own copy each time it is tried.
-/// An OBJECT-PROPERTY subscript is the same shape on the OTHER pending list (<c>ProcedureBindState.PropertyOps</c>,
+/// An object-property subscript is the same shape on the OTHER pending list (<c>ProcedureBindState.PropertyOps</c>,
 /// which the per-evaluation wrapper drains alongside the pre-ops), so its pending GET is kept as well
 /// (<see cref="EnclosingOccurrence.PropertyOps"/>).</para></summary>
 internal sealed class EnclosingOccurrenceReading(DataItem table)
@@ -34,7 +34,7 @@ internal sealed class EnclosingOccurrenceReading(DataItem table)
 
     /// <summary>A committed subscript reading of <paramref name="item"/>: the first one that is <c>table</c> or lies
     /// within it, fully subscripted (a reference the arity screen refused never reaches here), keeps the leading
-    /// positions that belong to the tables ENCLOSING <c>table</c>.</summary>
+    /// positions that belong to the tables enclosing <c>table</c>.</summary>
     public void Offer(DataItem item, IReadOnlyList<Position> indexExprs, ReadOnlySpan<BoundStatement> preOps,
         ReadOnlySpan<OoPendingPropertyOp> propertyOps)
     {

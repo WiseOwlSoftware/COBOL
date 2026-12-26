@@ -12,31 +12,31 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE READER OF THE ASSIGN CLAUSE'S TO-PHRASE LIST — ISO/IEC 1989:2023 §2023:12.4.5.1 (every format writes
+/// The one reader of the ASSIGN clause's TO-PHRASE LIST: ISO/IEC 1989:2023 §2023:12.4.5.1 (every format writes
 /// <c>ASSIGN [TO] {device-name-1 | literal-1} …</c>, the ellipsis on the inner brace pair) under WiseOwl COBOL's
-/// §2023:12.4.5.2 SR5 determination, <c>docs/CONFORMANCE.md</c> §7 row <c>DOC-A.1-71</c>.
+/// §2023:12.4.5.2 SR5 determination, <c>docs/conformance</c> §7 row <c>DOC-A.1-71</c>.
 /// <para><b>What the standard leaves open.</b> SR5: "The meaning and rules for the allowable specification of
 /// device-name-1 and the value of literal-1 are defined by the implementor." The general format admits a LIST,
-/// and SR5 is the only rule that says which lists are allowable and what one means — so a list the determination
+/// and SR5 is the only rule that says which lists are allowable and what one means, so a list the determination
 /// does not allow is refused BY NAME, here, citing SR5 and the determination. Refusing it in the grammar, whose one-operand <c>assignTarget</c> would answer the second operand with COBOL0308 "a data-name is
 /// expected here", would be a parse error for a general format the standard prints.</para>
-/// <para><b>The determination</b> (CLAUDE.md rule 1's precedence: ISO leaves it to the implementor → follow
-/// GnuCOBOL, whose documented form is a device word followed by ONE file name, e.g. <c>ASSIGN TO DISK
+/// <para><b>The determination</b> (the rule for implementor-defined behavior: ISO leaves it to the implementor → follow
+/// GnuCOBOL, whose documented form is a device word followed by one file name, e.g. <c>ASSIGN TO DISK
 /// TEXTFILE-NAME</c>):</para>
 /// <list type="bullet">
-///   <item>ONE operand — device-name-1 or literal-1 IS the physical file's name (item 71's mapping,
+///   <item>One operand, device-name-1 or literal-1 is the physical file's name (item 71's mapping,
 ///   <c>CobolFile.ResolveHostPath</c>). A word that names a constant entry is literal-1 (<see cref="WordText"/>).</item>
-///   <item>TWO operands — the first shall be a device-name-1 naming a DEVICE CLASS this implementation
+///   <item>two operands: the first shall be a device-name-1 naming a device class this implementation
 ///   provides, <see cref="DeviceClasses"/>; the second (device-name-1 or literal-1) is the physical file's name.
 ///   Both classes denote a file of the host file system, so the class word selects nothing further. The leading
 ///   word is read as the class even when the program declares a constant of that spelling: the only allowable
 ///   two-operand list is class + name, and the constant reading would be a list of two names, which is refused.</item>
-///   <item>Anything else — three or more operands, a literal before another operand, or a leading word that
-///   is not a provided device class — is COBOL2256.</item>
+///   <item>Anything else, three or more operands, a literal before another operand, or a leading word that
+///   is not a provided device class, is COBOL2256.</item>
 /// </list>
-/// <para>⛔ THREE OF THE REFUSALS ARE DEFERRED, NOT REPORTED: the figurative-constant and numeric-literal arms of SR4 and the list
-/// of COBOL2256 are the 2023 rules of an entry whose format the 1985 sort-merge entry does not share — §1985:XI.2.3.2
-/// prints <c>ASSIGN TO {implementor-name-1 | literal-1} …</c> and §1985:XI.2.3.3 carries no restriction of literal-1 — and
+/// <para>three of the refusals are deferred, not reported: the figurative-constant and numeric-literal arms of SR4 and the list
+/// of COBOL2256 are the 2023 rules of an entry whose format the 1985 sort-merge entry does not share, §1985:XI.2.3.2
+/// prints <c>ASSIGN TO {implementor-name-1 | literal-1} …</c> and §1985:XI.2.3.3 carries no restriction of literal-1, and
 /// whether the entry is a sort-merge file's is known only when its SD is read, after this reader has run. They are
 /// recorded on <see cref="FileModel.EntryShapeFindings"/> and <see cref="FileControlKeyScreen.Screen"/>, which knows the kind and
 /// the edition, reports them.</para>
@@ -44,14 +44,14 @@ using WiseOwl.Cobol.Runtime;
 internal static class AssignTargetRule
 {
     /// <summary>The device classes a two-operand TO phrase may lead with. Each denotes a file of the host file
-    /// system named by the operand that follows. KEYBOARD / DISPLAY-style console devices are NOT provided: a
+    /// system named by the operand that follows. KEYBOARD / DISPLAY-style console devices are not provided: a
     /// file connector here is always a host file, so such a word would promise a device it cannot deliver. Each is an
     /// implementor-name, so the table is a source of <see cref="ImplementorNameRegistry"/>.</summary>
     internal static readonly IReadOnlySet<string> DeviceClasses =
         new HashSet<string>(CobolNames.Comparer) { "DISK", "PRINTER" };
 
-    /// <summary>The target the TO phrase identifies — the text <c>FileModel.AssignTarget</c> carries to the
-    /// runtime — reporting COBOL2256 for a list the determination does not allow. On a refused list the LAST
+    /// <summary>The target the TO phrase identifies (the text <c>FileModel.AssignTarget</c> carries to the
+    /// runtime) reporting COBOL2256 for a list the determination does not allow. On a refused list the LAST
     /// operand is returned so binding continues on a plausible shape under an already-failed compile.</summary>
     public static string Resolve(EditionContext edition, LiteralEnvironment env, Core.AssignTargetContext[] targets,
         FileModel file)
@@ -69,16 +69,16 @@ internal static class AssignTargetRule
         return Text(edition, env, targets[^1], file);
     }
 
-    /// <summary>Whether an operand is a LITERAL for the two-operand message. The grammar parses the token NULL as the predefined NULL at every edition
+    /// <summary>Whether an operand is a literal for the two-operand message. The grammar parses the token NULL as the predefined NULL at every edition
     /// (<see cref="Text"/>), so a nonnumeric-literal context holding it is no literal: it is the reserved identifier from COBOL-2002 and the word
     /// implementor-name-1 at COBOL-85, where §1985:IV.4.2.2.1 leaves it free (§1985:VII.2.3.3 SR3).</summary>
     private static bool IsLiteral(Core.AssignTargetContext t) =>
         t.numericLiteral() is not null || t.nonNumericLiteral() is { } nn && nn.predefinedNull() is null;
 
-    /// <summary>The physical name one operand gives. literal-1 is screened against §2023:12.4.5.2 SR4 — "an alphanumeric
-    /// literal ... neither a figurative constant nor a zero-length literal" — and decoded (a §2023:8.8.3 concatenation
+    /// <summary>The physical name one operand gives. literal-1 is screened against §2023:12.4.5.2 SR4 ("an alphanumeric
+    /// literal ... neither a figurative constant nor a zero-length literal") and decoded (a §2023:8.8.3 concatenation
     /// expression folds to its equivalent literal, §2023:8.8.3.3 GR3; the hexadecimal-alphanumeric X"..." is an alphanumeric
-    /// literal, §2023:8.3.3.2.2). A refused literal yields "" under an already-failed compile. A WORD is read by
+    /// literal, §2023:8.3.3.2.2). A refused literal yields "" under an already-failed compile. A word is read by
     /// <see cref="WordText"/>.</summary>
     private static string Text(EditionContext edition, LiteralEnvironment env, Core.AssignTargetContext t, FileModel file)
     {
@@ -92,10 +92,10 @@ internal static class AssignTargetRule
             return "";
         }
         if (t.nonNumericLiteral() is not { } nn) return WordText(edition, env, t.cobolWord(), CobolWordRule.WrittenText(t.cobolWord()));
-        // ⛔ NULL IS A RESERVED WORD ONLY WHERE THE EDITION RESERVES IT. The grammar parses the token as the
+        // NULL is a reserved word only where the edition reserves it. The grammar parses the token as the
         // predefined NULL at every edition, but where it is free (COBOL-85: §1985:IV.4.2.2.1, reserved words and system-names
         // form disjoint sets, and NULL is not in the 1985 reserved-word list) it is implementor-name-1, a system-name whose
-        // allowable content the implementor defines (§1985:VII.2.3.3 SR3) — the word reads as any other, so NULL names the
+        // allowable content the implementor defines (§1985:VII.2.3.3 SR3), the word reads as any other, so NULL names the
         // file as NULLS does.
         if (nn.predefinedNull() is not null && UnreservedKeywordReference.IsFreeAt("NULL", edition))
             return WordText(edition, env, nn, CobolWordRule.WrittenText(nn));
@@ -109,7 +109,7 @@ internal static class AssignTargetRule
         }
         else if (nn.predefinedNull() is not null)
         {
-            // NULL is an identifier, not a literal (§2023:8.4.3.10.3 SR1) — the ONE refusal, not the literal-shape verdict.
+            // NULL is an identifier, not a literal (§2023:8.4.3.10.3 SR1): the one refusal, not the literal-shape verdict.
             using var _ = edition.At(nn);
             PredefinedNullRule.Report(edition, "literal-1 of the ASSIGN clause, which shall be an alphanumeric "
                 + $"literal ({edition.Edition.CiteRuleFrom2002("§2002:12.3.4.2 SR4", "§2023:12.4.5.2 SR4", y2014: "§2014:12.4.4.2 SR4")}),");
@@ -138,13 +138,13 @@ internal static class AssignTargetRule
         return value;
     }
 
-    /// <summary>⛔ ONE WORD, TWO ADMISSIBLE READINGS. A word at an ASSIGN operand is device-name-1 — a
-    /// system-name — and is ALSO literal-1 when it names a constant entry (§2023:13.10.3 SR2: "constant-name-1 may be used
+    /// <summary>One word, two admissible readings. A word at an ASSIGN operand is device-name-1 (a
+    /// system-name) and is ALSO literal-1 when it names a constant entry (§2023:13.10.3 SR2: "constant-name-1 may be used
     /// anywhere that a format specifies a literal of the class and category of constant-name-1"). §2023:8.3.2.1 SR4 lets one
     /// word be a system-name and a user-defined word, and §2023:12.4.5.2 SR5 leaves "the meaning and rules for the allowable
     /// specification of device-name-1 and the value of literal-1" to the implementor; neither says which reading wins.
-    /// <para>⚠ DETERMINATION (CLAUDE.md rule 1: ISO leaves it to the implementor → GnuCOBOL, which substitutes the
-    /// declared constant for an ASSIGN operand): <b>the program's own declaration of the word wins</b> — the answer the
+    /// <para>Determination (ISO leaves it to the implementor → GnuCOBOL, which substitutes the
+    /// declared constant for an ASSIGN operand): <b>the program's own declaration of the word wins</b>, the answer the
     /// SPECIAL-NAMES positions that admit both readings already give (the LOCALE clause's external-locale-name-1,
     /// <c>SpecialNamesBinder.LocaleBind</c>; the ALPHABET clause's code-name, <c>SpecialNamesBinder.AlphabetCodeName</c>). A word that
     /// names no constant entry is device-name-1: its own spelling. The constant is "as if literal-1 … were written"
@@ -170,7 +170,7 @@ internal static class AssignTargetRule
         return "";
     }
 
-    /// <summary>⛔ A WORD OF ANOTHER TYPE IS NO device-name-1: from COBOL-2002 a system-name belongs to one of the types device-name, feature-name and
+    /// <summary>A word of another type is no device-name-1: from COBOL-2002 a system-name belongs to one of the types device-name, feature-name and
     /// switch-name (§2023:8.3.2.3.1), and the format admits a device-name or a literal here. Which words are the implementation's feature-names (of
     /// SPECIAL-NAMES and of the RECORD DELIMITER clause) and switch-names is <see cref="ImplementorNameRegistry"/>'s. COBOL-85 has one type for all three,
     /// implementor-name (§1985:IV.4.2.2.1.2), so the word is admitted there.</summary>
@@ -188,7 +188,7 @@ internal static class AssignTargetRule
         edition.Error(DiagnosticArms.AssignNameOfAnotherType.ImplementationDeviceName1DeviceName, spelling, type);
     }
 
-    /// <summary>⛔ THE 1985 RULE OF THE ASSIGN CLAUSE IS ITS MODULE'S: §1985:VII.2.3.3 SR3 for a sequential file,
+    /// <summary>The 1985 rule of the ASSIGN clause is its module's: §1985:VII.2.3.3 SR3 for a sequential file,
     /// §1985:VIII.2.3.3 SR3 for a relative and §1985:IX.2.3.3 SR3 for an indexed one, each "Literal-1 must be a nonnumeric literal
     /// and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value
     /// of literal-1 are defined by the implementor." It was §1985:VII.2.3.3 SR3 for every organization. The organization is
@@ -205,7 +205,7 @@ internal static class AssignTargetRule
     /// nonnumeric literal and must not be a figurative constant") or its organization's.</summary>
     internal static string Rule1985Of(FileModel file) => file.IsReportFile ? "§1985:XIII.2.3.3 SR3" : Rule1985Of(file.Organization);
 
-    /// <summary>The ONE report of an ASSIGN operand's literal-1 shape (COBOL2645), anchored at the operand.</summary>
+    /// <summary>The one report of an ASSIGN operand's literal-1 shape (COBOL2645), anchored at the operand.</summary>
     private static void Report(EditionContext edition, Antlr4.Runtime.ParserRuleContext at, DiagnosticMessage message)
     {
         using var _ = edition.At(at);

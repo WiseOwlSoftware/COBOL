@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The static facade over the run unit's <see cref="ExternalTable"/> (the emitted surface — generated programs
+/// The static facade over the run unit's <see cref="ExternalTable"/> (the emitted surface, generated programs
 /// call <c>ExternalStore.Cell(name, create)</c>; kept name-stable pre-G8). Forwards to
 /// <c>RunUnit.Current.External</c>.
 /// </summary>
@@ -17,7 +17,7 @@ public static class ExternalStore
     /// <summary>Register one external description at an activation entry and run the §2023:14.8.4 conformance check.
     /// The gate realizes §2023:14.8.4.1's both-elements rule: the ACTIVATING element's mask (latched by the activation
     /// boundary into the running activation's <see cref="Exceptions.ActivationContext.ActivatorExternalMask"/>)
-    /// ANDed with <paramref name="selfMask"/>, the activated element's own before-Environment-division TURN mask — each
+    /// ANDed with <paramref name="selfMask"/>, the activated element's own before-Environment-division TURN mask, each
     /// EC-EXTERNAL condition pairs independently, bitwise.</summary>
     [GeneratedCodeCallable]
     public static void Describe(string describer, string name, ExternalDescriptor desc, int selfMask)
@@ -27,11 +27,11 @@ public static class ExternalStore
             (Exceptions.ExternalChecks)(unit.Modules.Running.ActivatorExternalMask & selfMask));
     }
 
-    /// <summary>⛔ THE METHOD ACTIVATION BOUNDARY's external-item check (ISO §2023:14.9.23.4 GR7d) — the INVOKE
+    /// <summary>The method activation boundary's external-item check (ISO §2023:14.9.23.4 GR7d): the INVOKE
     /// twin of <c>ProgramTable.CallProgram</c>'s GR3e step, run by a generated method's prologue BEFORE control is
     /// transferred to it (GR7 e). A method has no external items of its own (§2023:13.4.3 SR1 keeps a FILE SECTION out of a
     /// method, and a method WORKING-STORAGE EXTERNAL item is refused), so <paramref name="describe"/> registers the
-    /// external items of the factory or instance definition that contains it — the ones its statements reference.
+    /// external items of the factory or instance definition that contains it, the ones its statements reference.
     /// §2023:14.8.4.1's pair: the ACTIVATING half is the INVOKE statement guard's checking flags
     /// (<c>ExceptionEngine.ExternalActivatingMask</c>), latched as the activator mask for the registrations, and the
     /// activated method's half is <paramref name="selfMask"/>, folded at bind time before the method's Environment
@@ -42,7 +42,7 @@ public static class ExternalStore
     /// <para>Where the pair enables nothing, the activation only registers, which the run unit needs once for each
     /// <paramref name="describer"/> (<see cref="ExternalTable.IsDescribed"/>): the descriptions are constants of the
     /// definition.</para>
-    /// <para>⛔ The one activation fact set without a frame of its own: GR7d precedes GR7e, so the check runs
+    /// <para>The one activation fact set without a frame of its own: GR7d precedes GR7e, so the check runs
     /// BEFORE the method's frame is pushed (no module-stack frame exists for an activation that is not successful), and the
     /// activating half rides on the running context for the registrations alone and is handed back after them.</para></summary>
     [GeneratedCodeCallable]

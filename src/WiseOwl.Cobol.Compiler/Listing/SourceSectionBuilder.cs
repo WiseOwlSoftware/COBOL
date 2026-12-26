@@ -61,9 +61,9 @@ internal sealed class LineDraft
 }
 
 /// <summary>
-/// ⛔ THE ONE MAP from the front end's <see cref="PhysicalLineKind"/> to the model's <see cref="ListingLineKind"/>
-/// (DESIGN-listing.md section 4.2): the Listing assembly references nothing, so it declares its own enum, and this switch is
-/// total — <c>PhysicalLineKindDriftTests.TheKindMap_IsTotal_BothWays</c> holds every member of either enum to it. A comment-entry candidate has no image:
+/// The one map from the front end's <see cref="PhysicalLineKind"/> to the model's <see cref="ListingLineKind"/>:
+/// the Listing assembly references nothing, so it declares its own enum, and this switch is
+/// total, <c>PhysicalLineKindDriftTests.TheKindMap_IsTotal_BothWays</c> holds every member of either enum to it. A comment-entry candidate has no image:
 /// the builder settles it from the parse first (<see cref="SourceSectionBuilder.SettleCandidates"/>).
 /// </summary>
 internal static class ListingLineKinds
@@ -87,7 +87,7 @@ internal static class ListingLineKinds
 }
 
 /// <summary>
-/// The source section's lines in LISTING ORDER (DESIGN-listing.md section 4.4): the main source's physical lines in order and,
+/// The source section's lines in LISTING ORDER: the main source's physical lines in order and,
 /// after the last physical line of a COPY statement, that inclusion's lines (recursively), each one level deeper. Every line's
 /// text and kind is the front end's (<see cref="ReferenceFormatMap.PhysicalText"/>, <see cref="ReferenceFormatMap.KindAt"/>):
 /// nothing here reads a column of a line.
@@ -132,8 +132,8 @@ internal static class SourceSectionBuilder
         }
     }
 
-    /// <summary>Settle each <see cref="PhysicalLineKind.CommentEntryCandidate"/> line from the parse (DESIGN-listing.md section
-    /// 4.4.1): a candidate line that heads a comment-entry paragraph the parse read is the paragraph's header (source, the rest
+    /// <summary>Settle each <see cref="PhysicalLineKind.CommentEntryCandidate"/> line from the parse:
+    /// a candidate line that heads a comment-entry paragraph the parse read is the paragraph's header (source, the rest
     /// of its text the comment-entry: <see cref="LineDraft.HeadsCarriedCommentEntry"/>), the candidate lines after it are its
     /// comment-entry, and any other candidate line is source text.</summary>
     public static void SettleCandidates(List<LineDraft> drafts, ISet<int> commentEntryHeads)

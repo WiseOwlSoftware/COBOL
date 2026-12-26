@@ -7,13 +7,13 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ <b>THE DATA-DESCRIPTION CLAUSE-PLACEMENT SCREEN — one table, two sites, no private copies</b>.
+/// <b>The data-description clause-placement screen: one table, two sites, no private copies</b>.
 ///
-/// <para><b>Why a table.</b> Every rule here has the same shape — "clause C may be specified only
-/// {for an elementary item | at level 1 in sections S | with a data-name | without clause D}" — and before this
+/// <para><b>Why a table.</b> Every rule here has the same shape ("clause C may be specified only
+/// {for an elementary item | at level 1 in sections S | with a data-name | without clause D}") and before this
 /// file the shape had been written down as a scatter of ad-hoc checks that each covered one clause: PICTURE's
-/// elementary-only rule had a screen (COBOL2191) while JUSTIFIED and BLANK WHEN ZERO, named in the SAME
-/// sentence (§2023:13.16.3 SR11), had none; BASED×EXTERNAL was refused while REDEFINES×EXTERNAL, named in the SAME
+/// elementary-only rule had a screen (COBOL2191) while JUSTIFIED and BLANK WHEN ZERO, named in the same
+/// sentence (§2023:13.16.3 SR11), had none; BASED×EXTERNAL was refused while REDEFINES×EXTERNAL, named in the same
 /// sentence (SR5), was not; and the EXTERNAL/GLOBAL level and entry-name rules lived only as <c>continue</c>
 /// filters inside the post-bind registration scan, so a misplaced clause was silently ANNULLED rather than
 /// reported. Each was the two-arm defect: one arm of a sentence enforced, its sibling not.</para>
@@ -21,19 +21,19 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para><b>The two sites.</b> The entry-local rows (<see cref="ClausePlacementKind.Residence"/>,
 /// <see cref="ClausePlacementKind.DataNameRequired"/>, <see cref="ClausePlacementKind.NotWith"/>) run in
 /// <c>BindEntry</c> through <see cref="EntryClausePlacement.ScreenClausePlacement"/>, where the level-number, the entry-name, the
-/// section and the WRITTEN clause set (<see cref="DataClauseKind"/>) are all known. The
+/// section and the written clause set (<see cref="DataClauseKind"/>) are all known. The
 /// <see cref="ClausePlacementKind.ElementaryOnly"/> rows run over the finished forest
 /// (<see cref="CheckElementaryOnlyClauses"/>), because whether an entry has subordinates is not known until
 /// the entries after it are bound.</para>
 ///
-/// <para><b>Recovery is REFUSAL of the clause, and the refusal is load-bearing.</b> A refused EXTERNAL or GLOBAL
+/// <para><b>Recovery is refusal of the clause, and the refusal is load-bearing.</b> A refused EXTERNAL or GLOBAL
 /// clause never reaches the entry's written clauses (<see cref="DataItem.Written"/>), which
 /// are the ONLY input of the run-unit re-basing and the global-name registration
 /// (<c>CallBindExternalAndGlobal</c>). That keeps an EXTERNAL clause on a
-/// REDEFINES entry from folding the redefines ANCHOR onto the external cell and discarding the anchor's VALUE.</para>
+/// REDEFINES entry from folding the redefines anchor onto the external cell and discarding the anchor's VALUE.</para>
 ///
 /// <para><b>The table is total over the clause vocabulary.</b> <see cref="PlacementAnsweredElsewhere"/> names,
-/// for every <see cref="DataClauseKind"/> with no row here, where its placement rule IS enforced (or that
+/// for every <see cref="DataClauseKind"/> with no row here, where its placement rule is enforced (or that
 /// §2023:13.16.3 states none). <c>DataClausePlacementDriftTests</c> is red when a clause kind is in neither, so a
 /// clause added to the grammar forces the question "where may it be written?" rather than inheriting silence.</para>
 /// </summary>
@@ -50,7 +50,7 @@ internal static class ClausePlacementRules
     /// <summary>The rules, in §2023:13.16.3 order where they come from §2023:13.16.3.</summary>
     public static readonly IReadOnlyList<ClausePlacementRule> Rules =
     [
-        // §2023:13.18.40.3 SR1 — the PICTURE row predates the table and keeps its own code.
+        // §2023:13.18.40.3 SR1: the PICTURE row predates the table and keeps its own code.
         new(DataClauseKind.Picture, ClausePlacementKind.ElementaryOnly, "§2023:13.18.40.3 SR1",
             "The PICTURE clause may be specified only at the elementary level.",
             DiagnosticCatalog.PictureAtElementaryLevel, "§2002:13.16.38.2 SR1", "§2014:13.18.40.2 SR1",
@@ -99,7 +99,7 @@ internal static class ClausePlacementRules
                 + "description entries in the working-storage section.",
             Sentence1985: "The EXTERNAL clause may be specified only in data description entries in the Working-Storage Section whose level-number is 01."),
         // §2023:13.16.3 SR16. Both sentences in one row: a private arm of the
-        // BASED block would hold the level half and leave the SECTION half unasked, so `FD F. 01 R BASED PIC X(10).` would compile — a
+        // BASED block would hold the level half and leave the SECTION half unasked, so `FD F. 01 R BASED PIC X(10).` would compile, a
         // record area the file subsystem fills, described at once as an unallocated template. The TYPE / SAME AS
         // composed BASED asks the same row (TypeExpansion.ScreenComposedBased, ResidenceFault).
         new(DataClauseKind.Based, ClausePlacementKind.Residence, "§2023:13.16.3 SR16",
@@ -115,7 +115,7 @@ internal static class ClausePlacementRules
             "The PROPERTY clause shall not be specified in the same data description entry as: a) a BASED clause, "
             + "b) a TYPEDEF clause.",
             DiagnosticCatalog.PropertyWithBasedOrTypedef, "§2002:13.14.2 SR19", "§2014:13.16.2 SR21", Excluded: DataClauseKind.Based | DataClauseKind.Typedef),
-        // §2023:13.18.42.3 SR3's ELEMENTARY half. Its qualification half ("whose name does not require
+        // §2023:13.18.42.3 SR3's elementary half. Its qualification half ("whose name does not require
         // qualification for uniqueness of reference") asks the object's whole name space and is
         // OoDataBinder.BindPropertyClauses'; SR1 (object / factory working storage only) is BindEntry's, because its axis is
         // the source element, not the section.
@@ -125,7 +125,7 @@ internal static class ClausePlacementRules
             DiagnosticCatalog.PropertyClauseRule, "§2002:13.16.40.2 SR3", "§2014:13.18.42.2 SR3"),
         // §2023:13.18.38.3 SR1a). The OCCURS clause's level rule: no table at level 01 or 77 (66 and 88 are
         // the same sentence; they reach the binder as RENAMES / condition-name entries, which carry no OCCURS clause,
-        // and the grammar refuses the clause there). Level 01 is the one an entry binder SEES: `01 A PIC X OCCURS 3`
+        // and the grammar refuses the clause there). Level 01 is the one an entry binder sees: `01 A PIC X OCCURS 3`
         // compiled as a table. The sibling SR1 b) (an occurs-depending table subordinate to the OCCURS entry) and SR10
         // (seven subscripts) need the finished forest and are OdoResolve's.
         new(DataClauseKind.Occurs, ClausePlacementKind.NotAtLevel, "§2023:13.18.38.3 SR1 a)",
@@ -144,8 +144,8 @@ internal static class ClausePlacementRules
             Sentence1985: "Data-name-1 must be specified for any entry containing the GLOBAL or EXTERNAL clause, or for record descriptions associated with a file description entry which contains the EXTERNAL or GLOBAL clause."),
     ];
 
-    /// <summary>Every clause kind with NO row above, and where its placement is answered. ⛔ Not a work list:
-    /// each entry names an EXISTING enforcement site or states that §2023:13.16.3 / the clause's own syntax rules
+    /// <summary>Every clause kind with no row above, and where its placement is answered. Not a work list:
+    /// each entry names an existing enforcement site or states that §2023:13.16.3 / the clause's own syntax rules
     /// restrict nothing about placement. <c>DataClausePlacementDriftTests</c> requires every
     /// <see cref="DataClauseKind"/> to be in exactly one of the two.</summary>
     public static readonly IReadOnlyDictionary<DataClauseKind, string> PlacementAnsweredElsewhere =

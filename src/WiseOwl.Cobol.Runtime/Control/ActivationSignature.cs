@@ -4,15 +4,15 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE PAIR-MODE IDENTITY OF TWO ACTIVATION DESCRIPTIONS — ISO §2023:9.3.8.2.3, the prototype signature identity
-/// (OO_DESIGN D6 item 7): <see cref="SignatureDifference"/>. Unlike the activation relations
+/// The pair-mode identity of two activation descriptions, ISO §2023:9.3.8.2.3, the prototype signature identity:
+/// <see cref="SignatureDifference"/>. Unlike the activation relations
 /// (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>), whose two sides
 /// are an argument and a formal, it is SYMMETRIC. The description identities it shares with them (the object-reference
 /// identity, the elementary clause identity, the §2023:8.5.1.12 walk) are <see cref="ActivationClauses"/>'s, one copy each.
 /// </summary>
 public static class ActivationSignature
 {
-    /// <summary>⛔ THE PAIR-MODE IDENTITY OF TWO DESCRIPTIONS (OO_DESIGN D6 item 7): do
+    /// <summary>The pair-mode identity of two descriptions: do
     /// <paramref name="first"/> and <paramref name="second"/> describe one parameter or returning item the same, as ISO
     /// §2023:9.3.8.2.3 asks of two interfaces' corresponding items? Rule 2 for an object reference (2 c): "described with the
     /// same object-class-name, and the presence or absence of the FACTORY and ONLY phrases is the same in both
@@ -44,12 +44,12 @@ public static class ActivationSignature
     /// are the same when compatible (§2023:8.5.1.12), with every variable-length item opposite a variable-length item, at the same
     /// collapsed length. The conformance between two interfaces asks no length (<see cref="InterfaceDifference"/>).</item>
     /// <item>A restricted class pointer's USAGE clause carries its TO phrase, which rules 3 and 6 ("the same … USAGE
-    /// clauses") compare by the prototype or type it NAMES (<see cref="ActivationDescription.Clauses"/>) — the reading the
-    /// group-member arm (rule 7, §2023:8.5.3.1) and the activation rules take (docs/CONFORMANCE.md D-RP1), so an override
+    /// clauses") compare by the prototype or type it names (<see cref="ActivationDescription.Clauses"/>): the reading the
+    /// group-member arm (rule 7, §2023:8.5.3.1) and the activation rules take (docs/conformance D-RP1), so an override
     /// <c>USING TO Q2</c> over a base <c>USING TO Q1</c> is refused whatever the two prototypes' signatures.
     /// The signature graph asks the same of a prototype's formal: §2023:13.7.3 SR2 and §2023:10.6.2 SR2 compare two
     /// prototypes' formals through this relation, and a pointer formal's description is its USAGE clause.
-    /// What a pointer may CONTAIN (<see cref="ActivationDescription.ContentRestriction"/>) is the SET relation's question
+    /// What a pointer may contain (<see cref="ActivationDescription.ContentRestriction"/>) is the SET relation's question
     /// (<see cref="ActivationClauses.MaySet"/>), never this one's.</item>
     /// </list></summary>
     public static string? SignatureDifference(ActivationDescription first, ActivationDescription second,
@@ -61,7 +61,7 @@ public static class ActivationSignature
             if (first.Shape is not ActivationShape.ObjectReference || second.Shape is not ActivationShape.ObjectReference)
                 return $"{Both()} are not both object references (ISO {clauses.InterfaceConformance} rules 2 / 3)";
             // A parameter-name of the skeleton bound as itself opposite another name, agreeing on every other axis: the
-            // two are the same description in an expansion whose actual IS that name, and in no other — each
+            // two are the same description in an expansion whose actual is that name, and in no other, each
             // expansion's question (§2023:9.3.8.2.4), so the skeleton admits it.
             if (TurnsOnParameterName(first, second)) return null;
             return first.ObjectNameIsParameter == second.ObjectNameIsParameter
@@ -71,7 +71,7 @@ public static class ActivationSignature
                   + "class-name or interface-name, and the same FACTORY and ONLY phrases (ISO " + clauses.InterfaceConformance + " rule 2)";
         }
         // Both strongly typed: a weakly-typed group's description carries its type identity too, and below COBOL-2023 it can
-        // equal a strong one's (§2002:8.5.3 p6), but a strong and a weak group are never the same DESCRIPTION.
+        // equal a strong one's (§2002:8.5.3 p6), but a strong and a weak group are never the same description.
         if (first.Shape is ActivationShape.StrongGroup || second.Shape is ActivationShape.StrongGroup)
             return first.Shape == second.Shape && first.StrongType is not null
                    && TypeIdentityText.Same(first.StrongType, second.StrongType, clauses)
@@ -99,7 +99,7 @@ public static class ActivationSignature
                   + "clauses an elementary item is described with, so the two are not described "
                   + $"the same (ISO {clauses.InterfaceConformance} rules 3 / 6)";
         // Rules 3 / 6 ask "the same ... USAGE clauses", and a class pointer's USAGE clause carries its TO phrase, compared
-        // by what it NAMES (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3 e, §2023:14.8.3.3),
+        // by what it names (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3 e, §2023:14.8.3.3),
         // for every asker, the prototype signature graph included.
         return first.AnyLength == second.AnyLength && ActivationClauses.SameElementaryClauses(first, second, clauses)
                && (!everyClause || first.Aligned == second.Aligned)
@@ -109,7 +109,7 @@ public static class ActivationSignature
               + ActivationClauses.ClauseDifference(first, second, clauses, firstRole, secondRole, everyClause);
     }
 
-    /// <summary>⛔ DO TWO INTERFACES' CORRESPONDING ITEMS CONFORM (ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 and its two closing paragraphs;
+    /// <summary>Do two interfaces' corresponding items conform (ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 and its two closing paragraphs;
     /// §2014:9.3.8.1.2, §2002:9.3.7.1.2)? <see cref="SignatureDifference"/>, but for two variable-length groups, whose own paragraph
     /// states the whole rule: "Variable-length groups conform if they are compatible groups, and all variable-length data items
     /// correspond to variable-length data items". It asks no length, where the paragraph before it asks an alphanumeric group "of
@@ -142,7 +142,7 @@ public static class ActivationSignature
 
     /// <summary>True when the identity of two object-reference descriptions differs between the expansions of the
     /// skeleton being bound as itself (ISO §2023:9.3.8.2.4): one names a parameter-name, the two do not name one
-    /// parameter-name, and they agree on the kind and the FACTORY and ONLY phrases — so an actual that IS the other's
+    /// parameter-name, and they agree on the kind and the FACTORY and ONLY phrases, so an actual that is the other's
     /// class or interface makes them the same description and another does not.</summary>
     private static bool TurnsOnParameterName(ActivationDescription a, ActivationDescription b) =>
         (a.ObjectNameIsParameter || b.ObjectNameIsParameter)

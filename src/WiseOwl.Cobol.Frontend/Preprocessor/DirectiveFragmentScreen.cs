@@ -10,11 +10,11 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⭐ THE THREE DIRECTIVE-FRAGMENT PARSE FUNNELS, and the screens every fragment passes.
+/// ⭐ The three DIRECTIVE-FRAGMENT parse funnels, and the screens every fragment passes.
 /// A directive operand is lexed apart from the unit, so no tree walk of the unit reaches it. Every fragment the
-/// text-manipulation stage parses comes through one of these three, and each asks the same two things of it: is it SYNTACTICALLY
+/// text-manipulation stage parses comes through one of these three, and each asks the same two things of it: is it syntactically
 /// a fragment (COBOL1619 when not), and is every literal in it sound (the literal's own §2023:8.3.3 rules). A fragment that fails
-/// either has no value and is returned as null — the "already reported" result every caller keeps. Each asks the edition
+/// either has no value and is returned as null: the "already reported" result every caller keeps. Each asks the edition
 /// gates of the literals' formats and of the operators too, in every branch (<see cref="ScreenFragment"/>); a gate leaves
 /// the value intact. A fourth parse site calls a funnel, never <see cref="DirectiveExpressionFragment"/>.
 /// </summary>
@@ -118,7 +118,7 @@ internal sealed class DirectiveFragmentScreen(EditionInfo edition, FlagState.Sca
         return ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
-    /// <summary>FLAG-14 b (§2023:7.3.15.4 GR4 b; E.2 item 6) — flag a compile-time arithmetic EXPRESSION (one with a
+    /// <summary>FLAG-14 b (§2023:7.3.15.4 GR4 b; E.2 item 6): flag a compile-time arithmetic expression (one with a
     /// real <c>addOp</c>/<c>mulOp</c>, not a bare literal) when COMPILE-TIME-ARITHMETIC-EXPRESSIONS is ON at the
     /// current directive line. Called on the already-parsed operand/cce fragment, in the evaluated context.</summary>
     public void FlagArithmetic(Antlr4.Runtime.Tree.IParseTree tree)
@@ -129,9 +129,9 @@ internal sealed class DirectiveFragmentScreen(EditionInfo edition, FlagState.Sca
     }
 
     /// <summary>The boolean-operator introduction gate over a directive fragment: a
-    /// compile-time boolean expression is "formed in accordance with 8.8.2" (ISO §2023:7.3.7.2 SR1) OF THE TARGETED
-    /// EDITION, so a B-SHIFT-* below COBOL-2023 is the same COBOL0900 its runtime twin draws — asked through
-    /// the ONE body the compilation-unit walk uses (<see cref="BooleanOperatorGate"/>), once per fragment.</summary>
+    /// compile-time boolean expression is "formed in accordance with 8.8.2" (ISO §2023:7.3.7.2 SR1) of the targeted
+    /// edition, so a B-SHIFT-* below COBOL-2023 is the same COBOL0900 its runtime twin draws, asked through
+    /// the one body the compilation-unit walk uses (<see cref="BooleanOperatorGate"/>), once per fragment.</summary>
     private void GateBooleanOperators(Antlr4.Runtime.Tree.IParseTree fragment)
     {
         if (diag.Sink is { } sink) BooleanOperatorGate.Check(edition, sink, fragment);
@@ -140,12 +140,12 @@ internal sealed class DirectiveFragmentScreen(EditionInfo edition, FlagState.Sca
     /// <summary>The DEFINE format's own introduction gate: <c>boolean-expression-1</c> is an operand
     /// alternative of the DEFINE general format only in §2023:7.3.11.2 (SR4, GR7); §2002:7.2.9.1 and §2014:7.3.9.1 print
     /// arithmetic-expression-1, literal-1, PARAMETER and OFF, though a compile-time boolean expression is still admitted in
-    /// an EVALUATE directive and a constant conditional expression (§2002:7.2.6) — so this is asked at the DEFINE operand
-    /// alone, not through <see cref="GateBooleanOperators"/>' per-operator gate. A boolean LITERAL, or the name of a boolean
+    /// an EVALUATE directive and a constant conditional expression (§2002:7.2.6), so this is asked at the DEFINE operand
+    /// alone, not through <see cref="GateBooleanOperators"/>' per-operator gate. A boolean literal, or the name of a boolean
     /// variable standing for one, is literal-1 and is not an expression: an operator or parentheses make one (§2023:8.8.2). The
     /// grammar enters <c>booleanExpression</c> for both but a name in parentheses, whose category only its
     /// <paramref name="value"/> tells.
-    /// Returns false, reported through the ONE <see cref="ConstructRegistry"/> funnel, when the edition lacks the
+    /// Returns false, reported through the one <see cref="ConstructRegistry"/> funnel, when the edition lacks the
     /// alternative: the directive then matches no format and defines nothing.</summary>
     public bool GateDefineBooleanExpression(CobolParserCore.CompileTimeOperandContext operand, CtValue? value)
     {
@@ -162,7 +162,7 @@ internal sealed class DirectiveFragmentScreen(EditionInfo edition, FlagState.Sca
     /// <summary>The logical-operator introduction gate over a constant-conditional-expression
     /// fragment: a >>IF operand is "a complex condition as specified in 8.8.4.9" (ISO §2023:7.3.8.2
     /// SR1 d)) of the targeted edition, so an XOR / EXCLUSIVE-OR connective below COBOL-2023 is the same
-    /// COBOL0900 its runtime twin draws — asked through the ONE body the compilation-unit walk uses
+    /// COBOL0900 its runtime twin draws, asked through the one body the compilation-unit walk uses
     /// (<see cref="LogicalOperatorGate"/>), once per fragment.</summary>
     private void GateLogicalOperators(Antlr4.Runtime.Tree.IParseTree fragment)
     {
@@ -171,8 +171,8 @@ internal sealed class DirectiveFragmentScreen(EditionInfo edition, FlagState.Sca
 
     /// <summary>The relational-operator introduction gate over a constant-conditional-expression fragment:
     /// a >>IF operand is "formed according to the rules in 8.8.4.2" (ISO §2023:7.3.8.2 SR1a) of the
-    /// targeted edition, so the symbol <c>&lt;&gt;</c> below COBOL-2014 is the same COBOL0900 its runtime twin draws
-    /// — asked through the ONE body the compilation-unit walk uses (<see cref="RelationalOperatorGate"/>), once per
+    /// targeted edition, so the symbol <c>&lt;&gt;</c> below COBOL-2014 is the same COBOL0900 its runtime twin draws,
+    /// asked through the one body the compilation-unit walk uses (<see cref="RelationalOperatorGate"/>), once per
     /// fragment.</summary>
     private void GateRelationalOperators(Antlr4.Runtime.Tree.IParseTree fragment)
     {
@@ -180,10 +180,10 @@ internal sealed class DirectiveFragmentScreen(EditionInfo edition, FlagState.Sca
     }
 
     /// <summary>The syntax-level screens of a parsed directive fragment, once per fragment, at the directive's line:
-    /// the arithmetic operators' own separator context (§2023:8.7.1, through <see cref="SeparatorRule"/> — the ONE body
+    /// the arithmetic operators' own separator context (§2023:8.7.1, through <see cref="SeparatorRule"/>, the one body
     /// the compilation-unit parse uses; it reports and leaves the value intact, as a format gate
     /// does), the operand's literals against their own §2023:8.3.3 syntax rules and the
-    /// edition gates of their format, through the ONE body the compilation-unit walk uses
+    /// edition gates of their format, through the one body the compilation-unit walk uses
     /// (<see cref="LiteralScreen"/>), and the introduction gates of the boolean, logical and relational operators. An operator or
     /// a literal format the edition lacks is no part of its directive's syntax, and "compiler directives" shall be "syntactically
     /// correct in the initial source text and library text" (§2023:7.2.1; §2014:7.2; §2002:7.1), so the gates are asked in an

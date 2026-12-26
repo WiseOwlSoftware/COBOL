@@ -7,21 +7,21 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE REPOSITORY RECORD OF ONE PUBLISHED UNIT (ISO §2023:8.13; docs/rearchitecture/DESIGN-external-repository.md
-/// §6.1): what the external repository holds about a program, a function, a prototype, a class or an interface, in the
-/// PERSISTED vocabulary
+/// The repository record of one published unit (ISO §2023:8.13):
+/// what the external repository holds about a program, a function, a prototype, a class or an interface, in the
+/// persisted vocabulary
 /// (<c>WiseOwl.Cobol.Runtime.Repository</c>'s enums, §2023:6.2 rule 1), so the attribute renderer and the reader are pure
-/// transcriptions of it and the ONE translation between the compiler's own types and what is persisted is
+/// transcriptions of it and the one translation between the compiler's own types and what is persisted is
 /// the binder's <c>RepositoryCodec.Of</c> and its inverse <c>RepositoryCodec.Decode</c>.
 /// <para>It is MODEL data: the binder writes each published unit's record at the end of the bind
 /// (<c>RepositoryPublication.Publish</c>) and the bound compilation carries it (<see cref="BoundUnit.Record"/>,
 /// <see cref="OoClassUnit.Record"/>, <see cref="BoundCompilation.InterfaceRecords"/>), so a backend transcribes a value and
-/// never runs the encoder (DESIGN-codegen-backend §2.2).</para>
+/// never runs the encoder.</para>
 /// <para>§2023:8.13: "This information about a source unit, excluding the externalized name of the source unit, is called its
 /// signature. Whether the information is taken from a prototype or a definition, the information stored in the external
 /// repository about the signature of a program or a function is the same." So a prototype and its definition publish the
 /// same shape from one <c>RepositoryCodec.Of</c>, and what decides "the same signature" reads the decoded
-/// DESCRIPTIONS, never a data-name (§2023:6.3; ISO §2023:13.7.3 SR2).</para>
+/// descriptions, never a data-name (§2023:6.3; ISO §2023:13.7.3 SR2).</para>
 /// <para>The record is a value: two records describing one unit are equal (<see cref="RecordList{T}"/> compares its
 /// elements), which is what §17.4's backend-independence fixture and §17.7's determinism test read.</para>
 /// </summary>
@@ -90,8 +90,8 @@ internal sealed record RepositoryRecord(
 /// <param name="EmittedBase">The externalized name of the superclass whose emitted types the class's derive from, when that is not
 /// the first superclass (<c>OoClassSymbol.EmittedBase</c>): which classes of its lineage the class's module emitted
 /// as copies, and so which type of its derivation renders a method a SUPER in an importing module reaches.</param>
-/// <param name="Definition">The class's own definition, which a module compiled later binds again as a copy of the class (docs/OO_DESIGN.md,
-/// "A copy of an imported class"): carried by a class that is not FINAL when its module is compiled with <c>--repository-definitions on</c>
+/// <param name="Definition">The class's own definition, which a module compiled later binds again as a copy of the class:
+/// carried by a class that is not FINAL when its module is compiled with <c>--repository-definitions on</c>
 /// (<c>CarriedDefinitions</c>), null otherwise. Not part of the class's surface (<c>ExpansionKey.Normalized</c>): what an expansion that
 /// names the class is generated against is its signatures, not its bodies.</param>
 internal sealed record ClassRecord(bool Final, RecordList<string> Superclasses, bool Carried, RecordList<string> SuperSearches,
@@ -137,14 +137,14 @@ internal sealed record RaisingRecord(RepositoryRaisingKind Kind, string Identity
 /// host surface and is never compared (§2023:6.3).</summary>
 internal sealed record FormalRecord(int Position, string Name, PassingMode Mode, bool Optional, DescriptionRecord Description);
 
-/// <summary>A dynamic-length structure by DEFINITION (ISO §2023:12.3.7.2; §2023:6.4): its layout, which is what a description compares,
+/// <summary>A dynamic-length structure by definition (ISO §2023:12.3.7.2; §2023:6.4): its layout, which is what a description compares,
 /// and its name, which is the publisher's word.</summary>
 internal sealed record StructureRecord(int Index, string Name, RepositoryPrefix Prefix, bool Delimited, string? PhysicalStructureName);
 
 /// <summary>A prototype a restricted program- or function-pointer of the record names, with its FULL signature, so the
 /// importer types the pointer by signature (ISO §2023:13.18.60.4 GR25 / GR26; §2023:6.4). Its own restricted-pointer formals index other
 /// rows, so a recursive prototype records as a finite graph. Every prototype has its signature: one whose details ISO
-/// §2023:12.3.8.4 GR10c / GR11 c) take from the external repository has the entry's (DESIGN-external-repository §8.2, §6.4).</summary>
+/// §2023:12.3.8.4 GR10c / GR11 c) take from the external repository has the entry's.</summary>
 internal sealed record PrototypeRecord(int Index, RepositoryUnitKind Kind, string ExternalizedName,
     RecordList<FormalRecord> Formals, DescriptionRecord? Returning);
 
@@ -206,7 +206,7 @@ internal sealed record OccursRecord(int Min, int Max, string? Depending, int? De
 }
 
 /// <summary>
-/// <c>PicInfo</c> BY VALUE — every member (§2023:6.1). The two restriction NAMES are kept as written by the publishing element
+/// <c>PicInfo</c> BY VALUE: every member (§2023:6.1). The two restriction names are kept as written by the publishing element
 /// (words) beside what they resolve to (a type declaration; a referenced prototype's full signature), each an index into
 /// the record's own tables (§2023:6.2 rule 4); <see cref="DigitPositions"/> is <c>PicInfo</c>'s nullable backing.
 /// </summary>

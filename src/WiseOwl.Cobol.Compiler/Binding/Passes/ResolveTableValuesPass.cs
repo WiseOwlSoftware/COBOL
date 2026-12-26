@@ -11,25 +11,25 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.63.3 SR18–SR23 Format-2 (table) VALUE geometry + the §2023:13.18.63.4 GR12–GR16 odometer resolution (Passes/ResolveTableValuesPass.cs). Placed HERE, and no earlier, because every one of those rules is written against the entry's OCCURS ANCESTORS — DataItem.Parent is assigned only after the entry binds — and because the dimension ceilings it measures subscripts against are the ones OdoResolve / DynamicResolve have settled (§2023:8.5.1.8's allocated maximum, the dynamic expected capacity). Nothing later than that: it reads declared shape only, and the emitters read the plan it produces.
+/// The §2023:13.18.63.3 SR18-SR23 Format-2 (table) VALUE geometry + the §2023:13.18.63.4 GR12-GR16 odometer resolution (Passes/ResolveTableValuesPass.cs). Placed here, and no earlier, because every one of those rules is written against the entry's OCCURS ancestors (DataItem.Parent is assigned only after the entry binds) and because the dimension ceilings it measures subscripts against are the ones OdoResolve / DynamicResolve have settled (§2023:8.5.1.8's allocated maximum, the dynamic expected capacity). Nothing later than that: it reads declared shape only, and the emitters read the plan it produces.
 /// </para>
 /// <para>
-/// ⛔ THE FORMAT 2 (table) VALUE GEOMETRY — ISO §2023:13.18.63.3 SR18–SR23 and the §2023:13.18.63.4 GR12–GR16 resolution,
-/// in ONE place, run as the declared <c>ResolveTableValues</c> pass (see <c>BindPipeline</c>).
+/// The FORMAT 2 (table) VALUE geometry: ISO §2023:13.18.63.3 SR18-SR23 and the §2023:13.18.63.4 GR12-GR16 resolution,
+/// in one place, run as the declared <c>ResolveTableValues</c> pass (see <c>BindPipeline</c>).
 ///
 /// <para><b>Why a post-forest pass and not the entry binder.</b> Every one of these rules is written against
 /// "each OCCURS clause for the subject of the entry <b>or superordinate to that entry</b>" (SR20/SR21) or against
-/// an entry "<b>subordinate to</b> a data description entry that contains an OCCURS clause" (SR18) — properties of
-/// the entry's ANCESTORS. <c>DataEntryBinder.BindEntry</c> runs before <see cref="DataItem.Parent"/> is assigned
+/// an entry "<b>subordinate to</b> a data description entry that contains an OCCURS clause" (SR18): properties of
+/// the entry's ancestors. <c>DataEntryBinder.BindEntry</c> runs before <see cref="DataItem.Parent"/> is assigned
 /// (<c>BindEntries</c> links the item into its parent AFTER the entry is built), so an entry-bind screen can ask
 /// only about the entry itself. A screen at entry bind cannot decide the six rules, and refusing every shape whose subscript tuple is not exactly one long,
-/// or whose VALUE is not on the OCCURS entry itself, as "not yet implemented" would reject the shapes SR18 expressly PERMITS
+/// or whose VALUE is not on the OCCURS entry itself, as "not yet implemented" would reject the shapes SR18 expressly permits
 /// (`01 T OCCURS 3. 05 X PIC X(2) VALUE "AB" FROM (1).` is conforming source). This pass writes SR18 down, gives
 /// SR20 sentence 1 and SR22's subordinate arm a site, compares SR21's ordering per dimension (a scalar comparison is
 /// only correct at one dimension), and lets SR23 fire.</para>
 ///
-/// <para><b>What stays at entry bind.</b> The ALL-FORMATS LITERAL SCREEN (SR2/SR3 and, through SR16, SR10–SR15)
-/// — <c>ValueLiteralScreen.ScreenTableValueLiterals</c>, which routes each occurrence-literal through the SAME
+/// <para><b>What stays at entry bind.</b> The ALL-FORMATS literal screen (SR2/SR3 and, through SR16, SR10-SR15):
+/// <c>ValueLiteralScreen.ScreenTableValueLiterals</c>, which routes each occurrence-literal through the SAME
 /// <c>ScreenValueLiteral</c> funnel the Format-1 <see cref="DataItem.RawValue"/> takes. It is a
 /// property of the literal and the subject's own PICTURE, so it belongs exactly where the Format-1 screen is, and
 /// keeping the two on one timeline is what
@@ -53,14 +53,14 @@ internal sealed class ResolveTableValuesPass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.TableValues;
 
-    /// <summary>The §2023:13.18.63.3 SR18–SR23 screen plus the §2023:13.18.63.4 GR12–GR16 resolution, once per COMPOSED
+    /// <summary>The §2023:13.18.63.3 SR18-SR23 screen plus the §2023:13.18.63.4 GR12-GR16 resolution, once per composed
     /// entry carrying a Format-2 (table) VALUE.
     ///
-    /// <para>⛔ Runs over <see cref="DataForests.CompositionForest"/> MINUS the TYPE DECLARATIONS, and the exclusion is the
-    /// rules' own doing: every dimension count these rules test is a property of where the entry ENDS UP, and a
+    /// <para>Runs over <see cref="DataForests.CompositionForest"/> MINUS the type declarations, and the exclusion is the
+    /// rules' own doing: every dimension count these rules test is a property of where the entry ends up, and a
     /// template has no such place. `01 TT TYPEDEF. 05 X PIC X(2) VALUE "AB" FROM (1).` is an SR18 violation when
-    /// read alone and CONFORMING the moment it is referenced from inside an OCCURS entry — §2023:13.18.57.4 GR1 copies
-    /// the description into the reference site, and the composed clone (which IS in this forest, once per
+    /// read alone and conforming the moment it is referenced from inside an OCCURS entry, §2023:13.18.57.4 GR1 copies
+    /// the description into the reference site, and the composed clone (which is in this forest, once per
     /// reference) is the entry the rule is about. The same reasoning is why the SR13/SR14 group-VALUE screen
     /// reads the composition forest.</para></summary>
     public void Run(DataBinder binder)
@@ -74,7 +74,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
 
             // ── §2023:13.18.63.3 SR20/SR21's dimension list: "each OCCURS clause for the subject of the entry or
             //    superordinate to that entry, specified in the same order as a subscripted reference to the
-            //    subject of the entry would be specified" — i.e. the OCCURS chain, MOST inclusive first.
+            //    subject of the entry would be specified", i.e. the OCCURS chain, most inclusive first.
             var dims = OccursChainOf(item);
 
             // ── SR18: "A data description entry that contains the VALUE clause shall contain an OCCURS clause
@@ -82,14 +82,14 @@ internal sealed class ResolveTableValuesPass : IBindPass
             if (dims.Count == 0)
             {
                 binder.Edition.Error(DiagnosticArms.TableValueWithoutOccurs.Format2TableValueClauseSpecified, where);
-                item.TableValues = null;   // nothing to key the literals to — never reaches an emitter
+                item.TableValues = null;   // nothing to key the literals to, never reaches an emitter
                 continue;
             }
 
             foreach (var spec in specs) ScreenTableValueGeometry(binder, item, spec, dims, where);
 
-            // ── §2023:13.18.63.4 GR12–GR15: the odometer fill. Built from the phrases that ARE well-formed for these
-            //    dimensions (TableValueOdometer.Resolve skips the rest — a mis-shaped phrase has already been
+            // ── §2023:13.18.63.4 GR12-GR15: the odometer fill. Built from the phrases that are well-formed for these
+            //    dimensions (TableValueOdometer.Resolve skips the rest, a mis-shaped phrase has already been
             //    diagnosed and must not seed the wrong element, and under --permissive a demoted diagnostic
             //    still reaches emit).
             item.TableValuePlan = new TableValuePlan
@@ -102,7 +102,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
             for (DataItem? a = item; a is not null; a = a.Parent) a.ContainsTableValue = true;
 
             // ── §2023:13.18.63.4 GR16: the initial capacity this clause gives each DYNAMIC dimension. "If more than
-            //    one VALUE clause applies, the maximum value thus calculated becomes the initial capacity" — the
+            //    one VALUE clause applies, the maximum value thus calculated becomes the initial capacity" - the
             //    accumulation lives on the OCCURS-carrying item, so two subordinate entries' VALUE clauses over
             //    the same dynamic table cannot each answer separately.
             for (int k = 0; k < dims.Count; k++)
@@ -120,13 +120,13 @@ internal sealed class ResolveTableValuesPass : IBindPass
         }
     }
 
-    /// <summary>The subject's dimension list — every entry from the ROOT down to the subject that carries an
-    /// OCCURS clause (fixed, occurs-depending or dynamic-capacity), MOST inclusive first: exactly the order
+    /// <summary>The subject's dimension list: every entry from the root down to the subject that carries an
+    /// OCCURS clause (fixed, occurs-depending or dynamic-capacity), most inclusive first: exactly the order
     /// §2023:13.18.63.3 SR20 names, "the same order as a subscripted reference to the subject of the entry would be
     /// specified". A dimension's ceiling is §2023:13.18.63.4 GR12's "the maximum number of occurrences, or, in the
     /// case of a dynamic-capacity table, the expected number of occurrences, specified by its corresponding
     /// OCCURS clause" (the number the fill carries at; the one a subscript may not exceed is
-    /// <see cref="TableValueDim.Ceiling"/>) — <see cref="DataItem.Occurs"/> for a fixed or occurs-depending table (§2023:8.5.1.8 allocates
+    /// <see cref="TableValueDim.Ceiling"/>), <see cref="DataItem.Occurs"/> for a fixed or occurs-depending table (§2023:8.5.1.8 allocates
     /// the maximum), the OCCURS TO capacity for a dynamic one, and null when a dynamic table declares none.</summary>
     /// <para>The levels are SR3's own (<see cref="DataItem.SubscriptLevels"/>, the one walk): SR20 states the
     /// dimension order as "the same order as a subscripted reference to the subject of the entry would be specified".</para>
@@ -134,7 +134,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
         [.. item.SubscriptLevels().Select(n =>
             new TableValueDim(n, n.IsDynamicTable ? n.OccursSpec?.ExpectedMax : n.Occurs, n.IsDynamicTable))];
 
-    /// <summary>True when <paramref name="item"/> lies inside a TYPE DECLARATION (ISO §2023:13.18.58) — a template
+    /// <summary>True when <paramref name="item"/> lies inside a type declaration (ISO §2023:13.18.58): a template
     /// that allocates no storage and has no composed OCCURS chain. See <see cref="Run"/>.</summary>
     private static bool IsInsideTypeDeclaration(DataItem item)
     {
@@ -143,9 +143,9 @@ internal sealed class ResolveTableValuesPass : IBindPass
         return false;
     }
 
-    /// <summary>One phrase's §2023:13.18.63.3 SR20–SR23 screen. Each rule is stated once, and every rule that speaks
+    /// <summary>One phrase's §2023:13.18.63.3 SR20-SR23 screen. Each rule is stated once, and every rule that speaks
     /// about "each OCCURS clause for the subject of the entry or superordinate to that entry" is checked over the
-    /// WHOLE tuple rather than over a first dimension.</summary>
+    /// whole tuple rather than over a first dimension.</summary>
     private static void ScreenTableValueGeometry(DataBinder binder, 
         DataItem item, TableValueSpec spec, IReadOnlyList<TableValueDim> dims, string where)
     {
@@ -154,7 +154,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
         string fromRule = edition.CiteRuleFrom2002("§2002:13.16.61.2 SR16", "§2023:13.18.63.3 SR20", y2014: "§2014:13.18.63.2 SR17");
         string toRule = edition.CiteRuleFrom2002("§2002:13.16.61.2 SR17", "§2023:13.18.63.3 SR21", y2014: "§2014:13.18.63.2 SR18");
 
-        // ── SR20 sentence 1 / SR21 sentence 1 — the subscript COUNT. "In one FROM phrase, there shall be one
+        // ── SR20 sentence 1 / SR21 sentence 1: the subscript COUNT. "In one FROM phrase, there shall be one
         //    subscript-1 specified for each OCCURS clause for the subject of the entry or superordinate to that
         //    entry" (and, for a TO phrase, "there shall be one subscript-2 specified for each OCCURS clause …").
         //    A wrong count leaves every following test without a correspondence, so the phrase stops here.
@@ -171,7 +171,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
             return;
         }
 
-        // ── SR20 sentence 2 — "Each instance of subscript-1 shall not exceed the maximum number of occurrences
+        // ── SR20 sentence 2: "Each instance of subscript-1 shall not exceed the maximum number of occurrences
         //    specified in the OCCURS clause associated with that instance." (An occurrence number below 1
         //    identifies no table element at all, so the same code answers for it.) A dynamic-capacity table's OCCURS
         //    clause specifies no such maximum, only an expected capacity, so its ceiling is the implementor's
@@ -186,7 +186,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
 
         if (spec.To is { } to)
         {
-            // ── SR21 sentence 2 — the same ceiling test for subscript-2.
+            // ── SR21 sentence 2: the same ceiling test for subscript-2.
             for (int k = 0; k < dims.Count; k++)
             {
                 if (to[k] >= 1 && to[k] <= dims[k].Ceiling) continue;
@@ -194,25 +194,25 @@ internal sealed class ResolveTableValuesPass : IBindPass
                     dims[k].Ceiling, DimensionName(dims, k), toRule, CeilingProvenance(dims[k], edition));
             }
 
-            // ── SR21 sentence 3 — "The specification of subscript-2 in one TO phrase shall be such that the
+            // ── SR21 sentence 3, "The specification of subscript-2 in one TO phrase shall be such that the
             //    table element associated with subscript-2 is the same occurrence or a successive occurrence of
             //    the table element associated with the corresponding subscript-1." §2023:13.18.63.4 GR12's fill order
-            //    increments the LEAST inclusive subscript and carries into the next most inclusive one, so
-            //    "successive" is the LEXICOGRAPHIC order of the whole tuple — a per-dimension comparison would
+            //    increments the least inclusive subscript and carries into the next most inclusive one, so
+            //    "successive" is the lexicographic order of the whole tuple, a per-dimension comparison would
             //    reject `FROM (1 3) TO (2 1)`, which is two successive elements of a 2×3 table.
             if (Subscripts.Compare(new Subscripts([.. to]), new Subscripts([.. spec.From])) < 0)
                 binder.Edition.Error(DiagnosticArms.TableValueToSubscriptInvalid.SubscriptsIdentifyTableElementPrecedingOne, phrase,
                     spec.ToText, spec.FromText, toRule);
 
-            // ── SR23 — "If the TO phrase is specified and an OCCURS clause with a DYNAMIC phrase but no TO
+            // ── SR23: "If the TO phrase is specified and an OCCURS clause with a DYNAMIC phrase but no TO
             //    phrase is specified in the same entry or in any superordinate entry, the values of subscript-1
             //    and subscript-2 corresponding to all levels higher than that of the OCCURS clause, if
-            //    applicable, shall be equal". "Higher" is the COBOL level sense — the MORE inclusive dimensions,
+            //    applicable, shall be equal". "Higher" is the COBOL level sense, the more inclusive dimensions,
             //    the ones to the LEFT of the unbounded one: the odometer may not carry out of a dimension with
-            //    no ceiling. The rule binds EVERY such OCCURS clause, so a level is constrained when ANY less
-            //    inclusive dimension is unbounded — TableValueOdometer.UnboundedBelow, the one statement of the
+            //    no ceiling. The rule binds every such OCCURS clause, so a level is constrained when ANY less
+            //    inclusive dimension is unbounded: TableValueOdometer.UnboundedBelow, the one statement of the
             //    rule's shape, which the fill's ElementCount reads too (testing
-            //    only the OUTERMOST unbounded dimension would let two nested ones pass `FROM (1 1) TO (2 1)`
+            //    only the outermost unbounded dimension would let two nested ones pass `FROM (1 1) TO (2 1)`
             //    to a fill that could never carry out of the inner one).
             for (int k = 0; k < dims.Count; k++)
             {
@@ -221,7 +221,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
                     spec.FromWritten[k], spec.ToWritten![k], DimensionName(dims, k), DimensionName(dims, d));
             }
         }
-        // ── GR14 with SR21 sentence 3 — without the TO phrase "it is as if the TO phrase were specified with each
+        // ── GR14 with SR21 sentence 3, without the TO phrase "it is as if the TO phrase were specified with each
         //    subscript-2 as the maximum number of occurrences, or, in the case of a dynamic-capacity table, the
         //    expected number of occurrences", so a subscript-1 above every element that phrase would name breaks
         //    SR21's order. Only an expected capacity can be below a subscript-1 SR20 admits.
@@ -232,10 +232,10 @@ internal sealed class ResolveTableValuesPass : IBindPass
                 binder.Edition.Error(DiagnosticArms.TableValueToSubscriptInvalid.FromSubscriptsIdentifyTableElementAbove, phrase,
                     string.Join(" ", Enumerable.Range(0, dims.Count).Select(k => implied[k])), toRule);
         }
-        // ── SR22 — "A VALUE clause without the TO phrase shall not be specified in the same entry as an OCCURS
+        // ── SR22, "A VALUE clause without the TO phrase shall not be specified in the same entry as an OCCURS
         //    clause with a DYNAMIC phrase but no TO phrase, OR IN ANY ENTRY SUBORDINATE TO SUCH AN OCCURS
         //    CLAUSE." Both arms, because every dimension in the list is the subject's own OCCURS or one
-        //    superordinate to it — the subordinate arm was the missing half.
+        //    superordinate to it, the subordinate arm was the missing half.
         else if (dims.FirstOrDefault(d => d.DynamicWithoutTo) is { } unbounded)
             binder.Edition.Error(DiagnosticArms.TableValueWithoutToUnderDynamic.Format2ValueNoPhraseNot, phrase,
                 ReferenceEquals(unbounded.Owner, item) ? "in the same entry as" : "in an entry subordinate to",

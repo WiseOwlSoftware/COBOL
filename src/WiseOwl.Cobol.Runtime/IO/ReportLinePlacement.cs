@@ -17,10 +17,10 @@ public readonly struct ReportPageRegions(bool paged, int heading, int firstDetai
     public int Footing { get; } = footing;
 }
 
-/// <summary>⛔ THE ONE LINE-PLACEMENT ARITHMETIC OF A REPORT GROUP. Where each line of a report group
-/// is printed is one rule — §2023:13.18.35.4 GR5 for the first line, GR7 with §2023:13.18.38.4 GR12c/GR12d for every
+/// <summary>The one LINE-PLACEMENT arithmetic of a report group. Where each line of a report group
+/// is printed is one rule, §2023:13.18.35.4 GR5 for the first line, GR7 with §2023:13.18.38.4 GR12c/GR12d for every
 /// later one, and §2023:13.18.37.4 GR3/GR5 for the LINE-COUNTER a report heading's or page footing's NEXT GROUP clause
-/// leaves for the group placed after it — and it was written twice: once in the run-time engine
+/// leaves for the group placed after it, and it was written twice: once in the run-time engine
 /// (<c>ReportGroupPresentation.FirstLineTarget</c>, <c>SubsequentTarget</c>, <c>ApplyNextGroup</c>) and once in the binder's
 /// compile-time screens (<c>ReportPageGeometry.MinimumLastLine</c>), and the two drifted: the binder never placed a page
 /// heading after the report heading or a report footing after the page footing, so at COBOL-85, where the description fixes
@@ -36,7 +36,7 @@ public static class ReportLinePlacement
     /// DETAIL whatever integer-2 says (3), a page footing at FOOTING + integer-2 (4), a report footing at the page
     /// footing's final LINE-COUNTER + integer-2 when one is on the page, else FOOTING + integer-2 (5). A report footing
     /// whose first line is the bare <c>ON NEXT PAGE</c> is on a page by itself and starts at the HEADING integer, its
-    /// upper limit (§2023:13.18.57.4 GR7f, a determination, docs/CONFORMANCE.md).
+    /// upper limit (§2023:13.18.57.4 GR7f, a determination, docs/conformance).
     /// <para><paramref name="preceding"/> is the final LINE-COUNTER setting of the report group this one is placed
     /// after when GR5 places it after one: the report heading on the page of a page heading, the page footing on the
     /// page of a report footing, the previous body group on the page of a body group, the previous group of a report
@@ -45,7 +45,7 @@ public static class ReportLinePlacement
     public static long FirstLine(ReportGroupKind group, ReportLineKind kind, int value, int relativeBase, bool nextPage,
         ReportPageRegions page, long? preceding)
     {
-        if (kind == ReportLineKind.Absolute) return value;                               // GR5a — integer-1
+        if (kind == ReportLineKind.Absolute) return value;                               // GR5a: integer-1
         long relative = RelativeOperand(kind, value, relativeBase);
         if (!page.Paged) return (preceding ?? 0) + relative;                             // GR5c
         return group switch
@@ -64,7 +64,7 @@ public static class ReportLinePlacement
         };
     }
 
-    /// <summary>The line number of a LATER line of a report group, <paramref name="previous"/> being the line number of
+    /// <summary>The line number of a later line of a report group, <paramref name="previous"/> being the line number of
     /// the line printed before it (ISO §2023:13.18.35.4 GR7): absolute → integer-1 (GR7a); a STEP line of a vertically
     /// repeating entry → integer-3 lines beneath the line it occupies in the preceding occurrence, its seeded
     /// <paramref name="anchor"/> plus its displacement (§2023:13.18.38.4 GR12c/GR12d); relative, or a STEP line whose

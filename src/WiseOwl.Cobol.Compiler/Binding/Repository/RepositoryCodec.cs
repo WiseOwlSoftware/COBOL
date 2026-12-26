@@ -11,28 +11,28 @@ using static WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryVocabulary;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ THE ONE TRANSLATION BETWEEN A BOUND UNIT AND ITS REPOSITORY RECORD (ISO §2023:8.13; docs/rearchitecture/
+/// The one translation between a bound unit and its repository record (ISO §2023:8.13; docs/rearchitecture/
 /// DESIGN-external-repository.md §6.1, §6.3, §6.4). <see cref="Of(BoundUnit, DataBinder)"/> writes a program's, a
-/// function's or a prototype's record from the bound unit — its formals and returning item as description TREES, every type
+/// function's or a prototype's record from the bound unit, its formals and returning item as description trees, every type
 /// declaration, dynamic-length structure and referenced prototype those descriptions name as rows of the record's own tables
-/// (§2023:6.2 rule 4) — and <see cref="Of(OoClassUnit, DataBinder, ExpansionIdentity?)"/> / <see cref="Of(OoInterfaceSymbol, DataBinder)"/> a class's or an
+/// (§2023:6.2 rule 4), and <see cref="Of(OoClassUnit, DataBinder, ExpansionIdentity?)"/> / <see cref="Of(OoInterfaceSymbol, DataBinder)"/> a class's or an
 /// interface's, whose methods are described the same way and share the record's tables (ISO §2023:8.13 "the methods contained in
 /// the source unit, if any, and details about the method's externalized name, parameters, returning item, and entry
 /// convention"). <see cref="Decode"/> binds a record back into a throw-away forest of <see cref="DataItem"/>s, so every
 /// comparator and derived quantity answers on the decoded twin exactly as on the bound item (§2023:6.3's invariant, held by the
 /// round-trip test over the corpus, §17.2).
 /// <para>A TYPE clause's declaration is the one the binder resolved where the clause was written
-/// (<see cref="DataItem.TypeDeclaration"/>, through its ONE type-name lookup: a method's own declaration first, ISO §2023:11.7.4
+/// (<see cref="DataItem.TypeDeclaration"/>, through its one type-name lookup: a method's own declaration first, ISO §2023:11.7.4
 /// GR5), so a prototype's formal, a method's and a program's are each described with their own declarations; the codec
 /// never looks a type-name up again.</para>
-/// <para><b>Restricted program- and function-pointers are typed by SIGNATURE</b> (ISO §2023:13.18.60.4 GR25: "A restricted
+/// <para><b>Restricted program- and function-pointers are typed by signature</b> (ISO §2023:13.18.60.4 GR25: "A restricted
 /// program-pointer shall contain only the predefined address NULL or the address of a program with the same signature as
 /// that identified by the specified program-prototype-name", and GR26 its function-pointer twin). The record keeps the
 /// restriction's written NAME and the prototype's full signature (<see cref="PrototypeRecord"/>); the decoder rebuilds
 /// <see cref="DataItem.RestrictedPrototype"/> with a <see cref="PrototypeOrigin"/> of its own for every referenced
 /// prototype and stamps each decoded pointer with the identity of that signature
 /// (<see cref="PrototypeSignatures.StampContentRestrictions"/>), so a decoded pointer shares what it may contain with a
-/// group pointer exactly when their prototypes' signatures are the same — never by name (§2023:6.4).</para>
+/// group pointer exactly when their prototypes' signatures are the same, never by name (§2023:6.4).</para>
 /// <para><b>Data-names are recorded and never compared</b> (ISO §2023:13.7.3 SR2: "The description of the formal parameters and
 /// the returning item that appear in the linkage section of a function prototype or a program prototype shall match the
 /// description of the formal parameters and the returning item in the corresponding function definition or program
@@ -113,10 +113,10 @@ internal static class RepositoryCodec
     /// <summary>Bind <paramref name="record"/> into a throw-away forest (§2023:6.3) and stamp every decoded restricted pointer
     /// with the identity of its referenced prototype's signature (§2023:6.4). With no <paramref name="words"/> the record is
     /// decoded in the publishing element's own scope
-    /// (slice 4's round trip): its object references keep their written words, and none is typed as a CARRIED class's interface,
+    /// (slice 4's round trip): its object references keep their written words, and none is typed as a carried class's interface,
     /// a fact of the class table the record's descriptions do not state. An importing group passes the word it gives
     /// each class or interface identity the record names (<c>ImportedOoSymbols</c>, §2023:8.7), with the class's
-    /// CLR name and carried fact (<see cref="IdentityName"/>), so the decoded object references are compared in ITS word space
+    /// CLR name and carried fact (<see cref="IdentityName"/>), so the decoded object references are compared in its word space
     /// and typed as its binder types them; an identity absent from <paramref name="words"/> keeps the written word.</summary>
     public static DecodedRecord Decode(RepositoryRecord record,
         IReadOnlyDictionary<(bool Interface, string Identity), IdentityName>? words = null)
@@ -127,8 +127,8 @@ internal static class RepositoryCodec
         return decoded;
     }
 
-    /// <summary>Every description of <paramref name="record"/> that is an object reference to a class or interface IDENTITY
-    /// (§2023:6.4): its formals', returning item's, type declarations' and referenced prototypes' entries, subordinates included —
+    /// <summary>Every description of <paramref name="record"/> that is an object reference to a class or interface identity
+    /// (§2023:6.4): its formals', returning item's, type declarations' and referenced prototypes' entries, subordinates included,
     /// what an importer must be able to name (REPO-11).</summary>
     public static IEnumerable<PicRecord> ObjectReferences(RepositoryRecord record)
     {
@@ -148,11 +148,11 @@ internal static class RepositoryCodec
         }
     }
 
-    /// <summary>⛔ THE NAMES THE IMPORTING GROUP GIVES THE CLASS AND INTERFACE IDENTITIES <paramref name="record"/> NAMES in its
-    /// object-reference descriptions (§2023:6.4, §2023:8.7) — the ONE derivation the resolver's provider (REPO-11) and
+    /// <summary>The names the importing group gives the class and interface identities <paramref name="record"/> names in its
+    /// object-reference descriptions (§2023:6.4, §2023:8.7), the one derivation the resolver's provider (REPO-11) and
     /// <c>--repository-check</c>'s comparison both read: each identity's class of the group, else the standard class BASE, else the class
     /// the external repository publishes under it (<see cref="ObjectClassNames.ImportClass"/>, which imports it), by identity, because the
-    /// record keeps the PUBLISHING element's words and a word is per source element. <paramref name="unanswered"/> lists the
+    /// record keeps the publishing element's words and a word is per source element. <paramref name="unanswered"/> lists the
     /// identities no class or interface answers (an identity's name is then the written one, the difference a comparison reports).
     /// <paramref name="import"/> false asks only what the group has already imported or defines: a comparison of records
     /// (<c>--repository-check</c>) must not make the compilation reference an assembly nothing in its source names.</summary>
@@ -293,7 +293,7 @@ internal static class RepositoryCodec
         }
 
         /// <summary>The externalized name the object reference's class or interface resolved to in the publishing element
-        /// (§2023:6.4) — the description's own <see cref="ObjectRefDescriptor.Identity"/>, which the binder set where the word
+        /// (§2023:6.4): the description's own <see cref="ObjectRefDescriptor.Identity"/>, which the binder set where the word
         /// resolved. Null for a universal
         /// reference, a formal parameter of a parameterized definition, and a word the group's class table does not hold.</summary>
         private string? ObjectIdentity(ObjectRefDescriptor? d) => d switch
@@ -506,7 +506,7 @@ internal sealed class RepositoryRecordException(string message) : Exception(mess
 
 /// <summary>What the importing group calls a class or interface identity in its object-reference descriptions: the class table's
 /// key (<see cref="OoClassSymbol.Name"/>), for an imported class and the standard class BASE its type (<see cref="ObjectRefDescriptor.ClrName"/>), and
-/// whether the class is CARRIED (<see cref="ObjectRefDescriptor.Carried"/>): facts of the class
+/// whether the class is carried (<see cref="ObjectRefDescriptor.Carried"/>): facts of the class
 /// table and not of the description, so the decoder takes them from here, never from the record's description.</summary>
 internal readonly record struct IdentityName(string Name, ClrTypeName? ClrName, bool Carried = false);
 

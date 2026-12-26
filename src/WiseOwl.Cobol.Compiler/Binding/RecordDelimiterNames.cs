@@ -5,19 +5,19 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ <b>THE IMPLEMENTOR-NAMES OF THE RECORD DELIMITER CLAUSE, AND THE METHOD EACH SELECTS — ONE TABLE</b>.
+/// <b>The implementor-names of the record delimiter clause, and the method each selects: one table</b>.
 /// The clause's operand is "STANDARD-1" or a name the implementor defines: §1985:VII.2.8.4 GR3 makes the method "that
 /// associated with implementor-name-1 by the implementor", and §2023:12.4.5.11.3 SR2 says "The implementor shall specify
 /// the names available for use as feature-name-1" (§2023:12.4.5.11.4 GR4 then reads the method off the name as 1985 does).
 /// A word this table does not hold is no implementor-name and is refused (COBOL7598): accepting it would accept source the
 /// general format does not print.
-/// <para>THE NAMES ARE GNUCOBOL'S (CLAUDE.md rule 1's precedence: the standard leaves the names to the implementor, so
+/// <para>The names are GNUCOBOL'S (the rule for implementor-defined behavior: the standard leaves the names to the implementor, so
 /// GnuCOBOL decides, and its <c>cobc/parser.y</c> rule <c>record_delimiter_option</c> defines these two with these
 /// meanings). Each names one of the two record-delimiting methods this implementation has (docs/conformance/7/DOC-A.1-151):
 /// <list type="bullet">
-/// <item><c>BINARY-SEQUENTIAL</c> — the record sequential file's method, each record framed by its 4-byte length prefix.
+/// <item><c>BINARY-SEQUENTIAL</c>, the record sequential file's method, each record framed by its 4-byte length prefix.
 /// It is the method a sequential file without the clause has already, so naming it changes nothing.</item>
-/// <item><c>LINE-SEQUENTIAL</c> — the line sequential file's method, each record ended by the line delimiter. Naming it
+/// <item><c>LINE-SEQUENTIAL</c>: the line sequential file's method, each record ended by the line delimiter. Naming it
 /// makes the file a LINE SEQUENTIAL file, at every edition (<see cref="FileModel.LineSequentialByDelimiter"/>).</item>
 /// </list>
 /// GnuCOBOL's fourth arm, a warning "not recognized; will be ignored" for any other word, is a leniency and not an

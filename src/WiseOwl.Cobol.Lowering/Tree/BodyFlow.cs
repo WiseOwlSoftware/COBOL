@@ -143,7 +143,7 @@ internal sealed class BodyFlow(ImmutableArray<ParameterDecl> parameters, bool is
         _ => null,
     };
 
-    /// <summary>⛔ AN OUT PARAMETER IS ASSIGNED WHEN THE METHOD RETURNS (C# CS0177; kb/Work PB6912): the caller reads it next. The message for each one that is not definitely
+    /// <summary>An out parameter is assigned when the method returns (C# CS0177): the caller reads it next. The message for each one that is not definitely
     /// assigned here, <paramref name="where"/> (a <c>return</c>, or the end of the body).</summary>
     public IEnumerable<string> UnassignedOutParameters(string where)
     {
@@ -153,7 +153,7 @@ internal sealed class BodyFlow(ImmutableArray<ParameterDecl> parameters, bool is
                 yield return $"the out parameter '{parameters[i].Name}' is not definitely assigned at {where}";
     }
 
-    /// <summary>The flow id of the variable an <c>out</c> parameter names (kb/Work PB6912): a local's id is never negative, so parameter <c>i</c> is <c>-1 - i</c>.</summary>
+    /// <summary>The flow id of the variable an <c>out</c> parameter names: a local's id is never negative, so parameter <c>i</c> is <c>-1 - i</c>.</summary>
     private static int OutParameterId(int index) => -1 - index;
 
     /// <summary>The flow id of the variable <paramref name="place"/> names when it is held to definite assignment: a local, a captured variable, or a method's <c>out</c>
@@ -169,7 +169,7 @@ internal sealed class BodyFlow(ImmutableArray<ParameterDecl> parameters, bool is
     // ── labels and handlers ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The innermost open scope, a block's, holds the label <paramref name="target"/>; a block declares its labels before its statements are walked, as a goto may precede
-    /// one. B8 (kb/Work PB6906): the C# printer writes a label by its name, so no other label of the body has it (CS0140 in one block, CS0158 nested).</summary>
+    /// one. B8: the C# printer writes a label by its name, so no other label of the body has it (CS0140 in one block, CS0158 nested).</summary>
     public string? DeclareLabel(LabelRef target)
     {
         _scopes[^1].Labels.Add(target.Id);

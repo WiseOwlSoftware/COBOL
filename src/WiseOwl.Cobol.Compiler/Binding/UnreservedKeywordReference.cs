@@ -6,18 +6,18 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ A WORD §2023:8.9 LEAVES FREE IS AN UNDECLARED USER WORD, NOT THE PREDEFINED IDENTIFIER IT SPELLS.
-/// SELF, SUPER, NULL and ADDRESS are reservation-gated: a program that DECLARES one at an
+/// A word §2023:8.9 leaves free is an undeclared user word, not the predefined identifier it spells.
+/// SELF, SUPER, NULL and ADDRESS are reservation-gated: a program that declares one at an
 /// edition where §2023:8.9 leaves it free has every occurrence retyped to a user-defined word before the parse, so a keyword
-/// token that still reaches a binder there names nothing the program declared — the §2023:8.4.2.1 undefined reference
+/// token that still reaches a binder there names nothing the program declared, the §2023:8.4.2.1 undefined reference
 /// (COBOL1639), never a rule about a predefined identifier the edition does not have (COBOL-85 has no SELF, NULL or
-/// address-identifier). ONE statement of that verdict, for the procedure division's receiving operands
+/// address-identifier). One statement of that verdict, for the procedure division's receiving operands
 /// (<c>ReceivingOperandBinder.RefuseNonReceivable</c>) and for every position the predefined NULL's own rule reports
 /// (<see cref="PredefinedNullRule"/>).
 /// </summary>
 internal static class UnreservedKeywordReference
 {
-    /// <summary>True when §2023:8.9 leaves <paramref name="word"/> free at the edition being compiled — it is then a
+    /// <summary>True when §2023:8.9 leaves <paramref name="word"/> free at the edition being compiled: it is then a
     /// user-defined word, and a token of it the parse kept as the keyword names nothing declared.</summary>
     public static bool IsFreeAt(string word, EditionContext edition) =>
         !Editions.ReservedWordSet.Default.RejectsAt(CobolNames.UpperFold(word), edition.Edition.Year);

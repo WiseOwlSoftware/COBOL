@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
 /// <summary>
-/// ⛔ THE TYPED IDENTITY OF THE MEMBERS A GENERATED RECORD STRUCT DECLARES FOR A WHOLE-GROUP TRANSFER (kb/Work PB6873; DESIGN-emit-tree.md section 4). A record struct is
+/// The typed identity of the members a generated record struct declares for a whole-group transfer. A record struct is
 /// still declared as text (<see cref="GroupImageCodec.EmitImageMethods"/>, <c>BitImageCodec.EmitBitGroupFaces</c>, <c>RecordStructEmitter.EmitLeafMethods</c>), so the module
 /// holds no <c>TypeDecl</c> of it yet; a converted family names these members through <c>PlaceTree</c>'s group channel, which reads them here, and the declarations spell their names from the same constants, so the
 /// name a node calls and the name the text declares are one. <c>GroupMoveTests.TheRecordStructDeclaresTheMembersTheTreeNames</c> holds the declared signatures to
@@ -100,7 +100,7 @@ internal static class RecordStructMembers
             odo ? [new ParameterDefault(1, "__storage", false), new ParameterDefault(2, "__odo", int.MaxValue)] : [new ParameterDefault(1, "__storage", false)], false);
 
     /// <summary><c>CurrentExtents()</c> of the variable-length group's record struct <paramref name="structType"/>, or <c>CurrentExtents(int)</c> when <paramref name="odo"/>: the extent
-    /// table that travels beside its <c>CurrentImage</c> (docs/CONFORMANCE.md D-FRA (v)).</summary>
+    /// table that travels beside its <c>CurrentImage</c> (docs/conformance D-FRA (v)).</summary>
     public static MethodRef CurrentExtents(ModuleType structType, bool odo) => new(structType, "CurrentExtents", odo ? [Int] : [], RuntimeRefs.Types.RecordExtents, false, 0);
 
     /// <summary><c>FromContiguousImage(string, RecordExtents?, bool, int)</c> of the variable-length group's record struct <paramref name="structType"/>: a contiguous record decomposed

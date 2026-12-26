@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ THE STATIC RANGE OF A PROCEDURE TRANSFER — which paragraphs execute UNDER a set of procedure ranges, written
+/// The static RANGE of a procedure transfer, which paragraphs execute under a set of procedure ranges, written
 /// once over the bound procedures.
 ///
 /// <para><b>The rule it models.</b> ISO §2023:14.9.28.4 GR1: "The range includes all statements that are executed as
@@ -16,20 +16,20 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// their own procedures and RETURN, so those procedures are in the range too, transitively.</para>
 ///
 /// <para><b>What it follows, and what it does not.</b> It follows every RETURNING transfer
-/// (<see cref="ReturningTransfersIn"/>) and starts from each seed's specified set read LEXICALLY
-/// (<see cref="PcRange.Spans"/>, both physical orders of a GR6 inverted range). It does NOT follow a GO TO or a
+/// (<see cref="ReturningTransfersIn"/>) and starts from each seed's specified set read lexically
+/// (<see cref="PcRange.Spans"/>, both physical orders of a GR6 inverted range). It does not follow a GO TO or a
 /// declarative: where a GO TO leads after it leaves a range, and whether an I/O failure invokes a USE procedure,
 /// are run-time facts, and a syntax rule that followed them statically would refuse statements no execution
 /// ever reaches under the PERFORM.</para>
 ///
-/// <para>A SYNTAX rule scoped to "under" or "within the range of" asks this model, never its own walk:
+/// <para>A syntax rule scoped to "under" or "within the range of" asks this model, never its own walk:
 /// §2023:14.9.28.3 SR8 (<see cref="UntilExitPlacement"/>) does, and so do the rules of a USE BEFORE REPORTING procedure
 /// (<see cref="PerformedBeforeReporting"/>) and the SORT/MERGE-procedure
 /// bans (<c>ProcedureRangeRules.GateSortMergeProcedures</c>).</para>
 /// </summary>
 internal static class ProcedureReach
 {
-    /// <summary>Every procedure range a statement list transfers to AND RETURNS FROM, at any nesting depth: an
+    /// <summary>Every procedure range a statement list transfers to and returns from, at any nesting depth: an
     /// out-of-line PERFORM's range (§2023:14.9.28.4 GR4/GR5), a SORT's INPUT and OUTPUT PROCEDURE and a MERGE's OUTPUT
     /// PROCEDURE (§2023:14.9.40.4 GR10/GR11, §2023:14.9.24.4), and each handler body of an exception-checking PERFORM, which
     /// the binder appends as its own one-paragraph pc range (§2023:14.9.28.4 GR17).</summary>
@@ -50,9 +50,9 @@ internal static class ProcedureReach
     }
 
     /// <summary>Every paragraph a GO TO in a statement list transfers to, at any nesting depth: GO TO (format 1 and its DEPENDING
-    /// form) and an alterable GO TO's written target, plus every paragraph an ALTER ANYWHERE in the program makes that GO TO proceed
+    /// form) and an alterable GO TO's written target, plus every paragraph an ALTER anywhere in the program makes that GO TO proceed
     /// to (<paramref name="alteredTargets"/>, by the GO TO's paragraph-name: an ALTER executed before the range was entered changes
-    /// where the range's GO TO leads just as one executed inside it — §1985:XI.4.4.4 GR7). Each is the transfer's own destination
+    /// where the range's GO TO leads just as one executed inside it, §1985:XI.4.4.4 GR7). Each is the transfer's own destination
     /// paragraph; where control goes from there is the caller's walk.</summary>
     public static IEnumerable<int> GoToTargetsIn(IEnumerable<BoundStatement> statements, ILookup<string, int> alteredTargets)
     {
@@ -89,8 +89,8 @@ internal static class ProcedureReach
     }
 
     /// <summary>The paragraph pcs executed under <paramref name="seeds"/>, each mapped to the origin of the FIRST
-    /// seed found to reach it: the seeds' own specified sets, then — breadth-first, so a pc is reached by its
-    /// shortest chain — every range a reached paragraph transfers to and returns from.
+    /// seed found to reach it: the seeds' own specified sets, then (breadth-first, so a pc is reached by its
+    /// shortest chain) every range a reached paragraph transfers to and returns from.
     /// <para><paramref name="followGoTo"/> is the reading of a RANGE the 1985 sort-merge rules use (§1985:XI.4.4.4 GR7: "The range includes all
     /// statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and PERFORM statements in the range of the
     /// input procedure"): control is also followed as it flows (<see cref="Walk{TOrigin}"/>: every GO TO destination, an
@@ -101,7 +101,7 @@ internal static class ProcedureReach
         IReadOnlyList<BoundParagraph> paragraphs, IEnumerable<(PcRange Range, TOrigin Origin)> seeds, bool followGoTo = false) =>
         Walk(paragraphs, seeds, fromEntry: false, followReturning: true, followFlow: followGoTo);
 
-    /// <summary>⛔ WHAT A USE BEFORE REPORTING PROCEDURE EXECUTES THROUGH A PERFORM: each out-of-line PERFORM written in one of
+    /// <summary>What a USE before reporting procedure executes through a PERFORM: each out-of-line PERFORM written in one of
     /// <paramref name="declaratives"/> that head a report group, at any nesting depth, with the paragraphs its range
     /// (<see cref="Closure{TOrigin}"/>) reaches outside every such section, in the order of the pc space. A paragraph of a USE BEFORE REPORTING
     /// section is asked where it is written, so it is not repeated here. Two questions read it: the range of §1985:XIII.4.9.3 SR3
@@ -134,7 +134,7 @@ internal static class ProcedureReach
     public static IReadOnlyCollection<int> FlowFromEntry(IReadOnlyList<BoundParagraph> paragraphs, PcRange range) =>
         Walk(paragraphs, [(range, 0)], fromEntry: true, followReturning: false, followFlow: true).Keys;
 
-    /// <summary>⛔ THE ONE REACH WALK: every question "which paragraphs does control reach from a range" is answered
+    /// <summary>The one reach walk: every question "which paragraphs does control reach from a range" is answered
     /// here, each reader choosing what it follows. A range is entered at its first paragraph (<paramref name="fromEntry"/>) or at every
     /// paragraph of its lexical span (<see cref="PcRange.SpannedPcs"/>, either physical order); <paramref name="followReturning"/> enters
     /// every range a reached paragraph transfers to and returns from (<see cref="ReturningTransfersIn"/>).

@@ -5,7 +5,7 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ A PERFORM WHOSE RESERVED WORD NAMES NO PROCEDURE AND BEGINS THE INLINE FORMAT IS THE INLINE PERFORM (kb/Work PB8562).
+/// A PERFORM whose reserved word names no procedure and begins the inline format is the inline PERFORM.
 /// ISO §2023:8.3.2.1 SR1 keeps a reserved word from being a procedure-name, so <c>PERFORM LOCATION CONTINUE</c> and
 /// <c>PERFORM GOBACK END-PERFORM</c> have one reading in the general formats of §2023:14.9.28.2: Format 2 or 3, where the word is
 /// the phrase or the statement it spells. The parse takes the other one, a procedure-name (<c>reservedGatedWord</c>), where that is

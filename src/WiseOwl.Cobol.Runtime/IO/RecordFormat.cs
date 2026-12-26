@@ -4,7 +4,7 @@ using System.Text;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>The classes of data item the FORMAT clause selects for formatting (ISO §2023:13.18.24.2 — BIT, CHARACTER and
+/// <summary>The classes of data item the FORMAT clause selects for formatting (ISO §2023:13.18.24.2, BIT, CHARACTER and
 /// NUMERIC sit inside choice indicators, so any non-empty combination is legal). <see cref="None"/> is a file with no FORMAT
 /// clause whose record descriptions are still selected, by SELECT WHEN, for the item-by-item CODE-SET conversion
 /// (§2023:13.18.13.4 GR4).</summary>
@@ -15,14 +15,14 @@ public enum RecordFormatKinds
     /// <summary>No FORMAT clause: no item is formatted.</summary>
     None = 0,
 
-    /// <summary>FORMAT BIT — §2023:13.18.24.4 GR5: "data items described with class boolean and usage bit".</summary>
+    /// <summary>FORMAT BIT: §2023:13.18.24.4 GR5: "data items described with class boolean and usage bit".</summary>
     Bit = 1,
 
-    /// <summary>FORMAT CHARACTER — §2023:13.18.24.4 GR4: the alphabetic, alphanumeric, display boolean, national, display
+    /// <summary>FORMAT CHARACTER: §2023:13.18.24.4 GR4: the alphabetic, alphanumeric, display boolean, national, display
     /// numeric and national numeric items.</summary>
     Character = 2,
 
-    /// <summary>FORMAT NUMERIC — §2023:13.18.24.4 GR6: "class numeric and a usage other than national or display".</summary>
+    /// <summary>FORMAT NUMERIC: §2023:13.18.24.4 GR6: "class numeric and a usage other than national or display".</summary>
     Numeric = 4,
 }
 
@@ -60,7 +60,7 @@ public enum RecordStepKind : byte
 }
 
 /// <summary>One step of a <see cref="RecordPlan"/>: a window of the record description's byte image and what it is.
-/// <paramref name="Offset"/> and <paramref name="Length"/> are in bytes of the INTERNAL image; <paramref name="Profile"/>
+/// <paramref name="Offset"/> and <paramref name="Length"/> are in bytes of the internal image; <paramref name="Profile"/>
 /// is the numeric item's own profile (the step kinds that carry a value); <paramref name="Bits"/> lists, for a
 /// <see cref="RecordStepKind.BitRun"/>, the absolute start bit and the bit count of each item in the run, two integers per item.</summary>
 [method: GeneratedCodeCallable]
@@ -77,7 +77,7 @@ public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Le
 /// <summary>The condition that makes a <see cref="RecordStep"/> part of the record: the step lies in occurrence
 /// <paramref name="Occurrence"/> of a table whose size depends on a data item (OCCURS DEPENDING ON, ISO/IEC 1989:2002 §2002:13.16.36;
 /// §2023:13.18.38), so it exists only when the value of that data item reaches the occurrence. The data item lies in the same record
-/// description entry, in front of the table, at <paramref name="CountOffset"/> for <paramref name="CountLength"/> bytes of the INTERNAL
+/// description entry, in front of the table, at <paramref name="CountOffset"/> for <paramref name="CountLength"/> bytes of the internal
 /// image, and holds a value within <paramref name="Min"/> and <paramref name="Max"/>, the table's bounds. A data item outside the record
 /// description entry has <paramref name="CountOffset"/> −1 (<see cref="RecordGuard.Outside"/>): a WRITE takes its value from
 /// <see cref="RecordPlan.OutsideCount"/>, and a READ has the occurrences the length of the record on the medium holds.</summary>
@@ -106,7 +106,7 @@ public sealed class RecordPlan
     /// <summary>The bytes of the record description's internal image.</summary>
     public int Width { get; }
 
-    /// <summary>Whether the entry is described as national — "a national data item or … an elementary data item of usage national and of category
+    /// <summary>Whether the entry is described as national, "a national data item or … an elementary data item of usage national and of category
     /// numeric, numeric-edited, or boolean" (§2023:14.9.40.4 GR7a): the record a SORT or MERGE transfer fills with national spaces, not
     /// alphanumeric ones, when it is shorter than a fixed-length file's records.</summary>
     [GeneratedCodeCallable]
@@ -137,20 +137,20 @@ public sealed class RecordPlan
 }
 
 /// <summary>
-/// ⛔ THE ONE FORMAT AND SELECT WHEN ENGINE (ISO §2023:13.18.24 FORMAT clause, §2023:13.18.51 SELECT WHEN clause; ISO/IEC 1989:2002
-/// §2002:13.16.22 and §2002:13.16.49, the editions that REQUIRE them): the translation of a record between its INTERNAL image — the
-/// record area — and its EXTERNAL image, the bytes on the medium, item by item over the SELECTED record description entry.
+/// The one FORMAT and select when engine (ISO §2023:13.18.24 FORMAT clause, §2023:13.18.51 SELECT WHEN clause; ISO/IEC 1989:2002
+/// §2002:13.16.22 and §2002:13.16.49, the editions that require them): the translation of a record between its internal image (the
+/// record area) and its EXTERNAL image, the bytes on the medium, item by item over the selected record description entry.
 /// One instance per file connector.
 /// <para><b>Selection.</b> A file has one <see cref="RecordPlan"/> for each record description entry and, with SELECT WHEN clauses, a
 /// selector (<see cref="Select"/>, compiled from the SELECT WHEN clauses) that evaluates their conditions in the order the
 /// entries are written until one is true (SELECT WHEN GR3); none true is I-O status 45, a record identification failure
 /// (GR4, §2023:9.1.13.7 GR5). A file with one entry uses it (§2023:13.18.24.4 GR2a).</para>
-/// <para><b>The representation the FORMAT clause produces</b> (GR10 — Annex A.1 item 84, REQUIRED user documentation,
+/// <para><b>The representation the FORMAT clause produces</b> (GR10, Annex A.1 item 84, REQUIRED user documentation,
 /// docs/conformance/7/DOC-A.1-84.md): a selected item becomes TEXT, and the text of every item is as wide as its item
 /// needs for any value it can hold, so a record's external length is fixed by its record description entry and the
 /// plan alone. A numeric item (CHARACTER for display and national, NUMERIC for binary, packed decimal and floating-point)
 /// is the text <see cref="ExternalNumber"/> states: its sign, <c>+</c> or <c>-</c> (GR8: "Signs are presented as SIGN IS LEADING
-/// SEPARATE"), then its UNSCALED digits, the decimal point staying implied, and content that is no such number in a form that
+/// SEPARATE"), then its unscaled digits, the decimal point staying implied, and content that is no such number in a form that
 /// keeps it. A BIT item is one <c>0</c> or <c>1</c> for each bit. An alphabetic, alphanumeric or national item is itself. An item
 /// no kind selects, and the bytes between items, cross the medium as they are (GR7). Reading restores each selected item
 /// to the same internal representation (GR11), whatever its content; the exclusions are Annex A.1 item 85's: the filler bits that
@@ -312,7 +312,7 @@ public sealed class RecordFormat
         /// <summary>No failure.</summary>
         None,
 
-        /// <summary>No record description entry is selected — I-O status 45 (SELECT WHEN GR4).</summary>
+        /// <summary>No record description entry is selected: I-O status 45 (SELECT WHEN GR4).</summary>
         NoRecordSelected,
 
         /// <summary>An alphanumeric character the CODE-SET alphabet does not represent (§2023:13.18.13.4 GR6b).</summary>
@@ -323,7 +323,7 @@ public sealed class RecordFormat
         NotRepresentable,
     }
 
-    /// <summary>Whether the record description entry SELECTED for <paramref name="internalImage"/> is described as national — the fill a short
+    /// <summary>Whether the record description entry selected for <paramref name="internalImage"/> is described as national, the fill a short
     /// record of a SORT or MERGE transfer takes (ISO §2023:14.9.40.4 GR7 b, GR16 b; §2023:14.9.24.4 GR2 b, GR13 b: "the rules of the SELECT WHEN
     /// clause are applied to the record to select its description"). False when none is selected: the rule's
     /// last arm, "Otherwise", fills with alphanumeric spaces.</summary>
@@ -334,8 +334,8 @@ public sealed class RecordFormat
     }
 
     /// <summary>The record on the medium, padded on the right to <paramref name="width"/> as a FIXED-length file's record is
-    /// (§2023:13.18.43.4 GR6): with the space of the medium's coded character set when the record is alphanumeric — the CODE-SET alphabet
-    /// replaces the native space like every other character of the record (§2023:13.18.13.4 GR6b) — and the national space when it is national
+    /// (§2023:13.18.43.4 GR6): with the space of the medium's coded character set when the record is alphanumeric, the CODE-SET alphabet
+    /// replaces the native space like every other character of the record (§2023:13.18.13.4 GR6b), and the national space when it is national
     /// (§2023:14.9.51.4 GR22).</summary>
     internal string PadToWidth(string external, int width, bool national)
     {
@@ -396,7 +396,7 @@ public sealed class RecordFormat
     internal static int OutsideOccurrences(RecordPlan plan, int operandOutsideCount = 0) => plan.OutsideCount?.Invoke() ?? operandOutsideCount;
 
     /// <summary>Translate a record about to be written by <paramref name="plan"/> (<see cref="EntryToWrite"/>): format its selected items and
-    /// convert its display items (ISO §2023:13.18.24.4 GR8; §2023:13.18.13.4 GR4, GR5 — formatting first on output).</summary>
+    /// convert its display items (ISO §2023:13.18.24.4 GR8; §2023:13.18.13.4 GR4, GR5, formatting first on output).</summary>
     /// <param name="outside">The occurrences of a table whose DEPENDING ON data item is outside the entry (<see cref="OutsideOccurrences"/>).</param>
     /// <returns><see cref="Failure.None"/> and the external image, or the reason there is none.</returns>
     internal Failure ToExternal(RecordPlan plan, string internalImage, int outside, out string external)
@@ -509,7 +509,7 @@ public sealed class RecordFormat
     // ── External → internal (READ) ───────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Translate a record just read: select its record description entry by the conditional variable of the SELECT WHEN
-    /// clauses, restore its selected items and convert its display items (§2023:13.18.24.4 GR9; §2023:13.18.13.4 GR4, GR5 —
+    /// clauses, restore its selected items and convert its display items (§2023:13.18.24.4 GR9; §2023:13.18.13.4 GR4, GR5,
     /// code-set conversion first on input).</summary>
     /// <returns><see cref="Failure.None"/> and the internal image, or the reason there is none.</returns>
     /// <param name="operandEntry">The key of the INTO operand's entry the READ names, for a file with no record description entry
@@ -543,7 +543,7 @@ public sealed class RecordFormat
 
     /// <summary>The internal image up to the end of the conditional variable of the SELECT WHEN conditions: the bytes before it
     /// are unspecified (zero), the variable's own bytes are restored. Its external position is the sum of the external widths of
-    /// the steps before it in the first entry — SELECT WHEN SR4 gives every entry the same position, and SR5 makes it the first
+    /// the steps before it in the first entry: SELECT WHEN SR4 gives every entry the same position, and SR5 makes it the first
     /// item when the FORMAT clause is written.</summary>
     private string SelectorImage(string external)
     {

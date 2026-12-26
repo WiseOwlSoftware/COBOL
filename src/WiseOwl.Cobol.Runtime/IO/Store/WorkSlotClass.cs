@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>How the adoption rule classified the WORK slot at OPEN (2.2.1.6 R6 step 2).</summary>
+/// <summary>How the adoption rule classified the work slot at OPEN (2.2.1.6 R6 step 2).</summary>
 internal enum WorkSlotClass
 {
     /// <summary>W validates and its base is the committed generation: the last completed statement of the history.</summary>

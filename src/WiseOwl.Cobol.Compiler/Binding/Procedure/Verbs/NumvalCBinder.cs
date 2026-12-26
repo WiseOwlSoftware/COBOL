@@ -19,7 +19,7 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
 {
     /// <summary><c>FUNCTION NUMVAL (text)</c> or <c>FUNCTION NUMVAL-C (text)</c> over an operand the compiler names: the argument-class
     /// screen and the result type of the call a statement of the program would make. The ACCEPT screen statement stores a numeric or
-    /// numeric-edited screen item so (docs/rearchitecture/DESIGN-screen-facility.md section 3.1).
+    /// numeric-edited screen item so.
     /// <para>NUMVAL-C looks for <paramref name="currency"/>, the currency string the caller's item has, and for none when it is empty.
     /// The rules of the currency string of a function-identifier are rules of what a program writes and are not asked here: the one
     /// currency string of the compilation unit (§2023:15.68.3 AR3) and the content of argument-2 (AR2), which a currency string of the
@@ -32,29 +32,29 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
             : tail.PhraseCall(sig, [text]);
     }
 
-    /// <summary>NUMVAL-C / TEST-NUMVAL-C (§2023:15.68 / §2023:15.94) — argument-1, then EITHER the argument-2 currency
-    /// string OR the <c>LOCALE [locale-name-1]</c> keyword (a bracketed stack of alternatives, §2023:15.68.2/§2023:15.94.2
-    /// — at most one may be written), plus the orthogonal optional ANYCASE keyword (§2023:15.68.3 AR4f, or r5b.1/3
-    /// under LOCALE — rides the ONE <see cref="BoundIntrinsicCall.Anycase"/> flag). With neither argument-2 nor
-    /// LOCALE there is exactly ONE currency string for the compilation unit — the SPECIAL-NAMES CURRENCY string
-    /// or the default sign (§2023:15.68.3 AR3) — injected HERE at bind time so the SPECIAL-NAMES config stays out of
-    /// the backend (bound nodes carry complete semantics). Under LOCALE (r5 — the
-    /// A.4.9 item-12 claim) NO currency is injected (r3 reads "If neither argument-2 nor the LOCALE keyword is
+    /// <summary>NUMVAL-C / TEST-NUMVAL-C (§2023:15.68 / §2023:15.94), argument-1, then either the argument-2 currency
+    /// string OR the <c>LOCALE [locale-name-1]</c> keyword (a bracketed stack of alternatives, §2023:15.68.2/§2023:15.94.2,
+    /// at most one may be written), plus the orthogonal optional ANYCASE keyword (§2023:15.68.3 AR4f, or r5b.1/3
+    /// under LOCALE, rides the one <see cref="BoundIntrinsicCall.Anycase"/> flag). With neither argument-2 nor
+    /// LOCALE there is exactly one currency string for the compilation unit, the SPECIAL-NAMES CURRENCY string
+    /// or the default sign (§2023:15.68.3 AR3), injected here at bind time so the SPECIAL-NAMES config stays out of
+    /// the backend (bound nodes carry complete semantics). Under LOCALE (r5, the
+    /// A.4.9 item-12 claim) no currency is injected (r3 reads "If neither argument-2 nor the LOCALE keyword is
     /// specified") and the bound node carries the resolved <see cref="BoundIntrinsicCall.Locale"/> plus the
-    /// <see cref="BoundIntrinsicCall.LocaleWritten"/> flag — the r4 and r5 arms accept DIFFERENT languages and
+    /// <see cref="BoundIntrinsicCall.LocaleWritten"/> flag, the r4 and r5 arms accept different languages and
     /// the renderer must tell a bare LOCALE from no phrase at all.</summary>
     internal BoundExpr BindNumvalCFamily(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         bool isNumvalC = sig.Id == IntrinsicFunction.NumvalC;
         string fmt = isNumvalC ? "§2023:15.68.2" : "§2023:15.94.2";
-        // §2023:15.68.2/§2023:15.94.2: ( argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE] ) — a POSITIONAL walk,
-        // not an order-free keyword sweep (FMT-15.68.2). Slot 0 is ALWAYS argument-1 and binds
-        // as an operand — POSITIONALLY, because the format puts argument-1 there, not because a data item may be
-        // named ANYCASE or LOCALE: both are §2023:8.9 RESERVED words from 2002 (reserved-words.json r2002/r2014/r2023)
-        // and NEITHER is in the §2023:8.10 context-sensitive table, so from 2002 absent a >>COBOL-WORDS UNDEFINE no data
-        // item may carry either name at all; at COBOL-85 §2023:8.9 leaves them free and a DECLARED data item of that name
-        // is an operand — KeywordWordOf returns null for it (the words above resolve through CobolWordsMap). ANYCASE is admitted
-        // ONCE, after the operands, and nothing may follow it; an order-free sweep would
+        // §2023:15.68.2/§2023:15.94.2: ( argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE] ), a positional walk,
+        // not an order-free keyword sweep (FMT-15.68.2). Slot 0 is always argument-1 and binds
+        // as an operand, positionally, because the format puts argument-1 there, not because a data item may be
+        // named ANYCASE or LOCALE: both are §2023:8.9 reserved words from 2002 (reserved-words.json r2002/r2014/r2023)
+        // and neither is in the §2023:8.10 context-sensitive table, so from 2002 absent a >>COBOL-WORDS UNDEFINE no data
+        // item may carry either name at all; at COBOL-85 §2023:8.9 leaves them free and a declared data item of that name
+        // is an operand, KeywordWordOf returns null for it (the words above resolve through CobolWordsMap). ANYCASE is admitted
+        // once, after the operands, and nothing may follow it; an order-free sweep would
         // accept NUMVAL-C(ANYCASE WS-A "USD") and a doubled trailing ANYCASE.
         bool anycase = false, localeWritten = false;
         var locale = LocaleRef.Current;
@@ -86,8 +86,8 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} format");
             }
             // The LOCALE keyword (§2023:15.68.3 AR5a): optionally followed by a locale-name declared
-            // in SPECIAL-NAMES (SR37's family rule → the ONE COBOL1664); absent, LC_MONETARY of the locale
-            // current at use. A 2002 introduction with the locale facility — the construct gate answers below.
+            // in SPECIAL-NAMES (SR37's family rule → the one COBOL1664); absent, LC_MONETARY of the locale
+            // current at use. A 2002 introduction with the locale facility: the construct gate answers below.
             if (at > 0 && !localeWritten && arguments.KeywordWordOf(a) == "LOCALE")
             {
                 localeWritten = true;
@@ -109,7 +109,7 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
         if (localeWritten && operands.Count > 1)
         {
             using var _ = ctx.Edition.On(operands[1]);
-            // §2023:15.68.2's bracketed stack: argument-2 and the LOCALE keyword are ALTERNATIVES (§2023:5.2.6.2 — at
+            // §2023:15.68.2's bracketed stack: argument-2 and the LOCALE keyword are alternatives (§2023:5.2.6.2, at
             // most one of a bracketed stack may be written).
             ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionFormInvalid.Argument2LocaleKeywordAlternativesAt, sig.Name,
                 IntrinsicCitations.Rule(ctx.Edition.Edition, fmt));
@@ -138,18 +138,18 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 IntrinsicCitations.Rule(ctx.Edition.Edition, fmt), operands.Count);
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         }
-        // §2023:15.68.3 AR1 (mirrored onto TEST-NUMVAL-C by §2023:15.94.3 AR1) — argument-1 of CATEGORY alphanumeric or
-        // national — is the schema row's CharacterCategory predicate, screened by the tail's CheckArgumentClasses (PhraseCall)
+        // §2023:15.68.3 AR1 (mirrored onto TEST-NUMVAL-C by §2023:15.94.3 AR1) (argument-1 of category alphanumeric or
+        // national) is the schema row's CharacterCategory predicate, screened by the tail's CheckArgumentClasses (PhraseCall)
         // with NUMVAL and NUMVAL-F's §2023:15.67.3 / §2023:15.69.3 AR1.
-        // §2023:15.68.3 AR2's CONTENT halves for a LITERAL argument-2 (the same-class half rides the schema row;
+        // §2023:15.68.3 AR2's CONTENT halves for a literal argument-2 (the same-class half rides the schema row;
         // a data item's content is the runtime guard's): at least one non-space character; none of the digits
-        // 0-9 or the characters * + - , . ; no CR/DB pair in any case. The characters are named OUTRIGHT —
-        // the comma/period ban does not flex with DECIMAL-POINT IS COMMA. ONE copy of the rule, the runtime's
+        // 0-9 or the characters * + - , . ; no CR/DB pair in any case. The characters are named outright:
+        // the comma/period ban does not flex with DECIMAL-POINT IS COMMA. One copy of the rule, the runtime's
         // (NumvalFunctions.CurrencyStringViolatesContentRules), asked here of the literal and there of a data item.
-        // ⛔ A 2002 RULE: the 1989 module asks of argument-2 only its class (§1989:A.2.30.3 AR4) and makes
+        // A 2002 rule: the 1989 module asks of argument-2 only its class (§1989:A.2.30.3 AR4) and makes
         // cs "the string of one or more characters specified by argument-2" (AR1), so below 2002 neither screen runs and
         // a currency string such as "Fr." or "CRC" is scanned as written.
-        // ⛔ A 2014 RULE FOR TEST-NUMVAL-C: §2014:15.87.2 AR1 and §2023:15.94.3 AR1 import NUMVAL-C's argument rules
+        // A 2014 rule FOR TEST-NUMVAL-C: §2014:15.87.2 AR1 and §2023:15.94.3 AR1 import NUMVAL-C's argument rules
         // whole, so from 2014 the content screen applies to TEST-NUMVAL-C too; §2002:15.76.2 AR2 asks of its argument-2 only the
         // class of argument-1, and the 2002 NUMVAL-C text (§2002:15.55.2 AR2) is the only 2002 text with the content screen.
         bool argumentRulesApply = isNumvalC
@@ -171,12 +171,12 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
             {
                 // §2023:15.68.3 AR3: "If NEITHER argument-2 NOR THE LOCALE KEYWORD is specified, there shall be only one
                 // currency string for the compilation unit, either the default currency sign or a currency string
-                // specified in the SPECIAL-NAMES paragraph" — the unit's SoleCurrencyString ("$" with no clause, the
+                // specified in the SPECIAL-NAMES paragraph": the unit's SoleCurrencyString ("$" with no clause, the
                 // one explicitly specified string, NULL past that). Two or more distinct strings make the reference
-                // illegal (AR-15.68.3-3 — injecting whichever clause bound last would make
+                // illegal (AR-15.68.3-3, injecting whichever clause bound last would make
                 // NUMVAL-C("#1,234.56") silently return 0 in a '#'-then-'@' unit). Under LOCALE nothing is
-                // injected — the currency strings are the locale's (r5b.3).
-                // ⛔ r3 is not COBOL-85's rule (the descriptor's No1985Rule): SPECIAL-NAMES admits one CURRENCY SIGN
+                // injected, the currency strings are the locale's (r5b.3).
+                // r3 is not COBOL-85's rule (the descriptor's No1985Rule): SPECIAL-NAMES admits one CURRENCY SIGN
                 // clause there (§1985:VI.4.5.4 GR11), so a unit with two strings has had its second clause refused (COBOL2423), and a
                 // second report of the same source would cite a 2023 rule the edition does not have.
                 if (ctx.Data.State.Configuration.SoleCurrencyString is { } sole)

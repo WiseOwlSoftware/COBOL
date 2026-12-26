@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>The words a diagnostic names an <see cref="EntrySection"/> by — the section-worded operand and placement
+/// <summary>The words a diagnostic names an <see cref="EntrySection"/> by: the section-worded operand and placement
 /// rules (the clause-placement residence test, the file-control and RECORD clause operand rules) all phrase it one way.</summary>
 public static class EntrySectionWords
 {

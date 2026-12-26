@@ -17,28 +17,28 @@ using ReportNextGroupKind = WiseOwl.Cobol.Runtime.IO.ReportNextGroupKind;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE NEXT GROUP CLAUSE (DESIGN-architecture-review.md §8.3 (12), step 7): §2023:13.18.37.1, "The NEXT GROUP clause specifies additional
+/// The next group clause: §2023:13.18.37.1, "The NEXT GROUP clause specifies additional
 /// blank lines", bound once per RD after the walk and read against the group's lines through <see cref="ReportPageGeometry"/>
 /// (§2023:13.18.37.3 SR1). The report section's binder holds it as <c>_nextGroup</c>.
 /// </summary>
 internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
-    /// <summary>⛔ THE NEXT GROUP CLAUSE (ISO §2023:13.18.37), bound once per RD after every group is
-    /// complete — its syntax rules read the group's TYPE (which may follow the clause in the entry) and, for SR6a,
+    /// <summary>The next group clause (ISO §2023:13.18.37), bound once per RD after every group is
+    /// complete: its syntax rules read the group's TYPE (which may follow the clause in the entry) and, for SR6a,
     /// SR6c and SR7, the group's lines. The binding is the runtime's own
     /// <see cref="WiseOwl.Cobol.Runtime.IO.ReportNextGroup"/>; the engine applies it after the group's last line is
     /// printed (§2023:13.18.37.4 GR2).
     /// <list type="bullet">
-    /// <item>§2023:13.15.3 SR6 — "The NEXT GROUP clause may be specified only in a level 1 entry." Screened over the flat
+    /// <item>§2023:13.15.3 SR6, "The NEXT GROUP clause may be specified only in a level 1 entry." Screened over the flat
     /// entry array, so a §2023:13.18.38 Format 3 replay cannot report it once per repetition.</item>
-    /// <item>§2023:13.18.37.3 SR1 — "Integer-1 and integer-2 shall not exceed the page limit, or 9999 if the report is
+    /// <item>§2023:13.18.37.3 SR1, "Integer-1 and integer-2 shall not exceed the page limit, or 9999 if the report is
     /// not divided into pages." (Unsigned: the grammar's integerLiteral carries no sign, and SR2's PLUS/+ is the
     /// relative operator, not a sign.)</item>
-    /// <item>SR3 — "If the report is not divided into pages, only the relative form of the clause may be
+    /// <item>SR3, "If the report is not divided into pages, only the relative form of the clause may be
     /// specified."</item>
-    /// <item>SR4 — "The NEXT GROUP clause shall not be specified in a page heading or report footing."</item>
-    /// <item>SR5 — "The NEXT PAGE phrase shall not be specified in a page footing."</item>
-    /// <item>SR6 a/b/c and SR7 a/b — the absolute and relative integers against the report heading, body group and
+    /// <item>SR4, "The NEXT GROUP clause shall not be specified in a page heading or report footing."</item>
+    /// <item>SR5, "The NEXT PAGE phrase shall not be specified in a page footing."</item>
+    /// <item>SR6 a/b/c and SR7 a/b, the absolute and relative integers against the report heading, body group and
     /// page footing regions. "The minimum last line number of the report group" is the last line the group
     /// prints when every line that can be absent IS absent (a PRESENT WHEN chain or an OCCURS DEPENDING guard):
     /// an absent line can only leave the last line where an earlier line put it, so the unconditional lines
@@ -70,7 +70,7 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
                     _d.IntegerOperands.IntegerOperandValue(ngc.integerOperand(), $"RD '{model.DisplayName}' group '{g.Name ?? "FILLER"}'") ?? IntegerOperandConstants.RecoveredIntegerOperand);
             g.NextGroup = ng;
             string where = $"RD '{model.DisplayName}' group '{g.Name ?? "FILLER"}' ({ReportGroupTypeWords(g.Kind)})";
-            // §1985:XIII.3.16.3 SR1 — "A report group entry must not contain a NEXT GROUP clause unless the description of that
+            // §1985:XIII.3.16.3 SR1: "A report group entry must not contain a NEXT GROUP clause unless the description of that
             // report group contains at least one LINE NUMBER clause." COBOL-2002 and later keep no such rule.
             if (!DialectBehaviors.IsActive(DialectBehavior.NextGroupNeedsLineNumber, Edition.DialectLevel) && g.Lines.Count == 0)
                 Edition.Error(DiagnosticArms.ReportNextGroupClauseRule.DescriptionReportGroupContainsNoLine, where);

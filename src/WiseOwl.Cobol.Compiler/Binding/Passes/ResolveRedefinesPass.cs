@@ -11,14 +11,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The REDEFINES clause's ENTRY-level syntax rules (ISO §2023:13.18.44.3) — the ones that ask about the
-/// subject and data-name-2 as WRITTEN, before the storage-class machinery (<c>ClassifyRedefinesClasses</c>) lays the
-/// overlay out: SR1 (position in the entry — <c>ScreenLeadingClausePosition</c>, EntryClausePlacement, beside
+/// The REDEFINES clause's ENTRY-level syntax rules (ISO §2023:13.18.44.3), the ones that ask about the
+/// subject and data-name-2 as written, before the storage-class machinery (<c>ClassifyRedefinesClasses</c>) lays the
+/// overlay out: SR1 (position in the entry, <c>ScreenLeadingClausePosition</c>, EntryClausePlacement, beside
 /// its §2023:13.16.3 SR4 TYPEDEF twin), SR2 (identical level-numbers), SR3 (not a level-1 file-section entry),
-/// SR8 (the size screen, in BITS, with its level-1-without-EXTERNAL exception), SR10 (no entry that defines new
+/// SR8 (the size screen, in bits, with its level-1-without-EXTERNAL exception), SR10 (no entry that defines new
 /// storage between data-name-2 and the subject), SR13 (data-name-2 is no CONSTANT RECORD) and SR15 (alignment). The clause-placement table had named <c>ResolveRedefines</c> as the home of the
 /// "level and position rules" and nothing was there: data-name-2 was found by name alone, so a 77 and an 01 were
-/// interchangeable and the SR8 comment ASSUMED SR3.
+/// interchangeable and the SR8 comment assumed SR3.
 /// </para>
 /// </remarks>
 internal sealed class ResolveRedefinesPass : IBindPass
@@ -41,38 +41,38 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// <summary>Screen each REDEFINES clause over the pair <see cref="LinkRedefinitionsPass"/> linked (a clause whose data-name-2 was
     /// found nowhere was reported and cleared by the link, so every subject this pass reaches has its target), and resolve each level-66 RENAMES FROM/THRU operand to its item. A REDEFINES
     /// target is an unqualified prior entry in the same scope (SR1/SR6); a RENAMES range names items within the owning record
-    /// (SR3). The link does not chase chains — the
+    /// (SR3). The link does not chase chains: the
     /// classification pass walks <see cref="DataItem.RedefinesTarget"/> transitively to the anchor (SR11).
-    /// <para>⛔ A REDEFINES clause written in a TYPEDEF template is resolved and screened TOO: the
+    /// <para>A REDEFINES clause written in a TYPEDEF template is resolved and screened too: the
     /// §2023:13.18.44.3 syntax rules hold of the source as written (§2023:4.3), and a type declaration nothing instantiates is
     /// still source. Walking <see cref="ForestSlice.Roots"/> alone, an unused template's `REDEFINES NOSUCH`, its oversized
     /// redefinition (SR8) or its redefinition of a table (SR5) would compile clean, and a used one would be reported only through
     /// the copies its TYPE subjects hold. The walk is the <see cref="DataForests.CompositionForest"/> (the template members are on it)
-    /// and only WRITTEN entries are screened, so a type is diagnosed once, at its declaration; a template
+    /// and only written entries are screened, so a type is diagnosed once, at its declaration; a template
     /// gets no storage class (<see cref="ClassifyRedefinesClassesPass.Run"/> asks it only the clause rules).</para></summary>
     public void Run(DataBinder binder)
     {
-        // ⛔ THE COMPOSED FOREST, BUT ONLY WRITTEN ENTRIES ARE ASKED. A TYPEDEF template is off Roots, so
-        // the roots-only walk never reached a redefiner INSIDE a type declaration: `01 T TYPEDEF. 05 A PIC X.
-        // 05 B REDEFINES A PIC X(2).` compiled clean unless some entry said TYPE T — and then the screens ran on the
-        // CLONE. Every clone is resolved (its target feeds the layout), but the rules are about what the programmer
-        // WROTE, so only an entry that is no clone (ClonedFrom null) is screened: a type is diagnosed once, at its
+        // The composed forest, but only written entries are asked. A TYPEDEF template is off Roots, so
+        // the roots-only walk never reached a redefiner inside a type declaration: `01 T TYPEDEF. 05 A PIC X.
+        // 05 B REDEFINES A PIC X(2).` compiled clean unless some entry said TYPE T, and then the screens ran on the
+        // clone. Every clone is resolved (its target feeds the layout), but the rules are about what the programmer
+        // wrote, so only an entry that is no clone (ClonedFrom null) is screened: a type is diagnosed once, at its
         // declaration, used or not. A template's own level-01 entry stays out (it has no siblings to redefine).
         foreach (var item in binder.Forests.CompositionForest())
             if (item.RedefinesTargetName is { } tname && !(item.Parent is null && item.IsTypedef))
             {
                 bool written = item.ClonedFrom is null;
                 using var _ = binder.Edition.At(item);
-                // The scope the link was made in (LinkRedefinitionsPass.RedefinitionScopeOf, the ONE statement of it): the
+                // The scope the link was made in (LinkRedefinitionsPass.RedefinitionScopeOf, the one statement of it): the
                 // subject's siblings, a method redefiner's own section, or the unit's roots. SR10's screen asks it again below.
-                // ⛔ THE LINK IS MADE BEFORE ANY ITEM IS MEASURED (LinkRedefinitionsPass): data-name-2
-                // is the ORIGINAL DEFINITION among the same-named entries that precede the subject (§2023:13.18.44.3
+                // The link is made before any item is measured (LinkRedefinitionsPass): data-name-2
+                // is the original definition among the same-named entries that precede the subject (§2023:13.18.44.3
                 // SR7, SR10 and NOTE 1's "required placement"): `05 A. 05 A REDEFINES A. 05 C REDEFINES A.` names the FIRST A. The
                 // link also reports and clears every clause whose data-name-2 it finds nowhere, so
                 // this pass screens a linked pair only.
                 var scope = LinkRedefinitionsPass.RedefinitionScopeOf(binder, item);
-                // §2023:13.18.44.3 SR7: data-name-2 shall be the entry that ORIGINALLY defined the area
-                // — a redefiner naming a redefiner is a chain ISO forbids and the field's vendors accept: error strict,
+                // §2023:13.18.44.3 SR7: data-name-2 shall be the entry that ORIGINALLY defined the area,
+                // a redefiner naming a redefiner is a chain ISO forbids and the field's vendors accept: error strict,
                 // warning under --permissive with the chain semantics (ClassifyRedefinesClasses chases the anchor).
                 if (written && item.RedefinesTarget is { RedefinesTargetName: not null } viaRedefiner)
                     binder.Edition.Removed(DiagnosticCatalog.RedefinesOfRedefinition.Code,
@@ -82,18 +82,18 @@ internal sealed class ResolveRedefinesPass : IBindPass
                             y2002: "§2002:13.16.42.2 SR8",
                             y2014: "§2014:13.18.44.2 SR7")})");
                 // §2023:13.18.44.3 SR16: data-name-2 (the redefined item) shall not be described with the ANY
-                // LENGTH clause — a runtime-length item has no fixed storage area a redefiner could overlay.
+                // LENGTH clause, a runtime-length item has no fixed storage area a redefiner could overlay.
                 if (written && item.RedefinesTarget is { IsAnyLength: true })
                     binder.Edition.Error(DiagnosticArms.AnyLengthRedefinedItem.RedefinedItemDescribedAnyLengthClause, item.DisplayName,
                         tname);
-                // §2023:13.18.44.3 SR1-SR3, SR8, SR10, SR13, SR15 — the entry-level rules over the resolved pair
+                // §2023:13.18.44.3 SR1-SR3, SR8, SR10, SR13, SR15: the entry-level rules over the resolved pair
                 // (Passes/ResolveRedefinesPass.cs). SR8 is one of them,
                 // and SR10 (no entry defining new storage between the pair) is asked over the same scope.
                 if (written && item.RedefinesTarget is { } entryTarget) ScreenRedefinesEntry(binder, item, entryTarget, scope);
             }
 
-        // Each alias is resolved in the scope of its OWNER: the record whose level-66 entries it is, or — for an alias a
-        // TYPEDEF brought (CloneRenamesOnto, §2023:13.18.58.4 GR1) — the item the type was applied to, which may be a group
+        // Each alias is resolved in the scope of its owner: the record whose level-66 entries it is, or, for an alias a
+        // TYPEDEF brought (CloneRenamesOnto, §2023:13.18.58.4 GR1), the item the type was applied to, which may be a group
         // inside a record. Storage offsets are always measured from the record's own root (RenamesWindowTiler).
         foreach (var root in binder.Forests.RenamesOwners())
         {
@@ -101,7 +101,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
             foreach (var ren in root.Renames66)
             {
                 // An alias this walk refuses reports why while it is decided, and goes on the refusal ledger then, so a
-                // reference to it is that report's consequence (ReferenceResolver.ItemFailure; kb/Work PB7440).
+                // reference to it is that report's consequence (ReferenceResolver.ItemFailure).
                 int decided = binder.Edition.ErrorsRecorded;
                 ResolveAlias(binder, root, ren, ref tiler);
                 if (binder.Edition.ErrorsRecorded != decided) binder.Edition.NoteEntryRefusalReported(ren);
@@ -116,9 +116,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
     private static void ResolveAlias(DataBinder binder, DataItem root, DataItem ren, ref RenamesWindowTiler? tiler)
     {
         var info = ren.Renames!;
-        // SR4 confines both operands to THIS record, so the candidate set is the record's; it is COUNTED
-        // — two same-named items there are §2023:8.4.2.2.3 SR1's ambiguity, not the first found.
-        // An operand the capture REFUSED (§2023:13.18.45.3 SR7 / §2023:8.4.2.2.2) was reported there — one fault, one verdict.
+        // SR4 confines both operands to this record, so the candidate set is the record's; it is counted:
+        // two same-named items there are §2023:8.4.2.2.3 SR1's ambiguity, not the first found.
+        // An operand the capture refused (§2023:13.18.45.3 SR7 / §2023:8.4.2.2.2) was reported there: one fault, one verdict.
         if (binder.State.Clauses.RefusedClauseOperands.Contains(info.FromOperand.Name)
             || (info.ThruOperand?.Name is { } rt && binder.State.Clauses.RefusedClauseOperands.Contains(rt)))
         {
@@ -154,12 +154,12 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 info.FromOperand.SpelledName, info.ThruOperand is { } tn ? " THRU " + tn.SpelledName : "", missing);
             return;
         }
-        // §2023:13.18.45.3 SR5 / SR3 / SR6 — WHAT THE OPERANDS MAY BE (RenamesEntryBinder): the
+        // §2023:13.18.45.3 SR5 / SR3 / SR6, what the operands may be (RenamesEntryBinder): the
         // candidate set includes the record itself, so an operand is asked its level, its OCCURS and its record.
         bool operandsOk = ScreenRenamesOperand(binder, root, ren, info.From, "data-name-2");
         if (info.Thru is { } thruOperand) operandsOk &= ScreenRenamesOperand(binder, root, ren, thruOperand, "data-name-3");
         if (!operandsOk) return;
-        // §2023:13.18.45.3 SR8 — WHAT THE RANGE MAY HOLD, asked before either form binds: a
+        // §2023:13.18.45.3 SR8: what the range may hold, asked before either form binds: a
         // refused range never reaches the no-THRU forwarding or the tiler, which would otherwise model the
         // alias as a fixed window over storage that has no fixed extent.
         if (RenamesRangeFault(binder.Edition.Edition, root, info.From, info.Thru) is { } rangeFault)
@@ -169,23 +169,23 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 info.FromOperand.Name, info.ThruOperand?.Name is { } tn8 ? " THRU " + tn8 : "", rangeFault);
             return;
         }
-        // The no-THRU alias inherits the renamed item's description (§2023:13.18.45.4 GR1) — the resolver
+        // The no-THRU alias inherits the renamed item's description (§2023:13.18.45.4 GR1): the resolver
         // forwards to the FROM item's place; no span, no synthetic alphanumeric picture.
         if (info.Thru is null) { ren.Pic = info.From.Pic; return; }
 
-        // The alias is the record's STORAGE WINDOW from data-name-2's first byte to data-name-3's last
-        // (§2023:13.18.45.4 GR2 — a re-grouping of the record's storage; the alias reads/writes as one elementary
-        // ALPHANUMERIC item of the window's width), measured and tiled on the record's ONE offset walk
+        // The alias is the record's storage window from data-name-2's first byte to data-name-3's last
+        // (§2023:13.18.45.4 GR2, a re-grouping of the record's storage; the alias reads/writes as one elementary
+        // ALPHANUMERIC item of the window's width), measured and tiled on the record's one offset walk
         // (RenamesWindowTiler over RecordLayout.BitOffsetsInRootWithEveryIndexOne).
         tiler ??= new RenamesWindowTiler(root);
         long areaStart = tiler.ExtentOf(info.From).Start, areaEnd = tiler.ExtentOf(info.Thru).End;
         long areaBits = areaEnd - areaStart + 1;
-        // §2023:13.18.45.3 SR11 — data-name-3 neither begins before data-name-2 nor ends at or before its end.
+        // §2023:13.18.45.3 SR11: data-name-3 neither begins before data-name-2 nor ends at or before its end.
         if (!ScreenRenamesWindowOrder(binder, ren, info, tiler.ExtentOf)) return;
-        // §2023:13.18.45.3 SR10 — "The area described by data-name-2 THROUGH data-name-3 shall define an integral
+        // §2023:13.18.45.3 SR10: "The area described by data-name-2 THROUGH data-name-3 shall define an integral
         // number of bytes". Only a USAGE BIT item can make it fractional: §2023:8.5.1.6.3 packs
         // same-level bit items into shared bytes, so `A PIC 1(3) USAGE BIT` THRU `B PIC 1(2) USAGE BIT` is a
-        // 5-bit area. Without a bit leaf every extent is whole bytes by construction. ⛔ An area that BEGINS inside a byte defines no byte whole either, however many bits it spans: `B PIC 1(4)`
+        // 5-bit area. Without a bit leaf every extent is whole bytes by construction. An area that begins inside a byte defines no byte whole either, however many bits it spans: `B PIC 1(4)`
         // (bits 4-7) THRU a following 8-bit and 4-bit item is 16 bits over parts of three bytes, and data-name-1, "an alphanumeric group item"
         // over the area (GR2), would have no first byte.
         if (areaBits % BitLayout.BitsPerCharacter != 0 || areaStart % BitLayout.BitsPerCharacter != 0)
@@ -213,14 +213,14 @@ internal sealed class ResolveRedefinesPass : IBindPass
             Length: RecordLayout.ItemSize(areaBits / BitLayout.BitsPerCharacter), Digits: 0, Scale: 0, Signed: false);
     }
 
-    /// <summary>The first §2023:13.18.45.3 SR8 violation among the items WITHIN a RENAMES range, as the clause of the
+    /// <summary>The first §2023:13.18.45.3 SR8 violation among the items within a RENAMES range, as the clause of the
     /// diagnostic naming the item and its shape, or null. SR8: "None of the items within the range,
     /// including data-name-2 and data-name-3, if specified, shall be of class object, message-tag, or pointer, a
     /// strongly-typed group item, an item subordinate to a strongly-typed group item, a variable-length data item, or
     /// an occurs-depending table."
-    /// <para>THE RANGE is §2023:13.18.45.4 GR2's: every entry from data-name-2 through the last entry of data-name-3's
-    /// subtree, in declaration order — groups and elementary items alike, a REDEFINES view among them — or, without
-    /// THROUGH, data-name-2 and its subordinates (GR1). It is enumerated over the DECLARATION tree, not over storage
+    /// <para>the RANGE is §2023:13.18.45.4 GR2's: every entry from data-name-2 through the last entry of data-name-3's
+    /// subtree, in declaration order (groups and elementary items alike, a REDEFINES view among them) or, without
+    /// THROUGH, data-name-2 and its subordinates (GR1). It is enumerated over the declaration tree, not over storage
     /// offsets, because the offending shapes are exactly the ones storage offsets cannot see: a dynamic-length item
     /// has zero fixed width, and a dynamic-capacity or occurs-depending table's extent is not its declared one.</para>
     /// <para>The strongly-typed arms are enforced with the rest of the strong-type rules they share a sentence
@@ -234,7 +234,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         int first = ordered.IndexOf(from);
         var last = thru ?? from;
         int lastAt = ordered.IndexOf(last);
-        if (first < 0 || lastAt < 0) return null;   // not in this record — reported by the operand resolution
+        if (first < 0 || lastAt < 0) return null;   // not in this record: reported by the operand resolution
         int end = lastAt;
         while (end + 1 < ordered.Count && OdoModel.IsWithin(ordered[end + 1], last)) end++;   // last's subtree
         for (int i = first; i <= end; i++)
@@ -261,59 +261,59 @@ internal sealed class ResolveRedefinesPass : IBindPass
         return null;
     }
 
-    /// <summary>The entry-level rules over the RESOLVED pair (subject, data-name-2), asked once per REDEFINES clause by
-    /// <see cref="Run"/> — the one place both entries are known. <paramref name="scope"/> is the entry
+    /// <summary>The entry-level rules over the resolved pair (subject, data-name-2), asked once per REDEFINES clause by
+    /// <see cref="Run"/>: the one place both entries are known. <paramref name="scope"/> is the entry
     /// sequence the pair was resolved in (the subject's siblings, or the roots of its own section), in source order.</summary>
     private static void ScreenRedefinesEntry(DataBinder binder, DataItem item, DataItem target, IReadOnlyList<DataItem> scope)
     {
         string name = item.DisplayName;
         string tname = target.DisplayName;
 
-        // SR10 — "The entries giving the new descriptions of the storage area shall follow the entries defining the
+        // SR10: "The entries giving the new descriptions of the storage area shall follow the entries defining the
         // area of data-name-2, without intervening entries that define new storage areas." Every entry between
-        // data-name-2 and the subject of the entry is a REDEFINITION (it gives another description of the same area and
-        // defines none of its own) or breaks the rule: `05 A PIC X(2). 05 C PIC X. 05 B REDEFINES A` reaches PAST C. The
+        // data-name-2 and the subject of the entry is a redefinition (it gives another description of the same area and
+        // defines none of its own) or breaks the rule: `05 A PIC X(2). 05 C PIC X. 05 B REDEFINES A` reaches past C. The
         // overlay layout (ClassifyRedefinesClasses) tolerates the gap, which is why nothing else could see it. A
         // compiler temporary is no entry of the program, and at top level only the roots of the subject's own section
         // lie between the pair (ResolveRedefines picked data-name-2 among exactly those).
         if (FirstInterveningStorage(item, target, scope) is { } between)
             binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.EntryBetweenThemDefinesNewStorage, name, tname, between.DisplayName);
 
-        // SR2 — a 77 and an 01 are both roots, so name resolution alone cannot tell them apart; the written
+        // SR2: a 77 and an 01 are both roots, so name resolution alone cannot tell them apart; the written
         // level-numbers can.
         if (item.Level != target.Level)
             binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.LevelNumbersDataName2Subject, name, tname, target.Level, item.Level);
 
-        // SR3 — first half: no REDEFINES in a level-1 FILE SECTION entry (the records of one FD already share their
+        // SR3: first half: no REDEFINES in a level-1 FILE SECTION entry (the records of one FD already share their
         // area, §2023:13.18.33.4 GR3, and that implicit redefinition is not this clause). The second half, an FD with a
         // FORMAT clause, belongs to the declined A.4.8 facility.
         if (item.Parent is null && item.Level == 1 && item.Section == EntrySection.File)
             binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.RedefinesClauseNotSpecifiedLevel1, name);
 
         // The communication section's twin (ISO/IEC 1989:2002 13.16.42 SR4): a CD's records already share its area.
-        // 2014 removed the communication section (§2014:E.2), so 2014 and 2023 name the 2002 rule (P2.3a(a)).
+        // 2014 removed the communication section (§2014:E.2), so 2014 and 2023 name the 2002 rule.
         if (item.Parent is null && item.Level == 1 && item.Section == EntrySection.Communication)
             binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.RedefinesClauseNotSpecifiedLevel1Entry, name);
 
-        // SR13 — a constant record cannot be redefined and then modified through the redefining name.
+        // SR13: a constant record cannot be redefined and then modified through the redefining name.
         if (target.IsConstantRecord)
             binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.DataDescriptionEntryDataName2, name, tname);
 
-        // SR8 — "The storage area required for the subject of the entry shall not be larger than the storage area
+        // SR8: "The storage area required for the subject of the entry shall not be larger than the storage area
         // required for the data item referenced by data-name-2, unless the data item referenced by data-name-2 has been
         // specified with level number 1 and without the EXTERNAL clause." §2023:13.18.44.4 GR1 measures the association in
-        // BITS ("the number of bits required by the data item referenced by the subject of the entry"), so a bit item
+        // bits ("the number of bits required by the data item referenced by the subject of the entry"), so a bit item
         // is measured in bits and everything else in bytes of eight (a national position is two
-        // bytes). An EXTERNAL level-1 target is NOT exempt: its area is the run-unit's one shared area, and a larger
+        // bytes). An EXTERNAL level-1 target is not exempt: its area is the run-unit's one shared area, and a larger
         // redefiner would run past it. A side whose description (or a subordinate's) was refused has no storage area the program
-        // declared, so the comparison is not made (RecordTree.HasRefusedDescription; kb/Work PB7383).
+        // declared, so the comparison is not made (RecordTree.HasRefusedDescription).
         bool exempt = target.Level == 1 && !target.IsDescribedExternal;
         if (!exempt && !RecordTree.HasRefusedDescription(item) && !RecordTree.HasRefusedDescription(target)
             && RecordLayout.OccupiedBits(item) is var itemBits && RecordLayout.OccupiedBits(target) is var targetBits && itemBits > targetBits)
             binder.Edition.Error(DiagnosticArms.RedefinesStorageLargerThanTarget.RedefiningStorageAreaBitsLargerThan, name, tname,
                 itemBits, targetBits);
 
-        // SR15 — "The description of the subject of the entry shall be such that its required alignment is the same
+        // SR15: "The description of the subject of the entry shall be such that its required alignment is the same
         // as the alignment of the data item referenced by data-name-2." §2023:8.5.1.6.3 puts an elementary bit item that
         // follows a same-level bit item at the NEXT BIT position and every other data item on a byte boundary (an
         // ALIGNED clause, §2023:13.18.1.4 GR1, makes a bit item the latter too). A subject needing a byte boundary over a
@@ -331,7 +331,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     }
 
     /// <summary>The first entry of <paramref name="scope"/> after <paramref name="target"/> and before the subject that
-    /// DEFINES storage (§2023:13.18.44.3 SR10) — an entry with no REDEFINES clause of its own that is not a based entry; null when the
+    /// defines storage (§2023:13.18.44.3 SR10): an entry with no REDEFINES clause of its own that is not a based entry; null when the
     /// pair is adjacent or only such entries lie between them. Several redefinitions of one area are the clause's whole purpose
     /// (SR7), and a based entry is "a template that is dynamically associated with storage" (§2023:13.18.5.4 GR1), whether the BASED
     /// clause is its own or comes from its TYPE or SAME AS operand, so it defines no storage area.</summary>
@@ -350,7 +350,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     }
 
     /// <summary>The bit offset of <paramref name="target"/> within its record (§2023:8.5.1.6.3 placement), or -1 when an
-    /// overlay chain below it cannot be resolved — the callers must not reject on -1.</summary>
+    /// overlay chain below it cannot be resolved: the callers must not reject on -1.</summary>
     private static int TargetStartBit(DataItem target)
     {
         var root = target.Root;
@@ -364,10 +364,10 @@ internal sealed class ResolveRedefinesPass : IBindPass
 
     /// <summary>§2023:13.18.45.3 SR5, SR3 and SR6 over one resolved operand, reported against the alias
     /// <paramref name="ren"/>; false when any was violated (the alias is then left unbound, like any refused
-    /// range). <paramref name="owner"/> is the record — or the group a TYPEDEF's RENAMES was cloned onto — whose scope
+    /// range). <paramref name="owner"/> is the record (or the group a TYPEDEF's RENAMES was cloned onto) whose scope
     /// resolved the operand; the OCCURS walk climbs past it to the true record root, because an alias inside a table is
     /// itself subject to that table's OCCURS (data-name-1 is named by SR3 as well).
-    /// <para>The OCCURS test is the operand and its ANCESTORS only — never the items BETWEEN the endpoints: a table may
+    /// <para>The OCCURS test is the operand and its ancestors only, never the items between the endpoints: a table may
     /// lie inside the window (the tiler tiles it), and testing the span would wrongly reject it.</para></summary>
     private static bool ScreenRenamesOperand(DataBinder binder, DataItem owner, DataItem ren, DataItem operand, string role)
     {
@@ -375,7 +375,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         string op = operand.DisplayName;
         bool ok = true;
 
-        // SR5 — "Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66,
+        // SR5: "Neither data-name-2 nor data-name-3 shall refer to an entry that is described with level-number 1, 66,
         // 77, or 88." A level-1 or level-77 entry is on the storage tree, and the owner itself (a record, or the group a
         // type was applied to) is such an entry. A level-66 entry is reachable below 2002, where the operand candidates are the
         // whole scope's and the record's own alias passes the record test. From 2002 it is off the tree the candidates come
@@ -386,7 +386,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
             ok = false;
         }
 
-        // SR3 — "Data-name-1, data-name-2 and data-name-3 shall not be subject to any OCCURS clauses": the operand's
+        // SR3: "Data-name-1, data-name-2 and data-name-3 shall not be subject to any OCCURS clauses": the operand's
         // own OCCURS or any ancestor's (RecordLayout.OccursSubjectOf, the one "subject to an OCCURS clause" question).
         if (RecordLayout.OccursSubjectOf(operand) is { } n)
         {
@@ -395,7 +395,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
             ok = false;
         }
 
-        // SR6 — no operand within a CONSTANT RECORD: the alias would be a modifiable name for constant content.
+        // SR6: no operand within a CONSTANT RECORD: the alias would be a modifiable name for constant content.
         if (operand.IsWithinConstantRecord)
         {
             // The CONSTANT RECORD clause begins at COBOL-2014 (§2002 has neither it nor the rule), so its rule stands for the earlier editions.
@@ -405,11 +405,11 @@ internal sealed class ResolveRedefinesPass : IBindPass
         return ok;
     }
 
-    /// <summary>§2023:13.18.45.3 SR11 — "The beginning of the storage area described by data-name-3 shall not precede the
+    /// <summary>§2023:13.18.45.3 SR11: "The beginning of the storage area described by data-name-3 shall not precede the
     /// beginning of the storage area described by data-name-2. The end of the storage area described by data-name-3
     /// shall follow the end of the storage area described by data-name-2. NOTE Data-name-3, therefore, cannot be
     /// subordinate to data-name-2." Both ends are asked (testing only that data-name-3 does not END before
-    /// data-name-2 BEGINS is a strict subset). Extents are in BITS (§2023:8.5.1.6.3
+    /// data-name-2 begins is a strict subset). Extents are in bits (§2023:8.5.1.6.3
     /// packs same-level bit items into shared bytes), the measure the tiler uses.</summary>
     private static bool ScreenRenamesWindowOrder(DataBinder binder, DataItem ren, RenamesInfo info, Func<DataItem, (long Start, long End)> extentOf)
     {

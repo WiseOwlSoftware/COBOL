@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ THE NUMERIC KERNELS AS EMIT-TREE NODES (DESIGN-emit-tree.md section 4, the numeric expression families): every runtime member the numeric renderer calls, one method
+/// The numeric kernels as EMIT-TREE nodes (the numeric expression families): every runtime member the numeric renderer calls, one method
 /// each, taking the operands as nodes and returning the call, so no numeric rule is written twice (a node of this file is the one spelling of the kernel it names). The
 /// carriers are the node's own types: the scaled lane is a <c>long</c> or <c>Int128</c> (widened through <c>Int128</c>'s implicit operator where a runtime parameter takes an
 /// <c>Int128</c>, the conversion B2 asks written), the unsigned-wide lane <c>UInt128</c>, the SDIDI <c>CobolDec</c>, binary64 <c>double</c>, and the exact intermediates
@@ -289,7 +289,7 @@ internal readonly struct NumNodes(EmitBuilder b)
         checkedTransfer
             ? b.Call(RuntimeRefs.FloatResultant.FromExactOrRaise, null, exact, Mode(mode), Flag(single), Flag(underflowIsSizeError))
             : b.Call(RuntimeRefs.FloatResultant.FromExact, null, exact, Mode(mode), Flag(single));
-    /// <summary>⛔ THE ONE CHOICE OF <c>FloatResultant</c> ENTRY for a value's carrier (§2023:14.7.5 case 3: the transfer of an arithmetic value into a floating-point resultant): the
+    /// <summary>The one choice of <c>FloatResultant</c> ENTRY for a value's carrier (§2023:14.7.5 case 3: the transfer of an arithmetic value into a floating-point resultant): the
     /// unchecked landing, the checked one that answers whether it fit (<c>Try…</c>), the raising one an argument crossing with no SIZE ERROR phrase takes (<c>…OrRaise</c>, rule 4),
     /// and the value's leading arguments (a binary64, an exact value, an SDIDI, an unsigned-wide or a signed scaled value and its scale). The mode and the binary32 flag follow them, and in a
     /// checked entry whether an underflow is a size error (<see cref="FloatUnderflow"/>).</summary>
@@ -427,7 +427,7 @@ internal readonly struct NumNodes(EmitBuilder b)
 
     // ── conversions, negation and the stores ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary><c>CobolDec.ToSingle</c>: the standard decimal in ONE rounding to binary32.</summary>
+    /// <summary><c>CobolDec.ToSingle</c>: the standard decimal in one rounding to binary32.</summary>
     public EmitExpr DecToSingle(EmitExpr dec) => b.Call(RuntimeRefs.CobolDec.ToSingle, dec);
 
     /// <summary>An integer carrier (<c>long</c>, <c>ulong</c>, <c>int</c>, <c>Int128</c>, <c>UInt128</c>) as a binary64: C#'s numeric conversion, or the 128-bit types' explicit operator to <c>double</c>.</summary>

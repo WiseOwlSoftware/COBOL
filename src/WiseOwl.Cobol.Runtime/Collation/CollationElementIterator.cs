@@ -3,17 +3,17 @@
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// Walks a (canonically ordered) UTF-16 text and yields its collation elements one at a time — the UTS #10 S2
-/// "produce array" step, streamed. WHICH mapping each step of the text takes (S2.1: code point decoding, the
-/// LONGEST-MATCH contraction lookup including the DISCONTIGUOUS match over unblocked following non-starters,
-/// S2.1.1–S2.1.3) is the one <see cref="ContractionWalker"/>'s; this type fetches what that mapping is (S2.2):
+/// Walks a (canonically ordered) UTF-16 text and yields its collation elements one at a time: the UTS #10 S2
+/// "produce array" step, streamed. Which mapping each step of the text takes (S2.1: code point decoding, the
+/// LONGEST-MATCH contraction lookup including the discontiguous match over unblocked following non-starters,
+/// S2.1.1-S2.1.3) is the one <see cref="ContractionWalker"/>'s; this type fetches what that mapping is (S2.2):
 /// explicit mappings and expansions, Hangul syllable decomposition into conjoining jamo, and the computed implicit
 /// weights of everything the table does not list. Allocation-free except in the discontiguous-match case, where the
 /// code units consumed ahead of the cursor are remembered.
 /// <para>With <c>numeric</c> (UTS #35 <c>numericOrdering</c>: "any sequence of Decimal Digits (General_Category = Nd)
-/// is sorted at a primary level with its numeric value") a maximal run of decimal digits is ONE mapping whose elements
+/// is sorted at a primary level with its numeric value") a maximal run of decimal digits is one mapping whose elements
 /// are the number: a lead element in the digit group, one element whose primary is the count of significant digits
-/// (leading zeros dropped) plus one, then one element per significant digit — primary the digit's value plus one. The
+/// (leading zeros dropped) plus one, then one element per significant digit, primary the digit's value plus one. The
 /// lead (<see cref="CollationTable.NumericLead"/>) stands just before the digits; no character carries its primary, so the
 /// others are compared only with their own kind (two numbers both start with the lead), and they are plain small
 /// integers, not weights of the table's scale. Longer numbers sort after shorter, equal
@@ -61,7 +61,7 @@ internal ref struct CollationElementIterator
         }
     }
 
-    /// <summary>The char index of the text where the current MAPPING begins: the first code point of the single
+    /// <summary>The char index of the text where the current mapping begins: the first code point of the single
     /// character, Hangul syllable or contraction <see cref="TryNextMapping"/> last took.</summary>
     public int MappingStart { get; private set; }
 
@@ -69,8 +69,8 @@ internal ref struct CollationElementIterator
     /// furthest mark included; a mark it skipped inside that span is a mapping of its own, walked later).</summary>
     public int MappingEnd { get; private set; }
 
-    /// <summary>Advance to the next MAPPING of the text (UTS #10 S2.1: one code point, a Hangul syllable or the longest
-    /// contraction), whose elements <see cref="TryNextOfMapping"/> then yields — none for a mapping to no element. False
+    /// <summary>Advance to the next mapping of the text (UTS #10 S2.1: one code point, a Hangul syllable or the longest
+    /// contraction), whose elements <see cref="TryNextOfMapping"/> then yields, none for a mapping to no element. False
     /// at the end of the text. Any element of the previous mapping not yet yielded is dropped.</summary>
     public bool TryNextMapping()
     {

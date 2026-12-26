@@ -13,13 +13,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// → CobolDec, §2023:8.8.1.5), DEFAULT ROUNDED sets the bare-ROUNDED mode (§2023:11.9.6), FLOAT-BINARY supplies the implied
 /// endianness of a standard binary floating-point item (DataBinder → PicInfo.FloatItem, §2023:11.9.8) and INITIALIZE
 /// sets the section-background fill (StorageFormPass / InitialStateBackground, §2023:11.9.10).
-/// <para>⛔ A clause that cannot change a program has NO field: ENTRY-CONVENTION is screened by
+/// <para>A clause that cannot change a program has no field: ENTRY-CONVENTION is screened by
 /// <c>OptionsBinder.ScreenEntryConvention</c> down to its one admissible value, COBOL, which is also the implied
 /// convention (§2023:11.9.7.4 GR4c), and FLOAT-DECIMAL is declined (COBOL2424). A producer-only field is a clause
 /// the program wrote, accepted in silence, that changes nothing; <c>OptionsModelConsumerDriftTests</c> fails on
 /// one.</para>
 /// </summary>
-/// <remarks>An absent OPTIONS paragraph (or an absent clause) yields the ISO-implied default — see
+/// <remarks>An absent OPTIONS paragraph (or an absent clause) yields the ISO-implied default, see
 /// <see cref="Default"/>. The model carries the program's <i>intent</i>; whether a clause is yet <i>applied</i> is the
 /// consuming feature's concern.</remarks>
 public sealed record OptionsModel
@@ -27,7 +27,7 @@ public sealed record OptionsModel
     /// <summary>ARITHMETIC clause (§2023:11.9.5). Default <see cref="ArithmeticMode.Native"/> when absent (§2023:11.9.5.2 GR4).</summary>
     public ArithmeticMode Arithmetic { get; init; } = ArithmeticMode.Native;
 
-    /// <summary>DEFAULT ROUNDED clause (§2023:11.9.6) — the rounding mode applied to a bare <c>ROUNDED</c> phrase that omits
+    /// <summary>DEFAULT ROUNDED clause (§2023:11.9.6): the rounding mode applied to a bare <c>ROUNDED</c> phrase that omits
     /// its own MODE. Default <see cref="CobolRounding.NearestAwayFromZero"/> when absent (§2023:11.9.6.3 GR2).</summary>
     public CobolRounding DefaultRounding { get; init; } = CobolRounding.NearestAwayFromZero;
 
@@ -49,15 +49,15 @@ public sealed record OptionsModel
     public CobolRounding IntermediateRounding => WrittenIntermediateRounding
         ?? (Arithmetic == ArithmeticMode.Standard ? CobolRounding.Truncation : CobolRounding.NearestAwayFromZero);
 
-    /// <summary>INITIALIZE clause (§2023:11.9.10) — the section-background fill applied at allocation; null when absent.</summary>
+    /// <summary>INITIALIZE clause (§2023:11.9.10): the section-background fill applied at allocation; null when absent.</summary>
     public OptionsInitialize? Initialize { get; init; }
 
     /// <summary>The all-defaults model used when a source unit has no OPTIONS paragraph (every ISO-implied default).</summary>
     public static readonly OptionsModel Default = new();
 
-    /// <summary>⛔ THE MODEL IN FORCE FOR ONE OPERATION: this model, except that under ARITHMETIC IS STANDARD an
+    /// <summary>The MODEL in force for one operation: this model, except that under ARITHMETIC IS STANDARD an
     /// operation with a native operand (<paramref name="nativeOperation"/>, <c>NativeArithmeticOperations.IsOwnOperation</c> and
-    /// <c>UsesNativeArithmetic</c>; for a statement as a whole, <c>StatementUsesNativeArithmetic</c>) is evaluated by native arithmetic — §2002:8.8.1.2 "It
+    /// <c>UsesNativeArithmetic</c>; for a statement as a whole, <c>StatementUsesNativeArithmetic</c>) is evaluated by native arithmetic, §2002:8.8.1.2 "It
     /// will also be in effect when the ARITHMETIC IS STANDARD clause is specified and certain operations use data items as
     /// indicated in 8.8.1.3"; §2002:8.8.1.3 and §2014:8.8.1.3 "the techniques used shall be those specified for native
     /// arithmetic". STANDARD exists only in those two editions (refused at 2023, COBOL0807), and both carry the rule,
@@ -74,12 +74,12 @@ public sealed record OptionsModel
 /// item 21) in favor of <see cref="StandardBinary"/>/<see cref="StandardDecimal"/>; the CCVS still writes it.</summary>
 public enum ArithmeticMode { Native, Standard, StandardBinary, StandardDecimal }
 
-/// <summary>Facts the standard states PER ARITHMETIC MODE. One table per fact, exhaustive over
+/// <summary>Facts the standard states per ARITHMETIC MODE. One table per fact, exhaustive over
 /// <see cref="ArithmeticMode"/>, so adding a mode is a compile-or-drift-test failure rather than a silent
 /// fall-through to whatever the old ternary's else-branch happened to be.</summary>
 public static class ArithmeticModes
 {
-    /// <summary>The NUMVAL-family digit cap — the number of digits beyond which §2023:15.93.4 RV1b / §2023:15.94.4 RV1b
+    /// <summary>The NUMVAL-family digit cap: the number of digits beyond which §2023:15.93.4 RV1b / §2023:15.94.4 RV1b
     /// report the next digit's position as the first character in error. The standard states it per mode, in
     /// three sub-notes of the same rule: <b>2)</b> "If native arithmetic is in effect, because the character in
     /// error for an argument that is greater than 31 digits is the 32nd digit…"; <b>3)</b> "If standard-binary
@@ -96,9 +96,9 @@ public static class ArithmeticModes
     /// exceed 18" (§1989:A.2.29.3 AR2 of NUMVAL, §1989:A.2.30.3 AR3 of NUMVAL-C). No other function of the 1989 module limits
     /// the digits of an argument.</para>
     ///
-    /// <para>⛔ <see cref="ArithmeticMode.StandardBinary"/>'s 35 is UNREACHABLE and is written down anyway. The
+    /// <para><see cref="ArithmeticMode.StandardBinary"/>'s 35 is unreachable and is written down anyway. The
     /// mode is declined at bind (<c>OptionsBinder.ArithmeticOf</c> → COBOL0806), so no compilation can carry
-    /// it this far — but a table with a hole is a table that answers a question it has never been asked, and the
+    /// it this far, but a table with a hole is a table that answers a question it has never been asked, and the
     /// previous shape here was a two-state ternary whose else-branch silently gave standard-binary the NATIVE
     /// cap. Recording the spec's real value keeps the double defence honest: the mode is rejected, AND if it
     /// ever were not, this lane would not quietly emit the wrong number.
@@ -107,23 +107,23 @@ public static class ArithmeticModes
     {
         ArithmeticMode.Native => EditionInfo.Of(edition).MaxDigits,   // 18 at COBOL-85, 31 later: §1989:A.2.29.3 AR2, §1989:A.2.30.3 AR3; §2023:15.93.4 RV1b sub-note 2
         ArithmeticMode.Standard => 31,          // §2002:15.54.2 AR1, §2014:15.86.3 RV1 NOTE 2 (see the remark above)
-        ArithmeticMode.StandardBinary => 35,    // §2023:15.93.4 RV1b sub-note 3 — unreachable; declined at bind
+        ArithmeticMode.StandardBinary => 35,    // §2023:15.93.4 RV1b sub-note 3: unreachable; declined at bind
         ArithmeticMode.StandardDecimal => 34,   // §2023:15.93.4 RV1b sub-note 4
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no §2023:15.93.4 r1b digit cap for this mode"),
     };
 
     /// <summary>The significant digits of the standard-decimal intermediate data item, decimal128 (§2023:8.8.1.5.2 NOTE 2, "a maximum
-    /// precision of 34 decimal digits"). ⛔ The one spelling of the number: the SDIDI lift (<c>NumericRenderer</c>) and the type 6 screen
+    /// precision of 34 decimal digits"). The one spelling of the number: the SDIDI lift (<c>NumericRenderer</c>) and the type 6 screen
     /// read it.</summary>
     public const int SdidiDigits = 34;
 
-    /// <summary>⛔ HOW MANY SIGNIFICANT DIGITS AN INTERMEDIATE KEEPS UNDER THE MODE, or null where it keeps every integer digit. The type 6 screen asks it: an expression whose intermediates carry fraction digits beyond it is not exact
+    /// <summary>How many significant digits an intermediate keeps under the MODE, or null where it keeps every integer digit. The type 6 screen asks it: an expression whose intermediates carry fraction digits beyond it is not exact
     /// under that arithmetic, so it is not shown to be an integer.
     /// <list type="bullet">
-    /// <item>NATIVE — null: the implementor's intermediates widen to the exact carrier past the scaled one (numeric design D2); only a nested quotient's guard digits bound it (<c>CobolNum.NestedQuotientScale</c>), in every mode.</item>
-    /// <item>STANDARD (2002) — 32: "a precision of 32 decimal digits" (§2002:8.8.1.3.1.1; <c>CobolDec.SidiDigits</c>).</item>
-    /// <item>STANDARD-DECIMAL — 34 (<see cref="SdidiDigits"/>, §2023:8.8.1.5.2).</item>
-    /// <item>STANDARD-BINARY — declined at bind (COBOL0806), so no compilation asks; asked anyway it fails loudly.</item>
+    /// <item>NATIVE, null: the implementor's intermediates widen to the exact carrier past the scaled one; only a nested quotient's guard digits bound it (<c>CobolNum.NestedQuotientScale</c>), in every mode.</item>
+    /// <item>STANDARD (2002), 32: "a precision of 32 decimal digits" (§2002:8.8.1.3.1.1; <c>CobolDec.SidiDigits</c>).</item>
+    /// <item>STANDARD-DECIMAL, 34 (<see cref="SdidiDigits"/>, §2023:8.8.1.5.2).</item>
+    /// <item>STANDARD-BINARY, declined at bind (COBOL0806), so no compilation asks; asked anyway it fails loudly.</item>
     /// </list></summary>
     public static int? IntermediateSignificantDigits(ArithmeticMode mode) => mode switch
     {
@@ -135,14 +135,14 @@ public static class ArithmeticModes
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no intermediate precision for this mode"),
     };
 
-    /// <summary>⛔ THE ONE RULE OF the decimal engine's mode under the options in force: the INTERMEDIATE ROUNDING clause's, and under ARITHMETIC
+    /// <summary>The one rule of the decimal engine's mode under the options in force: the INTERMEDIATE ROUNDING clause's, and under ARITHMETIC
     /// IS STANDARD truncation (§2002:8.8.1.3.2 cuts each result to 32 digits) unless the clause says PROHIBITED (§2014:8.8.1.3.1.3.3).</summary>
     public static CobolRounding IntermediateRoundingOf(OptionsModel options) =>
         options.Arithmetic == ArithmeticMode.Standard && options.IntermediateRounding != CobolRounding.Prohibited
             ? CobolRounding.Truncation
             : options.IntermediateRounding;
 
-    /// <summary>⛔ A FUNCTION'S RETURNED VALUE THE BINDER COMPUTED, AS THE MODE'S INTERMEDIATE HOLDS IT: under a standard mode "the returned value for
+    /// <summary>A function's returned value the binder computed, as the MODE's intermediate holds it: under a standard mode "the returned value for
     /// numeric and integer functions is contained in a temporary standard data item in the intermediate form defined for the arithmetic mode in effect"
     /// (§2023:15.4.1, §2014:15.4.1, §2002:15.3.1), so HIGHEST-ALGEBRAIC of a 16-byte unsigned binary item is 2**128 - 1 rounded to the 34 digits of the
     /// SDIDI (§2023:8.8.1.5.2 GR1) - the NOTE of §2023:15.43.1 sends a program that wants the exact extreme to the SET statement. <paramref name="text"/> is a
@@ -166,19 +166,19 @@ public static class ArithmeticModes
         return parts.Negative ? "-" + significand : significand;
     }
 
-    /// <summary>⛔ THE MAGNITUDE PAST WHICH TEST-NUMVAL-F REPORTS THE EXPONENT'S FIRST DIGIT, as the largest admitted ADJUSTED
+    /// <summary>The magnitude past which TEST-NUMVAL-F reports the exponent's first digit, as the largest admitted adjusted
     /// exponent (the exponent of the most significant digit), or null where the edition and mode state no such leg. §2014:15.88.3 RV1 NOTE 6: "If standard arithmetic, standard-decimal arithmetic, or standard-binary arithmetic is
     /// in effect, and the magnitude of the numeric value in the argument exceeds the capacity of the standard intermediate data
     /// item used for that mode of arithmetic, the returned value is the position of the first digit of the exponent" (2023 the
     /// same for the two modes it keeps). 2002 has no such note (§2002:15.77.3 RV1 NOTE 2 names only the significand's 32nd and the
     /// exponent's 4th digit), so the leg is an edition edge (<see cref="DialectBehavior.NumvalFExponentRules"/>).
     /// <list type="bullet">
-    /// <item>NATIVE — null: the note names only the standard modes.</item>
-    /// <item>STANDARD — 999 from 2014: the standard intermediate data item reaches 10^1000 − 10^968 (§2014:8.8.1.3.1.1), and a
+    /// <item>NATIVE (null: the note names only the standard modes.</item>
+    /// <item>STANDARD) 999 from 2014: the standard intermediate data item reaches 10^1000 − 10^968 (§2014:8.8.1.3.1.1), and a
     /// significand of at most 31 digits (<see cref="NumvalDigitCap"/>) is below that bound exactly when its adjusted exponent is
     /// at most 999. Null at 2002.</item>
-    /// <item>STANDARD-DECIMAL — 6144, the SDIDI's (§2023:8.8.1.5.2 NOTE 2; at most 34 significand digits are exact in it).</item>
-    /// <item>STANDARD-BINARY — declined at bind (COBOL0806); asked anyway it fails loudly.</item>
+    /// <item>STANDARD-DECIMAL, 6144, the SDIDI's (§2023:8.8.1.5.2 NOTE 2; at most 34 significand digits are exact in it).</item>
+    /// <item>STANDARD-BINARY, declined at bind (COBOL0806); asked anyway it fails loudly.</item>
     /// </list></summary>
     public static int? NumvalFCapacityExponent(ArithmeticMode mode, int editionYear) => mode switch
     {
@@ -190,12 +190,12 @@ public static class ArithmeticModes
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no TEST-NUMVAL-F capacity for this mode"),
     };
 
-    /// <summary>The cap the runtime assumes when the emitted call omits the argument — the native one from 2002. Kept
+    /// <summary>The cap the runtime assumes when the emitted call omits the argument: the native one from 2002. Kept
     /// beside the table so "which value means omit" cannot drift away from "what the table says native is".</summary>
     public const int DefaultDigitCap = 31;
 
-    /// <summary>⛔ THE ONE SPELLING OF "this mode's arithmetic runs on the decimal engine's carrier".
-    /// <see cref="ArithmeticMode.Standard"/> — the 2002 mode, obsolete 2014, removed 2023 — is NOT a third engine: it
+    /// <summary>The one spelling of "this mode's arithmetic runs on the decimal engine's carrier".
+    /// <see cref="ArithmeticMode.Standard"/> - the 2002 mode, obsolete 2014, removed 2023, is not a third engine: it
     /// routes to the same <c>CobolDec</c> carrier as STANDARD-DECIMAL (<c>NumericRenderer.StandardDecimal</c>,
     /// <c>DataBinder.BindDeclarations</c>), but not to its MODEL: its standard intermediate data item holds 32 digits,
     /// truncated per operation (§2002:8.8.1.3.1.1, §2002:8.8.1.3.2), which <c>NumericRenderer.StandardIntermediate</c>
@@ -205,20 +205,20 @@ public static class ArithmeticModes
     public static bool IsDecimalEngine(ArithmeticMode mode) => mode switch
     {
         ArithmeticMode.Native => false,
-        ArithmeticMode.Standard => true,         // the 2002 mode — the SAME SDIDI engine (see the remark)
-        ArithmeticMode.StandardBinary => false,  // SBIDI, §2023:8.8.1.4.2 — unreachable; declined at bind (COBOL0806)
+        ArithmeticMode.Standard => true,         // the 2002 mode: the SAME SDIDI engine (see the remark)
+        ArithmeticMode.StandardBinary => false,  // SBIDI, §2023:8.8.1.4.2: unreachable; declined at bind (COBOL0806)
         ArithmeticMode.StandardDecimal => true,  // SDIDI, §2023:8.8.1.5.2
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no engine classification for this mode"),
     };
 
-    /// <summary>⛔ THE EXTREME MAGNITUDES OF THE MODE'S INTERMEDIATE DATA ITEM, as exact decimal literal text: what "the form of an
+    /// <summary>The extreme magnitudes of the MODE's intermediate data item, as exact decimal literal text: what "the form of an
     /// intermediate data item appropriate to the mode of arithmetic in effect" permits (the IN-ARITHMETIC-RANGE class test,
     /// §2023:8.8.4.4.4 GR3l), "the value farthest away from zero permitted by the specifications appropriate to the mode of
-    /// arithmetic" and its nearest-to-zero twin (SET Format 15, §2023:14.9.39.4 GR32b, GR36 b). HIGHEST-, LOWEST- and
+    /// arithmetic" and its nearest-to-zero twin (SET Format 15, §2023:14.9.39.4 GR32b, GR36 b). Highest-, lowest- and
     /// SMALLEST-ALGEBRAIC screen a data description against them (§2023:15.43.4 RV1, §2023:15.58.4 RV1, §2023:15.83.4 RV1). They are
     /// compared exactly (<c>AlgebraicRanges.CompareMagnitude</c>): two magnitudes of one decade can stand on both sides of a bound.
     /// <list type="bullet">
-    /// <item>NATIVE: IEEE binary64 (numeric design D16), ±1.7976931348623157E+308, smallest nonzero (subnormal) 4.94…E−324.</item>
+    /// <item>NATIVE: IEEE binary64, ±1.7976931348623157E+308, smallest nonzero (subnormal) 4.94…E−324.</item>
     /// <item>STANDARD: the standard intermediate data item, "10^–999 … through 10^1000 – 10^968 (9.999 999 999 999 999 999 999 999 999
     /// 999 9E+999) inclusive" (§2014:8.8.1.3.1.1, §2002:8.8.1.3.1.1). The mode shares the carrier of STANDARD-DECIMAL
     /// (<see cref="IsDecimalEngine"/>) and not its range, as it does not share its precision
@@ -241,7 +241,7 @@ public static class ArithmeticModes
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no intermediate extremes for this mode"),
     };
 
-    /// <summary>How a diagnostic NAMES the mode's intermediate data item, beside the extremes it is screened against.</summary>
+    /// <summary>How a diagnostic names the mode's intermediate data item, beside the extremes it is screened against.</summary>
     public static string IntermediateName(ArithmeticMode mode) => mode switch
     {
         ArithmeticMode.Native => "native (binary64)",
@@ -265,14 +265,14 @@ public enum FloatEncoding { Unspecified, BinaryEncoding, DecimalEncoding }
 /// <param name="Fill">The fill kind.</param>
 /// <param name="FillLiteral">The literal text when <paramref name="Fill"/> is <see cref="OptionsFill.Literal"/>.</param>
 /// <param name="LiteralFillChar">
-/// The BYTE of literal-1 (§2023:11.9.10.4 GR5c), decoded and validated ONCE at bind time; null for every other
-/// fill kind. Bind time is where this belongs because §2023:11.9.10.3 SR1 — "Literal-1 shall specify a one-byte
-/// hexadecimal-alphanumeric literal" — is a SYNTAX rule, and this is its diagnostic site.
-/// <para>⛔ ONLY the literal arm is resolved here. GR5's four FIGURATIVE arms are NOT, because HIGH-VALUES and
+/// The BYTE of literal-1 (§2023:11.9.10.4 GR5c), decoded and validated once at bind time; null for every other
+/// fill kind. Bind time is where this belongs because §2023:11.9.10.3 SR1 ("Literal-1 shall specify a one-byte
+/// hexadecimal-alphanumeric literal") is a syntax rule, and this is its diagnostic site.
+/// <para>Only the literal arm is resolved here. GR5's four figurative arms are NOT, because HIGH-VALUES and
 /// LOW-VALUES are not compile-time constants: §2023:8.3.3.6.4 GR6 makes the high-value format "the character … that
 /// has the highest ordinal position in the program collating sequence", so the character depends on
-/// OBJECT-COMPUTER's PROGRAM COLLATING SEQUENCE. The compiler already has exactly one definition of that fact —
-/// <c>FigurativeConstants.FillChar</c> — and <c>InitialStateBackground</c> resolves GR5 a/b/d/e through it.
+/// OBJECT-COMPUTER's PROGRAM COLLATING SEQUENCE. The compiler already has exactly one definition of that fact
+/// (<c>FigurativeConstants.FillChar</c>) and <c>InitialStateBackground</c> resolves GR5 a/b/d/e through it.
 /// A second map here would let the ALLOCATE arm fill with U+FFFF while every other
 /// HIGH-VALUE in the compiler is U+00FF (the reason this parameter is the
 /// literal alone).</para>
@@ -280,16 +280,16 @@ public enum FloatEncoding { Unspecified, BinaryEncoding, DecimalEncoding }
 public sealed record OptionsInitialize(OptionsSections Sections, OptionsFill Fill, string? FillLiteral,
                                        char? LiteralFillChar)
 {
-    /// <summary>False when literal-1 was rejected by §2023:11.9.10.3 SR1 — a rejected clause behaves as an absent one.</summary>
+    /// <summary>False when literal-1 was rejected by §2023:11.9.10.3 SR1: a rejected clause behaves as an absent one.</summary>
     public bool HasFill => Fill is not OptionsFill.Literal || LiteralFillChar is not null;
 
-    /// <summary>⛔ THE ONE §2023:11.9.10.4 section predicate for a record ROOT: GR2/GR3/GR4 route
-    /// LOCAL-STORAGE / SCREEN / WORKING-STORAGE separately and GR1 folds ALL into all three; GR7 — "External items in
+    /// <summary>The one §2023:11.9.10.4 section predicate for a record root: GR2/GR3/GR4 route
+    /// LOCAL-STORAGE / SCREEN / WORKING-STORAGE separately and GR1 folds ALL into all three; GR7 ("External items in
     /// the Working-storage section are not initialized when runtime elements are put into the initial state, except
-    /// for those with the CONSTANT RECORD clause" — excludes an EXTERNAL root. Asked by the bind-time storage
+    /// for those with the CONSTANT RECORD clause") excludes an EXTERNAL root. Asked by the bind-time storage
     /// decision (<c>StorageFormPass</c>, which gives a fillable numeric item image storage) and by the codegen seed
     /// (<c>InitialStateBackground</c>), so the two cannot disagree about which items the background reaches.
-    /// Section MEMBERSHIP is the caller's (root membership in the binder's own section lists, never "not a file
+    /// Section membership is the caller's (root membership in the binder's own section lists, never "not a file
     /// record": §2023:13.18.63.4 GR2/GR3 put the file and linkage sections outside this rule's reach).</summary>
     public bool Governs(DataItem root, bool workingStorageRoot, bool localStorageRoot) =>
         ((Sections.HasFlag(OptionsSections.WorkingStorage) && workingStorageRoot)

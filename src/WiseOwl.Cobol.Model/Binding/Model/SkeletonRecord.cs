@@ -6,13 +6,13 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ EVERY COMPILE-TIME INPUT THAT CHANGES WHAT A CARRIED DEFINITION'S SOURCE MEANS (<see cref="CarriedDefinition"/>; ISO §2023:9.3.12: an expansion "is treated in all
-/// respects the same as if it were a class that is not a parameterized class"; DESIGN-external-repository §6.1, §10.5).
+/// Every compile-time input that changes what a carried definition's source means (<see cref="CarriedDefinition"/>; ISO §2023:9.3.12: an expansion "is treated in all
+/// respects the same as if it were a class that is not a parameterized class").
 /// A parameterized definition published to the external repository is expanded by a compilation that was not the one
-/// it was written for, so the expansion is made under THIS state, not the expanding compilation's: the importer re-lexes the
+/// it was written for, so the expansion is made under this state, not the expanding compilation's: the importer re-lexes the
 /// recorded source at <see cref="Edition"/> and <see cref="Permissive"/> with the recorded <see cref="CobolWordsMap"/>, and the
-/// expansion's own assembly is compiled with the directive lines the three text members state. The text members are DIRECTIVE
-/// LINES (free-form source), so the one directive processor that read them the first time reads them again; a state with none is
+/// expansion's own assembly is compiled with the directive lines the three text members state. The text members are directive
+/// lines (free-form source), so the one directive processor that read them the first time reads them again; a state with none is
 /// the empty string. These records live in the model layer because the emitter writes them and may read only the model.
 /// <para><b>Exhaustive by a drift test</b> (<c>CompileStateDriftTests</c>): every member of <c>CompilerDriver.Options</c> and
 /// every member of <c>BindSession</c> is a field here, or is named in that test's list of what changes no meaning, with its
@@ -33,19 +33,19 @@ internal sealed record CompileState(int Edition, bool Permissive, SignEncoding S
     RepositoryNumericDisplay NumericDisplay, string CobolWordsMap, string DirectiveFolds, string CompilationVariables)
 {
     /// <summary>Does <paramref name="other"/> bind a source the way this state does? Every member but <see cref="FlagExtensions"/>, which
-    /// only adds warnings. The ONE answer for both questions that need it: whether an expansion of a skeleton read from the repository may
+    /// only adds warnings. The one answer for both questions that need it: whether an expansion of a skeleton read from the repository may
     /// be compiled in a group's own assembly (<c>ExpansionPlacementPass</c>), and whether the group's screens of that text say what the
     /// skeleton's own compilation said (<c>CompilationGroupBinder.Bind</c>).</summary>
     public bool BindsAs(CompileState other) => this with { FlagExtensions = false } == other with { FlagExtensions = false };
 }
 
-/// <summary>One class-specifier or interface-specifier of a skeleton's OWN REPOSITORY paragraph that is not a formal: the word
+/// <summary>One class-specifier or interface-specifier of a skeleton's own REPOSITORY paragraph that is not a formal: the word
 /// it declares and the identity it stands for (ISO §2023:12.3.8.4 GR2: the literal, else the word). The expansion binds the skeleton's
 /// own words to these identities wherever it is made, and its key holds the record of what each names (§2023:10.5).</summary>
 internal sealed record ResolutionRecord(string Word, bool IsInterface, string Identity);
 
-/// <summary>A definition a module carries so that another compilation can bind it again (DESIGN-external-repository §10.5; docs/OO_DESIGN.md,
-/// "A copy of an imported class"): its source after text manipulation, the resolution of each class-specifier and interface-specifier of its
+/// <summary>A definition a module carries so that another compilation can bind it again:
+/// its source after text manipulation, the resolution of each class-specifier and interface-specifier of its
 /// own REPOSITORY paragraph, and the <see cref="CompileState"/> it was compiled under. The re-binding compilation reads the source under that
 /// state and binds the definition's own words to those resolutions, never to its own options or words, so the definition means there what it
 /// meant where it was written. A skeleton carries one (<see cref="SkeletonRecord.Definition"/>), so that it can be expanded.</summary>
@@ -56,7 +56,7 @@ internal sealed record ResolutionRecord(string Word, bool IsInterface, string Id
 internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRecord> Resolutions, CompileState State)
 {
     /// <summary>The digest a copy of the class is made from (<see cref="CopiedDefinition.Digest"/>), which the copy verifies the deployed class
-    /// still carries (docs/OO_DESIGN.md, "A copy of an imported class", R2).</summary>
+    /// still carries.</summary>
     public string Digest => CopiedDefinition.Digest(Source, State.Edition, State.Permissive, State.SignEncoding, State.NumericDisplay,
         State.CobolWordsMap, State.DirectiveFolds, State.CompilationVariables, [.. Resolutions.Select(r => r.Word)],
         [.. Resolutions.Select(r => r.IsInterface)], [.. Resolutions.Select(r => r.Identity)]);
@@ -67,7 +67,7 @@ internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRec
 internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<bool> FormalIsInterface, CarriedDefinition Definition);
 
 /// <summary>What an expansion publishes beside its class record (§2023:5.2 "Expansion"; §2023:10.5): the definition it expands and the
-/// actuals, all by externalized name, the <see cref="Key"/> that says what it MEANS, and whether it is the only unit of an
+/// actuals, all by externalized name, the <see cref="Key"/> that says what it means, and whether it is the only unit of an
 /// assembly of its own (placement (a)) or lives in the expanding group's assembly (placement (b)). <see cref="Parts"/> are the labeled
 /// digests of the components the key is made of (<c>ExpansionKey.Of</c>), so a compilation that finds this expansion stale can say
 /// which component changed. <see cref="Homes"/> are the simple names of the assemblies the classes it names lived in when it was made (each

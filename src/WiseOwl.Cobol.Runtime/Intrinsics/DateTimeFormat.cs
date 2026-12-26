@@ -4,7 +4,7 @@ using System.Collections.Concurrent;
 
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ A §2023:15.3 FORMAT, PARSED ONCE. Rule 1 of every function that takes one (§2023:15.38.3,
+/// <summary>A §2023:15.3 format, parsed once. Rule 1 of every function that takes one (§2023:15.38.3,
 /// §2023:15.39.3, §2023:15.40.3, §2023:15.41.3, §2023:15.48.3, §2023:15.79.3, §2023:15.92.3) makes argument-1 a literal, so its
 /// segments and the facts the emitter and the analyzer read off them are a pure function of a compile-time constant: they are
 /// computed by <see cref="Tokenize"/> on the first call that names the literal and read from <see cref="Formats"/> after it.
@@ -16,7 +16,7 @@ internal sealed class DateTimeFormat(DateTimeFormat.Seg[] segments)
     internal enum Fld { Year, Month, DayOfMonth, DayOfYear, Week, WeekDay, Hour, Minute, Second,
                         Fraction, OffSign, OffHour, OffMinute }
 
-    /// <summary>A format segment: a data-bearing/phantom SEPARATOR (Sep + InData) or a numeric FIELD (Field + Width).</summary>
+    /// <summary>A format segment: a data-bearing/phantom separator (Sep + InData) or a numeric field (Field + Width).</summary>
     internal readonly record struct Seg(bool IsField, Fld Field, int Width, char Sep, bool InData);
 
     public Seg[] Segments { get; } = segments;
@@ -42,7 +42,7 @@ internal sealed class DateTimeFormat(DateTimeFormat.Seg[] segments)
         : Tokenize(format);
 
     /// <summary>Tokenize a §2023:15.3 format string. The fractional-second decimal separator is whichever of
-    /// <c>.</c> / <c>,</c> literally appears in the format — §2023:15.3.3.2 makes it ',' under DECIMAL-POINT IS COMMA,
+    /// <c>.</c> / <c>,</c> literally appears in the format: §2023:15.3.3.2 makes it ',' under DECIMAL-POINT IS COMMA,
     /// but since the separator sits in the format string itself no external mode is needed (the same char is
     /// expected in / emitted to the data). Extended (a colon/hyphen appears) ⇒ the decimal separator appears in the
     /// data; basic ⇒ it is a phantom (in the format, absent from the data). Returns null when the string is not a
@@ -70,10 +70,10 @@ internal sealed class DateTimeFormat(DateTimeFormat.Seg[] segments)
                     segs.Add(new(true, f, weekMode ? 1 : n, '\0', false));
                     break;
                 }
-                case 'W': i++; weekMode = true; segs.Add(new(false, default, 0, 'W', true)); break;   // §2023:15.3.1.6 — W in data
+                case 'W': i++; weekMode = true; segs.Add(new(false, default, 0, 'W', true)); break;   // §2023:15.3.1.6: W in data
                 case 'w': if (Run('w') != 2) return null; segs.Add(new(true, Fld.Week, 2, '\0', false)); break;
-                case 'T': i++; segs.Add(new(false, default, 0, 'T', true)); break;                     // §2023:15.3.3.7 — T in data
-                case 'Z': i++; segs.Add(new(false, default, 0, 'Z', true)); break;                     // §2023:15.3.3.5 — UTC marker
+                case 'T': i++; segs.Add(new(false, default, 0, 'T', true)); break;                     // §2023:15.3.3.7: T in data
+                case 'Z': i++; segs.Add(new(false, default, 0, 'Z', true)); break;                     // §2023:15.3.3.5: UTC marker
                 case 'h': if (Run('h') != 2) return null;
                           segs.Add(new(true, afterOffSign ? Fld.OffHour : Fld.Hour, 2, '\0', false)); break;
                 case 'm': if (Run('m') != 2) return null;

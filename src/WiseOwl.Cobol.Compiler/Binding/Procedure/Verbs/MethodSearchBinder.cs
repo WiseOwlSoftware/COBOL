@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using CobolPassMode = WiseOwl.Cobol.Runtime.CobolPassMode;
 
 /// <summary>
-/// ⛔ THE METHOD SEARCH OF AN INVOCATION WHOSE RECEIVER HAS A DESCRIPTION: an INVOKE through a class-name, a typed object reference,
+/// The method SEARCH of an invocation whose receiver has a description: an INVOKE through a class-name, a typed object reference,
 /// SELF or SUPER, and an inline invocation (§2023:8.4.3.4.4 GR1 makes it one of those). The steps are
 /// <see cref="MethodRoster.Resolve"/>'s; this class answers how the invocation meets one method, by binding it against that method
 /// without a word (<see cref="EditionContext.Probing"/>). The universal INVOKE asks the same steps of the object at run time.
@@ -24,7 +24,7 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
     /// with a method that only another superclass has, which is then <paramref name="Class"/> (<see cref="WarnMethodOfAnotherSuperclass"/>); null for every other search.</summary>
     internal readonly record struct MethodSearch(OoClassSymbol? Class, OoInterfaceSymbol? Interface, bool Factory, OoClassSymbol? Containing, string? NotLocated = null);
 
-    /// <summary>⛔ A METHOD THAT ONLY ANOTHER SUPERCLASS HAS, NAMED THROUGH object-class-name-1 OF SUPER. The source is legal: §2023:14.9.23.3 SR4 h) and i) ask that
+    /// <summary>A method that only another superclass has, named through object-class-name-1 of SUPER. The source is legal: §2023:14.9.23.3 SR4 h) and i) ask that
     /// literal-1 name a method "of a class inherited by the class containing the INVOKE statement", and §2023:8.4.3.9.3 SR3 and SR4 that the accessor of a property exist
     /// in the object, and <paramref name="other"/> satisfies both. The limit to object-class-name-1 is a general rule on the search (§2023:8.4.3.8.4 GR4), so the search
     /// finds no method and §2023:14.9.23.4 GR7b sets EC-OO-METHOD to exist each time the statement runs. Warns (COBOL9771) and answers the reason the
@@ -56,9 +56,9 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
     internal bool ResolvesByMatch => WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(
         WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, ctx.Edition.DialectLevel);
 
-    /// <summary>⛔ Bind the invocation to the method §2023:9.3.6 selects. "It is the class of the actual object referenced at runtime that is used in resolving
+    /// <summary>Bind the invocation to the method §2023:9.3.6 selects. "It is the class of the actual object referenced at runtime that is used in resolving
     /// a method invocation to a particular method implementation", so the object's class makes the search, in its CLR member of the name, and this
-    /// half does two things. It makes the same search of the DESCRIBED class (<see cref="MethodRoster.Resolve"/> over its
+    /// half does two things. It makes the same search of the described class (<see cref="MethodRoster.Resolve"/> over its
     /// <see cref="MethodRoster.Candidates"/>), whose answer the conformance rules, the marshaling and every diagnostic are about;
     /// <paramref name="named"/>, the first method of the name, stands where it has none. And it states how the invocation meets each
     /// method another class can have (<see cref="WithInvocation"/>), unless no other class can be the object's: a class-name, a reference described with

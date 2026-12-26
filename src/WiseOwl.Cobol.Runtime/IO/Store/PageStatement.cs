@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <summary>One statement that changes the file (2.2.1.6): it writes its pages from its reservation, stamped with its
 /// claimed generation, releases the pages its trees stop referencing, sets its roots, and completes with page 2 LAST.
 /// A refused write makes every later write a no-op and the completion answer that refusal ('30', or the boundary when the
-/// host said the file cannot grow further); nothing the statement did is reachable (R1). It is the
+/// host said the file cannot grow further); nothing the statement did is reachable. It is the
 /// <see cref="IPageSink"/> its trees flush through.</summary>
 internal sealed class PageStatement : IPageSink
 {
@@ -47,7 +47,7 @@ internal sealed class PageStatement : IPageSink
         TreeMarks marks = default) =>
         Write(kind, body, flags, entries, next, marks, listed: true);
 
-    /// <summary>Write one of the LEDGER's own pages, which the ledger never lists (R2).</summary>
+    /// <summary>Write one of the ledger's own pages, which the ledger never lists.</summary>
     internal PagePointer WriteUnlisted(PageKind kind, ReadOnlySpan<byte> body, byte flags, ushort entries, uint next, TreeMarks marks) =>
         Write(kind, body, flags, entries, next, marks, listed: false);
 
@@ -80,7 +80,7 @@ internal sealed class PageStatement : IPageSink
         if (!Refused) PagedFile.Supersede(Ledger, pointer);
     }
 
-    /// <summary>⛔ A data tree's new root, by its <see cref="TreeChange.Root"/> code: the prime (relative:
+    /// <summary>A data tree's new root, by its <see cref="TreeChange.Root"/> code: the prime (relative:
     /// record-number) tree's for <see cref="TreeChange.PrimeRoot"/>, else alternate key <paramref name="root"/>'s tree's. The
     /// one reader of the code.</summary>
     public void SetRoot(int root, PagePointer pointer)

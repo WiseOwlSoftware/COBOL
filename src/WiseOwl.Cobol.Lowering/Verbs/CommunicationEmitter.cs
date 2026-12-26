@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>
-/// ⛔ THE COMPILER HALF OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A; docs/rearchitecture/DESIGN-communication-facility.md §5). Every statement renders one
+/// The compiler half of the communication facility (ISO/IEC 1989:2002 Annex a). Every statement renders one
 /// call of <c>WiseOwl.Cobol.Runtime.Communication.MessageControl</c>: the CD's area goes over as its image, through <see cref="RecordAreaImage.Of"/>, the one record-area channel, and
 /// the image the call returns comes back through <see cref="SequentialIoEmitter.ImageInto"/>, its receiving inverse, verbatim, because other descriptions of the area read the same storage.
 /// </summary>
@@ -109,7 +109,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         }
     }
 
-    /// <summary>⛔ THE TEXT OF SEND's identifier-1. §1985:XIV.3.6.4 GR3 counts the text length against "the size of the data
+    /// <summary>The TEXT OF SEND's identifier-1. §1985:XIV.3.6.4 GR3 counts the text length against "the size of the data
     /// item referenced by identifier-1", and "the size of an elementary data item or a group item is the number of characters in
     /// standard data format of the item" (§1985:IV.4.3.4), so at --std 85 an elementary item and a group are measured, and
     /// transferred, in the same characters: an elementary binary or packed item as its digits (<see cref="OperandCharacters.AsTransferString"/>),

@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>THE SUM CLAUSE (ISO §2023:13.18.54): the registration of a report's counters with the groups that print them, the additions a GENERATE drives, and the rolled totals and the UPON
+/// <summary>The SUM clause (ISO §2023:13.18.54): the registration of a report's counters with the groups that print them, the additions a GENERATE drives, and the rolled totals and the UPON
 /// details of another report, which register once every engine and group exists (<see cref="CrossEngineAdditions"/>).</summary>
 internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ReportClauseEmitter clauses, ReportVaryingEmitter varying, ReportPresenceEmitter presence) : ReportEmitter(ctx)
 {
@@ -22,18 +22,18 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
     private const string AddendWithoutValue = "no function was activated, so the addend has no value and adds nothing (§2023:14.9.16.4 GR8, §2023:13.18.54.4 GR9)";
 
     /// <summary>The SUM counters of <paramref name="r"/> (§2023:13.18.54): each counter's registration with the group that prints it and its generate-driven terms.
-    /// ⛔ ONE CARRIER, NEVER A NARROWING CAST. The counter, every addend and
-    /// the term's total are Int128 end to end — the carrier the compiler gives every 19–38-digit numeric
-    /// item — and GR1's digit count (up to the 31 digit positions a numeric PICTURE may describe,
+    /// One carrier, never a narrowing cast. The counter, every addend and
+    /// the term's total are Int128 end to end (the carrier the compiler gives every 19-38-digit numeric
+    /// item) and GR1's digit count (up to the 31 digit positions a numeric PICTURE may describe,
     /// §2023:13.18.40.3 SR14) is the engine's capacity. An alignment or a term
     /// total past Int128 is past every counter's capacity: the checked Align raises CobolSizeError and the
     /// checked term sum OverflowException, and the engine takes either as GR3's size error.
-    /// The arithmetic MODE (§2023:11.9.5.2 GR1 NATIVE / GR3 STANDARD-DECIMAL — both name the SUM clause) selects
-    /// how each ADDEND is evaluated: an arithmetic-expression addend renders through the unit's own lane
+    /// The arithmetic MODE (§2023:11.9.5.2 GR1 NATIVE / GR3 STANDARD-DECIMAL, both name the SUM clause) selects
+    /// how each addend is evaluated: an arithmetic-expression addend renders through the unit's own lane
     /// (a CobolDec SDIDI under STANDARD-DECIMAL, landed by NumericRenderer.AlignNode's Dec arm), exactly as the
-    /// same expression in a COMPUTE would. The ACCUMULATION itself is one aligned addition of two
+    /// same expression in a COMPUTE would. The accumulation itself is one aligned addition of two
     /// fixed-point values ≤ 31 digits each, whose ≤ 32-digit exact result both engines represent without
-    /// rounding (§2023:8.8.1.5.2 — a 34-digit SDIDI never rounds a ≤ 34-digit value), so the Int128 addition IS
+    /// rounding (§2023:8.8.1.5.2, a 34-digit SDIDI never rounds a ≤ 34-digit value), so the Int128 addition is
     /// the standard-decimal result as well as the native one.</summary>
     public IEnumerable<EmitStmt> Sums(ReportModel r, ReportGroupLocals groups)
     {
@@ -41,7 +41,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         foreach (var sum in r.Sums)
         {
             int printedGi = r.Groups.IndexOf(sum.PrintedIn);
-            // A conditioned SUM entry passes its slot in its group's presence snapshot — absent at a
+            // A conditioned SUM entry passes its slot in its group's presence snapshot: absent at a
             // presentation suppresses the end-of-group reset (§2023:13.18.41.4 GR3g / §2023:13.18.54.4 GR10), and the
             // printable face reads the same snapshot, so one answer governs both halves.
             int slot = ReportPresenceEmitter.PresencePlan.SlotOf(presence.PlanOf(r, sum.PrintedIn).Sums, sum);
@@ -49,25 +49,25 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
             // the GR3 size error that sets the entry's indicator.
             yield return b.Do(b.Call(RuntimeRefs.CobolReport.AddSum, Engine(r), I(sum.Id), I(sum.ResetLevel), groups.Of(r, printedGi),
                 slot >= 0 ? I(slot) : b.Omitted(RuntimeRefs.CobolReport.AddSum, 3)));
-            // ONE TERM PER `SUM … [UPON …]` GROUP (§2023:13.18.54.3 SR1 + §2023:13.18.54.4 GR1/GR7c2):
+            // One term per `SUM … [UPON …]` GROUP (§2023:13.18.54.3 SR1 + §2023:13.18.54.4 GR1/GR7c2):
             // the counter belongs to the ENTRY, the UPON filter belongs to its own group, and GR9
-            // sums a group's addends together. Each addend is the bound identifier's value — subscripts and
-            // all — rendered through the ONE numeric renderer, so a table addend is an ordinary indexed read
+            // sums a group's addends together. Each addend is the bound identifier's value (subscripts and
+            // all) rendered through the one numeric renderer, so a table addend is an ordinary indexed read
             // rather than a run-time loud.
             foreach (var term in sum.Terms)
             {
-                // ⛔ A ROLLED TOTAL IS NOT THIS TERM'S GENERATE-DRIVEN ADDITION: GR9 sums a clause's
-                // addends "separately according to the above rules", and a data-name-1 addend's rule is GR7 a)/b) —
-                // added when ITS group is processed — so it registers with that group (RegisterRolled) and
+                // A rolled total is not this term's GENERATE-DRIVEN addition: GR9 sums a clause's
+                // addends "separately according to the above rules", and a data-name-1 addend's rule is GR7 a)/b),
+                // added when its group is processed, so it registers with that group (RegisterRolled) and
                 // this term keeps only the addends a GENERATE adds. A term of rolled addends alone adds nothing here.
                 var driven = term.Addends.Where(a => !a.Rolled).ToList();
                 if (driven.Count == 0) continue;
-                // null = no UPON phrase (GR7 c) 1) — every GENERATE for this report). An UPON phrase whose
-                // operands were ALL rejected registers the EMPTY filter instead, so a suppressed COBOL2046
-                // accumulates on NOTHING rather than on everything: the absence of the phrase and the
+                // null = no UPON phrase (GR7 c) 1): every GENERATE for this report). An UPON phrase whose
+                // operands were ALL rejected registers the empty filter instead, so a suppressed COBOL2046
+                // accumulates on nothing rather than on everything: the absence of the phrase and the
                 // failure to resolve it are opposite answers, and the fallback has to be the narrow one.
-                // A detail of ANOTHER report fires on that report's GENERATE, so it registers with that report's
-                // engine (CrossEngineAdditions); only the details of THIS report stay in the local filter.
+                // A detail of another report fires on that report's GENERATE, so it registers with that report's
+                // engine (CrossEngineAdditions); only the details of this report stay in the local filter.
                 var upon = term.Upon.Where(d => d.Detail is not null).ToList();
                 var local = upon.Where(d => ReferenceEquals(d.Owner, r)).ToList();
                 EmitExpr? filter = term.Upon.Count == 0 ? b.Constant(Names, null)
@@ -81,30 +81,30 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         }
     }
 
-    /// <summary>⛔ ONE ADDITION INTO A SUM COUNTER, AS A CLOSURE — the generate-driven term and the rolled addition both
+    /// <summary>One addition into a SUM counter, as a closure: the generate-driven term and the rolled addition both
     /// are this. ISO §2023:13.18.54.4 GR3: "The adding is consistent with the
     /// general rules of the ADD statement with the ON SIZE ERROR phrase or, in the case of an arithmetic expression,
-    /// the COMPUTE statement with the ON SIZE ERROR phrase", and GR9 sums the addends together — so ONE addition is
+    /// the COMPUTE statement with the ON SIZE ERROR phrase", and GR9 sums the addends together, so one addition is
     /// <c>ADD addend-1 … addend-n TO counter</c>: the addends' sum is the one initial evaluation
-    /// (<c>NumericRenderer.Sum</c>), combined with the counter's content at the WIDER of the two scales
-    /// and stored ONCE at the counter's scale with its capacity, its ROUNDED mode and its size-error test (the
-    /// receiver's profile — GR1). The counter's content arrives as the closure's argument and the stored content is the
+    /// (<c>NumericRenderer.Sum</c>), combined with the counter's content at the wider of the two scales
+    /// and stored once at the counter's scale with its capacity, its ROUNDED mode and its size-error test (the
+    /// receiver's profile, GR1). The counter's content arrives as the closure's argument and the stored content is the
     /// closure's value. A null addend was refused at bind, and the closure then fails loudly rather than add nothing.
     /// <para>The combination is the final transfer into the counter (<c>outermost</c>), so under ARITHMETIC IS STANDARD, whose techniques "used in handling … the SUM
     /// clause" are standard arithmetic's (§2002:11.8.4.2 GR2), the standard intermediate data item is rounded to 31 digits as an ADD statement's is
     /// (§2002:8.8.1.3.1.3 situation 3).</para>
-    /// <para>⛔ AN ADDEND WITHOUT A VALUE LEAVES THE OTHERS (GR9: "the result is the same as when all the addends were summed separately according to the above rules and the results
+    /// <para>an addend without a value leaves the others (GR9: "the result is the same as when all the addends were summed separately according to the above rules and the results
     /// added together"). No condition leaves the closure as a whole: each addend is evaluated in its own window (<see cref="Addend"/>), and so is each VARYING counter
     /// (<see cref="ReportVaryingEmitter.VaryingCounters"/>), whose failure is passed on to the addends that name it and to no other.</para>
-    /// <para>⛔ A ROLLED ADDEND'S OWN VARYING COUNTERS (§2023:13.18.64.4 GR3): the SOURCE operand of the entry a rolled total (<paramref name="source"/>)
-    /// adds may name a VARYING counter in scope at that entry, whose value is the entry's own occurrence's — a compose-local when the entry PRINTS. The
-    /// addition runs when the entry's group is processed, so it declares the same locals for the occurrence it adds, by the ONE emission the compose uses
+    /// <para>A rolled addend's own VARYING counters (§2023:13.18.64.4 GR3): the SOURCE operand of the entry a rolled total (<paramref name="source"/>)
+    /// adds may name a VARYING counter in scope at that entry, whose value is the entry's own occurrence's, a compose-local when the entry prints. The
+    /// addition runs when the entry's group is processed, so it declares the same locals for the occurrence it adds, by the one emission the compose uses
     /// (<see cref="ReportVaryingEmitter.VaryingCounters"/>), before the addends that read them.</para></summary>
     private EmitExpr SumAddition(ReportModel r, ReportSumModel sum, IEnumerable<SumOperand> addends, string rejected, ReportItemOccurrence? source = null)
     {
         var b = B;
         var family = sum.Family;
-        // The SUM clause is ONE operation of the arithmetic its addends put in force (§2002:8.8.1.3), decided at bind.
+        // The SUM clause is one operation of the arithmetic its addends put in force (§2002:8.8.1.3), decided at bind.
         using var arithmetic = sum.NativeArithmetic is { } native ? Ctx.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
         var rcv = new ReceiverContext(family.Scale, Real: false, sum.Rounding, Checks: SizeChecks.All,
             IntegerDigits: Math.Max(0, (family.Register.Pic?.DigitPositions ?? 0) - family.Scale), Rounded: sum.HasRoundedPhrase);
@@ -118,7 +118,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
             body.AddRange(source is null ? varying.VaryingCounters(r, sum.Varyings, 0, valued)
                 : varying.VaryingCounters(source.Family.Report, source.Varyings, source.Family.Columns > 1 ? source.Coordinates[^1] : 0, valued));
         // An addend's operand-evaluation steps run inside the closure, before the addition reads it,
-        // in addend order: the addition IS the addends' evaluation (GR3's ADD / COMPUTE).
+        // in addend order: the addition is the addends' evaluation (GR3's ADD / COMPUTE).
         var values = new List<NumX>();
         foreach (var a in list)
             if (a.Value is { } value) values.Add(Addend(value, valued.Of(a.Counters), rcv, body));
@@ -160,17 +160,17 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         return held;
     }
 
-    /// <summary>⛔ THE ADDITIONS A COUNTER RECEIVES FROM SOMETHING THAT IS NOT ITS OWN REPORT'S GENERATE LOOP, registered
-    /// once EVERY report's engine and groups exist — a registration names the OTHER engine's object, so
+    /// <summary>The additions a counter receives from something that is not its own report's GENERATE loop, registered
+    /// once every report's engine and groups exist, a registration names the OTHER engine's object, so
     /// it cannot be written while that engine is still unconstructed:
     /// <list type="bullet">
     /// <item><b>UPON on a detail of another report</b> (§2023:13.18.54.4 GR7c.2, SR7's report-name qualifier): the event is
-    /// that detail's GENERATE, executed against ITS report's engine, so the addition registers there
+    /// that detail's GENERATE, executed against its report's engine, so the addition registers there
     /// (<c>AddGenerateTrigger</c>), once per appearance of the detail in the phrase.</item>
     /// <item><b>A rolled total</b> (GR6/GR7 a)/b)): the addition registers with the report GROUP that contains data-name-1
-    /// (<c>AddRolled</c>) and happens when that group is processed — in a counter's own report or another's (SR4 g)).
+    /// (<c>AddRolled</c>) and happens when that group is processed, in a counter's own report or another's (SR4 g)).
     /// Additions on one group run in the order registered, and the order is the edition's
-    /// (<see cref="DialectBehavior.SumAdditionsInDependencyOrder"/>): from 2002 an addition that READS a
+    /// (<see cref="DialectBehavior.SumAdditionsInDependencyOrder"/>): from 2002 an addition that reads a
     /// counter follows the additions INTO it (<see cref="InDependencyOrder"/>); at 1985 a group's crossfooting runs
     /// counter by counter in the order the counters are defined, then its rolling forward
     /// (<see cref="RegisterInDefinitionOrder"/>).</item>
@@ -214,10 +214,10 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         public bool CrossFoots => ReferenceEquals(Sum.PrintedIn, Source.Family.Group);
     }
 
-    /// <summary>The 2002 and later order of a group's rolled additions — §2023:13.18.54.4 GR6: "The additions necessary to
+    /// <summary>The 2002 and later order of a group's rolled additions, §2023:13.18.54.4 GR6: "The additions necessary to
     /// compute its value are completed before the adding of the operand into the current sum counter". Each step takes
     /// the first registration no still-pending one feeds: a registration R reads counter C when its source IS C's
-    /// occurrence, and is fed by every pending registration of the SAME group that adds into C. Written order otherwise.</summary>
+    /// occurrence, and is fed by every pending registration of the same group that adds into C. Written order otherwise.</summary>
     private static List<RolledRegistration> InDependencyOrder(List<RolledRegistration> written)
     {
         var pending = new List<RolledRegistration>(written);
@@ -240,15 +240,15 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         return ordered;
     }
 
-    /// <summary>⛔ THE 1985 ORDER OF A GROUP'S ROLLED ADDITIONS. §1985:XIII.3.20.4 GR10 processes a
+    /// <summary>The 1985 order of a GROUP's rolled additions. §1985:XIII.3.20.4 GR10 processes a
     /// control footing by a) crossfooting, then b) rolling forward. §1985:XIII.3.19.4 GR9a orders the crossfooting:
     /// "Crossfooting is performed according to the sequence in which sum counters are defined within the control footing
     /// report group. That is, all crossfooting into the first sum counter defined in the control footing report group is
     /// completed, and then all crossfooting into the second sum counter defined in the control footing report group is
-    /// completed." So an addend counter defined LATER in the group is read before its own crossfoot, and
+    /// completed." So an addend counter defined later in the group is read before its own crossfoot, and
     /// "When one of the addends is the sum counter defined by the data description entry in which that SUM clause
     /// appears, the initial value of that sum counter at the time of summation is used in the summing operation".
-    /// All of one counter's crossfoot addends are therefore ONE addition (the closure reads every addend, the counter
+    /// All of one counter's crossfoot addends are therefore one addition (the closure reads every addend, the counter
     /// itself included, before it stores), registered in counter-id order, which is the order the entries are defined;
     /// a counter appears as an addend as many times as it is written (GR10's "as many times as the addend is referenced").
     /// The rolling forward follows, an addition per addend, reading counters whose crossfooting is complete.</summary>
@@ -263,7 +263,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
             yield return RegisterRolled(p.Target, p.Sum, [p.Source], groups);
     }
 
-    /// <summary>Register ONE addition into <paramref name="rolledSum"/> of the addends <paramref name="sources"/>, all of
+    /// <summary>Register one addition into <paramref name="rolledSum"/> of the addends <paramref name="sources"/>, all of
     /// one report group, on that group (§2023:13.18.54.4 GR7 a)/b)). The addition is the ADD of every source's value
     /// (<see cref="SumAddition"/>), and its presence slot is the sources' one slot: several sources are one addition only
     /// at 1985 (<see cref="RegisterInDefinitionOrder"/>), whose report groups have no PRESENT WHEN clause and no OCCURS
@@ -274,7 +274,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         var source = sources[0];
         var sourceReport = source.Family.Report;
         int gi = sourceReport.Groups.IndexOf(source.Family.Group);
-        // GR11 — the slot of the addend entry in its group's presence snapshot; −1 is unconditional.
+        // GR11: the slot of the addend entry in its group's presence snapshot; −1 is unconditional.
         int SlotOf(ReportItemOccurrence o) => o.Sum is { } counter
             ? ReportPresenceEmitter.PresencePlan.SlotOf(presence.PlanOf(sourceReport, counter.PrintedIn).Sums, counter)
             : ReportPresenceEmitter.PresencePlan.SlotOf(presence.PlanOf(sourceReport, o.Family.Group).Items, o);
@@ -287,7 +287,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         var addend = SumAddition(rolledTarget, rolledSum, sources.Select(o => new SumOperand(o.Value, o.CountersNamed())),
             $"report {rolledTarget.Name}: the value of data-name-1 {names} is not a number a sum counter can add (ISO §2023:13.18.54.4 GR6)",
             sources.Count == 1 ? source : null);
-        // The group's OWN counter arithmetic (roll forward: the addend is a counter; crossfoot: the counter is the group's
+        // The group's own counter arithmetic (roll forward: the addend is a counter; crossfoot: the counter is the group's
         // own) precedes its USE BEFORE REPORTING declarative; a data entry into another group's counter follows it.
         bool crossFoot = source.Sum is not null || ReferenceEquals(rolledSum.PrintedIn, source.Family.Group);
         return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.AddRolled, Engine(rolledTarget), groups.Of(sourceReport, gi), I(rolledSum.Id), I(slot), addend, b.Constant(Bool, crossFoot))),

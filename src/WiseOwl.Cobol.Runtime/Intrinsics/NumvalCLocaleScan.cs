@@ -7,26 +7,26 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// NUMVAL-C / TEST-NUMVAL-C — the LOCALE arm (ISO/IEC 1989:2023 §2023:15.68.3 AR5, imported whole into
-/// TEST-NUMVAL-C by §2023:15.94.3 AR1; DESIGN-locale-facility §4.6 T6). ⛔ §2023:15.68.3 AR4 opens "If the
-/// LOCALE keyword is not specified", so NOTHING of the r4 arm is inherited here: the two fixed formats, CR/DB as
+/// NUMVAL-C / TEST-NUMVAL-C, the LOCALE arm (ISO/IEC 1989:2023 §2023:15.68.3 AR5, imported whole into
+/// TEST-NUMVAL-C by §2023:15.94.3 AR1). §2023:15.68.3 AR4 opens "If the
+/// LOCALE keyword is not specified", so nothing of the r4 arm is inherited here: the two fixed formats, CR/DB as
 /// sign indicators, the period/comma roles and their DECIMAL-POINT IS COMMA swap, and the invariant ANYCASE fold
-/// are all r4-only — the admissible language is generated from the locale's LC_MONETARY snapshot
-/// (<see cref="MonetaryFacts"/>, the SAME model PICTURE format-2 editing renders from) and the ONE scan serves
+/// are all r4-only, the admissible language is generated from the locale's LC_MONETARY snapshot
+/// (<see cref="MonetaryFacts"/>, the same model PICTURE format-2 editing renders from) and the one scan serves
 /// both functions, the TEST- twin a pure projection, so they can never disagree about what conforms.
 /// <para>The admissible token orders come from the locale's two placement conventions
 /// (<see cref="MonetaryPlacement"/>): each convention's layout with the currency string present (either
-/// <c>currency_symbol</c> or the first three characters of <c>int_curr_symbol</c> — r5b.3) or absent (r5b.3 "may
-/// contain"), the sign present or absent (r5b.4 "may contain" — absent ⇒ nonnegative, §2023:15.68.4 RV3), spaces
-/// admitted at every token adjacency (a superset of the three <c>sep_by_space</c> values — the field ISO 1989
-/// never names; §2023:8.2.1's ISO 9945 import) plus leading/trailing (r5b.7). The only OBLIGATION is one digit
+/// <c>currency_symbol</c> or the first three characters of <c>int_curr_symbol</c>, r5b.3) or absent (r5b.3 "may
+/// contain"), the sign present or absent (r5b.4 "may contain", absent ⇒ nonnegative, §2023:15.68.4 RV3), spaces
+/// admitted at every token adjacency (a superset of the three <c>sep_by_space</c> values, the field ISO 1989
+/// never names; §2023:8.2.1's ISO 9945 import) plus leading/trailing (r5b.7). The only obligation is one digit
 /// (r5b.7). Grouping separators stand between digits, never right of <c>mon_decimal_point</c> (§2023:8.2.2 /
 /// §2023:15.68.4 RV2), and where <c>mon_grouping</c> puts them (r5b.6 names the field): none at all, or
-/// every one (⚖ DETERMINATION, <see cref="MonetaryFacts.GroupingAdmits"/>). ⚖ Documented determinations: the
-/// fraction-digit count is not constrained by <c>frac_digits</c> — §2023:15.68.1 names "the grouping separator and
+/// every one (⚖ determination, <see cref="MonetaryFacts.GroupingAdmits"/>). ⚖ Documented determinations: the
+/// fraction-digit count is not constrained by <c>frac_digits</c>, §2023:15.68.1 names "the grouping separator and
 /// the decimal separator permitted" and r5b.5 is a permission;
-/// argument-1 is compared with the snapshot under the ONE L12 equivalence (<see cref="LocaleFacts.TryFoldLocaleChar"/>:
-/// a Cf character is ignorable, U+00A0/U+202F/U+2009 is a space wherever a space is admitted or matched — a typed
+/// argument-1 is compared with the snapshot under the one L12 equivalence (<see cref="LocaleFacts.TryFoldLocaleChar"/>:
+/// a Cf character is ignorable, U+00A0/U+202F/U+2009 is a space wherever a space is admitted or matched, a typed
 /// U+00A0 matches fr-FR's normalized separator, the U+200F an ar-* culture's own formatted string carries after its
 /// currency symbol matches the symbol the snapshot stripped it from), positions reported in the original argument;
 /// the negative convention is tried before the positive one (an empty positive sign matches only by
@@ -34,16 +34,16 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 internal static class NumvalCLocaleScan
 {
-    /// <summary>One template's token kinds — the layout order comes from the convention, spaces are admitted at
+    /// <summary>One template's token kinds: the layout order comes from the convention, spaces are admitted at
     /// every adjacency.</summary>
     private enum LocTok { Open, Close, Cs, Sign, Num }
 
     private readonly record struct LocTemplate(LocTok[] Tokens, bool Negative, string Sign, string? Cs);
 
-    /// <summary>The ONE §2023:15.68.3 AR5 scan — validates positionally AND accumulates the value in the same pass over
-    /// the argument folded by DETERMINATION L12 (<see cref="LocaleFacts.NormalizeLocaleText(string, out int[])"/>,
-    /// the snapshot's own equivalence; every position is mapped back to its ordinal in the ORIGINAL argument). The
-    /// ANYCASE fold happens only at the currency-comparison site, never by rewriting the string — §2023:15.57.4 RV5's
+    /// <summary>The one §2023:15.68.3 AR5 scan: validates positionally AND accumulates the value in the same pass over
+    /// the argument folded by determination L12 (<see cref="LocaleFacts.NormalizeLocaleText(string, out int[])"/>,
+    /// the snapshot's own equivalence; every position is mapped back to its ordinal in the original argument). The
+    /// ANYCASE fold happens only at the currency-comparison site, never by rewriting the string: §2023:15.57.4 RV5's
     /// non-1:1 warning. Template set: the negative
     /// convention first when it is distinguishable (parentheses or a nonempty negative_sign), then the positive,
     /// then the unsigned reduction; each × currency-present (both r5b.3 candidates, longer preferred) /
@@ -55,13 +55,13 @@ internal static class NumvalCLocaleScan
             $"FUNCTION {fn}{(localeTag is not null ? " (LOCALE locale-name-1)" : " (LOCALE)")}",
             "ISO §2023:15.68.3 AR5a") ?? LocaleFacts.Root;
         if (anycase)
-            // r5b.3 ¶2 — the fold is "as specified in the rules for the LOWER-CASE function with LOCALE
-            // locale-name-1 specified": LC_CTYPE of the SAME locale, so the §2023:8.2.1 gate covers it too.
+            // r5b.3 ¶2: the fold is "as specified in the rules for the LOWER-CASE function with LOCALE
+            // locale-name-1 specified": LC_CTYPE of the same locale, so the §2023:8.2.1 gate covers it too.
             lf.Require(LocaleCategory.Ctype, $"FUNCTION {fn} ANYCASE", "ISO §2023:15.68.3 AR5b.3 / §2023:15.57.4 RV2");
         var f = MonetaryFacts.Of(lf);
         var ti = anycase && lf.HasCultureData ? lf.TextInfo : null;   // ANYCASE with no culture data folds invariant
 
-        // Degenerate locale content makes the model ambiguous — §2023:8.2.1 "invalid or incomplete".
+        // Degenerate locale content makes the model ambiguous: §2023:8.2.1 "invalid or incomplete".
         if (f.ThousandsSep.Length > 0 && f.ThousandsSep == f.DecimalPoint)
             Exceptions.ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleInvalid,
                 $"FUNCTION {fn}: the locale '{lf.Collate}' defines mon_thousands_sep and mon_decimal_point as "
@@ -87,7 +87,7 @@ internal static class NumvalCLocaleScan
                 };
             }
             var order = Order();
-            // Currency present — both r5b.3 candidates, LONGER first — then the r5b.3 "may contain" reduction.
+            // Currency present (both r5b.3 candidates, longer first) then the r5b.3 "may contain" reduction.
             string? int3 = f.IntCurrencySymbol is { Length: >= 3 } ics ? ics[..3] : null;
             var candidates = new List<string>();
             if (f.CurrencySymbol.Length > 0) candidates.Add(f.CurrencySymbol);
@@ -100,7 +100,7 @@ internal static class NumvalCLocaleScan
         if (negDistinct) Add(f.Negative, negative: true, f.Negative.SignPosn == 0 ? "" : f.NegativeSign);
         if (f.PositiveSign.Length > 0 && f.Positive.SignPosn != 0)
             Add(f.Positive, negative: false, f.PositiveSign);
-        // The unsigned reduction (r5b.4 "may contain" — enumerated once, nonnegative per §2023:15.68.4 RV3):
+        // The unsigned reduction (r5b.4 "may contain", enumerated once, nonnegative per §2023:15.68.4 RV3):
         // the nonnegative layout with no sign token.
         LocTok[] unsignedOrder = f.Positive.CsPrecedes
             ? [LocTok.Cs, LocTok.Num]
@@ -110,10 +110,10 @@ internal static class NumvalCLocaleScan
             templates.Add(new(unsignedOrder, false, "", i3[..3]));
         templates.Add(new([LocTok.Num], false, "", null));
 
-        // DETERMINATION L12: the snapshot's strings are folded (MonetaryFacts), so argument-1 is folded by the SAME
-        // per-character equivalence before it is scanned — "a format consistent with the specifications of locale
+        // Determination L12: the snapshot's strings are folded (MonetaryFacts), so argument-1 is folded by the same
+        // per-character equivalence before it is scanned, "a format consistent with the specifications of locale
         // category LC_MONETARY" (r5 b) is judged on one side of one equivalence. A removed Cf character shifts what
-        // follows it, so every position the scan finds is mapped back to its ordinal in the ORIGINAL argument.
+        // follows it, so every position the scan finds is mapped back to its ordinal in the original argument.
         string scan = LocaleFacts.NormalizeLocaleText(text, out int[]? origins);
         int n = scan.Length;
         int bestConsumed = -1;
@@ -129,12 +129,12 @@ internal static class NumvalCLocaleScan
         }
         long structuralPos = Ordinal(bestConsumed);                                     // r1 b / r1 c
         if (bestCapHit && bestCapPos <= structuralPos)
-            return new(bestCapPos, true, false, 0, 0);                // r1 b.2/3/4 — the (cap+1)-th digit,
+            return new(bestCapPos, true, false, 0, 0);                // r1 b.2/3/4: the (cap+1)-th digit,
                                                                       //  "if no prior error is found"
         return new(structuralPos, false, false, 0, 0);
 
-        // The 1-based position in the ORIGINAL argument of the folded text's character k, or LENGTH + 1 when the
-        // scan ran off the end (r1 c — a trailing removed Cf character is admissible, so it does not move that).
+        // The 1-based position in the original argument of the folded text's character k, or LENGTH + 1 when the
+        // scan ran off the end (r1 c, a trailing removed Cf character is admissible, so it does not move that).
         long Ordinal(int k) => k >= n ? text.Length + 1 : (origins is null ? k : origins[k]) + 1;
     }
 
@@ -172,13 +172,13 @@ internal static class NumvalCLocaleScan
                     break;
                 case LocTok.Num:
                 {
-                    // NUM ::= digits [sep digits]… [dec [digits]] | dec digits — a separator is digit-flanked, left
+                    // Num ::= digits [sep digits]… [dec [digits]] | dec digits, a separator is digit-flanked, left
                     // of the decimal (§2023:15.68.4 RV2), AND stands where mon_grouping puts one (r5b.6 "in accordance
                     // with locale fields mon_thousands_sep and mon_grouping"): the integer runs
-                    // are checked as a PREFIX at every character, so the first character no grouped completion
-                    // admits is the §2023:15.94.4 RV1b) position, and as a WHOLE where the integer part ends (a valid
-                    // but incomplete grouping ends at the next character, or at LENGTH + 1 — r1 c).
-                    // ⛔ no commaMode, no CR/DB (§2023:15.68.3 AR4 is not inherited).
+                    // are checked as a prefix at every character, so the first character no grouped completion
+                    // admits is the §2023:15.94.4 RV1b) position, and as a whole where the integer part ends (a valid
+                    // but incomplete grouping ends at the next character, or at LENGTH + 1, r1 c).
+                    // no commaMode, no CR/DB (§2023:15.68.3 AR4 is not inherited).
                     int start = i;
                     bool sawDec = false;
                     List<int>? groups = null;                              // integer runs, once a separator appears
@@ -238,7 +238,7 @@ internal static class NumvalCLocaleScan
             }
             Sp();
         }
-        if (i != n || !anyDigit) return Fail();                            // r5b.7 — at least one digit
+        if (i != n || !anyDigit) return Fail();                            // r5b.7: at least one digit
         return new(true, n, false, 0, unscaled, frac < 0 ? 0 : frac);
 
         LocAttempt Fail() => new(false, Math.Max(i, reach), false, 0, 0, 0);
@@ -256,7 +256,7 @@ internal static class NumvalCLocaleScan
     /// <summary>How many leading characters of <paramref name="candidate"/> match <paramref name="text"/> at <paramref name="at"/>, per
     /// character: both sides are already L12-folded (the snapshot by <see cref="MonetaryFacts"/>, the argument by
     /// <see cref="NvScanLocale"/>), so the comparison is ordinal unless <paramref name="anycase"/> asks for the
-    /// ANYCASE currency comparison (§2023:15.68.3 r5b.1/3) — the locale's simple LC_CTYPE lowercase correspondence
+    /// ANYCASE currency comparison (§2023:15.68.3 r5b.1/3), the locale's simple LC_CTYPE lowercase correspondence
     /// through <paramref name="fold"/> (L9; length-preserving, so positions stay ordinal).</summary>
     private static int MatchedLength(string text, int at, string candidate, System.Globalization.TextInfo? fold, bool anycase)
     {

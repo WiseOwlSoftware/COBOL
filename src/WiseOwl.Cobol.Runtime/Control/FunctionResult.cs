@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE TEMPORARY A FUNCTION OF ANOTHER COMPILATION PLACES ITS NUMERIC RESULT IN (ISO §2023:8.4.3.2.4 GR1; §2023:14.6.5 "the content of the data item referenced by that
-/// RETURNING phrase"; kb/Work PB9207). The content need not be a number: the function can store any characters into its returning item through a redefinition, and a zero can
+/// The temporary a function of another compilation places its numeric result in (ISO §2023:8.4.3.2.4 GR1; §2023:14.6.5 "the content of the data item referenced by that
+/// RETURNING phrase"). The content need not be a number: the function can store any characters into its returning item through a redefinition, and a zero can
 /// carry a minus sign. The activating element cannot know that, for the external repository and a function prototype hold the item's description only. So the temporary holds what the function
 /// delivered: the value of an item the function holds as a value, and the storage image of one it holds as characters. A reader of the value tests which it is; a reader of the content
 /// has the image made when it asks.

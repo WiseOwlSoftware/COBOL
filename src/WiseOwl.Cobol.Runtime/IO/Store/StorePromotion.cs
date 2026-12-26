@@ -2,9 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE CROSS-RUN-UNIT PROTOCOL OF ONE STORE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6 R5, 2.2.1.7,
-/// 2.2.1.10): a statement's COHERENT ENTRY with R5's restart rule, the PROMOTION into the alternate committed
-/// slot with its RETIREMENT, the CHECKPOINT and the CLOSE that promote, and the COMMIT with its reversal and the ROLLBACK of
+/// <summary>The cross-run-unit protocol of one store:
+/// a statement's coherent entry with R5's restart rule, the promotion into the alternate committed
+/// slot with its retirement, the checkpoint and the CLOSE that promote, and the COMMIT with its reversal and the ROLLBACK of
 /// an UNACKNOWLEDGED file. It is the one part of the store that knows the transaction trees (<see cref="TransactionRetirement"/>,
 /// <see cref="IRestoringTrees"/>). <see cref="PagedFile"/> owns one and enters through it; the changing statement's own
 /// reservation, bookkeeping and completion stay the store's (<see cref="PagedFile.Begin"/>).</summary>
@@ -30,16 +30,16 @@ internal sealed class StorePromotion(PagedFile file)
 
     // ── The statement's entry ───────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A statement's COHERENT ENTRY (2.2.1.7), the whole of a READ's: page 2 is read — ONE page — and compared
+    /// <summary>A statement's coherent entry (2.2.1.7), the whole of a READ's: page 2 is read (one page) and compared
     /// with what the store last saw there. A changed <c>generation</c> is another run unit's completed statement,
-    /// retirement or fence: the store ADOPTS page 2 (its roots, its ledger) and drops its page cache. A writer also takes
+    /// retirement or fence: the store adopts page 2 (its roots, its ledger) and drops its page cache. A writer also takes
     /// page 2's mints (a <c>stamp mint</c> above the generation is a dead or refused attempt: the next claim goes above
     /// it, nothing is dropped) and resolves a PROMOTING flag first (R5's restart rule). A NO OTHER store has nobody to
     /// adopt from and reads page 2 only to resolve its own refused promotion.
-    /// <para>⛔ ONLY AN EXCLUSIVE ENTRY WRITES. <paramref name="exclusive"/> is whether the caller's hold on the store mutex
-    /// excludes every other run unit (or none can exist). A writable store entered by its run unit's INPUT connector — the
-    /// store a writable sibling opened, entered under that reader's SHARED hold, because a read-only handle cannot take an
-    /// exclusive lock (2.2.1.7) — adopts page 2 as a writer does (the ledger and the mints are reads) but leaves a
+    /// <para>Only an exclusive entry writes. <paramref name="exclusive"/> is whether the caller's hold on the store mutex
+    /// excludes every other run unit (or none can exist). A writable store entered by its run unit's INPUT connector, the
+    /// store a writable sibling opened, entered under that reader's shared hold, because a read-only handle cannot take an
+    /// exclusive lock (2.2.1.7), adopts page 2 as a writer does (the ledger and the mints are reads) but leaves a
     /// PROMOTING flag to the next exclusive entry or the CLOSE (<see cref="_promotionPending"/>): two run units' readers
     /// each resolving it under shared holds would claim from the same mints and write the same slot and page 2
     /// interleaved, breaking R1. The tree page 2 names is a completed statement's either way, so the reader reads it.</para></summary>
@@ -49,8 +49,8 @@ internal sealed class StorePromotion(PagedFile file)
         var page = new byte[PageHeader.PageSize];
         if (!Pages.TryReadRaw(MetaPage.WorkSlot, page)) return StoreStatus.PermanentError;
         var work = MetaPage.Decode(page, MetaPage.WorkSlot);
-        // A torn page 2 under a live store: a READER's entry — a read-only store's, or the shared entry of an INPUT
-        // connector into the writable store its sibling opened — keeps the tree it holds (nothing it can follow moved; the
+        // A torn page 2 under a live store: a reader's entry (a read-only store's, or the shared entry of an INPUT
+        // connector into the writable store its sibling opened) keeps the tree it holds (nothing it can follow moved; the
         // statement writes nothing), so its READ answers as any other run unit's reader would; an exclusive entry of a
         // writable store cannot know what another run unit completed before it writes, so it answers '30' (§2023:9.1.13.6
         // item 1; 2.2.1.7).
@@ -79,11 +79,11 @@ internal sealed class StorePromotion(PagedFile file)
         return ResolvePromotion(work);
     }
 
-    /// <summary>R5's RESTART RULE, for a PROMOTING flag left by a dead or a refused promoter: both slots are read. A slot
-    /// naming page 2's generation means the promotion LANDED — its syncs run again and its retirement runs, claiming above
+    /// <summary>R5's restart rule, for a PROMOTING flag left by a dead or a refused promoter: both slots are read. A slot
+    /// naming page 2's generation means the promotion landed, its syncs run again and its retirement runs, claiming above
     /// the dead one's claim (or, were that claim to pass the ceiling, the promotion runs again); no slot names it and
-    /// <c>committing</c> is 0 — the promotion runs again from its claim; no slot names it and <c>committing</c> is a
-    /// transaction — a COMMIT that did not land, UNWOUND: page 2 rewritten with the flag clear and <c>committing</c> 0,
+    /// <c>committing</c> is 0, the promotion runs again from its claim; no slot names it and <c>committing</c> is a
+    /// transaction, a COMMIT that did not land, UNWOUND: page 2 rewritten with the flag clear and <c>committing</c> 0,
     /// nothing else written (the transaction stands as an ordinary active one).</summary>
     private StoreStatus ResolvePromotion(MetaPage work)
     {
@@ -109,7 +109,7 @@ internal sealed class StorePromotion(PagedFile file)
 
     // ── Promotion ───────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A CHECKPOINT promotion (2.2.1.6 R5), after the statement's entry.</summary>
+    /// <summary>A checkpoint promotion (2.2.1.6 R5), after the statement's entry.</summary>
     public StoreStatus Promote()
     {
         if (!file.Writable) throw new InvalidOperationException("an INPUT store promotes nothing");
@@ -118,9 +118,9 @@ internal sealed class StorePromotion(PagedFile file)
     }
 
     /// <summary>CLOSE: through a writable handle a promotion, then one more sync, so a closed file's OPEN verifies the
-    /// retirement's few pages and nothing else (R5); through an INPUT handle nothing. A store that completed no statement
+    /// retirement's few pages and nothing else; through an INPUT handle nothing. A store that completed no statement
     /// since its last promotion (its OPEN's fence, or an earlier CLOSE of the run unit's) owes none: page 2 is already
-    /// the retirement of that promotion, and the sync alone makes it durable — so a connector that changed nothing never
+    /// the retirement of that promotion, and the sync alone makes it durable, so a connector that changed nothing never
     /// fails its CLOSE over a page 2 another run unit left torn (§2023:9.1.13.1's permanent error of the
     /// statement that met it is that statement's, DOC-A.1-105).</summary>
     public StoreStatus Close()
@@ -130,20 +130,20 @@ internal sealed class StorePromotion(PagedFile file)
         return Pages.TrySync() ? StoreStatus.Ok : StoreStatus.PermanentError;
     }
 
-    /// <summary>R5's PROMOTION of <paramref name="state"/> at the claimed generation <paramref name="p"/>: the CLAIM (page
+    /// <summary>R5's promotion of <paramref name="state"/> at the claimed generation <paramref name="p"/>: the claim (page
     /// 2 := the state at generation P with PROMOTING set, <c>committing</c> and <c>stamp mint</c> = the retirement's
     /// claim P + 1) → sync → both committed slots read and the state written, with <c>committed generation</c> = P, into
-    /// the slot that does NOT hold the committed meta (decided from the slots as they are now, never from memory) → sync
-    /// → the RETIREMENT. For the fence, <paramref name="state"/> is the adopted meta and P = F.</summary>
+    /// the slot that does not hold the committed meta (decided from the slots as they are now, never from memory) → sync
+    /// → the retirement. For the fence, <paramref name="state"/> is the adopted meta and P = F.</summary>
     public StoreStatus PromoteAt(MetaPage state, ulong committing, ulong p, RejectedDescendant? rejected) =>
         PromoteAt(state, committing, p, rejected, reverse: null, out _);
 
     /// <summary><see cref="PromoteAt(MetaPage, ulong, ulong, RejectedDescendant?)"/>, telling a COMMIT's promotion
-    /// (<paramref name="committing"/> not 0) which of 2.2.1.10's three regions it ended in. ⛔ THE COMMIT IS DECIDED BY
-    /// THE SLOT WRITE AND ANSWERED ONLY BY THE SYNC AFTER IT: refused before the slot write, the
+    /// (<paramref name="committing"/> not 0) which of 2.2.1.10's three regions it ended in. The COMMIT is decided by
+    /// the slot WRITE and answered only by the sync after it: refused before the slot write, the
     /// transaction is intact (<see cref="CommitOutcome.Refused"/>); sync 2 landed, committed whatever becomes of the
-    /// retirement (<see cref="CommitOutcome.Committed"/>); sync 2 REFUSED — the operating environment holds the slot, the
-    /// medium may or may not — and the COMMIT REVERSES before it gives the mutex back: its retirement run as the
+    /// retirement (<see cref="CommitOutcome.Committed"/>); sync 2 refused (the operating environment holds the slot, the
+    /// medium may or may not) and the COMMIT REVERSES before it gives the mutex back: its retirement run as the
     /// rollback of the transaction through <paramref name="reverse"/> (page 2 a DESCENDANT of the COMMIT's slot holding the
     /// records as at the previous COMMIT, the entry and its holdings gone), then an ordinary promotion of that page 2
     /// (<see cref="CommitOutcome.Reversed"/>, or <see cref="CommitOutcome.Unacknowledged"/> when the reversal is refused
@@ -181,11 +181,11 @@ internal sealed class StorePromotion(PagedFile file)
 
     // ── COMMIT and the UNACKNOWLEDGED file (2.2.1.10) ──────────────────────────────────────────────────────────────
 
-    /// <summary>⛔ COMMIT transaction <paramref name="id"/> on this file (§2023:14.9.7.4 GR3: <i>"The execution of the COMMIT
+    /// <summary>COMMIT transaction <paramref name="id"/> on this file (§2023:14.9.7.4 GR3: <i>"The execution of the COMMIT
     /// statement permanently applies any changes made to the files specified in all the active APPLY COMMIT clauses and
-    /// releases all record locks associated with those files."</i>; DESIGN-runtime-library.md 2.2.1.10): after the
-    /// statement's entry, a PROMOTION (R5) whose claim carries <c>committing</c> = the id into the committed slot — the one
-    /// durable write that decides it — and whose RETIREMENT removes the transaction's entry and every holding one walk of
+    /// releases all record locks associated with those files."</i>): after the
+    /// statement's entry, a promotion whose claim carries <c>committing</c> = the id into the committed slot (the one
+    /// durable write that decides it) and whose retirement removes the transaction's entry and every holding one walk of
     /// its UNDO tree lists, and releases the UNDO pages (<see cref="Retire"/>). The answer is the region the promotion ended
     /// in (<see cref="PromoteAt(MetaPage, ulong, ulong, RejectedDescendant?, RestoringTreesFactory?, out CommitOutcome)"/>);
     /// <paramref name="reverse"/> is how a refused sync 2 reverses.</summary>
@@ -197,11 +197,11 @@ internal sealed class StorePromotion(PagedFile file)
         return outcome;
     }
 
-    /// <summary>⛔ THE ROLLBACK OF A FILE MARKED UNACKNOWLEDGED (2.2.1.10 region 3; the UNACKNOWLEDGED row of 2.2.1.15): the
-    /// COMMIT's slot may be the committed meta the operating environment holds, which the fence would FINISH, so this
-    /// ROLLBACK reads page 2 under the mutex instead of entering (an entry would complete the landed COMMIT) — the
+    /// <summary>The ROLLBACK of a file marked UNACKNOWLEDGED (2.2.1.10 region 3; the UNACKNOWLEDGED row of 2.2.1.15): the
+    /// COMMIT's slot may be the committed meta the operating environment holds, which the fence would finish, so this
+    /// ROLLBACK reads page 2 under the mutex instead of entering (an entry would complete the landed COMMIT), the
     /// reversal again if page 2 still carries transaction <paramref name="id"/> under the PROMOTING flag, then a promotion
-    /// of page 2 as it stands (harmless when repeated) — and answers by that promotion's sync: <see cref="StoreStatus.Ok"/>
+    /// of page 2 as it stands (harmless when repeated), and answers by that promotion's sync: <see cref="StoreStatus.Ok"/>
     /// settles the medium on the rollback (the caller clears the mark). Page 2 without the flag, with the entry gone and no
     /// reversal of this run unit's behind it, is another connector's completion of the landed COMMIT, and the answer is
     /// '30': the medium decides its durability.</summary>
@@ -225,20 +225,20 @@ internal sealed class StorePromotion(PagedFile file)
         return PromoteAt(file.Meta with { Promoting = false }, 0, Mints.Claim(), null);
     }
 
-    /// <summary>The RETIREMENT statement (2.2.1.6 R5): an ordinary statement at
+    /// <summary>The retirement statement (2.2.1.6 R5): an ordinary statement at
     /// <paramref name="claim"/> on the base <paramref name="promoted"/>'s generation. The promoted ledger's
     /// <c>released</c> and <c>freed</c> pages are inserted into the FREE tree (path-copied: the FREE-tree pages it
     /// replaces are committed pages, so they are <c>freed</c> in the new ledger), its <c>fresh</c> entries are dropped
-    /// (committed pages now), and the promoted ledger's own pages — referenced by the committed slot until the next
-    /// promotion — are <c>freed</c> in the new ledger (R4); at a fence after a rejection, the rejected history's
+    /// (committed pages now), and the promoted ledger's own pages (referenced by the committed slot until the next
+    /// promotion) are <c>freed</c> in the new ledger; at a fence after a rejection, the rejected history's
     /// never-committed pages join the FREE tree too (a page the committed FREE tree already holds is held once). A page
     /// past the promoted state's page count never enters the FREE tree: it is reached by nothing and the next growth
     /// reuses it.
-    /// <para>⛔ A COMMIT'S RETIREMENT RETIRES ITS TRANSACTION (2.2.1.10): when <paramref name="promoted"/>
+    /// <para>A COMMIT's retirement retires its transaction (2.2.1.10): when <paramref name="promoted"/>
     /// carries <c>committing</c> = t, the same statement walks t's UNDO tree once and removes t's entry and every holding
-    /// the walk lists, R and V alike, and releases the UNDO pages (<see cref="TransactionRetirement"/>) — the restart
-    /// rule's completion of a landed COMMIT and R6's fence over a PROMOTION SOURCE included, since both retire through
-    /// here. With <paramref name="reverse"/> it is the COMMIT's REVERSAL instead (region 3): the walk re-applies every
+    /// the walk lists, R and V alike, and releases the UNDO pages (<see cref="TransactionRetirement"/>), the restart
+    /// rule's completion of a landed COMMIT and R6's fence over a promotion source included, since both retire through
+    /// here. With <paramref name="reverse"/> it is the COMMIT's reversal instead (region 3): the walk re-applies every
     /// before-image of t through the organization's trees, so page 2 holds the records as at the previous COMMIT.</para></summary>
     private StoreStatus Retire(MetaPage promoted, ulong claim, RejectedDescendant? rejected, RestoringTreesFactory? reverse = null)
     {
@@ -274,7 +274,7 @@ internal sealed class StorePromotion(PagedFile file)
         var free = new PagedTree(file, KeyOrders.Ordinal, promoted.FreeRoot);
         foreach (uint p in moved)
             if (free.Put(KeyOrders.PageKey(p), []) != StoreStatus.Ok) return StoreStatus.PermanentError;
-        // A promotion has no '24', and its claim is already taken: it is refused ('30') only if it WRITES a page past the
+        // A promotion has no '24', and its claim is already taken: it is refused ('30') only if it writes a page past the
         // format's last, never for the bound its reservation is sized to.
         if (PagedFile.Reserve(StatementBound.Of([.. transactionTrees]), ledger, free, promoted.PageCount, BoundaryAt.Take,
                 out var reservation) != StoreStatus.Ok)

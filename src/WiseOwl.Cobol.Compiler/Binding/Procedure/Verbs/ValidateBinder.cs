@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE VALIDATE STATEMENT (§2023:14.9.50; ISO/IEC 1989:2002 §14.8.46; docs/rearchitecture/DESIGN-validate-facility.md). Each identifier-1 is resolved,
+/// The VALIDATE STATEMENT (§2023:14.9.50; ISO/IEC 1989:2002 §14.8.46). Each identifier-1 is resolved,
 /// screened against the statement's syntax rules (§2023:14.9.50.3 SR1, SR2, SR4, SR5; SR3 in <see cref="BindStatuses"/>; SR6 is the
 /// exception-checking PERFORM's, <c>EcBinder.ExceptionPerform</c>) and expanded at bind time into a <see cref="BoundValidate"/> over "the elements of the
 /// operand" (GR2), as INITIALIZE expands into its stores. A statement naming several identifiers is one node per identifier-1 in a
@@ -354,8 +354,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         public readonly Dictionary<DataItem, ValidateStatusTarget> Targets = new(ReferenceEqualityComparer.Instance);
     }
 
-    /// <summary>The occurrence numbers identifier-1's own reference already pins (<see cref="PlaceCursor.OccurrencePositions"/>) — the subscripts a
-    /// REDEFINES view below it is addressed by (<c>PlaceBuilder.PlaceForItem</c>) — or null when the place has no structural path to read them from
+    /// <summary>The occurrence numbers identifier-1's own reference already pins (<see cref="PlaceCursor.OccurrencePositions"/>), the subscripts a
+    /// REDEFINES view below it is addressed by (<c>PlaceBuilder.PlaceForItem</c>), or null when the place has no structural path to read them from
     /// (a view's window) and sits in a table, where no count of them is known.</summary>
     private static IReadOnlyList<Position>? OccurrenceKey(Place place) =>
         PlaceCursor.OccurrencePositions(place) ?? (place.DenotedItem is { SubscriptArity: 0 } ? [] : null);
@@ -490,8 +490,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
             bool expanded = Expand(element, body, operand, inner, below);
             var establishes = _establishes.Pop();
             if (!expanded) return false;
-            // ⛔ A loop whose elements take part in no stage still EVALUATES its counters' expressions: data-name-1 is established "for each repetition of the
-            // associated data item during each stage" (§2023:13.18.64.4 GR3) — the table's occurrences are processed even when every content suits them —
+            // A loop whose elements take part in no stage still evaluates its counters' expressions: data-name-1 is established "for each repetition of the
+            // associated data item during each stage" (§2023:13.18.64.4 GR3) (the table's occurrences are processed even when every content suits them)
             // so a written FROM or BY can activate a function (§2023:8.4.3.2.4 GR1) or produce a noninteger value, EC-VALIDATE-VARYING (GR6). The emitter
             // decides whether that evaluation is observable (its checking enabled, a function activated); the loop is kept for it to decide.
             if (body.Count > 0 || hold.Count > 0 || establishes.Count > 0 || counters.Any(c => c.From is not null || c.By is not null))
@@ -1082,7 +1082,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         ctx.Edition.Error(DiagnosticArms.ValidateOperandUnbuilt.WiseOwlCobolDoesNotYetValidate, written, why);
 
     /// <summary>One identifier-1 of VALIDATE against §2023:14.9.50.3. The reference-modifier (SR1) is read off the written
-    /// reference, before resolution, so a numeric item's reference modification — a shape the resolver defers — is
+    /// reference, before resolution, so a numeric item's reference modification (a shape the resolver defers) is
     /// refused too; the rest ask the resolved place. An unresolvable reference was reported by the resolver. The resolved place,
     /// or null when the operand is refused.</summary>
     private Place? ScreenValidateOperand(Core.DataReferenceContext dref)
@@ -1096,7 +1096,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         }
 
         // An unresolvable reference was reported by the resolver (an undefined name, a subscript on a non-table item). A shape the
-        // resolver DEFERS is reported here, never dropped: the statement is a series of implicit VALIDATEs (GR3)
+        // resolver defers is reported here, never dropped: the statement is a series of implicit VALIDATEs (GR3)
         // and a member left out of it would validate the others and skip this one, so it fails the compile like every other
         // part of an operand this stage cannot validate. A special register is no "data item described in the file, linkage,
         // local-storage, or working-storage section" (SR1), so that deferral is SR1's refusal; a reference-modified operand

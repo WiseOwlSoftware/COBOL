@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.16.3 SR24 condition-name ASSOCIATION screen — the entry a level-88 entry may be associated with, and whether it follows one at all, for both formats of the entry (3, condition-name, and 4, validation). Placed HERE for the same reason as the two passes above: exclusion c) asks whether a group contains "items with a usage other than display", which §2023:13.18.60.4 GR1 inheritance can supply, so UsageInheritancePass must have run; nothing later is needed, because every other exclusion reads declared shape the entry walk already settled. It cannot live inside BindCondition at all — four exclusions ask about SUBORDINATE entries, which a condition-name on a group is written BEFORE.
+/// The §2023:13.16.3 SR24 condition-name association screen: the entry a level-88 entry may be associated with, and whether it follows one at all, for both formats of the entry (3, condition-name, and 4, validation). Placed here for the same reason as the two passes above: exclusion c) asks whether a group contains "items with a usage other than display", which §2023:13.18.60.4 GR1 inheritance can supply, so UsageInheritancePass must have run; nothing later is needed, because every other exclusion reads declared shape the entry walk already settled. It cannot live inside BindCondition at all: four exclusions ask about subordinate entries, which a condition-name on a group is written BEFORE.
 /// </para>
 /// </remarks>
 internal sealed class CheckConditionNameAssociationsPass : IBindPass
@@ -52,7 +52,7 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
         foreach (var item in binder.Forests.CompositionForest()) ScreenValueSubject(binder, item);
     }
 
-    /// <summary>§2023:13.18.63.3 SR1, an ALL FORMATS rule, of the level-88 entries of the group <paramref name="group"/>: "The subject of the
+    /// <summary>§2023:13.18.63.3 SR1, an all formats rule, of the level-88 entries of the group <paramref name="group"/>: "The subject of the
     /// entry shall not be a strongly-typed group item or a variable-length group." It is asked of an entry that a TYPE or SAME AS clause brings
     /// into a strongly typed or variable-length group, whose own description SR24 found legal. An entry written under either shape was refused
     /// above, by the letter that names it, and a description copied from a group already in that shape was refused there.</summary>
@@ -83,7 +83,7 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
         }
     }
 
-    /// <summary>ISO §2023:13.16.3 SR24 read as an EXCLUSION test, in the <c>RefModBinder.RefModExclusion</c>
+    /// <summary>ISO §2023:13.16.3 SR24 read as an exclusion test, in the <c>RefModBinder.RefModExclusion</c>
     /// shape: the lettered exclusion that bars <paramref name="candidate"/> from being a conditional variable,
     /// or null when it may be one. The FIRST matching row wins, and the rows are in the standard's own order, so
     /// the letter in the diagnostic is the one the programmer looks up.</summary>
@@ -96,9 +96,9 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
 
     /// <summary>One lettered exclusion of ISO §2023:13.16.3 SR24. <paramref name="Text"/> is the standard's own
     /// sentence; <paramref name="Article"/> is the same shape phrased for a message ("a level 66 entry");
-    /// <paramref name="Also"/> carries a second rule stating the SAME prohibition, empty for most rows.</summary>
+    /// <paramref name="Also"/> carries a second rule stating the same prohibition, empty for most rows.</summary>
     /// <param name="Letter1985">The letter of the same exclusion in §1985:VI.5.3.4 GR2 (a to d), or null where 1985 has no such
-    /// exclusion (ANY LENGTH, STRONG types, variable-length groups are later facilities; kb/Work PB4950).</param>
+    /// exclusion (ANY LENGTH, STRONG types, variable-length groups are later facilities).</param>
     /// <param name="Text1985">The 1985 rule's own sentence for <paramref name="Letter1985"/>.</param>
     /// <param name="Also1985">What the 1985 text adds in <paramref name="Also"/>'s place (§1985:VI.5.14.3 SR7 states the index
     /// prohibition again).</param>
@@ -122,40 +122,40 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
         }
     }
 
-    /// <summary>⛔ THE EIGHT EXCLUSIONS OF ISO §2023:13.16.3 SR24, as a table — the ONE place the rule is written
+    /// <summary>The eight exclusions of ISO §2023:13.16.3 SR24, as a table: the one place the rule is written
     /// down. Each predicate is a static lambda held in this static array, so the walk allocates nothing.</summary>
     internal static readonly IReadOnlyList<Sr24Exclusion> Sr24Exclusions =
     [
         // a) Another level 88 entry.
-        // ⛔ HELD BY CONSTRUCTION, and the row is here because the rule is. `BindEntries` leaves its
+        // Held by construction, and the row is here because the rule is. `BindEntries` leaves its
         // `lastDescribed` cursor alone on a level-88 entry, so a run of consecutive 88s all associate with the
-        // one entry they follow — which is the rule's INTENT (SR24's second sentence speaks of "the
+        // one entry they follow, which is the rule's INTENT (SR24's second sentence speaks of "the
         // condition-name entries", plural, "for a particular conditional variable"). No DataItem in the forest
         // carries Level 88, so this predicate is unreachable from BindEntries today; the drift test constructs
         // the shape directly and asserts it names a), because a row nothing can contradict is a row nobody has
-        // verified (and because a future model that DID give an 88 a DataItem must not silently start accepting
+        // verified (and because a future model that did give an 88 a DataItem must not silently start accepting
         // `88 A VALUE 1. 88 B VALUE 2.` as an association of B with A).
         new('a', "Another level 88 entry.", "another level-88 entry", static d => d.Level == 88,
             Letter1985: 'a', Text1985: "Another condition-name."),
 
         // b) A level 66 entry.
         // The measured wrong answer: a 66 RENAMES alias is attached to its owning record's Renames66 list and
-        // never pushed on the level stack, so the old `stack.Peek()` reader walked BACK PAST it.
+        // never pushed on the level stack, so the old `stack.Peek()` reader walked back past it.
         new('b', "A level 66 entry.", "a level-66 RENAMES entry", static d => d.Level == 66,
             Letter1985: 'b', Text1985: "A level 66 item."),
 
         // c) An alphanumeric group containing items with a usage other than display.
-        // ⛔ INHERITED CITATION, RE-DERIVED. This cited §2023:8.5.1.3, which is the LEVELS clause and
-        // says nothing about group categories. "Alphanumeric group item" is defined in §2023:3.11 — "group item
+        // Inherited citation, re-derived. This cited §2023:8.5.1.3, which is the levels clause and
+        // says nothing about group categories. "Alphanumeric group item" is defined in §2023:3.11 ("group item
         // except for a bit group item, a national group item, a strongly-typed group item, or a variable-length
-        // group item" — and made one by §2023:13.18.29.4 GR3. ⚠ THE PREDICATE BELOW IS THE TWO-EXCLUSION READING the
+        // group item") and made one by §2023:13.18.29.4 GR3. The predicate below is the TWO-EXCLUSION reading the
         // wrong citation carried: it asked `IsGroup && GroupUsage is None`, which excludes the bit
-        // and national groups and not the STRONGLY-TYPED or VARIABLE-LENGTH ones, so a variable-length group was
-        // refused under THIS letter and quoted a sentence it does not violate (h) is the letter it violates, and
+        // and national groups and not the strongly-typed or VARIABLE-LENGTH ones, so a variable-length group was
+        // refused under this letter and quoted a sentence it does not violate (h) is the letter it violates, and
         // the first-match walk never reached it). The subject is now asked of ItemCategory.IsAlphanumericGroup,
-        // the ONE spelling of §2023:3.11's four-exclusion definition (§2023:13.18.29.4 GR3), so c) and h) are disjoint
+        // the one spelling of §2023:3.11's four-exclusion definition (§2023:13.18.29.4 GR3), so c) and h) are disjoint
         // for a variable-length group and the letter the programmer looks up is the one that applies. The
-        // membership test reaches EVERY depth: the rule says "containing", not "immediately containing", and a
+        // membership test reaches every depth: the rule says "containing", not "immediately containing", and a
         // COMP item two levels down denies the group a character image exactly as one level down does.
         new('c', "An alphanumeric group containing items with a usage other than display.",
             "an alphanumeric group containing an item whose usage is not DISPLAY",
@@ -165,16 +165,16 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
             Text1985: "A group containing items with descriptions including JUSTIFIED, SYNCHRONIZED, or USAGE (other than USAGE IS DISPLAY)."),
 
         // d) A group containing items described with a JUSTIFIED or SYNCHRONIZED clause.
-        // ANY group, not only an alphanumeric one — the letter says "A group" where c) says "An alphanumeric
+        // ANY group, not only an alphanumeric one: the letter says "A group" where c) says "An alphanumeric
         // group", and the difference is the drafting.
-        // ⛔ THE SUBJECT'S OWN SYNCHRONIZED CLAUSE COUNTS, AND IT IS READ ON ITS MEMBERS. §2023:13.18.55.3 SR1 permits
+        // The subject's own SYNCHRONIZED clause counts, and it is READ on its members. §2023:13.18.55.3 SR1 permits
         // SYNCHRONIZED on a group ("The SYNCHRONIZED clause may be specified for group and elementary items") and
         // §2023:13.18.55.4 GR1 makes that a description of its members: "When this clause is specified for a group item,
         // it is treated as though it had instead been separately specified for each of the subordinate elementary
         // items for which this clause is permitted." DataBinder.InheritSynchronized writes exactly that onto each
         // such member, so `01 G SYNCHRONIZED.` is caught through its members, and a group whose
         // clause reaches no member (every one is below a group-level VALUE, §2023:13.18.63.3 SR14) contains none.
-        // JUSTIFIED has no such arm — §2023:13.18.31.3 SR1 confines it to the elementary item level.
+        // JUSTIFIED has no such arm: §2023:13.18.31.3 SR1 confines it to the elementary item level.
         new('d', "A group containing items described with a JUSTIFIED or SYNCHRONIZED clause.",
             "a group containing an item described with a JUSTIFIED or SYNCHRONIZED clause",
             static d => d.IsGroup && AnySubordinate(d, static x => x.Justified || x.Synchronized is not null),
@@ -204,12 +204,12 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
 
         // g) A type declaration described with the STRONG phrase, or a group item subordinate to such a type
         // declaration.
-        // ⛔ THE DECLARATION SIDE, not the post-expansion StrongTypeModel.StrongRoot — the rule's subject is
+        // The declaration side, not the post-expansion StrongTypeModel.StrongRoot: the rule's subject is
         // "a type declaration", i.e. the TYPEDEF STRONG template entry the programmer wrote, and a TYPE
         // REFERENCE to it is governed by a different rule (§2023:13.18.57.3 SR2 bars an 88 immediately after any
         // TYPE-clause entry, COBOL1537). The parent walk is DataItem.IsUnderStrongTypeDeclaration, shared with
         // §2023:13.18.60.3 SR14, whose second arm is the same words. The second arm here is confined to GROUP items
-        // because the letter says "a group item subordinate to such a type declaration": an ELEMENTARY member
+        // because the letter says "a group item subordinate to such a type declaration": an elementary member
         // of a strong template may carry a condition-name.
         new('g', "A type declaration described with the STRONG phrase, or a group item subordinate to such a "
                 + "type declaration.",
@@ -218,10 +218,10 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
 
         // h) A variable-length group.
         // §2023:8.5.1.12.1: "A variable-length group is a group item whose data description has at least one
-        // dynamic-length elementary item or dynamic-capacity table as a subordinate item." ⛔ NOT an
-        // occurs-depending-on group — the standard names the two shapes SEPARATELY wherever it means both
+        // dynamic-length elementary item or dynamic-capacity table as a subordinate item." not an
+        // occurs-depending-on group, the standard names the two shapes separately wherever it means both
         // (§2023:13.18.12.3 SR2: "Identifier-1 shall reference an alphanumeric data item that shall not be an
-        // occurs-depending-on group item, a variable-length group, or a dynamic-length elementary item" —
+        // occurs-depending-on group item, a variable-length group, or a dynamic-length elementary item",
         // three things, listed side by side), and reading ODO into this letter would reject legal COBOL-85.
         // VariableLengthCompatibility.IsVariableLength IS §2023:8.5.1.12.1's definition, and the very test
         // ItemCategory.GroupKindsOf subtracts from the alphanumeric group, so c) and h) are disjoint for it;
@@ -238,10 +238,10 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
         || (d.Children.Count == 0 && (d.Pic?.Usage ?? d.OwnUsage) is { } u && u is not Usage.Display);
 
     /// <summary>Does any item subordinate to <paramref name="group"/>, at any depth, satisfy
-    /// <paramref name="predicate"/>? Recursion depth is the record's LEVEL depth, which ISO §2023:13.18.33.3 caps at
-    /// 49 — <c>LevelNumberPass</c> owns that rule and has already enforced it by the time this pass runs, so the
+    /// <paramref name="predicate"/>? Recursion depth is the record's level depth, which ISO §2023:13.18.33.3 caps at
+    /// 49: <c>LevelNumberPass</c> owns that rule and has already enforced it by the time this pass runs, so the
     /// walk cannot run deep and this is a pointer, not a second copy. It allocates nothing (the predicates are
-    /// cached static lambdas) and runs once per WRITTEN level-88 entry, of which a program has a handful.</summary>
+    /// cached static lambdas) and runs once per written level-88 entry, of which a program has a handful.</summary>
     private static bool AnySubordinate(DataItem group, Func<DataItem, bool> predicate)
     {
         foreach (var child in group.Children)

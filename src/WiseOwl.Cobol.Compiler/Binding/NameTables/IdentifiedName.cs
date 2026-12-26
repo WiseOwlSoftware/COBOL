@@ -11,8 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// name has come through a recording point: <see cref="SymbolTable.Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach,
 /// ReportSite)"/>, a typed funnel beside it (<see cref="SymbolTable.IdentifyProcedure"/>, whose answer is the sum
 /// <see cref="ProcedureIdentification"/>), or, for an object-class-name or interface-name, the compilation group tier's
-/// <see cref="ObjectClassNames.Lookup"/>, whose answer is a <see cref="Compiler.Oo.OoNameResult"/>
-/// (docs/rearchitecture/DESIGN-listing.md section 6.7.1).
+/// <see cref="ObjectClassNames.Lookup"/>, whose answer is a <see cref="Compiler.Oo.OoNameResult"/>.
 /// It carries the ENTRY the name's declaration made (<see cref="Id"/>, section 6.7.1 "Step 6b, the entry ids"), so listing step 7b
 /// joins the occurrence it records to its entry by id, never by the answer. An answer with no entry cannot be made: the
 /// constructor refuses one (a declaring path that entered nothing fails loudly at its first reference).</summary>
@@ -39,8 +38,8 @@ internal sealed record IdentifiedName<T> where T : class
 
 /// <summary>The one refusal of an identification whose declaration entered no entry, which every answer's constructor asks
 /// (<see cref="IdentifiedName{T}"/>, <see cref="ProcedureIdentification"/>): a symbol carries its declaration's entry, and a
-/// candidate set carries none of its own and one per candidate (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
-/// the entry ids").</summary>
+/// candidate set carries none of its own and one per candidate.
+/// </summary>
 internal static class IdentifiedEntry
 {
     internal static void Require(NameClass @class, object symbol, SymbolId id)

@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering;
 
-/// <summary>⛔ THE TYPE OF A CLASS'S EMITTED DERIVATION BEING RENDERED: <see cref="Stack"/>'s own type (<see cref="Position"/> 0) or its <see cref="Position"/>-th copy
+/// <summary>The type of a class's emitted derivation being rendered: <see cref="Stack"/>'s own type (<see cref="Position"/> 0) or its <see cref="Position"/>-th copy
 /// (<see cref="ClassUnitEmitter.EmitCopy"/>), one half of it. It decides what a SUPER call in its method bodies reaches (<see cref="OoClassSymbol.SuperCallReaches"/>), which of its
 /// methods override one below (<see cref="Overrides"/>), and which SUPER targets it renders (<see cref="OoClassSymbol.SuperTargets"/>). With <see cref="Publishes"/> it renders every
 /// method's SUPER target, not only those a SUPER of the compilation reaches.</summary>

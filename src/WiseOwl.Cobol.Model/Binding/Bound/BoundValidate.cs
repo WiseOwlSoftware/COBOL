@@ -4,13 +4,13 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The VALIDATE statement's bound node (ISO/IEC 1989:2023 §2023:14.9.50; ISO/IEC 1989:2002 §14.8.46; docs/rearchitecture/DESIGN-validate-facility.md).
-// Expanded at BIND time as INITIALIZE is (BoundInitialize): the binder walks the operand's elements and binds each stage's test as a
+// The VALIDATE statement's bound node (ISO/IEC 1989:2023 §2023:14.9.50; ISO/IEC 1989:2002 §14.8.46).
+// Expanded at bind time as INITIALIZE is (BoundInitialize): the binder walks the operand's elements and binds each stage's test as a
 // BoundCondition, so the emitter renders five passes over one element list and owns no rule of its own.
 
 /// <summary>One <c>VALIDATE identifier-1</c> (§2023:14.9.50.4 GR3: a statement naming several identifiers is the same as one statement per
 /// identifier, in order, so the binder emits one node per identifier-1 in a <c>BoundImplicitSeries</c>). <see cref="Written"/> is identifier-1 as
-/// the statement wrote it — the one operand the statement explicitly references; <see cref="Steps"/> are "the elements of the operand"
+/// the statement wrote it, the one operand the statement explicitly references; <see cref="Steps"/> are "the elements of the operand"
 /// (GR2: the operand and every subordinate item except those of class index, object or pointer), in definition order, each carrying the
 /// tests of the stages that apply to it (GR4), a table's elements inside the loop over its occurrences (GR7 b). <see cref="Defaults"/> are the
 /// default values the later stages read (<see cref="ValidateDefault"/>), each established once, ahead of stage one. <see cref="Activates"/> is true when a
@@ -72,7 +72,7 @@ public sealed record ValidateDefault(Place Held, IReadOnlyList<BoundStatement> R
 /// message.</summary>
 public sealed record ValidateCounter(MethodLocal Counter, string Name, BoundExpr? From, BoundExpr? By);
 
-/// <summary>One step of an expanded VALIDATE operand: an element, or the loop over one table dimension. A <c>[BoundNode]</c> CONTAINER root:
+/// <summary>One step of an expanded VALIDATE operand: an element, or the loop over one table dimension. A <c>[BoundNode]</c> container root:
 /// the generated <c>IValidateStepVisitor&lt;T&gt;</c> is the one dispatch over its leaves, and the generated value walk reads
 /// each element's test through it.</summary>
 [BoundNode]

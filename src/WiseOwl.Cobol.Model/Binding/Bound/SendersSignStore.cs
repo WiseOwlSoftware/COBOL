@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>One numeric store through the rules of the MOVE statement whose receiver can hold a sign apart from its value:
 /// the sending operand as the store takes it (<see cref="MoveStore.Sender"/>) and the elementary receiving item. Collected by
-/// <c>UsageCollectionPass</c> into <c>DataBindState.NumericStores</c> for <c>StorageFormPass</c>'s computed promotion
-/// (DESIGN-data-model §2.1.1). Equal by the IDENTITY of the two (<see cref="Identity"/>): one sender node and
+/// <c>UsageCollectionPass</c> into <c>DataBindState.NumericStores</c> for <c>StorageFormPass</c>'s computed promotion.
+/// Equal by the identity of the two (<see cref="Identity"/>): one sender node and
 /// one item are one store, whatever their structural equality says.</summary>
 public readonly record struct NumericStore(BoundOperand Sender, DataItem Receiver)
 {
@@ -26,7 +26,7 @@ public readonly record struct NumericStore(BoundOperand Sender, DataItem Receive
     }
 }
 
-/// <summary>⛔ THE SIGN OF A NUMERIC STORE, WRITTEN ONCE (DESIGN-data-model §2.1.1). It is the SENDER's at every edition.
+/// <summary>The sign of a numeric store, written once. It is the sender's at every edition.
 /// §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1: "the sign of the sending operand is placed in the receiving item."
 /// §2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a: "the sign of the numeric value shall be represented in the receiving
 /// operand", where the numeric value is the sender's, the one that "Alignment of the numeric value by decimal point, any
@@ -38,7 +38,7 @@ public readonly record struct NumericStore(BoundOperand Sender, DataItem Receive
 /// (<see cref="KeepsSendersSign"/>).</para></summary>
 internal static class SendersSignStore
 {
-    /// <summary>A SIGN HOLDER: an elementary signed numeric item whose sign has a place apart from its digits and so can be
+    /// <summary>A sign holder: an elementary signed numeric item whose sign has a place apart from its digits and so can be
     /// negative over a zero magnitude: the zoned byte form (USAGE DISPLAY or NATIONAL), and PACKED-DECIMAL, whose sign nibble
     /// is C for positive and D for negative (DOC-A.1-215). A BINARY item is two's complement (DOC-A.1-205), which has one zero.
     /// A floating-point item has a negative zero in its native carrier (<see cref="CanSendNegativeZero"/>), so it needs
@@ -61,17 +61,17 @@ internal static class SendersSignStore
         _ => false,
     };
 
-    /// <summary>The emitter's question: does this store write the SENDER's sign into <paramref name="receiver"/>'s image?
+    /// <summary>The emitter's question: does this store write the sender's sign into <paramref name="receiver"/>'s image?
     /// Only an image-carried sign holder holds a negative zero; a native one holds a value, and the computed set
     /// (<see cref="MayHandNegativeZero"/>) leaves native only the receivers no store can hand one.</summary>
     public static bool KeepsSendersSign(BoundOperand sender, DataItem receiver) =>
         IsSignHolder(receiver) && receiver.StoreAsImage && SenderMayBeNegative(sender);
 
-    /// <summary>⛔ THE COMPUTED SET'S MEMBERSHIP TEST: can this store hand <paramref name="receiver"/> a negative zero? The
+    /// <summary>The computed set's membership test: can this store hand <paramref name="receiver"/> a negative zero? The
     /// sender may be negative AND either it can lose every non-zero digit in the store (<see cref="MayTruncateToZero"/>) or it
     /// can itself be a negative zero (<see cref="CanSendNegativeZero"/>: the closure, since a negative zero moved on keeps the
     /// sending operand's sign). Any other store into a sign holder stores a zero only from a zero value, whose sign is
-    /// positive, so its receiver stays native. A temporary that HOLDS A FUNCTION'S VALUE (<see cref="HoldsFunctionValue"/>) is
+    /// positive, so its receiver stays native. A temporary that holds a function's VALUE (<see cref="HoldsFunctionValue"/>) is
     /// described for that value, so the store into it loses no digit; every other compiler temporary is a receiver like any
     /// other (an object property's temp-2 of §2023:8.4.3.9.4 GR2, the 'temp' of §2023:14.9.25.4 GR1).</summary>
     public static bool MayHandNegativeZero(BoundOperand sender, DataItem receiver) =>
@@ -92,7 +92,7 @@ internal static class SendersSignStore
     /// <summary>Can the sending operand itself be a negative zero, before any store truncates it? A literal written <c>-0</c>; an
     /// item that holds one (<see cref="HoldsNegativeZero"/>; a floating-point item's zero has the sign bit of ISO/IEC 60559); and a
     /// function that returns the content of such an argument (<see cref="ReturnsNegativeZeroContent"/>). Asked after the storage
-    /// forms are classified. It is also the emitter's question for a FLOATING-POINT receiver, whose store by value alone would lose
+    /// forms are classified. It is also the emitter's question for a floating-point receiver, whose store by value alone would lose
     /// that sign: "When a signed numeric item is the receiving item, the sign of the numeric value shall be represented in the
     /// receiving operand" (§2023:14.9.25.4 GR6d.2.a), and the native <c>float</c> or <c>double</c> represents it.</summary>
     public static bool CanSendNegativeZero(BoundOperand sender) => sender switch
@@ -107,7 +107,7 @@ internal static class SendersSignStore
     public static bool IsNegativeZero(string literal) =>
         WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(literal, out var parts) && parts.Negative && parts.IsZero;
 
-    /// <summary>⛔ DOES THE FUNCTION RETURN THE CONTENT OF AN ARGUMENT THAT CAN BE A NEGATIVE ZERO? MAX and MIN: "The returned value is
+    /// <summary>Does the function return the content of an argument that can be a negative ZERO? MAX and MIN: "The returned value is
     /// the content of the argument-1 having the greatest value" (§2023:15.59.4 RV1; "the least value", §2023:15.63.4 RV1), and MEDIAN of an
     /// odd number of arguments ("the content of the argument whose value is the middle value", §2023:15.61.1). The content is the argument's, its sign included. Every other numeric function forms
     /// a value, whose zero is positive. The number of arguments an ALL subscript gives is the run time's

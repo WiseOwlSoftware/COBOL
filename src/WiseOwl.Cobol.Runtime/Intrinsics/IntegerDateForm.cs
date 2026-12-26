@@ -3,14 +3,13 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE §2023:15.5 DATE FORMS, OWNED BY ONE TYPE: the integer date form (§2023:15.5.2 — day 1 is
+/// The §2023:15.5 date forms, owned by one type: the integer date form (§2023:15.5.2, day 1 is
 /// 1601-01-01 and a value "shall be less than or equal to the value of FUNCTION INTEGER-OF-DATE (99991231), which is
 /// 3,067,671"), the standard date form (§2023:15.5.3) and the Julian date form (§2023:15.5.4) over the years 1601 to 9999,
 /// with the Gregorian calendar of §2023:15.5.1. Every date intrinsic (<see cref="DateTimeFunctions"/>) and every LOCALE-* body
 /// (<see cref="CobolLocale"/>) asks these members; the ceiling, the epoch and the day-number conversion are written
 /// nowhere else. Before it the ceiling was a bare literal at six sites beside an unused
-/// constant and the epoch arithmetic was written out at five, and the forgotten copy had already cost defects (kb/Work
-/// R25: the UTC roll had no bound: the week path had no ceiling).
+/// constant and the epoch arithmetic was written out at five, and the forgotten copy had already cost defects (the UTC roll had no bound: the week path had no ceiling).
 /// </summary>
 internal static class IntegerDateForm
 {
@@ -19,8 +18,8 @@ internal static class IntegerDateForm
 
     /// <summary>The largest value in integer date form, 9999-12-31 (§2023:15.5.2). Pinned against the epoch arithmetic by
     /// <c>CobolDateRangeTests</c>.
-    /// <para>⛔ IT IS REACHABLE FROM VALID INPUT, WHICH IS THE WHOLE POINT. A WEEK date's subfields are each
-    /// in range (§2023:15.3.1.7: year ≤ 9999, week ≤ 52/53, day 1–7) while their COMBINATION lands past 9999-12-31 —
+    /// <para>It is reachable from valid input, which is the whole point. A WEEK date's subfields are each
+    /// in range (§2023:15.3.1.7: year ≤ 9999, week ≤ 52/53, day 1-7) while their combination lands past 9999-12-31,
     /// 9999-12-31 IS ISO 9999-W52-5, so 9999-W52-6 and -7 are 10000-01-01/02. Two days, and the per-subfield range table
     /// cannot see them because no single subfield is wrong.</para></summary>
     internal const long Max = 3_067_671;

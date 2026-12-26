@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Diagnostics;
 
-/// <summary>⛔ THE ONE FUNNEL that reads a source or library text file and reports what its reading found (docs/CONFORMANCE.md
+/// <summary>The one funnel that reads a source or library text file and reports what its reading found (docs/conformance
 /// §7, Annex A.1 items 25 and 26): the main source (<c>FrontendDriver.Parse</c>) and every library text
 /// (<c>CopyTextLocator.ReadLibraryText</c>) are read here, so the two can never report a reading differently. The read
 /// itself, and its record, is the compilation's ambient-input gateway's (<see cref="CompilationInputs.ReadSourceText"/>);

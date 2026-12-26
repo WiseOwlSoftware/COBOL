@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
-/// Emits the exhaustive dispatch and the structural walk over the EMIT TREE (kb/Work PB6838, PB6848; docs/rearchitecture/DESIGN-emit-tree.md).
+/// Emits the exhaustive dispatch and the structural walk over the emit tree.
 /// For every abstract root the compilation's own assembly marks <c>[EmitNode]</c> (the attribute is declared in the Lowering assembly, as
 /// ordinary source, so this generator is inert in every other compilation it is loaded into), it emits:
 /// <list type="bullet">
@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.SourceGen;
 /// each leaf, so a node kind added tomorrow fails to compile in every printer until it has an arm (the bound tree's own guarantee,
 /// <see cref="BoundVisitorGenerator"/>);</item>
 /// <item><c>EmitShape.Describe</c>: for every leaf, its stored state handed to an <c>IEmitShapeSink</c> one property at a time, base type
-/// first and in declaration order, so the canonical dump, the child enumeration and the checker's walk read every node's state from ONE
+/// first and in declaration order, so the canonical dump, the child enumeration and the checker's walk read every node's state from one
 /// generated source and none keeps a hand-written arm that could forget a property.</item>
 /// </list>
 /// A leaf's state is every property backed by a field, over its whole base chain: a computed property (an override that derives its
@@ -39,7 +39,7 @@ public sealed class EmitNodeGenerator : IIncrementalGenerator
 
     private static string BuildSource(Compilation compilation)
     {
-        // Looked up in the compilation's OWN assembly: a compilation that references the Lowering assembly (and sees its internals) declares no roots.
+        // Looked up in the compilation's own assembly: a compilation that references the Lowering assembly (and sees its internals) declares no roots.
         var attr = compilation.Assembly.GetTypeByMetadataName(AttributeMetadataName);
         if (attr is null) return "";
 
@@ -88,7 +88,7 @@ public sealed class EmitNodeGenerator : IIncrementalGenerator
         sb.Append("public static class EmitShape\n{\n");
         sb.Append("    /// <summary>Describe <paramref name=\"node\"/> (a node, type or reference of the tree) to <paramref name=\"sink\"/>.</summary>\n");
         // The dispatch is by the node's exact type, looked up once (every concrete kind is listed), never a chain of type tests: the walks describe every
-        // node of a module, and a test per kind before the match cost more than the description (kb/Work PB7254).
+        // node of a module, and a test per kind before the match cost more than the description.
         sb.Append("    private static readonly global::System.Collections.Frozen.FrozenDictionary<global::System.Type, int> Kinds =\n");
         sb.Append("        global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.KeyValuePair<global::System.Type, int>[]\n        {\n");
         for (int i = 0; i < leaves.Count; i++) sb.Append("            new(typeof(").Append(leaves[i].Name).Append("), ").Append(i).Append("),\n");

@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE INHERITANCE MERGE of a contained program (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)): ISO §2023:13.18.27.4 GR1 ("A constant-name, data-name, file-name, report-name, or screen-name described using a
+/// The inheritance MERGE of a contained program: ISO §2023:13.18.27.4 GR1 ("A constant-name, data-name, file-name, report-name, or screen-name described using a
 /// GLOBAL clause is a global name") and GR2 (a program contained directly or indirectly within the program that describes
 /// a global name "may reference that name without describing it again"), with §2023:8.4.6.2.1 GR3's nearest-declaration rule.
 /// The containers are read nearest first, and a parent binds before its children, so each container is complete when its
@@ -31,8 +31,8 @@ internal static class InheritStep
     public static void Seed(BoundUnit unit, DataBinder data, ElementBinders binders)
     {
         var inherited = data.State.Inherited;
-        // The containers' GLOBAL reports (§2023:13.18.27.3 SR1e / §2023:13.18.27.4 GR1–GR2) and GLOBAL data roots,
-        // OFFERED here and made visible by the unit's own data division at the end of its declaration half
+        // The containers' GLOBAL reports (§2023:13.18.27.3 SR1e / §2023:13.18.27.4 GR1-GR2) and GLOBAL data roots,
+        // offered here and made visible by the unit's own data division at the end of its declaration half
         // (ReportSectionBinder.InheritContainerReports / InheritContainerGlobalData), so the unit's own clauses that name one
         // (FILE STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON, ASSIGN … USING) see it.
         inherited.OfferContainerGlobals(ContainerGlobalReportsOf(unit, binders), [.. ContainerGlobalRootsOf(unit, binders).Select(r => (r.Root, r.Depth))],
@@ -40,8 +40,8 @@ internal static class InheritStep
         int depth = 0;   // the containment distance, 1 for the parent
         for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
         {
-            // The container's GLOBAL constant-names — compile-time substitutions, so they join BEFORE
-            // this unit binds, and a local data-name shadows them after (Merge). EVERY container, nearest first (the
+            // The container's GLOBAL constant-names: compile-time substitutions, so they join BEFORE
+            // this unit binds, and a local data-name shadows them after (Merge). Every container, nearest first (the
             // nearest global declaration wins): an intermediate program's own NON-global declaration of the name hides
             // nothing from the programs it contains.
             data.Symbols.Constants.InheritConstants(binders.Of(anc).Data.Symbols.Constants, ++depth);
@@ -49,7 +49,7 @@ internal static class InheritStep
             // unit's first data phase, so a TYPE clause there already sees the container's type-name.
             data.Symbols.Types.InheritTypeDeclarations(binders.Of(anc).Data.Symbols.Types, depth);
             // …and its files' names (§2023:13.18.27.4 GR1): the data division's own resolutions ask whether a name that is no
-            // data item IS a visible file-name.
+            // data item is a visible file-name.
             data.Symbols.Files.InheritFiles(binders.Of(anc).Data.State.Files.Declared, binders.Of(anc).Data.Linkage.GlobalRoots, depth);
             inherited.NoteContainerReports(binders.Of(anc).Data.State.Reports.Declared);
             // …and its GLOBAL screen records (§2023:13.18.27.4 GR1; "All data-names and screen-names subordinate to a global name
@@ -63,8 +63,8 @@ internal static class InheritStep
                 }
         }
         // The member names every container's GLOBAL root will occupy in this unit's class: the bridges are
-        // emitted for every global root (Merge), so a LOCAL root spelled like one (the §2023:8.4.6.2.1 GR3a shadowing case)
-        // must take another C# name — its stem too, or a member DERIVED from the stem (a REDEFINES backing) would re-spell
+        // emitted for every global root (Merge), so a local root spelled like one (the §2023:8.4.6.2.1 GR3a shadowing case)
+        // must take another C# name, its stem too, or a member derived from the stem (a REDEFINES backing) would re-spell
         // the bridge (LinkageBinder.InheritedMemberNamesOf).
         foreach (var (anc, g, _) in ContainerBridgedRootsOf(unit, binders))
             data.ReserveInheritedMemberNames(binders.Of(anc).Data.Linkage.InheritedMemberNamesOf(g));
@@ -83,21 +83,21 @@ internal static class InheritStep
         var bridgedMembers = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (anc, g, depth) in ContainerBridgedRootsOf(unit, binders))
         {
-            // The root's NAMES are inherited already, at the end of the unit's declaration half
+            // The root's names are inherited already, at the end of the unit's declaration half
             // (DataBinder.InheritContainerGlobalData, offered by Seed); what is left here is the C# half. Every container
-            // member a reference to the root can render, from the ONE list the container's binder owns (spelling the per-residence arms here
+            // member a reference to the root can render, from the one list the container's binder owns (spelling the per-residence arms here
             // would miss the carrier-resident formal and the BASED item's address pointer). A local root never collides with a bridge's member name:
             // ReserveInheritedMemberNames ran in Seed. A SET keyed on the emitted member: two global roots
-            // can name ONE member — the records of a GLOBAL FD share a Tier-B class's backing, a GLOBAL redefiner and its
-            // anchor share one field — and a member declared twice is CS0102. The member names are unique along the
+            // can name one member (the records of a GLOBAL FD share a Tier-B class's backing, a GLOBAL redefiner and its
+            // anchor share one field) and a member declared twice is CS0102. The member names are unique along the
             // container chain (ReserveInheritedMemberNames), so equal names are the same member.
             var container = binders.Of(anc).Data;
             foreach (var bridge in container.Linkage.GlobalBridgesOf(g, member => container.State.StorageTier.AnchorOf(member, depth)))   // consumed here, within this iteration
                 if (bridgedMembers.Add(bridge.MemberClrName)) unit.Bridges.Add(bridge);
         }
 
-        // Every tier is in place now — this unit's own names and every container's globals — so an inherited constant a
-        // NEARER data-name hides can leave (§2023:8.4.6.2.1 GR3).
+        // Every tier is in place now (this unit's own names and every container's globals) so an inherited constant a
+        // nearer data-name hides can leave (§2023:8.4.6.2.1 GR3).
         DropShadowed(data);
     }
 
@@ -124,9 +124,9 @@ internal static class InheritStep
     }
 
     /// <summary>Once <paramref name="data"/>'s DATA DIVISION is bound AND every container's global data is inherited, an
-    /// inherited GLOBAL constant, and an inherited symbolic-character (§2023:12.3.7.4 GR11a), is SHADOWED by a data-name,
-    /// condition-name or index-name of the same spelling declared in a NEARER source element — this unit's own, or a nearer
-    /// container's global one — by ISO §2023:8.4.6.2.1 GR3 ("a) If the name is declared in source element B, the item in source
+    /// inherited GLOBAL constant, and an inherited symbolic-character (§2023:12.3.7.4 GR11a), is shadowed by a data-name,
+    /// condition-name or index-name of the same spelling declared in a nearer source element (this unit's own, or a nearer
+    /// container's global one) by ISO §2023:8.4.6.2.1 GR3 ("a) If the name is declared in source element B, the item in source
     /// element B is the referenced item. b) … 1. The item in source element A if the name is declared in source element
     /// A"), so a shadowed constant leaves the table (<see cref="ConstantNames.DropShadowedConstants"/>) before any procedure reference can
     /// substitute it (the nearer-container half: an outer program's constant must not beat
@@ -148,12 +148,12 @@ internal static class InheritStep
         data.Symbols.Reports.HideShadowedReports(data.Symbols.Declared.DeclaredNearerThan);
     }
 
-    /// <summary>⛔ THE ONE LIST OF A UNIT'S INHERITED GLOBAL DATA ROOTS: every named GLOBAL root of every container of
+    /// <summary>The one list of a unit's inherited GLOBAL data roots: every named GLOBAL root of every container of
     /// <paramref name="unit"/>, nearest container first, each with its container and how many containment levels out it
-    /// lives (the nesting distance ISO §2023:8.4.6.2.1 GR3) selects on). EVERY global root joins, shadowed spelling or not: §2023:8.4.6.2.1 GR1 puts "all global names that are defined in source element A and in any source
+    /// lives (the nesting distance ISO §2023:8.4.6.2.1 GR3) selects on). Every global root joins, shadowed spelling or not: §2023:8.4.6.2.1 GR1 puts "all global names that are defined in source element A and in any source
     /// elements that directly or indirectly contain source element A" in the set, and §2023:8.4.6.2.2 makes every data-name
-    /// subordinate to a global name a global name in its own right — so a local 01 G hides the container's G, never its
-    /// subordinate Y. WHICH candidate a reference names is §2023:8.4.6.2.1 GR3's nearest-declaring-element rule, applied after
+    /// subordinate to a global name a global name in its own right, so a local 01 G hides the container's G, never its
+    /// subordinate Y. Which candidate a reference names is §2023:8.4.6.2.1 GR3's nearest-declaring-element rule, applied after
     /// qualification (DataNames.NearestDeclaring); the depth is what it reads. The names are inherited from it by
     /// <c>DataBinder.InheritContainerGlobalData</c>, the C# bridges are built from it by <see cref="Merge"/>.</summary>
     private static List<(BoundUnit Container, DataItem Root, int Depth)> ContainerGlobalRootsOf(BoundUnit unit, ElementBinders binders)
@@ -170,8 +170,8 @@ internal static class InheritStep
         return roots;
     }
 
-    /// <summary>⛔ THE ONE LIST OF THE CONTAINER ROOTS A UNIT'S CLASS BRIDGES (the C# half, <see cref="Merge"/>) AND WHOSE
-    /// MEMBER NAMES IT RESERVES (<see cref="Seed"/>): the inherited GLOBAL roots (<see cref="ContainerGlobalRootsOf"/>) and,
+    /// <summary>The one list of the container roots a unit's class bridges (the C# half, <see cref="Merge"/>) and whose
+    /// member names it reserves (<see cref="Seed"/>): the inherited GLOBAL roots (<see cref="ContainerGlobalRootsOf"/>) and,
     /// after them, the roots a container's GLOBAL files' own clauses and its GLOBAL entries' DEFAULT and DESTINATION clauses name
     /// (<see cref="DataForests.GlobalOperandRoots"/>). The second kind is reached by the unit's I-O
     /// statements on the file and by the stage two of its VALIDATE statements on a GLOBAL record, never by a name it writes (ISO
@@ -203,8 +203,8 @@ internal static class InheritStep
 
     /// <summary>The GLOBAL report description entries of every container of <paramref name="unit"/>, nearest container
     /// first, each with how many containment levels out it lives (the <c>__outer</c> chain length a reference to its
-    /// storage renders through, <see cref="ReportScope.Depth"/>). Like a GLOBAL FD, the report is SHARED, never
-    /// re-declared: the child's verbs hold the container's <see cref="ReportModel"/> (ISO §2023:13.18.27.4 GR1–GR2).</summary>
+    /// storage renders through, <see cref="ReportScope.Depth"/>). Like a GLOBAL FD, the report is shared, never
+    /// re-declared: the child's verbs hold the container's <see cref="ReportModel"/> (ISO §2023:13.18.27.4 GR1-GR2).</summary>
     private static List<(ReportModel Report, int Depth)> ContainerGlobalReportsOf(BoundUnit unit, ElementBinders binders)
     {
         var reports = new List<(ReportModel Report, int Depth)>();

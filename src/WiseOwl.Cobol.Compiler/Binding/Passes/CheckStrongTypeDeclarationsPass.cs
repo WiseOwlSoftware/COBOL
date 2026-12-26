@@ -27,11 +27,11 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
 
     public void Run(DataBinder binder)
     {
-        // ⛔ SR4's IMPLICIT arm: "the subject of the entry shall not be implicitly or explicitly
-        // redefined in whole or in part". An FD/SD's level-1 records ARE implicit redefinitions of one area
+        // SR4's IMPLICIT arm: "the subject of the entry shall not be implicitly or explicitly
+        // redefined in whole or in part". An FD/SD's level-1 records are implicit redefinitions of one area
         // (§2023:13.18.33.4 GR3), and so are the records of a record-area SAME clause (§2023:12.4.6.4.4 GR2), so a
         // strongly-typed item anywhere in such a record is implicitly redefined by every OTHER record sharing the
-        // area. The sharing is SYMMETRIC — it does not matter which record the binder anchors the area on — so
+        // area. The sharing is SYMMETRIC (it does not matter which record the binder anchors the area on) so
         // both sides of each implicit pair are tested, and each strong item is reported once.
         var implicitlyRedefined = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
         foreach (var item in binder.Forests.AllItems())
@@ -73,7 +73,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
     }
 
     /// <summary>The outermost strongly-typed item in <paramref name="record"/>'s subtree (the record itself when it
-    /// is a TYPE subject naming a STRONG type), or null — the "in whole or in part" population of §2023:13.18.57.3 SR4
+    /// is a TYPE subject naming a STRONG type), or null: the "in whole or in part" population of §2023:13.18.57.3 SR4
     /// for a record that is implicitly redefined as a whole.</summary>
     private static DataItem? FirstStrongItemIn(DataItem record)
     {

@@ -10,15 +10,15 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
-/// ⛔ THE DEBUGGING-LINE SYNTAX RULES (§1985:VI.7.3, §2002:6.2.7; docs/CONFORMANCE.md D-DEBUG), the one home of the rules of the
-/// debugging-line presentation that are about a PROGRAM'S SYNTAX: where a debugging line may stand, after the paragraph the edition
+/// The debugging-line syntax rules (§1985:VI.7.3, §2002:6.2.7; docs/conformance D-DEBUG), the one home of the rules of the
+/// debugging-line presentation that are about a program's syntax: where a debugging line may stand, after the paragraph the edition
 /// names (<see cref="DebuggingLinePlacement"/>: OBJECT-COMPUTER at 85, COBOL7060; SOURCE-COMPUTER at 2002, COBOL9469), asked at every
 /// edition that has debugging lines; and the COBOL-85 rule "a syntactically correct program is formed with or without the debugging lines
 /// being considered as comment lines" (COBOL7061), asked only below COBOL-2002. The front end decides the half of that rule the grammar
 /// can: it parses the other reading of the stream, and a parse that fails is COBOL7061 here. A reading that parses clean is handed on
 /// (<see cref="OtherDebuggingReading"/>, <see cref="FrontendResult.OtherDebuggingReadings"/>) and the compiler binds it check-only, so
-/// the syntax rules the binder enforces (a statement's format completed after the parse) judge it too (docs/rearchitecture/DESIGN-frontend-grammar.md,
-/// "The other reading of the debugging lines goes to the binder too"). Stateless: each reporter is handed the stream and the parse it judges.
+/// the syntax rules the binder enforces (a statement's format completed after the parse) judge it too.
+/// Stateless: each reporter is handed the stream and the parse it judges.
 /// </summary>
 internal static class DebuggingLineSyntax
 {
@@ -40,9 +40,9 @@ internal static class DebuggingLineSyntax
     }
 
     /// <summary>§1985:VI.7.3: "The content of a debugging line must be such that a syntactically correct program is formed with or
-    /// without the debugging lines being considered as comment lines." The stream parsed clean as it stands, so ONE direction holds;
+    /// without the debugging lines being considered as comment lines." The stream parsed clean as it stands, so one direction holds;
     /// the other is parsed here (this method: the lines <paramref name="sourceLines"/> are source, their unit declares WITH
-    /// DEBUGGING MODE, and the program is parsed again with them HIDDEN as comment lines; <see cref="ReportBreakingTheProgramAsSource"/>:
+    /// DEBUGGING MODE, and the program is parsed again with them hidden as comment lines; <see cref="ReportBreakingTheProgramAsSource"/>:
     /// the lines of a unit without the mode, read as source). A program that then fails to parse is COBOL7061 at the last debugging line
     /// before the first syntax error (the one whose change left what the error found), or at the first when none precedes it.</summary>
     internal static OtherDebuggingReading? ReportBreakingTheProgram(CobolParserCore.CompilationUnitContext tree, IList<IToken> tokens,
@@ -65,7 +65,7 @@ internal static class DebuggingLineSyntax
     }
 
     /// <summary>The other reading of a stream that parsed clean, handed to the binder (<see cref="OtherDebuggingReading"/>): the
-    /// tree of the WHOLE group, since a unit of a slice can name another unit of the group (a sibling program's prototype, a
+    /// tree of the whole group, since a unit of a slice can name another unit of the group (a sibling program's prototype, a
     /// class). <paramref name="wholeTree"/> when the parse just made was of the whole stream, else <paramref name="stream"/>
     /// parsed whole now. It carries the units' WITH DEBUGGING MODE as the main tree does: the reading changes which lines are
     /// source, not which units are in the mode.</summary>

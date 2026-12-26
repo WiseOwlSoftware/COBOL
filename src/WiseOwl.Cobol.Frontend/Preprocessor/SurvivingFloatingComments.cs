@@ -6,12 +6,12 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// THE COBOL-85 GATE OF THE FLOATING COMMENT INDICATOR, asked of the text the text stages have FINISHED with,
+/// The COBOL-85 gate of the floating comment indicator, asked of the text the text stages have finished with,
 /// and answered once the debugging comment treatment has decided which of that text is program text.
 /// COBOL-85 has no floating comment indicator: below COBOL-2002 the fixed-form logical conversion leaves <c>*&gt;</c> in the
 /// text as the ordinary text-word it is (§1985:III, "Text-word": "Any other sequence of contiguous COBOL characters except
 /// comment lines and the word 'COPY'"), so COPY and REPLACE read it in library text and in pseudo-text, and only a
-/// <c>*&gt;</c> that SURVIVES them into the text the lexer reads is the 2002 introduction the edition refuses
+/// <c>*&gt;</c> that survives them into the text the lexer reads is the 2002 introduction the edition refuses
 /// (<c>floating-comment-indicator-2002</c>, COBOL0900, and COBOL2495 when it follows a character directly). The lexer
 /// still takes the rest of the line as the comment it is written as, so one refusal is the only difference a COBOL-2002
 /// reading has made. Free form, and every edition from 2002, never reach this gate: their conversion removed the comments.

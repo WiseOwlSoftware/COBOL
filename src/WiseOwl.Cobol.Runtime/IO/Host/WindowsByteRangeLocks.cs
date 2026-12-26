@@ -8,11 +8,11 @@ using WiseOwl.Cobol.Runtime.Interop;
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// ⛔ THE ONE EXPRESSION OF A BYTE-RANGE LOCK ON WINDOWS: <c>LockFileEx</c> / <c>UnlockFileEx</c> on a RANGE of a file
-/// handle, read here once for both of its users — <see cref="HandleRegionLocks"/> (one byte of a connector's own handle:
+/// The one expression of a byte-range lock on windows: <c>LockFileEx</c> / <c>UnlockFileEx</c> on a RANGE of a file
+/// handle, read here once for both of its users, <see cref="HandleRegionLocks"/> (one byte of a connector's own handle:
 /// a record lock, the store mutex, a transaction's liveness byte) and <see cref="HandleColumnLockHost"/> (the width of a
-/// Table 19 column's range). The locks are owned by the HANDLE, conflict across handles of one process
-/// exactly as across processes, are MANDATORY for the bytes they cover (harmless: every range
+/// Table 19 column's range). The locks are owned by the handle, conflict across handles of one process
+/// exactly as across processes, are mandatory for the bytes they cover (harmless: every range
 /// <see cref="HostRegionLocks"/> names lies at 2^62 or beyond, far past the end of any file), and go with the handle when
 /// it closes. A handle's own hold conflicts with its own exclusive request (<see cref="RegionLocks.ExclusiveNeedsWritableHandle"/>:
 /// a shared hold cannot be tested through the handle that holds it), so a holder that asks about a range it holds a byte of
@@ -32,14 +32,14 @@ internal static class WindowsByteRangeLocks
         OffsetHigh = (uint)(offset >> 32),
     };
 
-    /// <summary>Is <paramref name="handle"/> a disk file — the only kind whose bytes another run unit can damage and
+    /// <summary>Is <paramref name="handle"/> a disk file: the only kind whose bytes another run unit can damage and
     /// that carries byte-range locks (a device or a pipe does not)?</summary>
     internal static bool IsDiskFile(SafeFileHandle handle) => Kernel32.GetFileType(handle) == FileTypeDisk;
 
     /// <summary>Lock <paramref name="length"/> bytes from <paramref name="offset"/> through <paramref name="handle"/>,
     /// exclusively or shared, waiting for a conflicting holder when <paramref name="wait"/>. A conflicting holder is
     /// <see cref="RegionLockResult.Held"/>; anything but a lock violation (an overlapped handle's ERROR_IO_PENDING, a
-    /// filesystem without byte-range locks) means this handle cannot carry the lock — never that someone holds it.</summary>
+    /// filesystem without byte-range locks) means this handle cannot carry the lock, never that someone holds it.</summary>
     internal static RegionLockResult Lock(SafeFileHandle handle, long offset, long length, bool exclusive, bool wait)
     {
         var at = At(offset);

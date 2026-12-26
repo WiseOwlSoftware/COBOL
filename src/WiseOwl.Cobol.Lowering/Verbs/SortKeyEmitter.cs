@@ -37,7 +37,7 @@ internal sealed class SortKeyEmitter(EmitContext ctx)
             k.Unit == 1 ? key : b.ObjectInit(key, b.PropertyInit(RuntimeRefs.CobolSort_Key.Unit, b.Constant(Int, k.Unit)));
     }
 
-    /// <summary>⛔ THE ONE MAPPING between the binder's <see cref="CollatingClass"/> and the runtime's <c>CobolSort.KeyClass</c> — the two enumerations state the SAME ISO rule
+    /// <summary>The one mapping between the binder's <see cref="CollatingClass"/> and the runtime's <c>CobolSort.KeyClass</c>: the two enumerations state the SAME ISO rule
     /// (§2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5 select a key's comparator by the key's class), and this exhaustive switch makes a member added to one and not the other a
     /// refusal here rather than a silently mis-emitted comparator.</summary>
     private static CobolSort.KeyClass KeyClassOf(CollatingClass cls) => cls switch

@@ -6,17 +6,17 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// The key a declared file's connector is registered under in the run unit (<see cref="FileModel.ConnectorKey"/>), as the facts it is made
-/// of. ⛔ THE ONE RULE THAT QUALIFIES A FILE-NAME INTO THE RUN-UNIT REGISTRY NAMESPACE (<see cref="Of"/>), for every owner
+/// of. The one rule that qualifies a file-name into the run-unit registry namespace (<see cref="Of"/>), for every owner
 /// (<see cref="FileKeyOwner"/>), with the bands the runtime declares (<see cref="FileRegistryKey"/>).
 /// <list type="bullet">
-/// <item>An EXTERNAL file keys by its externalized name under <see cref="FileRegistryKey.ExternalFileBand"/> whatever its owner: ONE external
+/// <item>An EXTERNAL file keys by its externalized name under <see cref="FileRegistryKey.ExternalFileBand"/> whatever its owner: one external
 /// file connector per run unit, shared by every describer (§2023:13.18.22.4 GR4a; GR5 makes the FD name its externalized name).</item>
 /// <item>A program's file is qualified by the program's registry key: a file connector is internal to its program (§2023:8.6.3),
 /// so two programs that declare one file-name get two connectors.</item>
 /// <item>A class's host file has a class-qualified BASE key under <see cref="FileRegistryKey.InstanceFileBand"/> or
 /// <see cref="FileRegistryKey.FactoryFileBand"/> and is keyed per object (<see cref="IsPerObject"/>): a subclass's
 /// object, and its factory object, has its own copy of the inherited file definitions (§2023:9.3.9).</item>
-/// <item>A class's sort-merge file has no host connector (§2023:13.4.6), so it keeps a STATIC class-qualified key and none per object,
+/// <item>A class's sort-merge file has no host connector (§2023:13.4.6), so it keeps a static class-qualified key and none per object,
 /// or a SORT, MERGE, RELEASE or RETURN in a method would name an undeclared field: the OBJECT half's under
 /// <see cref="FileRegistryKey.SortFileBand"/>, the FACTORY half's under <see cref="FileRegistryKey.FactoryFileBand"/>.</item>
 /// </list>

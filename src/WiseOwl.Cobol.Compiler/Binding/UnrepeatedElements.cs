@@ -5,17 +5,17 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE READER OF "WRITTEN ONCE" FOR A GENERAL-FORMAT ELEMENT THAT CARRIES NO ELLIPSIS — ISO §2023:5.2.6.2 /
-/// §2023:5.2.7 — the <see cref="ChoiceIndicators"/> twin for a format whose elements are separate brackets rather
+/// The one reader of "WRITTEN ONCE" for a general-format element that carries no ellipsis (ISO §2023:5.2.6.2 /
+/// §2023:5.2.7) the <see cref="ChoiceIndicators"/> twin for a format whose elements are separate brackets rather
 /// than one choice-indicator group.
 ///
 /// <para><b>What the figure says.</b> A bracket "indicate[s] that the syntax element contained within the
 /// brackets … may be explicitly specified or that portion of the general format may be omitted" (§2023:5.2.6.2), and
 /// repetition exists only where an ellipsis stands after a delimiter (§2023:5.2.7). A syntax rule that lets the
-/// elements be written in ANY ORDER — §2023:13.14.3 SR2 for the report description entry's clauses, §2023:13.18.39.3 SR4
-/// for the PAGE clause's phrases — is an order licence, not a repetition licence. A parser rule can say
+/// elements be written in ANY ORDER (§2023:13.14.3 SR2 for the report description entry's clauses, §2023:13.18.39.3 SR4
+/// for the PAGE clause's phrases) is an order licence, not a repetition licence. A parser rule can say
 /// "any order" with one <c>*</c> and "each once" only by enumerating every ordering, so the grammar writes the
-/// <c>*</c> and the "each once" half is read HERE (<c>PAGE LIMIT 30 LINES
+/// <c>*</c> and the "each once" half is read here (<c>PAGE LIMIT 30 LINES
 /// HEADING 1 HEADING 2</c> would keep the second value silently, and two CONTROL clauses would silently concatenate into one
 /// hierarchy).</para>
 ///
@@ -32,7 +32,7 @@ internal static class UnrepeatedElements
     /// <param name="format">The general format as the message names it ("ISO §2023:13.14.2"; "ANSI X3.23-1985" for a
     /// COBOL-85 figure the 2023 text does not carry).</param>
     /// <param name="orderFree">Whether a rule of the format lets its elements be written in any order (§2023:13.14.3 SR2);
-    /// false where the figure's printed sequence binds (§2023:5.2.1 — the OPTIONS paragraph, the CONFIGURATION SECTION),
+    /// false where the figure's printed sequence binds (§2023:5.2.1, the OPTIONS paragraph, the CONFIGURATION SECTION),
     /// so the message never grants an order licence the format does not.</param>
     public static void AtMostOnce(EditionContext edition, int count, string where, string element, string format,
         bool orderFree = true)

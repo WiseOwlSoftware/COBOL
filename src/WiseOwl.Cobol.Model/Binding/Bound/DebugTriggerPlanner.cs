@@ -5,28 +5,28 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ THE ONE PLACE THE X3.23-1985 USE FOR DEBUGGING TRIGGER RULES ARE APPLIED TO A STATEMENT (general rules 5, 6, 7 and 8;
-/// docs/CONTROL_FLOW_DESIGN.md D20). <c>StatementBinder</c>'s one funnel hands it each bound statement and the program's
+/// The one place the X3.23-1985 use for debugging trigger rules are applied to a STATEMENT (general rules 5, 6, 7 and 8).
+/// <c>StatementBinder</c>'s one funnel hands it each bound statement and the program's
 /// data-name, ALL REFERENCES OF, cd-name and file-name targets; it answers every <see cref="DebugFire"/> the statement causes, and the emitter
 /// only places them. The rules, each cited to the 1985 text (USE FOR DEBUGGING general rules; quoted briefly):
 /// <list type="bullet">
-/// <item>Rule 5 — ALL REFERENCES OF identifier-1: the section runs "for every statement that explicitly references identifier-1".
-/// Rule 6 — identifier-1 alone: it runs after a statement that "explicitly references and causes the content of the data item
+/// <item>Rule 5, ALL REFERENCES OF identifier-1: the section runs "for every statement that explicitly references identifier-1".
+/// Rule 6: identifier-1 alone: it runs after a statement that "explicitly references and causes the content of the data item
 /// … to be changed" (<see cref="BoundStores.DirectStoreOf"/> finds the store the statement writes; a store the statement's own ON SIZE ERROR
 /// path skipped changes nothing, so its fire is <see cref="DebugFire.WhenStored"/> and the emitter lands it only on the path that stored).
 /// A condition-name's conditional variable that SET condition-name TO TRUE stores into is no explicit reference (<see cref="IBoundImplicitOperands"/>).</item>
-/// <item>Rule 5 a / 6 a — WRITE and REWRITE: immediately before the I-O and after the implicit move of FROM
+/// <item>Rule 5 a / 6 a, WRITE and REWRITE: immediately before the I-O and after the implicit move of FROM
 /// (<see cref="DebugWhen.BeforeIo"/>), for either kind of target and whether or not the item changes.</item>
-/// <item>Rule 5 b — GO TO DEPENDING ON: immediately before control transfers (<see cref="DebugWhen.Before"/>), ALL REFERENCES only.</item>
-/// <item>Rule 5 c / 6 b — PERFORM: after each initialization, modification or evaluation of a VARYING, AFTER or UNTIL phrase that
+/// <item>Rule 5 b, GO TO DEPENDING ON: immediately before control transfers (<see cref="DebugWhen.Before"/>), ALL REFERENCES only.</item>
+/// <item>Rule 5 c / 6 b, PERFORM: after each initialization, modification or evaluation of a VARYING, AFTER or UNTIL phrase that
 /// references the item (<see cref="DebugWhen.LoopInit"/>, <see cref="DebugWhen.LoopAugment"/>, <see cref="DebugWhen.LoopTest"/>);
 /// a TIMES operand is a plain reference (rule 5 d).</item>
-/// <item>Rule 7 — "not … more than once for a specific operand as a result of the execution of a single statement"; "within an
+/// <item>Rule 7, "not … more than once for a specific operand as a result of the execution of a single statement"; "within an
 /// imperative statement, each individual occurrence of an imperative verb identifies a separate statement": the planner reads the
-/// statement ITSELF (<see cref="BoundReferences"/>, <see cref="BoundStores.DirectStoreOf"/>), and a statement nested in it is planned
+/// statement itself (<see cref="BoundReferences"/>, <see cref="BoundStores.DirectStoreOf"/>), and a statement nested in it is planned
 /// by its own funnel call.</item>
-/// <item>Rule 2 — file-name-1: after OPEN, CLOSE, READ (that delivered a record), DELETE and START (<see cref="PlanFile"/>).</item>
-/// <item>Rule 8 — cd-name-1: after ENABLE, DISABLE, SEND and ACCEPT MESSAGE COUNT, and after a RECEIVE that "does not result in the
+/// <item>Rule 2, file-name-1: after OPEN, CLOSE, READ (that delivered a record), DELETE and START (<see cref="PlanFile"/>).</item>
+/// <item>Rule 8, cd-name-1: after ENABLE, DISABLE, SEND and ACCEPT MESSAGE COUNT, and after a RECEIVE that "does not result in the
 /// execution of the NO DATA imperative-statement" (<see cref="DebugWhen.AfterAction"/>). PURGE is not listed and runs nothing.</item>
 /// </list>
 /// A reference that is only a qualifier is no reference (rule 9): a qualifier names no place of a statement, so it never appears here.
@@ -85,7 +85,7 @@ internal static class DebugTriggerPlanner
         if (referenced is not { } hit) return;   // a statement that does not reference the item runs nothing (a qualifier is no reference, rule 9)
         switch (leaf)
         {
-            // Rule 5 a / 6 a: WRITE and REWRITE run the section before the I-O for EITHER kind of target.
+            // Rule 5 a / 6 a: WRITE and REWRITE run the section before the I-O for either kind of target.
             case BoundWrite or BoundKeyedWrite or BoundRewrite or BoundKeyedRewrite:
                 fires.Add(FireFor(target, hit, DebugWhen.BeforeIo));
                 return;
@@ -96,12 +96,12 @@ internal static class DebugTriggerPlanner
             fires.Add(FireFor(target, hit, leaf is BoundGoToDepending ? DebugWhen.Before : DebugWhen.After));
             return;
         }
-        // Rule 6 c: the item alone runs the section after a statement that CHANGES it.
+        // Rule 6 c: the item alone runs the section after a statement that changes it.
         if (target.Item is { } item && BoundStores.DirectStoreOf(leaf, item) is { } stored && !(into?.Targets.Any(t => ReferenceEquals(t, stored)) ?? false))
             fires.Add(FireFor(target, new Hit(stored), DebugWhen.After) with { WhenStored = true });
     }
 
-    /// <summary>The conditional phrases of an EVALUATE or SEARCH that reference an ALL REFERENCES target: ONE after-statement fire naming every phrase
+    /// <summary>The conditional phrases of an EVALUATE or SEARCH that reference an ALL REFERENCES target: one after-statement fire naming every phrase
     /// the operand is written in, which runs when the statement evaluated any of them (rule 7: once per operand per statement). A phrase holds
     /// conditions only, so the item alone (rule 6) has no store to run for.</summary>
     private static void PlanPhrases(IReadOnlyList<object> phrases, BoundDebugTarget target, List<DebugFire> fires)

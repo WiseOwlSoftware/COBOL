@@ -8,21 +8,21 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Backend;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A REPOSITORY ATTRIBUTE IS DECIDED (DESIGN-external-repository §3.9, §6.2, §12): the
+/// The one place a repository attribute is decided: the
 /// assembly-level <see cref="CobolRepositoryAttribute"/>, a unit's <see cref="CobolUnitAttribute"/> and, for a module built
-/// with <c>--repository-update on</c>, the SIGNATURE attributes of its record (DESIGN-external-repository §9.1): the formals' and the returning item's
+/// with <c>--repository-update on</c>, the signature attributes of its record: the formals' and the returning item's
 /// description trees on the host entry's <c>Call</c> parameters and return value, and the rows of the record's own tables
 /// (type declarations, dynamic-length structures, referenced prototypes) on the host-entry class; for a class or an
 /// interface, its facts on the unit's <see cref="CobolUnitAttribute"/>, each method's <see cref="CobolMethodAttribute"/> on the
 /// CLR method that implements it with its formals and returning item anchored as a program's are, and each property's
-/// <see cref="CobolPropertyAttribute"/> on the type that holds its accessors (DESIGN-external-repository §6.2 "Anchoring").
-/// <para><b>Values here, a spelling per back end (§17.4).</b> Each record becomes <see cref="AttributeApplication"/>s —
+/// <see cref="CobolPropertyAttribute"/> on the type that holds its accessors.
+/// <para><b>Values here, a spelling per back end (§17.4).</b> Each record becomes <see cref="AttributeApplication"/>s:
 /// the attribute type, its constructor arguments and its named arguments as VALUES. Every rule of DESIGN-external-repository §6.2 (what is
 /// written, what is a presence marker, what is left to its default) lives here, once for every back end: the C# back end
 /// spells an application as attribute text (the lowering's <c>RepositoryAttributeNodes</c>, printed by the C# printer), a CIL back end encodes it as a
 /// custom-attribute blob, and the reader decodes both equal (<c>RepositoryReaderTests</c>' <c>MetadataBuilder</c> fixture
 /// is such a writer).</para>
-/// <para>It is a pure TRANSCRIPTION of <see cref="RepositoryRecord"/> (DESIGN-external-repository §6.1): every value is already in the persisted
+/// <para>It is a pure transcription of <see cref="RepositoryRecord"/>: every value is already in the persisted
 /// vocabulary, so nothing here translates a compiler type. The reader of what this writes is
 /// the binder's <c>RepositoryReader</c> over the runtime's <see cref="RepositoryIndex"/>; <see cref="RepositoryIndex.EncodeUnit"/>
 /// is the one encoding of an index row, so the writer calls it rather than restating it.</para>
@@ -30,15 +30,15 @@ namespace WiseOwl.Cobol.Compiler.Backend;
 /// value exactly when it has one (nullability is presence, whatever the value: <c>Occurs = 0</c> is written when the record
 /// holds 0), a non-nullable number, flag or enum only when it is not its default (the reader takes an absent one as the
 /// default), and a non-nullable string always. A structured value is flattened into named arguments prefixed by its member
-/// name, and one of them — its PRESENCE MARKER — is written whenever the structure exists: <c>Category</c> for an
+/// name, and one of them (its presence marker) is written whenever the structure exists: <c>Category</c> for an
 /// elementary entry's <c>Pic</c>, <c>OccursMax</c> for the OCCURS clause, <c>ClauseCharacterString</c> for the PICTURE
 /// clause identity, <c>LocalePicture</c> for a format-2 picture, and the five <c>EditRule…</c> arrays (an empty array is a
 /// present empty list).</para>
 /// </summary>
 internal static class RepositoryAttributes
 {
-    /// <summary>The rows of the assembly's <c>Units</c> index, in the order the module emits the units (DESIGN-external-repository §6.5): every
-    /// interface, every class, each skeleton the group publishes, then one per host entry <paramref name="entryUnits"/> publishes (DESIGN-external-repository §7.2).
+    /// <summary>The rows of the assembly's <c>Units</c> index, in the order the module emits the units: every
+    /// interface, every class, each skeleton the group publishes, then one per host entry <paramref name="entryUnits"/> publishes.
     /// An expansion (<paramref name="expansions"/>) is published under kind <see cref="RepositoryUnitKind.Expansion"/>, and one placed in
     /// another assembly (imported, or written to an assembly of its own) is no unit of this module at all. The
     /// <c>[CobolUnit]</c> of each unit is written from the same lists by <see cref="UnitAttribute"/>, so the index and the
@@ -52,8 +52,8 @@ internal static class RepositoryAttributes
             .Concat(expansions.Skeletons.Select(s => new RepositoryUnitRow(s.Kind, s.ExternalizedName, s.Name)))
             .Concat(entryUnits.Select(u => new RepositoryUnitRow(u.RepositoryKind, u.ExternalizedName, u.Name)))];
 
-    /// <summary>The module's assembly-level record, <c>[assembly: CobolRepository(schema, runtimeVersion, callAbi, …)]</c>
-    /// (DESIGN-external-repository §6.2, DESIGN-external-repository §7.1): the versions it was compiled against (so a run unit can refuse a module whose runtime major or call ABI
+    /// <summary>The module's assembly-level record, <c>[assembly: CobolRepository(schema, runtimeVersion, callAbi, …)]</c>:
+    /// the versions it was compiled against (so a run unit can refuse a module whose runtime major or call ABI
     /// differs, <see cref="RuntimeAbi.Skew"/>), the compiler and edition that wrote it (diagnostics only), whether it carries
     /// signatures, its registrar and its unit index. Written before the module's namespace.</summary>
     /// <param name="registrarClrName">The module's registrar type, as metadata names it.</param>
@@ -74,10 +74,10 @@ internal static class RepositoryAttributes
             (nameof(CobolRepositoryAttribute.RuntimeVersion), RuntimeAbi.Version.ToString()), (nameof(CobolRepositoryAttribute.CallAbi), RuntimeAbi.CallAbi));
     }
 
-    /// <summary>A unit's <c>[CobolUnit(kind, name, externalizedName)]</c> (DESIGN-external-repository §6.2), written on its host-entry class, its class's
+    /// <summary>A unit's <c>[CobolUnit(kind, name, externalizedName)]</c>, written on its host-entry class, its class's
     /// type or its interface; with the unit's <paramref name="signature"/> (a module built with <c>--repository-update on</c>)
     /// it also states the signature facts of §2023:8.13 that belong to the unit rather than to a formal: the entry convention,
-    /// DECIMAL-POINT IS COMMA, the currency symbols and the RAISING phrase, the last two as parallel arrays (DESIGN-external-repository §6.2 rule 3), and
+    /// DECIMAL-POINT IS COMMA, the currency symbols and the RAISING phrase, the last two as parallel arrays, and
     /// for a class or an interface its <see cref="ClassRecord"/>'s own facts.</summary>
     internal static AttributeApplication UnitAttribute(RepositoryUnitKind kind, string name, string externalizedName, RepositoryRecord? signature)
     {
@@ -124,7 +124,7 @@ internal static class RepositoryAttributes
             (nameof(CobolUnitAttribute.ExternalizedName), externalizedName));
     }
 
-    /// <summary>A skeleton's <c>[CobolUnit]</c> (DESIGN-external-repository §6.2): its kind, word and externalized name, and — with signatures — the entry
+    /// <summary>A skeleton's <c>[CobolUnit]</c>: its kind, word and externalized name, and (with signatures) the entry
     /// convention every unit states (the reader requires it of every unit).</summary>
     internal static AttributeApplication SkeletonUnitAttribute(PublishedSkeleton skeleton, bool signatures)
     {
@@ -134,7 +134,7 @@ internal static class RepositoryAttributes
             (nameof(CobolUnitAttribute.Name), skeleton.Name), (nameof(CobolUnitAttribute.ExternalizedName), skeleton.ExternalizedName));
     }
 
-    /// <summary>A skeleton's <c>[CobolSkeleton]</c> (DESIGN-external-repository §6.2, §10.5), written on the <c>public static class</c> that carries
+    /// <summary>A skeleton's <c>[CobolSkeleton]</c>, written on the <c>public static class</c> that carries
     /// the parameterized definition's <c>[CobolUnit]</c>, with the formals (a module built with <c>--repository-update on</c>); its definition is
     /// the <see cref="DefinitionAttribute"/> beside it.</summary>
     internal static AttributeApplication SkeletonAttribute(SkeletonRecord s)
@@ -145,7 +145,7 @@ internal static class RepositoryAttributes
         return Application(typeof(CobolSkeletonAttribute), named);
     }
 
-    /// <summary>A carried definition's <c>[CobolDefinition(source, …)]</c> (DESIGN-external-repository §6.2, §10.5): a skeleton's, beside its
+    /// <summary>A carried definition's <c>[CobolDefinition(source, …)]</c>: a skeleton's, beside its
     /// <see cref="SkeletonAttribute"/>, and a published class's (<see cref="ClassRecord.Definition"/>) on its type, with the specifier
     /// resolutions and the <see cref="CompileState"/> it was compiled under.</summary>
     internal static AttributeApplication DefinitionAttribute(CarriedDefinition d)
@@ -165,7 +165,7 @@ internal static class RepositoryAttributes
         return Application(typeof(CobolDefinitionAttribute), named, (nameof(CobolDefinitionAttribute.Source), d.Source));
     }
 
-    /// <summary>A method's <c>[CobolMethod(name, externalizedName, …)]</c> (DESIGN-external-repository §6.2), written before the CLR method that
+    /// <summary>A method's <c>[CobolMethod(name, externalizedName, …)]</c>, written before the CLR method that
     /// implements it; its formals and returning item are the method's parameter and return attributes
     /// (<see cref="FormalAttributes"/>, <see cref="ReturningAttributes"/>), as a program's are.</summary>
     internal static AttributeApplication MethodAttribute(MethodRecord m)
@@ -187,7 +187,7 @@ internal static class RepositoryAttributes
             (nameof(CobolMethodAttribute.ExternalizedName), m.ExternalizedName));
     }
 
-    /// <summary>The <c>[CobolProperty(name, externalizedName, …)]</c> of each property of one half (DESIGN-external-repository §6.2): the object's on
+    /// <summary>The <c>[CobolProperty(name, externalizedName, …)]</c> of each property of one half: the object's on
     /// the class's type (or the interface), the factory's on the factory type.</summary>
     internal static IEnumerable<AttributeApplication> PropertyAttributes(ClassRecord c, bool factory) =>
         c.Properties.Where(p => p.IsFactory == factory).Select(p =>
@@ -236,15 +236,15 @@ internal static class RepositoryAttributes
         }
     }
 
-    /// <summary>The attribute lists of one formal, written before its <c>Call</c> parameter (DESIGN-external-repository §6.2 "Anchoring": the formal's
-    /// <see cref="CobolFormalAttribute"/> and its <see cref="CobolDescriptionAttribute"/> tree sit on ONE CLR parameter).</summary>
+    /// <summary>The attribute lists of one formal, written before its <c>Call</c> parameter (the formal's
+    /// <see cref="CobolFormalAttribute"/> and its <see cref="CobolDescriptionAttribute"/> tree sit on one CLR parameter).</summary>
     internal static IEnumerable<AttributeApplication> FormalAttributes(FormalRecord formal) =>
         Preorder(formal.Description).Select(e => DescriptionAttribute(e.Entry, e.Ordinal, e.Parent))
             .Prepend(Application(typeof(CobolFormalAttribute), FormalArguments(formal), (nameof(CobolFormalFieldsAttribute.Position), formal.Position),
                 (nameof(CobolFormalFieldsAttribute.Name), formal.Name)));
 
     /// <summary>The return value's attribute list (<c>[return: CobolReturning, CobolDescription…]</c>), written before the
-    /// <c>Call</c> method: the RETURNING item's description tree (DESIGN-external-repository §6.2 "Anchoring").</summary>
+    /// <c>Call</c> method: the RETURNING item's description tree.</summary>
     internal static IEnumerable<AttributeApplication> ReturningAttributes(DescriptionRecord returning) =>
         Preorder(returning).Select(e => DescriptionAttribute(e.Entry, e.Ordinal, e.Parent))
             .Prepend(Application(typeof(CobolReturningAttribute), new Arguments()));
@@ -396,7 +396,7 @@ internal static class RepositoryAttributes
         new(attribute, SchemaConstructor.Of(attribute).Arguments(positional), named.Written);
 
     /// <summary>A member of a persisted enum; a value no member names is an internal error (the vocabulary's translation is
-    /// total, DESIGN-external-repository §6.2 rule 1).</summary>
+    /// total).</summary>
     private static TEnum Defined<TEnum>(TEnum value) where TEnum : struct, Enum =>
         Enum.IsDefined(value) ? value
             : throw new InvalidOperationException($"RepositoryAttributes: {typeof(TEnum).Name} value {value} is not a member of the persisted vocabulary");
@@ -438,8 +438,8 @@ internal static class RepositoryAttributes
     }
 }
 
-/// <summary>One application of a repository schema attribute as VALUES (DESIGN-external-repository §6.2, §17.4): the attribute
-/// type, its constructor arguments and its named arguments in the order written — each an <see cref="int"/>, a
+/// <summary>One application of a repository schema attribute as VALUES: the attribute
+/// type, its constructor arguments and its named arguments in the order written, each an <see cref="int"/>, a
 /// <see cref="bool"/>, a <see cref="string"/>, a <see cref="char"/>, a member of a persisted enum, or a one-dimensional array of
 /// those. The C# back end spells it as attribute text; a metadata writer encodes it directly.</summary>
 internal sealed record AttributeApplication(Type Type, IReadOnlyList<object> Arguments, IReadOnlyList<KeyValuePair<string, object>> Named);

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// <summary>The lines and columns of a terminal.</summary>
 public readonly record struct TerminalSize(int Lines, int Columns);
 
-/// <summary>A key the field editor knows (docs/rearchitecture/DESIGN-screen-facility.md section 4.4, rows I8 and I9).</summary>
+/// <summary>A key the field editor knows (rows I8 and I9).</summary>
 public enum TerminalKeyKind
 {
     /// <summary>A graphic character: <see cref="TerminalKey.Character"/>.</summary>
@@ -57,7 +57,7 @@ public readonly record struct TerminalKey(TerminalKeyKind Kind, char Character =
     public static TerminalKey Function(int number) => new(TerminalKeyKind.Function, '\0', number);
 }
 
-/// <summary>The device of a run unit's screens (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). A run unit is given
+/// <summary>The device of a run unit's screens. A run unit is given
 /// one, as it is given its clock; a host or a test supplies another. The terminal owns its screen and its screen mode, and the run
 /// units that have it use them: the runtime calls <see cref="EnterScreenMode"/> when the first of them shows a screen,
 /// <see cref="LeaveScreenMode"/> when the last of them ends, and gives every <see cref="Present"/> between the two the screen it

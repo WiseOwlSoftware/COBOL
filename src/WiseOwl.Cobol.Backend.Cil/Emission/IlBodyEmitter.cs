@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
-/// ⛔ ONE METHOD BODY OF THE EMIT TREE, PRINTED AS IL (the plan's sections 2.1 to 2.3; DESIGN-emit-tree.md section 2). The tree states structured control,
+/// One method body of the emit tree, printed as IL (the plan's sections 2.1 to 2.3). The tree states structured control,
 /// typed values, places and exact members; this class and the expressions' emitter it calls (<see cref="IlExprEmitter"/>) lower them privately to the seam's instructions
 /// (<see cref="IlBodyBuilder"/>, which chooses every short form, sizes the branches and types the stack). It makes no code-generation decision of its own: every one is the tree's, so the IL and the C# printers cannot disagree about
 /// one. The rules it carries are the CLI's and C#'s for the same tree:
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Emission;
 /// <item><b>Unreachable statements are not printed</b>: after a statement that cannot complete (a <see cref="Return"/>, <see cref="Throw"/>, <see cref="Goto"/>, or a
 /// compound statement none of whose paths completes) nothing is printed until the next <see cref="Label"/>, as C# drops unreachable code (CS0162) and emits no IL or
 /// sequence point for it.</item>
-/// <item><b>Sequence points come from <see cref="StatementScope"/></b> (the plan's section 2.2): a scope's first instruction is the statement's point;
+/// <item><b>Sequence points come from <see cref="StatementScope"/></b>: a scope's first instruction is the statement's point;
 /// code after a nested scope inside an enclosing one resumes the enclosing statement's point; code outside every scope that follows code inside one (the dispatcher's
 /// fall-through and its tests) starts at a hidden point, so a debugger never attributes scaffolding to the statement before it.</item>
 /// <item>A <see cref="Goto"/> or <see cref="Return"/> that leaves a <see cref="Try"/> is a <c>leave</c> (ECMA-335 III.3.46); a return from inside one stores its value and leaves to
@@ -45,7 +45,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
 
     /// <summary>A COBOL statement being printed: its span, and whether its sequence point is written, that is marked at an instruction no nested statement's point took
     /// (<see cref="Instruction"/> the one it was last marked at). A statement whose code begins with a nested statement's has written none until its own code resumes, and that
-    /// point is its first, spanning the statement, as the C# back end writes it (DESIGN-listing section 6.9).</summary>
+    /// point is its first, spanning the statement, as the C# back end writes it.</summary>
     private sealed class Scope(StatementSpan span)
     {
         public StatementSpan Span { get; } = span;
@@ -160,7 +160,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
     }
 
     /// <summary>A sequence point of the statement at <paramref name="span"/>: its first spans the statement, a later one (<paramref name="resumed"/>, its code after a
-    /// statement nested in it) spans its verb (DESIGN-listing section 6.9).</summary>
+    /// statement nested in it) spans its verb.</summary>
     private void Point(StatementSpan span, bool resumed = false)
     {
         IlDocument document = _document(span.File);
@@ -172,7 +172,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
     }
 
     /// <summary>The point a loop's header carries inside a statement (<see cref="InScope"/>): the loop's test (and a <c>for</c> loop's step) is code of the header, which the C#
-    /// back end writes on the header's line, so it carries what that line carries however the body's code left the point (DESIGN-listing section 6.9). The line takes a point
+    /// back end writes on the header's line, so it carries what that line carries however the body's code left the point. The line takes a point
     /// only where one is due: the statement's point when the header is the first code after it was marked (<see cref="Point"/> non-null), and none, a hidden point, when the
     /// statement's own code precedes the header on its earlier lines.</summary>
     private readonly record struct Header(bool InScope, (StatementSpan Span, bool Resumed)? Point);
@@ -195,7 +195,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
         }
     }
 
-    /// <summary>⛔ A BLOCK IS A LOCAL SCOPE (kb/Work PB7250): the C# printer writes it in braces, and Roslyn's PDB lists the locals a block declares in a scope over the block's
+    /// <summary>A block is a local scope: the C# printer writes it in braces, and Roslyn's PDB lists the locals a block declares in a scope over the block's
     /// code, nested in the scope of the block that encloses it; so is this one's (<see cref="IlBodyBuilder.OpenLocalScope"/>). A <see cref="StatementScope"/>'s and a
     /// <see cref="DisplayClassDecl"/>'s statements are no C# block (the printer writes them at the enclosing block's level), so they print through <see cref="Statements"/>
     /// in the enclosing scope, as does a method's body, whose block is the root scope.</summary>
@@ -586,14 +586,14 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
         return completes;
     }
 
-    /// <summary>⛔ A CATCH FILTER (<c>catch (T v) when (cond)</c>; ECMA-335 II.19, III.3.34): the filter block is entered with the exception object on the stack, tests it is a
+    /// <summary>A catch filter (<c>catch (T v) when (cond)</c>; ECMA-335 II.19, III.3.34): the filter block is entered with the exception object on the stack, tests it is a
     /// <c>T</c> (<c>isinst</c>; an exception of another type is not caught, the block answers 0), stores it into the catch variable, evaluates the condition and
     /// answers its truth as 0 or 1 (<c>cgt.un</c> against 0, as C# compiles it) to <c>endfilter</c>.</summary>
     private void Filter(CatchClause clause, EmitExpr condition)
     {
         // The filter's code is its enclosing statement's, as a statement's first instruction is: C# marks a sequence point at the `when` clause, under the #line in force,
-        // which is the statement's resumed one after a statement nested in it (a catch body laid out before this clause), else the statement's own (DESIGN-listing
-        // section 6.9). Unmarked, it would fall in the region of the nested statement laid out before it, and a debugger would stop there.
+        // which is the statement's resumed one after a statement nested in it (a catch body laid out before this clause), else the statement's own.
+        // Unmarked, it would fall in the region of the nested statement laid out before it, and a debugger would stop there.
         if (_scopes.Count == 0) HiddenIfPending();
         else if (_resume) Resume();
         IlLabel isType = _il.DefineLabel(), done = _il.DefineLabel();
@@ -627,7 +627,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
         }
     }
 
-    /// <summary>A COBOL statement: its point at its first instruction; code after a nested statement resumes this one's point (the plan's section 2.2). A statement with no
+    /// <summary>A COBOL statement: its point at its first instruction; code after a nested statement resumes this one's point. A statement with no
     /// code (CONTINUE, EXIT) has no point, as in the C# back end's PDB: the code after it is not its own, so what the emitter would have marked there without it stands.</summary>
     public bool Visit(StatementScope n)
     {
@@ -681,7 +681,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
         _ => false,
     };
 
-    /// <summary>⛔ A closure environment (<see cref="DisplayClassDecl"/>), as C# lowers one: its class is made where the statement stands (<see cref="IlLambdaHost.DefineEnvironment"/>),
+    /// <summary>A closure environment (<see cref="DisplayClassDecl"/>), as C# lowers one: its class is made where the statement stands (<see cref="IlLambdaHost.DefineEnvironment"/>),
     /// its instance held in a local, and filled with the environment it was made in, <c>this</c> when its lambdas capture it, and each captured parameter's value (rule B21), before
     /// its scope runs. A captured variable is a field of the instance (<see cref="CapturedPlace"/>).</summary>
     public bool Visit(DisplayClassDecl n)
@@ -699,7 +699,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
         return completes;
     }
 
-    /// <summary>A local function (kb/Work PB6907) is a method of the type, printed with the body that declares it (<see cref="Print"/>, <see cref="IlLambdaHost.Lay"/>): where it
+    /// <summary>A local function is a method of the type, printed with the body that declares it (<see cref="Print"/>, <see cref="IlLambdaHost.Lay"/>): where it
     /// is declared, nothing runs.</summary>
     public bool Visit(LocalFunctionDecl n) => true;
 

@@ -4,17 +4,17 @@ using System.Buffers.Binary;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>The KEY ORDERS of docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4: <see cref="Ordinal"/> (the bytes;
-/// also the NUMERIC order of a relative record number and of the page-number keys of the FREE and LEDGER trees, stored
-/// big-endian so that byte order IS numeric order), <c>WeightedKeyOrder</c> (decode, then the key's collating
+/// <summary>The key orders of docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4: <see cref="Ordinal"/> (the bytes;
+/// also the NUMERIC order of a relative record number and of the page-number keys of the FREE and ledger trees, stored
+/// big-endian so that byte order is numeric order), <c>WeightedKeyOrder</c> (decode, then the key's collating
 /// sequence; the connectors' layer, because it decodes channel bytes through <c>FileCharacterSet</c>) and <see cref="CompositeKeyOrder"/> (a key order, then the trailing big-endian ordinal of an alternate
 /// tree's entry), and the key codecs of the numeric keys.</summary>
 internal static class KeyOrders
 {
-    /// <summary>The ORDINAL order: unsigned bytes, left to right, a shorter key below a longer one it begins.</summary>
+    /// <summary>The ordinal order: unsigned bytes, left to right, a shorter key below a longer one it begins.</summary>
     public static IKeyOrder Ordinal { get; } = new OrdinalKeyOrder();
 
-    /// <summary>A page number as a key (the FREE and LEDGER trees): big-endian, so that <see cref="Ordinal"/> is the
+    /// <summary>A page number as a key (the FREE and ledger trees): big-endian, so that <see cref="Ordinal"/> is the
     /// numeric order.</summary>
     public static byte[] PageKey(uint page)
     {
@@ -35,10 +35,10 @@ internal static class KeyOrders
     }
 }
 
-/// <summary>The ORDINAL key order: unsigned bytes. With no CODE-SET clause the channel byte of a character position is
-/// its ISO/IEC 8859-1 code under the storage-byte law (<c>FileCharacterSet</c>; HIGH-VALUE is 0xFF), so this IS
+/// <summary>The ordinal key order: unsigned bytes. With no CODE-SET clause the channel byte of a character position is
+/// its ISO/IEC 8859-1 code under the storage-byte law (<c>FileCharacterSet</c>; HIGH-VALUE is 0xFF), so this is
 /// the native order of a key no COLLATING SEQUENCE clause names (§2023:12.4.5.7.4 GR4: <i>"the native alphanumeric collating
-/// sequence applies"</i>) — the order <c>IndexedConnector.KeyCompare</c> gives
+/// sequence applies"</i>), the order <c>IndexedConnector.KeyCompare</c> gives
 /// such a key with <see cref="string.CompareOrdinal(string, string)"/>.</summary>
 internal sealed class OrdinalKeyOrder : IKeyOrder
 {
@@ -65,7 +65,7 @@ internal sealed class OrdinalKeyOrder : IKeyOrder
     public int CompareBound(ReadOnlySpan<byte> stored, int[] bound) => 0;
 }
 
-/// <summary>The COMPOSITE key order of an ALTERNATE tree's entry (2.2.1.4): the alternate key's own order over the key
+/// <summary>The composite key order of an ALTERNATE tree's entry (2.2.1.4): the alternate key's own order over the key
 /// part, then the trailing 8-byte big-endian release ordinal (§2023:14.9.51.4 GR40), so the duplicates of one key value are
 /// in the order their ordinals were minted (§2023:14.9.35.4 GR24). A prefix compares the key part only.</summary>
 internal sealed class CompositeKeyOrder(IKeyOrder keyOrder) : IKeyOrder

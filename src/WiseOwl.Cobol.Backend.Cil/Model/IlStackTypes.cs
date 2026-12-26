@@ -42,7 +42,7 @@ internal readonly record struct StackSlot(StackKind Kind, IlType? Type = null)
 }
 
 /// <summary>
-/// ⛔ THE STACK-TYPE RULES OF THE BODY BUILDER (the plan's CIL0002): what each instruction pops and pushes, by verification type, for the
+/// The STACK-TYPE rules of the body builder (the plan's CIL0002): what each instruction pops and pushes, by verification type, for the
 /// walk of control flow <see cref="IlBodyBuilder.Build"/> makes. It checks the rules that catch a printer's mistakes (ECMA-335 III.1.5): a binary numeric operation's operands
 /// (Table 2), a comparison's and a conditional branch's (Tables 4 and 5), a shift's (Table 6), a conversion's operand (Table 8), and what is stored to a local, an argument, a
 /// field or through a pointer, passed to a parameter or returned (III.1.8.1.2.3, assignment compatibility, read at the stack's granularity: <c>bool</c>, <c>char</c> and every

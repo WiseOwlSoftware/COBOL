@@ -14,20 +14,20 @@ using Core = CobolParserCore;
 /// <summary>CONVERT (§2023:15.19.2): argument-1 and the source and destination formats, which select the type of the value.</summary>
 internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
 {
-    /// <summary>CONVERT (§2023:15.19) — data-representation conversion (2023). Argument-1 is followed BY POSITION by
+    /// <summary>CONVERT (§2023:15.19): data-representation conversion (2023). Argument-1 is followed BY POSITION by
     /// two keyword groups: source-format (ANY | ANUM | HEX | NAT) and destination-format (ANUM | NAT [HEX] |
-    /// BYTE), each a bare-word argument (§2023:15.19.2; <see cref="IntrinsicArgumentBinder.KeywordWordOf"/> — ANY/ALPHANUMERIC/NATIONAL are
+    /// BYTE), each a bare-word argument (§2023:15.19.2; <see cref="IntrinsicArgumentBinder.KeywordWordOf"/>, ANY/ALPHANUMERIC/NATIONAL are
     /// reserved words, the rest §2023:8.10 context-sensitive words that arrive as bare names and stay legal as
     /// argument-1's own data-name). The operand binds ordinarily; the format words ride the node's
     /// <c>Convert*</c> init-properties. The argument/SR rules (§2023:15.19.3) are enforced here (COBOL1514); the
     /// result category (§2023:15.19.1) is National for a NAT destination, Alphanumeric otherwise.</summary>
     internal BoundExpr BindConvert(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
-        // §2023:15.19.2: ( argument-1 source-format destination-format ) — a POSITIONAL walk, not an order-free
-        // harvest (FMT-15.19.2). Slot 0 is ALWAYS argument-1 and binds as an OPERAND: NAT /
-        // ANUM / HEX / BYTE are §2023:8.10 CONTEXT-SENSITIVE words, reserved only inside CONVERT's own format
-        // ("otherwise it is treated as a user-defined word"), so a data item NAMED one of them is legal as
-        // argument-1 — a harvest would swallow it as a keyword (1504 "0 operand + 3 format
+        // §2023:15.19.2: ( argument-1 source-format destination-format ), a positional walk, not an order-free
+        // harvest (FMT-15.19.2). Slot 0 is always argument-1 and binds as an operand: NAT /
+        // ANUM / HEX / BYTE are §2023:8.10 context-sensitive words, reserved only inside CONVERT's own format
+        // ("otherwise it is treated as a user-defined word"), so a data item named one of them is legal as
+        // argument-1, a harvest would swallow it as a keyword (1504 "0 operand + 3 format
         // keyword(s) given") and, symmetrically, accept CONVERT(ANUM WS-A ANUM HEX) with the operand
         // mid-list. ANY/ALPHANUMERIC/NATIONAL stay §2023:8.9 reserved and can never be data-names, so only the
         // four context-sensitive words are affected.
@@ -38,9 +38,9 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
             using var _ = ctx.Edition.At(a);
             if (at == 0)
             {
-                // Table 21 marks Type1 for CONVERT, but §2023:15.19.3/§2023:15.19.4 define NO argument rule and NO
+                // Table 21 marks Type1 for CONVERT, but §2023:15.19.3/§2023:15.19.4 define no argument rule and no
                 // returned value for a type-name (a type declaration has neither storage nor a value for any
-                // source-format to read) — a standard-text inconsistency, recorded in CONFORMANCE.md.
+                // source-format to read): a standard-text inconsistency, recorded in docs/conformance.
                 // Rejected with the reason named rather than "undefined data-name".
                 if (arguments.TypeNameArgument(a) is { } td)
                 {
@@ -83,20 +83,20 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
         // The §2023:15.19.3 rules that read the screened operands and the format keywords.
         void ConvertFormatRules()
         {
-            // SR3 — source shall differ from destination (only ANUM→ANUM / NAT→NAT with no HEX collide, §2023:15.19.3).
+            // SR3: source shall differ from destination (only ANUM→ANUM / NAT→NAT with no HEX collide, §2023:15.19.3).
             if ((src == 1 && dst == 1 && !hex) || (src == 3 && dst == 3 && !hex))
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.SourceFormatDestinationFormatSame,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR3"));
-            // SR8 — an ANY source requires an ANUM HEX or NAT HEX destination.
+            // SR8: an ANY source requires an ANUM HEX or NAT HEX destination.
             if (src == 0 && !(hex && dst is 1 or 3))
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.SourceFormatAnyRequiresDestinationAnum,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR8"));
-            // SR9 — a BYTE destination requires a HEX source.
+            // SR9: a BYTE destination requires a HEX source.
             if (dst == 4 && src != 2)
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.DestinationFormatByteRequiresSourceFormat,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR9"));
-            // SR1 — argument-1 shall not be zero length. This arm is the COMPILE-TIME catch for the one shape
-            // knowable here (an empty literal — ISO 8.5.4's shape 8); the RUNTIME twin at the top of
+            // SR1: argument-1 shall not be zero length. This arm is the compile-time catch for the one shape
+            // knowable here (an empty literal, ISO 8.5.4's shape 8); the runtime twin at the top of
             // ConversionFunctions.Convert screens the other 8.5.4 zero-length shapes (a DYNAMIC LENGTH item at
             // length 0, a zero-occurrence ODO group, …) with EC-ARGUMENT-FUNCTION (AR-15.19.3-1).
             using var argument = ctx.Edition.On(operands[0]);
@@ -104,16 +104,16 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.Argument1ZeroLength,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR1"));
 
-            // §2023:15.19.3 AR4/r5/r6/r7 — the source-format keys what argument-1's STORAGE must hold, and the static
-            // half of each rule is its REPRESENTATION (OperandUsage.StaticUsageOf — the keyword-dependent
+            // §2023:15.19.3 AR4/r5/r6/r7, the source-format keys what argument-1's storage must hold, and the static
+            // half of each rule is its representation (OperandUsage.StaticUsageOf, the keyword-dependent
             // axis the ordinal ArgSchema cannot express; the catalog row's ArgumentRule.Unscreened records the disposition).
             // r4 names the axis outright ("a valid string of hexadecimal digits of display or national usage");
             // r5 wants "a valid string of characters from the program's alphanumeric coded character set", and its
             // NOTE ("distinct from simply requiring the string to be of class alphanumeric") cuts by representation,
-            // not class — a numeric or edited DISPLAY item qualifies, a COMP or national item does not; r6 wants
+            // not class, a numeric or edited DISPLAY item qualifies, a COMP or national item does not; r6 wants
             // national characters. The VALUE halves (r4's digit validity, r5/r6 membership of the coded set) are
             // the runtime screens' territory (the hex-digit screen, the Annex A.1 item-33 total correspondence), except
-            // r4 over a LITERAL, whose characters are known here (below); shapes with no static representation pass to runtime.
+            // r4 over a literal, whose characters are known here (below); shapes with no static representation pass to runtime.
             if (OperandUsage.StaticUsageOf(operands[0]) is { } u)
             {
                 if (src == 1 && u is not Usage.Display)
@@ -125,7 +125,7 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 if (src == 2 && u is not (Usage.Display or Usage.National))
                     ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.HexSourceFormatTakesArgument1, UsageFamilies.UsageWord(u),
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4"));
-                // r7 — ANY takes any usage EXCEPT the address-holding ones; "it is not necessary for the contents
+                // r7: ANY takes any usage except the address-holding ones; "it is not necessary for the contents
                 // to be valid according to the usage", so this exclusion is the ONLY screen on an ANY source.
                 // ClassOfCategory cannot express it (the pointer/program-pointer collapse), which is why the
                 // predicate reads Usage. MESSAGE-TAG is the sixth member the rule names (omitting it would let
@@ -148,8 +148,8 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.HexSourceLiteralViolationFlaggedAt, badHex,
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4"));
 
-            // §2023:15.19.3 AR7 — a source-format of ANY takes the operand's RAW storage bits regardless of usage. The
-            // node carries the WRITTEN source; the RENDERER's storage channel (IntrinsicRenderer.StorageArg)
+            // §2023:15.19.3 AR7: a source-format of ANY takes the operand's raw storage bits regardless of usage. The
+            // node carries the written source; the renderer's storage channel (IntrinsicRenderer.StorageArg)
             // delivers the bytes per the operand's own representation (no bind-time ANY→NAT remap exists).
         }
     }

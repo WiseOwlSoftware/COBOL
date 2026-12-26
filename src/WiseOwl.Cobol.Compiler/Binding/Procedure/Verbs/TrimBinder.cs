@@ -13,10 +13,10 @@ using Core = CobolParserCore;
 /// <summary>TRIM (§2023:15.96.2): argument-1 and the LEADING or TRAILING phrase.</summary>
 internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
 {
-    /// <summary>TRIM (§2023:15.96) — a phrase keyword in the argument list (<c>[LEADING|TRAILING]</c>, §2023:15.96.2),
+    /// <summary>TRIM (§2023:15.96), a phrase keyword in the argument list (<c>[LEADING|TRAILING]</c>, §2023:15.96.2),
     /// extracted here (the <see cref="IntrinsicArgumentBinder.KeywordWordOf"/> bare-word view) so the remaining arguments bind as
     /// ordinary operands: argument-1 (the string, required) followed by zero-or-more single-character
-    /// argument-2 trim characters (§2023:15.96.3 AR2 — the default when none is given is a space, rule 3.a).
+    /// argument-2 trim characters (§2023:15.96.3 AR2, the default when none is given is a space, rule 3.a).
     /// The LEADING/TRAILING mode rides on the bound node's <see cref="BoundIntrinsicCall.TrimMode"/>
     /// (0 = both, rule 3).</summary>
     internal BoundExpr BindTrim(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
@@ -36,9 +36,9 @@ internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder argu
             using var _ = ctx.Edition.At(a);
             switch (arguments.KeywordWordOf(a))
             {
-                // ⛔ A POSITIONAL WALK OVER THE §2023:15.96.2 FORMAT (AR-15.3-7/FMT-15.96.2): the
+                // A positional walk over the §2023:15.96.2 FORMAT (AR-15.3-7/FMT-15.96.2): the
                 // [LEADING|TRAILING] group sits AFTER argument-1 and BEFORE every argument-2, at most once;
-                // an order-free switch would take the keyword ANYWHERE and repeatedly.
+                // an order-free switch would take the keyword anywhere and repeatedly.
                 case ("LEADING" or "TRAILING") and var kw:
                     if (operands.Count == 0) return Malformed($"{kw} precedes argument-1");
                     if (sawKeyword) return Malformed("the [LEADING|TRAILING] group appears more than once");
@@ -52,7 +52,7 @@ internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder argu
                     continue;
             }
             // §2023:15.96.2's `[ argument-2 ] …` repeats argument-2, so a table(ALL) is admissible in either position
-            // (§2023:15.3) — one enumerating operand, exactly as on the generic path; the plain subscript path would throw
+            // (§2023:15.3): one enumerating operand, exactly as on the generic path; the plain subscript path would throw
             // at run time.
             if (arguments.TryBindAllArgument(sig, a, operands)) { sawAll = true; continue; }
             operands.Add(arguments.BindArgOperand(a, sig));
@@ -64,12 +64,12 @@ internal sealed class TrimBinder(BinderContext ctx, IntrinsicArgumentBinder argu
                 IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.96.3"));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION TRIM");
         }
-        // The argument-2 form (delete characters OTHER than space) is a 2023 enhancement — TRIM removed only
+        // The argument-2 form (delete characters OTHER than space) is a 2023 enhancement: TRIM removed only
         // spaces through 2014 (Annex E.3.3 item 31; VERSION_CHANGE_REFERENCE row 74). Its introduction is gated
         // by name+edition, like the whole-function 1502 gate above. A table(ALL) argument is the SAME form
         // whatever its element count (ALL enumerates a
         // variable argument list, which only the 2023 format has; a `> 1` gate would count the enumeration
-        // as ONE operand and let `TRIM(ALL T)` through at 2014).
+        // as one operand and let `TRIM(ALL T)` through at 2014).
         using var characters = ctx.Edition.On(operands[Math.Min(1, operands.Count - 1)]);
         if ((operands.Count > 1 || sawAll) && !ctx.Edition.Edition.TrimNamesItsCharacters)
             ctx.Edition.Error(DiagnosticArms.IntrinsicFunctionNotYetIntroduced.FunctionTrimArgument2FormRemoving, ctx.Edition.DialectLevel);

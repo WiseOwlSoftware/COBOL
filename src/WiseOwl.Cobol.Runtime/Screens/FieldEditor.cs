@@ -21,8 +21,8 @@ internal enum EditorAnswer
 internal sealed class EditorField
 {
     /// <summary>A field at a line and column. <paramref name="content"/> holds the characters of the positions the screen shows;
-    /// <paramref name="tail"/> holds the positions beyond the end of the line, which no key reaches
-    /// (docs/rearchitecture/DESIGN-screen-facility.md row U8). <paramref name="fullDigits"/> is the layout's
+    /// <paramref name="tail"/> holds the positions beyond the end of the line, which no key reaches.
+    /// <paramref name="fullDigits"/> is the layout's
     /// <see cref="ScreenFieldSpec.FullDigits"/>. <paramref name="unchanged"/> is what the field transfers while the operator has not
     /// changed it (row I4): the whole device form of its value, which the field's positions may be too few to show; without it,
     /// the field's own characters.</summary>
@@ -149,7 +149,7 @@ internal sealed class EditorField
 }
 
 /// <summary>
-/// The state machine of an ACCEPT screen statement (docs/rearchitecture/DESIGN-screen-facility.md section 4.4): it takes one key at a
+/// The state machine of an ACCEPT screen statement: it takes one key at a
 /// time and changes the contents of the input fields and the cursor, or answers that the statement ends. It performs no input or
 /// output. It works on characters alone: a numeric field holds its device form (row I4), which the operator edits as text, and
 /// <c>consistent</c> (the field's number, its characters) is the argument rule of NUMVAL or NUMVAL-C that the transfer applies

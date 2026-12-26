@@ -5,24 +5,24 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>What the reference resolver answered for one written data reference — exactly one of three things.</summary>
+/// <summary>What the reference resolver answered for one written data reference: exactly one of three things.</summary>
 public enum RefOutcome
 {
     /// <summary>The reference denotes storage: <see cref="RefResolution.Place"/> is set.</summary>
     Place,
-    /// <summary>The SOURCE is wrong and the resolver has REPORTED the rule it breaks — an undefined name
+    /// <summary>The SOURCE is wrong and the resolver has reported the rule it breaks: an undefined name
     /// (§2023:8.4.2.1), a subscript on a non-table item (§2023:8.4.2.3.3 SR2), something in a subscript position that is not
     /// a subscript (§2023:8.4.2.3.2), a reference to a declaration that was itself refused, …. A caller binds a refusal
     /// node; the statement funnel's refusal ledger fails the compile (COBOL2362) if the claim was false.</summary>
     Reported,
-    /// <summary>A LEGAL reference in a shape WiseOwl COBOL has not built. The resolver has already put it on the
+    /// <summary>A legal reference in a shape WiseOwl COBOL has not built. The resolver has already put it on the
     /// unbuilt-operand ledger, so the statement funnel announces it (COBOL1756) even if the caller dropped it;
     /// <see cref="RefResolution.Shape"/> names which shape, and <see cref="DeferredShapes"/> names who owns
     /// building it.</summary>
     Deferred,
 }
 
-/// <summary>The text and the owner of each <see cref="DeferredShape"/> — ONE table, read by the ledger note, the
+/// <summary>The text and the owner of each <see cref="DeferredShape"/>: one table, read by the ledger note, the
 /// refusal nodes and the drift test.</summary>
 public static class DeferredShapes
 {
@@ -47,10 +47,10 @@ public static class DeferredShapes
     };
 }
 
-/// <summary>⛔ THE REFERENCE RESOLVER'S ANSWER, CLOSED. A bare <c>Place?</c> answer would leave a null meaning one of three incompatible things — the name identifies nothing (reported), the
-/// source is otherwise wrong (sometimes reported), or the shape is legal and not built (never reported) — so every
+/// <summary>The reference resolver's answer, closed. A bare <c>Place?</c> answer would leave a null meaning one of three incompatible things, the name identifies nothing (reported), the
+/// source is otherwise wrong (sometimes reported), or the shape is legal and not built (never reported), so every
 /// caller would guess, and guess differently: report its own "unresolvable" error on top of the
-/// resolver's COBOL1639, bind a run-time <c>NotImplemented</c> for an ILLEGAL subscript
+/// resolver's COBOL1639, bind a run-time <c>NotImplemented</c> for an illegal subscript
 /// (<c>DISPLAY E("A")</c> would compile with a warning and abort the run unit), or tell the
 /// cases apart only by whether the statement happened to draw an error. The answer is one of
 /// <see cref="RefOutcome"/>'s three, a caller's refusal node is chosen FROM it (<see cref="Refusal"/>,
@@ -62,17 +62,17 @@ public sealed class RefResolution
     /// <summary>Which of the three answers this is.</summary>
     public RefOutcome Outcome { get; }
 
-    /// <summary>The storage the reference denotes — non-null exactly when <see cref="Outcome"/> is
+    /// <summary>The storage the reference denotes: non-null exactly when <see cref="Outcome"/> is
     /// <see cref="RefOutcome.Place"/>.</summary>
     public Place? Place { get; }
 
-    /// <summary>The deferred shape — meaningful only when <see cref="Outcome"/> is <see cref="RefOutcome.Deferred"/>.</summary>
+    /// <summary>The deferred shape: meaningful only when <see cref="Outcome"/> is <see cref="RefOutcome.Deferred"/>.</summary>
     public DeferredShape Shape { get; }
 
     /// <summary>The reference as written, for the refusal nodes' text.</summary>
     public string Written { get; }
 
-    /// <summary>The storage of an item whose DESCRIPTION was refused where it is written (<see cref="Model.PicInfo.IsPlaceholder"/>), on the
+    /// <summary>The storage of an item whose description was refused where it is written (<see cref="Model.PicInfo.IsPlaceholder"/>), on the
     /// <see cref="RefOutcome.Reported"/> answer the reference then has; null on every other answer. It is no operand: nothing is known of
     /// the item's class, category, usage or size, so no statement may judge or build with it. It serves the few rules
     /// that turn on which item a reference names and not on what the item is (a constant record's item is not a receiving operand).</summary>
@@ -101,7 +101,7 @@ public sealed class RefResolution
             throw new InvalidOperationException($"reference '{Written}' resolved; it has no refusal (kb/Work PB1030)");
     }
 
-    /// <summary>The place, or null with a diagnostic GUARANTEED — for a position whose caller has no node that can
+    /// <summary>The place, or null with a diagnostic guaranteed, for a position whose caller has no node that can
     /// carry a deferral (a helper answering "place or already reported", a pointer or object-reference operand
     /// screened for its category next). A <see cref="RefOutcome.Deferred"/> shape is reported there as
     /// recognized-not-implemented (COBOL0899, an error: the staged-loud posture the receiving chokepoint

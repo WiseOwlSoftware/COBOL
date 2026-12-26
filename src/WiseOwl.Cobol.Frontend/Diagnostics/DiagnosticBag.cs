@@ -20,7 +20,7 @@ public sealed class DiagnosticBag
     public bool HasErrors => _diagnostics.Exists(d => d.IsError);
 
     /// <summary>The edition the compilation targets, whose citations every diagnostic recorded here states
-    /// (<see cref="Editions.EditionInfo.CitingInForce"/>, kb/Work PB7540), or null for a speculative pass's bag, whose diagnostics
+    /// (<see cref="Editions.EditionInfo.CitingInForce"/>), or null for a speculative pass's bag, whose diagnostics
     /// reach the compilation's own bag through <see cref="Add"/> or <see cref="AddBeforeEffects"/> and are stated there.</summary>
     public Editions.EditionInfo? Edition { get; init; }
 
@@ -32,9 +32,9 @@ public sealed class DiagnosticBag
 
     private readonly List<CompileOutputLine> _compileOutput = [];
 
-    /// <summary>What the compilation itself TRANSFERS to its operator, in order: the lines the DISPLAY directive writes at
-    /// compile time (ISO §2023:7.3.12.4 GR1). Not a diagnostic — a diagnostic names a defect at a position,
-    /// and a transferred line is the program's own output — so it travels beside them on the sink every phase already
+    /// <summary>What the compilation itself transfers to its operator, in order: the lines the DISPLAY directive writes at
+    /// compile time (ISO §2023:7.3.12.4 GR1). Not a diagnostic (a diagnostic names a defect at a position,
+    /// and a transferred line is the program's own output) so it travels beside them on the sink every phase already
     /// holds, and the driver hands it to the CLI, which writes each line to the stream it names.</summary>
     public IReadOnlyList<CompileOutputLine> CompileOutput => _compileOutput;
 
@@ -46,7 +46,7 @@ public sealed class DiagnosticBag
     public void AddCompileOutput(IEnumerable<CompileOutputLine> lines) => _compileOutput.AddRange(lines);
 
     /// <summary>Record a diagnostic; <paramref name="flag"/> is the edition flag it is, when it is one (an obsolete or removed
-    /// construct's, from <see cref="Editions.ConstructRegistry.VerdictAt"/>; DESIGN-listing.md section 6.11).</summary>
+    /// construct's, from <see cref="Editions.ConstructRegistry.VerdictAt"/>).</summary>
     public void Report(string code, DiagnosticSeverity severity, string message,
         SourceLocation location, TextSpan span, Editions.EditionFlag? flag = null)
     {

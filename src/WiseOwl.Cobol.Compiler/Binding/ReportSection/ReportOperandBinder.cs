@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE OPERANDS OF AN ENTRY'S SOURCE, SUM AND VALUE CLAUSES AS THE WALK BINDS THEM (DESIGN-architecture-review.md §8.3 (12), step 9): the SUM
+/// The operands OF AN ENTRY'S SOURCE, SUM and VALUE clauses as the walk binds them: the SUM
 /// counter family with its reserved id block, the SOURCE family whose occurrences a rolled total adds (§2023:13.18.54.4 GR6, "the value added is
 /// that of the corresponding sum counter"), the occurrence recorder, which takes its presence from <see cref="ReportGroupBuild.Present"/>, and the
 /// one operand-count screen both clauses feed. It shares the driver's <see cref="ReportControlOperands"/> and <see cref="ReportEntryScreens"/>;
@@ -34,19 +34,19 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     private ReportEntryScreens Screens { get; } = screens;
 
     /// <summary>
-    /// The <see cref="ReportSumFamily"/> of SUM entry <paramref name="ge"/> — created at the entry's FIRST replay and
-    /// found again by every later one. Creating it RESERVES the family's counter-id block (the next
+    /// The <see cref="ReportSumFamily"/> of SUM entry <paramref name="ge"/>: created at the entry's FIRST replay and
+    /// found again by every later one. Creating it reserves the family's counter-id block (the next
     /// <see cref="ReportSumFamily.Count"/> ids after the previous family's), builds the register the counter is as
     /// a data item (GR1), and publishes the counter's name (GR5).
     /// <para><b>The extents</b> are §2023:13.15.4 GR3's repetition vehicles, outermost first: one per enclosing
-    /// repeating entry (<see cref="ReportGroupBuild.Repetitions"/> — an OCCURS clause, or a multiple LINE clause by
+    /// repeating entry (<see cref="ReportGroupBuild.Repetitions"/>, an OCCURS clause, or a multiple LINE clause by
     /// §2023:13.18.35.4 GR9), then the entry's own multiple COLUMN clause by §2023:13.18.14.4 GR12 ("functionally equivalent to
     /// a COLUMN clause with a single operand, together with a simple OCCURS clause whose integer is equal to the
     /// number of operands"). §2023:13.18.14.3 SR10a forbids an OCCURS clause in the same entry as a multiple COLUMN
     /// clause, so the entry's own vehicle is at most one of the two.</para>
-    /// <para><b>The register</b> is the counter's ONE description, shared by every occurrence: the GR1 profile
+    /// <para><b>The register</b> is the counter's one description, shared by every occurrence: the GR1 profile
     /// (<see cref="PicInfo.SumCounterItem"/>), and for a repeating entry a synthetic ancestor per enclosing
-    /// repetition with <see cref="DataItem.Occurs"/> = its extent, the register itself carrying the COLUMN extent —
+    /// repetition with <see cref="DataItem.Occurs"/> = its extent, the register itself carrying the COLUMN extent,
     /// so §2023:8.4.2.3.3 SR3's count (<see cref="DataItem.SubscriptArity"/>) and order
     /// (<see cref="DataItem.SubscriptLevels"/>) are the ordinary ones.</para>
     /// </summary>
@@ -55,7 +55,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         ReportModel model, ReportGroupBuild st)
     {
         if (st.SumFamilies.TryGetValue(ge, out var known)) return known;
-        // Scale-derivation analysis (GR1) — threads the edition + the program currency symbol like every other
+        // Scale-derivation analysis (GR1): threads the edition + the program currency symbol like every other
         // Analyze site (a custom §2023:12.3.7 currency symbol in a SUM counter's PICTURE must classify, not error).
         string sumWhere = $"RD '{model.DisplayName}' SUM counter '{entryName ?? "FILLER"}'";
         var pic = picText is not null
@@ -63,15 +63,15 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma)
             : null;
         Screens.ScreenReportEntryPicture(ge, pic, picText, sumWhere, summed: true);   // §2023:13.18.40.3 SR14, §2023:13.18.54.3 SR2
-        // ⛔ THE COUNTER'S SCALE IS THE ENTRY PICTURE'S RECEIVER SCALE, NOT `pic.Scale`. §2023:13.18.54.4 GR1
-        // derives the counter's digits — integral AND fractional — from the entry's PICTURE excluding insertion editing
+        // the counter's scale is the ENTRY PICTURE's receiver scale, NOT `pic.Scale`. §2023:13.18.54.4 GR1
+        // derives the counter's digits (integral AND fractional) from the entry's PICTURE excluding insertion editing
         // characters, and a NUMERIC-EDITED PicInfo carries Scale 0 (its fraction lives in the mask), so `PIC 99.99 SUM
         // WS-F` registered a scale-0 counter and truncated every addend to an integer (2.75 twice printed 04.00 for the
         // 05.50 owed). The one rule every store already asks (PicInfo.ReceiverScale) answers it.
         int sumScale = pic?.ReceiverScale() ?? 0;
         int baseId = model.SumFamilies.Count == 0 ? 0 : model.SumFamilies[^1].BaseId + model.SumFamilies[^1].Count;
         // The synthetic OCCURS chain: one ancestor per enclosing repetition (outermost first), each an implicit
-        // table level of the counter — never storage, never in ByName, reachable only through the register.
+        // table level of the counter, never storage, never in ByName, reachable only through the register.
         DataItem? parent = null;
         for (int k = 0; k < st.Repetitions.Count; k++)
         {
@@ -96,11 +96,11 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             Repetitions = [.. st.Repetitions.Select(f => f.Spec)],
             Columns = Math.Max(1, columnCount),
             Scale = sumScale,
-            // §2023:8.4.2.2.3 SR4 — the counter is subordinate to every level above its entry.
+            // §2023:8.4.2.2.3 SR4: the counter is subordinate to every level above its entry.
             Qualification = [.. Enumerable.Reverse(chain).Select(f => f.Name)],
-            // The counter AS A DATA ITEM (GR1) — the implicitly-defined register a procedure division reference
+            // The counter as a data item (GR1): the implicitly-defined register a procedure division reference
             // resolves to (GR5 names it, GR12 permits altering it). Off ByName/Roots, exactly like the OCCURS
-            // DYNAMIC CAPACITY register: its value IS the engine's, so it allocates no storage.
+            // DYNAMIC CAPACITY register: its value is the engine's, so it allocates no storage.
             Register = new DataItem
             {
                 Level = 49,
@@ -113,7 +113,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 Uid = _d.TakeUid(),
             },
             // Preserve a floating-point-edited / national-edited PICTURE gate for the post-bind GateData report-Sums
-            // walk (this PicInfo is otherwise discarded — only Scale is used — so the 0900 would drop; DEVLOG 740).
+            // walk (this PicInfo is otherwise discarded, only Scale is used, so the 0900 would drop).
             SkeletonGate = pic?.ConstructId(),
             SkeletonWhere = sumWhere,
         };
@@ -121,7 +121,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         family.Entry.Describe(family.Register);   // §2023:13.18.54.4 GR5: the entry's data-name names the counter
         model.SumFamilies.Add(family);
         model.EntryFamilies.Add(family);
-        // §2023:13.18.54.4 GR5 — a data-name immediately after the level number names THE COUNTER. Publish it into
+        // §2023:13.18.54.4 GR5: a data-name immediately after the level number names the counter. Publish it into
         // the source element's name space so GR12's permission to read or alter it can be exercised; the entry
         // keeps its own counter whether or not another entry spells its name the same way (GR1).
         if (entryName is not null)
@@ -131,7 +131,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         return family;
     }
 
-    /// <summary>The <see cref="ReportSourceFamily"/> of SOURCE / VALUE entry <paramref name="ge"/> — created at the
+    /// <summary>The <see cref="ReportSourceFamily"/> of SOURCE / VALUE entry <paramref name="ge"/>, created at the
     /// entry's FIRST replay and found again by every later one, the twin of
     /// <see cref="SumFamilyOf"/>: the same repetition geometry, so a rolled total maps an addend's occurrences onto a
     /// counter's by one arithmetic (§2023:13.18.54.4 GR8).</summary>
@@ -148,7 +148,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             Group = st.Group!,
             Repetitions = [.. st.Repetitions.Select(f => f.Spec)],
             Columns = Math.Max(1, columnCount),
-            // §2023:8.4.2.2.3 SR4 — the entry is subordinate to every level above it.
+            // §2023:8.4.2.2.3 SR4: the entry is subordinate to every level above it.
             Qualification = [.. Enumerable.Reverse(chain).Select(f => f.Name)],
         };
         st.SourceFamilies[ge] = family;
@@ -156,13 +156,13 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         return family;
     }
 
-    /// <summary>Record the occurrences of a SOURCE / VALUE entry for THIS replay: <paramref name="placements"/>
-    /// of them — one per COLUMN operand of a multiple COLUMN clause, else one — each taking operand
+    /// <summary>Record the occurrences of a SOURCE / VALUE entry for this replay: <paramref name="placements"/>
+    /// of them, one per COLUMN operand of a multiple COLUMN clause, else one, each taking operand
     /// <c>(first ordinal + j) mod count</c> of <paramref name="operands"/> (§2023:13.18.53.4 GR4 / §2023:13.18.63.4 GR23:
     /// "successive operands are assigned to successive repeating printable items … If no further operands remain,
     /// assignment begins again from the first operand"), and each carrying the FULL presence chain §2023:13.18.54.4 GR11
-    /// asks of data-name-1 — the conditions of every enclosing entry and of its own, its GROUP INDICATE clause
-    /// (<paramref name="indicatedBy"/>) and this replay's OCCURS … DEPENDING tests — exactly as a SUM entry's counter carries them (GR10).</summary>
+    /// asks of data-name-1, the conditions of every enclosing entry and of its own, its GROUP INDICATE clause
+    /// (<paramref name="indicatedBy"/>) and this replay's OCCURS … DEPENDING tests, exactly as a SUM entry's counter carries them (GR10).</summary>
     internal void RecordSourceOccurrences(ReportSourceFamily family, IReadOnlyList<ReportFieldSource> operands,
         int placements, ReportPresentWhen? ownCond, ReportGroupBuild st, IReadOnlyList<ReportVaryingUse> varyings,
         ReportModel model, int? firstOrdinal = null, ReportEntry? indicatedBy = null)
@@ -184,14 +184,14 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         }
     }
 
-    /// <summary>Bind ONE SOURCE clause operand (ISO §2023:13.18.53.2 — the clause writes
+    /// <summary>Bind one SOURCE clause operand (ISO §2023:13.18.53.2, the clause writes
     /// `{ identifier-1 | arithmetic-expression-1 } …`). identifier-1 is §2023:13.18.53.4 GR1's implicit MOVE sender; an
     /// arithmetic-expression-1 operand, an identifier under the clause's ROUNDED phrase (SR5) and a constant-name
-    /// are <see cref="FieldComputeSource"/>, GR2's implicit COMPUTE. BOTH arms keep the operand as its parse tree
-    /// and bind it in the PROCEDURE phase through the ONE host binder (a subscript may
-    /// be an index-name or an expression and has no value at data bind), so every shape an operand can take — a
+    /// are <see cref="FieldComputeSource"/>, GR2's implicit COMPUTE. Both arms keep the operand as its parse tree
+    /// and bind it in the PROCEDURE phase through the one host binder (a subscript may
+    /// be an index-name or an expression and has no value at data bind), so every shape an operand can take (a
     /// subscript, a reference-modification, a counter of this or another report, a sum counter of the current
-    /// report, a VARYING counter in scope — is bound by the machinery that already knows it.</summary>
+    /// report, a VARYING counter in scope) is bound by the machinery that already knows it.</summary>
     internal ReportFieldSource BindSourceOperand(Core.ReportValueOperandContext op, Core.RoundedPhraseContext? rounded)
     {
         // §2023:13.18.53.3 SR5 makes an identifier-1 written WITH the ROUNDED phrase an arithmetic-expression, so the
@@ -213,17 +213,17 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         return reference;
     }
 
-    /// <summary>ISO §2023:13.18.53.3 SR7 — "If the SOURCE clause has more than one operand of which at least one is an
-    /// arithmetic-expression, each operand shall be enclosed in parentheses." ENFORCED, not assumed from the
+    /// <summary>ISO §2023:13.18.53.3 SR7: "If the SOURCE clause has more than one operand of which at least one is an
+    /// arithmetic-expression, each operand shall be enclosed in parentheses." enforced, not assumed from the
     /// grammar's shape: operands are separated by nothing but a space, so without the parentheses the standard's
-    /// own general format would not say where one operand ends. EVERY operand takes them, including the bare
+    /// own general format would not say where one operand ends. Every operand takes them, including the bare
     /// identifiers. The ROUNDED phrase makes every operand an arithmetic-expression: "If identifier-1 is specified with the ROUNDED
     /// phrase, it is considered to be an arithmetic-expression" (§2023:13.18.53.3 SR5), and the phrase is the clause's, after its last
     /// operand, so <c>SOURCES ARE A B ROUNDED</c> needs the parentheses and <c>SOURCES ARE A B</c> does not.</summary>
     internal void ScreenSourceOperandParens(Core.ReportValueOperandContext[] ops, bool rounded, string where)
     {
         if (ops.Length <= 1) return;
-        if (!rounded && !ops.Any(o => SourceIdentifierOf(o) is null)) return;   // every operand is identifier-1 — SR7 is silent
+        if (!rounded && !ops.Any(o => SourceIdentifierOf(o) is null)) return;   // every operand is identifier-1: SR7 is silent
         // "enclosed in parentheses": the operand's sole primary is `LPAREN arithmeticExpression RPAREN` (GROUPING-PAREN-ONLY:
         // a FUNCTION argument list's FNARG_LPAREN, §2023:8.4.3.2.3 SR6, belongs to `functionCall` and encloses no operand, so
         // `SOURCES ARE FUNCTION MAX(A B) (C)` leaves the first operand unparenthesized, which is what SR7 refuses).
@@ -234,23 +234,23 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 WrittenSource.Of(o));
     }
 
-    /// <summary>⛔ THE ONE FORM CLASSIFIER OF A REPORT VALUE-CLAUSE OPERAND: the bare
-    /// <c>dataReference</c> an operand IS when it is written as identifier-1 / data-name-1 — else null, meaning
-    /// arithmetic-expression-1. <see cref="SoleOperand.DataRef"/> is the SYNTACTIC walk (the one sole-operand
+    /// <summary>The one form classifier of a REPORT VALUE-CLAUSE operand: the bare
+    /// <c>dataReference</c> an operand is when it is written as identifier-1 / data-name-1, else null, meaning
+    /// arithmetic-expression-1. <see cref="SoleOperand.DataRef"/> is the syntactic walk (the one sole-operand
     /// descent, so SOURCE and SUM class a form exactly as every other sole-operand rule does); this adds the one semantic fact
     /// the syntax cannot say: a bare word that names a CONSTANT is no identifier. §2023:13.10.3 SR2 lets a constant-name
     /// "be used anywhere that a format specifies a literal of the class and category of constant-name-1", the
     /// operand brace of §2023:13.18.53.2 / §2023:13.18.54.2 specifies an arithmetic-expression, and an arithmetic-expression's
-    /// operand may be a numeric literal — so `SOURCE KC` is arithmetic-expression-1 whose one operand is the constant
+    /// operand may be a numeric literal, so `SOURCE KC` is arithmetic-expression-1 whose one operand is the constant
     /// (SR3 then asks the entry for a numeric item, a non-numeric constant is §2023:8.8.1.1's refusal), never an
     /// identifier that fails to resolve in storage. SOURCE and SUM both ask it here, so neither can drift.</summary>
     private Core.DataReferenceContext? IdentifierOperandOf(Core.ReportValueOperandContext op) =>
         SoleOperand.DataRef(op.arithmeticExpression()) is { } dref && _d.ConstantOfIdentifierPosition(dref) is null ? dref : null;
 
-    /// <summary>⛔ THE SOURCE CLAUSE'S identifier-1: the identifier a SOURCE operand IS when it is written
-    /// as one — the bare data reference <see cref="IdentifierOperandOf"/> answers, or a function-identifier, inline method
-    /// invocation, object-view or SELF / SUPER written as the whole operand (<see cref="SoleOperand.TemporaryIdentifier"/>)
-    /// — else null, meaning arithmetic-expression-1. A function-identifier is an identifier (§2023:8.4.3.1.2 Format 1), and
+    /// <summary>The SOURCE clause's identifier-1: the identifier a SOURCE operand is when it is written
+    /// as one, the bare data reference <see cref="IdentifierOperandOf"/> answers, or a function-identifier, inline method
+    /// invocation, object-view or SELF / SUPER written as the whole operand (<see cref="SoleOperand.TemporaryIdentifier"/>),
+    /// else null, meaning arithmetic-expression-1. A function-identifier is an identifier (§2023:8.4.3.1.2 Format 1), and
     /// §2023:15.2 lets a function "be used anywhere a sending data item of that class and category may be specified", so
     /// `SOURCE FUNCTION UPPER-CASE(T)` is identifier-1, the sending operand of §2023:13.18.53.4 GR1's implicit MOVE, and SR3's
     /// numeric entry is not asked of it (§1985:IV.4.3.8.3.3 SR3 says the same of an alphanumeric function at 85). SUM keeps
@@ -258,20 +258,20 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     internal Antlr4.Runtime.ParserRuleContext? SourceIdentifierOf(Core.ReportValueOperandContext op) =>
         (Antlr4.Runtime.ParserRuleContext?)IdentifierOperandOf(op) ?? SoleOperand.TemporaryIdentifier(op.arithmeticExpression());
 
-    /// <summary>⛔ ISO §2023:13.18.54.4 GR1 — the sum counter's digit count, "derived from the corresponding number of
+    /// <summary>ISO §2023:13.18.54.4 GR1: the sum counter's digit count, "derived from the corresponding number of
     /// digits, excluding insertion editing characters, in the PICTURE clause of the entry containing the SUM
     /// clause". It is the counter's CAPACITY: an addition past it is the GR3 size error, and a set size error
     /// indicator prints the item as spaces (GR4), so an undercount is a wrong answer on every report. The count is per category, over the categories §2023:13.18.54.3 SR2 admits (a receiving operand of a
     /// numeric MOVE):
     /// <list type="bullet">
-    /// <item>numeric — the '9' positions (<see cref="PicInfo.Digits"/>, the digits the item stores);</item>
-    /// <item>numeric-edited — every DIGIT POSITION (<see cref="PicInfo.DigitPositions"/>: '9', 'Z', '*' and the
-    /// floating-insertion positions), not <see cref="PicInfo.Digits"/>, which counts only the '9's — PIC ZZ9 is a
+    /// <item>numeric, the '9' positions (<see cref="PicInfo.Digits"/>, the digits the item stores);</item>
+    /// <item>numeric-edited, every digit position (<see cref="PicInfo.DigitPositions"/>: '9', 'Z', '*' and the
+    /// floating-insertion positions), not <see cref="PicInfo.Digits"/>, which counts only the '9's, PIC ZZ9 is a
     /// three-digit counter, and reading it as a one-digit one made every total past 9 print as spaces;</item>
-    /// <item>alphanumeric / national, edited or not — each character position except an insertion editing
-    /// character ('B', '0', '/' — the simple insertion of §2023:13.18.40.5 GR1): the MOVE of an unsigned integer into such an
+    /// <item>alphanumeric / national, edited or not, each character position except an insertion editing
+    /// character ('B', '0', '/', the simple insertion of §2023:13.18.40.5 GR1): the MOVE of an unsigned integer into such an
     /// item places one digit per position, so X(4) holds a four-digit counter. The clamp this replaced read the
-    /// category's zero '9' count as ONE digit, printing "4" for a total of 24 (or spaces once the size error
+    /// category's zero '9' count as one digit, printing "4" for a total of 24 (or spaces once the size error
     /// indicator existed). At COBOL-85 that count is capped: §1985:XIII.3.19.4 GR1 c. gives the alphanumeric and
     /// alphanumeric edited counter "the size of that data item, excluding any editing characters, or 18 characters,
     /// whichever is smaller", so an X(20) entry has an 18-digit counter that the GR4 MOVE left-justifies in its 20
@@ -294,21 +294,21 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         ? mask.Count(c => c is not ('B' or '0' or '/'))
         : DataItemLayout.DisplayTextWidthOf(pic);
 
-    /// <summary>Bind ONE OCCURRENCE of an entry's SUM clause (ISO §2023:13.18.54) into the <see cref="ReportSumModel"/>
-    /// whose id is <paramref name="id"/> (<see cref="ReportSumFamily.IdAt"/>): the addend TERMS, their UPON
+    /// <summary>Bind one occurrence of an entry's SUM clause (ISO §2023:13.18.54) into the <see cref="ReportSumModel"/>
+    /// whose id is <paramref name="id"/> (<see cref="ReportSumFamily.IdAt"/>): the addend terms, their UPON
     /// operands, and the RESET operand. The counter's name, register and scale are the entry's
     /// (<paramref name="family"/>).
-    /// <para>⛔ IT TAKES EVERY <c>SUM …</c> GROUP OF THE CLAUSE, not one. §2023:13.18.54.3 SR1 — "The
-    /// whole clause is referred to as a SUM clause even though the SUM keyword may appear more than once" — and
-    /// §2023:13.18.54.4 GR1 establishes ONE counter per ENTRY, so the groups are terms of a single counter and each
-    /// keeps its OWN UPON list (GR7c2 attaches the phrase to its group). The clause's one RESET phrase and one
+    /// <para>It takes every <c>SUM …</c> group of the clause, not one. §2023:13.18.54.3 SR1 ("The
+    /// whole clause is referred to as a SUM clause even though the SUM keyword may appear more than once") and
+    /// §2023:13.18.54.4 GR1 establishes one counter per ENTRY, so the groups are terms of a single counter and each
+    /// keeps its own UPON list (GR7c2 attaches the phrase to its group). The clause's one RESET phrase and one
     /// rounded-phrase follow the groups (§2023:13.18.54.2), and the grammar says so.</para></summary>
     internal ReportSumModel BindSumClause(Core.ReportSumClauseContext clause, ReportSumFamily family,
         int id, string? entryName, ReportGroupModel group, ReportModel model, bool hasColumn)
     {
         var sum = new ReportSumModel
         {
-            // §2023:13.18.54.4 GR1 — one counter per ENTRY OCCURRENCE: the identity is the occurrence's id within the
+            // §2023:13.18.54.4 GR1: one counter per ENTRY occurrence: the identity is the occurrence's id within the
             // report description, and GR5's data-name rides on the family as the counter's NAME.
             Id = id,
             Family = family,
@@ -319,14 +319,14 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             var term = new ReportSumTerm();
             foreach (var op in sg.reportValueOperand())
                 term.Addends.Add(SumAddendRef(op, model));
-            // UPON data-name-2 (SR7) — the WHOLE written reference: the one qualifier the rule allows is a
+            // UPON data-name-2 (SR7): the whole written reference: the one qualifier the rule allows is a
             // report-name, and §2023:8.4.3.3.3 SR5's NOTE bars a ref-mod wherever a general format writes
             // data-name-n. Resolution waits for ResolveReports (a detail may be described after this entry).
             foreach (var up in sg.dataReference())
                 if (UponDetailRef(up, model) is { } det) term.Upon.Add(det);
             sum.Terms.Add(term);
         }
-        // §2023:13.18.54.2 — the rounded-phrase sits OUTSIDE the repeated SUM … UPON group (PDF p487 rendered), so the
+        // §2023:13.18.54.2: the rounded-phrase sits outside the repeated SUM … UPON group (PDF p487 rendered), so the
         // clause has at most one. It governs §2023:13.18.54.4 GR4's delivery of the counter to the printable item, which
         // is why SR3 requires the COLUMN clause that defines that item.
         if (clause.roundedPhrase() is { } rnd)
@@ -340,7 +340,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
                 _d.ClauseSyntax.SumRoundedPhrases.Add(sum, rnd);
             }
         }
-        // §2023:13.18.54.2 — the RESET phrase sits OUTSIDE the repeated SUM … UPON group, so the clause has at most one.
+        // §2023:13.18.54.2: the RESET phrase sits outside the repeated SUM … UPON group, so the clause has at most one.
         if (clause.reportSumReset() is { } reset)
         {
             sum.ResetAt = ExpansionToken.CursorOf(reset.Start);
@@ -353,21 +353,21 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         return sum;
     }
 
-    /// <summary>⛔ THE ONE CAPTURE OF A SUM ADDEND. An addend written as <c>identifier-1</c> is an
-    /// ORDINARY IDENTIFIER — §2023:8.4.3.1.2 Format 2, <i>qualified-data-name-with-subscripts</i> — so the whole
+    /// <summary>The one capture of a SUM addend. An addend written as <c>identifier-1</c> is an
+    /// ordinary identifier (§2023:8.4.3.1.2 Format 2, <i>qualified-data-name-with-subscripts</i>) so the whole
     /// written reference is kept and the VALUE is bound in the procedure phase through the one expression binder.
     /// Only the shape a syntax rule forbids is screened here, lexically:
-    /// <para>A REFERENCE-MODIFIED addend is rejected. §2023:13.18.54.3 SR5 requires identifier-1 to "specify a numeric
+    /// <para>A reference-modified addend is rejected. §2023:13.18.54.3 SR5 requires identifier-1 to "specify a numeric
     /// data item", and §2023:8.4.3.3.4 GR6c makes the unique data item reference modification creates "class and
-    /// category alphanumeric" unless the usage is national — never numeric — so no reference-modified spelling
-    /// can satisfy SR5. It was being DROPPED silently: <c>SUM WS-TXT(1:2)</c> summed the whole item.</para>
-    /// <para>The SUBSCRIPT is NOT screened — it is the legal spelling this helper exists to carry (§2023:8.4.2.3
+    /// category alphanumeric" unless the usage is national (never numeric) so no reference-modified spelling
+    /// can satisfy SR5. It was being dropped silently: <c>SUM WS-TXT(1:2)</c> summed the whole item.</para>
+    /// <para>The subscript is not screened, it is the legal spelling this helper exists to carry (§2023:8.4.2.3
     /// subscripting an identifier), and it reaches the emitter as a bound expression.</para>
-    /// <para>⛔ THE THIRD ADDEND FORM. §2023:13.18.54.3 SR1 — "Each data-name-1, identifier-1 or
-    /// arithmetic-expression-1 is an addend" — and an EXPRESSION addend is not a reference at all: its rule is
+    /// <para>the third addend form. §2023:13.18.54.3 SR1, "Each data-name-1, identifier-1 or
+    /// arithmetic-expression-1 is an addend", and an expression addend is not a reference at all: its rule is
     /// SR6 ("any identifiers it contains may reference entries in any section of the data division other than
     /// the report section"), never SR4/SR5's, and §2023:13.18.54.4 GR3 gives it the COMPUTE-with-ON-SIZE-ERROR
-    /// accumulation in place of the ADD. It carries no base name to screen here; the whole tree goes to the ONE
+    /// accumulation in place of the ADD. It carries no base name to screen here; the whole tree goes to the one
     /// expression binder, and the SR6 screen runs at resolution where the report-section name set is known.</para></summary>
     private ReportSumAddend SumAddendRef(Core.ReportValueOperandContext op, ReportModel model)
     {
@@ -388,14 +388,14 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         return addend;
     }
 
-    /// <summary>⛔ THE ONE CAPTURE OF AN <c>UPON data-name-2</c> OPERAND. ISO §2023:13.18.54.3 SR7:
+    /// <summary>The one capture of an <c>UPON data-name-2</c> operand. ISO §2023:13.18.54.3 SR7:
     /// "Data-name-2 shall be the name of a detail. It may be qualified only by a report-name." The operand is
     /// therefore a report-group reference exactly as <c>GENERATE data-name-1</c> writes one, and it resolves
-    /// through the ONE funnel (<see cref="ReportGroupResolution"/>) in <see cref="ResolveReports"/>, once every
-    /// group is described. Here only the SHAPE is screened — a data-name-n position admits no reference
+    /// through the one funnel (<see cref="ReportGroupResolution"/>) in <see cref="ResolveReports"/>, once every
+    /// group is described. Here only the shape is screened: a data-name-n position admits no reference
     /// modification (§2023:8.4.3.3.3 SR5 NOTE) and no subscript (§2023:8.4.2.3.3 SR2 permits one only for an item that has
-    /// an OCCURS clause, which a report group never does), and SR7 allows at most ONE qualifier.
-    /// <para>Before this, the operand was reduced to <c>up.cobolWord()?.GetText()</c> — the first word — so the
+    /// an OCCURS clause, which a report group never does), and SR7 allows at most one qualifier.
+    /// <para>Before this, the operand was reduced to <c>up.cobolWord()?.GetText()</c> (the first word) so the
     /// report-name qualifier was dropped and nothing checked that the name was a detail at all: <c>UPON CFT</c>
     /// (a control footing) and <c>UPON NOSUCH</c> both compiled clean and silently totalled nothing.</para>
     /// Returns null when the operand is rejected, so it contributes no run-time filter entry.</summary>
@@ -431,14 +431,14 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         }
     }
 
-    /// <summary>⛔ THE MULTI-OPERAND REPETITION RULE — ONE READER, TWO CLAUSES. ISO §2023:13.18.63.3
+    /// <summary>The multi-operand repetition rule: one reader, two clauses. ISO §2023:13.18.63.3
     /// SR35 (VALUE) and §2023:13.18.53.3 SR6 (SOURCE) are the same rule written twice: "If the … clause has more than
     /// one operand, the entry shall be a repeating entry or shall be subordinate to a repeating entry. The number
     /// of operands … shall be equal to the number of repetitions of the repeating entry or the same number
     /// multiplied by the number of repetitions of any number of successive repeating entries at higher levels
-    /// than the repeating entry." The admissible counts are therefore the PREFIX PRODUCTS of
-    /// <paramref name="repChain"/> — a non-repeating frame contributes a factor of 1, so the set is the same
-    /// whether or not the non-repeating frames are filtered out — and sentence 1 is exactly "the full product is
+    /// than the repeating entry." The admissible counts are therefore the prefix products of
+    /// <paramref name="repChain"/> (a non-repeating frame contributes a factor of 1, so the set is the same
+    /// whether or not the non-repeating frames are filtered out) and sentence 1 is exactly "the full product is
     /// greater than 1". A single-operand clause is unconstrained by either sentence.
     /// <para>COBOL-85 has no repeating entry, and its formats give each clause one operand (VALUE §1985:XIII.3.22.2, SOURCE
     /// §1985:XIII.3.18.2), so that is what is said there. Operands whose number matches a repetition are left to the edition gate that
@@ -466,22 +466,22 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             string.Join(" / ", admissible.Distinct()));
     }
 
-    /// <summary>THE §2023:13.15.4 GR3 REPETITION COUNT of one report group description entry: "An entry that contains
+    /// <summary>The §2023:13.15.4 GR3 repetition count of one report group description entry: "An entry that contains
     /// either an OCCURS clause or a LINE or COLUMN clause with more than one operand is said to be a repeating
     /// entry, and the number of repetitions is defined to be integer-2 of the OCCURS clause or the number of
     /// operands of the LINE or COLUMN clause, whichever is applicable. The number of repetitions of an entry that
     /// is not a repeating entry is defined to be 1."
-    /// <para>ALL THREE of GR3's vehicles are LIVE: the multiple COLUMN clause as an operand
+    /// <para>all three of GR3's vehicles are live: the multiple COLUMN clause as an operand
     /// list on one printable item, and the report-writer OCCURS clause (§2023:13.18.38 Format 3) and the multiple
     /// LINE clause (§2023:13.18.35.4 GR9's "simple OCCURS clause") as the subtree replay, on either axis. An entry
-    /// whose vehicle a syntax rule REFUSED never reaches the operand-count screen. An entry carrying both an
-    /// OCCURS and a multiple COLUMN clause defines integer-2 × operands distinct report items — the replay
-    /// produces exactly that — so GR3's "whichever is applicable" is their product here; an OCCURS and a
+    /// whose vehicle a syntax rule refused never reaches the operand-count screen. An entry carrying both an
+    /// OCCURS and a multiple COLUMN clause defines integer-2 × operands distinct report items (the replay
+    /// produces exactly that) so GR3's "whichever is applicable" is their product here; an OCCURS and a
     /// multiple LINE clause cannot share an entry (§2023:13.18.35.3 SR10d).</para></summary>
     internal static int EntryRepetitions(List<ReportColumnSpec> columns, ReportOccursSpec? occurs = null)
         => (columns.Count > 1 ? columns.Count : 1) * (occurs?.Max ?? 1);
 
-    /// <summary>The repetition counts governing an entry, INNERMOST FIRST: the entry's own (§2023:13.15.4 GR3) then
+    /// <summary>The repetition counts governing an entry, innermost first: the entry's own (§2023:13.15.4 GR3) then
     /// each enclosing entry's, so §2023:13.18.63.3 SR35 / §2023:13.18.53.3 SR6 read "the repeating entry … multiplied by
     /// the number of repetitions of any number of successive repeating entries at higher levels" straight off
     /// the scope stack.</summary>

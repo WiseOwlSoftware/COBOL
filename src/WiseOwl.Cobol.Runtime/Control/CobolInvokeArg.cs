@@ -5,14 +5,14 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// One argument (or the RETURNING slot) crossing a UNIVERSAL object-reference dispatch
-/// (<see cref="CobolObject.__CobolInvoke"/>; OO deep-dive D10/D-U2). The <see cref="Description"/> is the caller's
-/// description of the operand (<see cref="ActivationDescription"/>, built by the compiler's ONE builder): the
-/// generated callee switch asks <see cref="ActivationMatch"/> whether it MATCHES the method's formal (ISO §2023:9.3.6 —
-/// resolution continues and ends in EC-OO-METHOD when it does not) and then whether the bound method CONFORMS
-/// (§2023:14.9.23.4 GR7c) — EC-OO-UNIVERSAL when it does not; conformance through a universal receiver is checked AT
-/// RUNTIME, §2023:9.3.8.2.1 NOTE). <see cref="Value"/> is the argument in its canonical box form — everything crossing a
+/// (<see cref="CobolObject.__CobolInvoke"/>). The <see cref="Description"/> is the caller's
+/// description of the operand (<see cref="ActivationDescription"/>, built by the compiler's one builder): the
+/// generated callee switch asks <see cref="ActivationMatch"/> whether it matches the method's formal (ISO §2023:9.3.6,
+/// resolution continues and ends in EC-OO-METHOD when it does not) and then whether the bound method conforms
+/// (§2023:14.9.23.4 GR7c), EC-OO-UNIVERSAL when it does not; conformance through a universal receiver is checked at
+/// runtime, §2023:9.3.8.2.1 NOTE). <see cref="Value"/> is the argument in its canonical box form, everything crossing a
 /// universal dispatch is implicitly BY REFERENCE (§2023:14.9.23.3 SR6), and ISO §2023:14.2.3 GR8 makes the formal occupy "the same
-/// storage area as the argument", so an identifier argument's box is LIVE: its accessors read and write
+/// storage area as the argument", so an identifier argument's box is live: its accessors read and write
 /// the argument's own storage on every access, the callee's formal is a converting view over it, and its
 /// <see cref="Area"/> is the cell an area formal is laid over. A box built from a value (a RETURNING slot) holds it.
 /// </summary>
@@ -24,7 +24,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     private readonly Func<object?>? _get;
     private readonly Action<object?>? _set;
 
-    /// <summary>A LIVE identifier argument: <paramref name="get"/> / <paramref name="set"/> read and write
+    /// <summary>A live identifier argument: <paramref name="get"/> / <paramref name="set"/> read and write
     /// the argument's own storage in its canonical box form, and <paramref name="area"/> is the cell it lives in.</summary>
     [GeneratedCodeCallable]
     public CobolInvokeArg(ActivationDescription description, Func<object?> get, Action<object?> set, CellPointer? area)
@@ -35,7 +35,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
         Area = area;
     }
 
-    /// <summary>The storage area the argument occupies when it lives in a cell (ISO §2023:14.2.3 GR8 — an area formal is laid
+    /// <summary>The storage area the argument occupies when it lives in a cell (ISO §2023:14.2.3 GR8, an area formal is laid
     /// over it), else null.</summary>
     [GeneratedCodeCallable]
     public CellPointer? Area { get; }
@@ -45,16 +45,16 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     [GeneratedCodeCallable]
     public static CobolInvokeArg OmittedArgument() => new(ActivationDescription.Omitted, null, omitted: true);
 
-    /// <summary>A REFERENCE-MODIFIED argument: the unique data item ISO §2023:8.4.3.3.4 GR5 creates, whose length is the
-    /// EVALUATED length (GR5 c) "The evaluation of length specifies the number of bit positions or character positions
-    /// of the data item"), so its description carries the evaluated slice's own positions — a non-literal reference
+    /// <summary>A reference-modified argument: the unique data item ISO §2023:8.4.3.3.4 GR5 creates, whose length is the
+    /// evaluated length (GR5 c) "The evaluation of length specifies the number of bit positions or character positions
+    /// of the data item"), so its description carries the evaluated slice's own positions, a non-literal reference
     /// modifier's length is known only here, and §2023:9.3.6 match rule 3 e) and §2023:14.8.2.2 SR1 compare it with the formal's.</summary>
     [GeneratedCodeCallable]
     public static CobolInvokeArg ReferenceModified(ActivationDescription description, Func<object?> get, Action<object?> set,
         CellPointer? area) =>
         new(description with { Positions = ((string?)get())?.Length ?? 0, Slice = SliceMeasure.Evaluated }, get, set, area);
 
-    /// <summary>⛔ AN ARGUMENT THAT A TYPED INVOCATION PASSES BY CONTENT OR BY VALUE to a method the class of the object binds (<see cref="CobolObject.ResolvesApart"/>): the
+    /// <summary>An argument that a typed invocation passes by content or by value to a method the class of the object binds (<see cref="CobolObject.ResolvesApart"/>): the
     /// record §2023:14.2.3 GR9 and GR10 allocate is the bound method's parameter's, which the activating element does not see, so <paramref name="sent"/> is the
     /// sending operand as a CALL of an unknown program states it, and the method's dispatch lands it (<see cref="Landed"/>).</summary>
     /// <param name="description">The operand, for the match (§2023:9.3.6 match rules 4 and 5).</param>
@@ -79,7 +79,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
         return this;
     }
 
-    /// <summary>⛔ THE RETURNING ITEM OF A TYPED INVOCATION, described by <paramref name="description"/>. The method the class of the object binds may describe its own
+    /// <summary>The RETURNING item of a typed invocation, described by <paramref name="description"/>. The method the class of the object binds may describe its own
     /// otherwise and match all the same, because it "may be a sending item in a MOVE statement" (§2023:9.3.6 match rule 7): <paramref name="moved"/> then converts it to the
     /// item's own form.</summary>
     /// <param name="description">The invocation's returning item.</param>
@@ -129,7 +129,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
         return taken;
     }
 
-    /// <summary>⛔ THE END OF A SEARCH AMONG SEVERAL MEMBERS OF ONE NAME (<see cref="CobolObject.ResolvesApart"/>): the class of <paramref name="receiver"/> has asked every method an
+    /// <summary>The end of a SEARCH among several members of one name (<see cref="CobolObject.ResolvesApart"/>): the class of <paramref name="receiver"/> has asked every method an
     /// invocation of it can bind, its inherited ones too, and none met it. A typed invocation takes the next step of §2023:9.3.6's search in the same class, or raises EC-OO-METHOD
     /// after the last; false for a universal one, which goes on to the inherited class as every other does.</summary>
     [GeneratedCodeCallable]
@@ -179,7 +179,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     [GeneratedCodeCallable]
     public ActivationDescription Description { get; } = description;
 
-    /// <summary>The argument in its canonical box form — read from and written to the argument's own storage when the
+    /// <summary>The argument in its canonical box form: read from and written to the argument's own storage when the
     /// box is live.</summary>
     [GeneratedCodeCallable]
     public object? Value
@@ -193,18 +193,18 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     }
 
     /// <summary>True when the omitted-argument condition for the corresponding formal shall be true in the
-    /// invoked method (ISO §2023:14.9.23.4 GR9; §2023:8.8.4.8.4 GR1) — a spelled OMITTED argument, or an identifier that
+    /// invoked method (ISO §2023:14.9.23.4 GR9; §2023:8.8.4.8.4 GR1): a spelled OMITTED argument, or an identifier that
     /// is itself a formal parameter for which that condition is true (GR1 c), whose description still conforms.</summary>
     [GeneratedCodeCallable]
     public bool Omitted { get; } = omitted;
 }
 
 /// <summary>
-/// The callee side of a GROUP crossing a universal dispatch whose two descriptions are not the same shape — the
+/// The callee side of a GROUP crossing a universal dispatch whose two descriptions are not the same shape, the
 /// carriers ISO §2023:14.8.2.2 admits once <see cref="ArgumentConformance"/> has decided the pair conforms:
 /// <list type="bullet">
-/// <item>rule 1's PREFIX: an alphanumeric group formal no larger than the argument sees the argument's leading
-/// character positions, and its stores reach only those (§2023:14.2.3 GR8 — "as if the formal parameter occupies the same
+/// <item>rule 1's prefix: an alphanumeric group formal no larger than the argument sees the argument's leading
+/// character positions, and its stores reach only those (§2023:14.2.3 GR8, "as if the formal parameter occupies the same
 /// storage area as the argument"), so the write-back splices the formal's image over the argument's leading
 /// positions and keeps the tail;</item>
 /// <item>§2023:8.5.1.12's fixed / variable-length pair: one side crosses as the variable-length carrier
@@ -215,7 +215,7 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 /// lie): the argument's carrier is rebuilt in the formal's shape (<see cref="VarGroupConversion.ArgumentView"/>) and the formal's
 /// stores are overlaid back onto it (<see cref="VarGroupConversion.Overlay"/>).</item>
 /// </list>
-/// The caller's box is always in the ARGUMENT's own form, so a caller needs nothing of the method it reaches.
+/// The caller's box is always in the argument's own form, so a caller needs nothing of the method it reaches.
 /// </summary>
 [GeneratedCodeCallable]
 public static class UniversalGroupCarrier
@@ -266,7 +266,7 @@ public static class UniversalGroupCarrier
                 ActivationClauses.AtomsOf(formal));
 
     /// <summary>A group RETURNING value <paramref name="value"/> (the method's item, described by
-    /// <paramref name="sending"/>) in the form of the invocation's receiving item (<paramref name="receiving"/>) — the
+    /// <paramref name="sending"/>) in the form of the invocation's receiving item (<paramref name="receiving"/>): the
     /// fixed / variable-length pair §2023:14.8.3.2 admits subject to §2023:8.5.1.12 compatibility; every other pair already has the
     /// receiving item's form.</summary>
     [GeneratedCodeCallable]

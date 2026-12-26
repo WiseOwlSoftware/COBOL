@@ -8,7 +8,7 @@ using System.Reflection.PortableExecutable;
 namespace WiseOwl.Cobol.Compiler.Backend;
 
 /// <summary>
-/// ⛔ THE TYPES AND MEMBERS OF A REFERENCED ASSEMBLY, AS CANONICAL SIGNATURE TEXT (DESIGN-external-repository §10.1, §10.2, §15.1): what an IL back end reads of a class or
+/// The types and members of a referenced assembly, as canonical signature text: what an IL back end reads of a class or
 /// interface the external repository imported, so it names the type and its members by the identity their definitions state, as Roslyn reads them from the same
 /// <c>BackendOptions.RepositoryReferences</c>. The text is the catalogue's grammar (<c>CatalogSignature</c> in <c>WiseOwl.Cobol.Compiler.SourceGen</c>, read by
 /// <c>SignatureReader</c> in <c>WiseOwl.Cobol.Backend.Cil</c>): a type <c>[asm]Ns.Name</c>, <c>~</c> before a value type; a method

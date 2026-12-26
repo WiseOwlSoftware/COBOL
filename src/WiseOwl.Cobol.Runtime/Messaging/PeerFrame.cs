@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime.Mcs;
 
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
-/// <summary>A message in flight (docs/rearchitecture/DESIGN-message-control.md design 5.3): its image, its extent table (§2023:4.4; null for a message with no
+/// <summary>A message in flight: its image, its extent table (§2023:4.4; null for a message with no
 /// variable-length component) and its slots, each a <see cref="MessageTag"/> beside the token that stands for it in the image (<see cref="MessageSlot"/>; SEND SR3
 /// and RECEIVE SR2 refuse every other slot class at compile time). Build one with <see cref="Carrying"/>, which keeps the slots the image holds.</summary>
 internal sealed record MessageBody(string Image, RecordExtents? Extents, MessageSlot[] Slots)
@@ -13,7 +13,7 @@ internal sealed record MessageBody(string Image, RecordExtents? Extents, Message
     /// <summary>A body of no slots and no extent table.</summary>
     internal static MessageBody Of(string image) => new(image, null, []);
 
-    /// <summary>⛔ THE ONE CONSTRUCTION OF A BODY THAT CARRIES SLOTS: a slot stands for the positions that hold its token, so a slot whose token
+    /// <summary>The one construction of a body that carries slots: a slot stands for the positions that hold its token, so a slot whose token
     /// the image does not hold stands for nothing the receiver gets - a tag of an occurrence past an OCCURS DEPENDING ON count the current-extent image leaves out,
     /// or one a cut to the receiver's capacity removed (<see cref="Truncated"/>) - and it is dropped here rather than carried.</summary>
     internal static MessageBody Carrying(string image, RecordExtents? extents, MessageSlot[] slots) =>
@@ -75,7 +75,7 @@ internal sealed record ReplyFrame(long Serial, MessageBody Message, string? Exce
 }
 
 /// <summary>
-/// ⛔ THE ONE PAYLOAD CODEC OF THE 2023 FACILITY'S FRAMES (docs/rearchitecture/DESIGN-message-control.md design 5.3), little-endian over
+/// The one payload codec of the 2023 facility's frames, little-endian over
 /// <see cref="McsFrame"/>'s envelope. A message travels as three parts: its image as UTF-16 code units, so no encoding is chosen; its extent table
 /// (a flag, then the component count and the <c>FixedAt</c> and <c>Lengths</c> arrays, which is what a file frame records of a
 /// <see cref="RecordExtents"/>); and its slots, each a <see cref="MessageTag"/> as its four fields. A payload that is truncated, overlong, names an

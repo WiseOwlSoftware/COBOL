@@ -8,12 +8,12 @@ using System.Text;
 namespace WiseOwl.Cobol.Backend.Cil.Model;
 
 /// <summary>
-/// ⛔ THE ONE ENCODING OF A CUSTOM ATTRIBUTE'S VALUE BLOB (ECMA-335 II.23.3; kb/Work PB6834), from the seam's typed values alone, so no
+/// The one encoding of a custom attribute's value blob (ECMA-335 II.23.3), from the seam's typed values alone, so no
 /// assembly is ever resolved: an enumeration states its underlying type and its serialized name (<see cref="IlAttributeEnum"/>). Every writer
 /// stores these bytes as they are: the SRM writer through <c>MetadataBuilder.GetOrAddBlob</c>, the Cecil writer through
 /// <c>new CustomAttribute(ctor, blob)</c> (Cecil's own encoder would load an enumeration's assembly to learn its underlying type).
 /// <para>The blob is the prolog 0x0001, the fixed arguments, the named-argument count and the named arguments. A fixed argument is written
-/// untagged, as its constructor parameter's type states it; a named argument is FIELD (0x53) or PROPERTY (0x54), its FieldOrPropType
+/// untagged, as its constructor parameter's type states it; a named argument is field (0x53) or PROPERTY (0x54), its FieldOrPropType
 /// written from its value's own kind (an array SZARRAY then its element's), its name, then its value. The attribute has passed
 /// <see cref="IlModuleValidator"/>: one fixed argument per constructor parameter, each agreeing with it; every value boxed as its kind and
 /// fitting it; no boxed <c>object</c> and no array of arrays, which II.23.3 cannot state.</para>
@@ -44,7 +44,7 @@ public static class IlAttributeBlob
         return [.. blob];
     }
 
-    /// <summary>A named argument's FieldOrPropType (ECMA-335 II.23.3): a built-in type's element type, ENUM and the enumeration's
+    /// <summary>A named argument's FieldOrPropType (ECMA-335 II.23.3): a built-in type's element type, enum and the enumeration's
     /// serialized name, or SZARRAY and the element's.</summary>
     private static void WriteFieldOrPropType(List<byte> blob, IlAttributeValue value)
     {

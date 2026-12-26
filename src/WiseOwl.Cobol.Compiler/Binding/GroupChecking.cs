@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// ⛔ THE ONE OWNER OF "CAN THIS EXCEPTION BE ENABLED" FOR A COMPILATION GROUP. Checking is off for every exception condition until something enables it
+/// The one owner of "CAN THIS EXCEPTION BE ENABLED" for a compilation GROUP. Checking is off for every exception condition until something enables it
 /// (§2023:14.6.13.1.1, §2014:14.6.12.1.1, §2002:14.5.12.1), and the standard has two ways:
 /// <list type="bullet">
 /// <item>the TURN directive (§2023:7.3.25.4 GR6; §2014:7.3.20.3 GR5; §2002:7.2.19.3 GR4), the only one at 2002 and 2014;</item>
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </list>
 /// The SIZE ERROR phrase enables checking for the arithmetic of its own statement alone (§2023:14.7.5) and is the statement's. The PROPAGATE directive decides where a raised
 /// condition goes and enables none (§2023:7.3.21.4 GR2), and neither a USE statement nor a RAISING phrase enables one.
-/// <para>The state of ONE statement is a <see cref="TurnState"/>: <see cref="Directives"/>, or inside an exception-checking PERFORM the state
+/// <para>The state of one statement is a <see cref="TurnState"/>: <see cref="Directives"/>, or inside an exception-checking PERFORM the state
 /// <c>ExceptionPerformBinder</c> derives from it. A question about the GROUP is asked here and only here: <see cref="TurnState"/> has no such member, because the state that
 /// holds the directives does not hold a PERFORM's implicit ones.</para>
 /// </summary>

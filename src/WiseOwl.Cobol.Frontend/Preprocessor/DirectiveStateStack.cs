@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 public enum DirectiveStackKind { Push, Pop }
 
 /// <summary>
-/// ONE <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> directive (ISO §2023:7.3.22 / §2023:7.3.20), reduced to what the directive
-/// state stack acts on: where it was written, which way it goes, and which directive's state it names — a
-/// <c>constructs/</c> ROW id, or null for <c>ALL</c>.
+/// One <c>&gt;&gt;PUSH</c> or <c>&gt;&gt;POP</c> directive (ISO §2023:7.3.22 / §2023:7.3.20), reduced to what the directive
+/// state stack acts on: where it was written, which way it goes, and which directive's state it names, a
+/// <c>constructs/</c> row id, or null for <c>ALL</c>.
 /// </summary>
 /// <param name="Line">1-based line in the frame of the stage that parsed it.</param>
 /// <param name="Kind">PUSH or POP.</param>
@@ -28,7 +28,7 @@ public readonly record struct DirectiveStackOp(int Line, DirectiveStackKind Kind
     public int? PhysicalLine { get; init; }
 
     /// <summary>Read a parsed directive line as a PUSH/POP op. False when the line is not a PUSH or POP, and also
-    /// when its operand is malformed — <c>COBOL1911</c> has already said so at the one recognition point,
+    /// when its operand is malformed: <c>COBOL1911</c> has already said so at the one recognition point,
     /// and a malformed directive changes no state.</summary>
     public static bool TryParse(CompilerDirectiveLine directive, int line, out DirectiveStackOp op)
     {
@@ -54,7 +54,7 @@ public readonly record struct DirectiveStackOp(int Line, DirectiveStackKind Kind
 }
 
 /// <summary>
-/// A holder of ONE directive's state that a PUSH saves and a POP restores — the only thing a stage writes to
+/// A holder of one directive's state that a PUSH saves and a POP restores: the only thing a stage writes to
 /// take part in §2023:7.3.20 / §2023:7.3.22. The pairing of PUSH with POP, the ALL fan-out and the unsuccessful-POP rule
 /// live in <see cref="DirectiveStateStack"/>, once; a carrier knows only how to snapshot and reinstate itself.
 /// </summary>
@@ -64,33 +64,33 @@ public interface IDirectiveStateCarrier
     /// GR3: the directive's effects remain active, so saving changes nothing).</summary>
     object? Save();
 
-    /// <summary>Reinstate <paramref name="saved"/> — §2023:7.3.20.4 GR1/GR3, "the state … shall be restored" — from
+    /// <summary>Reinstate <paramref name="saved"/> (§2023:7.3.20.4 GR1/GR3, "the state … shall be restored") from
     /// the POP directive on <paramref name="popLine"/> onward.</summary>
     void Restore(object? saved, int popLine);
 }
 
 /// <summary>
-/// THE compiler-directive state stack (ISO/IEC 1989:2023 §2023:7.3.20 POP, §2023:7.3.22 PUSH) — one
+/// The compiler-directive state stack (ISO/IEC 1989:2023 §2023:7.3.20 POP, §2023:7.3.22 PUSH): one
 /// mechanism for every directive whose state the standard lets a PUSH save, never per-directive save code.
 ///
 /// <list type="bullet">
-/// <item>§2023:7.3.22.4 GR1 — "If directive-name is specified, the state of the directive is saved."</item>
-/// <item>§2023:7.3.22.4 GR2 — "If ALL is specified, the state of all of the directives other than EVALUATE, IF, PAGE,
+/// <item>§2023:7.3.22.4 GR1, "If directive-name is specified, the state of the directive is saved."</item>
+/// <item>§2023:7.3.22.4 GR2, "If ALL is specified, the state of all of the directives other than EVALUATE, IF, PAGE,
 /// POP, or PUSH are saved." The set is <see cref="CompilerDirectiveCatalog.PushableRows"/>, derived from the
 /// registry, so a new directive is pushed by ALL because it exists.</item>
-/// <item>§2023:7.3.20.4 GR1 / GR3 — a POP restores the named directive's (or, for ALL, every directive's) state
+/// <item>§2023:7.3.20.4 GR1 / GR3, a POP restores the named directive's (or, for ALL, every directive's) state
 /// "previously stored by a PUSH directive and … not removed by a POP directive". Each directive therefore has a
 /// STACK of saved states, and a POP removes the most recent one.</item>
-/// <item>§2023:7.3.20.4 GR2 — a named POP with nothing stored "is unsuccessful"; <see cref="Apply"/> answers that, and the
+/// <item>§2023:7.3.20.4 GR2, a named POP with nothing stored "is unsuccessful"; <see cref="Apply"/> answers that, and the
 /// stage that sees every PUSH and POP of the directive warns (<c>COBOL2297</c>, <see cref="ReportUnsuccessfulPop"/>): the
 /// normalizer for the SOURCE FORMAT directive, whose PUSH and POP act in the false path of an IF or EVALUATE directive too
 /// (§2023:7.2.1 step 1), and <see cref="DirectiveSiteProcessor"/> for every other.</item>
 /// </list>
 ///
-/// <para>The state itself lives where each directive is processed — the reference format in the normalizer, the
-/// compilation variables in the conditional-compilation driver, the line-scoped toggles in the post-COPY stages —
-/// and each of those stages runs its OWN instance of this class over the same PUSH/POP sequence, registering the
-/// carriers it holds (<see cref="Carry"/>). Every instance keeps a stack for EVERY pushable row, carried or not,
+/// <para>The state itself lives where each directive is processed (the reference format in the normalizer, the
+/// compilation variables in the conditional-compilation driver, the line-scoped toggles in the post-COPY stages)
+/// and each of those stages runs its own instance of this class over the same PUSH/POP sequence, registering the
+/// carriers it holds (<see cref="Carry"/>). Every instance keeps a stack for every pushable row, carried or not,
 /// so the PUSH/POP pairing is identical in every stage whatever subset of the state that stage holds.
 /// <see cref="DirectiveStateRegistry"/> says which stage carries which directive, and its drift test says that
 /// every pushable directive is accounted for.</para>
@@ -102,17 +102,17 @@ public sealed class DirectiveStateStack
     private readonly IReadOnlyList<DirectiveStackOp> _program;
     private int _next;
 
-    /// <summary>A stack that is fed ops one at a time through <see cref="Apply"/> — the shape for a stage that
+    /// <summary>A stack that is fed ops one at a time through <see cref="Apply"/>: the shape for a stage that
     /// meets the PUSH/POP lines itself, in encounter order.</summary>
     public DirectiveStateStack() : this([]) { }
 
-    /// <summary>A stack that REPLAYS <paramref name="program"/> — the PUSH/POP ops of the final text, recorded by
-    /// <see cref="DirectiveSiteProcessor"/> before it blanked their lines — as a line-scanning stage advances
+    /// <summary>A stack that replays <paramref name="program"/> (the PUSH/POP ops of the final text, recorded by
+    /// <see cref="DirectiveSiteProcessor"/> before it blanked their lines) as a line-scanning stage advances
     /// (<see cref="AdvanceTo"/>).</summary>
     public DirectiveStateStack(IReadOnlyList<DirectiveStackOp> program) => _program = program;
 
-    /// <summary>Register the carrier of <paramref name="row"/>'s state in this stage. ⛔ The row must be one
-    /// <see cref="DirectiveStateRegistry"/> declares carried — a carrier the registry does not know about is a
+    /// <summary>Register the carrier of <paramref name="row"/>'s state in this stage. The row must be one
+    /// <see cref="DirectiveStateRegistry"/> declares carried: a carrier the registry does not know about is a
     /// directive whose PUSH/POP behaviour no test covers.</summary>
     public DirectiveStateStack Carry(string row, IDirectiveStateCarrier carrier)
     {
@@ -124,7 +124,7 @@ public sealed class DirectiveStateStack
     }
 
     /// <summary>Apply one PUSH or POP. Returns false exactly when the op is a POP of a named directive whose state
-    /// was never stored, or was already restored — §2023:7.3.20.4 GR2's unsuccessful POP. A POP ALL with nothing
+    /// was never stored, or was already restored: §2023:7.3.20.4 GR2's unsuccessful POP. A POP ALL with nothing
     /// stored restores nothing and returns false too; GR2 speaks of directive-name only, so callers warn only for
     /// a named POP.</summary>
     public bool Apply(DirectiveStackOp op)
@@ -172,7 +172,7 @@ public sealed class DirectiveStateStack
         foreach (var state in saved) stack.Push(state);
     }
 
-    /// <summary>Apply every op of the replayed program written on a line BEFORE <paramref name="line"/> — call it
+    /// <summary>Apply every op of the replayed program written on a line BEFORE <paramref name="line"/>: call it
     /// before acting on a directive at <paramref name="line"/>, so a PUSH saves the state its predecessors built
     /// and a POP restores before the next directive is read.</summary>
     public void AdvanceTo(int line)
@@ -185,8 +185,8 @@ public sealed class DirectiveStateStack
 }
 
 /// <summary>
-/// A carrier over a mutable value the stage snapshots by copy — the shape of a SEQUENTIAL stage's state (the
-/// reference format, the compilation-variable table, the running FLAG options).
+/// A carrier over a mutable value the stage snapshots by copy: the shape of a SEQUENTIAL stage's state (the
+/// reference format, the compilation-variable table, the running flag options).
 /// </summary>
 public sealed class DirectiveValueCarrier<T>(Func<T> save, Action<T> restore) : IDirectiveStateCarrier
 {
@@ -198,10 +198,10 @@ public sealed class DirectiveValueCarrier<T>(Func<T> save, Action<T> restore) : 
 }
 
 /// <summary>
-/// The LINE-SCOPED directive events one stage collects — raw, in line order, each tagged with the directive ROW it
-/// belongs to — for every directive whose state is a fold over its events (TURN, REF-MOD-ZERO-LENGTH, FLAG-02,
+/// The LINE-SCOPED directive events one stage collects (raw, in line order, each tagged with the directive row it
+/// belongs to) for every directive whose state is a fold over its events (TURN, REF-MOD-ZERO-LENGTH, FLAG-02,
 /// FLAG-14). Collecting is ALL a stage does: the PUSH/POP history is applied by <see cref="ToTimeline"/>, which
-/// replays the op program through the ONE <see cref="DirectiveStateStack"/> (<see cref="DirectiveTimeline{T}"/>).
+/// replays the op program through the one <see cref="DirectiveStateStack"/> (<see cref="DirectiveTimeline{T}"/>).
 /// </summary>
 public sealed class DirectiveEventLog<T>
 {
@@ -218,19 +218,19 @@ public sealed class DirectiveEventLog<T>
 
 /// <summary>
 /// A directive's line-ordered events plus, per event, the line of the POP that revoked it (or
-/// <see cref="int.MaxValue"/>) — what the binder's compile-time directive states fold over. It IS
+/// <see cref="int.MaxValue"/>): what the binder's compile-time directive states fold over. It IS
 /// the event list (<see cref="IReadOnlyList{T}"/>), so a consumer that only enumerates is unchanged; a fold asks
 /// <see cref="InEffectAt"/> in addition to its own line test.
 ///
 /// <para>For such a directive "the state" at a line is the fold of the events in effect there, so SAVING it is
 /// remembering how many of the row's events were in effect, and RESTORING it is revoking every one recorded since:
-/// an event is REVOKED at the POP line, and from that line on it is as though it had never been written — which is
+/// an event is revoked at the POP line, and from that line on it is as though it had never been written, which is
 /// exactly §2023:7.3.20.4 GR1's "the state … shall be restored". The events are never reordered or synthesized.</para>
 ///
-/// <para>⛔ A timeline keeps its EVENTS and its OP PROGRAM, and its revocations are always a REPLAY of the one
-/// over the other through <see cref="DirectiveStateStack"/> — never patched. That is what lets a later phase add
+/// <para>A timeline keeps its events and its op program, and its revocations are always a replay of the one
+/// over the other through <see cref="DirectiveStateStack"/>, never patched. That is what lets a later phase add
 /// the PUSH/POP ops only it can see (<see cref="WithStackOps"/>): §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL
-/// around an exception-checking PERFORM's handlers are placed by the PARSE TREE, after every frontend stage has
+/// around an exception-checking PERFORM's handlers are placed by the parse tree, after every frontend stage has
 /// run, and they pair with the explicit ops on the same stacks (the conditional-compilation
 /// driver, which runs before any parse, receives the same ops by re-running).</para>
 /// </summary>
@@ -256,12 +256,12 @@ public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
     /// <summary>No events.</summary>
     public static readonly DirectiveTimeline<T> Empty = new([], null, [], []);
 
-    /// <summary><paramref name="events"/> as a timeline — itself when it already is one, otherwise with no event
+    /// <summary><paramref name="events"/> as a timeline: itself when it already is one, otherwise with no event
     /// ever revoked (a source with no PUSH/POP, or a hand-built test list).</summary>
     public static DirectiveTimeline<T> Of(IReadOnlyList<T>? events) =>
         events as DirectiveTimeline<T> ?? (events is null || events.Count == 0 ? Empty : new(events, null, null, []));
 
-    /// <summary>Replay <paramref name="program"/> over <paramref name="entries"/> through ONE
+    /// <summary>Replay <paramref name="program"/> over <paramref name="entries"/> through one
     /// <see cref="DirectiveStateStack"/>, each row's events carried by its own carrier: a PUSH saves how many of
     /// the row's events are in effect, a POP revokes those recorded since, at the POP's line (§2023:7.3.22.4 GR1/GR2,
     /// §2023:7.3.20.4 GR1/GR3). Every op written BEFORE an event's line applies before it (the stages' own
@@ -289,9 +289,9 @@ public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
         return new(events, revokedAt, entries, program);
     }
 
-    /// <summary>This timeline with <paramref name="ops"/> — PUSH/POP ops placed by a LATER phase — merged into its
+    /// <summary>This timeline with <paramref name="ops"/> (PUSH/POP ops placed by a later phase) merged into its
     /// op program (line order; an op on the same line as another keeps the order given, which is source order for
-    /// the ops of one phase) and the whole program REPLAYED. Itself when there is nothing to add
+    /// the ops of one phase) and the whole program replayed. Itself when there is nothing to add
     /// or no event to revoke.</summary>
     public DirectiveTimeline<T> WithStackOps(IReadOnlyList<DirectiveStackOp> ops)
     {
@@ -311,13 +311,13 @@ public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
     /// <summary>The line of the POP that revoked event <paramref name="index"/>, or <see cref="int.MaxValue"/>.</summary>
     public int RevokedAt(int index) => _revokedAt?[index] ?? int.MaxValue;
 
-    /// <summary>THE fold of a single-valued ON/OFF directive at a construct on <paramref name="siteLine"/>: the most
+    /// <summary>The fold of a single-valued ON/OFF directive at a construct on <paramref name="siteLine"/>: the most
     /// recent event written strictly BEFORE the site (a directive occupies its own line and applies to the text that
-    /// follows it — the <c>&gt;&gt;TURN</c> GR5 discipline) and still in effect there (<see cref="InEffectAt"/>, a
-    /// POP-revoked event is gone). False when no such event exists — the directive is UNSPECIFIED at the site, and
+    /// follows it, the <c>&gt;&gt;TURN</c> GR5 discipline) and still in effect there (<see cref="InEffectAt"/>, a
+    /// POP-revoked event is gone). False when no such event exists: the directive is unspecified at the site, and
     /// each caller applies its own default. The REF-MOD-ZERO-LENGTH and PROPAGATE states are this fold,
     /// so neither re-spells the line test or the revocation test. <paramref name="where"/> narrows the fold to
-    /// the events of ONE instance of a multi-instance directive — the compilation-variable table's per-name fold
+    /// the events of one instance of a multi-instance directive: the compilation-variable table's per-name fold
     /// (<see cref="CompilationVariableTimeline.DefinitionAt"/>).</summary>
     public bool TryLastInEffectBefore(int siteLine, Func<T, int> lineOf, out T ev, Func<T, bool>? where = null)
     {

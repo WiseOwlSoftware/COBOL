@@ -5,9 +5,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>The names the procedure division header and the LINKAGE SECTION's entry rules ask of an element's linkage records,
-/// before the bind's name tables are complete: each answer reads the records it is handed, by the namespace's one name equality
-/// (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Equality of COBOL names is private too"; DESIGN-architecture-review
-/// section 8.3 (10) step 6). The header's own operand is identified by the element's table (<see cref="SymbolTable.IdentifyHeaderOperand"/>).</summary>
+/// before the bind's name tables are complete: each answer reads the records it is handed, by the namespace's one name equality.
+/// The header's own operand is identified by the element's table (<see cref="SymbolTable.IdentifyHeaderOperand"/>).</summary>
 internal static class LinkageNames
 {
     /// <summary>The names the ADDRESS OF operands <paramref name="targets"/> write (their data-names, qualifiers aside): the formals

@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The engine of one screen record (docs/rearchitecture/DESIGN-screen-facility.md section 4.3): it places the record, draws its fields
+/// The engine of one screen record: it places the record, draws its fields
 /// on the terminal's <see cref="VirtualScreen"/>, runs the field editor, and answers what happened. The program's callbacks are the only
 /// code that touches COBOL data. An item number is the entry's index in the layout; occurrence numbers count from 1, and are 0 for a
 /// dimension the item does not have.

@@ -16,21 +16,21 @@ namespace WiseOwl.Cobol.Compiler.Binding.DataDescription;
 /// </summary>
 internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(host)
 {
-    /// <summary>ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band). The SR2/SR3/SR4 PLACEMENT rules
+    /// <summary>ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band). The SR2/SR3/SR4 placement rules
     /// (linkage-only, elementary, unit kind, formal/RETURNING reference) need unit-level facts and live in the post-bind
     /// sweep: ProcedureHeaderBinder.SweepAnyLength, asked when the header is bound and again of the composed forest.
     /// Below COBOL-2002 the clause is no clause of the edition: its gate (ConformanceWalk) is the one report, none of its rules
-    /// is asked, and the entry binds as ordinary storage (the gate first and alone; kb/Work PB7430).</summary>
+    /// is asked, and the entry binds as ordinary storage (the gate first and alone).</summary>
     internal void ApplyAnyLength(DataItem item, EntryClauses clauses)
     {
         bool anyLengthWritten = clauses.IsAnyLength;
         if (clauses.IsAnyLength && Edition.GateRefuses(Constructs.AnyLengthClause2002)) clauses.IsAnyLength = false;
         if (clauses.IsAnyLength)
         {
-            // §2023:13.18.2.3 SR1: a PICTURE clause shall be specified, and its character-string shall be ONE
-            // instance of the picture symbol 'N', 'X', or '1' — a repetition factor of 1 in any spelling (`X(01)`,
-            // a constant-name) is still one instance (§2023:13.18.40.3 SR6). Checked on the WRITTEN character-string —
-            // category+length cannot distinguish 'A' — by the ONE predicate DYNAMIC LENGTH SR1 also asks
+            // §2023:13.18.2.3 SR1: a PICTURE clause shall be specified, and its character-string shall be one
+            // instance of the picture symbol 'N', 'X', or '1', a repetition factor of 1 in any spelling (`X(01)`,
+            // a constant-name) is still one instance (§2023:13.18.40.3 SR6). Checked on the written character-string
+            // (category+length cannot distinguish 'A') by the one predicate DYNAMIC LENGTH SR1 also asks
             // (PictureCharacterString.IsSingleInstance).
             if (!PictureCharacterString.IsSingleInstance(clauses.PictureText, "NX1"))
             {
@@ -39,18 +39,18 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
                 clauses.IsAnyLength = false;
             }
             // §2023:13.16.3 SR17: with ANY LENGTH the only other clauses permitted are level-number, entry-name,
-            // PICTURE, USAGE, and VALUE — reject every other WRITTEN clause loud, never a half-shaped item.
-            // ⛔ Over the written clause set. An `||` chain of ten decode flags would
+            // PICTURE, USAGE, and VALUE, reject every other written clause loud, never a half-shaped item.
+            // Over the written clause set. An `||` chain of ten decode flags would
             // still not see ALIGNED, CONSTANT RECORD, DYNAMIC LENGTH, GLOBAL, GROUP-USAGE, PROPERTY,
-            // SAME AS, SELECT WHEN or the validation clauses — nine of the fourteen clauses SR17 excludes.
-            // ⛔ COBOL-2002 PERMITS NO VALUE: §2002:13.14.2 SR16 lists only level-number, entry-name, PICTURE and
+            // SAME AS, SELECT WHEN or the validation clauses: nine of the fourteen clauses SR17 excludes.
+            // COBOL-2002 permits NO VALUE: §2002:13.14.2 SR16 lists only level-number, entry-name, PICTURE and
             // USAGE; the VALUE clause joins the list from 2014 (§2014:13.16.2 SR17), DialectBehavior.AnyLengthAdmitsValue.
             else if ((clauses.Written & ~(DataClauseKind.AnyLength | AnyLengthCoPermitted)) is var alBad && alBad != DataClauseKind.None)
             {
                 RefuseAnyLengthCompany(clauses.Where, $"this entry also specifies {DataClauseKinds.Name(alBad)}");
                 clauses.IsAnyLength = false;
             }
-            // §2023:13.18.2.3 SR2 (the level half — checkable right here): an elementary LEVEL 1 entry only
+            // §2023:13.18.2.3 SR2 (the level half, checkable right here): an elementary level 1 entry only
             // (a 77 item is not a level-1 entry; the elementary/section/unit halves are the sweeps' job).
             else if (clauses.Level is not 1)
             {
@@ -64,7 +64,7 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
 
     /// <summary>DYNAMIC LENGTH declaration-shape validation (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014), and the item's maximum size.
     /// Below COBOL-2014 the clause is its gate's alone (DataConstructGate.CheckDynamicLengthClause), as ANY LENGTH's is
-    /// (kb/Work PB7430).</summary>
+    /// .</summary>
     internal void ApplyDynamicLength(DataItem item, EntryClauses clauses)
     {
         bool dynamicLengthWritten = clauses.IsDynamicLength;
@@ -75,12 +75,12 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
         if (dynamicLengthWritten && !clauses.IsDynamicLength) item.RefuseLengthClause();
         if (clauses.IsDynamicLength)
         {
-            // §2023:8.5.1.10.1 — the item's MAXIMUM SIZE "is smallest of" the LIMIT phrase value, the largest
+            // §2023:8.5.1.10.1: the item's maximum size "is smallest of" the LIMIT phrase value, the largest
             // integer storable in the PREFIXED usage, and the maximum permitted by the implementor. The PREFIXED
             // candidate is the length field of the dynamic-length-structure-name the clause names, when that
-            // structure has a PREFIXED phrase. The rule is written ONCE, in
+            // structure has a PREFIXED phrase. The rule is written once, in
             // CobolDynString.MaxSizeOf, so the binder, the emitters and the two runtime helpers all see the same
-            // real bound — never a "no LIMIT" sentinel.
+            // real bound, never a "no LIMIT" sentinel.
             if (clauses.LengthLimit is { } limitAsked && limitAsked > CobolDynString.MaxLength)
                 Edition.Warning(DiagnosticArms.DynLengthLimitAboveImplementorMaximum.DynamicLengthClauseLimitPhraseSpecifies,
                     clauses.Where, clauses.LengthLimitText, CobolDynString.MaxLength);
@@ -95,11 +95,11 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
     private void ScreenDynamicLength(EntryClauses clauses, out DynamicLengthStructure? dynStructure)
     {
         dynStructure = null;
-        // §2023:13.18.19.3 SR1: a PICTURE clause shall be specified and its character-string shall be exactly ONE
-        // instance of the picture symbol 'N' or 'X'. A count of 1 in ANY spelling is still one instance —
-        // `X`, `X(1)`, `X(01)`, `N(001)` all denote one position — asked of the ONE predicate ANY LENGTH SR1
+        // §2023:13.18.19.3 SR1: a PICTURE clause shall be specified and its character-string shall be exactly one
+        // instance of the picture symbol 'N' or 'X'. A count of 1 in ANY spelling is still one instance
+        // (`X`, `X(1)`, `X(01)`, `N(001)` all denote one position) asked of the one predicate ANY LENGTH SR1
         // also asks (PictureCharacterString.IsSingleInstance). Unlike ANY LENGTH (§2023:13.18.2.3 SR1),
-        // the boolean symbol '1' is NOT permitted, so a dynamic-length item is alphanumeric or national only ("The
+        // the boolean symbol '1' is not permitted, so a dynamic-length item is alphanumeric or national only ("The
         // picture symbol determines the class", §2023:13.18.19.4 GR1).
         if (!PictureCharacterString.IsSingleInstance(clauses.PictureText, "NX"))
         {
@@ -109,7 +109,7 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
         }
         // §2023:13.18.19.3 SR2: "If dynamic-length-structure-name-1 is specified, it shall correspond to a
         // dynamic-length-structure-name specified in the DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES
-        // paragraph" — this source element's, or a containing one's (§2023:8.4.6.1; ConfigurationStep). The name
+        // paragraph": this source element's, or a containing one's (§2023:8.4.6.1; ConfigurationStep). The name
         // is resolved, never refused as "not yet supported".
         else if (clauses.LengthStructureName is not null
                  && (dynStructure = Symbols.Identify(clauses.LengthStructureAt!, NameClasses.DynamicLengthStructure, report: true)?.Symbol) is null)
@@ -119,7 +119,7 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
             clauses.IsDynamicLength = false;
         }
         // §2023:13.18.19.3 SR4: "If the LIMIT phrase and dynamic-structure-name-1 are both specified, integer-1 shall
-        // not be greater than the maximum length associated with dynamic-length-structure-name-1" — the
+        // not be greater than the maximum length associated with dynamic-length-structure-name-1": the
         // structure's length-field capacity, bounded by the implementor maximum (DynamicLengthStructure.MaximumLength).
         else if (dynStructure is not null && clauses.LengthLimit is { } limit4 && limit4 > dynStructure.MaximumLength)
         {
@@ -128,12 +128,12 @@ internal sealed class LengthClauseRules(DataBinder host) : DataDescriptionPart(h
             clauses.IsDynamicLength = false;
         }
         // §2023:13.16.3 SR18: with DYNAMIC LENGTH the ONLY other clauses permitted are level-number, entry-name,
-        // PICTURE, USAGE, and VALUE — reject every other WRITTEN clause loud, never a half-shaped item.
-        // ⛔ Over the written clause set, the SAME constant SR17 uses: the two rules state
+        // PICTURE, USAGE, and VALUE, reject every other written clause loud, never a half-shaped item.
+        // Over the written clause set, the same constant SR17 uses: the two rules state
         // identical permitted lists, and keeping them as two hand-maintained chains is exactly how they
         // drifted apart (SR18's had fifteen flags to SR17's ten, and both were still short of ALIGNED,
         // GROUP-USAGE, SELECT WHEN and the validation clauses). The written set also retires the `hasGlobal`
-        // and `hasProperty` locals, which existed ONLY because GLOBAL and PROPERTY bind post-build and so
+        // and `hasProperty` locals, which existed only because GLOBAL and PROPERTY bind post-build and so
         // escaped an allowlist keyed on decode flags.
         else if ((clauses.Written & ~(DataClauseKind.DynamicLength | DataClauseKinds.LengthClauseCoPermitted))
                  is var dlBad && dlBad != DataClauseKind.None)

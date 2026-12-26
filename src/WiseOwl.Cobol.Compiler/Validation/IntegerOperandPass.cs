@@ -3,20 +3,20 @@
 using WiseOwl.Cobol.Compiler.Binding;                // EditionContext
 using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
-using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; WrittenSource — the operand as written, for a message
+using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; WrittenSource: the operand as written, for a message
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE ONE SCREEN for ISO §2023:5.5 SR1 — "When the term 'integer-n' (n = 1, 2, …) is used in a general format and
+/// The one screen for ISO §2023:5.5 SR1, "When the term 'integer-n' (n = 1, 2, …) is used in a general format and
 /// associated rules, it refers to a fixed-point integer literal that shall be unsigned and nonzero unless otherwise
 /// specified in the associated rules."
 ///
-/// <para>The rule is GENERAL, so it is enforced generally: every <c>integerLiteral</c> in the parse tree is an
-/// <c>integer-n</c> and is NONZERO by default, with no code per clause. What IS per clause is only the exception —
-/// the handful of associated rules that expressly permit zero — and those live in ONE table,
+/// <para>The rule is general, so it is enforced generally: every <c>integerLiteral</c> in the parse tree is an
+/// <c>integer-n</c> and is nonzero by default, with no code per clause. What IS per clause is only the exception
+/// (the handful of associated rules that expressly permit zero) and those live in one table,
 /// <see cref="IntegerOperandRules.Slots"/>, keyed by the grammar rule that spells the operand, each entry citing
 /// its rule. A new grammar rule that writes <c>integerLiteral</c> is screened automatically, and
 /// <c>IntegerOperandSlotDriftTests</c> fails until it is classified, so the exception question is asked of every
@@ -40,7 +40,7 @@ internal sealed class IntegerOperandPass(EditionContext edition) : IRuleWalkPart
     {
         string text = WrittenSource.Of(ctx);   // the operand as written, '+3' (a signed one is one character-string)
         // The sign half: no rule of any format permits a sign on an integer-n, so a signed one is refused
-        // here wherever it stands, ONCE: the zero question is not asked of it (a written '-0' or '+0' breaks the rule by its
+        // here wherever it stands, once: the zero question is not asked of it (a written '-0' or '+0' breaks the rule by its
         // sign already), and every reader of its value reads its digits (IntegerLiteralParts.Digits).
         if (ctx.Sign() is not null)
         {

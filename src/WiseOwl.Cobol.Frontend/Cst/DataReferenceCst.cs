@@ -8,14 +8,14 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The rule-bearing read of a <see cref="Core.DataReferenceContext"/>, as an EXTENSION MEMBER of the generated context:
+/// The rule-bearing read of a <see cref="Core.DataReferenceContext"/>, as an extension member of the generated context:
 /// which special register the reference names. It computes no semantic state (that belongs to the binder), and a
-/// grammar-rule rename breaks THIS file (a compile error). No wrapper: the binder reads the generated contexts through
-/// <c>frontend.parse</c> (DESIGN-architecture-review §8.1), so the struct this once was, its implicit conversion and its
+/// grammar-rule rename breaks this file (a compile error). No wrapper: the binder reads the generated contexts through
+/// <c>frontend.parse</c>, so the struct this once was, its implicit conversion and its
 /// unread <c>BaseName</c> are deleted.
 /// <para>The suffixes (qualification, the subscript list <see cref="Core.SubscriptPartContext"/> and the reference
-/// modifier <see cref="Core.RefModPartContext"/>) are parse nodes since D10 removed the SUBSCRIPT lexer mode,
-/// and the binder's <c>ReferenceResolver.ReadWritten</c> reads them off the context as the reference AS WRITTEN.
+/// modifier <see cref="Core.RefModPartContext"/>) are parse nodes since D10 removed the subscript lexer mode,
+/// and the binder's <c>ReferenceResolver.ReadWritten</c> reads them off the context as the reference as written.
 /// The former "has no suffix" test was deleted: <c>dataReferenceSuffix</c> carries qualification as well
 /// as subscripts, so that test could not tell a legal qualified reference from a subscripted one.</para>
 /// </summary>

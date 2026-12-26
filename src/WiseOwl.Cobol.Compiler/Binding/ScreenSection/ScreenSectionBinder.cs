@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.ScreenSection;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The data phase of the SCREEN SECTION (ISO §2023:13.9, §2023:13.17; docs/rearchitecture/DESIGN-screen-facility.md sections 2.2 to
-/// 2.6 and 3.2): the entry tree of each screen record, the syntax rules that need no data reference, the clause hierarchy
+/// The data phase of the SCREEN SECTION (ISO §2023:13.9, §2023:13.17):
+/// the entry tree of each screen record, the syntax rules that need no data reference, the clause hierarchy
 /// (§2023:13.17.4 GR1) resolved into each entry's <see cref="ScreenFieldSpec"/>, and each elementary item's PICTURE through the one
 /// picture analysis. The operands that are data references (LINE, COLUMN, the colors, FROM, TO, USING) and the transfers are bound by
 /// <see cref="ScreenTransferBinder"/> in the procedure phase, where every data item of the element is known.
@@ -433,8 +433,8 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         value.valueItem() is [var item] && item.valueClauseOperand().Length == 1 && item.valueClauseRange() is null
         && ReferenceEquals(value.children[^1], item);
 
-    /// <summary>The character positions of a screen item: one position is one column, for usage display and national alike
-    /// (docs/rearchitecture/DESIGN-screen-facility.md row I11). They are the positions the item has as text
+    /// <summary>The character positions of a screen item: one position is one column, for usage display and national alike.
+    /// They are the positions the item has as text
     /// (<see cref="DataItemLayout.DisplayTextWidthOf"/>), so a separate sign has its own.</summary>
     private static int CharacterPositions(PicInfo picture) => DataItemLayout.DisplayTextWidthOf(picture);
 

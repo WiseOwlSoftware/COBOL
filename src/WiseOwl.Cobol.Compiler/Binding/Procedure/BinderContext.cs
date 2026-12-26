@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
 /// What a unit's binders share: the data model, the resolver, the diagnostic sink and edition surface (<see cref="Edition"/>), the
-/// validation rules, and the position binding stands at. ONE instance per bound unit or class roster, built by
+/// validation rules, and the position binding stands at. One instance per bound unit or class roster, built by
 /// <see cref="StatementBindContext"/>, which holds the binders themselves. <see cref="ActiveScope"/> and <see cref="Enclosing"/> are
 /// recomputed at each read, because the method overlay and the bind position change as the unit binds: never capture either.
 /// </summary>
@@ -36,28 +36,28 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     public Scoped<ReferenceResolver>.RestoreScope InVaryingScope(IReadOnlyList<VaryingCounterModel>? counters) =>
         Resolving(Refs.At(Refs.ReportSite with { Varyings = counters }));
 
-    /// <summary>The ONE diagnostic sink AND edition surface (Error/Removed/Warning · DialectLevel ·
-    /// CheckDigitCapacity) — every verbatim-moved gate, lifted check, and diagnostic flows through this
+    /// <summary>The one diagnostic sink AND edition surface (Error/Removed/Warning · DialectLevel ·
+    /// CheckDigitCapacity): every verbatim-moved gate, lifted check, and diagnostic flows through this
     /// single instance, preserving emission order.</summary>
     public EditionContext Edition => data.Edition;
 
-    /// <summary>The USER's source line of a parse context's first token — the line in the file that
+    /// <summary>The user's source line of a parse context's first token: the line in the file that
     /// physically holds it, through the preprocessing chain's origin map. This is what a bound node's
-    /// <c>SourceLine</c> (the X3.23-1985 DEBUG-LINE) is built from; the raw <c>ctx.Start.Line</c> is the RESULTANT
-    /// line and stays the anchor for the TURN / FLAG / REF-MOD-ZERO-LENGTH directive folds only.</summary>
+    /// <c>SourceLine</c> (the X3.23-1985 DEBUG-LINE) is built from; the raw <c>ctx.Start.Line</c> is the resultant
+    /// line and stays the anchor for the TURN / flag / REF-MOD-ZERO-LENGTH directive folds only.</summary>
     public int SourceLine(Antlr4.Runtime.ParserRuleContext c) => Edition.SourceLineOf(c.Start.Line);
 
-    /// <summary>The ONE scope-aware name resolver (per binder — P6 Exec Step B).</summary>
+    /// <summary>The one scope-aware name resolver (per binder).</summary>
     public SymbolTable Symbols => data.Symbols;
 
-    /// <summary>The CURRENT resolution scope — recomputed per read (the method overlay changes as the OO
+    /// <summary>The CURRENT resolution scope: recomputed per read (the method overlay changes as the OO
     /// roster binds); never capture this at construction.</summary>
     public Scope ActiveScope => data.ActiveScope;
 
     /// <summary>Compilation options (arithmetic mode for the composite cap, DEFAULT ROUNDED mode).</summary>
     public OptionsModel Options => data.Procedure.InForce(data.State.Configuration.Options);
 
-    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE STATEMENT, decided before it binds because the result type
+    /// <summary>The arithmetic in force for one statement, decided before it binds because the result type
     /// and lane of what it binds depend on it: under ARITHMETIC IS STANDARD a statement every operation of which has an operand of
     /// usage binary-char … float-extended is evaluated by native arithmetic (§2002:8.8.1.3); one whose operations disagree is
     /// standard as a statement, and each operation decides its own (<see cref="OperationArithmetic"/>). The source element's own model is read
@@ -69,7 +69,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
             ? NativeArithmeticOperations.StatementUsesNativeArithmetic(statement, this)
             : null;
 
-    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE OPERATION: §2002:8.8.1.3 decides per operation, so an
+    /// <summary>The arithmetic in force for one operation: §2002:8.8.1.3 decides per operation, so an
     /// arithmetic expression or a numeric or integer function that is an operation of its own
     /// (<see cref="NativeArithmeticOperations.IsOwnOperation"/>) binds under the arithmetic its own operands put in force, whatever
     /// the statement's other operations use (<c>IF FL &gt; 1 AND D / 3 * 3 = 20</c>: the first native, the second standard). Null
@@ -90,9 +90,9 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The intrinsic function a written reference names, asked silently of the statement site.</summary>
     IntrinsicSig? IOperandFacts.IntrinsicOf(Antlr4.Runtime.ParserRuleContext reference) => Refs.Site?.ProbeIntrinsic(reference);
 
-    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR ONE REPORT SUM CLAUSE: §2002:8.8.1.3 names "the SUM clause" among the operations
+    /// <summary>The arithmetic in force for one report sum clause: §2002:8.8.1.3 names "the SUM clause" among the operations
     /// that use native arithmetic when an operand has a usage of binary-char … float-extended, and §2023:13.18.54.4 GR9 sums the clause's
-    /// addends together, so the clause is ONE operation (<see cref="NativeArithmeticOperations.SumClauseUsesNativeArithmetic"/>). Null when
+    /// addends together, so the clause is one operation (<see cref="NativeArithmeticOperations.SumClauseUsesNativeArithmetic"/>). Null when
     /// the arithmetic is not STANDARD: the clause binds and renders under what is in force.</summary>
     public bool? SumClauseArithmetic(IEnumerable<Antlr4.Runtime.Tree.IParseTree> written, IEnumerable<Antlr4.Runtime.Tree.IParseTree> sources) =>
         ArithmeticIsStandard
@@ -106,7 +106,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// ARITHMETIC IS STANDARD clause is specified in the OPTIONS paragraph"), whatever arithmetic its operands put in force for an operation.</summary>
     public bool ArithmeticIsStandard => data.Procedure.Options.Over(data.State.Configuration.Options).Arithmetic == ArithmeticMode.Standard;
 
-    /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10) — the intrinsic binder resolves a
+    /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10): the intrinsic binder resolves a
     /// function-name synonym / removal through it. <c>Empty</c> when there is no directive.</summary>
     public WiseOwl.Cobol.Editions.CobolWordsMap CobolWords => data.CobolWords;
 
@@ -132,11 +132,11 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The rules of the READ statement, which both access families bind.</summary>
     public ReadRules Read => field ??= new(Edition, Phrases);
 
-    /// <summary>The per-unit SPECIAL-NAMES mnemonic registry (10h — ACCEPT-FROM and the WRITE SR13 /
-    /// ADVANCING zero-advance legs share the ONE lazily built map).</summary>
+    /// <summary>The per-unit SPECIAL-NAMES mnemonic registry (10h, ACCEPT-FROM and the WRITE SR13 /
+    /// ADVANCING zero-advance legs share the one lazily built map).</summary>
     public MnemonicRegistry Mnemonics { get; } = new(data);
 
-    /// <summary>The EC bind state (10r — the TurnState + PD-RAISING sets + USE-F3 cross-USE pairs + the seven
+    /// <summary>The EC bind state (10r, the TurnState + PD-RAISING sets + USE-F3 cross-USE pairs + the seven
     /// EcFeatures accumulator bits), shared by <c>EcBinder</c> and the Declaratives half.</summary>
     public EcBindState EcState { get; } = new(data.Edition.DialectLevel);
 
@@ -149,7 +149,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <see cref="Segmentation.ReportProcedures"/>.</summary>
     public List<Segmentation.PendingRange> SegmentedRanges { get; } = [];
 
-    /// <summary>⛔ THE RULES DECIDED OVER THE WHOLE BOUND PC SPACE, asked once per unit after its procedures (and their exception-checking
+    /// <summary>The rules decided over the whole bound pc space, asked once per unit after its procedures (and their exception-checking
     /// handler paragraphs) are bound, because a range anywhere in <paramref name="paragraphs"/> may reach any paragraph: §2023:14.9.28.3
     /// SR8's out-of-line "under" (<see cref="UntilExit"/>) and the COBOL-85 segmentation restrictions on the procedures a
     /// PERFORM, SORT or MERGE names (<see cref="SegmentedRanges"/>). The program and the class bind both call it.</summary>
@@ -160,62 +160,62 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     }
 
     /// <summary>The pc whose sentences are being bound (RESUME SR1/SR2 declarative context + the §2023:15.30.3 RV2
-    /// location anchoring; 10r — the host's <c>_currentBindPc</c> relocated). −1 outside the bind loop.</summary>
+    /// location anchoring; 10r, the host's <c>_currentBindPc</c> relocated). −1 outside the bind loop.</summary>
     public int BindCursor { get; set; } = -1;
 
-    /// <summary>The section whose paragraph is being bound (ISO §2023:8.4.2.2 — unqualified procedure names
-    /// resolve in-section first; 10s — the host's <c>_currentSection</c> relocated). Set through
+    /// <summary>The section whose paragraph is being bound (ISO §2023:8.4.2.2, unqualified procedure names
+    /// resolve in-section first; 10s, the host's <c>_currentSection</c> relocated). Set through
     /// <see cref="EnterMethodScope"/> during the bind loops; the SetAlter prepass saves/restores it.</summary>
     public SectionInfo? CurrentSection { get; set; }
 
-    /// <summary>The OWNING method's paragraph/data scope while its statements bind (ISO §2023:11.7 — method-local
-    /// procedure names; 10s — the host's <c>_currentMethodScope</c> relocated). Also the COLLECTION cursor
+    /// <summary>The owning method's paragraph/data scope while its statements bind (ISO §2023:11.7, method-local
+    /// procedure names; 10s, the host's <c>_currentMethodScope</c> relocated). Also the collection cursor
     /// while a method's paragraphs register. Null outside a method.</summary>
     public OoMethodScope? CurrentMethodScope { get; set; }
 
-    /// <summary>The per-unit procedure table (paragraphs ∥ sections ∥ method scopes ∥ declaratives — ONE
-    /// pc space) and its §2023:8.4.2.2 resolver (10t — table ownership relocated per the AS-BUILT plan).</summary>
+    /// <summary>The per-unit procedure table (paragraphs ∥ sections ∥ method scopes ∥ declaratives, one
+    /// pc space) and its §2023:8.4.2.2 resolver (10t, table ownership relocated per the AS-BUILT plan).</summary>
     private ProcedureTableBuilder? _table;
     public ProcedureTableBuilder Table => _table ??= new(this);
 
-    /// <summary>The mandatory-exception-phrase rule of COBOL-85 — one instance per unit, because it reads
+    /// <summary>The mandatory-exception-phrase rule of COBOL-85: one instance per unit, because it reads
     /// this unit's declaratives (<see cref="Table"/>) and its containers' (<see cref="ContainerUses"/>).</summary>
     private ExceptionPhraseRequirement? _exceptionPhrases;
     public ExceptionPhraseRequirement ExceptionPhrases => _exceptionPhrases ??= new(this);
 
-    /// <summary>The GLOBAL USE declaratives of the containing programs (§1985:X.5.5.4 GR1b), nearest container first — read lazily by
+    /// <summary>The GLOBAL USE declaratives of the containing programs (§1985:X.5.5.4 GR1b), nearest container first: read lazily by
     /// <see cref="ExceptionPhraseRequirement"/> because a container is bound before the programs it contains, and the answer
     /// is wanted only when a statement omits its phrase. Null for a program no other program contains (and in unit-test direct
     /// construction). Set once by <c>ProcedureBindPass.BindUnitProcedure</c>.</summary>
     public Func<IEnumerable<BoundDeclarative>>? ContainerUses { get; set; }
 
-    // ── The placement-rule context: ONE "where am I bound?" probe, read by every syntax rule
+    // ── The placement-rule context: one "where am I bound?" probe, read by every syntax rule
     //    that says a statement "may be specified only in …". See EnclosingContext for the rule inventory. ──
 
-    /// <summary>The kind of source element whose procedure division this binder binds (ISO §2023:14.2.2 SR10) — set
+    /// <summary>The kind of source element whose procedure division this binder binds (ISO §2023:14.2.2 SR10): set
     /// once per unit by <c>ProcedureBindPass.BindUnitProcedure</c> from the unit's own facts. A METHOD body overrides it through
     /// <see cref="CurrentMethodScope"/> (see <see cref="SourceElement"/>), because a method's statements bind on
     /// a CLASS unit's binder.</summary>
     public SourceElementKind UnitKind { get; set; } = SourceElementKind.Program;
 
-    /// <summary>The source element kind in force AT THE BIND CURSOR: a method body wherever a method scope is
+    /// <summary>The source element kind in force at the bind cursor: a method body wherever a method scope is
     /// entered, and otherwise the unit's own kind.</summary>
     public SourceElementKind SourceElement =>
         CurrentMethodScope is not null ? SourceElementKind.MethodDefinition : UnitKind;
 
-    /// <summary>The lexical enclosing-construct stack (innermost last) — pushed by <see cref="EnterConstruct"/>.
+    /// <summary>The lexical enclosing-construct stack (innermost last): pushed by <see cref="EnterConstruct"/>.
     /// A field rather than a local because the constructs nest across binder collaborators (an inline PERFORM in
     /// <c>ControlFlowBinder</c>, a WHEN phrase in <c>EcBinder</c>) and every verb must see the same stack.</summary>
     private readonly List<EnclosingFrame> _constructs = [];
 
-    /// <summary>⛔ THE PLACEMENT-RULE PROBE. Recomputed per read from the live bind position, never cached.</summary>
+    /// <summary>The PLACEMENT-RULE probe. Recomputed per read from the live bind position, never cached.</summary>
     public EnclosingContext Enclosing => new(SourceElement, _constructs, DeclarativeAtCursor(),
         _table is not null && BindCursor >= 0 && _table.InDebuggingSection(BindCursor));
 
-    /// <summary>The declarative section containing <see cref="BindCursor"/>, or null — ONE lookup, so a second
+    /// <summary>The declarative section containing <see cref="BindCursor"/>, or null: one lookup, so a second
     /// placement rule cannot acquire a second, differently-guarded copy of it (it had exactly one asker, RESUME,
     /// and three rules that needed it and did not ask). Each declarative section is a contiguous pc run
-    /// (<see cref="BoundDeclarative.Contains"/>), so the scan needs no "below EntryPc" bound — which a CLASS unit
+    /// (<see cref="BoundDeclarative.Contains"/>), so the scan needs no "below EntryPc" bound, which a CLASS unit
     /// could not supply, since each METHOD's declaratives sit below that method's own entry.</summary>
     private BoundDeclarative? DeclarativeAtCursor()
     {
@@ -227,7 +227,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     }
 
     /// <summary>Push one lexical construct onto <see cref="Enclosing"/>'s stack for the extent of the returned
-    /// token — <c>using var _ = ctx.EnterConstruct(EnclosingConstruct.InlinePerform);</c> around the bind of the
+    /// token: <c>using var _ = ctx.EnterConstruct(EnclosingConstruct.InlinePerform);</c> around the bind of the
     /// construct's statement block.</summary>
     public ConstructScope EnterConstruct(EnclosingConstruct construct, bool specifiesVaryingOrTest = false)
     {
@@ -235,14 +235,14 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
         return new ConstructScope(this);
     }
 
-    /// <summary>The restore token of <see cref="EnterConstruct"/> — disposing pops exactly the frame it
+    /// <summary>The restore token of <see cref="EnterConstruct"/>: disposing pops exactly the frame it
     /// pushed.</summary>
     public readonly struct ConstructScope(BinderContext ctx) : IDisposable
     {
         public void Dispose() => ctx._constructs.RemoveAt(ctx._constructs.Count - 1);
     }
 
-    /// <summary>Enter a per-pc bind position as ONE scoped operation (10s — replaces the ambient ordered
+    /// <summary>Enter a per-pc bind position as one scoped operation (10s, replaces the ambient ordered
     /// quadruple mutation): section → method scope → the §2023:11.7.4 GR5 data shadowing
     /// (<c>Data.Procedure.ActiveMethodScope</c>) → cursor, set coherently and restored together on dispose.</summary>
     public BindPositionScope EnterMethodScope(SectionInfo? section, OoMethodScope? scope, int pc)
@@ -255,7 +255,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
         return token;
     }
 
-    /// <summary>The restore token of <see cref="EnterMethodScope"/> — disposing re-establishes the PRIOR
+    /// <summary>The restore token of <see cref="EnterMethodScope"/>: disposing re-establishes the prior
     /// quadruple (so sequential per-iteration scopes leave the pre-loop state at loop exit).</summary>
     public readonly struct BindPositionScope(
         BinderContext ctx, SectionInfo? section, OoMethodScope? scope, Cursor<OoMethodDataScope?>.RestoreScope dataScope,

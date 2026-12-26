@@ -9,26 +9,26 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE TOKEN-LEVEL §2023:8.9 RESERVATION GATE. ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as
-/// user-defined words or system-names" — and §2023:8.9 reserves a word per EDITION, so one lexer token (GOBACK, NULL,
+/// The token-level §2023:8.9 reservation gate. ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as
+/// user-defined words or system-names": and §2023:8.9 reserves a word per EDITION, so one lexer token (GOBACK, NULL,
 /// ALTER, CONSTANT, …) is a keyword at some editions and a legal user-defined word at the others.
 /// <para><b>Why it is not a predicate.</b> It was one: every such token was a <c>cobolWord</c> alternative behind
-/// <c>{userWordHere("W")}?</c>. ANTLR evaluates a semantic predicate only at the LEFT EDGE of the decision it is
-/// predicting, and <c>cobolWord</c> sits deep inside every reference — so for every ENCLOSING decision the gate was
+/// <c>{userWordHere("W")}?</c>. ANTLR evaluates a semantic predicate only at the left edge of the decision it is
+/// predicting, and <c>cobolWord</c> sits deep inside every reference, so for every enclosing decision the gate was
 /// invisible. At COBOL-2002, where NULL is reserved, <c>SET P TO NULL</c> chose the SET-to-identifier format on
 /// the strength of a NULL "name" the gate then refused, and legal source failed to parse (measured: 115
 /// Conformance reds when the words were admitted that way; <c>feedback_left_edge_predicates</c>).</para>
 /// <para><b>What it is instead.</b> A gated word is never a <c>cobolWord</c> alternative; it stays its keyword
-/// token, and its only grammar home is the generated <c>reservedGatedWord</c> rule that every DEFINITION slot
+/// token, and its only grammar home is the generated <c>reservedGatedWord</c> rule that every definition slot
 /// offers, and <c>procedureName</c> with it, the procedure-name REFERENCES included (a reference matches
 /// it only where no keyword reading of the word parses). A parse that matches it there at an edition where §2023:8.9 leaves
-/// the word FREE has found a USER-DEFINED WORD
-/// (<see cref="EditionWordPredicates.FreeGatedDeclarations"/>); this rewriter then retypes EVERY occurrence of that
-/// word to <c>IDENTIFIER</c> and the source is parsed again, so the authoritative parse — every prediction in it —
-/// sees a plain user-defined word. The SECOND witness is a syntax error whose offending token is such a free word
+/// the word FREE has found a user-defined word
+/// (<see cref="EditionWordPredicates.FreeGatedDeclarations"/>); this rewriter then retypes every occurrence of that
+/// word to <c>IDENTIFIER</c> and the source is parsed again, so the authoritative parse (every prediction in it)
+/// sees a plain user-defined word. The second witness is a syntax error whose offending token is such a free word
 /// (<see cref="EditionWordPredicates.NoteGatedOffender"/>): its keyword reading failed to parse, and the only other
-/// reading §2023:8.9 leaves it is a user-defined word — which is how a name introduced in a slot that does not offer
-/// <c>reservedGatedWord</c> (an index-name, a SPECIAL-NAMES class-name) is reached. Where §2023:8.9 RESERVES the word
+/// reading §2023:8.9 leaves it is a user-defined word, which is how a name introduced in a slot that does not offer
+/// <c>reservedGatedWord</c> (an index-name, a SPECIAL-NAMES class-name) is reached. Where §2023:8.9 reserves the word
 /// nothing is retyped: no other name slot can take the keyword token, a data or file reference fails with the
 /// targeted COBOL0901 (<see cref="EditionWordPredicates.ReservedUserWordViolation"/>, reported by
 /// <c>CobolErrorStrategy.ReservedWordUse</c> only where a user-defined word could stand, so a stray END-DISPLAY is the
@@ -44,21 +44,21 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// a COBOL-85 SCREEN SECTION made the section header a COBOL0001, and <c>01 TYPEDEF PIC X.</c> made
 /// <c>01 T PIC X TYPEDEF.</c> an unknown clause, COBOL1941, instead of the clause's COBOL0900. So the gate
 /// remembers each token of a freed word that the pass before its retype read in a keyword position, and a later pass
-/// whose USER-WORD reading of that very token fails, a syntax error at it or a closed format's error production
+/// whose user-word reading of that very token fails, a syntax error at it or a closed format's error production
 /// (<see cref="ClosedFormats.IsErrorProduction"/>) that holds it, gets its keyword back
 /// (<see cref="TokenRetypes.KeptKeywords"/>): the word's only readings are the user-defined word and its keyword
-/// (§2023:8.3.2.1), and the first has failed there. Decided per OCCURRENCE by the parse, never per word by a list: the same
+/// (§2023:8.3.2.1), and the first has failed there. Decided per occurrence by the parse, never per word by a list: the same
 /// word is a name wherever a name reading parses (<c>ASCENDING KEY IS K TYPEDEF</c> at COBOL-85 keys the table on the item
 /// TYPEDEF, where the clause reading also parses), and a statement verb at the start of a sentence is the paragraph
 /// header it reads as (<c>GOBACK.</c> where the program declares GOBACK). Put back rather than read by a keyword rule: an
 /// IDENTIFIER arm at a header would sit in every predicate-blind reading of the ATN the error strategy makes (the recovery
 /// sets, the missing-period walk, the closed-format residue) and read every user-defined word there as that
 /// header.</para>
-/// <para><b>Why DECLARED, not merely free.</b> The union grammar still spells the word's constructs at editions
+/// <para><b>Why declared, not merely free.</b> The union grammar still spells the word's constructs at editions
 /// that lack them, so the named edition gate can answer (<c>GOBACK.</c> at COBOL-85 → "requires COBOL-2002"), and
 /// the migration mode (<c>--permissive</c>) admits a word the edition added while it is ALSO that edition's
 /// keyword. A free word the program never declares can only be that keyword or an unresolvable reference; one it
-/// declares is, per §2023:8.3.2.1, a user-defined word — the same DETERMINATION recorded for operand lists
+/// declares is, per §2023:8.3.2.1, a user-defined word: the same determination recorded for operand lists
 /// (<see cref="CobolParserCoreBase"/>'s <c>IsKeywordReadingHere</c>), now carried by the token itself. A free word in
 /// a procedure-name reference whose keyword reading does not parse is that unresolvable reference: retyped, it draws
 /// the binder's COBOL1639 ("names no procedure"), the true diagnosis at an edition where the word is a user word.</para>
@@ -68,18 +68,18 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </summary>
 public static class ReservationGateRewriter
 {
-    /// <summary>⛔ THE GATE LOOP — the ONE entry every WHOLE-GROUP parse goes through. <c>GroupParse.LexAndParse</c>
+    /// <summary>The gate loop: the one entry every whole-group parse goes through. <c>GroupParse.LexAndParse</c>
     /// calls it. A gated word is not a <c>cobolWord</c> alternative, so a parse that
     /// skips this loop can never read it as a name, and every program naming a table
     /// <c>COL</c> (free at COBOL-85, reserved by §2023:8.9 from 2002) fails with "no viable alternative". The loop
-    /// therefore lives HERE, beside the retype it drives.
-    /// <para>A pass that DECLARES a reservation-gated word §2023:8.9 leaves free at this edition retypes every
+    /// therefore lives here, beside the retype it drives.
+    /// <para>A pass that declares a reservation-gated word §2023:8.9 leaves free at this edition retypes every
     /// occurrence of it to IDENTIFIER, and the source is parsed again so every prediction sees a user-defined word.
     /// Each round frees at least one more word and a retyped token can never be declared again, so the loop ends; a
-    /// program that declares no such word — nearly every program — parses exactly once. Only the LAST pass's
+    /// program that declares no such word (nearly every program) parses exactly once. Only the LAST pass's
     /// diagnostics describe the source; they are copied into <paramref name="diagnostics"/>, and the decisions reach
     /// the tree as <c>TokenRetypes</c> so every fragment re-parse reads each word exactly as the tree does.</para>
-    /// <para>⭐ THE SAME LOOP SETTLES THE OTHER TOKEN DECISIONS ONLY THE PARSE CAN MAKE: a figurative
+    /// <para>⭐ the same loop settles the other token decisions only the parse can make: a figurative
     /// ZERO followed by a sign touching its literal (<c>ZERO -1</c>) is read as an operand-list item before the parse
     /// (<see cref="ZeroTokenRewriter"/>); a pass that fails at that sign has found an arithmetic expression's slot, so
     /// <see cref="ZeroSignReading"/> makes the ZERO that expression's operand and the source is
@@ -91,12 +91,12 @@ public static class ReservationGateRewriter
     /// name of a procedure the program does not have is read as an inline PERFORM where that format takes the word
     /// (<see cref="InlinePerformReading"/>), and the source is parsed again. Every whole-group parse therefore gets all
     /// five decisions from the one entry.</para>
-    /// <para>Every round runs the ONE whole-group pass (<see cref="CobolTokenStream.ParseWithinLimits"/>), so every
+    /// <para>Every round runs the one whole-group pass (<see cref="CobolTokenStream.ParseWithinLimits"/>), so every
     /// caller's rounds recover from an error alike and see the same offenders. The pass attaches the gate's second witness
     /// (<see cref="EditionWordPredicates.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
     /// round's own bag to its AUTHORITATIVE pass only (never a speculative SLL pass, which can fail where full LL succeeds).
     /// The answer carries the last round's tree and the offending tokens of its syntax errors, in report order.</para>
-    /// <para>⛔ A THIRD ROUND PUTS A KEYWORD BACK: before a word's retype, the pass's tree says
+    /// <para>A third round puts a keyword back: before a word's retype, the pass's tree says
     /// which of its tokens it read in a keyword position (<see cref="KeywordsReadIn"/>); a later pass whose user-word reading
     /// of such a token fails (<see cref="NameReadingsRefused"/>) gives it its keyword type again
     /// (<see cref="TokenRetypes.KeptKeywords"/>), and the source is parsed again. Each such round keeps at least one more
@@ -115,7 +115,7 @@ public static class ReservationGateRewriter
         var parentheses = new UnbalancedParenthesisReading(tokens);
         var inlinePerforms = new InlinePerformReading(tokens);
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:
-        // the occurrences whose keyword reading the gate has SEEN parse, the only ones it may put back.
+        // the occurrences whose keyword reading the gate has seen parse, the only ones it may put back.
         var keywordReadings = new HashSet<int>();
         while (true)
         {
@@ -186,7 +186,7 @@ public static class ReservationGateRewriter
         }
     }
 
-    /// <summary>⛔ THE TOKENS OF A NEWLY FREED WORD THIS PASS READ IN A KEYWORD POSITION: the source
+    /// <summary>The tokens of a newly freed word this pass READ in a keyword position: the source
     /// offset of every token of a word of <paramref name="newlyFreed"/> that the tree holds outside a user-defined-word slot,
     /// in a rule that spells the token (<see cref="RuleSpells"/>), and that was no syntax error's offending token
     /// (<paramref name="offenders"/>: its keyword reading is the one that failed, so <c>01 LOCAL-STORAGE SECTION.</c> at
@@ -228,7 +228,7 @@ public static class ReservationGateRewriter
         return false;
     }
 
-    /// <summary>⛔ THE TOKENS WHOSE USER-WORD READING THIS PASS REFUSED, AND WHOSE KEYWORD READING AN EARLIER PASS READ:
+    /// <summary>The tokens whose user-word reading this pass refused, and whose keyword reading an earlier pass READ:
     /// each offset of <paramref name="keywordReadings"/> not yet in <paramref name="kept"/> whose token is now a
     /// user-defined word and is either a syntax error's offending token (<paramref name="offenders"/>) or held by a closed
     /// format's error production (<see cref="ClosedFormats.IsErrorProduction"/>, the run <c>ClosedFormatPass</c> refuses as no
@@ -273,7 +273,7 @@ public static class ReservationGateRewriter
             var tok = list[i];
             int keywordType = tok is RetypedToken retyped ? retyped.KeywordType : tok.Type;
             if (tok.Channel != Lexer.DefaultTokenChannel || !CobolLexerWordSet.IsReservationGated(keywordType)) continue;
-            // By WORD, not by type alone: the decision is §2023:8.9's, and §2023:8.9 is keyed by spelling (the text rule).
+            // By word, not by type alone: the decision is §2023:8.9's, and §2023:8.9 is keyed by spelling (the text rule).
             bool asName = freed.Contains(CobolNames.UpperFold(tok.Text)) && !kept.Contains(tok.StartIndex);
             if (asName == tok is RetypedToken) continue;
             list[i] = asName ? new RetypedToken(tok) : new CommonToken(tok) { Type = keywordType };

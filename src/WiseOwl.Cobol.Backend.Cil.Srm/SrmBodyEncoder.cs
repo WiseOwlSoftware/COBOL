@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
 /// <summary>
-/// WRITES ONE FINISHED <see cref="IlBody"/> INTO THE IL STREAM (kb/Work PB6834; ECMA-335 II.25.4, III.1.2). Every
+/// Writes one finished <see cref="IlBody"/> into the IL stream (ECMA-335 II.25.4, III.1.2). Every
 /// instruction is written in the form the body states, as its raw opcode bytes and its operand in the width that opcode
 /// takes; displacements come from the body's own offsets; the max stack, the locals and the exception clauses (in the
 /// body's order) are the body's. No <c>InstructionEncoder</c> helper runs, so nothing here picks a form. The body has

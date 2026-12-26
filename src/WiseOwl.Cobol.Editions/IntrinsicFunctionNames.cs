@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions.Intrinsics;
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
-/// ⛔ THE INTRINSIC FUNCTION NAMES OF EACH EDITION: "An intrinsic-function-name is a COBOL word that identifies a specific intrinsic
+/// The intrinsic function names of each edition: "An intrinsic-function-name is a COBOL word that identifies a specific intrinsic
 /// function. The list of intrinsic function names is given in 8.11" (§2002:8.3.1.1.5, §2014:8.3.1.1.5, §2023:8.3.2.6), each name
 /// with the edition that introduced it. No edition has removed one, so an edition's list is every name introduced at it or before it;
 /// <c>IntrinsicIntroductionDriftTests</c> holds the introductions to the editions' own new-function lists and each edition's whole

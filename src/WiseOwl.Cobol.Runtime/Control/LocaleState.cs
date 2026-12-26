@@ -7,15 +7,15 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// A LOCALE as COBOL sees it: a value per category (ISO §2023:8.2.1 — "a locale specifies a set of cultural elements"
-/// grouped into categories). A locale identified by ONE external identification has the same tag in every slot
-/// (<see cref="Of"/>); a SAVED locale (SET format 12, §2023:14.9.39.4 GR26) is the per-category snapshot of the state it
+/// A LOCALE as COBOL sees it: a value per category (ISO §2023:8.2.1, "a locale specifies a set of cultural elements"
+/// grouped into categories). A locale identified by one external identification has the same tag in every slot
+/// (<see cref="Of"/>); a saved locale (SET format 12, §2023:14.9.39.4 GR26) is the per-category snapshot of the state it
 /// was taken from, which may name different locales per category (after a SET of LC_TIME alone). Immutable.
 /// Tags are BCP-47 / CLDR ("es-ES", "fr", ""); "" is the root.
 /// </summary>
 public sealed record LocaleValue(string Collate, string Ctype, string Messages, string Monetary, string Numeric, string Time)
 {
-    /// <summary>The locale identified by one tag — every category the same.</summary>
+    /// <summary>The locale identified by one tag: every category the same.</summary>
     public static LocaleValue Of(string tag)
     {
         tag ??= "";
@@ -51,27 +51,27 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
 }
 
 /// <summary>
-/// The run unit's LOCALE state (DESIGN-locale-facility §4.3; ISO §2023:8.2.1 "the current locale", §2023:14.6.6): the two
+/// The run unit's LOCALE state (ISO §2023:8.2.1 "the current locale", §2023:14.6.6): the two
 /// implementor defaults, the locale currently in effect per category, and the saved-locale handles of SET format 12.
-/// Owned by <see cref="RunUnit"/> — one per run unit, established at activation, NEVER per activation frame:
-/// §2023:14.6.6 GR9 — "Upon return of control from another COBOL runtime element, the locale in effect for each locale
-/// category at the time of exit from the returning runtime element becomes the current locale for that category" —
+/// Owned by <see cref="RunUnit"/>, one per run unit, established at activation, never per activation frame:
+/// §2023:14.6.6 GR9, "Upon return of control from another COBOL runtime element, the locale in effect for each locale
+/// category at the time of exit from the returning runtime element becomes the current locale for that category",
 /// so a callee's SET is not unwound (the callee restores, per the NOTE). Nothing else may hold current-locale state
-/// (one mechanism; <c>LocaleManager</c> and the <c>IS LOCALE</c> collating sequence read THIS).
-/// <para><b>⚖ DETERMINATION L2 (owner decision Q2):</b> the USER default locale is the environment variable
+/// (one mechanism; <c>LocaleManager</c> and the <c>IS LOCALE</c> collating sequence read this).
+/// <para><b>⚖ Determination L2:</b> the user default locale is the environment variable
 /// <c>WISEOWL_COBOL_USER_LOCALE</c>, else the process's <see cref="CultureInfo.CurrentCulture"/>, else the root; the SYSTEM
 /// default is <c>WISEOWL_COBOL_SYSTEM_LOCALE</c>, else <see cref="CultureInfo.InstalledUICulture"/>, else the root. Both are
-/// read ONCE, when the state is created (L3 — a foreign <c>CurrentCulture</c> switch is never observed; §2023:8.2.1:
+/// read once, when the state is created (L3, a foreign <c>CurrentCulture</c> switch is never observed; §2023:8.2.1:
 /// a default switched by a non-COBOL module "is not utilized by COBOL unless a SET statement is executed"). §2023:8.2.1:
-/// "The capability of setting the system default locale from COBOL is not provided" — <see cref="SystemDefault"/>
-/// has no setter; the USER default is set by SET LOCALE USER-DEFAULT TO … (§2023:14.9.39.4 GR22).</para>
-/// <para><b>The state model</b> (§2023:14.6.6): r1 — at activation the user default becomes current for every category
-/// (a COPY: a later change of the user default does not move categories already current); r3 — a SET switches only
-/// the named categories; §2023:14.9.39.4 GR25 — each stays until another SET names it. Values are per-category
-/// (<see cref="LocaleValue"/>) because a SAVED locale (GR26) snapshots a state whose categories may differ.</para>
-/// <para><b>⚖ DETERMINATION L4 — the saved-locale pointer is a managed handle:</b> SET format 12 allocates a
-/// <see cref="SavedLocalePointer"/> (an immutable snapshot, owned by THIS state, numbered monotonically) and stores it
-/// in the data-pointer; format 11 through a pointer accepts only a live handle of this run unit's state — NULL, an
+/// "The capability of setting the system default locale from COBOL is not provided", <see cref="SystemDefault"/>
+/// has no setter; the user default is set by SET LOCALE USER-DEFAULT TO … (§2023:14.9.39.4 GR22).</para>
+/// <para><b>The state model</b> (§2023:14.6.6): r1, at activation the user default becomes current for every category
+/// (a COPY: a later change of the user default does not move categories already current); r3, a SET switches only
+/// the named categories; §2023:14.9.39.4 GR25, each stays until another SET names it. Values are per-category
+/// (<see cref="LocaleValue"/>) because a saved locale (GR26) snapshots a state whose categories may differ.</para>
+/// <para><b>⚖ determination L4, the saved-locale pointer is a managed handle:</b> SET format 12 allocates a
+/// <see cref="SavedLocalePointer"/> (an immutable snapshot, owned by this state, numbered monotonically) and stores it
+/// in the data-pointer; format 11 through a pointer accepts only a live handle of this run unit's state, NULL, an
 /// <c>ADDRESS OF</c> pointer or another run unit's handle is EC-LOCALE-INVALID-PTR and the statement is unsuccessful
 /// (GR21). Invariant 1: no address into a byte image.</para>
 /// </summary>
@@ -87,17 +87,17 @@ public sealed class LocaleState
     private LocaleValue _current;
     private long _nextHandle = 1;
 
-    /// <summary>The L2 user default as a run unit created NOW would determine it — <c>WISEOWL_COBOL_USER_LOCALE</c> when set
+    /// <summary>The L2 user default as a run unit created now would determine it: <c>WISEOWL_COBOL_USER_LOCALE</c> when set
     /// (L1-normalized; blank = root), else <see cref="CultureInfo.CurrentCulture"/>'s name, else the root. Read afresh on
     /// each call, so a host that changes the variable before creating a run unit sees the change; a run unit reads it
-    /// ONCE, at its creation (determination L3).</summary>
+    /// once, at its creation (determination L3).</summary>
     public static string UserDefaultNow => Determine(UserDefaultVariable, () => CultureInfo.CurrentCulture);
 
     public LocaleState()
     {
         UserDefault = LocaleValue.Of(UserDefaultNow);
         SystemDefault = LocaleValue.Of(Determine(SystemDefaultVariable, () => CultureInfo.InstalledUICulture));
-        _current = UserDefault;   // §2023:14.6.6 GR1 — the user default becomes the current locale for all categories
+        _current = UserDefault;   // §2023:14.6.6 GR1: the user default becomes the current locale for all categories
     }
 
     /// <summary>The user default locale (L2), fixed at run-unit activation unless a SET LOCALE USER-DEFAULT TO …
@@ -113,10 +113,10 @@ public sealed class LocaleState
     /// <summary>The locale currently in effect for <paramref name="category"/> (LC_ALL → the LC_COLLATE tag).</summary>
     public string Current(LocaleCategory category) => _current[category];
 
-    // ── SET LOCALE format 11 (§2023:14.9.39.4 GR22–GR25) ─────────────────────────────────────────────────────────────
+    // ── SET LOCALE format 11 (§2023:14.9.39.4 GR22-GR25) ─────────────────────────────────────────────────────────────
 
     /// <summary><c>SET LOCALE categories TO locale-name</c> (GR23a with locale-name-1): the named locale becomes
-    /// current for the categories. GR24 — an unavailable locale sets EC-LOCALE-MISSING (fatal when checking is on;
+    /// current for the categories. GR24: an unavailable locale sets EC-LOCALE-MISSING (fatal when checking is on;
     /// the state is unchanged either way). <paramref name="external"/> is the SPECIAL-NAMES locale-name's external
     /// identification (any spelling L1 accepts).</summary>
     [GeneratedCodeCallable]
@@ -131,8 +131,8 @@ public sealed class LocaleState
         _current = _current.With(categories, LocaleValue.Of(tag));
     }
 
-    /// <summary><c>SET LOCALE categories TO identifier</c> (GR23a with identifier-10 — a saved locale): the categories
-    /// are taken from the saved snapshot. GR21 — a pointer that does not reference saved locale information of THIS
+    /// <summary><c>SET LOCALE categories TO identifier</c> (GR23a with identifier-10, a saved locale): the categories
+    /// are taken from the saved snapshot. GR21: a pointer that does not reference saved locale information of this
     /// run unit is EC-LOCALE-INVALID-PTR and the statement is unsuccessful.</summary>
     [GeneratedCodeCallable]
     public void SetFromSaved(LocaleCategorySet categories, ManagedPointer? pointer)
@@ -174,14 +174,14 @@ public sealed class LocaleState
 
     // ── SET format 12 (§2023:14.9.39.4 GR26 / GR27) ────────────────────────────────────────────────────────────────────
 
-    /// <summary><c>SET identifier TO LOCALE LC_ALL</c> (GR26 — "the current locale is saved and a reference to the
-    /// saved locale is placed into the pointer data item") / <c>… TO LOCALE USER-DEFAULT</c> (GR27 — the user
+    /// <summary><c>SET identifier TO LOCALE LC_ALL</c> (GR26, "the current locale is saved and a reference to the
+    /// saved locale is placed into the pointer data item") / <c>… TO LOCALE USER-DEFAULT</c> (GR27, the user
     /// default is saved): a NEW handle over an immutable snapshot, owned by this state.</summary>
     [GeneratedCodeCallable]
     public SavedLocalePointer Save(bool userDefault) =>
         new(this, _nextHandle++, userDefault ? UserDefault : _current);
 
-    /// <summary>Is <paramref name="pointer"/> a live saved-locale handle of THIS run unit (GR21's "saved locale
+    /// <summary>Is <paramref name="pointer"/> a live saved-locale handle of this run unit (GR21's "saved locale
     /// information")?</summary>
     public bool IsSavedLocale(ManagedPointer? pointer) => pointer is SavedLocalePointer sp && ReferenceEquals(sp.Owner, this);
 
@@ -200,10 +200,10 @@ public sealed class LocaleState
         return false;
     }
 
-    // ── host conveniences (LocaleManager; tests) — the same state, no second store ───────────────────────────
+    // ── host conveniences (LocaleManager; tests): the same state, no second store ───────────────────────────
 
     /// <summary>Make <paramref name="localeTag"/> current for <paramref name="category"/> (LC_ALL: every category);
-    /// null restores the user default for it. The host-side twin of SET LOCALE (no availability check — the host
+    /// null restores the user default for it. The host-side twin of SET LOCALE (no availability check, the host
     /// validated; <see cref="SetFromLocale"/> is the COBOL statement's path).</summary>
     public void Set(LocaleCategory category, string? localeTag)
     {
@@ -235,11 +235,11 @@ public sealed class LocaleState
 }
 
 /// <summary>
-/// A saved-locale HANDLE (ISO §2023:14.9.39.4 GR26/GR27; DESIGN-locale-facility DETERMINATION L4): the value SET format
-/// 12 places into a data-pointer — an immutable per-category snapshot owned by one run unit's
+/// A saved-locale handle (ISO §2023:14.9.39.4 GR26/GR27): the value SET format
+/// 12 places into a data-pointer, an immutable per-category snapshot owned by one run unit's
 /// <see cref="LocaleState"/>, numbered monotonically (handles are never reused, so a stale or foreign one is
 /// detectable rather than aliasing). A data-pointer holding one is neither NULL nor an address: dereferencing it as
-/// a data address is EC-BOUND-PTR (<see cref="CobolPtr.Deref"/> — "does not address data storage"). SET format 11 reads
+/// a data address is EC-BOUND-PTR (<see cref="CobolPtr.Deref"/>, "does not address data storage"). SET format 11 reads
 /// it (GR21), and so does a locale-dependent function whose statement held the locale before the function's arguments ran
 /// (<see cref="CobolLocale.HeldTag"/>; §2002:14.5.4).
 /// </summary>
@@ -258,7 +258,7 @@ public sealed class SavedLocalePointer : ManagedPointer
     /// <summary>The handle number (per run unit, monotonic).</summary>
     public long Handle { get; }
 
-    /// <summary>The saved locale — every category as it was when saved.</summary>
+    /// <summary>The saved locale: every category as it was when saved.</summary>
     public LocaleValue Value { get; }
 
     public override string ToString() => $"saved-locale #{Handle} ({Value})";

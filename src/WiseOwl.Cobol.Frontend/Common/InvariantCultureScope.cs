@@ -5,7 +5,7 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// ⛔ TEXT THE COMPILER GENERATES IS FORMATTED UNDER THE INVARIANT CULTURE. An interpolated number in emitted
+/// Text the compiler generates is formatted under the invariant culture. An interpolated number in emitted
 /// C# (<c>$"…{slot}…"</c>) and a record's synthesized <c>ToString</c> format through <see cref="CultureInfo.CurrentCulture"/>,
 /// and a host whose culture writes a negative number with U+2212 MINUS SIGN (sv-SE on .NET 10) put a character in the generated
 /// source that is no C# token (CS1056), so a legal program failed to compile on that host alone. The scope sets the culture

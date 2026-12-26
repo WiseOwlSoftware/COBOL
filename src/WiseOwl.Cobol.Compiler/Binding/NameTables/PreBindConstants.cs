@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE ONE READING OF A CONSTANT-NAME BEFORE ANY DATA DIVISION BINDS. An AS phrase's
+/// <summary>The one reading of a constant-name before any data division binds. An AS phrase's
 /// literal (§2023:8.3.2.2; <c>externalizedNamePhrase</c>) may be a constant-name (§2023:13.10.3 SR2), and three of its readers run
 /// before the constant entry it names is bound: the unit builder (PROGRAM-ID / FUNCTION-ID, <c>ProgramIdParagraphBinder.Bind</c>),
 /// the class table (CLASS-ID, INTERFACE-ID, METHOD-ID, a prototype method, <c>OoClassTableBuilder.Build</c>) and the OO
@@ -18,22 +18,22 @@ using Core = CobolParserCore;
 /// entry from the parse tree here; the readers inside the data bind ask <c>DataBinder.ReadConstant</c>, which binds the
 /// same entry. Both decode through the same two functions (<see cref="ConstantOperandEvaluator.LiteralTokenValue"/>,
 /// <see cref="ConstantOperandEvaluator.VariableStringValue"/>), so they agree on every constant they both can see.
-/// <para>It is a type of the name tables' namespace (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 3";
-/// DESIGN-architecture-review section 8.3 (10) step 6): a constant-name written in an AS phrase is a reference, and the namespace
+/// <para>It is a type of the name tables' namespace:
+/// a constant-name written in an AS phrase is a reference, and the namespace
 /// holds the binder's only comparison of names. It is static because no table exists yet: the unit's binder is made after these
 /// readers run. It takes the word as the parser read it, and, like
 /// <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, keys that one token.</para>
-/// <para>The SCOPE is the source element whose paragraph carries the word (§2023:13.10.3 SR2 names the constant-name the
+/// <para>The scope is the source element whose paragraph carries the word (§2023:13.10.3 SR2 names the constant-name the
 /// element declares): its own DATA DIVISION, and for a method definition the containing factory or object definition's
-/// too — §2023:11.7.4 GR5, "If a given user-defined word is defined in the data division of this method definition and in
+/// too, §2023:11.7.4 GR5, "If a given user-defined word is defined in the data division of this method definition and in
 /// the data division of the containing object definition, the use of that word in this method refers to the
 /// declaration in this method", so the method's own entry is read first. No containing PROGRAM is read: no pre-bind
-/// position stands in a contained program — §2023:11.10.3 SR2 ("Literal-1 shall not be specified in a program that is
+/// position stands in a contained program, §2023:11.10.3 SR2 ("Literal-1 shall not be specified in a program that is
 /// contained within another program"), §2023:12.3.3 SR1 ("The configuration section shall not be specified in a program that
-/// is contained within another program") — and a CLASS-ID, INTERFACE-ID or class REPOSITORY has no DATA DIVISION of its
+/// is contained within another program"), and a CLASS-ID, INTERFACE-ID or class REPOSITORY has no DATA DIVISION of its
 /// own, so a word there names no constant. A data-name of the same spelling declared nearer is the item the word names,
 /// never a constant.</para>
-/// <para>It REPORTS NOTHING: a constant entry's own faults are the data bind's to report, once, at the entry
+/// <para>It reports nothing: a constant entry's own faults are the data bind's to report, once, at the entry
 /// (<see cref="ConstantReadingKind.Refused"/>).</para></summary>
 internal static class PreBindConstants
 {
@@ -58,7 +58,7 @@ internal static class PreBindConstants
                 {
                     if (NameKeys.Key(entryName) != name) continue;
                     // A data-name declared in this element is the item the word names (§2023:11.7.4 GR5's nearer
-                    // declaration; §2023:8.4.6) — never a constant of an enclosing element.
+                    // declaration; §2023:8.4.6), never a constant of an enclosing element.
                     return body is null ? ConstantReading.NotAConstant : ValueOf(body, line, written.GetText(), variables, hops);
                 }
             }
@@ -81,7 +81,7 @@ internal static class PreBindConstants
         _ => null,
     };
 
-    /// <summary>Every NAMED entry of <paramref name="dd"/> in source order: a constant entry with its body, or a data
+    /// <summary>Every named entry of <paramref name="dd"/> in source order: a constant entry with its body, or a data
     /// description entry with a null body.</summary>
     private static IEnumerable<(string Name, Core.ConstantEntryBodyContext? Body, int Line)> Entries(
         Core.DataDivisionContext dd)
@@ -104,8 +104,8 @@ internal static class PreBindConstants
         }
     }
 
-    /// <summary>The literal a constant entry's operand stands for (§2023:13.10.4 GR1/GR2). A numeric form — an arithmetic
-    /// expression (a single numeric literal included, §2023:13.10.3 SR1) or a LENGTH / BYTE-LENGTH phrase (GR3–GR6) — is of
+    /// <summary>The literal a constant entry's operand stands for (§2023:13.10.4 GR1/GR2). A numeric form, an arithmetic
+    /// expression (a single numeric literal included, §2023:13.10.3 SR1) or a LENGTH / BYTE-LENGTH phrase (GR3-GR6), is of
     /// class numeric; its value is no reader's business here, because every pre-bind position admits only the
     /// alphanumeric and national classes.</summary>
     private static ConstantReading ValueOf(Core.ConstantEntryBodyContext body, int line, string name,
@@ -120,7 +120,7 @@ internal static class PreBindConstants
                 ? new ConcatFolder.Folded(PicCategory.Numeric, value.Text)
                 : ConstantOperandEvaluator.VariableStringValue(value, where));
         }
-        // An operand written as ONE constant-name is that constant's literal-1 (§2023:13.10.3 SR2, §2023:13.10.4 GR1), whatever its
+        // An operand written as one constant-name is that constant's literal-1 (§2023:13.10.3 SR2, §2023:13.10.4 GR1), whatever its
         // class - the data bind's ConstantEntryBinder.ConstantLiteralOperand reading, so the two agree.
         if (SoleOperand.DataRef(body.constantValue()?.arithmeticExpression()) is { } word
             && word.dataReferenceSuffix().Length == 0 && word.cobolWord() is { } spelled)

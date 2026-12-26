@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>The cd-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 8): the
+/// <summary>The cd-names of one source element: the
 /// element's table composes it (<see cref="SymbolTable.Communication"/>), and it enters each declaration through the element's
 /// <see cref="ElementEntries"/>.</summary>
 internal sealed class CommunicationNames(ElementEntries entries, CommunicationSlice slice)

@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE LOG SEVERAL WRITERS APPEND TO: the runtime's diagnostic sinks that are no COBOL file connector's handle, a
-/// message server's log (<c>WISEOWL_COBOL_MCS_LOG</c>, docs/rearchitecture/DESIGN-message-control.md §5.4.5)
+/// The one log several writers append to: the runtime's diagnostic sinks that are no COBOL file connector's handle, a
+/// message server's log (<c>WISEOWL_COBOL_MCS_LOG</c>)
 /// and the I-O status trace (<c>WISEOWL_COBOL_IO_TRACE</c>, <see cref="IO.IoStatusTrace"/>).
 /// <c>FileMode.Append</c> only seeks to the end at open and then writes at the stream's own tracked offset (neither
 /// <c>FILE_APPEND_DATA</c> on Windows nor <c>O_APPEND</c> on Unix), so two streams opened on one log overwrite each other.
-/// This stream is write-only and positions at the end of the file before EVERY write, under one lock, and a process opens
-/// ONE of them per log and shares it between its writers (the requestor's drains of the started command's two pipes; every
+/// This stream is write-only and positions at the end of the file before every write, under one lock, and a process opens
+/// one of them per log and shares it between its writers (the requestor's drains of the started command's two pipes; every
 /// run unit and thread of a process that traces); across processes the position-then-write pair is what remains, which
 /// keeps each write whole except for a write that begins in the instant another process's write is between its own seek
 /// and its end.

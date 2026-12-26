@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Screens;
 
 /// <summary>
-/// The screen records one source element declares (docs/rearchitecture/DESIGN-screen-facility.md section 3.3) and what a reference to a
+/// The screen records one source element declares and what a reference to a
 /// screen-name asks (<c>ScreenNames</c>). <c>ScreenSectionBinder</c> is the only writer of the records; <c>ScreenTransferBinder</c> adds each
 /// item's transfers in the procedure phase, before the first statement binds.
 /// </summary>

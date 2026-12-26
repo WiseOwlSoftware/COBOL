@@ -7,37 +7,37 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE WINDOWS HOST OF <see cref="RunUnitFileLock"/>: Table 19 as a lock between run units on the one
+/// The windows host of <see cref="RunUnitFileLock"/>: Table 19 as a lock between run units on the one
 /// host whose share modes are mandatory and per access. ISO §2023:9.1.15's file lock <i>"prevent[s] other run units from
 /// opening that file with incompatible sharing rules"</i>, and a Windows share mode can say that only as far as an
 /// access can: <see cref="FileShare.Read"/> refuses every writer, so a connector under SHARING WITH READ ONLY that
-/// meets an INPUT opener which still owes its transaction's writes (a handle open for writing, 2.2.1.10 in
-/// docs/rearchitecture/DESIGN-runtime-library.md) is refused by the HOST although Table 19 prints <i>Normal open</i> — the
+/// meets an INPUT opener which still owes its transaction's writes (a handle open for writing)
+/// is refused by the host although Table 19 prints <i>Normal open</i>, the
 /// wrong answer '61' this class exists to correct. With the columns published it is the table that judges, and the share
 /// mode yields exactly where the table says it must (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>).
 /// <para><b>The mechanism.</b> A holder opens a read handle of its own (<see cref="HostFile.OpenColumnHolder"/>) and
-/// PUBLISHES its column by holding exclusively one byte of that column's range
+/// publishes its column by holding exclusively one byte of that column's range
 /// (<see cref="RunUnitFileLock.ColumnRangeStart"/>), chosen at random: Windows locks belong to a handle and conflict with
 /// every OTHER handle, so "does any holder but me hold this column" is a test of the whole range with the holder's own
-/// byte left out — two shared requests, one each side of it — and a shared request conflicts only with an exclusive hold,
+/// byte left out (two shared requests, one each side of it) and a shared request conflicts only with an exclusive hold,
 /// so two testers never exclude each other. It publishes first and tests second, exactly as the Linux host does
 /// (<see cref="OfdColumnLockHost"/>): two OPENs at the same instant cannot both pass, because whichever publishes second
 /// finds the first (both may be refused, which is a refused OPEN and no violated lock). The lock dies with the handle, so
 /// a run unit that is killed releases it.</para>
 /// <para><b>The owed-writes byte</b>. A holder whose connector is an INPUT opener with a handle open for
-/// WRITING (<see cref="IColumnLockHost.Establish"/>'s <c>owesWrites</c>) holds exclusively one byte more, of the range
+/// writing (<see cref="IColumnLockHost.Establish"/>'s <c>owesWrites</c>) holds exclusively one byte more, of the range
 /// <see cref="HostRegionLocks.OwedWritesRangeStart"/>, chosen and tested exactly as a column's is. It is the one fact that
 /// lets a share mode yield to the right writer: <see cref="FileConnector.Open"/>'s second attempt asks
 /// <see cref="IPublishedColumn.AnotherOwesWrites"/>, a test of that range with the asker's own byte left out, and a reader
 /// that merely holds an INPUT column publishes nothing there, so it is no reason to admit a program outside the protocol.</para>
 /// <para><b>SHARING WITH NO OTHER publishes nothing</b> (<see cref="RunUnitFileLock.Outcome.Unavailable"/>): its own handle
-/// is <see cref="FileShare.None"/>, which refuses this host's read handle, and refuses every other open — a column
+/// is <see cref="FileShare.None"/>, which refuses this host's read handle, and refuses every other open, a column
 /// would add nothing the share mode does not already say. A holder that meets such a connector is refused: its read
 /// handle is refused by the share mode, which is Table 19's NO OTHER column (every request row refuses it).</para>
 /// <para><b>A superseding request</b> (<see cref="IColumnLockHost.Establish"/>'s <c>supersedes</c>, a kept lock's
-/// re-OPEN) publishes through the superseded hold's OWN handle, as the Linux host reuses its description:
+/// re-OPEN) publishes through the superseded hold's own handle, as the Linux host reuses its description:
 /// the new byte is held beside the old one, the test leaves both out, and the old byte is unlocked only once the new
-/// column stands — no instant in which the file is unlocked. ⚠ The one exception is a re-OPEN under SHARING WITH NO
+/// column stands, no instant in which the file is unlocked. The one exception is a re-OPEN under SHARING WITH NO
 /// OTHER, whose own <see cref="FileShare.None"/> handle the holder's handle would refuse: after the test passes the holder
 /// gives way (a hold that publishes nothing), and the instant between that and the connector's
 /// own handle is the share-mode window <c>KeyedConnector.RetakeKeptHandle</c> names for the kept handle, which a host
@@ -78,9 +78,9 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
         return null;
     }
 
-    /// <summary>⛔ One request's bytes on <paramref name="handle"/>, beside <paramref name="previous"/>'s. Its column is published
+    /// <summary>One request's bytes on <paramref name="handle"/>, beside <paramref name="previous"/>'s. Its column is published
     /// as one exclusive byte of the column's range unless the superseded hold already publishes that column, and
-    /// <c>owesWrites</c> as one more, of the OWED-WRITES range (<see cref="HostRegionLocks.OwedWritesRangeStart"/>), through the
+    /// <c>owesWrites</c> as one more, of the owed-writes range (<see cref="HostRegionLocks.OwedWritesRangeStart"/>), through the
     /// same handle and in the same request: a request that cannot publish either leaves nothing published. A superseding
     /// request keeps the superseded hold's owed-writes byte when it owes writes too, publishes one when only it does, and gives
     /// the old one back, after the new state stands, when only the superseded hold did.</summary>
@@ -131,7 +131,7 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
             return previous;
         }
 
-        /// <summary>A superseded hold stays as it was: only the bytes this request added are given back — unlocked explicitly
+        /// <summary>A superseded hold stays as it was: only the bytes this request added are given back, unlocked explicitly
         /// before a handle of this request's own is closed (never left to the close).</summary>
         public override void Abandon()
         {
@@ -143,7 +143,7 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
 
     /// <summary>A superseding request under SHARING WITH NO OTHER (see the class remarks): it publishes nothing, tests every
     /// column it refuses through the superseded hold, its own byte left out, and only when no other holder stands gives that
-    /// hold back — its handle would refuse the connector's own <see cref="FileShare.None"/> one — answering a hold that publishes
+    /// hold back (its handle would refuse the connector's own <see cref="FileShare.None"/> one) answering a hold that publishes
     /// nothing (<see cref="RunUnitFileLock.Revert"/> publishes the old column again through a handle of its own). A refusal
     /// leaves the superseded hold exactly as it was.</summary>
     [SupportedOSPlatform("windows")]

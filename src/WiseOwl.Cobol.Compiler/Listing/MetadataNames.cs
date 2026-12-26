@@ -6,7 +6,7 @@ using System.Reflection.Metadata;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// The names the object-code map gives the metadata an assembly holds (DESIGN-listing.md section 6.9): a type by its full name (a nested
+/// The names the object-code map gives the metadata an assembly holds: a type by its full name (a nested
 /// type after its enclosing type and a '/', a generic instance with its arguments in angle brackets), a field or a method as
 /// <c>Type::Name</c> (ECMA-335's notation), a generic method instance with its arguments. The one reader of names for
 /// <see cref="ObjectCodeMapReader"/> and <see cref="IlDisassembler"/>.

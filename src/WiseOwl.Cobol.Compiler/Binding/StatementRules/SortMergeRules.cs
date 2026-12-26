@@ -14,12 +14,12 @@ using Core = CobolParserCore;
 /// one or an item of its record (§2023:13.4.6.3).</summary>
 internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols)
 {
-    /// <summary>ISO §2023:14.9.32.3 SR1's SECOND half — "…in a SORT-MERGE file description entry". The first half
+    /// <summary>ISO §2023:14.9.32.3 SR1's second half: "…in a SORT-MERGE file description entry". The first half
     /// ("shall be the name of a logical record", and its no-reference-modification corollary) is
     /// <see cref="FileOperandResolution.ResolveRecordName"/>'s, shared with WRITE and REWRITE; this is the part RELEASE alone has,
-    /// and it is asked only of a reference that already IS a logical record — so <paramref name="file"/> is
+    /// and it is asked only of a reference that already is a logical record, so <paramref name="file"/> is
     /// never null; the "this name is not a record of any file description entry" arm lives in the
-    /// one place that can also say WHICH record the operand was subordinate to. The check is made at compile
+    /// one place that can also say which record the operand was subordinate to. The check is made at compile
     /// time, so a path the flow skips still reports it.</summary>
     public bool CheckReleaseRecord(FileModel file, string refText)
     {
@@ -28,9 +28,9 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
         return false;
     }
 
-    /// <summary>ISO §2023:14.9.34.3 SR1 — "File-name-1 shall be described by a sort-merge file description entry in
+    /// <summary>ISO §2023:14.9.34.3 SR1: "File-name-1 shall be described by a sort-merge file description entry in
     /// the data division." The RETURN twin of <see cref="CheckReleaseRecord"/>. The
-    /// "not declared at all" case is NOT this rule and never reaches here: it is
+    /// "not declared at all" case is not this rule and never reaches here: it is
     /// <see cref="FileOperandResolution.ResolveFile"/>'s §2023:8.4.2.1 verdict, and conflating the two told a user whose file simply had
     /// an FD that the name was undefined.</summary>
     public bool CheckReturnFile(FileModel file)
@@ -40,10 +40,10 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
         return false;
     }
 
-    /// <summary>§2023:13.4.6.3 SR3/SR4 — a sort-merge (SD) file-name may be referenced ONLY by SORT / MERGE /
-    /// RELEASE / RETURN (and a SORT/MERGE USING/GIVING). Every other input-output statement rejects at BIND
-    /// time, so no statement (CLOSE / DELETE / DELETE FILE included) runs against an UNREGISTERED connector, where the
-    /// fail-open registry would report the SUCCESSFUL '00'. <paramref name="verbRule"/> is the verb's OWN restatement of the rule
+    /// <summary>§2023:13.4.6.3 SR3/SR4: a sort-merge (SD) file-name may be referenced only by SORT / MERGE /
+    /// RELEASE / RETURN (and a SORT/MERGE USING/GIVING). Every other input-output statement rejects at bind
+    /// time, so no statement (CLOSE / DELETE / DELETE FILE included) runs against an unregistered connector, where the
+    /// fail-open registry would report the successful '00'. <paramref name="verbRule"/> is the verb's own restatement of the rule
     /// where its clause carries one (UNLOCK: §2023:14.9.47.3 SR1, "File-name-1 shall not refer to a sort file or a
     /// merge file."), named beside §2023:13.4.6.3 so the message cites both. Returns the message (for the caller's
     /// BoundUnsupported placeholder), or null for a non-SD file.</summary>
@@ -56,25 +56,25 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
         return message;
     }
 
-    /// <summary>⛔ THE ONE §2023:13.4.6.3 SR4 SCREEN, ASKED OF EVERY INPUT-OUTPUT STATEMENT'S OWN OPERANDS —
+    /// <summary>The one §2023:13.4.6.3 SR4 SCREEN, asked of every input-output statement's own operands,
     /// <i>"A record description entry associated with file-name-1 shall not be specified in an
     /// input-output statement other than following the word FROM or the word INTO."</i> The input-output statements
     /// are the edition's own set (<see cref="InputOutputStatementForms"/>): from 2002 the eight statements
-    /// §2023:9.1.13.1 names as those whose execution sets the I-O status — CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK
-    /// and WRITE — and the statement binder calls this for every statement from its ONE funnel, so a new operand position in
+    /// §2023:9.1.13.1 names as those whose execution sets the I-O status, CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK
+    /// and WRITE, and the statement binder calls this for every statement from its one funnel, so a new operand position in
     /// any of them is screened by construction.
     /// <para>It is asked at every operand position, not only the WRITE / REWRITE record-name slot (<see cref="ScreenSortMergeFile"/> on
-    /// the record's file); an SD record anywhere else — <c>WRITE IN-REC AFTER ADVANCING SRT-N LINES</c>, a
-    /// <c>START … KEY</c>, a RETRY count, a subscript — would compile clean and read a sort record area outside any
+    /// the record's file); an SD record anywhere else (<c>WRITE IN-REC AFTER ADVANCING SRT-N LINES</c>, a
+    /// <c>START … KEY</c>, a RETRY count, a subscript) would compile clean and read a sort record area outside any
     /// sort. The walk covers the statement's whole parse subtree, nested subscripts included, and skips exactly:
     /// the FROM and INTO phrases (SR4's exception), the nested imperative statements (each is a statement of its
     /// own and is screened as one, if it is an input-output statement), and the record-name / file-name operand
-    /// itself (whose SD case is SR3's, <see cref="ScreenSortMergeFile"/> — one rule reported once). A record
+    /// itself (whose SD case is SR3's, <see cref="ScreenSortMergeFile"/>, one rule reported once). A record
     /// description entry is the 01 and every entry subordinate to it, so the test is on the reference's record.
     /// </para>
-    /// <para>⛔ THE RULE STARTS IN COBOL-2002: §1985:XI.3.2.3 SR3 forbids only that "no input-output
+    /// <para>The rule starts in COBOL-2002: §1985:XI.3.2.3 SR3 forbids only that "no input-output
     /// statements may be executed for this sort or merge file" (<see cref="ScreenSortMergeFile"/>); it has no rule on
-    /// naming an SD record's items as an operand of ANOTHER file's statement (<c>WRITE OF-REC AFTER ADVANCING SW-N
+    /// naming an SD record's items as an operand of another file's statement (<c>WRITE OF-REC AFTER ADVANCING SW-N
     /// LINES</c> needs only an integer item, §1985:VII.4.7.3 SR4). So below 2002 this screen asks nothing, and from
     /// 2002 the message cites the edition's own rule (<see cref="SortMergeRecordRuleCite"/>).</para></summary>
     public void ScreenSortMergeRecordReferences(Core.StatementContext s, ReferenceResolver refs)

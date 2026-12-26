@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>THE ONE QUALIFICATION WALK (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 12): the
+/// <summary>The one qualification walk: the
 /// §2023:8.4.2.2.3 SR4 walk of written qualifiers over an item's ancestors (<see cref="QualifierWalk"/>) and its three starts, a
 /// data item's, an index-name's (SR6) and a condition-name's (SR5), which the data-name, index-name and condition-name candidates
 /// share. The outermost qualifier may be the file or the cd-name of the record, so it reads the element's file-name and cd-name
@@ -14,7 +14,7 @@ internal sealed class QualifierChains(CommunicationNames communication, FileName
 {
     /// <summary>True when every qualifier names strictly-superordinate context of <paramref name="cand"/>, consumed inner -> outer with
     /// gaps allowed (ISO §2023:8.4.2.2.3 SR4: "Qualifiers shall be specified in the order of successively more inclusive levels in the
-    /// hierarchy"); when the data ancestors are exhausted, the OUTERMOST remaining qualifier may instead name the file whose FD/SD owns
+    /// hierarchy"); when the data ancestors are exhausted, the outermost remaining qualifier may instead name the file whose FD/SD owns
     /// the candidate's record (§2023:8.4.2.2.2 Format 1's <i>file-report-qualifier</i>). A question over a candidate already in hand: it
     /// answers no symbol.</summary>
     internal bool QualifierChainMatches(DataItem cand, IReadOnlyList<string> qualifiers) =>
@@ -44,7 +44,7 @@ internal sealed class QualifierChains(CommunicationNames communication, FileName
         if (qualifiers.Count == 0) return true;
         return QualifierWalk(NamesFrom(firstQualifiable), qualifiers, q =>
         {
-            // Data ancestors exhausted: the OUTERMOST remaining qualifier may be the file name: any file-name visible here, a
+            // Data ancestors exhausted: the outermost remaining qualifier may be the file name: any file-name visible here, a
             // container's GLOBAL one included (VisibleFiles).
             DataItem root = member.Root;
             // A record of a communication description entry is qualified by its cd-name (ISO/IEC 1989:2002 8.4.1.1.1's
@@ -59,9 +59,9 @@ internal sealed class QualifierChains(CommunicationNames communication, FileName
         }
     }
 
-    /// <summary>⛔ THE ONE §2023:8.4.2.2.3 SR4 QUALIFIER WALK: the written qualifiers are consumed INNER -> OUTER against
+    /// <summary>The one §2023:8.4.2.2.3 SR4 qualifier walk: the written qualifiers are consumed inner -> outer against
     /// <paramref name="ancestorNames"/> (the names of the successively more inclusive levels above the item, innermost first; a level
-    /// with no name is a null), with gaps allowed, and when the ancestors are exhausted the OUTERMOST remaining qualifier may instead be
+    /// with no name is a null), with gaps allowed, and when the ancestors are exhausted the outermost remaining qualifier may instead be
     /// the container <paramref name="isOutermostContainer"/> accepts (§2023:8.4.2.2.2 Format 1's <i>file-report-qualifier</i>: the
     /// owning FILE of a data record, the owning REPORT of a report-section sum counter or entry). The hierarchy differs
     /// by item kind; the rule does not, so it is written once and each kind supplies its own ancestors and its own outermost

@@ -23,7 +23,7 @@ public sealed class StandardDataPart
     /// part, the enclosing element for a member).</param>
     /// <param name="width">The storage bytes of one occurrence.</param>
     /// <param name="profile">The numeric profile of an elementary item stored as binary or packed decimal, whose standard
-    /// data format is its digits; null for an item whose storage IS its standard characters.</param>
+    /// data format is its digits; null for an item whose storage is its standard characters.</param>
     /// <param name="count">The occurrences (an OCCURS DEPENDING table at its maximum).</param>
     /// <param name="members">The parts of a group item's one occurrence, null for an elementary item.</param>
     [GeneratedCodeCallable]
@@ -37,7 +37,7 @@ public sealed class StandardDataPart
     }
 }
 
-/// <summary>⛔ THE ONE COMPOSER OF A GROUP'S CHARACTERS IN STANDARD DATA FORMAT: the image a statement that
+/// <summary>The one composer of a group's characters in standard data format: the image a statement that
 /// takes "the number of characters in standard data format" of a group (§1985:IV.4.3.4), such as SEND's text length
 /// (§1985:XIV.3.6.4 GR3), counts and transfers. An elementary item of binary or packed usage contributes the characters
 /// <see cref="ZonedImage.FormatStandardData"/> gives it (its digits, a sign fused onto the last), the same <see cref="Characters"/> gives an elementary operand of the same

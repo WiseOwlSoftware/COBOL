@@ -4,7 +4,7 @@ using System.Text;
 
 namespace WiseOwl.Cobol.Frontend.Common;
 
-/// <summary>How the bytes of one source or library text file were turned into text (docs/CONFORMANCE.md §7, Annex A.1
+/// <summary>How the bytes of one source or library text file were turned into text (docs/conformance/7, Annex A.1
 /// items 25 and 26).</summary>
 public enum SourceTextReading
 {
@@ -33,12 +33,12 @@ public enum SourceTextReading
 public readonly record struct DecodedSourceText(string? Text, SourceTextReading Reading, string EncodingName, int FaultOffset);
 
 /// <summary>
-/// ⛔ THE ONE PLACE THE BYTES OF A SOURCE OR LIBRARY TEXT FILE BECOME CHARACTERS (docs/CONFORMANCE.md §7, Annex A.1
+/// The one place the bytes of a source or library text FILE become characters (docs/conformance/7, Annex a.1
 /// items 25 and 26; ISO §2023:8.1.3.2 GR1 and GR2). The disposition, stated once:
 /// <list type="bullet">
-/// <item>A file beginning with a byte-order mark is read in the encoding the mark names — UTF-8 (<c>EF BB BF</c>),
+/// <item>A file beginning with a byte-order mark is read in the encoding the mark names, UTF-8 (<c>EF BB BF</c>),
 /// UTF-16 little- or big-endian (<c>FF FE</c> / <c>FE FF</c>), UTF-32 little- or big-endian (<c>FF FE 00 00</c> /
-/// <c>00 00 FE FF</c>) — and the mark is not source text.</item>
+/// <c>00 00 FE FF</c>), and the mark is not source text.</item>
 /// <item>A marked file whose content is not well-formed in that encoding (invalid UTF-8, a lone surrogate or a truncated
 /// code unit in UTF-16, a UTF-32 unit that is not a Unicode scalar value) is <see cref="SourceTextReading.Malformed"/>:
 /// the mark states the encoding, so there is no fallback.</item>

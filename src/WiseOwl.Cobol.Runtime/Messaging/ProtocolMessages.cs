@@ -31,7 +31,7 @@ internal sealed record StatementResult(
     internal static StatementResult TimedOut() => new(null, default, "", null, null, 0);
 }
 
-/// <summary>What <see cref="MessagingProtocol"/> asks its peer to do, in order (docs/rearchitecture/DESIGN-message-control.md design 5.4). The protocol calls nothing itself.</summary>
+/// <summary>What <see cref="MessagingProtocol"/> asks its peer to do, in order. The protocol calls nothing itself.</summary>
 internal closed record ProtocolAction;
 
 /// <summary>Write <paramref name="Frame"/> on <paramref name="Link"/> (<see cref="PeerFrameCodec.Encode"/>, then <see cref="IPeerTransport.Write"/>).</summary>
@@ -62,15 +62,15 @@ internal sealed record ArmDeadline(int Token, long Milliseconds) : ProtocolActio
 /// <summary>Start the server named <paramref name="Name"/> (design 5.4.5), answered by <see cref="ActivationEnded"/>.</summary>
 internal sealed record Activate(string Name) : ProtocolAction;
 
-/// <summary>Write <paramref name="Ack"/>, then complete the current RECEIVE with <paramref name="Result"/>: "a server writes ACK before its RECEIVE returns"
-/// (docs/rearchitecture/DESIGN-message-control.md §5.4.1 step 9), so a RECEIVE whose ACK cannot be written does not complete. The peer performs the write, and
+/// <summary>Write <paramref name="Ack"/>, then complete the current RECEIVE with <paramref name="Result"/>: "a server writes ACK before its RECEIVE returns",
+/// so a RECEIVE whose ACK cannot be written does not complete. The peer performs the write, and
 /// when it fails it answers <see cref="ActionFailed"/> with this action and the statement stays current.</summary>
 internal sealed record Deliver(Write Ack, StatementResult Result) : ProtocolAction;
 
 /// <summary>The current statement is over.</summary>
 internal sealed record Complete(StatementResult Result) : ProtocolAction;
 
-/// <summary>What the peer tells <see cref="MessagingProtocol"/>: a transport event decoded, or the answer to an action (docs/rearchitecture/DESIGN-message-control.md design 5.4).</summary>
+/// <summary>What the peer tells <see cref="MessagingProtocol"/>: a transport event decoded, or the answer to an action.</summary>
 internal closed record ProtocolEvent;
 
 /// <summary>A decoded frame arrived on <paramref name="Link"/>.</summary>

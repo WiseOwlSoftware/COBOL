@@ -6,11 +6,11 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// The programs of the listing and the program of each line (DESIGN-listing.md sections 6.1 and 6.5): each source unit the
+/// The programs of the listing and the program of each line: each source unit the
 /// parse read, its resultant range placed through the one index (<see cref="ListingLineIndex"/>). An outermost unit also owns
 /// the lines between it and the unit before it (the comment lines that precede an IDENTIFICATION DIVISION header belong to
 /// the program they introduce), and the last one the lines after it, so every line of a compilation group with a program has
-/// one. A line's program is the INNERMOST unit holding it, which is what the page heading names (§1985:X.3.1.4 GR1).
+/// one. A line's program is the innermost unit holding it, which is what the page heading names (§1985:X.3.1.4 GR1).
 /// </summary>
 internal static class ProgramRangeBuilder
 {

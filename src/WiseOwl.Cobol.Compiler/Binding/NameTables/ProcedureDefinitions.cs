@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>⛔ THE procedure-name declaration map: a name → definition map that REMEMBERS THAT A NAME WAS DECLARED MORE THAN ONCE.
+/// <summary>The procedure-name declaration map: a name → definition map that remembers that a name was declared more than once.
 /// A bare <c>Dictionary.TryAdd</c> keeps the first and discards the rest, so it cannot even represent the
 /// question §2023:8.4.2.2.1 makes the whole of resolution ("uniqueness shall be established through qualification for each
 /// user-defined name explicitly referenced", excused by rule 1, "No other name has the identical spelling", or for a paragraph
@@ -19,7 +19,7 @@ internal sealed class ProcedureDefinitions<T> where T : class
     /// <summary>Every definition of a spelling declared more than once, in declaration order, the first included.</summary>
     private readonly Dictionary<CobolName, List<T>> _duplicated = [];
 
-    /// <summary>Records one declaration. A repeat is KEPT: the first stays the one <see cref="TryResolve"/> answers.</summary>
+    /// <summary>Records one declaration. A repeat is kept: the first stays the one <see cref="TryResolve"/> answers.</summary>
     public void Declare(CobolName name, T definition)
     {
         if (_first.TryAdd(name, definition)) return;

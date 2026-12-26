@@ -16,7 +16,7 @@ internal enum ClassMemberKind { Method, InstanceField, StaticField }
 internal sealed record ClassMemberExcess(ImmutableArray<string> ClassNames, ClassMemberKind Kind, int Count, int Inherited, int Limit);
 
 /// <summary>
-/// ⛔ HOW MANY MEMBERS ONE CLASS OF A GENERATED PROGRAM MAY HAVE (kb/Work PB8470). The .NET runtime refuses to load a class past these numbers, which metadata itself can hold,
+/// How many members one class of a generated program may have. The .NET runtime refuses to load a class past these numbers, which metadata itself can hold,
 /// so no writer of an assembly reports them. A back end asks <see cref="FirstExcess"/> of the finished image, before it takes the place of the output file: only the image has
 /// the members the printer of the tree adds (a lambda is a method of the class it is made in or of a closure class, which each back end arranges in its own way), and it is
 /// the same question for every back end.

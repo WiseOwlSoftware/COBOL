@@ -4,11 +4,11 @@ using System.Buffers.Binary;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>⛔ THE PAGE CODEC OF A TREE NODE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4's INTERNAL and LEAF
+/// <summary>The page codec of a tree node (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.4's internal and leaf
 /// bodies): the one place a <see cref="BTreeNode"/> becomes a page body and a page body a node, and the sizes the layout gives
 /// an entry, which the edit engine's split and underflow arithmetic (<see cref="BTreeNode.Bytes"/>) and
 /// <see cref="ValueStore"/>'s inline-or-overflow choice read.
-/// <para>INTERNAL: the leftmost child POINTER, then per key {key length (2), key, child POINTER}. LEAF: per entry
+/// <para>Internal: the leftmost child POINTER, then per key {key length (2), key, child POINTER}. Leaf: per entry
 /// {key length (2), value length (4), key, value}; a value length with bit 31 set is an OVERFLOW REFERENCE of
 /// <see cref="OverflowReferenceBytes"/> bytes: the chain's head POINTER and the value's total length.</para></summary>
 internal static class BTreeNodeCodec

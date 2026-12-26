@@ -7,12 +7,12 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Communication;
 
 /// <summary>
-/// ⛔ THE MESSAGE CONTROL SYSTEM (ISO/IEC 1989:2002 E.5.1), WiseOwl COBOL's own: "The structures, formats, and symbolic names of the
+/// The MESSAGE CONTROL SYSTEM (ISO/IEC 1989:2002 E.5.1), WiseOwl COBOL's own: "The structures, formats, and symbolic names of the
 /// queues are defined by the user to the message control system at some time prior to the execution of the run unit." The user defines
 /// them in the file <c>mcs.json</c> of the MCS directory, read by <see cref="McsDefinitionsFile"/> (the environment variable <c>WISEOWL_COBOL_MCS</c>, else the current directory);
 /// what the MCS holds lives beside it in the paged store <c>mcs.store</c> (<see cref="McsStore"/>), so run units on one machine communicate through it and a message
 /// outlives the run unit that sent it (E.5.5.1). docs/rearchitecture/DESIGN-communication-facility.md gives the file's format, and
-/// docs/CONFORMANCE.md the determinations: with no definition file every symbolic name is unknown (status 20 or 21); an unreadable
+/// docs/conformance the determinations: with no definition file every symbolic name is unknown (status 20 or 21); an unreadable
 /// definition file is status 91 on every statement; a store the host refuses, or whose locks the host cannot carry, is status 92 and takes no action, and a statement whose
 /// outcome the store cannot tell is status 93 (Table A.1's implementor-defined 9x).
 /// <para>Every statement is one statement of the store (<see cref="McsStore.Statement"/>): it takes the store's mutex, reads the rows it needs, acts and lands them as one page

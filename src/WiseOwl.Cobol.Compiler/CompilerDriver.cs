@@ -23,52 +23,52 @@ public static class CompilerDriver
     /// command line builds it with <see cref="Editions.EditionInfo.Of(int, bool)"/> from <c>--std</c> (defaulting to
     /// <see cref="Editions.EditionInfo.Latest"/>, owner decision DEVLOG 519; docs/VERSION_TEST_MATRIX_DESIGN.md §10 #2) and
     /// <c>--permissive</c>. A year outside <see cref="Editions.EditionInfo.All"/> is unrepresentable (the type's one constructor
-    /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made. Permissive accepts constructs the targeted edition REMOVED, emitting a warning and the
+    /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made. Permissive accepts constructs the targeted edition removed, emitting a warning and the
     /// pre-removal semantics (the documented migration mode, VERSION_TEST_MATRIX_DESIGN §10 #1); strict (the default for every
     /// named <c>--std</c>) rejects them. Introduction gating is unaffected.</param>
     /// <param name="CopyPaths">Directories searched for COPY copybooks, in order.</param>
-    /// <param name="CheckOnly">Parse + bind + the version-conformance pass ONLY — do NOT run the
+    /// <param name="CheckOnly">Parse + bind + the version-conformance pass ONLY: do not run the
     /// back end and write no <c>.dll</c>/<c>.g.cs</c>. Every edition-gating diagnostic (the "does this compile at
     /// edition X" question the INV-1 continuity sweep asks) is produced in Phase 1/2, BEFORE the backend, so a check-only
-    /// compile is verdict-equivalent to a full one for that question while skipping the backend — the dominant
-    /// cost. Backend (C#-type) errors are NOT surfaced (they are not an edition-continuity concern).</param>
+    /// compile is verdict-equivalent to a full one for that question while skipping the backend: the dominant
+    /// cost. Backend (C#-type) errors are not surfaced (they are not an edition-continuity concern).</param>
     /// <param name="SignEncoding">The DISPLAY over-punch convention for a signed item whose sign is not written
     /// SEPARATE CHARACTER (CLI <c>--sign-encoding</c>). ISO §2023:13.18.52.4
-    /// GR4 leaves the representation to the implementor and GR5 b) the valid-sign set — Annex A.1 items 177 and
-    /// 178 — and the owner's answer is both conventions behind one option, defaulting to
+    /// GR4 leaves the representation to the implementor and GR5 b) the valid-sign set, Annex A.1 items 177 and
+    /// 178, and the owner's answer is both conventions behind one option, defaulting to
     /// <see cref="Runtime.SignEncoding.Ibm"/> (IBM / Micro Focus compatibility). Orthogonal to
     /// <paramref name="Edition"/>: every edition grants the same latitude.</param>
     /// <param name="SourceFormat">The reference format the compilation group starts in (CLI <c>--source-format</c>):
     /// fixed form, ISO §2023:7.3.24.3 GR2's default, unless free form or the documented auto-detection
-    /// extension is selected (§2023:4.2.10 GR3 — docs/CONFORMANCE.md DOC-A.1-158).</param>
+    /// extension is selected (§2023:4.2.10 GR3, docs/conformance DOC-A.1-158).</param>
     /// <param name="FlagExtensions">The §2023:4.2.10 warning mechanism (CLI <c>--flag-extensions</c>):
     /// "An implementation shall provide a warning mechanism that optionally may be invoked by the user at compile time
     /// to indicate use of a nonstandard extension in a compilation group". When set, every use of a syntactically
     /// distinguishable extension of the register (<see cref="Editions.NonstandardExtensionRegister"/>) is named by a
     /// COBOL2894 warning. Orthogonal to <paramref name="Edition"/>.</param>
-    /// <param name="NumericDisplay">The form DISPLAY gives a numeric operand (CLI <c>--numeric-display</c>;
-    /// owner decision PB3467). ISO §2023:14.9.11.4 GR1 leaves the device conversion to the implementor (Annex A.1
+    /// <param name="NumericDisplay">The form DISPLAY gives a numeric operand (CLI <c>--numeric-display</c>).
+    /// ISO §2023:14.9.11.4 GR1 leaves the device conversion to the implementor (Annex A.1
     /// item 56): the default is <see cref="Binding.Model.NumericDisplayForm.Decimal"/> (the decimal point and a leading
     /// sign, GnuCOBOL 3.2.0's default form) and <see cref="Binding.Model.NumericDisplayForm.Digits"/> keeps the digit image.
     /// Orthogonal to <paramref name="Edition"/>: every edition grants the same latitude.</param>
     /// <param name="RepositoryUpdate">Whether the compilation updates the external repository (CLI
     /// <c>--repository-update on|off</c>, default on; ISO §2023:8.13: "The implementor shall provide a mechanism that allows the
-    /// user to specify whether to update the external repository when a compilation unit is compiled";
-    /// DESIGN-external-repository §9.1). ON is the state §2023:8.4.6.7 names ("if the external repository is updated"), in
+    /// user to specify whether to update the external repository when a compilation unit is compiled").
+    /// ON is the state §2023:8.4.6.7 names ("if the external repository is updated"), in
     /// which a separately compiled unit binds against this group's signatures; OFF emits the unit index, the host
     /// entries and the registrar only, so the group runs and is locatable by name but no later compilation binds
     /// against it (§2023:7.1).</param>
     /// <param name="RepositoryPaths">The external repository's directories, in search order (CLI <c>--repository DIR</c>,
-    /// repeatable; DESIGN-external-repository §9.3): where a REPOSITORY specifier the compilation group cannot answer is
+    /// repeatable): where a REPOSITORY specifier the compilation group cannot answer is
     /// looked for (ISO §2023:12.3.8.4 GR10c / GR11 c)). Null means the output directory. Annex A.1 item 66
-    /// (docs/CONFORMANCE.md DOC-A.1-66).</param>
+    /// (docs/conformance DOC-A.1-66).</param>
     /// <param name="ReferencePaths">Assemblies searched after the directories, in order (CLI <c>--reference FILE.dll</c>,
     /// repeatable).</param>
     /// <param name="RepositoryCheck">Whether the compilation flags a unit whose signature differs from the information the
     /// external repository holds for it (CLI <c>--repository-check on|off</c>, default on; ISO §2023:8.13: "The implementor shall
     /// provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions in the
-    /// compilation group from the information in the external repository"; REPO-9, DESIGN-external-repository §9.2).</param>
-    /// <param name="Listing">The source listing to produce (DESIGN-listing.md sections 4.2 and 8), or null for
+    /// compilation group from the information in the external repository"; REPO-9).</param>
+    /// <param name="Listing">The source listing to produce, or null for
     /// none and no listing work at all. An OUTPUT selection: it decides what the build writes, never what a source means. The
     /// per-edition default (on at <c>--std 85</c>, §1985:IV.7.1) is the command line's; the library default is no listing.</param>
     /// <param name="Suppress">The warnings the compilation does not report (CLI <c>--suppress NAME</c>, repeatable; owner
@@ -78,13 +78,13 @@ public static class CompilerDriver
     /// §2023:14.8.3 (Returning items) and §2023:9.3.8.2.3 (Conformance between interfaces) at compile time (CLI
     /// <c>--conformance-checking on|off</c>, default on). §2023:4.2.2: the warning mechanism "shall provide a suboption
     /// for selection or suppression of checking for violations of the set of conformance rules". Off asks none of those rules at bind
-    /// time (<see cref="Binding.EditionContext.ConformanceChecking"/>; docs/INTERPROGRAM_DESIGN.md D9), and the standard defines no
+    /// time (<see cref="Binding.EditionContext.ConformanceChecking"/>), and the standard defines no
     /// result for a nonconforming activation.</param>
     /// <param name="RepositoryDefinitions">Whether each published class that is not FINAL carries its definition (CLI
-    /// <c>--repository-definitions on|off</c>, default off; DESIGN-external-repository §0 item 10): its source text after text manipulation, its
+    /// <c>--repository-definitions on|off</c>, default off): its source text after text manipulation, its
     /// REPOSITORY's resolutions and its <c>CompileState</c>, so that a module compiled later can bind it again as a copy in a subclass of several
-    /// superclasses (docs/OO_DESIGN.md, "A copy of an imported class"; §2002:9.3.9). The definition is the publisher's source, so carrying it is
-    /// the publisher's choice (docs/OO_DESIGN.md, "A copy of an imported class", R1). Read only under <paramref name="RepositoryUpdate"/>, which writes the records.</param>
+    /// superclasses (§2002:9.3.9). The definition is the publisher's source, so carrying it is
+    /// the publisher's choice. Read only under <paramref name="RepositoryUpdate"/>, which writes the records.</param>
     public sealed record Options(
         string SourcePath,
         Editions.EditionInfo Edition,
@@ -112,8 +112,8 @@ public static class CompilerDriver
 
         private static Editions.EditionInfo Named(Editions.EditionInfo edition) => Editions.EditionInfo.Of(edition.Year, edition.Permissive);
 
-        /// <summary>The identity this compilation's one class or interface PUBLISHES as an expansion of a parameterized definition: set by
-        /// the compilation of an expansion's own assembly (<see cref="ExpansionAssemblies"/>, DESIGN-external-repository §10.5), whose source
+        /// <summary>The identity this compilation's one class or interface publishes as an expansion of a parameterized definition: set by
+        /// the compilation of an expansion's own assembly (<see cref="ExpansionAssemblies"/>), whose source
         /// is the expansion's text and so cannot state the specifier that asked for it. Null for every compilation a user asks for.</summary>
         internal Binding.Model.ExpansionIdentity? PublishAs { get; init; }
 
@@ -121,12 +121,12 @@ public static class CompilerDriver
         /// (<see cref="Binding.EditionContext.UnrecordedReferences"/>). Null for every compilation a user asks for.</summary>
         internal ICollection<string>? UnrecordedReferences { get; init; }
 
-        /// <summary>Which tokens of the source the CLIENT wrote, for the compilation of an expansion's own assembly: the
+        /// <summary>Which tokens of the source the client wrote, for the compilation of an expansion's own assembly: the
         /// group that asked for the expansion screened them where it wrote them, so this compilation does not report one again at the
         /// EXPANDS entry. Every other compilation reads its own source, all of it its own.</summary>
         internal ClientWrittenTokens ClientWritten { get; init; } = ClientWrittenTokens.FlaggedOnly;
 
-        // The four below are METHODS, not properties: they are derived from the options, never options themselves, and every
+        // The four below are methods, not properties: they are derived from the options, never options themselves, and every
         // public property of this record is an input the compiled-program cache keys on and CompileStateDriftTests classifies.
 
         /// <summary>The assembly this compilation writes: <see cref="OutputPath"/>, else the source path with a <c>.dll</c>
@@ -134,13 +134,13 @@ public static class CompilerDriver
         public string OutputDll() => OutputPath ?? Path.ChangeExtension(SourcePath, ".dll");
 
         /// <summary>The directory <see cref="OutputDll"/> is written in, where the runtime is deployed beside it and the default
-        /// external repository is (DESIGN-external-repository §9.3). Null when the path names no file in a directory: a device
+        /// external repository is. Null when the path names no file in a directory: a device
         /// such as <c>NUL</c> (which a POSIX shell's <c>/dev/null</c> becomes on Windows), a volume root, or an empty path.
         /// <see cref="Compile"/> refuses such an output before anything else reads this.</summary>
         public string? OutputDirectory() =>
             OutputDll() is { } dll && !string.IsNullOrWhiteSpace(dll) ? Path.GetDirectoryName(Path.GetFullPath(dll)) : null;
 
-        /// <summary>⛔ THE ONE CHECK OF THE OUTPUT OPERAND before anything is compiled (kb/Work PB827): why <see cref="OutputDll"/>
+        /// <summary>The one check of the OUTPUT operand before anything is compiled: why <see cref="OutputDll"/>
         /// cannot be a file the compilation writes, or null when it can be tried. It names no file in a directory (a device,
         /// a volume root, an empty path); it names a directory (`-o outdir`, `-o outdir/`), which the write would meet only after
         /// the whole compilation, as an access fault or an assembly with an empty name; or a directory it must be written in
@@ -163,7 +163,7 @@ public static class CompilerDriver
         }
 
         /// <summary>The external repository's directories in search order: <see cref="RepositoryPaths"/>, else the output
-        /// directory (DESIGN-external-repository §9.3). The ONE place that default is written: the compilation and each
+        /// directory. The one place that default is written: the compilation and each
         /// expansion's own compilation read it here.</summary>
         internal IReadOnlyList<string> RepositoryDirectories() =>
             RepositoryPaths ?? [OutputDirectory() ?? throw new InvalidOperationException(
@@ -185,7 +185,7 @@ public static class CompilerDriver
         /// <summary>True iff every output asked for was produced: the assembly, and the listing files when a listing was requested.</summary>
         public bool Success => Status == Outcome.Success;
 
-        /// <summary>The assembly is a LIBRARY: the group has no main program (DESIGN-external-repository §7.2), so a .NET
+        /// <summary>The assembly is a library: the group has no main program, so a .NET
         /// host loads it and calls its host entries, and nothing launches it.</summary>
         public bool Library { get; init; }
 
@@ -195,40 +195,40 @@ public static class CompilerDriver
         /// <summary>Why <c>auto</c> chose <see cref="Backend"/> and not the IL writer (<see cref="BackendArtifact.ChosenReason"/>); null when it did not decline.</summary>
         public string? BackendReason { get; init; }
 
-        /// <summary>The compilation's AMBIENT inputs: every file it read, every path it probed
+        /// <summary>The compilation's ambient inputs: every file it read, every path it probed
         /// (found or not), every environment variable a directive consulted, and whether it read the clock. With
-        /// <see cref="Options"/> and the compiler's own bits these are EVERYTHING the output depends on — the
+        /// <see cref="Options"/> and the compiler's own bits these are everything the output depends on: the
         /// dependency record an incremental build or a compiled-program cache keys on.</summary>
         public Frontend.Common.CompilationInputs Inputs { get; init; } = new();
 
-        /// <summary>Every file this compilation WROTE, as full paths (the <c>.g.cs</c>, the assembly, the packaged
-        /// runtime config and runtime) — empty when it wrote nothing.</summary>
+        /// <summary>Every file this compilation wrote, as full paths (the <c>.g.cs</c>, the assembly, the packaged
+        /// runtime config and runtime): empty when it wrote nothing.</summary>
         public IReadOnlyList<string> OutputFiles { get; init; } = [];
 
-        /// <summary>What the compilation itself transferred to its operator, in order — the lines of every DISPLAY directive
+        /// <summary>What the compilation itself transferred to its operator, in order: the lines of every DISPLAY directive
         /// it processed (ISO §2023:7.3.12.4 GR1), each with the compiler stream it is written to. Present on
         /// every outcome the front end ran for; the CLI writes them before the diagnostics.</summary>
         public IReadOnlyList<Frontend.Diagnostics.CompileOutputLine> CompileOutput { get; init; } = [];
 
-        /// <summary>⛔ EVERY DIAGNOSTIC OF THE COMPILATION (DESIGN-listing.md section 6.3), in the order each phase reported: the front
+        /// <summary>Every diagnostic of the compilation, in the order each phase reported: the front
         /// end's, the binder's, each expansion's own compilation's (located at its EXPANDS entry) and the backend's, errors and warnings
         /// alike, then the faults of the command line and of the host (<see cref="Diagnostic.OfTheHost"/>: the source file is missing, an
         /// output was refused), which name no source and which the listing leaves out. A non-failing edition diagnostic (an obsolete or
         /// archaic element; a removed construct under <see cref="Editions.EditionInfo.Permissive"/> of <see cref="Options.Edition"/>) is a
-        /// warning here on EVERY outcome, success included, and the CLI prints it always. REQUIRED: every return of the driver states it.</summary>
+        /// warning here on every outcome, success included, and the CLI prints it always. REQUIRED: every return of the driver states it.</summary>
         public required IReadOnlyList<Diagnostic> Diagnostics { get; init; }
 
-        /// <summary>The source listing (DESIGN-listing.md section 4.6), when <see cref="Options.Listing"/> asked for one and the
+        /// <summary>The source listing, when <see cref="Options.Listing"/> asked for one and the
         /// source text was read; null otherwise. Present on every outcome that read the source, failures included.</summary>
         public WiseOwl.Cobol.Listing.ListingDocument? Listing { get; init; }
     }
 
     /// <summary>Compile <paramref name="options"/> to a runnable console assembly.</summary>
-    /// <remarks>⛔ THE LISTING'S ONE EXIT (DESIGN-listing.md section 4.6): the body (<see cref="CompileCore"/>, every return point
+    /// <remarks>the listing's one EXIT: the body (<see cref="CompileCore"/>, every return point
     /// of the compilation) deposits each fact into a collector as its phase finishes, and the listing is built from whatever the
     /// collector holds, whichever return was taken. Without <see cref="Options.Listing"/> there is no collector and no listing
     /// work: the body alone.</remarks>
-    /// <param name="backend">The back end that renders the bound program (<see cref="CodeGenBackend"/>; kb/Work PB6832): the host
+    /// <param name="backend">The back end that renders the bound program (<see cref="CodeGenBackend"/>): the host
     /// composes it, since the compiler references no back end. A check-only compilation never calls it.</param>
     public static Result Compile(Options options, CodeGenBackend backend)
     {
@@ -239,7 +239,7 @@ public static class CompilerDriver
     /// <summary><see cref="Compile"/>, on the stack it runs on.</summary>
     private static Result CompileHere(Options options, CodeGenBackend backend)
     {
-        // The ONE ambient-input record of this compilation: every read below that is not the
+        // The one ambient-input record of this compilation: every read below that is not the
         // options themselves (the source-existence probe, the default-library probe, the front end's source and
         // copybook reads, a directive's environment read, the emitter's WHEN-COMPILED clock) goes through it. A listing names
         // each file it lists by its digest, so only a compilation that writes one hashes what it reads.
@@ -248,8 +248,8 @@ public static class CompilerDriver
         var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
             options.Edition, Frontend.Common.CompilationInputs.CompileClock);
         var result = CompileCore(options, backend, inputs, facts);
-        if (facts.Frontend is null) return result;   // no source text was read: nothing to list (DESIGN-listing.md section 4.6)
-        facts.DepositDiagnostics([.. result.Diagnostics.Where(d => !d.IsOfTheHost)]);   // every return carries them (DESIGN-listing.md section 6.3)
+        if (facts.Frontend is null) return result;   // no source text was read: nothing to list
+        facts.DepositDiagnostics([.. result.Diagnostics.Where(d => !d.IsOfTheHost)]);   // every return carries them
         if (request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options))
             facts.DepositOptions(OptionsSectionBuilder.Build(options, backend.Id, result.Backend, result.BackendReason));
         using var listingSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Listing);
@@ -283,7 +283,7 @@ public static class CompilerDriver
     /// no-work drift test reads): it records listing facts only when <paramref name="recordsListing"/>.</summary>
     internal static Frontend.Pipeline.FrontendDriver NewFrontend(Options options, Frontend.Common.CompilationInputs inputs, bool recordsListing)
     {
-        // The implementor-defined DEFAULT COBOL LIBRARY (ISO §2023:7.2.3.4 GR3 — "the implementor defines the
+        // The implementor-defined DEFAULT COBOL library (ISO §2023:7.2.3.4 GR3, "the implementor defines the
         // mechanism for identifying the default COBOL library"): in NIST mode it is the `copylib/` directory
         // sibling to the source's directory, so the SM COPY suite resolves its K*/KP*/ALTLB texts.
         // Appended AFTER caller-supplied paths so an explicit --copy outranks the convention.
@@ -298,10 +298,10 @@ public static class CompilerDriver
             Inputs = inputs,
             NistTestName = options.NistTestName,
             DialectLevel = options.Edition.Year,
-            // The preprocessor-level removal gates (VCR 2/4, W3 — DEVLOG 598) honor the same severity axis.
+            // The preprocessor-level removal gates (VCR 2/4, W3) honor the same severity axis.
             Permissive = options.Edition.Permissive,
             InitialFormat = options.SourceFormat,   // §2023:7.3.24.3 GR2 fixed by default
-            RecordsListing = recordsListing,   // DESIGN-listing.md section 9: no listing, no listing work
+            RecordsListing = recordsListing,   // No listing, no listing work
             CopySearchPaths = copyPaths,
         });
     }
@@ -322,38 +322,38 @@ public static class CompilerDriver
             return new Result(Outcome.OutputNotWritable, "", null)
                 { Inputs = inputs, Diagnostics = [Diagnostic.OfTheHost(fault)] };
 
-        // Phase 1 — front-end: preprocess + parse.
+        // Front-end: preprocess + parse.
         var suppression = WarningSuppression.Of(options.Suppress ?? []);
         var diagnostics = new DiagnosticBag { Suppression = suppression, Edition = options.Edition };
         var frontend = NewFrontend(options, inputs, recordsListing: listing is not null);
         var parsed = frontend.Parse(options.SourcePath, diagnostics);
         var tree = parsed.Tree;
-        listing?.DepositFrontend(parsed);   // the listed pass (DESIGN-listing.md section 4.4)
+        listing?.DepositFrontend(parsed);   // the listed pass
 
-        // Phase 2 — BIND under the targeted EDITION, then emit typed-native C#. The Binder phase
-        // (CompilationGroupBinder.Bind, P6) runs the DECLARED manifest whose NAMED TERMINAL pass is the
-        // ONE version-conformance funnel (P3's two-arm pass — the SOLE edition gate: its parse-tree arm fires the
+        // Phase 2BIND under the targeted EDITION, then emit typed-native C#. The Binder phase
+        // (CompilationGroupBinder.Bind, P6) runs the declared manifest whose named terminal pass is the
+        // one version-conformance funnel (P3's two-arm pass, the sole edition gate: its parse-tree arm fires the
         // syntactic introduction/removal/phrase gates + the §2023:8.9 reserved-word funnel on RECOGNITION, its
-        // bound-tree arm the genuinely-semantic gates), so the returned BoundCompilation already carries EVERY
-        // edition diagnostic on the sink — for BOTH a full compile and a CheckOnly verdict. Edition-gating
-        // diagnostics (the four-compilers rule: a construct the targeted edition lacks or forbids REJECTS the
-        // program) are semantic errors, not runtime guards; they fail the compile here, BEFORE emit — a removed
+        // bound-tree arm the genuinely-semantic gates), so the returned BoundCompilation already carries every
+        // edition diagnostic on the sink, for both a full compile and a CheckOnly verdict. Edition-gating
+        // diagnostics (the four-compilers rule: a construct the targeted edition lacks or forbids rejects the
+        // program) are semantic errors, not runtime guards; they fail the compile here, BEFORE emit, a removed
         // or not-yet-introduced construct may have no emit path at all (exit criterion 9: no codegen on an
         // errored tree). parsed.Directives carries the >>TURN directive events (ISO §2023:7.3.25) that build the
-        // group's compile-time TurnState (deep-dive D10).
-        // The edition sink of a bind: the program's own, and a CHECK sink for a bind whose only output is its diagnostics (the other
+        // group's compile-time TurnState.
+        // The edition sink of a bind: the program's own, and a check sink for a bind whose only output is its diagnostics (the other
         // reading of the debugging lines, OtherDebuggingReadingCheck), which publishes nothing and records nothing for a listing.
         Binding.EditionContext NewEdition(bool check) => new(options.Edition.Year, options.Edition.Permissive)
             {
                 // Bind-time diagnostics and the bound tree's user-facing lines (DEBUG-LINE,
-                // EXCEPTION-LOCATION) name the file and line the USER edits, through the frontend's origin map.
+                // EXCEPTION-LOCATION) name the file and line the user edits, through the frontend's origin map.
                 LineMap = parsed.LineMap,
                 SourceFile = options.SourcePath,
                 // The COBOL-85 area-placement rules read where each token begins its fixed-form line.
                 Areas = parsed.Areas,
                 // Below COBOL-2002 a COPY statement's text-name and library-name are user-defined words of the program.
                 CopyNames = parsed.CopyNames,
-                // kb/Work PB803: the compilation's over-punch convention travels to the emitter on the SAME
+                // The compilation's over-punch convention travels to the emitter on the same
                 // per-compilation object the edition does (DataBinder.Edition → EmitContext.SignEncoding), so every
                 // NumProfile and every signed class condition this compile emits states one convention.
                 SignEncoding = options.SignEncoding,
@@ -376,25 +376,25 @@ public static class CompilerDriver
                 // The screens of the bind skip a word or literal the client wrote into this expansion's text.
                 ClientWritten = options.ClientWritten,
                 UnrecordedReferences = options.UnrecordedReferences,
-                // DESIGN-listing.md section 9: the bind finishes the symbol table only for a listing that reads it.
+                // The bind finishes the symbol table only for a listing that reads it.
                 RecordsSymbols = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsSymbols(listing.Request),
                 RecordsNames = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsNames(listing.Request),
                 RecordsReferences = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsReferences(listing.Request),
             };
         var edition = NewEdition(check: false);
-        // ⛔ The >>COBOL-WORDS directive's SR3/SR4 verdict (COBOL1623, ISO §2023:7.3.10.3) is judged HERE, on the directive stage's map
+        // The >>COBOL-WORDS directive's SR3/SR4 verdict (COBOL1623, ISO §2023:7.3.10.3) is judged here, on the directive stage's map
         // and before the frontend gate: it needs no parse tree, so a program that also fails to parse reports it beside the parse
         // errors instead of losing it behind them. A directive that fails SR3/SR4 on a program that parses
         // reaches the bind with the same diagnostics on the edition's sink, as before.
         Validation.CobolWordsCategoryPass.Run(parsed.Directives.CobolWordsMap, edition);
         Validation.CobolWordsCategoryPass.RunOmitted(parsed.OmittedCobolWords, diagnostics);
         // The records of the diagnostics reported so far, and of <later> (an expansion's own compilation, the backend): the one list
-        // every return below carries as Result.Diagnostics (DESIGN-listing.md section 6.3).
+        // every return below carries as Result.Diagnostics.
         Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) => [.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []];
         if (tree is null || diagnostics.HasErrors)
             return new Result(Outcome.FrontendError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
-        // The external repository (ISO §2023:8.13; DESIGN-external-repository §9.3): the --repository directories, else the
+        // The external repository (ISO §2023:8.13): the --repository directories, else the
         // output directory, then the --reference assemblies; the output itself is never resolved against.
         string outputDll = options.OutputDll();
         var repository = new Binding.Repository.RepositorySearchSpace(
@@ -406,11 +406,11 @@ public static class CompilerDriver
         {
             var binder = new CompilationGroupBinder();
             using var bindSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Bind);
-            bound = binder.Bind(tree, edition, parsed.Directives, repository, options.PublishAs);   // Phase 2a — BIND (terminal = conformance pass)
+            bound = binder.Bind(tree, edition, parsed.Directives, repository, options.PublishAs);   // Phase 2aBIND (terminal = conformance pass)
             // §1985:VI.7.3 under the binder's syntax rules: each other reading of the debugging lines whose parse was clean, bound
             // check-only (a COBOL-85 program with debugging lines only).
             OtherDebuggingReadingCheck.Run(parsed, edition, () => NewEdition(check: true), repository, options.SourcePath);
-            // The finished symbol table, when the bind accepted the program (DESIGN-listing.md section 4.3: a refused program has none).
+            // The finished symbol table, when the bind accepted the program (a refused program has none).
             if (binder.Symbols is { } symbols && !edition.HasErrors) listing?.DepositSymbols(symbols);
         }
         catch (Binding.Passes.DataDivisionRefused)
@@ -425,19 +425,19 @@ public static class CompilerDriver
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
 
         // Check-only: every edition-gating diagnostic is now produced (parse + the bind manifest incl. its
-        // terminal conformance pass), so the compile VERDICT is settled — the verdict already includes the pass's
+        // terminal conformance pass), so the compile verdict is settled, the verdict already includes the pass's
         // edition diagnostics, and no C# text is ever built on this path. Skip emit AND Phase 3 (the back end's
-        // backend + the dll/g.cs writes) — the dominant cost — since no runnable assembly is wanted (the INV-1
+        // backend + the dll/g.cs writes) (the dominant cost) since no runnable assembly is wanted (the INV-1
         // continuity sweep / CLI `check-batch`).
         if (options.CheckOnly)
             return new Result(Outcome.Success, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
 
-        // Phases 2b + 3 — the BACK END (CodeGenBackend): render the bound tree and produce the assembly.
+        // Phases 2b + 3: the back end (CodeGenBackend): render the bound tree and produce the assembly.
         // Everything after Bind sits behind the contract, and the host chose the implementation. Emit is unreachable when any
         // diagnostics exist (above).
         // Placement (a): an expansion whose code names nothing of this group is compiled apart, into an assembly of its own that the
-        // group then names a type of (DESIGN-external-repository §10.5) — so it is written BEFORE the group's module, which references it.
+        // group then names a type of, so it is written BEFORE the group's module, which references it.
         // The write phase is where the file system answers. An output the host refuses
         // (`-o /dev/null` on Linux, whose `.g.cs` sibling cannot be created; a directory the user may not write) is a fault of
         // the command line, OutputNotWritable with the host's own words, never an unhandled exception. Only the two exception
@@ -468,7 +468,7 @@ public static class CompilerDriver
                         Backend = artifact.Chosen ?? backend.Id, BackendReason = artifact.ChosenReason,
                     };
 
-            // DESIGN-listing.md section 6.9: the listing's object-code map reads the assembly and its PDB, which the backend names.
+            // The listing's object-code map reads the assembly and its PDB, which the backend names.
             listing?.DepositObjectCode(outputDll, artifact.PdbPath);
             return new Result(Outcome.Success, outputDll, artifact.GeneratedSourcePath)
             {

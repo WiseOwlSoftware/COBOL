@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE DISPLAY STATEMENT AS EMIT-TREE NODES (DESIGN-emit-tree.md section 4). The statement is one call of the display device's write: <c>Console.Write</c> or
+/// The DISPLAY STATEMENT AS EMIT-TREE nodes. The statement is one call of the display device's write: <c>Console.Write</c> or
 /// <c>Console.WriteLine</c> (the standard display device, §2023:14.9.11.4 GR8; <c>Console.Error</c>'s for a mnemonic bound to SYSERR, §2023:14.9.11.3 SR2) of the operands' characters
 /// concatenated in order (§2023:14.9.11.4 GR1 and GR6), WITH NO ADVANCING choosing <c>Write</c> (GR9 and GR10). Each operand's characters are
 /// <see cref="OperandCharacters.DeviceImage"/>'s, in the <c>--numeric-display</c> form (DOC-A.1-56) that <see cref="AcceptDisplayEmitter"/> reads, once; a figurative constant is one

@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 internal sealed record ListingWritten(ListingDocument Document, IReadOnlyList<string> Files, IReadOnlyList<Frontend.Diagnostics.Diagnostic> Errors);
 
 /// <summary>
-/// ⛔ THE LISTING'S ONE EXIT from a compilation (DESIGN-listing.md section 4.6): <c>CompilerDriver.Compile</c> asks it once the
+/// The listing's one EXIT from a compilation: <c>CompilerDriver.Compile</c> asks it once the
 /// body has returned, whatever return the body took. With no source text deposited there is no listing (null); with source,
-/// the listing is built ONCE (<see cref="ListingBuilder"/>) and each requested format renders that one document
+/// the listing is built once (<see cref="ListingBuilder"/>) and each requested format renders that one document
 /// (<see cref="ListingOutput.Write"/>), streamed into <c>BASE</c> plus the format's extension, unless the request writes no file. A
 /// listing file the host refuses to write is one error, which the driver answers with <c>OutputNotWritable</c>; the other formats are still written.
 /// </summary>

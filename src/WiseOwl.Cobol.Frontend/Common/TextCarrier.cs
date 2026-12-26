@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// THE CATALOGUE OF IN-BAND TEXT CARRIERS: the lines a text stage writes into the text for a LATER stage to
-/// decide, each a comment to every reader that does not know it — the floating comment indicator, then a Unicode
+/// The catalogue of IN-BAND text carriers: the lines a text stage writes into the text for a later stage to
+/// decide, each a comment to every reader that does not know it, the floating comment indicator, then a Unicode
 /// NONCHARACTER (reserved for process-internal use and never in interchanged text, so no comment a programmer writes is one),
 /// then the kind's name. Every writer spells a carrier with <see cref="Text"/> and every reader asks
 /// <see cref="IsAt"/>, <see cref="IsLine"/>, <see cref="HoldsLineAt"/>, <see cref="Strip"/> or <see cref="At"/>; no stage
@@ -20,11 +20,11 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// <c>DebuggingLineRewriter</c> then keeps (the unit's SOURCE-COMPUTER says WITH DEBUGGING MODE) or hides as a comment
 ///.</item>
 /// <item><see cref="CommentEntry"/>: a COBOL-85 comment-entry candidate the logical conversion cannot place
-/// (docs/CONFORMANCE.md D-CE2); <c>CommentEntryCarrier</c> is the codec of its body.</item>
+/// (docs/conformance D-CE2); <c>CommentEntryCarrier</c> is the codec of its body.</item>
 /// <item><see cref="CopyNote"/>: the compiler's own note in place of a COPY statement that brought in no text.</item>
 /// </list>
 /// <para>The writers (the reference-format stage, COPY), the text-manipulation stage, the parser's rewriter and the listing
-/// all read it, so it lives in the front end's common layer, below each of them (DESIGN-architecture-review §8.1).</para>
+/// all read it, so it lives in the front end's common layer, below each of them.</para>
 /// </summary>
 public sealed class TextCarrier
 {

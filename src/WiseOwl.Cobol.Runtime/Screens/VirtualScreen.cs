@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 public readonly record struct ScreenCell(char Character, ScreenAttributes Attributes, int Foreground, int Background);
 
 /// <summary>
-/// The screen a run unit has, separate from the device that shows it (docs/rearchitecture/DESIGN-screen-facility.md section 4.1): a
+/// The screen a run unit has, separate from the device that shows it: a
 /// grid of cells of the terminal's size, a cursor, and the screen's default colors. Lines and columns count from 1. It performs no
 /// input or output.
 /// </summary>

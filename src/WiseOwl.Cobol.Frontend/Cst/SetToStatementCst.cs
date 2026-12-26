@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 using Core = CobolParserCore;
 
 /// <summary>The one syntactic reading of a <c>setToStatement</c>: the grammar parses every
-/// <c>SET receivers TO sender</c> of ISO §2023:14.9.39.2 Formats 1, 5, 7, 8, 9, 14, 16 and 17 as ONE rule, so no reader
-/// tells Format 7 from the rest by WHICH rule matched (the binder's dispatch, the COBOL-2002 recognition gate,
+/// <c>SET receivers TO sender</c> of ISO §2023:14.9.39.2 Formats 1, 5, 7, 8, 9, 14, 16 and 17 as one rule, so no reader
+/// tells Format 7 from the rest by which rule matched (the binder's dispatch, the COBOL-2002 recognition gate,
 /// the index-set flag): each asks this.</summary>
 public static class SetToStatementCst
 {

@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ A DATA ITEM'S CHARACTERS AS A NODE (DESIGN-emit-tree.md section 4): the field arm of <see cref="OperandCharacters"/>, which needs the unit's tree and nothing of the numeric
+/// A DATA item's characters as a node: the field arm of <see cref="OperandCharacters"/>, which needs the unit's tree and nothing of the numeric
 /// renderer, so a reader that holds only a place (a static boundary read) builds it from <see cref="TreeEmission"/> alone. A numeric item is its DISPLAY digit image (§2023:14.9.25.4
 /// GR6), de-signed where the sign is dropped (GR6a), its P positions laid as zeros (§2023:13.18.40.4 GR14); a floating-point item <c>CobolFloat.Display</c> of its value; a boolean
 /// item its checked image (§2023:14.6.13.2 GR1); an alphanumeric, edited or national item its storage; a group its value.
@@ -34,14 +34,14 @@ internal sealed class FieldCharacters(TreeEmission tree)
         // A REDEFINES view whose read is its character window (RedefViewPlace.ReadsCharacterImage: not a slot window, whose read is a managed reference): a non-zoned byte form
         // decodes and re-renders, a signed zoned view de-signs its magnitude digits, and every other window passes on verbatim.
         if (p is RedefViewPlace { ReadsCharacterImage: true }) return Windowed(p, deSign, sending, deviceComma);
-        // A group's characters are its value, through THE ONE group value reader (§2023:13.18.29.4; §2023:13.18.38.4 GR8).
+        // A group's characters are its value, through the one group value reader (§2023:13.18.29.4; §2023:13.18.38.4 GR8).
         if (p.Item.IsGroup) return places.SendingGroupValue(p);
         var b = B;
         if (p.Item.StoreAsImage) return Windowed(p, deSign, sending, deviceComma);
         var read = places.Read(p);
         return p.Item.Pic switch
         {
-            // A UInt128-carrier item (kb/Work R10) renders through the U-named lane, picked by name.
+            // A UInt128-carrier item renders through the U-named lane, picked by name.
             { IsUnsignedWideBinary: true } pic => deSign
                 ? PExpand(b.Call(RuntimeRefs.ZonedImage.FormatUnsignedDisplayU, null, read, b.Constant(Int, pic.Digits)), pic)
                 : NumericText(read, p.Item, deviceComma, unsignedWide: true),
@@ -51,11 +51,11 @@ internal sealed class FieldCharacters(TreeEmission tree)
                 : NumericText(read, p.Item, deviceComma, unsignedWide: false),
             // A floating-point item shows CobolFloat.Display of its value (§2023:14.9.11.4 GR1), its read checked by CobolFloat.Sending unless the context is exempt (§2023:14.6.13.2 GR3).
             { Category: PicCategory.Numeric } fpic => K.FloatDisplay(sending.FloatChecked(fpic) ? K.FloatSending(read) : read),
-            // ⛔ A boolean item's content is checked (§2023:14.6.13.2 GR1), the string half of the boolean chokepoint pair.
+            // A boolean item's content is checked (§2023:14.6.13.2 GR1), the string half of the boolean chokepoint pair.
             { Category: PicCategory.Boolean } => Verbatim(PicCategory.Boolean, p, read, sending),
             // An alphanumeric, numeric-edited or national item is its own storage; none is a subject of §2023:14.6.13.2.
             { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National } => read,
-            // ⛔ NO FALL-THROUGH: a data-pointer, program-pointer, function-pointer or object reference has no character image (§2023:8.5.2.1 Table 2), and every statement that
+            // No fall-through: a data-pointer, program-pointer, function-pointer or object reference has no character image (§2023:8.5.2.1 Table 2), and every statement that
             // asks for one is refused at bind. Reaching here is a missing syntax-rule screen, and a wrong answer is worse than a crash.
             _ => throw new InvalidOperationException(
                 $"no character image for category {p.Item.Pic?.Category.ToString() ?? "(none)"} on '{p.Item.CobolName ?? "FILLER"}' — a class pointer/object operand must be refused at bind "
@@ -63,8 +63,8 @@ internal sealed class FieldCharacters(TreeEmission tree)
         };
     }
 
-    /// <summary>The characters of an item whose stored image is its value (a REDEFINES view's window, an item stored as its image): ⛔ BYTES ARE NOT TEXT (V59) — a window of a
-    /// binary, packed or floating-point byte form decodes through THE ONE windowed reader (<see cref="NumericRenderer.WindowedNode"/>, a <see cref="WindowedRead.Content"/> read)
+    /// <summary>The characters of an item whose stored image is its value (a REDEFINES view's window, an item stored as its image): BYTES ARE NOT TEXT (V59), a window of a
+    /// binary, packed or floating-point byte form decodes through the one windowed reader (<see cref="NumericRenderer.WindowedNode"/>, a <see cref="WindowedRead.Content"/> read)
     /// and re-renders its DISPLAY image; a signed zoned item de-signs its magnitude digits where the sign is dropped (§2023:14.9.25.4 GR6a); every other window passes on verbatim,
     /// which preserves the incompatible content a group MOVE may deposit (a decode-and-reformat round trip would turn it into zeros).</summary>
     private EmitExpr Windowed(Place p, bool deSign, SendingRef sending, bool? deviceComma)
@@ -91,7 +91,7 @@ internal sealed class FieldCharacters(TreeEmission tree)
         return deSign && p.Item.Pic is { Category: PicCategory.Numeric, HasPScaling: true } scaled ? PExpand(verbatim, scaled) : verbatim;
     }
 
-    /// <summary>⛔ THE VERBATIM CHARACTER READ of a place whose stored image is its value, checked by §2023:14.6.13.2 for the item's category: a numeric window by rule 2
+    /// <summary>The verbatim character READ of a place whose stored image is its value, checked by §2023:14.6.13.2 for the item's category: a numeric window by rule 2
     /// (<c>NumericImage.SendingImage</c>, the window passed on verbatim), a boolean item by rule 1 (<c>CobolBool.Sending</c>); an alphanumeric, numeric-edited or national item is no
     /// subject of the clause and reads raw. An exempt context (<see cref="SendingRefRules.FixedPointChecked"/>, <see cref="SendingRefRules.BooleanChecked"/>) reads raw.</summary>
     private EmitExpr Verbatim(PicCategory? category, Place p, EmitExpr read, SendingRef sending) => category switch
@@ -101,7 +101,7 @@ internal sealed class FieldCharacters(TreeEmission tree)
         _ => read,
     };
 
-    /// <summary>⛔ THE ONE PLACE A FIXED-POINT NUMERIC ITEM'S VALUE BECOMES CHARACTERS FOR A READER, in its consumer's form: the digit image <c>ZonedImage.FormatDisplay</c> writes (MOVE's,
+    /// <summary>The one place a fixed-point numeric item's value becomes characters for a reader, in its consumer's form: the digit image <c>ZonedImage.FormatDisplay</c> writes (MOVE's,
     /// a comparison's, every character use §2023:14.9.25.4 GR6 fixes), or with <paramref name="deviceComma"/> set DISPLAY's decimal device form (<c>DeviceNumber.DisplayDecimal</c>).
     /// <paramref name="value"/> is a native carrier read, or (device form only) the item's character image; a <c>long</c> or <c>ulong</c> carrier enters the <c>Int128</c> parameter
     /// through <c>Int128</c>'s implicit operator, written explicit (B2).</summary>

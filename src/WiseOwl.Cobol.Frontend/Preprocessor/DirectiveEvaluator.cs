@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <summary>
 /// The value of a compiler directive's compile-time operand: every <c>&gt;&gt;DEFINE</c> and <c>&gt;&gt;DISPLAY</c> operand,
 /// <c>&gt;&gt;IF</c> constant-conditional-expression and <c>&gt;&gt;EVALUATE</c>/<c>&gt;&gt;WHEN</c> operand is parsed by
-/// <see cref="DirectiveFragmentScreen"/> and evaluated by the ONE shared <see cref="CompileTimeExpressionEvaluator"/> against the
+/// <see cref="DirectiveFragmentScreen"/> and evaluated by the one shared <see cref="CompileTimeExpressionEvaluator"/> against the
 /// compilation variables as they stand where the directive is met (ISO §2023:7.3.6 arithmetic, §2023:7.3.7 boolean, §2023:7.3.8
 /// constant-conditional-expression).
 /// <para>An operand in an omitted branch is evaluated by an evaluator that reads no names
@@ -29,8 +29,8 @@ internal sealed class DirectiveEvaluator
     {
         _diag = diag;
         _screen = screen;
-        // The ONE shared compile-time expression evaluator (ledger C2). Name resolution reads the CURRENT
-        // table (a directive may reference a variable an earlier directive — or a copybook — set); the
+        // The one shared compile-time expression evaluator (ledger C2). Name resolution reads the CURRENT
+        // table (a directive may reference a variable an earlier directive, or a copybook, set); the
         // frontend routes every formation diagnostic to COBOL1619; a directive operand is dot-decimal (§2023:5.3).
         var vocabulary = new CtOperandVocabulary("previously defined numeric compilation variables", "ISO " + edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b") + "");
         _omittedEvaluator = new CompileTimeExpressionEvaluator(edition, _ => null, diag, vocabulary, decimalPointIsComma: false) { ReadsNoNames = true };
@@ -49,7 +49,7 @@ internal sealed class DirectiveEvaluator
     /// <summary>Fragment-parse and evaluate one compile-time operand to a <see cref="CtValue"/>, or null (a
     /// syntax error is reported as COBOL1619; a formation error is reported by the evaluator).</summary>
     /// <param name="defineValue">The operand is the value of a <c>&gt;&gt;DEFINE</c>, whose format admits a boolean
-    /// EXPRESSION only from COBOL-2023; an EVALUATE subject or WHEN object admits one from 2002.</param>
+    /// expression only from COBOL-2023; an EVALUATE subject or WHEN object admits one from 2002.</param>
     /// <param name="compiled">The directive is in a compiled branch.</param>
     public CtValue? EvaluateOperandText(string text, string where, bool compiled, bool defineValue = false)
     {
@@ -65,7 +65,7 @@ internal sealed class DirectiveEvaluator
     /// null (reported by the shared evaluator).</summary>
     public CtValue? EvaluateOperand(CobolParserCore.CompileTimeOperandContext operand, string where, bool compiled)
     {
-        if (compiled) _screen.FlagArithmetic(operand);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) — evaluated context
+        if (compiled) _screen.FlagArithmetic(operand);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b): evaluated context
         return EvaluatorFor(compiled).EvaluateOperand(operand, where);
     }
 
@@ -75,7 +75,7 @@ internal sealed class DirectiveEvaluator
     {
         if (_screen.ParseCceFragment(text, where, compiled) is not { } frag || !(compiled || _diag.JudgesOmittedText)) return false;
         var cce = frag.constantConditionalExpression();
-        if (compiled) _screen.FlagArithmetic(cce);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) — evaluated context
+        if (compiled) _screen.FlagArithmetic(cce);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b): evaluated context
         return EvaluatorFor(compiled).EvaluateCce(cce, where) ?? false;
     }
 }

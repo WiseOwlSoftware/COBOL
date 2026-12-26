@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>⛔ THE COMPARISON OF TWO CORRESPONDING TABLES WHOSE CAPACITIES ARE RUN-TIME VALUES, ISO §2023:14.6.9.3: "the first element of the first
+/// <summary>The comparison of two corresponding tables whose capacities are run-time values, ISO §2023:14.6.9.3: "the first element of the first
 /// table, if any, is compared with the first element of the other table. If they are unequal, the comparison terminates. Otherwise, the next elements
 /// are compared, continuing until either inequality is detected or the last element of the table with the smallest current capacity has been compared.
 /// If the two tables do not have the same current capacity, comparison continues by comparing each successive remaining element of the larger table

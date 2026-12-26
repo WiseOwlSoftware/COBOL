@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ WHICH OCCURS DEPENDING ON OBJECTS DOES IDENTIFYING A <see cref="Place"/> READ? — the ONE answer, for every place kind
+/// Which OCCURS DEPENDING on objects does identifying A <see cref="Place"/> READ?: the one answer, for every place kind
 /// Identifying a data item evaluates "length evaluation for an occurs-depending group item"
 /// as its step 6, before reference modification (ISO §2023:14.6.4), and "the identifiers within a statement are evaluated
 /// in left to right order as the first operation of the execution of that statement"; the part of the table area an
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// to it tests data-name-1's bounds at the time it is referenced (§2023:13.18.38.4 GR7). A statement whose operand is
 /// read, or stored, AFTER the statement itself has stored into data-name-1 (a format 3 INSPECT whose TALLYING counter is
 /// the object; a reference modifier whose function changes it) must therefore read the value the object had when the
-/// operand was identified, whatever the operand's FORM: the plain occurs-depending group, a reference-modified one with
+/// operand was identified, whatever the operand's form: the plain occurs-depending group, a reference-modified one with
 /// or without a length, the record above it, an element of the table whose reference carries the bound test.
 /// <para><b>One rewrite, one roster.</b> <see cref="Rebind"/> hands every DEPENDING ON place an identification reads to
 /// the caller's <c>pin</c> (the binder's statement-local copy of the object) and returns the place reading the pins; the
@@ -44,7 +44,7 @@ internal static class OdoDependence
         NoObject,
     }
 
-    /// <summary>⛔ THE ROSTER — every concrete <see cref="Place"/> kind, with the role its identification plays; the
+    /// <summary>The roster: every concrete <see cref="Place"/> kind, with the role its identification plays; the
     /// comment on each row is why. Adding a kind is an adjudication: name how its identification reads an occurs-depending
     /// object, or the rule that says it reads none. (Only the role is data: a reason is documentation, and the backend
     /// input carries no text the contract has not classified, <c>BackendContractDriftTests</c>.)</summary>
@@ -84,7 +84,7 @@ internal static class OdoDependence
         [typeof(ExceptionObjectPlace)] = Role.NoObject,
     };
 
-    /// <summary>True when identifying <paramref name="place"/> reads an occurs-depending object — the same walk as
+    /// <summary>True when identifying <paramref name="place"/> reads an occurs-depending object: the same walk as
     /// <see cref="Rebind"/>.</summary>
     public static bool ReadsDependingObject(Place place)
     {

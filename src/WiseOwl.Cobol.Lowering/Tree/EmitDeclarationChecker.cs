@@ -10,10 +10,10 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 internal sealed record EmitDeclarationRule(string Id, string Refuses, string CSharp, string Ecma335);
 
 /// <summary>
-/// ⛔ THE DECLARATION HALF OF <see cref="EmitTreeChecker"/> (kb/Work PB6848, the narrowing decision of review round 5; DESIGN-emit-tree.md §6). The declaration node
+/// The declaration half of <see cref="EmitTreeChecker"/> (the narrowing decision of review round 5). The declaration node
 /// set is narrowed to what the pilot's families declare (sealed and static classes, record structs, constants, fields, constructors of a sealed class, by-value methods, get-only properties, nested
 /// types, runtime interfaces, attributes), so most of what C# or the CLI forbids of a declaration cannot be stated at all; <see cref="Rules"/> holds the rest, one row
-/// each, and <see cref="PropertyRules"/> names, for EVERY property of every declaration node, the rules that check it or why none is needed. A drift test
+/// each, and <see cref="PropertyRules"/> names, for every property of every declaration node, the rules that check it or why none is needed. A drift test
 /// (<c>EmitDeclarationRulesTests.EveryDeclarationProperty_HasARuleRowOrANoRuleRow</c>) reflects over the nodes and fails on a property with neither, so a property
 /// added to a node arrives with its rules; each rule is red on its planted defect (<c>EveryDeclarationRule_IsRedOnItsPlantedDefect</c>).
 /// A runtime type is taken as the tree states it: its kind, members and accessibility are the runtime member catalogue's (PB6838 W1-9), not the tree's.
@@ -212,7 +212,7 @@ internal static class EmitDeclarationChecker
     internal static MethodDecl Getter(PropertyDecl property) =>
         new(property.GetterName, [], property.Type, property.Nullability, property.IsStatic, property.Visibility, property.Getter, []) { Origin = property.Origin };
 
-    /// <summary>The two accessors of an auto-implemented property as the methods they are to a body (kb/Work PB6912): <c>get_Name()</c> returning its type and
+    /// <summary>The two accessors of an auto-implemented property as the methods they are to a body: <c>get_Name()</c> returning its type and
     /// <c>set_Name(T value)</c> returning nothing, with its staticness and visibility. Their bodies are the printer's (C# makes them), so they carry none.</summary>
     internal static IEnumerable<MethodDecl> Accessors(AutoPropertyDecl property)
     {
@@ -221,7 +221,7 @@ internal static class EmitDeclarationChecker
             Nullability.Oblivious, property.IsStatic, property.Visibility, new Block([]), []) { Origin = property.Origin };
     }
 
-    /// <summary>⛔ Whether <paramref name="ancestor"/> is a proper base class of <paramref name="type"/> (rules B17, D23): the module classes of its base chain, then the runtime class that ends
+    /// <summary>Whether <paramref name="ancestor"/> is a proper base class of <paramref name="type"/> (rules B17, D23): the module classes of its base chain, then the runtime class that ends
     /// it and the runtime classes that class derives from, by the runtime's metadata (<see cref="RuntimeClassMembers"/>). Null when the chain reaches a class the module only
     /// names (an OO class of another assembly, EmitModule.OoTypes) before it answers: Roslyn reads that class, and the IL emitter refuses a module that names one.</summary>
     internal static bool? IsProperBase(DeclaredTypes types, TypeDecl type, EmitType ancestor)
@@ -237,7 +237,7 @@ internal static class EmitDeclarationChecker
         return false;
     }
 
-    /// <summary>⛔ Whether a value of <paramref name="type"/> converts to <paramref name="target"/> by an implicit reference conversion (a covariant return, D23; ECMA-334 clause
+    /// <summary>Whether a value of <paramref name="type"/> converts to <paramref name="target"/> by an implicit reference conversion (a covariant return, D23; ECMA-334 clause
     /// 10.2.8): to <c>object</c>; a class to a base class or to an interface it or a base implements; an interface to an interface it inherits; a runtime type by the runtime's
     /// metadata. Null where the answer lies in a type the module only names (an OO class or interface of another assembly, EmitModule.OoTypes).</summary>
     internal static bool? ConvertsByReference(DeclaredTypes types, EmitType type, EmitType target)
@@ -268,7 +268,7 @@ internal static class EmitDeclarationChecker
             if (!types.TryGetValue(m.QualifiedName, out var decl)) return new(false, null);
             bool Matches(string name, IEnumerable<EmitType> parameters) => name == method.Name
                 && parameters.Select(t => EmitTypeText.Format(t, TypeTextParts.Dump)).SequenceEqual(method.ParameterTypes.Select(t => EmitTypeText.Format(t, TypeTextParts.Dump)));
-            // an explicit implementation is its interface's member (D16), never the slot of the same name beside it
+            // an explicit implementation is its interface's member, never the slot of the same name beside it
             if (decl.Methods.FirstOrDefault(x => x.ExplicitInterface is null && Matches(x.Name, x.Parameters.Select(p => p.SignatureType))) is { } declared)
                 return new(true, declared.Slot is MethodSlot.Virtual or MethodSlot.Override ? declared.Visibility : null);
             if (decl.Properties.FirstOrDefault(x => Matches(x.GetterName, [])) is { } property)
@@ -328,14 +328,14 @@ internal static class EmitDeclarationChecker
                     findings.Add(new(p.Origin, null, where, $"D12: parameter '{p.Name}' of {EmitTypeText.Format(p.Type)} has a default of {EmitTypeText.Format(value.ConstantType)}"));
             }
             else if (defaulted && !p.IsParams) findings.Add(new(p.Origin, null, where, $"D12: parameter '{p.Name}' has no default but follows one that has"));
-            // a parameter array (kb/Work PB6906): the last parameter (CS0231), a one-dimensional array (CS0225), with no default (CS1751)
+            // a parameter array: the last parameter (CS0231), a one-dimensional array (CS0225), with no default (CS1751)
             if (p.IsParams)
             {
                 if (!ReferenceEquals(p, parameters[^1])) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' is not the last parameter"));
                 if (p.Type is not ArrayType) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' {EmitTypeText.Format(p.Type)} is no one-dimensional array"));
                 if (p.DefaultValue is not null) findings.Add(new(p.Origin, null, where, $"D12: the parameter array '{p.Name}' has a default"));
             }
-            // a by-reference parameter (kb/Work PB6912): ref, or out (whose definite assignment the body checker holds at every return, CS0177, and before every read,
+            // a by-reference parameter: ref, or out (whose definite assignment the body checker holds at every return, CS0177, and before every read,
             // CS0269; an in parameter no family declares), with no default (CS1741) and no parameter array (CS1611), and never a lambda's (its delegate's Invoke states it)
             if (p.RefKind != EmitRefKind.None)
             {
@@ -364,7 +364,7 @@ internal static class EmitDeclarationChecker
                 for (int i = 0; i < a.PositionalArgs.Length; i++)
                     if (AttributeArgumentType(a.PositionalArgs[i]) is { } type && !EmitTypeText.Same(type, a.Ctor.ParameterTypes[i]))
                         Report($"positional argument {i} of {attribute} is {EmitTypeText.Format(type)}, the parameter {EmitTypeText.Format(a.Ctor.ParameterTypes[i])}");
-            // an argument is an elem or an SZARRAY of elems (ECMA-335 II.23.3; kb/Work PB6912: the repository's description arrays)
+            // an argument is an elem or an SZARRAY of elems (ECMA-335 II.23.3; the repository's description arrays)
             foreach (var arg in a.PositionalArgs.Concat(a.NamedArgs.Select(n => n.Value)))
                 switch (arg)
                 {
@@ -424,7 +424,7 @@ internal static class EmitDeclarationChecker
     private static bool IsPartCharacter(char c) => IsLetterCharacter(c) || char.GetUnicodeCategory(c) is UnicodeCategory.DecimalDigitNumber
         or UnicodeCategory.ConnectorPunctuation or UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.Format;
 
-    /// <summary>⛔ D17's most-specific-implementation rule (C# CS8705), apart from the runtime's metadata so it is testable: for each base
+    /// <summary>D17's most-specific-implementation rule (C# CS8705), apart from the runtime's metadata so it is testable: for each base
     /// member (<c>Base|Member(parameters)</c>) that two or more interfaces of the set give a default body, the pairs of givers neither of which inherits the other, unless
     /// <paramref name="ownImplementation"/> says the type implements the member itself (explicitly, or by a public instance member), which is then the most specific one.</summary>
     internal static IEnumerable<(string Member, string First, string Second)> AmbiguousDefaults(IReadOnlyDictionary<string, List<string>> givers, Func<string, string, bool> inherits,
@@ -446,7 +446,7 @@ internal static class EmitDeclarationChecker
         GenericParameter => "holds a generic parameter, which nothing in the module declares",
         ModuleType m when types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind == TypeDeclKind.StaticClass => $"holds the static class {m.QualifiedName}",
         RuntimeType r when r.Type.Arity != 0 => "holds a generic runtime type named without its arguments",
-        // an array's element may be annotated possibly null over a reference type (CobolVarGroup[]?[], a published record's object-reference table, kb/Work PB6912)
+        // an array's element may be annotated possibly null over a reference type (CobolVarGroup[]?[], a published record's object-reference table)
         ArrayType { Element: NullableType annotated } when !IsValueType(types, annotated.Inner) => ShapeProblem(types, annotated.Inner, false, false),
         ArrayType a => ShapeProblem(types, a.Element, false, false),
         NullableType => "holds a nullable annotation outside a type argument",
@@ -464,7 +464,7 @@ internal static class EmitDeclarationChecker
         _ => false,
     };
 
-    /// <summary>⛔ D11 over a type argument: the first <see cref="NullableType"/> in <paramref name="t"/> that annotates a value type, or null. C# reads
+    /// <summary>D11 over a type argument: the first <see cref="NullableType"/> in <paramref name="t"/> that annotates a value type, or null. C# reads
     /// <c>long?</c> as <c>Nullable&lt;long&gt;</c>, another type, while an IL emitter drops the annotation as the metadata it is for a reference, so the two back ends would disagree;
     /// the tree states <c>Nullable&lt;T&gt;</c> as that generic instance, and an annotation only over a reference type.</summary>
     internal static NullableType? NullableValueArgument(IReadOnlyDictionary<string, TypeDecl> types, EmitType t) => t switch
@@ -538,7 +538,7 @@ internal static class EmitDeclarationChecker
                 Attributes(m.Attributes, findings, At(m.Name));
                 Attributes(m.ReturnAttributes, findings, At(m.Name) + "(return)");
             }
-            // a get-only property may return by reference (C# ref T P { get; }; ECMA-335 II.23.2.5, a PropertySig of BYREF Type; kb/Work PB6902): its type is then the
+            // a get-only property may return by reference (C# ref T P { get; }; ECMA-335 II.23.2.5, a PropertySig of BYREF Type): its type is then the
             // variable's, checked as a field's would be, and what its getter returns is B12's
             foreach (var p in type.Properties)
                 Declared(p, At(p.Name), p.Type is ByRefType { Kind: EmitRefKind.Ref } byRef ? byRef.Element : p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
@@ -549,7 +549,7 @@ internal static class EmitDeclarationChecker
             Slots();
         }
 
-        /// <summary>⛔ D23 (kb/Work PB7251 wave D): the class hierarchy's slots. A virtual slot is an instance member of a class; a new one stands in an open class and is not private
+        /// <summary>D23: the class hierarchy's slots. A virtual slot is an instance member of a class; a new one stands in an open class and is not private
         /// (CS0549, CS0621); an override names the virtual method it overrides (<see cref="MethodDecl.Overridden"/>), which a proper base class declares, not final (CS0239), of the
         /// override's name, parameters and access (CS0507), and returns that method's type or a class derived from it (C# 9 covariant returns, ECMA-335 II.10.3.4); a hiding member
         /// is no slot. Protected access belongs to a class's members (CS0666). A constructor of a class with a base calls one of the base's constructors (II.10.5.1), and a class
@@ -625,8 +625,8 @@ internal static class EmitDeclarationChecker
             else if (access != visibility) Report(member, where, $"D23: the override '{name}' is {visibility.ToString().ToLowerInvariant()}, and the method it overrides {access.ToString().ToLowerInvariant()} (CS0507)");
         }
 
-        /// <summary>D19 and, over each constructor's parameters, D10 to D12 and D14 (kb/Work PB6902). A record struct may declare one constructor, public and of no parameters
-        /// (kb/Work PB6912: C# 10's explicit parameterless struct constructor, which must be public, CS8958); the node set gives a struct no other.</summary>
+        /// <summary>D19 and, over each constructor's parameters, D10 to D12 and D14. A record struct may declare one constructor, public and of no parameters
+        /// (C# 10's explicit parameterless struct constructor, which must be public, CS8958); the node set gives a struct no other.</summary>
         private void TypeInitializers()
         {
             var initializers = type.StaticConstructors;
@@ -652,7 +652,7 @@ internal static class EmitDeclarationChecker
             }
         }
 
-        /// <summary>D20 (kb/Work PB6912), the declaration half: a readonly method is an instance method (CS8657) of a record struct (CS0106). What its body may write through
+        /// <summary>D20, the declaration half: a readonly method is an instance method (CS8657) of a record struct (CS0106). What its body may write through
         /// <c>this</c> is <see cref="EmitBodyChecker"/>'s half.</summary>
         private void ReadOnlyMembers()
         {
@@ -663,10 +663,10 @@ internal static class EmitDeclarationChecker
             }
         }
 
-        /// <summary>⛔ D21 (kb/Work PB7251 wave C1): an interface states a contract and a class does not. The slot of every method agrees with its type: an abstract one is an
+        /// <summary>D21: an interface states a contract and a class does not. The slot of every method agrees with its type: an abstract one is an
         /// interface's (public, instance, no explicit interface, and no body but one that throws, which answers where the class of the object has no such method), an interface's method is abstract, and only an interface's hides an inherited one; an interface holds no
         /// instance state (no instance field, property, auto-implemented property or constructor) and lists only interfaces the module declares or the runtime does; a class may list a module interface, and
-        /// <see cref="Hierarchy"/> (D22) holds it to implement the members.</summary>
+        /// <see cref="Hierarchy"/> holds it to implement the members.</summary>
         private void Contract()
         {
             bool isInterface = type.Kind == TypeDeclKind.Interface;
@@ -702,7 +702,7 @@ internal static class EmitDeclarationChecker
                 }
         }
 
-        /// <summary>D22 (kb/Work PB7251 wave C1): the base type is a class that can be derived from (a runtime class, or an open module class that does not derive from this
+        /// <summary>D22: the base type is a class that can be derived from (a runtime class, or an open module class that does not derive from this
         /// type), only a class states one, and a class that lists a module interface implements each abstract member of it and of the interfaces it inherits with a public instance
         /// method of its name and signature.</summary>
         private void Hierarchy()
@@ -759,7 +759,7 @@ internal static class EmitDeclarationChecker
                 }
         }
 
-        // D4: the interface list.
+        // The interface list.
         private void Interfaces()
         {
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -771,7 +771,7 @@ internal static class EmitDeclarationChecker
             if (type.Kind == TypeDeclKind.StaticClass && !type.Interfaces.IsDefaultOrEmpty) Report(type, qualified, "D4: a static class implements an interface");
         }
 
-        /// <summary>⛔ D16 for an explicit implementation of a member of an interface the module declares (kb/Work PB7251 wave D, the OO covariant-return adapter): the type lists
+        /// <summary>D16 for an explicit implementation of a member of an interface the module declares (the OO covariant-return adapter): the type lists
         /// the interface or one that inherits it, the interface declares an abstract method of its name, parameters and return, and the implementation is a private instance
         /// method, implemented once. An interface of another assembly the module only names (EmitModule.OoTypes) is unseen here: Roslyn reads it, and the IL emitter refuses
         /// a module that names one.</summary>
@@ -799,15 +799,15 @@ internal static class EmitDeclarationChecker
                 Report(m, where, $"D16: {face.QualifiedName}.{m.Name} is implemented explicitly twice");
         }
 
-        /// <summary>D16 and D17 (kb/Work PB6879): the explicit implementations name the interfaces and members the runtime declares, and every abstract member of every
+        /// <summary>D16 and D17: the explicit implementations name the interfaces and members the runtime declares, and every abstract member of every
         /// interface the type lists (and of the interfaces those inherit) is implemented, so the printed C# never meets CS0535 and the IL emitter never emits a class
         /// the loader refuses (a TypeLoadException for an unimplemented virtual).</summary>
         private void Implementations()
         {
             // the interfaces this type implements: the listed ones and everything they inherit
-            if (type.Kind == TypeDeclKind.Interface) return;   // an interface states a contract, and implements none of it (D21)
+            if (type.Kind == TypeDeclKind.Interface) return;   // an interface states a contract, and implements none of it
             var closure = new Dictionary<string, ImmutableArray<InterfaceMember>>(StringComparer.Ordinal);
-            // those a listed interface of the module inherits (an INTERFACE-ID that INHERITS FROM BaseInterface, §2023:16.2): the type may implement their members explicitly (D16).
+            // those a listed interface of the module inherits (an INTERFACE-ID that INHERITS FROM BaseInterface, §2023:16.2): the type may implement their members explicitly.
             // D17 does not ask for them: a carried class's interface inherits one that the class's runtime base class implements.
             var throughModule = new Dictionary<string, ImmutableArray<InterfaceMember>>(StringComparer.Ordinal);
             var walked = new HashSet<string>(StringComparer.Ordinal);
@@ -860,7 +860,7 @@ internal static class EmitDeclarationChecker
             foreach (var p in type.Properties.Where(p => p.ExplicitInterface is not null))
                 Explicit(p, p.ExplicitInterface!, p.Name, true, [], p.Type, p.IsStatic, p.Visibility);
 
-            // what implements an interface member in the type ITSELF: an explicit implementation of it, or a public instance member of its name and signature (a non-public
+            // what implements an interface member in the type itself: an explicit implementation of it, or a public instance member of its name and signature (a non-public
             // one implements nothing, CS0737); a class's own implementation is the most specific one, before any default body an interface gives
             bool Fits(MethodDecl m, InterfaceMember member) => m.Name == member.Name && m.Parameters.Select(x => EmitTypeText.Format(x.SignatureType, TypeTextParts.Shape)).SequenceEqual(member.Parameters) && EmitTypeText.Format(m.Return, TypeTextParts.Shape) == member.Type;
             bool FitsProperty(PropertyDecl p, InterfaceMember member) => p.Name == member.Name && EmitTypeText.Format(p.Type, TypeTextParts.Shape) == member.Type;
@@ -907,7 +907,7 @@ internal static class EmitDeclarationChecker
                 }
         }
 
-        // D5: what a static class holds.
+        // What a static class holds.
         private void Static()
         {
             if (type.Kind != TypeDeclKind.StaticClass) return;
@@ -940,7 +940,7 @@ internal static class EmitDeclarationChecker
             foreach (var m in type.Methods)
             {
                 Name(m, m.Name, findings, At(m.Name));
-                if (m.ExplicitInterface is not null) continue;                              // D16: the interface's name space, not the type's
+                if (m.ExplicitInterface is not null) continue;                              // The interface's name space, not the type's
                 if (m.Name == type.Name) Report(m, At(m.Name), $"D6: method '{m.Name}' has its type's own name");
                 if (names.TryGetValue(m.Name, out var kind)) Report(m, At(m.Name), $"D6: method '{m.Name}' shares its name with a {kind} of the type");
                 if (getters.Contains(m.Name)) Report(m, At(m.Name), $"D6: method '{m.Name}' has the name of a property's accessor");
@@ -950,7 +950,7 @@ internal static class EmitDeclarationChecker
             }
         }
 
-        // D8: a record struct's synthesized members.
+        // A record struct's synthesized members.
         private void Record()
         {
             if (type.Kind != TypeDeclKind.RecordStruct) return;
@@ -973,13 +973,13 @@ internal static class EmitDeclarationChecker
                 GenericInstance g => g.Args.Any(Holds),
                 _ => false,
             };
-            // an instance auto-implemented property is an instance field of the layout: its backing field (kb/Work PB6912)
+            // an instance auto-implemented property is an instance field of the layout: its backing field
             bool Contains(TypeDecl s, string name) => visiting.Add(name)
                 && s.Fields.Where(f => !f.IsStatic).Select(f => f.Type).Concat(s.AutoProperties.Where(p => !p.IsStatic).Select(p => p.Type)).Any(Holds);
             if (Contains(type, qualified)) Report(type, qualified, "D9: the record struct contains itself through its instance fields (an infinite layout)");
         }
 
-        // D13: a constant.
+        // A constant.
         private void Constant(ConstDecl c)
         {
             if (c.Value.ConstantType is not PrimitiveType p || !IsConstantPrimitive(p.Kind) || c.Value.Value is null)

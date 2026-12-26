@@ -3,11 +3,11 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE CARRIER OF A CARRIER-RESIDENT FORMAL PARAMETER, AS A FACT (<see cref="DataItem.ResidentCarrier"/>). ISO §2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter occupies the same
+/// The carrier of a carrier-resident formal parameter, as a fact (<see cref="DataItem.ResidentCarrier"/>). ISO §2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter occupies the same
 /// storage area as the argument", so such a formal has no storage of its own and every access reaches the argument through
 /// a <c>ManagedPointer&lt;T&gt;</c> carrier. Where that carrier lives is the one thing the two arms differ in: a PROGRAM's
 /// carrier is a member of its class, which a GLOBAL bridge and the activation entry also name; a METHOD's is a local of
-/// the method (DESIGN-backend-abstraction §1.2: a local is referenced by its identity, never its name). Each arm makes its
+/// the method (a local is referenced by its identity, never its name). Each arm makes its
 /// own access-path root (<see cref="Root"/>), so <c>PlaceBuilder.AddRoot</c> asks the carrier and never the arm.
 /// </summary>
 public closed record FormalCarrier
@@ -16,15 +16,15 @@ public closed record FormalCarrier
 
     /// <summary>The root of every access path through the carrier, carrying the formal's *-ARG-OMITTED
     /// <paramref name="guard"/>; the next step is the storage the carrier designates,
-    /// <see cref="CarrierValueSegment"/>. <paramref name="pointer"/> is the carrier's own type, a <see cref="StorageType.CarrierPointer"/> (kb/Work PB6869).</summary>
+    /// <see cref="CarrierValueSegment"/>. <paramref name="pointer"/> is the carrier's own type, a <see cref="StorageType.CarrierPointer"/>.</summary>
     public abstract RootSegment Root(OmittedFormalGuard? guard, DataItem item);
 
-    /// <summary>⛔ THE ONE NAME OF A FORMAL'S CARRIER AND AREA POINTER: Uid-keyed, never positional, for the program arm's carrier member (<c>LinkageFormal.CarrierField</c>) and the method arm's area pointer
+    /// <summary>The one name of a formal's carrier and AREA pointer: Uid-keyed, never positional, for the program arm's carrier member (<c>LinkageFormal.CarrierField</c>) and the method arm's area pointer
     /// (<c>OoFormal.AreaPointerClrName</c>) alike.</summary>
     public static string AreaPointerName(DataItem item) => $"__lnk{item.Uid}";
 
-    /// <summary>⛔ THE ONE AREA-FORMAL RULE (ISO §2023:14.2.3 GR8): a formal that is not carrier-resident
-    /// is an AREA formal when its class was claimed onto a cell for THIS formal (<see cref="RedefinesClass.AreaFormal"/>, set by
+    /// <summary>The one AREA-FORMAL rule (ISO §2023:14.2.3 GR8): a formal that is not carrier-resident
+    /// is an AREA formal when its class was claimed onto a cell for this formal (<see cref="RedefinesClass.AreaFormal"/>, set by
     /// <c>PtrBindBasedAndAddressablesPass</c>), so the binder and the emitter cannot disagree about which formals are areas, in
     /// either arm.</summary>
     public static bool IsAreaFormal(DataItem item, bool carrierResident) =>
@@ -46,9 +46,9 @@ public closed record FormalCarrier
         public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) => LocalRootSegment.CarrierPointerTo(Carrier, item, guard);
     }
 
-    /// <summary>⛔ THE TEMPORARY OF A FUNCTION'S RESULT, no formal parameter: the runtime's <c>FunctionResult</c>, reached through its carrier as a formal's storage is. It is the
+    /// <summary>The temporary of a function's result, no formal parameter: the runtime's <c>FunctionResult</c>, reached through its carrier as a formal's storage is. It is the
     /// storage of a numeric temporary whose function is not one this compilation group compiles, so what the function holds its returning item as is not known here
-    /// (<see cref="ActivationCrossing.HoldsAnyCharacters"/>; kb/Work PB9207). The carrier stands where the temporary's own field or local would, under its name.</summary>
+    /// (<see cref="ActivationCrossing.HoldsAnyCharacters"/>). The carrier stands where the temporary's own field or local would, under its name.</summary>
     public sealed record Result : FormalCarrier
     {
         /// <inheritdoc/>

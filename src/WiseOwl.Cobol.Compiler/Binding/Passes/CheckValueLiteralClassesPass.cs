@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.63.3 SR7 VALUE-literal CLASS screen. Placed HERE for two reasons, and it needs both. SR7 reads §2023:8.5.2.1 Table 2's CLASS of a numeric-edited item, which IS its usage ("Numeric-edited (if usage is display)" / "(if usage is national)"), so UsageInheritancePass must have settled §2023:13.18.60.4 GR1 — an INHERITED usage has to give the same verdict as a written one, in both directions. And the rule reaches formats 2 and 5 as well, whose per-occurrence literals only exist once ResolveTableValues has built the plan. Nothing later is needed: it reads declared shape only.
+/// The §2023:13.18.63.3 SR7 VALUE-literal CLASS screen. Placed here for two reasons, and it needs both. SR7 reads §2023:8.5.2.1 Table 2's CLASS of a numeric-edited item, which is its usage ("Numeric-edited (if usage is display)" / "(if usage is national)"), so UsageInheritancePass must have settled §2023:13.18.60.4 GR1: an inherited usage has to give the same verdict as a written one, in both directions. And the rule reaches formats 2 and 5 as well, whose per-occurrence literals only exist once ResolveTableValues has built the plan. Nothing later is needed: it reads declared shape only.
 /// </para>
 /// </remarks>
 internal sealed class CheckValueLiteralClassesPass : IBindPass
@@ -30,7 +30,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.Always;
 
-    /// <summary>⛔ THE LITERALS OF A CONDITION-NAME WHOSE CONDITIONAL VARIABLE IS AN ALPHANUMERIC GROUP.
+    /// <summary>The literals of a condition-name whose conditional variable is an alphanumeric group.
     /// An alphanumeric group item has class and category alphanumeric (§2023:8.5.2.1), and a condition-name takes its conditional
     /// variable's characteristics (§2023:13.18.63.4 GR19; §1985:VI.5.15.5 GR1), so its literals are those of an
     /// alphanumeric item: §2023:13.18.63.3 SR4 sentence 1 "literals in the VALUE clause shall be alphanumeric literals"
@@ -39,8 +39,8 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     /// the conditional variable's operand PICTURE, and an ordinary group has none, so <c>88 G-N VALUE -1.</c> under
     /// <c>01 G.</c> compiled and stored the characters "-1" while the same literal in the group's own VALUE clause is
     /// COBOL1657. It is a pass-level check because a group is known to be one only once its subordinates are
-    /// attached, after the 88 was read. It asks the SAME funnel the item VALUE does (<c>ValidateValueCategory</c>) with
-    /// the SAME descriptor the group VALUE builds its picture from (<see cref="CheckGroupValueDeclarationsPass.GroupSubjectPic"/>);
+    /// attached, after the 88 was read. It asks the same funnel the item VALUE does (<c>ValidateValueCategory</c>) with
+    /// the same descriptor the group VALUE builds its picture from (<see cref="CheckGroupValueDeclarationsPass.GroupSubjectPic"/>);
     /// a national or bit group has an as-if PICTURE and was already screened at bind.</summary>
     private static void ScreenGroupConditionName(DataBinder binder, DataItem group, Condition88 cond)
     {
@@ -53,22 +53,22 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
             binder.ValueLiterals.ValidateValueCategory(pic, literal, isFalseValue ? where + Condition88.FalsePhraseSubject : where, subject);
     }
 
-    /// <summary>The §2023:13.18.63.3 SR7 pass — every VALUE literal of a data description entry, over the RESOLVED usage.
+    /// <summary>The §2023:13.18.63.3 SR7 pass: every VALUE literal of a data description entry, over the resolved usage.
     /// The verdict is <see cref="ValueLiteralScreen.ScreenNumericEditedLiteralClass"/>'s; this pass brings the literals to it.
     /// Format 1's item literal and format 2's per-occurrence literals hang off the item; formats
     /// 3 and 5's hang off the condition-names, literal-4 of the FALSE phrase with them, whose "item" SR7 speaks of is the
     /// conditional variable (the same reading <c>ValidateValueCategory</c>'s condition-name call site already uses).
     /// Format 4's stand in no data description entry: the report section's literals ask the same screen from the funnel they
     /// pass (<see cref="ValueLiteralScreen.ScreenValueLiteral"/>).
-    /// <para>⛔ It is a PASS and not an entry-bind check because the rule reads §2023:8.5.2.1 Table 2's CLASS, which
-    /// for a numeric-edited item is its usage — and §2023:13.18.60.4 GR1 lets a group's USAGE clause supply that
+    /// <para>It is a PASS and not an entry-bind check because the rule reads §2023:8.5.2.1 Table 2's CLASS, which
+    /// for a numeric-edited item is its usage, and §2023:13.18.60.4 GR1 lets a group's USAGE clause supply that
     /// usage after the entry has bound. Asking at entry bind gave the GR1 spelling the opposite verdict from its
-    /// written-clause twin in BOTH directions, which is exactly what the inheritance pass's invariant forbids
+    /// written-clause twin in both directions, which is exactly what the inheritance pass's invariant forbids
     /// ("same syntax-rule verdicts, same diagnostics").</para>
-    /// <para>⛔ ONE VERDICT PER WRITTEN LITERAL, AT THE ENTRY THAT WROTE IT. It walks
-    /// <see cref="DataForests.DeclaredForest"/>, the roots AND the TYPEDEF templates — ISO §2023:13.18.58.4 GR1 makes the
+    /// <para>one verdict per written literal, at the entry that wrote it. It walks
+    /// <see cref="DataForests.DeclaredForest"/>, the roots AND the TYPEDEF templates (ISO §2023:13.18.58.4 GR1 makes the
     /// entries subordinate to a type declaration and its condition-names part of the declaration, and a declaration
-    /// no item references still has to be a conforming one — and skips what a copy carried: an item whose VALUE was
+    /// no item references still has to be a conforming one) and skips what a copy carried: an item whose VALUE was
     /// copied from a template or a SAME AS target (<see cref="DataItem.ValueCopiedFrom"/>) and a condition-name a
     /// clone reproduced (<see cref="Condition88.ClonedFrom"/>). A VALUE the TYPE reference site writes itself is no
     /// copy, so it is asked at the reference site against the composed description.</para></summary>
@@ -76,18 +76,18 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     {
         foreach (var item in binder.Forests.DeclaredForest())
         {
-            // The subject of both screens is the entry that WROTE the VALUE: a TYPE / SAME AS copy
+            // The subject of both screens is the entry that wrote the VALUE: a TYPE / SAME AS copy
             // carries the template's or target's literal (ValueCopiedFrom) and a cloned condition-name its source's
             // (ClonedFrom), and each was answered where it is declared, once, however many reference sites copy it.
             // The forest holds the TYPEDEF templates (ISO §2023:13.18.58.4 GR1: their subordinate entries and
-            // condition-names are part of the declaration), so an UNUSED declaration answers too.
+            // condition-names are part of the declaration), so an unused declaration answers too.
             if (item.Pic is { } pic && !pic.IsRecovery && item.ValueCopiedFrom is null)
             {
                 using var _ = binder.Edition.At(item);
                 string where = $"data item '{item.DisplayName}'";
                 var subject = ValueSubject.ForElementary(pic, item.IsDynamicLength, item.IsAnyLength, item.PicIsValueImplied);
                 if (item.RawValue is { } raw) binder.ValueLiterals.ScreenNumericEditedLiteralClass(pic, raw, where, subject);
-                // Each literal the clause WRITES, once — not once per table element it initializes,
+                // Each literal the clause writes, once, not once per table element it initializes,
                 // and read off the clause rather than the resolved plan, which a template never has (its OCCURS
                 // chain is where it ends up, ResolveTableValuesPass) and which omits a mis-shaped phrase.
                 if (item.TableValues is { } specs)

@@ -12,19 +12,19 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// What a CONSTANT RECORD's composed description may not contain — §2023:13.16.3 SR13, §2023:13.18.40.3 SR32, §2023:13.18.38.3 SR19/SR23/SR33. Rules about an item's POSITION, so they are asked of the COMPOSED forest: immediately after ExpandTypes, which supplies the TYPE / SAME AS clones, and before anything clears a flag the rule reads.
+/// What a CONSTANT RECORD's composed description may not contain: §2023:13.16.3 SR13, §2023:13.18.40.3 SR32, §2023:13.18.38.3 SR19/SR23/SR33. Rules about an item's POSITION, so they are asked of the composed forest: immediately after ExpandTypes, which supplies the TYPE / SAME AS clones, and before anything clears a flag the rule reads.
 /// </para>
 /// <para>
 /// What a CONSTANT RECORD's composed description may not contain: §2023:13.16.3 SR13 (the excluded clauses),
 /// §2023:13.18.40.3 SR32 (no format 2 PICTURE) and §2023:13.18.38.3 SR19 / SR23 / SR33 (the OCCURS formats). Every one is a rule
-/// about an item's POSITION — the record item itself, or "any data item subordinate to" it — so it is a property of the COMPOSED
+/// about an item's POSITION (the record item itself, or "any data item subordinate to" it) so it is a property of the composed
 /// entry, and the pass walks <see cref="DataForests.CompositionForest"/> after <c>ExpandTypes</c>. The screens do not run at
-/// entry-attach time (<c>BindEntries</c>), which sees only the entries the programmer WROTE: an item a
+/// entry-attach time (<c>BindEntries</c>), which sees only the entries the programmer wrote: an item a
 /// <c>TYPE</c> or <c>SAME AS</c> reference brings into the record would never be asked, so
 /// <c>01 T TYPEDEF. 05 X PIC 9 BLANK WHEN ZERO. 01 C CONSTANT RECORD. 05 Y TYPE T.</c> would compile clean
 /// (the two-arm dispatch, feedback_two_arm_dispatch). The record item itself is composed the same way: the effect of
 /// <c>01 C CONSTANT RECORD TYPE T</c> and of <c>SAME AS S</c> is "as though the data description ... had been coded in place"
-/// (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1). The clauses WRITTEN in the record's own entry are asked in <c>BindEntry</c>, where
+/// (§2023:13.18.57.4 GR1, §2023:13.18.49.4 GR1). The clauses written in the record's own entry are asked in <c>BindEntry</c>, where
 /// the written clause set exists and a violation clears <see cref="DataItem.IsConstantRecord"/>, so an excluded clause this pass
 /// finds on the record item came from the referenced description. A BASED clause brought there is
 /// <c>TypeExpansion.ScreenComposedBased</c>'s, which clears the flag.
@@ -47,7 +47,7 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
     /// <inheritdoc/>
     public PassFacility Serves => PassFacility.ConstantRecord;
 
-    /// <summary>The composed screens of a CONSTANT RECORD, ONE walk over the record item and its descendants. SR13, SR32 and
+    /// <summary>The composed screens of a CONSTANT RECORD, one walk over the record item and its descendants. SR13, SR32 and
     /// SR33 name the record item and the items subordinate to it; §2023:13.18.38.3 SR19 and SR23 name the subordinate ones
     /// alone.</summary>
     public void Run(DataBinder binder)
@@ -76,9 +76,9 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
                 binder.Edition.Error(DiagnosticArms.PictureLocaleFormat2Violation.Format2PictureClauseNotSpecified, name,
                     subordinate ? "any data item subordinate to a data item" : "a data item");
 
-            // §2023:13.18.38.3: SR33 bars the dynamic-capacity-table format (Format 4) on the record's items INCLUDING the
+            // §2023:13.18.38.3: SR33 bars the dynamic-capacity-table format (Format 4) on the record's items including the
             // CONSTANT RECORD item; SR19 bars a Format 2 table, and SR23 the DEPENDING phrase of ANY format (the
-            // report-writer Format 3 spelling the data division admits), in a SUBORDINATE item. A fixed Format 1
+            // report-writer Format 3 spelling the data division admits), in a subordinate item. A fixed Format 1
             // table stays legal.
             if (item.OccursSpec is not { } occurs) continue;
             if (occurs.IsDynamic)

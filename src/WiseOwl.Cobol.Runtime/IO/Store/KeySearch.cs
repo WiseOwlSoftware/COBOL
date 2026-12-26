@@ -6,8 +6,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="BTreeCursor"/>'s, and the probes it compares a stored key with.</summary>
 internal static class KeySearch
 {
-    /// <summary>The number of <paramref name="keys"/> below <paramref name="probe"/> — or at or below it when
-    /// <paramref name="orEqual"/> — a lower or upper bound, by binary search; the probe says what a stored key is compared
+    /// <summary>The number of <paramref name="keys"/> below <paramref name="probe"/> (or at or below it when
+    /// <paramref name="orEqual"/>) a lower or upper bound, by binary search; the probe says what a stored key is compared
     /// by (<see cref="IProbe"/>).</summary>
     public static int Bound<TProbe>(List<byte[]> keys, scoped in TProbe probe, bool orEqual) where TProbe : IProbe, allows ref struct
     {
@@ -41,7 +41,7 @@ internal static class KeySearch
             : prefix ? order.ComparePrefix(stored, _key) : order.Compare(stored, _key);
     }
 
-    /// <summary>A partial key's PRIMARY-LEVEL BOUND (<see cref="IKeyOrder.BoundOf"/>).</summary>
+    /// <summary>A partial key's PRIMARY-LEVEL bound (<see cref="IKeyOrder.BoundOf"/>).</summary>
     public readonly struct BoundProbe(IKeyOrder order, int[] bound) : IProbe
     {
         public int Against(byte[] stored) => order.CompareBound(stored, bound);

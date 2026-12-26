@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>What one applied-or-refused <c>&gt;&gt;DEFINE</c> did to <paramref name="Name"/>: wrote it
-/// (<paramref name="Written"/> is the operand as written) or REFUSED it (<paramref name="Refused"/>; reported at the
+/// (<paramref name="Written"/> is the operand as written) or refused it (<paramref name="Refused"/>; reported at the
 /// directive, table unchanged).</summary>
 internal readonly record struct DefineEffect(string Name, string Written, bool Refused = false)
 {
@@ -25,17 +25,17 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
 
     /// <summary>Split a <c>&gt;&gt;DEFINE compilation-variable-name [AS] { operand | PARAMETER | OFF } [OVERRIDE]</c>
     /// directive at the DIRECTIVE-SYNTAX level (name / AS / OFF / PARAMETER / OVERRIDE are directive keywords, not
-    /// expression syntax); the OPERAND text is handed to the ANTLR fragment parse. §2023:7.3.11.2 makes AS optional and
+    /// expression syntax); the operand text is handed to the ANTLR fragment parse. §2023:7.3.11.2 makes AS optional and
     /// OVERRIDE a trailing phrase; OFF and PARAMETER are the two operand-less alternatives.</summary>
     /// <remarks><paramref name="define"/>.Name is "" until the first word is a valid
-    /// compilation-variable-name, and set on EVERY return after that, a refusal included: the refused directive still names the variable.</remarks>
+    /// compilation-variable-name, and set on every return after that, a refusal included: the refused directive still names the variable.</remarks>
     private bool TrySplitDefine(string rest, out (string Name, DefineKind Kind, string Operand, bool Override) define,
         out string complaint, out string about)
     {
         define = ("", DefineKind.Value, "", false);
         about = "";   // the word the complaint is about, or empty for one about the directive
         var (name, body) = DirectivePhrase.TakeWord(rest);
-        // §2023:7.3.11.2: compilation-variable-name-1 is required, and is ONE word — not a literal, not an expression.
+        // §2023:7.3.11.2: compilation-variable-name-1 is required, and is one word, not a literal, not an expression.
         if (name.Length == 0) { complaint = "no compilation-variable-name-1 is written"; return false; }
         if (!IsCompilationVariableNameShape(name))
         {
@@ -52,7 +52,7 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
         define = (name, DefineKind.Value, "", false);   // the name is valid: any refusal below still names it
         if (DirectivePhrase.Begins(body, "AS", out string afterAs)) body = afterAs;   // AS is not underlined: an optional word (§2023:5.2.3)
 
-        // { value-group [OVERRIDE] | OFF }: OFF is an alternative of the OUTER brace, so neither OVERRIDE nor any other
+        // { value-group [OVERRIDE] | OFF }: OFF is an alternative of the outer brace, so neither OVERRIDE nor any other
         // word may follow it (the old trailing-OVERRIDE strip ran before the OFF test and took
         // `OFF OVERRIDE` for OFF).
         if (DirectivePhrase.Begins(body, "OFF", out string after))
@@ -79,21 +79,21 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
         return true;
     }
 
-    /// <summary>A compilation-variable-name is a COBOL user-defined word (§2023:8.3.2.1): word characters — basic letters,
-    /// digits, hyphen, underscore and the extended letters — neither beginning nor ending with a
+    /// <summary>A compilation-variable-name is a COBOL user-defined word (§2023:8.3.2.1): word characters (basic letters,
+    /// digits, hyphen, underscore and the extended letters) neither beginning nor ending with a
     /// hyphen or underscore, at least one of them a letter (§2023:8.3.2.2). Which extended characters the edition permits is <see cref="CobolWordRule"/>'s.</summary>
     private static bool IsCompilationVariableNameShape(string w) => CobolCharacterRepertoire.IsLetteredWordShape(w);
 
     /// <summary>Check one <c>&gt;&gt;DEFINE</c> against its general format and, when <paramref name="apply"/> (the
     /// directive is in a compiled branch), apply it to the table. Returns the <see cref="DefineEffect"/>
-    /// the compilation-variable timeline records — the name the directive wrote, the operand
-    /// as written, and whether the directive was REFUSED (each violation already reported) — or null when the directive
+    /// the compilation-variable timeline records, the name the directive wrote, the operand
+    /// as written, and whether the directive was refused (each violation already reported), or null when the directive
     /// wrote no name that takes effect (an omitted branch, or a name that is no word at all).</summary>
     public DefineEffect? ApplyDefine(string rest, bool apply)
     {
         // The directive's own general format first: every violation names the rule and the directive
         // is not applied, so one malformed line cannot cascade into misleading "undefined variable" errors.
-        // ⛔ A refusal still NAMES the variable: it changes no table entry, but it was reported once,
+        // A refusal still names the variable: it changes no table entry, but it was reported once,
         // here, so it is returned as a refusal and a later operand that names the variable fails silently
         // (CompileTimeExpressionEvaluator's isRefusedName; CobolWordsDirectiveProcessor.Literal) instead of saying
         // that nobody ever wrote the name. A directive in an omitted branch is not applied, so it refuses nothing.
@@ -103,7 +103,7 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
             return define.Name.Length > 0 && apply ? DefineEffect.RefusalOf(define.Name) : null;
         }
         var (name, kind, operand, over) = define;
-        // §2023:7.3.11.3 SR1 (with §2023:7.3.3 SR7, SR9): the name shall not be a compiler-directive word — the ONE §2023:8.12
+        // §2023:7.3.11.3 SR1 (with §2023:7.3.3 SR7, SR9): the name shall not be a compiler-directive word, the one §2023:8.12
         // representation, asked of the same screen the defined condition uses.
         if (CompilerDirectiveWords.IsReserved(name, edition.Year))
         {
@@ -114,8 +114,8 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
         // (§2023:8.9) is refused here, where it is written, and every later operand that names it fails silently (the refusal).
         if (diag.IsReservedName(name) && diag.ReservedName(name, "a DEFINE directive"))
             return apply ? DefineEffect.RefusalOf(name) : null;
-        // §2023:8.3.2.1 applies to the compilation-variable-name — a word the tree-walk funnel never sees. Checked at
-        // the DEFINITION site (the root: an over-long word can never become defined, so a reference-site spelling
+        // §2023:8.3.2.1 applies to the compilation-variable-name: a word the tree-walk funnel never sees. Checked at
+        // the definition site (the root: an over-long word can never become defined, so a reference-site spelling
         // is already diagnosed as an unknown variable). Report and continue, matching the funnel's posture.
         diag.CompilationVariableName(name);
         if (!apply)
@@ -128,15 +128,15 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
         switch (kind)
         {
             case DefineKind.Off:
-                variables.Undefine(name);   // GR2 — undefine
+                variables.Undefine(name);   // GR2: undefine
                 return new DefineEffect(name, "");
             case DefineKind.Parameter:
             {
-                // GR4 — the value is obtained from the operating environment by an implementor-defined method
-                // (DOC-A.1-49, docs/CONFORMANCE.md): the environment variable named by the compilation-variable-name in
-                // its canonical upper-case spelling — a COBOL word is case-insensitive (§2023:8.3.1), so two spellings of
-                // one name read ONE variable. What the text IS — a numeric literal's spelling, one quoted
-                // literal, any other text, or no value — is DefineParameterValue's; a numeric or quoted value
+                // GR4, the value is obtained from the operating environment by an implementor-defined method
+                // (DOC-A.1-49, docs/conformance): the environment variable named by the compilation-variable-name in
+                // its canonical upper-case spelling, a COBOL word is case-insensitive (§2023:8.3.1), so two spellings of
+                // one name read one variable. What the text IS (a numeric literal's spelling, one quoted
+                // literal, any other text, or no value) is DefineParameterValue's; a numeric or quoted value
                 // is then evaluated as the literal it spells, by the path a literal written in the directive takes, so the
                 // value, the digit capacity and the screening are that path's. Unavailable ⇒ NOT defined.
                 string? env = DefineParameterValue.ParameterText(name, inputs);
@@ -153,7 +153,7 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
                         break;
                 }
                 // SR2 applies to the PARAMETER alternative like every other: without OVERRIDE, a name
-                // already defined may be redefined only to the SAME value, and "no value" is not the same value.
+                // already defined may be redefined only to the same value, and "no value" is not the same value.
                 if (pv is null && !over && variables.ValueOf(name) is not null) diag.Report1618(name);
                 if (pv is null) { variables.Undefine(name); return new DefineEffect(name, ""); }
                 AssignDefine(name, pv, over);
@@ -168,8 +168,8 @@ internal sealed class DefineDirective(EditionInfo edition, CompilationVariableTa
     }
 
     /// <summary>Bind <paramref name="name"/> to <paramref name="newVal"/>, enforcing §2023:7.3.11.3 SR2: without the
-    /// OVERRIDE phrase a compilation variable already defined (and not OFF'd) may be redefined only to the SAME
-    /// value (category-aware value equality — <c>AS 1</c> / <c>AS 01</c> / <c>AS 1.0</c> are the same). A differing
+    /// OVERRIDE phrase a compilation variable already defined (and not OFF'd) may be redefined only to the same
+    /// value (category-aware value equality, <c>AS 1</c> / <c>AS 01</c> / <c>AS 1.0</c> are the same). A differing
     /// no-OVERRIDE redefinition is COBOL1618 (superset-continue: the new value still binds).</summary>
     private void AssignDefine(string name, CtValue newVal, bool over)
     {

@@ -9,11 +9,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using Core = CobolParserCore;
 
 /// <summary>
-/// One data description entry AS WRITTEN: its place and name, and what each clause of its clause list says (ISO §2023:13.16.2 format 1).
+/// One data description entry as written: its place and name, and what each clause of its clause list says (ISO §2023:13.16.2 format 1).
 /// <see cref="EntryClauseReader"/> fills it from the parse tree and the rules of each clause group read it. A rule that refuses a clause
-/// CLEARS it here, so the entry binds as though the clause had not been written, under an already-failed compile;
+/// clears it here, so the entry binds as though the clause had not been written, under an already-failed compile;
 /// <see cref="DataEntryBinder"/> builds the <see cref="DataItem"/> from what is left. <see cref="Written"/> alone keeps every clause,
-/// because a syntax rule asks what was SPECIFIED.
+/// because a syntax rule asks what was specified.
 /// </summary>
 internal sealed class EntryClauses(Core.DataDescriptionEntryContext entry, int level, bool levelRefused, EntrySection section)
 {
@@ -35,10 +35,10 @@ internal sealed class EntryClauses(Core.DataDescriptionEntryContext entry, int l
 
     internal required string ClrName { get; init; }
 
-    /// <summary>The §2023:13.16.2 Format-1 clause slots this entry WRITES. ⛔ THE operand of every §2023:13.16.3
+    /// <summary>The §2023:13.16.2 Format-1 clause slots this entry writes. The operand of every §2023:13.16.3
     /// permitted-set rule: SR12, SR13, SR17, SR18 are all "…in the same data description entry…" rules
-    /// over the WHOLE clause list. Read from the CST rather than reconstructed from the clauses below, because a syntax rule
-    /// asks what was SPECIFIED and several of them are CLEARED by their own recovery paths.</summary>
+    /// over the whole clause list. Read from the CST rather than reconstructed from the clauses below, because a syntax rule
+    /// asks what was specified and several of them are cleared by their own recovery paths.</summary>
     internal DataClauseKind Written { get; init; }
 
     /// <summary>The clauses the reference-composition screen refused (§2023:13.16.3 SR12 / SR14): dropped, never decoded.</summary>
@@ -66,7 +66,7 @@ internal sealed class EntryClauses(Core.DataDescriptionEntryContext entry, int l
     /// that the overwhelmingly common ONE-clause entry allocates nothing.</summary>
     internal Core.UsageClauseContext? FirstUsage { get; set; }
 
-    /// <summary>The USAGE clauses after the first; null unless a SECOND clause is written.</summary>
+    /// <summary>The USAGE clauses after the first; null unless a second clause is written.</summary>
     internal List<Core.UsageClauseContext>? ExtraUsages { get; set; }
 
     internal GroupUsage GroupUsage { get; set; } = GroupUsage.None;
@@ -117,7 +117,7 @@ internal sealed class EntryClauses(Core.DataDescriptionEntryContext entry, int l
     /// <summary>Integer-1 of the LIMIT phrase (§2023:13.18.19.4 GR2); null when the phrase is absent.</summary>
     internal Int128? LengthLimit { get; set; }
 
-    /// <summary>Integer-1 AS WRITTEN, for the COBOL2027 report.</summary>
+    /// <summary>Integer-1 as written, for the COBOL2027 report.</summary>
     internal string LengthLimitText { get; set; } = "";
 
     /// <summary>The optional dynamic-length-structure-name-1 (§2023:13.18.19.2).</summary>

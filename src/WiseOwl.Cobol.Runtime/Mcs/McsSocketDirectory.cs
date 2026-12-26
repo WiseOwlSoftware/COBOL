@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.Mcs;
 internal sealed class McsSocketDirectoryRefusedException(string message, Exception? inner = null) : IOException(message, inner);
 
 /// <summary>
-/// ⛔ THE SOCKET DIRECTORY <c>&lt;S&gt;</c>, resolved once for both messaging facilities (docs/rearchitecture/DESIGN-message-control.md §6).
+/// The socket directory <c>&lt;S&gt;</c>, resolved once for both messaging facilities.
 /// Sockets stay out of the MCS directory because an AF_UNIX path is short and an MCS directory can be arbitrarily deep.
 /// <para>On Unix <c>&lt;S&gt;</c> is <c>&lt;base&gt;/wiseowl-mcs-&lt;uid&gt;/&lt;h&gt;/</c>: <c>&lt;uid&gt;</c> the effective user id in decimal, <c>&lt;base&gt;</c>
 /// <c>$XDG_RUNTIME_DIR</c> when it is set, absolute, exists and leaves room for the longest entry of either facility
@@ -83,7 +83,7 @@ internal sealed class McsSocketDirectory
         return "/tmp/" + tail;
     }
 
-    /// <summary>⛔ THE WINDOWS SOCKET DIRECTORY, THE TWIN OF <see cref="UnixDirectory"/> (DESIGN-message-control.md §5.1, §6): under
+    /// <summary>The windows socket directory, the twin of <see cref="UnixDirectory"/>: under
     /// <paramref name="tempPath"/> (<see cref="System.IO.Path.GetTempPath"/>, which ends in its separator, a directory the user's own profile already restricts) when the
     /// longest entry of either facility still fits under it, else under <paramref name="commonData"/> (<c>%ProgramData%</c>, short and the same for every user) in
     /// <c>wiseowl-mcs-&lt;u&gt;</c>, <c>&lt;u&gt;</c> the user's key (<see cref="WindowsUserKey"/>). The second result is that user level, which the caller restricts to the
@@ -103,8 +103,8 @@ internal sealed class McsSocketDirectory
     internal static string WindowsUserKey() =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(WindowsIdentity.GetCurrent().User!.Value)))[..16];
 
-    /// <summary>⛔ THE WINDOWS USER LEVEL IS THE USER'S ALONE, as the Unix one is mode 0700: <c>%ProgramData%</c> lets every user create a directory, so
-    /// the level is created owned by the user with a PROTECTED access list that grants the user alone full control (nothing inherited from <c>%ProgramData%</c>), and
+    /// <summary>The windows user level is the user's alone, as the Unix one is mode 0700: <c>%ProgramData%</c> lets every user create a directory, so
+    /// the level is created owned by the user with a protected access list that grants the user alone full control (nothing inherited from <c>%ProgramData%</c>), and
     /// one that already exists is refused (<see cref="McsSocketDirectoryRefusedException"/>) unless the user owns it, its list is protected, and it allows no one else
     /// anything. Another user can therefore deny a user the fallback by making the directory first, but never read or plant a socket in it: the Unix posture under
     /// <c>/tmp</c>. The sockets and directories beneath inherit the list.</summary>
@@ -143,7 +143,7 @@ internal sealed class McsSocketDirectory
     /// <see cref="UnixDirectory"/> or <see cref="WindowsDirectory"/> and asks the budget of it; no setting reaches this, so a user still cannot name another directory.</summary>
     internal static McsSocketDirectory Under(string path) => new(path);
 
-    /// <summary>⛔ THE ONE PLACE AN AF_UNIX PATH BECOMES AN ENDPOINT (DESIGN-message-control.md §6 "The budget").
+    /// <summary>The one place an AF_UNIX path becomes an endpoint.
     /// .NET's constructor answers a path it cannot hold with an <see cref="ArgumentOutOfRangeException"/>; a path comes from the host's temp directory or from
     /// <c>WISEOWL_COBOL_MCS_NOTIFY</c>, so that is a failure of the run unit's environment, never of the program, and it is an <see cref="IOException"/> naming the path and the limit.
     /// Ask before making the socket, so a path refused leaves nothing to dispose. A NUL is refused too: a leading one names a Linux abstract socket, which is no file of the socket directory.</summary>

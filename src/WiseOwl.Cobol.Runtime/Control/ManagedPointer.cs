@@ -3,22 +3,22 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The ONE managed-reference carrier base (INTERPROGRAM_DESIGN D1). Untyped view for the opaque ABI;
+/// The one managed-reference carrier base. Untyped view for the opaque ABI;
 /// the typed accessor lives on <see cref="ManagedPointer{T}"/>. <see cref="Null"/> is the NULL pointer state
 /// (an OMITTED argument, an unset data-pointer, a freed BASED item).
 /// </summary>
 [GeneratedCodeCallable]
 public abstract class ManagedPointer
 {
-    /// <summary>The NULL carrier (OMITTED argument / NULL pointer — ISO §2023:14.9.4.4 GR11–12).</summary>
+    /// <summary>The NULL carrier (OMITTED argument / NULL pointer, ISO §2023:14.9.4.4 GR11-12).</summary>
     [GeneratedCodeCallable]
     public static readonly ManagedPointer Null = new NullManagedPointer();
 
-    /// <summary>Store <paramref name="value"/> into the referenced storage when the carried type can hold it — the
+    /// <summary>Store <paramref name="value"/> into the referenced storage when the carried type can hold it, the
     /// type-erased face of <see cref="ManagedPointer{T}.Value"/>, for a delivery whose sender and receiver are
-    /// described differently but conform (§2023:14.8.3.3 rule 1 — an object reference of a class conforms
+    /// described differently but conform (§2023:14.8.3.3 rule 1, an object reference of a class conforms
     /// to a receiver of a superclass or a universal one "as if a SET statement were performed", so the sender's
-    /// carrier type is a SUBCLASS of the receiver's). False when it cannot — a pair no conformance rule admits.</summary>
+    /// carrier type is a subclass of the receiver's). False when it cannot: a pair no conformance rule admits.</summary>
     internal virtual bool TryAssign(object? value) => false;
 
     /// <summary>The referenced storage's current content without its static type, the reading twin of <see cref="TryAssign"/>; null for a carrier of no
@@ -36,8 +36,8 @@ public abstract class ManagedPointer
     [GeneratedCodeCallable]
     public virtual bool IsNull => false;
 
-    /// <summary>Data-pointer equality (ISO §2023:8.8.4.2.16 / §2023:8.8.4.2 :9772 — "equal if they reference the same
-    /// address": STRUCTURAL over (storage cell, byte offset) for window pointers; two NULLs are equal; a
+    /// <summary>Data-pointer equality (ISO §2023:8.8.4.2.16 / §2023:8.8.4.2 :9772, "equal if they reference the same
+    /// address": structural over (storage cell, byte offset) for window pointers; two NULLs are equal; a
     /// legacy accessor carrier compares by instance (the CALL-ABI closures carry no address identity).</summary>
     [GeneratedCodeCallable]
     public static bool SameTarget(ManagedPointer? a, ManagedPointer? b)
@@ -51,7 +51,7 @@ public abstract class ManagedPointer
     }
 
     /// <summary>A window pointer at <paramref name="offset"/> character positions into <paramref name="cell"/>
-    /// (the ADDRESS OF / ALLOCATE value shape — increment 2).</summary>
+    /// (the ADDRESS OF / ALLOCATE value shape, increment 2).</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer At(StorageCell cell, long offset) => new CellPointer(cell, offset);
 
@@ -62,12 +62,12 @@ public abstract class ManagedPointer
 }
 
 /// <summary>
-/// The typed managed-reference carrier (design D1 — internally the typed <c>ManagedRef&lt;T&gt;</c>; the public
-/// name <c>ManagedPointer</c> is kept, SSOT §18 #12). Two construction modes: <see cref="OverField"/> — an
+/// The typed managed-reference carrier (internally the typed <c>ManagedRef&lt; T&gt; </c>; the public
+/// name <c>ManagedPointer</c> is kept, SSOT §18 #12). Two construction modes: <see cref="OverField"/>, an
 /// accessor over the owner's NATIVE field (WORKING-STORAGE stays unboxed; only the genuine alias carries
-/// indirection), and <see cref="Cell"/> — a standalone storage cell (BY CONTENT copies, literals, ALLOCATE).
+/// indirection), and <see cref="Cell"/>, a standalone storage cell (BY CONTENT copies, literals, ALLOCATE).
 /// </summary>
-/// <typeparam name="T">The carried storage type — <see cref="long"/> for a native fixed-point item,
+/// <typeparam name="T">The carried storage type: <see cref="long"/> for a native fixed-point item,
 /// <see cref="string"/> for character storage (alphanumeric / edited / zoned image / whole-group image).</typeparam>
 [GeneratedCodeCallable]
 public sealed class ManagedPointer<T> : ManagedPointer
@@ -78,7 +78,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     private readonly bool _omittedArgument;
 
     /// <summary>What this view is a window of (<see cref="TextViews"/>), or null for a carrier that is
-    /// not a view the CALL ABI composes: the next adaptation reads it to build ITS view over the underlying storage
+    /// not a view the CALL ABI composes: the next adaptation reads it to build its view over the underlying storage
     /// instead of over this view, so a formal passed on through N activations stays one indirection deep.</summary>
     internal object? ViewTag { get; private init; }
 
@@ -88,7 +88,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// <summary>The pointer to <paramref name="result"/>'s image.</summary>
     internal static ManagedPointer<T> OverResult(FunctionResult result, Func<T> get, Action<T> set) => new(get, set) { Result = result };
 
-    /// <summary>The store of a view over STORAGE that a store through the formal can grow (<see cref="OverStorage"/>),
+    /// <summary>The store of a view over storage that a store through the formal can grow (<see cref="OverStorage"/>),
     /// which takes the receiving references the activated element made; null for every other carrier.</summary>
     private readonly Action<T, ReceivingReferences?>? _overStorage;
 
@@ -105,7 +105,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
         _overStorage = overStorage;
     }
 
-    /// <summary>⛔ A BY REFERENCE VIEW OF THE ARGUMENT'S STORAGE WHOSE STORE CAN CREATE STORAGE: a fixed
+    /// <summary>A by reference view of the argument's storage whose store can create storage: a fixed
     /// table of the formal opposite a dynamic-capacity table of the argument, where a store through an occurrence past the
     /// capacity creates it (ISO §2023:8.5.1.9.3; §2023:14.2.3 GR8). <paramref name="store"/> receives the value AND the receiving
     /// references the activated element made in the fresh area the value was copied into (<see cref="Watch"/>), or null
@@ -116,7 +116,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
 
     /// <summary>The activated element has filled the fresh area <paramref name="area"/> from this view (<c>CobolArgAdapt.Area</c>;
     /// §2023:14.2.3 GR8 realized by a copy): from now on the area records the receiving references made through it, and the
-    /// store back hands them to the view. A no-op for a view that cannot create storage — every carrier but
+    /// store back hands them to the view. A no-op for a view that cannot create storage: every carrier but
     /// <see cref="OverStorage"/>'s.</summary>
     [GeneratedCodeCallable]
     public void Watch(ManagedPointer area)
@@ -127,17 +127,17 @@ public sealed class ManagedPointer<T> : ManagedPointer
     }
 
     /// <summary>True for the omitted-argument carrier (ISO §2023:14.9.4.4 GR11): the
-    /// §2023:8.8.4.8 omitted-argument condition, <c>CobolArgAdapt.Present</c>, and GR1c's TRANSITIVE omission (an
-    /// omitted formal forwarded as an argument) all read presence through this ONE test.</summary>
+    /// §2023:8.8.4.8 omitted-argument condition, <c>CobolArgAdapt.Present</c>, and GR1c's transitive omission (an
+    /// omitted formal forwarded as an argument) all read presence through this one test.</summary>
     [GeneratedCodeCallable]
     public override bool IsNull => _omittedArgument;
 
-    /// <summary>An omitted/absent CALL argument's typed carrier — IsNull answers true;
+    /// <summary>An omitted/absent CALL argument's typed carrier: IsNull answers true;
     /// the accessors carry the GR12 checked raise.</summary>
     internal static ManagedPointer<T> OmittedArgument(Func<T> get, Action<T> set) => new(get, set, omittedArgument: true);
 
-    /// <summary>An accessor carrier over a native field: reads/writes go straight through to the owner's storage
-    /// — the BY REFERENCE "same storage area" semantics (ISO §2023:14.2.3 GR8) with zero indirection on the owner's
+    /// <summary>An accessor carrier over a native field: reads/writes go straight through to the owner's storage,
+    /// the BY REFERENCE "same storage area" semantics (ISO §2023:14.2.3 GR8) with zero indirection on the owner's
     /// own accesses.</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer<T> OverField(Func<T> get, Action<T> set) => new(get, set);
@@ -151,8 +151,8 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// <see cref="TextViews"/> over one); null for a carrier that converts, fits or only computes its value.</summary>
     internal CellCharacters? Characters { get; private init; }
 
-    /// <summary>A standalone storage cell seeded with <paramref name="initial"/> — the BY CONTENT copy
-    /// (ISO §2023:14.2.3 GR9: "a record allocated by the activating element"). NOT the ALLOCATE backing — dynamic
+    /// <summary>A standalone storage cell seeded with <paramref name="initial"/>, the BY CONTENT copy
+    /// (ISO §2023:14.2.3 GR9: "a record allocated by the activating element"). Not the ALLOCATE backing: dynamic
     /// storage lives in <see cref="StorageCell"/> behind a <see cref="CellPointer"/> window (increment 2:
     /// closures carry no address identity for §2023:8.8.4.2 structural equality and no byte offset for F10).</summary>
     [GeneratedCodeCallable]

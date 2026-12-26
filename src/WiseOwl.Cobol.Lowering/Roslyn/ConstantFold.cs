@@ -9,15 +9,15 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE ONE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL (the compiler folds anything it can at
+/// The one compile-time fold of an intrinsic-function call (the compiler folds anything it can at
 /// compile time, rather than at runtime; <c>docs/INTRINSICS_DESIGN.md</c> section "Compile-time fold").
 /// <para>The renderer has already decided everything about a call: which runtime body, at which argument carrier, with which arguments. The call node
 /// it builds (<see cref="IntrinsicNodes"/>) is read as the C# a constant call is written in (<see cref="ConstantHoles"/>) and parsed (<see cref="ConstantExpressionParser"/>),
-/// and when every part of it is a constant it is EVALUATED BY THE RUNTIME BODY ITSELF, by reflection over the runtime assembly the program will
+/// and when every part of it is a constant it is evaluated by the runtime body itself, by reflection over the runtime assembly the program will
 /// run against, and the call is replaced by the constant node of the same static type (<see cref="Fold"/>). There is no second implementation of any function in the
 /// compiler, and a function added to the runtime folds with no edit here.</para>
 /// <para>What keeps a fold the run-time behaviour, not an approximation of it:
-/// (1) the body runs with NO ambient run unit (<see cref="RunUnit.TryRunAmbientFree"/>), so a body that reads the clock, the random sequence, the
+/// (1) the body runs with no ambient run unit (<see cref="RunUnit.TryRunAmbientFree"/>), so a body that reads the clock, the random sequence, the
 /// locale, the last-exception register, the activation's edition or the exception-checking flags an argument error consults, is seen to have
 /// touched it and keeps its run-time call; (2) a body that throws (a size error, a domain breach under COBOL-85) is not folded and raises at run
 /// time as it always did, so SQRT(-1), CHAR out of range and the other argument errors keep their EC-ARGUMENT-FUNCTION behaviour exactly, whatever
@@ -198,7 +198,7 @@ internal static class ConstantFold
 }
 
 /// <summary>
-/// ⛔ THE C# A CONSTANT CALL IS (DESIGN-emit-tree.md section 7): the text <see cref="ConstantExpressionParser"/> reads for a runtime call node whose arguments are constants.
+/// The C# A CONSTANT CALL IS: the text <see cref="ConstantExpressionParser"/> reads for a runtime call node whose arguments are constants.
 /// A <see cref="Constant"/>, an <c>Int128</c> widening and <c>Int128.Parse</c>/<c>UInt128.Parse</c> of constants are written out; any other node makes the call no constant, so
 /// it is left as it is.
 /// </summary>

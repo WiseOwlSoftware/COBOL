@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// The row gives the exception-name and its Table 13 fatality, so the guard the compiler emits, the name that is recorded and the
 /// disposition all follow from it. A member with no row, or with two, fails at the catalog's first use.</para>
 ///
-/// <para>⛔ ORDER IS APPEND-ONLY: a compiled program holds the member's value, so a member keeps its place and a new one goes to the end.</para>
+/// <para>Order is append-only: a compiled program holds the member's value, so a member keeps its place and a new one goes to the end.</para>
 ///
 /// <para>What each member says after "Unchecked" is the outcome of its raise site when checking for the condition is not enabled
 /// (§2023:14.6.13.1.1: "if checking for an exception that occurs is not enabled, no exception condition is raised"). It is what the
@@ -22,7 +22,7 @@ public enum CheckedCondition
 {
     /// <summary>EC-ARGUMENT-FUNCTION: an argument of an intrinsic function breaks the function's argument rules (§2023:15.3 AR14). Raised through
     /// <see cref="ExceptionEngine.ArgumentError"/> alone, which knows what COBOL-85 does instead. Ambient, not an argument of each call: a
-    /// function reference renders inline inside an arbitrary expression. Unchecked: the function's defined substitute (docs/CONFORMANCE.md
+    /// function reference renders inline inside an arbitrary expression. Unchecked: the function's defined substitute (docs/conformance
     /// DOC-A.1-90).</summary>
     ArgumentFunction,
 
@@ -59,7 +59,7 @@ public enum CheckedCondition
     BoundTableLimit,
 
     /// <summary>EC-DATA-CONVERSION: a character with no counterpart in the target repertoire: CONVERT (§2023:15.19.4 RV1), DISPLAY-OF and
-    /// NATIONAL-OF with no argument-2 (§2023:15.26.4 RV3, §2023:15.66.4 RV3), and a content no character image has (docs/CONFORMANCE.md
+    /// NATIONAL-OF with no argument-2 (§2023:15.26.4 RV3, §2023:15.66.4 RV3), and a content no character image has (docs/conformance
     /// DOC-A.1-31). When the raise returns, and unchecked, the raise site stores the substitution character.</summary>
     DataConversion,
 
@@ -99,11 +99,11 @@ public enum CheckedCondition
     /// <summary>EC-FLOW-APPLY-COMMIT: a runtime element with an APPLY COMMIT clause activated under the control of a recursive runtime element or a
     /// file SORT or MERGE (§2023:12.4.6.3.4 GR3, GR4, which spell the name "EC-FLOW-APPLY"), or the address changed of a data item that
     /// contains an item subject to such a clause (GR6). The condition is the ACTIVATING element's: the activation boundary keeps its half
-    /// before the activated element's checking scope opens. Unchecked: the clause is not activated (docs/CONFORMANCE.md §5, A.4.3).</summary>
+    /// before the activated element's checking scope opens. Unchecked: the clause is not activated (docs/conformance/5, A.4.3).</summary>
     FlowApplyCommit,
 
     /// <summary>EC-FLOW-COMMIT: a COMMIT executed under the control of a recursive runtime element or a file SORT or MERGE (§2023:14.9.7.4 GR2,
-    /// §2023:9.1.18.7). Unchecked: the statement is not executed (docs/CONFORMANCE.md §5, A.4.3).</summary>
+    /// §2023:9.1.18.7). Unchecked: the statement is not executed (docs/conformance/5, A.4.3).</summary>
     FlowCommit,
 
     /// <summary>EC-FLOW-GLOBAL-EXIT: an EXIT PROGRAM, EXIT METHOD or EXIT FUNCTION (or the GOBACK that operates as one) executed within the range of
@@ -114,7 +114,7 @@ public enum CheckedCondition
 
     /// <summary>EC-FLOW-GLOBAL-GOBACK: a GOBACK executed within the RANGE of a declarative procedure whose USE statement has the GLOBAL phrase and
     /// is in the same program (§2023:14.9.18.4 GR6). §2023:14.9.18.3 SR1 refuses, at compile time, only a GOBACK written inside one; a
-    /// GOBACK in a paragraph such a declarative PERFORMs is legal source, so the generated GOBACK asks at run time whether one of ITS
+    /// GOBACK in a paragraph such a declarative PERFORMs is legal source, so the generated GOBACK asks at run time whether one of its
     /// program's global declaratives is active. A container's global declarative selected for a contained program (§2023:14.9.49.4 GR4b)
     /// runs in the container's instance, so the contained program's GOBACK raises nothing. Unchecked: the GOBACK proceeds, for GR6 gives it
     /// no other behavior.</summary>
@@ -145,7 +145,7 @@ public enum CheckedCondition
     /// activated and had not yet returned control to the activating entity" (§2023:14.9.49.4 GR2). Raised by the generated <c>__RunUse</c>,
     /// the one place that knows a selected declarative was already active; the handler slots of an exception-checking PERFORM share its
     /// array and are no USE procedures (§2023:14.9.28.4 GR17). Unchecked: the active procedure is not entered again, which is the
-    /// implementor's choice (docs/CONDITIONS_EXCEPTIONS_DESIGN.md D11), for GR2 states no outcome.</summary>
+    /// implementor's choice, for GR2 states no outcome.</summary>
     FlowUse,
 
     /// <summary>EC-FUNCTION-ARG-OMITTED: a reference, in an activated FUNCTION, to a formal parameter whose argument was omitted (§2023:8.4.3.2.4
@@ -196,7 +196,7 @@ public enum CheckedCondition
     /// or not, the returned reference is NULL.</summary>
     OoResource,
 
-    /// <summary>EC-OO-UNIVERSAL: the ACTIVATOR's half of the "enabled in both" of a universal INVOKE's conformance (§2023:14.9.23.4 GR7c), read by
+    /// <summary>EC-OO-UNIVERSAL: the activator's half of the "enabled in both" of a universal INVOKE's conformance (§2023:14.9.23.4 GR7c), read by
     /// the activated method's <c>__CobolInvoke</c>, which is entered synchronously inside the guard. The method's half is a compile-time
     /// literal.</summary>
     OoUniversal,
@@ -228,7 +228,7 @@ public enum CheckedCondition
     RangePerformVarying,
 
     /// <summary>EC-RANGE-PTR: a SET pointer UP or DOWN BY whose new address is "outside the range of values allowed by the implementor for a
-    /// data-pointer data item" (§2023:14.9.39.4 GR20; the range is docs/CONFORMANCE.md DOC-A.1-216). Unchecked: the pointer is unchanged,
+    /// data-pointer data item" (§2023:14.9.39.4 GR20; the range is docs/conformance DOC-A.1-216). Unchecked: the pointer is unchanged,
     /// as GR20 states.</summary>
     RangePtr,
 
@@ -276,12 +276,12 @@ public enum CheckedCondition
     /// counter takes the integer part; GR5 leaves "the content of the print line" undefined.</summary>
     ReportVarying,
 
-    /// <summary>EC-SIZE-ADDRESS: the amount of a SET pointer UP or DOWN BY "does not evaluate to an integer" (§2023:14.9.39.4 GR19). ⛔ The rule
+    /// <summary>EC-SIZE-ADDRESS: the amount of a SET pointer UP or DOWN BY "does not evaluate to an integer" (§2023:14.9.39.4 GR19). The rule
     /// tests the amount's VALUE and nothing else: a magnitude no address can hold is <see cref="RangePtr"/>. Unchecked: "the content of
     /// identifier-9 is unchanged".</summary>
     SizeAddress,
 
-    /// <summary>EC-SIZE-OVERFLOW as the PRESENTING statement enables it: set by a GENERATE or TERMINATE, and read by the report compose that
+    /// <summary>EC-SIZE-OVERFLOW as the presenting statement enables it: set by a GENERATE or TERMINATE, and read by the report compose that
     /// statement runs, which is compiled once, outside every statement, and so cannot carry the statement's state in its code. Under it the
     /// compose's numeric renders (a printable item's implicit COMPUTE, §2023:13.18.53.4 GR2; a PRESENT WHEN condition; a VARYING
     /// expression) take the checked operators, so an intermediate farther from zero than its range raises the condition (§2023:14.7.5

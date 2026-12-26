@@ -14,57 +14,57 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// description of argument-1, so the call binds to a literal.</summary>
 internal sealed class AlgebraicLimitBinder(BinderContext ctx)
 {
-    /// <summary>SMALLEST/HIGHEST/LOWEST-ALGEBRAIC (§2023:15.83 / §2023:15.43 / §2023:15.58) — a compile-time PICTURE fold, like
-    /// LENGTH. Argument-1 must be a category-numeric DATA ITEM (SMALLEST §2023:15.83.3 AR1) or numeric/numeric-edited
-    /// DATA ITEM (HIGHEST/LOWEST §2023:15.43.3/§2023:15.58.3 AR1) — never a literal, expression, group, ref-mod, or function.
-    /// SMALLEST = 10^(−scale) (the smallest positive increment, r2). HIGHEST/LOWEST = the greatest/lowest value the
+    /// <summary>Smallest/highest/LOWEST-ALGEBRAIC (§2023:15.83 / §2023:15.43 / §2023:15.58): a compile-time PICTURE fold, like
+    /// LENGTH. Argument-1 must be a category-numeric data item (smallest §2023:15.83.3 AR1) or numeric/numeric-edited
+    /// data item (highest/lowest §2023:15.43.3/§2023:15.58.3 AR1), never a literal, expression, group, ref-mod, or function.
+    /// Smallest = 10^(−scale) (the smallest positive increment, r2). Highest/lowest = the greatest/lowest value the
     /// PICTURE represents: all-nines (10^Digits−1) for a DigitCount item, the two's-complement container range for a
-    /// BinaryCapacity item (COMP-5 / BINARY-CHAR family), the mask capacity for a numeric-edited item; LOWEST is the
+    /// BinaryCapacity item (COMP-5 / BINARY-CHAR family), the mask capacity for a numeric-edited item; lowest is the
     /// negated magnitude for a sign-representable item, else 0 (Annex D.32). The value returns as a numeric literal
-    /// at the correct scale (BoundNumLiteral — the LENGTH-fold precedent).</summary>
+    /// at the correct scale (BoundNumLiteral, the LENGTH-fold precedent).</summary>
     internal BoundExpr BindAlgebraicFold(IntrinsicSig sig, List<BoundOperand> args)
     {
         using var _ = ctx.Edition.On(args[0]);
         if (IntrinsicCallTail.IsRefusedOperand(args[0])) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument-1");
-        // §2023:8.5.2.12 items 3/4/5 make the LINAGE-/LINE-/PAGE-COUNTER registers category-numeric DATA ITEMS, so
-        // §2023:15.43.3/§2023:15.58.3/§2023:15.83.3 AR1 ADMITS them. Their
-        // extremes are AlgebraicRanges.OfCounterRegister's — the ONE statement of the registers' capacity, which
+        // §2023:8.5.2.12 items 3/4/5 make the LINAGE-/LINE-/PAGE-COUNTER registers category-numeric data items, so
+        // §2023:15.43.3/§2023:15.58.3/§2023:15.83.3 AR1 admits them. Their
+        // extremes are AlgebraicRanges.OfCounterRegister's: the one statement of the registers' capacity, which
         // the §2023:8.8.4.4.4 class conditions read too.
         if (args[0] is BoundComputedOperand { CounterRegisterValue: true, Expr: var register } && AlgebraicRanges.OfCounterRegister(register) is { } counter)
             return CounterRegisterFold(sig, counter);
         if (args[0] is not BoundFieldOperand f || f.Place is RefModPlace || f.Place.Item.IsGroup
             || f.Place.Item.Pic is not { } pic)
             return AlgebraicArgError(sig);
-        // r1 admits "a data item … and shall not be an integer function or numeric function" — an exclusion
-        // that must be WRITTEN because §2023:8.5.2.12 items 6/7 make functions category numeric too. A USER-DEFINED
+        // r1 admits "a data item … and shall not be an integer function or numeric function": an exclusion
+        // that must be written because §2023:8.5.2.12 items 6/7 make functions category numeric too. A user-defined
         // function's result binds to a synthesized caller temp that wears BoundFieldOperand exactly like
-        // declared data, so `FUNCTION HIGHEST-ALGEBRAIC(FUNCTION MY-FN)` would fold a constant from the TEMP's
-        // PICTURE. The temp flag is the positive is-a-declared-item test — placed
-        // HERE, not in OperandOf: every other verb legitimately needs the temp→operand mapping.
+        // declared data, so `FUNCTION HIGHEST-ALGEBRAIC(FUNCTION MY-FN)` would fold a constant from the temp's
+        // PICTURE. The temp flag is the positive is-a-declared-item test, placed
+        // here, not in OperandOf: every other verb legitimately needs the temp→operand mapping.
         if (f.Place.Item.IsCompilerTemp)
         {
             ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentDataItemRule.Argument1FunctionResultAdmitsData, sig.Name,
                 AlgebraicRule(sig, 1));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} function argument");
         }
-        // §2023:15.83.3 AR1: SMALLEST admits ONLY category numeric; HIGHEST/LOWEST also admit numeric-edited.
+        // §2023:15.83.3 AR1: smallest admits only category numeric; highest/lowest also admit numeric-edited.
         bool edited = pic.Category is PicCategory.NumericEdited;
         if (pic.Category is not PicCategory.Numeric && !(edited && sig.Id != IntrinsicFunction.SmallestAlgebraic))
             return AlgebraicArgError(sig);
-        if (pic.Usage is Usage.Index)   // class index — not category numeric (§2023:13.18.60)
+        if (pic.Usage is Usage.Index)   // class index: not category numeric (§2023:13.18.60)
             return AlgebraicArgError(sig);
 
-        // Float usage — ALL THREE functions share one mode-aware path —
+        // Float usage (all three functions share one mode-aware path)
         // the r2/r3 usage bars, the §15.x.4 r1 IN-ARITHMETIC-RANGE screen, then the per-function fold. Under
         // NATIVE arithmetic nothing bars any float (§2023:8.5.2.12 GR2 makes every float usage category
-        // numeric); §2023:15.43.4 RV2 / §2023:15.58.4 RV2 define HIGHEST/LOWEST as the greatest finite magnitude
-        // representable in argument-1 (negated for LOWEST — every float usage is signed), §2023:15.83.4 RV2
-        // SMALLEST as the smallest. Rule 2 bars only the §2023:3.166 STANDARD BINARY usages, not COMP-1/COMP-2 under
+        // numeric); §2023:15.43.4 RV2 / §2023:15.58.4 RV2 define highest/lowest as the greatest finite magnitude
+        // representable in argument-1 (negated for lowest, every float usage is signed), §2023:15.83.4 RV2
+        // smallest as the smallest. Rule 2 bars only the §2023:3.166 STANDARD BINARY usages, not COMP-1/COMP-2 under
         // STANDARD-DECIMAL, and the r4 native latitude cannot license refusing a float under the STANDARD modes
-        // (A.1 item 180's documented restriction is "none beyond rules 2 and 3", CONFORMANCE.md).
+        // (A.1 item 180's documented restriction is "none beyond rules 2 and 3", docs/conformance).
         if (pic.IsFloat)
         {
-            // The two families through the ONE place they are written down (UsageFamilies, PicInfo.cs) — §2023:3.166
+            // The two families through the one place they are written down (UsageFamilies, PicInfo.cs): §2023:3.166
             // and §2023:3.167 name them as terms and several rules key on those exact sets, so a second spelling here
             // is a set that can silently disagree when a member is added.
             bool stdBinaryUsage = UsageFamilies.IsStandardBinaryFloat(pic.Usage);
@@ -91,25 +91,25 @@ internal sealed class AlgebraicLimitBinder(BinderContext ctx)
                     AlgebraicRule(sig, 3));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
             }
-            // SMALLEST — §2023:15.83.1/§2023:15.83.4 RV2: the smallest algebraic difference between two values the item
-            // can represent = the CARRIER's smallest positive (subnormal) value — a property of the FORMAT,
+            // Smallest, §2023:15.83.1/§2023:15.83.4 RV2: the smallest algebraic difference between two values the item
+            // can represent = the carrier's smallest positive (subnormal) value, a property of the FORMAT,
             // like 10^(−scale) for fixed-point (not an "exponent-dependent" increment: that confuses ULP-of-a-value with the format
             // minimum, and r4's implementor latitude covers only NATIVE arithmetic).
-            // The constants themselves are AlgebraicRanges' — SET format 15 needs the same
+            // The constants themselves are AlgebraicRanges': SET format 15 needs the same
             // three values and a second table would be the same rule written twice.
             return FoldFrom(sig, pic, AlgebraicRanges.Of(pic));
         }
 
-        // (SMALLEST needs no early return of its own: §2023:15.83.3 AR1 admits category numeric ONLY, so the
+        // (Smallest needs no early return of its own: §2023:15.83.3 AR1 admits category numeric ONLY, so the
         // float-edited screen below cannot fire for it, and its 10^(−scale) increment is one of the three
         // extremes AlgebraicRanges computes.)
-        // A FLOATING-POINT numeric-edited argument-1 (D21; §2023:15.43.4 RV1-r2 / §2023:15.58.4 RV1-r2): the extreme is the
-        // all-nines significand at the maximum exponent (LOWEST = 0 for an unsigned mask, as the standard's own
+        // A floating-point numeric-edited argument-1 (D21; §2023:15.43.4 RV1-r2 / §2023:15.58.4 RV1-r2): the extreme is the
+        // all-nines significand at the maximum exponent (lowest = 0 for an unsigned mask, as the standard's own
         // fixed-point NOTE table shows for `$**,**9.99`); FoldFrom screens it by r1.
         return FoldFrom(sig, pic, AlgebraicRanges.Of(pic));
     }
 
-    /// <summary>⛔ RV1 OF THE ALGEBRAIC FUNCTIONS, a condition on the entry that describes argument-1: the extreme value of the
+    /// <summary>RV1 of the algebraic functions, a condition on the entry that describes argument-1: the extreme value of the
     /// description that the intermediate data item of the mode in effect cannot hold (<see cref="ArithmeticModes.IntermediateExtremes"/>),
     /// or null when the entry conforms. Each function names the values it asks of: HIGHEST-ALGEBRAIC "the positive value farthest from
     /// zero" of a floating-point numeric-edited item (§2023:15.43.4 RV1), LOWEST-ALGEBRAIC the negative one of a signed such item
@@ -133,12 +133,12 @@ internal sealed class AlgebraicLimitBinder(BinderContext ctx)
     }
 
     /// <summary>Pick the §2023:15.43.4 / §2023:15.58.4 / §2023:15.83.4 RV2 value this FUNCTION names out of the description's
-    /// extremes, which <see cref="AlgebraicRanges"/> computes for BOTH surfaces the standard gives them (this and
-    /// §2023:14.9.39 SET format 15 — Annex D.32 states the equivalence). The three r2s differ only in
-    /// WHICH extreme they name, and that difference is this method.</summary>
+    /// extremes, which <see cref="AlgebraicRanges"/> computes for both surfaces the standard gives them (this and
+    /// §2023:14.9.39 SET format 15, Annex D.32 states the equivalence). The three r2s differ only in
+    /// which extreme they name, and that difference is this method.</summary>
     private BoundExpr FoldFrom(IntrinsicSig sig, PicInfo pic, AlgebraicRange? range)
     {
-        if (range is not { } r) return AlgebraicArgError(sig);   // no numeric capacity — screened above, belt and braces
+        if (range is not { } r) return AlgebraicArgError(sig);   // no numeric capacity: screened above, belt and braces
         if (AlgebraicEntryOutOfRange(sig, pic, r) is { } beyond)
         {
             ctx.Edition.Error(DiagnosticArms.AlgebraicFloatEditedRange.Argument1DescribesValueOutsideIntermediate, sig.Name,
@@ -157,7 +157,7 @@ internal sealed class AlgebraicLimitBinder(BinderContext ctx)
                 // deliberately unmodelled are already refused above; this arm never sees one.
                 return r.Nearest is { } n ? new BoundNumLiteral(n, carrier) : AlgebraicArgError(sig);
             case IntrinsicFunction.LowestAlgebraic:
-                // LOWEST: sign-representable → −magnitude; else zero AT THE ITEM'S SCALE (§2023:15.58.4 / Annex D.32).
+                // Lowest: sign-representable → −magnitude; else zero at the item's scale (§2023:15.58.4 / Annex D.32).
                 // Routed through the range's own Zero rather than a bare "0" literal so the folded text carries
                 // the scale (a 9V99 item's lowest value is "0.00", not "0"), matching the runtime rule and
                 // keeping the literal's precision for any arithmetic it feeds.
@@ -167,9 +167,9 @@ internal sealed class AlgebraicLimitBinder(BinderContext ctx)
         }
     }
 
-    /// <summary>The HIGHEST/LOWEST/SMALLEST fold for a counter register, read off the register's
+    /// <summary>The highest/lowest/smallest fold for a counter register, read off the register's
     /// <see cref="AlgebraicRange"/>: the registers are UNSIGNED integers (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1), so
-    /// LOWEST is its zero (0) and SMALLEST its nearest nonzero value (1, scale 0); HIGHEST is its capacity.</summary>
+    /// lowest is its zero (0) and smallest its nearest nonzero value (1, scale 0); highest is its capacity.</summary>
     private static BoundExpr CounterRegisterFold(IntrinsicSig sig, AlgebraicRange counter) => sig.Id switch
     {
         IntrinsicFunction.SmallestAlgebraic => new BoundNumLiteral(counter.Nearest!),

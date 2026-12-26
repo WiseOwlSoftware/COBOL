@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>A fixed-width window over character storage (<see cref="TextViews.Window"/>): <see cref="Base"/> is the
-/// UNDERLYING carrier (never itself a window), <see cref="Trunc"/> the number of leading characters of it the
+/// underlying carrier (never itself a window), <see cref="Trunc"/> the number of leading characters of it the
 /// window can see (<see cref="int.MaxValue"/> for a window straight over the base), <see cref="Width"/> its width.</summary>
 internal sealed record TextWindow(ManagedPointer<string> Base, int Trunc, int Width);
 
@@ -36,18 +36,18 @@ internal sealed record CellCharacters(StorageCell Cell, int View, int Width, boo
 }
 
 /// <summary>
-/// The ONE builder of the character views a BY REFERENCE formal reads its argument through (ISO §2023:14.2.3 GR8: the
-/// formal "operates as if" it occupies the argument's storage area; docs/INTERPROGRAM_DESIGN.md).
+/// The one builder of the character views a BY REFERENCE formal reads its argument through (ISO §2023:14.2.3 GR8: the
+/// formal "operates as if" it occupies the argument's storage area).
 /// A view over a view never collapses on its own: a formal passed on BY REFERENCE through N activations would be a
 /// chain of N closures, each access costing N delegate calls and a deep recursion exhausting the .NET stack outside
-/// the activation-stack check (§2023:14.9.4.4 GR3 c) and h)). Every view here is built over the UNDERLYING storage and
+/// the activation-stack check (§2023:14.9.4.4 GR3 c) and h)). Every view here is built over the underlying storage and
 /// composes the windows of the views it would have wrapped, so the depth is one however many activations pass the
 /// formal on.
 /// <para>The composition: a window of width w over a window (Trunc a, Width w1) reads
 /// <c>Store(Store(B, w1), w)</c> = <c>Store(Trunc(B, min(a, w1)), w)</c>, and a store splices
 /// <c>min(w, a, w1, length of B)</c> characters into B; a window of a window is one window over B with
 /// <c>Trunc = min(a, w1)</c>.</para>
-/// <para>⛔ A SLICE OF A FORMAL COSTS THE SLICE. A view whose characters are a cell's (<see cref="ManagedPointer{T}.Characters"/>: the ordinary BY REFERENCE argument, whose
+/// <para>A slice of a formal costs the slice. A view whose characters are a cell's (<see cref="ManagedPointer{T}.Characters"/>: the ordinary BY REFERENCE argument, whose
 /// storage is a cell) is read, stored, strung into and unstrung there. Any other carrier composes its value and stores it back.</para>
 /// </summary>
 [GeneratedCodeCallable]

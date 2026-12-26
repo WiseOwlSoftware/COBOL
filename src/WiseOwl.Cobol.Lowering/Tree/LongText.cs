@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ HOW THE TREE STATES LONG TEXT (kb/Work PB8240). A string constant is an entry of the assembly's user-string heap (ECMA-335 II.24.2.4), which an <c>ldstr</c> addresses with 24 bits, so all the
+/// How the tree states long text. A string constant is an entry of the assembly's user-string heap (ECMA-335 II.24.2.4), which an <c>ldstr</c> addresses with 24 bits, so all the
 /// text constants of one module share 16 MB, 8,388,608 characters. The text a figurative constant or an <c>ALL literal</c> stands for is repeated "until the size of the resultant string is greater than
 /// or equal to the number of character positions in the associated data item" (ISO §2023:8.3.3.6.4 GR2), so one item of 10,000,000 positions passes that limit. Repeated text longer than
 /// <see cref="Threshold"/> is therefore a fill of its unit: <c>new string(c, n)</c> or <c>CobolString.Repeat(unit, n)</c>, never the expanded characters.

@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Expressions;
 
-/// <summary>⛔ THE SENDING OPERAND OF A <c>SET … TO</c> (ISO §2023:14.9.39.2), AS WHAT IT IS — an identifier — and not as
+/// <summary>The sending operand of A <c>SET … TO</c> (ISO §2023:14.9.39.2), as what it is (an identifier) and not as
 /// "a bare data reference or nothing".
 /// <para>Every sending brace of §2023:14.9.39.2's To-formats names an <i>identifier</i> (identifier-2, -4, -6, -8, -13),
 /// and §2023:8.4.3.1.3 SR1 makes that "any of the formats for an identifier". Three of those formats are not a data-name
@@ -22,23 +22,23 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// grammar parses as a subscripted data reference). §2023:8.4.3.2.1
 /// ("a function-identifier references the unique data item that results from the evaluation of a function") and
 /// §2023:8.4.3.4.4 GR1 ("an inline method invocation references a temporary data item with the same class, category, and
-/// content as the temp-identifier") make each of them a reference to a DATA ITEM, so the sender's class and category
+/// content as the temp-identifier") make each of them a reference to a data item, so the sender's class and category
 /// are properties of that item and every format's sending rule asks them of it.</para>
-/// <para>ONE KIND OF SENDER ARRIVES, three shapes: <see cref="Ref"/> (a data reference, still to be resolved by the
-/// format that takes it), <see cref="Identifier"/> (a function-identifier or inline invocation, BOUND ONCE here — its
+/// <para>one kind of sender arrives, three shapes: <see cref="Ref"/> (a data reference, still to be resolved by the
+/// format that takes it), <see cref="Identifier"/> (a function-identifier or inline invocation, bound once here, its
 /// activation registers a statement pre-op, so binding it a second time would run a user function twice), or neither
 /// (a literal or an arithmetic expression, which each format's own syntax rule refuses).</para></summary>
 internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, BoundExpr? Bound, ParserRuleContext? Syntax,
     ParserRuleContext? Predefined = null)
 {
-    /// <summary>The sender is an identifier of some format — a data reference, a function-identifier, an inline
-    /// method invocation, an object-view or SELF / SUPER — rather than a literal or an arithmetic expression.</summary>
+    /// <summary>The sender is an identifier of some format (a data reference, a function-identifier, an inline
+    /// method invocation, an object-view or SELF / SUPER) rather than a literal or an arithmetic expression.</summary>
     public bool IsIdentifierOperand => Ref is not null || Bound is not null || Predefined is not null;
 
     /// <summary>Where the sender is written: a rule about it stands there (<see cref="WrittenPositions"/>).</summary>
     public ParserRuleContext? Written { get; init; } = Syntax ?? Ref;
 
-    /// <summary>The sender is SELF (§2023:8.4.3.8). §2023:14.9.39.3 names it in its own rules (SR10 d), SR12 c), SR14 b) — the
+    /// <summary>The sender is SELF (§2023:8.4.3.8). §2023:14.9.39.3 names it in its own rules (SR10 d), SR12 c), SR14 b): the
     /// SELF sender against each receiving description), so it is carried by name and never bound to a temporary.</summary>
     public bool IsSelf => Predefined is Core.SelfAndSuperContext p && p.SELF() is not null;
 
@@ -46,18 +46,18 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
     public bool IsSuper => Predefined is not null && !IsSelf;
 
     /// <summary>The bound operand of a function-identifier / invocation sender (null for a <see cref="Ref"/> or a
-    /// non-identifier sender). <see cref="IntrinsicBinder.OperandOf"/> is the ONE expression→operand mapping: a user
+    /// non-identifier sender). <see cref="IntrinsicBinder.OperandOf"/> is the one expression→operand mapping: a user
     /// function's or invocation's result temporary is a <see cref="BoundFieldOperand"/> over its own data item.</summary>
     public BoundOperand? Operand => Bound is { } b ? IntrinsicBinder.OperandOf(b, functionValue: false) : null;
 
-    /// <summary>The temporary data item a user function or inline invocation RETURNS — the item whose class and
+    /// <summary>The temporary data item a user function or inline invocation returns: the item whose class and
     /// category §2023:8.4.3.2.1 / §2023:8.4.3.4.4 GR1 give the identifier. Null for an intrinsic function (a computed value
     /// with no item of its own) and for every non-identifier sender.</summary>
     public Place? TemporaryItem => Bound is { } b ? IntrinsicBinder.TemporaryItemOf(b) : null;
 
     /// <summary>The §2023:8.5.2.1 CLASS of a function-identifier / invocation sender (null when not statically decidable,
     /// and for a <see cref="Ref"/>, whose class the resolved item answers). An INDEX function (§2023:15.2 GR6) is class
-    /// index here — the storage model folds it into category numeric, which is why the class, never the category,
+    /// index here: the storage model folds it into category numeric, which is why the class, never the category,
     /// answers (<see cref="OperandClass.ClassOf"/>).</summary>
     public Table2Class? IdentifierClass => Operand is { } o ? OperandClass.ClassOf(o) : null;
 
@@ -69,14 +69,14 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
     public static SetSender OfReference(Core.DataReferenceContext dref) => new(WrittenSource.Of(dref), dref, null, null);
 }
 
-/// <summary>⛔ THE ONE CLASSIFIER OF A SET SENDER ("fix both through one sender
+/// <summary>The one classifier of a SET sender ("fix both through one sender
 /// classifier"). It reads the PARSE shape of the sending <c>arithmeticExpression</c> once, and binds a sole
 /// function-identifier / inline invocation / keyword-omitted function once, so the format that takes the sender
 /// asks its own syntax rule of a <see cref="SetSender"/> and never re-reads the tree.
-/// <para>The reading is the relation operand's (<c>RelationConditionBinder.ComparisonOperandOf</c>): a SOLE identifier is
+/// <para>The reading is the relation operand's (<c>RelationConditionBinder.ComparisonOperandOf</c>): a sole identifier is
 /// short-circuited BEFORE the expression spine, because the spine's §2023:8.8.1.1 numeric-class screen would otherwise
-/// refuse every non-numeric identifier at a position that is not arithmetic at all. A PARENTHESIZED function is
-/// deliberately not a sole identifier — "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1) — and keeps
+/// refuse every non-numeric identifier at a position that is not arithmetic at all. A parenthesized function is
+/// deliberately not a sole identifier, "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1), and keeps
 /// the arithmetic screen.</para></summary>
 internal sealed class SetSenders(BinderContext ctx, StatementBindContext host)
 {
@@ -115,8 +115,8 @@ internal sealed class SetSenders(BinderContext ctx, StatementBindContext host)
             // `object-class-name-1 OF SUPER` parses as a data reference and is the predefined object reference (§2023:8.4.3.8.2).
             if (ctx.Refs.ObjectProperties.QualifiedSuperClass(dref) is not null)
                 return new SetSender(text, null, null, dref, dref);
-            // §2023:8.4.3.2.3 SR2 — a REPOSITORY function name written without the word FUNCTION parses as a subscripted
-            // data reference; the binder's ONE detector tells the two apart (a declared data item wins).
+            // §2023:8.4.3.2.3 SR2: a REPOSITORY function name written without the word FUNCTION parses as a subscripted
+            // data reference; the binder's one detector tells the two apart (a declared data item wins).
             return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof
                 ? Identified(dref, kof)
                 : SetSender.OfReference(dref);
@@ -127,7 +127,7 @@ internal sealed class SetSenders(BinderContext ctx, StatementBindContext host)
             new(text, null, bound, syntax);
     }
 
-    /// <summary>True when the identifier's own binder already reported — the statement stops there, with no second
+    /// <summary>True when the identifier's own binder already reported: the statement stops there, with no second
     /// diagnostic about a sender nobody could read (the R30 posture).</summary>
     public static bool IsRefused(SetSender sender) => sender.Bound is BoundExprError;
 }

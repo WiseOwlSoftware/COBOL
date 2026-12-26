@@ -7,9 +7,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace WiseOwl.Cobol.Analyzers;
 
-/// <summary>⛔ NO SUPPRESSION NAMES A RULE OF THE ONE-DECIDER ANALYZER (WOCA0003; kb/Work PB4950 round 11). The rules carry
+/// <summary>No suppression names a rule of the ONE-DECIDER analyzer (WOCA0003). The rules carry
 /// <c>NotConfigurable</c>, which stops NoWarn, a configured severity and <c>#pragma</c>. A <c>[SuppressMessage]</c> or
-/// <c>[UnconditionalSuppressMessage]</c> is applied by the analyzer driver after that, and NO analyzer diagnostic escapes it: a
+/// <c>[UnconditionalSuppressMessage]</c> is applied by the analyzer driver after that, and no analyzer diagnostic escapes it: a
 /// refusal reported as a diagnostic was silenced by an attribute naming the refusal's own id, on the member or as a target-less
 /// assembly-level suppression (two planted tests proved both). So the refusal is not a diagnostic of the analyzer. This generator
 /// writes a <c>#error</c> into the compilation for each such attribute, and a <c>#error</c> is a compiler ERROR (CS1029), which no

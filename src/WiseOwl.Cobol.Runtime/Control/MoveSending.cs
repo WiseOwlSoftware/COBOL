@@ -3,40 +3,40 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE SENDING OPERAND OF §2023:14.2.3 GR9's MOVE, AS THE ACTIVATING ELEMENT STATES IT FOR A FORMAL IT DOES NOT KNOW.
-/// ISO §2023:14.9.25.4 splits a MOVE into what the SENDER decides — GR4's group move (no conversion, no editing), GR6
+/// The sending operand of §2023:14.2.3 GR9's MOVE, as the activating element states it for a formal it does not know.
+/// ISO §2023:14.9.25.4 splits a MOVE into what the sender decides, GR4's group move (no conversion, no editing), GR6
 /// a)'s "the operational sign is not moved" and its 'P' positions "considered to have the value zero", GR5's de-editing of
-/// a numeric-edited sender, a figurative constant's repetition (§2023:8.3.3.6.4 GR2) — and what the RECEIVER decides; the two
+/// a numeric-edited sender, a figurative constant's repetition (§2023:8.3.3.6.4 GR2), and what the receiver decides; the two
 /// sides of a run-time-located CALL are compiled apart, so the activating element renders its half here from the
 /// argument's description, and <see cref="MoveLanding"/> applies the receiver's.
 /// </summary>
 /// <param name="Characters">The sender's characters as a MOVE into an alphanumeric receiver sends them: a numeric sender's
 /// digits without its operational sign, a group's storage image, one occurrence of a figurative constant.</param>
-/// <param name="Group">The sender is a group item — §2023:14.9.25.4 GR4's move: no conversion and no editing.</param>
+/// <param name="Group">The sender is a group item, §2023:14.9.25.4 GR4's move: no conversion and no editing.</param>
 /// <param name="Fill">The sender is a figurative constant or ALL literal, repeated to the receiver's size (§2023:8.3.3.6.4 GR2).</param>
-/// <param name="Numeric">The sender has an algebraic value — a numeric or numeric-edited (de-edited, GR5) item, a numeric
-/// literal, an arithmetic expression or ZERO — which a numeric-edited receiver edits (<see cref="Unscaled"/> at
+/// <param name="Numeric">The sender has an algebraic value, a numeric or numeric-edited (de-edited, GR5) item, a numeric
+/// literal, an arithmetic expression or ZERO, which a numeric-edited receiver edits (<see cref="Unscaled"/> at
 /// <see cref="Scale"/>, or <see cref="Real"/>).</param>
 /// <param name="Unscaled">The fixed-point value, unscaled.</param>
 /// <param name="Scale">The fixed-point value's fraction scale.</param>
 /// <param name="Real">The value of a floating-point sender, null for a fixed-point one.</param>
-/// <param name="Approximate">⛔ <see cref="Real"/> is an ENGINE'S APPROXIMATION (a function's returned value, a non-integer power;
-/// <c>NumX.Approximate</c>), not a floating-point DATA ITEM's content: its value is its shortest round-trip
+/// <param name="Approximate"><see cref="Real"/> is an engine's approximation (a function's returned value, a non-integer power;
+/// <c>NumX.Approximate</c>), not a floating-point data item's content: its value is its shortest round-trip
 /// decimal (<see cref="CobolDec.FromApproximation"/>) - 0.3, not the binary expansion 0.29999999999999998 - exactly as a local
 /// MOVE of the same function value edits it.</param>
-/// <param name="StorageImage">⛔ THE SECOND ALPHABET: the sender's REPRESENTATION - the UTF-16BE pairs of a USAGE
+/// <param name="StorageImage">the second alphabet: the sender's representation - the UTF-16BE pairs of a USAGE
 /// NATIONAL item or value, the packed bits of a USAGE BIT one - when that is not its <paramref name="Characters"/> (one
-/// character a position) - or, for a NUMERIC function's value, which states none (§2023:15.2 4)-5), its DIGITS
-/// (<see cref="NumericText.GroupDigits"/>). An elementary formal reads the characters; a PLAIN-GROUP formal's record is filled by §2023:14.9.25.4
+/// character a position) - or, for a NUMERIC function's value, which states none (§2023:15.2 4)-5), its digits
+/// (<see cref="NumericText.GroupDigits"/>). An elementary formal reads the characters; a plain-group formal's record is filled by §2023:14.9.25.4
 /// GR4's move, "no conversion of data from one form of internal representation to another", so it reads this image
 /// (<see cref="CobolArgAdapt.Text"/>). The activating element cannot choose between them - it does not see the formal - and
-/// the activated unit can. Null when the characters ARE the representation.</param>
-/// <param name="Computed">⛔ THE SENDER IS A COMPUTED NUMERIC VALUE, WHICH HAS NO REPRESENTATION OF ITS OWN: a numeric
+/// the activated unit can. Null when the characters are the representation.</param>
+/// <param name="Computed">the sender is a computed NUMERIC value, which has no representation of its own: a numeric
 /// or integer function's returned value, whose "characteristics and representation" §2023:15.4.1 leaves to the implementor and whose
 /// operational sign §2023:15.2 4)-5) gives no usage. Its cell is a number at a scale, not the storage image of a data item, so
 /// there is nothing for §2023:14.2.3 GR9's first regime to move "without conversion", and a formal that read the cell's image would
 /// read a 38-digit container's leading zeros. The activation boundary lands it through the formal's own description
-/// (<see cref="BoundaryItem.Land"/>) in BOTH of GR9's regimes, as it lands every BY VALUE argument.</param>
+/// (<see cref="BoundaryItem.Land"/>) in both of GR9's regimes, as it lands every BY VALUE argument.</param>
 /// <param name="NationalGroup">The sender is a national group item: an elementary national sender (§2023:14.9.25.4 GR4) that no
 /// receiver edits, "no editing or de-editing takes place" (GR6).</param>
 /// <param name="DeEdit">A numeric-edited sender's exact value, established from its <paramref name="Characters"/> by the record that
@@ -52,7 +52,7 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
     [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false,
     [property: GeneratedCodeCallable] Func<string, CobolDec>? DeEdit = null)
 {
-    /// <summary>The value aligned at <paramref name="scale"/> — §2023:14.6.8.2's alignment, which truncates (a MOVE has no
+    /// <summary>The value aligned at <paramref name="scale"/>: §2023:14.6.8.2's alignment, which truncates (a MOVE has no
     /// ROUNDED phrase).</summary>
     [GeneratedCodeCallable]
     public Int128 AtScale(int scale) => DeEdit is { } deEdit ? deEdit(Characters).ToUnscaled(scale, CobolRounding.Truncation)
@@ -61,7 +61,7 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
                        : CobolFloat.ToScaledUnchecked(r, scale, CobolRounding.Truncation))
         : CobolNum.Rescale(Unscaled, Scale, scale, CobolRounding.Truncation);
 
-    /// <summary>⛔ The sender's EXACT value, for a floating-point edited receiver: a floating-point sender's
+    /// <summary>The sender's exact value, for a floating-point edited receiver: a floating-point sender's
     /// binary value as the round-to-odd significand <see cref="CobolDec.FromBinary64ToOdd"/> reads it by (the manner of
     /// <c>FloatEdit.FormatFloatStore(double, ...)</c>), and a FIXED-POINT sender's own decimal digits at its own scale
     /// (§2023:14.6.8.4 GR1: "the algebraic value of the sending operand"). It is never routed through binary64: the fixed

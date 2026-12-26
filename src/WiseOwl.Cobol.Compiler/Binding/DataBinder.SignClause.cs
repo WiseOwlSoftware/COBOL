@@ -12,16 +12,16 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The SIGN clause's two placement rules — <b>ISO §2023:13.18.52.3 SR1</b> ("The SIGN clause may be specified only
+/// The SIGN clause's two placement rules, <b>ISO §2023:13.18.52.3 SR1</b> ("The SIGN clause may be specified only
 /// for: — a numeric data or screen description entry whose picture character-string contains the symbol 'S' —
 /// a numeric report group description entry whose picture character-string contains the symbol 'S' — an
 /// alphanumeric group item, national group item, or strongly-typed group item.") and <b>SR2</b> ("The usage of
-/// an elementary item for which the SIGN clause is specified shall be display or national.") — screened in ONE
+/// an elementary item for which the SIGN clause is specified shall be display or national."), screened in one
 /// predicate that both entry kinds read.
 ///
 /// <para><b>What this replaced.</b> The clause was captured with no screen at all. The only SR1 shape anyone had
-/// implemented was a special case beside it — a floating-point numeric-edited picture, reported under the
-/// PICTURE clause's own code — so <c>PIC 9(3)</c>, <c>PIC X(3)</c>, <c>PIC N(3)</c>, <c>PIC ZZ9</c>, a
+/// implemented was a special case beside it (a floating-point numeric-edited picture, reported under the
+/// PICTURE clause's own code) so <c>PIC 9(3)</c>, <c>PIC X(3)</c>, <c>PIC N(3)</c>, <c>PIC ZZ9</c>, a
 /// <c>GROUP-USAGE BIT</c> group, and <c>PIC S9(4) COMP</c> / <c>COMP-3</c> / <c>COMP-5</c> / <c>USAGE INDEX</c>
 /// each compiled clean at every edition, and the report arm had no screen either. That special case is now the
 /// general rule's numeric-edited arm and was deleted.</para>
@@ -29,18 +29,18 @@ using Core = CobolParserCore;
 /// <para><b>Why a POST-FOREST pass for the data description arm.</b> Both halves ask facts entry bind does not
 /// yet have: SR1's third bullet asks whether the entry is a GROUP and of which kind (a group is known once its
 /// subordinates are, and a group becomes a bit group by §2023:13.16.4 GR1 inheritance), and SR2 asks the elementary
-/// item's USAGE, which a group-level USAGE clause supplies by §2023:13.18.60.4 GR1 — both settled by
+/// item's USAGE, which a group-level USAGE clause supplies by §2023:13.18.60.4 GR1, both settled by
 /// <c>UsageInheritancePass</c>. So the pass sits right after it, beside the §2023:13.18.1.3 SR1 ALIGNED screen for the
 /// same reason.</para>
 ///
-/// <para><b>The subject is the entry that WRITES the clause.</b> <see cref="DataItem.OwnSign"/> also records the clause a description copy
+/// <para><b>The subject is the entry that writes the clause.</b> <see cref="DataItem.OwnSign"/> also records the clause a description copy
 /// has: a TYPE subject its template's (§2023:13.18.57.4 GR1), and a SAME AS subject the one data-name-1 writes (§2023:13.18.49.4 GR1) or a group above
 /// data-name-1 writes (GR5). The entry that writes the clause is screened where it stands. A clause that is a group's applies to the items it can
 /// apply to (§2023:13.18.52.4 GR1), so that the copy of a legal item is legal (determination D-SAME-AS-GROUP-SIGN).</para>
 /// </summary>
 public sealed partial class DataBinder
 {
-    /// <summary>⛔ THE COBOL-85 REPORT GROUP DESCRIPTION ENTRY'S SIGN CLAUSE IS NARROWER — the report twin
+    /// <summary>The COBOL-85 report GROUP description entry's SIGN clause is narrower: the report twin
     /// of <see cref="CheckSignClausesPass.GateGroupSignSubordinates"/>. The 2023 text lets a report group description entry carry the clause
     /// with SEPARATE CHARACTER optional (§2023:13.18.52.3 SR1 admits "a numeric report group description entry whose picture
     /// character-string contains the symbol 'S'" and §2023:13.18.52.4 GR5 gives the clause without SEPARATE an
@@ -50,7 +50,7 @@ public sealed partial class DataBinder
     /// and the SIGN clause may be specified at the group level." (item 115's bullet:
     /// "SIGN clause does not require SEPARATE phrase in report section"). So at --std 85 an entry that writes a SIGN
     /// clause without SEPARATE, and a report group entry that is a GROUP and writes one, are each refused through its
-    /// construct row. Asked ONCE per WRITTEN entry over the flat entry array (the <see cref="ReportEntryScreens.ScreenReportEntryClausePresence"/>
+    /// construct row. Asked once per written entry over the flat entry array (the <see cref="ReportEntryScreens.ScreenReportEntryClausePresence"/>
     /// shape), never per §2023:13.18.38 replay; the 2023 subject rules (SR1/SR2 for an elementary entry) are
     /// <see cref="ClauseSubjectRules.SignClauseElementaryDefect"/>'s, asked by the walk where the printable item's picture is known.</summary>
     internal void ScreenReportSignClauses(Core.ReportGroupEntryContext[] entries, ReportModel model)

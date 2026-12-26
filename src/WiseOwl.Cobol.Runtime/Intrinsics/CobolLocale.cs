@@ -7,44 +7,44 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The LOCALE intrinsic functions of ISO/IEC 1989:2023 Annex A.4.9 items 2–5 (DESIGN-locale-facility §4.7/§4.8):
+/// The LOCALE intrinsic functions of ISO/IEC 1989:2023 Annex A.4.9 items 2-5:
 /// <see cref="Compare"/> (§2023:15.51 LOCALE-COMPARE), <see cref="Date"/> (§2023:15.52 LOCALE-DATE),
 /// <see cref="Time"/> (§2023:15.53 LOCALE-TIME), <see cref="TimeFromSeconds"/> (§2023:15.54 LOCALE-TIME-FROM-SECONDS). Each
-/// takes the bound <c>localeTag</c> of an optional locale-name-1 (null = the locale CURRENT for the category —
+/// takes the bound <c>localeTag</c> of an optional locale-name-1 (null = the locale CURRENT for the category,
 /// §2023:14.6.6 GR7 LC_COLLATE for the comparison, r8 LC_TIME for the three time functions) and resolves it at USE:
 /// an unavailable named locale is EC-LOCALE-MISSING (§2023:15.51.4 RV3 / §2023:15.52.4 RV1 / §2023:15.53.4 RV1 / §2023:15.54.4 RV1;
 /// checking-gated per §2023:14.6.13.1.1, the root locale's answer standing when checking is off); an available locale
-/// whose LC_TIME content this environment lacks (no .NET culture data — <see cref="LocaleFacts.HasCultureData"/>)
+/// whose LC_TIME content this environment lacks (no .NET culture data, <see cref="LocaleFacts.HasCultureData"/>)
 /// is EC-LOCALE-INVALID (§2023:8.2.1 "invalid or incomplete", the invariant format standing). The three time functions
-/// render ONLY through the locale's <see cref="TimeFacts"/> (the LC_TIME snapshot): no culture string
-/// reaches a result except through DETERMINATION L12's normalization.
-/// <para>LOCALE-COMPARE IS the locale-based relation comparison (<see cref="LocaleCollation"/> — §2023:15.51.4 RV2's
+/// render only through the locale's <see cref="TimeFacts"/> (the LC_TIME snapshot): no culture string
+/// reaches a result except through determination L12's normalization.
+/// <para>LOCALE-COMPARE IS the locale-based relation comparison (<see cref="LocaleCollation"/>, §2023:15.51.4 RV2's
 /// trailing-space truncation is §2023:8.8.4.2.11 sentence 1 verbatim; r4 the cultural ordering) plus the sign→character
-/// map of r5; it is deliberately NOT a second comparison implementation.</para>
+/// map of r5; it is deliberately not a second comparison implementation.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolLocale
 {
-    /// <summary>⛔ THE SUBSTITUTED RESULT OF A REJECTED <c>LOCALE-DATE</c> / <c>LOCALE-TIME</c> /
-    /// <c>LOCALE-TIME-FROM-SECONDS</c> IS <b>ONE SPACE</b>, NOT A ZERO-LENGTH VALUE — the number
+    /// <summary>The substituted result of a rejected <c>LOCALE-DATE</c> / <c>LOCALE-TIME</c> /
+    /// <c>LOCALE-TIME-FROM-SECONDS</c> IS <b>one space</b>, NOT A ZERO-LENGTH VALUE: the number
     /// of character positions the three §2023:15.3 AR14 guards below hand back when EC-ARGUMENT-FUNCTION checking
-    /// is off. The class and the length are decided HERE, once, and the guards cite this member.
-    /// <para>⚖ The derivation, from docs/CONFORMANCE.md row <c>DOC-A.1-90</c>, which settles the class by asking
+    /// is off. The class and the length are decided here, once, and the guards cite this member.
+    /// <para>⚖ The derivation, from docs/conformance row <c>DOC-A.1-90</c>, which settles the class by asking
     /// what determines the returned item's LENGTH. For these three functions §2023:15.52.4 / §2023:15.53.4 / §2023:15.54.4 rule
-    /// 3 answer it identically — "The length of the returned value depends on the format indicated in the
-    /// locale" — so the length derives from the LOCALE, which rejecting argument-1 leaves entirely intact. The
-    /// row's zero-length class is every function whose returned length derives from the REJECTED argument, and
+    /// 3 answer it identically ("The length of the returned value depends on the format indicated in the
+    /// locale") so the length derives from the LOCALE, which rejecting argument-1 leaves entirely intact. The
+    /// row's zero-length class is every function whose returned length derives from the rejected argument, and
     /// by its own words it therefore does not reach here; the row's general clause does, and for an alphanumeric
     /// result (§2023:15.52.1 / §2023:15.53.1 / §2023:15.54.1: "The function type is alphanumeric") that is SPACES.</para>
-    /// <para>⚖ Why ONE space rather than the width the locale would have produced: DETERMINATION L10 renders
+    /// <para>⚖ Why one space rather than the width the locale would have produced: determination L10 renders
     /// d_fmt / t_fmt as the culture's own patterns (<c>LocaleFacts.DateFormat</c>, <c>LocaleFacts.TimeFormat</c>),
-    /// whose rendered width varies with the VALUE as well as with the format — under <c>fr-FR</c>'s
+    /// whose rendered width varies with the VALUE as well as with the format (under <c>fr-FR</c>'s
     /// <c>dd/MM/yyyy</c> it is 10, under <c>en-US</c>'s <c>M/d/yyyy</c> it is 8 for 1 February and 10 for
-    /// 31 December — so once the value is rejected the format alone fixes no width to fill. The standard answers
-    /// exactly that shape itself, at §2023:15.30.3 RV1 for EXCEPTION-LOCATION — an alphanumeric function whose
+    /// 31 December) so once the value is rejected the format alone fixes no width to fill. The standard answers
+    /// exactly that shape itself, at §2023:15.30.3 RV1 for EXCEPTION-LOCATION, an alphanumeric function whose
     /// length is "based on its contents" (rule 2) returns "one alphanumeric space character" when the contents
-    /// are absent — and the row adopts that answer here.</para>
-    /// <para>⛔ Do NOT "simplify" this back to <c>return "";</c>. Zero length and one space are INDISTINGUISHABLE
+    /// are absent, and the row adopts that answer here.</para>
+    /// <para>Do NOT "simplify" this back to <c>return "";</c>. Zero length and one space are indistinguishable
     /// through a MOVE (§2023:14.6.8.5 space-fills the receiver from a zero-length sender), so a MOVE golden cannot tell them apart;
     /// they differ under DISPLAY (§2023:14.9.11.4 GR1 transfers
     /// nothing for a zero-length operand) and under FUNCTION LENGTH (§2023:15.50.4 RV3), and
@@ -52,13 +52,13 @@ public static class CobolLocale
     private const int LocaleSubstitutePositions = 1;
 
     /// <summary>LOCALE-COMPARE (§2023:15.51): '&lt;' / '=' / '&gt;' (r5; length 1, r6) for argument-1 against argument-2
-    /// under the named (else current LC_COLLATE) locale's cultural ordering (r3/r4). Both arguments are UTF-16 text
-    /// — r1's national conversion is the repertoire identity here.</summary>
+    /// under the named (else current LC_COLLATE) locale's cultural ordering (r3/r4). Both arguments are UTF-16 text:
+    /// r1's national conversion is the repertoire identity here.</summary>
     [GeneratedCodeCallable]
     public static string Compare(string? a, string? b, string? localeTag)
     {
         var sequence = localeTag is null ? LocaleCollation.Current : Sequence(localeTag, "LOCALE-COMPARE");
-        int c = sequence.Compare(a, b);   // §2023:8.8.4.2.11 trimming + EC-LOCALE-INCOMPATIBLE live in the ONE carrier
+        int c = sequence.Compare(a, b);   // §2023:8.8.4.2.11 trimming + EC-LOCALE-INCOMPATIBLE live in the one carrier
         return c < 0 ? "<" : c > 0 ? ">" : "=";
     }
 
@@ -73,10 +73,10 @@ public static class CobolLocale
     private static LocaleValue Held(ManagedPointer? held) => held is SavedLocalePointer saved ? saved.Value
         : throw new InvalidOperationException("a locale-dependent function's held locale is not a saved locale: the statement saves it before the function's arguments are evaluated");
 
-    /// <summary>LOCALE-DATE (§2023:15.52): argument-1 — a date in CURRENT-DATE positions 1–8 form (YYYYMMDD, r1/r2; valid
-    /// per §2023:15.21's definition: a Gregorian date of year 1601 through 9999) — formatted per the locale's
+    /// <summary>LOCALE-DATE (§2023:15.52): argument-1, a date in CURRENT-DATE positions 1-8 form (YYYYMMDD, r1/r2; valid
+    /// per §2023:15.21's definition: a Gregorian date of year 1601 through 9999), formatted per the locale's
     /// <c>d_fmt</c> (r2; L10: the culture's short date pattern). An invalid argument is EC-ARGUMENT-FUNCTION, and
-    /// checking off the substituted result is ONE SPACE — see <see cref="LocaleSubstitutePositions"/>. The length
+    /// checking off the substituted result is one space, see <see cref="LocaleSubstitutePositions"/>. The length
     /// depends on the locale (r3).</summary>
     [GeneratedCodeCallable]
     public static string Date(string? argument, string? localeTag)
@@ -98,11 +98,11 @@ public static class CobolLocale
         return TimeFacts.Of(facts).FormatDate(date);
     }
 
-    /// <summary>LOCALE-TIME (§2023:15.53): argument-1 — a time in CURRENT-DATE positions 9–14 form (HHMMSS, r1/r2) with
-    /// THIS clause's own ranges (r3: hours 00–24, seconds 00–99 — wider than CURRENT-DATE's, so not its validator)
-    /// — formatted per the locale's <c>t_fmt</c> (r2; L10: the culture's long time pattern, hours + minutes +
-    /// seconds). An invalid argument is EC-ARGUMENT-FUNCTION, and checking off the substituted result is ONE SPACE
-    /// — see <see cref="LocaleSubstitutePositions"/>.</summary>
+    /// <summary>LOCALE-TIME (§2023:15.53): argument-1, a time in CURRENT-DATE positions 9-14 form (HHMMSS, r1/r2) with
+    /// this clause's own ranges (r3: hours 00-24, seconds 00-99, wider than CURRENT-DATE's, so not its validator),
+    /// formatted per the locale's <c>t_fmt</c> (r2; L10: the culture's long time pattern, hours + minutes +
+    /// seconds). An invalid argument is EC-ARGUMENT-FUNCTION, and checking off the substituted result is one space,
+    /// see <see cref="LocaleSubstitutePositions"/>.</summary>
     [GeneratedCodeCallable]
     public static string Time(string? argument, string? localeTag)
     {
@@ -127,10 +127,10 @@ public static class CobolLocale
         return TimeFacts.Of(facts).FormatTime(hh, mm, ss, fraction: null);
     }
 
-    /// <summary>LOCALE-TIME-FROM-SECONDS (§2023:15.54): argument-1 — seconds past midnight in standard numeric time form
-    /// (r1; §2023:7.3.17's range, the same exact Int128 screen FORMATTED-TIME uses), as an unscaled value and scale —
+    /// <summary>LOCALE-TIME-FROM-SECONDS (§2023:15.54): argument-1, seconds past midnight in standard numeric time form
+    /// (r1; §2023:7.3.17's range, the same exact Int128 screen FORMATTED-TIME uses), as an unscaled value and scale,
     /// formatted per the locale's <c>t_fmt</c>. A nonzero scale carries its fraction into the seconds (Annex D.31.4.5's
-    /// nanosecond note — a determination, D being informative), trimmed to the argument's scale.</summary>
+    /// nanosecond note, a determination, D being informative), trimmed to the argument's scale.</summary>
     [GeneratedCodeCallable]
     public static string TimeFromSeconds(Int128 secUnscaled, int secScale, string? localeTag, bool leapSecond = false)
     {
@@ -142,8 +142,8 @@ public static class CobolLocale
         Int128 pow = Pow10.AsWide(secScale);
         long whole = (long)(secUnscaled / pow);
         Int128 frac = secUnscaled % pow;
-        // §2023:15.54.4 RV2 — "a character-string containing hours, minutes, and seconds of the time specified by
-        // argument-1" (§2023:15.3.3.3: the seconds subfield is up to 60 under LEAP-SECOND ON): the ONE reading of a
+        // §2023:15.54.4 RV2: "a character-string containing hours, minutes, and seconds of the time specified by
+        // argument-1" (§2023:15.3.3.3: the seconds subfield is up to 60 under LEAP-SECOND ON): the one reading of a
         // whole-seconds value as a time of day, which under LEAP-SECOND ON makes 86 400 the leap second 23:59:60
         // (not 24:00:00, a time the day does not have, which en-US renders "12:00:00 AM").
         var (hh, mm, ss) = NumericTimeForm.TimeOfDay(whole, leapSecond);
@@ -154,21 +154,21 @@ public static class CobolLocale
 
     // ── UPPER-CASE / LOWER-CASE (§2023:15.97 / §2023:15.57; A.4.9 items 13 / 6; T5) ───────────────────────────────────────
 
-    /// <summary>UPPER-CASE with a LOCALE phrase (§2023:15.97.4 RV2 — "the correspondence of lowercase to uppercase letters is
+    /// <summary>UPPER-CASE with a LOCALE phrase (§2023:15.97.4 RV2, "the correspondence of lowercase to uppercase letters is
     /// determined from locale category LC_CTYPE in the locale associated with locale-name-1"): the named locale's
-    /// culture case mapping. ⚖ DETERMINATION L9: the mapping is SIMPLE (one code unit to one — <see cref="TextInfo"/>),
+    /// culture case mapping. ⚖ determination L9: the mapping is simple (one code unit to one, <see cref="TextInfo"/>),
     /// which §2023:15.97.4 RV5 admits and ISO 9945's LC_CTYPE toupper is; a letter without an uppercase correspondence is
     /// unchanged (r6). EC-LOCALE-MISSING / EC-LOCALE-INVALID as the other LOCALE functions.</summary>
     [GeneratedCodeCallable]
     public static string UpperCase(string? s, string localeTag) => UpperCase(s, Facts(localeTag, LocaleCategory.Ctype, "UPPER-CASE"));
 
-    /// <summary>LOWER-CASE with a LOCALE phrase (§2023:15.57.4 RV2) — the named locale's LC_CTYPE; L9 simple mapping; r6.</summary>
+    /// <summary>LOWER-CASE with a LOCALE phrase (§2023:15.57.4 RV2): the named locale's LC_CTYPE; L9 simple mapping; r6.</summary>
     [GeneratedCodeCallable]
     public static string LowerCase(string? s, string localeTag) => LowerCase(s, Facts(localeTag, LocaleCategory.Ctype, "LOWER-CASE"));
 
-    /// <summary>UPPER-CASE under the module's CHARACTER CLASSIFICATION (§2023:15.97.4 RV3 — a locale in effect for character
-    /// classification; §2023:12.3.6.4 GR7a): <paramref name="facts"/> null is the coded character set's correspondence —
-    /// the implementor's (r4), <see cref="string.ToUpperInvariant"/> — exactly what the function without any locale
+    /// <summary>UPPER-CASE under the module's CHARACTER CLASSIFICATION (§2023:15.97.4 RV3, a locale in effect for character
+    /// classification; §2023:12.3.6.4 GR7a): <paramref name="facts"/> null is the coded character set's correspondence,
+    /// the implementor's (r4), <see cref="string.ToUpperInvariant"/>, exactly what the function without any locale
     /// did before T5. A zero-length argument violates §2023:15.97.3 AR1 (<see cref="TextFunctions.UpperCase(string)"/>).</summary>
     [GeneratedCodeCallable]
     public static string UpperCase(string? s, LocaleFacts? facts)
@@ -187,7 +187,7 @@ public static class CobolLocale
         return string.IsNullOrEmpty(s) ? TextFunctions.CaseArgumentZeroLength("LOWER-CASE", "§1989:A.2.22.3 AR1", "§2023:15.57.3 AR1") : FoldLowerCore(s, facts);
     }
 
-    /// <summary>The LOWER-CASE correspondence (§2023:15.57.4 RV3 / r4) as a FOLD: the ANYCASE matchers of FIND-STRING and
+    /// <summary>The LOWER-CASE correspondence (§2023:15.57.4 RV3 / r4) as a fold: the ANYCASE matchers of FIND-STRING and
     /// SUBSTITUTE fold arguments that may be zero length (FIND-STRING returns zero for one, §2023:15.37.4 RV5), which is no
     /// §2023:15.57.3 violation, so they read this and never the function's own entry <see cref="LowerCase(string?, LocaleFacts?)"/>.</summary>
     internal static string FoldLower(string? s, LocaleFacts? facts)
@@ -201,14 +201,14 @@ public static class CobolLocale
 
     // ── resolution ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The named locale's collating sequence (§2023:15.51.4 RV3): EC-LOCALE-MISSING when unavailable — raised by
+    /// <summary>The named locale's collating sequence (§2023:15.51.4 RV3): EC-LOCALE-MISSING when unavailable, raised by
     /// the sequence itself at use (<see cref="LocaleCollation.Resolve"/>).</summary>
     private static LocaleCollation Sequence(string localeTag, string fn) => new(localeTag);
 
-    /// <summary>The facts of a function's locale — locale-name-1's when given, else the locale CURRENT for the category
-    /// (§2023:14.6.6 GR7/r8) — through the ONE §2023:8.2.1 gate (<see cref="LocaleFacts.Require"/>): EC-LOCALE-MISSING for an
-    /// unavailable named locale (the rule each function states — §2023:15.51.4 RV3, §2023:15.52.4 RV1, §2023:15.53.4 RV1, §2023:15.54.4 RV1;
-    /// §2023:15.97.4 RV2 / §2023:15.57.4 RV2 name the locale without restating the condition), the ROOT's answer standing when
+    /// <summary>The facts of a function's locale, locale-name-1's when given, else the locale CURRENT for the category
+    /// (§2023:14.6.6 GR7/r8), through the one §2023:8.2.1 gate (<see cref="LocaleFacts.Require"/>): EC-LOCALE-MISSING for an
+    /// unavailable named locale (the rule each function states, §2023:15.51.4 RV3, §2023:15.52.4 RV1, §2023:15.53.4 RV1, §2023:15.54.4 RV1;
+    /// §2023:15.97.4 RV2 / §2023:15.57.4 RV2 name the locale without restating the condition), the root's answer standing when
     /// checking is off; EC-LOCALE-INVALID for incomplete content.</summary>
     private static LocaleFacts Facts(string? localeTag, LocaleCategory category, string fn)
     {

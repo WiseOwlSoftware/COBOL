@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
 /// <summary>
-/// THE HANDLES AND SIGNATURES OF ONE WRITE (kb/Work PB6834; DESIGN-backend-abstraction section 3.5). Definitions get the
-/// rows <see cref="SrmRowPlan"/> assigned before anything is written; every reference gets ONE row, cached per seam object
+/// The handles and signatures of one WRITE. Definitions get the
+/// rows <see cref="SrmRowPlan"/> assigned before anything is written; every reference gets one row, cached per seam object
 /// (the seam interns them, so identity is the reference): one AssemblyRef per <see cref="IlAssemblyRef"/>, one TypeRef per
 /// <see cref="IlTypeRef"/> and per built-in type named as a token, one TypeSpec per composed type, one MemberRef per <see cref="IlMethodRef"/> or
 /// <see cref="IlFieldRef"/>, one MethodSpec per <see cref="IlMethodInstance"/>, one StandAloneSig per distinct local

@@ -11,17 +11,17 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
-/// ⛔ PLACEMENT (a): AN EXPANSION IN AN ASSEMBLY OF ITS OWN (ISO §2023:9.3.12; DESIGN-external-repository §10.5, §7.2). An
+/// Placement (a): an expansion in an assembly of its own (ISO §2023:9.3.12). An
 /// expansion whose code names no class or interface of the expanding group is compiled apart: "as its OWN compilation — the skeleton's
 /// recorded source under its recorded state, the referenced assemblies as references — into <c>&lt;externalized name&gt;.dll</c> beside
 /// the group's output". That is exactly what this does: the expansion's text (the skeleton's tokens with the header renamed and each
 /// formal replaced by its actual, <see cref="ExpansionOrigin.Text"/>) goes through <see cref="CompilerDriver.Compile"/> as a source of
 /// its own, preceded by the directive lines that state its <see cref="CompileState"/>, so the one pipeline binds and emits it under the
-/// edition, options, words and directive folds the skeleton was published under — not the expanding group's — and the module it
+/// edition, options, words and directive folds the skeleton was published under (not the expanding group's) and the module it
 /// produces carries the expansion's identity and key like any other (<c>[CobolUnit(Kind = Expansion)]</c>).
 /// <para>The search space is the group's, plus each expansion written before this one (an actual may itself be an expansion), so the
 /// classes the text names are found where the group finds them. The file is deterministic for one text and one search space (§7.6); an
-/// existing file of this name and key never reaches here — the placement pass imported it.</para>
+/// existing file of this name and key never reaches here: the placement pass imported it.</para>
 /// </summary>
 internal static class ExpansionAssemblies
 {
@@ -30,17 +30,17 @@ internal static class ExpansionAssemblies
     /// takes as its own: an expansion whose assembly the host refuses is OutputNotWritable, not a backend error) or none
     /// (<paramref name="Failure"/> is then Success). <paramref name="Diagnostics"/> holds the warnings of every compilation that ran of the
     /// text of a skeleton read from the repository (one of a skeleton written in the group is the group's to report, <see cref="Write"/>),
-    /// then a line that names the expansion that failed and that compilation's errors, each located at the entry (DESIGN-listing.md
-    /// section 6.3).</summary>
+    /// then a line that names the expansion that failed and that compilation's errors, each located at the entry.
+    /// </summary>
     public sealed record Written(IReadOnlyList<string> Files, IReadOnlyList<Diagnostic> Diagnostics, string? GeneratedSourcePath,
         CompilerDriver.Outcome Failure);
 
     /// <summary>Compile every expansion <paramref name="expansions"/> places in an assembly of its own, dependency order, and return the files
     /// written; the first failure stops the run and is returned as the group's result, under the outcome that compilation reached (`Written.Failure`), with the generated C# of the compilation that
-    /// failed. Every diagnostic of such a compilation, error or warning, is reported where the expansion was asked for — the EXPANDS entry's
+    /// failed. Every diagnostic of such a compilation, error or warning, is reported where the expansion was asked for, the EXPANDS entry's
     /// file, line and column (<see cref="AtTheEntry"/>), where the group's own report prints a diagnostic about the text of an expansion of a
-    /// skeleton it read from the repository (<c>DiagnosticRegion.ReportedAt</c>) — and never at the throw-away file its text was compiled from,
-    /// which is gone by the time the user reads it. Who answers for the text's WARNINGS is the region's rule
+    /// skeleton it read from the repository (<c>DiagnosticRegion.ReportedAt</c>), and never at the throw-away file its text was compiled from,
+    /// which is gone by the time the user reads it. Who answers for the text's warnings is the region's rule
     /// (<c>DiagnosticRegion</c>): for a skeleton read from the repository this compilation does, under the state the
     /// skeleton was published with, and once it has reported <paramref name="edition"/> withdraws what the group's bind of the same text raised
     /// (<c>EditionContext.WithdrawWarningsOf</c>); for a skeleton written in the group the group does, where the user wrote it, under the same
@@ -60,7 +60,7 @@ internal static class ExpansionAssemblies
             string source = state.CobolWordsMap + state.DirectiveFolds + RecordedVariables.AtStart(state.CompilationVariables)
                 + string.Join("\n", text.Split('\n').Select(line => line.StartsWith(">>", StringComparison.Ordinal) ? line : FreeForm(line))) + "\n";
             // The text is written to a folder of its own under a name that is the expansion's: the compilation's PDB names its document
-            // relative to the source's folder (BackendOptions.DocumentRoot; DESIGN-listing.md section 6.9), so the expansion assembly is
+            // relative to the source's folder (BackendOptions.DocumentRoot), so the expansion assembly is
             // the same whichever group made it and wherever.
             string folder = Path.Combine(Path.GetTempPath(), $"expansion-{Guid.NewGuid():N}");
             Directory.CreateDirectory(folder);
@@ -129,8 +129,8 @@ internal static class ExpansionAssemblies
     private const int LineLimit = 200;
 
     /// <summary>The text as free-form lines of at most <see cref="LineLimit"/> positions that read as the text does. A line break stands
-    /// where the text had a space BETWEEN words — a space inside an alphanumeric, boolean or national literal is the literal's content, so
-    /// the text is split into words by the literals' delimiters, not by every space — and a literal too long for the rest of a line is
+    /// where the text had a space between words (a space inside an alphanumeric, boolean or national literal is the literal's content, so
+    /// the text is split into words by the literals' delimiters, not by every space) and a literal too long for the rest of a line is
     /// continued by the floating literal continuation indicator (ISO §2023:6.2.3.1: the quotation symbol and hyphen that end the line;
     /// §2023:6.5 GR8: the continuation line begins with the matching quotation symbol and the literal goes on after it).
     /// <para>ISO §2023:6.4.2: "At least one alphanumeric character, national character, or hexadecimal digit of the literal content shall be
@@ -200,7 +200,7 @@ internal static class ExpansionAssemblies
     }
 
     /// <summary>How many characters just before the opening delimiter at <paramref name="at"/> of <paramref name="word"/> are the
-    /// literal's prefix letters — <c>N</c>, <c>B</c>, <c>X</c>, <c>NX</c> or <c>BX</c> (ISO §2023:8.3.3.2, §2023:8.3.3.4, §2023:8.3.3.5) — and not the
+    /// literal's prefix letters, <c>N</c>, <c>B</c>, <c>X</c>, <c>NX</c> or <c>BX</c> (ISO §2023:8.3.3.2, §2023:8.3.3.4, §2023:8.3.3.5), and not the
     /// end of a longer word.</summary>
     private static int PrefixLengthBefore(string word, int at)
     {

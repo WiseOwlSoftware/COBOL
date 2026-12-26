@@ -11,8 +11,8 @@ internal static class EndMarkerNames
     /// PROGRAM for a program, SR2, and a program prototype, SR8; END CLASS, SR4; END METHOD, SR5; END INTERFACE, SR6; END
     /// FUNCTION for a user function, SR7, and a function prototype, SR9)? A question of the parse tree, asked before any element's table exists
     /// (as <see cref="PreBindConstants.Identify"/> is), and answered with the table's one name equality: two written words, both
-    /// declarations, compared here so that no pass outside the namespace compares COBOL names (docs/rearchitecture/DESIGN-listing.md
-    /// section 6.7.1, "Equality of COBOL names is private too").</summary>
+    /// declarations, compared here so that no pass outside the namespace compares COBOL names.
+    /// </summary>
     internal static bool Agrees(ParserRuleContext endName, ParserRuleContext declared) =>
         NameKeys.Key(endName.GetText()) == NameKeys.Key(declared.GetText());
 

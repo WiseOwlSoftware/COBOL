@@ -8,8 +8,8 @@ using static WiseOwl.Cobol.Listing.Html.HtmlMarkup;
 namespace WiseOwl.Cobol.Listing.Html;
 
 /// <summary>
-/// The hyperlinked HTML listing (DESIGN-listing.md section 7.2): ONE self-contained page, its style and its small script inline and
-/// no external resource. It reads ONLY the model, as the text listing does, and prints every word the text listing prints through
+/// The hyperlinked HTML listing: one self-contained page, its style and its small script inline and
+/// no external resource. It reads only the model, as the text listing does, and prints every word the text listing prints through
 /// the text listing's own helpers (the markers, the banners, the margin, the diagnostic and DISPLAY rows, the severity, kind and
 /// origin words, the section titles and notes, each table's headings, the data map's facts, the file map's organization, access
 /// and flags, the object code's token, range and stretch, the statistics' counts and notes), so the two cannot disagree; the Unit
@@ -110,7 +110,7 @@ public static class HtmlListingRenderer
         page.Write("<button type=\"button\" id=\"collapse\">Collapse all</button>\n</nav>\n");
     }
 
-    /// <summary>Each produced section's markup, appended to the page (DESIGN-listing.md section 7): each method returns the page.</summary>
+    /// <summary>Each produced section's markup, appended to the page: each method returns the page.</summary>
     private sealed class Sections(ListingDocument document, TextWriter page) : IListingSectionVisitor<TextWriter>
     {
         private readonly HashSet<int> _lines = [.. document.Lines.Select(l => l.Number)];
@@ -178,7 +178,7 @@ public static class HtmlListingRenderer
             return page;
         }
 
-        /// <summary>The table of flagged constructs by edition (DESIGN-listing.md section 6.11) in the text listing's words
+        /// <summary>The table of flagged constructs by edition in the text listing's words
         /// (<see cref="FlaggedConstructText"/>), each listing line a link to its diagnostic under its line where the page holds that
         /// line; nothing when no diagnostic is an edition flag.</summary>
         private void FlaggedConstructs()
@@ -483,7 +483,7 @@ public static class HtmlListingRenderer
                 page.Write("<div class=\"code\"><p>");
                 LineLink(range.Line);
                 page.Write(' ');
-                // ONE COPY OF THE INSTRUCTIONS (DESIGN-listing.md section 7.2): a stretch whose statement's line the page
+                // One copy of the instructions: a stretch whose statement's line the page
                 // holds shows its instructions under that line, and this entry links to them; one whose line it does not hold shows them here.
                 bool underItsLine = text.TryGetValue(range.Line, out string? source);
                 if (underItsLine) Link(page, "#" + RangeId(index), HtmlObjectCodeBlock.StretchHeading(range, _methods));

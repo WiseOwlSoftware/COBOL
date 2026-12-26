@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ THE REPORT SECTION'S STATIC RULE FACTS AND WORDS (DESIGN-architecture-review.md §8.3 (12), step 2): what a
-/// report group description entry IS as written (its group type, whether it is a group, an absolute LINE or COLUMN clause in a
+/// The report section's static rule facts and words: what a
+/// report group description entry is as written (its group type, whether it is a group, an absolute LINE or COLUMN clause in a
 /// run of entries, a LINE clause above it), the §1985:XIII.3.20.3 SR5 control-data relation and its words, the §2023:13.18.54.3
 /// SR4 f) group-type pairing and a group type in the standard's words. It reports nothing and holds no edition context: the
 /// report section's binder imports it with <c>using static</c>, and the procedure division's <c>ReportWriterBinder</c> and
@@ -22,7 +22,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal static class ReportGroupRules
 {
-    /// <summary>The ONE reading of §1985:XIII.3.20.3 SR5's subject: whether a reference to
+    /// <summary>The one reading of §1985:XIII.3.20.3 SR5's subject: whether a reference to
     /// <paramref name="item"/> from a report group of kind <paramref name="kind"/> of <paramref name="model"/> references control
     /// data the rule forbids, and which CONTROL operand it meets; null when the group's kind is not one the rule names (control
     /// footing, page heading, page footing, report footing) or the item meets none. The edition is the caller's question.</summary>
@@ -49,15 +49,15 @@ internal static class ReportGroupRules
         + " (§1985:XIII.3.20.3 SR5)";
 
     /// <summary>How a SOURCE operand's <paramref name="item"/> relates to a control data item in the ways §1985:XIII.3.20.3 SR5
-    /// forbids, as a phrase for the diagnostic ("is …"); null for none. The control data item ITSELF is forbidden in a page
+    /// forbids, as a phrase for the diagnostic ("is …"); null for none. The control data item itself is forbidden in a page
     /// heading or page footing only (<paramref name="pageGroup"/>), the closing sentence of the rule.</summary>
     private static string? SourceControlRelation(DataItem item, DataItem control, bool pageGroup)
     {
         if (ReferenceEquals(item, control)) return pageGroup ? "is the control data item" : null;
         if (IsAncestorOf(item, control)) return "is a group item containing the control data item";
         if (IsAncestorOf(control, item)) return "is a data item subordinate to the control data item";
-        // c) — a redefinition or renaming of ANY PART of the control data item. Neither ancestry nor descent holds here, so a
-        // shared byte can come only through a REDEFINES or a RENAMES: the question is the STORAGE overlap the layout proves
+        // c): a redefinition or renaming of any part of the control data item. Neither ancestry nor descent holds here, so a
+        // shared byte can come only through a REDEFINES or a RENAMES: the question is the storage overlap the layout proves
         // (StorageExtent), never the shape of the REDEFINES chains. A RENAMES item is the storage its alias covers, and a
         // table element is every one of its occurrences (a table that redefines the control data item redefines part of
         // it if ANY occurrence shares a byte). An extent the compiler cannot prove (a variable-length item) is not asked.
@@ -75,7 +75,7 @@ internal static class ReportGroupRules
         return false;
     }
 
-    /// <summary>True when any entry in <c>[start, end)</c> carries a LINE clause with an ABSOLUTE operand
+    /// <summary>True when any entry in <c>[start, end)</c> carries a LINE clause with an absolute operand
     /// (ISO §2023:13.18.38.3 SR25a/SR25b).</summary>
     internal static bool AbsoluteLineClauseIn(Core.ReportGroupEntryContext[] entries, int start, int end)
     {
@@ -87,7 +87,7 @@ internal static class ReportGroupRules
         return false;
     }
 
-    /// <summary>True when any entry in <c>[start, end)</c> carries a COLUMN clause with an ABSOLUTE operand
+    /// <summary>True when any entry in <c>[start, end)</c> carries a COLUMN clause with an absolute operand
     /// (ISO §2023:13.18.38.3 SR25c / SR25 d)).</summary>
     internal static bool AbsoluteColumnClauseIn(Core.ReportGroupEntryContext[] entries, int start, int end)
     {
@@ -98,17 +98,17 @@ internal static class ReportGroupRules
         return false;
     }
 
-    /// <summary>True when the entry at <paramref name="self"/> is a report GROUP — the entry after it is subordinate to it
+    /// <summary>True when the entry at <paramref name="self"/> is a report GROUP, the entry after it is subordinate to it
     /// (§2023:13.15.4 GR1: "The report group is defined by this entry and all its subordinate entries"); otherwise it is
-    /// ELEMENTARY. The ONE reader of that fact for the flat screens (<c>ReportEntryScreens.ScreenReportEntryClausePresence</c>,
+    /// elementary. The one reader of that fact for the flat screens (<c>ReportEntryScreens.ScreenReportEntryClausePresence</c>,
     /// <see cref="DataBinder.ScreenReportSignClauses"/>), over one run of the flat entry array.</summary>
     internal static bool IsReportGroupEntry(Core.ReportGroupEntryContext[] entries, int self) =>
         entries[self].levelNumber().Value() is { } level
         && self + 1 < entries.Length
         && entries[self + 1].levelNumber().Value() is { } next && next > level;
 
-    /// <summary>True when <paramref name="self"/> "is subordinate to an entry with a LINE clause" — the
-    /// qualifier ISO §2023:13.18.38.3 SR25 (the "is subordinate to an entry with a LINE clause" leg) and §2023:13.18.38.4 GR10b/GR12b attach to the COLUMN legs. An ANCESTOR is a
+    /// <summary>True when <paramref name="self"/> "is subordinate to an entry with a LINE clause": the
+    /// qualifier ISO §2023:13.18.38.3 SR25 (the "is subordinate to an entry with a LINE clause" leg) and §2023:13.18.38.4 GR10b/GR12b attach to the COLUMN legs. An ancestor is a
     /// preceding entry with a strictly lower level-number, taken innermost-first (the §2023:13.15 level hierarchy).</summary>
     internal static bool SubordinateToLineClause(Core.ReportGroupEntryContext[] entries, int self)
     {
@@ -124,7 +124,7 @@ internal static class ReportGroupRules
     }
 
     /// <summary>True when <paramref name="tree"/> contains a word terminal spelled <paramref name="word"/>
-    /// (case-insensitive) — the VARYING-counter / report-section-name reference scans.</summary>
+    /// (case-insensitive): the VARYING-counter / report-section-name reference scans.</summary>
     internal static bool HasWord(Antlr4.Runtime.Tree.IParseTree tree, string word) => FindWord(tree, word) is not null;
 
     /// <summary>The words <paramref name="tree"/> writes, as the model keeps them (<see cref="WrittenWords"/>): it contains exactly the words
@@ -152,7 +152,7 @@ internal static class ReportGroupRules
     }
 
     /// <summary>The reference of <paramref name="tree"/> that writes <paramref name="word"/>, as a message names it: the whole reference
-    /// when the word is one of its QUALIFIERS (<c>ITEM-A OF DL</c> refers to ITEM-A, not to DL), else the word itself. Null when the
+    /// when the word is one of its qualifiers (<c>ITEM-A OF DL</c> refers to ITEM-A, not to DL), else the word itself. Null when the
     /// tree does not write the word.</summary>
     internal static string? ReferenceWriting(Antlr4.Runtime.Tree.IParseTree tree, string word)
     {
@@ -165,7 +165,7 @@ internal static class ReportGroupRules
         return word;
     }
 
-    /// <summary>THE ONE TYPE READER: the report group type a TYPE clause names (ISO §2023:13.18.57 Format 2 + the SR9
+    /// <summary>The one TYPE reader: the report group type a TYPE clause names (ISO §2023:13.18.57 Format 2 + the SR9
     /// abbreviations). <c>ReportEntryBinder.BindGroupType</c> and the flat-entry screens that need the TYPE before the group is
     /// built (<c>ReportEntryScreens.ScreenReportLineClauses</c>) both read it here.</summary>
     internal static ReportGroupKindModel GroupKindOf(Core.ReportGroupTypeContext t) => t.Start.Type switch
@@ -182,24 +182,24 @@ internal static class ReportGroupRules
         CobolLexer.REPORT => t.HEADING() is not null ? ReportGroupKindModel.ReportHeading : ReportGroupKindModel.ReportFooting,
         CobolLexer.PAGE => t.HEADING() is not null ? ReportGroupKindModel.PageHeading : ReportGroupKindModel.PageFooting,
         CobolLexer.CONTROL => t.HEADING() is not null ? ReportGroupKindModel.ControlHeading : ReportGroupKindModel.ControlFooting,
-        _ => ReportGroupKindModel.ReportFooting,   // RF — the last of the seven alternatives
+        _ => ReportGroupKindModel.ReportFooting,   // RF: the last of the seven alternatives
     };
 
     /// <summary>The group type a level-01 entry's written TYPE clause names, for the flat-entry screens that run
     /// before the group is built (<c>ReportEntryScreens.ScreenReportLineClauses</c>, <c>ReportEntryScreens.ScreenReportEntryClausePresence</c>):
-    /// through <see cref="GroupKindOf"/>, and <see cref="ReportGroupKindModel.Detail"/> — the group model's own
-    /// default — when the entry writes none.</summary>
+    /// through <see cref="GroupKindOf"/>, and <see cref="ReportGroupKindModel.Detail"/> (the group model's own
+    /// default) when the entry writes none.</summary>
     internal static ReportGroupKindModel WrittenGroupKind(Core.ReportGroupEntryContext ge) =>
         WrittenGroupType(ge) is { } t ? GroupKindOf(t) : ReportGroupKindModel.Detail;
 
-    /// <summary>The TYPE phrase an entry writes (the last one when a repeated clause was written — §2023:13.18.57 has no
+    /// <summary>The TYPE phrase an entry writes (the last one when a repeated clause was written, §2023:13.18.57 has no
     /// ellipsis and <c>ReportSectionBinder.UnrepeatedElements</c> diagnoses it elsewhere), or null.</summary>
     internal static Core.ReportGroupTypeContext? WrittenGroupType(Core.ReportGroupEntryContext ge) =>
         ge.reportGroupBody().reportGroupClause().Select(c => c.reportTypeClause()?.reportGroupType()).LastOrDefault(t => t is not null);
 
-    /// <summary>SR4 f) — within ONE report description, the report types of the SUM entry's group (<paramref name="current"/>)
+    /// <summary>SR4 f): within one report description, the report types of the SUM entry's group (<paramref name="current"/>)
     /// and of the group that defines data-name-1 (<paramref name="defining"/>) that are permitted together.
-    /// "Associated with a lower level of control" is a LARGER index in the control hierarchy, which runs major → minor
+    /// "Associated with a lower level of control" is a larger index in the control hierarchy, which runs major → minor
     /// (§2023:13.18.16.4 GR1); a body group is a detail, a control heading or a control footing (§2023:13.18.57.3 SR15).</summary>
     internal static bool GroupCombinationPermitted(ReportGroupModel current, ReportGroupModel defining) => current.Kind switch
     {
@@ -224,23 +224,23 @@ internal static class ReportGroupRules
         _ => "DETAIL",
     };
 
-    /// <summary>⛔ THE ONE SHAPE SCREEN FOR A CONTROL OPERAND — the syntax rules over data-name-1, one arm per
+    /// <summary>The one shape screen for a CONTROL operand: the syntax rules over data-name-1, one arm per
     /// rule. Returns the diagnostic to raise and the clause of the message naming the rule
-    /// violated, or null when the operand is legal. Each arm carries its OWN descriptor, so a rule from outside
+    /// violated, or null when the operand is legal. Each arm carries its own descriptor, so a rule from outside
     /// §2023:13.18.16.3 keeps its own citation instead of being folded into a clause list it does not belong to.
-    /// <para>Every arm was MISSING and each was measured before it was written: SR3 and SR5 compiled and RAN
-    /// silently; SR7 and the INDEX shape compiled and then staged a RUNTIME loud — a syntax rule demands a
+    /// <para>Every arm was missing and each was measured before it was written: SR3 and SR5 compiled and ran
+    /// silently; SR7 and the INDEX shape compiled and then staged a runtime loud, a syntax rule demands a
     /// compile-time rejection, and the emitter's loud is a backstop, not the verdict. Note the SR5/SR7 pair is
     /// exactly the trap <c>feedback_validate_the_premise_not_only_the_rule</c> names: an occurs-DEPENDING table
-    /// does NOT make a group "variable-length" (§2023:8.5.1.12.1 defines that term over dynamic-length elementary
+    /// does not make a group "variable-length" (§2023:8.5.1.12.1 defines that term over dynamic-length elementary
     /// items and dynamic-CAPACITY tables), so SR7 does not reach the ODO shape and SR5 exists precisely because
-    /// it does not — two rules, two arms, and a screen written for only one of them would leave the other
+    /// it does not, two rules, two arms, and a screen written for only one of them would leave the other
     /// open.</para>
-    /// <para>⛔ THE SR3 ARM RECOGNISES A TABLE WITH <see cref="DataItem.IsTable"/>, NOT <c>Occurs is not null</c>.
+    /// <para>the SR3 arm RECOGNISES A TABLE WITH <see cref="DataItem.IsTable"/>, NOT <c>Occurs is not null</c>.
     /// <see cref="DataItem.Occurs"/> is the FIXED physical capacity and is NULL
-    /// for a Format-4 dynamic-capacity table, so the first spelling missed BOTH dynamic shapes — the operand that
-    /// IS the dynamic table and the operand subordinate to one — and SR7 structurally cannot cover the first of
-    /// them (§2023:8.5.1.12.1 defines "variable-length group" over items SUBORDINATE to the group, so the table entry
+    /// for a Format-4 dynamic-capacity table, so the first spelling missed both dynamic shapes (the operand that
+    /// is the dynamic table and the operand subordinate to one) and SR7 structurally cannot cover the first of
+    /// them (§2023:8.5.1.12.1 defines "variable-length group" over items subordinate to the group, so the table entry
     /// itself is never one). Measured: both compiled clean and reached ReportWriterEmitter's runtime loud. This is
     /// a table-RECOGNITION site, which is exactly what <c>IsTable</c>'s own doc-comment says it is for.</para></summary>
     internal static (DiagnosticDescriptor Code, string Clause)? ControlOperandShapeViolation(
@@ -251,8 +251,8 @@ internal static class ReportGroupRules
         // subscripted unless the format permits it (§1985:III.2), and SR1 permits only qualification. So the 1985 arm is that
         // composite, written by hand (SR1 alone says nothing of OCCURS).
         // "Subject to an OCCURS clause" is §2023:8.4.2.3.3 SR2's question under another name, so it is asked through
-        // THE one walk (DataItem.SubscriptLevels, outermost first); the message names the
-        // INNERMOST level.
+        // the one walk (DataItem.SubscriptLevels, outermost first); the message names the
+        // innermost level.
         // Not reached at 2002, which admits the subscript (SubscriptedClauseOperand.Control).
         if (!occursAdmitted && item.SubscriptLevels() is [.., var innermost])
             return (DiagnosticCatalog.ReportControlOperandShape,
@@ -269,7 +269,7 @@ internal static class ReportGroupRules
                 "is a variable-length group (ISO " + edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1") + " — a dynamic-length elementary item or a "
                 + "dynamic-capacity table is subordinate to it): data-name-1 shall not reference a "
                 + "variable-length group (ISO " + edition.CiteFrom2014("§2014:13.18.16.2 SR7", "§2023:13.18.16.3 SR7") + ")");
-        // §2023:13.18.60.3 SR10 closes the set of contexts in which an index data item may be referenced EXPLICITLY,
+        // §2023:13.18.60.3 SR10 closes the set of contexts in which an index data item may be referenced explicitly,
         // and §2023:8.4.5 makes a data-division clause naming a data item exactly such an explicit reference: "a
         // specification in the environment or data division may specify the name of a data item as an explicit
         // reference in order to identify those data items that are to be referenced implicitly in procedure

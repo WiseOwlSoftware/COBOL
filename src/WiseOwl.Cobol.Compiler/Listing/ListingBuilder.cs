@@ -8,16 +8,16 @@ using WiseOwl.Cobol.Listing;
 namespace WiseOwl.Cobol.Compiler.Listing;
 
 /// <summary>
-/// ⛔ THE ONE CONSTRUCTOR OF A <see cref="ListingDocument"/> (DESIGN-listing.md section 4.6). It reads only the collector
+/// The one constructor of a <see cref="ListingDocument"/>. It reads only the collector
 /// (<see cref="ListingFacts"/>) and places every position through the one index (<see cref="ListingLineIndex"/>); each part
 /// has its own builder (<see cref="SourceSectionBuilder"/>, <see cref="ProgramRangeBuilder"/>, <see cref="DirectiveEffectsBuilder"/>,
 /// <see cref="ListingVisibility"/>, <see cref="DiagnosticSectionBuilder"/>, <see cref="StatisticsSectionBuilder"/>,
 /// <see cref="DataMapBuilder"/>, <see cref="ObjectCodeMapBuilder"/>; the options
 /// rows come built, from the composition root's <c>OptionsSectionBuilder</c>).
-/// <para>The request's sections (<see cref="ListingRequest.Sections"/>) decide what the document HOLDS, never what is computed
+/// <para>The request's sections (<see cref="ListingRequest.Sections"/>) decide what the document holds, never what is computed
 /// for the sections that are held: the lines are placed, decided and counted whether or not the source section is asked for,
-/// since the program ranges, the diagnostics and the statistics stand on them. One request, one document (DESIGN-listing.md
-/// section 13 item 2), so every format holds the same sections.</para>
+/// since the program ranges, the diagnostics and the statistics stand on them. One request, one document,
+/// so every format holds the same sections.</para>
 /// </summary>
 internal static class ListingBuilder
 {
@@ -26,7 +26,7 @@ internal static class ListingBuilder
     public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome, string? backend, string? backendReason)
     {
         var frontend = facts.Frontend ?? throw new InvalidOperationException("no listing without source text (DESIGN-listing.md section 4.6)");
-        // The compilation's one instant (DESIGN-listing.md section 5): the emitter's WHEN-COMPILED, if it ran, captured it first.
+        // The compilation's one instant: the emitter's WHEN-COMPILED, if it ran, captured it first.
         var instant = facts.CompilationTime();
 
         var inclusions = frontend.Trace.Inclusions;
@@ -37,7 +37,7 @@ internal static class ListingBuilder
             facts.Inputs.FileDigests.TryGetValue(Path.GetFullPath(f.Key), out var digest) ? digest
                 : throw new InvalidOperationException($"the compilation recorded no digest of '{f.Key}', which it read"))).ToList();
         // Each listed file by its full path: what a PDB's document name and a backend diagnostic's file resolve to
-        // (SourceDocuments.PathOf; DESIGN-listing.md section 6.9). Two names of one file are one file, listed by the first.
+        // (SourceDocuments.PathOf). Two names of one file are one file, listed by the first.
         var filesByFullPath = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (string file in fileIds.Keys) filesByFullPath.TryAdd(Path.GetFullPath(file), file);
 
@@ -65,7 +65,7 @@ internal static class ListingBuilder
         var displays = DirectiveEffectsBuilder.Displays(frontend.Trace, index);
         var diagnostics = DiagnosticSectionBuilder.Build(facts.Diagnostics, frontend, index, fileIds, filesByFullPath, drafts);
         var wanted = facts.Request.Sections;
-        // The symbol table's views (DESIGN-listing.md sections 6.5 and 6.6), when the bind finished it.
+        // The symbol table's views, when the bind finished it.
         var dataMap = wanted.Contains(ListingSection.DataMap) && facts.Symbols is { } symbols
             ? DataMapBuilder.Build(symbols, index, frontend, drafts) : (DataMapBuilder.DataMap?)null;
         if (dataMap is { Map: var mapped }) LineAnnotationBuilder.MarkMargins(mapped, drafts);
@@ -74,7 +74,7 @@ internal static class ListingBuilder
             var attributes = DataMapBuilder.ProgramAttributesOf(table, index, frontend, drafts);
             programs = [.. programs.Select(p => attributes.TryGetValue(p.Id, out var a) ? p with { Attributes = a } : p)];
         }
-        // The object-code map (DESIGN-listing.md section 6.9), read from the assembly and its PDB only when a section asks for it.
+        // The object-code map, read from the assembly and its PDB only when a section asks for it.
         var objectCode = ListingFacts.ReadsObjectCode(facts.Request) && facts.ObjectCode is (var assembly, string pdb)
             ? ObjectCodeMapBuilder.Build(ObjectCodeMapReader.Read(assembly, pdb, wanted.Contains(ListingSection.ObjectCode),
                     SourceDocuments.RootOf(frontend.SourcePath)), assembly,
@@ -91,7 +91,7 @@ internal static class ListingBuilder
                 TextInclusionOutcome.Circular => ListingInclusionOutcome.Circular,
                 _ => ListingInclusionOutcome.NotFound,
             }, i.Suppress)).ToList();
-        // The cross-reference (DESIGN-listing.md section 6.7), a view of the finished table's occurrences, and its joins onto the lines.
+        // The cross-reference, a view of the finished table's occurrences, and its joins onto the lines.
         var crossReference = wanted.Contains(ListingSection.CrossReference) && facts.Symbols is { } referenced
             ? CrossReferenceBuilder.Build(referenced, copyLines, inclusions.ToDictionary(static i => i.Id, static i => (i.MemberName, i.MemberFold)),
                 index, frontend, drafts,
@@ -118,7 +118,7 @@ internal static class ListingBuilder
             [.. wanted.Each().Select(section => StatusOf(section, units, facts.Symbols, facts.ObjectCode, outcome))]);
     }
 
-    /// <summary>Whether <paramref name="section"/> could be produced (DESIGN-listing.md section 4.3): the source, diagnostics,
+    /// <summary>Whether <paramref name="section"/> could be produced: the source, diagnostics,
     /// options and statistics stand on the source text, which a listing always has; the program map stands on the parse, and the
     /// data map on the finished symbol table, which only a bind that accepted the program makes; the object-code map and the object
     /// code on the assembly and its PDB, which only a compilation that wrote them has.</summary>
@@ -170,7 +170,7 @@ internal static class ListingBuilder
     /// options section print.</summary>
     internal static readonly string CompilerVersion = VersionOf(typeof(ListingBuilder).Assembly);
 
-    /// <summary>⛔ THE ONE SPELLING OF A VERSION IN THE LISTING: <paramref name="assembly"/>'s informational version, else its
+    /// <summary>The one spelling of a version in the listing: <paramref name="assembly"/>'s informational version, else its
     /// assembly version. The page heading's compiler and the options section's compiler and runtime rows all read it, so the rows
     /// of one listing spell their versions alike.</summary>
     internal static string VersionOf(Assembly assembly) =>

@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-// The bound statements of screen handling (docs/rearchitecture/DESIGN-screen-facility.md section 3.3): ACCEPT format 3
+// The bound statements of screen handling: ACCEPT format 3
 // (ISO §2023:14.9.1), DISPLAY format 2 (§2023:14.9.11) and SET format 6 (§2023:14.9.39). Each names a screen record and one of its
 // entries; the record's transfers are the record's (ScreenItemModel.Load and Store), bound once and never copied into a statement.
 

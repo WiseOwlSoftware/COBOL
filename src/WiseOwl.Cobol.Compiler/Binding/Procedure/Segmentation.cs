@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>
-/// ⛔ THE ONE MODEL OF THE COBOL-85 SEGMENTATION MODULE (VERSION_CHANGE_REFERENCE row 7.18; CONTROL_FLOW_DESIGN
+/// The one model of the COBOL-85 segmentation module (VERSION_CHANGE_REFERENCE row 7.18; CONTROL_FLOW_DESIGN
 /// D4). §1985:XVI.3.2.3 SR2: "If the segment-number is omitted from the section header, the segment-number is assumed to be
 /// 0." §1985:XVI.3.2.4 GR3: "Segments with segment-number 50 through 99 are independent segments." The module exists only at
 /// COBOL-85: from 2002 the segment-number is removed (COBOL0902), and --permissive, which accepts it with a warning, keeps
@@ -37,7 +37,7 @@ internal static class Segmentation
             : int.Parse(digits, System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    /// <summary>⛔ DOES A WRITTEN SECTION SEGMENT-NUMBER KEEP ITS COBOL-85 MEANING at <paramref name="edition"/>? At COBOL-85 it
+    /// <summary>Does a written section segment-number keep its COBOL-85 meaning at <paramref name="edition"/>? At COBOL-85 it
     /// is the module's priority number; from 2002 it is a removed construct (COBOL0902), an error, except under --permissive,
     /// the migration mode, where it is a warning and the program runs with the meaning COBOL-85 gives it (an independent
     /// segment's initial state, <c>AlterSwitchEmitter.EmitSegmentState</c>). The rules that make that meaning well-defined
@@ -74,7 +74,7 @@ internal static class Segmentation
     /// statement's range holds lie wholly in non-independent segments or wholly in a single independent segment, the
     /// statement's own when it is itself in an independent segment. §1985:XVI.3.3.3: "(1) Totally within non-independent
     /// segments, or (2) Wholly contained in a single independent segment."
-    /// <para>⛔ THE RANGE IS THE EXECUTED ONE, AND WHAT IS DIAGNOSED IS A CHOICE (docs/CONFORMANCE.md §3.8). "The
+    /// <para>the range is the executed one, and what is diagnosed is a choice (docs/conformance §3.8). "The
     /// range includes all statements that are executed as the result of a transfer of control by CALL, EXIT, GO TO, and
     /// PERFORM statements in the range of the PERFORM statement" (§1985:VI.6.21.4 GR11), and a program that breaks the rule
     /// has an undefined result (§1985:I.1.6), so the compiler chooses which violations it diagnoses: the procedures the
@@ -85,7 +85,7 @@ internal static class Segmentation
     /// report paragraphs from inside an independent segment's performed range), and a procedure outside the named ones that a
     /// path passes through is not asked either. A section of the span that no path of the range reaches is not in the range,
     /// so it is not asked (s1: PERFORM A THRU C, A in segment 60 going to C in 60 over B in 10, is legal).</para>
-    /// <para>The physical span is screened here, where the statement binds; only a span that breaks the rule is RECORDED, and
+    /// <para>The physical span is screened here, where the statement binds; only a span that breaks the rule is recorded, and
     /// <see cref="ReportProcedures"/> walks it once every procedure of the unit is bound, because a path may run through any
     /// paragraph of the program and the walk is the one reach model over the bound procedures (<see cref="ProcedureReach"/>).
     /// The walk only narrows the span. Reports COBOL6877 at the current position, citing <paramref name="rule"/>.</para></summary>

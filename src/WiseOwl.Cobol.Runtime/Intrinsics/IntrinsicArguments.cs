@@ -5,33 +5,33 @@ using static WiseOwl.Cobol.Runtime.CobolTable;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// The intrinsic-function ARGUMENT LIST (ISO §2023:15.3): the <c>table(… ALL …)</c> enumeration, the concatenation of written operands
+/// The intrinsic-function argument list (ISO §2023:15.3): the <c>table(… ALL …)</c> enumeration, the concatenation of written operands
 /// and enumerations into the one array a <c>params</c> body receives, the single-evaluation binding and the empty-list rule. It
-/// belongs to the intrinsics layer (DESIGN-architecture-review §8.1: values <- exceptions <- control <- I/O, verbs and intrinsics), which
+/// belongs to the intrinsics layer (values <- exceptions <- control <- I/O, verbs and intrinsics), which
 /// may use the value library; <see cref="CobolTable"/> keeps only the subscript law and the whole-table walk it shares.
 /// </summary>
 [GeneratedCodeCallable]
 public static class IntrinsicArguments
 {
     /// <summary>
-    /// The argument list a <c>table(… ALL …)</c> intrinsic argument stands for (ISO §2023:15.3 — "When ALL is specified
+    /// The argument list a <c>table(… ALL …)</c> intrinsic argument stands for (ISO §2023:15.3, "When ALL is specified
     /// as a subscript, the effect is as if each table element associated with that subscript position were
     /// specified. The order … is from left to right, with the first … specification being the identifier with
     /// each subscript specified by the word ALL replaced by one, the next … the rightmost subscript specified by
-    /// the word ALL incremented by one …"): a row-major enumeration over the ALL levels' RANGES, outermost first.
-    /// Each level's range is read when the level is ENTERED, as a function of the outer indices — a fixed OCCURS
+    /// the word ALL incremented by one …"): a row-major enumeration over the ALL levels' ranges, outermost first.
+    /// Each level's range is read when the level is entered, as a function of the outer indices: a fixed OCCURS
     /// count, an OCCURS DEPENDING table's current count, or a dynamic-capacity table's current capacity ("from 1 to
     /// the current capacity of the table"), which for a table nested inside another depends on the outer occurrence.
     /// <para>"The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the
     /// reference to the function-identifier is undefined." WiseOwl COBOL defines the undefined case as
-    /// EC-ARGUMENT-FUNCTION (set when checking is on) and terminates the reference with that name either way — a
+    /// EC-ARGUMENT-FUNCTION (set when checking is on) and terminates the reference with that name either way, a
     /// zero-argument list is never handed to a body whose result over nothing is itself undefined.</para>
     /// <para><paramref name="lead"/>, when given, renders the FIRST element enumerated in place of
     /// <paramref name="element"/>: the table(ALL) is then the function's leading argument, and its first implicit
     /// element is argument-1 (the enumeration order above), which a body such as PRESENT-VALUE screens against its
-    /// argument-1 value domain on the element's EXACT carrier before it joins the binary64 list.
-    /// Which element is first is known only here — an inner ALL level may range over nothing for the first outer
-    /// occurrence — so the choice is made by the walk, not by the caller's subscripts.</para>
+    /// argument-1 value domain on the element's exact carrier before it joins the binary64 list.
+    /// Which element is first is known only here (an inner ALL level may range over nothing for the first outer
+    /// occurrence) so the choice is made by the walk, not by the caller's subscripts.</para>
     /// </summary>
     [GeneratedCodeCallable]
     public static T[] AllArgs<T>(Func<long[], long>[] counts, Func<long[], T> element, Func<long[], T>? lead = null)
@@ -45,7 +45,7 @@ public static class IntrinsicArguments
     /// <summary>"The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the reference to the
     /// function-identifier is undefined" (§2023:15.3 AR14), defined here as EC-ARGUMENT-FUNCTION (set when checking is on, fatal,
     /// USE-dispatchable) ending the reference either way - raised by the enumeration that ranged over nothing (<see cref="AllArgs{T}"/>)
-    /// and by the HELD form of the argument (<c>BoundHoldTableAll</c>) when its copy found nothing, which is the same evaluation, at the
+    /// and by the held form of the argument (<c>BoundHoldTableAll</c>) when its copy found nothing, which is the same evaluation, at the
     /// argument's place in the list (§2023:8.4.3.2.4 GR2), before a later argument's activation.</summary>
     [GeneratedCodeCallable]
     public static void RequireOccurrences(long count)
@@ -54,13 +54,13 @@ public static class IntrinsicArguments
         throw EmptyArgumentList("a table(ALL) intrinsic argument ranged over no occurrences");
     }
 
-    /// <summary>THE one place a variadic intrinsic body asserts that its argument list is NOT EMPTY (§2023:15.3 AR14), the invariant
+    /// <summary>The one place a variadic intrinsic body asserts that its argument list is not empty (§2023:15.3 AR14), the invariant
     /// every statistical body silently depends on when it indexes <c>xs[0]</c> or divides by <c>xs.Length</c>. A function whose
     /// repeated argument stands after a required one (CONCAT, PRESENT-VALUE, SUBSTITUTE) asks it of the arguments after
     /// argument-1, <paramref name="n"/>: a table(ALL) that is the whole list and has one element in its range gives none
     /// (docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md).
-    /// <para>⛔ The written lane is held by the arity gate (<c>IntrinsicBinder</c>, COBOL1504 at
-    /// <c>MinArgs</c>); the table(ALL) lane's first argument is held by <see cref="AllArgs{T}"/>. The arity gate ALONE does not hold it:
+    /// <para>The written lane is held by the arity gate (<c>IntrinsicBinder</c>, COBOL1504 at
+    /// <c>MinArgs</c>); the table(ALL) lane's first argument is held by <see cref="AllArgs{T}"/>. The arity gate alone does not hold it:
     /// <c>TableAllPlace.StaticCount</c> is null for an OCCURS DEPENDING or DYNAMIC ALL level, so <c>FUNCTION VARIANCE(TBL(ALL))</c>
     /// passes it whatever the run-time count is. Every body therefore asserts it at its own entry, delegating
     /// bodies included, so every carrier (<c>double</c>, <c>CobolDec</c>, <c>Int128</c>) answers the empty case the one way, the raise, and none invents a value or
@@ -71,14 +71,14 @@ public static class IntrinsicArguments
         throw EmptyArgumentList($"FUNCTION {function} was evaluated over an EMPTY argument list");
     }
 
-    /// <summary>The ONE raise of the §2023:15.3 AR14 empty-argument-list condition, read by <see cref="RequireOccurrences"/> and
+    /// <summary>The one raise of the §2023:15.3 AR14 empty-argument-list condition, read by <see cref="RequireOccurrences"/> and
     /// <see cref="RequireArguments"/>: the detail text, the edition arm of its citation (§1989:A.2.2 p5 for 1985) and
     /// EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable), else a stop that raises none.</summary>
     private static Exception EmptyArgumentList(string subject) =>
         ExceptionState.ArgumentFunctionViolation(subject + " — the evaluation of an ALL subscript shall result in at least one argument ("
             + ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3") + ")");
 
-    /// <summary>⛔ THE ONE RUN-TIME TEST OF AN ARGUMENT'S LENGTH, for every function whose argument rule states one: exactly one character
+    /// <summary>The one run-time test of an argument's LENGTH, for every function whose argument rule states one: exactly one character
     /// position (ORD, DISPLAY-OF, NATIONAL-OF, TRIM), at least one (UPPER-CASE, LOWER-CASE, REVERSE, CONVERT), eight (LOCALE-DATE) or six
     /// (LOCALE-TIME). The compile-time width predicates (<c>ArgPredicateKind.MinWidth</c>, <c>ArgPredicateKind.ExactWidth</c>) decide the
     /// operands whose width is static and leave the rest to the run: a reference modification of a computed length, an ANY LENGTH or
@@ -88,7 +88,7 @@ public static class IntrinsicArguments
     /// maximum is no upper limit); otherwise the breach in words, the rule cited in the activation's edition
     /// (<paramref name="rule1985"/> null for a function COBOL-85 does not have). The caller hands it to the raise of its own substituted
     /// result (<see cref="ExceptionState.ArgumentError(string)"/> or a text twin): the result's length differs by function
-    /// (docs/CONFORMANCE.md row DOC-A.1-90).</para></summary>
+    /// (docs/conformance row DOC-A.1-90).</para></summary>
     internal static string? LengthViolation(string function, int argument, string value, int minimum, int? maximum, string? rule1985, string rule)
     {
         if (value.Length >= minimum && value.Length <= (maximum ?? int.MaxValue)) return null;
@@ -100,7 +100,7 @@ public static class IntrinsicArguments
     }
 
     /// <summary>The intrinsic argument list assembled from written operands and <see cref="AllArgs{T}"/> enumerations,
-    /// in source order — the ONE array a <c>params T[]</c> body receives.</summary>
+    /// in source order: the one array a <c>params T[]</c> body receives.</summary>
     [GeneratedCodeCallable]
     public static T[] ArgConcat<T>(params T[][] parts)
     {
@@ -112,9 +112,9 @@ public static class IntrinsicArguments
         return all;
     }
 
-    /// <summary>Bind an evaluated argument list to a name inside an EXPRESSION (the C# analogue of <c>let</c>): the
-    /// intrinsic renderers use it when a body needs the SAME enumerated list twice — MEAN's sum and its count, a
-    /// leading positional argument and the tail — so a runtime table(ALL) enumeration is evaluated exactly once.</summary>
+    /// <summary>Bind an evaluated argument list to a name inside an expression (the C# analogue of <c>let</c>): the
+    /// intrinsic renderers use it when a body needs the same enumerated list twice (MEAN's sum and its count, a
+    /// leading positional argument and the tail) so a runtime table(ALL) enumeration is evaluated exactly once.</summary>
     [GeneratedCodeCallable]
     public static R With<T, R>(T value, Func<T, R> body) => body(value);
 }

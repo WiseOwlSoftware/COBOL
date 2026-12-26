@@ -4,20 +4,20 @@ using System.ComponentModel;
 
 namespace WiseOwl.Cobol.Runtime.Repository;
 
-// ⛔ THE PERSISTED VOCABULARY OF THE REPOSITORY SCHEMA (DESIGN-external-repository §6.2 "Encoding" rule 1).
-// An attribute property may be typed by an enum the READER can decode without the defining assembly, and the compiler's own
+// The persisted vocabulary of the repository schema.
+// An attribute property may be typed by an enum the reader can decode without the defining assembly, and the compiler's own
 // model enums (PicCategory, Usage, GroupUsage, DynamicLengthPrefix, LiteralClass, NumericDisplayForm) cannot type a
 // property of an attribute in the runtime, which references none of them. These enums are therefore NOT aliases of the
-// compiler's: they are the PERSISTED FORMAT, whose values may never move, while the compiler's enums may be reordered by any
+// compiler's: they are the persisted format, whose values may never move, while the compiler's enums may be reordered by any
 // refactoring. Every member carries an explicit value; every enum is int-backed (a reader decodes an enum-typed argument
 // without learning an underlying type from anywhere else); RepositorySchema.pin beside this file records every persisted
 // `Member = value` under CobolRepositoryAttribute.CurrentSchemaVersion, and RepositoryVocabularyDriftTests is red on a value
-// moved or a member renamed, added or removed until that version is raised with it (DESIGN-external-repository section 6.6).
+// moved or a member renamed, added or removed until that version is raised with it.
 // The one translation between the compiler's enums and these is
 // the compiler's RepositoryVocabulary, which a drift test holds total over every member of every compiler enum (§17.2).
 // The two the runtime already has are used as they are: SignEncoding, and ObjectReferenceKind (whose None replaces a null kind).
 
-/// <summary>The kind of a published unit (DESIGN-external-repository §5.1): what an entry of the assembly's
+/// <summary>The kind of a published unit: what an entry of the assembly's
 /// <c>Units</c> index and a <see cref="CobolUnitAttribute"/> says the unit is. A prototype and its definition publish the
 /// same record shape under their own kind.</summary>
 [GeneratedCodeCallable]
@@ -40,7 +40,7 @@ public enum RepositoryUnitKind
     ParameterizedClass = 6,
     /// <summary>A parameterized interface (INTERFACE-ID … USING; carries a skeleton).</summary>
     ParameterizedInterface = 7,
-    /// <summary>An expansion of a parameterized definition (DESIGN-external-repository §10.5).</summary>
+    /// <summary>An expansion of a parameterized definition.</summary>
     Expansion = 8,
     /// <summary>Reserved (§2023:4.6): a CLR type a COBOL unit may name.</summary>
     ClrType = 9,
@@ -49,7 +49,7 @@ public enum RepositoryUnitKind
 }
 
 /// <summary>The words a message names a <see cref="RepositoryUnitKind"/> by: what the COBOL source element is (the paragraph
-/// that declares it, ISO §2023:10.6), never the enum member's C# name (kb/Work PB7470). One face for the compiler's and the
+/// that declares it, ISO §2023:10.6), never the enum member's C# name. One face for the compiler's and the
 /// run unit's messages alike.</summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class RepositoryUnitKindWords
@@ -77,9 +77,9 @@ public static class RepositoryUnitKindWords
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum PassingMode
 {
-    /// <summary>BY REFERENCE — the formal denotes the caller's variable.</summary>
+    /// <summary>BY REFERENCE: the formal denotes the caller's variable.</summary>
     Reference = 0,
-    /// <summary>BY VALUE — the formal is a copy of the argument.</summary>
+    /// <summary>BY VALUE: the formal is a copy of the argument.</summary>
     Value = 1,
 }
 
@@ -264,7 +264,7 @@ public enum RepositoryLiteralClass
 }
 
 /// <summary>How DISPLAY shows and ACCEPT reads a numeric item (the <c>--numeric-display</c> option), as persisted: part of
-/// the compile state a skeleton records (DESIGN-external-repository §6.1).</summary>
+/// the compile state a skeleton records.</summary>
 [GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 public enum RepositoryNumericDisplay

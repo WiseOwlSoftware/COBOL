@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>The DATA DIVISION emission facade (P7 Step 9l — was <c>Emit/FieldEmitter.cs</c>, split per
+/// <summary>The DATA DIVISION emission facade (was <c>Emit/FieldEmitter.cs</c>, split per
 /// DESIGN-codegen-backend §2.5 into <see cref="RecordStructEmitter"/> · <see cref="GroupImageCodec"/> (with its
 /// <see cref="BitImageCodec"/>) · <see cref="ImageInitializer"/> · <see cref="GroupValueSlicer"/> · <see cref="ValueInitializer"/> ·
 /// <see cref="FieldInitializer"/> over the shared memoized, declaration-only <see cref="PhysicalModel"/>): constructs them in
@@ -44,7 +44,7 @@ internal sealed class DataEmitter
     /// <summary><see cref="RecordStructEmitter.RootDecl"/>: the root field's type and its composed initializer as a node.</summary>
     public (EmitType Type, EmitExpr Init) RootDeclNode(DataItem item) => _structs.RootDecl(item);
 
-    /// <summary>⛔ THE ONE DECLARATION OF COMPILER TEMPORARIES THAT ARE LOCALS (a method's, <see cref="OoMethodBinding.Temporaries"/>; a clause operand's steps',
+    /// <summary>The one declaration of compiler temporaries that are locals (a method's, <see cref="OoMethodBinding.Temporaries"/>; a clause operand's steps',
     /// <see cref="PositionEvaluated.Temporaries"/>): each starts at the initial state its field would have, so a store into a part of one meets a whole item. A temporary
     /// whose storage is a cell is not among them: its cell is saved and restored around the code (<see cref="ActivationPointerSeed.Around"/>).</summary>
     public IEnumerable<EmitStmt> TemporaryLocals(IEnumerable<DataItem> temporaries)
@@ -65,14 +65,14 @@ internal sealed class DataEmitter
     public (string Name, EmitExpr Init)? MethodRedefinesBackingDeclNode(DataItem root) => _structs.MethodRedefinesBackingDecl(root);
 
     /// <summary><see cref="ImageInitializer.NewCell"/>: an ADDRESS-OF-taken record's cell, declared and re-made per activation; the cell's declaration takes it as its
-    /// initializer (<c>ObjectCellEmitter.PointerBackings</c>, kb/Work PB6974).</summary>
+    /// initializer (<c>ObjectCellEmitter.PointerBackings</c>).</summary>
     public EmitExpr NewCellNode(DataItem root, int width) => _images.NewCell(root, width);
 
-    /// <summary>⛔ THE ONE STATEMENT OF WHAT AN AREA FORMAL BRINGS TO ITS AREA DECISION, for the
+    /// <summary>The one statement of what an AREA formal brings to its AREA decision, for the
     /// program ABI and the method ABI alike: its §2023:8.5.1.12 atoms when it is a VARIABLE-LENGTH group
     /// (<c>CobolArgAdapt.Area</c> lays it over its argument's area only when the two have the same storage; "null" for
-    /// every other area formal), and the factory of the fresh cell it takes whenever it is NOT laid over an argument's
-    /// area — an omitted argument, an argument whose storage is not a cell, BY CONTENT / BY VALUE, and (through
+    /// every other area formal), and the factory of the fresh cell it takes whenever it is not laid over an argument's
+    /// area, an omitted argument, an argument whose storage is not a cell, BY CONTENT / BY VALUE, and (through
     /// <c>CobolArgAdapt.Unbound</c>) the main-program entry that binds no argument. That cell is
     /// the description's category-default RECORD image (<see cref="ImageInitializer.AreaImage"/>) (a fresh area holds every
     /// dynamic-capacity table at its FROM capacity, §2023:8.5.1.9.1, so a reference through it never meets a missing
@@ -85,13 +85,13 @@ internal sealed class DataEmitter
                 ? _ctx.Atoms.RefNode(b, atoms) : b.Constant(new ArrayType(RuntimeRefs.Types.GroupAtom), null),
             FreshArea(formal, formal.Class!.Width));
 
-    /// <summary>⛔ THE FACTORY OF A FORMAL'S FRESH CELL (<c>static () =&gt; new StorageCell …</c>): the description's
+    /// <summary>The factory of a formal's fresh cell (<c>static () =&gt; new StorageCell …</c>): the description's
     /// category-default record image of <paramref name="width"/> positions (<see cref="UnboundFormalCarrierNode"/>'s record arm) with every
     /// dynamic-capacity table seeded at its FROM capacity (<see cref="CellDynSeeds"/>). The activated program's area
     /// formal takes it whenever no argument's area is laid over (<see cref="AreaFormalShape(EmitBuilder, DataItem)"/>), and a .NET host entry
     /// builds the area it passes from it, so a table the host's area holds is created, grown and
     /// initialized by the description exactly as the program's own is. <paramref name="firstOrdinal"/> is
-    /// <see cref="CellDynSeeds"/>'s. The factory is a node, a static lambda of <c>Func&lt;StorageCell&gt;</c> (kb/Work PB6912 step 3b), so the host entry
+    /// <see cref="CellDynSeeds"/>'s. The factory is a node, a static lambda of <c>Func&lt;StorageCell&gt;</c>, so the host entry
     /// class takes it as one.</summary>
     public EmitExpr FreshArea(DataItem formal, int width, int? firstOrdinal = null) => CellFactory(_images.NewCell(formal, width, useValues: false, firstOrdinal));
 
@@ -104,19 +104,19 @@ internal sealed class DataEmitter
         return OccurrenceRunEmit.Lambda(b, new GenericInstance(RuntimeRefs.Types.Func_1, [RuntimeRefs.Types.StorageCell]), [], cell);
     }
 
-    /// <summary>⛔ THE UNBOUND VALUE OF A LINKAGE FORMAL (docs/CONFORMANCE.md DOC-A.1-116): what a formal
-    /// refers to when no activation bound an argument to it — the main-program entry <c>ICobolProgram.Activate</c>, or
+    /// <summary>The unbound VALUE of a linkage formal (docs/conformance DOC-A.1-116): what a formal
+    /// refers to when no activation bound an argument to it, the main-program entry <c>ICobolProgram.Activate</c>, or
     /// an omitted argument's storage. ISO §2023:13.7.4 GR3 and GR5 leave the access and the initial value to the implementor
     /// when a non-COBOL element activates the program, and §2023:13.18.63.4 GR3 lets a linkage VALUE take effect only during
     /// INITIALIZE, so it is the CATEGORY-DEFAULT value with no VALUE applied: spaces for a character item, the zero
     /// encoding for a numeric item of every usage, length zero for a dynamic-length item, a group's composed from its
-    /// elementary items'. ⛔ ITS SHAPE FOLLOWS THE STORAGE, NEVER THE ITEM'S KIND: a CARRIER-resident elementary formal
-    /// (this member's elementary arm) holds its own field string — one UTF-16 character per national position —
-    /// while every RECORD-shaped storage (a group carrier, and any AREA formal's cell, an addressed, REDEFINED or
+    /// elementary items'. Its shape follows the storage, never the item's KIND: a CARRIER-resident elementary formal
+    /// (this member's elementary arm) holds its own field string (one UTF-16 character per national position)
+    /// while every RECORD-shaped storage (a group carrier, and any AREA formal's cell, an addressed, redefined or
     /// floating-point elementary one included) holds the record image (<see cref="ImageInitializer.AreaImage"/>, where a national
     /// position is two byte characters). Choosing by <c>IsElementary</c> gave an addressed <c>PIC N(2)</c> area a
     /// 2-character image in a 4-position cell, and its first reference died with EC-BOUND-PTR.
-    /// <para>This member is the CARRIER-resident formal's <c>ManagedPointer&lt;string&gt;</c> value (kb/Work PB6902: the program class declares the carrier field as a node):
+    /// <para>This member is the CARRIER-resident formal's <c>ManagedPointer&lt;string&gt;</c> value (the program class declares the carrier field as a node):
     /// the item's own field string with no VALUE applied for an elementary carrier (<see cref="ValueInitializer.InitializerFrom"/>), the record image for a group carrier.</para></summary>
     public EmitExpr UnboundFormalCarrierNode(DataItem formal, int width) =>
         formal.IsElementary ? _values.InitializerFrom(formal, effRaw: null) : _images.AreaImage(formal, width, useValues: false);
@@ -125,11 +125,11 @@ internal sealed class DataEmitter
     /// condition-name TO TRUE or FALSE, INITIALIZE's VALUE phrase).</summary>
     public EmitExpr ValueOf(DataItem item, string raw) => _values.InitializerFrom(item, raw);
 
-    /// <summary>The factory of one EXTERNAL record's run-unit cell — the expression handed to
-    /// <c>ExternalStore.Cell(name, create)</c>. ⛔ A FACTORY, NEVER THE IMAGE: every reference to the record names its cell
-    /// through that call, and the area is composed once, when the run unit creates the cell, never per reference
-    /// (kb/Work PB9227). A plain external item seeds with the category
-    /// DEFAULT image (§2023:13.18.63.4 GR4a — its VALUE takes effect only during INITIALIZE); a CONSTANT RECORD seeds
+    /// <summary>The factory of one EXTERNAL record's run-unit cell: the expression handed to
+    /// <c>ExternalStore.Cell(name, create)</c>. A FACTORY, never the image: every reference to the record names its cell
+    /// through that call, and the area is composed once, when the run unit creates the cell, never per reference.
+    /// A plain external item seeds with the category
+    /// DEFAULT image (§2023:13.18.63.4 GR4a, its VALUE takes effect only during INITIALIZE); a CONSTANT RECORD seeds
     /// with its §2023:13.18.15.4 GR1 INITIALIZE-composed image (§2023:11.9.10.4 GR7, the one external item initialized at
     /// initial state; the recipe is chosen at the root by <see cref="ValueInitializer.RecipeFor"/>).
     /// <para>The fresh cell holds the record's image and its dynamic-length half (<see cref="ImageInitializer.NewCell"/>; only a CONSTANT

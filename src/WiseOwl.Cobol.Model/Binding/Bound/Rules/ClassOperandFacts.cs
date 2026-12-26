@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
-/// <summary>What a class-condition operand rule reads of the operand: its CATEGORY through the one operand-category reader,
+/// <summary>What a class-condition operand rule reads of the operand: its category through the one operand-category reader,
 /// its USAGE, whether it is an intrinsic function-identifier (SR3's second sentence), and the two description facts
 /// §1985:VI.6.3.1.2's NUMERIC bar adds: an item described as alphabetic (PICTURE A, which this compiler
 /// carries as category alphanumeric with <c>PicInfo.IsAlphabetic</c>), and a group holding an elementary item described

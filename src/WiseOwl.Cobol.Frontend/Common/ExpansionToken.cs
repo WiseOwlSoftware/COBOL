@@ -6,14 +6,14 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// ⛔ A TOKEN OF AN EXPANSION'S TEXT, WHICH NAMES THE EXPANSION IT BELONGS TO (ISO §2023:12.3.8.4 GR5). An expansion is the
+/// A token of an expansion's text, which names the expansion it belongs to (ISO §2023:12.3.8.4 GR5). An expansion is the
 /// skeleton's tokens with each formal replaced by its actual and the header renamed (<c>OoExpansion.SubstitutedTokens</c>); every token
 /// that text holds is one of these, copied from the skeleton's, so the parse nodes built over it start at one and the diagnostic cursor
 /// (<see cref="CursorOf"/>) reads the <see cref="Region"/> off the token it is positioned at. That is the one place a diagnostic
 /// learns it is about an expansion: no pass passes the expansion along, and a pass that replays a captured cursor keeps it.
 /// <para>It lives in the frontend, beside the screens that report at a token (<c>LiteralScreen</c>, <c>WordCharacterScreen</c>), so a
 /// screen of the source text positions a diagnostic of an expansion's text exactly as the binder's walkers do: the
-/// token-to-cursor rule has ONE definition, <see cref="CursorOf"/>.</para>
+/// token-to-cursor rule has one definition, <see cref="CursorOf"/>.</para>
 /// </summary>
 public sealed class ExpansionToken : CommonToken
 {
@@ -23,7 +23,7 @@ public sealed class ExpansionToken : CommonToken
     /// <summary>The expansion this token is part of.</summary>
     public DiagnosticRegion Region { get; }
 
-    /// <summary>⭐ True when the CLIENT wrote this token, not the skeleton: the actual that stands where a formal stood, the name the
+    /// <summary>⭐ True when the client wrote this token, not the skeleton: the actual that stands where a formal stood, the name the
     /// header and the END header are renamed to, and the externalized-name phrase of the EXPANDS entry or of an actual's specifier.
     /// The client's text is a text of the group's own written tree, which the group's screens already walked, so
     /// the screens of an expansion's text skip it (<see cref="ClientWrittenTokens"/>): one fault of the client's is one report, at the
@@ -35,7 +35,7 @@ public sealed class ExpansionToken : CommonToken
     /// (<c>RecordedVariables</c>, ISO §2023:7.3.11.4 GR1).</summary>
     public int Ordinal { get; init; }
 
-    /// <summary>⭐ THE CURSOR <paramref name="token"/> stands at: its line and column, and the <see cref="Region"/> of the expansion it
+    /// <summary>⭐ The CURSOR <paramref name="token"/> stands at: its line and column, and the <see cref="Region"/> of the expansion it
     /// belongs to when it is a token of one. Unset for null. Every reporter that positions a sink at a token
     /// asks this, so a diagnostic about an expansion's text is attributed the same whichever screen raised it.</summary>
     public static DiagnosticCursor CursorOf(IToken? token) =>

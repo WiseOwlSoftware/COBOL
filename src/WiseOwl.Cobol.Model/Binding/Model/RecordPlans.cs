@@ -6,11 +6,11 @@ using WiseOwl.Cobol.Runtime.IO;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One step of a record description entry's <see cref="RecordPlanModel"/>: a window of its byte image and what the item
-/// there is — the compile-time twin of the runtime's <c>RecordStep</c>, from which the emitter renders it.</summary>
+/// there is, the compile-time twin of the runtime's <c>RecordStep</c>, from which the emitter renders it.</summary>
 /// <param name="Kind">What the window is (<see cref="RecordStepKind"/>).</param>
 /// <param name="Offset">The first byte of the window in the record's image.</param>
 /// <param name="Length">The bytes of the window.</param>
-/// <param name="Pic">The numeric item's picture and usage — the profile the runtime decodes it by — for the kinds that carry a value.</param>
+/// <param name="Pic">The numeric item's picture and usage, the profile the runtime decodes it by, for the kinds that carry a value.</param>
 /// <param name="Bits">For a bit run, the absolute start bit and the bit count of each item, two integers for each.</param>
 /// <param name="Guard">For a step in an occurrence of an OCCURS DEPENDING ON table, the condition that the record has that occurrence.</param>
 internal sealed record PlanStep(RecordStepKind Kind, int Offset, int Length, PicInfo? Pic = null, int[]? Bits = null, PlanGuard? Guard = null);
@@ -26,7 +26,7 @@ internal sealed record PlanGuard(int CountOffset, int CountLength, PicInfo? Coun
 internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps, DataItem? OutsideCount = null, bool WholeItem = false);
 
 /// <summary>
-/// ⛔ THE ONE LAYOUT OF A RECORD DESCRIPTION ENTRY AS FORMATTABLE ITEMS — the elementary data description entries of the entry
+/// The one layout of a record description entry as FORMATTABLE items, the elementary data description entries of the entry
 /// (ISO §2023:13.18.24.4 GR3: "Elementary data description entries of the selected record description entry are used to determine
 /// the data items to be formatted"; §2023:13.18.13.4 GR4: "each data item described with usage display in the selected record
 /// description entry") as the contiguous, non-overlapping steps of its byte image that the runtime's
@@ -39,12 +39,12 @@ internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps,
 /// the record it translates. A record whose layout has no such plan, a dynamic table or a dynamic-length item or an OCCURS DEPENDING ON table
 /// the guard cannot be asked of, is what <see cref="UnplannableReason"/> names and the binder refuses.</para>
 /// <para><b>Overlap.</b> Under FORMAT no item redefines another (SR2), so no two items overlap. A SELECT WHEN record under a CODE-SET
-/// clause may redefine; its bytes are converted ONCE, as the item that comes first in memory order and then in the order written.</para>
+/// clause may redefine; its bytes are converted once, as the item that comes first in memory order and then in the order written.</para>
 /// </summary>
 internal static class RecordPlans
 {
     /// <summary>Why the entry has no plan, or null when it has one: it holds a dynamic-length item or a dynamic-capacity table (§2023:8.5.1.9,
-    /// §2023:8.5.1.10 — their image has no fixed layout), or a table whose size depends on a data item (OCCURS DEPENDING ON) that the plan's
+    /// §2023:8.5.1.10, their image has no fixed layout), or a table whose size depends on a data item (OCCURS DEPENDING ON) that the plan's
     /// guard cannot be asked of. The guard reads the data item from the record's image, at a place it has before the table's, and the
     /// table's occurrences are then the steps of one level: the data item lies in the same entry, outside every table, in front of the table, of a
     /// usage the runtime reads a value from; the table lies outside every other table, holds no other OCCURS DEPENDING ON table and no usage bit item.</summary>
@@ -209,7 +209,7 @@ internal static class RecordPlans
         return merged;
     }
 
-    /// <summary>The elementary items beneath <paramref name="item"/>, with the bit each starts at in the record — every occurrence of
+    /// <summary>The elementary items beneath <paramref name="item"/>, with the bit each starts at in the record: every occurrence of
     /// a table.</summary>
     private static void Collect(DataItem record, DataItem item, long bitDelta, PlanGuard? guard, List<(long, long, DataItem, PlanGuard?)> windows,
         List<(int Start, int End, PlanGuard Guard)> occurrences, RecordOffsets offsets)

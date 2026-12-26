@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Compiler.Symbols;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>
-/// ONE SOURCE ELEMENT'S HANDLE ON THE COMPILATION GROUP'S ENTRIES (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10)
-/// step 8; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"): enter a declaration as this element's, the
+/// One source element's handle on the compilation group's entries:
+/// enter a declaration as this element's, the
 /// entry of a symbol, join a later answer to an entry, and record an occurrence of each written form. Every class table is
 /// constructed over it, so no table holds the element's <see cref="SymbolTable"/> to reach the entries; the element is held only
 /// as the tag its entries are made under (<see cref="EntryStore.MadeBy"/>).
@@ -28,7 +28,7 @@ internal sealed class ElementEntries(EntryStore group, SymbolTable element)
     /// <summary>The entry the declaration of <paramref name="symbol"/> made, in this element or any other of the group.</summary>
     internal SymbolId EntryOf(object symbol) => group.IdOf(symbol);
 
-    /// <summary>Make <paramref name="answer"/>, an object the binder made LATER for a name already entered, answer the entry
+    /// <summary>Make <paramref name="answer"/>, an object the binder made later for a name already entered, answer the entry
     /// <paramref name="id"/> (<see cref="EntryStore.Answer"/>).</summary>
     internal void Answer(object answer, SymbolId id) => group.Answer(answer, id);
 

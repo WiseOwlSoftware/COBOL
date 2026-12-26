@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>⛔ THE ONE VIEW OVER STORAGE THAT CROSSES AS A CARRIER (ISO §2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter occupies the same storage
+/// <summary>The one view over storage that crosses as a carrier (ISO §2023:14.2.3 GR8: "the activated runtime element operates as if the formal parameter occupies the same storage
 /// area as the argument"), on both sides of every activation: <c>ManagedPointer&lt;T&gt;.OverField(() =&gt; value, __v =&gt; { store })</c>, or
 /// <c>OverStorage(() =&gt; value, (__v, __r) =&gt; { store })</c> where the store overlays a variable-length argument's storage and so takes the receiving references the activated
 /// element made (§2023:8.5.1.9.3). Both lambdas read the activation's identified storage through its closure environment.</summary>
@@ -23,7 +23,7 @@ internal static class CarrierView
         var v = b.Stamp(new ParameterDecl("__v", parameterType, nullability, null));
         if (overStorage)
         {
-            // OverStorage's store is an Action<T, ReceivingReferences?>: the receiving references are declared as the delegate annotates them (rule D10)
+            // OverStorage's store is an Action<T, ReceivingReferences?>: the receiving references are declared as the delegate annotates them
             var r = b.Stamp(new ParameterDecl("__r", RuntimeRefs.Types.ReceivingReferences, Nullability.Nullable, null));
             var setter = b.Lambda(null, [v, r], b.Block(store), new GenericInstance(RuntimeRefs.Types.Action_2, [carrier, RuntimeRefs.Types.ReceivingReferences]), isStatic: false);
             return b.Call(RuntimeRefs.ManagedPointer_1.OverStorage.On(carrier), null, getter, setter);
@@ -38,7 +38,7 @@ internal static class CarrierView
         return b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(carrier), null, Getter(b, carrier, value), b.Lambda(null, [ignored], b.Block(), Setter(carrier), isStatic: true));
     }
 
-    /// <summary>The type and nullability <c>__v</c> is declared with: a nullable reference type's annotation is the declaration's (rule D10).</summary>
+    /// <summary>The type and nullability <c>__v</c> is declared with: a nullable reference type's annotation is the declaration's.</summary>
     private static (EmitType Type, Nullability Nullability) ParameterType(EmitType carrier) =>
         carrier is NullableType { Inner: var inner and not PrimitiveType } ? (inner, Nullability.Nullable) : (carrier, Nullability.Oblivious);
 

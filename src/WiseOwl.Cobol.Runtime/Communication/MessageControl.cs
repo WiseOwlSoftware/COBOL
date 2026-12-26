@@ -53,8 +53,8 @@ public enum SendIndicator
 public readonly record struct CommunicationReceipt([property: GeneratedCodeCallable] string Area, [property: GeneratedCodeCallable] string Into, [property: GeneratedCodeCallable] bool DataAvailable);
 
 /// <summary>
-/// ⛔ THE STATEMENTS OF THE COMMUNICATION FACILITY AT RUN TIME (§2002:A.2; COBOL-85's communication module;
-/// docs/rearchitecture/DESIGN-communication-facility.md). The compiled program hands over the CD's area as its
+/// The statements of the communication facility at run time (§2002:a.2; COBOL-85's communication module).
+/// The compiled program hands over the CD's area as its
 /// image and stores back the image each call returns: "The message control system (MCS) always references the record according
 /// to the data description defined in" A.1.2.3 GR2, GR16 and GR24, so the positions are <see cref="CommunicationArea"/>'s, and a
 /// user's redefinitions of the area never reach this class. The run unit's side of the dialogue (the portion of a message it

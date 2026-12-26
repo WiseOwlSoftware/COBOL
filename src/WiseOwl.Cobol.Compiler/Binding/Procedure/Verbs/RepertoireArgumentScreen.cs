@@ -15,11 +15,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// argument, the substitution character, and the digits and bases of a conversion.</summary>
 internal sealed class RepertoireArgumentScreen(BinderContext ctx)
 {
-    /// <summary>DISPLAY-OF / NATIONAL-OF argument rules — DISPLAY-OF (§2023:15.26.3): argument-1 shall be of class
+    /// <summary>DISPLAY-OF / NATIONAL-OF argument rules, DISPLAY-OF (§2023:15.26.3): argument-1 shall be of class
     /// national (r1); argument-2 shall be of class alphabetic or alphanumeric and one character position in
-    /// length (r2 — the alphanumeric SUBSTITUTION character). NATIONAL-OF (§2023:15.66.3): argument-1 shall be of
+    /// length (r2, the alphanumeric substitution character). NATIONAL-OF (§2023:15.66.3): argument-1 shall be of
     /// class alphabetic or alphanumeric (r1) and shall not be a zero-length literal (r3); argument-2 shall be
-    /// of category national and one character in length (r2 — the national substitution character). Class
+    /// of category national and one character in length (r2, the national substitution character). Class
     /// alphanumeric spans the alphanumeric, alphanumeric-edited, and numeric-edited categories (§2023:8.4.2 table 2);
     /// the checks fire on the statically classifiable shapes and skip shapes with no fixed class.</summary>
     internal void CheckRepertoireArgs(IntrinsicSig sig, List<BoundOperand> args)
@@ -32,9 +32,9 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
             ctx.Edition.Error(DiagnosticArms.NationalConversionArgumentRule.Argument1NotZeroLengthLiteral,
                 IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR3"));
 
-        // ⛔ CLASS, NOT CATEGORY: every rule below but NATIONAL-OF's argument-2 is worded "class", and
+        // CLASS, not category: every rule below but NATIONAL-OF's argument-2 is worded "class", and
         // §2023:8.5.2.1 Table 2 splits numeric-edited between alphanumeric (usage display) and national (usage national)
-        // and puts national-edited in national — which the CATEGORY cannot see: reading it would refuse a national
+        // and puts national-edited in national, which the category cannot see: reading it would refuse a national
         // numeric-edited item as DISPLAY-OF's argument-1 and admit it as NATIONAL-OF's. The one class
         // answer is OperandClass.ClassOf read through TableTwoClass, as every other class-worded screen does.
         if (OperandClass.ClassOf(args[0]) is { } k1)
@@ -67,15 +67,15 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
                 IntrinsicCitations.Rule(ctx.Edition.Edition, toNat ? "§2023:15.66.3 AR2" : "§2023:15.26.3 AR2"));
     }
 
-    /// <summary>BASECONVERT argument rules (§2023:15.12.3 AR1 and AR2), the COMPILE-TIME halves; the run-time twins (the
+    /// <summary>BASECONVERT argument rules (§2023:15.12.3 AR1 and AR2), the compile-time halves; the run-time twins (the
     /// digit screen, a data-item base's range and equality, and the below-11 rule under a data-item base) live in
     /// <c>ConversionFunctions.BaseConvert</c>.
     /// <list type="bullet">
-    ///   <item>Argument-1 "shall be a usage display or national data item or literal" — the
+    ///   <item>Argument-1 "shall be a usage display or national data item or literal", the
     ///   <see cref="OperandUsage.StaticUsageOf"/> axis (a COMP or PACKED item's storage is not a digit string;
     ///   the same reader the CONVERT usage screens ride).</item>
-    ///   <item>"if the base specified in argument-2 is less than 11, shall also be an unsigned integer data item or literal" —
-    ///   asked here when argument-2 is a literal, through <see cref="IntegerArgumentRules.UnsignedIntegerItemOrLiteralViolation"/>.
+    ///   <item>"if the base specified in argument-2 is less than 11, shall also be an unsigned integer data item or literal",
+    /// asked here when argument-2 is a literal, through <see cref="IntegerArgumentRules.UnsignedIntegerItemOrLiteralViolation"/>.
     ///   The rule names a kind of operand: an alphanumeric or national literal or item is refused whatever its characters
     ///   (an integer literal is a numeric literal, §2023:8.3.3.3.2), as are a signed, scaled, floating-point or
     ///   numeric-edited item and a signed or non-integer literal.</item>
@@ -86,7 +86,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
     ///   <see cref="ArgPredicateKind.IntegerDataItemOrLiteralOnly"/> predicate, screened by <see cref="IntrinsicCallTail.CheckArgumentClasses"/>
     ///   before this method runs.</item>
     ///   <item>AR2: "The characters used in argument-1 shall be digits in the range appropriate to the base indicated by
-    ///   argument-2" — when both are literals the characters are known, and the one digit rule
+    ///   argument-2", when both are literals the characters are known, and the one digit rule
     ///   (<c>ConversionFunctions.BaseConvertDigitViolation</c>, the screen the run time applies) flags them here.</item>
     /// </list></summary>
     internal void CheckBaseConvertArgs(List<BoundOperand> args)
@@ -138,9 +138,9 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
                 IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR2"));
     }
 
-    /// <summary>The statically known integer value of argument <paramref name="i"/> — a plain numeric literal
+    /// <summary>The statically known integer value of argument <paramref name="i"/>: a plain numeric literal
     /// only (a data item or expression is runtime territory); null when absent or not an integer literal. Read
-    /// through THE ONE integer-literal reader: a <c>long.TryParse</c> answered "not an integer
+    /// through the one integer-literal reader: a <c>long.TryParse</c> answered "not an integer
     /// literal" for a 20-to-31-digit base, and the compile-time range screen was skipped. <c>Value</c> is the host
     /// value (saturated when <c>Beyond</c>); a diagnostic quotes <c>Text</c>, the literal as written.</summary>
     private static (int Value, bool Beyond, string Text)? StaticIntLiteral(IReadOnlyList<BoundOperand> args, int i) =>

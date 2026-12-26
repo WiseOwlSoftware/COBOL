@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>What each data description and report group entry described, the binders' own record of it: the completed description, which
-/// the FLAG rules read instead of the clauses written on the entry (a TYPE clause's description is the item's, §2023:13.18.57.4 GR1). The
+/// the flag rules read instead of the clauses written on the entry (a TYPE clause's description is the item's, §2023:13.18.57.4 GR1). The
 /// records of every binder of the group (<see cref="DescriptionDemand"/>) are read as one: an entry and a VALUE operand belong to the one
 /// binder that read them.</summary>
 internal sealed class DescribedEntries(IReadOnlyList<DescriptionDemand> demands)

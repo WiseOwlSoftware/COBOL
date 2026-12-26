@@ -3,15 +3,15 @@
 namespace WiseOwl.Cobol.Runtime.Globalization;
 
 /// <summary>How a locale-phrase of the CHARACTER CLASSIFICATION clause names its locale (ISO/IEC 1989:2023 §2023:12.3.6.2:
-/// <c>locale-name-n | LOCALE | SYSTEM-DEFAULT | USER-DEFAULT</c>; §2023:12.3.6.4 GR5 a–d / f–i).</summary>
+/// <c>locale-name-n | LOCALE | SYSTEM-DEFAULT | USER-DEFAULT</c>; §2023:12.3.6.4 GR5 a-d / f-i).</summary>
 [GeneratedCodeCallable]
 public enum LocalePhraseKind
 {
-    /// <summary>The phrase is absent — the classification of the coded character set (GR5 e/j, GR6).</summary>
+    /// <summary>The phrase is absent: the classification of the coded character set (GR5 e/j, GR6).</summary>
     None = 0,
-    /// <summary>A SPECIAL-NAMES locale-name (GR5 a/f) — its L1-normalized tag travels.</summary>
+    /// <summary>A SPECIAL-NAMES locale-name (GR5 a/f): its L1-normalized tag travels.</summary>
     Named = 1,
-    /// <summary>The word LOCALE — the locale CURRENT at activation (GR5 b/g; §2023:14.6.6 GR2).</summary>
+    /// <summary>The word LOCALE: the locale CURRENT at activation (GR5 b/g; §2023:14.6.6 GR2).</summary>
     Current = 2,
     /// <summary>SYSTEM-DEFAULT (GR5 c/h).</summary>
     SystemDefault = 3,
@@ -20,20 +20,20 @@ public enum LocalePhraseKind
 }
 
 /// <summary>
-/// The CHARACTER CLASSIFICATION in effect for one runtime module (ISO §2023:12.3.6 OBJECT-COMPUTER; DESIGN-locale-facility
-/// §2023:4.5; T5): the LC_CTYPE facts for alphanumeric characters and for national characters, each null
+/// The CHARACTER CLASSIFICATION in effect for one runtime module (ISO §2023:12.3.6 OBJECT-COMPUTER; T5):
+/// the LC_CTYPE facts for alphanumeric characters and for national characters, each null
 /// when "the character classification associated with the computer's coded character set" applies (§2023:12.3.6.4 GR5
-/// e/j, GR6 — the implementor's correspondence, §2023:15.57.4 RV4 / §2023:15.97.4 RV4). Resolved at the module's ACTIVATION
-/// (§2023:12.3.6.4 GR8 — "effective with the initial state of the runtime modules to which they apply"; §2023:14.6.6 GR2 —
+/// e/j, GR6, the implementor's correspondence, §2023:15.57.4 RV4 / §2023:15.97.4 RV4). Resolved at the module's activation
+/// (§2023:12.3.6.4 GR8, "effective with the initial state of the runtime modules to which they apply"; §2023:14.6.6 GR2,
 /// "On activation of a runtime element, if the CHARACTER CLASSIFICATION clause is specified … category LC_CTYPE in
-/// the specified locale is used"), so the word LOCALE binds the locale current WHEN THE PROGRAM IS ENTERED, not at
+/// the specified locale is used"), so the word LOCALE binds the locale current when the program is entered, not at
 /// each use. Read by UPPER-CASE / LOWER-CASE without a LOCALE phrase (§2023:15.57.4 RV3 / §2023:15.97.4 RV3) and by the class
-/// tests ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER (§2023:8.8.4.4.4 GR3 b/c/d) — §2023:12.3.6.4 GR7 a/b.
+/// tests ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER (§2023:8.8.4.4.4 GR3 b/c/d): §2023:12.3.6.4 GR7 a/b.
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class CharacterClassification
 {
-    /// <summary>No clause — the coded character set's classification for both classes (GR6).</summary>
+    /// <summary>No clause: the coded character set's classification for both classes (GR6).</summary>
     [GeneratedCodeCallable]
     public static readonly CharacterClassification None = new(null, null);
 
@@ -53,8 +53,8 @@ public sealed class CharacterClassification
     [GeneratedCodeCallable]
     public LocaleFacts? For(bool national) => national ? National : Alphanumeric;
 
-    /// <summary>Resolve the clause's two phrases for the module being activated (§2023:12.3.6.4 GR5 — the eight cases;
-    /// DETERMINATION: a named locale that is unavailable or has no culture data yields the invariant facts here, and
+    /// <summary>Resolve the clause's two phrases for the module being activated (§2023:12.3.6.4 GR5, the eight cases;
+    /// determination: a named locale that is unavailable or has no culture data yields the invariant facts here, and
     /// the operations that use it raise EC-LOCALE-MISSING / EC-LOCALE-INVALID at their own sites).</summary>
     [GeneratedCodeCallable]
     public static CharacterClassification Resolve(LocalePhraseKind alphanumericKind, string? alphanumericTag,

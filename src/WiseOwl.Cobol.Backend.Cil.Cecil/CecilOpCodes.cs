@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Backend.Cil.Model;
 namespace WiseOwl.Cobol.Backend.Cil.Cecil;
 
 /// <summary>
-/// The seam's opcodes as Mono.Cecil's (kb/Work PB6834). The map goes BY ENCODING: each <see cref="IlOp"/> member's value
+/// The seam's opcodes as Mono.Cecil's. The map goes by encoding: each <see cref="IlOp"/> member's value
 /// is its ECMA-335 encoding (Partition III, 1.2.1), and so is each Cecil <see cref="OpCode"/>'s <see cref="OpCode.Value"/>
 /// (a two-byte instruction's <c>0xFExx</c> read as an unsigned 16-bit value). No name is compared, so the two libraries
 /// cannot disagree about which instruction a member is.

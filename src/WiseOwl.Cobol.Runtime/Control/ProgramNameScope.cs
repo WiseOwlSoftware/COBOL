@@ -15,7 +15,7 @@ public enum ProgramNameArm
 }
 
 /// <summary>
-/// ⛔ THE ONE SPELLING OF THE SCOPE OF A PROGRAM-NAME (ISO/IEC 1989:2023 §2023:8.4.6.3): the programs a
+/// The one spelling of the scope of a program-name (ISO/IEC 1989:2023 §2023:8.4.6.3): the programs a
 /// CALL or CANCEL of a program-name reaches from the referencing program, in the order the arms are asked. (1) a program directly
 /// contained in the caller; (2) the caller itself when it is RECURSIVE; (3) a COMMON program directly contained in a container of
 /// the caller, the nearest container first, "except that the program possessing the common attribute and any programs contained
@@ -52,9 +52,9 @@ public static class ProgramNameScope
         return null;
     }
 
-    /// <summary>May <paramref name="caller"/> reference the COMMON program <paramref name="common"/> — which the
-    /// caller's containment chain already reaches through a container of <paramref name="common"/> — under §2023:8.4.6.3
-    /// 2)? True unless the caller IS the common program or is contained (directly or indirectly) within it, in which
+    /// <summary>May <paramref name="caller"/> reference the COMMON program <paramref name="common"/> (which the
+    /// caller's containment chain already reaches through a container of <paramref name="common"/>) under §2023:8.4.6.3
+    /// 2)? True unless the caller is the common program or is contained (directly or indirectly) within it, in which
     /// case only a RECURSIVE common program is referable.</summary>
     /// <param name="containerOf">The caller side's own containment edge: a program's directly containing program,
     /// or null for an outermost program.</param>

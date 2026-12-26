@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE BIND-PHASE RULES OF THE RD ENTRY'S OWN CLAUSES (DESIGN-architecture-review.md §8.3 (12), step 5): PAGE with the §2023:13.18.39.4
+/// The BIND-PHASE RULES OF the RD entry's own clauses: PAGE with the §2023:13.18.39.4
 /// GR3 defaults and the GR5 page width, the PAGE integers' screen, CODE's capture and its literal screens, the CONTROL operands' capture
 /// (through the one capture the driver shares, <see cref="ReportControlOperands"/>) and GLOBAL. The RD's post-build rules belong to the
 /// resolve phase and stay with the driver. The report section's binder asks <see cref="BindReportDescriptionClauses"/> for each RD.
@@ -26,7 +26,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
     private readonly ReportControlOperands _controls = controls;
 
     /// <summary>The syntax rule that CODE's literal-1 shall be an alphanumeric literal (§2023:13.18.12.3 SR1), in the edition in force; at
-    /// COBOL-85 it is the rule that asks for a two-character nonnumeric literal (kb/Work PB4950).</summary>
+    /// COBOL-85 it is the rule that asks for a two-character nonnumeric literal.</summary>
     private string CodeLiteralRule => Edition.Edition.CiteByChain("§2023:13.18.12.3 SR1", y2002: "§2002:13.16.12.2 SR1", y2014: "§2014:13.18.12.2 SR1");
 
     /// <summary>Bind one RD entry's description clauses: PAGE geometry (§2023:13.18.39) with the GR3 defaults,
@@ -35,7 +35,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
     {
         bool heading = false, firstDetail = false, lastControlHeading = false, lastDetail = false, footing = false;
         // §2023:13.14.2 prints each clause in its own bracket with no ellipsis; §2023:13.14.3 SR2 licenses any ORDER, never a
-        // repeat (COBOL2423 — the grammar's `reportDescriptionClause*` admits both).
+        // repeat (COBOL2423, the grammar's `reportDescriptionClause*` admits both).
         var rdClauses = rd.reportDescriptionClause();
         string rdWhere = $"RD '{model.DisplayName}'";
         UnrepeatedElements.AtMostOnce(Edition, rdClauses.Count(c => c.globalClause() is not null), rdWhere,
@@ -48,7 +48,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             "the PAGE clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2", y2002: "§2002:13.12.1", y2014: "§2014:13.14.1"));
         foreach (var clause in rdClauses)
         {
-            // §2023:13.18.27.3 SR1e) — the report-name is a global name. The containment half (visibility in contained
+            // §2023:13.18.27.3 SR1e): the report-name is a global name. The containment half (visibility in contained
             // programs, §2023:13.18.27.4 GR1/GR2, and the declarative a contained GENERATE selects, §2023:14.9.49.4 GR4) is
             // CompilationGroupBinder's inheritance walk and the emitter's GR4 selector.
             if (clause.globalClause() is not null)
@@ -60,18 +60,18 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             }
             else if (clause.reportControlClause() is { } ctl)
             {
-                // Operand order IS the hierarchy, major→minor (§2023:13.18.16.4 GR1); FINAL is the highest level (GR2).
+                // Operand order is the hierarchy, major→minor (§2023:13.18.16.4 GR1); FINAL is the highest level (GR2).
                 int clauseStart = model.Controls.Count;   // a repeated CONTROL clause is COBOL2423 above
                 for (int i = 0; i < ctl.ChildCount; i++)
                     switch (ctl.GetChild(i))
                     {
                         case Antlr4.Runtime.Tree.ITerminalNode t when t.Symbol.Type == CobolLexer.FINAL:
-                            // ⛔ THE GENERAL FORMAT, not a syntax rule: §2023:13.18.16.2 prints
-                            // `FINAL [ data-name-1 ] …` — FINAL once, FIRST, the ellipsis on the data-name bracket
+                            // The general format, not a syntax rule: §2023:13.18.16.2 prints
+                            // `FINAL [ data-name-1 ] …`, FINAL once, FIRST, the ellipsis on the data-name bracket
                             // alone (§2023:5.2.7). The grammar's `(FINAL | dataReference)+` admits FINAL anywhere and
                             // any number of times; before this screen `CONTROLS ARE FINAL FINAL CX` built a second
-                            // FINAL level that could never break, and `CONTROL CX FINAL` made FINAL the MINOR
-                            // level — contradicting GR2 — so TERMINATE printed CF FINAL before CF CX.
+                            // FINAL level that could never break, and `CONTROL CX FINAL` made FINAL the minor
+                            // level (contradicting GR2) so TERMINATE printed CF FINAL before CF CX.
                             if (model.Controls.Count > clauseStart)
                                 Edition.Error(DiagnosticArms.ReportControlFinalPlacement.AdmitsFinalOnceFirstOperandFinal,
                                     model.DisplayName, model.Controls.Skip(clauseStart).Any(c => c.IsFinal)
@@ -87,12 +87,12 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
                             });
                             break;
                     }
-                // §2023:13.18.16.3 SR6 — "Data-name-1 shall be unique in any given CONTROL clause." Uniqueness is of
-                // the WRITTEN reference: SR6's own second sentence permits two operands to "refer to the same
-                // physical data item or to overlapping data items", so the referenced ITEM cannot be what
+                // §2023:13.18.16.3 SR6: "Data-name-1 shall be unique in any given CONTROL clause." Uniqueness is of
+                // the written reference: SR6's own second sentence permits two operands to "refer to the same
+                // physical data item or to overlapping data items", so the referenced item cannot be what
                 // distinguishes them, and SR10/SR8 could not name a level unambiguously if it were.
-                // COBOL-2002 and later only: §1985:XIII.3.7.3 SR2 asks the opposite question — "Each recurrence of data-name-1
-                // must identify a different data item" — of the RESOLVED items (ResolveReports, ScreenControlItemsDistinct).
+                // COBOL-2002 and later only: §1985:XIII.3.7.3 SR2 asks the opposite question ("Each recurrence of data-name-1
+                // must identify a different data item") of the resolved items (ResolveReports, ScreenControlItemsDistinct).
                 for (int i = 1; DialectBehaviors.IsActive(DialectBehavior.ReportControlOperandUniqueness, Edition.DialectLevel) && i < model.Controls.Count; i++)
                     if (model.Controls[i].Operand is { } later)
                         for (int j = 0; j < i; j++)
@@ -105,12 +105,12 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             }
             else if (clause.reportPageClause() is { } page)
             {
-                // §2023:13.18.39.4 GR2a — integer-1 is the page limit, and "If integer-1 is not specified, the report
+                // §2023:13.18.39.4 GR2a: integer-1 is the page limit, and "If integer-1 is not specified, the report
                 // consists of a single page of indefinite length": a PAGE clause that gives only integer-2 (the page
-                // width, GR2b) leaves the report UNPAGED. GR5 — "If integer-2 is omitted, a value of 999 is assumed
+                // width, GR2b) leaves the report UNPAGED. GR5: "If integer-2 is omitted, a value of 999 is assumed
                 // for the page width": ReportModel.PageWidth already holds that default (none at COBOL-85).
                 // Every integer of the clause is a literal position, so an integer constant-name stands there
-                // (§2023:13.10.3 SR2) — read through the ONE reader; a refused integer is no page dimension
+                // (§2023:13.10.3 SR2): read through the one reader; a refused integer is no page dimension
                 // (ReportModel.PageRefused, or no page width), so no rule measures a line or a column by it.
                 int? writtenLimit = null;   // null: not written, or refused (the compile has already failed)
                 if (page.integerOperand() is { } limit)
@@ -131,9 +131,9 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
                 foreach (var phrase in Enum.GetValues<PagePhrase>())
                     UnrepeatedElements.AtMostOnce(Edition, subs.Count(s => PagePhraseOf(s) == phrase), rdWhere,
                         $"the PAGE clause's {PagePhraseWords(phrase)} phrase", Edition.Edition.CiteRule("§1985:XIII.3.8.2", "§2023:13.18.39.2", y2002: "§2002:13.16.37.1", y2014: "§2014:13.18.39.1"));
-                // §2023:13.18.39.3 SR3 — "The HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, or FOOTING
+                // §2023:13.18.39.3 SR3: "The HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, or FOOTING
                 // phrase may be specified only if integer-1 is specified." Each phrase subdivides the page
-                // (GR2c–GR2g) and a report with no page limit has no page to subdivide.
+                // (GR2c-GR2g) and a report with no page limit has no page to subdivide.
                 if (page.integerOperand() is null && subs.Length > 0)
                     Edition.Error(DiagnosticArms.ReportPagePhraseWithoutLimit.PageClauseSpecifiesNoInteger1, rdWhere,
                         string.Join(", ", subs.Select(s => PagePhraseWords(PagePhraseOf(s))).Distinct()));
@@ -167,12 +167,12 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         if (!footing) model.Footing = lastDetail ? model.LastDetail : model.PageLimit;   // GR3e
     }
 
-    /// <summary>⛔ THE PAGE CLAUSE'S INTEGER RULES (ISO §2023:13.18.39.3 SR5, SR6), asked of the WRITTEN
-    /// integers before the §2023:13.18.39.4 GR3 defaults exist — a default is the programmer's integer copied, so asking
+    /// <summary>The PAGE clause's integer rules (ISO §2023:13.18.39.3 SR5, SR6), asked of the written
+    /// integers before the §2023:13.18.39.4 GR3 defaults exist: a default is the programmer's integer copied, so asking
     /// after it would report one fault twice, and SR6 says "wherever specified".
     /// <list type="bullet">
-    /// <item>SR5 — "Integer-1 shall not exceed 9999."</item>
-    /// <item>SR6, second sentence — "Integer-3, integer-4, integer-5, integer-6, integer-7, and integer-1 shall be
+    /// <item>SR5 ("Integer-1 shall not exceed 9999."</item>
+    /// <item>SR6, second sentence) "Integer-3, integer-4, integer-5, integer-6, integer-7, and integer-1 shall be
     /// greater than zero. Wherever specified, they shall be in ascending order, with equality allowed." The order is
     /// the HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING integers and then the page limit
     /// (<see cref="PagePhrase"/>'s declaration order), compared pairwise over the ones written, so an omitted phrase
@@ -189,7 +189,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             using var at = Edition.At(limitCtx);
             Edition.Error(DiagnosticArms.ReportPageClauseRule.PageLimitExceedsInteger1Not, model.DisplayName, limit, MaxPageLimit);
         }
-        // §1985:XIII.3.8.3 SR2 — "Integer-1 must not exceed three significant digits in length."
+        // §1985:XIII.3.8.3 SR2: "Integer-1 must not exceed three significant digits in length."
         else if (limit is { } written && ExceedsThreeSignificantDigits85(written) && page.integerOperand() is { } limit85Ctx)
         {
             model.PageRefused = true;
@@ -220,14 +220,14 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         }
     }
 
-    /// <summary>ISO §2023:13.18.39.3 SR5 — "Integer-1 shall not exceed 9999."</summary>
+    /// <summary>ISO §2023:13.18.39.3 SR5: "Integer-1 shall not exceed 9999."</summary>
     private const int MaxPageLimit = 9999;
 
-    /// <summary>Capture the RD's CODE clause (ISO §2023:13.18.12.2 — <c>CODE IS {literal-1 | identifier-1}</c>).
-    /// literal-1 is screened here (SR1 — "Literal-1 shall be an alphanumeric literal": a numeric, national or
-    /// boolean literal are not one; a figurative constant is the string it stands for, <see cref="CodeFigurativeCharacters"/>) and decoded through the ONE literal readers
-    /// (<see cref="SpecialNamesBinder.OperandLiteralClass"/> / <see cref="SpecialNamesBinder.LiteralCharsOf"/> — a §2023:8.8.3.3 concatenation folds, a
-    /// hexadecimal format decodes). identifier-1 is kept as the WRITTEN reference, exactly as the SOURCE clause's
+    /// <summary>Capture the RD's CODE clause (ISO §2023:13.18.12.2, <c>CODE IS {literal-1 | identifier-1}</c>).
+    /// literal-1 is screened here (SR1, "Literal-1 shall be an alphanumeric literal": a numeric, national or
+    /// boolean literal are not one; a figurative constant is the string it stands for, <see cref="CodeFigurativeCharacters"/>) and decoded through the one literal readers
+    /// (<see cref="SpecialNamesBinder.OperandLiteralClass"/> / <see cref="SpecialNamesBinder.LiteralCharsOf"/>, a §2023:8.8.3.3 concatenation folds, a
+    /// hexadecimal format decodes). identifier-1 is kept as the written reference, exactly as the SOURCE clause's
     /// identifier operand is (<see cref="FieldReferenceSource"/>): a data-name's base item is screened post-build with SR2's shape
     /// rules (<see cref="ReportResolver.ResolveReportCode"/>), every other format's temporary item when the procedure phase binds the value
     /// (<c>ReportWriterBinder.BindCodeIdentifier</c>). A constant-name written
@@ -250,7 +250,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             }
             if (lit.nonNumericLiteral()?.predefinedNull() is { } predefinedNull)
             {
-                // NULL is an identifier, not a literal (§2023:8.4.3.10.3 SR1): the ONE refusal, not the literal-shape verdict.
+                // NULL is an identifier, not a literal (§2023:8.4.3.10.3 SR1): the one refusal, not the literal-shape verdict.
                 using var nullAt = Edition.At(predefinedNull);
                 PredefinedNullRule.Report(Edition, $"{where}, whose literal-1 shall be an alphanumeric literal ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.12.2 SR1", "§2023:13.18.12.3 SR1", y2014: "§2014:13.18.12.2 SR1")}),");
                 return null;
@@ -279,7 +279,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         }
         if (dref is not null && (dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null))
         {
-            // LINE-COUNTER / PAGE-COUNTER — the report's registers, numeric: never an alphanumeric data item.
+            // LINE-COUNTER / PAGE-COUNTER: the report's registers, numeric: never an alphanumeric data item.
             Edition.Error(DiagnosticArms.ReportCodeClauseRule.Identifier1ReferenceAlphanumericDataItem, where, WrittenSource.Of(dref));
             return null;
         }
@@ -289,7 +289,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             Edition.Error(DiagnosticArms.ReportCodeClauseRule.NamesIdentifierCodeClauseDialectNames, where, WrittenSource.Of(identifier));
             return null;
         }
-        // The WHOLE written reference rides on the model — a subscript and a reference modification are part of an
+        // The whole written reference rides on the model: a subscript and a reference modification are part of an
         // identifier (§2023:8.4.3.1.2) and bind in the procedure phase, exactly as the SOURCE clause's identifier-1 does.
         var code = new ReportCodeModel { Written = WrittenSource.Of(identifier) };
         _d.ClauseSyntax.CodeIdentifiers.Add(code, identifier);
@@ -298,8 +298,8 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
 
     /// <summary>The characters a figurative constant written as the CODE clause's literal-1 stands for, or null after a
     /// refusal: <c>ALL literal-1</c> is literal-1 itself, "the length of the string is the length of the literal"
-    /// (§1985:IV.4.2.2.2.3 GRL2.3; §2023:8.3.3.6.4 GR3c — folded by the ONE Format 6 reader), and ZERO, SPACE, QUOTE, HIGH-VALUE and
-    /// LOW-VALUE are the ONE character <see cref="ConcatFolder.FigurativeChar"/> names for the alphanumeric class under this program's
+    /// (§1985:IV.4.2.2.2.3 GRL2.3; §2023:8.3.3.6.4 GR3c, folded by the one Format 6 reader), and ZERO, SPACE, QUOTE, HIGH-VALUE and
+    /// LOW-VALUE are the one character <see cref="ConcatFolder.FigurativeChar"/> names for the alphanumeric class under this program's
     /// collating sequence (§2023:8.3.3.6.4 GR3b: "When a figurative constant is other than ALL literal-1, the length of the string is
     /// one character"). <c>ALL symbolic-character-1</c> (Format 7) is the one character SPECIAL-NAMES binds the name to. An
     /// <c>ALL</c> literal-1 that is not alphanumeric (a national or boolean one) is no alphanumeric literal (§2023:13.18.12.3 SR1).</summary>
@@ -327,7 +327,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         return null;
     }
 
-    /// <summary>§1985:XIII.3.6.3 SR1 — "Literal-1 must be a two-character nonnumeric literal." COBOL-2002 lifts the length
+    /// <summary>§1985:XIII.3.6.3 SR1: "Literal-1 must be a two-character nonnumeric literal." COBOL-2002 lifts the length
     /// (§2023:13.18.12.3 SR1 asks only for an alphanumeric literal). False after reporting a literal of another length.</summary>
     private bool Screen85CodeLiteral(string chars, string written, string where)
     {
@@ -337,13 +337,13 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         return false;
     }
 
-    /// <summary>The five trailing phrases of the PAGE clause (§2023:13.18.39.2), each in its own bracket — what
+    /// <summary>The five trailing phrases of the PAGE clause (§2023:13.18.39.2), each in its own bracket: what
     /// <see cref="PagePhraseOf"/> decides, so the once-only screen, the SR3 screen and the binding read one
     /// classification and the next phrase is one more member here.</summary>
     private enum PagePhrase { Heading, FirstDetail, LastControlHeading, LastDetail, Footing }
 
     /// <summary>Which §2023:13.18.39.2 phrase a <c>reportPageSubclause</c> is. Read from the phrase's first token and,
-    /// for LAST, the word after it — never from <c>HEADING()</c>, which is also a terminal of LAST CONTROL HEADING
+    /// for LAST, the word after it, never from <c>HEADING()</c>, which is also a terminal of LAST CONTROL HEADING
     /// (§2023:13.18.39.3 SR1 makes the abbreviations CH and DE synonyms, so the second word may be either spelling).</summary>
     private static PagePhrase PagePhraseOf(Core.ReportPageSubclauseContext sub) => sub.Start.Type switch
     {

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 /// lives here and none of it in <see cref="MessageStore"/>, and that is the second item of §2002:14.5.10 by construction: "remaining portions of
 /// any partially-received messages are eliminated from the queue. Any portions of messages transferred from the run unit by a SEND statement, and
 /// not terminated by an EMI or EGI, are purged from the system."
-/// <para>⛔ EVERY STATEMENT GOES THROUGH <see cref="Statement"/>, and that is what makes a 9x status mean no action (Table A.1, docs/CONFORMANCE.md):
+/// <para>every statement goes through <see cref="Statement"/>, and that is what makes a 9x status mean no action (Table A.1, docs/conformance):
 /// the statement acts on a copy of the CD's area and a copy of the dialogue, and only a store that committed publishes them.</para>
 /// </summary>
 /// <param name="store">The store; null opens the one the run unit's environment names, at the first statement.</param>
@@ -55,7 +55,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
 
     /// <summary>§1985:XIV.3.1.4 GR1 counts "the number of complete messages that exist in the queue structure", and a message a run unit has begun to
     /// receive still exists in it until its last portion is returned (§1985:VI.6.24.4 GR3: STOP RUN removes "any message partially received by that run
-    /// unit" from the queue): the store's <c>PartialReceives</c> rows add those of every live run unit (<see cref="MessageStoreState.PartlyReceivedFrom"/>, docs/CONFORMANCE.md §3.3).</summary>
+    /// unit" from the queue): the store's <c>PartialReceives</c> rows add those of every live run unit (<see cref="MessageStoreState.PartlyReceivedFrom"/>, docs/conformance §3.3).</summary>
     internal string AcceptMessageCount(string image) =>
         Statement(CommunicationFormat.Input, image, (area, dialogue, state) =>
         {
@@ -142,7 +142,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
     /// <summary>§1985:XIV.2.2.4 GR22: when the MCS finds an error in DISABLE OUTPUT, ENABLE OUTPUT, PURGE or SEND, "each occurrence of data-name-4, up to
     /// and including the occurrence specified by the content of data-name-1, [is] updated". A statement refused as a whole before any destination is acted
     /// on (a wrong key, text too long, no text) still writes each occurrence, with what Table 2 says of that destination: unknown, or the
-    /// <paramref name="known"/> value of a destination the MCS holds. The statement's own condition is the status key's (docs/CONFORMANCE.md §3.3).</summary>
+    /// <paramref name="known"/> value of a destination the MCS holds. The statement's own condition is the status key's (docs/conformance §3.3).</summary>
     private static void SetErrorKeys(CommunicationArea area, int count, MessageStoreState state, Func<DestinationEndpoint, char> known)
     {
         for (int i = 1; i <= count; i++)
@@ -261,7 +261,7 @@ internal sealed class MessageControlSession(MessageStore? store = null, Action? 
     }
 
     /// <summary>The message this run unit is releasing to one occurrence of the DESTINATION TABLE. A destination named in two occurrences is a destination
-    /// of the statement in each (§1985:XIV.3.6.4 GR6, docs/CONFORMANCE.md §3.3), so the key is the name and which occurrence of that name this is: two
+    /// of the statement in each (§1985:XIV.3.6.4 GR6, docs/conformance §3.3), so the key is the name and which occurrence of that name this is: two
     /// occurrences hold two messages, each with a segment and message control of its own. The separator is a control character, which no
     /// symbolic name holds (<see cref="MessageDefinitions"/>).</summary>
     private static string DestinationKey(CommunicationArea area, int occurrence)

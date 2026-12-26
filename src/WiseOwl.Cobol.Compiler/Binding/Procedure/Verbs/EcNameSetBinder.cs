@@ -10,21 +10,21 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 /// <summary>
-/// The per-statement exception-name fold (CONDITIONS_EXCEPTIONS_DESIGN D10): the checked wrapper every bound statement
+/// The per-statement exception-name fold: the checked wrapper every bound statement
 /// exits through (<see cref="EcWrap"/>), which filters the names <see cref="StatementRaiseDeclarations"/> declares for
 /// the statement by the >>TURN state in force, the activator stamps and the statement's location. One of the types the
-/// EC binding is split into (DESIGN-architecture-review §8.3).
+/// EC binding is split into.
 /// </summary>
 internal sealed class EcNameSetBinder(BinderContext ctx)
 {
 
-    // ── The per-statement TurnState fold (deep-dive D10) ─────────────────────────────────────────────────────
+    // ── The per-statement TurnState fold ─────────────────────────────────────────────────────
 
     /// <summary>Give every <see cref="IProfiledStatement"/> in <paramref name="node"/> the activating
-    /// statement's own checking profile (§2023:14.9.18.4 GR1b). A no-op when nothing is enabled at the line — the
+    /// statement's own checking profile (§2023:14.9.18.4 GR1b). A no-op when nothing is enabled at the line, the
     /// zero-scaffolding gate: such a site emits byte-identical text.
     /// <para>Every layer of the statement is traversed (<see cref="IBoundStatementLayer"/>): a bind-time desugar hoists its activation into a <see cref="BoundSequence"/>, which
-    /// <see cref="BoundImplicitSeries.Rewrap"/> keeps as the FIRST member of a multi-operand statement's SERIES, and an activation left without the profile would carry an empty one, so
+    /// <see cref="BoundImplicitSeries.Rewrap"/> keeps as the FIRST member of a multi-operand statement's series, and an activation left without the profile would carry an empty one, so
     /// the condition it stages would never be raised here. <see cref="StatementRaiseDeclarations.DeclaredRaisableNames"/> traverses the same layers for the same reason.</para></summary>
     private static BoundStatement StampActivators(BoundStatement node, EcCheckingProfile profile) =>
         profile.IsEmpty ? node
@@ -38,9 +38,9 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
 
     /// <summary>Wrap <paramref name="bound"/> in <see cref="BoundEcChecked"/> when the TurnState enables any
     /// exception-name RELEVANT to its kind at this statement's line (§2023:7.3.25.4 GR6); otherwise return it
-    /// untouched — the zero-scaffolding gate. The relevant set is the statement kind's raise points
-    /// (the implemented families; names this implementation does not yet raise bind no wrapper — the
-    /// §2023:14.6.13.1.1 unimplemented-element license, recorded in the deep-dive).
+    /// untouched: the zero-scaffolding gate. The relevant set is the statement kind's raise points
+    /// (the implemented families; names this implementation does not yet raise bind no wrapper, the
+    /// §2023:14.6.13.1.1 unimplemented-element license).
     /// <para>One statement is wrapped with no name enabled: one that a condition of its operands' identification ends (<see cref="IdentificationRuleOf"/>) and whose operands activate a runtime element. An exception object
     /// needs no TURN (§2023:14.6.13.1.5), so what an activation propagates can end that statement (<see cref="EcStatementInfo.IdentificationEndsStatement"/>) in a source
     /// that enables nothing; a group with no EC feature emits nothing for the wrapper.</para></summary>
@@ -51,22 +51,22 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         bool activationEnds = identification is not IdentificationRule.StatementGoesOn && OperandActivates(bound);
         if (ctx.EcState.Turn.EnablesNothing && !activationEnds) return bound;
         int line = s.Start.Line;
-        // §2023:14.9.18.4 GR1b — THE ACTIVATOR'S HALF, stamped here because here is the one exit every statement
+        // §2023:14.9.18.4 GR1b: the activator's half, stamped here because here is the one exit every statement
         // funnels through. A condition a callee's GOBACK / EXIT … RAISING stages is raised in the ACTIVATING
         // runtime element only "if checking for that exception condition is enabled in the activating runtime
-        // element", and RAISING LAST EXCEPTION picks the name at RUN time — so the activating statement carries
-        // THIS element's §2023:7.3.25 state at THIS line into the run. The recursion reaches the activations a
+        // element", and RAISING LAST EXCEPTION picks the name at RUN time, so the activating statement carries
+        // this element's §2023:7.3.25 state at this line into the run. The recursion reaches the activations a
         // desugar hoisted into a sequence (a user-function reference inside a COMPUTE); a new activating node
         // inherits the stamp by implementing IProfiledStatement, never by remembering to set a property.
         if (bound is IProfiledStatement or IBoundStatementLayer)   // the shapes a profile lands on
             bound = StampActivators(bound, ctx.EcState.Turn.ProfileAt(line));
-        // ⛔ ONE ENUMERATION (CONDITIONS_EXCEPTIONS_DESIGN D13): the exception-names this statement
-        // can raise come from DeclaredRaisableNames — the statement-shape rows, the operand rows and the ambient rows —
-        // and this is the ONE place they are filtered by the TurnState at the statement's line (§2023:7.3.25.4 GR6). Nothing
+        // One enumeration: the exception-names this statement
+        // can raise come from DeclaredRaisableNames (the statement-shape rows, the operand rows and the ambient rows)
+        // and this is the one place they are filtered by the TurnState at the statement's line (§2023:7.3.25.4 GR6). Nothing
         // else computes a statement's names, so a name added to a table is checkable by construction.
         var scope = new StatementRaiseDeclarations.EcRaiseScope(OmittedArgumentBinder.ElementKindOf(ctx.SourceElement), ctx.Data.State.Configuration.Classification is not null,
             ctx.Edition.Edition.Year);
-        // ⛔ THE NAME THE EDITION'S TEXT RAISES: a table names a condition by its 2014/2023 spelling; at 2002 the
+        // The name the edition's text raises: a table names a condition by its 2014/2023 spelling; at 2002 the
         // function's locate miss and the omitted-argument reference are EC-PROGRAM-NOT-FOUND and EC-PROGRAM-ARG-OMITTED
         // (ExceptionNameRule.NameInEdition), which is what a 2002 program can write in a TURN directive or a USE statement.
         var declared = StatementRaiseDeclarations.DeclaredRaisableNames(bound, scope)
@@ -83,11 +83,11 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         // else a statement pairs with its file (StatementRaiseDeclarations.KeySequenceRaise).
         if (inModes.Count > 0 || enabled.Any(e => e.File is not null || e.Ec.StartsWith("EC-I-O", StringComparison.Ordinal))) ctx.EcState.IoChecked = true;
         // §2023:15.32.3 RV3: the recorded name comes from Table 12's 'Statement name' column, resolved from the
-        // statement KIND (the parse rule) — the first TOKEN gave GO where Table 12 requires GO TO, and no token
-        // can repair it because TO is an optional word (`GO PARA.` never spells one). kb/Work R04.
-        // WITH LOCATION is resolved PER (name, file) pair — §2023:15.32.3 RV1 keys the answer on the TURN option of
-        // the condition that was RAISED, so one WITH LOCATION directive must not contaminate the statement's
-        // other enabled conditions (kb/Work R06; the former statement-level Any() did exactly that).
+        // statement KIND (the parse rule), the first TOKEN gave GO where Table 12 requires GO TO, and no token
+        // can repair it because TO is an optional word (`GO PARA.` never spells one).
+        // WITH LOCATION is resolved per (name, file) pair: §2023:15.32.3 RV1 keys the answer on the TURN option of
+        // the condition that was raised, so one WITH LOCATION directive must not contaminate the statement's
+        // other enabled conditions (the former statement-level Any() did exactly that).
         var info = new EcStatementInfo(
             [.. enabled.Select(e => (e.Ec, e.File,
                 ctx.EcState.Turn.WithLocation(e.Ec, e.File, line)))],
@@ -96,16 +96,16 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
             Identification = identification,
             EnabledInModes = inModes,
         };
-        // ⛔ THE WRAPPER DISTRIBUTES OVER AN IMPLICIT-STATEMENT SERIES, IT DOES NOT ENCLOSE IT. A multi-operand
+        // The wrapper distributes over an IMPLICIT-STATEMENT series, it does not enclose it. A multi-operand
         // CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE / VALIDATE *is* a separate statement per operand
         // (ISO §2023:14.9.6.4 GR10, §2023:14.9.15.4 GR2, §2023:14.9.20.4 GR3, §2023:14.9.21.4 GR5, §2023:14.9.27.4 GR20, §2023:14.9.46.4 GR4,
         // §2023:14.9.50.4 GR3), and each of those seven rules names the resumption point of a declarative's RESUME …
-        // NEXT STATEMENT as "the next implicit … statement, if any" — the §2023:14.9.33.4 GR2a) escape ("unless
-        // general rules associated with the applicable statement specify otherwise"). The checked wrapper IS the
+        // NEXT STATEMENT as "the next implicit … statement, if any": the §2023:14.9.33.4 GR2a) escape ("unless
+        // general rules associated with the applicable statement specify otherwise"). The checked wrapper is the
         // statement site the `-2` action falls out of, so one wrapper around the whole series would put the
         // landing past the LAST operand: measured as a silent wrong answer on INITIALIZE.
-        // Each member gets the SAME EcStatementInfo — one written statement, one >>TURN scope, one Table-12 name
-        // and one §2023:15.30.3 RV2 location — because they are one statement's implicit expansion, not seven.
+        // Each member gets the SAME EcStatementInfo (one written statement, one >>TURN scope, one Table-12 name
+        // and one §2023:15.30.3 RV2 location) because they are one statement's implicit expansion, not seven.
         return bound is BoundImplicitSeries ser
             ? new BoundImplicitSeries([.. ser.Members.Select(m => (BoundStatement)new BoundEcChecked(m, info))])
             : new BoundEcChecked(bound, info);
@@ -135,16 +135,16 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         _ => false,
     };
 
-    /// <summary>The §2023:15.30.3 RV2b location string: part 1 the element name — "as specified in the
+    /// <summary>The §2023:15.30.3 RV2b location string: part 1 the element name, "as specified in the
     /// FUNCTION-ID, METHOD-ID, or PROGRAM-ID paragraph of the function, method, or program containing the
-    /// statement", so a statement inside a METHOD names the method, not its class; part 2 the procedure field —
+    /// statement", so a statement inside a METHOD names the method, not its class; part 2 the procedure field,
     /// (a) no paragraph-name and no section-name: empty ("; ; "), (b) a paragraph-name, plus " OF section" when
     /// the paragraph is within a section, (c) a section-name and no paragraph-name: the section-name alone
-    /// (the paragraph-name-OMITTED paragraph carries the empty name, never a placeholder — ProcedureTableBuilder);
-    /// part 3 the implementor-defined line identifier (docs/CONFORMANCE.md §4 determination) — the
-    /// line of the statement's first token IN THE FILE THAT PHYSICALLY HOLDS IT: a bare number for the main
-    /// source, <c>copybook-name(line)</c> for a statement inside COPY-incorporated text — <paramref name="line"/>
-    /// is the RESULTANT (token) line, mapped here through the preprocessing chain's origin table.</summary>
+    /// (the paragraph-name-OMITTED paragraph carries the empty name, never a placeholder, ProcedureTableBuilder);
+    /// part 3 the implementor-defined line identifier (docs/conformance/4 determination), the
+    /// line of the statement's first token in the file that physically holds it: a bare number for the main
+    /// source, <c>copybook-name(line)</c> for a statement inside COPY-incorporated text, <paramref name="line"/>
+    /// is the resultant (token) line, mapped here through the preprocessing chain's origin table.</summary>
     internal string EcLocation(int line)
     {
         var origin = ctx.Edition.OriginOf(line);

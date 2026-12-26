@@ -8,8 +8,8 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ AN EMBEDDED PRECOMPILER BLOCK IS ONE TOKEN THAT STANDS FOR WHAT ITS PRECOMPILER WRITES IN ITS PLACE, FROM BEFORE THE
-/// FIRST READER OF THE STREAM. ISO/IEC 1989 defines no EXEC construct: <c>EXEC SQL …
+/// ⭐ An embedded precompiler block is one token that stands for what its precompiler writes in its place, from before the
+/// first reader of the stream. ISO/IEC 1989 defines no EXEC construct: <c>EXEC SQL …
 /// END-EXEC</c> is the input of a vendor's precompiler, which ISO §2023:4.2.14 lets an implementation require ("This permits an
 /// implementation to require components outside the COBOL implementation, such as precompilers"), and this implementation
 /// has none, so every block is refused, once, at its EXEC (COBOL5818, <see cref="Report"/>); a block left without its
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <see cref="CobolErrorStrategy"/> consumes it as nothing. Done before the parse, every prediction sees the token: a
 /// block the parse met as text was mispredicted (<c>WHEN 1 EXEC SQL …</c> read "1 IS EXEC", a class condition) or
 /// failed a decision made before it (<c>WHEN OTHER EXEC SQL …</c>), and drew false cascades.</para>
-/// <para>⛔ EXEC IS NO RESERVED WORD (§2023:8.9 lists none of EXEC, END-EXEC), so a program may name a data item EXEC, and
+/// <para>EXEC is no reserved word (§2023:8.9 lists none of EXEC, END-EXEC), so a program may name a data item EXEC, and
 /// then <c>DISPLAY EXEC SQL END-EXEC.</c> is three operands. The source reads EXEC as a block's opener only where it
 /// cannot be a word: when no EXEC of the source is one. An EXEC that opens no block (a declaration, <c>01 EXEC PIC
 /// X.</c>; a reference) means the program writes EXEC as a COBOL word, and the whole source is read as COBOL, as the
@@ -80,8 +80,8 @@ public sealed class EmbeddedBlockReading
             for (int i = exec; i <= last; i++)
             {
                 var t = tokens[i];
-                // ⛔ Every token of the block that is the program's COBOL text, whatever its channel: a
-                // semicolon with no space after it is on the HIDDEN channel so the separator screen can judge it (ISO
+                // Every token of the block that is the program's COBOL text, whatever its channel: a
+                // semicolon with no space after it is on the hidden channel so the separator screen can judge it (ISO
                 // §2023:8.3.5 SR2), and inside a block it is SQL text. A token already off the COBOL text (an absent
                 // debugging line) stays where it is.
                 if (!ProgramText.Holds(t)) continue;
@@ -96,12 +96,12 @@ public sealed class EmbeddedBlockReading
     /// <summary>What the EXEC at <paramref name="exec"/> is, the word naming its block's language, and the index of the
     /// block's last default-channel token (its END-EXEC, or the token before the separator period or the end of the text
     /// that ends an unterminated one).
-    /// <para>⛔ A block needs a word after its EXEC. When that word is a user-defined word (an IDENTIFIER: SQL, CICS and
+    /// <para>A block needs a word after its EXEC. When that word is a user-defined word (an IDENTIFIER: SQL, CICS and
     /// DLI are none of the reserved words of any edition, ISO §2023:8.9) and the sentence ends before an END-EXEC (ISO §2023:8.3.5
     /// rule 3, "The COBOL character period, when followed by a space, is a separator"), the EXEC may open a block left
     /// unterminated, a fault of the embedded text: <see cref="Read"/> reports it as itself and the blocks that do close
     /// stay one token each. EXEC followed by anything else (a reserved word, the period, a literal) is a COBOL word.</para>
-    /// <para>That shape is only a CANDIDATE: a declaration that takes a list of user-defined words (<c>INDEXED BY EXEC
+    /// <para>That shape is only a candidate: a declaration that takes a list of user-defined words (<c>INDEXED BY EXEC
     /// IDX</c>, <c>SYMBOLIC CHARACTERS EXEC BEL</c>, <c>ASCENDING KEY IS EXEC B</c>) puts a user-defined word after a
     /// declared EXEC too, and so does any operand list. Which it is, only the grammar knows, and <see cref="Read"/> asks
     /// the parse rather than keep a list of the positions.</para></summary>

@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The terminal of a run whose screen is not a console (docs/rearchitecture/DESIGN-screen-facility.md section 5.2): a pipe, a
+/// The terminal of a run whose screen is not a console: a pipe, a
 /// file, a service, or a host's own reader and writer. Its keys are the key stream of a reader (<see cref="KeyStreamDecoder"/>);
 /// its size is the one it is given, because no device reports one (section 5.5). With no writer it draws nothing: the virtual
 /// screen is the whole screen, and a device DISPLAY of the program keeps its own lines on standard output. With a writer it

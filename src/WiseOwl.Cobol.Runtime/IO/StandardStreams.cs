@@ -5,26 +5,26 @@ using System.Text;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// THE process-wide rule for what WiseOwl COBOL's standard streams carry: the <b>UTF-16 repertoire</b>, never narrowed to
+/// The process-wide rule for what WiseOwl COBOL's standard streams carry: the <b>UTF-16 repertoire</b>, never narrowed to
 /// a code page. A standard stream that is a byte stream (a pipe or a file, on every platform) carries it as <b>UTF-8</b>;
 /// one that is a Windows console carries it through the console's own wide-character interface; one that is a Unix
-/// terminal carries it as UTF-8 on output and in the terminal's locale on input. Only an entry that IS the process
+/// terminal carries it as UTF-8 on output and in the terminal's locale on input. Only an entry that is the process
 /// applies it: the <c>cobol</c> CLI's <c>Main</c> and <see cref="ProgramTable.RunModule"/>, the generated <c>Main</c>'s one
 /// statement. A host's process console belongs to the host, and no run unit the host embeds touches it.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The repertoires are UTF-16 (CONFORMANCE.md §7 item 188) and the alphanumeric↔national correspondence is the
-/// total identity (item 33), so the DEVICE boundary must carry the repertoire or every wide character silently
-/// becomes mojibake at the OS code page — a data loss no rule authorizes. The standard display device therefore
-/// writes UTF-8 to a byte stream (CONFORMANCE.md §7 item 59), and <c>ProcessObserver</c> in the test
+/// The repertoires are UTF-16 (docs/conformance/7 item 188) and the alphanumeric↔national correspondence is the
+/// total identity (item 33), so the device boundary must carry the repertoire or every wide character silently
+/// becomes mojibake at the OS code page: a data loss no rule authorizes. The standard display device therefore
+/// writes UTF-8 to a byte stream (docs/conformance/7 item 59), and <c>ProcessObserver</c> in the test
 /// harness decodes every capture the same way. The ACCEPT device is the same boundary in the other direction (item 1:
-/// the device delivers characters of the UTF-16 repertoire), so a redirected standard input is DECODED as UTF-8, as it
+/// the device delivers characters of the UTF-16 repertoire), so a redirected standard input is decoded as UTF-8, as it
 /// already was on a host whose console default is UTF-8. On Windows the default was the console's OEM code page, and
 /// a piped <c>é</c> (the bytes C3 A9) would reach the program as the two characters <c>├⌐</c> under cp437
 /// </para>
 /// <para>
-/// ⛔ A CONSOLE CODE PAGE IS NEVER CHANGED. A Windows console is shared with the parent shell, so
+/// A console CODE page is never changed. A Windows console is shared with the parent shell, so
 /// <c>SetConsoleCP</c> and <c>SetConsoleOutputCP</c> (what <see cref="Console.InputEncoding"/> and
 /// <see cref="Console.OutputEncoding"/> call for any code page) outlive the process: <c>cmd</c> stayed on code page
 /// 65001 after a program that only DISPLAYed, measured. And an interactive console left on its own input code page loses
@@ -39,12 +39,12 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// output, as before.
 /// </para>
 /// <para>
-/// ⛔ ONLY A PROCESS ENTRY CALLS IT (docs/CONFORMANCE.md DOC-A.1-59, DOC-A.1-167). The console
+/// Only a process entry calls it (docs/conformance DOC-A.1-59, DOC-A.1-167). The console
 /// (<see cref="Console.Out"/>, <see cref="Console.Error"/>, <see cref="Console.In"/>, <see cref="Console.OutputEncoding"/>)
-/// belongs to the PROCESS, and the entries that are the process own it: the CLI, and
+/// belongs to the process, and the entries that are the process own it: the CLI, and
 /// <see cref="ProgramTable.RunModule"/> ("A standalone <c>cobol</c> executable IS its own host", DOC-A.1-167). A host
-/// that embeds a run unit (through a program's generated host entry, <c>Cobol.&lt;assembly&gt;.&lt;NAME&gt;.Call</c>, DESIGN-external-repository §4.4, or <c>RunUnit.Run</c>; a CALL into a module) owns its
-/// console, and the run unit writes to it as the host configured it: under a host, the standard display device IS the
+/// that embeds a run unit (through a program's generated host entry, <c>Cobol.&lt; assembly&gt; .&lt; NAME&gt; .Call</c>, or <c>RunUnit.Run</c>; a CALL into a module) owns its
+/// console, and the run unit writes to it as the host configured it: under a host, the standard display device is the
 /// host's <see cref="Console.Out"/> (DOC-A.1-59). Were it called from every <c>RunMain</c>, a host that had
 /// given its console another encoding would find it switched to UTF-8 by the first run unit it ran, and a host with no
 /// console would find its own writers replaced by the fallback's. That is the console twin of the exit-code rule.
@@ -53,26 +53,26 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// that rewrote a process-wide cell would coordinate with its host through it.
 /// </para>
 /// <para>
-/// ⛔ WHY IT IS A SHARED HELPER AND NOT AN <c>if</c>. The rule was written down in exactly one of
+/// Why it is a shared helper and not an <c>if</c>. The rule was written down in exactly one of
 /// the two places that needed it: the run-unit entry set the encoding for a RUN program, and the
 /// <c>cobol</c> CLI's diagnostic path set nothing at all. On a default Windows console that is cp437, so the
 /// section sign in <c>(ISO §2023:11.10.3 SR5–6)</c> left the process as the single byte <c>0x15</c> and the en dash
-/// as <c>-</c> — measured, byte-for-byte, through a redirected stream. Every ISO citation the compiler prints
+/// as <c>-</c>: measured, byte-for-byte, through a redirected stream. Every ISO citation the compiler prints
 /// was corrupted in every CI log and every redirected capture, and no golden could see it because the corpus
 /// runner matches <c>.err</c> files on a pure-ASCII diagnostic CODE substring. That is
 /// <c>feedback_two_arm_dispatch</c>, the most reproducible defect shape in this repository: a dispatch with two
-/// arms, one of them fixed. There is now ONE arm.
+/// arms, one of them fixed. There is now one arm.
 /// </para>
 /// <para>
-/// THE RULE, PER HANDLE. Each of standard input, output and error is decided by what it IS
+/// The rule, per handle. Each of standard input, output and error is decided by what it IS
 /// (<see cref="Console.IsInputRedirected"/>, <see cref="Console.IsOutputRedirected"/>,
 /// <see cref="Console.IsErrorRedirected"/>; a character device that is not a console, such as <c>NUL</c>, is redirected).
 /// A <b>redirected</b> handle gets an explicit BOM-less UTF-8 reader or writer over the standard stream (writers
 /// AutoFlush, as Console's own do), on every platform and with no console API involved, so it works in a process with
 /// no console at all. A handle that <b>is a console</b> gets the console encoding of its platform: Windows
-/// <see cref="Encoding.Unicode"/>, Unix UTF-8 on output. ⚠ The order is load-bearing: the
+/// <see cref="Encoding.Unicode"/>, Unix UTF-8 on output. The order is load-bearing: the
 /// <see cref="Console.OutputEncoding"/> setter re-creates <see cref="Console.Out"/> and <see cref="Console.Error"/> for
-/// whichever of them is a console, and a writer created after it for a REDIRECTED handle would carry the console's
+/// whichever of them is a console, and a writer created after it for a redirected handle would carry the console's
 /// encoding (UTF-16 bytes into a pipe, measured), so the console encodings are set first and the redirected handles'
 /// explicit writers after.
 /// </para>
@@ -86,7 +86,7 @@ public static class StandardStreams
     /// <summary>
     /// Make this process's standard streams carry the UTF-16 repertoire: UTF-8 on every redirected stream, the
     /// console's wide-character interface on a Windows console, and never a change of a console code page. Called by an
-    /// entry that IS the process (the CLI's <c>Main</c>, <see cref="ProgramTable.RunModule"/>) and by nothing a host
+    /// entry that is the process (the CLI's <c>Main</c>, <see cref="ProgramTable.RunModule"/>) and by nothing a host
     /// embeds. Safe to call any number of times, on any platform, including in a process with no console.
     /// </summary>
     public static void EnsureUtf8()
@@ -124,7 +124,7 @@ public static class StandardStreams
                 outRedirected = errRedirected = true;
         }
 
-        // ⚠ The explicit readers and writers are not a second mechanism: they are the SAME rule applied to a byte stream.
+        // The explicit readers and writers are not a second mechanism: they are the same rule applied to a byte stream.
         // The reader is shaped like Console's own (no byte-order-mark detection), so a platform whose default is already
         // UTF-8 reads exactly what it read before; AutoFlush matches what Console's own writers do, so nothing a program
         // printed can be lost at an abnormal termination. A process with no standard handle at all (a Windows service)
@@ -147,7 +147,7 @@ public static class StandardStreams
         RouteToServerLog(utf8);
     }
 
-    /// <summary>⛔ A MESSAGE SERVER A REQUESTOR STARTED WRITES TO ITS LOG (docs/rearchitecture/DESIGN-message-control.md §5.4.5): when the process was started with
+    /// <summary>A message server a requestor started writes to its log: when the process was started with
     /// <c>WISEOWL_COBOL_MCS_LOG</c>, standard output and standard error are the file it names, appended, in the encoding above. The requestor that started the process is not
     /// its console, and a server outlives it. It is the process entry's to do, with the rest of the console (see the class remarks), and a log that cannot be opened is said
     /// on standard error and leaves the console as it was.</summary>

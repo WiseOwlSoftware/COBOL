@@ -3,50 +3,50 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The RUNTIME notice channel for a file whose bytes are PROVABLY inconsistent with the record description that
-/// is about to read them — the support half of the V59 representation change (DESIGN §14.4).
+/// The runtime notice channel for a file whose bytes are provably inconsistent with the record description that
+/// is about to read them: the support half of the V59 representation change.
 /// <para>
-/// Why this exists: a fixed-length record-sequential file carries NO self-description IN ITS BYTES. If the record
-/// description says 5 bytes and the file holds 8-byte records — the shape a data file written by a build before
-/// V59 has, when a BINARY or PACKED field was stored as its zoned digits — every read after the first is
+/// Why this exists: a fixed-length record-sequential file carries no self-description IN ITS BYTES. If the record
+/// description says 5 bytes and the file holds 8-byte records (the shape a data file written by a build before
+/// V59 has, when a BINARY or PACKED field was stored as its zoned digits) every read after the first is
 /// misaligned and the program computes on rubbish. The standard's own detection (§2023:14.9.30.4 GR14/GR15 for the record area, §2023:9.1.13.2 GR3 for the status: a record whose
-/// byte count is outside the description's min/max is a SUCCESSFUL read with I-O status '04') fires only on the
+/// byte count is outside the description's min/max is a successful read with I-O status '04') fires only on the
 /// trailing partial record, only if the total length is not a multiple, and only if the program inspects FILE
-/// STATUS. That is too late and too quiet for a layout migration, so the arithmetic fact — a file length that is
-/// not a whole multiple of the fixed record length — is reported at OPEN, before a single record is misread.
+/// STATUS. That is too late and too quiet for a layout migration, so the arithmetic fact (a file length that is
+/// not a whole multiple of the fixed record length) is reported at OPEN, before a single record is misread.
 /// </para>
 /// <para>
-/// ⛔ THIS IS THE ONLY MECHANISM FOR A SEQUENTIAL RECORD-SIZE DISAGREEMENT, and it is not in competition with
+/// This is the only mechanism for a SEQUENTIAL record-size disagreement, and it is not in competition with
 /// the OPEN statement's attribute check. A sequential file records NO §2023:9.1.6 fixed file attribute on the medium
-/// — it is plain bytes, or plain text — so the §2023:14.9.27.4 GR10 validated set for that organization is empty by
+/// (it is plain bytes, or plain text) so the §2023:14.9.27.4 GR10 validated set for that organization is empty by
 /// derivation rather than by exclusion (<c>SequentialConnector.FixedAttributeConflict</c>): §2023:9.1.7.2 makes those
 /// lengths a property of the data and of the reading program, and §2023:9.1.13.2 GR3 answers a disagreement with a
 /// successful '04' rather than a refused OPEN. The one exception is OPEN EXTEND, whose first record must follow a last one
 /// (§2023:14.9.51.4 GR18): a fixed-length file that ends in part of a record is refused there ('39') with this notice beside the status.
-/// GR10 covers the disagreements a format DOES record and a re-read cannot recover from (a keyed store's header,
+/// GR10 covers the disagreements a format does record and a re-read cannot recover from (a keyed store's header,
 /// a varying file's unparseable record-length prefix); this notice covers the one nothing records. One job, one
 /// mechanism, on either side of that line.
 /// </para>
 /// <para>
-/// It is also what REMAINS under owner decision ("no sidecar of any type") for the case the
+/// It is also what remains under owner decision ("no sidecar of any type") for the case the
 /// catalog would answer: a RELATIVE or INDEXED store reopened through a SEQUENTIAL description opens '00'
-/// — the sequential format states nothing for the store to contradict — and this notice is what tells the user
+/// (the sequential format states nothing for the store to contradict) and this notice is what tells the user
 /// on stderr that the byte count and the record description disagree.
 /// </para>
 /// <para>
-/// It is a NOTICE, not a status change: an OPEN INPUT or I-O still succeeds and the I-O status is untouched, because the
+/// It is a notice, not a status change: an OPEN INPUT or I-O still succeeds and the I-O status is untouched, because the
 /// READ of the partial last record is the standard's '04'. It goes to STANDARD ERROR so a
 /// program's own output (which goldens compare) is never disturbed.
 /// </para>
 /// </summary>
 internal static class RecordLayoutNotice
 {
-    /// <summary>Emitted once per (file, host path) pair — a program that OPENs the same file in a loop should not
+    /// <summary>Emitted once per (file, host path) pair: a program that OPENs the same file in a loop should not
     /// produce a wall of identical notices.</summary>
     private static readonly HashSet<string> Reported = new(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: a host file path
 
     /// <summary>Report a fixed-length record-sequential file whose byte length is not a whole multiple of its
-    /// declared record length. <paramref name="hostPath"/> is the resolved host file — the name the ASSIGN clause
+    /// declared record length. <paramref name="hostPath"/> is the resolved host file: the name the ASSIGN clause
     /// produced, which is what the user can act on.</summary>
     internal static void Report(string hostPath, long byteLength, int recordLength)
     {

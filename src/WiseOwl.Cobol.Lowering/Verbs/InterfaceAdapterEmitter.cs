@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE EXPLICIT INTERFACE IMPLEMENTATIONS OF A CLASS'S TYPES (ISO §2023:9.3.8.2.3 5a/5c2; §2002:11.2.2 SR7): a returning item may conform to an interface's prototype without being
+/// The explicit interface implementations of a class's types (ISO §2023:9.3.8.2.3 5a/5c2; §2002:11.2.2 SR7): a returning item may conform to an interface's prototype without being
 /// of its type, which C# implements by no public method, so the type states an adapter that calls the method and casts its result. An adapter is no COBOL method.
 /// </summary>
 internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapters, OtherModules modules)
@@ -33,7 +33,7 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
                 CarrierTypes.OfClass(a.Iface.ClrName)));
         })];
 
-    /// <summary>⛔ THE CLASS-INTERFACE ADAPTERS of the type at <paramref name="position"/> of <paramref name="stack"/>'s emitted derivation (0: the class's own type; k: its
+    /// <summary>The CLASS-INTERFACE adapters of the type at <paramref name="position"/> of <paramref name="stack"/>'s emitted derivation (0: the class's own type; k: its
     /// k-th copy), <paramref name="self"/>, in one half. A class that inherits one method-name from two superclasses whose prototypes differ declares its own method of that
     /// name, which conforms to each (§2002:11.2.2 SR7 and its NOTE: B's M returns X, C's returns Y, A's override returns a Z that inherits both; §2002:11.6.2 SR9, which
     /// <c>OoConformance.ValidateMultipleInheritance</c> asks). C# gives the type one slot of that name, rooted in the method the emitted derivation reaches first, so a class

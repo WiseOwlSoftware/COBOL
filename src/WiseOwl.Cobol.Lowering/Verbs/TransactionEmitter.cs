@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>
-/// ⛔ THE COMPILER HALF OF COMMIT AND ROLLBACK (ISO §2023:9.1.18; DESIGN-runtime-library.md 2.2.1.10, "The compiler half"):
-/// the element's APPLY COMMIT clause as members of its program class (emit-tree nodes, kb/Work PB6977), its activation, the COMMIT and
+/// The compiler half of COMMIT and ROLLBACK (ISO §2023:9.1.18):
+/// the element's APPLY COMMIT clause as members of its program class (emit-tree nodes), its activation, the COMMIT and
 /// ROLLBACK statements, and the end of an instance that retires the clause. The run unit's half is
 /// <c>WiseOwl.Cobol.Runtime.IO.TransactionControl</c>, reached through <c>CobolFile</c>.
 /// <para><b>The data items.</b> <c>__CommitItems</c> answers where each item the clause saves (<see cref="ApplyCommitModel.Items"/>) is at that moment: the
@@ -42,7 +42,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
                 b.Block(b.Return(b.ArrayInit(RuntimeRefs.Types.CommitItem, [.. clause.Items.Select(i => Item(b, tree, i))]))), []))
             with { Comments = [Note(b, "where the data items a COMMIT saves are (ISO §2023:14.9.7.4 GR5)", CommentPlacement.OwnLine)] };
         // The refused file of a COMMIT or ROLLBACK is told to the program by its I-O status in the element that describes
-        // it (DESIGN-runtime-library.md 2.2.1.10, "What the program is told"): true when this element stored it.
+        // it: true when this element stored it.
         var file = b.Load(b.ParamAt(0, "__file", Str));
         var status = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var f in clause.Files)
@@ -85,7 +85,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             b.Constant(Flag, subject.OfContainer), b.Constant(Flag, item.Section is EntrySection.Linkage));
     }
 
-    /// <summary>The clause's ACTIVATION, in <c>__Activate</c> after the connectors are registered (§2023:12.4.6.3.4 GR5:
+    /// <summary>The clause's activation, in <c>__Activate</c> after the connectors are registered (§2023:12.4.6.3.4 GR5:
     /// "active when the runtime element in which it is contained has been activated"), at every activation: a later one of the same instance binds its local-storage
     /// and its linkage items anew. GR3/GR4's EC-FLOW-APPLY-COMMIT is the ACTIVATING element's: the runtime raises it under the checking the activation boundary
     /// latched from the CALL (<c>ExceptionEngine.ActivatorFlowApplyCommit</c>). The run unit keeps the element's two callbacks, each bound to this instance.
@@ -105,7 +105,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             Callback(new MethodRef(self, StatusMethod, [Str], Flag, false, 0), 3)));
     }
 
-    /// <summary>The end of the instance's storage (a CANCEL, or an INITIAL program's return): the clause is retired —
+    /// <summary>The end of the instance's storage (a CANCEL, or an INITIAL program's return): the clause is retired,
     /// its items are not restored and the next COMMIT or ROLLBACK deactivates it (§2023:14.9.7.4 GR3, §2023:14.9.36.4
     /// GR4-GR6). A statement of <c>EndStorage</c>, or null for an element with no clause.</summary>
     public EmitStmt? EmitRetire()
@@ -122,14 +122,14 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
 
     private static Comment Note(EmitBuilder b, string text, CommentPlacement placement = CommentPlacement.EndOfLine) => b.Stamp(new Comment(text, placement));
 
-    /// <summary>⛔ THE COMMIT AND ROLLBACK STATEMENTS (§2023:14.9.7, §2023:14.9.36). The run unit commits or rolls back every active
+    /// <summary>The COMMIT AND ROLLBACK STATEMENTS (§2023:14.9.7, §2023:14.9.36). The run unit commits or rolls back every active
     /// clause (§2023:14.9.7.1). A file whose COMMIT or ROLLBACK the medium refuses, or which a ROLLBACK cannot open again, is told as an
-    /// input-output statement's unsuccessful status would be (DESIGN-runtime-library.md 2.2.1.10, 2.2.2.7; docs/CONFORMANCE.md §5, A.4.3): '30',
-    /// or the I-O status of that OPEN, in its I-O status and FILE STATUS item, and the status's EC-I-O condition through the file's exception processing — this element's USE
+    /// input-output statement's unsuccessful status would be (docs/conformance/5, A.4.3): '30',
+    /// or the I-O status of that OPEN, in its I-O status and FILE STATUS item, and the status's EC-I-O condition through the file's exception processing, this element's USE
     /// procedures for a file of its own clause (<see cref="BoundCommitRollback.Files"/>, which carry the statement's
     /// (EC-I-O, file) checking), and for another element's file the condition under the checking a directive naming no
     /// file (or, for a container's GLOBAL file this element can name, a directive naming it) enabled, else DOC-A.1-103's
-    /// termination when no declarative ran and no element gives it a FILE STATUS item —
+    /// termination when no declarative ran and no element gives it a FILE STATUS item,
     /// with §2023:14.6.13.1.3 GR8's unconditional ROLLBACK where checking for the condition is not enabled, after the
     /// declarative and before any transfer (the one rule, <c>SequentialIoEmitter.Item8Applies</c>). The executing
     /// element's format 1 USE procedures apply to another element's refused file as they do to any input-output
@@ -157,7 +157,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             arms.Add((UseTierEmitter.Equal(b, Refused(), UseTierEmitter.FileKey(b, file, tree.Self)), body.ToImmutable()));
         }
         // Another element's file: its own element stored the status (TransactionControl.Refused). The condition is
-        // raised in THIS element when a directive naming no file enabled it here, or one naming the file when this
+        // raised in this element when a directive naming no file enabled it here, or one naming the file when this
         // element can name it (§2023:7.3.25.4 GR6/GR8 scope a FILE phrase to the files it names), and this element's format 1
         // declaratives are selected by the status with or
         // without it (SequentialIoEmitter.EmitForeignFileIoCheck); when none qualified, DOC-A.1-103 decides.

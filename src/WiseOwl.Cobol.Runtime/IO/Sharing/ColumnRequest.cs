@@ -12,7 +12,7 @@ internal enum ColumnPublication
     Published,
 
     /// <summary>Another holder holds the very thing this request publishes, in a way the protocol never does (a byte of the
-    /// column held EXCLUSIVELY, on the Linux host): not the protocol, and not the asker's to override — refused.</summary>
+    /// column held exclusively, on the Linux host): not the protocol, and not the asker's to override, refused.</summary>
     Conflict,
 
     /// <summary>Every try lost its race, or the host may not write where it publishes: the request cannot publish, but the
@@ -23,15 +23,15 @@ internal enum ColumnPublication
     Unavailable,
 }
 
-/// <summary>⛔ ONE HOST'S PRIMITIVES FOR ONE REQUEST of <see cref="ColumnLockProtocol.Establish"/>: made by the
+/// <summary>One host's primitives for one request of <see cref="ColumnLockProtocol.Establish"/>: made by the
 /// host's <see cref="ColumnLockProtocol.Begin"/> over the resource it publishes through (a new one, or the superseded hold's), and
 /// asked by the protocol exactly once each, in this order: <see cref="Publish"/>, <see cref="OthersHold"/> (also after an
 /// <see cref="ColumnPublication.Exhausted"/> publication), then <see cref="Keep"/> when the request stands or
 /// <see cref="Abandon"/> when it does not. A request keeps what it has added, so the last two know what to give back.</summary>
 internal abstract class ColumnRequest
 {
-    /// <summary>Publish <paramref name="own"/> — and, on a host whose share modes are mandatory, the owed-writes mark
-    /// (<see cref="IColumnLockHost.Establish"/>'s <c>owesWrites</c>) — beside whatever the superseded hold publishes.</summary>
+    /// <summary>Publish <paramref name="own"/>, and, on a host whose share modes are mandatory, the owed-writes mark
+    /// (<see cref="IColumnLockHost.Establish"/>'s <c>owesWrites</c>), beside whatever the superseded hold publishes.</summary>
     public abstract ColumnPublication Publish(ExistingSharingColumn own, bool owesWrites);
 
     /// <summary>Does a holder OTHER than this request and the hold it supersedes publish a column in

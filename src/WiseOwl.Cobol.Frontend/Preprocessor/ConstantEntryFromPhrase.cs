@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// ⛔ THE CONSTANT ENTRY THAT SPECIFIES A FROM PHRASE, AS TEXT MANIPULATION SEES IT: the text-words
+/// The CONSTANT entry that specifies a from phrase, as text manipulation sees it: the text-words
 /// <c>{1 | 01} constant-name-1 CONSTANT [IS GLOBAL] FROM compilation-variable-name-1 .</c> of the general format
 /// (§2002:13.9.1; §2014:13.10.1; §2023:13.10.2), recognized in text-words before the parse. Text manipulation reads such
 /// an entry twice, and both readings ask this one recognizer:
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// where the entry stands, which is the value step 2 met in encounter order (<c>ConstantOperandEvaluator.BindConstantFrom</c>).</item>
 /// <item>The entry is one of the elements that "shall be syntactically correct in the initial source text and library text"
 /// (§2002:7.1; §2014:7.2; §2023:7.2.1), the false path of an IF or EVALUATE directive included
-/// (<see cref="FalsePathSyntax"/>), and correct as WRITTEN: a replacing action that would make it so comes too late
+/// (<see cref="FalsePathSyntax"/>), and correct as written: a replacing action that would make it so comes too late
 /// (<see cref="ReplacedElementSyntax"/>).</item>
 /// </list>
 /// The level-number and constant-name before CONSTANT are part of the recognition: below COBOL-2002 CONSTANT is no reserved

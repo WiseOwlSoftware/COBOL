@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
-/// ⛔ THE INTRINSIC FUNCTIONS' RUNTIME CALLS AS EMIT-TREE NODES (ISO §2023:15; DESIGN-emit-tree.md section 4): the one builder of a call of a runtime body
+/// The intrinsic functions' runtime calls as EMIT-TREE nodes (ISO §2023:15): the one builder of a call of a runtime body
 /// (the function families, <c>CobolLocale</c>, <c>EcFunctions</c>, <c>CobolModule</c>, <c>FunctionValueField</c>) that the intrinsic renderer names by the
 /// <c>nameof</c>-anchored constants of <see cref="IntrinsicBody"/>, <see cref="DateBody"/>, <see cref="LocaleBody"/> and <see cref="EcBody"/>. The renderer's arms are keyed on the
 /// function, never on the C# overload set, so the overload the call binds is chosen here, once, as C# chooses it: the candidates of the name are the catalogue's

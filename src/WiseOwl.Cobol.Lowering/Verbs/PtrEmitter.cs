@@ -12,8 +12,8 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE POINTER STATEMENTS AND THE ADDRESS-IDENTIFIERS AS EMIT-TREE NODES (ISO §2023:14.9.39 Formats 7, 8, 9, 10 and 17, §2023:14.9.3, §2023:14.9.15, §2023:8.4.3.11 and
-/// §2023:8.4.3.13; DESIGN-emit-tree.md section 4, the PointersAndAllocation family). Every pointer value is the one <c>ManagedPointer</c>, <c>ProgramPointer</c> or
+/// The pointer statements and the address-identifiers as EMIT-TREE nodes (ISO §2023:14.9.39 Formats 7, 8, 9, 10 and 17, §2023:14.9.3, §2023:14.9.15, §2023:8.4.3.11 and
+/// §2023:8.4.3.13; the PointersAndAllocation family). Every pointer value is the one <c>ManagedPointer</c>, <c>ProgramPointer</c> or
 /// <c>FunctionPointer</c> carrier; every runtime rule lives in <c>CobolPtr</c> (UpBy, Allocate, Free) and <c>ProgramRegistry</c> (EntryOf, FunctionAddressOf): the nodes only wire
 /// places to those members. A place reads and stores through <see cref="PlaceTree"/>.
 /// </summary>
@@ -37,12 +37,12 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     // ── The address-identifiers ─────────────────────────────────────────────────────────────────
 
-    /// <summary>The value of <c>ADDRESS OF identifier</c> (§2023:8.4.3.11.4 GR1): a BASED item's value IS its implicit data-address pointer (§2023:8.6.5), a subordinate's the base
+    /// <summary>The value of <c>ADDRESS OF identifier</c> (§2023:8.4.3.11.4 GR1): a BASED item's value is its implicit data-address pointer (§2023:8.6.5), a subordinate's the base
     /// displaced by its class offset (<c>CobolPtr.Within</c>, whose GR18 null trap answers the address of a child of an unallocated based record); every other cell-backed class (an
     /// ADDRESS-OF-forced record, an EXTERNAL record over the run unit's <c>ExternalStore</c> cell, a contained program's bridge to its container's cell) a window
-    /// <c>CobolPtr.Within</c> the cell its class names (<c>RedefinesClass.BackingCellClrName</c>) at the item's offset. A SUBSCRIPTED operand addresses the occurrence: the class
+    /// <c>CobolPtr.Within</c> the cell its class names (<c>RedefinesClass.BackingCellClrName</c>) at the item's offset. A subscripted operand addresses the occurrence: the class
     /// offset plus the binder's occurrence displacement, the occurrences lying end to end in the one cell image; a bit item's offset and displacement are in bits
-    /// (§2023:8.5.1.6.3: its occurrences share bytes) and their sum divides by eight, exactly, by its SR4 b) alignment proof. A REFERENCE-MODIFIED operand's address is its leftmost position's
+    /// (§2023:8.5.1.6.3: its occurrences share bytes) and their sum divides by eight, exactly, by its SR4 b) alignment proof. A reference-modified operand's address is its leftmost position's
     /// (over §2023:8.4.3.3.4 GR5): the checked zero-based position, tested against identifier-1's CURRENT size, times the storage width of a position (a
     /// bit position is a bit). An occurrence out of range, checking off, has no storage and its address is NULL (D-FATAL-UNCHECKED). The bind pass
     /// guaranteed cell backing, so the fall-through is a loud guard.</summary>
@@ -65,7 +65,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             return b.Binary(BinaryOp.Add, offset, rm.UnitBits == BitLayout.BitsPerCharacter ? position
                 : b.Binary(BinaryOp.Multiply, position, WidenedInt(rm.UnitBits / BitLayout.BitsPerCharacter)));
         }
-        // ⛔ ADDRESS OF a formal parameter is a REFERENCE to it, wherever the address-identifier stands: what the class is reached through, its data-address pointer or its cell, is
+        // ADDRESS OF a formal parameter is a REFERENCE to it, wherever the address-identifier stands: what the class is reached through, its data-address pointer or its cell, is
         // read through the parameter's omitted-argument guard (§2023:14.9.4.4 GR12, §2023:8.4.3.2.4 GR8, §2023:14.9.23.4 GR10; docs/conformance D-OMITTED-ADDRESS).
         if (cls.BasedPointerField is { } addr)
         {
@@ -83,7 +83,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary>An <c>int</c> constant as the <c>long</c> a position's arithmetic takes (it prints as the bare digits).</summary>
     private EmitExpr WidenedInt(int value) => B.Convert(B.Constant(Int, value), Long, ConversionKind.NumericWiden);
 
-    /// <summary>⛔ THE ONE VALUE OF A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER: the program named by literal-1 / program-prototype-name-1's externalized name, or by the run-time
+    /// <summary>The one VALUE OF A §2023:8.4.3.13 program-address-identifier: the program named by literal-1 / program-prototype-name-1's externalized name, or by the run-time
     /// CONTENT of identifier-1 (§2023:8.4.3.13.4 GR1a), located through the run-unit program table. GR4's miss is EC-PROGRAM-NOT-FOUND with the predefined NULL as the value;
     /// <paramref name="callArgument"/> selects the CALL argument's delivery (<c>ProgramRegistry.EntryOfArgument</c>, §2023:14.9.4.4 GR3a: the CALL's own pre-transfer failure) over the
     /// ordinary operand's (<c>EntryOfOperand</c>, the fatal in-statement raise), and the checking state is this statement's compile-time TURN state.</summary>
@@ -95,7 +95,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         return b.Call(entry, null, UnitName(pa.NameLiteral, pa.NamePlace), b.Constant(Bool, Checking("EC-PROGRAM-NOT-FOUND")));
     }
 
-    /// <summary>⛔ THE ONE VALUE OF A §2023:8.4.3.12 FUNCTION-ADDRESS-IDENTIFIER, the twin of <see cref="ProgramAddress"/>: GR4's miss is EC-FUNCTION-NOT-FOUND with the predefined NULL
+    /// <summary>The one VALUE OF A §2023:8.4.3.12 function-address-identifier, the twin of <see cref="ProgramAddress"/>: GR4's miss is EC-FUNCTION-NOT-FOUND with the predefined NULL
     /// as the value, delivered as the CALL's own pre-transfer failure for a CALL argument and as the fatal in-statement raise for any other operand.</summary>
     public EmitExpr FunctionAddress(BoundFunctionAddress fa, bool callArgument)
     {
@@ -115,12 +115,12 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             : b.Call(RuntimeRefs.ExternalizedNames.OfFunctionPrototype, null, name, b.ArrayInit(Text, [.. fa.RenamedPrototypes.Select(n => (EmitExpr)b.Constant(Text, n))]));
     }
 
-    /// <summary>The value of an address-identifier OPERAND (§2023:8.4.3.1.2 identifier Format 9), any arm: a <c>ManagedPointer</c> for the data arm, a <c>ProgramPointer</c> for the
+    /// <summary>The value of an address-identifier operand (§2023:8.4.3.1.2 identifier Format 9), any arm: a <c>ManagedPointer</c> for the data arm, a <c>ProgramPointer</c> for the
     /// program arm, a <c>FunctionPointer</c> for the function arm. <paramref name="callArgument"/> is <see cref="ProgramAddress"/>'s: how a miss is delivered.</summary>
     public EmitExpr AddressOperand(BoundAddressOperand a, bool callArgument = false) =>
         a.Data is { } da ? AddressOf(da) : a.Function is { } fa ? FunctionAddress(fa, callArgument) : ProgramAddress(a.Program!, callArgument);
 
-    /// <summary>⛔ THE ONE NAME AN ADDRESS-IDENTIFIER LOCATES A UNIT BY (§2023:8.4.3.12.4 GR1 and §2023:8.4.3.13.4 GR1, the vendor <c>TO ENTRY</c> identifier read the same way): the
+    /// <summary>The one name an address-identifier locates a unit by (§2023:8.4.3.12.4 GR1 and §2023:8.4.3.13.4 GR1, the vendor <c>TO ENTRY</c> identifier read the same way): the
     /// literal, or "the content of the data item referenced by identifier-1", formed in the compiled program's edition spelling (<c>ExternalizedNames.FormInEdition</c>; at 2023 the
     /// content as it is), as a literal naming the same program is. The content is the item's characters, never its typed read: SR1 admits an alphanumeric or national GROUP item
     /// (§2023:8.5.2.1), whose value is its characters (<see cref="PlaceTree.SendingGroupValue"/>, §2023:13.18.29.4 GR2b and GR3); a reference-modified item's slice is its read
@@ -155,10 +155,10 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary><c>SET receiver… TO {NULL | sender}</c> over data pointers (Format 7), function pointers (Format 8: TO NULL, and the compiler's own copy; a pointer sender of
     /// the program is <see cref="EmitFunctionPointerCopy"/>'s), program pointers (Format 9) and a message tag (Format 17). GR16 gives the address of a program-pointer no
     /// condition. The
-    /// sender is ONE operand outside the printed repetition, so it is evaluated once (§2023:14.9.39.4 GR12: "the address identified by identifier-6 is stored in each data item
+    /// sender is one operand outside the printed repetition, so it is evaluated once (§2023:14.9.39.4 GR12: "the address identified by identifier-6 is stored in each data item
     /// referenced by identifier-5 in the order specified"; GR13 says the same of the based data-name-1 spelling, which may be mixed with it, and GR14 and GR16 of function and
     /// program pointers): with several receivers into a local ahead of every store. A receiver's "Item identification of the data item referenced by identifier-5 is done
-    /// immediately before" its value is changed (GR12), after the stores before it (<see cref="Stored"/>), so with ONE receiver that identifies at run time beside a sender that does, the sender is evaluated first
+    /// immediately before" its value is changed (GR12), after the stores before it (<see cref="Stored"/>), so with one receiver that identifies at run time beside a sender that does, the sender is evaluated first
     /// (<see cref="PlaceIdentification.SenderFirst(EmitBuilder, bool, BoundOperand, Place, EmitExpr, EmitType, Func{EmitExpr, EmitStmt?})"/>). A TO NULL sender (<paramref name="sender"/>
     /// null) is the runtime's NULL constant. The message tag's general rules have no identification clause: a message tag is a plain value, stored in place.</summary>
     public ImmutableArray<EmitStmt> EmitHandleCopy(HandleKind kind, IReadOnlyList<HandleReceiver> receivers, BoundOperand? sender)
@@ -203,7 +203,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     private ImmutableArray<EmitStmt> Stored(Place receiver, Func<EmitExpr> value) =>
         brackets.Receive(receiver, null, () => [Tree.Places.Write(receiver, value())]);
 
-    /// <summary>ONE <c>ADDRESS OF data-name-1</c> receiver of a SET Format 7 (§2023:14.9.39.4 GR13): the based item's implicit data-address pointer (§2023:8.6.5) takes the address
+    /// <summary>One <c>ADDRESS OF data-name-1</c> receiver of a SET Format 7 (§2023:14.9.39.4 GR13): the based item's implicit data-address pointer (§2023:8.6.5) takes the address
     /// VALUE, a snapshot, never live tracking. A NULL sender is SR19's TO NULL, which disassociates the item (§2023:13.18.5.4 GR2's initial state).</summary>
     private EmitStmt SetAddressOfBased(DataItem based, EmitExpr value)
     {
@@ -221,12 +221,12 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     // ── SET Format 10: a pointer moved by an amount ─────────────────────────────────────────────
 
-    /// <summary><c>SET pointer… {UP|DOWN} BY n</c> (§2023:14.9.39 Format 10): the amount evaluates ONCE, then each pointer moves by n character positions (GR20). Every rule over the
-    /// statement lives in the runtime's <c>CobolPtr</c>: GR18's NULL trap, GR19's integrality test on the AMOUNT (EC-SIZE-ADDRESS) and GR20's range test on the RESULTING ADDRESS
+    /// <summary><c>SET pointer… {UP|DOWN} BY n</c> (§2023:14.9.39 Format 10): the amount evaluates once, then each pointer moves by n character positions (GR20). Every rule over the
+    /// statement lives in the runtime's <c>CobolPtr</c>: GR18's NULL trap, GR19's integrality test on the amount (EC-SIZE-ADDRESS) and GR20's range test on the resulting address
     /// (EC-RANGE-PTR).
-    /// <para>⛔ THREE lanes, the shape of the SET landing's (<see cref="SetNodes"/>) by construction: a NATIVE-FLOAT amount keeps its <c>double</c> so the integrality test runs on the double
-    /// (<c>UpByAmountReal</c>), an SDIDI amount keeps its <c>CobolDec</c> so the test runs on its own exponent (<c>UpByAmountDec</c>), and every other amount arrives as its EXACT scaled
-    /// <c>Int128</c> with its scale (<c>UpByAmount</c>). A fourth lane narrowing to <c>long</c> would WRAP the magnitude GR20 rejects: <c>SET P UP BY 18446744073709551618</c> would
+    /// <para>Three lanes, the shape of the SET landing's (<see cref="SetNodes"/>) by construction: a NATIVE-FLOAT amount keeps its <c>double</c> so the integrality test runs on the double
+    /// (<c>UpByAmountReal</c>), an SDIDI amount keeps its <c>CobolDec</c> so the test runs on its own exponent (<c>UpByAmountDec</c>), and every other amount arrives as its exact scaled
+    /// <c>Int128</c> with its scale (<c>UpByAmount</c>). A fourth lane narrowing to <c>long</c> would wrap the magnitude GR20 rejects: <c>SET P UP BY 18446744073709551618</c> would
     /// displace by 2. DOWN is a flag, never a negated amount, which at the carrier's boundary would be the overflow the guard exists to catch. The amount
     /// lands through the numeric renderer's one landing (<see cref="NumericRenderer.LandedAmount"/>).</para></summary>
     public ImmutableArray<EmitStmt> EmitSetPointerUpDown(BoundSetPointerUpDown s)
@@ -296,7 +296,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             body.AddRange(StorageNotAvail(notAvail));   // GR5c: data-name-2 and the based address already hold NULL
             return body.ToImmutable();
         }
-        NumX x = num.LandedAmount(num.Render(s.Chars!, ReceiverContext.None));   // an SDIDI keeps its own exponent: GR1 rounds its FRACTION up, GR5 answers its magnitude
+        NumX x = num.LandedAmount(num.Render(s.Chars!, ReceiverContext.None));   // an SDIDI keeps its own exponent: GR1 rounds its fraction up, GR5 answers its magnitude
         EmitExpr allocated = x.Carrier is Binary64Carrier ? b.Call(RuntimeRefs.CobolPtr.AllocateReal, null, x.Node, fill, Out())
             : x.Carrier is SdidiCarrier ? b.Call(RuntimeRefs.CobolPtr.AllocateDec, null, x.Node, fill, Out())
             : b.Call(RuntimeRefs.CobolPtr.Allocate, null, NumValue.Widened(b, NumericRenderer.AlignRoundedUpNode(x))
@@ -356,7 +356,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     // ── SET Format 8: the screen of a function address ──────────────────────────────────────────
 
     /// <summary><c>SET function-pointer… TO function-pointer</c> (§2023:14.9.39.2 Format 8), written or implicit (§2023:14.9.20.4 GR4's SET of an INITIALIZE): the sender is
-    /// evaluated once and its address screened and stored (<see cref="ScreenedStores"/>). A function-pointer's content is NOT an address of its prototype's signature by
+    /// evaluated once and its address screened and stored (<see cref="ScreenedStores"/>). A function-pointer's content is not an address of its prototype's signature by
     /// construction: its positions are storage a program can write through a based item, a redefinition or a group (§2023:13.18.60.4 GR26 is a rule of the program, and
     /// §2023:14.9.39.4 GR14 is its detection).</summary>
     public ImmutableArray<EmitStmt> EmitFunctionPointerCopy(IReadOnlyList<Place> receivers, Place sender)
@@ -374,7 +374,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     private static int ExpectedFormals(IEnumerable<Place> pointers) =>
         pointers.Select(p => p.Item.RestrictedPrototype?.Signature.Formals.Count).FirstOrDefault(n => n is not null) ?? -1;
 
-    /// <summary>⛔ THE ONE SCREEN OF §2023:14.9.39.4 GR14 AROUND THE STORES OF A SET: an address that is neither NULL nor the address of a function of
+    /// <summary>The one screen of §2023:14.9.39.4 GR14 around the stores of a SET: an address that is neither NULL nor the address of a function of
     /// <paramref name="expectedFormals"/> formals sets EC-FUNCTION-PTR-INVALID, "no data items are changed, and the execution of the SET statement is terminated". The
     /// store-skip is not checking-gated: the standard names the outcome, so it holds whether or not the condition is checked (docs/conformance D-ADDRNF); only the raise is.
     /// <para>The raise is the throw every condition of an operand makes, which the guard of the statement selects a declarative for (<see cref="EcCheckingEmitter.Gates"/>): a
@@ -396,7 +396,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary>§2023:14.9.39.4 GR14's exception condition.</summary>
     private const string InvalidFunctionPointer = "EC-FUNCTION-PTR-INVALID";
 
-    /// <summary>The value of a function-pointer ARGUMENT that is SET into the record the activating element allocates (§2023:14.2.3 GR9 and GR10): <paramref name="value"/>
+    /// <summary>The value of a function-pointer argument that is SET into the record the activating element allocates (§2023:14.2.3 GR9 and GR10): <paramref name="value"/>
     /// through the same rule in expression form, <c>ProgramRegistry.SentFunctionPointer</c>. The condition ends the statement before the activation.</summary>
     /// <param name="argument">The prototype the argument is restricted to, a data item's or a function-address-identifier's (§2023:8.4.3.12.4 GR3).</param>
     /// <param name="formal">The formal parameter, when the activating element knows it.</param>
@@ -409,10 +409,10 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     // ── SET Formats 9 and 8: a pointer to a unit located by name ────────────────────────────────
 
-    /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> (§2023:14.9.39 Format 9 with the address-identifier of §2023:8.4.3.13): the named OUTERMOST program is
-    /// located ONCE through <c>ProgramRegistry.EntryOf</c>, its name read once so the lookup and the miss's message name the same content, and the result is stored into each
+    /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> (§2023:14.9.39 Format 9 with the address-identifier of §2023:8.4.3.13): the named outermost program is
+    /// located once through <c>ProgramRegistry.EntryOf</c>, its name read once so the lookup and the miss's message name the same content, and the result is stored into each
     /// receiver in order (§2023:14.9.39.4 GR16). Not locatable is GR4: the value is the NULL program address, which is stored, and EC-PROGRAM-NOT-FOUND is set to exist. The
-    /// condition is FATAL (Table 13): with checking enabled it is raised (<see cref="ConditionRaiseEmitter.RaiseCondition"/>, its detail the miss's reason as the CALL arm gives it), and
+    /// condition is fatal (Table 13): with checking enabled it is raised (<see cref="ConditionRaiseEmitter.RaiseCondition"/>, its detail the miss's reason as the CALL arm gives it), and
     /// unless a declarative or WHEN phrase RESUMEs the run unit terminates abnormally (§2023:14.6.13.1.3 5), 7)). With checking off §2023:14.6.13.1.3 8) leaves continuation to
     /// the implementor; this one continues with the NULL value.</summary>
     public ImmutableArray<EmitStmt> EmitSetEntry(BoundSetEntry s)
@@ -438,12 +438,12 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     }
 
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> (§2023:14.9.39.2 Format 8 with the address-identifier of
-    /// §2023:8.4.3.12): the function is located ONCE through <c>ProgramRegistry.FunctionAddressOf</c> (§2023:8.4.3.12.4 GR1 and GR2, the externalized function-name,
+    /// §2023:8.4.3.12): the function is located once through <c>ProgramRegistry.FunctionAddressOf</c> (§2023:8.4.3.12.4 GR1 and GR2, the externalized function-name,
     /// which for identifier-1's content is the one the REPOSITORY paragraph gives the function-prototype-name it holds), screened, and
-    /// stored into each receiver. The <see cref="EmitSetEntry"/> twin, with a SECOND screen:
+    /// stored into each receiver. The <see cref="EmitSetEntry"/> twin, with a second screen:
     /// <list type="number">
     /// <item>§2023:8.4.3.12.4 GR4: not locatable, EC-FUNCTION-NOT-FOUND is set to exist and "the value of the address-identifier is the predefined address NULL". The value is
-    /// defined, so the store still happens, and the raise is checking-gated; the condition is FATAL (Table 13).</item>
+    /// defined, so the store still happens, and the raise is checking-gated; the condition is fatal (Table 13).</item>
     /// <item>§2023:14.9.39.4 GR14: located but of a different signature, EC-FUNCTION-PTR-INVALID, "no data items are changed, and the execution of the SET statement is terminated".
     /// The screen is the one a function-pointer sender gets (<see cref="ScreenedStores"/>). It runs only when the receivers' prototype has a compile-time signature
     /// (<see cref="BoundSetFunctionAddress.ExpectedFormals"/> nonnegative): with none there is nothing for "the same signature" to name, and a located function is a function.</item>

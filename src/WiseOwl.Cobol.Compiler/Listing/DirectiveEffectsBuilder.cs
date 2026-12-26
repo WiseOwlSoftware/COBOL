@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Listing;
 
 namespace WiseOwl.Cobol.Compiler.Listing;
 
-/// <summary>What the text stages' directive hooks mean for the listing's lines (DESIGN-listing.md sections 4.4 and 4.5), each
+/// <summary>What the text stages' directive hooks mean for the listing's lines, each
 /// in LISTING LINE numbers: the facts <see cref="ListingVisibility"/> decides visibility and page breaks from.</summary>
 /// <param name="States">The LISTING directive's state from each listing line on (inclusive), in listing order: the state before
 /// the first is ON (§2023:7.3.18.3 GR2).</param>
@@ -22,7 +22,7 @@ internal sealed record DirectiveEffects(IReadOnlyList<(int From, bool On)> State
 }
 
 /// <summary>
-/// ⛔ THE ONE PLACEMENT OF THE TEXT STAGES' DIRECTIVE HOOKS (DESIGN-listing.md section 4.4): each fact the trace recorded where a
+/// The one placement of the text stages' directive hooks: each fact the trace recorded where a
 /// stage acted becomes a listing line through the one index (<see cref="ListingLineIndex"/>). It decides nothing: the LISTING
 /// state at every change is the conditional-compilation driver's (the one holder of the state, which a PUSH saves, a POP
 /// restores and the end of a library text restores, §2023:7.2.3.4 GR5), and this replays it. A recorded fact no listing line
@@ -87,7 +87,7 @@ internal static class DirectiveEffectsBuilder
         [.. trace.Displays.Select(d => new ListingDisplay(At(index, d.Inclusion, d.Line, "DISPLAY directive"), d.Text))];
 
     /// <summary>Mark each line a replacing action changed (<see cref="ListingReplacement.Replacing"/>) with the resultant text
-    /// compiled from it: every RESULTANT line (of <paramref name="resultantText"/>) the index places on it, in order. A
+    /// compiled from it: every resultant line (of <paramref name="resultantText"/>) the index places on it, in order. A
     /// DATE-COMPILED line keeps its own replacement.</summary>
     public static void MarkReplaced(TextStageTrace trace, ListingLineIndex index, IReadOnlyList<LineDraft> drafts,
         string resultantText)

@@ -6,10 +6,10 @@ using Microsoft.CodeAnalysis;
 namespace WiseOwl.Cobol.Compiler.SourceGen;
 
 /// <summary>
-/// THE CANONICAL SIGNATURE TEXT of a type or a member (kb/Work PB6850), written from a compiled symbol. One grammar serves
+/// The canonical signature text of a type or a member, written from a compiled symbol. One grammar serves
 /// three readers: the generator's entries, <c>WiseOwl.Cobol.Backend.Cil.Catalog.SignatureReader</c> (which turns the text
-/// into the CIL seam's references: the import "by signature"), and the drift test's reading of a built assembly's metadata
-/// (D3), which writes the same text from a MemberRef. The grammar (the reader's class comment is its other statement):
+/// into the CIL seam's references: the import "by signature"), and the drift test's reading of a built assembly's metadata,
+/// which writes the same text from a MemberRef. The grammar (the reader's class comment is its other statement):
 /// <list type="bullet">
 /// <item>primitives <c>void bool char i1 u1 i2 u2 i4 u4 i8 u8 r4 r8 string object i u</c> (<c>i</c> and <c>u</c> are the native integers);</item>
 /// <item>a named type <c>[assembly]Namespace.Name`arity+Nested`arity</c>, prefixed <c>~</c> for a value type;

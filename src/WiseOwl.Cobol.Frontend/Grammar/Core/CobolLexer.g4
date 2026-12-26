@@ -6,37 +6,37 @@ lexer grammar CobolLexer;
 options {
     caseInsensitive = true;
     // The lexer's hand-written behaviour (the state machine every token action below calls) lives in this C# superclass,
-    // as the parser's lives in CobolParserCoreBase (kb/Work PB2726): analyzer-visible source, never an @members block.
+    // as the parser's lives in CobolParserCoreBase: analyzer-visible source, never an @members block.
     superClass = WiseOwl.Cobol.Frontend.Parsing.CobolLexerBase;
 }
 
 // Virtual token types for the argument-list parentheses of a FUNCTION (ISO §2023:8.4.3.2.3 SR6) and of an inline
 // method invocation (§2023:8.4.3.4.2). No lexer rule matches
-// them: the '(' / ')' rules below RETYPE themselves from the _parenRegions stack the lexer already maintains, which
-// is the ONE place that knows which parens open an argument list. A distinct type is what lets every DOWNSTREAM
-// consumer stop guessing — see the SR6 note on OnDefaultLParen.
-// REF_LPAREN / REF_RPAREN are virtual for the same reason (kb/Work PB2113, owner ruling D10): the '(' right after a word
-// that can name a data item opens that reference's SUBSCRIPT list, REFERENCE MODIFIER or keyword-omitted ARGUMENT list
+// them: the '(' / ')' rules below retype themselves from the _parenRegions stack the lexer already maintains, which
+// is the one place that knows which parens open an argument list. A distinct type is what lets every downstream
+// consumer stop guessing, see the SR6 note on OnDefaultLParen.
+// REF_LPAREN / REF_RPAREN are virtual for the same reason (owner ruling D10): the '(' right after a word
+// that can name a data item opens that reference's subscript list, REFERENCE modifier or keyword-omitted argument list
 // (ISO §2023:8.3.5 SR4 names all three), never an arithmetic group. The lexer publishes that decision as the paren's TYPE, the
-// parser's subscriptPart / refModPart read it, and the tokens BETWEEN the two parens are the ordinary DEFAULT-mode
-// vocabulary — the SUBSCRIPT lexer mode, its parallel SUB_* token family and the binder's hand-rolled re-parse of that
+// parser's subscriptPart / refModPart read it, and the tokens between the two parens are the ordinary DEFAULT-mode
+// vocabulary: the subscript lexer mode, its parallel SUB_* token family and the binder's hand-rolled re-parse of that
 // flat stream are gone.
 // SIGNED_INTEGERLIT / SIGNED_DECIMALLIT are virtual: the FN_SIGNED_* rules retype a sign-adjacent literal to them inside
 // a list region (an argument list or a reference's parenthesized tail), where §2023:8.3.5 SR1 makes the space a separator.
 // DEFINED is virtual for the same reason in another region: it is a keyword ONLY inside a primed compiler-directive
 // expression, so IDENTIFIER's action retypes the word there (see IDENTIFIER). A rule spelling 'DEFINED' would publish
 // that literal in the vocabulary, whose literal names are read as "the lexer makes this word a keyword token"
-// (CobolKeywordTokens, CobolWordsDriftTests) — which, everywhere else, it does not.
-// DEBUG_LINE_IN_REGION is virtual for the same reason: the PICMODE region retypes its debugging-line carrier rule to it
-// (kb/Work PB1913), so a debugging line inside an open PICTURE character-string reaches DebuggingLineRewriter as a
-// marker that says its text was SKIPPED, not lexed.
+// (CobolKeywordTokens, CobolWordsDriftTests), which, everywhere else, it does not.
+// DEBUG_LINE_IN_REGION is virtual for the same reason: the PICMODE region retypes its debugging-line carrier rule to it,
+// so a debugging line inside an open PICTURE character-string reaches DebuggingLineRewriter as a
+// marker that says its text was skipped, not lexed.
 tokens { FNARG_LPAREN, FNARG_RPAREN, REF_LPAREN, REF_RPAREN, SIGNED_INTEGERLIT, SIGNED_DECIMALLIT, DEFINED,
          DEBUG_LINE_IN_REGION }
 
-// The channel of a debugging line that is a COMMENT (kb/Work PB1705): DebuggingLineRewriter moves the tokens of a
+// The channel of a debugging line that is a comment: DebuggingLineRewriter moves the tokens of a
 // fixed-form debugging line here when its source unit does not declare WITH DEBUGGING MODE. No lexer rule emits to it.
 // EMBEDDED_BLOCK_TEXT: the text of an embedded precompiler block, which EmbeddedBlockReading makes one EMBEDDED_BLOCK
-// token before the parse and moves the rest of here (kb/Work PB4341). No lexer rule emits to it either.
+// token before the parse and moves the rest of here. No lexer rule emits to it either.
 channels { ABSENT_DEBUG_LINE, EMBEDDED_BLOCK_TEXT }
 
 
@@ -45,25 +45,25 @@ channels { ABSENT_DEBUG_LINE, EMBEDDED_BLOCK_TEXT }
 // ==========================================
 // Assumes preprocessed input: fixed→free normalized, COPY/REPLACE expanded.
 
-// The separator space is the space and the line end ONLY: the line-entry stage (PhysicalLines, kb/Work PB1800) has
-// already expanded every TAB and taken every CR LF to its LF, so neither has a rule here.
+// The separator space is the space and the line end ONLY: the line-entry stage (PhysicalLines) has
+// already expanded every tab and taken every CR LF to its LF, so neither has a rule here.
 WS           : [ \n]+ -> skip ;
 // An inline comment is skipped, so no token says where it stands; a compilation that produces a source listing asks the
-// lexer to record where each begins (CommentStarts, null otherwise: DESIGN-listing.md section 7.2, kb/Work PB5949), so the
+// lexer to record where each begins (CommentStarts, null otherwise: DESIGN-listing.md section 7.2), so the
 // listing colours the comment from the lexer's own reading of the text, never from a pattern over it.
 COMMENT_START: '*>' { OnCommentStart(); } -> skip, pushMode(COMMENT_MODE) ;
 
-// A fixed-form DEBUGGING LINE's marker (the X3.23-1985 debug module; kb/Work PB1705, owner decision R56): the §2023:6.5
+// A fixed-form DEBUGGING LINE's marker (the X3.23-1985 debug module): the §2023:6.5
 // logical conversion writes a `D` line as this carrier followed by the line's program text
 // (TextCarrier.DebugLine.Text, held equal to this spelling by DebuggingLineRewriterTests). The marker is a
-// HIDDEN token, and the line's text is lexed as ordinary tokens behind it: whether they are SOURCE or COMMENT is decided
+// hidden token, and the line's text is lexed as ordinary tokens behind it: whether they are SOURCE or comment is decided
 // per source unit, after lexing, by DebuggingLineRewriter (the unit's SOURCE-COMPUTER WITH DEBUGGING MODE clause is
 // further down the token stream than the line may be, so no earlier stage can know). Longer than COMMENT_START's `*>`, so
-// it wins. PICMODE cannot lex the line's text on the strength of a decision not yet made — which of the two the text is
-// changes the lexer's own mode — so it SKIPS the line as a comment and leaves a DEBUG_LINE_IN_REGION marker
+// it wins. PICMODE cannot lex the line's text on the strength of a decision not yet made (which of the two the text is
+// changes the lexer's own mode) so it skips the line as a comment and leaves a DEBUG_LINE_IN_REGION marker
 // (PIC_DEBUG_LINE below); when the rewriter finds such a line is SOURCE (its unit declares the mode), the frontend blanks
-// that line's carrier and lexes the text again, now with the line as plain source (kb/Work PB1913). A subscript or
-// reference-modification region is no mode of its own any more (kb/Work PB2113): its text is DEFAULT-mode text, so a
+// that line's carrier and lexes the text again, now with the line as plain source. A subscript or
+// reference-modification region is no mode of its own any more: its text is DEFAULT-mode text, so a
 // debugging line inside one is lexed behind this marker like any other.
 DEBUG_LINE   : '*>' '\u{FDD0}' 'DEBUG ' -> channel(HIDDEN) ;
 
@@ -102,12 +102,12 @@ EOP          : 'EOP' ;
 
 PROGRAM_ID      : 'PROGRAM-ID' ;
 FUNCTION_ID     : 'FUNCTION-ID' ;   // COBOL-2002 user-defined function unit header (ISO §2023:11.5)
-EXCLUSIVE_OR    : 'EXCLUSIVE-OR' ;  // COBOL-2023 logical exclusive-or operator, = XOR (ISO §2023:8.8.4.9; a 2023 addition per Annex E.2 item 25 — VCR rows 32/41; the former "2002" note was the W3-corrected mislabel)
-// COBOL-2002 BOOLEAN OPERATORS (ISO §2023:8.7.2 / §2023:8.8.2). Maximal-munch safe: `B-ANDER`/`B-ORDER` stay IDENTIFIER
+EXCLUSIVE_OR    : 'EXCLUSIVE-OR' ;  // COBOL-2023 logical exclusive-or operator, = XOR (ISO §2023:8.8.4.9; a 2023 addition per Annex E.2 item 25, VCR rows 32/41; the former "2002" note was the W3-corrected mislabel)
+// COBOL-2002 boolean operators (ISO §2023:8.7.2 / §2023:8.8.2). Maximal-munch safe: `B-ANDER`/`B-ORDER` stay IDENTIFIER
 // by longer match; `B-AND` exact reduces to the keyword by rule order (hyphenated keywords precede IDENTIFIER);
 // BOOLLIT `B"…"` is disjoint (the char after B is a quote). User words at 85 (admitted via cobolWord +
 // DataNameTokens); the operator meaning parses at every edition and is introduction-gated post-bind
-// (VersionConformancePass through BooleanOperatorGate) — no parse-time edition read (kb/Work PB2291).
+// (VersionConformancePass through BooleanOperatorGate), no parse-time edition read.
 B_AND           : 'B-AND' ;
 B_OR            : 'B-OR' ;
 B_XOR           : 'B-XOR' ;
@@ -120,7 +120,7 @@ B_SHIFT_L       : 'B-SHIFT-L' ;
 B_SHIFT_R       : 'B-SHIFT-R' ;
 FLOAT_SHORT     : 'FLOAT-SHORT' ;   // COBOL-2002 standard floating point: IEEE-754 single (= COMP-1)
 FLOAT_LONG      : 'FLOAT-LONG' ;    // COBOL-2002 standard floating point: IEEE-754 double (= COMP-2)
-FLOAT_EXTENDED  : 'FLOAT-EXTENDED' ;// COBOL-2002 extended float — mapped to IEEE-754 double (.NET has no quad)
+FLOAT_EXTENDED  : 'FLOAT-EXTENDED' ;// COBOL-2002 extended float: mapped to IEEE-754 double (.NET has no quad)
 // COBOL-2002 ROUNDED MODE names (ISO §2023:14.7.4). Reserved words; corpus-checked (only in comments).
 AWAY_FROM_ZERO          : 'AWAY-FROM-ZERO' ;
 NEAREST_AWAY_FROM_ZERO  : 'NEAREST-AWAY-FROM-ZERO' ;
@@ -141,13 +141,13 @@ DATE_COMPILED   : 'DATE-COMPILED' ;
 SOURCE_COMPUTER : 'SOURCE-COMPUTER' ;
 OBJECT_COMPUTER : 'OBJECT-COMPUTER' ;
 OBJECT      : 'OBJECT' ;
-OVERRIDE    : 'OVERRIDE' ;  // METHOD-ID attribute (ISO §2023:11.7, 2002+; §2023:8.9-reserved 2002+ — user word at 85, funnel row exists)
-IMPLEMENTS  : 'IMPLEMENTS' ;  // FACTORY/OBJECT paragraph clause (§2023:11.8; §2023:8.10 CONTEXT-SENSITIVE — a user word at EVERY edition, never funneled)
+OVERRIDE    : 'OVERRIDE' ;  // METHOD-ID attribute (ISO §2023:11.7, 2002+; §2023:8.9-reserved 2002+, user word at 85, funnel row exists)
+IMPLEMENTS  : 'IMPLEMENTS' ;  // FACTORY/OBJECT paragraph clause (§2023:11.8; §2023:8.10 context-sensitive, a user word at every edition, never funneled)
 PROPERTY    : 'PROPERTY' ;  // the PROPERTY clause / GET-SET selector / repository specifier (§2023:13.18.42/§2023:11.7/§2023:12.3.8; §2023:8.9-reserved 2002+)
-GET         : 'GET' ;       // METHOD-ID GET PROPERTY selector (§2023:11.7; §2023:8.9-reserved 2002+ — user word at 85)
+GET         : 'GET' ;       // METHOD-ID GET PROPERTY selector (§2023:11.7; §2023:8.9-reserved 2002+, user word at 85)
 INTERFACE   : 'INTERFACE' ; // END INTERFACE + the repository INTERFACE specifier (§2023:11.6/§2023:12.3.8; §2023:8.9-reserved 2002+)
-FACTORY     : 'FACTORY' ;   // the FACTORY paragraph (ISO §2023:11.4, 2002+; §2023:8.9-reserved 2002+ — user word at 85, funnel row exists)
-PROTOTYPE   : 'PROTOTYPE' ; // FUNCTION-ID … IS PROTOTYPE (ISO §2023:11.5 Format 2 / §2023:10.6; §2023:8.9-reserved 2002+ — user word at 85, funnel row exists)
+FACTORY     : 'FACTORY' ;   // the FACTORY paragraph (ISO §2023:11.4, 2002+; §2023:8.9-reserved 2002+, user word at 85, funnel row exists)
+PROTOTYPE   : 'PROTOTYPE' ; // FUNCTION-ID … IS PROTOTYPE (ISO §2023:11.5 Format 2 / §2023:10.6; §2023:8.9-reserved 2002+, user word at 85, funnel row exists)
 INHERITS    : 'INHERITS' ;   // COBOL-2002 OO: CLASS-ID. name INHERITS FROM base (ISO §2023:11.3); corpus-clean
 SPECIAL_NAMES   : 'SPECIAL-NAMES' ;
 FILE_CONTROL    : 'FILE-CONTROL' ;
@@ -161,8 +161,8 @@ BINARY_CHAR     : 'BINARY-CHAR' ;
 BINARY_SHORT    : 'BINARY-SHORT' ;
 BINARY_LONG     : 'BINARY-LONG' ;
 BINARY_DOUBLE   : 'BINARY-DOUBLE' ;
-// COBOL-2002 OPTIONS-paragraph clause words (ISO §2023:11.9). All are CONTEXT-SENSITIVE — reserved only inside the
-// OPTIONS paragraph — so each is ALSO listed in cobolWord (CobolWords.g4) and mirrored in DataNameTokens
+// COBOL-2002 OPTIONS-paragraph clause words (ISO §2023:11.9). All are context-sensitive (reserved only inside the
+// OPTIONS paragraph) so each is ALSO listed in cobolWord (CobolWords.g4) and mirrored in DataNameTokens
 // above, keeping it legal as a user-defined name everywhere else. Hyphenated forms must precede IDENTIFIER so
 // maximal-munch + first-rule-wins picks the whole keyword (e.g. 'STANDARD-BINARY' over IDENTIFIER); a bare
 // 'STANDARD' still lexes as STANDARD, and 'WC-COBOL' still lexes as one IDENTIFIER. Corpus-checked: zero of these
@@ -172,27 +172,27 @@ STANDARD_DECIMAL  : 'STANDARD-DECIMAL' ;
 ENTRY_CONVENTION  : 'ENTRY-CONVENTION' ;
 FLOAT_BINARY      : 'FLOAT-BINARY' ;
 FLOAT_DECIMAL     : 'FLOAT-DECIMAL' ;
-// The COBOL-2014 IEEE-754 interchange float USAGES (ISO §2023:13.18.60.4 GR14-18): FLOAT-BINARY-32/64/128 =
+// The COBOL-2014 IEEE-754 interchange float usages (ISO §2023:13.18.60.4 GR14-18): FLOAT-BINARY-32/64/128 =
 // ISO/IEC 60559:2020 binary32/64/128, FLOAT-DECIMAL-16/34 = decimal64/128. Dedicated hyphenated tokens declared
 // BEFORE IDENTIFIER so maximal-munch + first-rule-wins picks the whole keyword (the source text 'FLOAT-BINARY-32'
-// lexes as ONE IDENTIFIER otherwise — the numeric suffix is swallowed by NAME_BODY). Introduction-gated to 2014
-// post-bind (VersionConformancePass, via the Usage member); binary32/64 are LIVE (native float/double), the
+// lexes as one IDENTIFIER otherwise, the numeric suffix is swallowed by NAME_BODY). Introduction-gated to 2014
+// post-bind (VersionConformancePass, via the Usage member); binary32/64 are live (native float/double), the
 // binary128/decimal formats are processor-dependent non-support (Annex A.3 items 17/19, COBOL1564).
 FLOAT_BINARY_32   : 'FLOAT-BINARY-32' ;
 FLOAT_BINARY_64   : 'FLOAT-BINARY-64' ;
 FLOAT_BINARY_128  : 'FLOAT-BINARY-128' ;
 FLOAT_DECIMAL_16  : 'FLOAT-DECIMAL-16' ;
 FLOAT_DECIMAL_34  : 'FLOAT-DECIMAL-34' ;
-// The COBOL-2014 NUMERIC-CONTENT value words (ISO §2023:14.9.39.2 Format 15 — `SET CONTENT OF … TO`; kb/Work PB452).
-// Hyphenated, so each must precede IDENTIFIER: the source text lexes as ONE IDENTIFIER of the SAME length
+// The COBOL-2014 numeric-content value words (ISO §2023:14.9.39.2 Format 15, `SET CONTENT OF … TO`).
+// Hyphenated, so each must precede IDENTIFIER: the source text lexes as one IDENTIFIER of the same length
 // otherwise, and an equal-length tie is broken by rule order. FLOAT-NOT-A-NUMBER-SIGNALING needs no ordering
 // against FLOAT-NOT-A-NUMBER (maximal munch takes the longer match regardless of order) but is written first so
 // the pair reads the way it lexes. Reserved only from 2014 (ReservedWords.Table), so every one is ALSO a
 // cobolWord alternative under the derived reservation gate and mirrored in DataNameTokens
-// (tests/version-matrix/cobol-words.json) — `01 FLOAT-INFINITY PIC X.` stays legal at --std 85/2002 and draws
+// (tests/version-matrix/cobol-words.json): `01 FLOAT-INFINITY PIC X.` stays legal at --std 85/2002 and draws
 // COBOL0901 by name at 2014+.
-// All seven are also §2023:8.8.4.4.2 class-condition alternatives (kb/Work PB225, the `className` rule).
-// FLOAT-NOT-A-NUMBER-QUIET's ONLY surface is that class condition — Format 15 does not offer it — so its token
+// All seven are also §2023:8.8.4.4.2 class-condition alternatives (the `className` rule).
+// FLOAT-NOT-A-NUMBER-QUIET's only surface is that class condition (Format 15 does not offer it) so its token
 // landed with the class condition that reads it; maximal munch orders it against FLOAT-NOT-A-NUMBER.
 FARTHEST_FROM_ZERO           : 'FARTHEST-FROM-ZERO' ;
 NEAREST_TO_ZERO              : 'NEAREST-TO-ZERO' ;
@@ -210,12 +210,12 @@ DEFAULT           : 'DEFAULT' ;
 INTERMEDIATE      : 'INTERMEDIATE' ;
 ROUNDING          : 'ROUNDING' ;
 // BLANK [WHEN] ZERO is parsed as individual tokens in the parser grammar
-// X3.23-1985 RERUN clause unit (obsolete '85 element deleted by ISO 2002 — accepted-inert at 85, 0902 ≥2002
+// X3.23-1985 RERUN clause unit (obsolete '85 element deleted by ISO 2002, accepted-inert at 85, 0902 ≥2002
 // per VCR Table 7 row 7.15). Hyphenated, so it must precede IDENTIFIER; a longer user word like
 // CLOCK-UNITS-X still lexes as one IDENTIFIER (maximal munch). Also a legal user word via cobolWord where
 // the §2023:8.9 funnel frees it (mirrored in DataNameTokens).
 CLOCK_UNITS     : 'CLOCK-UNITS' ;
-// GROUP-USAGE (ISO §2023:13.18.29, COBOL-2002 — kb/Work PB79): hyphenated, so it precedes IDENTIFIER; a user word
+// GROUP-USAGE (ISO §2023:13.18.29, COBOL-2002): hyphenated, so it precedes IDENTIFIER; a user word
 // below 2002 via cobolWord (mirrored in DataNameTokens), funnel-0901'd at >=2002 as a name.
 GROUP_USAGE     : 'GROUP-USAGE' ;
 DAY_OF_WEEK     : 'DAY-OF-WEEK' ;
@@ -253,7 +253,7 @@ COMPUTE     : 'COMPUTE' ;
 CONTINUE    : 'CONTINUE' ;
 DELETE      : 'DELETE' ;
 DISPLAY     : 'DISPLAY' ;
-// X3.23-1985 ENTER statement verb (obsolete '85 element deleted by ISO 2002 — accepted-inert at 85,
+// X3.23-1985 ENTER statement verb (obsolete '85 element deleted by ISO 2002, accepted-inert at 85,
 // 0902 ≥2002 per VCR Table 7 row 7.16). A legal user word via cobolWord at editions where the §2023:8.9
 // funnel frees it (85-only reserved per ReservedWords.Table); mirrored in DataNameTokens.
 ENTER       : 'ENTER' ;
@@ -272,10 +272,10 @@ ALLOCATE    : 'ALLOCATE' ;
 FREE        : 'FREE' ;
 INVOKE      : 'INVOKE' ;
 JSON        : 'JSON' ;
-// MESSAGE-TAG usage (ISO §2023:13.18.60 — the MCS data surface; reserved 2023 only per §2023:8.9 / Annex E.2 item 25).
-// Maximal munch keeps this ahead of MESSAGE: 'MESSAGE-TAG' is the longer match. It had NO token until kb/Work
+// MESSAGE-TAG usage (ISO §2023:13.18.60, the MCS data surface; reserved 2023 only per §2023:8.9 / Annex E.2 item 25).
+// Maximal munch keeps this ahead of MESSAGE: 'MESSAGE-TAG' is the longer match. It had no token until kb/Work
 // PB487, so the bare (USAGE-less) spelling §2023:13.18.60.2 makes legal fell to the genericDataClause catch-all and
-// the entry bound with NO usage at all — a compiler crash on the elementary path. A legal user word below 2023,
+// the entry bound with no usage at all: a compiler crash on the elementary path. A legal user word below 2023,
 // so it is cobolWord/DataNameTokens-admitted (cobol-words.json) and funnel-0901'd at 2023.
 MESSAGE_TAG : 'MESSAGE-TAG' ;
 MESSAGE     : 'MESSAGE' ;      // MCS: the CONTINUE AFTER MESSAGE RECEIVED phrase (ISO 14.9.31)
@@ -304,38 +304,38 @@ XML         : 'XML' ;
 
 // ── Clause/phrase keywords ──
 
-// ACTIVE-CLASS (ISO §2023:13.18.60.2 USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS) — a required word of
-// the format, §2023:8.9-reserved 2002+ and a USER WORD at 85, so it rides the cobolWord reservation funnel like
-// FACTORY (tests/version-matrix/cobol-words.json). Before kb/Work PB389 it had NO token: the phrase lexed as
+// ACTIVE-CLASS (ISO §2023:13.18.60.2 USAGE OBJECT REFERENCE [FACTORY OF] ACTIVE-CLASS): a required word of
+// the format, §2023:8.9-reserved 2002+ and a user word at 85, so it rides the cobolWord reservation funnel like
+// FACTORY (tests/version-matrix/cobol-words.json). Before kb/Work PB389 it had no token: the phrase lexed as
 // an IDENTIFIER, parsed as `OBJECT REFERENCE className`, and drew COBOL0813 'unknown class ACTIVE-CLASS'
-// PLUS COBOL0901 'reserved word' — a required word of the general format reported as a botched user name.
+// PLUS COBOL0901 'reserved word', a required word of the general format reported as a botched user name.
 ACTIVE_CLASS : 'ACTIVE-CLASS' ;
 ACCESS      : 'ACCESS' ;
 ADDRESS     : 'ADDRESS' ;
-// ALIGNED clause (ISO §2023:13.18.1; reserved 2002+ per §2023:8.9) — a §2023:13.16.2 Format-1 data-description clause. It had NO
-// token and NO parser rule until kb/Work PB487, so it lexed as IDENTIFIER and the genericDataClause catch-all ate
-// it: the clause was ACCEPTED and INERT, which is the silent-wrong-layout case §2023:13.18.1.4 GR1 exists to prevent.
+// ALIGNED clause (ISO §2023:13.18.1; reserved 2002+ per §2023:8.9): a §2023:13.16.2 Format-1 data-description clause. It had no
+// token and no parser rule until kb/Work PB487, so it lexed as IDENTIFIER and the genericDataClause catch-all ate
+// it: the clause was accepted and inert, which is the silent-wrong-layout case §2023:13.18.1.4 GR1 exists to prevent.
 // A legal user word at COBOL-85, so it is cobolWord/DataNameTokens-admitted (cobol-words.json) and funnel-0901'd
 // ≥2002 by the VersionConformancePass §2023:8.9 funnel (the CONSTANT/BASED precedent).
 ALIGNED     : 'ALIGNED' ;
 AREA        : 'AREA' ;
 BASED       : 'BASED' ;
-// CONSTANT (ISO §2023:13.10 constant entry / §2023:13.18.15 CONSTANT RECORD clause; reserved 2002+ per §2023:8.9) — a legal
+// CONSTANT (ISO §2023:13.10 constant entry / §2023:13.18.15 CONSTANT RECORD clause; reserved 2002+ per §2023:8.9): a legal
 // user word at COBOL-85, so it is cobolWord/DataNameTokens-admitted (cobol-words.json) and funnel-0901'd ≥2002
 // by the VersionConformancePass §2023:8.9 funnel (the PROTOTYPE/SHARING precedent).
 CONSTANT    : 'CONSTANT' ;
-// AS (the §2023:13.10 constant entry's AS phrase; reserved 2002+ per §2023:8.9) — the same interval as CONSTANT: a legal
+// AS (the §2023:13.10 constant entry's AS phrase; reserved 2002+ per §2023:8.9), the same interval as CONSTANT: a legal
 // user word at COBOL-85, cobolWord/DataNameTokens-admitted (cobol-words.json), funnel-0901'd ≥2002. Its only
-// keyword slot is the constantEntryBody `AS` — a direct token, never a name slot.
+// keyword slot is the constantEntryBody `AS`: a direct token, never a name slot.
 AS          : 'AS' ;
-// PROGRAM-POINTER / FUNCTION-POINTER (USAGE phrases, ISO §2023:13.18.60; reserved 2002+ per §2023:8.9) — the CONSTANT/AS
+// PROGRAM-POINTER / FUNCTION-POINTER (USAGE phrases, ISO §2023:13.18.60; reserved 2002+ per §2023:8.9), the CONSTANT/AS
 // interval treatment: legal user words at COBOL-85, cobolWord/DataNameTokens-admitted (cobol-words.json),
-// funnel-0901'd ≥2002. Their only keyword slots are the usageKeyword alternatives — direct tokens.
+// funnel-0901'd ≥2002. Their only keyword slots are the usageKeyword alternatives: direct tokens.
 PROGRAM_POINTER  : 'PROGRAM-POINTER' ;
 FUNCTION_POINTER : 'FUNCTION-POINTER' ;
 // ── The remaining INITIALIZE category-names (ISO §2023:14.9.20.2 "where category-name is:") ────────────────────────
-// The printed figure encloses THIRTEEN underlined words in a brace carrying CHOICE INDICATORS; five of them had
-// no lexer token at all, so eight of the thirteen could not be spelled (kb/Work PB415). BOOLEAN / DATA-POINTER /
+// The printed figure encloses thirteen underlined words in a brace carrying choice indicators; five of them had
+// no lexer token at all, so eight of the thirteen could not be spelled. BOOLEAN / DATA-POINTER /
 // NATIONAL-EDITED / OBJECT-REFERENCE are the four that were still lexing as IDENTIFIER (MESSAGE-TAG,
 // PROGRAM-POINTER, FUNCTION-POINTER and NATIONAL already had one). §2023:8.9 reserves all four from 2002 only
 // (reserved-words.json r85=false), so each gets the CONSTANT/AS interval treatment: a legal user word at
@@ -344,7 +344,7 @@ FUNCTION_POINTER : 'FUNCTION-POINTER' ;
 BOOLEAN          : 'BOOLEAN' ;            // §2023:8.5.2.5 category boolean (also the §2023:13.18.60 USAGE BIT category)
 DATA_POINTER     : 'DATA-POINTER' ;       // §2023:8.5.2.6 category data-pointer (USAGE POINTER's category-name)
 NATIONAL_EDITED  : 'NATIONAL-EDITED' ;    // §2023:8.5.2.11 category national-edited
-OBJECT_REFERENCE : 'OBJECT-REFERENCE' ;   // §2023:8.5.2.12 category object-reference (USAGE OBJECT REFERENCE is TWO words)
+OBJECT_REFERENCE : 'OBJECT-REFERENCE' ;   // §2023:8.5.2.12 category object-reference (USAGE OBJECT REFERENCE is two words)
 AREAS       : 'AREAS' ;
 ALPHABETIC       : 'ALPHABETIC' ;
 ALPHABETIC_LOWER : 'ALPHABETIC-LOWER' ;
@@ -360,8 +360,8 @@ ALTERNATE   : 'ALTERNATE' ;
 AND         : 'AND' ;
 ANY         : 'ANY' ;
 ASCENDING   : 'ASCENDING' ;
-// APPLY COMMIT clause (ISO §2023:12.4.6.3) — the declined A.4.3 commit-and-rollback facility's I-O-CONTROL surface.
-// APPLY is a §2023:8.10 CONTEXT-SENSITIVE word ("I-O-CONTROL paragraph"), never §2023:8.9-reserved, so it stays a legal
+// APPLY COMMIT clause (ISO §2023:12.4.6.3): the declined A.4.3 commit-and-rollback facility's I-O-CONTROL surface.
+// APPLY is a §2023:8.10 context-sensitive word ("I-O-CONTROL paragraph"), never §2023:8.9-reserved, so it stays a legal
 // user-defined word at every edition through cobolWord.
 APPLY       : 'APPLY' ;
 ASSIGN      : 'ASSIGN' ;
@@ -381,11 +381,11 @@ BOTTOM      : 'BOTTOM' ;
 BY          : 'BY' ;
 // The RECORD clause's BYTES/CHARACTERS brace group (ISO §2023:13.18.43.2, all three formats): §2023:13.18.43.3 SR2 makes
 // the two words SYNONYMOUS ("The words BYTES and CHARACTERS are synonymous and may be used interchangeably"),
-// and until kb/Work PB721 there was no BYTES token at all, so `RECORD CONTAINS 20 BYTES` — legal COBOL in every
-// supported edition — was refused as an unrecognized FD clause (COBOL1970). §2023:8.10 context-sensitive ("RECORD
+// and until kb/Work PB721 there was no BYTES token at all, so `RECORD CONTAINS 20 BYTES` (legal COBOL in every
+// supported edition) was refused as an unrecognized FD clause (COBOL1970). §2023:8.10 context-sensitive ("RECORD
 // clause"), never §2023:8.9-reserved, so it stays a legal user word at every edition through cobolWord.
 BYTES       : 'BYTES' ;
-CENTER      : 'CENTER' ;   // COLUMN clause alignment (ISO §2023:13.18.14.2 Format 1) — §2023:8.10 context-sensitive (user word at every edition; kb/Work PB1220)
+CENTER      : 'CENTER' ;   // COLUMN clause alignment (ISO §2023:13.18.14.2 Format 1): §2023:8.10 context-sensitive (user word at every edition)
 CF          : 'CF' ;
 CH          : 'CH' ;
 CHARACTER   : 'CHARACTER' ;
@@ -434,26 +434,26 @@ DELIMITED   : 'DELIMITED' ;
 DELIMITER   : 'DELIMITER' ;
 DEPENDING   : 'DEPENDING' ;
 DESCENDING  : 'DESCENDING' ;
-// DESTINATION clause (ISO §2023:13.18.18) — the A.4.14 VALIDATE facility's data-division surface. §2023:8.9
-// reserves the word at EVERY edition, but it is still admitted to cobolWord: the token must reach a name slot
-// so `01 DESTINATION PIC X.` keeps drawing the NAMED COBOL0901 reserved-word diagnostic instead of the
-// generic parse error a keyword-only token would produce (the PB100 lesson — a clause keyword must not
+// DESTINATION clause (ISO §2023:13.18.18), the A.4.14 VALIDATE facility's data-division surface. §2023:8.9
+// reserves the word at every edition, but it is still admitted to cobolWord: the token must reach a name slot
+// so `01 DESTINATION PIC X.` keeps drawing the named COBOL0901 reserved-word diagnostic instead of the
+// generic parse error a keyword-only token would produce (the PB100 lesson, a clause keyword must not
 // degrade a neighbouring diagnostic).
 DESTINATION : 'DESTINATION' ;
 DOWN        : 'DOWN' ;
 DUPLICATES  : 'DUPLICATES' ;
 DYNAMIC     : 'DYNAMIC' ;
-// ── The X3.23-1985 notInGrammar 85-acceptance words (VCR Table 7 rows 7.15–7.18; obsolete '85 elements
+// ── The X3.23-1985 notInGrammar 85-acceptance words (VCR Table 7 rows 7.15-7.18; obsolete '85 elements
 //    deleted by ISO 2002; each is ALSO a legal user word via cobolWord at the editions where the §2023:8.9
-//    funnel frees it — all five are mirrored in DataNameTokens above, with ENTER and CLOCK-UNITS in
+//    funnel frees it, all five are mirrored in DataNameTokens above, with ENTER and CLOCK-UNITS in
 //    their own bands) ──
 DEBUGGING   : 'DEBUGGING' ;   // USE FOR DEBUGGING (the '85 debug facility, row 7.17)
 EVERY       : 'EVERY' ;       // RERUN … EVERY (row 7.15)
 RERUN       : 'RERUN' ;       // the I-O-CONTROL RERUN clause head (row 7.15)
 REFERENCES  : 'REFERENCES' ;  // USE FOR DEBUGGING ON ALL REFERENCES OF (row 7.17); distinct from REFERENCE
 PROCEDURES  : 'PROCEDURES' ;  // USE FOR DEBUGGING ON ALL PROCEDURES (row 7.17); distinct from PROCEDURE
-// ⛔ NO `EDITED` TOKEN, DELIBERATELY (kb/Work PB415). EDITED is not an ISO §2023:8.9 reserved word at 85, 2002, 2014 or
-// 2023 — it has no reserved-words.json row — and its only grammar consumer was the two-token
+// NO `EDITED` TOKEN, deliberately. EDITED is not an ISO §2023:8.9 reserved word at 85, 2002, 2014 or
+// 2023 (it has no reserved-words.json row) and its only grammar consumer was the two-token
 // `ALPHANUMERIC EDITED` / `NUMERIC EDITED` spelling of an INITIALIZE category-name, which §2023:14.9.20.2 prints only
 // hyphenated. The hard token shadowed IDENTIFIER, so `01 EDITED PIC X.` was a COBOL0001 at every edition; with
 // the token gone the word is an ordinary user-defined word, which is what §2023:8.3.2.1 makes it. (EDITING, below, is
@@ -478,7 +478,7 @@ FILE        : 'FILE' ;
 FILLER      : 'FILLER' ;
 FINAL       : 'FINAL' ;
 FINALLY     : 'FINALLY' ;                 // exception-checking PERFORM FINALLY phrase (ISO §2023:14.9.28.2 Format 3; new-in-2023 reserved word, Annex E.2 item 25)
-FORMAT      : 'FORMAT' ;                  // FD FORMAT clause (ISO §2023:13.18.24). Reserved from 2002 only (ReservedWords.Table row: r85=false) — so it is cobolWord/nameSlot-admitted (tests/version-matrix/cobol-words.json) and a COBOL-85 program may still name a data item FORMAT; §2023:8.9's COBOL0901 funnel names it at 2002+.
+FORMAT      : 'FORMAT' ;                  // FD FORMAT clause (ISO §2023:13.18.24). Reserved from 2002 only (ReservedWords.Table row: r85=false), so it is cobolWord/nameSlot-admitted (tests/version-matrix/cobol-words.json) and a COBOL-85 program may still name a data item FORMAT; §2023:8.9's COBOL0901 funnel names it at 2002+.
 FULL_       : 'FULL' ;
 POSITIVE    : 'POSITIVE' ;
 NEGATIVE    : 'NEGATIVE' ;
@@ -539,7 +539,7 @@ LOWLIGHT    : 'LOWLIGHT' ;
 // UNLOCK are §2023:8.9-reserved since 2002 (funnel-gated); MANUAL/AUTOMATIC/IGNORING/FOREVER/SECONDS/ONLY are
 // §2023:8.10 context-sensitive (user-legal at every edition). The phrases parse at every edition and are
 // introduction-gated post-bind (VersionConformancePass); the one parse-time edition read is OPEN's RETRY word
-// status (CobolIO.g4#openClause; kb/Work PB2291).
+// status (CobolIO.g4#openClause).
 MANUAL      : 'MANUAL' ;
 AUTOMATIC   : 'AUTOMATIC' ;
 IGNORING    : 'IGNORING' ;
@@ -556,7 +556,7 @@ NEXT        : 'NEXT' ;
 NORMAL      : 'NORMAL' ;
 NO          : 'NO' ;
 NUMBER      : 'NUMBER' ;
-NUMBERS     : 'NUMBERS' ;   // COLUMN/LINE clause plural spelling (ISO §2023:13.18.14/§2023:13.18.35) — §2023:8.10 context-sensitive (user word at every edition)
+NUMBERS     : 'NUMBERS' ;   // COLUMN/LINE clause plural spelling (ISO §2023:13.18.14/§2023:13.18.35): §2023:8.10 context-sensitive (user word at every edition)
 NOT         : 'NOT' ;
 NUMERIC     : 'NUMERIC' ;
 NULL_       : 'NULL' ;
@@ -564,18 +564,18 @@ OCCURS      : 'OCCURS' ;
 OF          : 'OF' ;
 OFF         : 'OFF' ;
 ON          : 'ON' ;
-ONLY        : 'ONLY' ;   // COBOL-2002 SHARING READ ONLY (ISO §2023:12.4.5.15) — §2023:8.10 context-sensitive (user word)
+ONLY        : 'ONLY' ;   // COBOL-2002 SHARING READ ONLY (ISO §2023:12.4.5.15): §2023:8.10 context-sensitive (user word)
 OR          : 'OR' ;
-XOR         : 'XOR' ;   // COBOL-2023 logical exclusive-or operator (ISO §2023:8.8.4.9; 2023 per Annex E.2 item 25 — VCR rows 32/41)
+XOR         : 'XOR' ;   // COBOL-2023 logical exclusive-or operator (ISO §2023:8.8.4.9; 2023 per Annex E.2 item 25, VCR rows 32/41)
 OMITTED     : 'OMITTED' ;
 OPTIONAL    : 'OPTIONAL' ;
 OPTIONS     : 'OPTIONS' ;   // COBOL-2002 OPTIONS paragraph header (ISO §2023:11.9)
 // The OPTIONAL word ORDER of the SORT DUPLICATES phrase (ISO §2023:14.9.40.2 `[ WITH DUPLICATES IN ORDER ]`) and the
 // REQUIRED word of the SPECIAL-NAMES ORDER TABLE clause (§2023:12.3.7.2). ORDER is reserved at every edition
-// (ReservedWords.Table row: r85=true, kb/Work PB3957), so — exactly like FORMAT — the token carries a `nameSlot` row in
+// (ReservedWords.Table row: r85=true), so (exactly like FORMAT) the token carries a `nameSlot` row in
 // tests/version-matrix/cobol-words.json, which lets the derived reservation gate + the §2023:8.9 funnel name
-// `01 ORDER PIC X.` with COBOL0901 at every edition instead of a raw parse error. ⛔ IT MUST BE A TOKEN: a keyword slot that
-// borrows `cobolWord` is refused by the funnel's position-blind IDENTIFIER check (kb/Work PB704, the PB693
+// `01 ORDER PIC X.` with COBOL0901 at every edition instead of a raw parse error. It must be a TOKEN: a keyword slot that
+// borrows `cobolWord` is refused by the funnel's position-blind IDENTIFIER check (the PB693
 // shape). Maximal munch keeps HIGH-ORDER-LEFT/HIGH-ORDER-RIGHT and any ORDER-suffixed user word one longer match.
 ORDER       : 'ORDER' ;
 ORGANIZATION: 'ORGANIZATION' ;
@@ -592,11 +592,11 @@ PROCESSING  : 'PROCESSING' ;   // XML PARSE … PROCESSING PROCEDURE (2014+); us
 PF          : 'PF' ;
 PH          : 'PH' ;
 // PIC/PICTURE → PICMODE captures the PIC string as one token. The mode is pushed by NextToken, AFTER the >>COBOL-WORDS
-// retype (kb/Work PB1372): a rule command could not tell the keyword from a data-name the directive made of it, nor a
+// retype: a rule command could not tell the keyword from a data-name the directive made of it, nor a
 // synonym the directive made the keyword. Handles: PIC X(120), PIC IS S9(18) (IS its own token), PICTURE $$$,$$9.99CR, etc.
 PIC         : ('PIC' | 'PICTURE') ;
 POINTER     : 'POINTER' ;
-PLUSWORD    : 'PLUS' ;       // the reserved WORD PLUS (LINE/NEXT GROUP relative); distinct from PLUS ('+')
+PLUSWORD    : 'PLUS' ;       // the reserved word PLUS (LINE/NEXT GROUP relative); distinct from PLUS ('+')
 PRESENT     : 'PRESENT' ;   // PRESENT WHEN clause (ISO §2023:13.18.41, 2002+); usable as a user word via cobolWord (§2023:8.9 funnel gates ≥2002)
 PREVIOUS    : 'PREVIOUS' ;
 PRINTING    : 'PRINTING' ;
@@ -607,7 +607,7 @@ RAISE       : 'RAISE' ;      // RAISE statement (ISO §2023:14.9.29)
 RESUME      : 'RESUME' ;     // RESUME statement (ISO §2023:14.9.33)
 STATEMENT   : 'STATEMENT' ;  // RESUME AT NEXT STATEMENT (ISO §2023:14.9.33)
 CONDITION   : 'CONDITION' ;  // USE AFTER EXCEPTION CONDITION (ISO §2023:14.9.49 Format 3)
-EO          : 'EO' ;         // USE AFTER EO ≡ EXCEPTION OBJECT (ISO §2023:14.9.49.3 SR15; the EC-OO wave) — same context-sensitive recipe as EC
+EO          : 'EO' ;         // USE AFTER EO ≡ EXCEPTION OBJECT (ISO §2023:14.9.49.3 SR15): same context-sensitive recipe as EC
 EC          : 'EC' ;         // USE AFTER EC ≡ EXCEPTION CONDITION (ISO §2023:14.9.49.3 SR12); maximal munch keeps
                              // EC-I-O-AT-END etc. one IDENTIFIER (the longer match wins)
 RANDOM      : 'RANDOM' ;
@@ -636,12 +636,12 @@ ROUNDED     : 'ROUNDED' ;
 RIGHT       : 'RIGHT' ;
 RUN         : 'RUN' ;
 SAME        : 'SAME' ;
-STRONG      : 'STRONG' ;   // TYPEDEF STRONG (ISO §2023:13.18.58.2, COBOL-2002; data-model D17)
+STRONG      : 'STRONG' ;   // TYPEDEF STRONG (ISO §2023:13.18.58.2, COBOL-2002)
 SORT_MERGE  : 'SORT-MERGE' ;
 MULTIPLE    : 'MULTIPLE' ;
 TAPE        : 'TAPE' ;
 POSITION    : 'POSITION' ;
-// ── The communication facility (ISO/IEC 1989:2002 Annex A; COBOL-85's communication module; kb/Work PB4677). §2023:8.9 reserves
+// ── The communication facility (ISO/IEC 1989:2002 Annex A; COBOL-85's communication module). §2023:8.9 reserves
 //    each word at 85 and 2002 only, so each is a nameSlot row of cobol-words.json, gated by the reservation table; a '-'
 //    word's maximal munch keeps SUB-QUEUE-1 one token. ──
 COMMUNICATION : 'COMMUNICATION' ;
@@ -695,19 +695,19 @@ TYPE        : 'TYPE' ;
 TYPEDEF     : 'TYPEDEF' ;
 UNDERLINE_  : 'UNDERLINE' ;
 UNIT        : 'UNIT' ;
-// UNIVERSAL (ISO §2023:8.4.3.5.2, the object-view `identifier-1 AS UNIVERSAL`) — a required word of the format, §2023:8.9-reserved
-// 2002+ and a USER WORD at 85, so it rides the cobolWord reservation funnel like ACTIVE-CLASS (cobol-words.json). Before
-// kb/Work PB1425 it had NO token: the object-view had no grammar at all and `D AS UNIVERSAL` drew COBOL0901 on AS.
+// UNIVERSAL (ISO §2023:8.4.3.5.2, the object-view `identifier-1 AS UNIVERSAL`): a required word of the format, §2023:8.9-reserved
+// 2002+ and a user word at 85, so it rides the cobolWord reservation funnel like ACTIVE-CLASS (cobol-words.json). Before
+// kb/Work PB1425 it had no token: the object-view had no grammar at all and `D AS UNIVERSAL` drew COBOL0901 on AS.
 UNIVERSAL   : 'UNIVERSAL' ;
 UNTIL       : 'UNTIL' ;
 UP          : 'UP' ;
 USAGE       : 'USAGE' ;
 USING       : 'USING' ;
-// VALIDATE-STATUS / VAL-STATUS (ISO §2023:13.18.62; §2023:13.18.62.3 SR9 makes the two words EQUIVALENT) and VALID (the
-// §2023:13.18.63 format-5 content-validation entry) — the A.4.14 surface. HYPHENATED, so VALIDATE_STATUS
+// VALIDATE-STATUS / VAL-STATUS (ISO §2023:13.18.62; §2023:13.18.62.3 SR9 makes the two words equivalent) and VALID (the
+// §2023:13.18.63 format-5 content-validation entry): the A.4.14 surface. Hyphenated, so VALIDATE_STATUS
 // must precede IDENTIFIER (an equal-length match is broken by rule order); it also precedes VALIDATE here for
-// readability — ANTLR's maximal munch already prefers the longer literal. All three are §2023:8.9-reserved from
-// 2002 and USER WORDS at 85, so all three ride cobolWord and the §2023:8.9 funnel makes the ≥2002 rejection.
+// readability: ANTLR's maximal munch already prefers the longer literal. All three are §2023:8.9-reserved from
+// 2002 and user words at 85, so all three ride cobolWord and the §2023:8.9 funnel makes the ≥2002 rejection.
 VALIDATE_STATUS : 'VALIDATE-STATUS' ;
 VAL_STATUS      : 'VAL-STATUS' ;
 VALID       : 'VALID' ;
@@ -717,16 +717,16 @@ VALUES      : 'VALUES' ;
 VARYING     : 'VARYING' ;
 WHEN        : 'WHEN' ;
 WITH        : 'WITH' ;
-// ⛔ ONE TOKEN PER RESERVED WORD — the figurative spellings are DISTINCT §2023:8.9 reserved words (kb/Work PB510).
-// ZERO, ZEROS and ZEROES (and each singular/plural pair below) are interchangeable ONLY where the §2023:8.3.3.6.2
-// figurative-constant format lists them as alternatives — the parser rules zeroWord / spaceWord /
+// One TOKEN per reserved word: the figurative spellings are distinct §2023:8.9 reserved words.
+// ZERO, ZEROS and ZEROES (and each singular/plural pair below) are interchangeable only where the §2023:8.3.3.6.2
+// figurative-constant format lists them as alternatives: the parser rules zeroWord / spaceWord /
 // highValueWord / lowValueWord / quoteWord in CobolExpressions.g4 are that interchangeability, written once.
-// Everywhere else a general format names ONE of them as a keyword (§2023:5.2.2: "They are required in order to
+// Everywhere else a general format names one of them as a keyword (§2023:5.2.2: "They are required in order to
 // select the functionality associated with that keyword") and admits no other: BLANK WHEN ZERO (§2023:13.18.8.2),
 // the sign condition's ZERO (§2023:8.8.4.7.2), the OPTIONS INITIALIZE clause's BINARY ZEROES / HIGH-VALUES /
 // LOW-VALUES / SPACES (§2023:11.9.10.2). Folding the spellings into one token made that distinction unrecoverable
 // and every one of those formats accepted every spelling. The only multi-spelling keyword rule left is PIC
-// (§2023:13.18.40.3 SR5 "PIC is an abbreviation for PICTURE") — KeywordSpellingDriftTests pins that.
+// (§2023:13.18.40.3 SR5 "PIC is an abbreviation for PICTURE"): KeywordSpellingDriftTests pins that.
 ZERO        : 'ZERO' ;
 ZEROS       : 'ZEROS' ;
 ZEROES      : 'ZEROES' ;
@@ -744,50 +744,50 @@ QUOTES      : 'QUOTES' ;
 // DOT-as-decimal vs DOT-as-sentence-terminator). COMMA-based decimals for
 // DECIMAL-POINT IS COMMA are handled in the parser via numericLiteralCore.
 
-// Floating-point numeric literal (ISO §2023:8.3.3.3.3): a significand (which SHALL include a decimal point, 1-36 digits)
-// joined to an exponent (1-4 digits, optionally signed) by 'E', no intervening spaces — e.g. 1.5E3, 2.5E-2, .5E10.
-// MUST precede DECIMALLIT so maximal munch keeps "1.5E3" ONE token, not DECIMALLIT "1.5" + IDENTIFIER "E3" (the
+// Floating-point numeric literal (ISO §2023:8.3.3.3.3): a significand (which shall include a decimal point, 1-36 digits)
+// joined to an exponent (1-4 digits, optionally signed) by 'E', no intervening spaces, e.g. 1.5E3, 2.5E-2, .5E10.
+// Must precede DECIMALLIT so maximal munch keeps "1.5E3" one token, not DECIMALLIT "1.5" + IDENTIFIER "E3" (the
 // old parse error). Additive: the no-space <decimal>E<digits> form was previously always a parse error. (D16.)
-// The body is a FRAGMENT (the Group-B one-body discipline) because THREE tokens consume it: this one, the
-// FN_SIGNED twin (kb/Work R17 — the float shape was the one signed-capable literal with no twin, so
-// `FUNCTION EXP(-1.5E3)` lexed as TWO arguments and drew a false COBOL1504).
-// ⛔ THE SIGNIFICAND IS A FIXED-POINT LITERAL, SO IT IS WRITTEN AS ONE (kb/Work PB2729). §2023:8.3.3.3.3 SR1: "A floating-point
+// The body is a fragment (the Group-B one-body discipline) because three tokens consume it: this one, the
+// FN_SIGNED twin (the float shape was the one signed-capable literal with no twin, so
+// `FUNCTION EXP(-1.5E3)` lexed as two arguments and drew a false COBOL1504).
+// The significand is a fixed-point literal, so it is written as one. §2023:8.3.3.3.3 SR1: "A floating-point
 // numeric literal is formed from two fixed-point numeric literals separated by the letter 'E' without intervening
 // spaces", and §2023:8.3.3.3.2 SR3 puts a fixed-point literal's decimal point "anywhere within the literal except as the
-// rightmost character". DEC_BODY is that fixed-point shape; this body used to spell a WIDER copy beside it
+// rightmost character". DEC_BODY is that fixed-point shape; this body used to spell a wider copy beside it
 // (`[0-9]+ '.' [0-9]*`), so `VALUE 3.E2` lexed as one FLOATLIT that no form check refused and the backend died on
 // (CS1061), and `COMPUTE X = 1.E2 + 5` compiled. Over DEC_BODY, `3.E2` is INTEGERLIT `3` and a period with no space
 // after it, which SeparatorRule names (§2023:8.3.5 SR3, COBOL2632). The exponent is the other fixed-point literal, an
-// integer ("no decimal point", §2023:8.3.3.3.3 SR3). SignedLiteralShapeDriftTests holds every FLOAT*_BODY significand to a DEC*_BODY.
+// integer ("no decimal point", §2023:8.3.3.3.3 SR3). SignedLiteralShapeDriftTests holds every float*_body significand to a dec*_body.
 fragment FLOAT_BODY : DEC_BODY 'E' [-+]? INT_BODY ;
 FLOATLIT    : FLOAT_BODY ;
 
-// The DECIMAL-POINT IS COMMA twin of the floating-point literal (kb/Work PB98): under DECIMAL-POINT IS COMMA "the
-// character written in numeric literals to represent the decimal separator shall be the comma" (ISO §2023:12.3.7.4 GR14a) —
+// The DECIMAL-POINT IS COMMA twin of the floating-point literal: under DECIMAL-POINT IS COMMA "the
+// character written in numeric literals to represent the decimal separator shall be the comma" (ISO §2023:12.3.7.4 GR14a),
 // the floating-point form's significand included (§2023:8.3.3.3.3: "two fixed-point numeric literals separated by the
-// letter 'E'"), so `1,5E+3` is ONE literal. The lexer cannot know the SPECIAL-NAMES clause, so the shape is one token
-// in EVERY mode; the binder's ONE normalizer canonicalizes it to dot-decimal and reports COBOL0895 when
+// letter 'E'"), so `1,5E+3` is one literal. The lexer cannot know the SPECIAL-NAMES clause, so the shape is one token
+// in every mode; the binder's one normalizer canonicalizes it to dot-decimal and reports COBOL0895 when
 // DECIMAL-POINT IS COMMA is not in effect. No dot-mode program legally spells `<digits>,<digits>E<exponent>` (the
 // comma-decimal fixed form assembles in the parser as INTEGERLIT COMMA INTEGERLIT because ',' alone is a token; the
-// float shape needs the E-tail, so it is lexed whole — before this a comma-mode `VALUE 1,5E+3` silently seeded 1 and
+// float shape needs the E-tail, so it is lexed whole, before this a comma-mode `VALUE 1,5E+3` silently seeded 1 and
 // `MOVE 1,5E+3 TO X` was a parse error). Same body discipline as FLOAT_BODY: fragment + FN_SIGNED twin
-// (SignedLiteralShapeDriftTests scrapes every FLOAT*_BODY). Its significand is the comma-decimal fixed-point body, as
-// FLOAT_BODY's is DEC_BODY (kb/Work PB2729): `1,E2` is no literal (§2023:8.3.3.3.2 SR3).
+// (SignedLiteralShapeDriftTests scrapes every float*_body). Its significand is the comma-decimal fixed-point body, as
+// FLOAT_BODY's is DEC_BODY: `1,E2` is no literal (§2023:8.3.3.3.2 SR3).
 fragment FLOAT_COMMA_BODY : DEC_COMMA_BODY 'E' [-+]? INT_BODY ;
 COMMA_FLOATLIT : FLOAT_COMMA_BODY ;
 
-// ── Shared literal fragment bodies (rearchitecture PHASE 04, Group B) ──
+// ── Shared literal fragment bodies (rearchitecture phase 04, Group B) ──
 // One definition per literal tokenization shape, referenced by the literal tokens and their sign-adjacent twins. A
-// second lexer mode used to re-declare each body char-for-char (the SUBSCRIPT mode, deleted by kb/Work PB2113); a
-// string-escape / national-literal / data-name fix is applied ONCE (DESIGN-frontend-grammar §3.3b).
-// ⛔ THE CLOSING DELIMITER IS OPTIONAL HERE, AND AN UNTERMINATED LITERAL IS STILL THE LITERAL'S TOKEN (kb/Work PB3245).
+// second lexer mode used to re-declare each body char-for-char (the subscript mode, deleted by kb/Work PB2113); a
+// string-escape / national-literal / data-name fix is applied once.
+// The closing delimiter is OPTIONAL here, and an unterminated literal is still the literal's TOKEN.
 // The general formats close every delimited literal (§2023:8.3.3.2.2, §2023:8.3.3.4.2, §2023:8.3.3.5.2), and a literal may stay open at
 // the end of a line only when a continuation line continues it (§2023:6.3.5 SR1) fixed, §2023:6.4.2 floating: "When such a literal
 // is incomplete at the end of a line, the incomplete portion of the literal shall be terminated by a floating
-// continuation indicator") — and the reference-format stage has already joined every continued literal into one line,
+// continuation indicator"), and the reference-format stage has already joined every continued literal into one line,
 // so an opening delimiter this text never closes is an error. It used to match nothing: the delimiter fell to ANY_CHAR
 // and the literal's content lexed as words, so the parser reported a cascade of unnamed COBOL0001s and no diagnostic
-// said "unterminated". The R03 doctrine above settles the shape — the token must MATCH so something is left to
+// said "unterminated". The R03 doctrine above settles the shape, the token must match so something is left to
 // diagnose: the literal runs to the end of its line (maximal munch prefers the closed form whenever the line closes it,
 // a doubled delimiter included), keeps its kind and its prefix, and the parser reads it as the literal it was meant to
 // be. LiteralScreen.ReportUnterminated names it (COBOL5563) over every token of the unit and of each compiler-directive
@@ -795,35 +795,35 @@ COMMA_FLOATLIT : FLOAT_COMMA_BODY ;
 // unterminated literal on a line an >>IF omits is legal (§2023:7.3.16.4 GR3 omits "all lines of text-1"), and conditional
 // compilation runs after that stage.
 fragment STR_BODY  : '"' (~["\n] | '""')* '"'? | '\'' (~['\n] | '\'\'')* '\''? ;   // STRINGLIT
-// ⛔ FORMAT 2 IS THE SAME LITERAL KIND, SO IT IS THE SAME TOKEN (fix-queue R03). §2023:8.3.3.5.2 and §2023:8.3.3.4.2 each
-// print TWO general formats — `N"…"` / `NX"…"` and `B"…"` / `BX"…"` — and their ALL-FORMATS general rules put
-// both formats in ONE class and category (§2023:8.3.3.5.4 GR2 national, §2023:8.3.3.4.4 GR2 boolean). Folding Format 2
+// FORMAT 2 is the same literal kind, so it IS THE SAME TOKEN. §2023:8.3.3.5.2 and §2023:8.3.3.4.2 each
+// print two general formats (`N"…"` / `NX"…"` and `B"…"` / `BX"…"`) and their ALL-FORMATS general rules put
+// both formats in one class and category (§2023:8.3.3.5.4 GR2 national, §2023:8.3.3.4.4 GR2 boolean). Folding Format 2
 // into the existing token is therefore what the standard says, and it is also what keeps the change tractable:
 // 32 call sites already route NATLIT→national and BOOLLIT→boolean, and every one stays correct untouched.
-// ⚠ THE ALTERNATIVE IS A MISTAKE ALREADY IN THIS FILE. `HEXLIT` is a token of its own even though §2023:8.3.3.2 makes
+// The alternative is a mistake already in this file. `HEXLIT` is a token of its own even though §2023:8.3.3.2 makes
 // a hexadecimal literal "one FORM of an alphanumeric literal, not a separate kind of thing" (CobolLiteral's own
-// words) — and that split is why its decoding had to be added at FOUR separate call sites, the fourth being a
+// words), and that split is why its decoding had to be added at four separate call sites, the fourth being a
 // silent VALUE-clause miscompile. A second token here would have bought the same bill twice over.
-// ⛔ A PREFIXED LITERAL'S BODY IS ANY QUOTED CONTENT — THE LEXER DELIMITS, IT DOES NOT JUDGE THE CONTENT (kb/Work
-// PB1441, PB1394). §2023:8.3.5 SR5 makes `X"`, `N"`, `B"` and the three-character `NX"` / `BX"` OPENING DELIMITERS, so
+// A PREFIXED literal's body is any quoted content: the lexer delimits, it does not judge the content.
+// §2023:8.3.5 SR5 makes `X"`, `N"`, `B"` and the three-character `NX"` / `BX"` opening delimiters, so
 // once one is written the character-string can only be a literal of that format, well formed or not. The bodies
-// used to spell each format's REPERTOIRE — `[0-9a-f]*` for X, NX and BX, `[01]*` for B — and a body outside it
+// used to spell each format's repertoire (`[0-9a-f]*` for X, NX and BX, `[01]*` for B) and a body outside it
 // failed the whole alternative, so maximal munch fell back to IDENTIFIER `X` + a Format 1 STRINGLIT: beside a
 // data item named X, `DISPLAY X"GG"` compiled and printed the item followed by GG, and `MAX(NX"00G1")` answered
-// the item's value. The repertoire rules — §2023:8.3.3.2.3 SR5 and §2023:8.3.3.5.3 SR4 (hexadecimal digits), §2023:8.3.3.4.3
-// SR3 (a hexadecimal digit) and SR2 (a boolean character, '0' or '1') — are now asked of the whole token by
+// the item's value. The repertoire rules, §2023:8.3.3.2.3 SR5 and §2023:8.3.3.5.3 SR4 (hexadecimal digits), §2023:8.3.3.4.3
+// SR3 (a hexadecimal digit) and SR2 (a boolean character, '0' or '1'), are now asked of the whole token by
 // LiteralScreen (CobolLiteral.RepertoireViolation → COBOL2630), beside the §2023:8.3.3 grouping and length
-// rules it already asked: the token must MATCH so something is left to diagnose (the R03 doctrine this block
+// rules it already asked: the token must match so something is left to diagnose (the R03 doctrine this block
 // began with). Every prefixed body is therefore STR_BODY, doubled delimiters included, so no content can split one.
-// ⚠ ZERO LENGTH IS LEGAL IN EVERY FORMAT, and STR_BODY admits it: §2023:8.3.3.5.3 NOTE 2 "Hexadecimal-national literals
+// ZERO length is legal in every FORMAT, and STR_BODY admits it: §2023:8.3.3.5.3 NOTE 2 "Hexadecimal-national literals
 // can be of zero length", §2023:8.3.3.4.3 NOTE "Hexadecimal-boolean literals can be of zero length", §2023:8.3.3.4.4 GR4 for
-// Format 1 boolean (kb/Work PB65), §2023:8.3.3.2.3 NOTE 2 for X (PB59).
-// Hexadecimal-alphanumeric X"…" / X'…' (§2023:8.3.3.2.2 Format 2 — the printed page shows BOTH delimiters with
-// the hex sequence OPTIONAL, verified at 300 dpi 2026-08-09): one body, both delimiters, zero length legal —
+// Format 1 boolean, §2023:8.3.3.2.3 NOTE 2 for X.
+// Hexadecimal-alphanumeric X"…" / X'…' (§2023:8.3.3.2.2 Format 2, the printed page shows both delimiters with
+// the hex sequence OPTIONAL, verified at 300 dpi 2026-08-09): one body, both delimiters, zero length legal,
 // the Group-B discipline.
 // LiteralScreen asks the §2023:8.3.3 length and grouping rules of every literal TOKEN of the unit's one tree and of each
-// compiler-directive fragment (kb/Work PB1393, PB1616), and a keyword-omitted intrinsic's argument list is part of that tree like any other operand: its literals
-// are the ordinary DEFAULT-mode tokens (kb/Work PB2113), so `LENGTH(X"414")` is screened as the HEXLIT it is.
+// compiler-directive fragment, and a keyword-omitted intrinsic's argument list is part of that tree like any other operand: its literals
+// are the ordinary DEFAULT-mode tokens, so `LENGTH(X"414")` is screened as the HEXLIT it is.
 // LiteralScreenDriftTests requires every token defined over one of these literal body fragments to be in the screen's
 // token set.
 fragment HEX_BODY  : [x] STR_BODY ;                                                  // §2023:8.3.3.2.2 Format 2
@@ -836,48 +836,48 @@ fragment DEC_BODY  : [0-9]+ '.' [0-9]+ | '.' [0-9]+ ;                           
 // The DECIMAL-POINT IS COMMA fixed-point shape (ISO §2023:12.3.7.4 GR14a). Its UNSIGNED form has no token of its own: a
 // comma is a token, so numericLiteralCore assembles the contiguous INTEGERLIT COMMA INTEGERLIT / COMMA INTEGERLIT.
 // The SIGNED form cannot be assembled there: inside a list region the sign and the digits before the comma are already
-// one SIGNED_INTEGERLIT, so `MIN(-1,5 2)` was MIN(-1, 0.5, 2) and `ABS(-1,5)` two arguments (kb/Work PB2506). It is a
+// one SIGNED_INTEGERLIT, so `MIN(-1,5 2)` was MIN(-1, 0.5, 2) and `ABS(-1,5)` two arguments. It is a
 // body so that its sign-adjacent twin exists and SignedLiteralShapeDriftTests holds both halves of the shape.
 fragment DEC_COMMA_BODY : [0-9]+ ',' [0-9]+ | ',' [0-9]+ ;                           // FN_SIGNED_COMMA_DECIMALLIT
-// ⛔ THE UNDERSCORE IS A COBOL WORD CHARACTER AND HAS BEEN SINCE COBOL-2002 (fix-queue R02). §2023:8.3.2.1: "Each
+// the underscore is A COBOL word CHARACTER and has been since COBOL-2002. §2023:8.3.2.1: "Each
 // character of a COBOL word … shall be selected from the set of basic letters, basic digits, extended letters,
 // and the basic special characters HYPHEN AND UNDERSCORE. The hyphen or underscore shall not appear as the first
-// or last character in such words." Without it `01 MY_NAME PIC X(6).` — legal at three of the four editions this
-// compiler targets — did not parse at any of them, dying as `no viable alternative at input 'MY_'`.
-// ⚠ SUPERSET-PARSE / BIND-NARROW, the repo's standing doctrine: the underscore is admitted at EVERY edition here
+// or last character in such words." Without it `01 MY_NAME PIC X(6).` (legal at three of the four editions this
+// compiler targets) did not parse at any of them, dying as `no viable alternative at input 'MY_'`.
+// Superset-parse / bind-narrow, the repo's standing doctrine: the underscore is admitted at every edition here
 // and the COBOL-85 rejection is the construct gate Constructs.UserWordUnderscore2002 (COBOL0900), asked of every
 // finished word by WordCharacterScreen beside the rest of §2023:8.3.2.1's character rule. A lexer that refused it below
 // 2002 would produce `no viable alternative`, which is an unexplained rejection rather than a named edition diagnostic.
-// ⛔ EXTENDED LETTERS ARE WORD CHARACTERS (kb/Work PB1402; Annex A.4.6, claimed). §2023:8.3.2.1 puts "extended letters"
+// Extended letters are word characters (Annex A.4.6, claimed). §2023:8.3.2.1 puts "extended letters"
 // in the same sentence as the basic ones, and §2023:8.1.3.2 GR4 makes them the Annex B repertoire; this class used to be
-// [a-z0-9_-] alone, so `01 CAFÉ PIC X(3).` died as COBOL0001 at the É. EXT_CHAR is the LEXICAL class
-// CobolCharacterRepertoire.IsWordCharacter states — every character outside the basic repertoire except the
-// noncharacters the text stages use as markers (U+FDD0 is the debugging-line carrier) — a SUPERSET of Annex B on
+// [a-z0-9_-] alone, so `01 CAFÉ PIC X(3).` died as COBOL0001 at the É. EXT_CHAR is the lexical class
+// CobolCharacterRepertoire.IsWordCharacter states, every character outside the basic repertoire except the
+// noncharacters the text stages use as markers (U+FDD0 is the debugging-line carrier), a superset of Annex B on
 // purpose: which of those characters a word may hold, and where, is the edition's Annex B.3 (three position classes,
 // changed by Annex E between 2014 and 2023), asked of the finished word by WordCharacterScreen (CobolWordRule), where
-// a character outside it is NAMED (COBOL2773) instead of ending the word with an unexplained "unexpected". The
-// AntlrInputStream holds UTF-16 code units, so a supplementary-plane letter arrives as two surrogates — both in this
+// a character outside it is named (COBOL2773) instead of ending the word with an unexplained "unexpected". The
+// AntlrInputStream holds UTF-16 code units, so a supplementary-plane letter arrives as two surrogates, both in this
 // class, so the pair stays inside its word. A word may END on an extended character (a combining mark is B.3 item 2,
 // legal last).
-// ⛔ THE FIRST-OR-LAST RULE FOR THE TWO SEPARATORS, AND WHERE EACH CASE OF IT IS DECIDED. The same sentence bars a
+// The FIRST-OR-LAST rule for the two separators, and where each case of it is decided. The same sentence bars a
 // leading OR trailing hyphen or underscore, and the lexer reads three cases differently:
-// - A WELL-FORMED word is one of the first three NAME_BODY alternatives: each opens with a letter, a digit or an
+// - A well-formed word is one of the first three NAME_BODY alternatives: each opens with a letter, a digit or an
 //   extended character and ends in NAME_TAIL, which cannot end on a separator, so neither separator stands first or
 //   last in one. (The two DIGIT-start alternatives once ended in `*` over the separator class, so `1A-` and `42-X-`
 //   lexed as words; factoring the tail into NAME_TAIL closed that for both characters in all three at once.)
-// - An UNDERSCORE at an edge has no other meaning, so the last two alternatives take the whole character-string as one
-//   ILL-FORMED IDENTIFIER (`_A`, `A_`; kb/Work PB4234) and WordCharacterScreen names the position
+// - An underscore at an edge has no other meaning, so the last two alternatives take the whole character-string as one
+//   ILL-FORMED IDENTIFIER (`_A`, `A_`) and WordCharacterScreen names the position
 //   (CobolCharacterRepertoire.SeparatorPositionViolation, COBOL2773).
-// - A HYPHEN at an edge is never part of a word this lexer makes: `-` is also the arithmetic minus and a signed
+// - A hyphen at an edge is never part of a word this lexer makes: `-` is also the arithmetic minus and a signed
 //   number's sign, and whether `A -B` is a subtraction missing a space (§2023:8.7.1) or `-B` a word (§2023:8.3.1: "A
 //   character-string is delimited by separators", and the hyphen is none) is the PARSE's question. So `A-` lexes as
 //   IDENTIFIER MINUS, and WordCharacterScreen joins the adjacent tokens back into the word `A-` and names it by the
 //   same rule, unless the tree made that MINUS an arithmetic operator (SeparatorRule's §2023:8.7.1 report) or it is a
-//   numeric literal's sign (kb/Work PB4278).
+//   numeric literal's sign.
 fragment EXT_CHAR  : ~[\u0000-\u007F\uFDD0-\uFDEF\uFFFE\uFFFF] ;
 fragment NAME_TAIL : ([a-z0-9_-] | EXT_CHAR)* ([a-z0-9] | EXT_CHAR) ;   // cannot END on a separator (§2023:8.3.2.1)
-// ⛔ A WORD THAT STARTS OR ENDS ON AN UNDERSCORE IS STILL A WORD, ILL-FORMED (kb/Work PB4234). §2023:8.3.2.1: "The hyphen or
-// underscore shall not appear as the first or last character in such words" — a rule about a COBOL word, so `_A` and `A_`
+// A word that starts or ends on an underscore is still a word, ILL-FORMED. §2023:8.3.2.1: "The hyphen or
+// underscore shall not appear as the first or last character in such words", a rule about a COBOL word, so `_A` and `A_`
 // are words that break it, not an `_` beside a word. Without the last two alternatives below the lexer split them at the
 // underscore (ANY_CHAR) and the user read "unexpected '_'" with the rule never named. Superset-parse / bind-narrow, as
 // EXT_CHAR is: the lexer takes the whole character-string as one IDENTIFIER and WordCharacterScreen names the position.
@@ -891,40 +891,40 @@ fragment NAME_BODY                                                              
     | ([a-z0-9] | EXT_CHAR) WORD_CHAR* '_'           // ILL-FORMED, last character an underscore: A_, MY-NAME_, 42_
     ;
 
-// ── List-region signed literals (P7 Step 12; kb/Work PB2113) ──
-// Inside a list region (an argument list or a reference's parenthesized tail, and only there — the action), a sign
+// ── List-region signed literals ──
+// Inside a list region (an argument list or a reference's parenthesized tail, and only there, the action), a sign
 // that follows a separator and touches its digits is the leftmost CHARACTER of a numeric literal (ISO §2023:8.3.3.3.2
 // r2); a binary operator is space-surrounded (§2023:8.7.1). These twins re-type to the virtual SIGNED_* token types:
 // MAX(A -4) lexes A SIGNED_INTEGERLIT(-4) = two arguments, T(I -4) two subscripts; MAX(A - 4) lexes A MINUS 4 = one
 // subtraction. Outside argument regions OnSignedLiteral cuts the token back to its sign, so [+-] lexes PLUS/MINUS
-// and the digits their own literal, exactly as a lone sign always has. ⛔ The context test is the ACTION, never a
-// predicate on the rule (kb/Work PB1715 — see CobolLexerBase): a predicate here re-simulated every `+`/`-` token.
-// The decimal twin MUST precede the integer twin (else -15.6 orphans ".6"),
-// and the FLOAT twin precedes them both (kb/Work R17): "-1.5E3" must stay ONE token — without this twin the
+// and the digits their own literal, exactly as a lone sign always has. The context test is the action, never a
+// predicate on the rule (see CobolLexerBase): a predicate here re-simulated every `+`/`-` token.
+// The decimal twin must precede the integer twin (else -15.6 orphans ".6"),
+// and the float twin precedes them both: "-1.5E3" must stay one token, without this twin the
 // signed-decimal rule won maximal munch at "-1.5" and orphaned "E3" as an IDENTIFIER, so the parser reported
 // two arguments (§2023:8.3.3.3.3 SR2 makes the sign part of the literal; §2023:15.3 type 10 admits the literal). The
-// sign travels in the TOKEN TEXT and the type is plain FLOATLIT — one vocabulary, zero parser changes, and
+// sign travels in the TOKEN TEXT and the type is plain FLOATLIT: one vocabulary, zero parser changes, and
 // the emitter's E-form arm renders the signed text as a C# double literal directly.
 FN_SIGNED_FLOATLIT   : [+-] FLOAT_BODY { OnSignedLiteral(FLOATLIT); } ;
-FN_SIGNED_COMMA_FLOATLIT : [+-] FLOAT_COMMA_BODY { OnSignedLiteral(COMMA_FLOATLIT); } ;   // kb/Work PB98
+FN_SIGNED_COMMA_FLOATLIT : [+-] FLOAT_COMMA_BODY { OnSignedLiteral(COMMA_FLOATLIT); } ;
 FN_SIGNED_DECIMALLIT : [+-] DEC_BODY { OnSignedLiteral(SIGNED_DECIMALLIT); } ;
-FN_SIGNED_COMMA_DECIMALLIT : [+-] DEC_COMMA_BODY { OnSignedLiteral(SIGNED_DECIMALLIT); } ;   // kb/Work PB2506
+FN_SIGNED_COMMA_DECIMALLIT : [+-] DEC_COMMA_BODY { OnSignedLiteral(SIGNED_DECIMALLIT); } ;
 FN_SIGNED_INTEGERLIT : [+-] INT_BODY { OnSignedLiteral(SIGNED_INTEGERLIT); } ;
 
 DECIMALLIT  : DEC_BODY ;
 
 // ── IDENTIFIER (must come BEFORE INTEGERLIT) ──
 // COBOL-85 user-defined words: 1-30 chars from {A-Z, a-z, 0-9, hyphen}, no leading/trailing hyphen.
-// §2023:8.3.2.2's "at least one basic letter or extended letter" is NOT checked here, and cannot be: a paragraph-name or
+// §2023:8.3.2.2's "at least one basic letter or extended letter" is not checked here, and cannot be: a paragraph-name or
 // section-name may be letterless (`1-2`), so the token must admit it. The rule is asked at every other word's
-// DECLARATION, by UserWordDeclarations.DeclareUserWord (kb/Work PB1403).
+// declaration, by UserWordDeclarations.DeclareUserWord.
 // Digit-start forms: 42-DATANAMES (hyphen), 11A/25COUNT/80PARTS (letter).
 // Pure digits remain INTEGERLIT (level numbers, paragraph numbers, etc.).
-// The action is the ONE place a word that is a keyword only in a primed region is retyped: DEFINED, the §2023:7.3.8.4.4
-// defined-condition keyword (`compilation-variable-name IS [NOT] DEFINED`), is NOT a reserved word in the source
-// language — it is a token ONLY inside a primed compiler-directive-expression fragment, and an ordinary IDENTIFIER
-// (a legal user data-name) everywhere else. ⛔ An ACTION, never a predicate
-// (kb/Work PB1715): the predicate the DEFINED rule carried kept every D-initial word of every compile (DATA,
+// The action is the one place a word that is a keyword only in a primed region is retyped: DEFINED, the §2023:7.3.8.4.4
+// defined-condition keyword (`compilation-variable-name IS [NOT] DEFINED`), is not a reserved word in the source
+// language, it is a token only inside a primed compiler-directive-expression fragment, and an ordinary IDENTIFIER
+// (a legal user data-name) everywhere else. An action, never a predicate:
+// the predicate the DEFINED rule carried kept every D-initial word of every compile (DATA,
 // DIVISION, DISPLAY …) off the cached DFA.
 IDENTIFIER  : NAME_BODY { OnIdentifier(); } ;
 
@@ -936,19 +936,19 @@ STRINGLIT   : STR_BODY { OnDelimitedLiteral(); } ;
 // National literal N"…" / N'…' (ISO §2023:8.3.3.5, COBOL-2002). The leading N is part of the token so
 // ANTLR's maximal-munch prefers it over IDENTIFIER (a bare N) and over a plain STRINGLIT; an
 // identifier such as NAME is unaffected (it has no opening quote). NX"…" (Format 2, hexadecimal-national) is
-// the same token (fix-queue R03).
+// the same token.
 NATLIT      : NAT_BODY { OnDelimitedLiteral(); } ;
-// ⚠ ZERO LENGTH IS LEGAL IN BOTH DELIMITERS — §2023:8.3.3.2.3 NOTE 2, "Hexadecimal-alphanumeric literals can be
-// of zero length", and §2023:8.3.3.2.2 Format 2 brackets the hex sequence under BOTH delimiter spellings (page
-// rendered and verified — PB59). The quotation arm's `+` was fixed by R03's sweep; the APOSTROPHE arm kept
-// its `+` until PB59, so X'' split into IDENTIFIER + a zero-length Format-1 literal — the same silent-split
-// hole, one delimiter over. The GROUPING rule (§2023:8.3.3.2.3 SR6, pairs of digits) and the REPERTOIRE rule (SR5,
+// ZERO length is legal in both delimiters, §2023:8.3.3.2.3 NOTE 2, "Hexadecimal-alphanumeric literals can be
+// of zero length", and §2023:8.3.3.2.2 Format 2 brackets the hex sequence under both delimiter spellings (page
+// rendered and verified). The quotation arm's `+` was fixed by R03's sweep; the apostrophe arm kept
+// its `+` until PB59, so X'' split into IDENTIFIER + a zero-length Format-1 literal: the same silent-split
+// hole, one delimiter over. The grouping rule (§2023:8.3.3.2.3 SR6, pairs of digits) and the repertoire rule (SR5,
 // hexadecimal digits) are asked by LiteralScreen, not here: a lexer that refused an odd count or a non-hex
 // digit would put the literal back in the silent-split hole this whole item exists to close (see HEX_BODY).
 HEXLIT      : HEX_BODY { OnDelimitedLiteral(); } ;
 // Boolean literal B"0101" / B'0101' (ISO §2023:8.3.3.4, COBOL-2002). The leading B is part of the token so
 // maximal-munch prefers it over IDENTIFIER (a bare B) and over a plain STRINGLIT. BX"…" (Format 2,
-// hexadecimal-boolean) is the same token; neither body is judged here (§2023:8.3.3.4.3 SR2/SR3 — see HEX_BODY).
+// hexadecimal-boolean) is the same token; neither body is judged here (§2023:8.3.3.4.3 SR2/SR3, see HEX_BODY).
 BOOLLIT     : BOOL_BODY { OnDelimitedLiteral(); } ;
 
 // ── Operators (multi-char before single-char) ──
@@ -959,19 +959,19 @@ GTEQUAL     : '>=' ;
 NOTEQUAL    : '<>' ;
 
 // A period is a separator only when a space follows it (§2023:8.3.5 SR3). The token is every period the literal and
-// PICTURE rules did not take; SeparatorRule reports one with no space after it (COBOL2632, kb/Work PB1394).
+// PICTURE rules did not take; SeparatorRule reports one with no space after it (COBOL2632).
 DOT         : '.' ;
-// P7 Step 12: inside a list region (an argument list, or a reference's subscripts — kb/Work PB2113) the ','/';'-plus-
-// space separator (§2023:8.3.5 rules 1/2) is a REAL token — the boundary must survive to the parser: a '(' right after it
-// opens a PARENTHESIZED ARGUMENT or SUBSCRIPT, and the LPAREN whitelist action sees the separator (not the previous
+// Inside a list region (an argument list, or a reference's subscripts) the ','/';'-plus-
+// space separator (§2023:8.3.5 rules 1/2) is a real token, the boundary must survive to the parser: a '(' right after it
+// opens a parenthesized argument or subscript, and the LPAREN whitelist action sees the separator (not the previous
 // operand's data-name) as the previous token, so `MAX(A * B, (C + 1) / 2, …)` (IF119A/IF123A) and
 // `HARRY (I - 3, 4, (X * 2) - 3)` (ISO Annex D.3.5.3) do not mis-lex the group as a subscript of the operand before
-// it. Outside list regions the ACTION skips it — ISO §2023:8.3.5 SR2: "The COBOL characters comma and semicolon,
-// immediately followed by a space, are separators that may be used anywhere the separator space is used" — so it
-// is skipped exactly as the space is. ONE rule matches the separator everywhere and its action says which it is;
-// ⛔ never a predicate choosing between two rules (kb/Work PB1715): the predicate this rule carried kept every
+// it. Outside list regions the action skips it (ISO §2023:8.3.5 SR2: "The COBOL characters comma and semicolon,
+// immediately followed by a space, are separators that may be used anywhere the separator space is used") so it
+// is skipped exactly as the space is. One rule matches the separator everywhere and its action says which it is;
+// never a predicate choosing between two rules: the predicate this rule carried kept every
 // `, ` and `; ` of every compile off the cached DFA, and the unpredicated twin it needed is gone with it.
-// ⛔ AND INSIDE A LIST REGION IT IS KEPT ONLY WHERE IT MARKS A BOUNDARY BETWEEN TWO ITEMS (kb/Work PB5793). The separator IS
+// And inside a list region it is kept only where it marks a boundary between two items. The separator is
 // a space (§2023:8.3.5 SR2; §1985:IV.4.2.1 SR2), so it may stand wherever a space may: after an opening parenthesis and
 // before a closing one (SR8, SR9 of 1985), and around an arithmetic operator, which a space must surround (§2023:8.7.1).
 // There it separates no two items, and keeping it made `W-E (, I)`, `W-E (I, )` and `W-E (I +, 1)` parse errors
@@ -979,8 +979,8 @@ DOT         : '.' ;
 FNARG_SEPARATOR : [,;] [ \n]+ { OnListSeparator(); } ;
 // A comma NOT followed by whitespace is preserved for DECIMAL-POINT IS COMMA, where it is a numeric literal's
 // decimal point; anywhere else it is no separator (§2023:8.3.5 SR2) and SeparatorRule reports it (COBOL2631).
-// OnNonSeparatorComma sends one that cannot be a decimal point and stands outside a list region to the HIDDEN channel,
-// as SEMICOLON below, so the parser does not refuse it a second time (kb/Work PB7386).
+// OnNonSeparatorComma sends one that cannot be a decimal point and stands outside a list region to the hidden channel,
+// as SEMICOLON below, so the parser does not refuse it a second time.
 COMMA       : ',' { OnNonSeparatorComma(); } ;
 LPAREN      : '(' { OnDefaultLParen(); } ;
 RPAREN      : ')' { OnDefaultRParen(); } ;
@@ -991,27 +991,27 @@ PLUS        : '+' ;
 MINUS       : '-' ;
 STAR        : '*' ;
 SLASH       : '/' ;
-// ⛔ THE INVOCATION OPERATOR IS A TOKEN, AND IT HAD NONE (kb/Work PB428). ISO §2023:8.7.4: "The invocation operator
+// The invocation operator is a TOKEN, and it had none. ISO §2023:8.7.4: "The invocation operator
 // is the two contiguous COBOL characters '::'". §2023:8.4.3.4.2 prints it as the required punctuation of the
 // inline-method-invocation identifier format, and §2023:8.3.5 SR7 ("The COBOL character colon, EXCEPT AS PART
 // OF THE INVOCATION OPERATOR, is a separator") makes the two characters one lexical unit rather than two
-// colons. With no rule here the whole of §2023:8.4.3.1.2 Format 4 was unwritable in EVERY identifier position: the
-// lexer stopped at the first ':' and the parser reported punctuation. MUST precede COLON in source order for
-// readability — ANTLR's longest-match already decides it, and CobolLexerModeDriftTests pins the token dump.
-// ⚠ §2023:8.7.4's "shall be immediately preceded and followed by a separator space" is not a TOKEN-level rule: the
+// colons. With no rule here the whole of §2023:8.4.3.1.2 Format 4 was unwritable in every identifier position: the
+// lexer stopped at the first ':' and the parser reported punctuation. Must precede COLON in source order for
+// readability, ANTLR's longest-match already decides it, and CobolLexerModeDriftTests pins the token dump.
+// §2023:8.7.4's "shall be immediately preceded and followed by a separator space" is not a TOKEN-level rule: the
 // parser sees the skipped-WS stream, and '::' has no other lexical role, so `O::"M"` and `O :: "M"` are the same
 // token run here. The rule is decided post-lex, from the characters beside the token, by SeparatorRule
-// (COBOL2993, kb/Work PB1430) — the one site for every separator-context rule, and AMPERSAND's too.
+// (COBOL2993): the one site for every separator-context rule, and AMPERSAND's too.
 COLONCOLON  : '::' ;
 COLON       : ':' ;
 // The concatenation operator (ISO §2023:8.7.3): the COBOL character '&', joining literals into one literal
 // (§2023:8.8.3). '&' has no other lexical role, so the token is unambiguous with or without spaces; the §2023:8.7.3
 // requirement that it be "immediately preceded and followed by a separator space" is decided post-lex by
-// SeparatorRule (COBOL2993, kb/Work PB1430), exactly as '::''s §2023:8.7.4 twin is.
+// SeparatorRule (COBOL2993), exactly as '::''s §2023:8.7.4 twin is.
 AMPERSAND   : '&' ;
 // A ';' with no space after it (the §2023:8.3.5 separator `; ` is FNARG_SEPARATOR above). It is no separator (§2023:8.3.5 rule
-// 2), and SeparatorRule reports it (COBOL2631) — so it rides the HIDDEN channel, where that post-lex rule sees it and
-// the parser does not, rather than being skipped out of existence (kb/Work PB1394).
+// 2), and SeparatorRule reports it (COBOL2631), so it rides the hidden channel, where that post-lex rule sees it and
+// the parser does not, rather than being skipped out of existence.
 SEMICOLON   : ';' -> channel(HIDDEN) ;
 
 // ── Catch-all for unrecognized characters ──
@@ -1019,7 +1019,7 @@ SEMICOLON   : ';' -> channel(HIDDEN) ;
 ANY_CHAR    : . ;
 
 // ==========================================
-// PICMODE — captures PIC/PICTURE string as one token
+// PICMODE: captures PIC/PICTURE string as one token
 // ==========================================
 // After PIC/PICTURE, the one optional IS (an IS token, OnPictureIs), then capture the entire
 // PIC string (e.g., X(120), S9(18), $$$,$$9.99CR) as one token.
@@ -1030,9 +1030,9 @@ ANY_CHAR    : . ;
 
 mode PICMODE;
 
-PIC_IS      : 'IS' { OnPictureIs(); } ;  // the IS keyword, once: a second IS is the character-string (OnPictureIs)
-// ⛔ THE SEPARATOR BEFORE THE CHARACTER-STRING IS THE SEPARATOR SPACE, AND A COMMA OR SEMICOLON FOLLOWED BY A SPACE IS ONE
-// (kb/Work PB5867). §1985:IV.4.2.1 SR2: "the punctuation characters comma and semicolon, immediately followed by a space,
+PIC_IS      : 'IS' { OnPictureIs(); } ;  // the is keyword, once: a second is is the character-string (OnPictureIs)
+// the separator before the character-string is the separator space, and a comma or SEMICOLON followed by a space is one.
+// §1985:IV.4.2.1 SR2: "the punctuation characters comma and semicolon, immediately followed by a space,
 // are separators that may be used anywhere the separator space is used"; §2023:8.3.5 SR2 repeats it. The word PICTURE
 // (and its IS) and the character-string are separated by the separator space, so `PICTURE; 9(3)` and `PIC, 999` are
 // that separator: this rule took only spaces and line ends, and PIC_STRING then took the ',' or ';' as the string's
@@ -1040,11 +1040,11 @@ PIC_IS      : 'IS' { OnPictureIs(); } ;  // the IS keyword, once: a second IS is
 // a ',' or ';' no space follows stays PIC_STRING's. Longest match makes the choice: ", " is two characters, and PIC_STRING
 // stops at the space after one. The separator AFTER the string is PIC_STRING's trailing trim (OnPictureString).
 PIC_WS      : ( [ \n] | [,;] [ \n] )+ -> skip ;
-// A comment line between PIC and its character-string (kb/Work PB1493). Source comments are removed by the
+// A comment line between PIC and its character-string. Source comments are removed by the
 // reference-format stage (ISO §2023:6.5 2) / 3)) before the lexer runs, but the fixed-form DEBUGGING-line carrier
-// (TextCarrier.DebugLine.Text) still reaches it as a *> line — and *> never begins a picture
+// (TextCarrier.DebugLine.Text) still reaches it as a *> line, and *> never begins a picture
 // character-string (> is no PICTURE symbol). Longest match: it always reaches at least as far as PIC_STRING would.
-// A fixed-form DEBUGGING line inside the open region (kb/Work PB1913): skipped whole, like a comment, but as a marker
+// A fixed-form DEBUGGING line inside the open region: skipped whole, like a comment, but as a marker
 // DebuggingLineRewriter can find. It precedes PIC_COMMENT because the two match the same text and the first rule wins.
 PIC_DEBUG_LINE : '*>' '\u{FDD0}' 'DEBUG ' ~[\n]* -> type(DEBUG_LINE_IN_REGION), channel(HIDDEN) ;
 PIC_COMMENT : '*>' ~[\n]* { OnCommentStart(); } -> skip ;
@@ -1054,7 +1054,7 @@ PIC_STRING  : ( ~[ \n.] | '.' ~[ \n] )+ { OnPictureString(); } ;
     // Post-action (OnPictureString): a separator period (the last '.' of a run, when the run's length put it inside the
     //   match) or ','/';' clause separator (§2023:8.3.5 SR2) the greedy match took is given back; a match that was the
     //   IS keyword and its separator (`PICTURE IS, X(2)`) is the IS.
-// ⛔ THE MODE IS TOTAL: A SEPARATOR PERIOD WHERE THE CHARACTER-STRING SHOULD BE ENDS IT (kb/Work PB4233). A '.' followed
+// The mode is total: a separator period where the character-string should be ends it. A '.' followed
 // by a space, a line end or the end of the text is the separator period (§2023:8.3.5 SR3), which PIC_STRING cannot start, so
 // `01 X PIC.` matched no rule here: ANTLR reported it on the console, outside the diagnostics, dropped the period and
 // stayed in PICMODE, and the next line's `X(3)` became the picture of an entry the source left without one. It is the
@@ -1063,7 +1063,7 @@ PIC_STRING  : ( ~[ \n.] | '.' ~[ \n] )+ { OnPictureString(); } ;
 PIC_PERIOD  : '.' -> type(DOT), popMode ;
 
 // ==========================================
-// COMMENT_MODE — *> to end of line
+// COMMENT_MODE: *> to end of line
 // ==========================================
 
 mode COMMENT_MODE;

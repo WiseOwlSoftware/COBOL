@@ -5,12 +5,12 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
-/// The types of user-defined words — ISO §2023:8.3.2.2, one member per entry of its list, in the list's order. A
+/// The types of user-defined words: ISO §2023:8.3.2.2, one member per entry of its list, in the list's order. A
 /// declaration of any of them is announced through <see cref="UserWordDeclarations.DeclareUserWord"/>, the one funnel the
-/// rules about a user-defined word AS DECLARED are asked from (today: §2023:8.3.2.1 SR5 and §2023:12.3.8.3 SR12/SR13 —
-/// an intrinsic-function-name the REPOSITORY paragraph identifies shall not be a user-defined word in its scope —
+/// rules about a user-defined word as declared are asked from (today: §2023:8.3.2.1 SR5 and §2023:12.3.8.3 SR12/SR13,
+/// an intrinsic-function-name the REPOSITORY paragraph identifies shall not be a user-defined word in its scope,
 /// and §2023:8.3.2.2's one-type-per-word rule, whose exceptions are <see cref="UserWordKinds.MayBeOneWord"/>).
-/// <para>⛔ THE LIST IS THE SPEC'S, NOT OURS. The screen is not called from hand-picked
+/// <para>The list is the spec's, not ours. The screen is not called from hand-picked
 /// declaration funnels, or an alphabet-name, a class-name, a symbolic-character or a contained program's name
 /// spelling a REPOSITORY intrinsic would compile clean. <c>UserWordDeclarationDriftTests</c> parses §2023:8.3.2.2's list from
 /// <c>specs/ISO_COBOL_2023.md</c> and fails when a type has no member here, and when a member is neither declared at some
@@ -59,11 +59,11 @@ public enum UserWordKind
     UserFunctionName,
 }
 
-/// <summary>The §2023:8.3.2.2 spelling of a <see cref="UserWordKind"/> — for diagnostics, and the key the drift test
-/// matches against the standard's list — and the ONE statement of which types may SHARE a word.</summary>
+/// <summary>The §2023:8.3.2.2 spelling of a <see cref="UserWordKind"/> (for diagnostics, and the key the drift test
+/// matches against the standard's list) and the one statement of which types may SHARE a word.</summary>
 public static class UserWordKinds
 {
-    /// <summary>⛔ §2023:8.3.2.2 EXCEPTION 3 AS DATA: "<i>the same name may be used as any of the following types of
+    /// <summary>§2023:8.3.2.2 EXCEPTION 3 AS DATA: "<i>the same name may be used as any of the following types of
     /// user-defined words — constant-name, data-name, property-name, record-key-name, record-name</i>". The drift test
     /// parses the standard's list and fails when this set and the list disagree.</summary>
     public static IReadOnlySet<UserWordKind> MayShareOneName { get; } = new HashSet<UserWordKind>
@@ -72,7 +72,7 @@ public static class UserWordKinds
         UserWordKind.RecordName,
     };
 
-    /// <summary>⛔ THE ONE SHARED DISJOINT SET OF COBOL-85, AS DATA: §1985:IV.4.2.2.1.1 groups the user-defined
+    /// <summary>The one shared disjoint set of COBOL-85, AS DATA: §1985:IV.4.2.2.1.1 groups the user-defined
     /// words of a source program into fifteen disjoint sets, each type its own set but the fourth, "<i>condition-names, data-names,
     /// and record-names</i>", and "<i>all user-defined words within a given disjoint set must be unique, except as specified in the
     /// rules for uniqueness of reference</i>": a level-88 <c>X</c> and a data item <c>X</c> are legal at COBOL-85, told apart by
@@ -90,7 +90,7 @@ public static class UserWordKinds
         UserWordKind.ParagraphName, UserWordKind.SectionName,
     };
 
-    /// <summary>⛔ THE TYPES THAT MAY BE LETTERLESS, AS DATA (§2023:8.3.2.2: "<i>With the exception of section-names,
+    /// <summary>The types that may be LETTERLESS, as data (§2023:8.3.2.2: "<i>With the exception of section-names,
     /// paragraph-names, and level-numbers, each user-defined word shall contain at least one basic letter or extended
     /// letter</i>"). A paragraph-name <c>1-2</c> is legal, so the lexer must admit the token, and every OTHER type is
     /// held to the rule where it is declared (<c>UserWordDeclarations.DeclareUserWord</c>). The drift test reads
@@ -100,9 +100,9 @@ public static class UserWordKinds
         UserWordKind.SectionName, UserWordKind.ParagraphName, UserWordKind.LevelNumber,
     };
 
-    /// <summary>⛔ THE TYPES WHOSE EVERY DECLARATION CAN BE REFERENCED ONLY UNQUALIFIED, AS DATA: a
+    /// <summary>The types whose every declaration can be referenced only unqualified, AS DATA: a
     /// reference "shall contain a reference that uniquely identifies that resource" (ISO §2023:8.4.2.1), and these words
-    /// have no qualifier (§2023:8.4.2.2 qualifies data, condition, file-report and index names), so a SECOND declaration of
+    /// have no qualifier (§2023:8.4.2.2 qualifies data, condition, file-report and index names), so a second declaration of
     /// one in a source element leaves every reference to it ambiguous. <c>UserWordDeclarations.DeclareUserWord</c> refuses the
     /// second under <c>COBOL4250</c>; a switch's condition-names (the <c>ConditionName</c> type is also the
     /// level-88 entries', which qualification tells apart) ask the same check explicitly at their declaration. A new
@@ -117,11 +117,11 @@ public static class UserWordKinds
         UserWordKind.CdName, UserWordKind.ReportName,
     };
 
-    /// <summary>⛔ THE ONE ANSWER to "may one word be used as BOTH of these types of user-defined word in a source
+    /// <summary>The one answer to "may one word be used as BOTH of these types of user-defined word in a source
     /// element?", by the edition's own text. From COBOL-2002 (ISO §2023:8.3.2.2: "<i>a given user-defined word may be used as only
     /// one type of user-defined word</i>" with three exceptions; §2002 and §2014 say the same): the same type (a word declared twice
     /// as one type is a uniqueness question, §2023:8.4.2, asked elsewhere), exception 1 (a compilation-variable-name may be the same
-    /// as ANY other type), exception 2 (<see cref="MayShareWithALevelNumber"/>) and exception 3 (<see cref="MayShareOneName"/>). At
+    /// as any other type), exception 2 (<see cref="MayShareWithALevelNumber"/>) and exception 3 (<see cref="MayShareOneName"/>). At
     /// COBOL-85 (§1985:IV.4.2.2.1.1, "<i>All user-defined words, except segment-numbers and level-numbers, can belong to one and only
     /// one of these disjoint sets</i>"): the same type, a level-number with any type (it belongs to no set), and two types of
     /// <see cref="OneDisjointSet85"/>.</summary>
@@ -135,7 +135,7 @@ public static class UserWordKinds
               || (b == UserWordKind.LevelNumber && MayShareWithALevelNumber.Contains(a))
               || (MayShareOneName.Contains(a) && MayShareOneName.Contains(b)));
 
-    /// <summary>Whether <paramref name="kind"/> is a COPY statement's text-name or library-name — the two types that are user-defined
+    /// <summary>Whether <paramref name="kind"/> is a COPY statement's text-name or library-name: the two types that are user-defined
     /// words below COBOL-2002 only (<see cref="Editions.EditionInfo.CopyNamesAreUserDefinedWords"/>).</summary>
     public static bool IsCopyName(UserWordKind kind) => kind is UserWordKind.TextName or UserWordKind.LibraryName;
 

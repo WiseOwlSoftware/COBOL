@@ -7,18 +7,18 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>Where a source unit's text begins and ends, for every unit: a contained program's re-shaped context has no token of its own.</summary>
 internal static class SourceUnitExtent
 {
-    /// <summary>The line of a unit's first token — where §2023:7.3.4 GR5's "all of the source text … that follows" is folded.
+    /// <summary>The line of a unit's first token, where §2023:7.3.4 GR5's "all of the source text … that follows" is folded.
     /// A unit whose context carries no start token of its own (a header-less nested program, §2023:11.2.1) takes its first
     /// descendant's line.</summary>
     internal static int FirstLine(Antlr4.Runtime.ParserRuleContext c) => FirstToken(c)?.Line ?? 0;
 
-    /// <summary>The line of a unit's last token (its END PROGRAM when it has one) — where its text ends, so a COPY statement written after it
+    /// <summary>The line of a unit's last token (its END PROGRAM when it has one), where its text ends, so a COPY statement written after it
     /// belongs to the container (<see cref="CopyNameCensus"/>). A re-shaped contained program (<c>SourceUnitForest.Reparent</c>) has no stop
     /// token of its own and takes its last descendant's line.</summary>
     internal static int LastLine(Antlr4.Runtime.ParserRuleContext c) => LastToken(c)?.Line ?? int.MaxValue;
 
-    /// <summary>The first token of <paramref name="c"/>'s text — its own start token, or, for a re-shaped contained
-    /// program (<c>SourceUnitForest.Reparent</c>) that has none, the first token of its first descendant. The ONE reader of a
+    /// <summary>The first token of <paramref name="c"/>'s text: its own start token, or, for a re-shaped contained
+    /// program (<c>SourceUnitForest.Reparent</c>) that has none, the first token of its first descendant. The one reader of a
     /// unit's source position: the line (<see cref="FirstLine"/>) and the character offset
     /// (<see cref="BoundUnit.SourcePosition"/>) both come from this token.</summary>
     internal static Antlr4.Runtime.IToken? FirstToken(Antlr4.Runtime.ParserRuleContext c)

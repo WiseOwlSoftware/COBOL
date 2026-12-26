@@ -8,19 +8,19 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 /// <summary>What <see cref="CldrTailoringBuilder.Build"/> produced for one locale collation.</summary>
 /// <param name="Table">The tailored table (the root table itself when the collation has no rules).</param>
 /// <param name="Options">The engine settings the collation (and the tag's <c>-u-</c> keys) asked for.</param>
-/// <param name="Unsupported">What could not be honored — settings the engine lacks, rules that had to be skipped.</param>
+/// <param name="Unsupported">What could not be honored, settings the engine lacks, rules that had to be skipped.</param>
 /// <param name="Notes">Informational: how the builder represented constructs (prefix contexts as contractions, …).</param>
 public sealed record CldrBuildResult(CollationTable Table, CollationOptions Options, IReadOnlyList<string> Unsupported,
     IReadOnlyList<string> Notes);
 
 /// <summary>
-/// The CLDR TAILORING BUILDER: turns a CLDR collation's rules (<see cref="CldrCollation"/>, imports expanded through the
+/// The CLDR tailoring builder: turns a CLDR collation's rules (<see cref="CldrCollation"/>, imports expanded through the
 /// <see cref="CldrLocaleLoader"/>) into a tailored <see cref="CollationTable"/> over the root table, plus the
 /// <see cref="CollationOptions"/> the rules' settings ask for. This is the derivation the shipped
 /// <c>.tailor</c> files were made by hand for (Spanish ñ), done mechanically for every CLDR locale.
-/// <para><b>How a relation becomes weights.</b> Each weight level of the root table is an ordered line of DISTINCT
+/// <para><b>How a relation becomes weights.</b> Each weight level of the root table is an ordered line of distinct
 /// weights. A reset (<c>&amp;X</c>) reads X's collation elements as the current position: the NFD of X walked by
-/// UTS #10 S2.1 over the mappings these rules have built so far, else the root's (<see cref="BuiltSoFar"/> — the
+/// UTS #10 S2.1 over the mappings these rules have built so far, else the root's (<see cref="BuiltSoFar"/>, the
 /// same read an extension and a prefix take, as ICU's CollationBuilder does); a relation of strength N (<c>&lt;</c>=1, <c>&lt;&lt;</c>=2, <c>&lt;&lt;&lt;</c>=3) takes the
 /// last element of the position and gives the tailored string a copy of it whose level-N weight is a NEW slot inserted
 /// immediately after the anchor's on that level's line and whose lower levels are the common weights; <c>=</c> copies
@@ -28,10 +28,10 @@ public sealed record CldrBuildResult(CollationTable Table, CollationOptions Opti
 /// (<see cref="CollationElement.Quaternary"/>: 0 on every root element); <c>[before N]</c> resets to the slot just before X's;
 /// <c>/extension</c> appends the extension's elements to the tailored string (never to the position the next
 /// relation of the chain is placed after); <c>prefix|string</c> becomes the contraction prefix+string
-/// (with the prefix's own elements first — the same order for every text). When all rules are in, each line is
-/// NUMBERED: a slot inserted between two adjacent root weights takes one of the free values between them (the root's
+/// (with the prefix's own elements first, the same order for every text). When all rules are in, each line is
+/// numbered: a slot inserted between two adjacent root weights takes one of the free values between them (the root's
 /// primaries are spaced 16 apart for exactly this), and where more slots were inserted than the gap holds, every
-/// higher root weight is shifted up — the RENUMBERING the table records in its <see cref="WeightMap"/>s. A
+/// higher root weight is shifted up, the RENUMBERING the table records in its <see cref="WeightMap"/>s. A
 /// <c>[reorder …]</c> then permutes the reordering groups' tiles of the primary line. The result is a
 /// <see cref="TailoringPlan"/> and <see cref="CollationTable.Rebuild"/>.</para>
 /// <para><b>Fidelity.</b> Everything CLDR release-48-2's files use is applied: the five operators, starred relations
@@ -274,7 +274,7 @@ public static partial class CldrTailoringBuilder
                 ces = _position.Take(idx).ToList();
                 ces.Add(ce);
             }
-            // The position moves to the tailored string's OWN relation elements: neither the extension nor a prefix
+            // The position moves to the tailored string's own relation elements: neither the extension nor a prefix
             // is part of it (UTS #35 Part 5 "Expansions": in &T<<þ/h<<<Þ/h the second relation is placed after þ's
             // T-secondary element, not after its trailing h; ICU's CollationBuilder restores the element count it had
             // before the extension once the relation is added). The extension is appended to a COPY, so the
@@ -285,7 +285,7 @@ public static partial class CldrTailoringBuilder
             if (rel.Prefix is { } prefix)
             {
                 // `p|x` is x AFTER p: the contraction p+x, whose elements are p's followed by x's. p's are read when the
-                // table is planned (PrefixedElements), not now — a later rule may still re-place p itself (ja.xml puts
+                // table is planned (PrefixedElements), not now, a later rule may still re-place p itself (ja.xml puts
                 // ァ after the rule `ァ|ー`), and ICU matches the prefix against p's FINAL mapping. The mappings-so-far
                 // take the elements as they stand now, which is all a reset or an extension in between can read.
                 _prefixContexts++;
@@ -312,7 +312,7 @@ public static partial class CldrTailoringBuilder
         }
 
         /// <summary>The index of the element a level-N relation modifies: the LAST element, unless it is ignorable at
-        /// level N and an earlier element is not (then that one — the trailing ignorables are dropped); when every
+        /// level N and an earlier element is not (then that one, the trailing ignorables are dropped); when every
         /// element is ignorable at N (a reset on a combining mark with <c>&lt;</c>, or a tertiary-ignorable position
         /// with <c>&lt;&lt;&lt;</c>) the last element, whose zero weight anchors the insertion at the line's start.</summary>
         private static int LastIndexForLevel(List<BuildElement> ces, int level)
@@ -327,7 +327,7 @@ public static partial class CldrTailoringBuilder
         private Line LineOf(int level) => level switch { 1 => _p, 2 => _s, 3 => _t, _ => _q };
 
         /// <summary>A map of one level as a direct lookup array over that level's weights (they are small: secondaries
-        /// reach 0x127, tertiaries 0x1E) — the remap of the base pool reads it once per element instead of searching.</summary>
+        /// reach 0x127, tertiaries 0x1E), the remap of the base pool reads it once per element instead of searching.</summary>
         private static int[]? LookupOf(WeightMap? map, int[] levelRoots)
         {
             if (map is null) return null;

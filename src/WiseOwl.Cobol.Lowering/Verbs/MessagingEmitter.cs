@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 
 /// <summary>
-/// ⛔ THE COMPILER HALF OF THE ASYNCHRONOUS MESSAGING FACILITY (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §4.4, §4.5).
-/// Each statement renders ONE call of <c>AsyncMessaging</c> and stores the outcome back through the ordinary channels:
+/// The compiler half of the asynchronous messaging facility (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE).
+/// Each statement renders one call of <c>AsyncMessaging</c> and stores the outcome back through the ordinary channels:
 /// <list type="bullet">
 /// <item>The message is identifier-1 as a file record is sent: its image, <see cref="RecordAreaImage.Of"/>, and beside it its extent table,
 /// <see cref="RecordAreaImage.Extents"/>, decided by the same predicate. A function or method value (SEND's identifier-1 may be one) has no record area and
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <item>RECEIVE stores the message by the receiving inverse a READ uses, arm for arm: an out-of-line identifier-1 (a variable-length group, a dynamic-length item)
 /// through <see cref="ReadEmitter.OutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.ImageInto"/>, left-justified and space-filled as a group
 /// move is (§2023:14.9.25.4). data-name-2 takes the length through the ordinary numeric store (<see cref="NumericStoreEmitter.StoreArith"/>) and data-name-1 takes the tag.</item>
-/// <item>⛔ THE EXCEPTION CONDITION IS THE RUNTIME'S, THE SELECTION THE SITE'S. <c>AsyncMessaging</c> sets the condition to exist when the statement's own
+/// <item>the exception condition is the runtime's, the selection the site's. <c>AsyncMessaging</c> sets the condition to exist when the statement's own
 /// <see cref="IProfiledStatement.CheckingProfile"/> enables it; the site then takes the §2023:14.6.13.1.3 / §2023:14.6.13.1.4 path over the raised name
 /// (<see cref="ConditionRaiseEmitter.Select"/>, the shape of the GOBACK … RAISING pickup, whose name is also chosen at run time) unless the statement's ON EXCEPTION
 /// phrase takes it (§2023:14.6.13.1.3 GR1 and §2023:14.6.13.1.4 GR1). Whether the statement is successful, and so which phrase runs, never depends on checking (D-MCS-CHECK, Q8).</item>
@@ -101,7 +101,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             received.Add(seqIo.ImageInto(b, n.Into, Image(), storesIntoOwnItem: false));
         else
             received.Add(tree.Places.Write(n.Into, b.Call(RuntimeRefs.AsyncMessaging.TagOf, null, Image(), Slots())));
-        // "The slots follow" (design section 4.4): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the
+        // "The slots follow" (design section 4.4): a token names a tag of the sending run unit, so each tag the store decoded is resolved against the
         // slots the message carries beside its image (AsyncMessaging.Resolved), position for position, and the vector is stored back.
         if (MessagingEmitterFacts.HoldsTags(n.Into))
             received.Add(tree.Places.WriteGroupLeaves(n.Into, b.Call(RuntimeRefs.AsyncMessaging.Resolved, null, tree.Places.GroupLeaves(n.Into), Slots())));

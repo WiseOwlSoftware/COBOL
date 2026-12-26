@@ -3,21 +3,21 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// ⛔ THE FORM A DISPLAY STATEMENT GIVES A NUMERIC OPERAND — the compile option <c>--numeric-display</c> and this
+/// The form a DISPLAY statement gives a numeric operand, the compile option <c>--numeric-display</c> and this
 /// implementation's answer to ISO/IEC 1989:2023 §2023:14.9.11.4 GR1: "Any conversion of data required between literal-1 or
 /// the data item referenced by identifier-1 and the device is defined by the implementor" (Annex A.1 item 56,
-/// docs/CONFORMANCE.md DOC-A.1-56). the owner's decision (kb/Work PB3467, "yes"): the default follows GnuCOBOL 3.2.0's default configuration, the rule-1 precedent for an implementor
+/// docs/conformance DOC-A.1-56). the owner's decision: the default follows GnuCOBOL 3.2.0's default configuration, the rule-1 precedent for an implementor
 /// latitude the standard leaves open, and today's digit image stays behind the option.
-/// <para>The form is a property of the COMPILED PROGRAM, never of the process — the compiler chooses which of two
+/// <para>The form is a property of the compiled program, never of the process: the compiler chooses which of two
 /// runtime conversions a DISPLAY operand is emitted against, exactly as <c>--sign-encoding</c> bakes its convention into
 /// every emitted profile. It reaches only DISPLAY's GR1 device conversion: a MOVE of the same item to an alphanumeric
 /// receiver is §2023:14.9.25.4 GR6's, and a record image is the item's storage, whatever this option says.</para>
 /// </summary>
 public enum NumericDisplayForm
 {
-    /// <summary>THE DEFAULT, at every <c>--std</c>. The value as a reader writes it: the item's digit positions with
+    /// <summary>The DEFAULT, at every <c>--std</c>. The value as a reader writes it: the item's digit positions with
     /// the decimal point at the scale's place (the program's decimal separator under DECIMAL-POINT IS COMMA), the
-    /// implied zeros of a P scaling written, and a SIGNED item's sign as a leading <c>+</c> or <c>-</c> character —
+    /// implied zeros of a P scaling written, and a SIGNED item's sign as a leading <c>+</c> or <c>-</c> character,
     /// <c>PIC 9(5)V99</c> holding 12.5 shows <c>00012.50</c>, <c>PIC S9(5)V99</c> holding -12.5 shows <c>-00012.50</c>.
     /// GnuCOBOL 3.2.0's <c>default</c>, <c>cobol85</c>, <c>cobol2002</c>, <c>cobol2014</c> and <c>mf</c> dialects.</summary>
     Decimal = 0,
@@ -33,7 +33,7 @@ public enum NumericDisplayForm
 /// <c>wiseowl/options/</c> both call it, so they cannot disagree about what <c>digits</c> means.</summary>
 public static class NumericDisplayFormOption
 {
-    /// <summary>The accepted spellings, in <see cref="NumericDisplayForm"/> order — the enum's own member names lower-cased,
+    /// <summary>The accepted spellings, in <see cref="NumericDisplayForm"/> order: the enum's own member names lower-cased,
     /// so a form added to the enum brings its spelling, its help text and its acceptance with it.</summary>
     public static IReadOnlyList<string> OptionSpellings { get; } =
         [.. Enum.GetNames<NumericDisplayForm>().Select(name => name.ToLowerInvariant())];

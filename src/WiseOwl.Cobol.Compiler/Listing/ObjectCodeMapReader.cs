@@ -34,7 +34,7 @@ internal sealed record ObjectSequencePoint(int Method, int Start, int End, strin
 internal sealed record ObjectCodeFacts(IReadOnlyList<ObjectMethod> Methods, IReadOnlyList<ObjectSequencePoint> Points);
 
 /// <summary>
-/// ⛔ THE SOURCE OF TRUTH OF THE OBJECT-CODE MAP (DESIGN-listing.md section 6.9): the produced assembly and its portable PDB, read with
+/// The source of truth of the object-code map: the produced assembly and its portable PDB, read with
 /// <c>System.Reflection.Metadata</c>, never a backend's internals or its generated source. Every backend writes a sequence point at each
 /// COBOL statement's position (the Roslyn backend through line directives, a CIL backend natively), so this reader is the same for each.
 /// </summary>

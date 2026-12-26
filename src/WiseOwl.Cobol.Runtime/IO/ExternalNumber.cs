@@ -5,7 +5,7 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE TEXT OF A NUMERIC ITEM ON THE STORAGE MEDIUM (ISO §2023:13.18.24.4 GR8 and GR10; Annex A.1 item 84, docs/conformance/7/DOC-A.1-84.md): what <see cref="RecordFormat"/> writes for an item a
+/// The text of a numeric item on the storage medium (ISO §2023:13.18.24.4 GR8 and GR10; Annex A.1 item 84, docs/conformance/7/DOC-A.1-84.md): what <see cref="RecordFormat"/> writes for an item a
 /// FORMAT clause selects, and the item's bytes from that text.
 /// <para><b>The text is one-to-one with the item's CONTENT, not with its value</b>, because reading restores "the same internal representation" (GR11) and one value has several: +12 in PIC S99 is
 /// <c>1B</c> and <c>12</c>, +123 in a packed item ends in C or F, and zero has two signs. GR11 excepts no content, valid or not, so content that is no number has a text too. GR10 leaves the
@@ -172,7 +172,7 @@ internal static class ExternalNumber
         return item.Signed ? NumericImage.FormatImage(unchecked((Int128)(negative ? UInt128.Zero - magnitude : magnitude)), item) : NumericImage.FormatImage(magnitude, item);
     }
 
-    // ── FLOATING-POINT ───────────────────────────────────────────────────────────────────────────────────────────────
+    // ── Floating-point ───────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The width of a floating-point item's text, whatever its content: a sign and an <c>E</c> exponent form of 9 (binary32) or 17 (binary64) significant digits, which restores every finite
     /// value exactly, a negative zero among them. The text of an infinity or a not-a-number is shorter and is filled with spaces.</summary>

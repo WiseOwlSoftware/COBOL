@@ -22,22 +22,22 @@ public static class ZonedImage
             : FormatUnsignedDisplay(unscaled, receiver.Digits);
 
     /// <summary>Storage-form bridge (the <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> pattern): a numeric-DISPLAY field whose backing the
-    /// post-bind whole-group analysis turned into its character IMAGE is already display-formatted — pass through.
-    /// Lets the compiler emit ONE expression for an image view whose field's storage form is decided later.</summary>
+    /// post-bind whole-group analysis turned into its character image is already display-formatted, pass through.
+    /// Lets the compiler emit one expression for an image view whose field's storage form is decided later.</summary>
     [GeneratedCodeCallable]
     public static string FormatDisplay(string image, in NumProfile receiver) => image;
 
-    /// <summary>The DISPLAY image of an unsigned wide item's value — the unsigned-wide sibling of
+    /// <summary>The DISPLAY image of an unsigned wide item's value: the unsigned-wide sibling of
     /// <see cref="FormatDisplay(Int128, in NumProfile)"/> (a 16-byte unsigned COMP-5 item is always unsigned, so
-    /// the image is the bare magnitude run at the picture's digit count). ⚠ The digit count is the PICTURE's even
-    /// for a BinaryCapacity item holding a beyond-PICTURE value — a DETERMINATION, not an oversight: ISO §2023:14.9.11.4
+    /// the image is the bare magnitude run at the picture's digit count). The digit count is the PICTURE's even
+    /// for a BinaryCapacity item holding a beyond-PICTURE value, a determination, not an oversight: ISO §2023:14.9.11.4
     /// GR1 leaves "any conversion of data required between … identifier-1 and the device" to the implementor, the
     /// vendors split (IBM prints the container value, GnuCOBOL the PICTURE-digit image), and the owner chose
-    /// GnuCOBOL (kb/Work R13; docs/CONFORMANCE.md DOC-A.1-56; golden <c>comp5_display_beyond_picture</c>).
-    /// ⛔ DISTINCTLY NAMED, not an overload:
-    /// an <c>int</c> constant converts implicitly to BOTH <see cref="Int128"/> and <see cref="UInt128"/>
+    /// GnuCOBOL (docs/conformance DOC-A.1-56; golden <c>comp5_display_beyond_picture</c>).
+    /// Distinctly named, not an overload:
+    /// an <c>int</c> constant converts implicitly to both <see cref="Int128"/> and <see cref="UInt128"/>
     /// (the constant-expression conversion chains through <c>uint</c>), so a same-name overload pair makes
-    /// every emitted <c>Store(0, …)</c>-shaped call a CS0121 ambiguity — 119 corpus programs failed exactly
+    /// every emitted <c>Store(0, …)</c>-shaped call a CS0121 ambiguity, 119 corpus programs failed exactly
     /// that way. The emitter picks the U-named lane from the operand's static carrier (NumX.U).</summary>
     [GeneratedCodeCallable]
     public static string FormatDisplayU(UInt128 value, in NumProfile receiver) =>
@@ -52,10 +52,10 @@ public static class ZonedImage
             ? FormatZoned(unscaled, unscaled < 0, item.Digits, NumericSign.TrailingOverpunch, item.SignEncoding)
             : FormatUnsignedDisplay(unscaled, item.Digits);
 
-    /// <summary>Store a (possibly spliced) DISPLAY image back into a numeric field — the write half of an image
+    /// <summary>Store a (possibly spliced) DISPLAY image back into a numeric field: the write half of an image
     /// view over a numeric item (reference modification / a RENAMES span leaf, ISO §2023:8.4.3.3.4 GR6 / §2023:13.18.45). The
     /// overload set is the storage-form bridge: the <paramref name="current"/> dummy selects the conversion for
-    /// the field's ACTUAL storage (native <c>long</c>/<c>Int128</c> → sign-aware decode; an image-stored string
+    /// the field's actual storage (native <c>long</c>/<c>Int128</c> → sign-aware decode; an image-stored string
     /// field keeps the image).</summary>
     [GeneratedCodeCallable]
     public static long StoreDisplay(string image, in NumProfile receiver, long current) =>
@@ -71,7 +71,7 @@ public static class ZonedImage
     public static string StoreDisplay(string image, in NumProfile receiver, string current) => image;
 
     /// <inheritdoc cref="StoreDisplay(string, in NumProfile, long)"/>
-    /// <remarks>The unsigned-carrier bridges (kb/Work R10): the parsed image of an unsigned item is a
+    /// <remarks>The unsigned-carrier bridges: the parsed image of an unsigned item is a
     /// non-negative digit run of at most 31 positions, so the casts are exact.</remarks>
     [GeneratedCodeCallable]
     public static ulong StoreDisplay(string image, in NumProfile receiver, ulong current) =>
@@ -82,44 +82,44 @@ public static class ZonedImage
     public static UInt128 StoreDisplay(string image, in NumProfile receiver, UInt128 current) =>
         (UInt128)ParseDisplay(image, receiver);
 
-    // ⛔ THE OVER-PUNCH TABLES LIVE IN ZonedSign, NOT HERE. They are not private consts on
-    // this type: the CLASS CONDITION's valid-sign set would then be written a second time in CobolClass —
+    // The over-punch tables live in ZonedSign, not here. They are not private consts on
+    // this type: the CLASS CONDITION's valid-sign set would then be written a second time in CobolClass,
     // one rule in two places, and a copy to move whenever the over-punch convention option changes.
 
     /// <summary>
     /// The DISPLAY image of a <b>signed</b> fixed-point value, applying the receiver's sign convention to the
-    /// zero-padded magnitude digits (DESIGN §6.4):
+    /// zero-padded magnitude digits:
     /// <list type="bullet">
-    ///   <item><see cref="NumericSign.TrailingOverpunch"/>/<see cref="NumericSign.LeadingOverpunch"/> — fuse the
+    ///   <item><see cref="NumericSign.TrailingOverpunch"/>/<see cref="NumericSign.LeadingOverpunch"/>, fuse the
     ///         sign onto the last / first digit via the program's <see cref="ZonedSign"/> tables (ISO §2023:13.18.52.4
-    ///         GR4 / GR5, Annex A.1 item 177 — the convention is <c>receiver.SignEncoding</c>, kb/Work PB803);</item>
-    ///   <item><see cref="NumericSign.LeadingSeparate"/>/<see cref="NumericSign.TrailingSeparate"/> — a leading /
+    ///         GR4 / GR5, Annex A.1 item 177, the convention is <c>receiver.SignEncoding</c>);</item>
+    ///   <item><see cref="NumericSign.LeadingSeparate"/>/<see cref="NumericSign.TrailingSeparate"/>, a leading /
     ///         trailing <c>+</c>/<c>-</c> character (always present);</item>
-    ///   <item><see cref="NumericSign.BinaryMinus"/> — a leading <c>-</c> only when negative (positive/zero bare).</item>
+    ///   <item><see cref="NumericSign.BinaryMinus"/>, a leading <c>-</c> only when negative (positive/zero bare).</item>
     /// </list>
     /// </summary>
     public static string FormatDisplaySigned(Int128 unscaled, in NumProfile receiver) =>
         FormatDisplaySigned(unscaled, unscaled < 0, receiver);
 
-    /// <summary>The signed DISPLAY image with the sign given APART from the magnitude — the only way to write a
+    /// <summary>The signed DISPLAY image with the sign given apart from the magnitude: the only way to write a
     /// NEGATIVE ZERO, which a value cannot be (<see cref="RetainSign"/>).</summary>
     internal static string FormatDisplaySigned(Int128 unscaled, bool neg, in NumProfile receiver) =>
         FormatZoned(unscaled, neg, receiver.Digits, receiver.SignKind, receiver.SignEncoding);
 
-    // ── THE ONE ZONED IMAGE WRITER ──────────────────────────────────────────────────────────────
+    // ── The one zoned image writer ──────────────────────────────────────────────────────────────
     //
     // Every DISPLAY image of a fixed-point value (unsigned, over-punched, separate-signed or binary-minus, and the
-    // STANDARD DATA FORMAT image SEND counts) is ONE string written in place: the low digits straight into the
+    // STANDARD DATA FORMAT image SEND counts) is one string written in place: the low digits straight into the
     // result (WriteDigits), the sign fused onto a digit position or written into its own position. Before it the
     // writer formatted the magnitude (ToString), padded it (PadLeft) and then rebuilt the whole string to place the
-    // sign: two substrings and a concatenation for an over-punch, which under the default SignEncoding.Ibm is EVERY
+    // sign: two substrings and a concatenation for an over-punch, which under the default SignEncoding.Ibm is every
     // signed image, positive or not, because the IBM positive table is not the plain digits. The R2 performance
     // review measured it on the MOVEHOT hot path (FormatImage twice per pass); the image characters are unchanged.
 
     /// <summary>The zoned image of <paramref name="unscaled"/>'s low <paramref name="digits"/> digits carrying the
     /// sign <paramref name="neg"/> under <paramref name="kind"/>: a trailing or leading over-punch through the
     /// program's <see cref="ZonedSign"/> tables (§2023:13.18.52.4 GR4 / GR5, Annex A.1 item 177; the convention is
-    /// <paramref name="encoding"/>, kb/Work PB803), a trailing or leading separate <c>+</c>/<c>-</c> (always
+    /// <paramref name="encoding"/>), a trailing or leading separate <c>+</c>/<c>-</c> (always
     /// present), or a leading <c>-</c> only when negative (<see cref="NumericSign.BinaryMinus"/>). A picture with no
     /// digit positions has nothing to punch: its over-punched image is empty.</summary>
     private static string FormatZoned(Int128 unscaled, bool neg, int digits, NumericSign kind, SignEncoding encoding)
@@ -179,17 +179,17 @@ public static class ZonedImage
         digits <= 0 ? "" : string.Create(digits, LowDigits(value, digits), static (image, m) => WriteDigits(image, m));
 
     /// <summary>The unsigned-wide sibling of <see cref="FormatUnsignedDisplay(Int128, int)"/> (distinctly
-    /// named — see <see cref="FormatDisplayU"/>).</summary>
+    /// named, see <see cref="FormatDisplayU"/>).</summary>
     [GeneratedCodeCallable]
     public static string FormatUnsignedDisplayU(UInt128 value, int digits) =>
         digits <= 0 ? "" : string.Create(digits, value % CobolNum.Pow10U(digits), static (image, m) => WriteDigits(image, m));
 
     /// <summary>
-    /// Decode a USAGE DISPLAY numeric item's character image back to its unscaled <see cref="long"/> value — the
-    /// inverse of <see cref="FormatDisplay"/> (DESIGN §6.4). The image is the zoned digit run at the item's
-    /// scale (no decimal point — the point is implied); the operational sign is decoded per the receiver's
+    /// Decode a USAGE DISPLAY numeric item's character image back to its unscaled <see cref="long"/> value: the
+    /// inverse of <see cref="FormatDisplay"/>. The image is the zoned digit run at the item's
+    /// scale (no decimal point, the point is implied); the operational sign is decoded per the receiver's
     /// <see cref="NumProfile.SignKind"/> (over-punch, separate <c>+</c>/<c>-</c>, or a leading minus). Non-digit
-    /// characters (e.g. the spaces a whole-group MOVE legitimately deposits — ISO/IEC 1989:2023 §2023:14.9.25.4 MOVE GR4 fills
+    /// characters (e.g. the spaces a whole-group MOVE legitimately deposits, ISO/IEC 1989:2023 §2023:14.9.25.4 MOVE GR4 fills
     /// without consideration for subordinate items) contribute no digit; an all-non-digit image decodes to 0, since
     /// using incompatible data in a numeric context is undefined (§2023:14.6.13.2 / the EC-DATA-INCOMPATIBLE condition),
     /// so a deterministic 0 is conformant.
@@ -205,7 +205,7 @@ public static class ZonedImage
     /// <para>It reads the image in place: the digit scan is
     /// <see cref="NumericText.DigitMagnitude(ReadOnlySpan{char})"/>'s, and only the sign carrier is read apart from it. A separate
     /// sign or a binary minus is not a digit, so the scan passes over it. An over-punched position decodes through
-    /// <paramref name="receiver"/>'s <see cref="ZonedSign"/> tables (kb/Work PB803, the program's §2023:13.18.52.4 GR5b
+    /// <paramref name="receiver"/>'s <see cref="ZonedSign"/> tables (the program's §2023:13.18.52.4 GR5b
     /// sign set) to its digit, which takes that position in the magnitude; a character in neither table (a plain digit
     /// under the IBM convention, or incompatible content, §2023:14.6.13.2) is scanned as it stands and the sign stays
     /// positive.</para></summary>
@@ -222,7 +222,7 @@ public static class ZonedImage
         return sign.Index == 0 ? NumericText.DigitMagnitude(sign.Digit, s[1..]) : NumericText.DigitMagnitude(s[..^1]) * 10 + sign.Digit;
     }
 
-    /// <summary>The sign an item's image CARRIES — the one fact an <see cref="Int128"/> cannot hold for a
+    /// <summary>The sign an item's image carries: the one fact an <see cref="Int128"/> cannot hold for a
     /// zero (there is no negative zero in a value). For a zoned image, the same decode <see cref="ParseDisplay"/> performs, stopped
     /// before the magnitude is signed: an unsigned item, an empty image and a positive or unpunched sign answer
     /// false (ISO §2023:14.9.22.4 GR4d). For a PACKED-DECIMAL one, its sign nibble (DOC-A.1-215).</summary>
@@ -253,7 +253,7 @@ public static class ZonedImage
         });
     }
 
-    /// <summary>⛔ THE IMAGE A SIGNED NUMERIC DISPLAY ITEM HOLDS AFTER INSPECT REPLACING OR CONVERTING: the replaced characters, beside the item's ORIGINAL SIGN
+    /// <summary>The image a signed numeric DISPLAY item holds after INSPECT REPLACING or converting: the replaced characters, beside the item's original SIGN
     /// (ISO §2023:14.9.22.4 GR4 d: "If identifier-1 is a signed numeric item, the original value of the sign is retained upon completion of the INSPECT statement").
     /// <paramref name="digits"/> is the item's digit positions as INSPECT left them, digits or not, produced from <see cref="InspectedDigits"/>, <paramref name="current"/> the item's image BEFORE the statement. The characters
     /// are stored as they are, digits or not: each matched occurrence "is replaced by literal-3" (GR17 b). A separate sign keeps its position beside them; an over-punched sign is

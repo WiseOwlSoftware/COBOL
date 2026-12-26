@@ -26,9 +26,9 @@ internal static class CldrReorderPlanner
         var groups = baseTable.ReorderGroups;
         if (OrderOf(codes, baseTable, groups, unsupported) is not { } order) return CldrReorderPlan.None;
         // Tiles in the numbered scale: group i runs from its first primary up to the next group's first − 1,
-        // EXCEPT that everything between the last regular script's last primary and the Han implicit range —
-        // the space CLDR reserves for tailoring, where a `&[last regular]<…` pinyin/stroke/zhuyin order puts
-        // the Han characters — belongs to the Hani tile, so those tailored primaries move WITH Hani.
+        // except that everything between the last regular script's last primary and the Han implicit range
+        // (the space CLDR reserves for tailoring, where a `&[last regular]<…` pinyin/stroke/zhuyin order puts
+        // the Han characters) belongs to the Hani tile, so those tailored primaries move WITH Hani.
         var tiles = new (int First, int Last)[groups.Length];
         for (int i = 0; i < groups.Length; i++)
         {

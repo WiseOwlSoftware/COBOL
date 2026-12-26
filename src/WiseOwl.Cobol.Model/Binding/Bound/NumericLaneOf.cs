@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>The receiver facts an expression's lanes depend on (numeric design D16 and D2): a floating-point receiver takes every
+/// <summary>The receiver facts an expression's lanes depend on: a floating-point receiver takes every
 /// operation onto binary64, the receiver's scale sets a nested quotient's working scale, and a floating-point numeric-edited receiver
 /// makes every quotient a final one. <see cref="KeepsSignificance"/> is an argument a floating-point receiver takes the function's value
 /// of (<see cref="NumericLanes.ArgumentKeepsSignificance"/>): a quotient in it that may not terminate is final.
@@ -20,7 +20,7 @@ internal readonly record struct LaneContext(ArithmeticMode Arithmetic, bool Floa
 {
     public static LaneContext Argument(ArithmeticMode arithmetic) => new(arithmetic, false, 0, false);
 
-    /// <summary>⛔ THE CONTEXT OF A FUNCTION'S ARGUMENT AT <paramref name="integerPosition"/> RENDERED IN THIS ONE, the bound twin of
+    /// <summary>The context of a function's argument at <paramref name="integerPosition"/> rendered in this one, the bound twin of
     /// <c>NumericRenderer.ArgumentReceiver</c>: no floating-point receiver facts, the same scale, and
     /// significance by the one rule <see cref="NumericLanes.ArgumentKeepsSignificance"/> over this context's floating-point receiver (a
     /// binary64 one or an edited one, alone or in a set) or its own significance.</summary>
@@ -37,12 +37,12 @@ internal readonly record struct LaneContext(ArithmeticMode Arithmetic, bool Floa
     public bool DecimalEngine => ArithmeticModes.IsDecimalEngine(Arithmetic);
 }
 
-/// <summary>⛔ THE CARRIER AN INTRINSIC FUNCTION'S ARGUMENT INTAKE READS A VALUE ON: the question the bind-time
+/// <summary>The carrier an intrinsic function's argument intake reads a value on: the question the bind-time
 /// prediction of a function's returned value (<see cref="FunctionValueLane"/>) asks of each argument, and the delivery of a statement's
 /// value to a floating-point receiver (<see cref="FunctionValueLane.DeliversByNearest"/>) asks of that value. Its <see cref="Lane"/> is one
 /// of <see cref="NumericLane.Scaled"/>, <see cref="NumericLane.Sdidi"/>, <see cref="NumericLane.Binary64"/> and
 /// <see cref="NumericLane.Approximation"/>, the lane law (<see cref="NumericLanes.Combine"/>, <see cref="NumericLanes.Power"/>) evaluated
-/// over the operands' intake carriers and LOWERED as the intake (<c>IntrinsicRenderer.RawArg</c>) lowers a run-time-scaled exact value to
+/// over the operands' intake carriers and lowered as the intake (<c>IntrinsicRenderer.RawArg</c>) lowers a run-time-scaled exact value to
 /// its SDIDI image. It tracks no digits, so an operation over two operands on the Int128 lane is read as exact however wide its result:
 /// the renderer's wide arm (<c>RenderWide</c>) precedes its SDIDI-argument arm for a function that has one, and past the wide form's 77 digits (<see cref="IntrinsicCarrierRules.WideWork"/>) that arm forms the value on the run-time-scaled
 /// exact form, still exact. <see cref="Integral"/> is the scale-0 fact the exact power and a §2023:15.3 type-6 position ask, and
@@ -60,7 +60,7 @@ internal readonly record struct IntakeCarrier(NumericLane Lane, bool Integral = 
         new(NumericLane.Scaled, integral, aligned);
 }
 
-/// <summary>⛔ THE LANE OF ONE BOUND NODE: the set of carriers the code generator may hold its value on
+/// <summary>The lane of one bound node: the set of carriers the code generator may hold its value on
 /// (one, wherever the node's facts decide it; several where a fact only the generator knows decides it: a function value's scale and
 /// digit bound), and, where it is one exact-lane carrier the facts decide, its scale, its digit bound as the generator states it
 /// (<c>NumX.Digits</c>, 0 = none stated) and its fraction precision (<c>NumX.Precision</c>). <see cref="Intake"/> is the same value as an
@@ -83,7 +83,7 @@ internal static partial class NumericLanes
 {
     private static readonly ConditionalWeakTable<BoundExpr, Dictionary<LaneContext, NodeLane>> Memo = new();
 
-    /// <summary>⛔ THE LANE OF A NUMERIC NODE, ONE PURE FUNCTION OF THE BOUND NODE (the coordinator's ruling):
+    /// <summary>The lane of a numeric node, one pure function of the bound node (the coordinator's ruling):
     /// the code generator asserts every rendered operation's carrier lies in it (<c>NumericRenderer.AssertLane</c>, an internal compiler
     /// error otherwise), the type 6 classifier bounds each intermediate's exactness by every lane in it, and the bind-time prediction of a
     /// function's value reads its arguments' <see cref="NodeLane.Intake"/>. Computed once per node and context. It states
@@ -101,12 +101,12 @@ internal static partial class NumericLanes
         return lane;
     }
 
-    /// <summary>The lane of an intrinsic function's ARGUMENT (an operand of the call), in the context the renderer gives it
+    /// <summary>The lane of an intrinsic function's argument (an operand of the call), in the context the renderer gives it
     /// (<see cref="LaneContext.ArgumentContext"/>).</summary>
     internal static NodeLane LaneOf(BoundOperand o, LaneContext ctx) => o.Accept(new LaneWalk(ctx));
 
-    /// <summary>⛔ THE ONE WALK OF THE NUMERIC LEAVES: a visitor over the same two interfaces <c>NumericRenderer</c>
-    /// implements, so a bound node added tomorrow is a COMPILE error here as it is there. Each arm states the node's lanes and its intake
+    /// <summary>The one walk of the numeric leaves: a visitor over the same two interfaces <c>NumericRenderer</c>
+    /// implements, so a bound node added tomorrow is a compile error here as it is there. Each arm states the node's lanes and its intake
     /// carrier, with its approximation mark.</summary>
     private sealed class LaneWalk(LaneContext ctx) : IBoundExprVisitor<NodeLane>, IBoundOperandVisitor<NodeLane>
     {
@@ -161,7 +161,7 @@ internal static partial class NumericLanes
     private static NodeLane Whole => NodeLane.Of(NumericLane.Scaled) with { Intake = IntakeCarrier.Exact(true) };
 
     /// <summary><c>NumericRenderer.Visit(BoundNumLiteral)</c> / <c>LiteralNum</c> / <c>EmitText.UnscaledLit</c>: a numeric literal of either
-    /// notation is its exact scaled value, whose digit bound the ONE decomposition and the ONE bound reader the renderer's operand
+    /// notation is its exact scaled value, whose digit bound the one decomposition and the one bound reader the renderer's operand
     /// uses state (<see cref="NumericLiteral.TryUnscaledParts"/>, <see cref="NumericLiteral.UnscaledDigitBound"/>: leading zeros carry no
     /// magnitude). One the binder gave a binary carrier (<paramref name="floatCarrier"/>) is that binary64 value, as a floating-point item is, or, as a
     /// function's value (<paramref name="functionValue"/>) under standard-decimal arithmetic, the SDIDI it is contained in. A floating-point literal whose
@@ -186,14 +186,14 @@ internal static partial class NumericLanes
             with { Intake = IntakeCarrier.Exact(integral, new IntrinsicCarrierRules.AlignedOperand(bound, scale, false)) };
     }
 
-    /// <summary><c>NumericRenderer.FieldNum</c> / <c>ReadOf</c> / <c>WindowedNode</c>: a floating-point ITEM is a binary64 (the
+    /// <summary><c>NumericRenderer.FieldNum</c> / <c>ReadOf</c> / <c>WindowedNode</c>: a floating-point item is a binary64 (the
     /// approximation it was, for a frozen float-family value), a floating-point numeric-EDITED sender de-edits onto the SDIDI
     /// or the Int128 lane, and every other numeric item is an exact scaled value (a reference-modified result and a group decode as an
     /// unsigned integer). <paramref name="tableAllOperand"/> is the <c>table(ALL)</c> argument of a cross-aligning call, whose element count
     /// is unknown.</summary>
     private static NodeLane PlaceLane(Place p, bool tableAllOperand, LaneContext ctx)
     {
-        // ⛔ THE LANES READ NO STORAGE DECISION (StoreAsImage is laid out after binding): a numeric item's read states its description's
+        // The lanes READ no storage decision (StoreAsImage is laid out after binding): a numeric item's read states its description's
         // scale and digit bound whether storage holds it as a field or an image (NumericRenderer.WindowedNode states them too); an edited
         // item is de-edited onto the SDIDI or the Int128 lane by how it is stored, so both are allowed. The intake reads the decision
         // (ItemIntake).
@@ -242,9 +242,9 @@ internal static partial class NumericLanes
         return BinaryLane(l, b.Op, r, ctx, finalQuotient) with { Intake = BinaryIntake(l.Intake, b.Op, r.Intake, b.Right, finalQuotient) };
     }
 
-    /// <summary><c>NumericRenderer.CombineCore</c> under NATIVE arithmetic as the intake reads its result, by the ONE lane rule
+    /// <summary><c>NumericRenderer.CombineCore</c> under NATIVE arithmetic as the intake reads its result, by the one lane rule
     /// (<see cref="Combine"/>) over the operands' intake carriers: a binary64 that is the engine's own
-    /// approximation is lifted to the SDIDI beside operands that are not float ITEMS; an SDIDI operand takes the operation onto the SDIDI
+    /// approximation is lifted to the SDIDI beside operands that are not float items; an SDIDI operand takes the operation onto the SDIDI
     /// unless a binary64 is also present (D16: the float lane keeps precedence); otherwise the operation is exact, an integer when both
     /// operands are and it is no quotient. A quotient the context makes final (<see cref="QuotientIsFinal"/>) is the SDIDI's, an
     /// approximation that keeps significance; an SDIDI quotient whose divisor may not terminate is an approximation of its own; and the
@@ -265,7 +265,7 @@ internal static partial class NumericLanes
             : marked;
     }
 
-    /// <summary>⛔ THE MARKS OF A VALUE COMPUTED FROM <paramref name="inputs"/>: an SDIDI result is an
+    /// <summary>The marks of a value computed from <paramref name="inputs"/>: an SDIDI result is an
     /// approximation (and keeps significance) when any input is one, through every node kind (a binary operation, a negation, a power;
     /// a function, in <see cref="FunctionValueLane.Of"/>), so the delivery to a floating-point receiver
     /// (<see cref="FunctionValueLane.DeliversByNearest"/>) sees it however it was reached: <c>ABS ((A / 3 * 3) ** 2)</c> lost the mark at
@@ -309,7 +309,7 @@ internal static partial class NumericLanes
                 // ExactBinary / ExactQuotient; a final quotient (a floating-point edited receiver) is the SDIDI.
                 return op == '/' && finalQuotient ? NodeLane.Of(NumericLane.Sdidi) : NodeLane.Of(NumericLane.Exact);
         }
-        // CombineNative: the Int128 lane and its wide form, decided by the digit bounds (the ONE exact-lane digit law).
+        // CombineNative: the Int128 lane and its wide form, decided by the digit bounds (the one exact-lane digit law).
         if (!known) return NodeLane.Any(NumericLane.Scaled, NumericLane.Wide, NumericLane.Exact);
         return op switch
         {
@@ -326,8 +326,8 @@ internal static partial class NumericLanes
     /// <summary>The node lane of the digit law's answer.</summary>
     private static NodeLane Lane(ExactFacts x) => NodeLane.Of(x.Lane, x.Scale, x.Digits, x.Precision);
 
-    /// <summary>A power: its lanes (<see cref="PowerLanes"/>) and its intake carrier, the ONE power rule (<see cref="Power"/>) over the
-    /// intake carriers of its base and exponent, LOWERED as the intake lowers it (the exact power, past or within the Int128 window, is the
+    /// <summary>A power: its lanes (<see cref="PowerLanes"/>) and its intake carrier, the one power rule (<see cref="Power"/>) over the
+    /// intake carriers of its base and exponent, lowered as the intake lowers it (the exact power, past or within the Int128 window, is the
     /// SDIDI operand the renderer's SDIDI-argument arm takes), with the marks of both (<see cref="Marked"/>).</summary>
     private static NodeLane PowerLane(BoundPower pw, LaneContext ctx)
     {
@@ -363,7 +363,7 @@ internal static partial class NumericLanes
                 var baseLane = bl;
                 if (!(baseLane is NumericLane.Wide or NumericLane.Exact) || !integer)
                     baseLane = baseLane is NumericLane.Wide or NumericLane.Exact ? NumericLane.Sdidi : baseLane;
-                // The power's lane is the ONE rule's (NumericLanes.Power), as the renderer dispatches on it.
+                // The power's lane is the one rule's (NumericLanes.Power), as the renderer dispatches on it.
                 var lane = Power(baseLane, lowered, integer, decimalEngine: false);
                 if (lane == NumericLane.Exact)
                 {

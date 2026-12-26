@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ EVERY STEM OF THE NAMES THE LOWERING NUMBERS (DESIGN-emit-tree.md §4, "Generated names"), with the sequence each draws from. A stem is declared once, here, and no two
+/// Every stem of the names the lowering numbers, with the sequence each draws from. A stem is declared once, here, and no two
 /// stems can spell one name (<see cref="All"/>; the unit test <c>NameStemsTests</c> holds every pair to it): two stems of one spelling numbered by two sequences met at one
 /// number in one function, which C# refuses (CS0128, CS0136) and checker rule B22 refuses under every back end. The bound tree's numbered locals (<c>LocalNames</c>) are
 /// stems here too, so a stem the lowering numbers cannot spell one of theirs.

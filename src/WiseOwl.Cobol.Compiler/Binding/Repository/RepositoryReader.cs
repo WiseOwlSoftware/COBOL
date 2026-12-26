@@ -9,17 +9,17 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>The result of <see cref="RepositoryReader.Read"/>: the records of every unit the entry publishes, in the order of
-/// its <c>Units</c> index, or the typed reason there are none (DESIGN-external-repository §7.4, §15.3).</summary>
+/// its <c>Units</c> index, or the typed reason there are none.</summary>
 /// <param name="Records">The records; empty when <paramref name="Failure"/> is not <see cref="RepositoryReadFailure.None"/>.</param>
 /// <param name="Failure">Why the records could not be read.</param>
 /// <param name="Detail">The reader's own words for a <see cref="RepositoryReadFailure.Malformed"/> entry; null otherwise.</param>
 internal readonly record struct RepositoryReadOutcome(IReadOnlyList<RepositoryRecord> Records, RepositoryReadFailure Failure, string? Detail);
 
 /// <summary>
-/// ⛔ THE ONE DECODER OF A MODULE'S SIGNATURE ATTRIBUTES (ISO §2023:8.13; DESIGN-external-repository §6.2, §7.4's compiler half):
+/// The one decoder of a module's signature attributes (ISO §2023:8.13; §7.4's compiler half):
 /// it reads, through the runtime's <see cref="RepositoryIndex"/> (one prefetched metadata read, the header
 /// never decoded twice), what <c>RepositoryAttributes</c> decided and a back end wrote, and returns each unit's
-/// <see cref="RepositoryRecord"/> — the model the codec binds into its throw-away forest (<see cref="RepositoryCodec.Decode"/>,
+/// <see cref="RepositoryRecord"/>, the model the codec binds into its throw-away forest (<see cref="RepositoryCodec.Decode"/>,
 /// §2023:6.3). It is the writer's (<c>RepositoryAttributes</c>) other half, so it states §2023:6.2's encoding rules in reverse: an absent named argument is null for
 /// a nullable value and the default for any other; a structure exists exactly when its presence marker does; the formals are
 /// found by <see cref="CobolFormalAttribute"/>, never by CLR position, and a description tree by its ordinals, never by the
@@ -29,7 +29,7 @@ internal readonly record struct RepositoryReadOutcome(IReadOnlyList<RepositoryRe
 /// the index does not list or an index row with no unit is <see cref="RepositoryReadFailure.Malformed"/> with the reader's
 /// words, never an exception. A module built with <c>--repository-update off</c> carries no signatures
 /// (<see cref="RepositoryReadFailure.NoSignatures"/>, REPO-8) and one of another schema version is
-/// <see cref="RepositoryReadFailure.OtherSchemaVersion"/> (REPO-7, §6.6: the reader implements one version). The REPO
+/// <see cref="RepositoryReadFailure.OtherSchemaVersion"/> (REPO-7, §6.6: the reader implements one version). The repo
 /// diagnostics that report these outcomes are slice 7's.</para>
 /// <para>A class's or an interface's record (§2023:6.1 <see cref="ClassRecord"/>) is read from its type: the unit's facts from its
 /// <see cref="CobolUnitAttribute"/>, the tables as a program's, each method from the CLR method that carries its
@@ -192,7 +192,7 @@ internal static class RepositoryReader
 
     /// <summary>A class's or an interface's own facts (§2023:6.1 <see cref="ClassRecord"/>): the unit's, then the methods and the
     /// properties of its type and, for a class, of the factory type the unit names. Every class has a factory (its own CLR
-    /// type, design §6.2 "Anchoring") and no interface has one, so a record that says otherwise is malformed.</summary>
+    /// type) and no interface has one, so a record that says otherwise is malformed.</summary>
     private static ClassRecord Class(MetadataReader md, TypeDefinition type, RepositoryUnitKind kind, Fields unit, List<Fields> properties,
         CarriedDefinition? definition)
     {
@@ -495,7 +495,7 @@ internal static class RepositoryReader
 
         /// <summary>The constructor argument that initializes <paramref name="property"/>, at the position the attribute's constructor
         /// gives it (<see cref="SchemaConstructor"/>), read by the exact type the schema declares; an entry whose
-        /// arguments are fewer, or of another type, is refused (DESIGN-external-repository §15.1).</summary>
+        /// arguments are fewer, or of another type, is refused.</summary>
         public T Fixed<T>(string property)
         {
             int position = (_constructor ?? throw new MalformedEntry($"[{_attribute}] is no attribute of this compiler's schema")).PositionOf(property);

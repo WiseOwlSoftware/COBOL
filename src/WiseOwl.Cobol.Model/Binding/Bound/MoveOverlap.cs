@@ -4,11 +4,11 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
-/// <summary>What a MOVE does with a STATICALLY overlapping sender and receiver (kb/Work PB1907;
-/// docs/CONFORMANCE.md §3 D-OVL2).</summary>
+/// <summary>What a MOVE does with a statically overlapping sender and receiver (
+/// docs/conformance/3 D-OVL2).</summary>
 public enum OverlapStoreKind
 {
-    /// <summary>Nothing — the ordinary store: the sender is read in full, then the receiver is written (the
+    /// <summary>Nothing: the ordinary store: the sender is read in full, then the receiver is written (the
     /// snapshot every other MOVE, overlapping or not, performs).</summary>
     None,
     /// <summary>A JUSTIFIED RIGHT receiver's leading <see cref="OverlapStore.Positions"/> positions are
@@ -38,20 +38,20 @@ public readonly record struct OverlapStore(OverlapStoreKind Kind, int Positions 
     public static OverlapStore None => default;
 }
 
-/// <summary>⛔ <b>ISO §2023:14.6.10 GR1 — "operands … not described by the same data description entry … overlap: the
-/// result is undefined" (Annex A.2 item 36; §2023:4.4 makes a run unit that allows it a conforming one) — WHAT
-/// WISEOWL COBOL DOES, WRITTEN ONCE</b> (kb/Work PB1907; docs/CONFORMANCE.md §3 D-OVL1/D-OVL2).
+/// <summary><b>ISO §2023:14.6.10 GR1, "operands … not described by the same data description entry … overlap: the
+/// result is undefined" (Annex A.2 item 36; §2023:4.4 makes a run unit that allows it a conforming one), what
+/// WISEOWL COBOL does, written once</b> (docs/conformance/3 D-OVL1/D-OVL2).
 /// <para>The standard defines no result, so the choice is the implementor's and CLAUDE.md rule 1 settles it: where
 /// GnuCOBOL measurably differs from the plain snapshot (the sender is read in full before the receiver is
 /// written), follow GnuCOBOL. GnuCOBOL 3.2's <c>libcob</c> differs in five families, all because the library writes
-/// the RECEIVER while it is still reading the SENDER:</para>
+/// the receiver while it is still reading the sender:</para>
 /// <list type="bullet">
 ///   <item><b>JUSTIFIED RIGHT receiver, shorter sender</b> (<c>cob_move_alphanum_to_alphanum</c> and
 ///     <c>cob_move_display_to_alphanum</c>): the <c>size2 - size1</c> leading positions are space-filled, THEN the
-///     sender is moved — so a sender overlapping those positions reads spaces (<see cref="OverlapStoreKind.LeadingSpaces"/>).</item>
+///     sender is moved, so a sender overlapping those positions reads spaces (<see cref="OverlapStoreKind.LeadingSpaces"/>).</item>
 ///   <item><b>Numeric DISPLAY receiver from a numeric DISPLAY sender</b> (<c>cob_move_display_to_display</c>,
 ///     <c>store_common_region</c>): the receiver is set to zero, then its digits are copied one at a time from the
-///     sender AS THE STORAGE THEN HOLDS IT (<see cref="OverlapStoreKind.DisplayToDisplay"/>).</item>
+///     sender as the storage then holds it (<see cref="OverlapStoreKind.DisplayToDisplay"/>).</item>
 ///   <item><b>Numeric DISPLAY receiver from a PACKED-DECIMAL sender</b> (<c>cob_move_packed_to_display</c>): the digits
 ///     are a snapshot but the sign is read from the sender's last byte after the receiver is stored
 ///     (<see cref="OverlapStoreKind.PackedToDisplay"/>).</item>
@@ -60,27 +60,27 @@ public readonly record struct OverlapStore(OverlapStoreKind Kind, int Positions 
 ///   <item><b>PACKED-DECIMAL receiver from a numeric DISPLAY sender</b> (<c>cob_move_display_to_packed</c>): the
 ///     receiver is cleared, then written one digit pair at a time (<see cref="OverlapStoreKind.DisplayToPacked"/>).</item>
 /// </list>
-/// <para>The four in-place families are ONE runtime algorithm each (<c>OverlappingMove</c>) because their result
+/// <para>The four in-place families are one runtime algorithm each (<c>OverlappingMove</c>) because their result
 /// depends on the ORDER the library writes and reads in, not on a rule that can be stated ("receiver zero, then
 /// convert" is right only where the receiver lies at or left of the sender's digits; a receiver to the right smears
 /// the sender's first digit across it). The classification below chooses the algorithm; the emitter calls it.</para>
-/// <para>GnuCOBOL's compiler (<c>cb_build_move_field</c>) copies with <c>memcpy</c>/<c>memmove</c> — a snapshot —
+/// <para>GnuCOBOL's compiler (<c>cb_build_move_field</c>) copies with <c>memcpy</c>/<c>memmove</c>, a snapshot,
 /// when the two numeric descriptions are identical, so this rule asks the same question: identical descriptions
 /// keep the snapshot.</para>
-/// <para>⛔ It applies ONLY where the overlap is a COMPILE-TIME FACT (<see cref="StorageExtent"/>), so the
-/// ordinary MOVE — which cannot overlap — carries <see cref="OverlapStore.None"/> and emits exactly what it always
+/// <para>It applies only where the overlap is a compile-time fact (<see cref="StorageExtent"/>), so the
+/// ordinary MOVE, which cannot overlap, carries <see cref="OverlapStore.None"/> and emits exactly what it always
 /// did. Where the overlap is not provable (a run-time reference-modification bound, an OCCURS element) the
-/// snapshot stands. ISO §2023:14.6.10 GR2 makes operands described by the SAME entry behave as if disjoint, but Annex A.2
-/// item 36 b) — "When one or more of the operands is reference-modified" — makes a reference-modified operand's
+/// snapshot stands. ISO §2023:14.6.10 GR2 makes operands described by the same entry behave as if disjoint, but Annex A.2
+/// item 36 b), "When one or more of the operands is reference-modified", makes a reference-modified operand's
 /// overlap undefined whatever its entry, so a move from a slice of the receiver itself is overlap like any other
 /// (GnuCOBOL measured: <c>MOVE JR(1:2) TO JR</c>, JR PIC X(4) JUSTIFIED RIGHT, leaves four spaces). An
 /// un-sliced operand moved to itself has equal descriptions and no pad, so no corner can fire.</para>
 /// <para>NOT adopted: a numeric-edited receiver, and a PACKED-DECIMAL receiver of a PACKED-DECIMAL sender
-/// (docs/CONFORMANCE.md D-OVL2).</para></summary>
+/// (docs/conformance D-OVL2).</para></summary>
 public static class MoveOverlap
 {
     /// <summary>The overlap treatment for storing <paramref name="sender"/> into <paramref name="target"/> as a
-    /// store of <paramref name="kind"/> — <see cref="OverlapStore.None"/> unless every condition holds.</summary>
+    /// store of <paramref name="kind"/>: <see cref="OverlapStore.None"/> unless every condition holds.</summary>
     public static OverlapStore Classify(BoundOperand sender, Place target, MoveKind kind)
     {
         if (kind is not (MoveKind.Convert or MoveKind.GroupToElementary)
@@ -98,7 +98,7 @@ public static class MoveOverlap
         var pic = target.Item.Pic!;
         if (target.Item.IsDynamicLength || target.Item.IsAnyLength) return OverlapStore.None;
 
-        // PACKED-DECIMAL receiver — an elementary (Convert) move from a numeric DISPLAY item. (An alphanumeric
+        // PACKED-DECIMAL receiver: an elementary (Convert) move from a numeric DISPLAY item. (An alphanumeric
         // sender reaches a packed receiver through a temporary, and a PACKED or BINARY sender through a value: both
         // are snapshots in libcob, so they keep ours.) The receiver is stored as its byte image, never a native field.
         if (pic.Usage is Usage.Packed)
@@ -110,7 +110,7 @@ public static class MoveOverlap
 
         if (pic.Usage is not Usage.Display) return OverlapStore.None;
 
-        // JUSTIFIED RIGHT receiver — alphanumeric or alphabetic, a character-image sender of fewer positions.
+        // JUSTIFIED RIGHT receiver: alphanumeric or alphabetic, a character-image sender of fewer positions.
         if (pic.Category is PicCategory.Alphanumeric && !pic.IsCharacterEdited && target.Item.Justified)
         {
             int pad = to.Length - fromExtent.Length;
@@ -119,7 +119,7 @@ public static class MoveOverlap
                 : OverlapStore.None;
         }
 
-        // Numeric DISPLAY receiver — an elementary (Convert) move from a differently described numeric DISPLAY
+        // Numeric DISPLAY receiver: an elementary (Convert) move from a differently described numeric DISPLAY
         // item or from an alphanumeric item. A GROUP sender is a group move (GR4): no conversion, no in-place store.
         if (kind is MoveKind.Convert && pic.Category is PicCategory.Numeric && !pic.IsFloat)
         {
@@ -132,7 +132,7 @@ public static class MoveOverlap
         return OverlapStore.None;
     }
 
-    /// <summary>True when the sender's digit positions and the receiver's share at least one decimal position — the
+    /// <summary>True when the sender's digit positions and the receiver's share at least one decimal position: the
     /// positions run from <c>10^-Scale</c> up through <c>10^(Digits-Scale-1)</c>, so a P position moves the window and
     /// adds no digit. <c>cob_move_display_to_packed</c> walks the receiver's bytes by the sender's digit offset, and
     /// where the two windows are disjoint that offset lies outside one operand or the other: the library then reads
@@ -167,7 +167,7 @@ public static class MoveOverlap
         from.DenotedItem is not null && from.Item.Pic is { Category: PicCategory.Numeric, Usage: Usage.Display };
 
     /// <summary>An unedited numeric DISPLAY sender whose description (usage, digits, scale, sign and sign form)
-    /// differs from the receiver's — GnuCOBOL's compiler copies identical descriptions byte for byte.</summary>
+    /// differs from the receiver's: GnuCOBOL's compiler copies identical descriptions byte for byte.</summary>
     private static bool IsOtherNumericDisplay(Place from, PicInfo receiver) =>
         IsNumericDisplayItem(from) && from.Item.Pic is { } s
         && !(s.Length == receiver.Length && s.Digits == receiver.Digits && s.Scale == receiver.Scale

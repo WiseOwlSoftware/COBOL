@@ -7,14 +7,14 @@ using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
-/// <summary>⭐ ONE ROW PER OPEN TAPE PHRASE — the two alternatives of ISO §2023:14.9.27.2's per-file-name
+/// <summary>⭐ One row per OPEN TAPE phrase: the two alternatives of ISO §2023:14.9.27.2's per-file-name
 /// <c>[ REVERSED | WITH NO REWIND ]</c> bracket, each stating its own ORGANIZATION rule and its own OPEN MODE
 /// rule AS DATA, so <see cref="OpenRules.CheckOpenTapePhrase"/> is a lookup rather than a chain of
-/// per-phrase methods. The two phrases' rules differ on BOTH axes — NO REWIND admits either sequential kind
-/// (§2023:9.1.7.2) and INPUT or OUTPUT (§2023:14.9.27.3 SR5/SR6), REVERSED admits record sequential only and INPUT only
-/// — which is exactly why a shared screen has to carry the difference as a row. A third tape phrase is a row
+/// per-phrase methods. The two phrases' rules differ on both axes, NO REWIND admits either sequential kind
+/// (§2023:9.1.7.2) and INPUT or OUTPUT (§2023:14.9.27.3 SR5/SR6), REVERSED admits record sequential only and INPUT only,
+/// which is exactly why a shared screen has to carry the difference as a row. A third tape phrase is a row
 /// here and no edit anywhere else.</summary>
-/// <param name="Phrase">The phrase AS WRITTEN, for the message.</param>
+/// <param name="Phrase">The phrase as written, for the message.</param>
 /// <param name="AdmitsOrganization">The rule's own organization predicate over the file control entry.</param>
 /// <param name="OrganizationFace">How the admitted organization is named in the message.</param>
 /// <param name="OrganizationClause">The rule that states the organization rule, in each edition's own number:
@@ -34,8 +34,8 @@ internal readonly record struct OpenTapePhraseRule(
     /// <summary>The open-mode rule's citation text in the edition in force.</summary>
     public string OpenModeClauseIn(EditionInfo edition) => OpenModeClause.AtEveryOrganization(edition.Year);
 
-    /// <summary>§2023:14.9.27.3 SR5 + SR6 (§2002:14.8.26.2 SR4 + SR5, §2014:14.9.26.2 SR4 + SR5) — NO REWIND is for sequential
-    /// files (§2023:9.1.7.2 admits BOTH sequential kinds, the same <see cref="FileModel.IsSequential"/> predicate the CLOSE twin
+    /// <summary>§2023:14.9.27.3 SR5 + SR6 (§2002:14.8.26.2 SR4 + SR5, §2014:14.9.26.2 SR4 + SR5): NO REWIND is for sequential
+    /// files (§2023:9.1.7.2 admits both sequential kinds, the same <see cref="FileModel.IsSequential"/> predicate the CLOSE twin
     /// §2023:14.9.6.3 SR1 tests) under INPUT or OUTPUT.</summary>
     private static readonly OpenTapePhraseRule NoRewind = new(
         "WITH NO REWIND", f => f.IsSequential, "sequential",
@@ -48,7 +48,7 @@ internal readonly record struct OpenTapePhraseRule(
             Iso2002: "ISO §2002:14.8.26.2 SR5", Iso2014: "ISO §2014:14.9.26.2 SR5"),
         DiagnosticCatalog.OpenNoRewindOrganization, DiagnosticCatalog.OpenNoRewindOpenMode);
 
-    /// <summary>COBOL-85's REVERSED — NARROWER than its sibling on BOTH axes (VERSION_CHANGE_REFERENCE row
+    /// <summary>COBOL-85's REVERSED: narrower than its sibling on both axes (VERSION_CHANGE_REFERENCE row
     /// 7.12): RECORD sequential organization only, because the phrase's whole effect is the backward retrieval
     /// §2023:14.9.30.4 GR21c defines over a record number and §2023:14.9.30.3 SR7 denies to LINE SEQUENTIAL; and the
     /// INPUT group only, because the other three modes have no READ for a retrieval direction to govern. A file made line
@@ -73,10 +73,10 @@ internal readonly record struct OpenTapePhraseRule(
 
     private const string RemovedFrom2002 = "ISO §2002:F.1 item 1 — the REVERSED phrase of the OPEN statement is removed";
 
-    /// <summary>⛔ THE ONE LOOKUP, and the reason the rows are named rather than indexed: a switch over the
-    /// enum cannot silently mis-key when a member is inserted, and a member with NO row is LOUD at the first
+    /// <summary>The one lookup, and the reason the rows are named rather than indexed: a switch over the
+    /// enum cannot silently mis-key when a member is inserted, and a member with no row is loud at the first
     /// OPEN that writes the phrase instead of reading whichever row happened to sit at its ordinal. That is the
-    /// drift guard this structure carries INSTEAD of a test asserting an array's order (CLAUDE.md rule 5 — the
+    /// drift guard this structure carries instead of a test asserting an array's order (the
     /// shape that makes the next case automatic).</summary>
     public static OpenTapePhraseRule For(OpenTapePhrase phrase) => phrase switch
     {

@@ -8,16 +8,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The EVALUATE verb binder (P7 Step 10d — a real collaborator over <see cref="BinderContext"/>,
+/// <summary>The EVALUATE verb binder (a real collaborator over <see cref="BinderContext"/>,
 /// extracted from the <c>StatementBinder.Evaluate</c> partial; the condition/relation/expression spine is
 /// reached through transitional host edges until batches 10o/10q). The <c>BoundEvaluate</c>/
-/// <c>BoundEvaluateWhen</c> records stayed in <c>Binding/Bound/BoundEvaluate.cs</c> — the generated visitor
+/// <c>BoundEvaluateWhen</c> records stayed in <c>Binding/Bound/BoundEvaluate.cs</c>: the generated visitor
 /// and <c>StatementChildren</c> key on them.
 /// <para>It binds the STATEMENT: the WHEN clauses and their bodies, WHEN OTHER, and the edition's rule for when an
 /// object is evaluated. The selection subjects are <see cref="EvaluateSubjectBinder"/>'s (one slot per subject,
 /// evaluated once, §2023:14.9.13.4 GR3) and each WHEN phrase's objects <see cref="WhenPhraseBinder"/>'s (the Table 15
-/// pairing, §2023:14.9.13.3 SR10, through <see cref="EvaluateOperandCombinations"/>,
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3).</para></summary>
+/// pairing, §2023:14.9.13.3 SR10, through <see cref="EvaluateOperandCombinations"/>).
+/// </para></summary>
 internal sealed class EvaluateBinder(BinderContext ctx, StatementBindContext host)
 {
     private readonly EvaluateSubjectBinder _subjects = new(ctx, host);
@@ -25,14 +25,14 @@ internal sealed class EvaluateBinder(BinderContext ctx, StatementBindContext hos
 
     /// <summary>Bind EVALUATE (ISO §2023:14.9.13). Subjects: TRUE/FALSE, an identifier/literal, an arithmetic
     /// expression, or a condition (condition-1); objects per WHEN: ANY, [NOT] operand [THRU operand], or a
-    /// condition (against a TRUE/FALSE subject). The subject↔object pairing is positional across ALSO (SR
-    /// — the object count must equal the subject count); each pair lowers to an equality / range / condition
+    /// condition (against a TRUE/FALSE subject). The subject↔object pairing is positional across ALSO (SR,
+    /// the object count must equal the subject count); each pair lowers to an equality / range / condition
     /// term and the WHEN's terms AND together.</summary>
     public BoundStatement Bind(Core.EvaluateStatementContext ev)
     {
         // One slot per selection subject, bound and evaluated before any arm binds (§2023:14.9.13.4 GR3; EvaluateSubjectBinder.Bind).
         var slots = _subjects.Bind(ev);
-        // ⛔ WHEN AN OBJECT IS EVALUATED IS AN EDITION'S RULE (DialectBehavior.EvaluateObjectsInWhenPhraseOrder).
+        // When an object is evaluated is an edition's rule (DialectBehavior.EvaluateObjectsInWhenPhraseOrder).
         // From 2002 an object is evaluated when its phrase is analyzed and "no more pairs in that WHEN phrase are evaluated"
         // after a false one (§2023:14.9.13.4 GR4), which the emitted if / else-if chain and its && realize. §1985:VI.6.13.4 GR1
         // instead "operates as if each selection subject and selection object were evaluated" before GR2 compares them, so at
@@ -53,7 +53,7 @@ internal sealed class EvaluateBinder(BinderContext ctx, StatementBindContext hos
                 phraseMatches.Add(_whens.Bind(phrase, slots, everyObjectFirst));
             whens.Add(new BoundEvaluateWhen(phraseMatches, body));
         }
-        // `[ WHEN OTHER imperative-statement-2 ]` — ONE optional phrase, AFTER the `{ … } …` repetition
+        // `[ WHEN OTHER imperative-statement-2 ]` - One optional phrase, AFTER the `{ … } …` repetition
         // (§2023:14.9.13.2 + §2023:5.2.7), so the grammar admits it once and only last. A comment-only rule on an
         // `other = body` assignment inside this loop would let a second WHEN OTHER overwrite
         // the first, and the first's imperative-statement-2 would be dead source, never emitted and never

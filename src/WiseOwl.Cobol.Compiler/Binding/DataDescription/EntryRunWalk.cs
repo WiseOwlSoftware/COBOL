@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// One walk over a run of data description entries (a section's, an FD's records, or a part of a record bound ahead of its place): a level-number
 /// stack attaches each entry under the nearest open item of a lower level (ISO §2023:8.5.1.3.2), a level-88 entry becomes a condition-name and a
-/// level-66 entry a RENAMES alias. What the walk is inside of — the open record, the type declaration, the entry a condition-name would follow —
+/// level-66 entry a RENAMES alias. What the walk is inside of (the open record, the type declaration, the entry a condition-name would follow)
 /// is its state; the entry itself is <see cref="DataEntryBinder.BindEntry"/>'s.
 /// </summary>
 /// <param name="run">The entries, in source order.</param>
@@ -21,10 +21,10 @@ using Core = CobolParserCore;
 internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescriptionEntryContext> run, CsNameScope rootNames,
     EntrySection section) : DataDescriptionPart(host)
 {
-    /// <summary>The run is ONE record bound ahead of its section's walk (<see cref="DataEntryBinder.BindRecordOutOfOrder"/>).</summary>
+    /// <summary>The run is one record bound ahead of its section's walk (<see cref="DataEntryBinder.BindRecordOutOfOrder"/>).</summary>
     internal bool OutOfOrder { get; init; }
 
-    /// <summary>The item the run's first item links to, when the run is ONE entry and its subordinates of a record whose walk is in progress
+    /// <summary>The item the run's first item links to, when the run is one entry and its subordinates of a record whose walk is in progress
     /// (<see cref="DataEntryBinder.BindEntriesAheadOfWalk"/>).</summary>
     internal DataItem? AheadOfWalkParent { get; init; }
 
@@ -35,16 +35,16 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     private readonly List<DataItem> _newRoots = [];
     private readonly Stack<DataItem> _open = new();
 
-    /// <summary>True while the current level-1 subtree is a TYPEDEF template (D17).</summary>
+    /// <summary>True while the current level-1 subtree is a TYPEDEF template.</summary>
     private bool _rootIsTemplate;
 
-    /// <summary>That template's level-1 entry: its level-66 entries ride IT (ISO §2023:13.18.58.4 GR1).</summary>
+    /// <summary>That template's level-1 entry: its level-66 entries ride it (ISO §2023:13.18.58.4 GR1).</summary>
     private DataItem? _templateRoot;
 
-    /// <summary>⛔ THE ENTRY A LEVEL-88 ENTRY IMMEDIATELY FOLLOWS — ISO §2023:13.16.3 SR24's own subject, and NOT
-    /// the top of <see cref="_open"/>. The two coincide for every entry that opens or extends the level hierarchy and DIVERGE
+    /// <summary>The ENTRY A LEVEL-88 entry immediately follows: ISO §2023:13.16.3 SR24's own subject, and not
+    /// the top of <see cref="_open"/>. The two coincide for every entry that opens or extends the level hierarchy and diverge
     /// for the entries that never enter the stack: a level-66 RENAMES alias (SR24 exclusion b) and a CONSTANT
-    /// entry (§2023:13.10, which describes no data item). The stack's top would walk BACK PAST those to an unrelated
+    /// entry (§2023:13.10, which describes no data item). The stack's top would walk back past those to an unrelated
     /// item, so <c>66 R1 RENAMES A THRU B.</c> / <c>88 COND-R VALUE "CD".</c> would silently bind COND-R to the preceding
     /// <c>05 B</c> and answer about it (a wrong answer, not a permissiveness). Null = the 88
     /// follows no entry describing a data item; the screen reports that instead of dropping it silently.</summary>
@@ -53,7 +53,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     /// <summary>The current record's level-66 entries have begun: §2023:13.18.45.3 SR2.</summary>
     private bool _renamesBegun;
 
-    /// <summary>The record description this walk is INSIDE — the record a level-66 entry belongs to (§2023:13.18.45.3 SR2) —
+    /// <summary>The record description this walk is inside, the record a level-66 entry belongs to (§2023:13.18.45.3 SR2),
     /// or null once nothing is open: before the first record, and after a constant entry closed one.</summary>
     private DataItem? _openRecord;
 
@@ -79,7 +79,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     private bool AttachPrebound(Core.DataDescriptionEntryContext entry)
     {
         // An entry of the record being walked that a constant's value needed ahead of its position:
-        // its item was bound then, its Parent already linked, and it ATTACHES here, at its source
+        // its item was bound then, its Parent already linked, and it attaches here, at its source
         // position, through the same nesting tail as an entry bound now. An entry inside a parked subtree was
         // bound with its subtree and is skipped.
         if (_d.Demand.TakePreboundEntry(entry, out var item))
@@ -92,7 +92,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
             return true;
         }
         // A record a constant's value already needed was bound ahead of this walk: its roots
-        // take their place HERE, in source order, and its entries are not bound twice. Its whole extent (its
+        // take their place here, in source order, and its entries are not bound twice. Its whole extent (its
         // level-66 entries included) was bound with it, so the walk resumes with nothing on the level stack and
         // the prebound root as the open record.
         if (!_d.Demand.TakePreboundRecord(entry, out var parked)) return false;
@@ -105,9 +105,9 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         return true;
     }
 
-    /// <summary>⛔ ONE PLACE A RECORD DESCRIPTION ENDS SHORT OF THE NEXT LEVEL-1 DATA ENTRY. A constant entry
+    /// <summary>One place a record description ends short of the next LEVEL-1 data entry. A constant entry
     /// is a separate alternative of the section's entry list (ISO §2023:13.5.2: constant-entry beside
-    /// record-description-entry), not a data description entry, so it ENDS the record before it; the entry after it
+    /// record-description-entry), not a data description entry, so it ends the record before it; the entry after it
     /// begins a new record description, whose first entry "shall have level-number 1" (§2023:13.11.1). Leaving the level
     /// stack open would make <c>01 D. 05 A. 01 K CONSTANT AS 3. 05 B.</c> bind B into D's storage. The out-of-order binder
     /// draws the same boundary (<see cref="DataBinder.EndsRecord"/>), and a prebound record closes here too.</summary>
@@ -127,15 +127,15 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         var entry = run[position];
         _d.Demand.Begin(entry);
         using var _ = Edition.At(entry);   // the entry cursor: every diagnostic below names this entry
-        // A CONSTANT entry (ISO §2023:13.10; the constantEntryBody alternative) is a COMPILE-TIME substitution,
+        // A CONSTANT entry (ISO §2023:13.10; the constantEntryBody alternative) is a compile-time substitution,
         // not storage: fold it into the constant table and produce NO DataItem. Asked BEFORE the 66/88
         // arms so a mis-leveled constant entry gets its §2023:13.10.2 level diagnostic, never a RENAMES/
         // condition-name misbind.
         if (entry.dataDescriptionBody().constantEntryBody() is { } constant)
         {
             _d.Constants.BindConstantEntry(entry, entry.levelNumber(), entry.dataName(), constant);
-            // A constant entry describes NO data item, so a level-88 entry written after one has no
-            // conditional variable to associate with (ISO §2023:13.16.3 SR24 — "the entry describing the item"); and
+            // A constant entry describes no data item, so a level-88 entry written after one has no
+            // conditional variable to associate with (ISO §2023:13.16.3 SR24, "the entry describing the item"); and
             // it ends the record description before it, so nothing stays open for a 02-49 or 66 entry to join.
             CloseRecord(null);
             return;
@@ -149,10 +149,10 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     /// <summary>Where <paramref name="entry"/> stands.
     /// <para>The level-number arrives PRE-SCREENED: LevelNumberPass ran over the whole parse tree before any
     /// binding and rejected every value outside the set §2023:13.18.33.3 permits for this entry's section, so
-    /// it is 1–49, 66, 77 or 88 in a compile that reaches emit. Do
-    /// NOT re-decide the set here — there are four grammar arms that spell a level-number and only one of
+    /// it is 1-49, 66, 77 or 88 in a compile that reaches emit. Do
+    /// NOT re-decide the set here, there are four grammar arms that spell a level-number and only one of
     /// them is this one (LevelNumberArmDriftTests holds the list honest).</para>
-    /// <para>⛔ A REFUSED LEVEL-NUMBER STATES NO PLACE, AND THE ENTRY KEEPS ONE (kb/Work PB9120, PB9221). An entry that describes an elementary item,
+    /// <para>A refused level-number states no place, and the entry keeps one. An entry that describes an elementary item,
     /// or that has no entry below it, stands beside its neighbours: it opens no level and closes none. The header of
     /// subordinate entries stands where the entry written after it can be subordinate to it, or that entry and all that follow would be judged
     /// by a hierarchy the program does not have. Read as a level-number, 50 would make the elementary entry before it a group with a PICTURE.</para></summary>
@@ -174,7 +174,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
             : NearestGroup() is null || (writtenLevel == 0 && !describesItem) ? 1 : 49;
         bool beside = levelRefused && level == 49;
         if (level is 1 or 77) _openingRefused = false;
-        // ⛔ A RECORD BEGINS AT LEVEL 1: "the first of which shall have level-number 1" (ISO §2023:13.11.1; §2023:13.18.33.4 GR1: "The level-number 1
+        // A record begins at level 1: "the first of which shall have level-number 1" (ISO §2023:13.11.1; §2023:13.18.33.4 GR1: "The level-number 1
         // identifies the first entry in each record description, type declaration, or report group"). A 77 is the one other entry that stands alone
         // (§2023:8.5.1.3.2 GR3), and because it is on the stack with its own number, a 02-49 entry written after it finds nothing open
         // either. The refusal is the record's, so it is reported at its first entry alone; a header takes the level it should have, so that its
@@ -192,10 +192,10 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         return new Place(level, levelRefused, beside, describesItem);
     }
 
-    /// <summary>A level-88 entry is a condition-name on the immediately superior item — not a node in the tree.
-    /// <para>The association is RECORDED here — source order is a fact only this walk has — and ADJUDICATED
-    /// by <see cref="Passes.CheckConditionNameAssociationsPass"/> once the forest is complete. ⛔ <see cref="_lastDescribed"/> is
-    /// deliberately LEFT ALONE by this arm: SR24 exclusion a) ("Another level 88 entry") is what makes
+    /// <summary>A level-88 entry is a condition-name on the immediately superior item, not a node in the tree.
+    /// <para>The association is recorded here (source order is a fact only this walk has) and adjudicated
+    /// by <see cref="Passes.CheckConditionNameAssociationsPass"/> once the forest is complete. <see cref="_lastDescribed"/> is
+    /// deliberately left alone by this arm: SR24 exclusion a) ("Another level 88 entry") is what makes
     /// a run of consecutive 88s all associate with the one entry they follow.</para>
     /// <para>SR24 opens "Format 3 or 4 is used for each condition-name", and §2023:13.16.2 format 4 (validation) prints its
     /// condition-name in brackets, so an entry of either format, with or without a name, is recorded: what it may follow
@@ -208,23 +208,23 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         _d.ConditionNameEntries.RecordConditionAssociation(condName, _lastDescribed);
         if (_lastDescribed is not { } condVar) return;
         _d.ConditionNameEntries.RefuseLevel88AfterType(condVar, condName is null ? $"the content-validation entry of '{condVar.DisplayName}'" : $"condition-name '{condName}'");
-        // A TYPEDEF template's condition-names are NOT globally referenceable (§2023:13.18.58.4 GR1) — bind
+        // A TYPEDEF template's condition-names are not globally referenceable (§2023:13.18.58.4 GR1): bind
         // them onto the item (so CloneItem can carry them into each TYPE reference) but keep them off
-        // the global by-name index; a non-template 88 registers globally as usual (D17 inc 3). Bound
+        // the global by-name index; a non-template 88 registers globally as usual. Bound
         // even when SR24 excludes the variable: the entry has been reported, and binding it keeps the
         // condition-name resolvable so the procedure division adds no cascade of "unknown name". An entry that
         // writes no name is bound for the VALIDATE statement's stage three alone (§2023:13.16.4 GR4).
         _d.ConditionNameEntries.BindCondition(entry, condVar, registerGlobal: !_rootIsTemplate);
     }
 
-    /// <summary>A level-66 RENAMES entry is a re-grouping alias on the owning record — not a node in the storage tree.
-    /// <para>A RENAMES INSIDE a TYPEDEF template is part of the type (§2023:13.18.58.4 GR1: "Subordinate data
+    /// <summary>A level-66 RENAMES entry is a re-grouping alias on the owning record, not a node in the storage tree.
+    /// <para>A RENAMES inside a TYPEDEF template is part of the type (§2023:13.18.58.4 GR1: "Subordinate data
     /// description entries, condition-name entries, and RENAMES clauses are part of the type declaration"),
-    /// so it rides the TEMPLATE's root exactly as a record's level-66 entries ride the record, and
-    /// ExpandType clones it onto every item the type is applied to (CloneRenamesOnto) — the level-88 arm's
+    /// so it rides the template's root exactly as a record's level-66 entries ride the record, and
+    /// ExpandType clones it onto every item the type is applied to (CloneRenamesOnto) (the level-88 arm's
     /// twin.</para>
-    /// <para>The alias IS "the entry describing the item" for a level-88 entry written after it — and
-    /// ISO §2023:13.16.3 SR24b then excludes it. The record it belongs to is the one this walk last opened — §2023:13.18.45.3 SR2.</para></summary>
+    /// <para>The alias IS "the entry describing the item" for a level-88 entry written after it) and
+    /// ISO §2023:13.16.3 SR24b then excludes it. The record it belongs to is the one this walk last opened: §2023:13.18.45.3 SR2.</para></summary>
     private void BindLevel66(Core.DataDescriptionEntryContext entry)
     {
         var owner = _rootIsTemplate ? _templateRoot : _openRecord;
@@ -241,15 +241,15 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         // EntryClausePlacement.ScreenConstantRecord.)
         if (item.IsConstantRecord && section is not (EntrySection.WorkingStorage or EntrySection.LocalStorage))
             Edition.Error(DiagnosticArms.ConstantRecordRule.ConstantRecordClauseMaySpecifiedOnly, item.DisplayName);
-        // (The subordinate halves — §2023:13.16.3 SR13's excluded clauses, §2023:13.18.40.3 SR32 and §2023:13.18.38.3 SR19/SR23/SR33
-        // — are asked of the COMPOSED forest by CheckConstantRecordSubtrees, so a TYPE or SAME AS clone is asked too.)
+        // (The subordinate halves, §2023:13.16.3 SR13's excluded clauses, §2023:13.18.40.3 SR32 and §2023:13.18.38.3 SR19/SR23/SR33,
+        // are asked of the composed forest by CheckConstantRecordSubtrees, so a TYPE or SAME AS clone is asked too.)
         // (The VALUE clause's placement, §2023:13.18.63.3 SR12/SR16/SR25, is asked of the composed forest too, by CheckValuePlacement.)
         if (!place.Beside && !(place.LevelRefused && place.DescribesItem)) _open.Push(item);   // (a refused elementary entry is no entry's group)
         _lastDescribed = item;   // ISO §2023:13.16.3 SR24's "the entry describing the item", for a following 88
-        // A TYPEDEF template's items (root + subordinates) are NOT globally referenceable (ISO §2023:13.18.58.4 GR1) —
-        // keep them off ByName; the clones ExpandTypes produces ARE registered.
+        // A TYPEDEF template's items (root + subordinates) are not globally referenceable (ISO §2023:13.18.58.4 GR1):
+        // keep them off ByName; the clones ExpandTypes produces are registered.
         if (!_rootIsTemplate) _d.RegisterName(item);
-        // Every named entry is DECLARED here (§2023:8.3.2.2) — a template's subordinate data-names
+        // Every named entry is declared here (§2023:8.3.2.2): a template's subordinate data-names
         // too, although they stay off ByName; the template root's type-name is declared by RegisterTypeDecl, and
         // the clones ExpandTypes registers are the same words, already declared here.
         if (item.CobolName is { } declared && !item.IsTypedef)
@@ -270,13 +270,13 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
                 : place.LevelRefused && place.Beside ? NearestGroup()
                 : _open.FirstOrDefault(open => open.Level < place.Level) ?? (_open.Count == 0 ? AheadOfWalkParent : null)));
             _d.Demand.Placed(entry, item);
-            if (item.Level is 1 or 77) item.RootSection = section;   // DataItem.Section — a subordinate reads its root's
-            // The root of a run bound AHEAD of its record's walk links to the parent the walk
-            // will attach it to — so qualification, the OCCURS depth and every ancestor screen below see its
-            // real chain — and joins that parent's members only when the walk reaches it (TakePreboundEntry).
+            if (item.Level is 1 or 77) item.RootSection = section;   // DataItem.Section, a subordinate reads its root's
+            // The root of a run bound ahead of its record's walk links to the parent the walk
+            // will attach it to, so qualification, the OCCURS depth and every ancestor screen below see its
+            // real chain, and joins that parent's members only when the walk reaches it (TakePreboundEntry).
             if (AheadOfWalkParent is not null && _open.Count == 0) item.Parent = AheadOfWalkParent;
             else AttachToHierarchy(item, place.Beside);
-            Symbols.DataNames.EnterDataItem(item);   // the entry's symbol table entry, where it is declared (DESIGN-listing.md section 6.7.1)
+            Symbols.DataNames.EnterDataItem(item);   // the entry's symbol table entry, where it is declared
             // The entry's table bounds, now that its item exists and is linked, its description still open:
             // a bound's constant may measure an entry subordinate to this one.
             BindTableBounds(item, description);
@@ -289,17 +289,17 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         }
     }
 
-    /// <summary>⛔ AN ENTRY'S TABLE BOUNDS BIND AFTER ITS ITEM EXISTS. <c>05 A3 OCCURS K3. 10 W3 PIC
+    /// <summary>An entry's table bounds bind after its item exists. <c>05 A3 OCCURS K3. 10 W3 PIC
     /// X(4).</c> with <c>01 K3 CONSTANT AS LENGTH OF W3 (1).</c>: A3's OCCURS bound demands K3, and K3 measures W3, an
     /// entry subordinate to A3. §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent,
-    /// directly or indirectly, upon the value of constant-name-1") is not violated — an element's length does not
-    /// depend on the occurrence count — so W3 binds ahead of the walk (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>)
+    /// directly or indirectly, upon the value of constant-name-1") is not violated (an element's length does not
+    /// depend on the occurrence count) so W3 binds ahead of the walk (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>)
     /// under A3's item, which therefore exists, linked into its record and known as a table
     /// (<see cref="DataItem.TableBoundsPending"/>), before the bounds are evaluated. A3's description stays open
     /// meanwhile (<see cref="DescriptionDemand.IsDescriptionOpen"/>): a constant that measures A3 or an ancestor is the SR4 cycle.
     /// <para>Each bound is an integer literal or an integer constant-name (§2023:13.10.3 SR2), read by
-    /// <see cref="IntegerOperandConstants.IntegerOperandValue"/>. The table is allocated at its MAXIMUM occurrence count — the last fixed
-    /// bound (integer-2 of a Format 2 table, the sole bound of a fixed one) — per §2023:8.5.1.8; the minimum, DEPENDING,
+    /// <see cref="IntegerOperandConstants.IntegerOperandValue"/>. The table is allocated at its maximum occurrence count, the last fixed
+    /// bound (integer-2 of a Format 2 table, the sole bound of a fixed one), per §2023:8.5.1.8; the minimum, DEPENDING,
     /// KEY and dynamic-capacity surface is the <see cref="OccursSpec"/>.</para></summary>
     private void BindTableBounds(DataItem item, DescriptionDemand.OpenDescription description)
     {
@@ -336,8 +336,8 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     /// root the item there or join it to that item's members, with the hierarchy rules each placement asks.</summary>
     private void AttachToHierarchy(DataItem item, bool standsBeside)
     {
-        // Level 77 is an INDEPENDENT elementary item (ISO §2023:13.18.38): always top-level, like 01, regardless of its
-        // numeric value. Treat it as level 1 for the nesting pop so it attaches as a ROOT — never nested under an
+        // Level 77 is an independent elementary item (ISO §2023:13.18.38): always top-level, like 01, regardless of its
+        // numeric value. Treat it as level 1 for the nesting pop so it attaches as a root, never nested under an
         // open subordinate item just because 77 > that item's level (which would mis-qualify every later reference).
         int nestLevel = item.Level == 77 ? 1 : item.Level;
         // (An entry that stands beside its neighbours closes none of them: it joins the group its level states, or, when its level-number is
@@ -354,8 +354,8 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         // A METHOD's record or type declaration is the method's from here on: every name
         // declared under it joins the method's own scope (NameScopeOf), never the class's.
         if (_d.Oo.BindingMethod is { } owner) _d.Oo.RootOwner[item] = owner;
-        // A TYPEDEF entry is a type DECLARATION (ISO §2023:13.18.58; D17): a named level-01 template that
-        // allocates NO storage — declared by TypeNames.DeclareType (ForestSlice.TypeDeclarations), kept OFF Roots (and off ByName).
+        // A TYPEDEF entry is a type declaration (ISO §2023:13.18.58; D17): a named level-01 template that
+        // allocates no storage, declared by TypeNames.DeclareType (ForestSlice.TypeDeclarations), kept OFF Roots (and off ByName).
         _rootIsTemplate = item.IsTypedef;
         _templateRoot = item.IsTypedef ? item : null;
         if (item.IsTypedef)
@@ -363,7 +363,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
             RegisterTypeDecl(item);
             return;
         }
-        // A 01/77 emits as a Program-level static field — its C# name must be unique across every root
+        // A 01/77 emits as a Program-level static field: its C# name must be unique across every root
         // (FILE SECTION records and WORKING-STORAGE alike), so record it in the shared scope.
         item.ClrName = CsNames.Allocate(item.ClrName, rootNames);
         if (!OutOfOrder) _d.State.Forest.AddRoot(item);   // an out-of-order record joins the forest at its source position
@@ -373,28 +373,28 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
 
     private void AttachMember(DataItem item, DataItem parent)
     {
-        if (item.IsTypedef)   // §2023:13.18.58 SR — a TYPEDEF is a level-01 entry only, never a subordinate.
+        if (item.IsTypedef)   // §2023:13.18.58 SR: a TYPEDEF is a level-01 entry only, never a subordinate.
             Edition.Error(DiagnosticArms.TypeDeclarationShape.TypedefClauseSpecifiedOnlyLevel01, item.DisplayName);
-        // ⛔ ONE LEVEL-NUMBER FOR ALL OF A GROUP'S IMMEDIATE MEMBERS. The pop loop
-        // already guarantees §2023:8.5.1.3.2's "greater than"; this is the "numerically equal" half — `01 G. 05 A.
+        // One level-number for all of a group's immediate members. The pop loop
+        // already guarantees §2023:8.5.1.3.2's "greater than"; this is the "numerically equal" half: `01 G. 05 A.
         // 03 B.` would bind B under G beside A, two members of one group at two levels. The first member sets the
         // group's level. The report arm asks the same rule (ScreenReportLevelNumbers).
         if (!item.LevelRefused)
             _d.EntryLevels.ScreenImmediateMemberLevel(MemberLevel(parent), item.Level, $"'{item.DisplayName}'", $"the group '{parent.DisplayName}'");
         if (_renamesBegun && !item.LevelRefused) _d.RenamesEntries.ScreenEntryAfterRenames(item.CobolName);   // §2023:13.18.45.3 SR2
         // §2023:13.18.57.3 SR2: a TYPE-clause entry shall not be followed immediately by
-        // a subordinate entry — the entry IS the whole type (§2023:13.18.57.4 GR1). Without this the explicit
+        // a subordinate entry, the entry is the whole type (§2023:13.18.57.4 GR1). Without this the explicit
         // subordinate merges ahead of the cloned members (a silent-wrong record image for a group type; a
         // member-on-a-string CS1061 leak for an elementary type).
         if (parent.TypeRefName is not null)
             Edition.Error(DiagnosticArms.TypeEntryFollowedBySubordinate.DataDescriptionEntrySpecifiesTypeClauseNot, item.DisplayName);
-        // A member name need only be unique within its containing struct — AddMember allocates it there,
+        // A member name need only be unique within its containing struct: AddMember allocates it there,
         // clear of the struct's own members too.
         item.Parent = parent;
         parent.AddMember(item);
     }
 
-    /// <summary>Register a TYPEDEF type declaration (ISO §2023:13.18.58; data-model D17): a named level-01 template.
+    /// <summary>Register a TYPEDEF type declaration (ISO §2023:13.18.58): a named level-01 template.
     /// SR checks (→ COBOL1529): the entry shall be level-01 and named (not FILLER), and the type-name unique.</summary>
     private void RegisterTypeDecl(DataItem item)
     {
@@ -408,7 +408,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
         if (item.RedefinesTargetName is not null)
             Edition.Error(DiagnosticArms.TypeDeclarationShape.RedefinesClauseNotSpecifiedSameData, item.DisplayName);
         // §2023:13.18.58.3 SR1 (an elementary subject shall not specify STRONG) is asked when the declaration is
-        // COMPLETED (ExpandTemplate): a subject that is elementary through its own TYPE clause has no PICTURE yet
+        // completed (ExpandTemplate): a subject that is elementary through its own TYPE clause has no PICTURE yet
         // here.
         _d.Words.DeclareUserWord(item.CobolName, UserWordKind.TypeName);   // the template is off ByName, so RegisterName never sees it
         // The declaring element's own table: a method's type-name is local to the method (§2023:8.4.6.2.2),

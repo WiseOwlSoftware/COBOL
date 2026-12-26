@@ -8,17 +8,17 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// Which range-collation carrier a THROUGH range's <c>IN alphabet-name-1</c> phrase named (ISO §2023:14.7.8 GR2). The unit
 /// whose binder resolved the phrase makes one per alphabet it names (its <see cref="DataBindResult.RangeCollations"/>), and the
 /// range's node carries it (<see cref="Bound.BoundRangeMembership.Collation"/>, <see cref="Condition88.Collation"/>), so the
-/// backend looks no alphabet-name up (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4": a name table is the
+/// backend looks no alphabet-name up (a name table is the
 /// symbol table's, and the backend cannot read the binder's).
-/// <para>⛔ AN IDENTITY, NEVER A POSITION. A level-88 node crosses units: a container's GLOBAL condition-name (§2023:13.18.27.4 GR1,
+/// <para>An identity, never a POSITION. A level-88 node crosses units: a container's GLOBAL condition-name (§2023:13.18.27.4 GR1,
 /// §2023:13.18.27.4 GR2) is rendered in every contained program that references it, and a clone of a GLOBAL TYPEDEF's
-/// condition-name keeps the template's phrase. A position in the DEFINING unit's carrier list read against the RENDERING unit's
-/// list names a different carrier or none (kb/Work PB5932, review round 1 of step 6b slice 4: a contained program answered a
+/// condition-name keeps the template's phrase. A position in the defining unit's carrier list read against the rendering unit's
+/// list names a different carrier or none (review round 1 of step 6b slice 4: a contained program answered a
 /// container's GLOBAL <c>88 OK VALUE "B" THRU "A" IN AL</c> in the wrong sequence, or the compiler failed). The backend finds the
 /// carrier by this object's identity in the rendering unit's own carriers and then in its containers'
 /// (<c>Lowering.Emit.RangeCollationFields</c>).</para>
 /// <para>It states the carrier as STRUCTURE (which sequence it is, and its ordinal) and the backend spells the field
-/// (<c>ObjectComputerEmit.RangeCollationField</c>), so no C# name rides the model (DESIGN-backend-abstraction section 1.2).</para>
+/// (<c>ObjectComputerEmit.RangeCollationField</c>), so no C# name rides the model.</para>
 /// </summary>
 /// <param name="name">alphabet-name-1 as first written, for a diagnostic and the carrier's declaration comment.</param>
 /// <param name="sequence">Which sequence the carrier is, as the unit that made it sees it.</param>
@@ -44,7 +44,7 @@ public sealed class RangeCollationId(string name, RangeCollationSequence sequenc
 /// range evaluation is the collating sequence defined by that alphabet").</summary>
 public enum RangeCollationSequence
 {
-    /// <summary>The native order (an identity alphabet): no field, and the native two-argument comparison IS the sequence.</summary>
+    /// <summary>The native order (an identity alphabet): no field, and the native two-argument comparison is the sequence.</summary>
     Native,
 
     /// <summary>The unit's alphanumeric PROGRAM COLLATING SEQUENCE, whose field the unit already declares.</summary>

@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ THE I-O STATUS TRACE: an implementor facility that records, for a run unit, each I-O status a file
+/// The I-O status trace: an implementor facility that records, for a run unit, each I-O status a file
 /// connector is told and what the run unit does next, so a reader can tell whether a program goes on past a critical status.
 /// §1985:IX.1.3.4 (and §1985:VII.1.3.5, §1985:VIII.1.3.4): "If the value of the I-O status for an input-output operation
 /// indicates such an error condition, the implementor determines what action is taken after the execution of any applicable USE
@@ -138,7 +138,7 @@ internal static class IoStatusTrace
 
     private static void Write(string line) => Trace!.Write(line);
 
-    /// <summary>⛔ ONE TRACE FILE, AND WHAT ITS FAILURE IS. The trace is an implementor diagnostic, no COBOL file connector, so it
+    /// <summary>One trace file, and what its failure is. The trace is an implementor diagnostic, no COBOL file connector, so it
     /// is written through the runtime's multi-writer log (<see cref="SharedAppendLog"/>: opened once, at the first event, shared
     /// with every other reader and writer of the path, each line positioned at the end and written whole under one lock),
     /// never through <c>HostFile</c>, the opener of a connector's paths.

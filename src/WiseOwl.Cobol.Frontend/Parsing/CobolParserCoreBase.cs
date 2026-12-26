@@ -50,11 +50,11 @@ public closed class CobolParserCoreBase : Parser
     internal ProcedureNameReadings ProcedureNames { get; }
 
     /// <summary>
-    /// The targeted edition (rearch P2.7): the SINGLE source of the dialect year the parser's edition reads
+    /// The targeted edition (rearch P2.7): the single source of the dialect year the parser's edition reads
     /// consult (ending the pre-P2 triple-sourcing across the parser base, the frontend, and the compiler).
-    /// Defaults to COBOL-85 (strict) — the level the NIST CCVS corpus targets; the front end sets it explicitly,
+    /// Defaults to COBOL-85 (strict): the level the NIST CCVS corpus targets; the front end sets it explicitly,
     /// both axes, for every real parse.
-    /// <para>⛔ THE GETTER IS THE FRONT END'S. The parse reads the edition in <see cref="EditionWords"/>, the one set of predicates that
+    /// <para>The getter is the front end's. The parse reads the edition in <see cref="EditionWords"/>, the one set of predicates that
     /// do, and a syntax diagnostic cites the rule of the edition in force through it; no other assembly can read it, so a
     /// pass of the compiler cannot take its edition from a parser.</para>
     /// </summary>
@@ -63,7 +63,7 @@ public closed class CobolParserCoreBase : Parser
     /// <summary>
     /// The compilation group's <c>&gt;&gt;COBOL-WORDS</c> overrides (ISO §2023:7.3.10), set by the frontend beside
     /// <see cref="Edition"/>. <b>The parser needs it because several of its predicates classify a word by
-    /// TEXT</b> — LOCALE, ORDER, CLASSIFICATION, ATTRIBUTE and the LC_ categories are §2023:8.9/§2023:8.10 words that are
+    /// TEXT</b>, LOCALE, ORDER, CLASSIFICATION, ATTRIBUTE and the LC_ categories are §2023:8.9/§2023:8.10 words that are
     /// deliberately NOT lexer tokens, so the lexer's <c>CobolWordsRewriter.Plan</c> retype cannot reach them and a raw text
     /// comparison here is inert to the directive in both directions: an EQUATEd synonym would not steer the
     /// prediction (legal source rejected) and an UNDEFINE'd word would still steer it (the user's data-name
@@ -71,7 +71,7 @@ public closed class CobolParserCoreBase : Parser
     /// </summary>
     public CobolWordsMap CobolWords { get; set; } = CobolWordsMap.Empty;
 
-    /// <summary>⛔ THE ONE PLACE A CONTEXT-SENSITIVE WORD READ AS A NAME IS HELD TO ISO §2023:8.10: "If a context-sensitive word is
+    /// <summary>The one place a context-sensitive word READ as a name is held to ISO §2023:8.10: "If a context-sensitive word is
     /// used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated
     /// as a user-defined word". The grammar offers the word as a name in every name slot, so where the keyword reading of a
     /// construct does not parse the prediction takes the name: <c>COLUMN CENTER.</c> with a constant CENTER would be column 5. Every
@@ -118,8 +118,8 @@ public closed class CobolParserCoreBase : Parser
     /// is part of <see cref="NumberOfSyntaxErrors"/> and survives <see cref="Reset"/>, which re-reads the same stream.</summary>
     public int MissingPeriods { get; set; }
 
-    /// <summary>⛔ THE ONE REPORT OF A DIAGNOSED SYNTAX ERROR: counted as ANTLR's
-    /// <c>NotifyErrorListeners</c> counts one, and handed to each listener: TYPED to a <see cref="IParseErrorSink"/>, so its
+    /// <summary>The one report of a diagnosed syntax error: counted as ANTLR's
+    /// <c>NotifyErrorListeners</c> counts one, and handed to each listener: typed to a <see cref="IParseErrorSink"/>, so its
     /// code travels as a code, and as ANTLR's <c>SyntaxError</c> with the message to any other listener, at the token's own
     /// line and column as ANTLR places it.</summary>
     internal void NotifyParseError(IToken offending, ParseError error, RecognitionException? e)
@@ -133,7 +133,7 @@ public closed class CobolParserCoreBase : Parser
     }
 
     /// <summary>A syntax error that is the consequence of a fault another stage reports (a word that ends in a hyphen, COBOL2773):
-    /// counted, so the parse still FAILS and the stages that follow a failed parse run (the word screen above all),
+    /// counted, so the parse still fails and the stages that follow a failed parse run (the word screen above all),
     /// and handed to no listener, so the fault is reported once.</summary>
     internal void CountUnreportedParseError() => _diagnosedErrors++;
 
@@ -145,7 +145,7 @@ public closed class CobolParserCoreBase : Parser
         UnreportedParseError ??= (offending, error);
     }
 
-    /// <summary>⛔ A REFUSAL ALWAYS SAYS WHY: the first syntax error left to another stage since the last <see cref="Reset"/>.
+    /// <summary>A refusal always says why: the first syntax error left to another stage since the last <see cref="Reset"/>.
     /// The pipeline reports it when that stage, once run, reported no error.</summary>
     internal (IToken At, ParseError Error)? UnreportedParseError { get; private set; }
 
@@ -164,7 +164,7 @@ public closed class CobolParserCoreBase : Parser
         ProcedureNames.Reset();
     }
 
-    /// <summary>⛔ A RESERVED WORD THE REPORT REFUSED AS A USER-DEFINED WORD IS READ AS ONE FROM HERE ON:
+    /// <summary>A reserved word the report refused as a user-defined word is READ as one from here on:
     /// the word is retyped <c>IDENTIFIER</c> in the token stream, exactly as the reservation gate retypes a word §2023:8.9 leaves
     /// free (<see cref="ReservationGateRewriter.Retype"/>), so the parse goes on with the name the user wrote there. One
     /// fault, one diagnostic: the report has named the word; what the source goes on to say (<c>RECEIVE = 1</c>, a condition
@@ -200,7 +200,7 @@ public closed class CobolParserCoreBase : Parser
     /// question the parse and its error recovery (<c>CobolErrorStrategy</c>) ask of a token's reference-format area.</summary>
     internal bool OpensAreaA(IToken token) => AreaAOpenings.Count != 0 && AreaAOpenings.Contains(token.TokenIndex);
 
-    /// <summary>⛔ DOES <paramref name="token"/>, WHERE THE PARSE STANDS NOW, BEGIN THE NEXT ENTRY OR THE NEXT PROCEDURE HEADER?
+    /// <summary>Does <paramref name="token"/>, where the parse stands now, begin the next entry or the next procedure header?
     /// In the COBOL-85 reference format a sentence, entry, phrase or clause is continued "by starting subsequent
     /// line(s) in area B" (§1985:IV.7.2.2), and "successive sentences or entries either begin in area B" (§1985:IV.7.3.3), so a
     /// token that begins its line in area A is no more of what stands before it. Two arms, one per division whose text the areas

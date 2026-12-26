@@ -16,11 +16,11 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart(host)
 {
-    /// <summary>⛔ THE SUBSCRIPTS OF A data-name-n CLAUSE OPERAND, SCREENED AGAINST THE ITEM THEY SELECT FROM,
+    /// <summary>The subscripts of A data-name-n clause operand, screened against the item they select from,
     /// asked once the operand has resolved to <paramref name="item"/>, in the rules of the edition in force:
     /// §2023:8.4.2.3.3 SR2 (a subscript only on a table element), SR3 (one subscript for each OCCURS clause, outermost first)
     /// and §2023:8.4.2.3.4 GR2 (the occurrence number lies between 1 and the OCCURS clause's maximum); COBOL-2002 and COBOL-2014
-    /// number them §2002:8.4.1.2.2 / §2014:8.4.1.2.2 and §2002:8.4.1.2.3 / §2014:8.4.1.2.3. An operand written WITHOUT a subscript that names a table element is SR5's
+    /// number them §2002:8.4.1.2.2 / §2014:8.4.1.2.2 and §2002:8.4.1.2.3 / §2014:8.4.1.2.3. An operand written without a subscript that names a table element is SR5's
     /// omitted-subscript reference, which none of the clauses that call this lists as an exception.
     /// Reports and returns false; the cursor is the caller's.</summary>
     internal static bool ScreenOperandOccurrence(DataItem item, IReadOnlyList<int> subscripts, string face, string written,
@@ -54,7 +54,7 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
         return true;
     }
 
-    /// <summary>⛔ THE WRITTEN SUBSCRIPTS OF A RESOLVED data-name-n CLAUSE OPERAND, SCREENED: a data-name-n is a user-defined word
+    /// <summary>The written subscripts of a resolved data-name-n clause operand, screened: a data-name-n is a user-defined word
     /// "including qualification and subscripting if needed" (§2023:5.2.4), so where the operand's <paramref name="row"/> admits a
     /// subscript the operand names the occurrence its literal subscripts select, and the subscript rules of the edition
     /// (§2023:8.4.2.3.3 SR2/SR3/SR5, §2023:8.4.2.3.4 GR2) are asked of it once, by <see cref="ScreenOperandOccurrence"/>.
@@ -70,12 +70,12 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
             Edition);
     }
 
-    /// <summary>⛔ THE OCCURRENCE A RESOLVED data-name-n CLAUSE OPERAND NAMES, its subscripts screened and bound: no subscript is the
+    /// <summary>The occurrence a resolved data-name-n clause operand names, its subscripts screened and bound: no subscript is the
     /// item's own place (<see cref="ClauseOccurrence.None"/>), integer literals the occurrence they select, screened by
     /// <see cref="ScreenClauseOperandOccurrence"/>. Where the operand's <paramref name="row"/> identifies its item when a statement
     /// references it (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), or names only a description
     /// (<see cref="SubscriptedClauseOperand.DescribesOnly"/>), a subscript of any other form (§2002:8.4.1.2.1:
-    /// a data-name, an index-name, an arithmetic expression) is bound by the ONE subscript reading, with its screens
+    /// a data-name, an index-name, an arithmetic expression) is bound by the one subscript reading, with its screens
     /// (§2002:8.4.1.2.2 SR2/SR3/SR4), into positions read where the place is (§2002:14.5.4). A form the data phase cannot read (one that
     /// needs the §2023:15.4 temporary, or reads an item of a record held in a storage cell) is left
     /// <see cref="ClauseOccurrence.Pending"/>, and the procedure phase binds it (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>).
@@ -126,7 +126,7 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
         return taken;
     }
 
-    /// <summary>⛔ THE DATA ITEMS A REFERENCE TO WHICH READS AN EVALUATED OCCURS DEPENDING ON SUBSCRIPT: each occurs-depending table
+    /// <summary>The data items a reference to which reads an evaluated OCCURS DEPENDING on subscript: each occurs-depending table
     /// whose data-name-1 carries a <see cref="PositionEvaluated"/> position, its ancestors (a group holding it is variable-length,
     /// §2002:13.16.36.3 GR8) and its descendants (a table element is located through the count, GR7). A statement that references one
     /// evaluates operands it did not write and takes the activation site (<c>ReferenceResolver</c>'s chokepoint). Filled by the

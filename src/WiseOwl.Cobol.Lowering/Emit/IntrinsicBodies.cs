@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
-// ⛔ THE RUNTIME BODIES THE FUNCTION RENDERERS EMIT ARE NAMED HERE, THROUGH nameof. The catalog row names no
+// The runtime bodies the function renderers emit are named here, through nameof. The catalog row names no
 // runtime member: the recipe table (FunctionRecipes) is keyed on the function (an IntrinsicFunction), and its rows pass one of these constants to
 // the IntrinsicNodes builders (Body, Date, Locale, Ec), so a renamed or deleted body breaks the build in this file, and the reachability census
 // sees exactly the bodies a program can reach. These are the intrinsic entries of the one runtime-member catalogue

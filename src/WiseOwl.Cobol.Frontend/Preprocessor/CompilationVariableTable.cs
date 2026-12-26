@@ -7,13 +7,13 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// The compilation variables of one text-manipulation run (ISO §2023:7.3.11.4): the value each name references where the run stands,
-/// the names whose DEFINE was refused, and the TIMELINE of the changes, which the later stages read. The conditional-compilation
+/// the names whose DEFINE was refused, and the timeline of the changes, which the later stages read. The conditional-compilation
 /// directives read the table as it stands, so a copybook's <c>&gt;&gt;DEFINE</c> is visible to the text after it (§2023:7.2.1, step 2).
 /// </summary>
 internal sealed class CompilationVariableTable
 {
     private readonly Dictionary<string, CtValue> _defines = new(CobolNames.Comparer);
-    // the names whose last >>DEFINE in a compiled branch was REFUSED (malformed, a directive word, an
+    // the names whose last >>DEFINE in a compiled branch was refused (malformed, a directive word, an
     // operand that did not evaluate): reported once at that directive, so a later operand naming one fails silently
     // instead of reporting "not a previously-defined compilation variable". Saved and restored with `_defines`.
     private readonly HashSet<string> _refusedDefines = new(CobolNames.Comparer);
@@ -38,7 +38,7 @@ internal sealed class CompilationVariableTable
     /// <summary>Record what the DEFINE directive at output-frame line <paramref name="line"/> did.</summary>
     public void Record(int line, DefineEffect effect)
     {
-        // The live set the evaluator reads and the timeline the later stages read record the SAME fact:
+        // The live set the evaluator reads and the timeline the later stages read record the same fact:
         // this directive refused the name, or wrote it and ended any earlier refusal.
         if (effect.Refused) _refusedDefines.Add(effect.Name); else _refusedDefines.Remove(effect.Name);
         _events.Add(new CompilationVariableEvent(line, effect.Name,

@@ -16,14 +16,14 @@ using Core = CobolParserCore;
 /// entry it records there, with the value set its VALUE clause writes. The order and distinctness of those values are
 /// <see cref="ConditionValueRules"/>'.
 /// <para>Which entry an 88 may be associated with (§2023:13.16.3 SR24) is <see cref="Passes.CheckConditionNameAssociationsPass"/>'s: the association is
-/// RECORDED here, where source order is the fact, and ADJUDICATED once the forest is complete, because four of SR24's eight exclusions ask about
-/// the conditional variable's SUBORDINATES, which are written after the 88. The recorded list also carries what the forest cannot: a level-66
+/// recorded here, where source order is the fact, and adjudicated once the forest is complete, because four of SR24's eight exclusions ask about
+/// the conditional variable's subordinates, which are written after the 88. The recorded list also carries what the forest cannot: a level-66
 /// alias, and an association with no item at all.</para>
 /// </summary>
 internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptionPart(host)
 {
     /// <summary>Record one condition-name → conditional-variable association for
-    /// <see cref="Passes.CheckConditionNameAssociationsPass.Run"/>. Called for EVERY
+    /// <see cref="Passes.CheckConditionNameAssociationsPass.Run"/>. Called for every
     /// written 88 of format 3 or 4, including the ones it cannot bind; <paramref name="name"/> is null for a format 4 entry that
     /// writes no condition-name.</summary>
     internal void RecordConditionAssociation(string? name, DataItem? variable) =>
@@ -68,14 +68,14 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         Symbols.ConditionNames.EnterConditionName(cond);
         if (registerGlobal)
         {
-            _d.Words.DeclareUserWord(name, UserWordKind.ConditionName);   // §2023:8.3.2.2 — the one declaration funnel
+            _d.Words.DeclareUserWord(name, UserWordKind.ConditionName);   // §2023:8.3.2.2: the one declaration funnel
             _d.RegisterCondition(cond);
         }
     }
 
     /// <summary>The value set of a level-88 entry's VALUE clause, in the order the clause writes its parts, so the diagnostics of a malformed
     /// entry come out in source order: the literals and ranges, <c>IN alphabet-name-1</c>, <c>WHEN SET TO FALSE</c>.
-    /// <para>⛔ THE TABLE FORMAT IS NOT A CONDITION-NAME FORMAT. The grammar admits every VALUE format
+    /// <para>The table format is not a condition-name format. The grammar admits every VALUE format
     /// through one rule, so <c>88 C VALUE 1 FROM (1)</c> parses (the literals sit in
     /// the table phrase, never in a valueItem). The entry is refused and binds no value: the refusal ends the compilation before any statement
     /// that names the condition is emitted. Before COBOL-2002 the table format does not exist and its edition gate
@@ -95,7 +95,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
             _d.ValueClauses.CheckValueConnective(value, pairedConnective: true, subject);
         else
             CheckContentEntryConnective(value, validPhrase, subject);
-        // `[ IN alphabet-name-1 ]`, IN optional — decided BEFORE the operand loop,
+        // `[ IN alphabet-name-1 ]`, IN optional: decided BEFORE the operand loop,
         // because with IN omitted the parser has handed the word in AS the last operand.
         var (alphaWord, alphaOperand, highWord) = _d.ValueOperands.RangeAlphabetPhraseOf(value);
         foreach (var item in value.valueItem())
@@ -109,7 +109,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
                     if (operand != alphaOperand) BindLiteral(operand, operand == item.valueClauseOperand()[^1] ? lastWord : null, cond, subject);   // alphabet-name-1 is no literal-2
         }
         if (alphaWord is not null) BindRangeAlphabet(alphaWord, value.valueItem().Any(i => i.valueClauseRange() is not null), cond, subject);
-        // §2023:13.18.63.3 SR26 — every THROUGH pair ascends, in the sequence cond.Collation (just resolved)
+        // §2023:13.18.63.3 SR26: every THROUGH pair ascends, in the sequence cond.Collation (just resolved)
         // names. Before literal-4, whose SR27 screen reads the same ordering.
         _d.ConditionValues.CheckRangesAscending(cond, cond.Parent, subject, contentEntry: validPhrase is not null);
         // literal-4 LAST, because the phrase is written last (§2023:13.18.63.2 format 3 prints
@@ -130,19 +130,19 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
     {
         var parent = cond.Parent;
         // §2023:13.18.63.3 SR29: THROUGH shall not be specified for a boolean conditional
-        // variable — "If the category of the subject of the entry is boolean, the THROUGH
+        // variable, "If the category of the subject of the entry is boolean, the THROUGH
         // phrase shall not be specified" (0898). That is the ONLY category THROUGH is
         // banned for.
-        // ⛔ THERE IS NO NATIONAL STAGE HERE: a national THROUGH range is not refused.
+        // There is no national stage here: a national THROUGH range is not refused.
         // A COBOL0899 "recognized but not yet implemented"
-        // over a national THROUGH range would be wrong on the citation §2023:13.18.63.3 SR31 — but SR31 says
+        // over a national THROUGH range would be wrong on the citation §2023:13.18.63.3 SR31, but SR31 says
         // "Alphabet-name-1 may be specified only when the literals specified in the THROUGH
         // phrase are of class alphanumeric or national", which governs WHEN the
         // IN alphabet-name-1 phrase may be written and never makes the range
-        // unimplementable. §2023:14.7.8 GR2 is the rule that actually governs the range —
+        // unimplementable. §2023:14.7.8 GR2 is the rule that actually governs the range,
         // "When the range of values is defined by alphanumeric or national literals, the
         // range of values depends on the collating sequence used for evaluation of the
-        // range" — and ConditionRenderer renders exactly that through
+        // range", and ConditionRenderer renders exactly that through
         // __COLLATE_NAT. Under
         // ALPHABET REV-NAT FOR NATIONAL IS N"ABC" and its inverted control N"CBA": the
         // elementary PIC N(3) subject and its GROUP-USAGE NATIONAL twin both answer Y and
@@ -150,9 +150,9 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         // sequence is genuinely consulted. A stage refusing it would refuse conforming source the
         // compiler implements. (The IN alphabet-name-1 phrase itself is a separate
         // construct and is not claimed here.)
-        // ⛔ EVERY guard in this method reads the ONE category reader, DataItem.OperandPic —
+        // Every guard in this method reads the one category reader, DataItem.OperandPic,
         // an elementary item's own PICTURE, a bit / national GROUP's §2023:13.18.29.4 GR1b/GR2b
-        // as-if PICTURE (1(m) / N(m)) — never raw `Pic`, which is NULL for every group.
+        // as-if PICTURE (1(m) / N(m)), never raw `Pic`, which is NULL for every group.
         // §2023:8.8.4.2.1 makes the antecedent real, not hypothetical: "A national group item or a
         // bit group item shall be treated as an elementary national data item or an
         // elementary bit data item, respectively", and §2023:13.18.63.3 SR10 (reached from Format 3
@@ -160,28 +160,28 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         // would drop every one of these screens on a group subject, so an 8-bit literal on a
         // 4-bit group would compile AND RUN and a national THROUGH range would slip through to codegen
         // and be weighed on the ALPHANUMERIC table (the binder
-        // and codegen halves of ONE rule). An ORDINARY (alphanumeric) group
+        // and codegen halves of one rule). An ordinary (alphanumeric) group
         // has no as-if PICTURE either, so it takes no category screen.
         if (parent.OperandPic is { Category: PicCategory.Boolean })
             Edition.Error(DiagnosticArms.BooleanConditionNameThrough.ThroughMayNotSpecifiedWhenConditional, subject);
-        // Fold ONCE per operand (a §2023:8.8.3 concat folds here; RawValueOperandText) so the
+        // Fold once per operand (a §2023:8.8.3 concat folds here; RawValueOperandText) so the
         // category check and the stored value see the same text without double diagnostics.
         // NULL = the operand is not a literal position at all and has been reported;
         // the range binds nothing rather than storing a raw word.
         string? rawLo = _d.ValueOperands.RawValueOperandText(range.valueClauseOperand(0), subject);
         string? rawHi = _d.ValueOperands.RawValueOperandText(range.valueClauseOperand(1), subject, word: highWord);
         if (rawLo is null || rawHi is null) return;
-        // ⛔ NATIONAL IS NOT EXCLUDED FROM THE CATEGORY FUNNEL, and that is half of the
+        // National is not excluded from the category funnel, and that is half of the
         // national THROUGH rule rather than an afterthought: a national range kept
         // away from this screen
-        // would be an UNDER-REJECTION — `88 X VALUE "AAA" THRU "CCC"` on a
+        // would be an UNDER-REJECTION, `88 X VALUE "AAA" THRU "CCC"` on a
         // PIC N(3) subject, which §2023:13.18.63.3 SR5 requires to be national literals. Only
         // BOOLEAN stays excluded, because SR29 has already refused the phrase outright above
         // and a second diagnostic on the same entry would be noise.
         if (parent.OperandPic is { Category: not PicCategory.Boolean } rp)
         {
-            // §2023:13.18.63.3 SR4/SR5/SR24→SR10: the VALUE literals' CATEGORY must match the
-            // conditional variable's — the SAME funnel the item-entry VALUE uses. Their SIZE
+            // §2023:13.18.63.3 SR4/SR5/SR24→SR10: the VALUE literals' category must match the
+            // conditional variable's, the same funnel the item-entry VALUE uses. Their SIZE
             // sentences do not reach a condition-name subject, which is why the subject is
             // ValueSubject.ForConditionName, which carries the conditional variable's size only at 85
             // (the derivation is on that factory).
@@ -197,13 +197,13 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         var parent = cond.Parent;
         // §2023:13.18.63.3 SR4/SR5/SR24→SR10 (both directions): an N"…"/B"…" literal seeds
         // only its own category, and a national/boolean conditional variable takes only
-        // its own literal form — the ONE canonical checker (0898 band). A bit /
+        // its own literal form, the one canonical checker (0898 band). A bit /
         // national GROUP parent funnels here too, through its §2023:13.18.29.4 GR1b/GR2b as-if
-        // PICTURE; an ORDINARY (alphanumeric) group has neither a
-        // PICTURE nor an as-if one and takes no category screen — that leg is §2023:8.8.4.2.1's
+        // PICTURE; an ordinary (alphanumeric) group has neither a
+        // PICTURE nor an as-if one and takes no category screen, that leg is §2023:8.8.4.2.1's
         // "treated as an elementary alphanumeric data item", which any alphanumeric
         // literal already satisfies.
-        // Fold ONCE (a §2023:8.8.3 concat folds in RawValueOperandText) so the category
+        // Fold once (a §2023:8.8.3 concat folds in RawValueOperandText) so the category
         // check and the stored value share one text without double diagnostics.
         // NULL = a non-literal operand, already reported.
         if (_d.ValueOperands.RawValueOperandText(op, subject, word: word) is not { } raw) return;
@@ -218,21 +218,21 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
     private void BindRangeAlphabet(Antlr4.Runtime.ParserRuleContext alphaWord, bool writesThrough, Condition88 cond, string subject)
     {
         var parent = cond.Parent;
-        // `[ IN alphabet-name-1 ]` — printed AFTER the repeated literal group and BEFORE the
-        // `[ WHEN SET TO FALSE … ]` line, so it is resolved here, between the two. ONE alphabet
+        // `[ IN alphabet-name-1 ]` - printed AFTER the repeated literal group and BEFORE the
+        // `[ WHEN SET TO FALSE … ]` line, so it is resolved here, between the two. One alphabet
         // governs the whole VALUE set (the bracket stands outside the group's ellipsis), and it is
         // §2023:14.7.8 GR2's collating sequence for every THRU range in it.
-        // ⛔ IT IS NOT PARSED AND DROPPED — that would be a SILENT WRONG ANSWER: under
-        // `ALPHABET AL IS "ZYXW…A"`, `88 X VALUE "M" THRU "A" IN AL` would answer NO for the value "C"
+        // It is not parsed and dropped, that would be a silent wrong answer: under
+        // `ALPHABET AL IS "ZYXW…A"`, `88 X VALUE "M" THRU "A" IN AL` would answer no for the value "C"
         // that AL's ordering puts inside the range, because the range would be weighed natively.
-        // The resolution is the SAME one EVALUATE's range-expression takes, because
+        // The resolution is the same one EVALUATE's range-expression takes, because
         // §2023:14.7.8 opens by governing both clauses in one sentence.
-        // ⛔ THE SCREENS RUN ONLY WHEN THE CLAUSE ACTUALLY WRITES A THROUGH PHRASE, because that is
-        // what SR31 is a rule ABOUT: "Alphabet-name-1 may be specified only when the literals
+        // The screens run only when the clause actually writes a through phrase, because that is
+        // what SR31 is a rule about: "Alphabet-name-1 may be specified only when the literals
         // specified in THE THROUGH PHRASE are of class alphanumeric or national." Over a value list
-        // with no range the phrase governs nothing — the singletons are compared by §2023:8.8.4.5.3 GR2's
-        // ordinary relation rules under the PROGRAM collating sequence — so it is inert, not
-        // erroneous. Keying the screen on the conditional VARIABLE alone instead refused
+        // with no range the phrase governs nothing (the singletons are compared by §2023:8.8.4.5.3 GR2's
+        // ordinary relation rules under the PROGRAM collating sequence) so it is inert, not
+        // erroneous. Keying the screen on the conditional variable alone instead refused
         // `88 CN-ORDER VALUE 1 IN AL1 WHEN SET TO FALSE 0`, conforming source this corpus already
         // pins (conformance-suite/cases/13.18.63-VALUE/pb695_value_false_optional_words), on a rule that says nothing
         // about it. The class read is still the variable's, which §2023:13.18.63.3 SR4/SR5 make the
@@ -253,29 +253,29 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         }
     }
 
-    /// <summary>Screen <c>[ WHEN SET TO FALSE IS literal-4 ]</c> — Format 3's SECOND literal position (ISO
-    /// §2023:13.18.63.2 format 3) — through THE SAME literal-position chokepoint every other VALUE operand takes.
+    /// <summary>Screen <c>[ WHEN SET TO FALSE IS literal-4 ]</c>, Format 3's second literal position (ISO
+    /// §2023:13.18.63.2 format 3), through the SAME literal-position chokepoint every other VALUE operand takes.
     /// <para>The grammar writes this operand as <c>valueClauseOperand</c>; the narrow <c>literal</c> rule would reject the two word spellings a
-    /// literal position admits: <c>88 CN VALUE 1 WHEN SET TO FALSE IS K</c> with K a constant-name (§2023:13.10.3 SR2
-    /// — "constant-name-1 may be used anywhere that a format specifies a literal") and the
+    /// literal position admits: <c>88 CN VALUE 1 WHEN SET TO FALSE IS K</c> with K a constant-name (§2023:13.10.3 SR2,
+    /// "constant-name-1 may be used anywhere that a format specifies a literal") and the
     /// symbolic-character-1 figurative (§2023:8.3.3.6.2 format 7) both die COBOL0001 + COBOL0309. Widening the
     /// operand to <c>valueClauseOperand</c> without this screen would re-open the non-literal sink on literal-4,
-    /// so the widening and the screen are ONE change.</para>
-    /// <para>The CATEGORY screen is the ALL-FORMATS one, and it reaches literal-4 by its own words: §2023:13.18.63.3
+    /// so the widening and the screen are one change.</para>
+    /// <para>The category screen is the ALL-FORMATS one, and it reaches literal-4 by its own words: §2023:13.18.63.3
     /// SR2/SR4/SR5 speak of "all literals in the VALUE clause" / "literals in the VALUE clause", not of
     /// literal-1 or literal-2, so literal-4 takes the conditional variable's category exactly as literal-2 does.
     /// The subject is <c>ValueSubject.ForConditionName</c> for the same reason: those rules'
     /// SIZE sentences name an elementary or group item as the VALUE bearer and do not reach a Format-3
     /// subject.</para>
-    /// <para>⛔ THE SCREENED VALUE IS STORED, NOT DROPPED. The reasoning that <c>SET condition-name TO FALSE</c> is unimplemented so "a field here would be a lookup
+    /// <para>the screened VALUE is stored, not dropped. The reasoning that <c>SET condition-name TO FALSE</c> is unimplemented so "a field here would be a lookup
     /// nothing reads" has the causality backwards: <see cref="Condition88.FalseValue"/> not existing would be
-    /// WHY §2023:13.18.63.4 GR20 could not be implemented and WHY §2023:13.18.63.3 SR27 would have nothing to compare. Binding the
+    /// why §2023:13.18.63.4 GR20 could not be implemented and why §2023:13.18.63.3 SR27 would have nothing to compare. Binding the
     /// operand is one change; SR27 below and the SET store in <c>SetEmitter</c> are its two consequences.</para></summary>
     private void BindFalsePhraseOperand(Core.ValueClauseContext value, DataItem parent, Condition88 cond)
     {
         if (value.valueClauseFalsePhrase()?.valueClauseOperand() is not { } falseOp) return;
         string where = $"condition-name '{cond.DisplayName}'{Condition88.FalsePhraseSubject}";
-        // NULL = not a literal position at all, already reported at the ONE report.
+        // NULL = not a literal position at all, already reported at the one report.
         if (_d.ValueOperands.RawValueOperandText(falseOp, where) is not { } raw) return;
         if (parent.OperandPic is { } fp)
             raw = _d.ValueLiterals.ScreenValueLiteral(fp, raw, where, ValueSubject.ForConditionName(fp, Edition.Edition));

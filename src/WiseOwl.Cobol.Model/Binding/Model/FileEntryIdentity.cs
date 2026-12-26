@@ -22,11 +22,11 @@ internal static class FileEntryIdentity
           + $":{(item.IsGroup ? "G" : "E")}{item.ByteWidth}:"
           + (ItemDescriptions.Of(item) is { } d ? $"{d.Category}/{d.Clauses}/{(item.IsAligned ? "ALIGNED" : "-")}/{d.Positions}" : "-");
     // j)/k) "each data-name-6" / "each data-name-3": a SOURCE-form key is its record-key-name and every operand's
-    // entry in the order specified, since that order IS the key (§2023:12.4.5.12.4 GR2).
+    // entry in the order specified, since that order is the key (§2023:12.4.5.12.4 GR2).
     private static string ClauseKey(string name, RecordKeySource? source, DataItem? item, IReadOnlyList<int> subscripts) => source is null
         ? KeyEntry(name, item, subscripts)
         : $"{CobolNames.UpperFold(source.Name)}=SOURCE[{string.Join("+", source.Operands.Select(o => KeyEntry(o.Operand.Name, o.Item, o.Subscripts)))}]";
-    // k) "the same SUPPRESS WHEN phrase" — the operand as the literal position read it (form, class, characters,
+    // k) "the same SUPPRESS WHEN phrase": the operand as the literal position read it (form, class, characters,
     // figurative kind), so `SUPPRESS WHEN "XX"` and `SUPPRESS WHEN SPACE` differ and an absent phrase is empty. A figurative constant is also the
     // character it stands for in this element: HIGH-VALUE and LOW-VALUE are its program collating sequence's (§2023:8.3.3.6.4 GR6, GR7).
     private static string Suppress(SuppressWhenOperand? s, KeySuppression? value) => s is null ? ""
@@ -36,7 +36,7 @@ internal static class FileEntryIdentity
     private static string AlternateEntry(FileModel f, AlternateKeyClause a) =>
         $"{ClauseKey(a.Operand.Name, a.Source, a.Item, a.Subscripts)}:{a.Duplicates}:{Suppress(a.SuppressWhen, f.AlternateKeys.Find(k => ReferenceEquals(k.Clause, a)).Suppress)}";
 
-    /// <summary>⛔ THE ONE §2023:12.4.5.3 GR1 IDENTITY of an external file connector's file control entry — the string two
+    /// <summary>The one §2023:12.4.5.3 GR1 identity of an external file connector's file control entry, the string two
     /// describers' <c>ExternalStore.Describe</c> registrations compare for EC-EXTERNAL-FILE-MISMATCH (§2023:14.8.4.4: "the
     /// rules specified in 12.4.5, File control entry General rule 1 apply"). One segment per GR1 item that the entry
     /// can make differ: a) OPTIONAL, b) the ASSIGN operands, c) the RECORD DELIMITER phrase, d) RESERVE integer-1,
@@ -45,9 +45,9 @@ internal static class FileEntryIdentity
     /// their number), l) sharing mode, m) lock mode. h) RELATIVE KEY and i) FILE STATUS are external-item
     /// references (<see cref="RelativeKeyRef"/>, <see cref="FileStatusRef"/>), which the descriptor carries beside it, because §2023:14.8.4.2 has a rule for their items too. The split-key
     /// <c>SOURCE IS</c> operands of j)/k) ("each data-name-6" / "each data-name-3") enter as the record-key-name
-    /// followed by each operand's own entry in order (kb/Work PB1099). Every segment is built from the bound <see cref="FileModel"/> measured c), d), g), j)'s and k)'s descriptions and locations, and k)'s SUPPRESS WHEN missing from it,
+    /// followed by each operand's own entry in order. Every segment is built from the bound <see cref="FileModel"/> measured c), d), g), j)'s and k)'s descriptions and locations, and k)'s SUPPRESS WHEN missing from it,
     /// so a mismatch in any of them ran the activated program with no condition.
-    /// <para>⛔ The SAME segments decide the rule at compile time for the describers of one compilation group
+    /// <para>The SAME segments decide the rule at compile time for the describers of one compilation group
     /// (<c>ExternalFileConnectorRules</c>, COBOL6847), so the compile-time and the run-time checks
     /// cannot disagree on what "the same specification" is, and a segment added here is checked by both.</para></summary>
     public static IReadOnlyList<FileEntrySegment> Segments(FileModel f)
@@ -56,7 +56,7 @@ internal static class FileEntryIdentity
         // key-level clause's alphabet-name-3 does (AlphabetDef.SequenceIdentity: the name is each element's own), against the KEY POSITION it names (P = the prime key, A:<name> = the
         // alternate that key names, never its place among the ALTERNATE RECORD KEY clauses: their order is not part of the specification), so the rule compares what the clause says about the file's keys; sorted, because the clauses'
         // order in the entry is not part of their specification.
-        // The operand is matched by the key ITEM the binder resolved it to (a qualified operand).
+        // The operand is matched by the key item the binder resolved it to (a qualified operand).
         string KeyPosition(CollatingKeyOperand k)
         {
             if (k.Key is not null && ReferenceEquals(f.PrimeKey, k.Key)) return "P";
@@ -69,9 +69,9 @@ internal static class FileEntryIdentity
         string keyColl = string.Join(",", f.KeyLevelCollating
             .SelectMany(c => c.Keys.Select(k => $"{KeyPosition(k)}={Sequence(c.Alphabet)}"))
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
-        // b) "A consistent specification for data-name-1, device-name-1, and literal-1 in the ASSIGN clause" — all
-        // THREE operands, so the USING data-name is part of the identity, not just the TO target. Consistency rule
-        // (the implementor's, GR1 b's second sentence; docs/CONFORMANCE.md §7 DOC-A.1-72): the same data-name
+        // b) "A consistent specification for data-name-1, device-name-1, and literal-1 in the ASSIGN clause": all
+        // three operands, so the USING data-name is part of the identity, not just the TO target. Consistency rule
+        // (the implementor's, GR1 b's second sentence; docs/conformance/7 DOC-A.1-72): the same data-name
         // spelling, qualifiers included.
         string? primeKey = f.RecordKeyOperand is { } rk ? ClauseKey(rk.Name, f.RecordKeySource, f.PrimeKey?.Item, f.RecordKeySubscripts) : null;
         return
@@ -81,9 +81,9 @@ internal static class FileEntryIdentity
             new("USING", "the ASSIGN clause's USING phrase", f.AssignUsingAt.IsSet ? f.AssignUsingAt : f.ClauseOrEntryAt(FileControlClause.Assign),
                 CobolNames.UpperFold(string.Join(" OF ", new[] { f.AssignUsingOperand?.Name ?? "" }.Concat(f.AssignUsingOperand?.Qualifiers ?? [])))),
             // c) "Either the STANDARD-1 phrase or a consistent value of feature-name-1" (§1985:VII.2.8.4 GR6: "the same
-            // specifications"): the clause's WRITTEN arm, STANDARD-1 or the implementor-name, which names its method one to one
-            // (RecordDelimiterNames; docs/CONFORMANCE.md DOC-A.1-149), or null when the entry writes no clause.
-            // Its agreement is NOT an equality: an omitted clause agrees with every arm (it has the implementor's
+            // specifications"): the clause's written arm, STANDARD-1 or the implementor-name, which names its method one to one
+            // (RecordDelimiterNames; docs/conformance DOC-A.1-149), or null when the entry writes no clause.
+            // Its agreement is not an equality: an omitted clause agrees with every arm (it has the implementor's
             // method, which STANDARD-1 leaves in force and BINARY-SEQUENTIAL names), while STANDARD-1 and an implementor-name
             // disagree. So it is the one OmittedAgrees segment, compared pairwise by ExternalFileDescriptor.RecordDelimitersAgree and
             // carried beside the fingerprint (Of leaves it out) as the descriptor's own RecordDelimiter. An omitted RESERVE is
@@ -94,8 +94,8 @@ internal static class FileEntryIdentity
             new("ORG", "the organization", f.ClauseOrEntryAt(FileControlClause.Organization), $"{f.Organization}"),
             new("ACC", "the access mode", f.ClauseOrEntryAt(FileControlClause.AccessMode), $"{f.AccessMode}"),
             new("COLL", "the COLLATING SEQUENCE clauses", f.ClauseOrEntryAt(FileControlClause.CollatingSequence), $"{fileColl};{keyColl}"),
-            // ⛔ A KEY CLAUSE REFUSED WHERE IT IS WRITTEN SPECIFIES NO KEY TO AGREE WITH: its entry is
-            // UNDECIDED (null in Entries), which agrees with any one entry of the other describer, so the refusal is not reported a
+            // A key clause refused where it is written specifies no key to agree with: its entry is
+            // undecided (null in Entries), which agrees with any one entry of the other describer, so the refusal is not reported a
             // second time as a disagreement, while every key the entry did specify is still compared.
             new("KEY", "the RECORD KEY clause", f.ClauseOrEntryAt(FileControlClause.RecordKey), primeKey ?? "", Entries: primeKey is null ? [] : [f.PrimeKeyClauseRefused ? null : primeKey]),
             new("ALT", "the ALTERNATE RECORD KEY clauses", f.ClauseOrEntryAt(FileControlClause.AlternateRecordKey),

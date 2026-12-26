@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
-/// ⛔ THE C# PRINTER'S TABLE OF CALL PRESENTATION, KEYED BY MEMBER IDENTITY (kb/Work PB6838, PB6863; DESIGN-emit-tree.md section 2.3). The tree states a call by its exact
+/// The C# printer's table of CALL presentation, keyed by member identity. The tree states a call by its exact
 /// <see cref="MethodTarget"/> and positional arguments; whether the C# prints its method type arguments, names an argument or leaves a defaulted one out is the printer's, and it
 /// comes from here, never from a flag on the node. Today every call prints its type arguments when the target is a <see cref="MethodInstance"/>, and every argument positionally
 /// but the options <see cref="NamedArguments"/> names; a family whose text infers the arguments (<c>Array.ConvertAll</c>, <c>Enumerable.Select</c> and <c>ToArray</c>) or names
@@ -35,7 +35,7 @@ internal static class CallStyle
 
     /// <summary>The optional parameters a call of <paramref name="method"/> passes BY NAME, in the order its C# writes them, or empty for a call that passes every argument by
     /// position. A named argument at its default (a constant equal to it) is left out. The order is IL, not style: C# evaluates named arguments in the order written, and when that
-    /// order is not the parameters' order Roslyn spills each non-constant argument to a temporary before the call (kb/Work PB6902 review round 1: printing
+    /// order is not the parameters' order Roslyn spills each non-constant argument to a temporary before the call (printing
     /// <c>ProgramRegistry.Register</c> positionally moved the <c>formals</c> array and the <c>returning</c> item out of their temporaries, 190 oracle cases of changed IL). So
     /// the registrar's call names its options as every module was compiled with them: <c>staticReset</c>, the count facts and checking bit, <c>returning</c> and <c>formals</c>
     /// before <c>isFunction</c> and <c>externalizedName</c>, though the runtime declares those two first.</summary>

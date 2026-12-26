@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
-/// ⛔ THE RUN UNIT'S RULES FOR AN EXTERNAL FILE CONNECTOR'S FILE CONTROL ENTRIES, ASKED OF THE COMPILATION GROUP. Every edition says that the entries of the run unit that describe one external file connector agree, and that
+/// The run unit's rules for an EXTERNAL file connector's file control entries, asked of the compilation group. Every edition says that the entries of the run unit that describe one external file connector agree, and that
 /// the data items some of their clauses name are external data items:
 /// <list type="bullet">
 /// <item><b>Agreement</b> (COBOL6847, every edition): §1985:VII.2.3.4 GR1, §1985:VIII.2.3.4 GR1 and §1985:IX.2.3.4 GR1 ("all
@@ -36,7 +36,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 /// under strict, a warning under --permissive), the contract the continuity witnesses need: an 85 NIST program that
 /// violates the new rule (IC227A, two differently-named non-external FILE STATUS items) still compiles under permissive.</item>
 /// </list>
-/// <para>⛔ WHERE TWO DESCRIBERS DISAGREE AND THE RUN TIME CAN RAISE THE CONDITION, THE RUN TIME ANSWERS. From COBOL-2023 a disagreement of two
+/// <para>where two describers disagree and the run time can RAISE the condition, the run time answers. From COBOL-2023 a disagreement of two
 /// runtime elements is a fatal exception condition: which one, the one table of the run time says
 /// (<see cref="ExternalFileDescriptor.ConditionsOf"/>). "If checking is not enabled for a fatal exception condition and
 /// the exception condition is detected by the compiler, the implementor is not required to produce executable code"
@@ -46,12 +46,12 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 /// The compile-time reach is the group's source elements, its programs and its classes' OBJECT and FACTORY files (<see cref="ExternalDescribers"/>);
 /// cross-compilation sameness is the run time's
 /// (<c>ExternalTable</c>, EC-EXTERNAL-DATA-MISMATCH and EC-EXTERNAL-FILE-MISMATCH).
-/// <para>⛔ EVERY REPORT HERE IS POSITIONED: this is a group-level pass, so no walker has set the
+/// <para>Every REPORT here is positioned: this is a group-level pass, so no walker has set the
 /// diagnostic cursor, and each report is made at the clause or entry it is about.</para>
 /// </summary>
 internal static class ExternalFileConnectorRules
 {
-    /// <summary>⛔ A FACT OF THE ONE CONNECTOR, KNOWN TO EVERY DESCRIBER. An EXTERNAL file connector is ONE per
+    /// <summary>A fact of the one connector, known to every describer. An EXTERNAL file connector is one per
     /// run unit (§2023:9.1.3), so whether the program writes it with the ADVANCING phrase is a property of the
     /// connector, not of the describer: when any unit of the group does, every describer registers it a print file
     /// (<see cref="FileModel.WrittenWithAdvancing"/>), so a plain WRITE that runs before the unit that names the phrase is
@@ -78,10 +78,10 @@ internal static class ExternalFileConnectorRules
             // clauses its entry may not keep (a refused REPORT clause as an absent one).
             var conns = group.Where(f => !f.KindUndecided).ToList();
             if (conns.Count == 0) continue;
-            // ⛔ AN OPERAND REFUSED WHERE ITS CLAUSE IS WRITTEN IS NOT JUDGED AGAIN HERE: a FILE STATUS, RELATIVE KEY
+            // An operand refused where its clause is written is not judged again here: a FILE STATUS, RELATIVE KEY
             // or LINAGE operand that names no item was reported by its resolution, and "shall be an external data item" about it
             // would be a second verdict about the same operand; the agreement rules below compare the describers whose operand
-            // was NOT refused, for the same reason, and only those: the others' agreement is a fault of their own.
+            // was not refused, for the same reason, and only those: the others' agreement is a fault of their own.
             foreach (var f in conns)
             {
                 if (itemsShallBeExternal && f.FileStatusOperand is not null && f.FileStatusItem is { } status
@@ -141,7 +141,7 @@ internal static class ExternalFileConnectorRules
                     edition.Edition.Cite("§1985:VIII.2.4.4 GR8", "§2023:12.4.5.3 GR1h", y2002: "§2002:12.3.4.3 GR1i",
                         y2014: "§2014:12.4.4.3 GR1h"), externalName);
 
-            // Every other specification: the entry identity's segments, each entry against EVERY earlier describer, by each
+            // Every other specification: the entry identity's segments, each entry against every earlier describer, by each
             // segment's own agreement (FileEntrySegment.Agrees). Pairwise, because the RECORD DELIMITER item's agreement is not
             // transitive (an omitted clause agrees with STANDARD-1 and with BINARY-SEQUENTIAL, which disagree),
             // so agreeing with the first describer proves nothing about the second; the run time compares pairwise too.
@@ -210,7 +210,7 @@ internal static class ExternalFileConnectorRules
              select RecordLayout.MaxRecordSize(x) != RecordLayout.MaxRecordSize(y)).Any(differs => differs);
     }
 
-    /// <summary>The agreement rules of the file DESCRIPTION entries (<see cref="FileDescriptionIdentity"/>: X3.23-1985's, one per clause, or the later
+    /// <summary>The agreement rules of the file description entries (<see cref="FileDescriptionIdentity"/>: X3.23-1985's, one per clause, or the later
     /// editions' own rule of the entry), asked in the same pass
     /// as the file control entries' and reported the same way (COBOL6847), at the clause the entry writes. Each rule compares the clauses the entries WRITE:
     /// an entry is compared with every earlier entry of the run unit that writes the clause. A rule whose entries must all write the clause once one does

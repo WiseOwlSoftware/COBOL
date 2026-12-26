@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering;
 
-/// <summary>The local functions an object-oriented method's USE machinery declares (design SSOT §9.10; kb/Work PB6907), each named before any is built: a method is a source element of
+/// <summary>The local functions an object-oriented method's USE machinery declares (design SSOT §9.10), each named before any is built: a method is a source element of
 /// its own (§2023:14.2.2 SR10 admits USE declaratives in a method definition), so its selectors, its invoker <c>__RunUse</c>, its input-output checks and its reports' USE BEFORE
 /// REPORTING selectors are functions of its body over its data. They call one another and the statements of the body call them, in whatever order they stand, so the identities come
 /// first (<see cref="DeclarativeDispatchEmitter.MethodUseFunctions"/>) and each declaration and call names the same one (<see cref="DispatchState.UseMachineryCall"/>).</summary>

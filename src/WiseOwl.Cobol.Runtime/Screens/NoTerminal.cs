@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Runtime.Screens;
 
-/// <summary>The terminal of a run unit that has none (docs/rearchitecture/DESIGN-screen-facility.md section 5.2): no screen and no
+/// <summary>The terminal of a run unit that has none: no screen and no
 /// keyboard. DISPLAY of a screen does everything but draw, and ACCEPT of a screen completes with CRT status 9001 (row I7). Its
 /// size is 24 lines of 80 columns (row I12). Each run unit that was given no terminal has an object of its own, because the
 /// screen belongs to the terminal object (section 4.2): two run units without a terminal share no screen, and a run unit that

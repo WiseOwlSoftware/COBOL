@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ THE HELD FORM OF A table(ALL) FUNCTION ARGUMENT (ISO §2023:8.4.3.2.4 GR2, §2023:15.3): the pre-op that copies the
+/// The held form of A table(ALL) function argument (ISO §2023:8.4.3.2.4 GR2, §2023:15.3): the pre-op that copies the
 /// elements <paramref name="Source"/> enumerates, in the order §2023:15.3 gives them, into the compiler-temporary table
 /// <paramref name="Held"/> ranges over, at the argument's place in the argument list.
 /// <para>GR2 evaluates a function's arguments "individually in the order specified in the list of arguments, from left to
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// held form is a table of the element's own description, so everything downstream - the lane an element is read in, the
 /// description <c>FUNCTION LENGTH</c> measures (DOC-A.1-92) - is what it was for the table itself, and the consumers keep
 /// asking the one question they ask of any <see cref="TableAllPlace"/>.</para>
-/// <para><paramref name="Held"/> ranges over ONE flat level: the elements in enumeration order, however many ALL levels
+/// <para><paramref name="Held"/> ranges over one flat level: the elements in enumeration order, however many ALL levels
 /// <paramref name="Source"/> has. Its count is <paramref name="Source"/>'s own when every range is fixed
 /// (<see cref="TableAllPlace.StaticCount"/>), else the number of elements the copy counted, held in
 /// <paramref name="Count"/> (an <see cref="AllCount.Odo"/> over it, bounded by the product of the levels' maxima).</para>
@@ -24,6 +24,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <param name="Source">The enumeration being held, as bound.</param>
 /// <param name="Held">The enumeration over the temporary table that replaces <paramref name="Source"/> in the call.</param>
 /// <param name="Count">The numeric temporary the copy stores the number of elements into; null when the count is static.</param>
-/// <param name="Copy">The store of ONE element: <paramref name="Source"/>'s element into <paramref name="Held"/>'s, the
+/// <param name="Copy">The store of one element: <paramref name="Source"/>'s element into <paramref name="Held"/>'s, the
 /// identity copy every held operand gets (<c>SendingValueTemp.IdentityStore</c>); a child statement of this node.</param>
 public sealed record BoundHoldTableAll(TableAllPlace Source, TableAllPlace Held, Place? Count, BoundStatement Copy) : BoundStatement;

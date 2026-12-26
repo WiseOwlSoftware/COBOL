@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE MOVE OF A COMPUTED NUMERIC SENDER (an arithmetic expression, a numeric function's value) INTO A FIXED-POINT NUMERIC RECEIVER, AS EMIT-TREE NODES
+/// The MOVE of a computed numeric sender (an arithmetic expression, a numeric function's value) into a fixed-point numeric receiver, AS EMIT-TREE nodes
 /// (<see cref="ElementaryMoveConverter.Convert"/>'s numeric arm for a sender <see cref="NumericMove"/> has no data-item or literal form of). The sending value is the number
 /// <see cref="NumericRenderer.AsNum"/> renders as a node, on whichever carrier it evaluates (the scaled lane, the unsigned-wide lane, the standard decimal item, binary64), an
 /// exact wide intermediate transferred at the receiver's scale without the size check a MOVE never makes (<see cref="NumericRenderer.TransferWide"/>, §2023:14.6.8.2 GR4); the

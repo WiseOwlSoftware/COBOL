@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the OPTIONS paragraph or the implementor's default. §2023:14.9.25.4 GR6 c) counts it among an item's "usage
 /// specifications" by name.</item>
 /// </list>
-/// <para>⛔ The rules that ask whether two entries specify THE SAME USAGE compare this: §2023:13.18.60.3 SR2 (a group's clause
+/// <para>The rules that ask whether two entries specify the SAME USAGE compare this: §2023:13.18.60.3 SR2 (a group's clause
 /// and a subordinate's) and the "same … USAGE clauses" of an activation (§2023:14.8.2.3.2, §2023:14.8.3.3, §2023:9.3.6).
 /// Whether two items' stored characters read alike is another question, <see cref="PicInfo.SameStoredForm"/>'s.</para></summary>
 /// <param name="Usage">The usage under this implementation's identifications (<see cref="UsageFamilies.Representation"/>:

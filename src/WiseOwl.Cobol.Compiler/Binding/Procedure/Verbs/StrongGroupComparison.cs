@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
-/// <summary>⛔ ISO §2023:8.8.4.2.12 — THE COMPARISON OF TWO STRONGLY-TYPED GROUP ITEMS, lowered at bind to the comparisons
+/// <summary>ISO §2023:8.8.4.2.12: the comparison of two strongly-typed group items, lowered at bind to the comparisons
 /// of their elementary items:
 /// <para>"When two strongly-typed group items are compared, each elementary item of the first operand is compared
 /// with the corresponding elementary item of the second operand, in accordance with the rules for comparison of
@@ -15,20 +15,20 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// compared. The operand that contains the elementary item that is greater than the corresponding elementary item
 /// is determined to be the greater operand. Two strongly-typed group operands are determined to be equal if all
 /// pairs of corresponding elementary items are equal."</para>
-/// <para>⛔ WHY A LOWERING AND NOT AN IMAGE. The relation is not emitted as ONE whole-group character-image
+/// <para>why a lowering and not an image. The relation is not emitted as one whole-group character-image
 /// comparison, which is element order only when every leaf's character image happens to order like its value: a
-/// FLOAT leaf's image orders by its sign/exponent characters (<c>-5 &lt; 3</c> would answer GE), a SIGNED DISPLAY leaf's
+/// float leaf's image orders by its sign/exponent characters (<c>-5 &lt; 3</c> would answer GE), a SIGNED DISPLAY leaf's
 /// overpunch does not order algebraically (it would need staging as COBOL0899), a pointer leaf has no image at all
 /// (the run unit would abort), and a collating sequence with equal weights makes image-unequal leaves element-equal.
 /// Each elementary pair is instead a <see cref="BoundRelational"/> over the two leaves' own places, so every leaf
-/// kind compares by the SAME rule an explicit relation between those two items uses (§2023:8.8.4.2.4 numeric,
-/// §2023:8.8.4.2.7/.9 alphanumeric/national under the collating sequence, §2023:8.8.4.2.8 boolean, §2023:8.8.4.2.16 pointer) —
+/// kind compares by the same rule an explicit relation between those two items uses (§2023:8.8.4.2.4 numeric,
+/// §2023:8.8.4.2.7/.9 alphanumeric/national under the collating sequence, §2023:8.8.4.2.8 boolean, §2023:8.8.4.2.16 pointer),
 /// the NEXT leaf kind is automatic, because there is nothing here that knows about kinds.</para>
 /// <para>The lexicographic order is composed from each pair's strict relation and its equality:
 /// <c>A &lt; B ⟺ a₁ &lt; b₁ ∨ (a₁ = b₁ ∧ (a₂ &lt; b₂ ∨ (a₂ = b₂ ∧ …)))</c>, terminating in FALSE for a strict
-/// operator and TRUE for <c>&lt;=</c> / <c>&gt;=</c> ("equal if all pairs … are equal") — built in halves
-/// (<see cref="Before"/>) so its nesting is logarithmic in the number of elementary items. Written that way — rather
-/// than as "not greater" — the relation stays exact for an UNORDERED pair (a NaN float leaf under native
+/// operator and TRUE for <c>&lt;=</c> / <c>&gt;=</c> ("equal if all pairs … are equal"), built in halves
+/// (<see cref="Before"/>) so its nesting is logarithmic in the number of elementary items. Written that way (rather
+/// than as "not greater") the relation stays exact for an UNORDERED pair (a NaN float leaf under native
 /// arithmetic, §2023:8.8.4.2.4): neither less, nor equal, so every ordering over it is false, as the pair's own
 /// relation says. Evaluation is short-circuit, so no pair after the first unequal one is read ("proceeds until a
 /// pair of elementary items is unequal") and none of its checks can fire.</para></summary>
@@ -56,7 +56,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     private int _nextTable;
 
     /// <summary>The relation <paramref name="left"/> <paramref name="op"/> <paramref name="right"/> between two
-    /// strongly-typed groups of the same type, as the condition over their elementary items — or null, with
+    /// strongly-typed groups of the same type, as the condition over their elementary items, or null, with
     /// <paramref name="unbuilt"/> naming the member this implementation cannot yet reach.</summary>
     public BoundCondition? Lower(Place left, Place right, RelationalOperator op, out string? unbuilt)
     {
@@ -74,7 +74,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         _nextTable = Math.Max(leftTables, rightTables);
         // "the CORRESPONDING elementary item": §2023:8.5.3.1 makes two type declarations equivalent when "for each
         // elementary item in one type declaration there is a corresponding elementary item in the other type
-        // declaration, starting at the same relative byte or bit position" — a correspondence of ELEMENTARY items by
+        // declaration, starting at the same relative byte or bit position", a correspondence of elementary items by
         // position, not of the declarations' group structure (two equivalent declarations in different source
         // elements may group their leaves differently). Declaration order is position order once REDEFINES entries
         // are set aside, so the two leaf lists pair by index.
@@ -138,17 +138,17 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         return true;
     }
 
-    /// <summary>Every occurrence of the table <paramref name="table"/>, in order — each one's elementary items are
+    /// <summary>Every occurrence of the table <paramref name="table"/>, in order: each one's elementary items are
     /// "the elementary items … specified" in the group, one occurrence after another.
-    /// <para>⚠ AN OCCURS-DEPENDING TABLE'S OCCURRENCES BEYOND ITS MINIMUM EXIST ONLY UP TO THE DEPENDING VALUE:
+    /// <para>An occurs-depending table's occurrences beyond its minimum exist only up to the DEPENDING value:
     /// §2023:13.18.38.4 GR8 makes a strongly-typed group with such a table an occurs-depending group item, of which "only
     /// that part of the table area that is specified by the value of the data item referenced by data-name-1 at the
-    /// start of the operation will be used" (a) outside the group, b) inside it and sending — a comparison operand
-    /// is never receiving). ONE count answers for BOTH operands: data-name-1 outside the group is one item for every
+    /// start of the operation will be used" (a) outside the group, b) inside it and sending, a comparison operand
+    /// is never receiving). One count answers for both operands: data-name-1 outside the group is one item for every
     /// group of the type; inside it, §2023:13.18.38.3 SR20 places it BEFORE the table ("shall not occupy a byte position
     /// within the range of the first byte position defined by the data description entry containing the OCCURS
     /// clause and the last byte position defined by the record description entry") and SR22 lets nothing but the
-    /// table's own subordinates follow the table — so the two counts were already compared, as elementary items, and
+    /// table's own subordinates follow the table, so the two counts were already compared, as elementary items, and
     /// found equal before the first occurrence is reached. The occurrence is therefore present in both or in
     /// neither, and "neither" ends the comparison (nothing follows the table).</para></summary>
     private bool WalkTable(DataItem table, PlaceCursor cur, PlaceCursor root, BoundCondition? present, List<Element> leaves, ref int tables,
@@ -171,7 +171,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
             BoundCondition? here = present;
             if (k > always)
             {
-                // ISO §2023:13.18.38.4 GR8 — occurrence k takes part iff data-name-1 ≥ k.
+                // ISO §2023:13.18.38.4 GR8: occurrence k takes part iff data-name-1 ≥ k.
                 var exists = new BoundRelational(new BoundFieldOperand(count!), RelationalOperator.GreaterOrEqual, new BoundNumericLiteral(k.ToString()));
                 here = present is null ? exists : new BoundLogical(LogicalOperator.And, [present, exists]);
             }
@@ -203,9 +203,9 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         return cur?.ToPlace();
     }
 
-    /// <summary>The subordinate entries that are elementary items or groups of STORAGE, in declaration order.
-    /// Condition-names and level-66 entries describe no storage of their own. ⚠ DETERMINATION: an entry with a
-    /// REDEFINES clause (and its subordinates) is not a separate elementary item of the comparison — it describes
+    /// <summary>The subordinate entries that are elementary items or groups of storage, in declaration order.
+    /// Condition-names and level-66 entries describe no storage of their own. Determination: an entry with a
+    /// REDEFINES clause (and its subordinates) is not a separate elementary item of the comparison, it describes
     /// the storage of the entry it redefines, which is already compared at that entry's position (the same
     /// exclusion §2023:8.5.1.12.1 makes for group compatibility, "any subordinate data items that specify the
     /// REDEFINES clause … are ignored", and §2023:14.9.20.4 GR5a.3 for INITIALIZE).</summary>
@@ -229,13 +229,13 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// elementary items are equal." A pair that is absent from both operands is not a pair.</summary>
     private static BoundCondition AllEqual(List<ElementPair> pairs) => AllEqual(pairs, 0, pairs.Count);
 
-    /// <summary>Every pair in [<paramref name="from"/>, <paramref name="to"/>) equal — ONE flat conjunction.</summary>
+    /// <summary>Every pair in [<paramref name="from"/>, <paramref name="to"/>) equal: one flat conjunction.</summary>
     private static BoundCondition AllEqual(List<ElementPair> pairs, int from, int to) =>
         new BoundLogical(LogicalOperator.And, [.. pairs.Skip(from).Take(to - from).Select(p => Guarded(p, Relation(p, RelationalOperator.Equal), whenAbsent: true))]);
 
     /// <summary>The lexicographic order over <paramref name="pairs"/> with the strict per-pair operator
     /// <paramref name="strict"/> (see the type's summary); <paramref name="allEqualAnswer"/> is the relation's
-    /// answer when every pair is equal — true for <c>&lt;=</c> / <c>&gt;=</c> (<c>strict ∨ all-equal</c>), false for
+    /// answer when every pair is equal: true for <c>&lt;=</c> / <c>&gt;=</c> (<c>strict ∨ all-equal</c>), false for
     /// <c>&lt;</c> / <c>&gt;</c>.</summary>
     private static BoundCondition Lexicographic(List<ElementPair> pairs, RelationalOperator strict, bool allEqualAnswer)
     {
@@ -245,11 +245,11 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     }
 
     /// <summary>"The first unequal pair in [<paramref name="from"/>, <paramref name="to"/>) is ordered by
-    /// <paramref name="strict"/>" — false when every pair there is equal.
-    /// <para>⛔ SPLIT IN HALVES, NOT CHAINED PAIR BY PAIR. The chain <c>a₁ &lt; b₁ ∨ (a₁ = b₁ ∧ (a₂ &lt; b₂ ∨ …))</c>
+    /// <paramref name="strict"/>" - false when every pair there is equal.
+    /// <para>Split in halves, not chained pair by pair. The chain <c>a₁ &lt; b₁ ∨ (a₁ = b₁ ∧ (a₂ &lt; b₂ ∨ …))</c>
     /// nests one level per elementary item, and a strong group's OCCURS table makes that count arbitrary: at 1000
-    /// leaves the recursion over the nested condition overflows the COMPILER's stack.
-    /// The halves are the same order — <c>before(L ++ R) = before(L) ∨ (equal(L) ∧ before(R))</c> — and
+    /// leaves the recursion over the nested condition overflows the compiler's stack.
+    /// The halves are the same order (<c>before(L ++ R) = before(L) ∨ (equal(L) ∧ before(R))</c>) and
     /// nest only log₂ n deep; <c>equal(L)</c> is one flat conjunction. Evaluation stays short-circuit: the right half
     /// is read only when the left half is wholly equal ("proceeds until a pair of elementary items is
     /// unequal").</para></summary>
@@ -258,7 +258,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         if (to - from == 1)
         {
             var p = pairs[from];
-            // An absent occurrence is neither ordered nor — below — unequal: the comparison has ended equal there,
+            // An absent occurrence is neither ordered nor (below) unequal: the comparison has ended equal there,
             // and every later pair is absent with it (WalkTable).
             return Guarded(p, Relation(p, strict), whenAbsent: false);
         }
@@ -284,7 +284,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         _ => TableRelation((Table?)p.Left, (Table?)p.Right, op),
     };
 
-    /// <summary>⛔ ISO §2023:14.6.9.3 over two corresponding dynamic-capacity tables: correspondingly numbered elements first, then "each successive
+    /// <summary>ISO §2023:14.6.9.3 over two corresponding dynamic-capacity tables: correspondingly numbered elements first, then "each successive
     /// remaining element of the larger table with spaces". A capacity is never compared, so tables that differ only in elements equal to spaces are equal.
     /// <para>§2023:8.8.4.2.12 speaks of the elementary items that correspond and says nothing of an element the other table does not have. The table rule
     /// is the one the standard states for it, and it reaches this pair because two groups of one type are compatible groups (§2023:8.5.1.12.1), whose
@@ -302,7 +302,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     }
 
     /// <summary>An elementary item of a remaining element compared with spaces (§2023:14.6.9.3), the figurative constant SPACE standing for the element the
-    /// other table does not have. ⚠ DETERMINATION D-STRONG-TABLE-SPACES: an item whose comparison with SPACE the standard defines (§2023:8.8.4.2.1: class
+    /// other table does not have. Determination D-STRONG-TABLE-SPACES: an item whose comparison with SPACE the standard defines (§2023:8.8.4.2.1: class
     /// alphabetic, alphanumeric or national, and by §2023:8.8.4.2.5 a numeric integer of usage display or national) is compared by that rule. Any other item
     /// holds a value that is not spaces, so it is not equal to them, and where the pair is ordered (never for class boolean, message-tag, object or
     /// pointer, §2023:8.8.4.2.3 SR4) the item is the greater.</summary>
@@ -315,7 +315,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         return spacesFirst ? new BoundRelational(spaces, op, field) : new BoundRelational(field, op, spaces);
     }
 
-    /// <summary>A constant condition — an empty conjunction is TRUE (the EVALUATE ANY convention of
+    /// <summary>A constant condition: an empty conjunction is TRUE (the EVALUATE ANY convention of
     /// <see cref="BoundLogical"/>), its negation FALSE.</summary>
     private static BoundCondition Constant(bool value) =>
         value ? new BoundLogical(LogicalOperator.And, []) : new BoundNot(new BoundLogical(LogicalOperator.And, []));

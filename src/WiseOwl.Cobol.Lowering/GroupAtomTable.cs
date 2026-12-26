@@ -6,10 +6,10 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE ONE PLACE A §2023:8.5.1.12 ATOM ARRAY IS WRITTEN INTO EMITTED C#. Every shape a statement or an
-/// activation boundary hands the runtime — <c>VarGroupConversion.Reshape</c> / <c>Overlay</c> / <c>Compare</c>, the
-/// fixed ⇄ variable-length conversions, <c>CobolArg.Atoms</c>, a formal's adapter — is a <see cref="GroupAtom"/> array
-/// that the compiler knows in full, so the module states each DISTINCT array ONCE as a <c>static readonly</c> field of
+/// The one place a §2023:8.5.1.12 atom array is written into emitted C#. Every shape a statement or an
+/// activation boundary hands the runtime (<c>VarGroupConversion.Reshape</c> / <c>Overlay</c> / <c>Compare</c>, the
+/// fixed ⇄ variable-length conversions, <c>CobolArg.Atoms</c>, a formal's adapter) is a <see cref="GroupAtom"/> array
+/// that the compiler knows in full, so the module states each distinct array once as a <c>static readonly</c> field of
 /// <c>__GroupAtoms</c> and every use names the field. Written inline, a literal allocated its array and one record per
 /// atom on every execution of a variable-length MOVE, comparison or CALL; and the runtime's per-pair caches (the
 /// correspondence walk and the carrier geometry, <c>CobolVarGroup</c>) key on the array's reference, which an inline
@@ -27,7 +27,7 @@ internal sealed class GroupAtomTable
     private readonly Dictionary<string, string> _fieldOfShape = new(StringComparer.Ordinal);
     private readonly List<(string Field, EmitExpr Array)> _fields = [];
 
-    /// <summary>A read of the static field that holds <paramref name="atoms"/>, the first use of a shape adding the field (kb/Work PB6912: the host entry's <c>Call</c>
+    /// <summary>A read of the static field that holds <paramref name="atoms"/>, the first use of a shape adding the field (the host entry's <c>Call</c>
     /// states a variable-length record's area shape).</summary>
     public EmitExpr RefNode(EmitBuilder b, GroupAtom[] atoms) => b.Load(b.FieldAt(null, new FieldRef(TableType, Field(atoms), ArrayOfAtoms, true)));
 
@@ -48,7 +48,7 @@ internal sealed class GroupAtomTable
         return field;
     }
 
-    /// <summary>Declare the class holding every array <see cref="RefNode"/> named — nothing when none was — as an emit-tree type (kb/Work PB6912): a node
+    /// <summary>Declare the class holding every array <see cref="RefNode"/> named (nothing when none was) as an emit-tree type: a node
     /// names its fields. Called once, after the last unit has been emitted; null when no array was named.</summary>
     public TypeDecl? Emit()
     {

@@ -5,11 +5,11 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
-/// <summary>⛔ THE INITIALIZER OF A RECORD-STRUCT FIELD, asked where the field is written: a table's
+/// <summary>The initializer of a record-struct field, asked where the field is written: a table's
 /// occurrence runs, a group's composed members (or the slices of its §2023:13.18.63.4 GR5 area,
 /// <see cref="GroupValueSlicer.AreaInit"/>), a leaf's VALUE through the one recipe (<see cref="ValueInitializer"/>), a
 /// Tier-B backing's initial image (<see cref="ImageInitializer.AreaImage"/>) and a stored implicit filler's zero positions.
-/// It reads the declaration-only layout (<see cref="PhysicalModel"/>) and sits ABOVE both initializers, so every dependency
+/// It reads the declaration-only layout (<see cref="PhysicalModel"/>) and sits above both initializers, so every dependency
 /// is a constructor parameter and nothing is wired back after construction: the layout carries no initializer text, so
 /// it does not depend on the initializers that walk it (which would be a four-type cycle of set-once <c>null!</c>
 /// properties) and its memo is not keyed on every context an initializer varies with. Built by
@@ -18,28 +18,28 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
 {
     /// <summary>The C# initializer for a field: an array literal for an OCCURS table (every element initialized so
     /// none is left at <c>default</c>), a composed object-initializer for a group, else the elementary VALUE.
-    /// <para><paramref name="outer"/> is the OCCURRENCE CONTEXT — the subscripts of every OCCURS level already
+    /// <para><paramref name="outer"/> is the occurrence context: the subscripts of every OCCURS level already
     /// entered on the way down from the record root, most inclusive first. It is empty for a level-01/77 field and
     /// grows by one at each OCCURS entry, so at any leaf it is exactly the tuple §2023:13.18.63.3 SR20 keys a Format 2
     /// (table) VALUE by, and <see cref="DataItem.ValueAt"/> can answer "what initializes THIS occurrence" without
     /// the caller knowing which entry in the chain wrote the clause. Threading it is what lets a
-    /// table VALUE live on an entry SUBORDINATE to the OCCURS (SR18) and span several dimensions (GR12's
+    /// table VALUE live on an entry subordinate to the OCCURS (SR18) and span several dimensions (GR12's
     /// odometer); before it, both were refused.</para></summary>
-    /// <param name="recipe">The rule this seed is composed by (<see cref="SeedRecipe"/>) — the initial state
+    /// <param name="recipe">The rule this seed is composed by (<see cref="SeedRecipe"/>): the initial state
     /// everywhere except inside a dynamic-capacity table that writes INITIALIZED.</param>
     public EmitExpr FieldInit(DataItem item, Subscripts outer = default, SeedRecipe recipe = SeedRecipe.InitialState)
     {
         if (item.ResidentCarrier is FormalCarrier.Result) return vals.ResultCarrier(item);
         recipe = ValueInitializer.RecipeFor(item, recipe);
         // A DYNAMIC-capacity table (§2023:13.18.38 Format 4, D9): an out-of-line CobolDynTable seeded per occurrence with
-        // the SAME one-occurrence initializer the fixed path repeats. Opens
+        // the same one-occurrence initializer the fixed path repeats. Opens
         // at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when a table VALUE applies; TO is the
         // expected capacity. The INITIALIZED phrase chooses the recipe of every occurrence (ValueInitializer.DynTableNew).
         if (item.IsDynamicTable)
             return ValueInitializer.DynTableNew(item, item.ElementTreeType(), (o, r) => ElementInit(item, outer.With(o), r), recipe,
                 valuesSeedInitialState: true, outer);
-        // ⛔ A FIXED TABLE IS BUILT AT RUN TIME FROM ITS OCCURRENCE RUNS: one element composed per
-        // run period (TableValueRuns — one uniform run when no table VALUE is in the subtree), never one array-literal
+        // A fixed table is built at run time from its occurrence runs: one element composed per
+        // run period (TableValueRuns, one uniform run when no table VALUE is in the subtree), never one array-literal
         // element per occurrence. The literal grew with the element count whether or not a VALUE was written: a
         // 1000 x 1000 table emitted 20 MB of C# and took 35 s and 1.9 GB to compile.
         if (item.Occurs is { } n)
@@ -48,15 +48,15 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
         return ElementInit(item, outer, recipe);
     }
 
-    /// <summary>ONE table element / one non-table field at <paramref name="subs"/>: a group composes its members
+    /// <summary>One table element / one non-table field at <paramref name="subs"/>: a group composes its members
     /// (or takes its own §2023:13.18.63.4 GR5 area VALUE), an elementary item takes the literal its VALUE clause gives
     /// this occurrence.</summary>
     private EmitExpr ElementInit(DataItem item, Subscripts subs, SeedRecipe recipe) =>
         item.IsGroup ? ComposedInit(item, subs, recipe) : vals.InitializerFor(item, subs, recipe);
 
-    /// <param name="subs">The OCCURRENCE CONTEXT — the subscripts of every OCCURS level entered on the way down
-    /// from the record root (see <see cref="FieldInit"/>). It selects WHICH occurrence's
-    /// group-level VALUE this composition deposits (§2023:13.18.63.4 GR12–GR15 through <see cref="DataItem.ValueAt"/>)
+    /// <param name="subs">The occurrence context: the subscripts of every OCCURS level entered on the way down
+    /// from the record root (see <see cref="FieldInit"/>). It selects which occurrence's
+    /// group-level VALUE this composition deposits (§2023:13.18.63.4 GR12-GR15 through <see cref="DataItem.ValueAt"/>)
     /// and travels on to the members, whose own table VALUEs are keyed by the same tuple.</param>
     /// <param name="recipe">Under <see cref="SeedRecipe.Initialize"/> a group-level VALUE is not applied: §2023:14.9.20.4
     /// GR5 c) 1. b qualifies only "a data-item format VALUE clause … specified in the data description entry of the
@@ -71,7 +71,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
 
     /// <summary>The initializer of one physical field at the occurrence context <paramref name="subs"/> (the owner's; see
     /// <see cref="FieldInit"/>) under <paramref name="recipe"/>: a stored implicit filler's zero positions (§2023:8.5.1.6.3,
-    /// §2023:13.18.63's boolean initial state — as a node proportional to the DESCRIPTION, so a pad run of a
+    /// §2023:13.18.63's boolean initial state, as a node proportional to the description, so a pad run of a
     /// hundred-million-occurrence table is a repeat, never a literal), a Tier-B class backing's initial image
     /// at the class width (the canonical's VALUE seeds it, §2023:13.18.44.3 SR9), or the item's own field initializer.</summary>
     public EmitExpr InitOf(PhysicalModel.Physical f, Subscripts subs = default, SeedRecipe recipe = SeedRecipe.InitialState)
