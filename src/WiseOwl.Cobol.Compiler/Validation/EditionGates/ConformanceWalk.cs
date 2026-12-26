@@ -48,7 +48,8 @@ internal sealed class ConformanceWalk : CursorFollowingVisitor
             new IdentificationConstructGate(this), new EnvironmentConstructGate(this, cobolWords),
             new DataConstructGate(this), new ProcedureConstructGate(this, words, debuggingModes),
             new ControlFlowConstructGate(this), new IoConstructGate(this), new ExpressionConstructGate(this),
-            new OoConstructGate(this), words,
+            new OoConstructGate(this), new ReportWriterConstructGate(this), new ScreenConstructGate(this),
+            new CommunicationConstructGate(this), new ValidationConstructGate(this), words,
         ];
         foreach (var gate in Gates) gate.Register(_checks);
     }

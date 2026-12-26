@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.35.2-1",
  "rule-digest": "93b70d4af3ef",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportRelativeSign; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenLineClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportRelativeSign",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportRelativeSign; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenLineClause; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ReportWriterConstructGate.cs#CheckReportRelativeSign",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms; conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms",
- "notes": "LINE + n places as LINE PLUS n (pb951 would not compile or would move the lines) (§2014:13.18.35.2 SR1). The screen format is not claimed."
+ "notes": "LINE + n places as LINE PLUS n (pb951 would not compile or would move the lines) (§2014:13.18.35.2 SR1). The screen format is not claimed. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportRelativeSign (the member moved, DESIGN-architecture-review section 8.3)"
 }
