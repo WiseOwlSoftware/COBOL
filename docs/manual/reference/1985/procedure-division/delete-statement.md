@@ -188,7 +188,7 @@ REMAINS C03CLARK
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.10-DELETE/delete-invalid-key-access-mode-omitted`
@@ -204,6 +204,7 @@ REMAINS C03CLARK
 - `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
 - `conformance-suite/cases/14.9.9@2014-DELETE-statement/2014-SR-14_9_9_2-2`
 - `conformance-suite/cases/14.9.9@2014-DELETE-statement/2014-SR-14_9_9_2-2-ok`
+- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x39`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_06`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-FMT-IX_4_3_2`

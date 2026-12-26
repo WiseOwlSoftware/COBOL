@@ -1,6 +1,7 @@
 {"rule-digest": "1eb0b9cd80b2c389",
  "parts": [
   {"id": "first-item", "text": "LINE omitted, no previous item: line 1 of the record", "observable": "yes", "restricts": "no"},
-  {"id": "next-item", "text": "LINE omitted, a previous item: the line of that item", "observable": "yes", "restricts": "no"}],
+  {"id": "next-item", "text": "LINE omitted, a previous item: the line of that item", "observable": "yes", "restricts": "no"},
+  {"id": "line-omitted-after-an-item-that-is-not-the-first", "text": "LINE omitted in the third item of the record, after a second item on another line than the first: the line of the second item, the previous one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_33_3-13", "test-digest": "18d0c658c511d693", "shows": ["first-item", "next-item"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_33_3-13", "test-digest": "c48d4327e9f223e2", "shows": ["first-item", "next-item", "line-omitted-after-an-item-that-is-not-the-first"], "how": "read", "reader": "opus"}]}

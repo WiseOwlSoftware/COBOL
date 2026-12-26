@@ -15,7 +15,6 @@
   {"test": "pb1368-constant-from-defined-later-control", "test-digest": "8b9144a76cffe6a9", "shows": ["constant"], "how": "read", "reader": "opus"},
   {"test": "pb1368-constant-from-defined-later-ok", "test-digest": "f4fb1bd912836e83", "shows": ["constant"], "how": "read", "reader": "opus"},
   {"test": "pb1368_compilation_variable_timeline", "test-digest": "97f06721608ebcc1", "shows": ["directive", "constant"], "how": "read", "reader": "opus"},
-  {"test": "pb1368_constant_from_compilation_variable", "test-digest": "a5d6fff875fb8ea9", "shows": ["constant", "follows"], "how": "read", "reader": "opus"},
   {"test": "pb7902_define_within_replaced_text", "test-digest": "9fe60e169ea7c915", "shows": ["directive", "constant", "follows"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphanumeric-variable-in-expression", "test-digest": "f18da98b83a2f252", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "suite14_define_literal_categories", "test-digest": "599b1911eb23c36d", "shows": ["directive"], "how": "read", "reader": "opus"},

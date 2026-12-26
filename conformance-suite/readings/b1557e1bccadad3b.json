@@ -8,7 +8,6 @@
   {"id": "strong", "text": "nor a strongly-typed group", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-8_8_4_4_3-1", "test-digest": "ccc1b338aa07c817", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "class-condition-of-an-object-reference", "test-digest": "9b172acaf96d5172", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "class-condition-on-a-message-tag", "test-digest": "7b409d8727963c95", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "class-condition-on-a-pointer", "test-digest": "a38377d9ad99acd9", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "class-condition-on-a-strongly-typed-group", "test-digest": "c19bf90469a39f83", "shows": ["strong"], "how": "read", "reader": "opus"},

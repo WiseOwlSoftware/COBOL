@@ -11,9 +11,10 @@
       *> class message-tag.)
       *> P and MP correspond and are moved. Z1 has REDEFINES in the
       *> sending group and W2 in the receiving one; IX1 is of class
-      *> index, PT of class pointer and OB of class object. None of
-      *> them is moved: Z1, V2 and IX1 keep their values, and PT and OB
-      *> of Q2 stay null, while those of Q1 are not.
+      *> index, PT and PP of class pointer (PT is a data-pointer, PP a
+      *> program-pointer) and OB of class object. None of them is
+      *> moved: Z1, V2 and IX1 keep their values, and PT, PP and OB of
+      *> Q2 stay null, while those of Q1 are not.
       *> Fails if a pair of one of these kinds is moved: its line
       *> changes.
        IDENTIFICATION DIVISION.
@@ -33,6 +34,7 @@
        WORKING-STORAGE SECTION.
        01 PTRREC IS TYPEDEF STRONG.
           05 PT USAGE POINTER.
+          05 PP USAGE PROGRAM-POINTER.
           05 OB USAGE OBJECT REFERENCE.
           05 MP PIC X(3).
        01 GS.
@@ -61,6 +63,8 @@
            SET IX1 OF GR TO IDX
            SET PT OF Q1 TO ADDRESS OF TGT
            SET PT OF Q2 TO NULL
+           SET PP OF Q1 TO ADDRESS OF PROGRAM "CORR4X"
+           SET PP OF Q2 TO NULL
            INVOKE CORR4XC "NEW" RETURNING OB OF Q1
            SET OB OF Q2 TO NULL
            MOVE "AAA" TO MP OF Q1
@@ -79,6 +83,16 @@
                DISPLAY "PT=NULL"
            ELSE
                DISPLAY "PT=SET"
+           END-IF
+           IF PP OF Q1 = NULL
+               DISPLAY "PP OF Q1=NULL"
+           ELSE
+               DISPLAY "PP OF Q1=SET"
+           END-IF
+           IF PP OF Q2 = NULL
+               DISPLAY "PP=NULL"
+           ELSE
+               DISPLAY "PP=SET"
            END-IF
            IF OB OF Q2 = NULL
                DISPLAY "OB=NULL"

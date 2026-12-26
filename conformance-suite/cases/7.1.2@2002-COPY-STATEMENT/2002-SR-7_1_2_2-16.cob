@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_1_2_2-16
-      *> rules: [2002-SR-7.1.2.2-16]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-7.1.2.2-16, GR-7.2.3.4-9]
+      *> accept: {from: 2002}
       *> files: [LIBTX16.cpy]
       *> source-format: fixed
       *>---
@@ -12,6 +12,12 @@
       *> suite-2002 run, its library texts renamed apart from another
       *> test's of the folder by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> PFX-A is the rightmost text-word of the library text, with no
+      *> period after it. §2023:7.2.3.4 GR9 g): "The comparison
+      *> operation continues until the rightmost text-word in the
+      *> library text has either participated in a match or been
+      *> considered as a leftmost library text-word". A compiler that
+      *> stops before the last text-word shows OLD.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CPYPW.
        DATA DIVISION.

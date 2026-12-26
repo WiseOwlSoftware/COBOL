@@ -6,4 +6,4 @@
  "pairs": [
   {"test": "conditional_compilation", "test-digest": "a102b964e55a37fe", "shows": ["if"], "how": "read", "reader": "opus"},
   {"test": "l1c13_if_directive_multiline_texts", "test-digest": "79030def397af3a4", "shows": ["if", "evaluate"], "how": "read", "reader": "opus"},
-  {"test": "pb1368_constant_from_compilation_variable", "test-digest": "a5d6fff875fb8ea9", "shows": ["constant"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1368_constant_from_compilation_variable", "test-digest": "d36fea8e33c44f28", "shows": ["constant"], "how": "read", "reader": "opus"}]}

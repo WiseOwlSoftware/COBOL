@@ -18,6 +18,8 @@
       *> The entry of SQF (format 3) leaves out each optional word: TO,
       *> ORGANIZATION IS, MODE IS of ACCESS, FILE and IS of STATUS, MODE
       *> IS and WITH of LOCK, and AREAS; that of SRT (format 4) TO.
+      *> The entry of SQ2 (format 3) has LOCK ON RECORDS, the second
+      *> word of the choice, in the format that has no MULTIPLE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ORGALON.
        ENVIRONMENT DIVISION.
@@ -38,6 +40,9 @@
                STATUS SQ-ST
                LOCK AUTOMATIC LOCK ON RECORD
                RESERVE 2.
+           SELECT SQ2 ASSIGN "ORGAL2.DAT"
+               ORGANIZATION IS SEQUENTIAL
+               LOCK MODE IS AUTOMATIC WITH LOCK ON RECORDS.
            SELECT SRT ASSIGN "ORGALS.TMP"
                SEQUENTIAL.
        DATA DIVISION.
@@ -50,6 +55,8 @@
        01 RL-REC PIC X(3).
        FD SQF.
        01 SQ-REC PIC X(3).
+       FD SQ2.
+       01 S2-REC PIC X(3).
        SD SRT.
        01 SRT-REC.
           05 SRT-K PIC 9.
@@ -84,6 +91,15 @@
            READ SQF
            DISPLAY "SEQUENTIAL " SQ-REC " " SQ-ST
            CLOSE SQF
+           OPEN OUTPUT SQ2
+           MOVE "TWO" TO S2-REC
+           WRITE S2-REC
+           CLOSE SQ2
+           OPEN INPUT SQ2
+           MOVE SPACES TO S2-REC
+           READ SQ2
+           DISPLAY "LOCK ON RECORDS " S2-REC
+           CLOSE SQ2
            SORT SRT ON ASCENDING KEY SRT-K
                INPUT PROCEDURE IS PUT-P
                OUTPUT PROCEDURE IS GET-P

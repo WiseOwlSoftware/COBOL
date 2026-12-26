@@ -191,7 +191,7 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 ## Proven by
 
 <!-- generated:proven-by -->
-67 conformance-suite test(s) name a rule of this entry in their header:
+68 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
@@ -251,6 +251,7 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-without-period-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comment-and-blank-line-in-pseudo-text-2-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comment-lines-in-pseudo-text-1-85`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comparison-restarts-after-a-partial-match-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-debugging-line-in-pseudo-text-2-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-match-at-the-last-word-85`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-on-a-continuation-line-85`

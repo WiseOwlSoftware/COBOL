@@ -9,7 +9,8 @@
   {"id": "locked", "text": "the record with the equal key is locked by another file connector", "observable": "yes", "restricts": "no"},
   {"id": "duplicates", "text": "c) an alternate key WITH DUPLICATES may be equal", "observable": "yes", "restricts": "no"},
   {"id": "equal-key", "text": "a) sequential access: a prime key equal to the last one written is invalid", "observable": "yes", "restricts": "no"},
-  {"id": "later-alternate", "text": "c) a later ALTERNATE RECORD KEY, without DUPLICATES, is the equal one", "observable": "yes", "restricts": "no"}],
+  {"id": "later-alternate", "text": "c) a later ALTERNATE RECORD KEY, without DUPLICATES, is the equal one", "observable": "yes", "restricts": "no"},
+  {"id": "last-written-not-last-attempted", "text": "a) After a refused WRITE the comparison is still with the last record written: 30 written, 20 refused, 25 (above 20, below 30) is status 21; in the listed tests the next key is above both.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_3_4_5_3-4", "test-digest": "b4f02a2087bd4d0d", "shows": ["alternate", "duplicates", "later-alternate"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_47_3-37", "test-digest": "02f43ddb22f22456", "shows": ["alternate"], "how": "read", "reader": "opus"},
@@ -18,4 +19,5 @@
   {"test": "g2_write_indexed_keys", "test-digest": "0d1b96d5f321130e", "shows": ["prime"], "how": "read", "reader": "opus"},
   {"test": "g85_bf21_06", "test-digest": "6823cf294cdda8cd", "shows": ["sequence-extend"], "how": "read", "reader": "opus"},
   {"test": "l1c38_write_alt_key_dup_order", "test-digest": "6f38ee95d3237a01", "shows": ["alternate", "duplicates"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": ["last-written-not-last-attempted"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_uniqueness_by_the_collating_sequence", "test-digest": "0fd478c8226968d1", "shows": ["prime", "alternate", "collating"], "how": "read", "reader": "opus"}]}

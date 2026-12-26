@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: class-condition-of-an-object-reference
       *> rules: [SR-8.8.4.4.3-1, 2014-SR-8.8.4.1.3.2-1,
-      *>    2002-SR-8.8.4.1.3.2-1]
+      *>    2002-SR-8.8.4.1.3.2-1, GR-13.18.60.4-22]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the item of a
+      *>    class condition is not of class object"}
       *> control: class_condition_operand_classes_control
       *>---
       *> §2023:8.8.4.4.3 SR1: "Identifier-1 shall not reference a data

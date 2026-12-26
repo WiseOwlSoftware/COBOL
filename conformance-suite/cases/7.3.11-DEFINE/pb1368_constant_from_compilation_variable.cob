@@ -22,6 +22,9 @@
       *>   CT = 1     the definition in force AT THE ENTRY: T is redefined to 2 (OVERRIDE) only after CT
       *>   CU = 2     ... and CU, written after the redefinition, reads 2
       *>   W  = ZZZ   PIC X(CN)
+      *>   NS = PQ    CNA is N"PQ", of class national: it is the argument of DISPLAY-OF, which shall be of class national
+      *>              (§2023:15.26.3 AR1), and is refused there if the variable is kept as an alphanumeric string
+      *>   BT = 010   CBO is B"101", of class boolean: it is the operand of B-NOT, which takes no alphanumeric literal
       *> The negative halves: negative/constant-from-compilation-variable (never defined, 13.10.3 SR8),
       *> negative/pb1368-constant-from-after-define-off (7.3.11.4 GR2) and
       *> negative/pb1368-constant-from-defined-later (a DEFINE after the entry does not reach it).
@@ -31,6 +34,8 @@
        >>DEFINE R AS 2.5
        >>DEFINE CQ AS 42
        >>DEFINE T AS 1
+       >>DEFINE NAT AS N"PQ"
+       >>DEFINE BOO AS B"101"
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1368CFROM.
        DATA DIVISION.
@@ -44,7 +49,12 @@
        01 CT CONSTANT FROM T.
        >>DEFINE T AS 2 OVERRIDE
        01 CU CONSTANT FROM T.
+       01 CNA CONSTANT FROM NAT.
+       01 CBO CONSTANT FROM BOO.
        01 W  PIC X(CN).
+       01 NS PIC X(2).
+       01 BT PIC 1(3).
+       01 BT-E PIC X(3).
        01 R2 PIC 9V9.
        01  CN-E PIC X.
        01  R2-E PIC 9.9.
@@ -73,4 +83,8 @@
                MOVE ALL "?" TO W-E
            END-IF
            DISPLAY "CT=" CT-E " CU=" CU-E " W=" W-E " R2=" R2-E
+           MOVE FUNCTION DISPLAY-OF(CNA) TO NS
+           COMPUTE BT = B-NOT CBO
+           MOVE BT TO BT-E
+           DISPLAY "NS=" NS " BT=" BT-E
            STOP RUN.

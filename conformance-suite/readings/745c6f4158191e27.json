@@ -5,8 +5,10 @@
   {"id": "open-start", "text": "c, after OPEN or START the first record whose number is equal or greater", "observable": "yes", "restricts": "no"},
   {"id": "read", "text": "d, after READ the first record whose number is greater", "observable": "yes", "restricts": "no"},
   {"id": "key-size", "text": "the relative record number has more digits than the relative key item: general rule 10", "observable": "yes", "restricts": "no"},
-  {"id": "no-next", "text": "no record is found: general rule 10", "observable": "yes", "restricts": "no"}],
+  {"id": "no-next", "text": "no record is found: general rule 10", "observable": "yes", "restricts": "no"},
+  {"id": "next-by-number-not-by-order-written", "text": "Records written at number 3 and then 1 are read in the order 1, 3: the first and the next record go by relative record number (every test of the row that reads several records writes them in ascending order).", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VIII_4_5_4-10", "test-digest": "1909ec9345dcda8a", "shows": ["optional", "key-size"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf29_02-use-85", "test-digest": "17b4ddcac056e49c", "shows": ["no-valid", "open-start", "read", "no-next"], "how": "read", "reader": "opus"},
+  {"test": "g85_f22_06", "test-digest": "911d4659fe057dd1", "shows": ["next-by-number-not-by-order-written"], "how": "read", "reader": "opus"},
   {"test": "pb336_optional_absent_read_46_85-use-85", "test-digest": "61c4a836a9df852b", "shows": ["optional"], "how": "read", "reader": "sonnet"}]}

@@ -9,7 +9,7 @@
   {"id": "indexed", "text": "an indexed file: outside the bounds is '44'", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_33_3-19", "test-digest": "94e6fc2fbb12cf17", "shows": ["record-larger", "record-smaller"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_33_3-19-2", "test-digest": "dec813b73db1cfa4", "shows": ["item-larger", "item-smaller", "literal-larger", "literal-smaller"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_33_3-19-2", "test-digest": "75a30fab9147f82e", "shows": ["item-larger", "item-smaller", "literal-larger", "literal-smaller"], "how": "read", "reader": "opus"},
   {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "f650e6feb9822842", "shows": ["record-larger"], "how": "read", "reader": "opus"},
   {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["record-larger", "record-smaller"], "how": "read", "reader": "opus"},
   {"test": "rewrite_indexed_size_outside_the_limits", "test-digest": "283ca2571e124e4d", "shows": ["record-larger", "record-smaller", "indexed"], "how": "read", "reader": "opus"}]}

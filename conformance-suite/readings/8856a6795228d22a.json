@@ -10,9 +10,11 @@
   {"id": "without-is", "text": "KEY data-name without the optional word IS", "observable": "yes", "restricts": "no"},
   {"id": "without-with", "text": "LOCK and NO LOCK without the optional word WITH", "observable": "yes", "restricts": "no"},
   {"id": "read-not-phrase-first", "text": "the choice indicators of both formats: NOT AT END before AT END, NOT INVALID KEY before INVALID KEY (§2002:5.1.5.3, the alternatives in any order)", "observable": "yes", "restricts": "no"},
-  {"id": "read-not-phrase-alone", "text": "NOT AT END and NOT INVALID KEY each written with the other alternative left out", "observable": "yes", "restricts": "no"}],
+  {"id": "read-not-phrase-alone", "text": "NOT AT END and NOT INVALID KEY each written with the other alternative left out", "observable": "yes", "restricts": "no"},
+  {"id": "random-invalid-key-alone", "text": "Format 2 with INVALID KEY alone, NOT INVALID KEY left out; the claiming tests write NOT INVALID KEY alone or both.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_29_1", "test-digest": "db1dd8537de72d02", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-12_3_4_5_2-4", "test-digest": "793c086c469c3e2d", "shows": ["random-invalid-key-alone"], "how": "read", "reader": "opus"},
   {"test": "file-record-pointer-keyed-round-trip", "test-digest": "c0878af61d0cd1c1", "shows": ["without-is"], "how": "read", "reader": "opus"},
   {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["read-not-phrase-alone"], "how": "read", "reader": "opus"},
   {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["sequential", "random"], "how": "read", "reader": "opus"},

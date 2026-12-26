@@ -1,7 +1,9 @@
 {"rule-digest": "8dd95cc83d19347c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "next-sentence-without-else", "text": "Condition-1 is true, NEXT SENTENCE is in the THEN phrase and no ELSE phrase is written: control goes to the next sentence.", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_18_3-4", "test-digest": "c4f782d522601db1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_18_3-4", "test-digest": "c4f782d522601db1", "shows": ["rule", "next-sentence-without-else"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_19_4-4", "test-digest": "9f953c5e1eeaaa35", "shows": ["next-sentence-without-else"], "how": "read", "reader": "opus"},
   {"test": "pb414_next_sentence_last_sentence_inline", "test-digest": "9ee40e31db90f213", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5723_if_next_sentence_archaic", "test-digest": "5963ae4582f756a5", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

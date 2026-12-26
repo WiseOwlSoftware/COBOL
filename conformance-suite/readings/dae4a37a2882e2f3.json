@@ -2,8 +2,10 @@
  "parts": [
   {"id": "indexed", "text": "the current key within the key of reference of an indexed file", "observable": "yes", "restricts": "no"},
   {"id": "sequential", "text": "the record number of a sequential file", "observable": "yes", "restricts": "no"},
-  {"id": "relative", "text": "the relative record number of a relative file", "observable": "yes", "restricts": "no"}],
+  {"id": "relative", "text": "the relative record number of a relative file", "observable": "yes", "restricts": "no"},
+  {"id": "relative-record-number-is-not-the-ordinal", "text": "in a relative file with unused record numbers the indicator holds the relative record number of the current record: after a random READ of record 4 (the second of the records 2, 4 and 5) READ NEXT gives record 5, and after one of record 2 it gives record 4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_11-p1", "test-digest": "0ac1419d7731bd1b", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_11-p2", "test-digest": "57cda5277310dc92", "shows": ["relative"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["indexed"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "pb370_read_relative_invalid_key", "test-digest": "157c288167abbebe", "shows": ["relative-record-number-is-not-the-ordinal"], "how": "read", "reader": "opus"}]}

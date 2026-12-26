@@ -1,0 +1,2 @@
+       OLD-P SECTION.
+           DISPLAY "IN THE COPIED PARAGRAPH".

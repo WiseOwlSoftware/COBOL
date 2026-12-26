@@ -1,7 +1,11 @@
 {"rule-digest": "6dc5d8c38755d36c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-overflow-without-end-call", "text": "Format 1 with the ON OVERFLOW phrase and without END-CALL: the separator period ends the statement (and the program is named by identifier-1).", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-exception-without-end-call", "text": "Format 2 with the ON EXCEPTION phrase and without END-CALL: the separator period ends the statement.", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-III_2-p269", "test-digest": "3cfbc467eac8a943", "shows": ["format-2-exception-without-end-call"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-X_1_1-p1", "test-digest": "8a27a882e4164b14", "shows": ["format-1-overflow-without-end-call"], "how": "read", "reader": "opus"},
   {"test": "pb7033_call_forms_85", "test-digest": "bef1a10d456f7723", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7773-call-using-operand-due-85", "test-digest": "b29e69aa48cba23f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": [], "how": "read", "reader": "opus"},

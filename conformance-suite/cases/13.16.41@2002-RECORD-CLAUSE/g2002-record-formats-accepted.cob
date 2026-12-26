@@ -26,6 +26,9 @@
       *>    fmt 2 DEPENDING ON SL: "BBBB" (SL 4)
       *>    and "AA" (SL 2) released, RETURNed in key order with SL set
       *>    (GR15): "AA 02", "BBBB 04".
+      *> ST and SF SD fmt 2 with one bound (§2002:13.3.5.1 prints a
+      *>    bracket for each): TO and no FROM, and FROM and no TO.
+      *>    Their records are sorted "AAAAA", "BBBBB" and "CC", "DD".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2REC05.
        ENVIRONMENT DIVISION.
@@ -45,6 +48,8 @@
            SELECT F8 ASSIGN TO "g2rec01-8.dat".
            SELECT S1 ASSIGN TO "g2rec01-s1.srt".
            SELECT SV ASSIGN TO "g2rec01-sv.srt".
+           SELECT ST ASSIGN TO "g2rec01-st.srt".
+           SELECT SF ASSIGN TO "g2rec01-sf.srt".
        DATA DIVISION.
        FILE SECTION.
        FD  F1 RECORD CONTAINS 4 CHARACTERS.
@@ -72,6 +77,10 @@
        01  SV-REC.
            05 SV-K PIC X(2).
            05 FILLER PIC X(3).
+       SD  ST RECORD IS VARYING IN SIZE TO 5 CHARACTERS.
+       01  ST-REC PIC X(5).
+       SD  SF RECORD VARYING FROM 2.
+       01  SF-REC PIC X(2).
        WORKING-STORAGE SECTION.
        01  WL  PIC 99 VALUE 3.
        01  WL6 PIC 99 VALUE 5.
@@ -105,6 +114,10 @@
                INPUT PROCEDURE IS FEED-1 OUTPUT PROCEDURE IS DRAIN-1
            SORT SV ON ASCENDING KEY SV-K
                INPUT PROCEDURE IS FEED-V OUTPUT PROCEDURE IS DRAIN-V
+           SORT ST ON ASCENDING KEY ST-REC
+               INPUT PROCEDURE IS FEED-T OUTPUT PROCEDURE IS DRAIN-T
+           SORT SF ON ASCENDING KEY SF-REC
+               INPUT PROCEDURE IS FEED-F OUTPUT PROCEDURE IS DRAIN-F
            STOP RUN.
        FEED-1.
            MOVE "ZZZ" TO S1-REC RELEASE S1-REC
@@ -128,4 +141,20 @@
                    MOVE SL TO SL-E
                    DISPLAY "SV " SV-REC(1:SL) " " SL-E
                END-RETURN
+           END-PERFORM.
+       FEED-T.
+           MOVE "BBBBB" TO ST-REC RELEASE ST-REC
+           MOVE "AAAAA" TO ST-REC RELEASE ST-REC.
+       DRAIN-T.
+           PERFORM 2 TIMES
+               RETURN ST AT END MOVE "NONE" TO ST-REC END-RETURN
+               DISPLAY "ST " ST-REC
+           END-PERFORM.
+       FEED-F.
+           MOVE "DD" TO SF-REC RELEASE SF-REC
+           MOVE "CC" TO SF-REC RELEASE SF-REC.
+       DRAIN-F.
+           PERFORM 2 TIMES
+               RETURN SF AT END MOVE "NO" TO SF-REC END-RETURN
+               DISPLAY "SF " SF-REC
            END-PERFORM.

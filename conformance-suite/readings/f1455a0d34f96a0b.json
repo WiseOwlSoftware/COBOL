@@ -31,7 +31,8 @@
   {"id": "after-random-read-key-phrase", "text": "after a random READ with the KEY phrase naming an alternate key, a sequential READ follows that key of reference", "observable": "yes", "restricts": "no"},
   {"id": "indexed-previous-after-start-less", "text": "indexed: after START, with no record equal to the key value, PREVIOUS gives the first record whose key value is less", "observable": "yes", "restricts": "no"},
   {"id": "indexed-next-after-open-empty", "text": "indexed: after OPEN, with no record in the file, NEXT gives the at end condition", "observable": "yes", "restricts": "no"},
-  {"id": "relative-read-without-relative-key", "text": "relative file d): the record is made available unless the RELATIVE KEY clause is specified ...: the clause is not specified", "observable": "yes", "restricts": "no"}],
+  {"id": "relative-read-without-relative-key", "text": "relative file d): the record is made available unless the RELATIVE KEY clause is specified ...: the clause is not specified", "observable": "yes", "restricts": "no"},
+  {"id": "indexed-next-after-start-greater", "text": "indexed d) 1.: after START, with no record left that has the key value of the file position indicator (it was deleted), NEXT gives the first record whose key value is greater", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_30_4-22", "test-digest": "b28fbf47f8722b40", "shows": ["relative-read-without-relative-key"], "how": "read", "reader": "opus"},
@@ -50,4 +51,5 @@
   {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["unsuccessful-read", "unsuccessful-start"], "how": "read", "reader": "opus"},
   {"test": "read_next_passes_over_suppressed_records", "test-digest": "6862d3b0571d01ca", "shows": ["suppressed", "indexed-start-next", "indexed-start-previous", "indexed-next"], "how": "read", "reader": "opus"},
   {"test": "read_previous_after_start", "test-digest": "78c2af4240a11712", "shows": ["relative-open", "relative-previous", "relative-none", "sequential-none"], "how": "read", "reader": "opus"},
-  {"test": "read_previous_after_start_sequential", "test-digest": "4eb81a04d003879c", "shows": ["sequential-previous", "sequential-none", "sequential-start-previous"], "how": "read", "reader": "opus"}]}
+  {"test": "read_previous_after_start_sequential", "test-digest": "4eb81a04d003879c", "shows": ["sequential-previous", "sequential-none", "sequential-start-previous"], "how": "read", "reader": "opus"},
+  {"test": "write_keeps_file_position", "test-digest": "859b6984033173aa", "shows": ["indexed-next-after-start-greater"], "how": "read", "reader": "opus"}]}

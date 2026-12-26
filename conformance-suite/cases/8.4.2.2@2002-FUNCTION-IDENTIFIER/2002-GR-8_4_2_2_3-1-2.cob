@@ -14,6 +14,10 @@
       *> temporary data item has the description, class and category
       *> of the RETURNING item. FEDIT returns a numeric-edited item,
       *> FDEC a numeric item with two decimals, FALN an alphanumeric.
+      *> The MOVE of the result of FEDIT to the numeric item W is
+      *> de-edited, 5.50, because the category of the result is
+      *> numeric-edited; it fails if the result is an alphanumeric item
+      *> that holds the same characters.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. FEDIT.
        DATA DIVISION.
@@ -57,6 +61,9 @@
        PROCEDURE DIVISION.
            MOVE FUNCTION FEDIT TO X10
            DISPLAY "[" X10 "]"
+           MOVE FUNCTION FEDIT TO W
+           MOVE W TO WE
+           DISPLAY "[" WE "]"
            COMPUTE W = FUNCTION FDEC * 2
            MOVE W TO WE
            DISPLAY "[" WE "]"

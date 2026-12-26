@@ -10,5 +10,4 @@
   {"test": "GR-7_1-p7-subst", "test-digest": "a7501a190a896829", "shows": ["substitution"], "how": "read", "reader": "opus"},
   {"test": "interface_expanded_using_an_interface", "test-digest": "68ab1f24cb22f3fb", "shows": ["expansion-interface"], "how": "read", "reader": "opus-last"},
   {"test": "pb1368_compilation_variable_timeline", "test-digest": "97f06721608ebcc1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1368_constant_from_compilation_variable", "test-digest": "a5d6fff875fb8ea9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_parameterized_class_after_manipulation", "test-digest": "c3bd5b6f6f923b8e", "shows": ["expansion"], "how": "read", "reader": "opus"}]}

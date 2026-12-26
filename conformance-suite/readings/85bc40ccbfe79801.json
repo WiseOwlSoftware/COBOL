@@ -7,7 +7,6 @@
   {"id": "national", "text": "a national literal", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-allowed", "text": "a numeric literal, none of the three classes named, is accepted as partial-word-1 and partial-word-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-7_1_2_2-16", "test-digest": "fff5355c35ef66b2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-7_1_3_2-7", "test-digest": "eaff979439570714", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-7_2_2_2-15", "test-digest": "3efbb59b4a6846a1", "shows": ["partial-word-2", "alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-7_2_2_2-15-2", "test-digest": "0d7a0dca5064a8b7", "shows": ["partial-word-1", "national"], "how": "read", "reader": "opus"},

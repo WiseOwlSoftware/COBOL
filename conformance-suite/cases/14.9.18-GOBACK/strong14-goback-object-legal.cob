@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: strong14-goback-object-legal
-      *> rules: [SR-14.9.18.3-4, 2014-SR-14.9.17.2-4]
+      *> rules: [SR-14.9.18.3-4, 2014-SR-14.9.17.2-4, 2014-FMT-14.2.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

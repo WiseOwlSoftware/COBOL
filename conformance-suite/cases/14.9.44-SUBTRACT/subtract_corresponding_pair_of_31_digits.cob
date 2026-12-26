@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: subtract_corresponding_pair_of_31_digits
       *> rules: [SR-14.9.44.3-1, 2014-SR-14.9.40.2-1,
-      *>    2002-SR-14.8.40.2-1]
+      *>    2002-SR-14.8.40.2-1, 2002-FMT-14.8.40.1, FMT-14.9.44.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -16,4 +16,5 @@
   {"test": "pb892_performed_declarative_resume", "test-digest": "562ad47334c93c50", "shows": ["performed"], "how": "read", "reader": "opus"},
   {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["own", "lowest"], "how": "read", "reader": "opus"},
   {"test": "resume_after_a_condition_propagated_by_a_method", "test-digest": "cd926a78bbcc1b7e", "shows": ["invoke", "inline-invocation"], "how": "read", "reader": "opus"},
-  {"test": "resume_after_a_propagated_condition", "test-digest": "299e129c18fc19b1", "shows": ["call"], "how": "read", "reader": "opus"}]}
+  {"test": "resume_after_a_propagated_condition", "test-digest": "299e129c18fc19b1", "shows": ["call"], "how": "read", "reader": "opus"},
+  {"test": "suite02_resume_next_after_a_call_and_after_a_perform", "test-digest": "b4225495cf317f85", "shows": ["call", "lowest", "performed"], "how": "read", "reader": "opus"}]}

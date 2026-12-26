@@ -9,7 +9,8 @@
   {"id": "classification-for-alphanumeric-alone", "text": "CLASSIFICATION with FOR ALPHANUMERIC alone", "observable": "yes", "restricts": "no"},
   {"id": "classification-for-national-alone", "text": "CLASSIFICATION with FOR NATIONAL alone", "observable": "yes", "restricts": "no"},
   {"id": "sequence-for-alphanumeric-alone", "text": "SEQUENCE with FOR ALPHANUMERIC alone", "observable": "yes", "restricts": "no"},
-  {"id": "paragraph-neither-computer-name-nor", "text": "the paragraph with neither a computer-name nor a clause", "observable": "yes", "restricts": "no"}],
+  {"id": "paragraph-neither-computer-name-nor", "text": "the paragraph with neither a computer-name nor a clause", "observable": "yes", "restricts": "no"},
+  {"id": "for-left-out", "text": "The optional word FOR left out before ALPHANUMERIC and NATIONAL in the CHARACTER CLASSIFICATION clause, and before ALPHANUMERIC in the PROGRAM COLLATING SEQUENCE clause.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_5_2-3", "test-digest": "e8a45381a79699ac", "shows": ["class-for", "locale-name"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_5_2-4", "test-digest": "db785577d0ce75cd", "shows": ["paragraph-neither-computer-name-nor"], "how": "read", "reader": "opus"},
@@ -21,4 +22,5 @@
   {"test": "g2obj01_object_computer_contained", "test-digest": "9ec52c5697a1e30a", "shows": ["sequence"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "initial_sequences_of_literal_alphabets", "test-digest": "79061517e934f7d2", "shows": ["class", "sequence"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "object_computer_for_phrases_and_locale_forms", "test-digest": "c805a304885b9694", "shows": ["class", "class-for", "sequence", "sequence-for", "user-default"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rc09_object_computer_both_forms_any_order", "test-digest": "17b9fd3d5fcdc237", "shows": ["for-left-out"], "how": "read", "reader": "opus"},
   {"test": "suite14_collating_sequence_of_one_class", "test-digest": "f35e134657356516", "shows": ["sequence-for-alphanumeric-alone"], "how": "read", "reader": "opus"}]}

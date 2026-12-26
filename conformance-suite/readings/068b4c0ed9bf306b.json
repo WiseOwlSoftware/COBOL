@@ -6,8 +6,10 @@
   {"id": "status-identifier", "text": "STATUS identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "status-literal", "text": "STATUS literal-1", "observable": "yes", "restricts": "no"},
   {"id": "no-with", "text": "the word WITH left out", "observable": "yes", "restricts": "no"},
-  {"id": "no-status-word", "text": "a status operand without the word STATUS", "observable": "yes", "restricts": "no"}],
+  {"id": "no-status-word", "text": "a status operand without the word STATUS", "observable": "yes", "restricts": "no"},
+  {"id": "status-word-without-operand", "text": "the word STATUS written and no identifier-1 or literal-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-8_10-T1_36", "test-digest": "3ab83630ca7dd66a", "shows": ["normal", "status-word-without-operand"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_42_3-3", "test-digest": "81b68788a112d0a5", "shows": ["normal", "status-literal"], "how": "read", "reader": "opus"},
   {"test": "pb7995_stop_status_function_identifier", "test-digest": "4aa29fc32ba11158", "shows": ["error", "status-identifier"], "how": "read", "reader": "opus"},
   {"test": "stop_run_optional_words_left_out", "test-digest": "52a0a21880d78ac6", "shows": ["normal", "status-literal", "no-with", "no-status-word"], "how": "read", "reader": "opus"},

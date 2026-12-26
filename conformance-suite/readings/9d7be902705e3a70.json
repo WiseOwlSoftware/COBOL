@@ -8,7 +8,8 @@
   {"id": "thru", "text": "THRU", "observable": "yes", "restricts": "no"},
   {"id": "truth", "text": "format 2", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "WHEN OTHER written and left out", "observable": "yes", "restricts": "no"},
-  {"id": "no-text", "text": "text-1 or text-2 left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-text", "text": "text-1 or text-2 left out", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-without-when-other", "text": "Format 1 (evaluate-value) written without the WHEN OTHER phrase; the recorded tests leave it out in format 2 only (GR-7_3_13_4-10, evaluate_directive_without_text).", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-7_2_10_1", "test-digest": "44618f9296938d3d", "shows": ["literal-3", "thru", "truth"], "how": "read", "reader": "opus"},
   {"test": "GR-7_3_13_4-10", "test-digest": "7f07359641fd3e18", "shows": ["truth", "other"], "how": "read", "reader": "opus"},
@@ -19,4 +20,5 @@
   {"test": "evaluate_directive_without_text", "test-digest": "d37c6039d3708967", "shows": ["literal", "truth", "other", "no-text"], "how": "read", "reader": "opus"},
   {"test": "l1c07_evaldir_alnum_equality", "test-digest": "dc653df86c545174", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "l1c07_evaldir_boolean_operands", "test-digest": "655719b0922bcb78", "shows": ["boolean"], "how": "read", "reader": "opus"},
-  {"test": "pb1363_omitted_branch_directives_legal", "test-digest": "3af065f420ac7091", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1363_omitted_branch_directives_legal", "test-digest": "3af065f420ac7091", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "variable_used_in_the_text_that_follows", "test-digest": "1e300fcac81ffbf5", "shows": ["format-1-without-when-other"], "how": "read", "reader": "opus"}]}

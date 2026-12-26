@@ -9,8 +9,10 @@
   {"id": "corresponding-on-omitted", "text": "format 3: ON left out before SIZE ERROR", "observable": "yes", "restricts": "no"},
   {"id": "phrase-order", "text": "format 1: NOT ON SIZE ERROR written before ON SIZE ERROR", "observable": "yes", "restricts": "no"},
   {"id": "add-on-size-error-alone", "text": "ON SIZE ERROR imperative-statement-1 written without the NOT ON SIZE ERROR phrase", "observable": "yes", "restricts": "no"},
-  {"id": "add-not-size-error-alone", "text": "NOT ON SIZE ERROR imperative-statement-2 written without the ON SIZE ERROR phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "add-not-size-error-alone", "text": "NOT ON SIZE ERROR imperative-statement-2 written without the ON SIZE ERROR phrase", "observable": "yes", "restricts": "no"},
+  {"id": "simple-bare", "text": "Format 1 (ADD ... TO ...) with every optional phrase left out: no ROUNDED, no SIZE ERROR phrase and no END-ADD.", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "add-1985-operand-lists-ok", "test-digest": "c5a68b26917ce54a", "shows": ["simple-bare"], "how": "read", "reader": "opus"},
   {"test": "add_one_size_error_phrase_alone", "test-digest": "fc4282eb9bb4caf9", "shows": ["add-on-size-error-alone", "add-not-size-error-alone"], "how": "read", "reader": "opus"},
   {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["simple", "simple-rounded", "giving", "giving-more", "corresponding"], "how": "read", "reader": "opus"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": [], "how": "read", "reader": "opus"},
