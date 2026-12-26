@@ -64,8 +64,9 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         // An integer constant-name may specify repetition in a PICTURE character-string (ISO §2023:13.10.3 SR2 second
         // sentence → §2023:13.18.40): expand `PIC X(K)` to `PIC X(5)` BEFORE Analyze reads the string. Guarded on the
         // unit actually defining constants, so a constant-free program's PICTURE pipeline is untouched.
+        bool pictureRefused = false;
         if (clauses.PictureText is not null && Symbols.Constants.UnitHasConstants)
-            clauses.PictureText = _d.IntegerOperands.ExpandPicConstants(clauses.PictureToken!, clauses.Where);
+            clauses.PictureText = _d.IntegerOperands.ExpandPicConstants(clauses.PictureToken!, clauses.Where, out pictureRefused);
         // The WRITTEN character-string, kept for the rules that cannot run until the forest is complete
         // (§2023:13.18.60.4 GR1's inherited usage — DataItem.PictureText), before the SR8 recovery clears it.
         string? writtenPicture = clauses.PictureText;
@@ -82,7 +83,8 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         _d.UsageClauses.ReadRestriction(clauses, usage);
         usage.Phrases = _d.UsageClauses.ScreenUsagePhrases(usage.Clause, usage.Usage, usage.Keyword, clauses.Where);
 
-        var pic = clauses.PictureText is not null ? AnalyzePicture(clauses, usage, usageOfGroup) : _d.UsageClauses.PictureOfUsage(usage);
+        var pic = clauses.PictureText is null ? _d.UsageClauses.PictureOfUsage(usage)
+            : pictureRefused ? PicInfo.Recovery() : AnalyzePicture(clauses, usage, usageOfGroup);
         var pending = _d.UsageClauses.PendingOf(clauses, usage, pic);
         pic = ScreenPicture(clauses, usage, pic);
         // THE VALUE-CLAUSE LITERAL SCREEN — one funnel, every format (see ScreenValueLiteral). The format-2

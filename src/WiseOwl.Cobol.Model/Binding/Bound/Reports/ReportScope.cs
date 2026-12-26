@@ -57,10 +57,14 @@ public sealed class ReportScope
 
     /// <summary>This unit's own report <paramref name="model"/>, declared by its RD entry (through <c>ReportNames.Declare</c>,
     /// which keys its report-name).</summary>
-    internal void Declare(ReportModel model) => _declared.Add(model);
+    internal void Declare(ReportModel model)
+    {
+        if (_inherited.Count != 0) _visible.Insert(_declared.Count, model);   // before every container's, which are here already
+        _declared.Add(model);
+    }
 
-    /// <summary>Make a container's GLOBAL report visible here at <paramref name="depth"/> (ISO §2023:13.18.27.4 GR1/GR2), after
-    /// every report this unit can already name. Whether its report-name is hidden (§2023:8.4.6.2) is the symbol table's question
+    /// <summary>Make a container's GLOBAL report visible here at <paramref name="depth"/> (ISO §2023:13.18.27.4 GR1/GR2), called
+    /// nearest container first. Whether its report-name is hidden (§2023:8.4.6.2) is the symbol table's question
     /// (<c>ReportNames.InheritReport</c>, the one caller), asked before.</summary>
     internal void Inherit(ReportModel report, int depth)
     {

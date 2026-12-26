@@ -97,19 +97,14 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
 
     /// <summary>Collect every constant entry under <paramref name="scope"/> (a DATA DIVISION, or a method's) BEFORE any
     /// of it binds, and every data description entry's place in its section (<see cref="DataBinder.DeclareDataEntryRuns"/>), so a
-    /// reference can name an entry that follows it. A method's entries join the method's own table, beside every other
-    /// word its data division defines (<c>ConstantNames.DeclareMethodWord</c>; §2023:11.7.4 GR5).</summary>
+    /// reference can name an entry that follows it. A method's entries join the method's own table; every other word the division
+    /// declares hides a container's or an object's of the spelling from here on (<see cref="DeclaredWords"/>).</summary>
     internal void DeclareDataEntries(Core.DataDivisionContext? scope)
     {
         if (scope is null) return;
-        var method = owner.Oo.BindingMethodScope;
-        bool inTypeDeclaration = false;   // the walk is inside a level-1 TYPEDEF entry's subordinate entries
         foreach (var node in ParseTreeWalk.Descendants(scope))
         {
             if (node is Core.ReportDescriptionEntryContext rd) owner.Symbols.Reports.DeclareReportEntries(rd);
-            if (node is Core.DataDescriptionEntryContext record && DataBinder.EntryLevel(record) is 1 or 77)
-                inTypeDeclaration = record.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause()
-                    .Any(static c => c.typedefClause() is not null) == true;
             switch (node)
             {
                 case Core.DataDescriptionEntryContext e when e.dataDescriptionBody()?.constantEntryBody() is { } b:
@@ -118,17 +113,9 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 case Core.ConstantEntryContext c when c.constantEntryBody() is { } b:
                     DeclareConstant(c, c.levelNumber(), c.dataName(), b);
                     break;
-                // A method's data-names, condition-names, index-names and type-names hide its object's words (§2023:11.7.4
-                // GR5); the names inside one of its type declarations hide nothing (§2023:13.18.58.4 GR1).
-                case Core.DataDescriptionEntryContext e when method is not null && e.dataName()?.GetText() is { } n
-                        && !(inTypeDeclaration && DataBinder.EntryLevel(e) is not (1 or 77)):
-                    owner.Symbols.Constants.DeclareMethodWord(method, n);
-                    break;
-                case Core.IndexNameListContext ix when method is not null && !inTypeDeclaration:
-                    foreach (var w in ix.cobolWord()) owner.Symbols.Constants.DeclareMethodWord(method, w.GetText());
-                    break;
             }
         }
+        owner.Symbols.WordsOf(owner.Oo.BindingMethodScope).Read(scope);
         owner.DeclareDataEntryRuns(scope);
     }
 
