@@ -13,4 +13,5 @@
   {"test": "destination-alphanumeric-of-a-noninteger-item", "test-digest": "ff3f376a1928b0be", "shows": ["illegal", "direction"], "how": "read", "reader": "opus"},
   {"test": "destination_that_a_move_accepts", "test-digest": "d620315cf2f09c70", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-method-scope", "test-digest": "c1faf60a652a5cf6", "shows": ["legal"], "how": "read", "reader": "opus"},
-  {"test": "pb7726-destination-of-wrong-class", "test-digest": "c3de8b4bf8f5a485", "shows": ["illegal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7726-destination-of-wrong-class", "test-digest": "c3de8b4bf8f5a485", "shows": ["illegal"], "how": "read", "reader": "opus"},
+  {"test": "suite02_destination_subscripts", "test-digest": "84f05b4cf2592805", "shows": ["legal", "destination-subject-needs-a-subscript"], "how": "read", "reader": "opus"}]}

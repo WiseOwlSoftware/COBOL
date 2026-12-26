@@ -12,4 +12,5 @@
   {"test": "g2014-replace-by-text-word-65536-control", "test-digest": "037824a2e2601d53", "shows": ["longest"], "how": "read", "reader": "opus"},
   {"test": "g2014-replace-text-word-65536", "test-digest": "f647fce6f3a78f68", "shows": ["longer"], "how": "read", "reader": "opus"},
   {"test": "g2014-replace-text-word-65536-control", "test-digest": "0ea310bf0a4ab632", "shows": ["longest"], "how": "read", "reader": "opus"},
-  {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["shortest"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["shortest"], "how": "read", "reader": "opus"},
+  {"test": "replace_text_words_of_8191_character_literals", "test-digest": "0f5ffe7fad4dc7a4", "shows": ["replace-long-text-word-2023"], "how": "read", "reader": "opus"}]}

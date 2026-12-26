@@ -4,4 +4,6 @@
   {"id": "sign", "text": "positive, or the sign the SIGN phrase gives", "observable": "yes", "restricts": "no"},
   {"id": "payload", "text": "the payload", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.39.4", "quote": "payload set to an implementor-defined value"}],
  "pairs": [
+  {"test": "set_content_special_values_of_float_decimal_34", "test-digest": "4a64ca5cc493bde7", "shows": ["kind"], "how": "read", "reader": "opus"},
+  {"test": "set_float_nan_quiet_and_signaling", "test-digest": "e38d86d2fed6febd", "shows": ["kind"], "how": "read", "reader": "opus"},
   {"test": "set_nan_sign", "test-digest": "4a8328635a101df7", "shows": ["sign"], "how": "read", "reader": "claude-opus-5-6"}]}

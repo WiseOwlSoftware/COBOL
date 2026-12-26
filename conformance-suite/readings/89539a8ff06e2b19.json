@@ -19,6 +19,7 @@
   {"test": "2002-GR-13_16_55_3-6", "test-digest": "bdcc226d6e47dd29", "shows": ["report", "ch", "de", "cf"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-6", "test-digest": "6cde6f01a7adaf99", "shows": ["report", "ch", "de", "cf"], "how": "read", "reader": "opus"},
   {"test": "control_operands_set_the_hierarchy", "test-digest": "d0c519a14990b7d4", "shows": ["ch", "de", "cf", "order", "source-order"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-groups-print-in-generate-terminate", "test-digest": "c14c2ae040372b30", "shows": ["report", "no-generate", "cf-no-generate", "de", "second-initiate"], "how": "read", "reader": "opus"},
   {"test": "g85_bf35_05", "test-digest": "7ec082503c1a92ce", "shows": ["report", "page", "page-except", "pf-rf", "de"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["report", "cf-no-generate", "ch", "de", "cf", "order"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_08", "test-digest": "77cd30d91c577d28", "shows": ["de", "cf"], "how": "read", "reader": "opus"},

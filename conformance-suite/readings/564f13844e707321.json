@@ -12,4 +12,5 @@
   {"test": "level-77-in-a-report-group-ok", "test-digest": "4fed420d5457cfc2", "shows": ["level-number-in-report-group"], "how": "read", "reader": "opus"},
   {"test": "pb1246-level-number-three-digits", "test-digest": "c56d2a69fc793b9c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
-  {"test": "pb1246_level_number_two_digits", "test-digest": "bb248406d897bd30", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1246_level_number_two_digits", "test-digest": "bb248406d897bd30", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sum_of_other_group_types", "test-digest": "4c6315c8e541664b", "shows": ["level-number-in-report-group"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,9 @@
   {"id": "duplicates", "text": "with DUPLICATES several records may have the same value of the key", "observable": "yes", "restricts": "no"},
   {"id": "unique", "text": "without DUPLICATES the value of an alternate record key is unique within the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-9_1_12_4-2-2", "test-digest": "156f64c7a3a2a9b4", "shows": ["duplicates", "unique"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_7_3-p1", "test-digest": "2f0680573c432b3d", "shows": ["retrieval"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_7_3-p3", "test-digest": "2b0a37e9037de55f", "shows": ["retrieval", "duplicates"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_51_4-42", "test-digest": "f4e7fcf647227a48", "shows": ["unique"], "how": "read", "reader": "opus"},
-  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["unique"], "how": "read", "reader": "opus"}]}
+  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "60713a26b6fdfb43", "shows": ["retrieval", "duplicates", "unique"], "how": "read", "reader": "opus"}]}

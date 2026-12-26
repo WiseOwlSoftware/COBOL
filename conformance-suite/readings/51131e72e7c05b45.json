@@ -10,4 +10,5 @@
   {"test": "2002-GR-14_8_15_3-4", "test-digest": "3c71f88aaf05f173", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "g2-generate-contained-report-global-fd", "test-digest": "b2ac5c8edf981148", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-generate-first-and-later", "test-digest": "d372a635e3b4d3aa", "shows": ["order", "own-page", "reset", "major-minor"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-groups-print-in-generate-terminate", "test-digest": "c14c2ae040372b30", "shows": ["order", "first-generate-after-second-initiate"], "how": "read", "reader": "opus"},
   {"test": "generate_first_prints_in_order", "test-digest": "cabc623b345df925", "shows": ["order", "own-page", "reset", "major-minor", "summary"], "how": "read", "reader": "opus"}]}

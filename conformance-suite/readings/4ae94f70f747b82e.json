@@ -4,6 +4,7 @@
   {"id": "subordinate", "text": "in an entry subordinate to an OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "value-in-two-dimensional-table", "text": "VALUE in an entry within two OCCURS clauses: every occurrence of the inner and of the outer table", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-II_4_2-3", "test-digest": "57d0a1fa2487ec0c", "shows": ["same", "subordinate", "value-in-two-dimensional-table"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_61_3-9", "test-digest": "6ab862f8bab33906", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_63_4-9", "test-digest": "33cf11a6388c4ada", "shows": ["same", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["subordinate", "value-in-two-dimensional-table"], "how": "read", "reader": "opus"},

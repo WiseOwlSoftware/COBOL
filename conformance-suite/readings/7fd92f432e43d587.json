@@ -1,8 +1,9 @@
 {"rule-digest": "7fd92f432e43d587",
  "parts": [
-  {"id": "layout", "text": "the name specifies the physical layout of a dynamic-length item", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.10.3", "quote": "The actual physical location is defined by the implementor, and may change at any time during execution."},
+  {"id": "layout", "text": "the name specifies the physical layout of the item: with a name whose structure is DELIMITED the delimiter follows the data", "observable": "yes", "restricts": "no"},
   {"id": "established", "text": "the relationship is established in the SPECIAL-NAMES paragraph", "observable": "yes", "restricts": "no"},
   {"id": "not-established", "text": "a name that the SPECIAL-NAMES paragraph does not establish is no dynamic-length-structure-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "dynamic_length_structure_adds_its_delimiter", "test-digest": "5abc9edd0947ff89", "shows": ["layout", "established"], "how": "read", "reader": "opus"},
   {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["established"], "how": "read", "reader": "opus"},
   {"test": "suite14-dynamic-length-structure-undeclared", "test-digest": "80b6a71a57a6e6ce", "shows": ["not-established"], "how": "read", "reader": "opus"}]}

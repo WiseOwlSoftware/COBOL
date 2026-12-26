@@ -6,7 +6,7 @@
   {"id": "set-property-runtime-class", "text": "a reference to an object property as a receiving item: the set method bound is that of the class of the object, not of the reference", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_5-p1", "test-digest": "d93a4a50a66bd071", "shows": ["runtime"], "how": "read", "reader": "opus"},
-  {"test": "FMT-11_7_2-property-override-final", "test-digest": "ae5d8d9e4e487e41", "shows": ["set-property-runtime-class"], "how": "read", "reader": "opus"},
+  {"test": "FMT-11_7_2-property-override-final", "test-digest": "ae5d8d9e4e487e41", "shows": ["runtime", "property", "set-property-runtime-class"], "how": "read", "reader": "opus"},
   {"test": "SR-11_7_3-9", "test-digest": "3b3372306d132309", "shows": ["runtime"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_42_3-4", "test-digest": "3f18f3016881201a", "shows": ["property"], "how": "read", "reader": "opus"},
   {"test": "class_of_the_object_binds_another_signature", "test-digest": "f5030810d04bf3c9", "shows": ["runtime", "inline"], "how": "read", "reader": "opus"},

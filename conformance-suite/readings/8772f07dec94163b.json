@@ -7,5 +7,6 @@
   {"id": "failed-call-releases-its-resources", "text": "all resources allocated during the call are released when the call fails before any statement of the program runs", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": ["fails"], "how": "read", "reader": "sonnet"},
+  {"test": "failed_call_leaves_the_program_callable", "test-digest": "fa9976d5dd7e1213", "shows": ["fails", "failed-call-releases-its-resources"], "how": "read", "reader": "opus"},
   {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["fails", "declarative"], "how": "read", "reader": "sonnet"},
   {"test": "w68r_pb1138_method_external_check", "test-digest": "30055ee319bc7d41", "shows": ["method-whose-invocation-fails"], "how": "read", "reader": "opus"}]}

@@ -8,5 +8,6 @@
   {"test": "2002-RV-15_16-p1", "test-digest": "a3739e3d394d1c54", "shows": ["form"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_16_2-1", "test-digest": "c534c65ea79e497e", "shows": ["diff"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_41-p2-legal", "test-digest": "ead85b2990a7bb17", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "current_date_differential_is_that_of_when_compiled", "test-digest": "d412dddc3387a321", "shows": ["diff", "current-date-differential-of-system"], "how": "read", "reader": "opus"},
   {"test": "current_date_is_the_clock_of_formatted_current_date", "test-digest": "2eb72425112233a9", "shows": ["current-date-differential-of-system"], "how": "read", "reader": "opus"},
   {"test": "current_date_is_the_date_and_time_of_the_system", "test-digest": "0465f7a375c14f8a", "shows": ["form", "clock", "diff"], "how": "read", "reader": "sonnet"}]}

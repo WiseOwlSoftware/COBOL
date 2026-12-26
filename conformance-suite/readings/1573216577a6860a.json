@@ -8,4 +8,5 @@
   {"test": "GR-7_3_25_4-5", "test-digest": "042168372e4b42c9", "shows": ["succeeding"], "how": "read", "reader": "opus"},
   {"test": "g2trn06_off_disables_following", "test-digest": "d6f547e75f1e0116", "shows": ["phrase", "off-form"], "how": "read", "reader": "opus"},
   {"test": "l1c33_turn_within_statement", "test-digest": "65bb4e0e623b0ec0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["phrase", "succeeding"], "how": "read", "reader": "opus"}]}
+  {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["phrase", "succeeding"], "how": "read", "reader": "opus"},
+  {"test": "turn_in_a_branch_that_is_not_executed", "test-digest": "b47615a1040bf922", "shows": ["succeeding", "source-order"], "how": "read", "reader": "opus"}]}

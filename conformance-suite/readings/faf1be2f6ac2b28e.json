@@ -8,6 +8,7 @@
  "pairs": [
   {"test": "1989-GR-A_2_25_1-p1", "test-digest": "18b6d2115b7ca40d", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_49_3-1", "test-digest": "43fc92cd78c36f94", "shows": ["num", "many", "value"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_61_3-1", "test-digest": "f8913b979ad55d2b", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_bf05_06", "test-digest": "cfcf4901fe39e0d8", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_bf40_03", "test-digest": "11da31bcdee4506b", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_f37_03", "test-digest": "9cc23b1145dd8046", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},

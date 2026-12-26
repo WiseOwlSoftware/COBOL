@@ -4,5 +4,6 @@
   {"id": "literal", "text": "the value of literal-1 names the program", "observable": "yes", "restricts": "no"},
   {"id": "prototype", "text": "program-prototype-name-1 names the program", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_5_4-1", "test-digest": "63f0711e16796f6f", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_5_3-3", "test-digest": "78371e4deb674894", "shows": ["prototype"], "how": "read", "reader": "sonnet"},
   {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["literal"], "how": "read", "reader": "opus"}]}
