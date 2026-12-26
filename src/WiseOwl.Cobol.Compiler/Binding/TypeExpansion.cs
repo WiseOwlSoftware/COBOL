@@ -117,7 +117,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// <summary>The body of <see cref="ExpandType"/>.</summary>
     private void ExpandTypeEntry(DataItem item, string typeName)
     {
-        using var _ = data.Edition.At(item);
+        using var _ = data.Edition.At(item, DataClauseKind.Type);
         string subject = item.DisplayName;
         // The clause as written names the declaration, in the element whose entry writes it (§2023:11.7.4 GR5): a
         // pending TypeRefName is the written one (a copy is made only of an expanded entry, CloneItem).
@@ -630,7 +630,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// <summary>The body of <see cref="ExpandSameAs"/>; false when the entry was refused and nothing was copied.</summary>
     private bool ExpandSameAsEntry(DataItem item)
     {
-        using var _ = data.Edition.At(item);
+        using var _ = data.Edition.At(item, DataClauseKind.SameAs);
         var operand = item.SameAs!.Value;
         var written = item.Written?.Get<WrittenSameAsClause>()?.DataName1;
         item.SameAs = null;

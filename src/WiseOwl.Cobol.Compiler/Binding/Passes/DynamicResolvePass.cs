@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -47,7 +48,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // The dynamic-capacity OCCURS phrase is COBOL-2014's: below it the edition gate (COBOL0900) refuses the phrase and its
             // rules (§2014:13.18.38.2 SR28, SR30; §2014:8.5.1.6.3 item 3) are the later edition's, so the refusal alone speaks.
             bool rulesApply = ConstructRegistry.IsAvailable(binder.Edition.Edition, Constructs.OccursDynamic2014);
-            using var _ = binder.Edition.At(item);
+            using var _ = binder.Edition.At(item, DataClauseKind.Occurs);
             string subject = item.DisplayName;
 
             // §2023:8.5.1.9.1 SR3 (:8195) — a dynamic-capacity table "may be defined in any place, OTHER THAN the file
@@ -147,6 +148,7 @@ internal sealed class DynamicResolvePass : IBindPass
             spec.CapacityRegister = reg;
 
             if (spec.CapacityName is not { } capName) continue;
+            using var atName = binder.Edition.At(spec.CapacityNameAt);
 
             // SR30 — data-name-3 is implicitly defined at the OCCURS entry, so it must not also be an explicit
             // data-name (a duplicate definition), a constant-name (a reference to it would substitute the literal and never reach the

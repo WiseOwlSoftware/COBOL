@@ -2674,6 +2674,7 @@ internal sealed class StatementValidation(DataBinder data)
         // pair is not asked: §2023:8.8.4.2.12 compares it element by element (SR1 above already required one type).
         else if (RelationPair.Classify(left, right, data.Edition.Edition) is RelationPairShape.VariableLengthGroup)
         {
+            using var atOther = data.Edition.On(MoveTable16.OperandItem(left) is { } first && VariableLengthCompatibility.IsVariableLength(first) ? right : left);
             if (VariableLengthCompatibility.PairRefusal(MoveTable16.OperandItem(left), MoveTable16.OperandItem(right), "first", "second",
                     "may be compared only with a compatible GROUP", data.Edition.Edition) is { } why)
                 data.Edition.Error(DiagnosticCatalog.VariableLengthGroupComparison, why);

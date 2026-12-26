@@ -40,8 +40,8 @@
           05 PG1 PIC 99 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-P.
-<<         UNSTRING
-               AL
+           UNSTRING
+<<             AL
                DELIMITED BY ALL D1
                    OR D2
                INTO

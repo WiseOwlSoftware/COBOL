@@ -22,7 +22,7 @@ public sealed class CompileTimeExpressionEvaluatorTests
     internal sealed class CollectingDiag : ICtDiagnostics
     {
         public readonly List<(CtDiagCode Code, string Message)> Reports = [];
-        public void Report(CtDiagCode code, string message) => Reports.Add((code, message));
+        public void Report(CtDiagCode code, string message, string about = "") => Reports.Add((code, message));
     }
 
     private static readonly CtOperandVocabulary Vocab =

@@ -138,6 +138,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
             // the shape of its range: a section that holds one paragraph is one pc as well, and ALTER S7, S7 such a
             // section, altered its paragraph's GO TO. A RESOLVED section takes the shape arm below
             // rather than the name arm — telling the user "that is a section" beats "unknown procedure".
+            using var atProcedure = ctx.Edition.At(names[0]);
             if (ctx.Table.ResolveProcedureOperand(names[0], "ALTER") is not { } target) { bad = true; continue; }
             if (target.IsSection || target.Range.IsEmpty || !AlterIsSoleGoToParagraph(target.Range.Start))
             {
@@ -236,6 +237,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
             foreach (var word in phrase.cobolWord())
             {
                 string name = word.GetText();
+                using var atName = ctx.Edition.At(word);
                 if (!ctx.Mnemonics.TryUse(word, out var row) || row.Kind != SystemNameKind.Switch)
                 {
                     // SR5 is decided here, so it is REPORTED here (the Format-3 sibling of the

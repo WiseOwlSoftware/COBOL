@@ -911,6 +911,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// <summary>One identifier-1: screened, then expanded into its elements. Null when the operand was refused (the diagnostic is reported).</summary>
     private BoundValidate? BindOperand(Core.DataReferenceContext dref)
     {
+        using var atOperand = ctx.Edition.At(dref);
         if (ScreenValidateOperand(dref) is not { } place) return null;
         string written = WrittenSource.Of(dref);
         if (PlaceCursor.Over(place) is not { } cursor)

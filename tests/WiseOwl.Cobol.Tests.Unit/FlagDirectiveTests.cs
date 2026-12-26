@@ -24,7 +24,7 @@ public sealed class FlagDirectiveTests
     public void Parse_Flag14_SingleOption_On()
     {
         Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "READ-PREVIOUS ON",
-            out var options, out bool on, out string? error));
+            out var options, out bool on, out string? error, out _));
         Assert.Null(error);
         Assert.True(on);
         Assert.Equal([FlagOption.Flag14ReadPrevious], options);
@@ -34,7 +34,7 @@ public sealed class FlagDirectiveTests
     public void Parse_Flag14_MultipleOptions_AnyOrder_Off()
     {
         Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "EVALUATE READ-PREVIOUS OFF",
-            out var options, out bool on, out _));
+            out var options, out bool on, out _, out _));
         Assert.False(on);
         Assert.Contains(FlagOption.Flag14ReadPrevious, options);
         Assert.Contains(FlagOption.Flag14Evaluate, options);
@@ -43,7 +43,7 @@ public sealed class FlagDirectiveTests
     [Fact]
     public void Parse_All_YieldsEmptyOptionSet_TheFanOutMarker()
     {
-        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "ALL ON", out var options, out bool on, out _));
+        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "ALL ON", out var options, out bool on, out _, out _));
         Assert.True(on);
         Assert.Empty(options);   // empty ⇒ ALL fan-out at fold time
     }
@@ -52,7 +52,7 @@ public sealed class FlagDirectiveTests
     public void Parse_Flag02_OnIsImplicit_WhenOnOffOmitted()
     {
         Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag02, "I-O-STATUS-07",
-            out var options, out bool on, out _));
+            out var options, out bool on, out _, out _));
         Assert.True(on);   // ON is not underlined: the implicit default (§2023:5.2.6.3, §2023:7.3.14.2)
         Assert.Equal([FlagOption.Flag02IoStatus07], options);
     }
@@ -73,7 +73,7 @@ public sealed class FlagDirectiveTests
     [InlineData(FlagDirective.Flag14, "   ", "", true)]
     public void Parse_AllAndOn_AreTheDefaults_WhenOmitted(FlagDirective directive, string operand, string expectedWord, bool expectedOn)
     {
-        Assert.True(FlagDirectiveLine.TryParse(directive, operand, out var options, out bool on, out string? error), error);
+        Assert.True(FlagDirectiveLine.TryParse(directive, operand, out var options, out bool on, out string? error, out _), error);
         Assert.Equal(expectedOn, on);
         if (expectedWord.Length == 0) Assert.Empty(options);   // empty => the ALL fan-out
         else Assert.Equal([FlagOptions.TryOption(directive, expectedWord)!.Value], options);
@@ -89,7 +89,7 @@ public sealed class FlagDirectiveTests
     [InlineData(FlagDirective.Flag14, "ALL ALL")]
     public void Parse_RepeatedAlternative_IsError(FlagDirective directive, string operand)
     {
-        Assert.False(FlagDirectiveLine.TryParse(directive, operand, out _, out _, out string? error));
+        Assert.False(FlagDirectiveLine.TryParse(directive, operand, out _, out _, out string? error, out _));
         Assert.Contains("more than once", error, StringComparison.Ordinal);
     }
 
@@ -102,21 +102,21 @@ public sealed class FlagDirectiveTests
     [InlineData(FlagDirective.Flag02, "OFF OFF")]
     public void Parse_OnOffNotLast_IsError(FlagDirective directive, string operand)
     {
-        Assert.False(FlagDirectiveLine.TryParse(directive, operand, out _, out _, out string? error));
+        Assert.False(FlagDirectiveLine.TryParse(directive, operand, out _, out _, out string? error, out _));
         Assert.Contains("last word", error, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Parse_UnknownOption_IsError()
     {
-        Assert.False(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "BOGUS ON", out _, out _, out string? error));
+        Assert.False(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "BOGUS ON", out _, out _, out string? error, out _));
         Assert.NotNull(error);
     }
 
     [Fact]
     public void Parse_AllCombinedWithOption_IsError()
     {
-        Assert.False(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "ALL READ-PREVIOUS ON", out _, out _, out string? error));
+        Assert.False(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "ALL READ-PREVIOUS ON", out _, out _, out string? error, out _));
         Assert.NotNull(error);
     }
 
@@ -124,9 +124,9 @@ public sealed class FlagDirectiveTests
     public void Parse_SameWord_ResolvesPerDirective()
     {
         // I-O-STATUS-07 is a valid option of BOTH directives, with different meanings — the parse is scoped.
-        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "I-O-STATUS-07 ON", out var f14, out _, out _));
+        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag14, "I-O-STATUS-07 ON", out var f14, out _, out _, out _));
         Assert.Equal([FlagOption.Flag14IoStatus07], f14);
-        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag02, "I-O-STATUS-07 ON", out var f02, out _, out _));
+        Assert.True(FlagDirectiveLine.TryParse(FlagDirective.Flag02, "I-O-STATUS-07 ON", out var f02, out _, out _, out _));
         Assert.Equal([FlagOption.Flag02IoStatus07], f02);
     }
 

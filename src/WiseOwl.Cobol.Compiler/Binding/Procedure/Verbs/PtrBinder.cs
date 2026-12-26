@@ -101,6 +101,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         var senderRestriction = address is { } addrSend ? StrongTypeModel.AddressOfRestriction(addrSend.Item)
                               : source is { } ptrSend ? StrongTypeModel.PointerRestriction(ptrSend.Item)
                               : default;
+        Antlr4.Runtime.ParserRuleContext writtenSender = send.dataAddressIdentifier()?.dataReference() ?? senderRef ?? (Antlr4.Runtime.ParserRuleContext)send;
         string senderText = toNull ? "NULL"
             : send.dataAddressIdentifier()?.dataReference() is { } daiRef ? WrittenSource.Of(daiRef)
             : senderRef is not null ? WrittenSource.Of(senderRef)
@@ -128,7 +129,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 // strongly-typed group or a restricted pointer. FREE and ALLOCATE, which set that address to NULL themselves
                 // (§2023:14.9.15.4, §2023:14.9.3.4), are no SET.
                 if (!ScreenBasedReceiverRestriction(based, senderRestriction, senderText,
-                                                               addressSender: address is not null, toNull))
+                                                               addressSender: address is not null, toNull, writtenSender))
                     return BoundRejected.Reported(ctx.Edition);
                 receivers.Add(new BoundPointerReceiver(null, based) { BasedWritten = BasedPlace(based) });
                 continue;
@@ -147,7 +148,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // restricted to the same type") and SR20's converse, which the ADDRESS OF sender supplies through
             // §2023:8.4.3.11.4 GR2. ⛔ TO NULL is admitted by SR19's own words and is screened by neither.
             if (!toNull && !host.PointerStore.ScreenPointerReceiverRestriction(tp, WrittenSource.Of(dref), senderRestriction, senderText,
-                                                            addressSender: address is not null))
+                                                            addressSender: address is not null, writtenSender))
                 return BoundRejected.Reported(ctx.Edition);
             receivers.Add(new BoundPointerReceiver(tp, null));
         }
@@ -174,8 +175,10 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     ///         restricted pointer too, whose own type is the TYPEDEF it was declared with.</item>
     /// </list></summary>
     private bool ScreenBasedReceiverRestriction(DataItem based, StrongTypeModel.TypeRestriction senderRestriction,
-        string senderText, bool addressSender, bool toNull)
+        string senderText, bool addressSender, bool toNull,
+        Antlr4.Runtime.ParserRuleContext writtenSender)
     {
+        using var atSender = ctx.Edition.At(writtenSender);
         // "The type of data-name-1" — the SAME derivation §2023:8.4.3.11.4 GR2 spends on "the type of identifier-1", because
         // the address SET ADDRESS OF stores is exactly what ADDRESS OF data-name-1 would yield: a strongly-typed
         // group's type, or, for a restricted pointer, the pointer item's OWN type (the TYPEDEF it was declared with),
@@ -306,6 +309,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 _ = host.Expr.ResolveReceiving(returningId);
                 return BoundRejected.Reported(ctx.Edition);
             }
+            using var atReturning = ctx.Edition.At(returningRef);
             if (order.Receiving(() => PtrResolvePointer(returningRef, "ALLOCATE RETURNING (ISO §2023:14.9.3.3 SR3 — category data-pointer)", PointerOperandRole.Receiving)) is not { } rp)
                 return BoundRejected.Reported(ctx.Edition);
             returning = rp;
@@ -324,6 +328,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // data-name-1 shall be specified …" — and in Format 1 there IS no data-name-1, so a restricted
             // RETURNING can never be satisfied here. Screening it in this branch too is what keeps the rule from
             // being half-enforced: Form 1 and Form 2 are separate code paths.
+            using var atReturning = ctx.Edition.At(returningRef);
             if (StrongTypeModel.PointerRestriction(returning.Item) is { IsRestricted: true } charsRestriction)
             {
                 host.PointerStore.RejectRestriction($"'{WrittenSource.Of(returningRef!)}'",
@@ -350,6 +355,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         //         untyped or absent based item.
         if (returning is { } ret)
         {
+            using var atReturning = ctx.Edition.At(returningRef);
             var returningRestriction = StrongTypeModel.PointerRestriction(ret.Item);
             // ⛔ SR4 AND SR5 ASK ABOUT DIFFERENT THINGS, and conflating them rejects legal source. SR5's
             // antecedent is "data-name-1 references a STRONGLY-TYPED GROUP ITEM"; SR4's is "data-name-2
@@ -438,6 +444,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // §2023:14.9.39.3 SR24 — "Identifier-9 shall not be a data-pointer restricted to a type described with the
             // STRONG phrase". Pointer arithmetic leaves the type's storage, which is exactly what
             // such a restriction exists to prevent (Annex D.9.2.2); asked of EVERY receiver, like SR23 above.
+            using var atPointer = ctx.Edition.At(dref);
             if (StrongTypeModel.IsRestrictedToStrongType(p.Item))
             {
                 host.PointerStore.RejectRestriction($"'{WrittenSource.Of(dref)}'",
@@ -491,6 +498,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// receiving chokepoint's diagnostic, never a second "shall be a USAGE POINTER" one naming the wrong rule.</para>
     private Place? PtrResolvePointer(Core.DataReferenceContext dref, string what, PointerOperandRole role)
     {
+        using var atPointer = ctx.Edition.At(dref);
         if (role switch
             {
                 PointerOperandRole.Sending => host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition),
@@ -519,6 +527,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// data-name-1 is legal here and none is turned away by refusing them.</para></summary>
     private DataItem? PtrResolveBased(Core.DataReferenceContext dref)
     {
+        using var atItem = ctx.Edition.At(dref);
         // A counter register writes no data-name, so it names no declaration to look up.
         DataItem? item = dref.ChildCount == 1 && dref.Register() == SpecialRegister.None ? ctx.Refs.Names.DeclarationOf(dref) : null;
         if (item is { IsBased: true })

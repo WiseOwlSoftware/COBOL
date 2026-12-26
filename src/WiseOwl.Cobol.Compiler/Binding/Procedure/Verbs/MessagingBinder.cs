@@ -107,6 +107,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
             {
                 // Format 2's RAISING EXCEPTION exception-name-1 (§2023:14.9.38.2) is a WRITTEN exception-name, so it resolves through the ONE funnel every written
                 // name takes. §2023:14.9.38.3 has no level-3 rule, so no level-3 site is passed (a level-1 or level-2 name binds, DESIGN-message-control.md Q6).
+                using var atName = ctx.Edition.At(exceptionName);
                 if (EcNameResolution.TryResolve(ctx.Edition, exceptionName.GetText(), $"SEND RAISING EXCEPTION '{exceptionName.GetText()}'", out var info))
                     raising = info;
                 else refusal ??= BoundRejected.Reported(ctx.Edition);

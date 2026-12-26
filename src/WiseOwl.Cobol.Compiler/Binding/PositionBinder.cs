@@ -100,11 +100,14 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         if (bound.ExceedsLongArithmetic) return MaterializePosition(seg, position);
         if (pending is not null && !refs.Probing)   // R30 purity: a probe never diagnoses
             foreach (var ps in pending)
+            {
+                using var atOperand = data.Edition.At(ps.Written);
                 if (ps.AllZero)
                     FigurativeAssociation.GateAllZeroAsArithmeticOperand(data.Edition.Edition, data.Edition.Sink, ps.Name, where: "");
                 else if (ps.LinkageRef is { } linkageRef) refs.Names.ScreenLinkageReference(linkageRef, ps.Item!);
                 else if (ps.Item is { } it) ScreenPositionOperandClass(it, ps.Name, position);
                 else IndexNameInPositionError(ps.Name, position);
+            }
         return bound;
 
         Position? Additive(Core.AdditiveExpressionContext a)
@@ -160,7 +163,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             if (p.ZERO_ARITH() is { } zero)
             {
                 if (p.ALL() is not null)
-                    (pending ??= []).Add(new PendingScreen(null, "ALL " + WiseOwl.Cobol.Frontend.Parsing.ZeroTokenRewriter.WrittenWord(zero.Symbol), AllZero: true));
+                    (pending ??= []).Add(new PendingScreen(null, "ALL " + WiseOwl.Cobol.Frontend.Parsing.ZeroTokenRewriter.WrittenWord(zero.Symbol), p, AllZero: true));
                 return new PositionConstant(0);
             }
             if (p.dataReference() is not { } dref || !WrittenListReader.IsNameToken(dref.Start)) return null;
@@ -221,8 +224,8 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// §2023:8.3.3.6.3 SR1a edition edge of a position written <c>ALL ZERO</c>. The fourth
     /// (<paramref name="LinkageRef"/>, the operand's own reference) is the §2023:13.7.3 SR4 linkage screen,
     /// which keeps <c>Item</c> the resolved item.</summary>
-    private readonly record struct PendingScreen(DataItem? Item, string Name, bool AllZero = false,
-        Core.DataReferenceContext? LinkageRef = null);
+    private readonly record struct PendingScreen(DataItem? Item, string Name, Antlr4.Runtime.ParserRuleContext Written,
+        bool AllZero = false, Core.DataReferenceContext? LinkageRef = null);
 
     /// <summary>True when this segment contains a FUNCTION-IDENTIFIER (ISO §2023:8.4.3.1.2 Format 1) and therefore
     /// belongs to the D18 materialization route rather than the direct position walk: either the explicit
@@ -385,7 +388,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
                 if (ix.Decl is { } decl) nameToken.Into?.Add(new IndexUse(nameToken.Token, decl));
                 return IndexCellOf(ix);
             }
-            (pending ??= []).Add(new PendingScreen(null, name));
+            (pending ??= []).Add(new PendingScreen(null, name, dref));
             return IndexCellOf(ix);   // keep reading: a null here would re-route to D18 and screen the operand twice
         }
         // An INTEGER constant-name in a subscript position substitutes its integer literal (ISO §2023:13.10.3 SR2 /
@@ -412,14 +415,14 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // redefinition, renaming or BASED item of one) is refused as `DISPLAY L-ITEM` is — the SAME screen
         // (NameResolution.ScreenLinkageReference) the identification step asks, queued with the class screen so an
         // abandoned walk (the D18 route screens the operand through Identify) reports once.
-        if (refs.Names.IsUnreferenceableLinkage(item)) (pending ??= []).Add(new PendingScreen(item, name, LinkageRef: dref));
+        if (refs.Names.IsUnreferenceableLinkage(item)) (pending ??= []).Add(new PendingScreen(item, name, dref, LinkageRef: dref));
         // ⛔ A NO-THROUGH level-66 ALIAS IS READ AS THE ITEM IT RENAMES. §1985:VI.5.11.4 GR2 and
         // §2023:13.18.45.4 GR1: "all of the data attributes of data-name-2" become data-name-1's and its storage is data-name-2's,
         // so `66 RN RENAMES GA` (GA PIC 9) is a numeric integer item and a legal subscript. The alias owns no field: naming it
         // as a member of its record (GR.RN) was C# that does not compile. A THROUGH span has no field either; PositionRead
         // returns null for it and the segment reroutes to the D18 route, which reads it through its place.
         item = item.AttributeItem;
-        if (!IntrinsicArgumentRules.IsArithmeticOperandClass(item)) (pending ??= []).Add(new PendingScreen(item, name));
+        if (!IntrinsicArgumentRules.IsArithmeticOperandClass(item)) (pending ??= []).Add(new PendingScreen(item, name, dref));
         scaled = item.Pic?.Scale > 0;
         return PositionRead(item, position);
     }
