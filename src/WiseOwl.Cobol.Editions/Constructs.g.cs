@@ -122,6 +122,7 @@ public static class Constructs
     public const string FormatClause2002 = "format-clause-2002";
     public const string Free2002 = "free-2002";
     public const string FromLiteral2002 = "from-literal-2002";
+    public const string FunctionAddressIdentifier2014 = "function-address-identifier-2014";
     public const string FunctionDefinition2002 = "function-definition-2002";
     public const string FunctionEmptyArgumentList2002 = "function-empty-argument-list-2002";
     public const string FunctionPrototype2002 = "function-prototype-2002";

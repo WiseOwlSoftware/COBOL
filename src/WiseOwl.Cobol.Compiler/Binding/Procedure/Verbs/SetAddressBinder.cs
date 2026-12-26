@@ -28,6 +28,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // ⚠ `drefs` IS the receiving-operand list and nothing else: the function-address-identifier is its own
         // grammar RULE (§2023:8.4.3.12.2 is an identifier format), so its operand lives under `fai`, exactly as the
         // program-address-identifier's does under BindSetProgramAddress.
+        // Below COBOL 2014 the sender's format is refused, and no SET rule of a later edition is asked.
+        if (host.AddressId.RefusedByEdition(sfa.functionAddressIdentifier())) return BoundRejected.Reported(ctx.Edition);
         var drefs = SetFormatSelection.Receivers(sfa.setReceivingIdentifier());
         var fai = sfa.functionAddressIdentifier();
         if (drefs.Length < 1)
@@ -75,7 +77,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             foreach (var t in targets)
             {
                 string? receiverProto = t.Item.Pic?.RestrictedPrototypeName;
-                if (!PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), operand.PrototypeSignature)) continue;
+                if (!PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), operand.Restriction?.Signature)) continue;
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                     $"SET '{t.Item.DisplayName}' TO ADDRESS OF FUNCTION {wordWritten}: the receiving function-pointer "
                     + $"is restricted to function-prototype '{receiverProto}' and the function-address-identifier has "
@@ -83,8 +85,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                     + $"the two do not have the same signature ({FunctionPointerSetRule})");
             }
         }
-        return new BoundSetFunctionAddress(targets, operand.NameLiteral, operand.NamePlace, expectedFormals,
-            operand.NamePlace is null ? [] : host.AddressId.RenamedFunctionPrototypes());
+        return new BoundSetFunctionAddress(targets, operand, expectedFormals);
     }
 
     /// <summary>The same-signature rule of a SET of function-pointers, at the edition in force.</summary>

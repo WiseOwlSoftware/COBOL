@@ -470,7 +470,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     /// (BEFORE '' counted the whole item). The sentence begins in SR3 with §2014:14.9.21.2; at 2002 no alphanumeric literal is
     /// of zero length (§2002:8.3.1.2.1.2 SR1), and at 1985 a nonnumeric one is not (§1985:IV.4.2.2.2.1).</summary>
     private BoundOperand ScreenZeroLength(BoundOperand literal, Core.SendingOperandContext c) =>
-        literal is BoundStringLiteral { Value.Length: 0 }
+        literal is BoundStringLiteral { IsZeroLength: true }
             ? BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                 $"INSPECT operand '{WrittenSource.Of(c)}' is a zero-length literal, which "
                 + ctx.Edition.Edition.Cite(

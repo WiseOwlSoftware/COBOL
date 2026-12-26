@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.DataDivision;
@@ -95,10 +96,30 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         return b.Call(entry, null, UnitName(pa.NameLiteral, pa.NamePlace), b.Constant(Bool, Checking("EC-PROGRAM-NOT-FOUND")));
     }
 
-    /// <summary>The value of an address-identifier OPERAND (§2023:8.4.3.1.2 identifier Format 9), either arm: a <c>ManagedPointer</c> for the data arm, a <c>ProgramPointer</c> for the
-    /// program arm.</summary>
+    /// <summary>⛔ THE ONE VALUE OF A §2023:8.4.3.12 FUNCTION-ADDRESS-IDENTIFIER, the twin of <see cref="ProgramAddress"/>: GR4's miss is EC-FUNCTION-NOT-FOUND with the predefined NULL
+    /// as the value, delivered as the CALL's own pre-transfer failure for a CALL argument and as the fatal in-statement raise for any other operand.</summary>
+    public EmitExpr FunctionAddress(BoundFunctionAddress fa, bool callArgument)
+    {
+        var b = B;
+        using var family = b.Family(EmitFamily.PointersAndAllocation);
+        var address = callArgument ? RuntimeRefs.ProgramRegistry.FunctionAddressOfArgument : RuntimeRefs.ProgramRegistry.FunctionAddressOfOperand;
+        return b.Call(address, null, FunctionName(fa), b.Constant(Bool, Checking("EC-FUNCTION-NOT-FOUND")));
+    }
+
+    /// <summary>The name a function-address-identifier locates its function by: <see cref="UnitName"/>, and for identifier-1 (§2023:8.4.3.12.4 GR1 a) the externalized name the
+    /// REPOSITORY paragraph gives the function-prototype-name its content is, when that is another word.</summary>
+    private EmitExpr FunctionName(BoundFunctionAddress fa)
+    {
+        var b = B;
+        var name = UnitName(fa.NameLiteral, fa.NamePlace);
+        return fa.RenamedPrototypes.Count == 0 ? name
+            : b.Call(RuntimeRefs.ExternalizedNames.OfFunctionPrototype, null, name, b.ArrayInit(Text, [.. fa.RenamedPrototypes.Select(n => (EmitExpr)b.Constant(Text, n))]));
+    }
+
+    /// <summary>The value of an address-identifier OPERAND (§2023:8.4.3.1.2 identifier Format 9), any arm: a <c>ManagedPointer</c> for the data arm, a <c>ProgramPointer</c> for the
+    /// program arm, a <c>FunctionPointer</c> for the function arm.</summary>
     public EmitExpr AddressOperand(BoundAddressOperand a) =>
-        a.Data is { } da ? AddressOf(da) : ProgramAddress(a.Program!, callArgument: false);
+        a.Data is { } da ? AddressOf(da) : a.Function is { } fa ? FunctionAddress(fa, callArgument: false) : ProgramAddress(a.Program!, callArgument: false);
 
     /// <summary>⛔ THE ONE NAME AN ADDRESS-IDENTIFIER LOCATES A UNIT BY (§2023:8.4.3.12.4 GR1 and §2023:8.4.3.13.4 GR1, the vendor <c>TO ENTRY</c> identifier read the same way): the
     /// literal, or "the content of the data item referenced by identifier-1", formed in the compiled program's edition spelling (<c>ExternalizedNames.FormInEdition</c>; at 2023 the
@@ -378,9 +399,12 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     /// <summary>The value of a function-pointer ARGUMENT that is SET into the record the activating element allocates (§2023:14.2.3 GR9 and GR10): <paramref name="value"/>
     /// through the same rule in expression form, <c>ProgramRegistry.SentFunctionPointer</c>. The condition ends the statement before the activation.</summary>
-    internal EmitExpr SentFunctionPointer(Place argument, DataItem? formal, EmitExpr value)
+    /// <param name="argument">The prototype the argument is restricted to, a data item's or a function-address-identifier's (§2023:8.4.3.12.4 GR3).</param>
+    /// <param name="formal">The formal parameter, when the activating element knows it.</param>
+    /// <param name="value">The address.</param>
+    internal EmitExpr SentFunctionPointer(RestrictedPrototype? argument, DataItem? formal, EmitExpr value)
     {
-        int expected = (argument.Item.RestrictedPrototype ?? formal?.RestrictedPrototype)?.Signature.Formals.Count ?? -1;
+        int expected = (argument ?? formal?.RestrictedPrototype)?.Signature.Formals.Count ?? -1;
         return B.Call(RuntimeRefs.ProgramRegistry.SentFunctionPointer, null, value, B.Constant(Int, expected), B.Constant(Bool, Checking(InvalidFunctionPointer)));
     }
 
@@ -435,11 +459,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var name = b.NewLocal(NameStems.FunctionPointerName.At(id), Text);
         var notFound = b.NewLocal(NameStems.FunctionPointerNotFound.At(id), Bool);
         var located = b.NewLocal(NameStems.FunctionPointerAddress.At(id), RuntimeRefs.Types.FunctionPointer);
-        var unitName = UnitName(s.NameLiteral, s.NamePlace);
-        if (s.Prototypes.Count > 0)   // GR1 a: the content is a function-prototype-name, to which the REPOSITORY gives another externalized name
-            unitName = b.Call(RuntimeRefs.ExternalizedNames.OfFunctionPrototype, null, unitName,
-                b.ArrayInit(Text, [.. s.Prototypes.Select(n => (EmitExpr)b.Constant(Text, n))]));
-        body.Add(b.LocalDecl(name, unitName));
+        body.Add(b.LocalDecl(name, FunctionName(s.Address)));
         body.Add(b.LocalDecl(notFound));
         body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
             "ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)"));

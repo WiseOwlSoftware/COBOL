@@ -869,6 +869,14 @@ public sealed record BoundStringLiteral(string Value) : BoundOperand
     /// <see cref="Category"/> stays the written one for the storage a generated program would use. Set by
     /// <c>ConcatFolder.StringLiteral</c>, the one constructor from a written literal.</summary>
     public bool IsRefused { get; init; }
+
+    /// <summary>The written literal's content breaks its format (<c>X"GG"</c>, <c>NX"00G1"</c>), so it denotes no value and
+    /// <see cref="Value"/> is best-effort: LiteralScreen's report is the one report, and no rule of a value or its length is asked
+    /// (<see cref="IsZeroLength"/>, <c>IntrinsicArgumentRules</c>' width predicates).</summary>
+    public bool NoValue { get; init; }
+
+    /// <summary>A zero-length literal (§2023:3.178), which a literal that denotes no value is not.</summary>
+    public bool IsZeroLength => Value.Length == 0 && !NoValue;
 }
 
 /// <summary>A numeric literal operand, kept as raw source text.</summary>
@@ -1074,6 +1082,9 @@ public sealed record BoundAllLiteral(string Literal) : BoundOperand
     /// <summary>Literal-1 is one its edition gate refuses — <see cref="BoundStringLiteral.IsRefused"/>'s rule, set by
     /// <c>ConcatFolder.AllLiteral</c> (kb/Work PB7431).</summary>
     public bool IsRefused { get; init; }
+
+    /// <summary>Literal-1 denotes no value: <see cref="BoundStringLiteral.NoValue"/>'s rule.</summary>
+    public bool NoValue { get; init; }
 
     /// <summary>False for a BARE symbolic-character figurative (§2023:8.3.3.6.2 Format 7 without ALL):
     /// its VALUE semantics are the ALL-literal fill (§2023:8.3.3.6.4 GR2/GR10 — one node carries both), but the syntax
@@ -2230,20 +2241,38 @@ public sealed record AddressRefMod(RefModSpec Spec, int? Positions, int UnitBits
 /// CALL argument.</summary>
 public sealed record BoundProgramAddress(string? NameLiteral, Place? NamePlace, string? Prototype);
 
+/// <summary>A bound §2023:8.4.3.12 FUNCTION-ADDRESS-IDENTIFIER (<c>ADDRESS OF FUNCTION …</c>) as a pointer VALUE, the function twin of
+/// <see cref="BoundProgramAddress"/>: the function named by a compile-time <paramref name="NameLiteral"/> (function-prototype-name-1's
+/// EXTERNALIZED name, §2023:8.4.3.12.4 GR2, or a folded identifier-1) or by the run-time content of <paramref name="NamePlace"/>
+/// (identifier-1, GR1a). <paramref name="Prototype"/> (the name as written) is set exactly for the function-prototype-name-1 arm, which
+/// GR3 makes a function-pointer RESTRICTED to that prototype (<see cref="Restriction"/>). Produced by the ONE operand binder (<c>AddressIdentifierBinder.BindFunctionAddress</c>).</summary>
+/// <param name="RenamedPrototypes">For the GR1 a form, the function-prototype-names in scope whose externalized name is another word, each
+/// followed by that name: the content of identifier-1 is a function-prototype-name, and the function is located by the externalized
+/// name the REPOSITORY gives it. Empty for a compile-time name, which is that name already.</param>
+public sealed record BoundFunctionAddress(string? NameLiteral, Place? NamePlace, string? Prototype, IReadOnlyList<string> RenamedPrototypes)
+{
+    /// <summary>The prototype <see cref="Prototype"/> names; null for the identifier-1 arm and when its signature is not known.</summary>
+    internal RestrictedPrototype? Restriction { get; init; }
+}
+
 /// <summary>A bound ADDRESS-IDENTIFIER used as an ordinary OPERAND — ISO §2023:8.4.3.1.2 identifier FORMAT 9, exactly
-/// one of its two arms set: <paramref name="Data"/> (§2023:8.4.3.11, category data-pointer — §2023:8.4.3.11.4 GR1) or
-/// <paramref name="Program"/> (§2023:8.4.3.13, category program-pointer — §2023:8.4.3.13.4 GR1). Each arm "creates a unique
+/// one of its three arms set: <paramref name="Data"/> (§2023:8.4.3.11, category data-pointer — §2023:8.4.3.11.4 GR1),
+/// <paramref name="Program"/> (§2023:8.4.3.13, category program-pointer — §2023:8.4.3.13.4 GR1) or <paramref name="Function"/>
+/// (§2023:8.4.3.12, category function-pointer — §2023:8.4.3.12.4 GR1). Each arm "creates a unique
 /// data item of class pointer", which is why it is a <see cref="BoundOperand"/> of its own rather than a
 /// <see cref="BoundFieldOperand"/>: the item has no storage of the program's, so there is no <see cref="Place"/>
-/// to read or write, and §2023:8.4.3.11.3 SR5 / §2023:8.4.3.13.3 SR4 forbid it as a receiving operand.
+/// to read or write, and §2023:8.4.3.11.3 SR5 / §2023:8.4.3.13.3 SR4 / §2023:8.4.3.12.3 SR3 forbid it as a receiving operand.
 /// <para>Produced by the ONE binder of the rule (<c>AddressIdentifierBinder.BindAddressIdentifier</c>) for every surface that
-/// takes the identifier as an operand — the relation condition (§2023:8.8.4.2.2 Format 3) and the INVOKE argument
-/// (§2023:14.9.23.3 SR9/SR19). The CALL argument carries the same two arms on
-/// <c>BoundCallArg.DataAddress</c> / <c>ProgramAddress</c>.</para></summary>
-public sealed record BoundAddressOperand(BoundAddressOf? Data, BoundProgramAddress? Program) : BoundOperand
+/// takes the identifier as an operand — the relation condition (§2023:8.8.4.2.2 Format 3), the INVOKE argument
+/// (§2023:14.9.23.3 SR9/SR19) and the CALL argument (§2023:14.9.4.3 SR3).</para></summary>
+public sealed record BoundAddressOperand(BoundAddressOf? Data, BoundProgramAddress? Program, BoundFunctionAddress? Function = null) : BoundOperand
 {
     /// <summary>The §2023:8.5.2.1 Table 2 category of the unique data item the identifier creates.</summary>
-    public PicCategory Category => Data is not null ? PicCategory.Pointer : PicCategory.ProgramPointer;
+    public PicCategory Category => Data is not null ? PicCategory.Pointer
+        : Program is not null ? PicCategory.ProgramPointer : PicCategory.FunctionPointer;
+
+    /// <summary>The usage that describes an item of <see cref="Category"/>.</summary>
+    public Usage Usage => Data is not null ? Usage.Pointer : Program is not null ? Usage.ProgramPointer : Usage.FunctionPointer;
 }
 
 /// <summary><c>SET program-pointer… TO {NULL | program-pointer}</c> (ISO §2023:14.9.39 Format 9; SR21 — both sides
@@ -2283,20 +2312,13 @@ public sealed record BoundSetMessageTag(Place Target, Place? Source, bool ToNull
 /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c>
 /// (ISO §2023:14.9.39.2 Format 8 with the §2023:8.4.3.12 function-address-identifier sender): resolve the named function
 /// through the run-unit ProgramTable at statement time (§2023:8.4.3.12.4 GR2 — the externalized function-name).
-/// Exactly one of <paramref name="NameLiteral"/> (the COMPILE-TIME name — GR1 b's prototype form, or a
-/// function-identifier identifier-1 the binder folded to its value) / <paramref name="NamePlace"/> (GR1 a, a
-/// run-time name read; a function-identifier or inline invocation identifier-1 arrives as its returned temporary)
-/// is set. Not locatable → GR4: the targets take NULL
+/// <paramref name="Address"/> names the function. Not locatable → GR4: the targets take NULL
 /// and EC-FUNCTION-NOT-FOUND is set to exist. A located function whose signature does not match
 /// <paramref name="ExpectedFormals"/> → §2023:14.9.39.4 GR14: EC-FUNCTION-PTR-INVALID, "no data items are changed,
 /// and the execution of the SET statement is terminated".</summary>
 /// <param name="ExpectedFormals">The receiving items' declared function-prototype's formal count — the run-time
 /// signature the located function is screened against. Every receiver carries the SAME one: SR20 requires it.</param>
-/// <param name="Prototypes">For the GR1 a form, the function-prototype-names in scope whose externalized name is another word, each
-/// followed by that name: the content of identifier-1 is a function-prototype-name, and the function is located by the externalized
-/// name the REPOSITORY gives it. Empty for a compile-time name, which is that name already.</param>
-public sealed record BoundSetFunctionAddress(IReadOnlyList<Place> Targets, string? NameLiteral, Place? NamePlace,
-    int ExpectedFormals, IReadOnlyList<string> Prototypes) : BoundStatement;
+public sealed record BoundSetFunctionAddress(IReadOnlyList<Place> Targets, BoundFunctionAddress Address, int ExpectedFormals) : BoundStatement;
 
 /// <summary><c>SET pointer… {UP|DOWN} BY integer</c> (ISO §2023:14.9.39 Format 10; 2002+): the address moves by
 /// bytes (GR20 — character positions in this model); NULL → EC-DATA-PTR-NULL at runtime (GR18).</summary>

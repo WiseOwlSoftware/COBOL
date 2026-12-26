@@ -1233,13 +1233,14 @@ fileName
     ;
 
 // §2023:8.4.3.1.2 identifier FORMAT 9 — "address-identifier": `{ data-address-identifier-1 |
-// program-address-identifier-1 }` (§2023:8.4.3.1.3 SR10: "Address-identifiers are defined by 8.4.3.11,
-// Data-address-identifier and 8.4.3.13, Program-address-identifier"). ⚠ The function-address-identifier of
-// §2023:8.4.3.12 is NOT a member: Format 9 prints two arms, and §2023:8.4.3.1.2 lists no identifier format for the
-// FUNCTION twin, so it is reachable only where a general format names it (SET Format 8). PROGRAM is a
-// reserved token that can never head a dataReference, so the program arm cannot be claimed by the data arm.
+// program-address-identifier-1 }`, and beside them the function-address-identifier of §2023:8.4.3.12. The figure of Format 9
+// does not print the third, but it is an identifier: §2023:8.4.3.12.3 SR3 calls it "This identifier format", and no general format
+// names it, SET Format 8 included (`SET { identifier-12 } … TO identifier-13`), so read as no identifier it could be written nowhere
+// (docs/conformance D-FUNCTION-ADDRESS-POSITION). PROGRAM and FUNCTION are reserved tokens that can never head a
+// dataReference, so the data arm cannot claim either.
 addressIdentifier
     : programAddressIdentifier
+    | functionAddressIdentifier
     | dataAddressIdentifier
     ;
 

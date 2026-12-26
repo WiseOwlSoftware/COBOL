@@ -955,11 +955,12 @@ internal static partial class IntrinsicArgumentRules
         BoundStringLiteral { Category: PicCategory.National } or BoundAllLiteral { Category: PicCategory.National } => Usage.National,
         BoundStringLiteral => Usage.Display,
         // An ADDRESS-IDENTIFIER "creates a unique data item of class pointer" of category data-pointer
-        // (§2023:8.4.3.11.4 GR1) or program-pointer (§2023:8.4.3.13.4 GR1) — the items USAGE POINTER / PROGRAM-POINTER
+        // (§2023:8.4.3.11.4 GR1), program-pointer (§2023:8.4.3.13.4 GR1) or function-pointer (§2023:8.4.3.12.4 GR1) — the items USAGE
+        // POINTER / PROGRAM-POINTER / FUNCTION-POINTER
         // describe — so the §2023:15.19.3 AR7 and §2023:15.12.3 AR1 screens refuse it as they refuse those items. It answered
         // null ("leave it to the runtime"), and `CONVERT(ADDRESS OF X ANY ANUM HEX)` / `BASECONVERT(ADDRESS OF X
         // 16 10)` compiled and aborted in a NotImplemented render (train 1021 review C-2).
-        BoundAddressOperand a => a.Data is not null ? Usage.Pointer : Usage.ProgramPointer,
+        BoundAddressOperand a => a.Usage,
         // §2023:15.2 items 1-3 (GR-15.2-2): "Boolean functions … have an implicit usage bit." A
         // Display answer would let a boolean FUNCTION pass CONCAT's §2023:15.18.3 AR2 usage screen as a display argument, though
         // §2023:15.18.1's own result table enumerates only display and national boolean rows — usage bit satisfies neither of

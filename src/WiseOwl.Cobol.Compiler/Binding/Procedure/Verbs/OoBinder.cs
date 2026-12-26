@@ -702,7 +702,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// reported.</summary>
     private bool ZeroLengthLiteralAdmitted(BoundOperand? literal2, string written, string subject)
     {
-        if (literal2 is not BoundStringLiteral { Value.Length: 0 }) return true;
+        if (literal2 is not BoundStringLiteral { IsZeroLength: true }) return true;
         ctx.Edition.Error(DiagnosticCatalog.InvokeArgumentZeroLengthLiteral,
             $"{subject} {written} is a zero-length literal; " + ctx.Edition.Edition.CiteFrom2002(
                 // COBOL-2002's INVOKE has no rule of its own for it: the literal's own rule forbids a zero-length literal.
@@ -1458,7 +1458,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // The conformance regime is the passing mode's (§2023:14.8.2.3.2 BY REFERENCE, §2023:14.8.2.3.3 BY CONTENT / BY VALUE): the
             // formal's BY VALUE or a written BY CONTENT is a sending value; a written or implied BY REFERENCE is §2023:14.8.2.3.2's.
             var addressMode = byValue ? CobolPassMode.Value : arg.ByContentWritten ? CobolPassMode.Content : CobolPassMode.Reference;
-            if (host.Params.ChecksConformance && host.Ptr.AddressConformanceReason(formal, ao.Data, ao.Program, addressMode) is { } awhy)
+            if (host.Params.ChecksConformance && host.Ptr.AddressConformanceReason(formal, ao, addressMode) is { } awhy)
             {
                 Err($"USING argument '{WrittenSource.Of(addrCtx)}' (an address-identifier) does not conform to "
                     + $"formal parameter '{formal.DisplayName}': {awhy}");
@@ -1467,9 +1467,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
             {
                 Address = ao,
-                ByName = OfAnotherSignature(new BoundCallArg(addressMode, null, null) { DataAddress = ao.Data, ProgramAddress = ao.Program }, byValue),
+                ByName = OfAnotherSignature(new BoundCallArg(addressMode, null, null) { Address = ao }, byValue),
                 MatchesExactly = addressMode is CobolPassMode.Reference || SameDescription(oof,
-                    new BoundCallArg(addressMode, null, null) { DataAddress = ao.Data, ProgramAddress = ao.Program }),
+                    new BoundCallArg(addressMode, null, null) { Address = ao }),
             };
         }
 
@@ -1844,7 +1844,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         string literalText = constantName ?? (nonNumCtx is null ? null : WrittenSource.Of(nonNumCtx)) ?? writtenLit?.Image ?? foldedAlnum ?? "";
         switch (literal2)
         {
-            case BoundStringLiteral { Value.Length: 0 } empty:
+            case BoundStringLiteral { IsZeroLength: true } empty:
                 // §2023:14.9.23.3 SR17 — and, through §2023:8.4.3.4.3 SR3, the inline form's arguments too (this body is both).
                 _ = ZeroLengthLiteralAdmitted(empty, $"{literalText} for formal '{formal.DisplayName}'",
                     $"{verb} \"{methodName}\": the argument");
@@ -1996,7 +1996,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 if (host.AddressId.BindAddressIdentifier(addrCtx, "INVOKE USING") is not { } ao)
                     return BoundRejected.Reported(ctx.Edition);
                 args.Add(new BoundUniversalArg(null,
-                    ActivationDescriptions.OfAddress(ao, ctx.Symbols.Prototypes.ProgramRestrictionOf(ao.Program)))
+                    ActivationDescriptions.OfAddress(ao, ctx.Symbols.Prototypes.RestrictionOf(ao)))
                 { Address = ao });
                 continue;
             }
@@ -2548,7 +2548,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch,
                 ctx.Edition.DialectLevel))
             return default;
-        if (ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is not { } a
+        if (ActivationDescriptions.OfCallArgument(argument, prototypeRestriction: null, host.OoClasses) is not { } a
             || ActivationDescriptions.OfFormal(formal, host.OoClasses) is not { } f) return default;
         var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
         if (formal.Item.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass && invokedWith is { } invocation
@@ -2572,14 +2572,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// <summary><paramref name="argument"/>, passed by content or by value, for a method whose parameter this statement does not see (<see cref="BoundInvokeArg.ByName"/>), or null when the
     /// class of the object cannot have one. A <paramref name="literal"/> is described for the exact match as the data item it is equivalent to, and with the positions a parameter may truncate.</summary>
     private ArgumentByName? OfAnotherSignature(BoundCallArg argument, bool byValue, bool literal = false) =>
-        !_resolvedByObject || ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.ProgramRestrictionOf(argument.ProgramAddress), host.OoClasses) is not { } description ? null
+        !_resolvedByObject || ActivationDescriptions.OfCallArgument(argument, ctx.Symbols.Prototypes.RestrictionOf(argument.Address), host.OoClasses) is not { } description ? null
             : new(description, literal ? ActivationDescriptions.OfLiteral(argument, ctx.Edition) : description, literal ? LiteralTruncation.ShapeOf(argument) : null, argument,
                 byValue ? CobolPassMode.Value : CobolPassMode.Content);
 
     /// <summary>Whether an argument passed by content or by value is an EXACT match of its formal (§2023:9.3.6, the three criteria after match
     /// rule 7): the same class and category, the same object reference description, or the same clauses (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike"/>).</summary>
     private bool SameDescription(OoFormal formal, BoundCallArg argument) =>
-        ActivationDescriptions.OfCallArgument(argument, programRestriction: null, host.OoClasses) is { } a
+        ActivationDescriptions.OfCallArgument(argument, prototypeRestriction: null, host.OoClasses) is { } a
         && ActivationDescriptions.OfFormal(formal, host.OoClasses) is { } f
         && WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike(a, f, ConformanceChapter.Of(ctx.Edition.Edition));
 
