@@ -528,7 +528,7 @@ the group tail's `ProcedureBinding` `Requires`). And four facts ACCUMULATE acros
   (`NameResolution.ResolveIndexName`), a constant-name subscript, the file a file-name or record-name operand names
   (`StatementValidation.ResolveFileWord` / `ResolveRecordName`) and the report a report-name names
   (`ReportWriterBinder.BindReportNameSeries`) — each keyed by the parse node, and by the procedure drivers with each source
-  element's procedure state (its files, configuration, effective OPTIONS and own USE declaratives; `BinderDriver.BindUnitProcedure`,
+  element's procedure state (its files, configuration, effective OPTIONS and own USE declaratives; `ProcedureBindPass.BindUnitProcedure`,
   `OoDriver.RecordMethodElements`). It is read whole after it by `FlagConformancePass`, which therefore resolves no name and enters
   no binder scope: it does not rebuild the unit and method scope maps, enter `ActiveMethodScope`, push the method's OPTIONS or
   resolve any operand a second time, which would make each scope rule it missed a defect of its own.
@@ -1421,7 +1421,7 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
    ambiguity and the constant cycle. No member of a type of the namespace calls a diagnostic sink or hands an `EditionContext`
    to a callee. Built:
    `RepositoryPrototypeBinder` (`Binding/`) with TWO entries, `ResolvePrograms` and `ResolveFunctions`, not the one `Resolve` of the
-   seam: every caller interleaves the two with other work (`BinderDriver.BindUnitProcedure` resolves the functions, makes the
+   seam: every caller interleaves the two with other work (`ProcedureBindPass.BindUnitProcedure` resolves the functions, makes the
    statement binder, then the programs), so one entry would reorder the stream. The table's half is `ProgramSpecifiersInScope`,
    `FunctionSpecifiersInScope` (each specifier with the word that keys it, in declaration order), `NamesContainingDefinition`
    (the SR11 / SR15 "ignored" test, read off the containing definitions the table declared) and the one write per resolution,

@@ -188,7 +188,7 @@ internal sealed class OoDriver(BindSession session)
         RepositoryPrototypeBinder.ResolveFunctions(data, unit: null, repository, position, session.Binders);
         // A method contains no program and is contained in none: a CALL or CANCEL literal of its body reaches an outermost program of
         // the compilation group (§2023:8.4.6.3 SR3), the scope both rosters' binders carry.
-        Func<ExternalizedProgramName, BoundUnit?> programReached = name => BinderDriver.ProgramVisibleFrom(caller: null, name, group);
+        Func<ExternalizedProgramName, BoundUnit?> programReached = name => ProgramNameVisibility.ReachedFrom(caller: null, name, group);
         var binder = new StatementBinder(data)
         {
             OoClasses = session.OoClasses,

@@ -83,7 +83,7 @@ internal static class BindPipeline
     public static IReadOnlyList<GroupBindPass> GroupTail() => new GroupBindPass[]
     {
         // Every unit's PROCEDURE DIVISION binds (user-function signature table first — §2023:8.4.3.2.4 GR1 forward refs).
-        new("ProcedureBinding", PassPhase.FileRecordImageLeavesMarked, PassPhase.ProcedureBound, PassFacility.Always, BinderDriver.BindProcedures)
+        new("ProcedureBinding", PassPhase.FileRecordImageLeavesMarked, PassPhase.ProcedureBound, PassFacility.Always, ProcedureBindPass.Run)
         {
             // MoveBinder's figurative-fill and ref-mod-store receivers; the resolver's NumericImagePlace wrap reads the
             // set as it stands; IntrinsicBinder and the resolver mark the function and property call sites; an EVALUATE WHEN

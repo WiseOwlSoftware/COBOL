@@ -4,7 +4,6 @@ using Antlr4.Runtime;
 using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
 using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
@@ -714,7 +713,7 @@ internal sealed class BinderDriver
         // no merge into the own file-names: every file-name lookup reads the unit's own files first and its containers' GLOBAL
         // ones after (SymbolTable's file lookup), and the child's bound verbs hold the SHARED FileModel, so the owner's
         // one-time PROG::FILE qualification keys them to the owner's connector.
-        InheritStep.Merge(unit, SourceElementKindOf(unit), session.Checking, session.Binders, session.Edition.DialectLevel);
+        InheritStep.Merge(unit, SourceElementKinds.Of(unit), session.Checking, session.Binders, session.Edition.DialectLevel);
     }
 
     /// <summary>ALWAYS-ON (P6 Step 6): assert <paramref name="pass"/>'s declared prerequisite phase has been
@@ -723,15 +722,6 @@ internal sealed class BinderDriver
     private static void RequireAll(GroupBindContext ctx, GroupBindPass pass)
     {
         foreach (var d in ctx.AllBinders()) d.State.Require(pass.Requires, pass.Name);
-    }
-
-    /// <summary>The <c>ProcedureBinding</c> GROUP pass body (P6 Step 3 — <c>BindPipeline.GroupTail</c>, Requires
-    /// <c>FileRecordImageLeavesMarked</c>, Produces <c>ProcedureBound</c>): bind every unit's PROCEDURE DIVISION against the
-    /// group's REPOSITORY tables (<see cref="BindSession.Repository"/>, built by <see cref="Bind"/> before the
-    /// class bodies).</summary>
-    internal static void BindProcedures(GroupBindContext ctx)
-    {
-        foreach (var unit in ctx.Units) BindUnitProcedure(unit, ctx.Session, ctx.Units);
     }
 
     /// <summary>Build the group's REPOSITORY specifier resolver (§2023:12.3.8.4 GR10 / GR11 — <see cref="RepositoryResolver"/>
@@ -789,118 +779,6 @@ internal sealed class BinderDriver
         }
         PrototypeSignatures.StampContentRestrictions(forests.SelectMany(f => f.Data.RestrictedPrototypePointers()));
     }
-
-    /// <summary>The PROCEDURE half of unit binding (phase 2): every unit's DATA is already bound
-    /// (<see cref="BindUnitData"/>) and the group's <see cref="RepositoryResolver"/> is built, so a
-    /// <c>FUNCTION user-name(args)</c> reference resolves its callee's RETURNING/USING descriptions from the
-    /// definition or prototype §2023:12.3.8.4 GR11 a) / b) selects as of this unit's position (§2023:8.4.3.2.4 GR1).</summary>
-    private static void BindUnitProcedure(BoundUnit unit, BindSession session, IReadOnlyList<BoundUnit> group)
-    {
-        var data = session.Binders.Of(unit).Data;
-        // The unit's user-defined functions (§2023:12.3.8.4 GR11, plus §2023:8.4.6.6's containing function definition: inside a
-        // function definition its OWN name is a referable function-prototype-name, and §2023:12.3.8.3 SR11 makes a present
-        // self-entry a no-op), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 7).
-        RepositoryPrototypeBinder.ResolveFunctions(data, unit, session.Repository, unit.SourcePosition, session.Binders);
-        var binder = new StatementBinder(data)
-        {
-            OoClasses = session.OoClasses,
-            // ISO §2023:14.2.2 SR10's enumeration of the five source elements that may carry a Format-1/2 procedure
-            // division — the input to every EXIT / GOBACK placement rule, and the one "am I a function?"
-            // answer of the procedure binders.
-            UnitKind = SourceElementKindOf(unit),
-            // §2023:15.65.3 argument rule 1 — MODULE-NAME NESTED requires a contained program.
-            InNestedProgram = unit.Parent is not null,
-            // §1985:VII.4.6.4 GR1 — the declaratives of the separately compiled program, a containing program's included, are applicable here.
-            ContainerUses = unit.Parent is null ? null : () => ContainerUsesOf(unit),
-            // The AS NESTED callee set (§2023:14.9.4.3 SR15): the caller's directly-contained
-            // children, plus every COMMON program contained in a (transitive) ancestor — the §2023:10.7.2
-            // visibility the runtime ResolveVisible applies, computed statically so GR9's formal-mode
-            // lookup and SR15's scope check both happen at BIND time.
-            NestedCallables = NestedCallablesOf(unit, session.Binders),
-            ProgramReached = name => ProgramVisibleFrom(unit, name, group),
-            UnitRecursive = unit.Recursive,   // §2023:14.9.7.3 SR1 / §2023:14.9.36.3 SR1
-        };
-        // The unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus
-        // §2023:8.4.6.8's containing-program spelling), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 6).
-        RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
-        binder.ConfigureEc(session.Checking, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
-        // The temporaries each container's screen of its GLOBAL validation clauses made: its procedure phase has run (containers bind first).
-        InheritStep.BridgeScreenTemps(unit, session.Binders);
-        unit.Bound = binder.Bind(session.Sources.Of(unit));
-        // The unit as a source element, keyed by its IDENTIFICATION DIVISION: the one node a contained program
-        // shares with the synthetic unit context its binder is built over (Reparent adopts the children).
-        if (session.Sources.Of(unit).identificationDivision() is { } identification)
-            data.State.ResolvedOperands.RecordElement(identification, new ProcedureElement(data.Symbols.Files,
-                data.State.Configuration, data.State.Configuration.Options,
-                [.. unit.Bound.Declaratives ?? [], .. ContainerUsesOf(unit)]));
-        // The boundary-copied GROUP formals + RETURNING item are registered whole-group-referenced (so StorageFormPass
-        // flips their numeric-DISPLAY leaves to image storage, and the formal's FromImage/AsImage round trip
-        // type-checks — ISO §2023:14.2.3 GR8 / §2023:14.9.25.4 MOVE GR4) by the post-bind UsageCollectionPass, from data.Linkage.Formals
-        // + data.Linkage.Returning.
-    }
-
-    /// <summary>⛔ THE PROGRAM A LITERAL PROGRAM-NAME OF <paramref name="caller"/> REACHES, at bind time, by its externalized name: the scope of
-    /// a program-name for the CALL and CANCEL statements (§2023:8.4.6.3 SR1, SR2, SR3), as <c>ProgramTable.ResolveVisible</c> applies it at run
-    /// time, in its order and with its COMMON exception (<see cref="WiseOwl.Cobol.Runtime.ProgramNameScope"/>): (1) a program directly contained
-    /// in the caller, (2) the caller itself when RECURSIVE, (3) a COMMON program contained in a container of the caller, the nearest container
-    /// first, (4) an OUTERMOST program of the compilation group, which any source element of the run unit may reference (SR3). The name is the
-    /// externalized name (<see cref="BoundUnit.ExternalizedName"/>), which a literal names and which is the program-name for a contained program
-    /// (§2023:11.10.3 SR2). Null for a name the group does not define: the call reaches a program compiled elsewhere. A function is no program
-    /// (§2023:8.4.6.3). A null <paramref name="caller"/> is a method or factory method of a class definition, which contains no program and is
-    /// contained in none, so arm 4 alone reaches. It is every statement binder's <see cref="StatementBinder.ProgramReached"/>.</summary>
-    internal static BoundUnit? ProgramVisibleFrom(BoundUnit? caller, ExternalizedProgramName name, IReadOnlyList<BoundUnit> group)
-    {
-        bool Named(BoundUnit u) => !u.IsFunction && !u.IsPrototype && new ExternalizedProgramName(u.ExternalizedName).Equals(name);
-        return (caller is null ? null : WiseOwl.Cobol.Runtime.ProgramNameScope.FirstVisible(caller, (u, _) => Named(u), u => u.Children,
-                u => u.Parent, u => u.Recursive, u => u.Common))
-            ?? group.FirstOrDefault(u => u.Parent is null && Named(u));   // arm 4: an outermost program of the compilation group
-    }
-
-    /// <summary>Classify a bound unit as one of ISO §2023:14.2.2 SR10's source elements. The two unit
-    /// facts the classification needs — FUNCTION-ID vs PROGRAM-ID, and the <c>IS PROTOTYPE</c> tail — are already
-    /// carried by <see cref="BoundUnit"/>; a method definition is NOT classified here, because a method's
-    /// statements bind on its CLASS unit's binder under an entered method scope (<c>BinderContext.SourceElement</c>).
-    /// <para>A FUNCTION prototype's procedure division is BOUND by this compiler — the §2023:10.1 general format
-    /// admits one and the parser accepts its paragraphs, measured: a prototype carrying <c>EXIT PROGRAM</c>
-    /// reaches <c>BindExit</c> (and is refused there by §2023:10.6.2 SR4f) — COBOL2272 — before any placement
-    /// rule matters). A PROGRAM prototype classifies the same way, because §2023:11.10.2 Format 2
-    /// is writable and <c>MakeUnit</c> reads <c>IsPrototype</c> off the shared <c>prototypePhrase</c>.</para></summary>
-    private static SourceElementKind SourceElementKindOf(BoundUnit unit) => unit.IsFunction
-        ? (unit.IsPrototype ? SourceElementKind.FunctionPrototype : SourceElementKind.FunctionDefinition)
-        : (unit.IsPrototype ? SourceElementKind.ProgramPrototype : SourceElementKind.Program);
-
-    /// <summary>The AS NESTED callee table for one caller (§2023:14.9.4.3 SR15 + §2023:10.7.2):
-    /// name → the callee's bound PD-header SIGNATURE. Directly-contained children first; a COMMON program
-    /// contained in an ancestor is visible too (nearest wins on a name clash, matching §2023:10.7.2's scope) — EXCEPT from
-    /// within that common program's own subtree unless it is RECURSIVE (§2023:8.4.6.3 SR2), the exception
-    /// the run-time resolver applies through the same <see cref="WiseOwl.Cobol.Runtime.ProgramNameScope"/>.
-    /// <para>The key is the child's program-name, and that IS its externalized name: §2023:11.10.3 SR2 ("Literal-1 shall not
-    /// be specified in a program that is contained within another program", COBOL1795) means no contained program
-    /// has an AS literal, so the run-time <c>ProgramTable</c>'s match on the externalized name finds the unit this
-    /// table was keyed on (no spelling pair exists that could disagree).</para>
-    /// <para>The signature carries the RETURNING item as well as the formals: §2023:14.9.4.3 SR25
-    /// makes §2023:14.8.3, Returning items apply to a Format-2 CALL exactly as §2023:14.8.2 applies to its arguments, and
-    /// with AS NESTED both halves of that pair are statically known. Carrying only the formals is what left the
-    /// RETURNING half unchecked — the same shape as <c>UserFunctionSignature</c>, which has carried both since
-    /// it was written.</para></summary>
-    private static Dictionary<ExternalizedProgramName, CalleeSignature> NestedCallablesOf(BoundUnit unit, ElementBinders binders)
-    {
-        // Arms 1 and 3 of the one scope rule, every candidate in its order (the first of a name wins); AS NESTED does not reach the
-        // caller itself (arm 2).
-        var map = new Dictionary<ExternalizedProgramName, CalleeSignature>();
-        WiseOwl.Cobol.Runtime.ProgramNameScope.FirstVisible(unit, (c, arm) =>
-        {
-            if (arm is not WiseOwl.Cobol.Runtime.ProgramNameArm.RecursiveSelf) map.TryAdd(new(c.Name), binders.SignatureOf(c));
-            return false;
-        }, u => u.Children, u => u.Parent, u => u.Recursive, u => u.Common);
-        return map;
-    }
-
-    // ── The program-prototype registry (ISO §2023:12.3.8.2 program-specifier → §2023:12.3.8.4 GR10) ──────
-    // The PROGRAM twin of the function resolution below: GR10 a)/b)/c) has the identical shape to GR11 a)/b)/c), so
-    // both are answered by the ONE search GroupRepositoryProvider.Find, built at the same point for the same reason — every
-    // unit's DATA has bound, so a callee's PD-header signature is a fact — and run as of the referencing element's
-    // position, because a) and GR11 a) say "specified PREVIOUSLY".
 
     /// <summary>⛔ THE ONE UNIQUENESS CHECK OVER A COMPILATION GROUP'S DEFINITION NAMES, in
     /// the two scopes the standard gives them.
@@ -995,38 +873,6 @@ internal sealed class BinderDriver
                 + $"§2023:10.6.2 {(proto.IsFunction ? "SR3" : "SR2")}; §2023:8.13; §2023:13.7.3 SR2)");
         }
 
-    }
-
-    /// <summary>⛔ THE ONE "CONTAINING DEFINITION" SET of the two prototype-name scope rules: ISO
-    /// §2023:8.4.6.6 admits "the user-function-name of the containing function definition" and §2023:8.4.6.8 "the program-name of
-    /// a containing program definition" with no REPOSITORY entry. The two are the same sentence over two namespaces,
-    /// and in §2023:8.4.6.6 "the containing function definition" can only be the element's OWN definition (a function
-    /// definition contains no other source unit — §2023:10.2 gives nested programs to "a program definition for an
-    /// outermost program" alone), so "containing" names the definition the reference is written in and every one
-    /// enclosing it: <paramref name="unit"/> itself, then each program that contains it. All of them are of
-    /// <paramref name="unit"/>'s own kind. A class forest (<paramref name="unit"/> null) has none: a class is
-    /// neither definition kind. The program registry (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>), the function registry's
-    /// self entry (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>) and the DATA-phase TO-phrase screen
-    /// (<see cref="PrototypeNames.DeclaresPrototypeName"/>, declared from here) all read THIS set, so "is this name in
-    /// scope" has one answer in every phase.</summary>
-    internal static IEnumerable<BoundUnit> ContainingDefinitions(BoundUnit? unit)
-    {
-        for (var u = unit; u is not null; u = u.Parent) yield return u;
-    }
-
-    /// <summary>The USE declaratives of the programs that contain <paramref name="unit"/> that a statement of
-    /// <paramref name="unit"/> can select, nearest first: only those written with the GLOBAL phrase (§1985:X.5.5.4 GR1 b:
-    /// "The declarative in which the GLOBAL phrase is specified and which is within the program directly containing the
-    /// program which was last examined for a qualifying declarative", applied outward by GR1 c; the run time's outward walk
-    /// selects the same set, <c>UseTierEmitter.EmitScopeTiers</c>' globalOnly). A container's declarative without GLOBAL is
-    /// never executed for a contained program's statement, so it is not applicable to it. A container binds before the
-    /// programs it contains, so its declaratives are known when a statement of <paramref name="unit"/> asks.</summary>
-    private static IEnumerable<BoundDeclarative> ContainerUsesOf(BoundUnit unit)
-    {
-        for (var u = unit.Parent; u is not null; u = u.Parent)
-            foreach (var d in u.Bound?.Declaratives ?? [])
-                if (d.Global)
-                    yield return d;
     }
 
     /// <summary>The per-unit screens of the group's FUNCTION-ID units, run once before any source element searches the

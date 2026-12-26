@@ -45,7 +45,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// and the externalized name it gave.</summary>
     private readonly Dictionary<CobolName, (RepositorySpecification Spec, string Externalized)> _repositorySpecified = [];
 
-    /// <summary>The names of the definitions CONTAINING this source element (<see cref="BinderDriver.ContainingDefinitions"/>): its own
+    /// <summary>The names of the definitions CONTAINING this source element (<see cref="BoundUnit.SelfAndContainers"/>): its own
     /// and, for a contained program, every program containing it, all of the unit's own kind (<see cref="_containingAreFunctions"/>).
     /// They are the no-specifier leg of the two prototype-name scope rules: ISO §2023:8.4.6.6 admits "the user-function-name of the
     /// containing function definition" as a function-prototype-name and §2023:8.4.6.8 "the program-name of a containing program
@@ -63,7 +63,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     internal void DeclareContainingDefinitions(BoundUnit? unit)
     {
         _containingAreFunctions = unit?.IsFunction == true;
-        foreach (var u in BinderDriver.ContainingDefinitions(unit)) _containingDefinitions.TryAdd(NameKeys.Key(u.Name), u);
+        foreach (var u in unit?.SelfAndContainers() ?? []) _containingDefinitions.TryAdd(NameKeys.Key(u.Name), u);
     }
 
     /// <summary>Declare the program-name or user-function-name of <paramref name="unit"/>, this source element (§2023:8.3.2.2): its
