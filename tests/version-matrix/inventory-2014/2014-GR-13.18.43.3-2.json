@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.43.3-2",
  "rule-digest": "b9afb1d2fd64",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#FileModel.RecordWidth; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#RecordArea",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#FileModel.RecordWidth; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#RecordArea",
  "test-ref": "conformance:cases/13.18.43-RECORD/pb1276_record_contains_sizes_file; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-2-2; conformance:cases/13.18.43-RECORD/pb3256_fd_record_size_redefiners_add_nothing",
  "notes": "§2014:13.18.43.3 GR2. Arms: explicit clause sizes the record area over a smaller description (pb1276 and 2002-GR-2-2 record count and content); no RECORD clause takes the described sizes (pb3256 R1/R2 lines). The storage-medium size calculation is a documentation obligation (docs/CONFORMANCE.md §7, DOC-A.1-146 row), not program-observable."
 }

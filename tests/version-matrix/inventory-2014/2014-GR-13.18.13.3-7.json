@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.13.3-7",
  "rule-digest": "d8f36ae44617",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#CodeSetRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterCodeSet",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#CodeSetRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#RegisterCodeSet",
  "test-ref": "conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:cases/13.16.13@2002-CODE-SET-CLAUSE/g2-code-set-forms",
  "notes": "§2014:13.18.13.3 GR7. A file without CODE-SET takes the bytes as native: a converting compiler would print native ordinals through FR in pb793 (MEDIUM lines) and RA NATIVE in g2-code-set-forms."
 }

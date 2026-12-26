@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.9",
  "rule-digest": "52d55c4993c5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#Char",
  "test-ref": "conformance:cases/15.15-CHAR-function/RV-15_15_4-1; conformance:cases/15.3-Arguments/pb58-char-fraction; conformance:wiseowl/cases/15.6-Summary-of-functions/table21_char_type_refused; conformance:wiseowl/cases/15.6-Summary-of-functions/table21_char_type_control",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Refused: FUNCTION CHAR, of type alphanumeric, as an arithmetic operand (table21_char_type_refused)."

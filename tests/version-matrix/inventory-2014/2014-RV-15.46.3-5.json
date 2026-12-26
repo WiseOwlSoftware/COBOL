@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.46.3-5",
  "rule-digest": "b392a39ef518",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ImageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Synchronized; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ElementaryByteWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#ImageWidth; src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#Synchronized; src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#ElementaryByteWidth",
  "test-ref": "conformance:cases/13.18.60-USAGE/pb43_usage_bit_occupies_bits; conformance:cases/13.18.55-SYNCHRONIZED/pb7874_sync_bit_item_own_bytes; conformance:cases/_unassigned/pb3158_aligned_in_mid_byte_bit_group; conformance:cases/13.18.1-ALIGNED/pb487_aligned_bit_layout",
  "notes": "§2014:15.46.3 RV5 with §2014:8.5.1.5.3. Arms: filler from bit alignment counted, pb43 SPLIT=3 (ADJ=1 the no-filler control); filler of SYNCHRONIZED bit items, pb7874 BG=02 16 and OB=24; filler of ALIGNED items in a bit group, pb3158 BG 0018 and FG 0029; ALIGNED filler in a group measured in character positions, pb487 ALIGNED=2 and TABLE=3."
 }

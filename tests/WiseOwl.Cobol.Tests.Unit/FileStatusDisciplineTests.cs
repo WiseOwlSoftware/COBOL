@@ -25,7 +25,7 @@ public sealed class FileStatusDisciplineTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("rel");
-        reg.RegisterRelative("F", host, 8, false, SeqAccess, 4, -1, -1);
+        reg.Registration.RegisterRelative("F", host, 8, false, SeqAccess, 4, -1, -1);
         reg.OpenStatic("F", FileOpenMode.Output);
         foreach (string r in records) reg.WriteShared("F", r.PadRight(8), -1, FileRecordLock.None, FileRetryKind.None, 0, null);
         reg.Close("F");
@@ -91,7 +91,7 @@ public sealed class FileStatusDisciplineTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("cwl");
-        reg.Register("S", host, 8, lineSequential: false, optional: false, -1, -1);
+        reg.Registration.Register("S", host, 8, lineSequential: false, optional: false, -1, -1);
         try
         {
             reg.CloseWithLock("S");
@@ -120,11 +120,11 @@ public sealed class FileStatusDisciplineTests
         string host = FileHarness.Tmp("cwlre");
         try
         {
-            reg.Register("S", host, 8, lineSequential: false, optional: false, -1, -1, edition: edition);
+            reg.Registration.Register("S", host, 8, lineSequential: false, optional: false, -1, -1, edition: edition);
             reg.OpenStatic("S", FileOpenMode.Output);
             reg.CloseWithLock("S");
             Assert.Equal(FileStatusCode.Success, reg.Status("S"));
-            reg.Register("S", host, 8, lineSequential: false, optional: false, -1, -1, edition: edition);
+            reg.Registration.Register("S", host, 8, lineSequential: false, optional: false, -1, -1, edition: edition);
             reg.OpenStatic("S", FileOpenMode.Input);
             Assert.Equal(expected, reg.Status("S"));
         }
@@ -143,7 +143,7 @@ public sealed class FileStatusDisciplineTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("opt");
-        reg.Register("O", host, 8, lineSequential: false, optional: true, -1, -1);
+        reg.Registration.Register("O", host, 8, lineSequential: false, optional: true, -1, -1);
         reg.OpenStatic("O", FileOpenMode.Input);
         Assert.Equal(FileStatusCode.OptionalFileNotFound, reg.Status("O"));   // '05' — open, not present
         reg.CloseReelUnit("O");
@@ -199,7 +199,7 @@ public sealed class FileStatusDisciplineTests
     public void SequentialSurface_OnAKeyedConnector_IsLoud()
     {
         var reg = new FileRegistry();
-        reg.RegisterRelative("R", FileHarness.Tmp("seqsurf"), 8, false, SeqAccess, 4, -1, -1);
+        reg.Registration.RegisterRelative("R", FileHarness.Tmp("seqsurf"), 8, false, SeqAccess, 4, -1, -1);
         Assert.Throws<InvalidOperationException>(() => reg.Write("R", "X", -1, null));
         Assert.Throws<InvalidOperationException>(() => reg.WriteAdvancing("R", "X", 1, false, null));
     }
@@ -210,7 +210,7 @@ public sealed class FileStatusDisciplineTests
     public void CloseReelUnit_OnAKeyedConnector_IsLoud()
     {
         var reg = new FileRegistry();
-        reg.RegisterRelative("R", FileHarness.Tmp("reel"), 8, false, SeqAccess, 4, -1, -1);
+        reg.Registration.RegisterRelative("R", FileHarness.Tmp("reel"), 8, false, SeqAccess, 4, -1, -1);
         Assert.Throws<InvalidOperationException>(() => reg.CloseReelUnit("R"));
     }
 
@@ -232,7 +232,7 @@ public sealed class FileStatusDisciplineTests
     public void DeleteFile_AbsentPhysicalFile_Is05()
     {
         var reg = new FileRegistry();
-        reg.Register("A", FileHarness.Tmp("absent"), 8, lineSequential: false, optional: false, -1, -1);
+        reg.Registration.Register("A", FileHarness.Tmp("absent"), 8, lineSequential: false, optional: false, -1, -1);
         Assert.Equal(FileStatusCode.OptionalFileNotFound, reg.DeleteFile("A"));
     }
 
@@ -256,7 +256,7 @@ public sealed class FileStatusDisciplineTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("rand");
-        reg.RegisterRelative("F", host, 8, false, 1 /* Random */, 4, -1, -1);
+        reg.Registration.RegisterRelative("F", host, 8, false, 1 /* Random */, 4, -1, -1);
         try
         {
             reg.OpenStatic("F", FileOpenMode.Output);
@@ -275,7 +275,7 @@ public sealed class FileStatusDisciplineTests
     {
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("cycle");
-        reg.Register("S", host, 8, lineSequential: false, optional: false, -1, -1);
+        reg.Registration.Register("S", host, 8, lineSequential: false, optional: false, -1, -1);
         try
         {
             reg.OpenStatic("S", FileOpenMode.Output);

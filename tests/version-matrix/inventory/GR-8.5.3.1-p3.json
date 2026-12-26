@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.3.1-p3",
  "rule-digest": "03280b2bc0f2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#IsStronglyTyped",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#IsStronglyTyped",
  "test-ref": "conformance:cases/14.8.2.2-Group-items/pb7660-strong-weak-two-types; conformance:cases/14.9.30-READ/pb348-read-into-strong-group; conformance:cases/8.5.3-Types/GR-8_5_3_1-p3",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.5.3.1. Arms: item typed by a STRONG declaration: pb348 (READ INTO it refused, COBOL1533) and pb7660-strong-weak-two-types (COBOL1688) fail if it is treated as weak; group subordinate to such an item: probe only (MOVE to it refused; the weak-type control runs)."

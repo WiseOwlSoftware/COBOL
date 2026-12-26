@@ -267,7 +267,7 @@ internal abstract class FileConnector
         waited = false;
         if (RecordHold is not { } hold) return null;
         int attempts = 0;
-        string status = FileRegistry.RetryLoop(() => { attempts++; return hold.Attempt(recordId); }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
+        string status = RetryDiscipline.RetryLoop(() => { attempts++; return hold.Attempt(recordId); }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
         waited = attempts > 1;
         return status == FileStatusCode.Success ? null : status;
     }
@@ -359,7 +359,7 @@ internal abstract class FileConnector
     /// (§2023:9.1.15) and the file sharing conflict status '61' (§2023:9.1.13.9 GR1) is never produced; in its place 1985's own
     /// rule answers an OPEN of a physical file another connector of the run unit holds open with '41' (§1985:VII.1.3.5,
     /// §1985:II.2). THE ONE READ of the behaviour for the connector and the registry: the arbitration and the
-    /// default mode (<c>FileRegistry.SharedOpenAttempt</c>), the cross-run-unit lock and a host refusal's status
+    /// default mode (<c>OpenStatement.Attempt</c>), the cross-run-unit lock and a host refusal's status
     /// (<see cref="Open"/>) all ask this and never an inline edition comparison.</summary>
     internal bool SharingFacilityInEffect => DialectBehaviors.IsActive(DialectBehavior.FileSharingFacility, Edition);
 
@@ -592,7 +592,7 @@ internal abstract class FileConnector
     /// stands until the COMMIT or ROLLBACK): whether it still holds the file against another opener (a kept handle, or a
     /// published kept file lock), and the column it holds it in — the kept file lock's, or, the host publishing none, the column
     /// of the OPEN whose handle it kept. The registry reads them to tell a sharing conflict of the run unit's own from another
-    /// run unit's (<c>FileRegistry.RunUnitHoldsAgainst</c>).</summary>
+    /// run unit's (<c>SharingPolicy.RunUnitHoldsAgainst</c>).</summary>
     internal bool KeepsTheFile => HoldsKeptHandle || KeptFileLock?.Column is not null;
 
     /// <inheritdoc cref="KeepsTheFile"/>
@@ -1001,7 +1001,7 @@ internal abstract class FileConnector
     /// <summary>Whether THIS connector already held a record lock on <see cref="LastReadRecordId"/> when the governed READ
     /// that made it available began its own §2023:14.9.30.4 GR11 lock actions — null when that READ ran none (no record
     /// locking governs the file, or the record has no identity). A READ whose record then proves unsuccessful AFTER
-    /// the lock actions (§2023:9.1.13.6 item 4 b)'s '34', <c>FileRegistry.ReadExceedsRecordMaximum</c>) puts the record's
+    /// the lock actions (§2023:9.1.13.6 item 4 b)'s '34', <c>GovernedStatement.ReadExceedsRecordMaximum</c>) puts the record's
     /// lock back exactly as it was: GR11 b)/c)/d) speak of the SUCCESSFUL execution, and an earlier READ WITH LOCK's lock
     /// under multiple record locking is not this READ's to give up.</summary>
     internal bool? RecordLockHeldBeforeRead { get; set; }
@@ -1163,7 +1163,7 @@ internal abstract class FileConnector
     // ── Commit control: the run unit's transaction journals (DESIGN-runtime-library.md 2.2.2) ──
 
     /// <summary>⛔ Whether an active APPLY COMMIT clause names this connector (§2023:12.4.6.3.4; set by
-    /// <c>FileRegistry.RegisterCommitControl</c>, cleared by <c>ReleaseCommitControl</c>). A keyed connector's WRITE, REWRITE and
+    /// <c>TransactionCoordinator.RegisterCommitControl</c>, cleared by <c>ReleaseCommitControl</c>). A keyed connector's WRITE, REWRITE and
     /// DELETE then keep the record's before-image in the run unit's transaction in the file (2.2.1.10); a sequential connector's
     /// changes are its run unit's transaction journal (2.2.2); and the verbs that replace or remove the WHOLE physical file of
     /// either organization — an OPEN OUTPUT of an existing file, a DELETE FILE — and a creation are journaled there too (2.2.2.2,
@@ -1186,7 +1186,7 @@ internal abstract class FileConnector
     internal CommittedState? Committed { get; private set; }
 
     /// <summary>⛔ NOTE THE STATE A ROLLBACK RESTORES: the connector's own now, at a COMMIT or when an APPLY COMMIT clause puts it
-    /// under commit control. <paramref name="closedWithLock"/> is the registry's (<c>FileRegistry.CloseWithLock</c>).</summary>
+    /// under commit control. <paramref name="closedWithLock"/> is the registry's (<c>CloseStatement.ExecuteWithLock</c>).</summary>
     internal void NoteCommitted(bool closedWithLock) => Committed = new CommittedState(closedWithLock, Modes.IsOpen
         ? new CommittedOpen(OpenNumber, HostPath, Modes.Mode, HostSharing, OptionalAbsent, LastReadUnsuccessful, SaveOrganizationState())
         : null);
@@ -1319,7 +1319,7 @@ internal abstract class FileConnector
         EntryMutex = null;
     }
 
-    /// <summary>A DELETE FILE's GR15 question under commit control (<c>FileRegistry.DeleteCovered</c>): is the file held by another
+    /// <summary>A DELETE FILE's GR15 question under commit control (<c>DeleteFileStatement.DeleteCovered</c>): is the file held by another
     /// handle than this connector's own? Asked once the kept handle is given back for the removal (<see cref="GiveBackForRemoval"/>),
     /// because its own share mode refuses the host's probe; the kept file lock stays held through the question, which the probe
     /// admits as the connector's own (<see cref="ProbeHeldByAnother"/>).</summary>

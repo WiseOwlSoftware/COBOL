@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.93.2-6",
  "rule-digest": "2fd66bdf560a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyyAt",
  "test-ref": "conformance:cases/15.100.3-Arguments-rule/l1_year_to_yyyy_defaults_and_sum_window",
  "notes": "§2014:15.93.2 AR6. Arms: sum 1700 accepted 'SUM1700 OK'; 1699 raises 'CAUGHT'; 9999 accepted 'SUM9999 OK'; 10000 raises 'CAUGHT'."
 }

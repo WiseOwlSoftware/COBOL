@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.1.1-1",
  "rule-digest": "2bcfb84b1934",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf",
  "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_1-1-2",
  "notes": "§2002:8.1.1 GR1: every character of the alphanumeric coded character set takes the same number of bytes, fixed at compile time. The case measures BYTE-LENGTH of a character outside ASCII, an ASCII one and a four-character literal and item holding both; the widths agree and the total is 4. Code: BytesPerPositionOf is one byte for every non-national usage position."
 }

@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.8-p1",
  "rule-digest": "580e10314556",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem",
  "test-ref": "conformance:cases/13.18.38-OCCURS/FMT-13_18_38_2",
  "editions": "2014,2023",
  "notes": "Defines the occurs-depending table; the effect is in GR-13.18.38.4-7 (§2023:13.18.38.4 GR7 'represents the current number of occurrences of the subject'). (§2023:13.18.38.4 GR7 \"represents the current number of occurrences of the subject\")"

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.44",
  "rule-digest": "a5537b915e7a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#BindLengthFold",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/13.18.40-PICTURE/pb535_picture_category_size_2023; conformance:cases/15.66.3-Argument-rules/l1_national_of_argument_classes; conformance:cases/15.50.4-Returned-value-rules/pb24_length_physical_keyword",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Alphabetic, alphanumeric, boolean, index, national, numeric, object, pointer, type-name arguments and PHYSICAL; integer count of character or boolean positions (CARR=, TYPE=, BIT=, PHYS= lines)."

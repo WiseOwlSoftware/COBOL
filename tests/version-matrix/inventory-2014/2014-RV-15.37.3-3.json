@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.37.3-3",
  "rule-digest": "0c52de6532d1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs#EmitFormatted",
  "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.40-FORMATTED-DATETIME/pb4524_negative_offset_under_one_hour",
  "notes": "§2014:15.37.3 RV3. Offset format shows argument-2 unchanged and argument-3 as the offset (R4, R5, R6 lines)."
 }

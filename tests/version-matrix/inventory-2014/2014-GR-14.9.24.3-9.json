@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.24.3-9",
  "rule-digest": "e219851dbeae",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#MoveTable16.Validity; src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#GroupMove",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/MoveTable16.cs#MoveTable16.Validity; src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#GroupMove",
  "test-ref": "conformance:cases/14.9.25-MOVE/pb393_move_varlen_group; conformance:cases/14.6.9.2-Moving-a-table/pb393_move_varlen_table",
  "notes": "§2014:14.9.24.3 GR9. Arms: a) equal length and corresponding tables: line E and D=; b) longer sender excess ignored: L=; shorter sender space fill S=, dynamic-length set to zero Z=, dynamic table space filled X=."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.6.8.2-3",
  "rule-digest": "853f6514388b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RetryDiscipline.cs#RetryLoop",
  "test-ref": "unit:RunUnitProcessBoundaryTests.ARetryForever_AttemptsUntilTheOpenCompletes_AndNoRetryPhraseMakesNoFurtherAttempt; unit:RunUnitProcessBoundaryTests.AWriteRetry_WaitsForTheOtherRunUnitsRecord_AndIsStatus51WhenItOutlasts",
  "notes": "§2002:14.6.8.2 GR3: FOREVER attempts \"until the input-output operation has been completed\". At --std 2002 OPEN RETRY FOREVER against another run unit completes 00 at the fortieth further attempt, when the holder lets go, and WRITE RETRY FOREVER completes 00 after a second process commits. Code: the FOREVER arm of RetryLoop while the holder is outside the run unit; a wait on the run unit's own holding is the deadlock determination DOC-A.1-109. retired-witness: unit:RunUnitProcessBoundaryTests.ARetryForeverOfA2002Program_AttemptsUntilTheOpenCompletes_AndNoRetryPhraseMakesNoFurtherAttempt (renamed: the test runs at more than the 2002 edition now) retired-witness: unit:RunUnitProcessBoundaryTests.AWriteRetryOfA2002Program_WaitsForTheOtherRunUnitsRecord_AndIsStatus51WhenItOutlasts (renamed: the test runs at more than the 2002 edition now)"
 }

@@ -56,7 +56,7 @@ internal static class ExternalFileConnectorRules
     /// connector, not of the describer: when any unit of the group does, every describer registers it a print file
     /// (<see cref="FileModel.WrittenWithAdvancing"/>), so a plain WRITE that runs before the unit that names the phrase is
     /// first activated is still the §1985:VII.4.7.4 GR16 automatic advance (AFTER ADVANCING 1 LINE). A describer compiled
-    /// apart from the group is reached by the run time's own merge at its registration (<c>FileRegistry.Register</c>).</summary>
+    /// apart from the group is reached by the run time's own merge at its registration (<c>FileRegistration.Register</c>).</summary>
     public static void ShareAdvancing(ExternalDescribers describers)
     {
         foreach (var group in describers.FileConnectors)

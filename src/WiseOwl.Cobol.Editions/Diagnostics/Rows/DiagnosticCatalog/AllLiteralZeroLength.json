@@ -43,7 +43,7 @@
     "two or more distinct currency strings (AR-15.68.3-3: the former single-symbol model",
     "injected whichever clause bound last, silently).",
     "(The former SubstituteAllSubscript stage — SUBSTITUTE with a table(ALL) argument — landed as the run-time",
-    "pairing CobolIntrinsics.SubstituteFlat.)",
+    "pairing TextFunctions.SubstituteFlat.)",
     "§2023:15.3 — the ALL subscript in an intrinsic argument: admissible only \"when the definition of a",
     "function permits an argument to be repeated a variable number of times\"; the former bind-time expansion ran",
     "for every function and let `FUNCTION MOD(E(ALL) B)` bind over a one-occurrence table.",

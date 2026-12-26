@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.12-p1",
  "rule-digest": "92559640d313",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.ProgramPointerItem; src/WiseOwl.Cobol.Compiler/Binding/UsageKeywords.cs#UsageKeywords.ParseUsage",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo.ProgramPointerItem; src/WiseOwl.Cobol.Compiler/Binding/UsageKeywords.cs#UsageKeywords.ParseUsage",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_12-p1-2",
  "notes": "§2002:8.5.2.12 p1, implicit usage: PP1 and PP2 acquire USAGE PROGRAM-POINTER from the TYPEDEF PPT, and the SET and relation operations that need the category are accepted and print PP1 EQUALS PP2 and PP2 IS NULL. The explicit-usage half is the case already placed."
 }

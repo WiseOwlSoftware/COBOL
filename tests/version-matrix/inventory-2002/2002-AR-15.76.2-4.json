@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.76.2-4",
  "rule-digest": "9d3d1d921b64",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindNumvalCFamily; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#CobolIntrinsics.TestNumvalCLocale",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindNumvalCFamily; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFunctions.TestNumvalCLocale",
  "test-ref": "conformance:cases/15.76@2002-TEST-NUMVAL-C-FUNCTION/2002-AR-15_76_2-4",
  "notes": "§2002:15.76.2 AR4 (cite OK). Case at --std 2002 MATCH its .out: TEST-NUMVAL-C(\"usd123\" \"USD\" ANYCASE)=0, without ANYCASE nonzero, same-case =0; ignoring ANYCASE or making it always on flips a line. Code threads the ANYCASE flag into the currency scan."
 }

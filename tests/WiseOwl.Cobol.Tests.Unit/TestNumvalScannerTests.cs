@@ -28,14 +28,14 @@ public sealed class TestNumvalScannerTests
     public void CommaMode_SwapsSeparatorRoles()
     {
         // NUMVAL under DECIMAL-POINT IS COMMA (§2023:15.67.3 AR5): the comma IS the decimal separator...
-        Assert.Equal(0, CobolIntrinsics.TestNumval("1,5", commaMode: true));
+        Assert.Equal(0, NumvalFunctions.TestNumval("1,5", commaMode: true));
         // ...and the period is not a NUMVAL character at all.
-        Assert.Equal(2, CobolIntrinsics.TestNumval("1.5", commaMode: true));
+        Assert.Equal(2, NumvalFunctions.TestNumval("1.5", commaMode: true));
         // NUMVAL-C (§2023:15.68.3 AR4d): BOTH roles swap — '.' groups, ',' is the decimal point.
-        Assert.Equal(0, CobolIntrinsics.TestNumvalC("$1.234,56", "$", commaMode: true));
+        Assert.Equal(0, NumvalFunctions.TestNumvalC("$1.234,56", "$", commaMode: true));
         // A grouping separator after the decimal separator is not part of the format (§2023:15.68.4 RV2 scope):
         // in "$1,23.4" under comma mode the ',' is the decimal, so the '.' at position 6 is first in error.
-        Assert.Equal(6, CobolIntrinsics.TestNumvalC("$1,23.4", "$", commaMode: true));
+        Assert.Equal(6, NumvalFunctions.TestNumvalC("$1,23.4", "$", commaMode: true));
     }
 
     /// <summary>The SCAN's response to each cap value — NOT the mode selection, which is a compile-time arm this
@@ -44,9 +44,9 @@ public sealed class TestNumvalScannerTests
     public void DigitCapParameter_SelectsTheSubNoteVerdict()
     {
         string d40 = new('1', 40);
-        Assert.Equal(32, CobolIntrinsics.TestNumval(d40));                 // r1b sub-note 2 — native 31-digit cap
-        Assert.Equal(35, CobolIntrinsics.TestNumval(d40, digitCap: 34));   // r1b sub-note 4 — SDIDI 34-digit cap
-        Assert.Equal(0, CobolIntrinsics.TestNumval(new string('1', 34), digitCap: 34));
+        Assert.Equal(32, NumvalFunctions.TestNumval(d40));                 // r1b sub-note 2 — native 31-digit cap
+        Assert.Equal(35, NumvalFunctions.TestNumval(d40, digitCap: 34));   // r1b sub-note 4 — SDIDI 34-digit cap
+        Assert.Equal(0, NumvalFunctions.TestNumval(new string('1', 34), digitCap: 34));
     }
 
     [Fact]
@@ -54,10 +54,10 @@ public sealed class TestNumvalScannerTests
     {
         // A digit-free scan that BROKE on a real character is r1b at that character ('$-123': the sign
         // may not follow the currency — neither §2023:15.68.3 format)...
-        Assert.Equal(2, CobolIntrinsics.TestNumvalC("$-123", "$"));
+        Assert.Equal(2, NumvalFunctions.TestNumvalC("$-123", "$"));
         // ...while a valid-but-incomplete prefix that ran off the end is r1c LENGTH+1 (a bare currency).
-        Assert.Equal(2, CobolIntrinsics.TestNumvalC("$", "$"));
-        Assert.Equal(4, CobolIntrinsics.TestNumval(" +."));
+        Assert.Equal(2, NumvalFunctions.TestNumvalC("$", "$"));
+        Assert.Equal(4, NumvalFunctions.TestNumval(" +."));
     }
 
     [Theory]
@@ -73,12 +73,12 @@ public sealed class TestNumvalScannerTests
     [InlineData(" +.        ", true, 12)]
     [InlineData("1. 5", true, 4)]
     public void LonePointSpace_ByEdition(string text, bool from2014, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumval(text, spacesBeforeFirstDigitIgnored: from2014));
+        Assert.Equal(expected, NumvalFunctions.TestNumval(text, spacesBeforeFirstDigitIgnored: from2014));
 
     [Fact]
     public void LonePointSpace_NumvalCHasNoEmbeddedSpaceRule() =>
         // §2023:15.68.3 AR4e ignores leading and trailing spaces only, in every edition.
-        Assert.Equal(3, CobolIntrinsics.TestNumvalC(" . 5", "$"));
+        Assert.Equal(3, NumvalFunctions.TestNumvalC(" . 5", "$"));
 
     /// <summary>§2023:15.68.3 AR4a: the grouping separator is `digit [ , digit ] ...`, admitted only as
     /// ", digit". The character after a separator that is not a digit is the first one in error (§2023:15.94.4 RV1b); a text
@@ -105,11 +105,11 @@ public sealed class TestNumvalScannerTests
     [InlineData("1,5.2", true, 4)]
     public void GroupingSeparator_NeedsADigitAfterIt(string text, bool commaMode, long expected)
     {
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalC(text, "$", commaMode));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalC(text, "$", commaMode));
         // Never accepted by the value twin when the validator rejects (one scan): checking off, the
         // §2023:15.3 default 0 comes back; a conforming text keeps its value (always nonzero here).
         bool conforming = expected == 0;
-        CobolDec value = CobolIntrinsics.NumvalCDec(text, "$", commaMode);
+        CobolDec value = NumvalFunctions.NumvalCDec(text, "$", commaMode);
         Assert.Equal(conforming, CobolDec.Compare(value, new CobolDec(0, 0)) != 0);
     }
 
@@ -121,19 +121,19 @@ public sealed class TestNumvalScannerTests
     public void AnycaseCurrency_UsesTheLowerCaseFold_TheOtherAnycaseMatchersUse()
     {
         const string kelvin = "K";
-        Assert.Equal(1L, CobolIntrinsics.FindString(kelvin, "k", last: false, skip: 0, anycase: true));
-        Assert.Equal("Y", CobolIntrinsics.Substitute(kelvin, ["k"], ["Y"], [4]));
-        Assert.Equal(0L, CobolIntrinsics.TestNumvalC(kelvin + "12", "k", anycase: true));
-        Assert.Equal(1L, CobolIntrinsics.TestNumvalC(kelvin + "12", "k", anycase: false));
+        Assert.Equal(1L, TextFunctions.FindString(kelvin, "k", last: false, skip: 0, anycase: true));
+        Assert.Equal("Y", TextFunctions.Substitute(kelvin, ["k"], ["Y"], [4]));
+        Assert.Equal(0L, NumvalFunctions.TestNumvalC(kelvin + "12", "k", anycase: true));
+        Assert.Equal(1L, NumvalFunctions.TestNumvalC(kelvin + "12", "k", anycase: false));
     }
 
     [Fact]
     public void AnycaseCurrency_FoldsPerR4f()
     {
-        Assert.Equal(1, CobolIntrinsics.TestNumvalC("usd 12", "USD"));
-        Assert.Equal(0, CobolIntrinsics.TestNumvalC("usd 12", "USD", anycase: true));
+        Assert.Equal(1, NumvalFunctions.TestNumvalC("usd 12", "USD"));
+        Assert.Equal(0, NumvalFunctions.TestNumvalC("usd 12", "USD", anycase: true));
         // The value parser mirrors the fold (§2023:15.94.1 — TEST verifies what NUMVAL-C would accept).
-        Assert.Equal((Int128)12, CobolIntrinsics.NumvalCDec("usd 12", "USD", anycase: true).ToUnscaled(0, CobolRounding.Truncation));
+        Assert.Equal((Int128)12, NumvalFunctions.NumvalCDec("usd 12", "USD", anycase: true).ToUnscaled(0, CobolRounding.Truncation));
     }
 
     /// <summary>The trailing sign of format B is <c>+</c>, <c>-</c>, <c>CR</c> or <c>DB</c> (§2023:15.67.3 AR1). A C
@@ -157,7 +157,7 @@ public sealed class TestNumvalScannerTests
     [InlineData("12CR X", 6)]
     public void TrailingCrDb_IncompletePairNamesTheCharacterThatFailsIt(string text, long expected)
     {
-        Assert.Equal(expected, CobolIntrinsics.TestNumval(text));
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalC(text, "$"));
+        Assert.Equal(expected, NumvalFunctions.TestNumval(text));
+        Assert.Equal(expected, NumvalFunctions.TestNumvalC(text, "$"));
     }
 }

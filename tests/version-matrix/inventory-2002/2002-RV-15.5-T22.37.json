@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.37",
  "rule-digest": "0762176558c0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_37; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_37-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_37-value",
  "notes": "§2002:15.5 Table 22 row 37, §2002:15.42.3 RV2: a numeric literal argument is refused; the result holds the minutes and seconds of each argument in the locale's time format."
 }

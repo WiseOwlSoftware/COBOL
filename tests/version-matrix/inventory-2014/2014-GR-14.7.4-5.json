@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.4-5",
  "rule-digest": "23af6fc6ff8f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#TryStore",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Runtime/Values/Numeric/FixedPointStore.cs#TryStore",
  "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_standard_decimal_underflow; conformance:cases/14.7.4@2014-SIZE-ERROR-phrase-and-size-error-condition/suite14_float_underflow_ignores_not_size_error",
  "notes": "§2014:14.7.4 GR5. Standard-decimal underflow into FLOAT-SHORT and FLOAT-LONG is the size error (S1, L1 lines would store zero), and into FLOAT-BINARY-32 with no phrase it sets EC-SIZE-TRUNCATION (suite14_float_underflow_ignores_not_size_error). A fixed-point resultant is concerned only while rounding is PROHIBITED: otherwise the value after rounding (§2014:14.7.3.2 GR10) is zero, which is permitted. That is the reading of D-FLOAT-UNDERFLOW, and no portable test asserts it at 2014. Standard-binary arithmetic was not probed. retired-witness: conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_small_result_in_fixed_point_item (its line at 2014 is a reading of the text (D-FLOAT-UNDERFLOW), so the test is not in the 2014 suite)"
 }

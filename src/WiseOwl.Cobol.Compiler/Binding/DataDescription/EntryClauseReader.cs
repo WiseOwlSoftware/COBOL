@@ -169,10 +169,13 @@ internal sealed class EntryClauseReader(DataBinder host) : DataDescriptionPart(h
     /// <summary>SAME AS data-name-1 (ISO §2023:13.18.49): the subject copies data-name-1's description via the ONE ExpandTypes/CloneItem
     /// machinery (ExpandSameAs, GR1/GR2). Data-name-1 is read through the ONE data-name-n capture: its qualifiers kept, a special register, a
     /// reference-modifier and a subscript its edition's own rule refuses reported there (§2002:13.16.47.2 SR1; §2014:13.18.49.2 SR1).</summary>
-    private void ReadSameAs(Core.DataReferenceContext target, EntryClauses clauses) =>
+    private void ReadSameAs(Core.DataReferenceContext target, EntryClauses clauses)
+    {
+        clauses.SameAsWritten = target;
         clauses.SameAs = _d.DataNameOperands.ClauseDataNameSubscripted(target, $"'{clauses.CobolName ?? "FILLER"}' SAME AS", SubscriptedClauseOperand.SameAs,
             _d.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)",
                 "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.49.3 SR1)")).Name;
+    }
 
     /// <summary>The SELECT WHEN clause as written: OTHER, or condition-name-1 with its qualifiers and its integer-literal subscripts
     /// (§2023:5.2.4), captured and screened as every data-name-n clause operand is (<see cref="DataNameOperands.ClauseDataNameSubscripted"/>).</summary>

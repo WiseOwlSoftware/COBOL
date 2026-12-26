@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.79.2-6",
  "rule-digest": "c7b9d02d31b9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StandardCompareBinder.cs#BindStandardCompare; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StandardCompareBinder.cs#BindStandardCompare; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#StandardCompare",
  "test-ref": "conformance:cases/15.79@2014-STANDARD-COMPARE-function/2014-AR-15_79_2-6; conformance:cases/_unassigned/pb2631_standard_compare_level_value; conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules; conformance:cases/15.79@2014-STANDARD-COMPARE-function/2014-AR-15_79_2-6-2",
  "notes": "§2014:15.79.2 AR6. Arms: valid levels accepted (pb2631_standard_compare_level_value); a zero or negative value at run time raises (pb2631, pb5575-std-arith-argument-rules); a literal 0 refused (first placed case); a literal fraction refused (second)."
 }

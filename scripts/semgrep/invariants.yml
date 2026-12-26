@@ -4,7 +4,7 @@
 # reviewer would catch, and only if they remembered. Anything checkable by a pattern should not be an instruction.
 #
 #   semgrep scan --config scripts/semgrep/invariants.yml \
-#       src/WiseOwl.Cobol.Cli src/WiseOwl.Cobol.Compiler src/WiseOwl.Cobol.Editions src/WiseOwl.Cobol.Frontend src/WiseOwl.Cobol.Runtime
+#       src/WiseOwl.Cobol.Cli src/WiseOwl.Cobol.Compiler src/WiseOwl.Cobol.Editions src/WiseOwl.Cobol.Frontend src/WiseOwl.Cobol.Model src/WiseOwl.Cobol.Runtime
 #
 # The scan names the product projects (here and in scripts/semgrep/verify.py) rather than excluding paths, so a
 # new directory is scanned only once it is named on purpose.
@@ -48,7 +48,7 @@ rules:
     paths:
       include:
         - "src/WiseOwl.Cobol.Runtime/**"
-        - "src/WiseOwl.Cobol.Compiler/Binding/Model/**"
+        - "src/WiseOwl.Cobol.Model/Binding/Model/**"
     # TEXT, not AST (kb/Work PB4462): semgrep's C# grammar cannot read some C# 12-14 constructs (an `allows ref
     # struct` anti-constraint, a positional `var (…)` pattern), and it then
     # skips the span silently: an AST pattern is blind there. This was `decimal $X;` / `decimal $X = ...;` /
@@ -67,7 +67,7 @@ rules:
     paths:
       include:
         - "src/WiseOwl.Cobol.Runtime/**"
-        - "src/WiseOwl.Cobol.Compiler/Binding/Model/**"
+        - "src/WiseOwl.Cobol.Model/Binding/Model/**"
       exclude:
         - "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs"
     # A bare `pattern: BigInteger` does not match a TYPE position in semgrep's C# grammar (verified: it matched
@@ -86,6 +86,7 @@ rules:
     paths:
       include:
         - "src/WiseOwl.Cobol.Compiler/Binding/**"
+        - "src/WiseOwl.Cobol.Model/Binding/**"
         - "src/WiseOwl.Cobol.Runtime/Values/**"
     # TEXT, not AST (kb/Work PB4462; see wiseowl-cobol-no-decimal): this was `byte[] $NAME;` / `byte[] $NAME = ...;`
     # inside `class $C { ... }`. A struct or record field is as much a persisted byte substrate as a class field, so the
@@ -192,6 +193,7 @@ rules:
     paths:
       include:
         - "src/WiseOwl.Cobol.Compiler/Binding/"
+        - "src/WiseOwl.Cobol.Model/Binding/"
         - "src/WiseOwl.Cobol.Compiler/Validation/"
     # Any C# parse of PARSE-TREE text (`.GetText()`) or of a token's / bound literal's `.Text` - the COBOL literal
     # spellings a regex can see. The PB1058 form matched only the `integerLiteral().GetText()` accessor, and the
@@ -229,4 +231,5 @@ rules:
     paths:
       include:
         - "src/WiseOwl.Cobol.Compiler/**"
+        - "src/WiseOwl.Cobol.Model/**"
     pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?\bnew\s+(?:[A-Za-z_]\w*\.)*(?:DataReference|DataReferenceSuffix|Qualification|PropertyObject|FunctionCall)Context\('

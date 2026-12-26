@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.53.3-7",
  "rule-digest": "929309b4f941",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.ExtentBits; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs#DataBinder.InheritSynchronized; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#BitLayout.ExtentBits; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs#DataBinder.InheritSynchronized; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#IsSynchronizedBit",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align; conformance:cases/13.18.55-SYNCHRONIZED/pb7874_sync_bit_item_own_bytes",
  "notes": "kb/Work PB7874: a USAGE BIT item described with SYNCHRONIZED shares no byte with another item, its unused bits are part of the size of the group that contains it, and each occurrence of a table is placed so (BitLayout.IsSynchronizedBit); items of whole bytes are laid out as without the clause. §2002:13.16.53.3 GR7, under DOC-A.1-195 (no implicit FILLER for items of whole bytes): run at --std 2002, SUBORD=9 9 and ONOCCURS=7 7 equal the clause-free twins. An implementation aligning SYNC per occurrence answers 12 or 8, and one filling only the first occurrence answers 10, so the output depends on the rule. The earlier refutation concerned a weaker case (2002-GR-13_16_53_3-7)."
 }

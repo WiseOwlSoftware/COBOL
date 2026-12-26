@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.6.2-p4",
  "rule-digest": "9f26fe314fbf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#ExternalItem.HasExternalAttribute; src/WiseOwl.Cobol.Compiler/Binding/Model/FileConnectorKey.cs#FileConnectorKey",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ExternalItem.cs#ExternalItem.HasExternalAttribute; src/WiseOwl.Cobol.Model/Binding/Model/FileConnectorKey.cs#FileConnectorKey",
  "test-ref": "conformance:cases/8.6@2014-Scope-and-life-cycle-of-data/2014-GR-8_6_2-p4; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p4; conformance:cases/13.18.22-EXTERNAL/pb1026_external_out_of_line_records",
  "notes": "§2014:8.6.2 p4. Arms: records of external and non-external FDs (2002-GR-8_6_2-p4); subordinate items of external records (pb1026 B1); subordinate items of a non-EXTERNAL FD record and the records of a sort-merge entry are internal (this draft: AAA three times after the contained program stores BBB)."
 }

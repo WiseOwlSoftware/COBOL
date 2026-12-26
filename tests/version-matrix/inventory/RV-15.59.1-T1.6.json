@@ -2,7 +2,7 @@
  "rule-id": "RV-15.59.1-T1.6",
  "rule-digest": "14a4c9e70184",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NumericFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#UniformArgumentType",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#NumericFunctionResult; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#UniformArgumentType",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb7653-folded-numeric-function-in-max-argument; conformance:cases/15.59-MAX-function/rv_max_mixed_no_integer_operand",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.59.1: MAX of numeric arguments is a numeric function; pb7653 and the placed case refuse it in an integer operand position (COBOL1627), the placed one with integer and non-integer arguments mixed.",

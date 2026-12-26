@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.41.3-2",
  "rule-digest": "b9afb1d2fd64",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#FileModel; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#FileModel; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#FileSectionBinder",
  "test-ref": "conformance:cases/13.18.43-RECORD/pb1276_record_contains_sizes_file; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-2-2",
  "notes": "§2002:13.16.41.3 GR2: the RECORD clause gives the size of the record area. The record description holds 4 bytes and RECORD CONTAINS 8, so two WRITEs give two 8-byte records, read back through a second file description. A compiler that sized the area from the description would give one record. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder (the FILE SECTION binder is a type of its own (kb/Work PB7044))"
 }

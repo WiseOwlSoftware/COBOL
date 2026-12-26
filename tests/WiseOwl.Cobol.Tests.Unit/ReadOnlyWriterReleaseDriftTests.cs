@@ -48,7 +48,7 @@ public sealed class ReadOnlyWriterReleaseDriftTests
 
     private static void RegisterSequential(FileRegistry reg, string name, string host,
         SharedExtendOpenDriftTests.Framing framing) =>
-        reg.Register(name, host, recordWidth: 4,
+        reg.Registration.Register(name, host, recordWidth: 4,
             lineSequential: framing == SharedExtendOpenDriftTests.Framing.LineSequential,
             optional: false,
             varyMin: framing == SharedExtendOpenDriftTests.Framing.VaryingRecordSequential ? 4 : -1,
@@ -56,7 +56,7 @@ public sealed class ReadOnlyWriterReleaseDriftTests
 
     /// <summary>SHARING WITH ALL OTHER needs a LOCK MODE clause (§2023:14.9.27.3 SR8); READ ONLY needs none.</summary>
     private static void Share(FileRegistry reg, string name, FileSharing sharing) =>
-        reg.RegisterSharing(name, sharing, FileHarness.LockModeRequiredBy(sharing), multiple: false);
+        reg.Sharing.RegisterSharing(name, sharing, FileHarness.LockModeRequiredBy(sharing), multiple: false);
 
     private static string Read(FileRegistry reg, string name, out string image) =>
         reg.ReadShared(name, false, FileRecordLock.None, false, false, FileRetryKind.None, 0, out image);
@@ -229,7 +229,7 @@ public sealed class ReadOnlyWriterReleaseDriftTests
             {
                 RegisterSequential(reg, "N", noOtherHost, framing);
                 RegisterSequential(reg, "NR", noOtherHost, framing);
-                reg.RegisterSharing("N", FileSharing.NoOther, FileLockMode.None, multiple: false);
+                reg.Sharing.RegisterSharing("N", FileSharing.NoOther, FileLockMode.None, multiple: false);
                 Share(reg, "NR", FileSharing.AllOther);
                 Assert.Equal(FileStatusCode.Success, Open(reg, "N", FileOpenMode.Output));
                 Assert.Equal(FileStatusCode.FileSharingConflict, Open(reg, "NR", FileOpenMode.Input));

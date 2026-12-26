@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.12.6-1",
  "rule-digest": "6b103171f9f3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#Transition; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RefusedAsAlreadyOpen",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#Transition; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#RefusedAsAlreadyOpen",
  "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-1",
  "notes": "§2002:9.1.12.6 GR1. A second OPEN OUTPUT of the connector F1 while it is open shows 41; without the rule it would be 00. Run at 2002: MATCH. Transition answers FileAlreadyOpen when the connector is open."
 }

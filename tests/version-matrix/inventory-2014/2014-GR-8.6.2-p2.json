@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.6.2-p2",
  "rule-digest": "94c6ccb33999",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#ExternalItem.HasExternalAttribute; src/WiseOwl.Cobol.Compiler/Binding/Model/ExternalItem.cs#ExternalItem.ExternalizedRecordName",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ExternalItem.cs#ExternalItem.HasExternalAttribute; src/WiseOwl.Cobol.Model/Binding/Model/ExternalItem.cs#ExternalItem.ExternalizedRecordName",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p2; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p1",
  "notes": "Arms: EXTERNAL working-storage record and its subordinates shared (BBBBB, 42); without EXTERNAL internal (MAIN, LOCAL)."
 }

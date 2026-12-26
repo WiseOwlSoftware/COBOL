@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.12-p7",
  "rule-digest": "3ba57aaa7b35",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#NoRewindPhraseEffect",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind",
  "notes": "§2014:9.1.12 p7. 05 and 07 both apply to the absent OPTIONAL file opened WITH NO REWIND and OPT-ABSENT=07 is placed; a value that does not apply would change it. The choice is 2014-DOC-A.1-95; the values of 9.1.12.1 to 9.1.12.9 are carried by their own rows."
 }

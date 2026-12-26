@@ -2,7 +2,7 @@
  "rule-id": "RV-15.22.1-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15-Intrinsic-functions/rv_integer_functions_in_integer_position",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.22.1: the function stands where an integer operand is required (§2023:8.4.3.2.3 SR11); typed numeric it is refused COBOL1627.",

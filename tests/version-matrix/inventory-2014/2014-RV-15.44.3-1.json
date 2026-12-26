@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.44.3-1",
  "rule-digest": "613fcc15568a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfFormattedDate; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfFormattedDate; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
  "test-ref": "conformance:cases/15.44@2014-INTEGER-OF-FORMATTED-DATE-function/2014-RV-15_44_3-1; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/AR-15_48_3-1; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime",
  "notes": "§2014:15.44.3 RV1. Arms: calendar and ordinal date formats, basic and extended, AR-15_48_3-1; both week-date formats (WK1, WK2, WK3, a week year that is not the calendar year) and a combined format of each date form, the time portion and offset not moving the value (CB1, CB2, CB3), the placed case."
 }

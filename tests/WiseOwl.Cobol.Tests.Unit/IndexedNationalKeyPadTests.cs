@@ -30,8 +30,8 @@ public sealed class IndexedNationalKeyPadTests
         var reg = new FileRegistry();
         string host = FileHarness.Tmp("pb679");
         // 10-byte record area, prime key at offset 0 for 6 bytes, RECORD VARYING 2..10.
-        reg.RegisterIndexed("X", host, 10, false, Dynamic, [new(0, 6)], 2, 10);
-        if (national) reg.RegisterNationalArea("X");
+        reg.Registration.RegisterIndexed("X", host, 10, false, Dynamic, [new(0, 6)], 2, 10);
+        if (national) reg.Registration.RegisterNationalArea("X");
         reg.OpenStatic("X", FileOpenMode.Output);
         Assert.Equal("00", reg.WriteShared("X", ShortNationalRecord, ShortNationalRecord.Length, FileRecordLock.None, FileRetryKind.None, 0, null));
         reg.Close("X");

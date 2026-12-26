@@ -20,7 +20,6 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer num, ArithmeticEmitter arith, SizeErrorScope scope, NumericStoreEmitter store)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
-    private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
 
     private EmitBuilder B => ctx.NodeBuilder;
@@ -29,7 +28,6 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     private Local NewLocal(string name, EmitType type) => B.NewLocal(name, type);
     private EmitExpr Load(Local local) => B.Load(B.LocalAt(local));
     private EmitExpr Mode(CobolRounding mode) => B.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
-    private EmitExpr Str(string? value) => B.Constant(Text, value);
     private EmitExpr Flag(bool value) => B.Constant(Bool, value);
 
     /// <summary><c>DIVIDE … GIVING q REMAINDER r</c> (ISO §2023:14.9.12.4 GR6 and GR7): the remainder is defined from the
@@ -137,8 +135,8 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
             return subsidiary;
         if (subsidiary.Carrier is Binary64Carrier or WideCarrier)
             throw new InvalidOperationException("DIVIDE REMAINDER: a subsidiary quotient on a binary64 or wide carrier for a fixed-point identifier-3");
-        var abs = subsidiary.Carrier is ExactCarrier ? B.Call(RuntimeRefs.CobolIntrinsics.AbsExact, null, subsidiary.Node)
-            : subsidiary.Carrier is SdidiCarrier ? B.Call(RuntimeRefs.CobolIntrinsics.AbsDec, null, subsidiary.Node)
+        var abs = subsidiary.Carrier is ExactCarrier ? B.Call(RuntimeRefs.NumericFunctions.AbsExact, null, subsidiary.Node)
+            : subsidiary.Carrier is SdidiCarrier ? B.Call(RuntimeRefs.NumericFunctions.AbsDec, null, subsidiary.Node)
             : B.Call(RuntimeRefs.Int128.Abs, null, subsidiary.Node);
         return subsidiary with { Node = abs };
     }
@@ -290,13 +288,13 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     }
 
     /// <summary>The subsidiary quotient for a FLOATING-POINT numeric-edited identifier-3 (ISO §2023:14.9.12.4 GR6c): the quotient
-    /// as the item holds it under truncation, <c>CobolEdit.TruncateToFloatShape</c> - its significand's digits at the
+    /// as the item holds it under truncation, <c>FloatEdit.TruncateToFloatShape</c> - its significand's digits at the
     /// quotient's own exponent (§2023:13.18.40.4 GR13b, §2023:14.6.8.4 GR1), the normalization its store performs. An SDIDI value
     /// (<c>CobolDec</c>, exact), whatever carrier the quotient arrived on, so the back-multiply keeps every digit.</summary>
     private ImmutableArray<EmitStmt> FloatEditedSubsidiary(NumX truncated, PicInfo pic, out NumX subsidiary)
     {
         var sq = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), RuntimeRefs.Types.CobolDec);
-        var declaration = B.LocalDecl(sq, B.Call(RuntimeRefs.CobolEdit.TruncateToFloatShape, null, num.DecOperandNode(truncated), Str(pic.EditMask!), Flag(pic.DecimalPointIsComma), NumericMove.EditRules(B, pic)));
+        var declaration = B.LocalDecl(sq, B.Call(RuntimeRefs.FloatEdit.TruncateToFloatShape, null, num.DecOperandNode(truncated), ctx.Masks.Of(B, pic, blankWhenZero: false)));
         subsidiary = new NumX(Load(sq), new SdidiCarrier());
         return [declaration];
     }

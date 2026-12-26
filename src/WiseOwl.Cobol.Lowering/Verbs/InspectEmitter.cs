@@ -83,8 +83,8 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
             {
                 var image = Places.Read(p);
                 var profile = Places.Profile(p.Item);
-                if (sending.FixedPointChecked(pic)) image = b.Call(RuntimeRefs.CobolNum.SendingImage, null, image, profile);
-                return b.Call(RuntimeRefs.CobolNum.InspectedDigits, null, image, profile);
+                if (sending.FixedPointChecked(pic)) image = b.Call(RuntimeRefs.NumericImage.SendingImage, null, image, profile);
+                return b.Call(RuntimeRefs.ZonedImage.InspectedDigits, null, image, profile);
             }
         }
         return chars.AsItemCharacters(operand, deSign: true, category, sending);
@@ -251,7 +251,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
     /// ONE group value writer in the alphabet it was read in (a Tier-B view group splices its window); an elementary
     /// item (alphanumeric / numeric-edited / a numeric item's character image) takes the image directly — except a
     /// SIGNED numeric item, whose replaced characters are stored beside the RETAINED original sign, a zero magnitude
-    /// included (§2023:14.9.22.4 GR4 d, <see cref="CobolNum.RetainSign"/>). A replacement need not be a digit: GR17 b)
+    /// included (§2023:14.9.22.4 GR4 d, <see cref="ZonedImage.RetainSign"/>). A replacement need not be a digit: GR17 b)
     /// says each matched occurrence "is replaced by literal-3", in a signed item as in an unsigned one.</summary>
     private EmitStmt EmitStore(EmitBuilder b, Place p, EmitExpr image)
     {
@@ -284,7 +284,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
                 // Beside them, the sign the ORIGINAL image carries, in the item's sign convention (GR4 d). A value cannot carry
                 // a sign over a zero, so the sign is read off the image. That read is the STORE side re-deriving the
                 // original's sign, not INSPECT's sending read of the operand.
-                return Write(p, b.Call(RuntimeRefs.CobolNum.RetainSign, null, image, Places.Read(p), Places.Profile(p.Item)));
+                return Write(p, b.Call(RuntimeRefs.ZonedImage.RetainSign, null, image, Places.Read(p), Places.Profile(p.Item)));
             }
         }
         return Write(p, image);   // character-image stored: alphanumeric, numeric-edited, a numeric item's image

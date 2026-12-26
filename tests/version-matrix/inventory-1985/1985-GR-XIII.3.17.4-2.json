@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.17.4-2",
  "rule-digest": "7c381f96924d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#Punch; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#FormatDisplaySigned; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#SignKindFor; docs/CONFORMANCE.md#DOC-A.1-177; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedSign.cs#Punch; src/WiseOwl.Cobol.Runtime/Values/Numeric/ZonedImage.cs#FormatDisplaySigned; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#SignKindFor; docs/CONFORMANCE.md#DOC-A.1-177; src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs",
  "test-ref": "conformance:cases/13.18.52-SIGN/pb803_sign_default_representation_85",
  "notes": "§1985:XIII.3.17.4 GR2 \"A numeric data description entry whose PICTURE contains the character 'S', but ...\". Observed at 85: PIC S99 with no SIGN clause prints -05 as 0N, the documented trailing overpunch (pb803_sign_default_representation_85). The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.52.4-4).",
  "next": {

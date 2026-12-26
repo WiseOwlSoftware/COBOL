@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-34",
  "rule-digest": "994a8b148389",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-34; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Repertoire",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-34; src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#Repertoire",
  "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity; conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide",
  "notes": "§2014:A.1 item 34. Both MATCH at 2014; a character in one set only would change them."
 }

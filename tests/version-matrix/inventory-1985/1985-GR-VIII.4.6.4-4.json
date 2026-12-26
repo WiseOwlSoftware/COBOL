@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VIII.4.6.4-4",
  "rule-digest": "a397b3cb7c5b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable",
  "test-ref": "conformance:cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf07_08",
  "notes": "§1985:VIII.4.6.4 GR4: \"The logical record released by a successful execution of the REWRITE statement is no ...\" Observed at --std 85: after REWRITE RAR the peer record of the SAME RECORD AREA clause still held it and was written to the other file. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.35.4-6).",
  "next": {

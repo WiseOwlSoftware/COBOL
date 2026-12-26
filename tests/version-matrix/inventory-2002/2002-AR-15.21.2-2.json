@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.21.2-2",
  "rule-digest": "940816213096",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Substituted; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#LengthViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OperandWidth.cs#KnownWidth; src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#Substituted; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#LengthViolation",
  "test-ref": "conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2-display-of-substitution-argument; conformance:cases/15.70.3-Argument-rule/pb8170_one_character_argument_at_run_time",
  "notes": "§2002:15.21.2 AR2: PIC X, PIC A and one-character literal argument-2 forms are accepted and, under the documented total correspondence (§2002:15.21.3 RV1, DOC-A.1-33), never substitute ([ABC], length 003, CJK character kept) at --std 2002; a two-position argument-2 is refused (COBOL1546, g2-display-of-arg2-length-refused). || kb/Work PB8170: the length half has a run-time side, and it was missing: an argument-2 whose length only the run knows (a reference modification of a computed length, an OCCURS DEPENDING group, an ANY LENGTH item, a function result) and is not one raised nothing. IntrinsicArguments.LengthViolation asks it now and sets EC-ARGUMENT-FUNCTION; the witness runs each shape with a legal and an illegal length."
 }

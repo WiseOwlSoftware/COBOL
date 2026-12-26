@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.43.4-1",
  "rule-digest": "aae9e187b859",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Tan; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.TwoPi.cs#ReduceQuarterTurns; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.FloatExact.cs#OfExact",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Tan; src/WiseOwl.Cobol.Runtime/Intrinsics/QuarterTurnReduction.cs#ReduceQuarterTurns; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericArguments.cs#OfExact",
  "test-ref": "conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument",
  "notes": "§1989:A.2.43.4 RV1 \"The returned value is the approximation of the tangent of argument-1.\" -1, 0, 1, 4, 100.5 within 1E-8 of the tangent. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

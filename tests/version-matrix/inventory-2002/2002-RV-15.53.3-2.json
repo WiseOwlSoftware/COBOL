@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.53.3-2",
  "rule-digest": "36fc97245757",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#NationalOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#NationalOf",
  "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity; conformance:cases/15.66-NATIONAL-OF/national_of_with_or_without_correspondence",
  "notes": "§2002:15.53.3 RV2: \"If argument-2 is specified, each character in argument-1 that has no corresponding national representation is converted to the substitution character specified by argument-2\". Observed at --std 2002: one character is returned for each, every native character corresponds (one 65,536 character set, DOC-A.1-31), so no substitution arises there; the test-ref shows the substitution cases. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.66.4-2).",
  "next": {

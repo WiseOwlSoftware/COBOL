@@ -78,7 +78,7 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         // EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition exists, and the content of the
         // resultant identifier is unchanged": every landing an arm below writes asks it in its own rounding decision,
         // checked or not — a Try form answers false, any other raises CobolSizeError.ProhibitedInexact before a value
-        // exists to store (RoundingRule over CobolNum.RoundDiv, CobolDec.RoundFromRemainder, FloatResultant, CobolEdit's floating
+        // exists to store (RoundingRule over CobolNum.RoundDiv, DecUnscaled.RoundFromRemainder, FloatResultant, CobolEdit's floating
         // store). GuardedStore keeps the receiver of an unchecked statement unchanged (KeepsOnProhibitedInexact). The value is read ONCE.
         //
         // A numeric-edited receiver stores the EDITED image of the result (ISO §2023:14.7.7 — arithmetic results store
@@ -180,11 +180,11 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
             return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Wide),
                 landed => value.Carrier switch
                 {
-                    SdidiCarrier => B.Call(RuntimeRefs.CobolNum.TryStore_CobolDec_RefNumProfile_CobolRounding_RefInt128, null, value.Node, profile, Mode(mode), landed),
-                    Binary64Carrier real => B.Call(RuntimeRefs.CobolNum.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
+                    SdidiCarrier => B.Call(RuntimeRefs.FixedPointStore.TryStore_CobolDec_RefNumProfile_CobolRounding_RefInt128, null, value.Node, profile, Mode(mode), landed),
+                    Binary64Carrier real => B.Call(RuntimeRefs.FixedPointStore.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
                         K.FloatToScaled(value.Node, real.Approximate, recvScale, mode, true), Int(recvScale), profile, Mode(mode), landed),
-                    UnsignedWideCarrier => B.Call(RuntimeRefs.CobolNum.TryStoreU, null, value.Node, Int(value.Scale), profile, Mode(mode), landed),
-                    ScaledCarrier => B.Call(RuntimeRefs.CobolNum.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
+                    UnsignedWideCarrier => B.Call(RuntimeRefs.FixedPointStore.TryStoreU, null, value.Node, Int(value.Scale), profile, Mode(mode), landed),
+                    ScaledCarrier => B.Call(RuntimeRefs.FixedPointStore.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
                         NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale), profile, Mode(mode), landed),
                     WideCarrier or ExactCarrier => throw value.Carrier.Unsettled(),
                 },
@@ -192,11 +192,11 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         }
         var store = value.Carrier switch
         {
-            SdidiCarrier => B.Call(RuntimeRefs.CobolNum.Store_CobolDec_RefNumProfile_CobolRounding, null, value.Node, profile, Mode(mode)),
-            Binary64Carrier real => B.Call(RuntimeRefs.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
+            SdidiCarrier => B.Call(RuntimeRefs.FixedPointStore.Store_CobolDec_RefNumProfile_CobolRounding, null, value.Node, profile, Mode(mode)),
+            Binary64Carrier real => B.Call(RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
                 K.FloatToScaled(value.Node, real.Approximate, recvScale, mode, false), Int(recvScale), profile, Mode(mode)),
-            UnsignedWideCarrier => B.Call(RuntimeRefs.CobolNum.StoreU, null, value.Node, Int(value.Scale), profile, Mode(mode)),
-            ScaledCarrier => B.Call(RuntimeRefs.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
+            UnsignedWideCarrier => B.Call(RuntimeRefs.FixedPointStore.StoreU, null, value.Node, Int(value.Scale), profile, Mode(mode)),
+            ScaledCarrier => B.Call(RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
                 NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale), profile, Mode(mode)),
             WideCarrier or ExactCarrier => throw value.Carrier.Unsettled(),
         };
@@ -244,8 +244,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         value = NumericMove.RoundedWithinIntermediate(ctx, value, pic, mode);
         if (ecState.SizeScope is { LandingFlag: not null } scope)
             return FloatLanding(scope, pic, value, Text,
-                (v, underflow, landed) => NumericMove.TryEditedFloat(B, v, target.Item, mode, underflow, landed), image => WritePlace(target, image));
-        return [WritePlace(target, NumericMove.EditedFloat(B, value, target.Item, mode))];
+                (v, underflow, landed) => NumericMove.TryEditedFloat(ctx, B, v, target.Item, mode, underflow, landed), image => WritePlace(target, image));
+        return [WritePlace(target, NumericMove.EditedFloat(ctx, B, value, target.Item, mode))];
     }
 
     /// <summary>A fixed-point numeric-edited resultant (a mask's, or a format-2 LOCALE picture's when <paramref name="locale"/> is set) stores the EDITED image of the
@@ -259,10 +259,10 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         if (ecState.SizeScope is { LandingFlag: not null } scope)
         {
             var landed = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: true), scale);
-            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text), image => NumericMove.TryEdited(B, landed, item, image), shown => WritePlace(target, shown));
+            return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text), image => NumericMove.TryEdited(ctx, B, landed, item, image), shown => WritePlace(target, shown));
         }
         var landedValue = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: false), scale);
-        return [WritePlace(target, mode == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(B, ctx.Names, landedValue, item) : NumericMove.Edited(B, landedValue, item))];
+        return [WritePlace(target, mode == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(ctx, B, landedValue, item) : NumericMove.Edited(ctx, B, landedValue, item))];
     }
 
     /// <summary>The receiver's working scale: a masked edited receiver's is its MASK's fraction scale (a `.`-pointed

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.21.3-13",
  "rule-digest": "bb7cc003a827",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageOverlap.cs#MayShareStorage; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StorageOverlap.cs#MayShareStorage; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.21.3-13",
  "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.9.21.3-13 (docs/CONFORMANCE.md section 8). No result is required of a statement whose operands overlap in this way, so no program output can contradict the rule (§2014:14.9.21.3 GR13); the words are of execution, so there is no violation to refuse, and operands that do not overlap are outside the rule. WiseOwl COBOL documents its own result (section 3, D-INS1 and D-INS2), and pb1907_inspect_tally_overlap and pb1907_inspect_format3_counter_overlap pin it. That shows the choice, not the rule. retired-witness: conformance:cases/14.9.22-INSPECT/pb1907_inspect_format3_counter_overlap (it pins the documented choice for a result the rule leaves undefined) retired-witness: conformance:cases/14.9.22-INSPECT/pb1907_inspect_tally_overlap (it pins the documented choice for a result the rule leaves undefined)"
 }

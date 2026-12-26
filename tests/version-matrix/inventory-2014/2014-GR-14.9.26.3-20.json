@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.26.3-20",
  "rule-digest": "3b8b3a50e82d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1c11_sharing_every_device_shareable; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-20-2",
  "notes": "Arm: effective for shareable files, which in WiseOwl is every file (2014-DOC-A.1-69): l1c11 EX-OPEN=61 for a PRINTER and DISK pair would read 00 if SHARING had no effect on one device class. No non-shareable file exists, so the 'only' side has no program."
 }

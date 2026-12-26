@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-A.3-19",
  "rule-digest": "4d6064e638e7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.OrderTableBind; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.OrderTableBind; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_ec_order_not_supported",
  "notes": "§2014:A.3 GR19. Support for ISO/IEC 14651 is claimed (conformance statement section 2 row 25), so the permission not to accept the syntax is not used. Arms, both run at 2014 and matched: STANDARD-COMPARE and ORDER TABLE accepted and computing (pb101_standard_compare; a refusal loses every line); EC-ORDER-NOT-SUPPORTED exists for a table that is not provided (pb101_ec_order_not_supported prints HANDLED=EC-ORDER-NOT-SUPPORTED)."
 }

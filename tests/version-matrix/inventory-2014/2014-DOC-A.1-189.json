@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-189",
  "rule-digest": "0c91bbe182ac",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-189; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ByteWidth",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-189; src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#ByteWidth",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_usage_fixed_width_lengths",
  "notes": "§2014:A.1 item 189. The little-endian and big-endian lines change with another width or byte order."
 }

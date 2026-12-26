@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.2-p1",
  "rule-digest": "79dff041fc06",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.41.4-Returned-value-rules/formatted_time_seconds_channel; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization; conformance:cases/_unassigned/pb2629_leap_second_utc_offset",
  "notes": "§2014:15.3.1.2 p1. An unsupported local, UTC or offset format would refuse its case. All twelve time formats printed correctly in the probe; basic fractional UTC (hhmmss.ssZ) has no suite case found."
 }

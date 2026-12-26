@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The check of a returned value (<c>CobolIntrinsics.NoReturnedValue</c>, kb/Work PB9757) on every carrier: §2023:15.3 sets EC-ARGUMENT-FUNCTION
+/// The check of a returned value (<c>NumericResults.NoReturnedValue</c>, kb/Work PB9757) on every carrier: §2023:15.3 sets EC-ARGUMENT-FUNCTION
 /// for "an incorrect value for that argument or for the returned value", §2014:15.3 and §2002:15.2 for the argument alone. An infinity
 /// or a NaN is the only argument for which these functions have no value.
 /// </summary>
@@ -22,22 +22,22 @@ public sealed class ReturnedValueCheckTests
     /// <summary>Each function's bodies: its name, whether an infinity has no value too (a NaN never has one), and the body as a binary64.</summary>
     private static readonly (string Function, bool None, Func<double, double> Body)[] Bodies =
     [
-        ("SIN", true, CobolIntrinsics.Sin), ("SIN of an SDIDI", true, v => CobolIntrinsics.Sin(Dec(v))), ("SIN of an exact value", true, v => CobolIntrinsics.Sin(Exact(v))),
-        ("COS", true, CobolIntrinsics.Cos), ("COS of an SDIDI", true, v => CobolIntrinsics.Cos(Dec(v))), ("COS of an exact value", true, v => CobolIntrinsics.Cos(Exact(v))),
-        ("TAN", true, CobolIntrinsics.Tan), ("TAN of an SDIDI", true, v => CobolIntrinsics.Tan(Dec(v))), ("TAN of an exact value", true, v => CobolIntrinsics.Tan(Exact(v))),
-        ("ATAN", false, CobolIntrinsics.Atan),
-        ("INTEGER", true, CobolIntrinsics.FloorReal), ("INTEGER of an SDIDI", true, v => CobolIntrinsics.FloorDec(Dec(v)).ToDouble()),
-        ("INTEGER of an exact value", true, v => CobolIntrinsics.FloorExact(Exact(v)).Image.ToDouble()),
-        ("INTEGER-PART", true, CobolIntrinsics.TruncateReal), ("INTEGER-PART of an SDIDI", true, v => CobolIntrinsics.TruncDec(Sdidi, Dec(v)).ToDouble()),
-        ("INTEGER-PART of an exact value", true, v => CobolIntrinsics.TruncateExact(Exact(v)).Image.ToDouble()),
-        ("FRACTION-PART", true, CobolIntrinsics.FractionPartReal), ("FRACTION-PART of an SDIDI", true, v => CobolIntrinsics.FractionPartDec(Sdidi, Dec(v)).ToDouble()),
-        ("FRACTION-PART of an exact value", true, v => CobolIntrinsics.FractionPartExact(CobolRounding.NearestAwayFromZero, Exact(v)).Image.ToDouble()),
-        ("REM", true, v => CobolIntrinsics.RemReal(v, 3)), ("REM of an SDIDI", true, v => CobolIntrinsics.RemDec(Sdidi, Dec(v), Dec(3)).ToDouble()),
-        ("REM of an exact value", true, v => CobolIntrinsics.RemWhole(Exact(v), Exact(3)).Image.ToDouble()),
-        ("ABS", false, CobolIntrinsics.AbsReal), ("ABS of an SDIDI", false, v => CobolIntrinsics.AbsDec(Dec(v)).ToDouble()),
-        ("ABS of an exact value", false, v => CobolIntrinsics.AbsExact(Exact(v)).Image.ToDouble()),
-        ("SIGN", false, v => CobolIntrinsics.SignOfReal(v)), ("SIGN of an SDIDI", false, v => CobolIntrinsics.SignDec(Dec(v))),
-        ("SIGN of an exact value", false, v => CobolIntrinsics.SignExact(Exact(v))),
+        ("SIN", true, TrigonometricFunctions.Sin), ("SIN of an SDIDI", true, v => TrigonometricFunctions.Sin(Dec(v))), ("SIN of an exact value", true, v => TrigonometricFunctions.Sin(Exact(v))),
+        ("COS", true, TrigonometricFunctions.Cos), ("COS of an SDIDI", true, v => TrigonometricFunctions.Cos(Dec(v))), ("COS of an exact value", true, v => TrigonometricFunctions.Cos(Exact(v))),
+        ("TAN", true, TrigonometricFunctions.Tan), ("TAN of an SDIDI", true, v => TrigonometricFunctions.Tan(Dec(v))), ("TAN of an exact value", true, v => TrigonometricFunctions.Tan(Exact(v))),
+        ("ATAN", false, TrigonometricFunctions.Atan),
+        ("INTEGER", true, NumericFunctions.FloorReal), ("INTEGER of an SDIDI", true, v => NumericFunctions.FloorDec(Dec(v)).ToDouble()),
+        ("INTEGER of an exact value", true, v => NumericFunctions.FloorExact(Exact(v)).Image.ToDouble()),
+        ("INTEGER-PART", true, NumericFunctions.TruncateReal), ("INTEGER-PART of an SDIDI", true, v => NumericFunctions.TruncDec(Sdidi, Dec(v)).ToDouble()),
+        ("INTEGER-PART of an exact value", true, v => NumericFunctions.TruncateExact(Exact(v)).Image.ToDouble()),
+        ("FRACTION-PART", true, NumericFunctions.FractionPartReal), ("FRACTION-PART of an SDIDI", true, v => NumericFunctions.FractionPartDec(Sdidi, Dec(v)).ToDouble()),
+        ("FRACTION-PART of an exact value", true, v => NumericFunctions.FractionPartExact(CobolRounding.NearestAwayFromZero, Exact(v)).Image.ToDouble()),
+        ("REM", true, v => NumericFunctions.RemReal(v, 3)), ("REM of an SDIDI", true, v => NumericFunctions.RemDec(Sdidi, Dec(v), Dec(3)).ToDouble()),
+        ("REM of an exact value", true, v => NumericFunctions.RemWhole(Exact(v), Exact(3)).Image.ToDouble()),
+        ("ABS", false, NumericFunctions.AbsReal), ("ABS of an SDIDI", false, v => NumericFunctions.AbsDec(Dec(v)).ToDouble()),
+        ("ABS of an exact value", false, v => NumericFunctions.AbsExact(Exact(v)).Image.ToDouble()),
+        ("SIGN", false, v => NumericFunctions.SignOfReal(v)), ("SIGN of an SDIDI", false, v => NumericFunctions.SignDec(Dec(v))),
+        ("SIGN of an exact value", false, v => NumericFunctions.SignExact(Exact(v))),
     ];
 
     public static TheoryData<string> Functions => [.. Bodies.Select(b => b.Function)];
@@ -91,7 +91,7 @@ public sealed class ReturnedValueCheckTests
     [Theory, InlineData(2014), InlineData(2023)]
     public void AStandardDecimalNaN_BreaksTheArgumentRuleOfSqrtAndAnnuity(int edition)
     {
-        Assert.Throws<CobolFatalException>(() => At(edition, checkedArguments: true, () => CobolIntrinsics.SqrtDec(Sdidi, CobolDec.NaN)));
-        Assert.Throws<CobolFatalException>(() => At(edition, checkedArguments: true, () => CobolIntrinsics.AnnuityDec(Sdidi, CobolDec.NaN, CobolDec.From(3, 0))));
+        Assert.Throws<CobolFatalException>(() => At(edition, checkedArguments: true, () => NumericFunctions.SqrtDec(Sdidi, CobolDec.NaN)));
+        Assert.Throws<CobolFatalException>(() => At(edition, checkedArguments: true, () => FinancialFunctions.AnnuityDec(Sdidi, CobolDec.NaN, CobolDec.From(3, 0))));
     }
 }

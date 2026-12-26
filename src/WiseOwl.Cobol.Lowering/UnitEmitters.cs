@@ -125,7 +125,7 @@ internal sealed class UnitEmitters
     /// <summary>The members that evaluate the clause operands' subscripts the unit's code reads (<see cref="ClauseSubscriptMembers"/>).</summary>
     public ClauseSubscriptMembers ClauseSubscripts { get; }
 
-    public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms,
+    public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms, EditMaskTable masks,
         DispatchState dispatchState, EcState ecState, OtherModules modules, MethodResolutionTable resolution,
         Dictionary<PositionEvaluated, MethodRef> clauseSubscriptMembers, Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
         IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
@@ -134,7 +134,7 @@ internal sealed class UnitEmitters
         Places = places;
         EcState = ecState;
         var containerUnits = containers.ToArray();
-        Ctx = new EmitContext(data, names, atoms, whenCompiledStamp, rangeCollations, element,
+        Ctx = new EmitContext(data, names, atoms, masks, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
                 TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFieldStatics(data)), unitType);
         Statements = new StatementEmitter(this, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits

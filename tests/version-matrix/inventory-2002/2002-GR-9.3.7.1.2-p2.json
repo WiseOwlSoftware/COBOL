@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.3.7.1.2-p2",
  "rule-digest": "9dacdc083b82",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemDescriptions.cs#ItemDescriptions.OfInterfaceConformance; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformanceDifference",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemDescriptions.cs#ItemDescriptions.OfInterfaceConformance; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformanceDifference",
  "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_2-p2; conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/pb7269_group_formal_override; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269-group-formal-shorter; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269-group-formal-vs-justified",
  "notes": "§2002:9.3.7.1.2 p2: an alphanumeric group that is not strongly typed is equivalent to an elementary alphanumeric item of the same length. The lineage read called this a defect (a 6-position group formal against PIC X(6) refused). Re-run on the pinned build at --std 2002: the cited case p2 (group 3+3 against prototype PIC X(6), prints ABC/DEF/XYZ123) and pb7269_group_formal_override (2+4 group formal and 2+2 group RETURNING overriding PIC X(6)/X(4)) both pass, so the defect is fixed; pb7269-group-formal-shorter (5 against 6) and group-vs-JUSTIFIED are still refused COBOL0841, as the same-length condition requires."
 }

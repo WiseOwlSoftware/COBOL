@@ -44,6 +44,13 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     /// <summary>The RECORD DEPENDING ON operand of <paramref name="file"/>'s RECORD clause as the parser read it.</summary>
     internal Core.DataReferenceContext WrittenDepending(FileModel file) => _dependingWritten[file];
 
+    /// <summary>Each data-name operand of a LINAGE clause as written, its subscripts included, for the post-build resolution of
+    /// <see cref="LinageOperand.Occurrence"/>.</summary>
+    private readonly Dictionary<LinageOperand, Core.DataReferenceContext> _linageWritten = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The data-name of <paramref name="operand"/> as the parser read it.</summary>
+    internal Core.DataReferenceContext WrittenLinage(LinageOperand operand) => _linageWritten[operand];
+
     /// <summary>ISO §2023:12.4.5.2 SR3 — <i>"For each file-name specified in a SELECT clause, there shall be a file
     /// description entry or a sort-merge file description entry in the file section of the factory, function,
     /// object, or program in which the SELECT clause is specified."</i> Asked once every FD and SD has attached
@@ -541,7 +548,9 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             var (name, _) = _host.DataNameOperands.ClauseDataNameSubscripted(d!, "LINAGE clause operand", SubscriptedClauseOperand.Linage,
                 _host.DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)"));
             using var _ = Edition.At(d!);
-            return new LinageOperand(null, name) { Written = d, At = Edition.Cursor };
+            var operand = new LinageOperand(null, name) { At = Edition.Cursor };
+            _linageWritten.Add(operand, d!);
+            return operand;
         }
         file.Linage = new LinageInfo(
             Operand(lc.dataReference(), lc.integerLiteral()),

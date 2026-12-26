@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.6-p1",
  "rule-digest": "df2e2941dafd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.IsGlobalName; src/WiseOwl.Cobol.Compiler/CompilationGroupBinder.cs#CompilationGroupBinder",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem.IsGlobalName; src/WiseOwl.Cobol.Compiler/CompilationGroupBinder.cs#CompilationGroupBinder",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_6-p1; conformance:cases/13.18.27@2014-GLOBAL-clause/2014-SR-13_18_27_2-3; conformance:cases/11.7-METHOD-ID/oo_hello",
  "notes": "§2014:8.6 p1. Arms: contained programs may use the container's GLOBAL items (refusing nesting or not sharing the item changes HELLO/WORLD); only some resources: a name that is not global is refused COBOL1639 (2014-SR-13_18_27_2-3); methods contained in a class (oo_hello)."
 }

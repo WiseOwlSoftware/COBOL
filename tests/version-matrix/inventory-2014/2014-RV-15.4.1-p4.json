@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.4.1-p4",
  "rule-digest": "a22875cc3ad4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-RV-15.4.1-p4",
  "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2014-RV-15.4.1-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The characteristics and representation of a returned value under native arithmetic are left to the implementor, and the determination is recorded as register item A.1 item 92, shared with 2014-DOC-A.1-85. Whatever description and representation a compiler gives the value is the one the implementor defined, so no program can fail on this row (§2014:15.4.1 p4). The derivation is contingent on that determination."
 }

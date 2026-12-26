@@ -44,8 +44,8 @@ public static class CobolFloat
         if (scale == 0) return (double)unscaled;
         // ⛔ The magnitude test is on the UNSIGNED magnitude: negating the signed value leaves
         // Int128.MinValue (-2^127, a legal signed 16-byte COMP-5 value) unchanged and NEGATIVE, so it passed
-        // "≤ 2^53" and (long)unscaled kept its low 64 bits — zero. CobolDec.UAbs is the MinValue-safe magnitude.
-        if (CobolDec.UAbs(unscaled) <= (1UL << 53) && scale is >= -22 and <= 22)
+        // "≤ 2^53" and (long)unscaled kept its low 64 bits — zero. DecUnscaled.UAbs is the MinValue-safe magnitude.
+        if (DecUnscaled.UAbs(unscaled) <= (1UL << 53) && scale is >= -22 and <= 22)
         {
             double v = (double)(long)unscaled;                 // exact: |value| ≤ 2^53
             return scale > 0 ? v / ExactPow10(scale) : v * ExactPow10(-scale);
@@ -68,7 +68,7 @@ public static class CobolFloat
     public static float ScaledToSingle(Int128 unscaled, int scale)
     {
         if (unscaled == 0) return 0f;
-        if (CobolDec.UAbs(unscaled) <= (1UL << 24) && scale is >= -10 and <= 10)   // unsigned magnitude: MinValue-safe
+        if (DecUnscaled.UAbs(unscaled) <= (1UL << 24) && scale is >= -10 and <= 10)   // unsigned magnitude: MinValue-safe
         {
             float v = (float)(int)unscaled;                    // exact: |value| ≤ 2^24
             return scale > 0 ? v / ExactPow10Single(scale) : v * ExactPow10Single(-scale);
@@ -349,7 +349,7 @@ public static class CobolFloat
     /// <summary>The CHECKED landing of a binary64 into a fixed-point receiver: the final transfer of an
     /// arithmetic statement under ON SIZE ERROR / EC-SIZE checking (D16). The value is rounded per
     /// <paramref name="mode"/> at <paramref name="scale"/> fraction digits as an UNSCALED <see cref="Int128"/> and
-    /// then flows through the existing <c>CobolNum.TryStore</c>/<c>StoreOrRaise</c> funnel (whose rescale is
+    /// then flows through the existing <c>FixedPointStore.TryStore</c>/<c>StoreOrRaise</c> funnel (whose rescale is
     /// identity, since we land AT the receiver scale — no double-rounding), which applies the digit capacity +
     /// SIZE ERROR check. NaN → 0 (implementor-defined; the resulting 0 is in range and exact, so the store commits
     /// it silently — NO SIZE ERROR / EC-SIZE is raised for a NaN source).
@@ -357,7 +357,7 @@ public static class CobolFloat
     /// <see cref="CobolSizeError"/> EC-SIZE-TRUNCATION (§2023:14.7.5 case 3 with no-phrase rule 4); it is NEVER a saturated
     /// sentinel. A sentinel handed to the store (<c>Int128.MaxValue</c>, "so the
     /// capacity check fires") would work only for a receiver whose capacity is SMALLER than the carrier. A 16-byte
-    /// COMP-5 receiver's capacity IS the carrier (<c>CobolNum.InBinaryRange</c>: every <see cref="Int128"/> is in
+    /// COMP-5 receiver's capacity IS the carrier (<c>FixedPointStore.InBinaryRange</c>: every <see cref="Int128"/> is in
     /// range), so the sentinel would pass as a legal value: <c>COMPUTE R = FUNCTION VARIANCE(A, 1) ON SIZE ERROR</c>
     /// into <c>PIC S9(19) COMP-5</c> would store 2^127 - 1 and take NOT ON SIZE ERROR, where the same statement into a
     /// <c>PIC S9(18)</c> takes ON SIZE ERROR. A sentinel is an IN-BAND signal about a value that is gone;
@@ -394,7 +394,7 @@ public static class CobolFloat
     /// <c>Int128.MaxValue</c>, equal. The SDIDI intermediate raises for the same pair, so the lane in force decided
     /// the answer (the two-arm shape). A consumer that WANTS a membership answer for an out-of-range value (the date
     /// functions' "out of the standard numeric time form") states its own screen before it lands
-    /// (<c>CobolDate.SecondsOfReal</c>); it does not get one from this landing.</para></summary>
+    /// (<c>DateTimeFunctions.SecondsOfReal</c>); it does not get one from this landing.</para></summary>
     [GeneratedCodeCallable]
     public static Int128 ToScaledIntermediate(double v, int scale, CobolRounding mode)
     {

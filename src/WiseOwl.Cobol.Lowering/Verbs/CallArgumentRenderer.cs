@@ -175,7 +175,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
         if (a.Formal is { } formal ? ParameterRecord.FillOf(formal) is not RecordFill.Compute : a.Mode is not CobolPassMode.Value) return null;
         if (!pic.IsFloat)
             return BoundaryFacts.IsImageCarriedNumeric(p)
-                ? Cell(Text, B.Call(RuntimeRefs.CobolNum.SendingImage, null, Tree.Places.Read(p), Tree.Places.Profile(item)))
+                ? Cell(Text, B.Call(RuntimeRefs.NumericImage.SendingImage, null, Tree.Places.Read(p), Tree.Places.Profile(item)))
                 : null;
         if (!SendingRef.Normal.FloatChecked(pic)) return null;
         var value = NumericRenderer.FloatCarrier(Tree.Places, p, SendingRef.Normal);

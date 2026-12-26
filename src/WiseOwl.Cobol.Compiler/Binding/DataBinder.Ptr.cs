@@ -168,7 +168,7 @@ public sealed partial class DataBinder
         // widening opened the GATE to COMP/PACKED/COMP-5/float/INDEX leaves while this consequence still
         // read the pre-wave DISPLAY-only union, so an admitted non-DISPLAY leaf got a NATIVE storage form
         // over a STRING window — the accessors then spliced a raw long/float into the cell and read window
-        // TEXT back into CobolNum.Store, i.e. UNCOMPILABLE generated C# (CS1503/CS0019) on legal source,
+        // TEXT back into FixedPointStore.Store, i.e. UNCOMPILABLE generated C# (CS1503/CS0019) on legal source,
         // strictly worse than the bind diagnostic it replaced. The two-arm shape, nine lines apart.
         foreach (var leaf in leaves)
             if (leaf.Pic is { Category: PicCategory.Numeric, HasImageByteForm: true })

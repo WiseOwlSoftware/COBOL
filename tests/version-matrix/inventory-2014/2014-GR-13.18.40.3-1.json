@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.40.3-1",
  "rule-digest": "a4a0c6e3ffeb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#NationalWindow; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#ElementaryByteWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/Place.cs#NationalWindow; src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#ElementaryByteWidth",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2-pic38-cd-categories-locale-ws; conformance:cases/13.18.40-PICTURE/pb646_national_form_numeric_2014",
  "notes": "Arms: national usage gives national positions (GR1 line LEN NA=3 BYTES NA=6, NA(2:2)=BC; numeric BYTES=6 8 8); display usage gives alphanumeric positions (LEN XA=3 BYTES XA=3)."
 }

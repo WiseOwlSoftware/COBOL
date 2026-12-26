@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.6.2-2",
  "rule-digest": "9a14571ce031",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#SameDescription; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameElementaryLayout",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#SameDescription; src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#SameElementaryLayout",
  "test-ref": "conformance:cases/13.7-Linkage-section/pb1115_prototype_group_description; conformance:cases/13.7-Linkage-section/pb7803-prototype-synchronized-differs; conformance:cases/13.7-Linkage-section/pb7803_prototype_synchronized_same; conformance:cases/10.6-COBOL-compilation-group/pb894-program-prototype-signature; conformance:cases/13.7-Linkage-section/pb1115-prototype-group-subordinates",
  "notes": "§2002:13.6.2 SR2: \"The description of the formal parameters and the returning item that appear in the linkage section ...\" Observed: 3 legal form(s) accepted (pr1, prf1, pr6), 8 illegal form(s) refused (pr2, pr3, pr4, pr5, prf2, prp3, pr7, pr8; COBOL1513).",
  "next": {

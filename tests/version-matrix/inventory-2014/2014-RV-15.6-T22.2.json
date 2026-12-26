@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.2",
  "rule-digest": "1bf7f60c6321",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Acos",
  "test-ref": "conformance:cases/15.8-ACOS/AR-15_8_3-1; conformance:cases/15.8.3-Argument-rules/l1_acos_domain_accept",
  "notes": "§2014:15.6 Table 22. Arms: arccosine value - the AR-15_8_3-1 output lines; non-numeric argument refused - probe only (r-acos-x.cob; pb1-numeric-arg-trig-family holds ACOS, ASIN and ATAN and pins none of them alone); numeric type - probe only (u-acos.cob refused as an integer operand)."
 }

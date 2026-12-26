@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.40.4-2",
  "rule-digest": "5757253b12e3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs#FormatFloatCore",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatEdit.cs#FormatFloatCore",
  "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-GR-13_18_40_4-2; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-2; conformance:cases/13.18.40-PICTURE/pb492_national_edited_2014; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-1; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-8; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2pic01_cd_record_picture-ws",
  "notes": "§2014:13.18.40.4 GR2 (Table 8). Arms: alphanumeric-edited simple insertion (2002-GR-13_16_38_4-2); national-edited (pb492_national_edited_2014); fixed-point numeric-edited, every insertion kind (2002-GR-13_16_38_4-1); floating-point significand special and fixed insertion (2002-GR-13_16_38_4-8); floating-point exponent admits none (g2pic01_cd_record_picture-ws keeps exponent 00); floating-point significand simple insertion (the placed program). The plain categories have no insertion symbols."
 }

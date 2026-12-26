@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.3-2",
  "rule-digest": "4ce1cb0f480d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauseGroup; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlClauseGroup; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Execute; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/g2opt01_optional_open_modes",
  "notes": "§2014:12.4.4.3 GR2. Arms per organization: input (05 then 10), I-O and extend (05 and the file created) with OPTIONAL; 35 without it (the second sentence); output unaffected (00). Ignoring OPTIONAL, or applying it to output, changes a line."
 }

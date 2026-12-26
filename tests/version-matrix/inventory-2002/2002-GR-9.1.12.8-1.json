@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.12.8-1",
  "rule-digest": "f64fd809705f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt",
  "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_8-1-2",
- "notes": "§2002:9.1.12.8 GR1: the sharing table sub-cases c and d isolated with explicit ALL OTHER phrases; the refuter showed the original draft would pass through the implementor default alone, this one does not. FileRegistry.SharedOpenAttempt applies the table."
+ "notes": "§2002:9.1.12.8 GR1: the sharing table sub-cases c and d isolated with explicit ALL OTHER phrases; the refuter showed the original draft would pass through the implementor default alone, this one does not. OpenStatement.Attempt applies the table."
 }

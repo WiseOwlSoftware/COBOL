@@ -109,7 +109,7 @@ public sealed class AlphanumericMoveTests
     public void TheOtherMoves_PrintTheirOwnStores()
     {
         var (_, printed) = Lower();
-        Assert.Contains("B = CobolString.Store(CobolNum.FormatUnsignedDisplay((Int128)(N), 3), 8);", printed, StringComparison.Ordinal);
+        Assert.Contains("B = CobolString.Store(ZonedImage.FormatUnsignedDisplay((Int128)(N), 3), 8);", printed, StringComparison.Ordinal);
         Assert.Contains("G.FromImage(CobolString.Store(A, 2));", printed, StringComparison.Ordinal);
         Assert.Contains("B = CobolString.Store(G.AsImage(), 8);", printed, StringComparison.Ordinal);
     }
@@ -257,8 +257,8 @@ public sealed class AlphanumericMoveTests
             "DA = CobolDynString.Store(\"AB\", ",
             "DA = CobolDynString.Store(new string(' ', 1), ",
             "DN = CobolDynString.Store(\"Q\", ",
-            "X4 = CobolString.Store(CobolString.RefMod(CobolNum.FormatImage((Int128)(ZD), _P_",
-            "ZW = CobolNum.StoreImage(CobolString.SpliceInto(CobolNum.FormatImage(ZW, _P_",
+            "X4 = CobolString.Store(CobolString.RefMod(NumericImage.FormatImage((Int128)(ZD), _P_",
+            "ZW = NumericImage.StoreImage(CobolString.SpliceInto(NumericImage.FormatImage(ZW, _P_",
             ".Value = CobolString.Store(CobolString.Repeat(\"AB\", __lnk",
         ];
         foreach (string line in expected)

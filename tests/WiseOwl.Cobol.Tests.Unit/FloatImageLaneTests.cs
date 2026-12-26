@@ -41,17 +41,17 @@ public sealed class FloatImageLaneTests
 
     [Fact]
     public void FormatImageFloat_Ieee32_IsBigEndianBinary32()
-        => Assert.Equal(Big32OnePointFive, CobolNum.FormatImageFloat(1.5, Ieee(NumericByteForm.Ieee32)));
+        => Assert.Equal(Big32OnePointFive, NumericImage.FormatImageFloat(1.5, Ieee(NumericByteForm.Ieee32)));
 
     [Fact]
     public void FormatImageFloat_Ieee64_IsBigEndianBinary64()
-        => Assert.Equal(Big64MinusTwoTwentyFive, CobolNum.FormatImageFloat(-2.25, Ieee(NumericByteForm.Ieee64)));
+        => Assert.Equal(Big64MinusTwoTwentyFive, NumericImage.FormatImageFloat(-2.25, Ieee(NumericByteForm.Ieee64)));
 
     [Fact]
     public void ParseImageFloat_InvertsBothWidths()
     {
-        Assert.Equal(1.5, CobolNum.ParseImageFloat(Big32OnePointFive, Ieee(NumericByteForm.Ieee32)));
-        Assert.Equal(-2.25, CobolNum.ParseImageFloat(Big64MinusTwoTwentyFive, Ieee(NumericByteForm.Ieee64)));
+        Assert.Equal(1.5, NumericImage.ParseImageFloat(Big32OnePointFive, Ieee(NumericByteForm.Ieee32)));
+        Assert.Equal(-2.25, NumericImage.ParseImageFloat(Big64MinusTwoTwentyFive, Ieee(NumericByteForm.Ieee64)));
     }
 
     /// <summary>HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via the OPTIONS FLOAT-BINARY clause, §2023:11.9.8): the SAME
@@ -62,10 +62,10 @@ public sealed class FloatImageLaneTests
     {
         var little32 = Ieee(NumericByteForm.Ieee32, little: true);
         var little64 = Ieee(NumericByteForm.Ieee64, little: true);
-        Assert.Equal(Chars(0x00, 0x00, 0xC0, 0x3F), CobolNum.FormatImageFloat(1.5, little32));
-        Assert.Equal(Chars(0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xC0), CobolNum.FormatImageFloat(-2.25, little64));
-        Assert.Equal(1.5, CobolNum.ParseImageFloat(Chars(0x00, 0x00, 0xC0, 0x3F), little32));
-        Assert.Equal(-2.25, CobolNum.ParseImageFloat(Chars(0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xC0), little64));
+        Assert.Equal(Chars(0x00, 0x00, 0xC0, 0x3F), NumericImage.FormatImageFloat(1.5, little32));
+        Assert.Equal(Chars(0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xC0), NumericImage.FormatImageFloat(-2.25, little64));
+        Assert.Equal(1.5, NumericImage.ParseImageFloat(Chars(0x00, 0x00, 0xC0, 0x3F), little32));
+        Assert.Equal(-2.25, NumericImage.ParseImageFloat(Chars(0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xC0), little64));
     }
 
     /// <summary>A double entering an Ieee32 profile narrows to binary32 FIRST (the item's own precision) —
@@ -74,16 +74,16 @@ public sealed class FloatImageLaneTests
     [Fact]
     public void Ieee32Lane_NarrowsToBinary32BeforeFormatting()
     {
-        string image = CobolNum.FormatImageFloat(0.1, Ieee(NumericByteForm.Ieee32));
+        string image = NumericImage.FormatImageFloat(0.1, Ieee(NumericByteForm.Ieee32));
         Assert.Equal(4, image.Length);
-        Assert.Equal((double)0.1f, CobolNum.ParseImageFloat(image, Ieee(NumericByteForm.Ieee32)));
+        Assert.Equal((double)0.1f, NumericImage.ParseImageFloat(image, Ieee(NumericByteForm.Ieee32)));
     }
 
     [Fact]
     public void StoreImageFloat_TargetsTheCarrierTypes()
     {
-        Assert.Equal(1.5f, CobolNum.StoreImage(Big32OnePointFive, Ieee(NumericByteForm.Ieee32), 0f));
-        Assert.Equal(-2.25, CobolNum.StoreImage(Big64MinusTwoTwentyFive, Ieee(NumericByteForm.Ieee64), 0d));
+        Assert.Equal(1.5f, NumericImage.StoreImage(Big32OnePointFive, Ieee(NumericByteForm.Ieee32), 0f));
+        Assert.Equal(-2.25, NumericImage.StoreImage(Big64MinusTwoTwentyFive, Ieee(NumericByteForm.Ieee64), 0d));
     }
 
     /// <summary>The wave-1 UNSIGNED wide-carrier lanes, byte-level: a ulong-carried COMP-5 (unsigned 8-byte
@@ -102,11 +102,11 @@ public sealed class FloatImageLaneTests
             StorageLength = 8,
         };
         Assert.Equal(Chars(0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08),
-            CobolNum.FormatImage(0x0102030405060708UL, profile));
+            NumericImage.FormatImage(0x0102030405060708UL, profile));
         Assert.Equal(Chars(0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF),
-            CobolNum.FormatImage(ulong.MaxValue, profile));
+            NumericImage.FormatImage(ulong.MaxValue, profile));
         Assert.Equal(ulong.MaxValue,
-            CobolNum.StoreImage(Chars(0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF), profile, 0UL));
+            NumericImage.StoreImage(Chars(0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF), profile, 0UL));
     }
 
     /// <summary>⛔ THE 16-BYTE UNSIGNED LANE ABOVE 2^127.
@@ -137,14 +137,14 @@ public sealed class FloatImageLaneTests
         string twoPow127 = Chars(0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         string twoPow127Plus1 = Chars(0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x01);
 
-        Assert.Equal(allOnes, CobolNum.FormatImage(UInt128.MaxValue, profile));
-        Assert.Equal(twoPow127, CobolNum.FormatImage(UInt128.One << 127, profile));
-        Assert.Equal(twoPow127Plus1, CobolNum.FormatImage((UInt128.One << 127) + 1, profile));
+        Assert.Equal(allOnes, NumericImage.FormatImage(UInt128.MaxValue, profile));
+        Assert.Equal(twoPow127, NumericImage.FormatImage(UInt128.One << 127, profile));
+        Assert.Equal(twoPow127Plus1, NumericImage.FormatImage((UInt128.One << 127) + 1, profile));
 
         // …and the parse twin brings each one back unchanged (the round trip, now that both halves are right).
-        Assert.Equal(UInt128.MaxValue, CobolNum.ParseImageU128(allOnes, profile));
-        Assert.Equal(UInt128.One << 127, CobolNum.ParseImageU128(twoPow127, profile));
-        Assert.Equal((UInt128.One << 127) + 1, CobolNum.ParseImageU128(twoPow127Plus1, profile));
-        Assert.Equal(UInt128.MaxValue, CobolNum.StoreImage(allOnes, profile, (UInt128)0));
+        Assert.Equal(UInt128.MaxValue, NumericImage.ParseImageU128(allOnes, profile));
+        Assert.Equal(UInt128.One << 127, NumericImage.ParseImageU128(twoPow127, profile));
+        Assert.Equal((UInt128.One << 127) + 1, NumericImage.ParseImageU128(twoPow127Plus1, profile));
+        Assert.Equal(UInt128.MaxValue, NumericImage.StoreImage(allOnes, profile, (UInt128)0));
     }
 }

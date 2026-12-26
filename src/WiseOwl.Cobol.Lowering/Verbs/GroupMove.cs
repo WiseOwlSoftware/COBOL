@@ -42,7 +42,7 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// numeric receiver, held as its image or decoded into its native carrier; a receiver of a run-time width: a reference-modified slice over the slice's run-time length, a
 /// dynamic-length item taking the image whole as its content (§2023:8.5.1.10.4), an ANY LENGTH item fitted to its carrier's length (§2023:13.18.2.4 GR1b). A
 /// sending image is a group's <c>AsImage()</c>, an alphanumeric, edited or boolean item's characters, a usage-bit item's packed bits, a national item's UTF-16BE pairs
-/// (D-N1), a native numeric item's <c>CobolNum.FormatImage</c> bytes or a floating-point item's IEEE bytes, a numeric literal's digits (<c>CobolNum.GroupDigits</c>, docs/CONFORMANCE.md D-B4), an
+/// (D-N1), a native numeric item's <c>NumericImage.FormatImage</c> bytes or a floating-point item's IEEE bytes, a numeric literal's digits (<c>NumericText.GroupDigits</c>, docs/CONFORMANCE.md D-B4), an
 /// alphanumeric literal's characters or a national literal's pairs.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1: when both operands identify at run time the sending value is evaluated into a local first, through the one node form of that
 /// rule every converted family asks (<c>PlaceIdentification.SenderFirst</c>).</para>

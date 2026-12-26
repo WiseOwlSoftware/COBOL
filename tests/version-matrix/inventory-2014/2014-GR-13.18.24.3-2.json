@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.24.3-2",
  "rule-digest": "e595b59ee744",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#NameFormatEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FormatEntryOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordPlans.cs#Of",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#NameFormatEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FormatEntryOf; src/WiseOwl.Cobol.Model/Binding/Model/RecordPlans.cs#Of",
  "test-ref": "conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric; conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_selects_record; conformance:cases/13.18.24-FORMAT-clause/format_record_less_operand_entry; conformance:wiseowl/cases/13.18.24-FORMAT-clause/format_record_less_reference_modified_operand; conformance:cases/13.18.24-FORMAT-clause/suite14_format_boolean_literal",
  "notes": "A wrongly selected description changes the RESTORED/WRONG lines. Arms: a) single record, format_roundtrip_character_numeric; b) SELECT WHEN, select_when_selects_record; c) READ INTO, WRITE FROM identifier, alphanumeric and national literal, format_record_less_operand_entry; boolean literal, suite14_format_boolean_literal."
 }

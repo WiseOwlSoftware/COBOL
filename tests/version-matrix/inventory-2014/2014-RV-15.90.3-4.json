@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.90.3-4",
  "rule-digest": "29ece2ad03a3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#UpperCase",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#UpperCase",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase",
  "notes": "Implementor map (invariant) when no locale is in effect: PLAIN=00074 and OUTER-1=00074 would become 305 if the run-time LC_CTYPE leaked in."
 }

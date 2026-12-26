@@ -173,7 +173,7 @@ Binder scope tree (program nest = lexical scope). GLOBAL data declared in a cont
 
 ### Scale-correct fixed-point arithmetic with ROUNDED (8 modes) and ON SIZE ERROR, on native long/Int128 (NO decimal/BigInteger substrate, owner lock — SSOT §4: the Int128-monomorphic `CobolInt` carrier; storage stays the narrow native type).
 
-The ExpressionEmitter tracks (expr, scale) pairs (the existing NumX pattern is the right idea) and routes every store through CobolNum.Store(value, sourceScale, NumProfile) which applies the receiver's PICTURE truncation, ROUNDED mode, and SIZE-ERROR detection. ON SIZE ERROR becomes a tryStore-returns-bool + a guarded block. 19-38 digit pictures → Int128 (owner lock); the NumProfile/CobolNum must be Int128-aware. This is a runtime-subsystem detail but the pipeline must thread the profile to every arithmetic emit site (one chokepoint).
+The ExpressionEmitter tracks (expr, scale) pairs (the existing NumX pattern is the right idea) and routes every store through FixedPointStore.Store(value, sourceScale, NumProfile) which applies the receiver's PICTURE truncation, ROUNDED mode, and SIZE-ERROR detection. ON SIZE ERROR becomes a tryStore-returns-bool + a guarded block. 19-38 digit pictures → Int128 (owner lock); the NumProfile/CobolNum must be Int128-aware. This is a runtime-subsystem detail but the pipeline must thread the profile to every arithmetic emit site (one chokepoint).
 
 ### The loud-failure invariant under partial feature coverage during bring-up: how to compile+run the supported parts while making gaps loud, without silent no-ops.
 
@@ -191,7 +191,7 @@ An unsupported bound construct emits a tracked deferral diagnostic AND emits a r
 - Nested PERFORM and recursive PERFORM (a PERFORM whose range contains another PERFORM of an overlapping range) — recursive Dispatch calls naturally nest; verify the pc/exit locals are per-call (they are, as method parameters/locals).
 - GO TO DEPENDING with an out-of-range index → no transfer (fall through), per ISO 14.9.16 — the computed-pc switch must guard the index.
 - An ALTERed GO TO before any ALTER executes uses its default target (IrModule.AlterDefaults in the legacy) — the _alter_X variable must be initialized to the default PcIndex.
-- DISPLAY with no operands, DISPLAY of a numeric (display image with sign/scale) vs alphanumeric — already partially handled; ensure numeric uses CobolNum.FormatDisplay not raw ToString.
+- DISPLAY with no operands, DISPLAY of a numeric (display image with sign/scale) vs alphanumeric — already partially handled; ensure numeric uses ZonedImage.FormatDisplay not raw ToString.
 - Roslyn nullable/unused-variable warnings on machine-generated C# — disable nullable context on generated code (RoslynBackend already does) and suppress unused-var noise so warnings-as-errors in the COMPILER project doesn't reject valid generated code.
 - A NIST program that reads DATA files / writes report files — the differential harness must run legacy and WiseOwl.Cobol in ISOLATED working dirs (the guard's chain-isolation lesson) so file producer/consumer chains don't cross-contaminate between the two compilers.
 - Conditional-compilation (>>IF/>>DEFINE) and COPY REPLACING already handled by the reused preprocessor — verify they run BEFORE binding (they do, in TextStages.Preprocess) and that NIST placeholder substitution still works through the new pipeline.

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2-p3",
  "rule-digest": "81418ea98aa0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.UsageOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#ItemCategory.UsageOf",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2-p3-2",
  "notes": "STRING accepts the USAGE BINARY group only because the group itself is usage display; otherwise it is refused."
 }

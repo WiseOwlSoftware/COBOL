@@ -65,11 +65,11 @@ internal sealed class FunctionArgumentLists(EmitContext ctx)
     /// element operand, inside the walk (<c>IntrinsicArguments.AllArgs</c>'s lead lambda), before it joins the list.
     /// Screening the list's <c>[0]</c> instead read a binary64 image: a legal rate −0.99999999999999999999 had
     /// already become −1.0 there and was refused under §2023:15.74.3 r2.</param>
-    internal EmitExpr LeadThenTail(BoundIntrinsicCall ic, string method, EmitExpr[] prefix, EmitType csType, Func<BoundOperand, EmitExpr> render, EmitExpr[]? mid = null, Func<BoundOperand, EmitExpr>? lead = null)
+    internal EmitExpr LeadThenTail(BoundIntrinsicCall ic, RuntimeBody method, EmitExpr[] prefix, EmitType csType, Func<BoundOperand, EmitExpr> render, EmitExpr[]? mid = null, Func<BoundOperand, EmitExpr>? lead = null)
     {
         if (ic.Args[0] is BoundFieldOperand { Place: TableAllPlace })
         {
-            // IntrinsicArguments.With(list, xs => CobolIntrinsics.method(prefix…, xs[0], mid…, xs.AsSpan(1))): the list is evaluated once, its first element the leading argument
+            // IntrinsicArguments.With(list, xs => body(prefix…, xs[0], mid…, xs.AsSpan(1))): the list is evaluated once, its first element the leading argument
             var list = ArgArray(ic, 0, csType, render, lead)!;
             var arrayType = new ArrayType(csType);
             // a fresh name for each binding: one may stand in another's list, and a nested binding's parameter must not hide the outer one

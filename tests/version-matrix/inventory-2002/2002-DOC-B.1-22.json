@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-22",
  "rule-digest": "65201f9869e1",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-22; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#Table14",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-22; src/WiseOwl.Cobol.Runtime/IO/CloseStatement.cs#Execute; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#Table14",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb141_close_forms; conformance:cases/12.4.6.4-SAME/pb235_same_record_area_close; conformance:cases/14.9.6-CLOSE/pb235_close_unit_locks",
  "notes": "§2002:14.8.6.3 GR3 (the table of closing operations; B.1 item 22 asks for the implementor's). Determination shared with A.1 item 24; the three cases run at --std 2002 and match: status 07 for REEL/UNIT and NO REWIND on non-unit files, locks released by CLOSE, record area kept."
 }

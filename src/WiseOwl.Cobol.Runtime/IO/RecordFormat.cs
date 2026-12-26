@@ -236,7 +236,7 @@ public sealed class RecordFormat
     /// <summary>Whether each statement names the entry it translates by (<see cref="ByStatementOperand"/>).</summary>
     internal bool ByStatement => _operandPlans is not null;
 
-    /// <summary>Take the operand plans another program registered for the same connector (<see cref="FileRegistry.RegisterRecordFormat"/>): a plan of a key
+    /// <summary>Take the operand plans another program registered for the same connector (<see cref="FileRegistration.RegisterRecordFormat"/>): a plan of a key
     /// already held is replaced by the registered one, which describes the same items.</summary>
     internal void AdoptOperandPlans(RecordFormat registered)
     {
@@ -433,7 +433,7 @@ public sealed class RecordFormat
     private static int CountOf(RecordGuard guard, ReadOnlySpan<char> image, int outside)
     {
         Int128 value = guard.Outside ? outside
-            : CobolNum.ParseImage(NationalImage.Characters(new string(image.Slice(guard.CountOffset, guard.CountLength)), 0, guard.CountLength, guard.CountUnit),
+            : NumericImage.ParseImage(NationalImage.Characters(new string(image.Slice(guard.CountOffset, guard.CountLength)), 0, guard.CountLength, guard.CountUnit),
                 guard.CountProfile);
         return value < guard.Min ? guard.Min : value > guard.Max ? guard.Max : (int)value;
     }

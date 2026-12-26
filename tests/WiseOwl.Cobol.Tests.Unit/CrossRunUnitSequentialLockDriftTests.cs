@@ -25,9 +25,9 @@ public sealed class CrossRunUnitSequentialLockDriftTests
 
     private static void Register(FileRegistry reg, string name, string host, Framing framing, bool shared = true, int edition = 2023)
     {
-        reg.Register(name, host, recordWidth: 4, lineSequential: framing == Framing.Line, optional: false,
+        reg.Registration.Register(name, host, recordWidth: 4, lineSequential: framing == Framing.Line, optional: false,
             varyMin: framing == Framing.Varying ? 1 : -1, varyMax: framing == Framing.Varying ? 4 : -1, edition: edition);
-        if (shared) reg.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+        if (shared) reg.Sharing.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
     }
 
     private static string Read(FileRegistry reg, string name, FileRecordLock phrase, out string image,
@@ -236,7 +236,7 @@ public sealed class CrossRunUnitSequentialLockDriftTests
         using var forced = RegionHostSeam.Use(regionHost);
         string host = FileHarness.Tmp($"window-retry-{framing}");
         int pauses = 0;
-        FileRegistry.PauseObserver.Value = _ => pauses++;
+        RetryDiscipline.PauseObserver.Value = _ => pauses++;
         try
         {
             Seed(host, framing, "AAAA", "BBBB");
@@ -267,7 +267,7 @@ public sealed class CrossRunUnitSequentialLockDriftTests
         }
         finally
         {
-            FileRegistry.PauseObserver.Value = null;
+            RetryDiscipline.PauseObserver.Value = null;
             FileHarness.TryDelete(host);
         }
     }
@@ -278,7 +278,7 @@ public sealed class CrossRunUnitSequentialLockDriftTests
     {
         var a = new FileRegistry();
         Register(a, "A", host, framing, shared: false);
-        a.RegisterSharing("A", FileSharing.AllOther, FileLockMode.Automatic, multiple: false);
+        a.Sharing.RegisterSharing("A", FileSharing.AllOther, FileLockMode.Automatic, multiple: false);
         a.OpenStatic("A", FileOpenMode.IO);
         Assert.Equal("00", a.Status("A"));
         return a;

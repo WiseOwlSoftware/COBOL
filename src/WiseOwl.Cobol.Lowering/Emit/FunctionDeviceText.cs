@@ -15,14 +15,14 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// (ISO/IEC 1989:2023 §2023:15.4 - "The evaluation of a function produces a returned value in a temporary elementary data item";
 /// §2023:15.4.1 - "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
 /// by the implementor"; §2023:14.9.11.4 GR1; docs/CONFORMANCE.md DOC-A.1-92). A function's temporary is a data item, DISPLAY shows a
-/// data item by its description (<c>CobolNum.DisplayDecimal</c>, DOC-A.1-56), and the standard leaves the description to
+/// data item by its description (<c>DeviceNumber.DisplayDecimal</c>, DOC-A.1-56), and the standard leaves the description to
 /// the implementor - so the precedence of CLAUDE.md rule 1 gives it to GnuCOBOL 3.2.0, whose temporary is
 /// <list type="bullet">
 ///   <item>for ABS, MAX, MIN, an odd count's MEDIAN and a single argument's MEAN (<see cref="FunctionDeviceForm.Argument"/>), a COPY of
 ///         the argument whose content is returned: <c>FUNCTION MAX(U S)</c> shows what DISPLAY of the greater item shows;</item>
 ///   <item>for DATE-OF-INTEGER and DAY-OF-INTEGER (<see cref="FunctionDeviceForm.FixedDigits"/>), an unsigned DISPLAY integer of eight
 ///         and seven digits;</item>
-///   <item>for every other exact function, an item its VALUE describes (<c>CobolNum.DeviceFunctionText</c>).</item>
+///   <item>for every other exact function, an item its VALUE describes (<c>DeviceNumber.DeviceFunctionText</c>).</item>
 /// </list>
 /// <para>The same temporary is what FUNCTION LENGTH and FUNCTION BYTE-LENGTH measure (<see cref="Field"/>, <c>FunctionValueField.ByteLength</c>):
 /// the item is described once and asked two questions, what it shows and how long it is.</para>
@@ -138,12 +138,12 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
         return x.Carrier switch
         {
             Binary64Carrier => K.FloatDisplay(x.Node),
-            SdidiCarrier => Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, x.Node, K.Flag(Comma))),
-            WideCarrier => B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolWide_Int32_Boolean, null, x.Node, Int(x.Scale), K.Flag(Comma)),
+            SdidiCarrier => Fold(B.Call(RuntimeRefs.DeviceNumber.DeviceFunctionText_CobolDec_Boolean, null, x.Node, K.Flag(Comma))),
+            WideCarrier => B.Call(RuntimeRefs.DeviceNumber.DeviceFunctionText_CobolWide_Int32_Boolean, null, x.Node, Int(x.Scale), K.Flag(Comma)),
             // A run-time-scaled exact value (INTEGER (P + NUMVAL ("2"))) settles into the temporary that keeps every digit.
             ExactCarrier => FieldText(B.Call(RuntimeRefs.FunctionValueField.OfExact, null, x.Node, num.IntermediateModeNode)),
-            UnsignedWideCarrier => Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, num.DecOperandNode(x), K.Flag(Comma))),
-            ScaledCarrier => Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_Int128_Int32_Boolean, null, K.W(x.Node), Int(x.Scale), K.Flag(Comma))),
+            UnsignedWideCarrier => Fold(B.Call(RuntimeRefs.DeviceNumber.DeviceFunctionText_CobolDec_Boolean, null, num.DecOperandNode(x), K.Flag(Comma))),
+            ScaledCarrier => Fold(B.Call(RuntimeRefs.DeviceNumber.DeviceFunctionText_Int128_Int32_Boolean, null, K.W(x.Node), Int(x.Scale), K.Flag(Comma))),
         };
     }
 

@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.34.1",
  "rule-digest": "029175a2b51c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
  "test-ref": "conformance:cases/15.38-FORMATTED-CURRENT-DATE/AR-15_38_3-2; conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.38-FORMATTED-CURRENT-DATE/l1-formatted-current-date-two-arguments; conformance:cases/15.38-FORMATTED-CURRENT-DATE/l1-formatted-current-date-no-function-word",
  "notes": "Format read at §2014:15.34.1. Arms: one argument: AR-15_38_3-2 would stop compiling or change shape; two arguments refused: l1-formatted-current-date-two-arguments; FUNCTION omitted with no REPOSITORY entry refused: l1-formatted-current-date-no-function-word."
 }

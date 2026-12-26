@@ -60,7 +60,7 @@ public sealed class CobolNumCompareScaledTests
     }
 
     /// <summary>⛔ <c>Int128.Abs</c> THROWS on <c>Int128.MinValue</c>, so neither widening sibling may call it.
-    /// The value is reachable: <c>CobolArgAdapt.ReadNumericCell</c>'s R10 bits
+    /// The value is reachable: <c>NumericCell.ReadUnscaled</c>'s R10 bits
     /// contract delivers a 16-byte unsigned carrier's top-half content as exactly that <c>Int128</c>, and the
     /// CALL landing widens through <c>RescaleStoreCap</c> on every access. The store-semantics arm must
     /// answer the low-order digits (its magnitude's 39th digit can never survive a ≤38-digit cap, so dropping it
@@ -114,14 +114,14 @@ public sealed class CobolNumCompareScaledTests
         Int128[] v = [Bigv, 1];
         int[] s = [0, 15];
         // Receiver-bound (store): MAX into a scale-0 receiver is BIGV exactly; MIN is 1e-15 → 0 by store rules.
-        Assert.Equal(Bigv, CobolIntrinsics.MaxAt(0, true, v, s));
-        Assert.Equal((Int128)0, CobolIntrinsics.MinAt(0, true, v, s));
+        Assert.Equal(Bigv, SelectionFunctions.MaxAt(0, true, v, s));
+        Assert.Equal((Int128)0, SelectionFunctions.MinAt(0, true, v, s));
         // Receiverless: MIN at the common scale is exact; MAX cannot represent → LOUD, never a wrong value.
-        Assert.Equal((Int128)1, CobolIntrinsics.MinAt(15, false, v, s));
-        Assert.Throws<CobolSizeError>(() => CobolIntrinsics.MaxAt(15, false, v, s));
+        Assert.Equal((Int128)1, SelectionFunctions.MinAt(15, false, v, s));
+        Assert.Throws<CobolSizeError>(() => SelectionFunctions.MaxAt(15, false, v, s));
         // Ordinals: pure selection, always defined (§2023:15.71.4/§2023:15.72.4), first-extreme ties.
-        Assert.Equal(1, CobolIntrinsics.OrdMaxAt(v, s));
-        Assert.Equal(2, CobolIntrinsics.OrdMinAt(v, s));
-        Assert.Equal(1, CobolIntrinsics.OrdMaxAt([5, 5], [0, 0]));
+        Assert.Equal(1, SelectionFunctions.OrdMaxAt(v, s));
+        Assert.Equal(2, SelectionFunctions.OrdMinAt(v, s));
+        Assert.Equal(1, SelectionFunctions.OrdMaxAt([5, 5], [0, 0]));
     }
 }

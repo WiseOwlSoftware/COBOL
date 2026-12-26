@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.26.3-21",
  "rule-digest": "f3f95bde3639",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder.BindOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#OpenTable19.Conflicts",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder.BindOpen; src/WiseOwl.Cobol.Runtime/IO/OpenStatement.cs#Attempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#OpenTable19.Conflicts",
  "test-ref": "conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration; conformance:cases/14.9.27-OPEN/pb316_open_group_scope",
  "notes": "Arms (§2014:9.1.14 modes): no other (pb321 S2-PL=61, S3-NO=61), read only (S7-RO=61, S6-RO=00), all other (S4 00 00, S8-A2=00); the SHARING phrase of the OPEN sets the level (pb316 ONE-A/ONE-B=61)."
 }

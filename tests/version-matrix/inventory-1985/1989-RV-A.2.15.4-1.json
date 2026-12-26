@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.15.4-1",
  "rule-digest": "1a6a74be34b1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionCarrierLaw.cs#Decide",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionCarrierLaw.cs#Decide",
  "test-ref": "conformance:cases/15.44.3-Argument-rule/l1_integer_floor_85",
  "notes": "§1989:A.2.15.4 RV1 \"The returned value is the greatest integer less than or equal to the value ...\" -1.5, 1.5, 0, -.000001, .999999, -3, -99999999999999999.9 right. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

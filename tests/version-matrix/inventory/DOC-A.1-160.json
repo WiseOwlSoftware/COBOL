@@ -2,7 +2,7 @@
  "rule-id": "DOC-A.1-160",
  "rule-digest": "1ae9afa1a716",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#DOC-A.1-160; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#DisplayTextWidth; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-160; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Model/Binding/Model/DataItemLayout.cs#DisplayTextWidth",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb541_report_national_item",
  "editions": "2002,2014,2023",
  "notes": "§13.18.14.4 GR2 (cite.py OK 2)): the fixed correspondence between columns and national characters is the implementor's. ReportLineEmitter.FieldPlacements places an item by PrintItem.DisplayTextWidth, the character-position count of a PIC N item, so one column holds one national character. pb541_report_national_item prints [WXYZ ABC] / [PQR] / [MN] (explicit, group-inherited and implied USAGE NATIONAL). Which bytes a national character becomes in the report file is item 159's record structure. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name) retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitFieldPlacements (the member the row named is not in the tree; the new code-location names the member that does the work now)",

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.3-p5",
  "rule-digest": "bd087ad2e95b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameType",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#SameType",
  "test-ref": "conformance:cases/8.5.3-Types/pb7956_same_type_through_any_declaration; conformance:cases/8.5.3-Types/pb7956-same-type-neither-case",
  "notes": "§2014:8.5.3 p5. Both cases, an item that meets both, and a pair that meets neither (COBOL1533). kb/Work PB7956."
 }

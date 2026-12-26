@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.20.2-1",
  "rule-digest": "c7b72cb004d8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayToYyyydddAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DayToYyyydddAt",
  "test-ref": "conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-AR-15_20_2-1-2",
  "notes": "§2002:15.20.2 AR1 with §2002:15.2 p3: argument-1 shall be a positive integer less than 100000: 99999 maps to 1999999 and 100000, 0, -5 raise EC-ARGUMENT-FUNCTION. The existing case uses only legal values."
 }

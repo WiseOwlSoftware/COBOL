@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 ///   file: LF on EVERY host.</item>
 /// </list>
 /// The second arm is not CR LF on every host, and a LINE SEQUENTIAL report file does not bypass the first
-/// (<c>FileRegistry.RegisterReport</c> registers every report file as record sequential), which would make it CR LF on
+/// (<c>FileRegistration.RegisterReport</c> registers every report file as record sequential), which would make it CR LF on
 /// Linux where GnuCOBOL writes LF. ADVANCING 0's bare carriage return (§2023:14.9.51.4 GR25c, owner decision R54) and
 /// ADVANCING PAGE's form feed (GR25 h)) are line CONTROLS, not line ends, and are asserted unchanged.
 /// </summary>

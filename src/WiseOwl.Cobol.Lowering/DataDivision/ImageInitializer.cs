@@ -17,7 +17,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
 {
     /// <summary>The C# string-expression for an item's INITIAL character image (it seeds a Tier-B backing from
     /// the canonical's VALUE): a group concatenates its leaves' images; an elementary item formats its VALUE (numeric
-    /// → <c>CobolNum.FormatDisplay</c>; alphanumeric/edited → the stored string; figurative/default per width). A
+    /// → <c>ZonedImage.FormatDisplay</c>; alphanumeric/edited → the stored string; figurative/default per width). A
     /// fixed-OCCURS entry's image repeats <c>Occurs</c> times — every occurrence takes the VALUE (ISO §2023:13.18.63.4 GR9;
     /// the recursion runs through this wrapper, so nested OCCURS repeat too).
     /// <para><paramref name="useValues"/> false suppresses every VALUE and composes the CATEGORY-DEFAULT initial

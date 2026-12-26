@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.27-p1",
  "rule-digest": "b29abacf8597",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Statement; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Statement; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_27-p1; conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/2002-RV-15_27_2-3",
  "notes": "§2002:15.27 p1 (checked): the name of the statement that caused the exception. Both cases pass at 2002: a COMPUTE size error returns COMPUTE; DIVIDE and COMPUTE size errors in one program give DIVIDE then COMPUTE, so the name follows the raising statement."
 }

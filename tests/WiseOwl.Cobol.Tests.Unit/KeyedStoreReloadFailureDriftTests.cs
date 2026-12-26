@@ -145,7 +145,7 @@ public sealed class KeyedStoreReloadFailureDriftTests
             Assert.Equal("00", a.ReadKeyedShared("A", -1, Rec(1, "    "), FileRecordLock.WithLock,
                 ignoringLock: false, FileRetryKind.None, 0, out _));
 
-            FileRegistry.PauseObserver.Value = _ =>
+            RetryDiscipline.PauseObserver.Value = _ =>
             {
                 Assert.Equal("00", Write(a, "A", org, 3, "CCCC"));   // moves the generation
                 MakeTheEntryUnreadable(host);
@@ -159,7 +159,7 @@ public sealed class KeyedStoreReloadFailureDriftTests
                 Assert.Equal("", image.Trim());   // no record was delivered (the content is undefined, §2023:14.9.30.4 GR18)
                 Assert.Equal("30", b.Status("B"));
             }
-            finally { FileRegistry.PauseObserver.Value = null; }
+            finally { RetryDiscipline.PauseObserver.Value = null; }
             b.Close("B");
             a.Close("A");
         }

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.85.1-p2",
  "rule-digest": "4a0a0c66f970",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-1; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-3; conformance:cases/15.85-STANDARD-COMPARE-function/rv_standard_compare_national_arguments",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.85.1. The result moves to PIC X with alphanumeric arguments, with a national argument-2 and with both arguments national.",

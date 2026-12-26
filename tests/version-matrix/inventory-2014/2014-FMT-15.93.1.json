@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.93.1",
  "rule-digest": "271bb99b0294",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.81@2002-YEAR-TO-YYYY-function/2002-FMT-15_81_1-2; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
  "notes": "§2014:15.93.1. FUNCTION YEAR-TO-YYYY, the printed format. Suite cases run at 2014: one, two and three arguments: its 2004 and 1898 lines change [2002-FMT-15_81_1-2]. The unit test's YEAR-TO-YYYY row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name) and for one argument beyond the last."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.53.1",
  "rule-digest": "fa6c2e1b72c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#HasLocalePhrase; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#HasLocalePhrase; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase; conformance:cases/15.57-LOWER-CASE-function/RV-15_57_4-5; conformance:cases/15.57-LOWER-CASE-function/suite14_locale_phrase_formats; conformance:cases/15.57-LOWER-CASE-function/suite14-lower-case-locale-without-name; conformance:cases/15.57-LOWER-CASE-function/suite14-lower-case-name-without-locale; conformance:cases/15.57-LOWER-CASE-function/suite14-lower-case-no-argument",
  "notes": "§2014:15.53.1 general format. Format: argument-1 [LOCALE locale-name-1]. Arms: argument alone, the [abc def1] line of RV-15_57_4-5; LOCALE locale-name-1, the PHRASE-LO line of pb64t5; LOCALE without a name, a name without LOCALE and no argument refused, suite14_locale_phrase_formats, suite14-lower-case-locale-without-name, suite14-lower-case-name-without-locale, suite14-lower-case-no-argument."
 }

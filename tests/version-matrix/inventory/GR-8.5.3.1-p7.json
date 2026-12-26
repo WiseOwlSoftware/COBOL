@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.3.1-p7",
  "rule-digest": "cd6cd3f77e69",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameAnalyzedProfile; src/WiseOwl.Cobol.Compiler/Binding/Model/LocaleSymbol.cs#LocaleEditSpec",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#SameAnalyzedProfile; src/WiseOwl.Cobol.Model/Binding/Model/LocaleSymbol.cs#LocaleEditSpec",
  "test-ref": "conformance:cases/8.5.3-Types/w66g_pb1475_strong_type_locale_identification; conformance:cases/8.5.3-Types/GR-8_5_3_1-p7; conformance:cases/8.5.3-Types/GR-8_5_3_1-p7-legal",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.5.3.1. Arms: same external identification under different locale-names conforms: w66g (COBOL1688 would appear if names were compared; run at 2023, header 2002). Different SIZE, different identification, named against unnamed LOCALE: probe only (each COBOL1688); both unnamed conforms: probe only."

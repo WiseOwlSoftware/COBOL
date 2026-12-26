@@ -4,7 +4,7 @@ area: spec-lookup
 status: draft
 last_updated: 2026-07-23
 related_files:
-  - src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs
+  - src/WiseOwl.Cobol.Model/Binding/Bound/BoundTree.cs
   - src/WiseOwl.Cobol.Compiler.SourceGen/BoundVisitorGenerator.cs
 tags:
   - wiseowl-cobol
@@ -17,7 +17,7 @@ tags:
 
 Maps **every** bound-tree node (the compiler's only IR — see [[kb/IR/Node Types]]) to the ISO COBOL construct
 it represents, the semantic rule that governs it, the compiler phase that produces/consumes it, and a diagram. This is
-the **full per-node table (158 rows)** enumerated from `src/WiseOwl.Cobol.Compiler/Binding/Bound/*.cs`; the abstract base
+the **full per-node table (158 rows)** enumerated from `src/WiseOwl.Cobol.Model/Binding/Bound/*.cs`; the abstract base
 records (`BoundExpr`, `BoundOperand`, `BoundBoolExpr`, `BoundCondition`, `BoundStatement`, `BoundSetTarget`,
 `BoundPerformControl`) are omitted. Every node is built at **Bind** and rendered at **Emit**
 ([[kb/Compiler/Pipeline]]) unless the Phase column notes `DispatchEmitter` (control flow). The **Diagram**

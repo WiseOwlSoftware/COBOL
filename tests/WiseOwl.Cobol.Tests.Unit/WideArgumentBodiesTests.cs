@@ -93,13 +93,13 @@ public sealed class WideArgumentBodiesTests
         CobolWide x = W(digits);
         double actual = method switch
         {
-            "Sin" => CobolIntrinsics.SinWide(x, scale),
-            "Cos" => CobolIntrinsics.CosWide(x, scale),
-            "Tan" => CobolIntrinsics.TanWide(x, scale),
-            "Log" => CobolIntrinsics.LogWide(x, scale),
-            "Log10" => CobolIntrinsics.Log10Wide(x, scale),
-            "Acos" => CobolIntrinsics.AcosWide(x, scale),
-            "Asin" => CobolIntrinsics.AsinWide(x, scale),
+            "Sin" => TrigonometricFunctions.SinWide(x, scale),
+            "Cos" => TrigonometricFunctions.CosWide(x, scale),
+            "Tan" => TrigonometricFunctions.TanWide(x, scale),
+            "Log" => NumericFunctions.LogWide(x, scale),
+            "Log10" => NumericFunctions.Log10Wide(x, scale),
+            "Acos" => TrigonometricFunctions.AcosWide(x, scale),
+            "Asin" => TrigonometricFunctions.AsinWide(x, scale),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, "no such wide body"),
         };
         Near(expected, actual, $"{method}({digits}E-{scale})");
@@ -112,8 +112,8 @@ public sealed class WideArgumentBodiesTests
     {
         CobolWide x = W("998999999999999998002000000000000000999");
         CobolDec image = x.ToDec(0);
-        Assert.NotEqual(0.932559711390065, CobolIntrinsics.Sin(image), 6);
-        Assert.Equal(0.932559711390065, CobolIntrinsics.SinWide(x, 0), 12);
+        Assert.NotEqual(0.932559711390065, TrigonometricFunctions.Sin(image), 6);
+        Assert.Equal(0.932559711390065, TrigonometricFunctions.SinWide(x, 0), 12);
     }
 
     /// <summary>The domain screen is the SDIDI overload's own predicate on the exact wide value: the bounds themselves are
@@ -122,32 +122,32 @@ public sealed class WideArgumentBodiesTests
     [Fact]
     public void TheWideDomainScreen_DecidesOnTheExactValue()
     {
-        var closed = CobolIntrinsics.ArgumentDomain.ClosedUnit;
-        var positive = CobolIntrinsics.ArgumentDomain.Positive;
+        var closed = NumericArguments.ArgumentDomain.ClosedUnit;
+        var positive = NumericArguments.ArgumentDomain.Positive;
         string one = "1" + new string('0', 45);
         string past = "1" + new string('0', 44) + "1";
         bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
         try
         {
             ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false);
-            Assert.NotNull(CobolIntrinsics.DomainWideAdmitted(W(one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.NotNull(CobolIntrinsics.DomainWideAdmitted(W("-" + one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.Null(CobolIntrinsics.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.Null(CobolIntrinsics.DomainWideAdmitted(W("-" + past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
-            Assert.Null(CobolIntrinsics.DomainWideAdmitted(W("0"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
-            Assert.NotNull(CobolIntrinsics.DomainWideAdmitted(W("1"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
-            Assert.True(double.IsNaN(CobolIntrinsics.AcosWide(null, 45)));
-            Assert.True(double.IsNaN(CobolIntrinsics.LogWide(null, 45)));
+            Assert.NotNull(NumericArguments.DomainWideAdmitted(W(one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.NotNull(NumericArguments.DomainWideAdmitted(W("-" + one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Null(NumericArguments.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Null(NumericArguments.DomainWideAdmitted(W("-" + past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+            Assert.Null(NumericArguments.DomainWideAdmitted(W("0"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
+            Assert.NotNull(NumericArguments.DomainWideAdmitted(W("1"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
+            Assert.True(double.IsNaN(TrigonometricFunctions.AcosWide(null, 45)));
+            Assert.True(double.IsNaN(NumericFunctions.LogWide(null, 45)));
             ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
             Assert.Throws<CobolFatalException>(() =>
-                CobolIntrinsics.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
+                NumericArguments.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
         }
         finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     private static void MeanIs(string sig, int exp, CobolRounding mode, int scale, params string[] values)
     {
-        CobolDec mean = CobolIntrinsics.MeanWide(mode, scale, values.Select(W).ToArray());
+        CobolDec mean = StatisticalFunctions.MeanWide(mode, scale, values.Select(W).ToArray());
         Assert.Equal(Int128.Parse(sig), mean.Sig);
         Assert.Equal(exp, mean.Exp);
     }
@@ -194,8 +194,8 @@ public sealed class WideArgumentBodiesTests
         foreach (string[] list in lists)
         foreach (int scale in new[] { 0, 3, 17 })
         {
-            CobolDec wide = CobolIntrinsics.MeanWide(mode, scale, list.Select(W).ToArray());
-            CobolDec sdidi = CobolIntrinsics.MeanDec(DecArithmetic.Sdidi(mode), list.Select(v => new CobolDec(Int128.Parse(v), -scale)).ToArray());
+            CobolDec wide = StatisticalFunctions.MeanWide(mode, scale, list.Select(W).ToArray());
+            CobolDec sdidi = StatisticalFunctions.MeanDec(DecArithmetic.Sdidi(mode), list.Select(v => new CobolDec(Int128.Parse(v), -scale)).ToArray());
             Assert.True(wide.Sig == sdidi.Sig && wide.Exp == sdidi.Exp,
                 $"MEAN ({string.Join(' ', list)}) at scale {scale}, {mode}: wide {wide.Sig}E{wide.Exp}, SDIDI {sdidi.Sig}E{sdidi.Exp}");
         }
@@ -208,8 +208,8 @@ public sealed class WideArgumentBodiesTests
     {
         const string N = "998999999999999998002000000000000000999";
         Assert.Equal("EC-SIZE-TRUNCATION",
-            Assert.Throws<CobolSizeError>(() => CobolIntrinsics.MeanWide(CobolRounding.Prohibited, 0, W(N), W("1"))).EcName);
-        CobolDec exact = CobolIntrinsics.MeanWide(CobolRounding.Prohibited, 0, W("3" + new string('0', 40)), W("1" + new string('0', 40)));
+            Assert.Throws<CobolSizeError>(() => StatisticalFunctions.MeanWide(CobolRounding.Prohibited, 0, W(N), W("1"))).EcName);
+        CobolDec exact = StatisticalFunctions.MeanWide(CobolRounding.Prohibited, 0, W("3" + new string('0', 40)), W("1" + new string('0', 40)));
         Assert.Equal(Int128.Parse("2000000000000000000000000000000000"), exact.Sig);
         Assert.Equal(7, exact.Exp);
     }
@@ -217,5 +217,5 @@ public sealed class WideArgumentBodiesTests
     /// <summary>An empty argument list invents no value (§2023:15.3 requires at least one argument).</summary>
     [Fact]
     public void MeanOfNothing_IsRefused() =>
-        Assert.ThrowsAny<Exception>(() => CobolIntrinsics.MeanWide(CobolRounding.NearestAwayFromZero, 0));
+        Assert.ThrowsAny<Exception>(() => StatisticalFunctions.MeanWide(CobolRounding.NearestAwayFromZero, 0));
 }

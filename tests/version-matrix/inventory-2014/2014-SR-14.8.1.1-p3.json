@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.8.1.1-p3",
  "rule-digest": "2614fc2d8aff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#VariableLengthCompatibility; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ArgumentConformance",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/VariableLengthCompatibility.cs#VariableLengthCompatibility; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ArgumentConformance",
  "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_boundary; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_invoke; conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-position; conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-element-width; conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-table-correspondence",
  "notes": "§2014:14.8.1.1 p3. Arms: compatible pairs cross by CALL and INVOKE (boundary and invoke output changes if refused); a dynamic-length position, table element width and table correspondence mismatch are each refused (COBOL1688) by their case."
 }

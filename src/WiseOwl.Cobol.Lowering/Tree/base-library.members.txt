@@ -7,7 +7,7 @@
 # runtime's [GeneratedCodeCallable] members, and Backend.Cil, where it writes the same lines into RuntimeMembers, the catalogue the IL printers import from.
 # The runtime's own members are not listed here. RuntimeMemberCatalogueDriftTests holds this list to what generated assemblies reference.
 #
-# The numeric MOVE (Verbs/NumericMove.cs): a long value enters CobolNum.Store's Int128 parameter through Int128's implicit operator, and the Int128 the store
+# The numeric MOVE (Verbs/NumericMove.cs): a long value enters FixedPointStore.Store's Int128 parameter through Int128's implicit operator, and the Int128 the store
 # returns narrows to a long carrier through its explicit operator (the conversions the text left to C#, written explicit where B2 requires it). An unsigned
 # 8-byte binary item's ulong crosses the same two ways; a literal past 18 digits is Int128.Parse of its digits (EmitText.IntLiteralCore's text). An Int128
 # integer stored into a binary64 receiver converts through Int128's explicit operator to double, and an unsigned 16-byte item's UInt128 through UInt128's.

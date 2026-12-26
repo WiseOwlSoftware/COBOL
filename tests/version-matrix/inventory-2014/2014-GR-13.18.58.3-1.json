@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.58.3-1",
  "rule-digest": "c9603274c4ba",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/Model/DescriptionCopy.cs; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/RenamesEntryBinder.cs#BindRenames; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#CloneRenamesOnto",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntries; src/WiseOwl.Cobol.Model/Binding/Model/DescriptionCopy.cs; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/RenamesEntryBinder.cs#BindRenames; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#CloneRenamesOnto",
  "test-ref": "conformance:cases/13.18.58-TYPEDEF/typedef_88; conformance:cases/13.18.58-TYPEDEF/pb1304_typedef_renames; conformance:cases/13.18.58-TYPEDEF/GR-13_18_58_4-1; conformance:cases/13.18.58-TYPEDEF/pb1906-typedef-member-without-group; conformance:cases/8.4.2.2-Qualification/pb7704_type_reference_scope; conformance:cases/13.18.57-TYPE/pb4558_typed_table_condition_name",
  "notes": "Condition-names, RENAMES, group qualification, the invalid reference and the reference to another resource each have a case; declaring the member names as items would change pb7704_type_reference_scope from G to an ambiguity."
 }

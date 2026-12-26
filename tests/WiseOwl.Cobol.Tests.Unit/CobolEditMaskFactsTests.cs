@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>⛔ ONE DERIVATION OF "WHICH SYMBOLS OF AN EDITED MASK ARE DIGIT POSITIONS". The render
 /// (<see cref="CobolEdit.Format"/>), the size-error bound (<see cref="CobolEdit.TryFormat"/>),
-/// <see cref="CobolEdit.MaskCapacity"/>, <see cref="CobolEdit.MaskScale"/> and <see cref="CobolEdit.DeEdit"/> must
+/// <see cref="EditMask.Capacity"/>, <see cref="EditMask.Scale"/> and <see cref="CobolEdit.DeEdit"/> must
 /// all answer it identically, because ISO §2023:13.18.40.5 GR6 makes the repetitions of a FLOATING extended editing
 /// sign control symbol digit positions exactly as it does a floating currency symbol's. Three of the five dropped
 /// the <see cref="CobolEdit.EditRule"/> array and counted such a symbol as an insertion character. These facts pin
@@ -35,17 +35,18 @@ public sealed class CobolEditMaskFactsTests
         var rules = picture.StartsWith("LLL.") ? DashL : DebitL;
         // `L99` carries a FIXED character-1: the bind decides Floating, so the rule says so.
         if (picture == "L99") rules = [new CobolEdit.EditRule('L', "DEBIT ", "      ", false, Floating: false)];
-        Assert.Equal((capacity, scale), CobolEdit.MaskCapacity(picture, rules));
-        Assert.Equal(scale, CobolEdit.MaskScale(picture, rules));
+        var mask = new EditMask(picture, rules);
+        Assert.Equal((capacity, scale), (mask.Capacity, mask.Scale));
     }
 
     /// <summary>The same picture WITHOUT its rules is a mask of plain insertion letters: the rules are what make
-    /// the symbol a digit position, which is why neither entry has a default for them.</summary>
+    /// the symbol a digit position, which is why the mask has no default for them.</summary>
     [Fact]
     public void Geometry_WithoutTheRules_CountsNoFloatingCharacter1()
     {
-        Assert.Equal((3, 2), CobolEdit.MaskCapacity("LLLL9.99", null));
-        Assert.Equal(0, CobolEdit.MaskScale("LLL.LL", null));
+        var plain = new EditMask("LLLL9.99", null);
+        Assert.Equal((3, 2), (plain.Capacity, plain.Scale));
+        Assert.Equal(0, new EditMask("LLL.LL", null).Scale);
     }
 
     /// <summary>The size-error bound is the render's capacity: <c>COMPUTE C = 10</c> into <c>LLLL9.99</c> is
@@ -59,7 +60,7 @@ public sealed class CobolEditMaskFactsTests
     [InlineData(10, 0, true)]
     public void TryFormat_AcceptsExactlyWhatTheRenderCanShow(long unscaled, int scale, bool fits)
     {
-        Assert.Equal(fits, CobolEdit.TryFormat(unscaled, scale, "LLLL9.99", out string image, edits: DebitL));
+        Assert.Equal(fits, CobolEdit.TryFormat(unscaled, scale, new EditMask("LLLL9.99", DebitL), out string image));
         Assert.Equal(fits, image.Length > 0);
     }
 
@@ -75,11 +76,10 @@ public sealed class CobolEditMaskFactsTests
     [InlineData(9999, 2, " 99.99")]
     public void Format_AlignsAtTheGeometrysScale(long unscaled, int scale, string expected)
     {
-        Assert.Equal(expected, CobolEdit.Format(unscaled, scale, "LLL.LL", edits: DashL));
+        Assert.Equal(expected, CobolEdit.Format(unscaled, scale, new EditMask("LLL.LL", DashL)));
         // The pin: formatting at the geometry's own scale is the identity of the alignment.
-        int ms = CobolEdit.MaskScale("LLL.LL", DashL);
-        Assert.Equal(expected, CobolEdit.Format(CobolNum.Rescale(unscaled, scale, ms, CobolRounding.Truncation), ms,
-            "LLL.LL", edits: DashL));
+        int ms = new EditMask("LLL.LL", DashL).Scale;
+        Assert.Equal(expected, CobolEdit.Format(CobolNum.Rescale(unscaled, scale, ms, CobolRounding.Truncation), ms, new EditMask("LLL.LL", DashL)));
     }
 
     /// <summary>De-editing reads each digit position at the mask's scale: the image of 1.50 is 1.50 again
@@ -89,7 +89,7 @@ public sealed class CobolEditMaskFactsTests
     [InlineData(" -1.50", -150)]
     [InlineData("   .25", 25)]
     public void DeEdit_ReadsAtTheGeometrysScale(string image, long expected) =>
-        Assert.Equal((Int128)expected, CobolEdit.DeEdit(image, "LLL.LL", edits: DashL));
+        Assert.Equal((Int128)expected, CobolEdit.DeEdit(image, new EditMask("LLL.LL", DashL)));
 
     /// <summary>The magnitude of <see cref="Int128.MinValue"/> is representable in the formatter's capacity
     /// test, which used <c>Int128.Abs</c> and threw (the sibling sweep of the unsigned-magnitude
@@ -97,7 +97,7 @@ public sealed class CobolEditMaskFactsTests
     [Fact]
     public void TryFormat_OfInt128MinValue_IsASizeErrorNotAnException()
     {
-        Assert.False(CobolEdit.TryFormat(Int128.MinValue, 0, new string('9', 38), out _, edits: null));
+        Assert.False(CobolEdit.TryFormat(Int128.MinValue, 0, new EditMask(new string('9', 38), null), out _));
         Assert.False(CobolLocaleEdit.TryFormat(Int128.MinValue, 0, "+$ZZZZZZ9.99", "", 20, out _));
     }
 }

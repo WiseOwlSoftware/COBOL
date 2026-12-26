@@ -88,9 +88,9 @@ public sealed class WhenCompiledStampTests : WiseOwlCobolTestBase
         string gcs1 = CompileUnderClock("PB120A", t1);
         string gcs2 = CompileUnderClock("PB120B", t2);
 
-        Assert.Contains(CobolDate.Format21(t1), gcs1);
-        Assert.Contains(CobolDate.Format21(t2), gcs2);
-        Assert.DoesNotContain(CobolDate.Format21(t1), gcs2);
+        Assert.Contains(DateTimeFunctions.Format21(t1), gcs1);
+        Assert.Contains(DateTimeFunctions.Format21(t2), gcs2);
+        Assert.DoesNotContain(DateTimeFunctions.Format21(t1), gcs2);
     }
 
     [Fact]

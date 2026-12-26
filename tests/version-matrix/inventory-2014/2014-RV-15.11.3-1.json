@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.11.3-1",
  "rule-digest": "6957f3fb1861",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Atan; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.cs#FromDouble; src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Atan; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble",
  "test-ref": "conformance:cases/15.11@2014-ATAN-function/2014-RV-15_11_3-1; conformance:cases/15.11-ATAN-function/AR-15_11_3-1; conformance:cases/15.10.4-Returned-value-rule/pb65_bounded_returned_value_landing",
  "notes": "§2014:15.11.3 RV1. Arctangent strictly inside (-pi/2, pi/2): both bounds at 10**30 and -(10**30) in native and STANDARD-DECIMAL arithmetic (the placed case); values: AR-15_11_3-1, pb65_bounded_returned_value_landing. A native relation against the literal pi/2 compares in binary64, so the native bounds are read through a fixed-point item."
 }

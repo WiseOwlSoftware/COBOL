@@ -8,6 +8,6 @@
   RV3 goes past an occurrence because it was substituted, and under LAST the one at 1 is not. FIND-STRING, which uses the same words, reports 2.
   The text does not say whether occurrences that overlap count. **Determination:** the last occurrence is the rightmost one, whether or not it
   overlaps another, so `SUBSTITUTE ("aaa" LAST "aa" "b")` is ab. FIRST and the form without a keyword take the leftmost occurrence and are not
-  affected. Both functions ask one search. Code: `CobolIntrinsics.Substitute`, `CobolIntrinsics.FindString`. Witnesses:
+  affected. Both functions ask one search. Code: `TextFunctions.Substitute`, `TextFunctions.FindString`. Witnesses:
   `conformance:cases/15.87.4-Returned-value-rules/substitute_pairs_one_pass` and
   `conformance:wiseowl/cases/15.87.4-Returned-value-rules/pb9202_substitute_last_overlapping`.

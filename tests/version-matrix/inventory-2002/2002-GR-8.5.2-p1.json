@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2-p1",
  "rule-digest": "1119d0396e37",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicCategory",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicCategory",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-p1",
  "notes": "§2002:8.5.2 p1: each data item and literal has a class and a category. The case's lines follow them: the numeric literal 7 moved to an alphanumeric item gives '7  ', the alphanumeric literal \"7\" moved to a numeric item gives 7, and IS NUMERIC differs by the content of numeric and alphanumeric items. MATCH at 2002."
 }

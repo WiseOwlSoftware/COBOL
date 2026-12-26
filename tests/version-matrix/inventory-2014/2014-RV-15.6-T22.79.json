@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.79",
  "rule-digest": "74c1f61cf076",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.TestFormattedDatetime",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.TestFormattedDatetime",
  "test-ref": "conformance:cases/15.92.4-Returned-value-rules/pb255_test_formatted_datetime_bounds; conformance:cases/15.92.3-Argument-rules/l1_test_formatted_datetime_national_format; conformance:cases/15.85@2014-TEST-FORMATTED-DATETIME-function/2014-AR-15_85_2-3",
  "notes": "§2014:15.6 Table 22 row 79. A wrong position would change pb255's OFFH=009, OFFM=010, OFF0=000, SHRT=008. Arms: 0 or character position: pb255_test_formatted_datetime_bounds; national arguments: l1_test_formatted_datetime_national_format; mismatched argument class refused: 2014-AR-15_85_2-3."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.5.4-1",
  "rule-digest": "4aacf34a7413",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Synchronized; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#Synchronized; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#ExtentBits",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
  "notes": "§2014:8.5.1.5.4 GR1: the SYNCHRONIZED clause is one way of synchronizing. The clause is accepted and, under the determination that every byte is a natural boundary (§2014:A.1 item 177, document 12), adds no filler; both cases would change if it did or if the clause were refused."
 }

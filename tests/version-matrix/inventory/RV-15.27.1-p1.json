@@ -2,7 +2,7 @@
  "rule-id": "RV-15.27.1-p1",
  "rule-digest": "6c54dd3ab282",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#E",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#E",
  "test-ref": "conformance:cases/15.27.3-Returned-value-rules/l1_e_native_approximation",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.27.1. Lines INTERVAL=IN and WINDOW=IN bound FUNCTION E around e (native arithmetic).",

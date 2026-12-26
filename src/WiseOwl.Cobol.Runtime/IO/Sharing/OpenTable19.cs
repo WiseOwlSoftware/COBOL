@@ -190,7 +190,7 @@ internal static class Table19
     /// <summary>⛔ THE ONE ARBITRATION QUESTION: is an OPEN request unsuccessful (§2023:9.1.13.9 GR1, I-O status
     /// '61') against ONE connector already open on the same physical file? A plain lookup of
     /// <see cref="Cell(FileSharing, FileOpenMode, FileSharing, FileOpenMode)"/>: every connector, declared or
-    /// defaulted, carries one of §2023:9.1.15's three modes (<see cref="FileRegistry.ImplementorDefaultSharing"/> gives
+    /// defaulted, carries one of §2023:9.1.15's three modes (<see cref="SharingPolicy.ImplementorDefaultSharing"/> gives
     /// the clause-less ones theirs from the open mode), so there is no undetermined side to quantify over.
     /// §2023:9.1.13.9 item 1 e) — <i>"An attempt is made to open a physical file in the output mode
     /// and the physical file is currently open by another file connector"</i> — is the Output rows of the table.</summary>

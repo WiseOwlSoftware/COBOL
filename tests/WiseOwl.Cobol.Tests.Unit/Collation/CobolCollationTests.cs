@@ -103,10 +103,10 @@ public sealed class CobolCollationTests
         Assert.Equal('\0', Loc.LowValue);
         Assert.Equal(Loc.PositionCount - 1, Loc.Weight('\U0000FFFF'));
         // The intrinsic bodies read the carrier.
-        Assert.Equal(Loc.Weight('Q') + 1L, CobolIntrinsics.Ord("Q", Loc));
-        Assert.Equal("Q", CobolIntrinsics.Char(Loc.Weight('Q') + 1, Loc));
-        Assert.Equal("Zebra", CobolIntrinsics.MaxString(Loc, "Zebra", "apple", "zebra"));
-        Assert.Equal("apple", CobolIntrinsics.MinString(Loc, "Zebra", "apple", "zebra"));
+        Assert.Equal(Loc.Weight('Q') + 1L, TextFunctions.Ord("Q", Loc));
+        Assert.Equal("Q", TextFunctions.Char(Loc.Weight('Q') + 1, Loc));
+        Assert.Equal("Zebra", SelectionFunctions.MaxString(Loc, "Zebra", "apple", "zebra"));
+        Assert.Equal("apple", SelectionFunctions.MinString(Loc, "Zebra", "apple", "zebra"));
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public sealed class CobolCollationTests
         Assert.True(n.Compare("C", "A") < 0);
         Assert.Equal(0, n.Compare("C", "C  "));
         Assert.Equal('C', n.LowValue);
-        Assert.Equal("CBA", CobolIntrinsics.MinString(n, "ABC", "CBA"));
+        Assert.Equal("CBA", SelectionFunctions.MinString(n, "ABC", "CBA"));
     }
 
     /// <summary>The overload set stays COLLAPSED (DESIGN-locale-facility §4.4.1's drift test): the comparison entries
@@ -225,7 +225,7 @@ public sealed class CobolCollationTests
         }
         // Every collating parameter anywhere on the runtime's public surface is the carrier, never a raw table.
         var offenders = new List<string>();
-        foreach (var t in new[] { typeof(CobolString), typeof(CobolSort), typeof(CobolFile), typeof(FileRegistry), typeof(CobolIntrinsics) })
+        foreach (var t in new[] { typeof(CobolString), typeof(CobolSort), typeof(CobolFile), typeof(FileRegistry), typeof(TextFunctions), typeof(SelectionFunctions) })
             foreach (var m in t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
                 foreach (var p in m.GetParameters())
                     if (p.ParameterType == typeof(ushort[]) || p.ParameterType == typeof(AlphanumericCollation) || p.ParameterType == typeof(NationalCollation))

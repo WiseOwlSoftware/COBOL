@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.3-p3",
  "rule-digest": "e8a09b017ada",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.IsStrongGroup",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#StrongTypeModel.IsStrongGroup",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p3-2; conformance:cases/14.9.30-READ/pb348-read-into-strong-group; conformance:cases/8.8.4.2-Simple-relation-conditions/strong-group-heterogeneous-compare",
  "notes": "Arms: item described with TYPE of a STRONG declaration (pb348 and strong-group-heterogeneous-compare refused COBOL1533); subordinate of such an item (p3-2 refused COBOL1533). A weak nested type inside a strong one was also strong by probe."
 }

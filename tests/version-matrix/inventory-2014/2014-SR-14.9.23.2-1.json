@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.23.2-1",
  "rule-digest": "65ac9903672d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PcRange.cs#Spans; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenDeclarativePlacement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ExceptionPerformBinder.cs#CheckCrossStatementBans; src/WiseOwl.Cobol.Compiler/Validation/ProcedureRangeRules.cs#GateSortMergeProcedures",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PcRange.cs#Spans; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenDeclarativePlacement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ExceptionPerformBinder.cs#CheckCrossStatementBans; src/WiseOwl.Cobol.Compiler/Validation/ProcedureRangeRules.cs#GateSortMergeProcedures",
  "test-ref": "conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrg01-merge-anywhere-but-declaratives; conformance:cases/14.9.24-MERGE/pb1139-merge-in-declarative",
  "notes": "§2014:14.9.23.2 SR1: MERGE inside a MERGE output procedure and a SORT input procedure is accepted (g2mrg01 would be refused by a stricter check); a MERGE in a declarative is refused (that program would compile)."
 }

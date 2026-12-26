@@ -275,7 +275,7 @@ internal readonly struct CobolBig
         var (quotient, steps, inexact) = TruncatedQuotient(BigInteger.Abs(a.Value), BigInteger.Abs(b.Value), headroom: 36, cap: 37);
         int exp = (int)Math.Clamp(preferred - steps, int.MinValue, int.MaxValue);
         UInt128 low = (UInt128)quotient;
-        if (!inexact && steps > 0) low = CobolDec.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
+        if (!inexact && steps > 0) low = DecUnscaled.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
         return CobolDec.Round34Wide(0, low, (a.Value.Sign < 0) != (b.Value.Sign < 0), exp, mode, extraSticky: inexact, jam: jam);
     }
 
@@ -298,7 +298,7 @@ internal readonly struct CobolBig
         if (inexact && quotient.IsEven) quotient += 1;                       // round to odd: an inexact quotient keeps an odd digit
         UInt128 low = (UInt128)quotient;
         // An exact quotient is held at the preferred exponent: the ONE reduction every SDIDI quotient takes (CobolDec.Div's).
-        if (!inexact) low = CobolDec.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
+        if (!inexact) low = DecUnscaled.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
         Int128 significand = (Int128)low;
         return new CobolDec((numerator.Sign < 0) != (denominator.Sign < 0) ? -significand : significand, exp);
     }

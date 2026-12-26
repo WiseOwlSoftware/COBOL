@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-11.8.4.2-3",
  "rule-digest": "51727e5abf48",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#BindParagraph; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Produce; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#Arithmetic",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#BindParagraph; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Produce; src/WiseOwl.Cobol.Model/Binding/Model/OptionsModel.cs#Arithmetic",
  "test-ref": "conformance:cases/11.9.5-ARITHMETIC/l1_native_arith_lane_and_rounding",
  "notes": "§2002:11.8.4.2 GR3: \"If the ARITHMETIC clause is not specified in this source element or a containing source element, it is as if the ARITHMETIC clause were specified with the NATIVE phrase\". Observed at --std 2002: the default and ARITHMETIC IS NATIVE give the same results. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-11.9.5.2-4).",
  "next": {

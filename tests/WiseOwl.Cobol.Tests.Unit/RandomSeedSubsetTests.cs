@@ -19,9 +19,9 @@ public sealed class RandomSeedSubsetTests
 {
     private static (double, double, double) FirstThree(Int128 seed)
     {
-        double a = CobolIntrinsics.Random(seed);
-        double b = CobolIntrinsics.Random();
-        double c = CobolIntrinsics.Random();
+        double a = NumericFunctions.Random(seed);
+        double b = NumericFunctions.Random();
+        double c = NumericFunctions.Random();
         return (a, b, c);
     }
 
@@ -66,9 +66,9 @@ public sealed class RandomSeedSubsetTests
         {
             foreach (Int128 seed in new[] { big19, b31, Int128.MaxValue })
             {
-                double v = CobolIntrinsics.Random(seed);                        // §2023:15.75.4 RV1 — [0, 1)
+                double v = NumericFunctions.Random(seed);                        // §2023:15.75.4 RV1 — [0, 1)
                 Assert.True(v >= 0 && v < 1, $"RANDOM({seed}) returned {v}, outside §2023:15.75.4 r1's [0, 1)");
-                Assert.Equal(v, CobolIntrinsics.Random(seed));                  // §2023:15.75.4 RV2 — same seed, same sequence
+                Assert.Equal(v, NumericFunctions.Random(seed));                  // §2023:15.75.4 RV2 — same seed, same sequence
                 // The documented reduction (A.1 item 145), asserted on the WIDE carrier too.
                 Assert.Equal(FirstThree(seed & 0x7FFFFFFF), FirstThree(seed));
             }
@@ -88,7 +88,7 @@ public sealed class RandomSeedSubsetTests
         {
             foreach (Int128 seed in new[] { (Int128)(-5), Int128.Parse("-9999999999999999999"), Int128.MinValue })
             {
-                var e = Assert.Throws<CobolFatalException>(() => CobolIntrinsics.Random(seed));
+                var e = Assert.Throws<CobolFatalException>(() => NumericFunctions.Random(seed));
                 Assert.Equal("EC-ARGUMENT-FUNCTION", e.EcName);
                 Assert.Contains("15.75.3 AR2", e.Message);
             }

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.13.3-2",
  "rule-digest": "1a7a46f4a07d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#VariableLengthGroupSum; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#WrapIfOdoGroup; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#GroupLengthSum; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#TypeDeclarationLength; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#DeclarationDepending",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#VariableLengthGroupSum; src/WiseOwl.Cobol.Model/Binding/Model/PlaceBuilder.cs#WrapIfOdoGroup; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#GroupLengthSum; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LengthBinder.cs#TypeDeclarationLength; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs#DeclarationDepending",
  "test-ref": "conformance:cases/15.12@2002-BYTE-LENGTH-FUNCTION/2002-RV-15_12_3-2-2; conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches",
  "notes": "§2014:15.13.3 RV2. a) a type declaration or an unassociated based item with the OCCURS DEPENDING object inside it takes the maximum length: 2002-RV-15_12_3-2-2 (BYTE-LENGTH 42 and 42). b) otherwise the current value of the object: 2002-RV-15_12_3-2-2 (14, once the based item has data) and the pb61 ODO lines."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.24.3-2",
  "rule-digest": "577b32a32af6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Sender; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundMove.cs#BoundMove; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MarkFillImageStorage; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#CanBeZeroLengthItem; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#SubstitutesForZeroLength; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/MoveClassifier.cs#Sender; src/WiseOwl.Cobol.Model/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Model/Binding/Bound/BoundMove.cs#BoundMove; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MarkFillImageStorage; src/WiseOwl.Cobol.Model/Binding/Bound/MoveClassifier.cs#CanBeZeroLengthItem; src/WiseOwl.Cobol.Model/Binding/Bound/MoveClassifier.cs#SubstitutesForZeroLength; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
  "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/pb425_zero_length_literal_move; conformance:cases/14.9.25-MOVE/dynamic_length_figurative; conformance:cases/A.1-Implementor-defined-language-element-list/pb3441_dynamic_national_member_record",
  "notes": "§2014:14.9.24.3 GR2. Alphanumeric \"\" and national N\"\" act as SPACE (A- and N- lines of pb425). A dynamic-length receiver is excluded: \"\" gives EM=00 (dynamic_length_figurative) and N\"\" gives length 0 (pb3441 line Q2, MOVE N\"\" TO QC)."
 }

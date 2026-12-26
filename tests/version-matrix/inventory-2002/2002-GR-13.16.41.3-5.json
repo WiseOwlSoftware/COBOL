@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.41.3-5",
  "rule-digest": "1f023b9e2598",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#AreaRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#ImpliesVariableFormat; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#AreaRecord",
  "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/pb1277_record_size_in_bytes; conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd",
  "notes": "§2002:13.16.41.3 GR5: \"If the RECORD clause is not specified, an implicit format 1 or format 2 RECORD clause ...\" Observed: Without the clause a file with records of 4 and 7 bytes has fixed records of 7, the documented implicit format 1 (docs/conformance/10/2002-DOC-B.1-115.md).",
  "next": {

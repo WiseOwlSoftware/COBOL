@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.4-p1",
  "rule-digest": "d4ed0817f708",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#Freeze; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/ItemIdentification.cs#Freeze; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
  "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p1",
  "notes": "§2002:14.5.4 p1: each step is done in full before the next, in the listed order. The case (MATCH at 2002) uses the side-effecting function NEXTV in both the subscript and the reference modifier and prints B; evaluating the modifier first would print F. The earlier doubt on step 1 (locale identification) before step 2 (function evaluation) no longer reproduces: LOCALE-DATE(FUNCTION SWLOC), where SWLOC switches the locale, now formats with the locale current before SWLOC ran."
 }

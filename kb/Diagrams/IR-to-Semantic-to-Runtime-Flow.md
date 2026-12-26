@@ -4,7 +4,7 @@ area: diagrams
 status: draft
 last_updated: 2026-07-23
 related_files:
-  - src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs
+  - src/WiseOwl.Cobol.Model/Binding/Bound/BoundTree.cs
   - src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs
   - src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs
   - src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs
@@ -40,7 +40,7 @@ flowchart LR
 ```
 
 **Legend for the ASCII flows:** `BoundNode  --[ semantic rule / ISO section ]-->  runtime behavior (RuntimeClass)`.
-Node names are real `Bound*` record types from `src/WiseOwl.Cobol.Compiler/Binding/Bound/`; runtime names are real
+Node names are real `Bound*` record types from `src/WiseOwl.Cobol.Model/Binding/Bound/`; runtime names are real
 classes from `src/WiseOwl.Cobol.Runtime/`.
 
 ## Node families (jump list)
@@ -278,7 +278,7 @@ BoundRewrite      --[ REWRITE §2023:14.9.35, last-read ]------------>  registry
 BoundKeyedRewrite --[ keyed REWRITE §2023:14.9.35.4 GR18–25 ]--------->  registry.RewriteKeyed         (Relative/IndexedConnector.Rewrite)
 BoundKeyedStart   --[ START §2023:14.9.41, FIRST/LAST 2002+ ]------->  StartRelative/StartIndexed/StartFirstLast
 BoundKeyedDelete  --[ DELETE §2023:14.9.10 F1, '43'/'23' ]---------->  registry.DeleteRecord         (connector.Delete)
-BoundKeyedDeleteFile --[ DELETE FILE §2023:14.9.10 F2 (2023) ]------>  registry.DeleteFile           (FileRegistry.DeleteFile)
+BoundKeyedDeleteFile --[ DELETE FILE §2023:14.9.10 F2 (2023) ]------>  registry.DeleteFile           (DeleteFileStatement.Execute)
 BoundUnlock       --[ UNLOCK §2023:14.9.47, else '42' ]------------>  registry unlock                (FileConnector locks)
 ```
 

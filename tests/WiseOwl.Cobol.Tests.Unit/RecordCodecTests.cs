@@ -58,13 +58,13 @@ public sealed class RecordCodecTests
         {
             var reg = new FileRegistry();
             foreach (string name in new[] { "S", "A", "B", "O" })
-                reg.Register(name, host, recordWidth: 4, lineSequential: true, optional: false, varyMin: 3, varyMax: 8);
+                reg.Registration.Register(name, host, recordWidth: 4, lineSequential: true, optional: false, varyMin: 3, varyMax: 8);
             reg.OpenStatic("S", FileOpenMode.Output);
             Assert.Equal(FileStatusCode.Success, reg.WriteShared("S", "SEED", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("S");
 
             foreach (string name in new[] { "A", "B", "O" })
-                reg.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+                reg.Sharing.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
             reg.OpenStatic("A", FileOpenMode.Extend);
             reg.OpenStatic("B", FileOpenMode.Extend);
             Assert.Equal(FileStatusCode.Success, reg.WriteShared("A", "AAAA", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.69.3-4",
  "rule-digest": "4921ac486a9a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#TrimForLocale",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#StandardCompare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#TrimForLocale",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
  "notes": "§2002:15.69.3 RV4: \"For purposes of comparison, trailing spaces are truncated from the operands except that an operand consisting of all spaces is truncated to a single space\". Observed at --std 2002: mixed classes, trailing spaces, all spaces, levels and the three results, length 1, are as derived. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.85.4-4).",
  "next": {

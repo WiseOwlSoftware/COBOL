@@ -18,7 +18,7 @@ public static class CobolClass
     /// <c>"+1234"</c> and <c>"12A"</c> are both non-numeric; an empty value is non-numeric (GR1 — every class
     /// condition on a zero-length item is false).
     /// <para>A NUMERIC-category operand takes n)1 instead, which is keyed on the item's USAGE and lives in
-    /// <see cref="CobolNum.IsNumericImage"/>; for the common native-carrier leaf the compiler folds it to the
+    /// <see cref="NumericImage.IsNumericImage"/>; for the common native-carrier leaf the compiler folds it to the
     /// constant <c>true</c>, since such a leaf can only hold digits. This method is reached for a numeric-category
     /// item only as n)1.a's zoned delegate.</para>
     /// </summary>
@@ -198,7 +198,7 @@ public static class CobolClass
     /// <para>⛔ The over-punch set is <b>not written here</b> (kb/Work PB803): n)1.a closes with "Valid operational
     /// signs are defined in 13.18.52, SIGN clause", §2023:13.18.52.4 GR5b makes that set the IMPLEMENTOR's, and the
     /// owner made it a compile option — so the answer comes from <see cref="ZonedSign.IsSignCharacter"/> over the
-    /// program's <paramref name="encoding"/>, the same tables <c>CobolNum</c> encodes and decodes with. A
+    /// program's <paramref name="encoding"/>, the same tables <c>ZonedImage</c> encodes and decodes with. A
     /// literal range pattern would be a second copy of those tables and could only ever answer for one convention.</para></summary>
     /// <param name="encoding">The compiled program's over-punch convention (Annex A.1 items 177/178). Consulted
     /// only when <paramref name="signMode"/> is 1 — a SEPARATE sign has no latitude to consult.</param>

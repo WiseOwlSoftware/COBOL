@@ -276,10 +276,10 @@ refused (`FileConnector.Open`'s '61', `HostFile.IsHeldByAnother`'s '62') — unl
 against the request: a file lock or handle a CLOSE under commit control KEPT (it stands until the COMMIT or ROLLBACK,
 §2023:14.9.7.4 GR4), whose Table 19 column refuses it, or the run unit's own transaction on a sequential file
 (DESIGN-runtime-library.md 2.2.2.8). The host reports those too, so the attempt asks the registry
-(`FileRegistry.RunUnitRefusesOpen` for an OPEN, `FileRegistry.DeleteFileHeld` for a DELETE FILE), and a
+(`SharingPolicy.RunUnitRefusesOpen` for an OPEN, `DeleteFileStatement.DeleteFileHeld` for a DELETE FILE), and a
 journal holding met by a WRITE, REWRITE or READ is inside when it is the run unit's own transaction
 (`SequentialJournal.Holdings.Conflict`). The rules that follow:
-- **GR3, FOREVER**, re-attempts while the holder is outside, waiting `FileRegistry.RetryInterval` (100 ms) before
+- **GR3, FOREVER**, re-attempts while the holder is outside, waiting `RetryDiscipline.RetryInterval` (100 ms) before
   each re-attempt, until the operation completes. Against an inside holder it makes one re-check and stops, because
   that wait could never end. This is the deadlock item 109 names for a record, and the conflict's own status for a
   file. A loop that assumed "no releaser exists", so `DELETE FILE … RETRY
@@ -312,9 +312,9 @@ format, General rules — and **no Syntax rules clause at all**. A non-integer o
 is LEGAL SOURCE that GR1/GR2/GR4a define at run time; rejecting it would be a `rejects_legal_source` regression.
 `FileLockBinder.BindRetry` binds the three forms with no screen and must stay that way.
 
-**Where it lives.** `FileRegistry.RetryLoop` gates on `IsConflict` (§2023:9.1.13.1's own first-digit classification) and
+**Where it lives.** `RetryDiscipline.RetryLoop` gates on `IsConflict` (§2023:9.1.13.1's own first-digit classification) and
 routes every landing through the private `ExhaustionStatus` — the ONE place the rule is written. Its call
-sites (`DeleteFile`, `OpenCore`, `ConflictOnLockedRecord` and `LockCeilingRefusal`) inherit it rather than each
+sites (`DeleteFileStatement`, `OpenStatement`, `ConflictOnLockedRecord` and `LockCeilingRefusal`) inherit it rather than each
 judging for themselves, and that is every RETRY-bearing verb: the two READ formats, REWRITE and DELETE do NOT call it
 separately, they reach `ConflictOnLockedRecord`, which is the one §2023:14.9.30.4 GR9 / §2023:14.9.35.4 GR11 / §2023:14.9.10.4 GR6
 check. WRITE has no `ConflictOnLockedRecord` leg, and the ground is NOT §2023:14.9.51.4 GR16 alone: GR16
@@ -347,7 +347,7 @@ at all. The corpus witness is `conformance:cases/9.1.13.8-Record-operation-confl
 RETRY FOREVER on a record of the own run unit stands in `retry_forever_on_a_record_of_the_own_run_unit` beside it (not portable). The
 outside-holder arm is `CobolFileLockTests.RetryForever_AgainstAHolderOutsideTheRunUnit_WaitsUntilTheOperationCompletes`
 and `RetryAgainstAnOutsideHolder_PausesBeforeEachReattempt_AndOnlyThen` (the pause is observed through
-`FileRegistry.PauseObserver`, never timed), and end to end `SharingRefusalStatusTests.RetryForever_WaitsForAnotherRunUnitToRelease_DeleteFileAndOpen`,
+`RetryDiscipline.PauseObserver`, never timed), and end to end `SharingRefusalStatusTests.RetryForever_WaitsForAnotherRunUnitToRelease_DeleteFileAndOpen`,
 which holds a real exclusive handle and releases it only once the statement has been refused. A corpus golden
 cannot witness this arm, because a golden program has no second run unit to hold its file.
 
@@ -504,7 +504,7 @@ answers, each stated in the code where that organization's format lives:
 
 **The key check has a runtime opt-out — `WISEOWL_COBOL_KEYCHECK=OFF`**, GnuCOBOL's `COB_KEYCHECK=OFF` under this
 repository's own naming (`WISEOWL_COBOL_`, not `COBOL_`, because `COBOL_` is the external-switch family's prefix —
-`SwitchStore.Prefix`). It is read **once per run unit**, at the first keyed file's registration (`FileRegistry.KeyCheck`;
+`SwitchStore.Prefix`). It is read **once per run unit**, at the first keyed file's registration (`FileRegistration.KeyCheck`;
 a value outside `ON`/`1`/`TRUE`/`YES`/`OFF`/`0`/`FALSE`/`NO` stops the run), and registered in
 `RuntimeConfig` like every other variable the runtime honours. It is itself part of the A.1 item 129
 determination rather than an escape from it: with it OFF the key table leaves the validated set for that run,
@@ -621,11 +621,11 @@ units.
 **Where each half lives, each in ONE place.** `FileConnector.Open` performs GR10's comparison — before
 `OpenCore`, because GR25 leaves an unsuccessful OPEN's file unaffected ("If the execution of the OPEN statement
 is unsuccessful, the file is not affected") and the OUTPUT/creation arms truncate — and both OPEN dispatch arms
-reach it (the plain `FileRegistry.Open` and the sharing-active `SharedOpenAttempt`). It asks ONE virtual,
+reach it (the plain `FileRegistry.Open` and the sharing-active `FileRegistry.OpenShared`, both `OpenStatement.Attempt`). It asks ONE virtual,
 `FileConnector.FixedAttributeConflict`, whose overrides are the three answers above: the base is "this format
 encodes nothing", `SequentialConnector`'s is the varying record-length header's parse, and `KeyedConnector`'s is
 the store header compared through `FixedFileAttributes.Conflicts` — the one place the comparison itself is
-written, and the twin of `FileRegistry.ValidateFixedFileAttributes` for §2023:14.9.10.4 GR19 (whose set is empty; A.1
+written, and the twin of `DeleteFileStatement.ValidateFixedFileAttributes` for §2023:14.9.10.4 GR19 (whose set is empty; A.1
 item 50). `FileConnector.DeclaredAttributes` assembles a connector's declared set ONCE for every organization
 (record type and record-size bounds from the RECORD clause); the organizations supply only `CatalogOrganization`
 and, for indexed, `CatalogKeys`. `RecordFraming` owns the store header's bytes, beside the frames it prefixes,
@@ -651,15 +651,15 @@ implementor”) is a **required, required-to-be-documented** determination (Anne
 
 **The decision.** `PhysicalFileCategory` is an enum with GR2's four members and `FileConnector.Category` is
 an ABSTRACT property, so the placement is total by construction; `Table14.Cell(format, category)` returns
-the printed symbol set and `FileRegistry.CloseByFormat` is the ONE dispatch: `CloseCell` executes the cell, and `CloseByFormat` then settles the run unit's owing state (`SettleOwing`). The written
+the printed symbol set and `CloseStatement.Execute` is the ONE dispatch: `CloseCell` executes the cell, and `Execute` then settles the run unit's owing state (`SettleOwing`). The written
 forms (`Close`, `CloseNoRewind`, `CloseReelUnit`, `CloseReelUnitForRemoval`) are thin entries over it, and
 `CLOSE … WITH LOCK` layers the reopen prohibition over the plain form — it is not a Table 14 row.
 What the prohibition covers is per edition (`DialectBehavior.CloseWithLockLocksFileConnector`, VCR row 7.70):
-from 2002 the FILE CONNECTOR is locked (§2002:14.8.26.3 GR24), so `FileRegistry.CloseWithLock`
+from 2002 the FILE CONNECTOR is locked (§2002:14.8.26.3 GR24), so `CloseStatement.ExecuteWithLock`
 records the connector's name and only its OPEN answers `'38'`; at 1985 the PHYSICAL FILE is locked (§1985:II.2 makes
 "file" the physical file "regardless of the file-name used in the COBOL program"), so it marks the physical file's
 state (`PhysicalFileTable.State.ClosedWithLock`) and every OPEN that resolves that state, through any SELECT, answers
-`'38'`. `FileRegistry.ClosedWithLock` is the OPEN's one test of both.
+`'38'`. `CloseStatement.LockPreventsOpen` is the OPEN's one test of both.
 
 **The placement, and why it is forced.** `SequentialConnector` is (a) Non-unit; `RelativeConnector` and
 `IndexedConnector` are (d) by organization alone. (a) is not a free choice: §2023:9.1.13.2 GR6 defines the
@@ -677,7 +677,7 @@ set to '07'.”* — and **GR12**, its complement *“If the storage medium for 
 partition the media between them, so choosing category (a) chooses GR11 and makes GR12 vacuous. The phrase
 rides `BoundOpenFile.Tape` (per FILE-NAME, as §2023:14.9.27.4 GR20 requires — the mode, SHARING and RETRY are
 the GROUP's, the tape phrase is the file-name's own), both emitter arms carry it (the plain `FileOpen` and
-the sharing-aware `FileOpenShared`, since the phrases are independent), and `FileRegistry.NoRewindPhraseEffect`
+the sharing-aware `FileOpenShared`, since the phrases are independent), and `OpenStatement.NoRewindPhraseEffect`
 is the ONE place the rule is written: it refuses any category but (a) LOUDLY, and overlays '07' on a status
 whose first digit is '0' — GR25 a) reserves an unsuccessful open's own diagnosis. §2023:14.9.27.3 SR5 and SR6 —
 the phrase is for sequential files, under INPUT or OUTPUT only — are screened at bind (COBOL1802/1803),
@@ -742,7 +742,7 @@ repository holds no 1985 text, so the semantics are row 7.12's plus the surveyed
 implements REVERSED for sequential files), under the standing implementor-latitude decision.
 
 **The failure shape.** Giving NO REWIND a `bool NoRewind` of its own on `BoundOpenFile`, a `noRewind`
-parameter on two emitter renderers, two runtime entry points and `OpenCore` — and REVERSED, the alternative
+parameter on two emitter renderers, two runtime entry points and `OpenStatement` — and REVERSED, the alternative
 beside it in the SAME grammar production, would be read by NOBODY. `VersionConformancePass` gated it out at 2002+
 (COBOL0902, correct) and at `--std 85` it parsed, bound to nothing and ran FORWARD with no diagnostic:
 `OPEN INPUT F REVERSED. READ F.` answered the FIRST record where COBOL-85 requires the last.
@@ -750,7 +750,7 @@ A phrase's own boolean is a phrase's own opportunity to be forgotten — the two
 
 **The shape.** ONE enum, three members, four hops: `BoundOpenTapePhrase` on `BoundOpenFile.Tape` →
 `FileOperands.Tape` (the ONE seam between the backend-neutral bound tree and the runtime enum) →
-`OpenTapePhrase` on `CobolFile.OpenTape` / `CobolFile.OpenShared` → `FileRegistry.OpenCore`'s ONE effect
+`OpenTapePhrase` on `CobolFile.OpenTape` / `CobolFile.OpenShared` → `OpenStatement.Execute`'s ONE effect
 switch, one arm per phrase (`NoRewindPhraseEffect`, `ReversedPhraseEffect`). The syntax rules are DATA:
 `OpenTapePhraseRule` carries a NAMED row per phrase — its organization predicate and its admitted open modes,
 each with the clause and the diagnostic that state it — and `OpenTapePhraseRule.For` is a switch over the enum
@@ -766,7 +766,7 @@ the file position indicator to one past the last record — `ExistingRecordCount
 `previous ^ Reversed`, the ONE conversion from a statement's direction phrase to the connector's direction of
 travel, which `Read` and the §2023:14.9.30.4 GR9 pre-read peek both ask. A second backward walk would be the same
 rule written twice and would drift on the RECORD VARYING framing and at-end boundaries the existing one has
-goldens for. The flag is cleared by every `OpenCore`, so the phrase cannot outlive the OPEN that wrote it —
+goldens for. The flag is cleared by every connector `OpenCore`, so the phrase cannot outlive the OPEN that wrote it —
 the 85 golden's final plain re-open is that witness. Rejected: a `ReversedSequentialConnector` subclass (a
 second retrieval path for a direction bit); reading REVERSED as a status overlay like NO REWIND's '07' (GR11
 is about a medium the phrase does not APPLY to, and REVERSED applies — it is a positioning).
@@ -888,18 +888,18 @@ reports (`'61'`) while §2023:14.9.27.4 GR25 supplies its effect (*"the file is 
 
 **The decision.** `OpenRequestRow` and `ExistingSharingColumn` are enums with the printed row and column groups
 as their members, `Table19.Cell(row, column)` is an exhaustive switch over all 35 printed cells, and
-`FileRegistry.Conflicts` is a lookup into it and nothing else. `FileRegistry.OpenCore` is the ONE OPEN
+`Table19.Conflicts` is a lookup into it and nothing else. `OpenStatement.Execute` is the ONE OPEN
 dispatch — the plain `Open` and the phrase-bearing `OpenShared` are entries over it — so every connector is
 arbitrated whether or not it wrote a SHARING or LOCK MODE clause. That also covers the opens §2023:14.9.27.4 names
 without a statement of their own: Table 19 shows the results of opening files currently open by another
 connector *"including those implicitly opened by the SORT and MERGE statements"*, and those route through the
-SAME `OpenCore` — but **with the SHARING PHRASE their own general rules give them**, which is a fact of the
+SAME `OpenStatement` — but **with the SHARING PHRASE their own general rules give them**, which is a fact of the
 emitter and not of this dispatch (**D22**). Being arbitrated is only half of what those four rules require, and
 a claim that those route through `CobolFile.OpenInput`/`OpenOutput` → `Open` →
-`OpenCore` with no arm of their own records the half that is true as though it were the whole, which is
+`OpenStatement` with no arm of their own records the half that is true as though it were the whole, which is
 how §2023:14.9.40.4 GR12a's READ ONLY and GR15 a)'s NO OTHER would go unrendered.
 Because every successful OPEN registers in `PhysicalFileTable`, every close
-path releases, and it does so by being the SAME close: `FileRegistry.CloseByFormat`, the Table-14 CLOSE dispatch,
+path releases, and it does so by being the SAME close: `CloseStatement.Execute`, the Table-14 CLOSE dispatch,
 runs `CloseCell`, which runs `SharedClose` (the deregistration and the §2023:9.1.16 record-lock release - except the record locks of a file in an APPLY COMMIT
 clause, which its COMMIT or ROLLBACK releases, §2023:14.9.6.4 GR9) and is the only member that calls a
 connector's own `Close()`. The explicit CLOSE statement, a program's implicit CLOSE (a CANCEL's and an INITIAL
@@ -929,11 +929,11 @@ disagrees in exactly four.
 **⛔ The implementor default is a function of the open mode, and the arbitration is a plain table lookup.**
 §2023:9.1.15: *"If no specification is made in either location, the implementor defines the sharing mode in which the
 file is opened"*, and §2023:14.9.27.4 GR23 sends an OPEN with neither a SHARING phrase nor a SHARING clause to the same
-implementor choice. `FileRegistry.ImplementorDefaultSharing(mode)` is the ONE place that default is named
+implementor choice. `SharingPolicy.ImplementorDefaultSharing(mode)` is the ONE place that default is named
 (Annex A.1 items 77 and 131; `docs/CONFORMANCE.md` DOC-A.1-77 / DOC-A.1-131): `OPEN INPUT`
 establishes `SHARING WITH READ ONLY`, and `OPEN OUTPUT`, `I-O` and `EXTEND` establish `SHARING WITH NO OTHER` —
 always one of §2023:9.1.15's own three modes, and GnuCOBOL's posture (rule 1: a file opened for input takes a shared
-lock, every other mode an exclusive one). It is read at ONE site, `FileRegistry.SharedOpenAttempt`
+lock, every other mode an exclusive one). It is read at ONE site, `OpenStatement.Attempt`
 (`sharingOverride ?? declared clause ?? ImplementorDefaultSharing(mode)`), where the OPEN statement's mode is
 known; `ConnectorShare.Sharing` stays nullable because it records whether the file control entry WROTE a SHARING
 clause, but `PhysicalFileTable.State.Open`, `Table19.Conflicts` and `FileLockPosture` hold a non-null
@@ -954,7 +954,7 @@ half is Table 19 arbitrating every connector; the OS half is measured across pro
 a `SHARING WITH NO OTHER` connector must refuse a foreign append as a clause-less
 one does, and two clause-less connectors Table 19 permits to share are not refused by the host with '30'.
 There is no `SharedStreams`: the host share mode is §2023:9.1.15's **file lock**, derived by `FileLockPosture` from
-the connector's sharing MODE alone, handed down in one place, `FileRegistry.SharedOpenAttempt`, before the handle
+the connector's sharing MODE alone, handed down in one place, `OpenStatement.Attempt`, before the handle
 exists (see `DESIGN-runtime-library.md`). Since every connector holds one of the three modes, every
 pair Table 19 admits is already mutually admissible at the host and no handle is rebuilt to admit a sibling
 (there is no widening for an undetermined default).
@@ -1013,7 +1013,7 @@ D.19.9.2's NOTE states the consequence outright: *"The MOVE statements only have
 when a subsequent OPEN statement for the file connector is executed."*
 
 **The shape — THE OPERANDS TRAVEL WITH THE STATEMENT.** `FileConnector.HostPath` is a settable property whose ONE
-writer is `FileConnector.Associate(spec, dynamic)`, and `FileRegistry.OpenCore` — the one OPEN dispatch that the plain
+writer is `FileConnector.Associate(spec, dynamic)`, and `OpenStatement.Execute` — the one OPEN dispatch that the plain
 `Open`, `OpenNoRewind`, `OpenShared` and the emitted SORT/MERGE implicit opens (§2023:14.9.40.4 GR12a/GR15a, §2023:14.9.24.4
 GR7a) all funnel through — is its only caller. `spec` is the EXECUTING element's own ASSIGN specification, rendered at
 the statement by `FileRegistrationEmitter.ExecutingElementArgs(file)` and passed as an argument of the OPEN call; `dynamic`
@@ -1064,7 +1064,7 @@ file's own record area is overwritten by every READ of that file.
 
 **Rejected alternatives.** Emitting a `CobolFile.Assign(key, expr)` statement before every OPEN (spreads one rule
 across every OPEN site, and misses SORT/MERGE unless each is remembered); re-resolving inside
-`FileConnector.Open` (too late — `SharedOpenAttempt` consults the physical-file table on the OLD path before
+`FileConnector.Open` (too late — `OpenStatement.Attempt` consults the physical-file table on the OLD path before
 calling it); keeping the registration-time resolve and adding a second dynamic path (two mechanisms for one job).
 ### D16. The READ statement's lock options are TWO INDEPENDENT PRINTED BRACKETS, and they are two facts from the grammar through to the runtime — contention and retention — never one enum.
 
@@ -1598,7 +1598,7 @@ statement with the IGNORING LOCK phrase."* §2023:12.4.5.9.4 GR1 a) and b) 1. ar
 *"no record locks are **set** by the execution of I-O statements through the associated file connector"* — and
 GR2 is the clause that disables the CHECK, for a processor that does not support record locking at all.
 
-**The shape.** `FileRegistry.ShareOf` is the ONE reader of the opt-in map: a miss yields
+**The shape.** `SharingPolicy.ShareOf` is the ONE reader of the opt-in map: a miss yields
 `ConnectorShare.ImplementorDefault`, the §2023:12.4.5.9.4 GR1b.2 posture (`FileLockMode.None` — the *"specify that the
 default is no record locking"* option the rule itself offers), and the governed body runs unchanged. Setting is
 still gated on `LocksEffective`, so a clause-less connector acquires nothing even from an explicit LOCK phrase;
@@ -1735,7 +1735,7 @@ returns those four and nothing else, and *"as if a CLOSE statement"* returns the
 **The decision.** `SortTransferEmitter.EmitImplicitOpen(file, mode, sharing, ruleComment)` is the ONE renderer for all
 four, and both directions of both verbs reach it (`EmitInputFile` and `EmitGivingFile` each serve SORT and
 MERGE, so the verb axis needs no arm). A non-null sharing mode renders `CobolFile.OpenShared` — the same entry
-an explicit `OPEN … SHARING` renders, through the same `OpenCore` and the same Table 19 (**D14**); a null one
+an explicit `OPEN … SHARING` renders, through the same `OpenStatement` and the same Table 19 (**D14**); a null one
 renders the plain mode-specific entry, because GR12 a)'s *otherwise* arm is a real distinction and not a
 formality: *"The absence of the SHARING phrase means that the sharing mode is completely determined by the
 SHARING clause, if any, in the file control entry"*, and the phrase-bearing entry additionally REGISTERS an
@@ -2386,7 +2386,7 @@ BYTES. The two meet at exactly one law and one per-file encoding:
 | layer | rule | where it lives |
 |---|---|---|
 | in memory | alphanumeric / national items hold characters; a byte-form leaf (binary, packed, IEEE, pointer, bit, a national item's UTF-16BE pairs in a record image) holds BYTES, imaged one character per byte | the record structs and REDEFINES backings |
-| the storage-byte law | **byte 0xFF is the character U+FFFF (the native HIGH-VALUE, R52); every other byte b is U+00bb; a character's byte is its low-order byte**, so U+00FF and U+FFFF share 0xFF | `WiseOwl.Cobol.Runtime.StorageByte` — every byte-form encoder (`CobolNum.Image`, `PointerImage`, `CobolBits`) and decoder, the item-209 byte reduction (`CobolIntrinsics.RawBytes`) and the fixed-record medium |
+| the storage-byte law | **byte 0xFF is the character U+FFFF (the native HIGH-VALUE, R52); every other byte b is U+00bb; a character's byte is its low-order byte**, so U+00FF and U+FFFF share 0xFF | `WiseOwl.Cobol.Runtime.StorageByte` — every byte-form encoder (`NumericImage`, `PointerImage`, `CobolBits`) and decoder, the item-209 byte reduction (`ConversionFunctions.RawBytes`) and the fixed-record medium |
 | the file encoding | fixed-record organizations (sequential, relative, indexed, report): one byte per position through the law, a character with no byte (above U+00FF, not U+FFFF) refused `'91'` (R47); LINE SEQUENTIAL: UTF-8; a CODE-SET clause converts the native one-byte channel (§2023:13.18.13.4 GR6) | `FileCharacterSet.ToChannel` / `FromChannel` (the two medium sites: `FileConnector.ToMedium`/`FromMedium`, `RecordFraming.EncodeFrame`/`DecodeFrame`, the keyed store engine's leaf value) |
 
 **Why one law and no per-leaf medium codec (the correction).** The first version of this decision gave every record
@@ -2486,7 +2486,7 @@ already had a '4x' guard (WRITE had none shared, which is why it asks first on i
 D-ODO2).** The connector cannot see the record layout, so the generated READ evaluates the predicate where the record
 description is known — one comparison of the DEPENDING ON item against a compile-time limit
 (`ReadEmitter.OdoRecordExceedsMaximum`, which sizes the record with the arithmetic `OdoModel.WrapGroup`
-already uses) — and reports the outcome through `FileRegistry.ReadExceedsRecordMaximum`, which assigns '34' through the
+already uses) — and reports the outcome through `GovernedStatement.ReadExceedsRecordMaximum`, which assigns '34' through the
 one status path. The sequential READ, the keyed READ and the SORT/MERGE USING transfer's implicit READ share that
 predicate; a file with no such record emits nothing, and so does a compile below `--std 2023` (the condition is 2023's alone).
 
@@ -2853,7 +2853,7 @@ A process-wide registry keyed by external name (with an Area discriminator for r
     **The model.** The page is its own type, `LinageControl` (the `SequentialConnector` extract of DESIGN-architecture-review §8.3), which the connector owns one of and which moves the device only through the connector's two travel primitives (`LinageControl.IDevice`: `AdvanceLines`, `WriteTravel`) and sets no I-O status; it tracks where on the current logical page the device sits, page-relative: physical page lines `1 … _top` are the top margin (GR4, never written on), `_top + c` is page-body line `c` (GR2) and `c` IS the LINAGE-COUNTER (GR7), `… + _pageBody + 1 … + _bottom` is the bottom margin (GR5). The device position is therefore exactly `_top + LinageCounter` and needs no second variable — except at the start of a page, where the counter already reads 1 while the top margin has not yet reached the stream; `_topMarginPending` is that one bit and `EmitTopMarginIfPending` materializes it, called FIRST by every travel (`PositionOnLogicalPage`) and every presentation (`Present`), so no write arm can reach a page body without it. **The lazy materialization is the one latitude, and 14.9.27.4 GR18 grants it** ("the positioning of the output medium with respect to physical page boundaries is implementor-defined following the successful execution of the OPEN statement, whether or not the LINAGE clause is specified"): an OPEN OUTPUT + CLOSE with no WRITE released nothing (14.9.51.4 GR12) and shall not acquire a page of blank lines; whenever a record IS presented the bytes equal the eager reading, and GnuCOBOL (`flag_needs_top`) defers it the same way.
     **One page transition, shared** — `BeginNextLogicalPage`, reached from 14.9.51.4 GR25 g)'s ADVANCING PAGE and GR26 a)'s overflow because the standard writes the same destination for both. It is split along 13.18.34.4 GR6 b)'s own sentence ("this occurs before the device is positioned and after all positioning on the current page"): (1) all remaining positioning on the CURRENT page — its unwritten body lines plus its bottom margin, against the OLD page model; (2) the operand re-evaluation, whose values "apply to the next logical page"; (3) exactly ONE line onto the next page, which is what GR8's contiguity makes it. **The travel is derived from the LOGICAL PAGE, never from the WRITE's own line count.** `Advance`'s form feed survives only for 14.9.51.4 GR25 h), the arm for a file with NO LINAGE clause. The page model dies at CLOSE (`LinageControl.EndLinagePage`): GR6 b) 1 and GR7 d) establish it at OPEN OUTPUT and at no other mode.
     An ADVANCING or LINAGE file is forced to line-oriented output, and **a WRITE with no ADVANCING phrase on a file that supports vertical positioning IS an explicit `AFTER ADVANCING 1 LINE`** (§2023:14.9.51.4 GR25: "automatic advancing shall be provided by the implementor to act as if the user has specified AFTER ADVANCING 1 LINE"): `SequentialConnector.WriteRecord` reroutes it to `WriteAdvancingRecord(lines: 1, before: false)` in EVERY state of the device, for record sequential AND line sequential files, so there is one placement (GR25 f): advance, then present) and one counter step (GR7 c) 3)), with no second arm to disagree with it. An advance placed by the device's line state that takes BEFORE's record-then-terminator shape when no line is open would leave a plain WRITE after a BEFORE write with no blank line where the spelled-out AFTER has one, put the first record of a LINAGE page one line high, and make a line sequential file travel twice around an AFTER write. **Which files support vertical positioning is the implementor's determination** (`SequentialConnector.SupportsVerticalPositioning`, docs/CONFORMANCE.md §4): a file with a LINAGE clause, a file one of whose WRITE statements names an ADVANCING phrase (decided at compile time: `FileModel.WrittenWithAdvancing`, registered as `SequentialConnector.AdvancingDeclared`, so a plain WRITE before the first ADVANCING one is advanced too), and a file to which an ADVANCING phrase has been written since its OPEN at run time (`_printControl`, the EXTERNAL file another program positions); any other file is unpositioned and its plain WRITE is the record and its own line end (a line sequential delimiter, a record sequential block). `PlainWriteAdvancingConformanceTests` holds the equivalence over every three-write mix. A BEFORE write after an AFTER write still presents on the open line (GR25 e): no advance precedes it), exactly as AFTER ADVANCING 0 LINES does (GR25 c)).
-  - **One statement-supplied operand set for both forms** (13.18.34 GR6): every OPEN and every sequential WRITE entry takes a `LinagePage?` — `FileRegistrationEmitter.LinageArg(file)` renders `new LinagePage(body, footing, top, bottom)` from the file model (literals fold to constants, GR6a; data-names render the EXECUTING element's field reads, GR6b) or `null` for an FD with no LINAGE clause. The runtime adopts the values at OPEN OUTPUT (GR6b1, with counter := 1 per GR7d — `FileRegistry.SharedOpenAttempt` → `SequentialConnector.BeginLinagePage`, at the COMPLETION of a successful open as GR6b1 says) and at the two page transitions — the ADVANCING-PAGE reset (GR6b2) and the overflow wrap (GR6b3), AFTER the overflow decision against the OLD body, because "the value applies to the next logical page". Evaluating data-names at these page transitions (not only at OPEN) is required by GR6b2/GR6b3 — evaluating solely at OPEN is a conformance hole (SQ208M/SQ210M). **⛔ The page model is connector state; the operand SOURCE is not**: a connector-held evaluator closure belonged to whichever activation installed it last, which for a RECURSIVE unit with a LOCAL-STORAGE operand is a RETURNED activation's dead storage — and it was installed on the program path only, so a class's LINAGE FD (`ClassUnitEmitter`) had no page model at all. `HasLinage` is gone with it: "this FD has a LINAGE clause" is now exactly "the statement supplied a page".
+  - **One statement-supplied operand set for both forms** (13.18.34 GR6): every OPEN and every sequential WRITE entry takes a `LinagePage?` — `FileRegistrationEmitter.LinageArg(file)` renders `new LinagePage(body, footing, top, bottom)` from the file model (literals fold to constants, GR6a; data-names render the EXECUTING element's field reads, GR6b) or `null` for an FD with no LINAGE clause. The runtime adopts the values at OPEN OUTPUT (GR6b1, with counter := 1 per GR7d — `OpenStatement.Attempt` → `SequentialConnector.BeginLinagePage`, at the COMPLETION of a successful open as GR6b1 says) and at the two page transitions — the ADVANCING-PAGE reset (GR6b2) and the overflow wrap (GR6b3), AFTER the overflow decision against the OLD body, because "the value applies to the next logical page". Evaluating data-names at these page transitions (not only at OPEN) is required by GR6b2/GR6b3 — evaluating solely at OPEN is a conformance hole (SQ208M/SQ210M). **⛔ The page model is connector state; the operand SOURCE is not**: a connector-held evaluator closure belonged to whichever activation installed it last, which for a RECURSIVE unit with a LOCAL-STORAGE operand is a RETURNED activation's dead storage — and it was installed on the program path only, so a class's LINAGE FD (`ClassUnitEmitter`) had no page model at all. `HasLinage` is gone with it: "this FD has a LINAGE clause" is now exactly "the statement supplied a page".
   - **GR26 operational mapping** (`PositionOnLogicalPage` — the counter arithmetic ported from the legacy `AdvanceLinageCounter` and proven over the SQ goldens, now deciding the DEVICE with it because GR26 a) states both in one sentence): with post-advance counter c, body B, footing F — `c > B` ⇒ overflow end-of-page, counter := 1 (GR26a + GR7c4; the reposition lands on the next page's body line 1 through `BeginNextLogicalPage`, never a modulo carry); else `F > 0 ∧ c ≥ F` ⇒ footing end-of-page (GR26b). ADVANCING PAGE IS THAT OVERFLOW ARM, not one of its own: §2023:13.18.34.4 GR7c 1 resets the counter to one and, "during the resetting", implicitly increments it "to exceed the value specified by integer-1" — GR26 a)'s trigger — so the write takes the same transition and counter := 1 AND causes the overflow end-of-page condition, EC-I-O-EOP-OVERFLOW (GR27 a)), which a USE declarative, an exception-checking PERFORM's WHEN and FUNCTION EXCEPTION-STATUS observe and which keeps a NOT END-OF-PAGE imperative from running (GR28); `docs/CONFORMANCE.md` §4 **DETERMINATION — WRITE ADVANCING PAGE on a logical page is a page overflow**. The counter advances in the CONNECTOR as part of EVERY write (EOP phrase or not), with the device and not separately from it, so an AT branch reads the post-advance counter whichever side of the presentation 14.9.51.4 GR25 e)/f) put the advance on.
     - ⚖ **`c == B` IS AN ADJUDICATED BOUNDARY, DECIDED AGAINST THE PRINTED ARM TEXT — do not "fix" either comparison to match GR26's words.** GR26 a) as printed fires at `c ≥ B` and GR26 b) is clamped to `c < B`; at `c == B` those two cannot both hold with §2023:13.18.34.4 GR2 (all B lines may be written), GR3 (the footing area is [F, B] INCLUSIVE) and GR26's own lead sentence (the lines "do not fit within the current page body"). The strict `c > B` boundary above is the reading `docs/CONFORMANCE.md` §4 records as **DETERMINATION — the §2023:14.9.51.4 GR26 a)/b) boundary at LINAGE-COUNTER = page size** (kb/Work PB686), with the survey (IBM, Micro Focus, GnuCOBOL-via-NIST) and the NIST SQ201M evidence. It is covered at the boundary by `conformance-suite/cases/13.18.34-LINAGE/pb686_linage_gr26_boundary.cob` and its `85/` twin — **including the no-FOOTING arm**, because the literal reading would make the last body line unwritable for a file that never mentions FOOTING, and a FOOTING-only fixture cannot see that.
   - **LINAGE-COUNTER register** (8.4.3.14): runtime-sourced (`BoundLinageCounterRef` → `CobolFile.LinageCounter(name)`), never a synthesized storage item (only the IOCS modifies it, GR7b); qualified `OF/IN file-name` resolves via the grammar's dedicated alternative, unqualified requires exactly one LINAGE file (SR3/8.4.2.2, ambiguity is a bind-time diagnostic). `ReferenceResolver.Resolve` returns null for the register early (the qualified form's cobolWord is the FILE-name).
@@ -2862,7 +2862,7 @@ A process-wide registry keyed by external name (with an Area discriminator for r
     **The absent FOOTING phrase is ABSENT in the model, not zero.** `LinagePage.Footing` is `int?` and `SequentialIoEmitter.LinageOpExpr` renders `null` for an omitted phrase; TOP and BOTTOM stay `int` because GR1 says their values ARE zero when absent, so only FOOTING had two facts in one slot. With 0 encoding "absent", GR6 b) 2 could never be applied and a specified `WITH FOOTING AT` holding 0 silently took GR1's no-end-of-page reading — the program ran to completion printing NO-EOP where the footing area was written into. The `_footing > 0` guard on the GR26 b) arm is now `_footing is { } f`, a test of PRESENCE.
     **A violation is an exception condition, not a process kill.** GR6 b) 2 spells out three consequences and all three are realized: LINAGE-COUNTER is set to 0, the page model is discarded, and a latch (`LinageControl.Broken`) holds until CLOSE so *"all subsequent WRITE statements referencing the file cause the EC-I-O-LINAGE exception condition to continue to exist"* — a latched WRITE returns before the record reaches the medium and before GR12's release. The latch is a SEPARATE bit from `HasLogicalPage`: read off the zeroed page model, every later write would take the no-LINAGE print-stream arm and SUCCEED. Both WRITE entries carry the check, because a plain WRITE on a LINE SEQUENTIAL LINAGE file does not route through `WriteAdvancing` (the two-arm dispatch this connector has been bitten by twice). The statement is ABANDONED where GR6 b) 2 abandons it — *"it continues with the statement following the WRITE statement"* — so an AFTER write never presents its record and a BEFORE write keeps the line it had already presented on the page whose values were still valid (GR25 e) puts the presentation first) but does not release it.
     **The raise itself is NOT made in the connector.** The connector reports an unsuccessful I-O status `'90'` (§2023:9.1.13.11's implementor-defined value; docs/CONFORMANCE.md §7 **DOC-A.1-110**) together with the exception-NAME GR6 b) 2 gives it, through `FileConnector.SetIoCondition` — and the ONE EC-I-O channel every other I-O condition already uses, the emitted `__IoCheckEc` hook after the verb, owns the USE format-1 and format-3 tiers, the exception-checking PERFORM frames and the fatal default. **The name has to travel beside the status** because §2023:9.1.13.1's status→EC correspondence has no entry for EC-I-O-LINAGE and would read a `'9x'` as EC-I-O-IMP; `FileConnector.IoConditionName` carries it, the one `Status` setter clears it so it cannot outlive its operation, and `FileRegistry.IoConditionName` is the one place the named condition and the correspondence are combined. `ExceptionCatalog.IoMaskNames` gained EC-I-O-LINAGE (append-only — the mask is a compile-time integer) so `>>TURN EC-I-O-LINAGE CHECKING ON` reaches a statement's mask.
-    **The OPEN stays open from 2002; at `--std 85` it is refused and the file is not open** (`DialectBehavior.LinageViolatingOpenLeavesFileOpen`, VCR row 7.84). From 2002 a violation at the OPEN OUTPUT completion replaces the OPEN's STATUS only: GR6 b) 2's *"until the file is closed"* and *"all subsequent WRITE statements referencing the file"* both presuppose an open file connector, and the CLOSE is what ends the regime (`LinageControl.EndLinagePage` clears the latch with the page). §1985:VII.3.7.4 GR2 and GR3 have only the value rules, the implementor's '90' is a 9x of §1985:VII.1.3.5 GR5 (an unsuccessful statement) and §1985:VII.4.3.4 GR1 makes only a successful OPEN put the file in an open mode, so at 85 `FileRegistry.SharedOpenAttempt` asks `SequentialConnector.RefuseOpenForLinage` (the same `LinageControl.LinageValuesConform` predicate `LinageControl.EvaluateLinage` applies) BEFORE the connector's OPEN body: nothing is opened, created or truncated, the OPEN answers '90' with EC-I-O-LINAGE, a second OPEN of the file meets the same violation ('90', never '41'), a WRITE answers '48' and a CLOSE '42'. The '90' of an OPEN is the only 9x the connector's OPEN answers, on a sequential file's OPEN OUTPUT ('91' is a WRITE or REWRITE's, `FileStatusCode.CharacterWithoutByteImage`; '9A' a record statement's whose key a locale sequence does not order, `FileStatusCode.KeyOutsideLocaleSequence`; '9B' that of any statement an operand's condition ended before the connector was called, `FileStatusCode.OperandCondition`). Goldens `conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition` (2002 and 2023: the continuation, reachable with no construct newer than 1985 since the status and the format-1 declarative carry it), `conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85` and `VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85` (the 85 arm) and `conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking` (the `>>TURN` path, where FUNCTION EXCEPTION-STATUS proves the name is EC-I-O-LINAGE and not EC-I-O-IMP).
+    **The OPEN stays open from 2002; at `--std 85` it is refused and the file is not open** (`DialectBehavior.LinageViolatingOpenLeavesFileOpen`, VCR row 7.84). From 2002 a violation at the OPEN OUTPUT completion replaces the OPEN's STATUS only: GR6 b) 2's *"until the file is closed"* and *"all subsequent WRITE statements referencing the file"* both presuppose an open file connector, and the CLOSE is what ends the regime (`LinageControl.EndLinagePage` clears the latch with the page). §1985:VII.3.7.4 GR2 and GR3 have only the value rules, the implementor's '90' is a 9x of §1985:VII.1.3.5 GR5 (an unsuccessful statement) and §1985:VII.4.3.4 GR1 makes only a successful OPEN put the file in an open mode, so at 85 `OpenStatement.Attempt` asks `SequentialConnector.RefuseOpenForLinage` (the same `LinageControl.LinageValuesConform` predicate `LinageControl.EvaluateLinage` applies) BEFORE the connector's OPEN body: nothing is opened, created or truncated, the OPEN answers '90' with EC-I-O-LINAGE, a second OPEN of the file meets the same violation ('90', never '41'), a WRITE answers '48' and a CLOSE '42'. The '90' of an OPEN is the only 9x the connector's OPEN answers, on a sequential file's OPEN OUTPUT ('91' is a WRITE or REWRITE's, `FileStatusCode.CharacterWithoutByteImage`; '9A' a record statement's whose key a locale sequence does not order, `FileStatusCode.KeyOutsideLocaleSequence`; '9B' that of any statement an operand's condition ended before the connector was called, `FileStatusCode.OperandCondition`). Goldens `conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition` (2002 and 2023: the continuation, reachable with no construct newer than 1985 since the status and the format-1 declarative carry it), `conformance:cases/13.18.34-LINAGE/pb526_linage_ec_condition_85` and `VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85` (the 85 arm) and `conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking` (the `>>TURN` path, where FUNCTION EXCEPTION-STATUS proves the name is EC-I-O-LINAGE and not EC-I-O-IMP).
   - Conformance net: `LinageConformanceTests.cs` (per-GR: GR7c1–c4/GR7d, GR26a/b discrimination incl. c==B, GR6b1/2/3 timing, GR1 no-footing, qualified/ambiguous register, ADVANCING 0, SR13/18/19) — **plus the `Bytes_*` group, which reads the produced FILE** through `WiseOwlCobolCompiler.CompileRunAndReadFile` (margins + overflow, the zero-margin identity, AFTER and BEFORE ADVANCING PAGE, the BEFORE-phrase overflow ordering, and the LINE SEQUENTIAL arm). ⛔ That group exists because the rest of the class can only see stdout, and a rule about WHERE ON THE MEDIUM a record lands is invisible there — so a wrong margin placement stays green in the class. The corpus twins are `conformance-suite/cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium.cob` (writes two files, reads them back AS LINE SEQUENTIAL so each DISPLAYed index is a physical line number) and `conformance-suite/cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85.cob` (LINE SEQUENTIAL is 2023-only, so the 85 twin reads the medium one character at a time and checks the file length and each record's byte offset).
 - On-disk framing: a fixed record-sequential file is contiguous; a variable record-sequential file uses a 4-byte little-endian length prefix per record; a relative or indexed file is the keyed store engine's paged store, each record the same framed value under its key in a B+ tree (an empty relative record number is no entry).
 - DELETE FILE statement (14.9.10 Format 2): delete the host path and reset the in-memory map. A present file that is deleted gives 00 and an absent file gives 05 — BOTH successful (14.9.10 GR14/GR20); the error paths are 41 (the connector is still open, GR13), 62 (the physical file is open by another connector, GR15), and 37 (insufficient authority or the storage medium forbids deletion, GR16/GR17). A missing file is NEVER 35 — 35 is an OPEN-only status.
@@ -3418,7 +3418,7 @@ conditions compiled in order over the internal image the runtime hands it (store
 (GR2 c2, c3: the held operand of `MoveBinder.BindFilePhraseRecord`, whose description is the literal's implicit entry). `SequentialIoBinder.NameFormatEntry` records each distinct operand item on
 `FileModel.StatementFormatEntries` (refused COBOL7344 when `RecordPlans.UnplannableReason` has no plan for it) and the statement carries its index (`BoundRead.FormatEntry`, `BoundWrite.FormatEntry`,
 `BoundRewrite.FormatEntry`). The registration is `RecordFormat.ByStatementOperand` over one plan per distinct entry, no selector, each plan under its KEY: `FileRegistrationEmitter.OperandEntryKey`, a digest of what the plan translates (width, each step's kind, place, numeric profile, bits and OCCURS DEPENDING ON guard, and whether the entry is national; a plan that reads a data item outside the entry also names its program's type). An entry is any item, so `RecordPlans.Of` measures its offsets from the
-entry's own first byte (`RecordOffsets.OffsetInEntry`). Each READ, WRITE and REWRITE names its entry by that key just before it executes (`CobolFile.NameOperandEntry`, held on the connector as `FileConnector.NamedOperandEntry`), and the governed statement clears it when it ends, whatever its outcome (`FileRegistry.GovernedScope`). The key, never a place in one program's list, is what makes an EXTERNAL file work: its connector is one for the run unit (§2023:13.18.22.4 GR4a), every program that describes it registers its own operands' plans (§2002:13.16.22.3 GR12 lets each description have no record description entry), and `FileRegistry.RegisterRecordFormat` adds them to the plans the connector holds (`RecordFormat.AdoptOperandPlans`) instead of replacing them; a key no program registered is the compiler's defect and is named (`InvalidOperationException`). A SORT or MERGE transfer of such a file reads and writes no operand, so it is refused COBOL7344 (`SortMergePhraseBinder.ScreenTransferRecordSizes`), as is a reference-modified operand of usage bit.
+entry's own first byte (`RecordOffsets.OffsetInEntry`). Each READ, WRITE and REWRITE names its entry by that key just before it executes (`CobolFile.NameOperandEntry`, held on the connector as `FileConnector.NamedOperandEntry`), and the governed statement clears it when it ends, whatever its outcome (`FileRegistry.GovernedScope`). The key, never a place in one program's list, is what makes an EXTERNAL file work: its connector is one for the run unit (§2023:13.18.22.4 GR4a), every program that describes it registers its own operands' plans (§2002:13.16.22.3 GR12 lets each description have no record description entry), and `FileRegistration.RegisterRecordFormat` adds them to the plans the connector holds (`RecordFormat.AdoptOperandPlans`) instead of replacing them; a key no program registered is the compiler's defect and is named (`InvalidOperationException`). A SORT or MERGE transfer of such a file reads and writes no operand, so it is refused COBOL7344 (`SortMergePhraseBinder.ScreenTransferRecordSizes`), as is a reference-modified operand of usage bit.
 
 **A CODE-SET file with neither a FORMAT clause nor a record description entry (`FileModel.ConvertsByStatementOperand`).** The record description used for conversion is that of the FROM operand of
 the WRITE FILE or REWRITE FILE statement (§2023:13.18.13.4 GR4), whose items of usage display alphabet-name-1 converts and no other. `SequentialIoBinder.NameConvertedEntry` names the operand's entry on the same

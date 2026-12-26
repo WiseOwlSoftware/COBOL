@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.3.8.4-6",
  "rule-digest": "161d9859c45f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#MinRecordSize",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#MinRecordSize",
  "test-ref": "conformance:cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_02",
  "notes": "§1985:VII.3.8.4 GR6: no integer-2: a length of 2 gives 44, 3 (the least described) 00. The code location is that of the linked rule (GR-13.18.43.4-9).",
  "next": {

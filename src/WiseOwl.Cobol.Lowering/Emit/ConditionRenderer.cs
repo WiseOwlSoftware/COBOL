@@ -217,14 +217,13 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
             return b.Call(RuntimeRefs.CobolLocaleEdit.ConformsToPicture, null, read, K.S(le.Picture), b.Constant(new PrimitiveType(Primitive.String), le.Locale.Tag), K.Flag(blankWhenZero));
         if (n.Positions is not { } positions)
             return pic.IsFloatEdited
-                ? b.Call(RuntimeRefs.CobolEdit.FloatConformsToPicture, null, read, K.S(pic.EditMask!), K.Flag(pic.DecimalPointIsComma), NumericMove.EditRules(b, pic), K.Flag(blankWhenZero))
-                : b.Call(RuntimeRefs.CobolEdit.ConformsToPicture, null, read, K.S(pic.EditMask!), K.C('$'), K.Flag(pic.DecimalPointIsComma), NumericMove.EditRules(b, pic),
-                    b.Constant(new PrimitiveType(Primitive.String), pic.CurrencyString), K.Flag(blankWhenZero));
+                ? b.Call(RuntimeRefs.FloatEdit.FloatConformsToPicture, null, read, ctx.Masks.Of(b, pic, blankWhenZero))
+                : b.Call(RuntimeRefs.CobolEdit.ConformsToPicture, null, read, ctx.Masks.Of(b, pic, blankWhenZero));
         // an alphanumeric, alphanumeric-edited or national-edited item: its 'A' positions are asked of the ALPHABETIC class test under the classification, null for the coded character set's
         EmitExpr classification = ctx.Data.Configuration.Classification is not null
             ? ObjectComputerEmit.Classification(b, ctx.RequiredTree("an item's conformance to its PICTURE"), n.Operand)
             : b.Constant(RuntimeRefs.Types.LocaleFacts, null);
-        return b.Call(RuntimeRefs.CobolEdit.SimpleInsertionConforms, null, read, K.S(positions), NumericMove.EditRules(b, pic), classification);
+        return b.Call(RuntimeRefs.CobolEdit.SimpleInsertionConforms, null, read, ctx.Masks.OfPositions(b, positions, pic), classification);
     }
 
     public EmitExpr Visit(BoundConditionError n) => K.Loud(new PrimitiveType(Primitive.Boolean), n.Feature);

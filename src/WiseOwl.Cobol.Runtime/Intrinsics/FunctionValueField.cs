@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// identifier-1 and the device is defined by the implementor"; docs/CONFORMANCE.md DOC-A.1-92).
 /// <para>WHAT THE FIELD IS. A function's temporary has a DESCRIPTION - digit positions, fraction digits, a sign - and
 /// DISPLAY shows it exactly as it shows any other numeric item of that description
-/// (<see cref="CobolNum.DisplayDecimal(Int128, in NumProfile, bool)"/>): the decimal point at the scale, a signed
+/// (<see cref="DeviceNumber.DisplayDecimal(Int128, in NumProfile, bool)"/>): the decimal point at the scale, a signed
 /// item's leading <c>+</c> or <c>-</c>. WiseOwl COBOL's determination, GnuCOBOL 3.2.0's by the precedence of CLAUDE.md
 /// rule 1 because the standard leaves the description to the implementor, is the description GnuCOBOL gives each
 /// function's temporary, and it is one of THREE shapes:</para>
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime;
 ///         the sign made positive.</item>
 ///   <item><b>The description of the value</b> (<see cref="OfValue"/>): every other exact function, and an arithmetic
 ///         expression used as an argument, returns a value whose description is derived from the value alone -
-///         <see cref="CobolNum.DeviceFunctionText(CobolDec, bool)"/> owns the rule. A value of more than 38 digits on the exact
+///         <see cref="DeviceNumber.DeviceFunctionText(CobolDec, bool)"/> owns the rule. A value of more than 38 digits on the exact
 ///         wide intermediate keeps every digit under the same rule (<see cref="OfWide"/>).</item>
 ///   <item><b>The binary64 image</b> (<see cref="OfFloat"/>): a floating-point value keeps the shortest round-trip image a
 ///         floating-point item has (GnuCOBOL's 100-digit float image is not copied).</item>
@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>ONE struct carries all three so that a function nested in another function's argument list (<c>ABS(INTEGER(X))</c>,
 /// <c>MAX(ABS(X) 3)</c>) hands its CALLER its description and not only its value - the selection picks a description
 /// as well as a value. The compiler builds it only for the functions that select or copy
-/// (<c>FunctionDeviceText</c>); every other function's text is <see cref="CobolNum.DeviceFunctionText"/> of its value.</para>
+/// (<c>FunctionDeviceText</c>); every other function's text is <see cref="DeviceNumber.DeviceFunctionText"/> of its value.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public readonly struct FunctionValueField
@@ -86,7 +86,7 @@ public readonly struct FunctionValueField
     /// item"; docs/CONFORMANCE.md DOC-A.1-92). <c>FUNCTION LENGTH</c> reads <see cref="Length"/>, which is the same
     /// number for every temporary but the copy of a USAGE NATIONAL argument. It is the SAME item DISPLAY shows (<see cref="DeviceText"/>), so the two cannot
     /// disagree: a copy of an argument is the bytes of that argument's item (a packed argument's, a binary one's), an item the value
-    /// describes is the 4-byte or 8-byte binary item or the DISPLAY item of its digits (<see cref="CobolNum.ReturnedValueProfile"/>), and a
+    /// describes is the 4-byte or 8-byte binary item or the DISPLAY item of its digits (<see cref="DeviceNumber.ReturnedValueProfile"/>), and a
     /// binary64 result is the 8-byte floating-point item (the 100-digit image GnuCOBOL gives it is not copied).</summary>
     [GeneratedCodeCallable]
     public long ByteLength => _bytes;
@@ -132,11 +132,11 @@ public readonly struct FunctionValueField
     {
         // The integer digits of the (integer) value: its significand's, and an exponent's trailing zeros.
         int written = value.Sig == 0 ? 1
-            : CobolDec.UAbs(value.Sig).ToString(System.Globalization.CultureInfo.InvariantCulture).Length + Math.Max(value.Exp, 0);
+            : DecUnscaled.UAbs(value.Sig).ToString(System.Globalization.CultureInfo.InvariantCulture).Length + Math.Max(value.Exp, 0);
         return OfLiteral(value, Math.Max(digits, written), 0, signed: false);
     }
 
-    /// <summary>The temporary is described by its value (<see cref="CobolNum.DeviceFunctionText"/>).</summary>
+    /// <summary>The temporary is described by its value (<see cref="DeviceNumber.DeviceFunctionText"/>).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfValue(CobolDec value)
     {
@@ -149,7 +149,7 @@ public readonly struct FunctionValueField
         // than 38 digits that is EXACT (an argument expression past the Int128 carrier) is OfWide's, which keeps every digit;
         // this member holds the value it is given. The temporary's size (ByteLength, Length) is the storage of the item that
         // description names.
-        NumProfile described = CobolNum.ReturnedValueProfile(value, out string digits, out int bytes);
+        NumProfile described = DeviceNumber.ReturnedValueProfile(value, out string digits, out int bytes);
         return new(digits.Length <= 38 ? Shape.Item : Shape.Value, value, described, bytes);
     }
 
@@ -158,7 +158,7 @@ public readonly struct FunctionValueField
     /// <see cref="Int128"/> carrier, or an exact function's value over one. GnuCOBOL's temporary is arbitrary-precision, so it holds
     /// every digit: <c>FUNCTION ABS (BIG * BIG * K3)</c> shows the 39-digit product, and MAX, MIN and MEDIAN order such values exactly.
     /// A value that fits <see cref="Int128"/> is exactly an SDIDI of at most 39 digits and is <see cref="OfValue"/>'s; a wider one keeps
-    /// the description the same rule derives from its digits (<see cref="CobolNum.ReturnedValueProfile(CobolWide, int, out string, out int)"/>).</summary>
+    /// the description the same rule derives from its digits (<see cref="DeviceNumber.ReturnedValueProfile(CobolWide, int, out string, out int)"/>).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfWide(CobolWide value, int scale)
     {
@@ -174,7 +174,7 @@ public readonly struct FunctionValueField
     /// TEMPORARY: an exact value that is a float item's content or an engine's approximation (<see cref="CobolExact.TryBinary64"/>,
     /// a nested selection's returned content and its negation, which only the run time knows) is <see cref="OfBinary64"/> in
     /// <paramref name="mode"/> or <see cref="OfFloat"/>, as the renderer describes a binary64 it knows at compile time, so an even
-    /// <see cref="Median"/> reads the same middle kind on DISPLAY as <c>CobolIntrinsics.MedianExact</c> on COMPUTE.</summary>
+    /// <see cref="Median"/> reads the same middle kind on DISPLAY as <c>StatisticalFunctions.MedianExact</c> on COMPUTE.</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfExact(CobolExact value, CobolRounding mode) =>
         !value.TryBinary64(out double binary64) ? OfExactValue(value)
@@ -190,7 +190,7 @@ public readonly struct FunctionValueField
     /// <summary>The temporary of a value of more than 38 digits held exactly, described by its own digits.</summary>
     private static FunctionValueField OfExactForm(CobolExact value)
     {
-        NumProfile described = CobolNum.ReturnedValueProfile(value, out _, out int bytes);
+        NumProfile described = DeviceNumber.ReturnedValueProfile(value, out _, out int bytes);
         return new(value, described, bytes);
     }
 
@@ -275,7 +275,7 @@ public readonly struct FunctionValueField
     /// <summary>§2023:15.61.4 - an odd count returns the content of the middle argument of the sorted list (equal values keep their
     /// written order, so the first of a run is the earlier one); an even count returns the arithmetic mean of the two middle
     /// values, a value with no item of its own. ⛔ A binary64 mean is a float item's content on both channels:
-    /// <see cref="OfBinary64"/> in <paramref name="mode"/>, ordered by its exact value as <c>CobolIntrinsics.MedianExact</c>'s
+    /// <see cref="OfBinary64"/> in <paramref name="mode"/>, ordered by its exact value as <c>StatisticalFunctions.MedianExact</c>'s
     /// <see cref="CobolExact.FromBinary64"/> orders it, never <see cref="OfFloat"/>'s shortest image.</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField Median(CobolRounding mode, params ReadOnlySpan<FunctionValueField> arguments)
@@ -284,13 +284,13 @@ public readonly struct FunctionValueField
         if (!even) return low;
         // ⛔ THE MEAN IS THE ONE VALUE EVERY NATIVE CHANNEL GIVES (§2023:15.61.4 RV2, §2023:15.4.1),
         // so DISPLAY shows what COMPUTE stores. When a MIDDLE value is binary64 the function's equivalent expression is evaluated in
-        // binary64 (docs/CONFORMANCE.md DOC-A.1-92b), as the renderer's float lane and CobolIntrinsics.MedianExact forms it: the mean
+        // binary64 (docs/CONFORMANCE.md DOC-A.1-92b), as the renderer's float lane and StatisticalFunctions.MedianExact forms it: the mean
         // of the two middles, each as its double; a binary64 elsewhere in the list is no operand of the mean. Otherwise it is the exact sum
         // times the exact one half, whatever form the sum takes (a sum truncated at 34 digits and then halved was 4.5 units off in its 34th
         // digit, and MEDIAN (A B) = (A + B) / 2 was true on COMPUTE alone). Under a standard mode the mean is the SDIDI's
         // (<see cref="MedianStandard"/>).
         if (low._shape == Shape.Float || high._shape == Shape.Float)
-            return OfBinary64(CobolIntrinsics.MedianReal(low.Double(), high.Double()), mode);
+            return OfBinary64(StatisticalFunctions.MedianReal(low.Double(), high.Double()), mode);
         return OfExactValue(CobolExact.Mul(CobolExact.Add(low.Exact(), high.Exact()), CobolExact.From(5, 1)));
     }
 
@@ -299,7 +299,7 @@ public readonly struct FunctionValueField
 
     /// <summary>MEDIAN under a STANDARD arithmetic mode (§2023:15.61.4 RV2): the mean of the two middle values is the arithmetic expression
     /// <c>(A + B) / 2</c> whose every step is an SDIDI (§2023:15.4.1), rounded by the mode's intermediate rounding
-    /// (<paramref name="mode"/>) exactly as <c>CobolIntrinsics.MedianDec</c> forms it for COMPUTE, so DISPLAY shows what COMPUTE stores
+    /// (<paramref name="mode"/>) exactly as <c>StatisticalFunctions.MedianDec</c> forms it for COMPUTE, so DISPLAY shows what COMPUTE stores
     /// (the exact mean of <see cref="Median"/> showed a 35th digit the standard form cannot hold).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField MedianStandard(CobolRounding mode, params ReadOnlySpan<FunctionValueField> arguments)
@@ -332,10 +332,10 @@ public readonly struct FunctionValueField
     {
         Shape.Float => _image!,
         // The magnitude is a UInt128: an unsigned 16-byte item holds up to 2^128 - 1, past the Int128 whose digits DISPLAY would cut.
-        Shape.Item => CobolNum.DisplayDecimal(_value.Sig < 0, _value.ToUnscaledMagnitude(_item.FractionDigits, CobolRounding.Truncation, checkedTransfer: false), _item, commaMode),
-        Shape.ExactItem => CobolNum.DisplayDecimal(_exact.Sign < 0, _exact.MagnitudeDigits(), _item, commaMode),
-        Shape.Exact => CobolNum.DeviceFunctionText(_exact, _item.Signed, commaMode),
-        _ => CobolNum.DeviceFunctionText(_value, _item.Signed, commaMode),
+        Shape.Item => DeviceNumber.DisplayDecimal(_value.Sig < 0, _value.ToUnscaledMagnitude(_item.FractionDigits, CobolRounding.Truncation, checkedTransfer: false), _item, commaMode),
+        Shape.ExactItem => DeviceNumber.DisplayDecimal(_exact.Sign < 0, _exact.MagnitudeDigits(), _item, commaMode),
+        Shape.Exact => DeviceNumber.DeviceFunctionText(_exact, _item.Signed, commaMode),
+        _ => DeviceNumber.DeviceFunctionText(_value, _item.Signed, commaMode),
     };
 
     private static NumProfile Described(int digits, int scale, bool signed) => new()

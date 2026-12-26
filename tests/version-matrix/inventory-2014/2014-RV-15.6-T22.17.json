@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.17",
  "rule-digest": "a79b98b3d2a7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#DisplayOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#DisplayOf",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_16; conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2-display-of-substitution-argument",
  "notes": "§2014:15.6 Table 22 row 17. National bytes returned unconverted would not show ABC. Arms: value, national argument-1, alphanumeric type (MOVE to PIC X): T22_16; alphanumeric argument-2: g2-display-of-substitution-argument; alphabetic argument-2: probe only (accepted)."
 }

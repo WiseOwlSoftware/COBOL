@@ -32,6 +32,7 @@ internal sealed class ProgramEmitter
     // on each; NameAllocator is ONE per run unit so unique-name sequences span units (Step 9a).
     private readonly NameAllocator _names = new(NameLifetime.RunUnit);
     private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names
+    private readonly EditMaskTable _masks = new();   // ONE per run unit, like _atoms
     private readonly MethodResolutionTable _resolution = new();   // ONE per run unit, like _atoms
     private readonly MethodLinkTable _links = new();   // ONE per run unit, like _atoms
     private readonly DispatchState _dispatchState = new();
@@ -57,7 +58,7 @@ internal sealed class ProgramEmitter
     {
         var recorder = inputs ?? new WiseOwl.Cobol.Frontend.Common.CompilationInputs();
         _whenCompiledStamp = new Lazy<string>(
-            () => CobolDate.Format21(recorder.ReadCompilationTime(WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock)),
+            () => DateTimeFunctions.Format21(recorder.ReadCompilationTime(WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock)),
             LazyThreadSafetyMode.None);
     }
 
@@ -81,7 +82,7 @@ internal sealed class ProgramEmitter
     internal void BeginUnit(DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element,
         string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
         IReadOnlyList<DataItem>? classRegisters = null)
-        => Current = new UnitEmitters(data, places, _names, _atoms, _dispatchState, _ecState, _modules, _resolution,
+        => Current = new UnitEmitters(data, places, _names, _atoms, _masks, _dispatchState, _ecState, _modules, _resolution,
             _clauseSubscriptMembers, _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges, cellBridges, classRegisters);
 
     /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
@@ -226,7 +227,7 @@ internal sealed class ProgramEmitter
             // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
             // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
             Unit("host entries", null, new HostEntryEmitter(comp.SignEncoding, _atoms,
-                (data, entryClass, profiled) => new DataEmitter(new EmitContext(data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None,
+                (data, entryClass, profiled) => new DataEmitter(new EmitContext(data, _names, _atoms, _masks, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None,
                     TreeEmission.OfHostEntry(entryClass, profiled))),
                 comp.Edition).Emit(comp.EntryUnits,
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
@@ -237,6 +238,7 @@ internal sealed class ProgramEmitter
         Unit("method resolution", null, _resolution.Emit());   // every invocation and returning description §2023:9.3.6 reads at run time, once, after the units that named them
         Unit("method links", null, _links.Emit());   // every member of another module a statement names, once, after the units that named them
         Unit("group atoms", null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood
+        Unit("edit masks", null, _masks.Emit());   // every mask of an edited item a unit named, once, after the units that named them
         var attribute = RepositoryAttributeNodes.Node(b, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
             RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures, signEncoding));
         var declaration = b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])

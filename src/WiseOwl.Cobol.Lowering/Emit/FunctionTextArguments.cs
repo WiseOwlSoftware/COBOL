@@ -153,7 +153,7 @@ internal sealed class FunctionTextArguments(EmitContext ctx, NumericRenderer num
     {
         BoundBoolOperand { Expr: BoundBoolRef { Place: var p } } => StorageOf(p),
         BoundComputedOperand c when OperandCharacters.IsCounterRegister(c) => StorageImage.OfCounterRegister(c, num),
-        BoundComputedOperand { Expr: not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } c => B.Call(RuntimeRefs.CobolNum.GroupDigits, null,
+        BoundComputedOperand { Expr: not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } c => B.Call(RuntimeRefs.NumericText.GroupDigits, null,
             new OperandCharacters(num).AsString(c.EnclosedOperand ?? c, deSign: true)),
         _ => StorageImage.GroupMoveSender(ctx.RequiredTree(nameof(FunctionTextArguments)), new OperandCharacters(num), op, "FUNCTION CONVERT of"),
     };

@@ -43,7 +43,7 @@ internal sealed class FieldCharacters(TreeEmission tree)
         {
             // A UInt128-carrier item (kb/Work R10) renders through the U-named lane, picked by name.
             { IsUnsignedWideBinary: true } pic => deSign
-                ? PExpand(b.Call(RuntimeRefs.CobolNum.FormatUnsignedDisplayU, null, read, b.Constant(Int, pic.Digits)), pic)
+                ? PExpand(b.Call(RuntimeRefs.ZonedImage.FormatUnsignedDisplayU, null, read, b.Constant(Int, pic.Digits)), pic)
                 : NumericText(read, p.Item, deviceComma, unsignedWide: true),
             // §2023:14.9.25.4 GR6a: the de-signed magnitude digits; FormatDisplay already yields them for an unsigned item.
             { Category: PicCategory.Numeric, IsFloat: false } pic => deSign
@@ -78,31 +78,31 @@ internal sealed class FieldCharacters(TreeEmission tree)
             // deSign is moot for a floating-point window: it has no PICTURE and no operational sign (GR6a speaks of an item "described as being signed numeric").
             if (x.Carrier is Binary64Carrier) return K.FloatDisplay(x.Node);
             return deSign
-                ? PExpand(x.Carrier is UnsignedWideCarrier ? b.Call(RuntimeRefs.CobolNum.FormatUnsignedDisplayU, null, x.Node, b.Constant(Int, pic.Digits)) : UnsignedDigits(x.Node, pic.Digits), pic)
+                ? PExpand(x.Carrier is UnsignedWideCarrier ? b.Call(RuntimeRefs.ZonedImage.FormatUnsignedDisplayU, null, x.Node, b.Constant(Int, pic.Digits)) : UnsignedDigits(x.Node, pic.Digits), pic)
                 : NumericText(x.Node, p.Item, deviceComma, unsignedWide: x.Carrier is UnsignedWideCarrier);
         }
         if (deSign && p.Item.Pic is { Category: PicCategory.Numeric, Signed: true } signed)
-            return PExpand(b.Call(sending.FixedPointChecked(signed) ? RuntimeRefs.CobolNum.DeSignImageSending : RuntimeRefs.CobolNum.DeSignImage, null,
+            return PExpand(b.Call(sending.FixedPointChecked(signed) ? RuntimeRefs.NumericImage.DeSignImageSending : RuntimeRefs.NumericImage.DeSignImage, null,
                 image, places.Profile(p.Item), b.Constant(Int, signed.Digits)), signed);
         var verbatim = Verbatim(p.Item.Pic?.Category, p, image, sending);
         if (deviceComma is { } comma && p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false })
-            verbatim = b.Call(RuntimeRefs.CobolNum.DisplayDecimal_String_RefNumProfile_Boolean, null, verbatim, places.Profile(p.Item), b.Constant(Bool, comma));
+            verbatim = b.Call(RuntimeRefs.DeviceNumber.DisplayDecimal_String_RefNumProfile_Boolean, null, verbatim, places.Profile(p.Item), b.Constant(Bool, comma));
         // The sending image that drops the sign lays the P scaling zeros every other numeric arm lays (§2023:14.9.25.4 GR6a).
         return deSign && p.Item.Pic is { Category: PicCategory.Numeric, HasPScaling: true } scaled ? PExpand(verbatim, scaled) : verbatim;
     }
 
     /// <summary>⛔ THE VERBATIM CHARACTER READ of a place whose stored image is its value, checked by §2023:14.6.13.2 for the item's category: a numeric window by rule 2
-    /// (<c>CobolNum.SendingImage</c>, the window passed on verbatim), a boolean item by rule 1 (<c>CobolBool.Sending</c>); an alphanumeric, numeric-edited or national item is no
+    /// (<c>NumericImage.SendingImage</c>, the window passed on verbatim), a boolean item by rule 1 (<c>CobolBool.Sending</c>); an alphanumeric, numeric-edited or national item is no
     /// subject of the clause and reads raw. An exempt context (<see cref="SendingRefRules.FixedPointChecked"/>, <see cref="SendingRefRules.BooleanChecked"/>) reads raw.</summary>
     private EmitExpr Verbatim(PicCategory? category, Place p, EmitExpr read, SendingRef sending) => category switch
     {
-        PicCategory.Numeric when sending.FixedPointChecked(p.Item.Pic!) => B.Call(RuntimeRefs.CobolNum.SendingImage, null, read, Places.Profile(p.Item)),
+        PicCategory.Numeric when sending.FixedPointChecked(p.Item.Pic!) => B.Call(RuntimeRefs.NumericImage.SendingImage, null, read, Places.Profile(p.Item)),
         PicCategory.Boolean when sending.BooleanChecked() => B.Call(RuntimeRefs.CobolBool.Sending, null, read),
         _ => read,
     };
 
-    /// <summary>⛔ THE ONE PLACE A FIXED-POINT NUMERIC ITEM'S VALUE BECOMES CHARACTERS FOR A READER, in its consumer's form: the digit image <c>CobolNum.FormatDisplay</c> writes (MOVE's,
-    /// a comparison's, every character use §2023:14.9.25.4 GR6 fixes), or with <paramref name="deviceComma"/> set DISPLAY's decimal device form (<c>CobolNum.DisplayDecimal</c>).
+    /// <summary>⛔ THE ONE PLACE A FIXED-POINT NUMERIC ITEM'S VALUE BECOMES CHARACTERS FOR A READER, in its consumer's form: the digit image <c>ZonedImage.FormatDisplay</c> writes (MOVE's,
+    /// a comparison's, every character use §2023:14.9.25.4 GR6 fixes), or with <paramref name="deviceComma"/> set DISPLAY's decimal device form (<c>DeviceNumber.DisplayDecimal</c>).
     /// <paramref name="value"/> is a native carrier read, or (device form only) the item's character image; a <c>long</c> or <c>ulong</c> carrier enters the <c>Int128</c> parameter
     /// through <c>Int128</c>'s implicit operator, written explicit (B2).</summary>
     private EmitExpr NumericText(EmitExpr value, DataItem item, bool? deviceComma, bool unsignedWide)
@@ -111,16 +111,16 @@ internal sealed class FieldCharacters(TreeEmission tree)
         var profile = Places.Profile(item);
         if (unsignedWide)
             return deviceComma is { } c
-                ? b.Call(RuntimeRefs.CobolNum.DisplayDecimalU, null, value, profile, b.Constant(Bool, c))
-                : b.Call(RuntimeRefs.CobolNum.FormatDisplayU, null, value, profile);
+                ? b.Call(RuntimeRefs.DeviceNumber.DisplayDecimalU, null, value, profile, b.Constant(Bool, c))
+                : b.Call(RuntimeRefs.ZonedImage.FormatDisplayU, null, value, profile);
         return deviceComma is { } comma
-            ? b.Call(RuntimeRefs.CobolNum.DisplayDecimal_Int128_RefNumProfile_Boolean, null, K.W(value), profile, b.Constant(Bool, comma))
-            : b.Call(RuntimeRefs.CobolNum.FormatDisplay_Int128_RefNumProfile, null, K.W(value), profile);
+            ? b.Call(RuntimeRefs.DeviceNumber.DisplayDecimal_Int128_RefNumProfile_Boolean, null, K.W(value), profile, b.Constant(Bool, comma))
+            : b.Call(RuntimeRefs.ZonedImage.FormatDisplay_Int128_RefNumProfile, null, K.W(value), profile);
     }
 
-    /// <summary>An unsigned integer's magnitude digits zero-filled to <paramref name="digits"/> (<c>CobolNum.FormatUnsignedDisplay</c>).</summary>
+    /// <summary>An unsigned integer's magnitude digits zero-filled to <paramref name="digits"/> (<c>ZonedImage.FormatUnsignedDisplay</c>).</summary>
     public EmitExpr UnsignedDigits(EmitExpr value, int digits) =>
-        B.Call(RuntimeRefs.CobolNum.FormatUnsignedDisplay, null, K.W(value), B.Constant(Int, digits));
+        B.Call(RuntimeRefs.ZonedImage.FormatUnsignedDisplay, null, K.W(value), B.Constant(Int, digits));
 
     /// <summary>The sending image of a numeric item whose PICTURE has P scaling positions: the Ps are zeros counted in the sending size (§2023:13.18.40.4 GR14 symbol P), appended for a
     /// trailing P and prepended for a leading one.</summary>

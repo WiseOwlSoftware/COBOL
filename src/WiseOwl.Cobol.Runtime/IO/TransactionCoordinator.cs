@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// 2.2.1.10 and 2.2.2; DESIGN-architecture-review §8.3's FileRegistry row): the run unit's transactions — the
 /// keyed stores' and the sequential journals' — found by their holders and committed or rolled back one physical file at a
 /// time, the state a CLOSE under commit control kept once its connector left the registry (<see cref="_retired"/>,
-/// <see cref="_retiredSequential"/>), and the transactions a ROLLBACK is owed (<see cref="_rollbackOwed"/>). It is a subsystem
-/// of its own beside the open-file table: <see cref="FileRegistry"/> keeps the connectors, the OPEN arbitration and the record
-/// locks, and hands this type its table through one seam (<see cref="FileRegistry.Connectors"/>, the physical-file table, the
+/// <see cref="_retiredSequential"/>), the transactions a ROLLBACK is owed (<see cref="_rollbackOwed"/>), and which connectors
+/// are under commit control (<see cref="RegisterCommitControl"/>). It is a subsystem of its own beside the open-file table:
+/// <see cref="FileRegistry"/> keeps the connectors and hands this type its table through one seam (<see cref="FileRegistry.Connectors"/>, the physical-file table, the
 /// store table and the host medium); this type tells the registry when an ending is settled
 /// (<see cref="FileRegistry.SettleOwing"/>).
 /// </summary>
@@ -21,7 +21,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 {
     /// <summary>⛔ WHAT A CLOSE UNDER COMMIT CONTROL KEPT THAT NO CONNECTOR HOLDS ANY MORE (<see cref="KeptFile"/>): the connector
     /// left the registry (<see cref="FileRegistry.Connectors"/>) (displaced by a re-registration, dropped with its object) or an ASSIGN USING
-    /// associated it with another physical file (<c>FileRegistry.Associate</c>), so the handle that is its file lock,
+    /// associated it with another physical file (<c>OpenStatement.Associate</c>), so the handle that is its file lock,
     /// its attachment to the run unit's store and the transaction in it, and its record locks belong to the file they were kept
     /// on and are found by the name of the file-name that kept them. §2023:12.4.6.3.4 GR5 keeps an APPLY COMMIT clause active after its runtime element is canceled for as long as it
     /// <i>"has not been deactivated by a COMMIT or ROLLBACK statement"</i>, and §2023:14.9.7.4 GR3-GR4 and §2023:9.1.16 give the COMMIT the changes, the
@@ -64,7 +64,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     internal bool Stand => _retired.Count > 0 || _retiredSequential.Count > 0 || TransactionHolders().Count > 0;
 
     /// <summary>The retired half of the run unit's own hold on the physical file at <paramref name="host"/> (§2023:14.9.7.4 GR4; the
-    /// registered half is <c>FileRegistry.RunUnitHoldsAgainst</c>'s): whether a retired connector's kept handle still holds the file
+    /// registered half is <c>SharingPolicy.RunUnitHoldsAgainst</c>'s): whether a retired connector's kept handle still holds the file
     /// and its Table 19 column (null when not known) is one <paramref name="refuses"/> picks.</summary>
     internal bool RetiredHoldAgainst(string host, Func<ExistingSharingColumn?, bool> refuses)
     {
@@ -89,11 +89,70 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     internal ulong RetiredTransactionOf(string name) =>
         _retired.Where(r => CobolNames.Same(r.Name, name)).Select(r => r.Kept.OpenTransaction).FirstOrDefault();
 
+    // ── The connectors under commit control (DESIGN-runtime-library.md 2.2.1.10) ────────────────────────────
+
+    /// <summary>⛔ PUT A KEYED FILE CONNECTOR UNDER COMMIT CONTROL — the activation of a runtime element whose APPLY COMMIT
+    /// clause names it (§2023:12.4.6.3.4). §2023:9.1.16: <i>"For files subject to commit and
+    /// rollback the LOCK clause and the UNLOCK statement shall not be specified and instead an implicit LOCK MODE IS
+    /// AUTOMATIC WITH LOCK ON MULTIPLE RECORDS is applied automatically."</i> — so the connector's record-locking posture
+    /// is that one, keeping the file control entry's SHARING (a READ then locks its record in the region, §2023:12.4.5.9.4 GR4);
+    /// and its WRITE, REWRITE and DELETE keep the record's before-image and HOLD the record (and every unique key value the
+    /// change frees) in the run unit's transaction on the physical file (<see cref="KeyedConnector.CommitControlled"/>).
+    /// Its OPEN sets nothing in the file: commit control is a transaction in the TRANSACTIONS tree, not a property of the
+    /// file. A SEQUENTIAL connector's changes are its run unit's transaction journal (2.2.2), and its posture
+    /// with no SHARING clause is <c>SHARING WITH NO OTHER</c> for every open mode, INPUT included (2.2.2.4: the implementor's,
+    /// §2023:9.1.15 — the one handle serves every mode of the transaction, and only the stricter default serves OUTPUT).</summary>
+    internal void RegisterCommitControl(string name)
+    {
+        var c = registry.Require(name);
+        if (c is not (KeyedConnector or SequentialConnector)) throw FileRegistry.MisroutedVerb("APPLY COMMIT", name, c);
+        registry.Sharing.PutUnderCommitControl(name, c);
+        // The state a ROLLBACK before the next COMMIT restores is the connector's at the activation; a connector another active
+        // clause names (an EXTERNAL file, §2023:12.4.6.3.4 GR2) keeps the one it has.
+        if (!c.CommitControlled) c.NoteCommitted(registry.IsClosedWithLock(name));
+        c.CommitControlled = true;
+    }
+
+    /// <summary>⛔ TAKE A FILE CONNECTOR OUT OF COMMIT CONTROL — the inverse of <see cref="RegisterCommitControl"/>, run when
+    /// the last APPLY COMMIT clause naming it is DEACTIVATED (<see cref="TransactionControl"/>): §2023:14.9.7.4
+    /// GR3, <i>"The COMMIT statement also deactivates any APPLY COMMIT clauses in exited initial programs and canceled
+    /// runtime elements"</i>, and §2023:14.9.36.4 GR6 for the ROLLBACK. From then on the file is not "specified in" an
+    /// active clause, so its changes are not the next ROLLBACK's (§2023:14.9.36.4 GR3: <i>"All files and data-items
+    /// referenced in active APPLY COMMIT clauses are restored"</i>), §2023:14.6.13.1.3 GR8 does not apply to it, and
+    /// §2023:9.1.16's implicit AUTOMATIC posture gives way to the file control entry's own. The COMMIT or ROLLBACK that
+    /// deactivates the clause has already ended the file's transaction and given back what its CLOSE kept; a transaction
+    /// whose rollback the medium refused stays owed, found by its open transaction id and not by this flag
+    /// (<see cref="_rollbackOwed"/>).</summary>
+    internal void ReleaseCommitControl(string name)
+    {
+        if (registry.Connectors.TryGetValue(name, out var c))
+        {
+            c.CommitControlled = false;
+            c.ForgetCommitted();
+        }
+        registry.Sharing.TakeOutOfCommitControl(name);
+    }
+
+    /// <summary>The runtime element instance that described <paramref name="name"/> has ended (<see cref="TransactionControl.Retire"/>). Its
+    /// internal file connector ended with it (§2023:14.9.5.4 GR3, GR9), so there is no open state for a ROLLBACK to restore. An external
+    /// one is the run unit's (§2023:13.18.22.4 GR4a) and keeps its own.</summary>
+    internal void EndWithItsElement(string name)
+    {
+        if (!FileRegistryKey.IsExternal(name) && registry.Connectors.TryGetValue(name, out var c)) c.ForgetCommitted();
+    }
+
+    /// <summary>Whether <paramref name="name"/>'s connector is under commit control — "a file subject to an active APPLY
+    /// COMMIT clause" (§2023:14.6.13.1.3 GR8, <see cref="TransactionControl.RollbackOnFatal"/>).</summary>
+    internal bool IsCommitControlled(string name) =>
+        registry.Connectors.TryGetValue(name, out var c) && c.CommitControlled;
+
+    // ── What a CLOSE under commit control kept ──────────────────────────────────────────────────────────────
+
     /// <summary>A connector <paramref name="c"/>, registered as <paramref name="name"/>, is about to leave the registry (displaced, or dropped with its object) after its CLOSE, or to
-    /// be associated with another physical file (<c>FileRegistry.Associate</c>): if that CLOSE kept the handle, the locks and the
+    /// be associated with another physical file (<c>OpenStatement.Associate</c>): if that CLOSE kept the handle, the locks and the
     /// transaction a CLOSE under commit control keeps, they move to <see cref="_retired"/>, where the next COMMIT or ROLLBACK,
     /// or the run unit's end, ends them (<see cref="ReleaseCommitLocks"/>, <c>FileRegistry.CloseAll</c>). Nothing else leaves a
-    /// connector holding anything: every other CLOSE released it all (<c>FileRegistry.SharedClose</c>).</summary>
+    /// connector holding anything: every other CLOSE released it all (<c>CloseStatement.SharedClose</c>).</summary>
     internal void Retire(string name, FileConnector? c)
     {
         if (c is KeyedConnector k) k.RetireKept();
@@ -546,7 +605,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         foreach (var (name, c) in registry.Connectors)
         {
             if (!c.CommitControlled || c.Committed is not { } committed) continue;
-            registry.RestoreCloseLock(name, committed.ClosedWithLock);
+            registry.SetClosedWithLock(name, committed.ClosedWithLock);
             if (c.ClosedSinceTheCommit is { } open && !unrestored.Contains(Path.GetFullPath(open.HostPath))) owed.Add((name, c, open));
             else c.RestoreWriteAnchor();
         }
@@ -556,7 +615,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         foreach (var (name, c, open) in owed.OrderBy(o => o.Open.Number))
         {
             c.Modes.BeginOpen(open.Mode);
-            string status = c.OutsideTheProgram(() => registry.OpenAsCommitted(name, c, open));
+            string status = c.OutsideTheProgram(() => OpenStatement.MakeAgain(registry, name, c, open));
             if (c.Modes.IsOpen) continue;
             c.SetStatus(status);
             refused ??= name;

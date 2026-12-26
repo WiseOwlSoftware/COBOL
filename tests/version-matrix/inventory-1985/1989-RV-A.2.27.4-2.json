@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.27.4-2",
  "rule-digest": "af900d3b5da0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Compare; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#MinAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Compare; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#MinAt",
  "test-ref": "conformance:cases/A.2.27@1985-MIN-FUNCTION/g85_bf40_04",
  "notes": "§1989:A.2.27.4 RV2 \"If more than one argument-1 has the same least value, the content of the ...\" mixed numeric usages, ties between X(3) and X(5) in both orders, X against A, program collating sequence, (ALL): least, leftmost, with its own size. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

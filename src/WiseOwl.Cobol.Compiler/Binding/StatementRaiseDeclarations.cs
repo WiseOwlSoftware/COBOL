@@ -378,7 +378,7 @@ internal static class StatementRaiseDeclarations
         new("EC-LOCALE-SIZE"),
         // EC-DATA-CONVERSION also rides ANY statement (nonfatal; DOC-A.1-31/-33/-46): an alphanumeric item
         // may hold a UTF-16 code unit with no one-byte image, and every read of the STORAGE IMAGE the item shares through
-        // a REDEFINES (a bit, national, binary, packed or floating-point view; CobolBits / CobolNum.Image, through
+        // a REDEFINES (a bit, national, binary, packed or floating-point view; CobolBits / NumericImage, through
         // StorageByte.ImageByte) substitutes '?' and records the condition. The read renders inline into whichever verb
         // reaches the view, so no node kind identifies it; the intrinsic-bearing arm (CONVERT's byte legs) stays an
         // OperandRaises row.
@@ -427,7 +427,7 @@ internal static class StatementRaiseDeclarations
         // "When the content of a numeric sending item that is not described with a standard floating-point usage is
         // REFERENCED DURING THE EXECUTION OF A STATEMENT and the content of that sending operand would evaluate to false in
         // a numeric class condition … an EC-DATA-INCOMPATIBLE exception condition is set to exist". The raise fires only
-        // at an actual windowed sending read (CobolNum.ParseImageSending / SendingImage; CobolEdit.DeEdit for rule 4).
+        // at an actual windowed sending read (NumericImage.ParseImageSending / SendingImage; CobolEdit.DeEdit for rule 4).
         new("EC-DATA-INCOMPATIBLE"),
         // THE *-ARG-OMITTED CONDITION OF THE ELEMENT'S KIND (§2023:14.9.4.4 GR12 program, §2023:8.4.3.2.4 GR8
         // function, §2023:14.9.23.4 GR10 method): the raise site is the REFERENCE, rendered inline through the formal's guarded

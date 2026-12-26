@@ -2,7 +2,7 @@
  "rule-id": "RV-15.55.1-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntegerArgumentRules.cs#NumericFunctionResult",
  "test-ref": "conformance:cases/15.55-LOG-function/rv_log_is_no_integer_operand",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.55.1: the function in an integer operand position is refused COBOL1627 (§2023:8.4.3.2.3 SR11).",

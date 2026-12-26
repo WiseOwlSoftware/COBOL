@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-12.2.6.3-9",
  "rule-digest": "eb1c566f75ff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/CollatingTable.cs#Extremes; src/WiseOwl.Cobol.Compiler/Binding/Model/AlphabetDef.cs#LowValue; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/CollatingTable.cs#Extremes; src/WiseOwl.Cobol.Model/Binding/Model/AlphabetDef.cs#LowValue; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/da1_alphabet_hex_thru",
  "notes": "§2002:12.2.6.3 GR9: \"The character that has the lowest ordinal position in the program collating sequence is associated with the figurative constant LOW-VALUE, except when this figurative constant is specified as a literal in the SPECIAL-NAMES\". Observed at --std 2002: HIGH-VALUE, LOW-VALUE, relations and ORD follow the named sequence, the first character of a shared lowest position is LOW-VALUE and the class not named stays native. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (GR-12.3.7.4-9).",
  "next": {

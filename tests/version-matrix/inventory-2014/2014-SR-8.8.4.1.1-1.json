@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.1-1",
  "rule-digest": "4e417242cce1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/CollatingSelection.cs#ForComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/CollatingSelection.cs#ForComparison; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs",
  "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/float_compare",
  "notes": "§2014:8.8.4.1.1 SR1. Numeric with numeric of different usages: EQ and GT lines change if the pair were refused or compared by representation. Header already accepts 2014; MATCH."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.1",
  "rule-digest": "aaf9a62be731",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#CobolIntrinsics",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#AbsReal",
  "test-ref": "conformance:cases/15.7-ABS/AR-15_7_3-1; conformance:cases/15.3-Arguments/pb1-numeric-arg-alphanumeric; conformance:cases/8.4.3.2-Function-identifier/pb40-numeric-function-in-integer-position",
  "notes": "§2014:15.6 Table 22. Arms: absolute value - 42, 7, 3.5; non-numeric argument refused - pb1-numeric-arg-alphanumeric; numeric argument gives a numeric function - pb40 (ABS of a non-integer refused as CHAR argument); integer argument gives an integer function - probe only (t-absint.cob compiles and runs)."
 }

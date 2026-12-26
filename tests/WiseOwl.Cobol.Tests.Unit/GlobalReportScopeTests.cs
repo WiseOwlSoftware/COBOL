@@ -268,7 +268,7 @@ public sealed class GlobalReportScopeTests
     public void ProcedureBinding_ResolvesReportsOnlyThroughVisibleReports()
     {
         string[] roots = [TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure"),
-                          TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound"),
+                          TestRepo.Src("WiseOwl.Cobol.Model", "Binding", "Bound"),
                           TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ReferenceResolver.cs")];
         var owners = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
         {

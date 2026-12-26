@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.36.3-7",
  "rule-digest": "94d72537c9fa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#ShortRecordFillNational; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#FillTo; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#ShortRecordFillNational",
  "test-ref": "conformance:cases/14.9.40-SORT/pb8124_sort_fill_national_categories; conformance:cases/14.9.40-SORT/pb8124_sort_merge_fill_mixed_descriptions; conformance:cases/14.9.40-SORT/pb8124_sort_merge_fill_select_when; conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5578_sort_merge_short_record_select_when_fill; conformance:cases/14.9.24-MERGE/pb1140_sort_merge_short_record_fill",
  "notes": "§2014:14.9.36.3 GR7: a short record of the USING file is filled a) with national spaces where its one description is national, or an elementary national numeric, numeric-edited or boolean item; b) by the description SELECT WHEN selects; c) with alphanumeric spaces otherwise, mixed descriptions without SELECT WHEN included, from the first position after the record. Would fail if the padded record area of the READ were filled in place of the record."
 }

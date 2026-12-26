@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.11.3-4",
  "rule-digest": "982798d51c6d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistration.cs#RegisterIndexed; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#KeyWindowOf",
  "test-ref": "conformance:cases/12.4.4.11@2014-RECORD-KEY-clause/2014-GR-12_4_4_11_3-4; conformance:cases/12.4.5.12-RECORD-KEY/GR-12_4_5_12_4-4",
  "notes": "§2014:12.4.4.11.3 GR4 \"If the file has more than one record description\". data-name-1 described in the first of two records (GR-12_4_5_12_4-4); the data-name-2 parts and an alternate key described only in later records (placed)."
 }

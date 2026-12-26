@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-122",
  "rule-digest": "94f3144cee75",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-122; src/WiseOwl.Cobol.Runtime/Control/HostLanding.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/HostSurface.cs; src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs; src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-122; src/WiseOwl.Cobol.Runtime/Control/HostLanding.cs; src/WiseOwl.Cobol.Model/Binding/Model/HostSurface.cs; src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs; src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs",
  "test-ref": "conformance-test:HostEntryTests.AHost_CallsTheGeneratedEntries_LandingExactlyAndDecodingByTheValidityRule",
  "notes": "§2014:A.1 item 122. A .NET host calls the generated entries; the values reach the formals and return by the documented rules."
 }

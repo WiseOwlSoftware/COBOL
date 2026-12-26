@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.1.3-1",
  "rule-digest": "c280575f99da",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindLengthFamily; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.ImageWidth",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindLengthFamily; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.ImageWidth",
  "test-ref": "conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_3-1",
  "notes": "§2002:8.5.1.3 GR1: base character and following combining character of a composite sequence are each one character position. 2002-GR-8_5_1_3-1: FUNCTION LENGTH(NX\"00650301\") (U+0065 U+0301) gives 2 (MATCH at 2002); a compiler recognising composite sequences would answer 1. The rule applies when ISO/IEC 10646 is chosen as the coded character set; WiseOwl documents UTF-16 national and four hex digits per national character (§2002:8.3.1.2.4 SR5 leaves that count to the implementor), under which the case holds. The code counts declared positions with no composite handling."
 }

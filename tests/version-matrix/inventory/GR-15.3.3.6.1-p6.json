@@ -2,7 +2,7 @@
  "rule-id": "GR-15.3.3.6.1-p6",
  "rule-digest": "469d51a15502",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs#EmitFormatted; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#Tokenize",
  "test-ref": "conformance:cases/15.40.3-Argument-rules/l1_fdt_offset_omitted_is_zero; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.3.6.1-Offset-subformats/offset_extended_needs_colon",
  "editions": "2014,2023",
  "notes": "§2023:15.3.3.6.1. OFF-E-OMIT=1995-02-15T12:34:56+00:00 carries the offset colon. Data without the offset colon is rejected (offset_extended_needs_colon)."

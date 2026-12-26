@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.76",
  "rule-digest": "200e686bcf44",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Tan",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#TrigonometricFunctions.Tan",
  "test-ref": "conformance:cases/15.89.3-Argument-rule/l1_tan_format; conformance:cases/15.89.3-Argument-rule/l1-tan-class-numeric; conformance:cases/15.89-TAN/l1-tan-two-arguments",
  "notes": "§2014:15.6 Table 22 row 76. A wrong tangent would change l1_tan_format's EIGHTH lines. Arms: numeric value: l1_tan_format; class numeric: l1-tan-class-numeric; one argument: l1-tan-two-arguments."
 }

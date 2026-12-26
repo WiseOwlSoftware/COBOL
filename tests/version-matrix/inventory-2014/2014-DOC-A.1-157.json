@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-157",
  "rule-digest": "da25fd0afccd",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-157; src/WiseOwl.Cobol.Compiler/Binding/Model/IeeeSpecials.cs#Bits; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#FromBinary32Bits; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs#FormatImageSingle; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetContentBinder.cs#BindSetContent",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-157; src/WiseOwl.Cobol.Model/Binding/Model/IeeeSpecials.cs#Bits; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#FromBinary32Bits; src/WiseOwl.Cobol.Runtime/Values/Numeric/NumericImage.cs#FormatImageSingle; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetContentBinder.cs#BindSetContent",
  "test-ref": "conformance:cases/14.9.39-SET/pb961_signaling_nan_binary32; conformance:cases/14.9.39-SET/pb452_set_content_float",
  "notes": "§2014:A.1 item 157. pb961 pins the payload bits of the signaling NaN and pb452 the values SET stores."
 }

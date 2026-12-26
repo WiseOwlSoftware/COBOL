@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.33.4-2",
  "rule-digest": "b3389613bbc6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Lowering/Emit/FunctionSettings.cs#Collate; src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#AlignedArgs; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#AlignNode",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Lowering/Emit/FunctionSettings.cs#Collate; src/WiseOwl.Cobol.Lowering/Emit/FunctionNumericArguments.cs#AlignedArgs; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#AlignNode; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#ExtremeIndex",
  "test-ref": "conformance:cases/A.2.33@1985-ORD-MIN-FUNCTION/g85_bf40_06",
  "notes": "§1989:A.2.33.4 RV2 \"The comparisons used to determine the least valued argument-1 are made according to the ...\" numeric, 1.0 against 1, alphanumeric, (ALL), program collating sequence: leftmost least. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

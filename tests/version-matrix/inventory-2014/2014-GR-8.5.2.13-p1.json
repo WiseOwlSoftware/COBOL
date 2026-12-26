@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.2.13-p1",
  "rule-digest": "92559640d313",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.ProgramPointerItem; src/WiseOwl.Cobol.Compiler/Binding/UsageKeywords.cs#UsageKeywords.ParseUsage",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo.ProgramPointerItem; src/WiseOwl.Cobol.Compiler/Binding/UsageKeywords.cs#UsageKeywords.ParseUsage",
  "test-ref": "conformance:cases/13.18.60-USAGE/program_pointer; conformance:cases/13.18.60-USAGE/pb817_restricted_program_pointer; conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_12-p1-2",
  "notes": "Arms: explicit USAGE PROGRAM-POINTER (program_pointer: SET ADDRESS OF PROGRAM and CALL); implicit usage through TYPE (pb817, same operations)."
 }

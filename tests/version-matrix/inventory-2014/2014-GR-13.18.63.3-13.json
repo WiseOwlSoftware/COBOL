@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.63.3-13",
  "rule-digest": "4fce2f1c638e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/TableValuePlan.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Model/TableValuePlan.cs#LiteralAt",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/TableValuePlan.cs#Resolve; src/WiseOwl.Cobol.Model/Binding/Model/TableValuePlan.cs#LiteralAt",
  "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-13; conformance:cases/13.18.63-VALUE/pb1716_table_value_element_count; conformance:cases/13.18.63-VALUE/pb1722_table_value_runs",
  "notes": "§2014:13.18.63.3 GR13. With TO the literals are reused in order up to subscript-2 (ABABA; pb1716 line 2 -12|34-; pb1722 runs)."
 }

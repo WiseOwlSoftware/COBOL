@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.72.3-1",
  "rule-digest": "aae9e187b859",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Tan; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.TwoPi.cs#ReduceQuarterTurns; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.FloatExact.cs#OfExact",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Tan; src/WiseOwl.Cobol.Runtime/Intrinsics/QuarterTurnReduction.cs#ReduceQuarterTurns; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericArguments.cs#OfExact",
  "test-ref": "conformance:cases/15.89.4-Returned-value-rule/pb253_prose_float_standard_container; conformance:cases/15.20.4-Returned-value-rule/pb999_log_trig_decimal_range; conformance:cases/15.20.4-Returned-value-rule/pb1041_exp_and_wide_exact_argument; conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument; conformance:cases/15.34.4-Returned-value-rules/pb8316_one_argument_value_one_result",
  "notes": "§2002:15.72.3 RV1: \"The returned value is the approximation of the tangent of argument-1\". Observed at --std 2002: TAN(0) is 0 and TAN(pi/4) is 1 to five places. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (RV-15.89.4-1).",
  "next": {

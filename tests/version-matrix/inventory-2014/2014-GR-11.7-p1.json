@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-11.7-p1",
  "rule-digest": "b71091cfe854",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#TryAddMethod",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Model/Binding/Model/OoClassSymbol.cs#TryAddMethod",
  "test-ref": "conformance:cases/11@2002-Identification-division/2002-GR-11_6-p1; conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-SR-11_5_2-3; conformance:cases/11.6@2002-METHOD-ID-PARAGRAPH/g2002-gr-11-6-3-3-final-method-overridden; conformance:cases/11.7-METHOD-ID/oo_property_methods; conformance:cases/11.7-METHOD-ID/pb1449-implements-without-property-accessor",
  "notes": "§2014:11.7 p1. Arms: method definition and its name (2002-GR-11_6-p1: INVOKE \"SAYHI\" prints HI); method prototype (2002-SR-11_5_2-3: the interface prototypes GETVAL, GETTWO are invoked through the implementing class); method attributes (FINAL: the overriding program is refused COBOL0839; PROPERTY GET/SET: oo_property_methods reads and writes through the property; pb1449 refuses a missing accessor)."
 }

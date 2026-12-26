@@ -8,7 +8,7 @@ related_files:
   - docs/ARCHITECTURE.md
   - docs/REARCHITECTURE_PLAN.md
   - docs/rearchitecture/DESIGN-version-conformance-pipeline.md
-  - src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs
+  - src/WiseOwl.Cobol.Model/Binding/Model/Place.cs
 tags:
   - wiseowl-cobol
   - architecture

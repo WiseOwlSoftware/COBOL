@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.44.2-6",
  "rule-digest": "60c5dd910fdb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#PointerTooSmall; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#CanHoldUnscaledValue",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#PointerTooSmall; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#CanHoldUnscaledValue",
  "test-ref": "conformance:cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits; conformance:cases/14.9.48-UNSTRING/pb88-unstring-pointer-not-integer; conformance:cases/14.9.48-UNSTRING/pb5607-unstring-pointer-too-small",
  "notes": "§2002:14.8.44.2 SR6 \"Identifier-7 shall be described as an elementary numeric integer data item of sufficient size to contain ...\" Observed at 2002: PIC 9 for 10 characters and PIC 99 for 99 are refused COBOL1651, PIC 99 for 98 compiles; P and decimals are refused. Link right: SR-14.9.48.3-6 has the same words and effect.",
  "next": {

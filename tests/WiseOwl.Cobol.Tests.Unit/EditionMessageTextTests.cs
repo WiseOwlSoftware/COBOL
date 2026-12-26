@@ -30,6 +30,32 @@ public sealed class EditionMessageTextTests
            STOP RUN.
 """;
 
+    private const string ConcatOfBinary = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CATBIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 9(4) USAGE BINARY.
+       01  R               PIC X(8).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION CONCAT ("A" N) TO R
+           STOP RUN.
+""";
+
+    private const string ConstantNameOperand = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CONSTOP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  KS              CONSTANT AS "AB".
+       01  N               PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE N = KS + 1
+           STOP RUN.
+""";
+
     private const string HexGrouping = """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. HEXODD.
@@ -295,6 +321,9 @@ public sealed class EditionMessageTextTests
         { nameof(PicturePrecedence), 2023, "COBOL1935", "§2023:13.18.40", "§2014" },
         // COBOL1635: a hexadecimal alphanumeric literal is written in pairs of digits, §2002:8.3.1.2.1.2 SR6 and
         // §2014:8.3.1.2.1.2 SR6 (§2023:8.3.3.2.3 SR6).
+        { nameof(ConcatOfBinary), 2023, "COBOL1627", "is a numeric item of usage BINARY", "Binary" },
+        { nameof(ConstantNameOperand), 85, "COBOL0844", "(§1985:VI.6.2.1", "ISO §1985" },
+        { nameof(ConstantNameOperand), 2023, "COBOL0844", "(ISO §2023:8.8.1.1", "§1985" },
         { nameof(HexGrouping), 2002, "COBOL1635", "§2002:8.3.1.2.1.2 SR6", "§2023" },
         { nameof(HexGrouping), 2014, "COBOL1635", "§2014:8.3.1.2.1.2 SR6", "§2023" },
         { nameof(HexGrouping), 2023, "COBOL1635", "§2023:8.3.3.2.3 SR6", "§2014" },
@@ -359,6 +388,8 @@ public sealed class EditionMessageTextTests
     {
         [nameof(PicturePrecedence)] = PicturePrecedence,
         [nameof(HexGrouping)] = HexGrouping,
+        [nameof(ConcatOfBinary)] = ConcatOfBinary,
+        [nameof(ConstantNameOperand)] = ConstantNameOperand,
         [nameof(GoToTwoNames)] = GoToTwoNames,
         [nameof(UsageTwice)] = UsageTwice,
         [nameof(ConfigurationParagraphMisspelled)] = ConfigurationParagraphMisspelled,

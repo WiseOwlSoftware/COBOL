@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.64.3-2",
  "rule-digest": "ef0d60d82ff8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalFDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalFDec",
  "test-ref": "conformance:cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/pb60_numvalf_native_channels",
  "notes": "§2014:15.64.3 RV2. Arm: native approximation of the value (F8=5E+30, MV=01500, RAW1); standard-binary cannot be put in effect (not claimed)."
 }

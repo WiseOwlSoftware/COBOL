@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.60.3-8",
  "rule-digest": "73d7d64402db",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#BytesPerPosition; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#BytesPerPosition; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs",
  "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-8; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-8; conformance:cases/8.4.3.3-Reference-modification/pb546_national_leaf_one_width; conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-GR-13_16_58_3-8",
  "notes": "§2014:13.18.60.3 GR8. National set, uniform size and multiple of the alphanumeric size: GR-13_18_60_4-8, pb546, 2002-GR-13_16_58_3-8. Alignment on a character boundary: the placed program (PIC N between bit items; the length rests on the implementor size of a national character)."
 }

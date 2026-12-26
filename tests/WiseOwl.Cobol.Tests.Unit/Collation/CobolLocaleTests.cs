@@ -218,7 +218,7 @@ public sealed class CobolLocaleTests
     }
 
     /// <summary>the LOCALE-phrase and CHARACTER CLASSIFICATION carriers of UPPER-CASE / LOWER-CASE agree
-    /// with CobolIntrinsics' own on §2023:15.97.3 AR1 / §2023:15.57.3 AR1 (argument-1 at least one character position;
+    /// with TextFunctions' own on §2023:15.97.3 AR1 / §2023:15.57.3 AR1 (argument-1 at least one character position;
     /// §2023:15.3 AR14 sets EC-ARGUMENT-FUNCTION): a zero-length argument raises it under checking ON, on every overload;
     /// the internal ANYCASE fold, whose operands may legally be zero length, never raises.</summary>
     [Fact]

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.17",
  "rule-digest": "52fddbf63db8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateToYyyymmddAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateToYyyymmddAt",
  "test-ref": "conformance:cases/15.23-DATE-TO-YYYYMMDD-function/RV-15_23_4-1; conformance:cases/_unassigned/pb58-datetoyyyy-frac; conformance:cases/15.6-Summary-of-functions/table21_17_type_accepted",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Type and argument class: table21_17_type."

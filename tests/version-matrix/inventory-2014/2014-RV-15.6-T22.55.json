@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.55",
  "rule-digest": "7f89142fcc9d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#NationalOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#NationalOf",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_48-2; conformance:cases/15.66.3-Argument-rules/l1_national_of_argument_classes; conformance:cases/15.53@2002-NATIONAL-OF-FUNCTION/g2-national-of-argument-2-national-one-char",
  "notes": "§2014:15.6 Table 22 row 55. An alphanumeric result would give BYTE-LENGTH 3 instead of 06. Arms: value and national type: T22_48-2; alphanumeric and alphabetic argument-1: l1_national_of_argument_classes; national argument-2: g2-national-of-argument-2."
 }

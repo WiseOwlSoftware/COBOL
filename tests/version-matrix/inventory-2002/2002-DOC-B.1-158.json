@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-158",
  "rule-digest": "c01a41ae522a",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-158; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundExpr.cs#BoundIndexRef; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Visit",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-158; src/WiseOwl.Cobol.Model/Binding/Bound/BoundExpr.cs#BoundIndexRef; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Visit",
  "test-ref": "conformance:cases/13.18.60-USAGE/pb215_index_windows",
  "notes": "Own verdict from the read lineage-reads-2002/u-36.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-194, witnessed at 2002 by the cases test-ref names. The read: GR1c word-identical; the item needs no documentation in either edition. The determination (identity) holds at 2002 as the witness shows. Cited: §2002:B.1; §2002:8.4.1.2.3 GR1c."
 }
