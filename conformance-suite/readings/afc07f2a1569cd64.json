@@ -8,7 +8,6 @@
   {"id": "abnormal-end-two-clauses", "text": "at an abnormal termination the changes are rolled back for all files for which there are active APPLY COMMIT clauses, those of another runtime element too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "abnormal_termination_keeps_the_other_files", "test-digest": "7745730d4fa46ba7", "shows": ["other-files"], "how": "read", "reader": "opus"},
-  {"test": "abnormal_termination_rolls_back", "test-digest": "d6a322180a24d29a", "shows": ["since-commit"], "how": "read", "reader": "opus"},
   {"test": "abnormal_termination_rolls_back_a_called_programs_file", "test-digest": "59ad151990844ee4", "shows": ["since-commit", "abnormal-end-two-clauses"], "how": "read", "reader": "opus"},
   {"test": "abnormal_termination_rolls_back_to_the_start", "test-digest": "1ba680377aa63bdc", "shows": ["to-start"], "how": "read", "reader": "opus"},
   {"test": "normal_termination_commits_the_files", "test-digest": "12d3573e099826d7", "shows": ["normal"], "how": "read", "reader": "opus"},

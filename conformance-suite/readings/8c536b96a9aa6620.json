@@ -41,7 +41,6 @@
   {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_sort_and_merge", "test-digest": "ce8e330698bc9687", "shows": ["assign-to", "assign-using", "sequential", "sort"], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_the_other_formats", "test-digest": "a3eb2d06daa15e42", "shows": ["assign-using"], "how": "read", "reader": "opus"},
-  {"test": "entries_with_the_organization_word_alone", "test-digest": "9846e6f82d25c4e5", "shows": ["to-omitted", "sort", "lock-sharing", "f1-bare", "f2-bare", "f4-bare", "lock-records", "reserve-bare", "f2-sharing", "sharing-bare", "format-3-words-omitted", "format-4-to-omitted"], "how": "read", "reader": "opus"},
   {"test": "external_file_control_entries_that_differ", "test-digest": "cd107e51cfb27cb1", "shows": ["assign-to", "indexed", "indexed-other", "relative", "lock-sharing", "f1-random"], "how": "read", "reader": "opus"},
   {"test": "fixed_records_without_record_delimiter", "test-digest": "391f87b449554000", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["assign-to", "optional", "f1-optional", "f2-optional"], "how": "read", "reader": "opus"},

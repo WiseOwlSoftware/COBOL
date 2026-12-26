@@ -3,7 +3,6 @@
   {"id": "identified", "text": "the function to be activated is identified by function-prototype-name-1 in accordance with the REPOSITORY paragraph", "observable": "yes", "restricts": "no"},
   {"id": "characteristics", "text": "function-prototype-name-1 is used to determine the characteristics of the activated function", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_4_2_2_3-1-2", "test-digest": "f7254a9c9f28e8b9", "shows": ["identified", "characteristics"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_3_2_4-3", "test-digest": "5d78be06b4b0ab17", "shows": ["identified"], "how": "read", "reader": "opus"},
   {"test": "pb1100_class_repository_function_program", "test-digest": "86c66fbd7028f674", "shows": ["identified"], "how": "read", "reader": "opus"},
   {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": ["identified"], "how": "read", "reader": "opus"}]}

@@ -4,5 +4,4 @@
   {"id": "start", "text": "with none it goes back to the start of the run unit", "observable": "yes", "restricts": "no"},
   {"id": "data", "text": "data items still in program storage are available for debugging", "observable": "no", "restricts": "no", "clause": "§2023:14.6.12", "quote": "those data items still in program storage are available for debugging in the state they were in at the point of abnormal termination being invoked"}],
  "pairs": [
-  {"test": "abnormal_termination_rolls_back", "test-digest": "d6a322180a24d29a", "shows": ["previous-commit"], "how": "read", "reader": "opus"},
   {"test": "abnormal_termination_rolls_back_to_the_start", "test-digest": "1ba680377aa63bdc", "shows": ["start"], "how": "read", "reader": "opus"}]}

@@ -9,7 +9,6 @@
   {"id": "occurs-1", "text": "an item of D1 with OCCURS does not correspond", "observable": "yes", "restricts": "no"},
   {"id": "occurs-2", "text": "an item of D2 with OCCURS does not correspond, the item of D1 having none", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_6_5-4-2", "test-digest": "7d176ace72ad1b6c", "shows": ["redefines", "index", "object", "pointer"], "how": "read", "reader": "opus"},
   {"test": "corresponding_occurs_and_redefines_in_the_receiver_alone", "test-digest": "c3b879035aa37002", "shows": ["redefines", "occurs-2"], "how": "read", "reader": "opus"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["redefines", "renames", "index", "occurs-1"], "how": "read", "reader": "opus"},
   {"test": "message-tag-move-corresponding", "test-digest": "74a12462cfa9a08c", "shows": ["message-tag"], "how": "read", "reader": "opus"},
