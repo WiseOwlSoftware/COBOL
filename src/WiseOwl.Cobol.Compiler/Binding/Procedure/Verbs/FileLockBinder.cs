@@ -118,8 +118,8 @@ internal sealed class FileLockBinder(BinderContext ctx, StatementBindContext hos
     /// expression. NOTHING about the outcome is decided here: §2023:14.7.9 has no Syntax rules clause at all, so a
     /// non-integer or out-of-range amount is legal source that §2023:14.7.9.3 GR1/GR2/GR4 a) define at RUN time, and
     /// the one place that executes them is <c>RetryDiscipline.RetryLoop</c> (docs/FILES_DESIGN.md "D8").
-    /// The three forms stay three: GR1's count is a bounded loop, GR2's timeout period is clamped to this
-    /// implementation's maximum meaningful value of zero, and GR3's unbounded wait is the only one whose
+    /// The three forms stay three: GR1's count bounds the attempts by number, GR2's timeout period bounds them by
+    /// time, and GR3's unbounded wait is the only one whose
     /// failure is reported as the §2023:9.1.13.8 GR2 deadlock — collapsing any two of them upstream is the defect.</summary>
     private RetrySpec BindRetry(Core.RetryPhraseContext rp) =>
         rp.FOREVER() is not null ? new RetrySpec(FileRetryKind.Forever, null)

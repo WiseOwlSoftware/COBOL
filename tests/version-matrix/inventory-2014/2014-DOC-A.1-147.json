@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-147; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#Retry",
  "test-ref": "unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOut_AreTheDocumentedOnes",
- "notes": "§2014:A.1 item 147. The test measures the maximum time-out of a RETRY phrase."
+ "notes": "§2014:A.1 item 147. The test counts the waits of RETRY FOR n SECONDS in a program compiled at 2014: the interval, the end of the period, the digits cut off, and a value above the maximum."
 }

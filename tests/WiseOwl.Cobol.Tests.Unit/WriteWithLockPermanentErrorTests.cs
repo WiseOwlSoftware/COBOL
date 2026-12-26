@@ -35,7 +35,7 @@ public sealed class WriteWithLockPermanentErrorTests
 
     public static TheoryData<FileRetryKind, long> EveryRetryForm() => new()
     {
-        { FileRetryKind.None, 0 }, { FileRetryKind.Times, 3 }, { FileRetryKind.Seconds, 30 }, { FileRetryKind.Forever, 0 },
+        { FileRetryKind.None, 0 }, { FileRetryKind.Times, 3 }, { FileRetryKind.Seconds, 30_000 }, { FileRetryKind.Forever, 0 },
     };
 
     /// <summary>One scenario for every organization: at the lock ceiling a healthy WRITE WITH LOCK is '54' (the control: the

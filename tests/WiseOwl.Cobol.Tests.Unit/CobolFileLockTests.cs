@@ -148,7 +148,7 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(FileRetryKind.Times, 2, FileStatusCode.RecordLocked, FileStatusCode.RecordLocked)]    // GR1
     [InlineData(FileRetryKind.Seconds, 0, FileStatusCode.RecordLocked, FileStatusCode.RecordLocked)]  // GR4a
     [InlineData(FileRetryKind.Seconds, -5, FileStatusCode.RecordLocked, FileStatusCode.RecordLocked)] // GR4a
-    [InlineData(FileRetryKind.Seconds, 30, FileStatusCode.RecordLocked, FileStatusCode.RecordLocked)] // GR2 clamp
+    [InlineData(FileRetryKind.Seconds, 30_000, FileStatusCode.RecordLocked, FileStatusCode.RecordLocked)] // GR2
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.RecordLocked, FileStatusCode.Deadlock)]      // GR3 + item 2
     // ── FILE SHARING conflict, §2023:9.1.13.9 GR1 ('61', OPEN): NEVER a deadlock — that clause defines none.
     [InlineData(FileRetryKind.None, 0, FileStatusCode.FileSharingConflict, FileStatusCode.FileSharingConflict)]
@@ -157,7 +157,7 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(FileRetryKind.Times, 2, FileStatusCode.FileSharingConflict, FileStatusCode.FileSharingConflict)]
     [InlineData(FileRetryKind.Seconds, 0, FileStatusCode.FileSharingConflict, FileStatusCode.FileSharingConflict)]
     [InlineData(FileRetryKind.Seconds, -5, FileStatusCode.FileSharingConflict, FileStatusCode.FileSharingConflict)]
-    [InlineData(FileRetryKind.Seconds, 30, FileStatusCode.FileSharingConflict, FileStatusCode.FileSharingConflict)]
+    [InlineData(FileRetryKind.Seconds, 30_000, FileStatusCode.FileSharingConflict, FileStatusCode.FileSharingConflict)]
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.FileSharingConflict, FileStatusCode.FileSharingConflict)]
     // ── FILE SHARING conflict, §2023:9.1.13.9 GR2 ('62', DELETE FILE): §2023:14.9.10.4 GR15b is imperative.
     [InlineData(FileRetryKind.None, 0, FileStatusCode.DeleteFileSharing, FileStatusCode.DeleteFileSharing)]
@@ -166,7 +166,7 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(FileRetryKind.Times, 2, FileStatusCode.DeleteFileSharing, FileStatusCode.DeleteFileSharing)]
     [InlineData(FileRetryKind.Seconds, 0, FileStatusCode.DeleteFileSharing, FileStatusCode.DeleteFileSharing)]
     [InlineData(FileRetryKind.Seconds, -5, FileStatusCode.DeleteFileSharing, FileStatusCode.DeleteFileSharing)]
-    [InlineData(FileRetryKind.Seconds, 30, FileStatusCode.DeleteFileSharing, FileStatusCode.DeleteFileSharing)]
+    [InlineData(FileRetryKind.Seconds, 30_000, FileStatusCode.DeleteFileSharing, FileStatusCode.DeleteFileSharing)]
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.DeleteFileSharing, FileStatusCode.DeleteFileSharing)]
     // ── RECORD OPERATION conflict, §2023:9.1.13.8 items 3/4 ('54' connector / '53' run-unit lock maximum — the
     //    §2023:12.4.5.9.4 GR7 ceiling): the class's own status under every form. Only a '51' under FOREVER
@@ -176,20 +176,20 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(FileRetryKind.Times, -3, FileStatusCode.ConnectorLockLimit, FileStatusCode.ConnectorLockLimit)]    // GR4a
     [InlineData(FileRetryKind.Times, 2, FileStatusCode.ConnectorLockLimit, FileStatusCode.ConnectorLockLimit)]     // GR1
     [InlineData(FileRetryKind.Seconds, 0, FileStatusCode.ConnectorLockLimit, FileStatusCode.ConnectorLockLimit)]   // GR4a
-    [InlineData(FileRetryKind.Seconds, 30, FileStatusCode.ConnectorLockLimit, FileStatusCode.ConnectorLockLimit)]  // GR2 clamp
+    [InlineData(FileRetryKind.Seconds, 30_000, FileStatusCode.ConnectorLockLimit, FileStatusCode.ConnectorLockLimit)]  // GR2
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.ConnectorLockLimit, FileStatusCode.ConnectorLockLimit)]   // GR3, no '52'
     [InlineData(FileRetryKind.None, 0, FileStatusCode.RunUnitLockLimit, FileStatusCode.RunUnitLockLimit)]
     [InlineData(FileRetryKind.Times, 0, FileStatusCode.RunUnitLockLimit, FileStatusCode.RunUnitLockLimit)]        // GR4a
     [InlineData(FileRetryKind.Times, -3, FileStatusCode.RunUnitLockLimit, FileStatusCode.RunUnitLockLimit)]       // GR4a
     [InlineData(FileRetryKind.Times, 2, FileStatusCode.RunUnitLockLimit, FileStatusCode.RunUnitLockLimit)]        // GR1
     [InlineData(FileRetryKind.Seconds, 0, FileStatusCode.RunUnitLockLimit, FileStatusCode.RunUnitLockLimit)]      // GR4a
-    [InlineData(FileRetryKind.Seconds, 30, FileStatusCode.RunUnitLockLimit, FileStatusCode.RunUnitLockLimit)]     // GR2 clamp
+    [InlineData(FileRetryKind.Seconds, 30_000, FileStatusCode.RunUnitLockLimit, FileStatusCode.RunUnitLockLimit)]     // GR2
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.RunUnitLockLimit, FileStatusCode.RunUnitLockLimit)]      // GR3, no '52'
     // ── NOT A CONFLICT AT ALL: §2023:14.7.9.3 GR4 scopes the whole discipline to the two conflict conditions, so an
     //    OPEN's '35' (or any other unsuccessful status) is the statement's own answer and RETRY cannot touch it.
     [InlineData(FileRetryKind.None, 0, FileStatusCode.FileNotFound, FileStatusCode.FileNotFound)]
     [InlineData(FileRetryKind.Times, 2, FileStatusCode.FileNotFound, FileStatusCode.FileNotFound)]
-    [InlineData(FileRetryKind.Seconds, 30, FileStatusCode.FileNotFound, FileStatusCode.FileNotFound)]
+    [InlineData(FileRetryKind.Seconds, 30_000, FileStatusCode.FileNotFound, FileStatusCode.FileNotFound)]
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.FileNotFound, FileStatusCode.FileNotFound)]
     public void RetryLoop_LandsTheConflictsOwnStatus_ByClass(
         FileRetryKind kind, int amount, string conflict, string expected) =>
@@ -204,7 +204,7 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(FileRetryKind.Times, 3, FileStatusCode.RecordLocked, 4)]     // GR1 — n further attempts
     [InlineData(FileRetryKind.Seconds, 0, FileStatusCode.RecordLocked, 1)]   // GR4a — zero: no further attempt
     [InlineData(FileRetryKind.Seconds, -5, FileStatusCode.RecordLocked, 1)]  // GR4a — negative: likewise
-    [InlineData(FileRetryKind.Seconds, 30, FileStatusCode.RecordLocked, 1)]  // GR2 — zero-length clamped period
+    [InlineData(FileRetryKind.Seconds, 30_000, FileStatusCode.RecordLocked, 2)]  // GR2 — one re-check, no wait for an own connector
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.RecordLocked, 2)]   // GR3 — one re-check, then the deadlock
     [InlineData(FileRetryKind.Times, 3, FileStatusCode.ConnectorLockLimit, 4)]   // GR4 + §2023:9.1.13.8 GR4: a '5x' IS a conflict — GR1's n re-attempts
     [InlineData(FileRetryKind.Times, 3, FileStatusCode.RunUnitLockLimit, 4)]     // GR4 + §2023:9.1.13.8 GR3
@@ -271,9 +271,60 @@ public sealed class CobolFileLockTests : IDisposable
             pauses = 0;
             RetryDiscipline.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Times, 3);
             RetryDiscipline.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Forever, 0);
+            RetryDiscipline.RetryLoop(() => RetryAttempt.InRunUnit(FileStatusCode.RecordLocked), FileRetryKind.Seconds, 30_000);
             Assert.Equal(0, pauses);
         }
         finally { RetryDiscipline.PauseObserver.Value = null; }
+    }
+
+    /// <summary>§2023:14.7.9.3 GR2 against a holder outside the run unit: <i>"During the timeout period, the mass storage control
+    /// system shall attempt to gain access to the locked resource and complete the requested input-output operation"</i>. An
+    /// attempt follows each interval of 100 milliseconds and one is made at the period's end (docs/CONFORMANCE.md DOC-A.1-166), so the
+    /// waits add up to the period. A holder that never lets go leaves the conflict's own status; one that lets go before the last
+    /// attempt has it complete the operation. A zero or negative amount makes no attempt (GR4 a).</summary>
+    [Theory]
+    [InlineData(1_000, 10, 100)]
+    [InlineData(250, 3, 50)]     // 100, 100 and the 50 that are left
+    [InlineData(1, 1, 1)]
+    [InlineData(0, 0, 0)]        // GR4 a)
+    [InlineData(-1, 0, 0)]       // GR4 a)
+    public void RetryForSeconds_AgainstAHolderOutsideTheRunUnit_AttemptsUntilThePeriodEnds(int period, int waits, int lastWait)
+    {
+        foreach (string conflict in new[] { FileStatusCode.RecordLocked, FileStatusCode.FileSharingConflict, FileStatusCode.DeleteFileSharing })
+        {
+            Assert.Equal(conflict, Attempt(conflict, released: false));
+            if (waits > 0) Assert.Equal(FileStatusCode.Success, Attempt(conflict, released: true));
+        }
+
+        string Attempt(string conflict, bool released)
+        {
+            int calls = 0;
+            var pauses = new List<TimeSpan>();
+            RetryDiscipline.PauseObserver.Value = pauses.Add;
+            try
+            {
+                string status = RetryDiscipline.RetryLoop(
+                    () => ++calls > waits && released ? RetryAttempt.InRunUnit(FileStatusCode.Success) : RetryAttempt.OutsideRunUnit(conflict),
+                    FileRetryKind.Seconds, period);
+                Assert.Equal(waits + 1, calls);
+                Assert.Equal(waits, pauses.Count);
+                if (waits == 0) return status;
+                Assert.All(pauses[..^1], pause => Assert.Equal(RetryDiscipline.RetryInterval, pause));
+                Assert.Equal(TimeSpan.FromMilliseconds(lastWait), pauses[^1]);
+                return status;
+            }
+            finally { RetryDiscipline.PauseObserver.Value = null; }
+        }
+    }
+
+    /// <summary>The same period with its waits performed: the statement does not end before the period has.</summary>
+    [Fact]
+    public void RetryForSeconds_AgainstAHolderThatNeverLetsGo_LastsThePeriod()
+    {
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        Assert.Equal(FileStatusCode.FileSharingConflict, RetryDiscipline.RetryLoop(
+            () => RetryAttempt.OutsideRunUnit(FileStatusCode.FileSharingConflict), FileRetryKind.Seconds, 250));
+        Assert.True(System.Diagnostics.Stopwatch.GetElapsedTime(start) >= TimeSpan.FromMilliseconds(250));
     }
 
     /// <summary>⛔ THE §2023:14.9.30.4 GR9 DRIFT TEST — the READ's OWN binding to §2023:14.7.9, on BOTH read formats.
@@ -288,8 +339,8 @@ public sealed class CobolFileLockTests : IDisposable
     /// unit and cannot release while this statement runs, so every form exhausts. §2023:14.7.9.3 GR4a) (no phrase,
     /// or an arithmetic expression evaluating negative or zero) and the clause's closing paragraph both land
     /// "the appropriate value … according to the rules for 9.1.13", i.e. §2023:9.1.13.8 GR1's '51'; GR1's count
-    /// and GR2's timeout period reach the same closing paragraph — GR2 because its period is clamped to this
-    /// implementation's maximum meaningful value of ZERO (Annex A.1 item 166). GR3's FOREVER alone is the
+    /// and GR2's timeout period reach the same closing paragraph, and neither waits for a connector that cannot release
+    /// (Annex A.1 items 165 and 166). GR3's FOREVER alone is the
     /// §2023:9.1.13.8 GR2 deadlock this implementation detects, '52'.</para></summary>
     [Theory]
     [InlineData(FileRetryKind.None, 0, FileStatusCode.RecordLocked)]       // GR4a — no phrase
@@ -298,7 +349,7 @@ public sealed class CobolFileLockTests : IDisposable
     [InlineData(FileRetryKind.Times, 2, FileStatusCode.RecordLocked)]      // GR1 — exhausted count
     [InlineData(FileRetryKind.Seconds, 0, FileStatusCode.RecordLocked)]    // GR4a — zero arithmetic-expression-2
     [InlineData(FileRetryKind.Seconds, -5, FileStatusCode.RecordLocked)]   // GR4a — negative
-    [InlineData(FileRetryKind.Seconds, 30, FileStatusCode.RecordLocked)]   // GR2 — clamped to a zero-length period
+    [InlineData(FileRetryKind.Seconds, 30_000, FileStatusCode.RecordLocked)]   // GR2 — a period no own connector can release in
     [InlineData(FileRetryKind.Forever, 0, FileStatusCode.Deadlock)]        // GR3 + §2023:9.1.13.8 GR2
     public void ReadUnderEveryRetryForm_BindsGR9ToTheRetryRules_OnBothFormats(
         FileRetryKind kind, int amount, string expected)
@@ -417,7 +468,7 @@ public sealed class CobolFileLockTests : IDisposable
     [Theory]
     [InlineData(FileRetryKind.None, 0)]
     [InlineData(FileRetryKind.Times, 3)]
-    [InlineData(FileRetryKind.Seconds, 30)]
+    [InlineData(FileRetryKind.Seconds, 30_000)]
     [InlineData(FileRetryKind.Forever, 0)]
     public void LockCeiling_OnWriteRewriteAndRead_LandsTheCeilingsOwnStatus_UnderEveryRetryForm(FileRetryKind kind, int amount)
     {
@@ -622,7 +673,7 @@ public sealed class CobolFileLockTests : IDisposable
         Assert.Equal(FileStatusCode.DeleteFileSharing, CobolFile.DeleteFile("DB", FileRetryKind.Times, 2));
         Assert.Equal(FileStatusCode.DeleteFileSharing, CobolFile.DeleteFile("DB", FileRetryKind.Forever, 0));
         Assert.Equal(FileStatusCode.DeleteFileSharing, CobolFile.DeleteFile("DB", FileRetryKind.Seconds, 0));
-        Assert.Equal(FileStatusCode.DeleteFileSharing, CobolFile.DeleteFile("DB", FileRetryKind.Seconds, 30));
+        Assert.Equal(FileStatusCode.DeleteFileSharing, CobolFile.DeleteFile("DB", FileRetryKind.Seconds, 30_000));
         CobolFile.Close("DA");
         Assert.Equal(FileStatusCode.Success, CobolFile.DeleteFile("DB"));            // GR20 — deleted
         Assert.Equal(FileStatusCode.OptionalFileNotFound, CobolFile.DeleteFile("DB"));   // GR14 — absent = successful '05'
