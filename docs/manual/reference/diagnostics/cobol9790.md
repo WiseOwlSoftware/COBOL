@@ -24,13 +24,57 @@ A screen description entry is in a table of more than two dimensions. ISO [§202
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+Three or more OCCURS clauses are nested in a screen record. A screen has lines and columns, and
+[§2023:13.18.38.3 SR12](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr12) says: "The maximum number of dimensions for a table
+described in a screen description entry is two."
+
+To fix it, remove one level of OCCURS. For a third subscript, show one slice of the data at a time and choose the slice
+in the procedure division.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This screen table has three dimensions:
+
+```cobol edition=2002 format=fixed expect=COBOL9790
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCC3D.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "GRID".
+           05  OCCURS 2 TIMES.
+               10  OCCURS 2 TIMES.
+                   15  LINE PLUS 1 COLUMN PLUS 1 VALUE "B"
+                       OCCURS 2 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program keeps two:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCC3D.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "GRID".
+           05  OCCURS 2 TIMES.
+               10  LINE PLUS 1 COLUMN PLUS 1 VALUE "B"
+                   OCCURS 2 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

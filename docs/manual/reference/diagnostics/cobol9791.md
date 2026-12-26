@@ -24,13 +24,62 @@ The operand of the FROM, TO or USING clause of a screen item in a table is not a
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A screen item in a table names an operand that does not match it: an item that is in no table, a table with a
+different number of dimensions or occurrences, a table whose size varies, or a name written with subscripts. Each
+occurrence on the screen takes the element with the same occurrence number, so
+[§2023:13.18.38.3 SR13](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr13) requires the two to have "the same number of dimensions
+and number of occurrences in each dimension", and the identifier is written without subscripts
+([§2023:13.18.25.3 SR3](../../../standard/2023/clause-13-18-25/#13-18-25-3-sr3)).
+
+To fix it, name the table element without subscripts, and give the screen item the same OCCURS counts.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The screen table has four rows and the data table three:
+
+```cobol edition=2002 format=fixed expect=COBOL9791
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCSHAPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-TABLE.
+           05  ITEM-NAME   PIC X(8) OCCURS 3 TIMES.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "ITEMS".
+           05  LINE PLUS 1 COLUMN 1 PIC X(8)
+               OCCURS 4 TIMES FROM ITEM-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program makes the counts equal:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCSHAPE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  ITEM-TABLE.
+           05  ITEM-NAME   PIC X(8) OCCURS 3 TIMES.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "ITEMS".
+           05  LINE PLUS 1 COLUMN 1 PIC X(8)
+               OCCURS 3 TIMES FROM ITEM-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

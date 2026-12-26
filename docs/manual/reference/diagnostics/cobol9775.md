@@ -24,13 +24,53 @@ An elementary screen description entry has none of the clause combinations it ne
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An elementary screen entry has nothing to show, to accept or to clear. For example, it has only a position and
+attributes (LINE, COLUMN, HIGHLIGHT), a PICTURE with no FROM, TO, USING or numeric VALUE, or a FROM clause with no
+PICTURE. [§2023:13.17.3 SR7](../../../standard/2023/clause-13-17/#13-17-3-sr7) says: "For an elementary screen item, the associated screen
+description entry shall include at least one of the following". The list is a PICTURE with FROM, TO or USING; a PICTURE
+with a numeric VALUE; an alphanumeric, boolean or national VALUE; a BLANK clause; an ERASE clause; or BELL.
+
+To fix it, give the entry its content, or move the attribute to the item or group it was meant for.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The second entry has a position and an attribute, but nothing to show:
+
+```cobol edition=2002 format=fixed expect=COBOL9775
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOCONT.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU".
+           05  LINE 2 COLUMN 1 HIGHLIGHT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program gives the entry a value:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOCONT.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU".
+           05  LINE 2 COLUMN 1 HIGHLIGHT VALUE "CHOOSE".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

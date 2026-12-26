@@ -24,13 +24,66 @@ An ACCEPT screen statement names a group whose screen items have FROM or VALUE c
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ACCEPT statement names a screen group that only shows things: its items have FROM or VALUE clauses and none has
+TO or USING, so there is nowhere to type. [§2023:14.9.1.3 SR4](../../../standard/2023/clause-14-9-1/#14-9-1-3-sr4) says: "Screen-name-1 may
+reference a group item containing screen items with FROM or VALUE clauses only if the group also contains screen items
+with TO or USING clauses."
+
+To fix it, ACCEPT the group that holds the input item, or the whole record, and show a display-only group with DISPLAY.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+Both programs skip the ACCEPT unless `ASK-OPERATOR` is `Y`, so that they run without waiting for the keyboard. The first one accepts the prompt line:
+
+```cobol edition=2002 format=fixed expect=COBOL9811
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACCPROMPT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(20).
+       01  ASK-OPERATOR    PIC X VALUE "N".
+       SCREEN SECTION.
+       01  SCR.
+           05  PROMPT-LINE.
+               10  LINE 1 COLUMN 1 VALUE "NAME:".
+           05  ENTRY-LINE.
+               10  LINE 2 COLUMN 1 PIC X(20) TO CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ASK-OPERATOR = "Y"
+               ACCEPT PROMPT-LINE
+           END-IF
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+The corrected program accepts the whole record, prompt and input field together:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ACCPROMPT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(20).
+       01  ASK-OPERATOR    PIC X VALUE "N".
+       SCREEN SECTION.
+       01  SCR.
+           05  PROMPT-LINE.
+               10  LINE 1 COLUMN 1 VALUE "NAME:".
+           05  ENTRY-LINE.
+               10  LINE 2 COLUMN 1 PIC X(20) TO CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF ASK-OPERATOR = "Y"
+               ACCEPT SCR
+           END-IF
+           DISPLAY "DONE"
+           STOP RUN.
+```
+
+```text title="Output"
+DONE
+```
 <!-- /hand:example -->
