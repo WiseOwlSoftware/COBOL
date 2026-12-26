@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XI.3.2.4-2",
  "rule-digest": "f850e3ce1316",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ByContext; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ByContext; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
  "test-ref": "conformance:cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85_bf07_11",
  "notes": "§1985:XI.3.2.4 GR2: \"The RECORD clause for the Sort-Merge module is the same as the RECORD clause for the Sequential I-O module. Thus the specifications for the ...\" Observed at --std 85: SD with RECORD CONTAINS and RECORD VARYING FROM TO accepted and used. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.4.6.2).",
  "next": {

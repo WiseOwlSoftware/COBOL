@@ -5020,7 +5020,7 @@ public static class DiagnosticCatalog
     /// the SAME OCCURS ban in the same words, which is why they share one code: a rule set with one member written
     /// down is where the missing members hide.
     /// <para>⛔ THE KEY-CLAUSE ARM IS ONE TABLE, <c>FileControlKeyRules</c>, run from
-    /// <c>FileControlBinder.ResolveFiles</c> over EVERY declared file. It does not run from <c>KeyedIoBinder</c> on the
+    /// <c>FileResolver.ResolveFiles</c> over EVERY declared file. It does not run from <c>KeyedIoBinder</c> on the
     /// first keyed VERB naming the file, so these entry rules are not silent for a file the program only OPENed and
     /// CLOSEd. Two citations to keep straight: the required-clause rule is
     /// §2023:12.4.5.2 SR10, not §2023:12.4.5.13 (which has no syntax rules at all — they live in §2023:12.4.5.13.3), and the
@@ -5854,7 +5854,7 @@ public static class DiagnosticCatalog
     // ⛔ TWO CODES, BECAUSE THE TWO KINDS OF VIOLATION HAVE DIFFERENT SUBJECTS AND DIFFERENT REMEDIES. SR5 and
     // SR9 are about the CLAUSE's own pair of integers and are repaired by editing the clause; SR3 and SR4 are
     // about a RECORD DESCRIPTION ENTRY disagreeing with the clause and may be repaired at either end. Both arms
-    // are rows of ONE table, `Binding.RecordClauseRules`, run from `FileControlBinder.ResolveFiles`.
+    // are rows of ONE table, `Binding.RecordClauseRules`, run from `FileResolver.ResolveFiles`.
 
     /// <summary>COBOL2009 — the RECORD clause's own integer pair is inconsistent: ISO §2023:13.18.43.3 SR5
     /// ("Integer-3 shall be greater than integer-2") for Format 2, SR9 ("Integer-5 shall be greater than
@@ -8244,7 +8244,7 @@ public static class DiagnosticCatalog
     /// None was screened: an OCCURS item compiled and died at OPEN, a PIC 99 item crashed the C#
     /// backend, a BASED item died EC-DATA-PTR-NULL at OPEN, and a one-, three-character, national, FD-record,
     /// dynamic-length or variable-length item ran with a truncated, padded or wrong-category status. The site names
-    /// the rule it caught; <c>FileControlBinder.ScreenFileStatusItem</c> is the one screen.</summary>
+    /// the rule it caught; <c>FileResolver.ScreenFileStatusItem</c> is the one screen.</summary>
     public static readonly DiagnosticDescriptor FileStatusItemRule = new(
         "COBOL2455", "file-status-item-rule", DiagnosticSeverity.Error,
         "The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it "

@@ -2,7 +2,7 @@
  "rule-id": "SR-12.4.5.8.3-4",
  "rule-digest": "0f79ca63f955",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenFileStatusItem",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ScreenFileStatusItem",
  "test-ref": "conformance:cases/12.4.5.8-FILE-STATUS/SR-12_4_5_8_3-4; conformance:cases/12.4.5.8-FILE-STATUS/pb7693-file-status-based",
  "editions": "2023",
  "notes": "§2023:12.4.5.8.3 SR4 'Data-name-1 shall not be subject to a BASED clause in its data description' (cite.py OK). The rule begins in COBOL-2023: §2002:12.3.4.7.2 has SR1 and SR2 only and §2014:12.4.4.7.2 SR1 to SR3, so ScreenFileStatusItem asks it from 2023 (COBOL2455), of the item and of every group it belongs to; at 2002 and 2014 the item is accepted and takes each status through its address (pb7693_file_status_based_item, kb/Work PB7693). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenFileStatusItem (kb/Work PB2296 M7 moved the member from DataBinder to FileControlBinder (the file binder); the same rule is asked by the same code) retired-witness: conformance:cases/12.4.5.8-FILE-STATUS/pb1080-file-status-dynamic-based (kb/Work PB7693 split the case by rule: SR3 holds from 2014, SR4 from 2023 only)",

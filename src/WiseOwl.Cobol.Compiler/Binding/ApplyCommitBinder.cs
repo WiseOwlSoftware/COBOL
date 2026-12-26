@@ -103,7 +103,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// item: SR3 (an unreferenced-modified, distinct, non-overlapping 01 or 77 item of the LINKAGE, WORKING-STORAGE or
     /// LOCAL-STORAGE SECTION; the reference-modified shape is already refused by <see cref="DataBinder.ClauseDataName"/>), SR7 (no
     /// object reference), SR8 (both or neither of two 01/77 items one of which depends on the other), SR9 (the
-    /// implicit items' sections) and SR10 (no BASED item). Called after <see cref="FileControlBinder.ResolveFiles"/>, whose FILE
+    /// implicit items' sections) and SR10 (no BASED item). Called after <see cref="FileResolver.ResolveFiles"/>, whose FILE
     /// STATUS, LINAGE and RECORD DEPENDING resolutions SR9 reads.</summary>
     internal void ResolveApplyCommit()
     {

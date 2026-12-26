@@ -2,7 +2,7 @@
  "rule-id": "1985-FMT-VII.2.5.2",
  "rule-digest": "f37010b20730",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileStatusClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileStatusClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveFiles",
  "test-ref": "conformance:cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_f17_01",
  "notes": "§1985:VII.2.5.2 General format: FILE STATUS IS data-name accepted in each written form, qualified too; a literal, two operands and a repeated clause refused. The code location is that of the linked rule (FMT-12.4.5.8.2).",
  "next": {

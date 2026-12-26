@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.7.2-2",
  "rule-digest": "b6f4249349cf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenFileStatusItem; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#FileStatusShapeFault",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ScreenFileStatusItem; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#FileStatusShapeFault",
  "test-ref": "conformance:wiseowl/cases/12.4.4.7@2014-FILE-STATUS-clause/2014-SR-12_4_4_7_2-2-length; conformance:wiseowl/cases/12.4.4.7@2014-FILE-STATUS-clause/2014-SR-12_4_4_7_2-2-filesection; conformance:cases/12.4.5.8-FILE-STATUS/pb1080-file-status-item-shape; conformance:cases/12.4.5.8-FILE-STATUS/pb850-file-status-alphanumeric-edited; conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst01_status_item_sections; conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/2002-GR-12_3_4_7_3-1",
  "notes": "§2014:12.4.4.7.2 SR2 \"Data-name-1 shall reference a two-character data item of the\". Length other than two and file section each refused alone (the two cases); several shapes together (pb1080-file-status-item-shape); the category arm (pb850-file-status-alphanumeric-edited); working-storage, local-storage and linkage items accepted (g2fst01_status_item_sections, 2002-GR-12_3_4_7_3-1)."
 }

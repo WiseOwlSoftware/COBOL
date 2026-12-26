@@ -118,7 +118,7 @@ internal sealed record RecordClauseRule(
 
 /// <summary>
 /// ⛔ THE ONE SCREEN FOR THE RECORD CLAUSE'S SIZE SYNTAX RULES (ISO/IEC 1989:2023 §2023:13.18.43.3), run from
-/// <c>FileControlBinder.ResolveFiles</c> over EVERY declared file once the data forest is indexed — the sibling of
+/// <c>FileResolver.ResolveFiles</c> over EVERY declared file once the data forest is indexed — the sibling of
 /// <see cref="FileControlKeyRules"/>, at the same site, in the same shape.
 ///
 /// <para>WHY IT EXISTS. <c>FileSectionBinder.BindRecordClause</c> parsed the clause's integers and stored them, and
@@ -323,7 +323,7 @@ internal static class RecordClauseRules
     internal static IReadOnlyList<RecordClauseRule> Catalog => Rules;
 
     /// <summary>Screen one entry's RECORD clause against every rule of its general format. Called once per
-    /// declared file from <c>FileControlBinder.ResolveFiles</c>, so a file is reported once however many statements
+    /// declared file from <c>FileResolver.ResolveFiles</c>, so a file is reported once however many statements
     /// name it — and it covers the SORT-MERGE file description entry as well as the file description entry,
     /// because §2023:13.4.6's format carries the same RECORD clause and <c>BindRecordClause</c> is one method with two
     /// callers; <see cref="FileModel.EntryFace"/> is what names the entry the reader actually wrote.</summary>
@@ -344,7 +344,7 @@ internal static class RecordClauseRules
             file.RecordClauseRefused = true;
         }
         ScreenFormat3Bounds1985(file, clause, edition);
-        // data-name-1 of the DEPENDING phrase, RESOLVED by FileControlBinder.ResolveFiles before this screen runs (null when
+        // data-name-1 of the DEPENDING phrase, RESOLVED by FileResolver.ResolveFiles before this screen runs (null when
         // the phrase is absent or its resolution failed and was reported there), reported at the phrase.
         if (file.VaryingDependingItem is { } depending)
         {

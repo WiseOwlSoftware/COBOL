@@ -2,9 +2,9 @@
  "rule-id": "1985-SR-VII.2.8.3-1",
  "rule-digest": "292416a01477",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ScreenRecordDelimiter; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#HasVariableLengthRecords; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#RecordDelimiterOnFixedLengthRecords",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#HasVariableLengthRecords; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#RecordDelimiterOnFixedLengthRecords; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ScreenRecordDelimiter",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance:cases/VII.2.8@1985-RECORD-DELIMITER/pb5844_rd_on_fixed_length_85",
- "notes": "§1985:VII.2.8.3 SR1: \"The RECORD DELIMITER clause may be specified only for variable length records.\" Observed at --std 85: the clause is refused with fixed RECORD CONTAINS 10 and accepted with VARYING and with CONTAINS 4 TO 10. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-12.4.5.11.3-1).",
+ "notes": "§1985:VII.2.8.3 SR1: \"The RECORD DELIMITER clause may be specified only for variable length records.\" Observed at --std 85: the clause is refused with fixed RECORD CONTAINS 10 and accepted with VARYING and with CONTAINS 4 TO 10. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-12.4.5.11.3-1). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ScreenRecordDelimiter (the resolution of the file clauses' operands is a type of its own (kb/Work PB7046))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

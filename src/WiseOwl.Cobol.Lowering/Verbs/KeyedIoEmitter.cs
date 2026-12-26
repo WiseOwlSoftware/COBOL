@@ -226,7 +226,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     /// the registration, for every other key.</summary>
     private static EmitExpr? NationalSequence(EmitBuilder b, AlphabetDef? def) => def is { IsNational: true } ? b.Constant(Flag, true) : null;
 
-    /// <summary>§2023:12.4.5.6.4 GR6's key suppression value, already sized to the key (FileControlBinder.KeySuppressionOf), or null for none: the connector compares key
+    /// <summary>§2023:12.4.5.6.4 GR6's key suppression value, already sized to the key (FileResolver.KeySuppressionOf), or null for none: the connector compares key
     /// IMAGES, so a national key's value rides the ONE national serializer (<c>NationalImage.Bytes</c>).</summary>
     private static EmitExpr? Suppression(EmitBuilder b, KeySuppression? suppress) =>
         suppress is not { } s ? null

@@ -45,6 +45,10 @@ public sealed partial class DataBinder
     /// One per binder, made with it.</summary>
     internal FileCollatingResolver FileCollating => field ??= new(this, Edition);
 
+    /// <summary>The resolution of every file's clause operands to data items, once the data division is built. One per binder, made with
+    /// it.</summary>
+    internal FileResolver FileResolution => field ??= new(this, Edition);
+
     /// <summary>The unit's I-O-CONTROL binder (ISO §2023:12.4.6): the SAME, MULTIPLE FILE and RERUN clauses, bound against the files
     /// the FILE-CONTROL paragraph declared. One per binder, made with it.</summary>
     internal IoControlBinder IoControl => field ??= new(this, Edition);

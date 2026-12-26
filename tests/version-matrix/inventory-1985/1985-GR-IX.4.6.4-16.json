@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IX.4.6.4-16",
  "rule-digest": "775b09690ca5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#KeySuppressionOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#OrderOf; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RandomReadAbsentOptionalGuard; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/StartKeyLength.cs; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#KeySuppressionOf; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#OrderOf; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RandomReadAbsentOptionalGuard; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/StartKeyLength.cs; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#RecordNotFound",
  "test-ref": "conformance:cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f16_07",
  "notes": "§1985:IX.4.6.4 GR16: 21 for a changed prime key in sequential access, 23 for an absent one in dynamic access, 22 for a duplicate alternate key without DUPLICATES. The code location is that of the linked rule (GR-14.9.35.4-25, GR-14.9.35.4-22, GR-14.9.35.4-23, GR-9.1.13.5-3).",
  "next": {

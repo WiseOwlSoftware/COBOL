@@ -518,7 +518,7 @@ public enum DialectBehavior
     /// <summary>§2002:13.16.10.2 SR1 — "If integer-1 is specified, integer-2 shall be greater than integer-1"
     /// (§2023:13.18.10.3 SR1 the same). The 1985 BLOCK CONTAINS clause has no syntax rules (§1985:VII.3.3) and says only
     /// that the two integers "refer to the minimum and maximum size of the physical record, respectively" (§1985:VII.3.3.3
-    /// GR4), so at <c>--std 85</c> equal bounds translate. The consumer is <c>FileControlBinder</c>'s
+    /// GR4), so at <c>--std 85</c> equal bounds translate. The consumer is <c>FileSectionBinder</c>'s
     /// BLOCK CONTAINS binding.</summary>
     BlockContainsRangeOrdered = 52,
     /// <summary>§2002:8.8.4.1.1 — "A relation condition shall contain at least one reference to an operand that is not a

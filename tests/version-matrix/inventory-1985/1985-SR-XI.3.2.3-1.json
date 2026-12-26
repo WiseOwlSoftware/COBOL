@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XI.3.2.3-1",
  "rule-digest": "285ad2ccf64c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ByContext; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ByContext; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
  "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/pb829-sd-unrecognized-clause",
  "notes": "§1985:XI.3.2.3 SR1: \"The level indicator SD identifies the beginning of the sort-merge file description entry and must precede file-name-1.\" Observed at --std 85: SD before the file-name accepted, after it refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-13.4.6.2).",
  "next": {

@@ -1666,7 +1666,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// (COBOL1639): the rule broken is §2023:8.4.2.1/§2023:8.4.2.2, not a rule of the clause, and a user who mis-qualifies
     /// a name in a WRITE and in a LINAGE clause has broken one rule and should read one verdict.</para>
     /// <para>⛔ IT IS THE ONE RESOLVER OF EVERY FILE CLAUSE'S data-name OPERAND: the record keys' and their SOURCE
-    /// operands' (<c>FileControlBinder.ResolveFiles</c>) and ASSIGN USING's (<c>FileControlBinder.ResolveAssignUsing</c>) call it and do not
+    /// operands' (<c>FileResolver.ResolveFiles</c>) and ASSIGN USING's (<c>FileResolver.ResolveAssignUsing</c>) call it and do not
     /// repeat this sequence by hand: a copy that omits the capture-refusal ask lets an operand refused at capture
     /// (<c>ASSIGN USING WS-NAME (1:4)</c>, COBOL2024) draw a second verdict from SR7's row (COBOL1810, "no such data item is
     /// described"), the double verdict this resolver forbids. Those clauses state the absence themselves, in their own rule's words
