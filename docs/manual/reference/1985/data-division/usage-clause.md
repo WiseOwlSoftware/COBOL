@@ -250,7 +250,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-80 conformance-suite test(s) name a rule of this entry in their header:
+81 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/condition-name-on-an-item-of-an-index-group`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
@@ -293,6 +293,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_f10_01`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85-ok`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/packed-digits-fewer-characters-than-digits-85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5188_index_data_item_function_argument_refused_at_85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5189-sync-index-item-1985`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5189-sync-inherited-index-item-1985`

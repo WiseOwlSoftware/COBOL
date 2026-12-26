@@ -134,13 +134,14 @@ OMEGA
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/pb7031_external_file_same_clauses_85`
 - `conformance-suite/cases/VII.2.6@1985-ORGANIZATION-IS-SEQUENTIAL-CLAUSE/1985-FMT-VII_2_6_2`
 - `conformance-suite/cases/VII.2.6@1985-ORGANIZATION-IS-SEQUENTIAL-CLAUSE/g85_bf21_01`
 - `conformance-suite/cases/VII.2.6@1985-ORGANIZATION-IS-SEQUENTIAL-CLAUSE/pb5993-access-random-sequential-file-cites-1985-85`
 - `conformance-suite/cases/VII.2.6@1985-ORGANIZATION-IS-SEQUENTIAL-CLAUSE/pb742-record-key-no-organization-clause-85`
+- `conformance-suite/cases/VII.2.6@1985-ORGANIZATION-IS-SEQUENTIAL-CLAUSE/sequential-file-opened-as-an-indexed-one-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_not_read_back_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_open_no_use_no_status_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_open_use_declarative_85`
