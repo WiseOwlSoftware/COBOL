@@ -367,12 +367,14 @@ Below COBOL-2002 a COPY statement's text-name and library-name are user-defined 
 user-defined words, except segment-numbers and level-numbers, can belong to one and only one of these disjoint sets"
 (§1985:IV.4.2.2.1.1); 2002 made them system-names (§2002:F.2 item 135), `EditionInfo.CopyNamesAreUserDefinedWords`. `CopyProcessor`
 alone resolves the statement, so `ResolveOneCopy` records each name written as a COBOL word (`CopyNameUse`, `CopyProcessor.CopyNames`;
-a literal form is no word), `FrontendResult.CopyNames` carries them to `EditionContext.CopyNames`, and `CopyNameCensus` (built by
+a literal form is no word) with the line of the statement and the place of the name itself, `FrontendResult.CopyNames` carries them to `EditionContext.CopyNames`, and `CopyNameCensus` (built by
 `CompilationGroupBinder.Bind`) assigns each to the program unit it stands in (the unit whose first token is the last at or before the statement's
 resultant line, so a contained program's names are its own, §1985:IV.4.2.2.1.1 "excluding any contained program"). Each unit's binder
 announces them FIRST through `UserWordDeclarations.DeclareUserWord` (`DeclareCopyWords`, kinds `TextName` and `LibraryName`), so the one
 word-type funnel `CheckOneTypePerWord` refuses a data-name, index-name, paragraph-name, program-name, or the other COPY name spelled like
 one (COBOL2692) at the second declaration.
+The statement leaves its words out of the resultant text, so `EditionContext.CursorOf` makes the cursor of a name: the resultant line places the statement in its
+unit, and `DiagnosticCursor.Consumed` holds where the word is written, at which every diagnostic about it stands (COBOL2692 here, COBOL0901 in `CobolWordGate.CheckCopyNames`).
 
 ## §4 Wiring (greenfield only)
 
