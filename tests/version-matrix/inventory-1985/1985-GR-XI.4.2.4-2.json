@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XI.4.2.4-2",
  "rule-digest": "3d09f176f892",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#EmitRelease",
  "test-ref": "conformance:cases/14.9.32-RELEASE/l1_release_same_record_area",
  "notes": "§1985:XI.4.2.4 GR2: \"The logical record released by the execution of the RELEASE statement is no longer available in the record area unless the sort-merge ...\" Observed at --std 85: with SAME RECORD AREA the record stayed available after RELEASE, also as the record of F4. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.32.4-3).",
  "next": {

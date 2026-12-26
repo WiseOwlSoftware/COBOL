@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.35.3-2",
  "rule-digest": "b66dbae09a0b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random; src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat",
  "test-ref": "conformance:cases/A.2.35@1985-RANDOM-FUNCTION/g85_f38_07",
  "notes": "§1989:A.2.35.3 AR2 \"If a subsequent reference specifies argument-1, a new sequence of pseudo-random numbers is started.\" RANDOM (5) then RANDOM (77) restarts the sequence of 77 exactly. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

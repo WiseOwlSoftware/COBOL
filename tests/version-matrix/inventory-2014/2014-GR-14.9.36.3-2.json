@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.36.3-2",
  "rule-digest": "34d88fd9e93d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#EmitTableSort",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SortKeyColumns.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortAddFileKeys; src/WiseOwl.Cobol.Lowering/Verbs/TableSortEmitter.cs#EmitTableSort",
  "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/g2-sort-key-significance",
  "notes": "File and table SORTs with keys that tie in either order: ranking the keys by direction or in another order changes the output lines of g2-sort-key-significance."
 }

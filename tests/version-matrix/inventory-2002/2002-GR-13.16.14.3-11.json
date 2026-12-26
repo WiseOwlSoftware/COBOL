@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.14.3-11",
  "rule-digest": "c2e28e827b18",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NewLine; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#Compose",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NewLine; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#Compose",
  "test-ref": "conformance:cases/13.18.14-COLUMN/l1c03_report_column_absent_not_printed; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-GR-13_16_14_3-11",
  "notes": "§2002:13.16.14.3 GR11: \"If an entry containing a LINE clause has no subordinate entry defining a printable item, the ...\" Observed: A LINE entry with no subordinate, and one whose only item has no COLUMN, give a blank line and LINE-COUNTER advances. retired-witness: conformance:cases/13.18.14-COLUMN/l1c03_report_column_absent_not_printed (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {

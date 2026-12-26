@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.52.3-1",
  "rule-digest": "f33e720cba6d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10OnePlus; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10OnePlus; src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15.44@2002-LOG10-FUNCTION/g2-log10-standard-arithmetic; conformance:cases/15.44@2002-LOG10-FUNCTION/2002-RV-15_44_3-1; conformance:cases/15.56-LOG10/l1_log10_format",
  "notes": "§2014:15.52.3 RV1: base 10: the LOG10 values of 2, 1000 and 0.01 would change under another base."
 }

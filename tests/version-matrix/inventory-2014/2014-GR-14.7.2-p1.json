@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.2-p1",
  "rule-digest": "a4d071a843bb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_ec_set; conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use; conformance:cases/14.9.41-START/pb870_start_first_last_relative_ecio_checked",
  "notes": "§2014:14.7.2 p1. Status class 2 is the invalid key condition: those cases' status and EC lines change if it were not raised. 'Not sort-merge' is definitional (a sort-merge file has no keyed access)."
 }

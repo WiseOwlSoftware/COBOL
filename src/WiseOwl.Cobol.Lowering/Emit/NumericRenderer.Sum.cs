@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 internal sealed partial class NumericRenderer
 {
     /// <summary>The initial evaluation of an ADD or SUBTRACT statement: the sum of <paramref name="addends"/>, computed for
-    /// <paramref name="rcv"/>. The answer keeps every digit (<see cref="NumX.Wide"/>, <see cref="NumX.Exact"/>) and is settled at each
+    /// <paramref name="rcv"/>. The answer keeps every digit (<see cref="WideCarrier"/>, <see cref="ExactCarrier"/>) and is settled at each
     /// resultant's final transfer. <paramref name="binaryResultants"/> is whether every resultant is a binary floating-point item
     /// (<see cref="SumOperand(BoundExpr, bool)"/>).
     /// <para>⛔ It saves and restores the ambient receiver, as <see cref="Render"/> does: a public entry that left its receiver latched
@@ -102,8 +102,8 @@ internal sealed partial class NumericRenderer
     {
         if (StandardDecimal) return e.Accept(this);
         NumX x = e.Accept(this);
-        if (binaryResultants && !x.Real && FunctionValueLane.DeliversByNearest(e, CurrentLaneContext))
-            x = new NumX(RealOf(x), 0, Real: true);
+        if (binaryResultants && x.Carrier is not Binary64Carrier && FunctionValueLane.DeliversByNearest(e, CurrentLaneContext))
+            x = new NumX(RealOf(x), new Binary64Carrier());
         return AsSumOperand(x, e is BoundNumRef { Place.Item: var item } && OwnsBinary64Sum(item), binaryResultants);
     }
 
@@ -111,9 +111,9 @@ internal sealed partial class NumericRenderer
     /// decimal unless the resultants are binary; a value already exact keeps its carrier.</remarks>
     private NumX AsSumOperand(NumX x, bool ownsBinary64, bool binaryResultants) =>
         StandardDecimal || ownsBinary64 ? x
-        : x is { Real: true, Approximate: true } && !binaryResultants ? new NumX(K.ExactFromApproximation(x.Node), 0, Exact: true)
-        : x.Real ? new NumX(K.ExactFromStandardFloat(x.Node), 0, Exact: true)
-        : x.Exact ? x with { Node = K.ExactAsSumOperand(x.Node, binaryResultants) }
+        : x.Carrier is Binary64Carrier { Approximate: true } && !binaryResultants ? new NumX(K.ExactFromApproximation(x.Node), new ExactCarrier())
+        : x.Carrier is Binary64Carrier ? new NumX(K.ExactFromStandardFloat(x.Node), new ExactCarrier())
+        : x.Carrier is ExactCarrier ? x with { Node = K.ExactAsSumOperand(x.Node, binaryResultants) }
         : x;
 
     /// <summary>Is this one of the floating-point items §2023:14.9.2.4 GR4 exempts: FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1 or
@@ -127,7 +127,7 @@ internal sealed partial class NumericRenderer
     private NumX SumCore(NumX a, string op, NumX b)
     {
         if (StandardDecimal) return CombineCore(a, op, b);
-        return NumericLanes.Sum(LaneOf(a), LaneOf(b), _rcv is { Real: true, StandardFloat: false }) switch
+        return NumericLanes.Sum(a.Carrier.Lane, b.Carrier.Lane, _rcv is { Real: true, StandardFloat: false }) switch
         {
             NumericLane.Binary64 => CombineReal(DeU(a), op, DeU(b)),
             NumericLane.Exact => ExactBinary(op, a, b),

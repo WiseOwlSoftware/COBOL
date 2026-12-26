@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.45.3-7",
  "rule-digest": "154d3be01d6d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+ "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitUseMachinery",
  "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-7",
  "notes": "§2002:14.8.45.3 GR7: for a non-fatal status, \"the input-output control system returns control to the next executable statement following the input-output statement whose execution caused the exception\". The implementor decides what happens for a fatal status. 2002-GR-14_8_45_3-7 (PASS at 2002): a READ at end with no AT END phrase runs the format 1 procedure (USE 10), and control returns to the next statement (AFTER 10). If control did not return, the AFTER 10 line would be missing. The read probed the fatal arm at 2002: the compiler continues (usesyn.cob: AFTER OPEN F1 35, AFTER READ F3 47), which the implementor latitude allows."
 }

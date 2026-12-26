@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.20.4-1",
  "rule-digest": "5bf2106fa665",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#LogOnePlus; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#LogOnePlus; src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument",
  "notes": "§1989:A.2.20.4 RV1 \"The returned value is the approximation of the logarithm to the base e of ...\" .000001 to 999999999999 within 1E-8, LOG (1) = 0. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

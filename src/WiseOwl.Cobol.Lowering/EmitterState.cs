@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
@@ -69,7 +70,7 @@ internal sealed partial class DispatchState
     /// <summary>Restore <see cref="F3Cur"/> to a value captured by <see cref="SetF3Region"/>.</summary>
     public void RestoreF3Region((F3Region Region, int Id) saved) => F3Cur = saved;
 
-    /// <summary>The program class's <c>bool[]</c> field of the activated-and-not-yet-returned flag of each USE procedure (<c>DispatchEmitter.EmitUseMachinery</c>; a local of
+    /// <summary>The program class's <c>bool[]</c> field of the activated-and-not-yet-returned flag of each USE procedure (<c>DeclarativeDispatchEmitter.EmitUseMachinery</c>; a local of
     /// the method in a COBOL-class method body), which <see cref="UseGuards"/> reads.</summary>
     public const string UseActiveField = "__useActive";
 
@@ -118,7 +119,7 @@ internal sealed partial class DispatchState
     /// only in part, and the way that stayed invisible was that SIX call sites each spelled the
     /// pair out themselves — so the pair is spelled ONCE, here.
     /// <para>The exception-checking (Format-3) PERFORM's <c>imp-2</c>/<c>imp-3</c>/<c>imp-4</c> handlers
-    /// (<c>EcEmitter.EmitPerformInterceptor</c>) also go through the generated <c>__RunUse</c>, and they do NOT
+    /// (<c>DeclarativeDispatchEmitter.EmitEcPerformMember</c>) also go through the generated <c>__RunUse</c>, and they do NOT
     /// come through here — deliberately. They are not declaratives: they are single-pc SYNTHETIC ranges appended
     /// above the pc space (<see cref="F3HandlerBasePc"/>) and selected by §2023:14.9.28.4 GR17, not §2023:14.9.49.4 GR3, and
     /// their pcs are runtime values of the interceptor rather than a bound node's. What this renderer owns is the
@@ -386,7 +387,7 @@ internal sealed partial class DispatchState
     public bool InArgumentEvaluation { get; set; }
 
     /// <summary>The local that closes the evaluation of the arguments of the activation being emitted (<see cref="Emit.ArgumentConditions.Begin"/>), until the element has returned
-    /// (<c>EcEmitter.ElementReturned</c>); null where nothing was opened.</summary>
+    /// (<c>OperandEvaluationEmitter.ElementReturned</c>); null where nothing was opened.</summary>
     public Local? ArgumentsBegun { get; set; }
 
     /// <summary>Enter the operand-evaluation scope, returning the previous state for
@@ -478,7 +479,7 @@ internal sealed partial class DispatchState
 
 /// <summary>⛔ THE I-O STATUSES ONE STATEMENT SETS, each file once. A condition that leaves the statement passes the FILE STATUS store the statement
 /// would have made, and ISO §2023:9.1.13.1 (§2002:9.1.12; §2014:9.1.12) sets the I-O status before any applicable exception processing, so the raise
-/// site that selects the condition's procedure makes the store first (<c>EcEmitter.PendingStatusStores</c>). <c>EcEmitter.WithStatusStores</c> opens the
+/// site that selects the condition's procedure makes the store first (<c>ConditionRaiseEmitter.PendingStatusStores</c>). <c>EcCheckingEmitter.WithStatusStores</c> opens the
 /// frame and names the file of an input-output statement; the one FILE STATUS store adds the files of the as-if statements of a SORT or
 /// MERGE.</summary>
 internal sealed class StatusStores
@@ -511,7 +512,7 @@ internal sealed class StatusStores
     public bool Read { get; set; }
 
     /// <summary>The local that holds the activation's count of handled nonfatal conditions where the statement begins, or null when no NOT phrase of the statement asked
-    /// (<c>EcEmitter.NothingHandled</c>).</summary>
+    /// (<c>EcCheckingEmitter.NothingHandled</c>).</summary>
     public Tree.Local? HandledBefore { get; set; }
 
     public Entry Add(FileModel file, Func<Tree.Local> before, Func<Func<Tree.EmitStmt>?> store)
@@ -557,17 +558,53 @@ internal sealed class EcState
     /// count before and after it, and catches <c>DispatchResult.NoValue</c> only where one was lowered.</summary>
     public int ArgumentEvaluations { get; set; }
 
-    /// <summary>Whether the statement being emitted checks the exception condition <paramref name="condition"/>.</summary>
+    /// <summary>⛔ THE ONE QUESTION OF A STATEMENT'S CHECKING (§2023:7.3.25.4 GR6, as folded at bind time into the <c>BoundEcChecked</c> wrapper): does the statement being emitted check the
+    /// exception condition <paramref name="condition"/>? Every emission that is written only where checking is enabled asks it, a raise site and a rule whose SHAPE depends on checking
+    /// (§2023:14.7.6's CORRESPONDING deferral region) alike, so the checking-off output stays as it is.</summary>
     public bool Checks(string condition) => Info?.Enabled.Any(e => e.Ec == condition) == true;
 
+    /// <summary>The EC-SIZE-* names the statement being emitted has enabled (empty when none).</summary>
+    public List<string> EnabledSizeNames() =>
+        Info?.Enabled.Where(p => p.Ec.StartsWith("EC-SIZE-", StringComparison.Ordinal)).Select(p => p.Ec).ToList() ?? [];
+
+    /// <summary>The EC-I-O checking of the statement being emitted for <paramref name="file"/>, as masks of <c>ExceptionCatalog.IoBit</c> bits;
+    /// <see cref="IoChecks.None"/> when there is none (the caller then emits the plain F1 hook). A null <paramref name="file"/> asks for the pairs
+    /// declared with no file — enabled only by a directive that names no file (<c>TurnState.Fold</c>) — the checking of
+    /// a file this element does not describe (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>).</summary>
+    public IoChecks IoChecksFor(FileModel? file)
+    {
+        if (Info is not { } info) return IoChecks.None;
+        int mask = 0, locMask = 0;
+        foreach (var (ec, f, withLoc) in info.Enabled)
+        {
+            if (!ReferenceEquals(f, file)) continue;
+            mask |= ExceptionCatalog.IoBit(ec);
+            if (withLoc) locMask |= ExceptionCatalog.IoBit(ec);
+        }
+        // the names each open mode enables, and the modes that enable the same names together
+        var perMode = Enum.GetValues<FileOpenMode>().Select(mode => 1 << (int)mode).Select(bit =>
+        {
+            int names = 0, located = 0;
+            foreach (var (ec, f, modes) in info.EnabledInModes)
+            {
+                if (!ReferenceEquals(f, file) || (modes.Modes & bit) == 0) continue;
+                names |= ExceptionCatalog.IoBit(ec);
+                if ((modes.WithLocation & bit) != 0) located |= ExceptionCatalog.IoBit(ec);
+            }
+            return new ModeChecks(bit, names, located);
+        });
+        return new IoChecks(mask, locMask, [.. perMode.Where(m => m.Mask != 0).GroupBy(m => (m.Mask, m.LocMask))
+            .Select(g => new ModeChecks(g.Aggregate(0, (modes, m) => modes | m.Modes), g.Key.Mask, g.Key.LocMask))]);
+    }
+
     /// <summary>The I-O statuses of the statement being emitted where a condition of it can be selected, else null: opened by
-    /// <c>EcEmitter.WithStatusStores</c> and closed over every nested source statement list, which has guards of its own. Written by the one FILE STATUS store
-    /// (<c>SequentialIoEmitter.EmitStoreFileStatus</c>), read by the raise-site selection (<c>EcEmitter.Select</c>).</summary>
+    /// <c>EcCheckingEmitter.WithStatusStores</c> and closed over every nested source statement list, which has guards of its own. Written by the one FILE STATUS store
+    /// (<c>SequentialIoEmitter.EmitStoreFileStatus</c>), read by the raise-site selection (<c>ConditionRaiseEmitter.Select</c>).</summary>
     public StatusStores? StatusStores { get; set; }
 
     /// <summary>True while the code being emitted runs with some statement's run-time checking state STANDING — a
-    /// guard's flags (inside an <c>EcEmitter.GateScope</c> scope) or its ambient statement context (inside
-    /// <c>EcEmitter.EmitChecked</c>'s <c>EnterStatement</c>, which the same <c>CheckingFlags</c> value carries) — and not yet re-based by an <c>EcEmitter.CheckingBaseline</c> one. Read only by
+    /// guard's flags (inside an <c>CheckingScopeEmitter.GateScope</c> scope) or its ambient statement context (inside
+    /// <c>EcCheckingEmitter.EmitChecked</c>'s <c>EnterStatement</c>, which the same <c>CheckingFlags</c> value carries) — and not yet re-based by an <c>CheckingScopeEmitter.CheckingBaseline</c> one. Read only by
     /// <c>CheckingBaseline</c>, so the all-off scope around other source statements is emitted exactly where a
     /// statement's checking state could leak into them, and a statement list no such statement encloses emits
     /// nothing.</summary>
@@ -616,7 +653,7 @@ internal sealed class EcState
     /// <summary>Pushed true (read <c>Over(false)</c>) while the report compose renders its CHECKED twin of one of its numeric renders:
     /// the compose is compiled once, outside every statement, and runs as part of whichever GENERATE or TERMINATE
     /// presents the line, so it is rendered both ways and selects at run time on the presenting statement's EC-SIZE
-    /// enablement (<c>ReportSectionEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
+    /// enablement (<c>ReportClauseEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
     /// then pass that enablement, read at run time, to the checked operators
     /// instead of a compile-time <see cref="SizeChecks"/>.</summary>
     public Scoped<bool> ComposeSizeChecking { get; } = new();

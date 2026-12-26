@@ -2,7 +2,7 @@
  "rule-id": "DOC-A.4.11-7",
  "rule-digest": "71084a8b8158",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/GR-13_18_14_4-3",
  "editions": "2014,2023",
  "notes": "Claimed; [ABC      XYZ] places the items by COLUMN 1 and COLUMN RIGHT 12.",

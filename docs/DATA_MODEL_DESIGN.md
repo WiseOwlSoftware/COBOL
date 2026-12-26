@@ -1225,8 +1225,8 @@ mandatory).*
 **Decisions (the draft's D-EF1..D-EF9, adopted):** (1) storage is the existing numeric-edited `string` image —
 no new `PicCategory`, no new CLR carrier; every character-position surface works unchanged. (2) the full range:
 significand 1–36 digits, exponent 1–4. (3) the VALUE channel is EXACT DECIMAL — the de-edited value is a
-`CobolDec (Int128 Sig, int Exp)` on the existing `NumX.Dec` lane, never a `double` (a 36-digit significand cannot
-round-trip binary64); `NumX.Dec` now means "a `CobolDec`-carried exact value with its own exponent — a
+`CobolDec (Int128 Sig, int Exp)` on the existing `SdidiCarrier` lane, never a `double` (a 36-digit significand cannot
+round-trip binary64); `SdidiCarrier` now means "a `CobolDec`-carried exact value with its own exponent — a
 standard-decimal intermediate OR a floating-point numeric-edited item's de-edited value". (4) `PicInfo` gains ONE
 flag, `IsFloatEdited` — the sole discriminator (`Scale`/`DigitPositions` are 0 for the form; `EditMask` keeps the
 full string); the parsed shape is NOT a second compile-time model — every reader that needs the significand's

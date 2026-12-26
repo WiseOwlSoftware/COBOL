@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.3.8.4-9",
  "rule-digest": "0eef09203ae2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending",
  "notes": "§1985:VII.3.8.4 GR9: DEPENDING item unchanged by DELETE, RELEASE, REWRITE, START, WRITE and by an unsuccessful READ or RETURN. The code location is that of the linked rule (GR-13.18.43.4-12).",
  "next": {

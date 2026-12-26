@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// binder bound for the item (<see cref="ScreenLoad"/>, <see cref="ScreenStore"/>), which are MOVE and COMPUTE statements the statement emitter lowers as it lowers any
 /// other (§2023:14.9.1.4 GR13 and GR22, §2023:14.9.11.4 GR13). No conversion is written here;</item>
 /// <item><c>__SCR_n_Consistent</c>, the argument rule of NUMVAL or NUMVAL-C for a field's characters (§2023:14.9.1.4 GR20): TEST-NUMVAL or TEST-NUMVAL-C rendered over
-/// the store's own function reference (<see cref="IntrinsicRenderer.ArgumentTestOf"/>), so the editor and the transfer ask one rule with one set of arguments;</item>
+/// the store's own function reference (<see cref="ScaledFunctionRenderer.ArgumentTestOf"/>), so the editor and the transfer ask one rule with one set of arguments;</item>
 /// <item><c>__SCR_n_Operand</c>, the value of an identifier operand of LINE, COLUMN or a color clause, read when the engine asks;</item>
 /// <item><c>__SCR_n_Unchanged</c>, the characters that stand for a field the operator does not change: the item's whole device form, which for a numeric-edited
 /// item is the numeric form of its value (row I4 of the design's section 2.14).</item>
@@ -315,5 +315,5 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
     /// <summary>The test that the store's temporary holds an argument <paramref name="numval"/> accepts: TEST-NUMVAL or TEST-NUMVAL-C of the same arguments answers 0
     /// (§2023:15.93.4, §2023:15.94.4).</summary>
     private EmitExpr Acceptable(BoundIntrinsicCall numval) =>
-        B.Binary(BinaryOp.Equal, NumericRenderer.HostInt64Node(num.Intrinsics.ArgumentTestOf(numval)), B.Constant(Long, 0L));
+        B.Binary(BinaryOp.Equal, NumericRenderer.HostInt64Node(num.Intrinsics.Scaled.ArgumentTestOf(numval)), B.Constant(Long, 0L));
 }

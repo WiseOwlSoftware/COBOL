@@ -276,8 +276,8 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             // own facts (ElementEmissionScope.OfClassMembers). Byte-identical when no method has F3 (HasF3Perform false ⇒ flag false).
             using (Ctx.EnterElement(Ctx.Element.OfClassMembers(bound, roster)))
             {
-                if (bound.Ec is { HasIoChecked: true }) classMembers.Add(U.Ec.EmitIoCheckEc([], inMethod: false));
-                if (bound.Ec is { HasF3Perform: true }) classMembers.Add(U.Ec.EmitEcPerformMember());   // the raise-site funnel, once per class (§9.10.1-C1)
+                if (bound.Ec is { HasIoChecked: true }) classMembers.Add(U.Declaratives.EmitIoCheckEc([], inMethod: false));
+                if (bound.Ec is { HasF3Perform: true }) classMembers.Add(U.Declaratives.EmitEcPerformMember());   // the raise-site funnel, once per class (§9.10.1-C1)
             }
             if (bound.Paragraphs.Count > 0)
             {
@@ -295,7 +295,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
                 : [];
             // the type's emitters, over the half's own collaborators (BeginUnit)
             var slotEmitter = new MethodSlotEmitter(frame, self, U.MethodCalls, resolution);
-            var methods = new MethodEmitter(Ctx, U.Places, U.MethodBoundary, slotEmitter, U.ResultLengths, U.Ec, U.SeqIo, U.ClauseSubscripts, U.ReportWriter, U.Dispatch, dispatch, ecState);
+            var methods = new MethodEmitter(Ctx, U.Places, U.MethodBoundary, slotEmitter, U.ResultLengths, U.Raises, U.SeqIo, U.ClauseSubscripts, U.ReportWriter, U.Dispatch, U.Declaratives, dispatch, ecState);
             var slots = new EmitBuilder();
             using var slotFamily = slots.Family(EmitFamily.ObjectOrientedUnits);
             for (int i = 0; i < roster.Count; i++)
@@ -347,7 +347,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         body.AddRange(U.SeqIo.Registration.FileRegistration(U.KeyedIo));   // each file registers under its key: a literal, or this.__fkey_X
         body.AddRange(U.ReportSection.EmitReportConstruction());   // a REPORT SECTION's engines, after their FDs register
-        members.AddRange(U.ReportSection.TakeHeldControlFields(b));   // the held CONTROL subscripts the construction named
+        members.AddRange(U.ReportControls.TakeHeldControlFields(b));   // the held CONTROL subscripts the construction named
         body.AddRange(U.ScreenSection.EmitScreenConstruction());   // a SCREEN SECTION's engines: a new object is in the initial state (§2023:14.6.2.3.2)
         foreach (var f in hostFiles.Where(f => f.ConnectorKey.IsPerObject))   // closed and dropped when the object is deleted (§2023:9.1.4)
             body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__TrackInstanceFile, b.Load(b.ThisAt(self)), UseTierEmitter.FileKey(b, f, self))));

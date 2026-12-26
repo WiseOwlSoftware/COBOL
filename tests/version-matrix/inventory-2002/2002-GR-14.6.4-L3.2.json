@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.6.4-L3.2",
  "rule-digest": "86f87e93bccb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ZeroDivide; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EnabledSizeNames",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ZeroDivide; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/EmitterState.cs#EnabledSizeNames",
  "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p4; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name",
  "notes": "§2002:14.6.4 GRL3.2 (no SIZE ERROR phrase, zero divisor: EC-SIZE-ZERO-DIVIDE set to exist). 2002-GR-14_5_12_1-p4 MATCH at 2002: DIVIDE Z INTO A GIVING R with no phrase selects the USE EC-SIZE-ZERO-DIVIDE declarative and FUNCTION EXCEPTION-STATUS = 'EC-SIZE-ZERO-DIVIDE' (prints OK, never NOT REACHED). pb4092 (from 2002) step 9 shows the same name. The cited case 2002-GR-14_6_4-L3_2 has ON SIZE ERROR and so does not reach this no-phrase rule; it witnesses GR2."
 }

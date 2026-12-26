@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
-using static WiseOwl.Cobol.Lowering.Verbs.SortEmitter;
+using static WiseOwl.Cobol.Lowering.Verbs.SortTransferEmitter;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>⛔ THE SORT/MERGE IMPLICIT-TRANSFER TERMINATION RULES ARE ONE TABLE. Every as-if OPEN,
-/// READ, WRITE and CLOSE the USING/GIVING transfers perform is disposed of by <c>SortEmitter.RuleFor</c> after its
+/// READ, WRITE and CLOSE the USING/GIVING transfers perform is disposed of by <c>SortTransferEmitter.RuleFor</c> after its
 /// USE procedure; a site that ran its declarative and then carried on would let a fatal implicit OPEN of a GIVING
 /// file run the declarative again for every record's WRITE against the unopened file, and the SORT would "complete". These
 /// tests pin every cell of the table to the rule that decides it.</summary>

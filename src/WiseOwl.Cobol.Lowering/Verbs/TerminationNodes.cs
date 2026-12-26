@@ -67,7 +67,7 @@ internal static class TerminationNodes
 
     /// <summary>GOBACK (§2023:14.9.18): <c>Before</c> are the statements before the RETURNING move (GR6's raise, the EXIT raise of §2002:14.8.17.3), and <c>After</c> the ones
     /// after it (the RAISING staging, the status, the return).</summary>
-    public static (ImmutableArray<EmitStmt> Before, ImmutableArray<EmitStmt> After) Goback(EmitContext ctx, DispatchState dispatch, EcEmitter ec, NumericRenderer num, BoundGoback g)
+    public static (ImmutableArray<EmitStmt> Before, ImmutableArray<EmitStmt> After) Goback(EmitContext ctx, DispatchState dispatch, EcState ecState, ConditionRaiseEmitter raises, NumericRenderer num, BoundGoback g)
     {
         var tree = TreeOf(ctx);
         var b = tree.Builder;
@@ -77,14 +77,14 @@ internal static class TerminationNodes
         // statement is specified in the same program as the GOBACK statement, the EC-FLOW-GLOBAL-GOBACK exception condition is set to exist." The run-time half of the rule pair
         // whose syntax half (§2023:14.9.18.3 SR1) the binder refuses: the condition exists when the statement executes, before the return, and it is raised only where the name
         // is enabled at this statement (§2023:14.6.13.1.1).
-        if (InGlobalDeclarativeRange(b, tree, dispatch, ctx.Element) is { } inRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
-            head.Add(b.If(inRange, b.Block(b.Do(EcEmitter.RaiseIfEnabled(b, CheckedCondition.FlowGlobalGoback, b.Constant(Text, GlobalGobackDetail))))));
+        if (InGlobalDeclarativeRange(b, tree, dispatch, ctx.Element) is { } inRange && ecState.Checks("EC-FLOW-GLOBAL-GOBACK"))
+            head.Add(b.If(inRange, b.Block(b.Do(CheckingScopeEmitter.RaiseIfEnabled(b, CheckedCondition.FlowGlobalGoback, b.Constant(Text, GlobalGobackDetail))))));
         // §2002:14.8.17.3 GR1/GR3: a GOBACK in a function, or in a program under a calling element, operates as the EXIT FUNCTION / EXIT PROGRAM statement
-        if (FlowGlobalExit(b, tree, dispatch, ctx.Element, ec, GobackAsExit) is { } exit) head.Add(exit);
+        if (FlowGlobalExit(b, tree, dispatch, ctx.Element, ecState, GobackAsExit) is { } exit) head.Add(exit);
         var tail = ImmutableArray.CreateBuilder<EmitStmt>();
         // GR3: in a program not under the control of a calling runtime element GOBACK operates as STOP and "a RAISING phrase, if specified, is ignored"
         if (g.Raising is { } raising)
-            tail.Add(b.Commented(b.If(AsCalled(b, tree), b.Block(RaisingStage(ctx, ec, raising))), "§2023:14.9.18.4 GR1b/GR3 — a main-program GOBACK ignores RAISING", CommentPlacement.OwnLine));
+            tail.Add(b.Commented(b.If(AsCalled(b, tree), b.Block(RaisingStage(ctx, raises, raising))), "§2023:14.9.18.4 GR1b/GR3 — a main-program GOBACK ignores RAISING", CommentPlacement.OwnLine));
         // GR10: the status reaches the operating system only from a main program (GR3); a called program's GOBACK returns to its activator (GR2)
         if (g.Status is { } status)
             tail.Add(b.Commented(b.If(b.Unary(UnaryOp.Not, AsCalled(b, tree)), b.Block(SetExitStatus(b, num, status))),
@@ -96,16 +96,16 @@ internal static class TerminationNodes
     /// <summary>EXIT PROGRAM [RAISING] (§2023:14.9.14 Format 2): the EXIT raise of §2002:14.8.13.3 GR2, then under <c>__asCalled</c> the after-statement debugging sections the
     /// enclosing statements owe (the return is the transfer, <see cref="DebugTriggerEmitter.OwedStatements"/>), the staging and the return (GR3); CONTINUE in a program not
     /// under a calling runtime element, where "no exception condition is raised even if the RAISING phrase is specified" (GR2).</summary>
-    public static ImmutableArray<EmitStmt> ExitProgram(EmitContext ctx, DispatchState dispatch, EcEmitter ec, DebugTriggerEmitter debug, BoundExitProgram ep)
+    public static ImmutableArray<EmitStmt> ExitProgram(EmitContext ctx, DispatchState dispatch, EcState ecState, ConditionRaiseEmitter raises, DebugTriggerEmitter debug, BoundExitProgram ep)
     {
         var tree = TreeOf(ctx);
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Termination);
         var list = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (FlowGlobalExit(b, tree, dispatch, ctx.Element, ec, ExitProgramStatement) is { } exit) list.Add(exit);
+        if (FlowGlobalExit(b, tree, dispatch, ctx.Element, ecState, ExitProgramStatement) is { } exit) list.Add(exit);
         var called = ImmutableArray.CreateBuilder<EmitStmt>();
         called.AddRange(debug.OwedStatements());
-        if (ep.Raising is { } raising) called.Add(RaisingStage(ctx, ec, raising));
+        if (ep.Raising is { } raising) called.Add(RaisingStage(ctx, raises, raising));
         called.AddRange(dispatch.ReturnToActivatorNodes(b, ep.Raising is null ? null : "return to the activator (ISO §2023:14.9.14.4 GR3)"));
         list.Add(b.Commented(b.If(AsCalled(b, tree), b.Block(called.ToImmutable())),
             ep.Raising is null ? "ISO §2023:14.9.14.4 GR2: CONTINUE in a non-called program; GR3: return in a called one" : "GR2 — a non-called program raises nothing, even with RAISING",
@@ -116,14 +116,14 @@ internal static class TerminationNodes
     /// <summary>EXIT METHOD [RAISING], and a method's GOBACK [RAISING], which operates as one (§2002:14.8.17.3 GR4, §2014:14.9.17.3 GR4): the EXIT raise of §2002:14.8.13.3 GR2, then the
     /// RAISING phrase staged BEFORE the return, so that the activating statement's pickup sees the exception only after the result the method's entry delivers
     /// (§2023:14.9.18.4 GR1b), then the return to the method's entry.</summary>
-    public static ImmutableArray<EmitStmt> MethodReturn(EmitContext ctx, DispatchState dispatch, EcEmitter ec, BoundMethodReturn n)
+    public static ImmutableArray<EmitStmt> MethodReturn(EmitContext ctx, DispatchState dispatch, EcState ecState, ConditionRaiseEmitter raises, BoundMethodReturn n)
     {
         var tree = TreeOf(ctx);
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Termination);
         var list = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (FlowGlobalExit(b, tree, dispatch, ctx.Element, ec, MethodReturnStatement) is { } exit) list.Add(exit);
-        if (n.Raising is { } raising) list.Add(RaisingStage(ctx, ec, raising));
+        if (FlowGlobalExit(b, tree, dispatch, ctx.Element, ecState, MethodReturnStatement) is { } exit) list.Add(exit);
+        if (n.Raising is { } raising) list.Add(RaisingStage(ctx, raises, raising));
         list.AddRange(dispatch.ReturnToActivatorNodes(b, "terminate the METHOD only — at the method entry (ISO §2023:14.9.18.4 GR4)", inMethod: true));
         return list.ToImmutable();
     }
@@ -133,9 +133,9 @@ internal static class TerminationNodes
     /// runtime element if checking for that exception condition is enabled in the activating runtime element", which only the activator knows.
     /// <para>An exception OBJECT (GR1b.2) is staged as the <c>CobolObject</c> it is (objects are not TURN-gated, §2023:7.3.25). RAISING LAST EXCEPTION (GR1b.3) stages the
     /// run-unit last exception status with the procedure division header's RAISING names, which GR1b3a substitutes EC-RAISING-NOT-SPECIFIED against at run time, and admits an
-    /// object status only when the header names its class or an interface it implements (§2023:14.6.13.1.5 item 1, <see cref="EcEmitter.ObjectApplicable"/>). A named condition
+    /// object status only when the header names its class or an interface it implements (§2023:14.6.13.1.5 item 1, <see cref="ConditionRaiseEmitter.ObjectApplicable"/>). A named condition
     /// carries the §2023:15.32.3 RV2 statement and location when its TURN said WITH LOCATION (§2023:7.3.25.4 GR7; kb/Work R07).</para></summary>
-    public static EmitStmt RaisingStage(EmitContext ctx, EcEmitter ec, BoundRaising r)
+    public static EmitStmt RaisingStage(EmitContext ctx, ConditionRaiseEmitter raises, BoundRaising r)
     {
         var tree = TreeOf(ctx);
         var b = tree.Builder;
@@ -147,7 +147,7 @@ internal static class TerminationNodes
         if (r.IsLast)
         {
             EmitExpr names = r.PdRaising is { Count: > 0 } pdr ? b.ArrayInit(Text, [.. pdr.Select(name => Name(name))]) : b.Constant(new ArrayType(Text), null);
-            var applicable = ec.ObjectApplicable(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null));
+            var applicable = raises.ObjectApplicable(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null));
             var last = r.WithLocation
                 ? b.Call(RuntimeRefs.ExceptionState.SetPropagatingLast, null, applicable, names, Name(r.StatementName), Name(r.Location))
                 : b.Call(RuntimeRefs.ExceptionState.SetPropagatingLast, null, applicable, names, Name(null), Name(null));
@@ -166,11 +166,11 @@ internal static class TerminationNodes
     /// <summary>The EC-FLOW-GLOBAL-EXIT raise (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2) for <paramref name="statement"/>, or null when the unit has no GLOBAL declarative or the name
     /// is not enabled here. In a program or function it is asked under <c>__asCalled</c>: a GOBACK is an EXIT only when it returns to an activator, and an EXIT PROGRAM not under one is
     /// CONTINUE (GR5). A method always returns to the activator that invoked it.</summary>
-    private static If? FlowGlobalExit(EmitBuilder b, TreeEmission tree, DispatchState dispatch, ElementEmissionScope element, EcEmitter ec, string statement)
+    private static If? FlowGlobalExit(EmitBuilder b, TreeEmission tree, DispatchState dispatch, ElementEmissionScope element, EcState ecState, string statement)
     {
-        if (InGlobalDeclarativeRange(b, tree, dispatch, element) is not { } inRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT")) return null;
+        if (InGlobalDeclarativeRange(b, tree, dispatch, element) is not { } inRange || !ecState.Checks("EC-FLOW-GLOBAL-EXIT")) return null;
         return b.If(element.Kind is EmittedElementKind.Method ? inRange : b.Logical(LogicalOp.AndAlso, AsCalled(b, tree), inRange),
-            b.Block(b.Do(EcEmitter.RaiseIfEnabled(b, CheckedCondition.FlowGlobalExit, b.Constant(Text, GlobalExitDetail(statement))))));
+            b.Block(b.Do(CheckingScopeEmitter.RaiseIfEnabled(b, CheckedCondition.FlowGlobalExit, b.Constant(Text, GlobalExitDetail(statement))))));
     }
 
     /// <summary>"Is one of this element's GLOBAL declarative procedures activated and not yet returned" (§2023:14.9.18.4 GR6): the OR of the procedures' USE re-entrancy guards
@@ -180,7 +180,7 @@ internal static class TerminationNodes
     /// for. "Specified in the same program", or "in the same function, method, or program" (§2002:14.8.13.3 GR2), comes free: the array is the program instance's or the method
     /// activation's, and a container's GLOBAL declarative selected on behalf of a contained program (§2023:14.9.49.4 GR4 b)) runs in the CONTAINER's instance.</para>
     /// <para>The ONE test for every rule that asks it: EC-FLOW-GLOBAL-GOBACK (§2023:14.9.18.4 GR6), EC-FLOW-GLOBAL-EXIT, and the RESUME that is a CONTINUE
-    /// (§2023:14.9.33.4 GR1; <c>EcEmitter.EmitResume</c>).</para></summary>
+    /// (§2023:14.9.33.4 GR1; <c>RaiseStatementEmitter.EmitResume</c>).</para></summary>
     internal static EmitExpr? InGlobalDeclarativeRange(EmitBuilder b, TreeEmission tree, DispatchState dispatch, ElementEmissionScope element)
     {
         EmitExpr? test = null;

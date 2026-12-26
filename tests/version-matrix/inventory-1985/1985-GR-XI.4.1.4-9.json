@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XI.4.1.4-9",
  "rule-digest": "6e57de96b576",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputClose",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitInputClose",
  "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph",
  "notes": "§1985:XI.4.1.4 GR9: \"If an output procedure is specified, control passes to it during execution of the MERGE statement. The compiler inserts a return mechanism ...\" Observed at --std 85: the output procedure MO THROUGH MO2 with GO TO inside returned after its last statement to the next statement. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.24.4-9).",
  "next": {

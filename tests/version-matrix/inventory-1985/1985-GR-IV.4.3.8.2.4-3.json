@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IV.4.3.8.2.4-3",
  "rule-digest": "f92fced27f15",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#FatalAmbientGates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs",
  "test-ref": "conformance:cases/IV.4.3.8.2@1985-Subscripting/g85_f04_07",
  "notes": "§1985:IV.4.3.8.2.4 GR3: \"The value of the index referenced by index-name-1 must be initialized before it is used as a subscript. An index may be given an initial ...\" Observed at --std 85: PERFORM VARYING, SEARCH ALL and SET gave the index its value; MOVE and ADD to an index-name are refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.38.4-2, GR-13.18.63.4-4).",
  "next": {

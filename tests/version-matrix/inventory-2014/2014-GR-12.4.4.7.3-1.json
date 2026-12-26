@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.7.3-1",
  "rule-digest": "ce79766aee02",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSuccessfulTransfer; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitGivingFile",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitSuccessfulTransfer; src/WiseOwl.Cobol.Lowering/Verbs/SortTransferEmitter.cs#EmitGivingFile",
  "test-ref": "conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fsu01_status_updated_per_statement; conformance:cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/2002-GR-12_3_4_7_3-1",
  "notes": "§2014:12.4.4.7.3 GR1. Arms: successful and unsuccessful statements update the item (g2fsu01 OPEN 00, READ 3 46, CLOSE AGAIN 42, REOPEN 38); global file, local data-name-1, referenced from a contained program (AFTER INNER 10)."
 }

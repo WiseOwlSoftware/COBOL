@@ -35,7 +35,17 @@ internal sealed class UnitEmitters
     public MovedRecordBuilder Records { get; }
     /// <summary>The record of a known formal parameter, which the activating element fills.</summary>
     public ParameterRecord ParameterRecord { get; }
-    public EcEmitter Ec { get; }
+    /// <summary>The raise sites' processing of an exception condition: its status, the selection of a procedure, the RESUME landing and the fatal default.</summary>
+    public ConditionRaiseEmitter Raises { get; }
+    /// <summary>The save and restore scopes of the run-time checking flags.</summary>
+    public CheckingScopeEmitter CheckingScopes { get; }
+    /// <summary>The guard of a statement under exception checking.</summary>
+    public EcCheckingEmitter Checking { get; }
+    /// <summary>The operand-evaluation steps and the arguments of what they activate.</summary>
+    public OperandEvaluationEmitter OperandEvaluation { get; }
+    public RaiseStatementEmitter RaiseStatements { get; }
+    /// <summary>The USE machinery of the unit: the invoker and the selectors of its declaratives and Format-3 PERFORM handlers.</summary>
+    public DeclarativeDispatchEmitter Declaratives { get; }
     /// <summary>The one store of an arithmetic value into a receiver, which the arithmetic statements and every verb that stores a count or a length call.</summary>
     public NumericStoreEmitter NumericStore { get; }
     /// <summary>The size-error scope of a statement that takes size error conditions: the arithmetic statements and ADD and SUBTRACT CORRESPONDING.</summary>
@@ -60,12 +70,18 @@ internal sealed class UnitEmitters
     public TableHoldEmitter TableHold { get; }
     public KeyedIoEmitter KeyedIo { get; }
     public SequentialIoEmitter SeqIo { get; }
+    /// <summary>SORT format 1 and MERGE.</summary>
     public SortEmitter Sort { get; }
+    /// <summary>SORT format 2, the table sort.</summary>
+    public TableSortEmitter TableSort { get; }
+    public ReleaseReturnEmitter ReleaseReturn { get; }
     public TransactionEmitter Transactions { get; }
     public CommunicationEmitter Communication { get; }
     public MessagingEmitter Messaging { get; }
     public ReportWriterEmitter ReportWriter { get; }
     public ReportSectionEmitter ReportSection { get; }
+    /// <summary>The CONTROL clause of the report section, which names the fields of its held subscripts.</summary>
+    public ReportControlEmitter ReportControls { get; }
     /// <summary>The SCREEN SECTION's engines and their callbacks.</summary>
     public ScreenSectionEmitter ScreenSection { get; }
     /// <summary>ACCEPT and DISPLAY of a screen, and SET of a screen item's attributes.</summary>
@@ -123,9 +139,13 @@ internal sealed class UnitEmitters
                 TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFieldStatics(data)), unitType);
         Statements = new StatementEmitter(this, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
-        Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements, Places);
+        Raises = new ConditionRaiseEmitter(Ctx, ecState, dispatchState);
+        CheckingScopes = new CheckingScopeEmitter(Ctx, ecState);
+        Checking = new EcCheckingEmitter(Ctx, ecState, dispatchState, Statements, Places, CheckingScopes, Raises);
+        OperandEvaluation = new OperandEvaluationEmitter(Ctx, ecState, dispatchState);
+        RaiseStatements = new RaiseStatementEmitter(Ctx, dispatchState, Raises);
         Brackets = new ReceiverBracketEmitter(Ctx, Statements);
-        Ptr = new PtrEmitter(Ctx, Num, ecState, Ec, Brackets);
+        Ptr = new PtrEmitter(Ctx, Num, ecState, Raises, Brackets);
         Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr);   // an address-identifier relation operand reads through Ptr
 
         Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers (docs/CONTROL_FLOW_DESIGN.md D20)
@@ -135,7 +155,7 @@ internal sealed class UnitEmitters
         Records = new MovedRecordBuilder(Converter);
         ParameterRecord = new ParameterRecord(Ctx, Num, ecState, Records, Ptr);
         NumericStore = new NumericStoreEmitter(Ctx, Num, ecState);
-        SizeErrorScope = new SizeErrorScope(Ctx, ecState, Ec, Brackets, Debug, Statements);
+        SizeErrorScope = new SizeErrorScope(Ctx, ecState, Raises, OperandEvaluation, Brackets, Debug, Statements);
         Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, SizeErrorScope, Brackets);
         DivideRemainder = new DivideRemainderEmitter(Ctx, Num, Arith, SizeErrorScope, NumericStore);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
@@ -143,44 +163,54 @@ internal sealed class UnitEmitters
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
         Evaluate = new EvaluateEmitter(Cond, Statements, Debug, dispatchState);
         Initialize = new InitializeEmitter(Ctx, Move, Ptr, Debug, dispatchState);
-        Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, SizeErrorScope, Ec, Statements);
+        Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, SizeErrorScope, ecState, Statements);
         Characters = new OperandCharacters(Num);
         Inspect = new InspectEmitter(Ctx, NumericStore, Characters);
-        Strings = new StringEmitter(Ctx, Num, NumericStore, Ec, Move, Brackets, Statements, Characters);
+        Strings = new StringEmitter(Ctx, Num, NumericStore, ecState, Raises, Move, Brackets, Statements, Characters);
         Set = new SetEmitter(Ctx, Num, NumericStore, Ptr, Move, Brackets, Debug);
         TableHold = new TableHoldEmitter(Ctx, NumericStore, Statements);   // the held form of a table(ALL) function argument
-        SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, NumericStore, Ec, Move, Statements, Debug, Cond);
-        Validate = new ValidateEmitter(Ctx, Cond, Num, Ec, Move, Initialize, SeqIo, Places, Statements);   // the VALIDATE statement
+        SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, NumericStore, Raises, Move, Statements, Debug, Cond);
+        Validate = new ValidateEmitter(Ctx, Cond, Num, ecState, Raises, Move, Initialize, SeqIo, Places, Statements);   // the VALIDATE statement
         KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Move, SeqIo, Statements, Debug);   // over SequentialIo's file-I/O common services
         Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility
-        Messaging = new MessagingEmitter(Ctx, Num, ecState, Ec, SeqIo, NumericStore, Statements);   // the asynchronous messaging facility
-        Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, NumericStore, Ec, Statements, Debug);   // no NumericRenderer since RELEASE moved to the ONE record-area channel
-        ReportWriter = new ReportWriterEmitter(Ctx, dispatchState, ecState, Ec);
-        ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);
+        Messaging = new MessagingEmitter(Ctx, Num, ecState, Raises, SeqIo, NumericStore, Statements);   // the asynchronous messaging facility
+        var sortKeys = new SortKeyEmitter(Ctx);
+        Sort = new SortEmitter(Ctx, dispatchState, SeqIo, sortKeys, new SortTransferEmitter(Ctx, Places, SeqIo, NumericStore, ecState), ecState, Statements);
+        TableSort = new TableSortEmitter(Ctx, Places, sortKeys);
+        ReleaseReturn = new ReleaseReturnEmitter(Ctx, SeqIo, Move, NumericStore, Statements, Debug);
+        ReportWriter = new ReportWriterEmitter(Ctx, dispatchState, ecState, CheckingScopes);
+        ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Raises);
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
-        Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
+        Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Raises, dispatchState);
         Boundary = new BoundaryImages(Ctx, Num);
         ArgumentFacts = new ArgumentFacts(Ctx);
         MoveSending = new MoveSendingNodes(Ctx, Num, ParameterRecord, ArgumentFacts);
         BoundaryItems = new BoundaryItemNodes(Ctx, Records);
         ResultLengths = new ResultLengthNodes(Ctx, Places);
-        ActivationReturn = new ActivationReturnEmitter(Ctx, ecState, Ec, dispatchState);
+        ActivationReturn = new ActivationReturnEmitter(Ctx, ecState, Raises, dispatchState);
         CallArguments = new CallArgumentRenderer(Ctx, Num, ecState, ParameterRecord, Ptr, Boundary, ArgumentFacts, MoveSending);
-        Call = new CallSiteEmitter(Ctx, Num, ecState, Ec, Ptr, CallArguments, ResultLengths, ActivationReturn, Brackets, Statements);
+        Call = new CallSiteEmitter(Ctx, Num, ecState, Raises, OperandEvaluation, Ptr, CallArguments, ResultLengths, ActivationReturn, Brackets, Statements);
         MethodBoundary = new MethodBoundary(Ctx, Boundary);
         MethodCalls = new MethodCallNodes(Ctx, modules);
-        UniversalInvoke = new UniversalObjectEmitter(Ctx, Num, Ptr, Ec, CallArguments, Boundary, ArgumentFacts, BoundaryItems, ResultLengths, ActivationReturn, MethodBoundary, ecState);
-        Invoke = new InvokeEmitter(Ctx, Num, Move, Ec, ArgumentFacts, ResultLengths, ActivationReturn, new InvokeArgumentEmitter(Ctx, Num, Converter, ParameterRecord, Ptr, Boundary, MethodBoundary, modules, ecState), MethodCalls, UniversalInvoke, modules, resolution);
+        UniversalInvoke = new UniversalObjectEmitter(Ctx, Num, Ptr, OperandEvaluation, CallArguments, Boundary, ArgumentFacts, BoundaryItems, ResultLengths, ActivationReturn, MethodBoundary, ecState);
+        Invoke = new InvokeEmitter(Ctx, Num, Move, OperandEvaluation, ArgumentFacts, ResultLengths, ActivationReturn, new InvokeArgumentEmitter(Ctx, Num, Converter, ParameterRecord, Ptr, Boundary, MethodBoundary, modules, ecState), MethodCalls, UniversalInvoke, modules, resolution);
         ObjectReferences = new ObjectReferenceEmitter(Ctx, modules);
         Transactions = new TransactionEmitter(Ctx, Places, SeqIo, ArgumentFacts);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
-        ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Boundary);   // the REPORT SECTION's engines, over the activation boundary's image pair
+        var reportClauses = new ReportClauseEmitter(Ctx, Cond, ecState);
+        var reportVarying = new ReportVaryingEmitter(Ctx, Num, ecState, reportClauses);
+        var reportPresence = new ReportPresenceEmitter(Ctx, Places, Cond, ecState, reportClauses, reportVarying);
+        ReportControls = new ReportControlEmitter(Ctx, Num, Cond, Boundary, reportClauses);
+        ReportSection = new ReportSectionEmitter(Ctx, ecState, Boundary, reportClauses, reportPresence,
+            new ReportLineEmitter(Ctx, Converter, ecState, reportClauses, reportVarying, reportPresence), ReportControls,
+            new ReportSumEmitter(Ctx, Num, ecState, reportClauses, reportVarying, reportPresence));
         ScreenSection = new ScreenSectionEmitter(Ctx, Num, Cond, NumericStore, ecState);   // the SCREEN SECTION's engines and the methods they call back
-        ScreenStatements = new ScreenStatementEmitter(Ctx, Num, NumericStore, Ec, ecState, Statements);
+        ScreenStatements = new ScreenStatementEmitter(Ctx, Num, NumericStore, Raises, CheckingScopes, ecState, Statements);
         ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements, clauseSubscriptMembers);   // a clause operand's evaluated subscript, a member of the class
         if (Ctx.Tree is { } tree) tree.Places.EvaluatedPosition = ClauseSubscripts.Call;
         ClassRefs = new ProgramClassRefs(dispatchState);
         DebugRunner = new DebugRunnerEmitter(Ctx, ClassRefs);
-        Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ecState, ReportSection, ScreenSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+        Declaratives = new DeclarativeDispatchEmitter(Ctx, ecState, dispatchState, ClassRefs);
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ReportSection, ScreenSection, SeqIo, KeyedIo, Declaratives, Statements, Transactions, Communication);
     }
 
     /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="ObjectCellEmitter.CellProperties"/>) and the by-value bridges over a

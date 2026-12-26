@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.13.3-6",
  "rule-digest": "646286b9dd9b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#TakeRaisedPropagation; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#RaisingStage; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#PropagationPickup; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#TakeRaisedPropagation; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#ExitProgram; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#RaisingStage; src/WiseOwl.Cobol.Lowering/Verbs/ActivationReturnEmitter.cs#PropagationPickup; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs",
  "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2exi02_exit_program_called; conformance:cases/14.8.13@2002-EXIT-STATEMENT/2002-GR-14_8_13_3-6; conformance:cases/14.9.18-GOBACK/goback_initial_raising_after_cancel",
  "notes": "§2014:14.9.13.3 GR6. Arms: return to CALL (DONE); RETURNING result (R=11, R=22); shared items changed, caller otherwise unaltered (K=7, S=5); initial program cancelled (C=1 twice); RAISING exception exists after the CANCEL (DECL-IX). The CANCEL raising nothing has no separate observable."
 }

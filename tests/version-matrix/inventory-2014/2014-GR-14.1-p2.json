@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.1-p2",
  "rule-digest": "f07d55a234c4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph; src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#FactoryInstance",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph; src/WiseOwl.Cobol.Lowering/Verbs/ClassHalfMembers.cs#FactoryInstance",
  "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14-p2; conformance:cases/14@2002-Procedure-division/2002-GR-14-p3-legal",
  "notes": "§2014:14.1 p2, same words as the twin. Arms: factory definition: 2002-GR-14-p2 (HELLO FROM FACTORY would not print if a factory method were not invocable); instance definition: 2002-GR-14-p3-legal (42 from INVOKE OBJ GETVAL). Both run at 2014."
 }

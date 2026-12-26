@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.5.3-1",
  "rule-digest": "cacb79c18391",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Deref; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Ptr.cs#ForceStringCanonical; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#PointerBackings",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#Deref; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Ptr.cs#ForceStringCanonical; src/WiseOwl.Cobol.Lowering/Verbs/ObjectCellEmitter.cs#PointerBackings",
  "test-ref": "conformance:cases/13.18.5-BASED/based_pointer",
  "notes": "§2002:13.16.5.3 GR1: \"The BASED clause specifies that the subject of the entry is a based entry defining a ...\" Observed: A based entry in the working-storage, local-storage and linkage sections is NULL first and then describes the storage SET ADDRESS OF or ALLOCATE gives it; a reference while NULL ends the run unit with the rule named.",
  "next": {

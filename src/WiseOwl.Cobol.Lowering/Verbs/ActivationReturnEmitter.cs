@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ THE TAIL OF AN ACTIVATING STATEMENT: the pickup of an exception condition the activated element propagated (ISO §2023:14.9.18.4 GR1b) and the question whether it stopped the run unit
 /// (§2023:14.9.40.4 GR17). A CALL, a function activation and every form of INVOKE end here.
 /// </summary>
-internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, EcEmitter ec, DispatchState dispatch)
+internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, ConditionRaiseEmitter raises, DispatchState dispatch)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -74,7 +74,7 @@ internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, 
             EmitExpr Obj() => b.Load(b.LocalAt(propagatedObject));
             arm.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, Obj())), "GR1b2 — the current exception object HERE (the activator)"));
             var result = b.NewLocal(NameStems.ObjectDispatchResult.At(id), Int);
-            var taken = ec.ObjectOutcome(ec.ObjectDispatch(Obj()));   // the landing ends the statement where the outcome says so
+            var taken = raises.ObjectOutcome(raises.ObjectDispatch(Obj()));   // the landing ends the statement where the outcome says so
             arm.Add(b.Commented(b.LocalDecl(result, taken), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
             EmitExpr Result() => b.Load(b.LocalAt(result));
             arm.Add(b.Commented(dispatch.ResumeLandingNode(b, Result()), "RESUME AT procedure-name"));
@@ -84,7 +84,7 @@ internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, 
             if (raisedFlag is not null) arm.Add(b.If(b.Binary(BinaryOp.NotEqual, Result(), noHandler), b.Block(Raised())));
             var unhandled = ImmutableArray.CreateBuilder<EmitStmt>();
             // Item 3 — under >>PROPAGATE ON the activator re-propagates it; it returns, so what follows is item 4.
-            if (ec.ObjectPropagation(Obj) is { } propagate) unhandled.Add(b.Commented(propagate, "§2023:14.6.13.1.5 item 3"));
+            if (raises.ObjectPropagation(Obj) is { } propagate) unhandled.Add(b.Commented(propagate, "§2023:14.6.13.1.5 item 3"));
             // Item 4 — "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase, instead of an exception object": re-staged as that NAMED propagation.
             unhandled.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.ConvertObjectPropagationToNamed, null)), "§2023:14.6.13.1.5 item 4"));
             arm.Add(b.Commented(b.If(b.Binary(BinaryOp.Equal, Result(), noHandler), b.Block(unhandled.ToImmutable())),
@@ -103,7 +103,7 @@ internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, 
         if (raisedFlag is not null) namedArm.Add(Raised());
         EmitExpr Name() => b.Load(b.LocalAt(name));
         // The propagated name — and so its fatality — is chosen at run time: the staged flag gates the default.
-        namedArm.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Constant(Text,
+        namedArm.AddRange(raises.Select(Name, () => raises.FatalTermination(Name, () => b.Constant(Text,
             "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO §2023:14.9.18; §2023:14.6.13.1.3 GR6/GR7)")), out _, fatal: () => b.Load(b.LocalAt(fatal)),
             file: () => b.Call(RuntimeRefs.ExceptionState.AssociatedFile, null)));
         body.Add(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakeRaisedPropagation, null, b.Constant(Text, site.CheckingProfile.Encoded),

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.12.1.5-T14.113",
  "rule-digest": "ca66e65cc5cf",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#EmitSizeHandling",
  "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_113; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range",
  "notes": "§2014:14.6.12.1.5 Table 14 row 113. Arms: the name EC-SIZE-OVERFLOW is raised under checking (this case prints it from the declarative, as do the cases listed with it); fatal (§2014:14.6.12.1.2): this case never prints AFTER."
 }

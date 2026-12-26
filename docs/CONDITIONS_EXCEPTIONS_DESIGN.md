@@ -57,7 +57,7 @@ OO mechanism (feedback_one_mechanism_per_job):
   declared-class-in-header one (EXIT SR5a / GOBACK SR4a, walking the base chain) = COBOL4211 at COMPILE time — which statically discharges the activated-side item-1 check for an identifier-1
   (D-EO5). `RAISING LAST EXCEPTION` of an object status is tested at RUN time against the element's header census
   (`ElementEmissionScope.PdRaisingObjectCsTypes`, built from the header's classes and interfaces, which each `RaisingTarget` holds as the symbols the binder resolved,
- rendered by `EcEmitter.ObjectApplicableTest`) and, on a miss, stages the NAMED
+ rendered by `ConditionRaiseEmitter.ObjectApplicable`) and, on a miss, stages the NAMED
   EC-OO-EXCEPTION instead of the object. The stage
   (`ExceptionState.SetPropagatingObject`) has no Enabled/Fatal logic — objects are not TURN-gated.
 - **The pickup** (`ActivationReturnEmitter.PropagationPickup`) has an object branch (slots exclusive): GR1b2
@@ -86,7 +86,7 @@ OO mechanism (feedback_one_mechanism_per_job):
   `OoConformance.InterfaceConformsTo`, which shares `MethodConformanceMismatches` with the IMPLEMENTS pass)
   to a listed interface; d) never universal.
 - **PROPAGATE ON** (§2023:14.6.13.1.5 EXIT/GOBACK item 3) — the activator's re-propagation of an object no declarative
-  took is `EcEmitter.ObjectPropagationReturn`, emitted in the pickup's `-3` arm ahead of item 4 (see
+  took is `ConditionRaiseEmitter.ObjectPropagation`, emitted in the pickup's `-3` arm ahead of item 4 (see
   "Automatic propagation" below). Object VIEWS (EC-OO-CONFORMANCE) stay 0899-named; method declaratives are
   implemented (the METHOD-SCOPED SELECTION paragraph below); the
   interface / FACTORY-OF / ACTIVE-CLASS legs of the RAISING phrase are implemented (above: the operand end and the header end). Every exception-object raise site converts its operand to `CobolObject` through
@@ -120,8 +120,8 @@ Compiler: `Binding/TurnState.cs` (the compile-time §2023:7.3.25.4 fold),
 `Binding/Procedure/Verbs/EcBinder.cs` (RAISE/RESUME/SET LAST EXCEPTION/RAISING binds + the per-statement
 `EcWrap` fold → `BoundEcChecked`), `Binding/StatementRaiseDeclarations.cs` (the names each statement can raise, the
 three sources and their union), `Binding/Model/ExternalConditions.cs` (the EC-EXTERNAL trio and its
-run-time bits), `Lowering/EcEmitter.cs` (guards + the generated `__EcDispatch` /
-`__IoCheckEc`), `Lowering/Verbs/TerminationNodes.cs` (RAISING staging), `ActivationReturnEmitter.cs` (the propagation pickup), `CallSiteEmitter.cs` (the EC-PROGRAM
+run-time bits), `Lowering/EcCheckingEmitter.cs` (the guards), `Lowering/ConditionRaiseEmitter.cs` (the raise sites),
+`Lowering/DeclarativeDispatchEmitter.cs` (the generated `__RunUse`, `__EcDispatch` and `__IoCheckEc`), `Lowering/Verbs/TerminationNodes.cs` (RAISING staging), `ActivationReturnEmitter.cs` (the propagation pickup), `CallSiteEmitter.cs` (the EC-PROGRAM
 catch). Runtime: `Runtime/Exceptions/` — `ExceptionCatalog` (Table 13 + `DirectiveCovers`, the §2023:7.3.25.4
 GR2/GR3/GR4 expansion over the target edition's own list of names, §2002:7.2.19.3 GR3), `EcCheckingProfile` (an activating statement's checking state, folded at run time for a
 run-time name — §2023:14.9.18.4 GR1b), `ExceptionState` (last-exception register +
@@ -148,13 +148,13 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   `RanAHandler`), never the
   numbers**, so a new result value lands in one file. There is no `ExceptionDispatch` registry class: the F3 selector is
   the GENERATED `__EcDispatch` (source-ordered GR3c–g tiers over the program's own declaratives).
-  ⛔ **An emitted raise site renders the selection through ONE method, `EcEmitter.EmitSelection`** : the selector call, the RESUME landing, and — for a FATAL condition — the default of §2023:14.6.13.1.3 5)/7)
+  ⛔ **An emitted raise site renders the selection through ONE method, `ConditionRaiseEmitter.Select`** : the selector call, the RESUME landing, and — for a FATAL condition — the default of §2023:14.6.13.1.3 5)/7)
   (`Normal` declarative completed normally and `NoHandler` both terminate the run unit abnormally; only `ResumeNext` /
   a transfer continues — `DispatchResult.SuppressesFatal`). A raise site whose exception-name is known at compile time calls
   `EmitConditionRaise` (or `EmitConditionSet` when its own conditional phrase takes the condition), which reads
   the fatality from Table 13 (`EcInfo.IsFatal`) instead of the site's author; a dynamic-name site (CALL catch, the
   GOBACK RAISING pickup, the EC-SIZE family, the statement guard's rethrow) passes its terminate statement. Inside an input-output statement
-  `Select` first sets and stores the I-O status (§2023:9.1.13.1; `EcEmitter.PendingStatusStores`, FILES_DESIGN.md D30).
+  `Select` first sets and stores the I-O status (§2023:9.1.13.1; `ConditionRaiseEmitter.PendingStatusStores`, FILES_DESIGN.md D30).
   Before this, each site spelled `dispatch + ResumeTransfer` and had to remember the fatal default itself — the
   SET … ADDRESS OF PROGRAM / FUNCTION sites did not, so a failed SET with checking on and no declarative CONTINUED
   the run unit while the CALL arm of the same EC-PROGRAM-NOT-FOUND terminated it. Nothing else renders the selector
@@ -199,7 +199,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   fatality, the `CheckedCondition` its raise site asks for (`EcInfo.Gate`), whether an operand throws it because the
   compiler told it to (`EcInfo.ThrownByOperand`: EC-PROGRAM-NOT-FOUND, the EC-SIZE family) and where control goes after a
   nonfatal one's procedure (`EcInfo.After`). `CheckingFlags` is one bit set over `CheckedCondition`; a raise site is
-  `RaiseIfEnabled(CheckedCondition.BoundSubscript, detail)`; the statement guard's list, `EcEmitter.Gates`, is the
+  `RaiseIfEnabled(CheckedCondition.BoundSubscript, detail)`; the statement guard's list, `EcCheckingEmitter.Gates`, is the
   catalog's rows. **Adding a condition** = a `CheckedCondition` member, that member on the catalog row, and the raise site.
   The catalog refuses to load when a member has no row or two. A member of its own exists only where the raise
   does more than the rule: the argument-error substitutes, `RefModViolation`, `PerformVaryingIndexError`.
@@ -225,10 +225,10 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   TURN directive is specified"); the `CheckingFlags` bits are only how a raise site deep in the runtime
   learns it. So there is ONE discipline, realized at every boundary: a statement guard SAVES the state
   (`ExceptionState.SaveChecking`), sets its own conditions, and RESTORES it in its `finally`
-  (`EcEmitter.GateScope` → `RestoreChecking`) — never `= false`, which cleared an ENCLOSING guard's enable (an
+  (`CheckingScopeEmitter.GateScope` → `RestoreChecking`) — never `= false`, which cleared an ENCLOSING guard's enable (an
   inline-PERFORM's UNTIL stopped raising and the loop ran off the table). And wherever control reaches OTHER source
   statements while a guard's flags stand, those statements start from ALL-OFF (`PushAllCheckingOff` … `RestoreChecking`):
-  a nested statement list (`EcEmitter.EnterNestedStatements` → `EnterCheckingBaseline`), a procedure range run by a
+  a nested statement list (`CheckingScopeEmitter.NestedStatements` → `EnterCheckingBaseline`), a procedure range run by a
   PERFORM / SORT / MERGE (`StatementEmitter.EmitProcedureRange`, the ONE caller of `DispatchCall`), every USE
   procedure and F3 handler (`__RunUse`), a method body (`MethodEmitter`), and a CALL or function activation
   (`ProgramTable.CallProgram`). The emitter tracks statically whether a guard's flags are standing
@@ -313,7 +313,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   MOVE), `conformance:cases/_unassigned/pb230_class_numeric_image` (the shared predicate over zoned / signed / packed / binary windows).
 - **The float EC-DATA ambient statement gates (EC-DATA-NOT-FINITE / EC-DATA-OVERFLOW).** A float item's value is
   read inline in expressions, so — exactly like EC-ARGUMENT-FUNCTION / EC-BOUND-REF-MOD — the guard wraps the
-  STATEMENT (`CheckedCondition.DataNotFinite` / `DataOverflow` in the statement's checking scope via `EcEmitter.Gates` + the try/catch F3
+  STATEMENT (`CheckedCondition.DataNotFinite` / `DataOverflow` in the statement's checking scope via `EcCheckingEmitter.Gates` + the try/catch F3
   dispatch) and the runtime raise sites consult the flag. Both are **always-emitted** (the singular pattern —
   `CobolString.RefMod`, not an emit-time fork) so a directive-free build is byte-identical (the flag defaults OFF ⇒
   the wrap is a pass-through). **EC-DATA-NOT-FINITE (§2023:14.6.13.2 GR3)** is wrapped at the TWO float sending-read
@@ -371,8 +371,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
     `ProcedureBindState.OperandEvaluations` cursor, entered at zero per statement, so a nested statement's steps count only toward it).
     `StatementEmitter.EmitStatement` emits a marked step inside `DispatchState`'s operand-evaluation scope, and
     inside it the ONE landing, `DispatchState.ResumeLandingNode`, THROWS `RaiseResumeSignal` for RESUME AT
-    procedure-name and for RESUME AT NEXT STATEMENT; `EcEmitter.EmitActivationSite` catches it around the statement
-    with the ordinary landing. No raise site chooses its landing (`EcEmitter.EmitSelection` takes none), and a
+    procedure-name and for RESUME AT NEXT STATEMENT; `EcCheckingEmitter.EmitActivationSite` catches it around the statement
+    with the ordinary landing. No raise site chooses its landing (`ConditionRaiseEmitter.Select` takes none), and a
     statement-level `goto` requested inside the scope is an internal error rather than a CS0159 against generated
     source (a subscript temporary store's size-error landing in a short-circuited operand's lambda). One mechanism covers both shapes the old code split: a HOISTED
     activation (whose -2 would fall back INTO the statement — a COMPUTE completed with the function's result),
@@ -433,8 +433,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   "may occur as a result of … the evaluation of an arithmetic expression" — a condition, a function argument, a
   subscript, an INVOKE argument, all rendered inline — and without a phrase "processing proceeds as specified in
   14.6.13.1.3". So `CobolSizeError` IS a `CobolFatalException` (its EcName the Table 13 level-3 name); the binder's
-  ambient tail queries the family for every non-arithmetic statement (`EcNameSetBinder.EcWrap`) and `EcEmitter.
-  Gates` holds the four names as thrown by their operand (the guard sets nothing for them, like EC-PROGRAM-NOT-FOUND) — a checked
+  ambient tail queries the family for every non-arithmetic statement (`EcNameSetBinder.EcWrap`) and
+  `EcCheckingEmitter.Gates` holds the four names as thrown by their operand (the guard sets nothing for them, like EC-PROGRAM-NOT-FOUND) — a checked
   IF / DISPLAY / MOVE gets the generic guard: status set, the F3 selection (USE F3 / the enclosing PERFORM's WHEN,
   #4/#5), RESUME or the abnormal termination (#7). ARITHMETIC statements are excluded from that guard by the
   structural marker `IArithmeticStatement` (every bound statement carrying a `SizeErrorPhrase`; `EmitArith` owns
@@ -505,7 +505,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   0875–0879 (the 2002+ edition gates: TURN / RAISE+RESUME / USE F3 / per-name edition window / SET LAST EXCEPTION+
   RAISING), 3803 (Warning: a `RAISE EXCEPTION` of a NONFATAL name whose checking is off at that
   statement raises nothing — §2023:14.6.13.1.1, §2023:14.6.13.1.4 — so `RaisingBinder.BindRaise` advises it from the SAME
-  `BoundRaise.Enabled` fold `EcEmitter.EmitRaise` emits from; checking is lexical, §2023:7.3.25.4 GR6 and the
+  `BoundRaise.Enabled` fold `RaiseStatementEmitter.EmitRaise` emits from; checking is lexical, §2023:7.3.25.4 GR6 and the
   §2023:14.9.28.4 GR14 implicit TURN, so the fold is exact and the advisory has no false positive. A fatal name is not
   advised: with checking off it terminates, the §2023:14.6.13.1.3 GR8 implementor arm. The standard's own Annex D.2.5
   sample program writes eleven `RAISE EXCEPTION EC-USER-FATAL-ERROR` and no TURN, so it runs past every one of
@@ -547,7 +547,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
 first line (`OnOffDirectiveState.IsOnAt` → `UnitChecking.AutomaticPropagation` for a program or function,
 `MethodChecking.AutomaticPropagation` for a method — §2023:7.3.21.4 GR1/GR3, default OFF by GR4). The emitter holds
 the element's `AutomaticPropagation` (its GOBACK signal and its header RAISING classes) in `ElementEmissionScope.Propagation`, and
-the rule is applied where the fatal default is decided: `EcEmitter.EmitSelection` emits, between §2023:14.6.13.1.3 GR5
+the rule is applied where the fatal default is decided: `ConditionRaiseEmitter.Select` emits, between §2023:14.6.13.1.3 GR5
 (a declarative ran → terminate) and 7), `if (r == -3) <stage LAST; GOBACK>` — `ExceptionState.StageAutomaticPropagation`
 excludes EC-FLOW-GLOBAL-EXIT/-GOBACK and stages the LAST exception for the activator, whose ordinary pickup then
 raises it (§2023:14.9.18.4 GR1b), so a chain of PROPAGATE ON elements propagates hop by hop. The EC-I-O arm of
@@ -716,7 +716,7 @@ the numeric-edited image has exactly two readers, and the recipe reads `OperandP
 **The two questions.** Whether checking is enabled at ONE statement is `TurnState`'s: the directives, and inside an exception-checking PERFORM the implicit TURN of its WHEN phrases
 (§2023:14.9.28.4 GR14). A phrase that names an open mode enables EC-I-O for the files in that mode, which the run time knows: `TurnState.EnabledInModes` answers the modes, the
 statement carries them (`EcStatementInfo.EnabledInModes`), and its I-O hook adds the names of the file's mode to its mask when the condition is detected
-(`EcEmitter.IoChecksFor`, `CobolFile.CheckedInModes`; docs/conformance/3/D-PERFORM-WHEN-FILE-ENABLES.md). Whether something in the compilation GROUP can enable an exception is `Binding/GroupChecking.cs`'s alone, which counts both ways; `TurnState` has no such member. A
+(`EcState.IoChecksFor`, `CobolFile.CheckedInModes`; docs/conformance/3/D-PERFORM-WHEN-FILE-ENABLES.md). Whether something in the compilation GROUP can enable an exception is `Binding/GroupChecking.cs`'s alone, which counts both ways; `TurnState` has no such member. A
 statement's own state is asked where there is a statement, and the group for a clause, whose evaluating statement is not known where it is bound (`CheckingReach`).
 
 **Rejected alternatives.** A runtime per-EC enabled-flags table consulted at every statement — defeats the zero-overhead property and adds branches where none are needed.
@@ -762,7 +762,7 @@ the steps of an argument (`BoundStatement.ArgumentEvaluation`), and the pickup a
 time raises while it reads an operand, is known by a count, `CheckingFlags.ArgumentDepth`: `BeginArguments` and `EndArguments` stand round the
 arguments of each function and method, written by one emitter (`ArgumentConditions`) and only where the condition is checked. Every one of these
 raise sites answers the same `DispatchResult.NoValue`, and what stands around the evaluation decides what goes on: a statement's landing, the next
-statement; a report clause, the next report item (`ReportSectionEmitter.WithoutValue`; §2023:14.9.16.4 GR8). In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
+statement; a report clause, the next report item (`ReportClauseEmitter.WithoutValue`; §2023:14.9.16.4 GR8). In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
 `ActivationContext.HandledNonfatals`, and a statement with a NOT phrase compares the count before and after (`ConditionalPhrase.Gated`). The
 determination, with each rule quoted, is D-NONFATAL-PROCEDURE-COMPLETION (`docs/conformance/3/`). A RESUME is different — it is
 an explicit transfer — and it unwinds through `RaiseResumeSignal`, a type DISTINCT from `ResumeSignal` because the
@@ -784,7 +784,7 @@ statement's end — and equally one invoked by a statement of a program CALLed o
 that range (GR10/GR13's "all statements that are executed as the result of a transfer of control in the range"),
 including a containing program's GLOBAL declarative (§2023:14.9.49.4 GR4b). So §2023:14.9.40.4 GR17 is ONE run-time mechanism: EVERY
 format 1 SORT registers itself as the run unit's active format 1 SORT first in its body (`CobolSort.RegisterFormat1Sort`,
-with its scope's `__useActive` — `EcEmitter.SortUseScope`, exactly when the scope has the EC-model `__RunUse` — or null),
+with its scope's `__useActive` — `SortEmitter.HasEcModelDeclaratives`, exactly when the scope has the EC-model `__RunUse` — or null),
 the generated `__RunUse` of every EC-model element hands every DECLARATIVE's action, with its own `__useActive`, to
 `CobolSort.AfterUseProcedure` once the declarative has finished, and that throws `SortTerminationSignal` for the
 innermost active format 1 SORT (`SortFileTable.ActiveFormat1Sort`) when the action is a completion that is not normal
@@ -821,10 +821,10 @@ exception-checking PERFORM handler is not a USE procedure, so its RESUME keeps t
 complete normally lands when the verb's own rule terminates the statement: §2023:14.6.13.1.3 GR2 ("If the executed
 statement is a MERGE or SORT statement, then the rules for those statements apply") precedes 5)/7), so these
 sites call `__IoCheckEc(…, __verbRule: true)`, which skips the fatal throw, and dispose of the status from
-`SortEmitter.RuleFor` (`FILES_DESIGN.md`, the implicit-transfer section). The conditions the statement raises itself take the same rule from the statement guard: a SORT/MERGE
+`SortTransferEmitter.RuleFor` (`FILES_DESIGN.md`, the implicit-transfer section). The conditions the statement raises itself take the same rule from the statement guard: a SORT/MERGE
 statement asks the EC-SORT-MERGE names it can raise (and the EC-I-O family per USING/GIVING file, which is what arms
 the hooks above), `CobolSort`'s statement entries MARK what they raise (`CobolFatalException.RaisedBySortMerge`, set
-by an exception filter that declines the catch), and `EcEmitter.VerbDisposes` makes the SORT/MERGE catch run the
+by an exception filter that declines the catch), and `EcCheckingEmitter.VerbDisposes` makes the SORT/MERGE catch run the
 declarative and then fall out of the statement for a marked condition instead of re-throwing — the store is released
 by the statement body's `finally`. The mark, not the name, decides, because 2) keys on the statement that executed: a
 RELEASE or RETURN statement's EC-SORT-MERGE-ACTIVE, and anything a procedure statement raises, keep 5)/7)
@@ -837,7 +837,7 @@ and had not yet returned control to the activating entity, the EC-FLOW-USE excep
 It says nothing about the declining invocation, so the generated `__RunUse` guard (`if (__useActive[__id]) …`) is
 the right consequence and was for a long time the ONLY one — EC-FLOW-USE existed nowhere but its
 `ExceptionCatalog` row, so a program could not detect its own declarative recursion and the §2023:14.6.13.1.6 Table 13
-Fatal default could never fire. The raise is written in `DispatchEmitter.EmitRunUseBody`, the ONE body every
+Fatal default could never fire. The raise is written in `DeclarativeDispatchEmitter.EmitRunUseBody`, the ONE body every
 selection path reaches the active procedure through (`__IoCheck`, `__IoCheckEc`, `__EcDispatch`,
 `__EcObjDispatch`, the container's `__RunGlobalUse`, and the report engine's BEFORE REPORTING hook — a per-path
 copy is exactly how an arm comes to disagree), and it calls `ExceptionState.RaiseIfEnabled(CheckedCondition.FlowUse, …)`, the same
@@ -869,7 +869,7 @@ scope — at the head of the method's pc slice (`OoMethodBinding.DeclStartPc .. 
 the class's bound program beside the method's statements (`BoundMethod.Declaratives`; the signature record carries no bound node,
 )). Emission: `MethodEmitter.EmitMethod` points the per-unit selection state
 (`UnitHasF3`/`UnitHasF4`/`UnitHasF3Perform`, `UseDecls`, `DeclCount`, `F3HandlerBasePc`) at the method for its
-body and calls the ONE `DispatchEmitter.EmitUseMachinery` with `asLocal` — `__useActive`, `__RunUse`, `__IoCheck`,
+body and calls the ONE `DeclarativeDispatchEmitter.EmitUseMachinery` with `asLocal` — `__useActive`, `__RunUse`, `__IoCheck`,
 `__IoCheckEc`, `__EcDispatch`, `__EcObjDispatch`, `__EcPerform`, `__RunF3` become LOCAL FUNCTIONS that capture the
 method's data and shadow any class-level funnel, so every raise site's unchanged call reaches the method's own
 selection. A RUNTIME-site nonfatal raise reaches it through the activation's `INonfatalSelector`: the method installs
@@ -1054,7 +1054,7 @@ retired).
 
 AT END / INVALID KEY / ON OVERFLOW / ON EXCEPTION: status flag from the op drives a branch; NOT form = the else (success). `var _st = CobolFile.ReadShared(f,…); if (CobolStatus.IsAtEnd(_st)) {AT END} else {NOT AT END}` (the ONE governed READ entry — there is no ungoverned one). AT END↔EC-I-O-AT-END↔status 1x; INVALID KEY↔2x; ON OVERFLOW↔EC-OVERFLOW-STRING/UNSTRING; ON EXCEPTION (CALL)↔EC-PROGRAM-NOT-FOUND.
 
-EC RUNTIME (WiseOwl.Cobol.Runtime.Exceptions), as built: `ExceptionCatalog` holds ISO Table 13 as string-keyed rows (name, level, level-2 parent, fatality `EcFatality` {Fatal, Nonfatal, Imp}, introducing edition) with the level3→level2→EC-ALL hierarchy predicates (`UnderLevel2`, `DirectiveCovers`) — there is no `ExceptionCondition` enum. `ExceptionState` is the run-unit register (last name + fatality + file / I-O status / statement / location, `ExceptionObject`, the propagation slots, the per-EC checking flags of `CheckingFlags`) written through `Set` / `SetIo` / `SetObject` / `Clear`. RAISE EXCEPTION ec with checking enabled → emitted `ExceptionState.Set(name, fatal, …)` followed by `EcEmitter.EmitSelection` (the §2023:14.9.49 selection, RESUME landing and fatal default); with checking NOT enabled a nonfatal name emits nothing, so no status is set and EXCEPTION-OBJECT is not nulled (§2023:14.6.13.1.1 "it is raised only if checking for that exception condition is enabled", §2023:14.6.13.1.4; kb/Work PB867, golden `conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled`), and a fatal one terminates (the §2023:14.6.13.1.3 GR8 implementor arm) through `throw ExceptionState.RaiseNotEnabled(name)`, the runtime's one unchecked abort, a `CobolImplementorFatalException` that names no condition, so no enclosing or activating statement guard selects it; RAISE identifier → `ExceptionState.SetObject` + the generated `__EcObjDispatch`; an unhandled fatal condition → `CobolFatalException`, caught at the run-unit boundary (`ProgramTable.RunModule`; a host's `ProgramTable.CallFromHost`) as abnormal termination. The EXCEPTION-* functions read the register through `EcFunctions` (§2023:15.28/§2023:15.30/§2023:15.32/§2023:15.33).
+EC RUNTIME (WiseOwl.Cobol.Runtime.Exceptions), as built: `ExceptionCatalog` holds ISO Table 13 as string-keyed rows (name, level, level-2 parent, fatality `EcFatality` {Fatal, Nonfatal, Imp}, introducing edition) with the level3→level2→EC-ALL hierarchy predicates (`UnderLevel2`, `DirectiveCovers`) — there is no `ExceptionCondition` enum. `ExceptionState` is the run-unit register (last name + fatality + file / I-O status / statement / location, `ExceptionObject`, the propagation slots, the per-EC checking flags of `CheckingFlags`) written through `Set` / `SetIo` / `SetObject` / `Clear`. RAISE EXCEPTION ec with checking enabled → emitted `ExceptionState.Set(name, fatal, …)` followed by `ConditionRaiseEmitter.Select` (the §2023:14.9.49 selection, RESUME landing and fatal default); with checking NOT enabled a nonfatal name emits nothing, so no status is set and EXCEPTION-OBJECT is not nulled (§2023:14.6.13.1.1 "it is raised only if checking for that exception condition is enabled", §2023:14.6.13.1.4; kb/Work PB867, golden `conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled`), and a fatal one terminates (the §2023:14.6.13.1.3 GR8 implementor arm) through `throw ExceptionState.RaiseNotEnabled(name)`, the runtime's one unchecked abort, a `CobolImplementorFatalException` that names no condition, so no enclosing or activating statement guard selects it; RAISE identifier → `ExceptionState.SetObject` + the generated `__EcObjDispatch`; an unhandled fatal condition → `CobolFatalException`, caught at the run-unit boundary (`ProgramTable.RunModule`; a host's `ProgramTable.CallFromHost`) as abnormal termination. The EXCEPTION-* functions read the register through `EcFunctions` (§2023:15.28/§2023:15.30/§2023:15.32/§2023:15.33).
 
 USE declaratives (as built — the D11 sketch's paragraph-methods and `ResumeAction` enum were not how it landed): a declarative SECTION is a pc RANGE of the one `__Dispatch`, run by the generated `__RunUse(id, startPc, endPc)`; the generated selectors (`__IoCheck` / `__IoCheckEc` for the file and open-mode tiers, `__EcDispatch` for the Format-3 GR3c–g tiers, `__EcObjDispatch` for Format 4, `__EcPerform` in front of them when an exception-checking PERFORM is active) pick the first match at COMPILE-TIME-known order — there is no runtime `ExceptionDispatch` registry — and the raise site reads the int dispatch result (see "The declarative dispatch-result protocol" under EC engine specifics).
 
@@ -1116,7 +1116,7 @@ CobolNum.TryStore (the single settled name — see the C# mapping) computes the 
 
 ### RESUME control flow (NEXT STATEMENT vs procedure-name vs GLOBAL-declarative≡CONTINUE) requires a declarative to redirect the caller's control after it returns (ISO §2023:14.9.33).
 
-As built there is no ResumeAction enum: declaratives are pc ranges, a RESUME statement throws `ResumeSignal`, and the generated `__RunUse` converts it into the `DispatchResult` every raise site reads (`ResumeNext` RESUME AT NEXT STATEMENT → fall through past the applicable statement, suppressing a fatal termination; `≥0` RESUME AT procedure-name's pc → as if GO TO; `Normal` fell off the end → continue for a nonfatal condition, terminate for a fatal one, §2023:14.9.49.4 GR13) — the full protocol is "The declarative dispatch-result protocol" under EC engine specifics above. A RESUME written in a USE … GLOBAL declarative is refused at bind (COBOL0713, §2023:14.9.33.3 SR2), whether written directly or nested in a WHEN phrase inside it (`EcBinder.BindResume` asks the GLOBAL question before the WHEN-phrase one, the order `PlacementRules.RefusedInGlobalDeclarative` gives GOBACK and EXIT). §2023:14.9.33.4 GR1 — a RESUME *executed within the scope of* a global declarative (one the global declarative PERFORMs, §2023:14.9.49.3 SR4) is a CONTINUE — is a RUN-TIME question, answered by the same `__useActive[global ids]` test, of the program instance or of the method's activation (`TerminationNodes.InGlobalDeclarativeRange`), that §2023:14.9.18.4 GR6's EC-FLOW-GLOBAL-GOBACK uses (and, at `--std 2002` and `--std 2014` only, §2002:14.8.13.3 GR2's EC-FLOW-GLOBAL-EXIT for an EXIT PROGRAM and for a GOBACK that operates as an EXIT PROGRAM or EXIT FUNCTION — `TerminationNodes.ExitProgram`, declared by `StatementRaiseDeclarations.NodeKindRaises` unless `DialectBehavior.FlowGlobalExitIsNeverSet`, VCR row 7.118; docs/conformance/3/D-GLOBAL-EXIT.md): `EcEmitter.EmitResume` renders `if (!(<test>)) throw new ResumeSignal(…);` in a unit that declares a GLOBAL declarative, so the RESUME is a no-op while one is active and falls through; a unit with none emits the unconditional unwind. "Scope of execution" is read per program instance: a RESUME in a program CALLed from a global declarative resumes normally in its own activation (docs/CONFORMANCE.md §3). Consequently a declarative reached through `__RunGlobalUse` can never return a resume action. The §2023:14.6.13.1.2 GR1 "fatal exception occurs within the scope of the declarative" half of normal completion is recorded by the DECLARATIVE ACTIVATION RECORD : `__RunUse` of a DECLARATIVE id (`__id < DeclCount`; an exception-checking PERFORM's WHEN-handler ids share the invoker and are not declaratives) opens a record on the run-unit `ExceptionEngine` (`EnterDeclarative(__useActive)`), closes it in its `finally`, and on falling off its end answers `NotNormal` when the record was marked. Two marks: the fatal raise funnel (`ExceptionEngine.Set(…, fatal: true)` — "occurs" read as "is raised", i.e. checking enabled; it marks EVERY open record, the scope being dynamic across PERFORM and CALL) and the no-op RESUME of `EmitResume` (`MarkDeclarativesNotNormal(__useActive)` — only the records of the RESUME's own program instance, the rule saying "specified in this … program"). Only a rule keyed on normal completion tells `NotNormal` from `Normal`: §2023:14.9.40.4 GR17 for every USE procedure invoked while a format 1 SORT is active (`__RunUse` asks `CobolSort.AfterUseProcedure`, which throws the SORT's termination signal on `DispatchResult.CompletedNotNormally`) and the MERGE (§2023:14.9.24.4 GR7, GR12) implicit transfers (`SequentialIoEmitter.EmitUseHook` jumps on `DispatchResult.TerminatesSortMerge`); every other consumer lets the statement finish (`FinishesStatement`, `ForHandledWarning`), because §2023:14.9.49.4 GR13 and GR7 b)/c), GR12 b)/c) dispose of the condition by its FATALITY after the procedure returns. The Format 4 object selector's result is likewise treated as `Normal` (§2023:14.6.13.1.5 names only the normal case; docs/CONFORMANCE.md §3). Covered by `conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb1122_declarative_fatal_in_scope_merge` and `unit:DeclarativeActivationRecordTests`.
+As built there is no ResumeAction enum: declaratives are pc ranges, a RESUME statement throws `ResumeSignal`, and the generated `__RunUse` converts it into the `DispatchResult` every raise site reads (`ResumeNext` RESUME AT NEXT STATEMENT → fall through past the applicable statement, suppressing a fatal termination; `≥0` RESUME AT procedure-name's pc → as if GO TO; `Normal` fell off the end → continue for a nonfatal condition, terminate for a fatal one, §2023:14.9.49.4 GR13) — the full protocol is "The declarative dispatch-result protocol" under EC engine specifics above. A RESUME written in a USE … GLOBAL declarative is refused at bind (COBOL0713, §2023:14.9.33.3 SR2), whether written directly or nested in a WHEN phrase inside it (`EcBinder.BindResume` asks the GLOBAL question before the WHEN-phrase one, the order `PlacementRules.RefusedInGlobalDeclarative` gives GOBACK and EXIT). §2023:14.9.33.4 GR1 — a RESUME *executed within the scope of* a global declarative (one the global declarative PERFORMs, §2023:14.9.49.3 SR4) is a CONTINUE — is a RUN-TIME question, answered by the same `__useActive[global ids]` test, of the program instance or of the method's activation (`TerminationNodes.InGlobalDeclarativeRange`), that §2023:14.9.18.4 GR6's EC-FLOW-GLOBAL-GOBACK uses (and, at `--std 2002` and `--std 2014` only, §2002:14.8.13.3 GR2's EC-FLOW-GLOBAL-EXIT for an EXIT PROGRAM and for a GOBACK that operates as an EXIT PROGRAM or EXIT FUNCTION — `TerminationNodes.ExitProgram`, declared by `StatementRaiseDeclarations.NodeKindRaises` unless `DialectBehavior.FlowGlobalExitIsNeverSet`, VCR row 7.118; docs/conformance/3/D-GLOBAL-EXIT.md): `RaiseStatementEmitter.EmitResume` renders `if (!(<test>)) throw new ResumeSignal(…);` in a unit that declares a GLOBAL declarative, so the RESUME is a no-op while one is active and falls through; a unit with none emits the unconditional unwind. "Scope of execution" is read per program instance: a RESUME in a program CALLed from a global declarative resumes normally in its own activation (docs/CONFORMANCE.md §3). Consequently a declarative reached through `__RunGlobalUse` can never return a resume action. The §2023:14.6.13.1.2 GR1 "fatal exception occurs within the scope of the declarative" half of normal completion is recorded by the DECLARATIVE ACTIVATION RECORD : `__RunUse` of a DECLARATIVE id (`__id < DeclCount`; an exception-checking PERFORM's WHEN-handler ids share the invoker and are not declaratives) opens a record on the run-unit `ExceptionEngine` (`EnterDeclarative(__useActive)`), closes it in its `finally`, and on falling off its end answers `NotNormal` when the record was marked. Two marks: the fatal raise funnel (`ExceptionEngine.Set(…, fatal: true)` — "occurs" read as "is raised", i.e. checking enabled; it marks EVERY open record, the scope being dynamic across PERFORM and CALL) and the no-op RESUME of `EmitResume` (`MarkDeclarativesNotNormal(__useActive)` — only the records of the RESUME's own program instance, the rule saying "specified in this … program"). Only a rule keyed on normal completion tells `NotNormal` from `Normal`: §2023:14.9.40.4 GR17 for every USE procedure invoked while a format 1 SORT is active (`__RunUse` asks `CobolSort.AfterUseProcedure`, which throws the SORT's termination signal on `DispatchResult.CompletedNotNormally`) and the MERGE (§2023:14.9.24.4 GR7, GR12) implicit transfers (`SequentialIoEmitter.EmitUseHook` jumps on `DispatchResult.TerminatesSortMerge`); every other consumer lets the statement finish (`FinishesStatement`, `ForHandledWarning`), because §2023:14.9.49.4 GR13 and GR7 b)/c), GR12 b)/c) dispose of the condition by its FATALITY after the procedure returns. The Format 4 object selector's result is likewise treated as `Normal` (§2023:14.6.13.1.5 names only the normal case; docs/CONFORMANCE.md §3). Covered by `conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb1122_declarative_fatal_in_scope_merge` and `unit:DeclarativeActivationRecordTests`.
 
 ### >>TURN must gate WHETHER a guard is emitted per statement, in source order, with EC-ALL/level-2 expansion — without a runtime cost when OFF.
 

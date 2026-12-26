@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.36.3-23",
  "rule-digest": "d11a759d8105",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#EmitTableSort; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#SortInPlace",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TableSortEmitter.cs#EmitTableSort; src/WiseOwl.Cobol.Lowering/Verbs/TableSortEmitter.cs#SortInPlace",
  "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-23",
  "notes": "§2002:14.8.36.3 GR23 'The sorted table elements of the table referenced by data-name-2 are placed in the table referenced by data-name-2.' The case sorts 3C1A4D2B on ELEM-KEY. At --std 2002 it then displays the whole group TBL as 1A2B3C4D, and each element as 1A 2B 3C 4D, which shows the whole element (key and value) moved in place. EmitTableSort sorts the typed element array, or the shared area, in place."
 }

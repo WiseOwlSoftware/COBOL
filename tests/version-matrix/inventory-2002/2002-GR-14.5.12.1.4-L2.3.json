@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.12.1.4-L2.3",
  "rule-digest": "7026ca3cf283",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectPropagation; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectApplicable",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#ObjectPropagation; src/WiseOwl.Cobol.Lowering/ConditionRaiseEmitter.cs#ObjectApplicable",
  "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-L2_3-2",
  "notes": "§2002:14.5.12.1.4 GRL2.3 (the adjudicator checked the cite; the refuter upheld the verdict). Case 2002-GR-14_5_12_1_4-L2_3 passes at 2002 and witnesses the first sentence (PROPAGATE ON, header names the class: the object reaches the caller's object declarative). The second sentence (no applicable class or interface in the header: EC-OO-EXCEPTION instead of LAST EXCEPTION) has no case. Draft: MIDP under >>PROPAGATE ON with no RAISING phrase calls LOWP, which raises an EXCB object; the caller must run its EC-OO-EXCEPTION declarative, not its EXCB object declarative. Passes at 2002. Refuter: Draft MATCH at 2002. MIDP under >>PROPAGATE ON (7.2.17 exists in 2002), no USE for EXCB, no RAISING in its header -> propagates as EXCEPTION EC-OO-EXCEPTION; MAINP runs its EC-OO-EXCEPTION declarative. Correct reading of the second sentence."
 }

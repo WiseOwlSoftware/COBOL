@@ -20,7 +20,7 @@ internal enum EmittedElementKind
 
 /// <summary>
 /// ⛔ THE FACTS OF THE SOURCE ELEMENT BEING EMITTED, BUILT ONCE PER ELEMENT (DESIGN-architecture-review §8.3,
-/// the ClassUnitEmitter and EcEmitter rows). A program, a class half and a method are each a source element with its own declaratives
+/// the ClassUnitEmitter and EcCheckingEmitter rows). A program, a class half and a method are each a source element with its own declaratives
 /// (§2023:14.9.49.4 GR3 selects over "the USE statements in the source element"), its own exception-checking facts (§2023:7.3.21.4
 /// GR1, §2023:14.6.13.1.5) and its own activation (§2023:14.2.3), so what the emitters ask of "the element" is one immutable value
 /// made by one factory with three entries (<see cref="OfProgram"/>, <see cref="OfClassHalf"/>, <see cref="OfMethod"/>). A unit's

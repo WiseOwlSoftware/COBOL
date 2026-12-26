@@ -221,9 +221,9 @@ tree (DESIGN-emit-tree.md); the C# printer prints the tree as source; the IL emi
 | Concern | The lowering (every back end) | C# back end | CIL back ends (one emitter shared by the two writers; the writers read only the finished `IlModule`) |
 |---|---|---|---|
 | statement dispatch | `StatementEmitter : IBoundStatementVisitor<Lowered>` → statement nodes | `CSharpPrinter` | `IlBodyEmitter` (`Backend.Cil/Emission/`) |
-| numeric expr | `NumericRenderer` → expression nodes | printed as C# | emitted onto an `IlBodyBuilder` (IL stack) |
+| numeric expr | `NumericRenderer` → expression nodes | printed as C# | `IlExprEmitter`, onto an `IlBodyBuilder` (IL stack) |
 | condition | `ConditionRenderer` → condition nodes | printed as C# | a branch by kind to a label |
-| lvalue | `PlaceTree` → place nodes | C# read/write | `ldfld`/`stfld`/`ldelema`… |
+| lvalue | `PlaceTree` → place nodes | C# read/write | `IlPlaceEmitter`: `ldfld`/`stfld`/`ldelema`… |
 | control flow | structured nodes (`if`/`while`/`switch`) | preserved | structure→branch lowering in the IL emitter, shared by the two CIL writers and by no other back end (SSOT §1.1) |
 
 The **exhaustiveness guarantee is inherited for free**: a new `BoundStatement` leaf is a compile error in
@@ -331,7 +331,7 @@ back end compiles every program; each CIL back end compiles every `Converted` fa
 | `WiseOwl.Cobol.Compiler` | Front end, binder, validation, and the back-end contract (`CodeGenBackend`, `BackendOptions`, `BackendArtifact`, `BackendId`, `BackendNames`, `AssemblyPackager`, `OutputFileProtocol`, `RepositoryAttributes` in `Compiler/Backend/`) | No Roslyn, Cecil or writer package, and no back-end assembly |
 | `WiseOwl.Cobol.Lowering` | The emitters of the bound tree (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the emit tree (`Tree/`), `CSharpLiteral` and `Lowerer.Lower`, which answers an `EmitModule` (DESIGN-emit-tree.md) (`src/WiseOwl.Cobol.Lowering/`) | Compiler only; names no Microsoft.CodeAnalysis type |
 | `WiseOwl.Cobol.Backend.CSharp` | The C# printer and the Roslyn compile: `CSharpPrinter` prints an `EmitModule` into `CSharpDirectiveWriter` (the directive half: sequence points, `#line`), and `RoslynBackend : TreePrinterBackend` is Lower, Print, Roslyn compile (`src/WiseOwl.Cobol.Backend.CSharp/`) | Compiler, Lowering, Microsoft.CodeAnalysis* |
-| `WiseOwl.Cobol.Backend.Cil` | The shared CIL half: the IL data model and the writer seam (`IlModule`, `IlBodyBuilder`, `IIlWriter`, `Model/`), the reference importer and catalogue index (`Catalog/`), the IL emitter (`Emission/`: `IlEmitter`, `IlBodyEmitter`), and `CilBackend : TreePrinterBackend` | Compiler and Lowering (by the compiler's friend grant); no writer library, not even SRM |
+| `WiseOwl.Cobol.Backend.Cil` | The shared CIL half: the IL data model and the writer seam (`IlModule`, `IlBodyBuilder`, `IIlWriter`, `Model/`), the reference importer and catalogue index (`Catalog/`), the IL emitter (`Emission/`: `IlEmitter`, `IlBodyEmitter`, `IlExprEmitter`, `IlPlaceEmitter`), and `CilBackend : TreePrinterBackend` | Compiler and Lowering (by the compiler's friend grant); no writer library, not even SRM |
 | `WiseOwl.Cobol.Backend.Cil.Srm` | The System.Reflection.Metadata writer: `SrmWriter : IIlWriter`, and `SrmBackend : CilBackend` (`BackendId.CilSrm`) | Backend.Cil, System.Reflection.Metadata (shared framework) |
 | `WiseOwl.Cobol.Backend.Cil.Cecil` | The Mono.Cecil writer, the same shape: `CecilWriter`, `CecilBackend` (`BackendId.CilCecil`) | Backend.Cil, Mono.Cecil |
 | `WiseOwl.Cobol.Cli` (the host) | Selection and construction (`Backends.Create`, §2.1; `--backend`) | Compiler, and the back-end assemblies it ships |
