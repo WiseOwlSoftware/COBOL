@@ -635,7 +635,8 @@ def is_sweep(row):
 
 # ── THE TRAITS THAT NAME THE HOST-ONLY WITNESSES AND THE TREE-WIDE SWEEPS (DESIGN-test-build-ci.md
 # §3.17.3) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-# Every Unit test class that drives the file-sharing layer's host types (src/WiseOwl.Cobol.Runtime/IO/Sharing/, HostFile)
+# Every Unit test class that drives a type of the file-sharing layer or of the host adapter
+# (src/WiseOwl.Cobol.Runtime/IO/Sharing/, IO/Host/)
 # from concurrent workers carries [Trait("Host", "ReFS")], and the classes that carry [Trait("Sweep", "tree")] are exactly
 # the tree-wide sweeps `is_sweep` classifies, in every test project. Every gate runs the whole
 # population, so no gate reads the traits to choose a case: they name the two kinds for a reader (`dotnet test --filter
@@ -646,9 +647,9 @@ def is_sweep(row):
 # would see no other project's sweeps; these rules read the sources, as the rest of this index does, and see every
 # project.
 
-#: The sharing layer whose types a race witness drives, and the host type outside it.
+#: The sharing layer and the host adapter below it: a race witness drives a type of one of the two.
 SHARING_DIR = "src/WiseOwl.Cobol.Runtime/IO/Sharing"
-HOST_TYPES = ("HostFile",)
+HOST_DIR = "src/WiseOwl.Cobol.Runtime/IO/Host"
 #: The project whose classes may be race witnesses (the host-only tier is the Unit assembly's).
 WITNESS_PROJECT = "WiseOwl.Cobol.Tests.Unit"
 #: The two witnesses the design names: a scan that stopped seeing them would report every witness traited over nothing.
@@ -658,7 +659,7 @@ HOST_TRAIT, SWEEP_TRAIT = ("Host", "ReFS"), ("Sweep", "tree")
 CONCURRENT_WORKER = re.compile(r"\bnew Thread\(|\bnew Barrier\(|\bTask\.Run\(|\bParallel\.")
 #: A type declaration and its name. ⛔ `record struct` and `record class` are ONE keyword pair: read as `record` alone
 #: they would name a type `struct`, and every concurrent test that says "struct" would become a race witness
-#: (`PhysicalFileIdentity` is a `record struct` in the sharing layer).
+#: (`PhysicalFileIdentity` is a `record struct` in the host adapter).
 #: A `private` or `protected` nested type is read as no declaration: no test can name it, so its name (`Scope`, `Held`)
 #: is no mention of the sharing layer (the type modifiers less those two).
 _TYPE = (r"(?:" + csharp_modifiers.alternation(csharp_modifiers.TYPE - {"private", "protected"}) + r"\s+)*"
@@ -726,10 +727,10 @@ def test_types(root=ROOT):
 def race_witnesses(root=ROOT, types=None):
     """The test classes of WITNESS_PROJECT that drive the sharing layer's host types from concurrent workers: a top-level
     type xunit runs (not abstract, with a test of its own or of its base class), declared in a file of the project's own
-    directory that names one of the types SHARING_DIR declares (or HOST_TYPES) and starts a worker."""
+    directory that names one of the types SHARING_DIR or HOST_DIR declares and starts a worker."""
     types = types if types is not None else test_types(root)
-    sharing = sorted({m.group("name") for f in sorted((root / SHARING_DIR).glob("*.cs"))
-                      for m in TYPE_DECLARATION.finditer(f.read_text(encoding="utf-8"))} | set(HOST_TYPES))
+    sharing = sorted({m.group("name") for d in (SHARING_DIR, HOST_DIR) for f in sorted((root / d).glob("*.cs"))
+                      for m in TYPE_DECLARATION.finditer(f.read_text(encoding="utf-8"))})
     mentions = re.compile(r"\b(?:" + "|".join(map(re.escape, sharing)) + r")\b")
     out = set()
     for f in sorted((root / "tests" / WITNESS_PROJECT).glob("*.cs")):
@@ -1200,6 +1201,7 @@ def self_test():
         planted = {
             f"{SHARING_DIR}/Locks.cs": "namespace S;\n\ninternal sealed class SharedLock { }\n"
                                        "internal readonly record struct Ident(int N);\n",
+            f"{HOST_DIR}/HostFile.cs": "namespace H;\n\npublic static class HostFile { }\n",
             f"{unit}/RaceDriftTests.cs": cls("RaceDriftTests", f"    SharedLock L;\n    void W() => new Thread(() => {{ }});\n{fact}",
                                              '[Trait("Host", "ReFS")]\n'),
             f"{unit}/BareRaceTests.cs": cls("BareRaceTests", f"    HostFile H;\n    void W() => Task.Run(() => {{ }});\n{fact}"),
@@ -1224,7 +1226,7 @@ def self_test():
                   "scopes": []}]
         witnesses = race_witnesses(root)
         check("a race witness is a class xunit runs whose file names a sharing type (a `record struct` read as its name, "
-              "never `struct`) or HostFile and starts a worker; a partition inherits its base's tests, the abstract base "
+              "never `struct`) or a host adapter's type and starts a worker; a partition inherits its base's tests, the abstract base "
               "is none", sorted(witnesses) == ["BareRaceTests", "Pair_P0", "Pair_P1", "RaceDriftTests"], sorted(witnesses))
         found = trait_findings(rows, root, named=("RaceDriftTests",))
         check("the trait rules name the witness and the partition without the Host trait, the sweep without the Sweep "

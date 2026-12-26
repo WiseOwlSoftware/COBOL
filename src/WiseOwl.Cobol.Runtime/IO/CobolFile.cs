@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Store;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
@@ -304,9 +307,6 @@ public static class CobolFile
     /// <summary>The RRN last made available/released (§2023:14.9.30.4 GR25 / §2023:14.9.51.4 GR29a).</summary>
     [GeneratedCodeCallable]
     public static long RelativeSlot(string name) => _reg.RelativeSlot(name);
-
-    /// <summary>Keyed WRITE (§2023:14.9.51) — returns the I-O status.</summary>
-    public static string WriteKeyed(string name, string image, int length = -1) => _reg.WriteKeyed(name, image, length);
 
     /// <summary>START on a relative file (§2023:14.9.41.4 GR8–GR12).</summary>
     [GeneratedCodeCallable]

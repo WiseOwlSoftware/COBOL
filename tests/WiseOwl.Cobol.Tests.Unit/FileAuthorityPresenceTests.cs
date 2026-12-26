@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
@@ -445,7 +446,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
     /// process may write but not read it is successful. §2023:9.1.13.6 GR6) a) 1. makes EXTEND need only write support
     /// from the file, and the read half of <c>HostAccess</c> and the record count it feeds exist only to number the
     /// records a LOCK is published under (<see cref="OpenExtend_RecordLockingWriterOnAWriteOnlyFile_Is37"/>), which
-    /// <c>FileRegistry.RecordLocksSetUnder</c> says this connector never sets: (1) a SHARING clause with no LOCK MODE
+    /// <c>ConnectorShare.RecordLocksSetUnder</c> says this connector never sets: (1) a SHARING clause with no LOCK MODE
     /// clause (§2023:12.4.5.9.4 GR1a), (2) a SHARING phrase on the OPEN and no clause (GR1 b) 1.), (3) a LOCK MODE clause
     /// under the NO OTHER default of EXTEND (GR3: "the LOCK MODE clause has no effect"). Otherwise each would register
     /// a posture, ask for the read and answer '37'. The appended record is in the file.</summary>

@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
@@ -240,7 +242,7 @@ public sealed partial class SequentialConnector : IJournalData
         _kept = false;
         try
         {
-            if (Physical is { } physical && _regions is { } regions) PhysicalFileTable.ReleaseThrough(physical, regions);
+            if (Physical is { } physical && _regions is { } regions) physical.Locks.ReleaseThrough(regions);
             GiveBackHeld();
         }
         finally { _keptFileLock.Release(); }
@@ -259,7 +261,7 @@ public sealed partial class SequentialConnector : IJournalData
     private string? JournalAppend(out IDisposable? release)
     {
         release = null;
-        bool sharing = FileLockPosture.AdmitsAnotherWriter(HostShare);
+        bool sharing = HostFile.AdmitsAnotherWriter(HostShare);
         if (!CommitControlled) return sharing ? UncoveredChangeGuard(EveryHolding, out release) : null;
         var journal = Journal;
         if (journal is null) return JournalLockTest(null, EveryHolding, underMutex: true, BeginAppending);
@@ -311,7 +313,7 @@ public sealed partial class SequentialConnector : IJournalData
     private string? JournalImage(Stream stream, long anchor, int length, out IDisposable? release)
     {
         release = null;
-        bool sharing = FileLockPosture.AdmitsAnotherWriter(HostShare);
+        bool sharing = HostFile.AdmitsAnotherWriter(HostShare);
         bool HoldsTheRecord(SequentialJournal.Holding h) => h.HoldsRecordAt(anchor);
         if (!CommitControlled) return sharing ? UncoveredChangeGuard(HoldsTheRecord, out release) : null;
         var journal = Journal;
@@ -370,7 +372,7 @@ public sealed partial class SequentialConnector : IJournalData
     /// another run unit's writer, and it has a file to read (<c>SHARING WITH ALL OTHER</c>). Under any other posture
     /// no writer can open the file beside it, and the dead transactions that stood before its OPEN were settled by the OPEN
     /// (<c>FileConnector.EnterPhysicalFile</c>).</summary>
-    private bool MeetsAnotherRunUnitsTransactions => FileLockPosture.AdmitsAnotherWriter(HostShare) && HostPath.Length != 0 && _reader is not null;
+    private bool MeetsAnotherRunUnitsTransactions => HostFile.AdmitsAnotherWriter(HostShare) && HostPath.Length != 0 && _reader is not null;
 
     /// <summary>⛔ THE JOURNAL ARM OF THE LOCK TEST, UNDER THE STATEMENT'S RETRY PHRASE (2.2.2.3: <i>"held, '51' (RETRY
     /// applies)"</i>; §2023:14.7.9.3 GR4b: a record operation conflict is attempted again as GR1 to GR3 specify, and an attempt the

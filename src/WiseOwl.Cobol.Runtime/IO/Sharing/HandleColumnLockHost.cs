@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
+using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -16,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// mode yields exactly where the table says it must (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>).
 /// <para><b>The mechanism.</b> A holder opens a read handle of its own (<see cref="HostFile.OpenColumnHolder"/>) and
 /// PUBLISHES its column by holding exclusively one byte of that column's range
-/// (<see cref="HostRegionLocks.ColumnRangeStart"/>), chosen at random: Windows locks belong to a handle and conflict with
+/// (<see cref="RunUnitFileLock.ColumnRangeStart"/>), chosen at random: Windows locks belong to a handle and conflict with
 /// every OTHER handle, so "does any holder but me hold this column" is a test of the whole range with the holder's own
 /// byte left out — two shared requests, one each side of it — and a shared request conflicts only with an exclusive hold,
 /// so two testers never exclude each other. It publishes first and tests second, exactly as the Linux host does
@@ -96,7 +97,7 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
             if (previous is not null && previous.Own == own) _published = previous.Byte;   // the column stands as it is
             else
             {
-                var columnTaken = HandleColumnLockHost.Publish(handle, HostRegionLocks.ColumnRangeStart(own), out _published);
+                var columnTaken = HandleColumnLockHost.Publish(handle, RunUnitFileLock.ColumnRangeStart(own), out _published);
                 if (columnTaken != RegionLockResult.Ok) return Unpublished(columnTaken);
                 _added = _published;
             }
@@ -229,7 +230,7 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
         int count = 0;
         foreach (var (ownColumn, ownByte) in ownBytes)
             if (ownColumn == column) skipped[count++] = ownByte;
-        return OthersHoldRange(handle, HostRegionLocks.ColumnRangeStart(column), skipped[..count], whenUnobservable);
+        return OthersHoldRange(handle, RunUnitFileLock.ColumnRangeStart(column), skipped[..count], whenUnobservable);
     }
 
     /// <summary>Does a handle other than the asker's hold a byte of the range starting at <paramref name="rangeStart"/>
