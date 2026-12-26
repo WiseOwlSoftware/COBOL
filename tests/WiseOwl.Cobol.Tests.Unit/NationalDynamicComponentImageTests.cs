@@ -85,7 +85,7 @@ public sealed class NationalDynamicComponentImageTests
     {
         // §2023:14.6.9.4: the capacity is unaffected and each element is space-filled - the national space (00 20) for a national
         // element, which the cell cannot tell from the width alone: its layout code (the unit) says so.
-        var cell = new StorageCell { Ref = "" };
+        var cell = new StorageCell { Ref = "    " };   // the four positions the table reserves in the group
         var table = cell.DynTableAt(0, 0, 4);
         table.RefReceiving(1).Ref = Nat("ab");
         table.RefReceiving(2).Ref = Nat("cd");
@@ -94,7 +94,7 @@ public sealed class NationalDynamicComponentImageTests
         Assert.Equal(Nat("  "), table.RefSending(1).Ref);
         Assert.Equal(Nat("  "), table.RefSending(2).Ref);
         // an alphanumeric element of the same width is four plain spaces
-        var plain = new StorageCell { Ref = "" };
+        var plain = new StorageCell { Ref = "    " };
         var plainTable = plain.DynTableAt(0, 0, 4);
         plainTable.RefReceiving(1).Ref = "abcd";
         plain.StoreVarGroupAt(0, 4, 0, [0], [2], [0], [4], default, int.MaxValue, new CobolVarGroup("", []));

@@ -133,6 +133,265 @@ public sealed class RunUnitScopeHostTests
             "SW1 OFF\n" +
             "COUNT 1", RunTwice("RUSCOPE", Program, edition));
 
+    /// <summary>A recursive program with an item of each form static storage has, a program it contains that shares them by GLOBAL and has an item of its own, and a
+    /// function. HSTAT shows its items after its N-th activation; an activation at K = 2 activates itself once more, so that a second activation is active at the same time.</summary>
+    private const string StaticItems = """
+               IDENTIFICATION DIVISION.
+               FUNCTION-ID. HSTATF.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01  CALLS PIC 9 VALUE 0.
+               LINKAGE SECTION.
+               01  R PIC 9.
+               PROCEDURE DIVISION RETURNING R.
+               P1.
+                   ADD 1 TO CALLS
+                   MOVE CALLS TO R
+                   GOBACK.
+               END FUNCTION HSTATF.
+
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. HSTAT IS RECURSIVE.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY.
+                   FUNCTION HSTATF.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT SF ASSIGN USING FN FILE STATUS IS FS.
+               DATA DIVISION.
+               FILE SECTION.
+               FD  SF.
+               01  S-REC PIC X(4).
+               WORKING-STORAGE SECTION.
+               01  FN  PIC X(12).
+               01  FS  PIC XX VALUE "--".
+               01  N   PIC 9 VALUE 0 GLOBAL.
+               01  G GLOBAL.
+                   05  A PIC 99 COMP VALUE 5.
+               01  T.
+                   05  E PIC 9 OCCURS 9 TIMES INDEXED BY IX VALUE 0.
+               01  X1  PIC 9(2) VALUE 40.
+               01  X2 REDEFINES X1 PIC X(2).
+               01  BI  PIC X BASED.
+               01  AI.
+                   05  AN PIC 9 VALUE 0.
+               01  AP  USAGE POINTER.
+               01  F   PIC 9.
+               LINKAGE SECTION.
+               01  U   PIC X.
+               01  K   PIC 9.
+               01  AV BASED.
+                   05  AVN PIC 9.
+               PROCEDURE DIVISION USING U K.
+               P1.
+                   IF N = 0
+                       STRING U ".hstat" DELIMITED BY SIZE INTO FN
+                       OPEN OUTPUT SF
+                       ALLOCATE BI
+                       MOVE U TO BI
+                       SET AP TO ADDRESS OF AI
+                   ELSE
+                       SET IX UP BY 1
+                   END-IF
+                   ADD 1 TO N
+                   CALL "HSTATC"
+                   ADD 1 TO E (IX)
+                   ADD 1 TO X1
+                   SET ADDRESS OF AV TO AP
+                   ADD 1 TO AVN
+                   MOVE HSTATF TO F
+                   MOVE U TO S-REC
+                   WRITE S-REC
+                   DISPLAY U " N" N " A" A " T" T " X" X2 " B" BI
+                       " P" AN " F" F " S" FS
+                   IF K = 2
+                       SUBTRACT 1 FROM K
+                       CALL "HSTAT" USING U K
+                   END-IF
+                   GOBACK.
+
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. HSTATC.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01  C PIC 9 VALUE 0.
+               PROCEDURE DIVISION.
+               P1.
+                   ADD 1 TO C
+                   ADD C TO A
+                   DISPLAY "C" C " OF N" N.
+               END PROGRAM HSTATC.
+               END PROGRAM HSTAT.
+        """;
+
+    /// <summary>The host: run units L and R, each on a thread of its own, activate HSTAT in turn; R ends while L is active; L activates it again, cancels it and activates it
+    /// once more; then a third run unit starts when both have ended.</summary>
+    private const string StaticItemsHost = """
+        using System;
+        using System.Threading;
+        using WiseOwl.Cobol.Runtime;
+
+        public static class HStatHost
+        {
+            private static void Go(string unit, long k) => Cobol.HSTAT.HSTAT.Call(ref unit, ref k);
+
+            public static int Main()
+            {
+                using var left = new SemaphoreSlim(0);
+                using var right = new SemaphoreSlim(0);
+                var other = new Thread(() =>
+                {
+                    RunUnit.Run(_ =>
+                    {
+                        right.Wait();
+                        Go("R", 1);
+                        left.Release();
+                        right.Wait();
+                        Go("R", 1);
+                    });
+                    left.Release();
+                });
+                other.Start();
+                RunUnit.Run(_ =>
+                {
+                    Go("L", 2);
+                    right.Release();
+                    left.Wait();
+                    Go("L", 1);
+                    right.Release();
+                    left.Wait();
+                    Console.WriteLine("R ENDED");
+                    Go("L", 1);
+                    Cobol.HSTAT.HSTAT.Cancel();
+                    Console.WriteLine("L CANCELED");
+                    Go("L", 1);
+                });
+                other.Join();
+                Console.WriteLine("L ENDED");
+                RunUnit.Run(_ => Go("Z", 1));
+                return 0;
+            }
+        }
+        """;
+
+    /// <summary>§2023:8.6.4: "For static items that are not object data, there is one copy in a run unit." The working-storage of a recursive program, of a program it contains and
+    /// of a function is static data (§2023:13.5.4 GR1), so each of two run units that are active at the same time counts its own activations from the initial state
+    /// (§2023:14.6.2.3.2 1), "The first time the function, method, or program in which it is described is activated in a run unit"), whatever the other does, and the end of one
+    /// changes nothing in the other. Within a run unit the last-used state is kept (§2023:14.6.2.3.3), also by an activation inside an activation. A CANCEL places the program
+    /// and what it contains in the initial state (§2023:14.9.5.4 GR3 and GR4) and not the function. A is 5 plus the counts of HSTATC so far: 6, 8, 11, 15.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void TwoRunUnitsActiveTogether_EachHaveTheirOwnStaticItems(int edition) =>
+        Assert.Equal(
+            "C1 OF N1\n" +
+            "L N1 A06 T100000000 X41 BL P1 F1 S00\n" +
+            "C2 OF N2\n" +
+            "L N2 A08 T110000000 X42 BL P2 F2 S00\n" +
+            "C1 OF N1\n" +
+            "R N1 A06 T100000000 X41 BR P1 F1 S00\n" +
+            "C3 OF N3\n" +
+            "L N3 A11 T111000000 X43 BL P3 F3 S00\n" +
+            "C2 OF N2\n" +
+            "R N2 A08 T110000000 X42 BR P2 F2 S00\n" +
+            "R ENDED\n" +
+            "C4 OF N4\n" +
+            "L N4 A15 T111100000 X44 BL P4 F4 S00\n" +
+            "L CANCELED\n" +
+            "C1 OF N1\n" +
+            "L N1 A06 T100000000 X41 BL P1 F5 S00\n" +
+            "L ENDED\n" +
+            "C1 OF N1\n" +
+            "Z N1 A06 T100000000 X41 BZ P1 F1 S00", RunUnderHost("HSTAT", StaticItems, edition, "HSTATHOST", StaticItemsHost));
+
+    /// <summary>Compile <paramref name="source"/> as the module <paramref name="program"/> and the C# <paramref name="host"/> over it, run the host, and return its standard output
+    /// (asserting a clean exit).</summary>
+    private static string RunUnderHost(string program, string source, int edition, string hostName, string host)
+    {
+        string dir = ScratchDirectory.Create("ruhost");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, program, source, edition, InitialReferenceFormat.Fixed);
+            NonCobolElement.CompileCSharp(dir, hostName, host, program, program);
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, hostName + ".dll"), dir);
+            Assert.Equal("", stderr);
+            Assert.Equal(0, exit);
+            return stdout;
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>An initial program whose contained initial program opens a file, its FILE STATUS item the container's, and is then ended by a CALL that finds no program.</summary>
+    private const string EndedByAFailure = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. HINIT IS INITIAL.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01  FS PIC XX VALUE "--" GLOBAL.
+               PROCEDURE DIVISION.
+               P1.
+                   DISPLAY "AT ENTRY " FS
+                   CALL "HINITC"
+                   GOBACK.
+
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. HINITC IS INITIAL.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT QF ASSIGN TO "hinit.dat" FILE STATUS IS FS.
+               DATA DIVISION.
+               FILE SECTION.
+               FD  QF.
+               01  Q-REC PIC X(4).
+               PROCEDURE DIVISION.
+               P1.
+                   OPEN OUTPUT QF
+                   DISPLAY "OPENED " FS
+                   CALL "HINITNONE"
+                   GOBACK.
+               END PROGRAM HINITC.
+               END PROGRAM HINIT.
+        """;
+
+    /// <summary>The host: one run unit activates the program twice and goes on after each failure.</summary>
+    private const string EndedByAFailureHost = """
+        using System;
+        using WiseOwl.Cobol.Runtime;
+
+        public static class HInitHost
+        {
+            public static int Main()
+            {
+                RunUnit.Run(_ =>
+                {
+                    for (int i = 0; i < 2; i++)
+                        try { Cobol.HINIT.HINIT.Call(); }
+                        catch (CobolCallException e) { Console.WriteLine(e.EcName); }
+                });
+                return 0;
+            }
+        }
+        """;
+
+    /// <summary>§2023:14.6.2.3.2: "Automatic data and initial data is placed in the initial state every time the function, method, or program in which it is described is activated."
+    /// The first activation ended by a failure, so its contained program's file is still open when the second starts and is closed then (§2023:14.6.2.3.2 action 3): the CLOSE
+    /// stores its status, but not into the data of the activation that starts, whose FS is the "--" of its VALUE clause. The OPEN of the same file is successful again.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AnInitialProgramAfterAFailedActivation_StartsInItsInitialState(int edition) =>
+        Assert.Equal(
+            "AT ENTRY --\n" +
+            "OPENED 00\n" +
+            "EC-PROGRAM-NOT-FOUND\n" +
+            "AT ENTRY --\n" +
+            "OPENED 00\n" +
+            "EC-PROGRAM-NOT-FOUND", RunUnderHost("HINIT", EndedByAFailure, edition, "HINITHOST", EndedByAFailureHost));
+
     /// <summary>A recursive program, so its working storage is static and still refers to what it holds when the program has returned:
     /// only the end of the run unit lets the storage go. One activation per kind: an ALLOCATE with no FREE, an instance object, a
     /// dynamic-capacity table and a dynamic-length item, each of 40,000,000 characters.</summary>

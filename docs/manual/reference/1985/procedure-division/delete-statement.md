@@ -86,6 +86,7 @@ not follow a successful READ, and '49' when the file is not open in the I-O mode
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **DOC-A.1-104** (Annex A.1, implementor-defined): I-O status — the value placed when more than one value applies
 - **DOC-A.1-80** (Annex A.1, implementor-defined): FLAG-14 directive — the warning mechanism
 <!-- /generated:specifics -->

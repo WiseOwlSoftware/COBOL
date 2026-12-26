@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <paramref name="Fresh"/> it starts from, and the statement <paramref name="End"/> that ends the activation's life of a cell (none for a BASED pointer).</summary>
 internal sealed record ActivationPointerSeed(FieldRef Member, EmitExpr Fresh, EmitStmt? End)
 {
-    /// <summary>The place of the member <paramref name="member"/> of the type being built: a static field, or the instance's.</summary>
-    public static EmitPlace At(EmitBuilder b, FieldRef member) => b.FieldAt(member.IsStatic ? null : b.Load(b.ThisAt(member.DeclaringType)), member);
+    /// <summary>The place of the member <paramref name="member"/> of the type being built.</summary>
+    public static EmitPlace At(EmitBuilder b, FieldRef member) => b.FieldAt(b.Load(b.ThisAt(member.DeclaringType)), member);
 
     /// <summary>The place of <see cref="Member"/>.</summary>
     public EmitPlace At(EmitBuilder b) => At(b, Member);

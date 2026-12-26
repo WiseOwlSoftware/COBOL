@@ -724,6 +724,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Target is MethodRef && method.GenericArity != 0) Report(n, $"generic method '{method.Name}' is called without its type arguments");
         _members.Method(n, method);
         _members.ReadOnlyThisCall(n, method, n.Receiver);
+        _members.ReadOnlyStorageCall(n, method, n.Receiver, _parameters);
         if (n.IsBaseCall) BaseCall(n, method);
         else if (n.Receiver is { } receiver)
         {
@@ -953,6 +954,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             return fallback;
         }
         if (n.Checked && !EmitOperators.HasCheckedForm(n.Op, l.Kind)) Report(n, $"{n.Op} of {T(left)} has no checked form");
+        // B26: C# masks a shift's count to the operand's width, and the IL instruction gives no defined value for a count outside it (ECMA-335 III.3.58, III.3.59)
+        if (n.Op.IsShift() && !(n.Right is Constant { Value: int count } && count >= 0 && count < (result is Primitive.Int64 or Primitive.UInt64 ? 64 : 32)))
+            Report(n, $"B26: the count of {n.Op} is no constant from 0 to the width of {T(left)} less one");
         return new PrimitiveType(result);
     }
 

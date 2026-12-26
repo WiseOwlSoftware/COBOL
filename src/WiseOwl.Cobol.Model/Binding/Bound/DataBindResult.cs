@@ -76,11 +76,11 @@ internal sealed class DataBindResult
     /// ISO §2023:13.5.4 GR1, §2023:14.6.2.3.3).</summary>
     public required bool UnitStaticWs { get; init; }
 
-    /// <summary>⛔ THE ONE condition for both EMITTING <c>__ResetStatics</c> and REGISTERING it as the element's initial-state
-    /// hook: static storage exists, or the unit-scoped file-registration flag does, so a run-unit re-run and a
-    /// post-CANCEL activation re-register their connectors, or the static attribute settings of a screen record do
+    /// <summary>⛔ THE ONE condition for a static storage object of the element, one in a run unit (ISO §2023:8.6.4), for DECLARING its class and for CREATING it with its
+    /// reset as the element's initial-state hook: the element has static data items, or the unit-scoped file-registration guard, so a
+    /// post-CANCEL activation re-registers its connectors, or the static attribute settings of a screen record
     /// (§2023:14.6.2.3.2).</summary>
-    public required bool EmitsStaticReset { get; init; }
+    public required bool HasStaticStorage { get; init; }
 
     /// <summary>The dynamic tables whose named CAPACITY register THIS element declares (its own and its methods'): the
     /// registers its own class emits a profile for (ISO §2023:13.18.38.4 GR15).</summary>

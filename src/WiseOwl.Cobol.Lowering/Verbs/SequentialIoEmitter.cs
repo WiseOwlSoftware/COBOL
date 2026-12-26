@@ -145,7 +145,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             }
             if (!ctx.Element.UseDecls)
             {
-                body.AddRange(EmitItem8Rollback(b, Item8Question()));   // no declarative: the question and the ROLLBACK are adjacent
+                body.AddRange(EmitItem8Rollback(b, key, Item8Question()));   // no declarative: the question and the ROLLBACK are adjacent
                 Completed(b.Constant(Flag, false));
                 return new UseHookResult(false, Uncovered(null));
             }
@@ -194,7 +194,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>⛔ THE PLAIN FORMAT 1 HOOK, WRITTEN ONCE: the selection of a statement's USE procedure by the
     /// file's I-O status where no EC-I-O name is enabled for it at the statement — the <c>__IoCheck</c> call (the file-name
     /// tier, the open-mode tier and the GR4 b) outward GLOBAL walk of §2023:14.9.49.4, whichever file it is asked about), item
-    /// 8's ROLLBACK after it (<paramref name="item8"/>, <see cref="EmitItem8Question"/>'s bool or null: after the
+    /// 8's ROLLBACK after it (<paramref name="item8"/>, <see cref="EmitItem8Question"/>'s status or null: after the
     /// declarative, before the transfer) and the RESUME transfer. Used by <see cref="EmitUseHook"/> for the statement's own
     /// file and by <see cref="EmitForeignFileIoCheck"/> for another element's, so the two cannot drift.
     /// <para>The EC-model <c>__IoCheck</c> returns the declarative's RESUME action, consumed exactly like the
@@ -211,12 +211,12 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         {
             var result = b.NewLocal(ctx.Names.Next(NameStems.IoResult), Int);
             check = new PlainIoCheck(result, null);
-            return [b.LocalDecl(result, call), .. EmitItem8Rollback(b, item8), ResumeLanding(b, result)];
+            return [b.LocalDecl(result, call), .. EmitItem8Rollback(b, key, item8), ResumeLanding(b, result)];
         }
         if (ran is null && needRan) ran = b.NewLocal(ctx.Names.Next(NameStems.IoRan), Flag);
         EmitStmt selection = ran is not null ? b.Commented(b.LocalDecl(ran, call), "an applicable USE procedure ran and completed normally") : b.Do(call);
         check = new PlainIoCheck(null, ran);
-        return [selection, .. EmitItem8Rollback(b, item8)];
+        return [selection, .. EmitItem8Rollback(b, key, item8)];
     }
 
     /// <summary>The transfer a declarative's RESUME asks for, read from the selection's <paramref name="result"/> (§2023:14.9.33.4 GR3): the dispatch frame's landing
@@ -273,7 +273,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             [Str, Flag, Flag, Flag, Int, Int, Str, Str, Flag], Int,
             key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey), b.Constant(Flag, onException), names(), located(), stmt, loc,
             b.Constant(Flag, verbDisposes))));
-        body.AddRange(EmitItem8Rollback(b, item8));
+        body.AddRange(EmitItem8Rollback(b, key, item8));
         body.Add(ResumeLanding(b, result));
         return body.ToImmutable();
     }
@@ -301,12 +301,12 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private static bool Item8Applies(FileModel? file, bool sortMergeTransfer, bool onExceptionHandled, bool successArm) =>
         !sortMergeTransfer && !onExceptionHandled && !successArm && (file is null || file.SubjectToApplyCommit);
 
-    /// <summary>Item 8's question (<see cref="Item8Applies"/>), asked at the raise: declares and returns the bool that the
-    /// ROLLBACK is due. <paramref name="checkingEnabled"/> is the C# test that checking for the raised condition is
+    /// <summary>Item 8's question (<see cref="Item8Applies"/>), asked at the raise: declares and returns the fatal status that
+    /// the ROLLBACK is due for, null when none is due. <paramref name="checkingEnabled"/> is the C# test that checking for the raised condition is
     /// enabled at the statement.</summary>
     private ImmutableArray<EmitStmt> EmitItem8Question(EmitBuilder b, EmitExpr key, EmitExpr checkingEnabled, out Local due)
     {
-        due = b.NewLocal(ctx.Names.Next(NameStems.IoItem8), Flag);
+        due = b.NewLocal(ctx.Names.Next(NameStems.IoItem8), RuntimeRefs.CobolFile.RollbackDueOnFatal.ReturnType);
         return [b.Commented(b.LocalDecl(due, b.Call(RuntimeRefs.CobolFile.RollbackDueOnFatal, null, key, checkingEnabled)), "ISO §2023:14.6.13.1.3 item 8, asked at the raise")];
     }
 
@@ -318,8 +318,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <summary>Item 8's ROLLBACK (<see cref="Item8Applies"/>): after the declarative, before any transfer; nothing when
     /// <paramref name="due"/> is null (item 8 cannot apply).</summary>
-    private static ImmutableArray<EmitStmt> EmitItem8Rollback(EmitBuilder b, Local? due) =>
-        due is null ? [] : [b.Commented(b.If(b.Load(b.LocalAt(due)), b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.RollbackOnFatal, null)))), "ISO §2023:14.6.13.1.3 item 8")];
+    private static ImmutableArray<EmitStmt> EmitItem8Rollback(EmitBuilder b, EmitExpr key, Local? due) =>
+        due is null ? [] : [b.Commented(b.If(b.IsNull(b.Load(b.LocalAt(due)), negated: true),
+            b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.RollbackOnFatal, null, key, b.Load(b.LocalAt(due)))))), "ISO §2023:14.6.13.1.3 item 8")];
 
     /// <summary>⛔ A FATAL I-O STATUS ON A FILE THIS ELEMENT DOES NOT DESCRIBE:
     /// the file of another element's APPLY COMMIT clause whose COMMIT or ROLLBACK the medium refused, named at run
@@ -351,7 +352,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             if (!ctx.Element.UseDecls)
             {
                 noHandler = null;
-                return [.. question, .. EmitItem8Rollback(b, item8)];   // no declarative: question and ROLLBACK adjacent
+                return [.. question, .. EmitItem8Rollback(b, key, item8)];   // no declarative: question and ROLLBACK adjacent
             }
             var check = EmitPlainIoCheck(b, key, item8, atEnd: false, invalidKey: false, ran: null, needRan: true, out var plain);
             noHandler = plain.Result is { } plainResult ? NoHandler(b, plainResult) : b.Unary(UnaryOp.Not, b.Load(b.LocalAt(plain.Ran!)));

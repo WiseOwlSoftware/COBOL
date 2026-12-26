@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -157,7 +158,8 @@ public sealed class StorageCellCostTests
     }
 
     /// <summary>Every position from two before the area to two past it, every length to the end and past it, and slices shorter, equal and
-    /// longer than the window: a cell answers what the string kernels answer.</summary>
+    /// longer than the window: a cell answers what the string kernels answer, and refuses a window that takes a position past the end of its
+    /// area (§2023:13.18.5.4 GR4), which the kernels, whose operand is no storage, cut off. A window from before the area is an occurrence out of range and takes none.</summary>
     [Fact]
     public void ACellsWindows_FollowTheRulesOfTheStringKernels()
     {
@@ -165,18 +167,25 @@ public sealed class StorageCellCostTests
         for (int at = -2; at <= area.Length + 2; at++)
             for (int length = -1; length <= area.Length + 2; length++)
             {
-                Assert.Equal(CobolString.Window(area, at, length), new StorageCell(area).Window(at, length));
-                Assert.Equal(CobolBits.ReadWindow(area, at, Math.Max(0, length)), new StorageCell(area).BitWindow(at, Math.Max(0, length)));
-                Assert.Equal(NationalImage.ReadWindow(area, at, Math.Max(0, length)), new StorageCell(area).NationalWindow(at, Math.Max(0, length)));
+                int count = Math.Max(0, length);
+                bool past = at >= 1 && at - 1 + length > area.Length, bitsPast = at >= 0 && at + count > 8 * area.Length, nationalPast = at >= 0 && at + 2 * count > area.Length;
+                Same(past, () => CobolString.Window(area, at, length), () => new StorageCell(area).Window(at, length));
+                Same(bitsPast, () => CobolBits.ReadWindow(area, at, count), () => new StorageCell(area).BitWindow(at, count));
+                Same(nationalPast, () => NationalImage.ReadWindow(area, at, count), () => new StorageCell(area).NationalWindow(at, count));
                 foreach (string? slice in new[] { null, "", "1", "1234", "1234567", "1234567890" })
                 {
-                    Assert.Equal(CobolString.WindowInto(area, at, length, slice), Stored(c => c.StoreWindow(at, length, slice)));
-                    Assert.Equal(NationalWindowInto(area, at, Math.Max(0, length), slice ?? ""),
-                        Stored(c => c.StoreNationalWindow(at, Math.Max(0, length), slice ?? "")));
+                    Same(past, () => CobolString.WindowInto(area, at, length, slice), () => Stored(c => c.StoreWindow(at, length, slice)));
+                    Same(nationalPast, () => NationalWindowInto(area, at, count, slice ?? ""), () => Stored(c => c.StoreNationalWindow(at, count, slice ?? "")));
                 }
                 foreach (string bits in new[] { "", "1", "01101", "101010101" })
                     Assert.Equal(CobolBits.WriteWindow(area, at, bits), Stored(c => c.StoreBitWindow(at, bits)));
             }
+
+        static void Same(bool past, Func<string> kernel, Func<string> cell)
+        {
+            if (past) Assert.Throws<CobolImplementorFatalException>(cell);
+            else Assert.Equal(kernel(), cell());
+        }
 
         static string NationalWindowInto(string image, int startByte, int positions, string value)
         {

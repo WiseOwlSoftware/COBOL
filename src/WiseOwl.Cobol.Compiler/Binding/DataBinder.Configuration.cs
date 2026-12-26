@@ -79,7 +79,7 @@ public sealed partial class DataBinder
         // item — a constant THIS source element declares is "the item in source element B is the referenced item" (GR3a), a
         // GLOBAL constant of the n-th container is "The item in source element A if the name is declared in source element A"
         // (GR3b.1, applied outward). So only a data item declared AT THE CONSTANT'S OWN TIER competes with it: one farther out is
-        // hidden by the constant, and one nearer has already removed an inherited constant (InheritStep.DropShadowed). The tier is
+        // hidden by the constant, and one nearer hides an inherited constant (SymbolTable.NearerNameHides). The tier is
         // 0 for a constant of this element (or of the method being bound), else the container's distance.
         int constantTier = Symbols.Constants.IsDeclaredConstant(name) ? 0 : Symbols.Constants.InheritedConstantDepthOf(name);
         int dataItems = Symbols.IdentifyDataName(written, report: false)

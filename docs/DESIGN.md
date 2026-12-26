@@ -171,7 +171,8 @@ goldens, the spec adjudications and the GnuCOBOL differential fuzzer check the s
    exception ("Exact, lift the ban"): the exact native intermediate that leaves the 256-bit form
    (`CobolWide`, 77 digits) is an arbitrary-precision integer at a scale, `CobolBig`, reached only through `CobolExact` and only where
    the first two forms fail (GnuCOBOL's `cob_decimal` is exact at every size, CLAUDE.md rule 1). It lives in the ONE file
-   `src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs`, the only runtime file that uses `BigInteger`; its published bound is the SDIDI's range, `|value| < 10^6145` (EC-SIZE-OVERFLOW, ISO §2023:14.7.5 5)).
+   `src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs`, the only runtime file that uses `BigInteger`; its published bound is the SDIDI's range on the VALUE, `|value| < 10^6145` (EC-SIZE-OVERFLOW, ISO §2023:14.7.5 5)); a value of more than 2^17 bits is
+   held to its first 6 200 digits by round-to-odd, never refused for its length.
 3. **Control flow is a single program-counter dispatcher.** Paragraphs/sections are LABELS (PC cases) in one flow,
    NOT separate methods. `GO TO` sets the PC; fall-through is PC++; a `PERFORM` range is a recursive bounded
    dispatch.

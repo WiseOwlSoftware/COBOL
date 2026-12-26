@@ -149,6 +149,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-DECLARATIVE-NORMAL-COMPLETION** (determination): Normal completion of a declarative — "a fatal exception occurs within the scope of the declarative" ([§2023:14.6.13.1.2 GR1](../../../../standard/2023/clause-14-6/#14-6-13-1-2-gr1), spec silent on three points)
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
+- **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-MCS-SORTKEY** (determination): a message tag is no sort key in any SORT or MERGE form
 - **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached (rows GR-14.6.3-3, GR-14.9.28.4-5)
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))

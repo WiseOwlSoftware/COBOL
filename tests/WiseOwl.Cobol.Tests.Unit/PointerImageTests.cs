@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -131,7 +132,7 @@ public sealed class PointerImageTests
         Assert.False(CobolPtr.SlotRead(area, 0, FunctionPointer.Null).IsNull);
         Assert.Equal(MessageParty.Unresolved, CobolPtr.SlotRead(area, 0, MessageTag.Null).Party);
         Assert.Null(CobolPtr.SlotRead<object?>(area, 0, null));                                     // an object reference has no image
-        Assert.True(CobolPtr.SlotRead(area, 5, ManagedPointer.Null).IsNull);                        // fewer than eight positions are there
+        Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.SlotRead(area, 5, ManagedPointer.Null));   // fewer than eight positions are there
 
         var target = ManagedPointer.At(new StorageCell { Ref = "ABCDEFGH" }, 3);
         CobolPtr.SlotWrite(area, 0, target);

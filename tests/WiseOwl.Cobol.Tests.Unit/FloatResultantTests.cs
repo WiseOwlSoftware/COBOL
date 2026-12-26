@@ -253,10 +253,10 @@ public sealed class FloatResultantTests
         Assert.Equal(1e-200, CobolPower.Binary64(tiny, 0.5, range));
         // §1985:VI.6.2.3 GR5c asks the base's own sign: the fifth root of -1.0E-400 is real, its square root is not.
         CobolExact minusTiny = CobolExact.Negate(tiny), half = CobolExact.FromDec(new CobolDec(5, -1)), fifth = CobolExact.FromDec(new CobolDec(2, -1));
-        Assert.Equal(1e-200, CobolPower.Binary64(tiny, half, range));
-        Assert.Equal(-1e-80, CobolPower.Binary64(minusTiny, fifth, range));
-        Assert.Equal(-1e-80, CobolPower.Binary64(minusTiny, fifth, none));
-        Assert.Throws<CobolSizeError>(() => CobolPower.Binary64(minusTiny, half, none));
+        Assert.Equal(1e-200, CobolPower.Binary64(tiny, half, range, negativeBaseRealRoots: true));
+        Assert.Equal(-1e-80, CobolPower.Binary64(minusTiny, fifth, range, negativeBaseRealRoots: true));
+        Assert.Equal(-1e-80, CobolPower.Binary64(minusTiny, fifth, none, negativeBaseRealRoots: true));
+        Assert.Throws<CobolSizeError>(() => CobolPower.Binary64(minusTiny, half, none, negativeBaseRealRoots: true));
         Assert.Equal(0.0, CobolFloat.Multiply(2.0, tiny, none));
         Assert.Equal(double.PositiveInfinity, CobolFloat.Divide(2.0, tiny, none));
         Assert.Equal(6.0, CobolFloat.Multiply(3.0, two, range));

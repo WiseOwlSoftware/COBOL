@@ -1022,7 +1022,10 @@ to the double approximation when it does not** for an INTEGER base, following IB
 shape while its value fits the wide form, and past 77 digits it is the exact power on the arbitrary-precision form
 (`CobolBig`; the owner's decision, "Exact, lift the ban"), reduced once by round-to-odd
 where it is lowered** — never a binary64 approximation, never a chain of rounded products, and never a size error merely for
-outgrowing a carrier (only the SDIDI's range, |value| < 10^6145, which is §2023:14.7.5 5)'s checked intermediate range). The old
+outgrowing a carrier (only the SDIDI's range, |value| < 10^6145, which is §2023:14.7.5 5)'s checked intermediate range: the bound is on the
+value, never on the length of its digits or on the exponent). A power whose integer would pass 2^17 bits is kept to its first 6 200 digits by
+round-to-odd (`CobolBig.Pow`), so its one rounding is still the exact power's and its time is bounded; one below 10^-40000 is held there with its sign,
+nonzero and no size error; and a negative exponent is the reciprocal of a power that has no range of its own (`CobolBig.ReciprocalPower`). The old
 fallback landed `2 ** 130` at 16 digits where `B65 * B65` kept all 40 for the same value, so `FUNCTION ABS (2 ** 130)`,
 `MOD`, `REM`, `INTEGER`, `SUM`, a relation and a subtraction that cancels the power inherited the wrong operand silently
 (`MOD (2 ** 130, 1000)` answered 0 for 824). There is no `PowNativeIntDec` any more: an integer base takes (c)'s two arms.

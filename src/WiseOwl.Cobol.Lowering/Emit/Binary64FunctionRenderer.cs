@@ -111,11 +111,14 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
             // formed exactly and divided once in the native intermediate rounding mode, narrowed once.
             case Binary64Intake.ExactList when !numbers.AnyRealArgument(ic):
                 return Body(method, [num.IntermediateModeNode, .. numbers.ExactValueArgList(ic)]);
-            // An ill-conditioned body handed an argument expression past the Int128 carrier takes the EXACT WIDE value, not its
+            // ANNUITY's rate as its exact value and its period count as an SDIDI integer; a floating rate or count takes the binary64 body.
+            case Binary64Intake.ExactThenDec when !numbers.AnyRealArgument(ic):
+                return Body(method, num.IntermediateModeNode, numbers.ExactValueArg(ic, 0), numbers.DecArg(ic, 1));
+            // A body of one exact argument handed an argument expression past the Int128 carrier takes the EXACT WIDE value, not its
             // 34-digit image (see WideLeadArg).
             case Binary64Intake.WideLead when WideLeadArg(ic) is { } wide:
                 return Body(body.WideBody!.Value, wide);
-            case Binary64Intake.Doubles or Binary64Intake.SdidiLead or Binary64Intake.WideLead or Binary64Intake.ExactList:
+            case Binary64Intake.Doubles or Binary64Intake.WideLead or Binary64Intake.ExactList or Binary64Intake.ExactThenDec:
                 // A table(ALL) argument enumerates at run time (ISO §2023:15.3) — the list becomes ONE array.
                 return Body(method, lists.ArgArray(ic, 0, NumNodes.Dbl, numbers.DblOf) is { } array ? [array]
                     : [.. Enumerable.Range(0, ic.Args.Count).Select(i => i == 0 ? LeadArg(ic, body.Intake) : numbers.Dbl(ic, i))]);
@@ -136,9 +139,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         NumX x = numbers.RawArg(ic, 0);
         if (intake is Binary64Intake.WideLead && numbers.RawWideArg(ic, 0) is { Carrier: ExactCarrier } selected)
             return ic.Sig.Domain is IntrinsicDomain.None ? selected.Node : DomainExactAdmitted(ic, selected);
-        bool exact = intake is Binary64Intake.SdidiLead or Binary64Intake.WideLead
-            && (x.Carrier is SdidiCarrier || intake is Binary64Intake.WideLead && x.Carrier is not Binary64Carrier);
-        return exact ? ExactArg(ic, x) : DomainArg(ic, x);
+        return intake is Binary64Intake.WideLead && x.Carrier is not Binary64Carrier ? ExactArg(ic, x) : DomainArg(ic, x);
     }
 
     /// <summary>Argument-1 on an EXACT carrier as a <c>CobolDec</c> expression — an SDIDI as it is, a scaled or

@@ -17,13 +17,16 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class CobolPtr
 {
-    /// <summary>Dereference a BASED item's implicit pointer for a view of <paramref name="classWidth"/>
-    /// characters (ISO §2023:13.18.5): GR3 — a reference while the pointer is NULL is <c>EC-DATA-PTR-NULL</c>
-    /// (Fatal); GR4 — an invalid address (a freed cell, a non-window carrier, or a window that does not fit
-    /// inside the cell) is <c>EC-BOUND-PTR</c> (Fatal). Returns the cell whose <c>Ref</c> the generated
-    /// bridge property aliases.</summary>
+    /// <summary>Dereference a BASED item's implicit pointer (ISO §2023:13.18.5): GR3 — a reference while the pointer is NULL is
+    /// <c>EC-DATA-PTR-NULL</c> (Fatal); GR4 — an address that is not one of storage (a freed cell, a non-window carrier, or an offset
+    /// with fewer than <paramref name="positions"/> positions of the cell after it) is <c>EC-BOUND-PTR</c> (Fatal).
+    /// <para>GR4 speaks of the ADDRESS, not of the size of the description: an item may be described wider than the storage at its address, and
+    /// a reference to a part of it that lies in the storage is good. So <paramref name="positions"/> is one position for a description of fixed
+    /// positions, and the cell judges the positions each reference takes (<see cref="StorageCell.Window"/> and its siblings). A description with
+    /// dynamic-length items or dynamic-capacity tables asks for its whole fixed run: those components have no position that could be judged.</para>
+    /// Returns the cell the generated bridge property names.</summary>
     [GeneratedCodeCallable]
-    public static StorageCell Deref(ManagedPointer? p, long classWidth)
+    public static StorageCell Deref(ManagedPointer? p, long positions)
     {
         // ⛔ THESE FOUR END THE REFERENCE WHETHER OR NOT CHECKING IS ON (checking on: the condition, selectable by the statement guard;
         // checking off: the run unit's termination with no condition raised), and that is the owner's decided rule rather than an
@@ -54,21 +57,21 @@ public static class CobolPtr
             throw ExceptionState.Violation(CheckedCondition.BoundPtr, ended);
         }
         // ⛔ THE SUBTRACTION IS ON THE CELL SIDE, and that is the whole point. The obvious
-        // `w.Offset + classWidth > w.Cell.Length` WRAPS at 2^63 — and an offset that high is now a REACHABLE
+        // `w.Offset + positions > w.Cell.Length` WRAPS at 2^63 — and an offset that high is now a REACHABLE
         // pointer value, because DOC-A.1-216 makes every representable address a legal data-pointer VALUE and
         // defers the failure to exactly this test. Measured before the fix: two `SET P UP BY 9223372036854775807`s
         // produced a window that passed this bound and read position 0 of a 4-character cell. Written this way the
         // test is exact for EVERY `long` offset with no wide arithmetic on a path every based read takes:
-        // `Length` is an `int` and `classWidth` a non-negative class width, so their difference cannot
+        // `Length` is an `int` and `positions` is not negative, so their difference cannot
         // overflow `long`, and a negative difference correctly fails every offset.
-        if (w.Offset < 0 || w.Offset > (long)w.Cell.Length - classWidth)
-        {
-            string oob = $"reference to a based item outside its addressed storage (offset {w.Offset} + width "
-                + $"{classWidth} over {w.Cell.Length} positions — ISO §2023:13.18.5.4 GR4)";
-            throw ExceptionState.Violation(CheckedCondition.BoundPtr, oob);
-        }
+        if (w.Offset < 0 || w.Offset > (long)w.Cell.Length - positions) throw OutsideStorage(w.Offset, positions, w.Cell.Length);
         return w.Cell;
     }
+
+    /// <summary>The violation of a reference that takes <paramref name="width"/> positions from the zero-based <paramref name="offset"/> on of a storage area of
+    /// <paramref name="length"/> positions, one or more of which are past its ends (ISO §2023:13.18.5.4 GR4).</summary>
+    internal static CobolImplementorFatalException OutsideStorage(long offset, long width, int length) => ExceptionState.Violation(CheckedCondition.BoundPtr,
+        $"reference to a based item outside its addressed storage (offset {offset} + width {width} over {length} positions — ISO §2023:13.18.5.4 GR4)");
 
     /// <summary>The EC-BOUND-PTR detail of a dereference through a pointer whose storage ended for <paramref name="why"/>.</summary>
     private static string DanglingDetail(StorageEnd why) => why switch
@@ -365,6 +368,7 @@ public static class CobolPtr
     public static void SlotWrite<T>(StorageCell cell, int byteOffset, T value)
     {
         if (byteOffset < 0) return;   // a store into no storage is lost (CobolString.Window)
+        _ = cell.PositionsAt(byteOffset, PointerImage.Width);   // the member's positions are in the area, before either half is written
         string? image = PointerImage.OfSlot(value);
         cell.SetSlotAt(byteOffset, value, image);
         if (image is not null) cell.StoreWindow(byteOffset + 1, image.Length, image);

@@ -79,18 +79,18 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // Register this program's SELECTed files at FIRST ACTIVATION (the IC114A lesson: connectors
             // belong to the program's entry, not the run-unit Main; a fresh instance after CANCEL / an
             // INITIAL activation re-registers — ISO §2023:14.6.2.3.2). For a UnitStaticWs unit the guard is
-            // STATIC — one registration per run unit, §2023:14.6.2.3.3 last-used across recursive activations,
-            // reset only on the initial-state cases via __ResetStatics. Run-unit CloseAll
+            // in the unit's static storage (StaticStorage) — one registration per run unit, §2023:14.6.2.3.3 last-used across recursive activations,
+            // false again only on the initial-state cases. Run-unit CloseAll
             // lives in the runtime RunMain boundary.
             if (ctx.Data.Files.Declared.Count > 0)
             {
                 // ⛔ ONE GUARD PER SCOPE:
-                // connector REGISTRATION is run-unit-scoped for a UnitStaticWs unit (the flag is static
+                // connector REGISTRATION is run-unit-scoped for a UnitStaticWs unit (the flag is in the static storage
                 // there); report-engine CONSTRUCTION assigns per-INSTANCE fields and takes its own instance
                 // guard below. There is no THIRD thing to guard: the LINAGE operand values and the
                 // ASSIGN … USING association are arguments of the OPEN/WRITE statements that read them, so
                 // nothing per-activation is installed on a connector at all.
-                var registered = Field(b, self, "__filesRegistered", Bool, isStatic: ctx.Data.UnitStaticWs);
+                var registered = ctx.Data.UnitStaticWs ? StaticStorage.Member(b, self, MemberNames.FilesRegisteredField, Bool) : Field(b, self, MemberNames.FilesRegisteredField, Bool);
                 var register = new List<EmitStmt> { Set(b, registered, b.Constant(Bool, true)) };
                 register.AddRange(seqIo.Registration.FileRegistration(keyedIo));   // the file connectors' registrations (FilesAndDeclaratives)
                 body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(registered)), b.Block([.. register])));
@@ -106,7 +106,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 }
             }
             // The screen engines of an instance are constructed once, at its first activation. Their attribute settings live as long as the unit's static data
-            // (§2023:8.6.4): with the instance, or in a unit with static working storage in a static field that __ResetStatics returns to the initial state.
+            // (§2023:8.6.4): with the instance, or in the static storage of a unit that has one (StaticStorage), which a CANCEL returns to the initial state.
             if (ctx.Data.Screens.Declared.Count > 0)
             {
                 var constructed = Field(b, self, "__screensConstructed", Bool);
@@ -290,7 +290,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             b.Block(dispatchState.ReturnToActivatorNodes(b, "the implicit GOBACK past the source element's last paragraph (ISO §2023:14.6.3)", inMethod))));
 
         var unsigned = new PrimitiveType(Primitive.UInt32);
-        var run = new List<EmitStmt> { b.LocalDecl(pc, b.Load(b.ParamAt(0, "__startPc", Int))) };
+        var run = new List<EmitStmt> { b.Do(b.Call(RuntimeRefs.ActivationStack.RequireForRange, null)), b.LocalDecl(pc, b.Load(b.ParamAt(0, "__startPc", Int))) };
         // An implicit transfer from the control mechanism of an iterative PERFORM (its second and later executions of the
         // range) enters the independent segment in its last-used state: the call starts in the range's own segment, so
         // the loop head below sees no change of segment and resets nothing (§1985:XVI.1.4.3). The segment table stays text, as above.
