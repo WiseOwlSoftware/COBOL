@@ -41,6 +41,10 @@ public sealed class ApplyCommitSubjectRuleTests
     [InlineData("apply-commit-read-lock", "§2023:14.9.30.3 SR5", true)]
     [InlineData("apply-commit-rewrite-lock", "§2023:14.9.35.3 SR5", false)]
     [InlineData("apply-commit-rewrite-lock", "§2023:14.9.35.3 SR5", true)]
+    [InlineData("write-apply-commit-with-lock", "§2023:14.9.51.3 SR22", false)]
+    [InlineData("write-apply-commit-with-lock", "§2023:14.9.51.3 SR22", true)]
+    [InlineData("write-apply-commit-with-no-lock", "§2023:14.9.51.3 SR22", false)]
+    [InlineData("write-apply-commit-with-no-lock", "§2023:14.9.51.3 SR22", true)]
     [InlineData("apply-commit-unlock", "§2023:14.9.47.3 SR2", false)]
     [InlineData("apply-commit-unlock", "§2023:14.9.47.3 SR2", true)]
     public void ForbiddenShape_IsRefusedByItsOwnRule(string fixture, string rule, bool permissive)

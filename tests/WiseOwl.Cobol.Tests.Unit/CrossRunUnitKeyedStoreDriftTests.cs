@@ -147,10 +147,14 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
     [InlineData(FileOrg.Indexed, FileRetryKind.Times, RegionHostKind.OfThisProcess)]
     [InlineData(FileOrg.Relative, FileRetryKind.Forever, RegionHostKind.OfThisProcess)]
     [InlineData(FileOrg.Indexed, FileRetryKind.Forever, RegionHostKind.OfThisProcess)]
+    [InlineData(FileOrg.Relative, FileRetryKind.Seconds, RegionHostKind.OfThisProcess)]
+    [InlineData(FileOrg.Indexed, FileRetryKind.Seconds, RegionHostKind.OfThisProcess)]
     [InlineData(FileOrg.Relative, FileRetryKind.Times, RegionHostKind.LockFiles)]
     [InlineData(FileOrg.Indexed, FileRetryKind.Times, RegionHostKind.LockFiles)]
     [InlineData(FileOrg.Relative, FileRetryKind.Forever, RegionHostKind.LockFiles)]
     [InlineData(FileOrg.Indexed, FileRetryKind.Forever, RegionHostKind.LockFiles)]
+    [InlineData(FileOrg.Relative, FileRetryKind.Seconds, RegionHostKind.LockFiles)]
+    [InlineData(FileOrg.Indexed, FileRetryKind.Seconds, RegionHostKind.LockFiles)]
     public void ARetryWaitsForTheOtherRunUnit_OutsideTheStoreMutex(FileOrg org, FileRetryKind kind, RegionHostKind regionHost)
     {
         using var forced = RegionHostSeam.Use(regionHost);
@@ -175,7 +179,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
             try
             {
                 Assert.Equal("00", Read(b, "B", org, 1, out string image, phrase: FileRecordLock.WithLock,
-                    retry: kind, amount: 3));
+                    retry: kind, amount: kind == FileRetryKind.Seconds ? 300 : 3));   // a period of three intervals, or three attempts
                 Assert.Equal(Rec(1, "AAAA"), image);
             }
             finally { RetryDiscipline.PauseObserver.Value = null; }

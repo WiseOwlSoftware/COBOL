@@ -1912,7 +1912,8 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   lock gives it).
 - **The lock ceilings do not apply to the implicit commit posture.** DOC-A.1-154 and DOC-A.1-155 (255 per run unit and 15
   per connector, `RecordLockTable.RunUnitLockMax`/`ConnectorLockMax`, the standard's minima) stay for every explicit
-  posture; a connector under commit control holds one region lock per record it READ since its last COMMIT and one holding
+  posture. One test, `RecordLockTable.ExemptFromMaxima`, asks the connector's posture and never its organization, and the run
+  unit's 255 leaves the exempt locks out of its count. A connector under commit control holds one region lock per record it READ since its last COMMIT and one holding
   per record it changed, which D.2.5's deferred batch commits (*"they may be deferred by using a data-item to count the
   transactions processed"*) make unbounded by design, and §2023:12.4.5.9.4 GR7 lets the implementor set the maximum. GnuCOBOL 3.2
   imposes none of its own (one `DB_LOCK` per file, `lock_record`; no 53 or 54 anywhere). The determination: for the commit posture the maximum is the host's — a holding is a tree entry and costs a page share, a READ
