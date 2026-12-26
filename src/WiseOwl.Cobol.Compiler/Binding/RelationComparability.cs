@@ -66,7 +66,7 @@ internal static class RelationComparability
 
     /// <summary>⛔ ISO §2023:8.8.4.2.5 — "The numeric integer operand shall be an integer literal or an integer numeric data
     /// item of usage display or national." The integer test is the ONE §2023:5.5 integer classifier
-    /// (<see cref="IntrinsicResultType.IsIntegerOperand(BoundOperand)"/> — "An integer literal is a fixed-point numeric
+    /// (<see cref="OperandClass.IsIntegerOperand(BoundOperand)"/> — "An integer literal is a fixed-point numeric
     /// literal that contains no decimal point", §2023:8.3.3.3.2; <see cref="PicInfo.IsIntegerDescription"/> for an item);
     /// the USAGE conjunct is this rule's own. An arithmetic expression is none of the admitted forms.
     /// <para>⛔ A NUMERIC, INTEGER OR INDEX FUNCTION-IDENTIFIER IS NO SUCH OPERAND (
@@ -87,9 +87,9 @@ internal static class RelationComparability
         // `(LINAGE-COUNTER)` carries the register's own tree; the operand says what was written (ExpressionAsWritten).
         { ExpressionAsWritten: true } => false,
         _ when OperandUsage.FunctionIsNotDisplayOrNational(o, out _) => false,
-        BoundNumericLiteral => IntrinsicResultType.IsIntegerOperand(o),
+        BoundNumericLiteral => OperandClass.IsIntegerOperand(o),
         BoundFieldOperand { Place.Item: { IsGroup: false, Pic: { Usage: Usage.Display or Usage.National } } } =>
-            IntrinsicResultType.IsIntegerOperand(o),
+            OperandClass.IsIntegerOperand(o),
         // A COUNTER REGISTER is an unsigned integer data item (§2023:8.4.3.15.3 SR1 admits PAGE-COUNTER and LINE-COUNTER
         // "in any context where an integer data item may appear", and this is one), but only the
         // one whose implicit description is usage display qualifies HERE: LINAGE-COUNTER's PIC 9(d) is, LINE- /

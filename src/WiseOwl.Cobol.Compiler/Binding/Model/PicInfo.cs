@@ -732,7 +732,7 @@ public sealed record PicInfo(
     /// (§2023:14.6.8.3 — "a data item described with the FLOAT-SHORT usage, the FLOAT-LONG usage, the FLOAT-EXTENDED
     /// usage, or any standard floating-point usage", plus the COMP-1/COMP-2 synonyms) is PICTURE-less, so
     /// <see cref="FloatItem"/> gives it <c>Scale: 0</c> and the radix-point conjunct is VACUOUSLY satisfied.
-    /// Both the §2023:15.3 type-6 intrinsic-argument screen and <c>IntrinsicResultType.IsIntegerOperand</c> tested
+    /// Both the §2023:15.3 type-6 intrinsic-argument screen and <c>OperandClass.IsIntegerOperand</c> tested
     /// the scale alone; a <c>USAGE COMP-2</c> item therefore read as an integer at both, and
     /// <c>PERFORM … F TIMES</c> over 3.7 iterated three times with no diagnostic (§2023:14.9.28.3 SR2). The two
     /// screens are complements over <see cref="Scale"/> (one asks <c>&gt; 0</c>, the other <c>&lt;= 0</c>), so a

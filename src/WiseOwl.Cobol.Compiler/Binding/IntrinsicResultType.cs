@@ -322,7 +322,7 @@ internal static class IntrinsicResultType
     private static bool IsIntegerArg(IReadOnlyList<BoundOperand> args, int i, ArithmeticMode arithmetic) =>
         i < args.Count && IsIntegerArgument(args[i], arithmetic);
 
-    /// <summary>The §2023:15.3 type-6 reading of one ARGUMENT for the result-type rows: <see cref="IsIntegerOperand(BoundOperand)"/>,
+    /// <summary>The §2023:15.3 type-6 reading of one ARGUMENT for the result-type rows: <see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>,
     /// and any ARITHMETIC EXPRESSION the intrinsic binder makes a computed operand of (<c>ABS((I2))</c>,
     /// <c>ABS(I2 + 1)</c>, <c>ABS(- I2)</c>, <c>MAX(I2 + 1 1)</c>) — "an arithmetic expression that will always
     /// result in an integer value" (§2023:15.3 AR6; at COBOL-85 §1989:A.2.2 AR4, "An arithmetic expression which will always result in an
@@ -332,13 +332,13 @@ internal static class IntrinsicResultType
     /// function keeps the Integer row it has when the argument is a bare integer item or literal (the per-function tables of §2023:15.7.1 and
     /// its siblings, summarized by §2023:15.6 Table 21: "Both Int and Num are listed in the arguments column when the type of the argument
     /// determines the type of the function"). A parenthesized sole LITERAL is read as the bare literal is, by its FORM
-    /// (<see cref="IsIntegerOperand(BoundOperand)"/>, §2023:8.3.3.3.2): <c>ABS((1.0))</c> and <c>ABS(1.0)</c> take one row, which keeps a floating-point literal's established device image (<c>pb99_floating_literal_operand_exact</c>).
-    /// ⚠ NOT folded into <see cref="IsIntegerOperand(BoundOperand)"/>: the statement positions that read it (the §2023:8.8.4.2.5 relation
+    /// (<see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>, §2023:8.3.3.3.2): <c>ABS((1.0))</c> and <c>ABS(1.0)</c> take one row, which keeps a floating-point literal's established device image (<c>pb99_floating_literal_operand_exact</c>).
+    /// ⚠ NOT folded into <see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>: the statement positions that read it (the §2023:8.8.4.2.5 relation
     /// screen, PERFORM TIMES) want an integer ITEM or literal and keep a parenthesized one out.</summary>
     private static bool IsIntegerArgument(BoundOperand op, ArithmeticMode arithmetic) =>
-        IsIntegerOperand(op) || op switch
+        OperandClass.IsIntegerOperand(op) || op switch
         {
-            BoundComputedOperand { EnclosedOperand: BoundNumericLiteral enclosed } => IsIntegerOperand(enclosed),
+            BoundComputedOperand { EnclosedOperand: BoundNumericLiteral enclosed } => OperandClass.IsIntegerOperand(enclosed),
             BoundComputedOperand { Expr: var expr } => IntrinsicArgumentRules.IsAlwaysIntegral(expr, arithmetic)
                 && IntrinsicArgumentRules.IntegralForm(expr, arithmetic) is not null,
             _ => false,
@@ -367,75 +367,6 @@ internal static class IntrinsicResultType
         }
         return rewritten ?? args;
     }
-
-    /// <summary>The ONE "is this operand an integer" classifier (§2023:15.2 type 5 for a function result; a scale-0
-    /// numeric elementary item for a data item; a literal without a decimal point) — the §15.x integer-argument
-    /// rows ask it, and so does every statement rule that says "shall be an integer" (§2023:14.9.28.3 SR2 for the
-    /// PERFORM … TIMES count).</summary>
-    public static bool IsIntegerOperand(BoundOperand op) => op switch
-    {
-        // §2023:8.3.3.3.2's closing sentence IS this test: "An integer literal is a fixed-point numeric literal that
-        // contains no decimal point" (--check verified). ⚠ It is deliberately the FORM, not the value: `1.0` is
-        // not an integer literal though its value is integral, and no §2023:8.3.3.3.3 floating-point literal can be
-        // one either — r2 requires its significand to "include a decimal point", so the test excludes the whole
-        // floating form without naming it.
-        // A FOLDED function value answers by its function's §2023:15.2 type, never by its text's form: §2023:8.4.3.2.3 SR11
-        // refuses a numeric function where an integer is required "even though a particular reference … might
-        // yield an integer value" (HIGHEST-ALGEBRAIC of a numeric-edited item folds to 999).
-        BoundNumericLiteral { FunctionType: { } ft } => ft is IntrinsicType.Integer,
-        BoundNumericLiteral n => WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(n.Text),
-        // ⛔ THE ONE §2023:5.5 2)b)2. PRIMITIVE. This arm read the SCALE alone —
-        // `{ Category: Numeric, Scale: <= 0, Usage: not Index }` — and a floating-point item is PICTURE-less, so
-        // PicInfo.FloatItem gives it Scale 0 and it answered TRUE: `PERFORM … F TIMES` over a COMP-2 holding 3.7
-        // iterated three times with no diagnostic (§2023:14.9.28.3 SR2), and every all-integer-arguments result row
-        // selected INTEGER for a floating-point argument. The missing "fixed-point" conjunct now lives in
-        // PicInfo.IsIntegerDescription, which the §2023:15.3 type-6 argument screen reads as its complement.
-        // ⛔ A REFERENCE-MODIFIED operand is never one: the unique data item it creates takes "class and
-        // category national if the usage is national; otherwise ... alphanumeric" for a numeric base (§2023:8.4.3.3.4 GR6;
-        // RefModPlace.CategoryOf rewrites numeric away in both directions), so reading the base item's PICTURE through
-        // the reference modification let `PERFORM N2 (1:1) TIMES` and SEND's `WITH I9 (1:1)` pass as integer items.
-        BoundFieldOperand { Place: RefModPlace } => false,
-        BoundFieldOperand { Place.Item: { IsGroup: false } item } =>
-            item.Pic is { IsIntegerDescription: true },
-        // ⚠ A NESTED CALL IS ASKED FOR ITS RESOLVED TYPE, NOT ITS DECLARED ONE. Reading `ic.Sig.Type` here would
-        // answer NUMERIC for `FUNCTION SUM(FUNCTION ABS(I) J)` — ABS's row DECLARES Numeric and resolves to
-        // Integer only against its own argument — so the outer "all arguments integer" row would never be
-        // selected through a nested integer function. The recursion is bounded by expression nesting depth.
-        BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
-            ic.ResultType is IntrinsicType.Integer,
-        // The run-time LENGTH / BYTE-LENGTH of a variable-length group is the binder's BoundBinary sum marked
-        // FunctionValue: an INTEGER function's value (§2023:15.50.4 RV1 and §2023:15.14.4: the returned value is an integer).
-        BoundComputedOperand { FunctionValue: true, Expr: BoundBinary } => true,
-        BoundComputedOperand { Expr: BoundHeldValue held } computed => IsIntegerOperand(computed with { Expr = held.Source }),
-        // A COUNTER REGISTER is "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1) that
-        // the binder carries as a computed operand, and §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER / LINE-COUNTER "in any
-        // context where an integer data item may appear" — `PERFORM PAGE-COUNTER TIMES` among them, which this
-        // classifier accepts.
-        BoundComputedOperand { Expr: var register } when AlgebraicRanges.IsCounterRegister(register) => true,
-        // The figurative ZERO read numerically IS the integer 0 (§2023:8.3.3.6.4 GR4 — "the numeric value '0'";
-        // §2023:8.8.1.1 admits it as an arithmetic operand). It reaches here only in an all-numeric list, because any
-        // argument with a character category makes AllIntegerArgs fail on that argument first.
-        BoundFigurative { Kind: 'Z' } => true,
-        _ => false,
-    };
-
-    /// <summary>The EXPRESSION-side entry to the ONE integer classifier above (§2023:14.9.28.3 SR4a
-    /// "shall reference an integer data item", SR4 c) / SR5 c) "shall be a … integer"). The varying-phrase's
-    /// FROM/BY operands are bound as <see cref="BoundExpr"/>, so this REDUCES the shapes that slot can hold to
-    /// their <see cref="BoundOperand"/> twins and asks <see cref="IsIntegerOperand(BoundOperand)"/> — it does not
-    /// restate the test. ⛔ A hand-written second copy is how one of two arms rots (feedback two_arm_dispatch):
-    /// the §2023:5.5 2)b) primitive stays in exactly one place. A leading sign is part of the numeric literal for this
-    /// purpose (§2023:8.3.3.3.2 SR2), so <see cref="BoundNegate"/> asks its operand.</summary>
-    public static bool IsIntegerOperand(BoundExpr e) => e switch
-    {
-        BoundNumLiteral l => IsIntegerOperand(l.AsOperand()),
-        BoundNumRef r => IsIntegerOperand(r.AsOperand()),
-        BoundIntrinsicCall c => IsIntegerOperand(new BoundComputedOperand(c)),
-        BoundNegate n => IsIntegerOperand(n.Operand),
-        BoundHeldValue h => IsIntegerOperand(h.Source),
-        _ when AlgebraicRanges.IsCounterRegister(e) => IsIntegerOperand(new BoundComputedOperand(e)),
-        _ => false,
-    };
 
     private static bool AllIntegerArgs(IReadOnlyList<BoundOperand> args, ArithmeticMode arithmetic)
     {

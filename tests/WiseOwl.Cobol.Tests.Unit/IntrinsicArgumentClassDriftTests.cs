@@ -106,8 +106,8 @@ public sealed class IntrinsicArgumentClassDriftTests
 
         // The sibling classifier §2023:15.2 type 5 asks the SAME question of the SAME operand and must agree —
         // it is what enforces every statement rule that says "shall be an integer" (§2023:14.9.28.3 SR2).
-        Assert.False(IntrinsicResultType.IsIntegerOperand(op),
-            $"IntrinsicResultType.IsIntegerOperand answers TRUE for a USAGE {usage} item — §2023:5.5 2)b)2. requires "
+        Assert.False(OperandClass.IsIntegerOperand(op),
+            $"OperandClass.IsIntegerOperand answers TRUE for a USAGE {usage} item — §2023:5.5 2)b)2. requires "
             + "a FIXED-POINT numeric data item, and a floating-point item is PICTURE-less (Scale 0), so a "
             + "scale-only test admits it. PERFORM … TIMES over it iterates the truncated value silently.");
 
@@ -145,7 +145,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         // PIC 9(4) — category numeric, scale 0, usage display: §2023:5.5 2)b)2.'s integer data item exactly.
         var pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false);
         var op = ItemOperand(Usage.Display, pic);
-        Assert.True(IntrinsicResultType.IsIntegerOperand(op));
+        Assert.True(OperandClass.IsIntegerOperand(op));
 
         var rejected = ScreenedSchemas.ByFunction
             .SelectMany(kv => kv.Value.Positions

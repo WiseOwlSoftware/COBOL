@@ -144,7 +144,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
             // national (an alphanumeric or a national function, GR1 and GR3). A numeric function that is no integer
             // function, an index function and a boolean one meet neither alternative.
             case var _ when OperandUsage.FunctionIsNotDisplayOrNational(op, out var category):
-                if (category is PicCategory.Numeric && IntrinsicResultType.IsIntegerOperand(op)) break;
+                if (category is PicCategory.Numeric && OperandClass.IsIntegerOperand(op)) break;
                 StatusError($"the status operand '{text}' is a function-identifier of category {ItemCategory.CategoryName(category)}"
                     + (category is PicCategory.Numeric ? " whose function is not an integer function" : "")
                     + "; it shall reference an integer data item or a data item with usage display or usage national", "SR2", "SR6");
@@ -202,7 +202,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         // meets neither alternative; it is NOT the same answer as "has no PICTURE".
         if (ItemCategory.UsageOf(p.Item) is not { } usage) return false;
         if (usage is Usage.Index) return false;   // §2023:8.5.2.1 Table 2 — class index, not a display/national item
-        if (IntrinsicArgumentRules.ClassOfPlace(p) is CobolClass.Pointer or CobolClass.Object) return false;
+        if (OperandClass.ClassOfPlace(p) is CobolClass.Pointer or CobolClass.Object) return false;
         // §2023:8.4.3.3.4 GR6 — a slice keeps identifier-1's USAGE and loses category numeric (GR6 c), so only SR2's
         // usage alternative can admit it.
         if (p is RefModPlace) return usage is Usage.Display or Usage.National;

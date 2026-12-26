@@ -338,7 +338,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
 
     /// <summary>A compile-time fold keeps its function's §2023:15.2 type (§15.x.1 through the ONE resolver), because the
     /// folded literal's text cannot say whether an integer or a numeric function produced it and the ONE integer
-    /// classifier (<see cref="IntrinsicResultType.IsIntegerOperand(BoundOperand)"/>) answers from the type
+    /// classifier (<see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>) answers from the type
     /// (otherwise `GO TO … DEPENDING ON FUNCTION HIGHEST-ALGEBRAIC(E)`, E PIC ZZ9, would compile).</summary>
     internal BoundExpr Folded(IntrinsicSig sig, List<BoundOperand> args, BoundExpr fold) =>
         fold is BoundNumLiteral l ? l with { Text = ArithmeticModes.ReturnedValueText(l.Text, ctx.Options), FunctionType = IntrinsicResultType.Resolve(sig, args, ctx.Options.Arithmetic), FoldedFunction = sig.Id } : fold;

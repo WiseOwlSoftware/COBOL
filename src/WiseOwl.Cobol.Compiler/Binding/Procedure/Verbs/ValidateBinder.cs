@@ -410,7 +410,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (!IsCharacterClass(subject))
                 ctx.Edition.Error(DiagnosticCatalog.ContentValidationRule,
                     $"{name} has a CLASS clause and is of class "
-                    + $"{(StrongTypeModel.IsStrongGroup(item) ? "its type-name" : IntrinsicArgumentRules.ClassOfPlace(subject) is { } c ? OperandClass.Name(c) : "none of the classes")}; "
+                    + $"{(StrongTypeModel.IsStrongGroup(item) ? "its type-name" : OperandClass.ClassOfPlace(subject) is { } c ? OperandClass.Name(c) : "none of the classes")}; "
                     + "the subject of the entry shall be of class alphabetic, alphanumeric, or national "
                     + $"({Rule("§2002:13.16.11.2 SR1", "§2014:13.18.11.2 SR1", "§2023:13.18.11.3 SR1")})");
             else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(ViewPlace(subject, ClassViewOf(subject)))) is { } test)
@@ -540,7 +540,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + $"identifier-2 shall be the operand of a VALIDATE statement, or shall be subordinate to such an item ({Rule("§2002:13.16.60.2 SR3", "§2014:13.18.62.2 SR4", "§2023:13.18.62.3 SR4")})"));
             return null;
         }
-        if (IntrinsicArgumentRules.ClassOfPlace(place) is { } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer))
+        if (OperandClass.ClassOfPlace(place) is { } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer))
         {
             ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                 Says($"it is of class {OperandClass.Name(cls)}, and identifier-2 shall not be of class index, "
@@ -657,7 +657,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// article.</summary>
     private bool SubjectClassAdmits(Place subject, string clause, string rule)
     {
-        if (IntrinsicArgumentRules.ClassOfPlace(subject) is not ({ } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)))
+        if (OperandClass.ClassOfPlace(subject) is not ({ } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)))
             return true;
         ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
             $"{Subject(subject.Item)} is of class {OperandClass.Name(cls)} and has {clause} clause; the subject of the entry shall not be of class "
@@ -673,7 +673,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// A strongly-typed group's class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name",
     /// §2023:8.5.2.1), where the lattice answers alphanumeric for a function argument alone.</summary>
     private static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
-        && IntrinsicArgumentRules.ClassOfPlace(p) is { } cls
+        && OperandClass.ClassOfPlace(p) is { } cls
         && OperandClass.TableTwoClass(cls) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
 
     /// <summary>Whether a CLASS test reads the item at <paramref name="p"/> as itself: an item whose category every class test admits as
@@ -683,7 +683,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// while the CLASS clause checks "each character of the value of the data item" (§2002:13.16.11.3 GR3), so such an item is checked on its
     /// characters, as NUMERIC already reads them for every category but numeric (§2002:8.8.4.1.3.3 GR2a2).</summary>
     private static bool IsReadAsItself(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
-        && IntrinsicArgumentRules.ClassOfPlace(p) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+        && OperandClass.ClassOfPlace(p) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
 
     /// <summary>The view a CLASS test reads of an item of usage display or national (<see cref="IsReadAsItself"/>).</summary>
     private static ClassView ClassViewOf(Place p) => IsReadAsItself(p) ? ClassView.Item : ClassView.Characters;

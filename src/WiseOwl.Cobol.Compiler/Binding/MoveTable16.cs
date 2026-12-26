@@ -189,7 +189,7 @@ public static class MoveTable16
         // A FOLDED function value (HIGHEST-ALGEBRAIC of PIC ZZ9 folds to 999) is the function, not a literal: its row is
         // its §2023:15.2 TYPE, asked of the ONE integer classifier exactly as the unfolded call below asks it, never its text's form.
         BoundNumericLiteral { FunctionValue: true } =>
-            new Table16Operand(PicCategory.Numeric, IsNonInteger: !IntrinsicResultType.IsIntegerOperand(source)),
+            new Table16Operand(PicCategory.Numeric, IsNonInteger: !OperandClass.IsIntegerOperand(source)),
         BoundNumericLiteral nl => new Table16Operand(PicCategory.Numeric, IsNonInteger: nl.Text.Contains('.')),
         // An INTRINSIC sender's Table-16 row is its §2023:15.2 TYPE (kb/Work PB73): an
         // INTEGER function ("no digits to the right of the decimal point", §2023:15.2 GR5 — resolved per call by
@@ -199,7 +199,7 @@ public static class MoveTable16
         // admits every function as integer (IsNonInteger: false), with a warning at the caller.
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
             new Table16Operand(ic.ResultCategory, ic.ResultIsAlphabetic,
-                IsNonInteger: ic.ResultCategory is PicCategory.Numeric && !IntrinsicResultType.IsIntegerOperand(source)),
+                IsNonInteger: ic.ResultCategory is PicCategory.Numeric && !OperandClass.IsIntegerOperand(source)),
         BoundComputedOperand { Expr: BoundHeldValue held } computed => SenderPosition(computed with { Expr = held.Source }),
         BoundComputedOperand => new Table16Operand(PicCategory.Numeric),
         _ => new Table16Operand(PicCategory.Group),   // figuratives (ShapeRefusal's own arms) / errors — category-exempt
@@ -493,12 +493,12 @@ public static class MoveTable16
     /// <c>USAGE POINTER</c> item reached ROSLYN and surfaced <c>CS0029: Cannot implicitly convert type 'string'
     /// to 'WiseOwl.Cobol.Runtime.ManagedPointer'</c>, a message about generated C#, in place of a COBOL diagnostic.
     /// Both arms now read one core, so the answer cannot differ by position.</para>
-    /// <para>A reference-modified receiver is classified through <c>IntrinsicArgumentRules.ClassOfPlace</c> like
+    /// <para>A reference-modified receiver is classified through <c>OperandClass.ClassOfPlace</c> like
     /// any other place: §2023:8.4.3.3.4 GR6's unique data item has the class its rules give it, and §2023:8.4.3.3.3 SR5
     /// admits reference modification only over class alphanumeric, boolean or national anyway, so no excluded
     /// class can arrive wearing a modifier.</para></summary>
     public static string? ReceiverClassRefusal(Place receiver, EditionInfo edition) =>
-        Sr1ClassRefusal(edition, IntrinsicArgumentRules.ClassOfPlace(receiver), null, procedureDivisionStatement: true);
+        Sr1ClassRefusal(edition, OperandClass.ClassOfPlace(receiver), null, procedureDivisionStatement: true);
 
     /// <summary>
     /// ⭐ ISO §2023:14.9.25.3 SR1 ITSELF — <i>"The class of identifier-1 or identifier-2 shall not be index,

@@ -1267,7 +1267,7 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// and category alphanumeric."
     /// <para>
     /// ⛔ <b>THE ONE PLACE THIS RULE IS WRITTEN .</b> Copies of it go wrong:
-    /// class ALPHANUMERIC unconditionally (<c>IntrinsicArgumentRules.ClassOfPlace</c>), the same said in prose
+    /// class ALPHANUMERIC unconditionally (<c>OperandClass.ClassOfPlace</c>), the same said in prose
     /// (<c>ExpressionBinder</c>), or a partial map (<c>MoveBinder</c>) that gets national and boolean right but
     /// flattens national-edited and national-usage numeric.
     /// The base case is the whole point: <b>GR6 PRESERVES the category</b>, and only the three lettered

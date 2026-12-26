@@ -289,13 +289,13 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         BoundFieldOperand { Place: { Item.Pic: { } pic } place } =>
             OperandClassScreen.IsIn(place, OperandClasses.IntegerItem) && (describedAs?.Invoke(pic) ?? true),
         // A folded function value (FUNCTION LENGTH of a fixed item) answers by its function's type, never its text (IsIntegerOperand).
-        BoundNumericLiteral { FunctionValue: true } folded => describedAs is null && IntrinsicResultType.IsIntegerOperand(folded),
+        BoundNumericLiteral { FunctionValue: true } folded => describedAs is null && OperandClass.IsIntegerOperand(folded),
         // A constant-name of an integer value stands for integer-1 (§2023:13.10.3 SR2: "anywhere that a format specifies a
         // literal of the class and category of constant-name-1").
         BoundNumericLiteral number => describedAs is null && number.Text.All(char.IsAsciiDigit),
         BoundComputedOperand { Expr: var register } when AlgebraicRanges.CounterRegisterDescription(register) is { } pic =>
             pic.IsIntegerDescription && (describedAs?.Invoke(pic) ?? true),
-        BoundComputedOperand function => describedAs is null && IntrinsicResultType.IsIntegerOperand(function),
+        BoundComputedOperand function => describedAs is null && OperandClass.IsIntegerOperand(function),
         _ => false,
     };
 }

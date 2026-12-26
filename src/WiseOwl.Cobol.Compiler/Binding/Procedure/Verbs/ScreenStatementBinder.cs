@@ -324,7 +324,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
         BoundFieldOperand { Place.DenotedItem.Pic.IsRecovery: true } => null,   // its description was refused at its entry, the one report
         BoundFieldOperand => NoUnsignedIntegerItem,
         _ when IntrinsicArgumentRules.UnsignedIntegerViolation(operand, ctx.Edition.Edition) is { } why => why,
-        _ => IntrinsicResultType.IsIntegerOperand(operand) ? null : NoUnsignedIntegerItem,
+        _ => OperandClass.IsIntegerOperand(operand) ? null : NoUnsignedIntegerItem,
     };
 
     private const string NoUnsignedIntegerItem = "is not an unsigned integer data item";
