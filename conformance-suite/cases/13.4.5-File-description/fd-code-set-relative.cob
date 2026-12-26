@@ -1,13 +1,14 @@
       *>--- conformance-case
       *> id: fd-code-set-relative
       *> rules: [SR-13.4.5.3-5, 2014-SR-13.4.4.2-4,
-      *>    2002-SR-13.3.4.2-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.3.4.2-4, 1985-SR-X.4.2.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: fd-code-set-relative-control
       *> requires: [A.3-27]
       *> source-format: fixed
       *>---
-      *> §2023:13.4.5.3 SR5 (§2014:13.4.4.2 SR4, §2002:13.3.4.2 SR4):
+      *> §2023:13.4.5.3 SR5 (§2014:13.4.4.2 SR4, §2002:13.3.4.2 SR4;
+      *> §1985:X.4.2.3 SR2):
       *> "Format 1 is the file description entry for a sequential
       *> file." Formats 1 and 3 have the CODE-SET clause; format 2,
       *> that of a relative or an indexed file, has none. F is a

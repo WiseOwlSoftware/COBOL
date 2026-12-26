@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: usage_report_item_display
       *> rules: [SR-13.18.60.3-7, 2014-SR-13.18.60.2-7,
-      *>    2002-SR-13.16.58.2-6, FMT-13.15.2]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.16.58.2-6, 1985-SR-XIII.3.21.3-3, FMT-13.15.2]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
