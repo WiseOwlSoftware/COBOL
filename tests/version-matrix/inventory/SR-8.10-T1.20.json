@@ -2,7 +2,7 @@
  "rule-id": "SR-8.10-T1.20",
  "rule-digest": "0dce09bcebd6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindModuleName",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ModuleNameBinder.cs#BindModuleName",
  "test-ref": "conformance:cases/15.65.4-Returned-value-rules/module_name; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words; conformance:cases/8.10-Context-sensitive-words/SR-8_10-in-context",
  "editions": "2023",
  "notes": "§2023:8.10. CURRENT: module_name M-CUR, N-CUR. Use as a user-defined word elsewhere (§2023:8.3.2.1 SR3): probe only. The arm \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",

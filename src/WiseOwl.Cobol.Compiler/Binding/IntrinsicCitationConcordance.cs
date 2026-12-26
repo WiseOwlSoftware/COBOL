@@ -38,7 +38,6 @@ internal static class IntrinsicCitationConcordance
         new("15.3.3.4", null, null, null, "§2014:15.3.1.2.2"),
         new("15.3.3.6", null, null, null, "§2014:15.3.1.2.4"),
         new("15.3.3.7", null, null, null, "§2014:15.3.1.3"),
-        new("15.6", null, "§1989:A.2.4", "§2002:15.5", "§2014:15.6"),
         new("15.7.3", IntrinsicFunction.Abs, null, "§2002:15.6.2", "§2014:15.7.2"),
         new("15.8.3", IntrinsicFunction.Acos, null, "§2002:15.7.2", "§2014:15.8.2"),
         new("15.9.3", IntrinsicFunction.Annuity, null, "§2002:15.8.2", "§2014:15.9.2"),
