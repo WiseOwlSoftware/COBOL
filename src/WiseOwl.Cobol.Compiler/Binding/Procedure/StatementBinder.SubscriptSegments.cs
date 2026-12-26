@@ -26,9 +26,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///
 /// <para><b>The decision.</b> Materialize what §2023:15.4 already describes, rather than teaching the resolver's direct
 /// position walk to read function calls, which would make it a THIRD expression compiler beside
-/// <c>ExpressionBinder</c> and <c>IntrinsicRenderer</c>. The position's PARSE NODE — its
+/// <c>ArithmeticExpressionBinder</c> and <c>IntrinsicRenderer</c>. The position's PARSE NODE — its
 /// <c>arithmeticExpression</c>, where the grammar parsed it — binds through the ONE
-/// <c>ExpressionBinder.BindExpr</c> (documented as the entry "for COMPUTE, the arithmetic verbs, subscripts,
+/// <c>ArithmeticExpressionBinder.BindExpr</c> (documented as the entry "for COMPUTE, the arithmetic verbs, subscripts,
 /// reference-modifier offsets"), so a USER-defined function, a nested function, and a keyword-omitted reference
 /// all fall out of the same route. The value lands in a compiler temp via <c>CompilerTemps.Create</c> —
 /// "THE ONE synthesized-compiler-temp constructor" — whose store registers as a statement-scoped pending PRE-op on
@@ -111,7 +111,7 @@ public sealed partial class StatementBinder
         var temp = data.Temps.Create(model, "__SUBEXPR-", "__subexpr", $"L{line}");
         if (Ctx.Refs.Places.ResolveItem(temp) is not { } place) return default;
 
-        data.Procedure.PendingPreOps.AddRange(Oo.OoDrainPropertyGets(properties));   // a property the position names has its value before the store
+        data.Procedure.PendingPreOps.AddRange(PropertyAccess.OoDrainPropertyGets(properties));   // a property the position names has its value before the store
         data.Procedure.PendingPreOps.Add(new BoundPositionValue(value, place, RefMod: position == SegmentPosition.RefMod));
         return new SegmentValue(temp, Unbuilt: false);
     }

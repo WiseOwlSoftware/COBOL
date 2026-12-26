@@ -21,7 +21,7 @@ using WiseOwl.Cobol.Runtime;
 /// the entry into the unit's symbol table (<c>ConstantNames.cs</c>), and the reference
 /// chokepoints substitute the literal:
 /// <list type="bullet">
-/// <item><c>ExpressionBinder.FieldOperand</c> / <c>RefExpr</c> — the ONE dataReference→operand/expression
+/// <item><c>OperandBinder.FieldOperand</c> / <c>RefExpr</c> — the ONE dataReference→operand/expression
 /// mappings every verb consumes (MOVE/DISPLAY sources, relations, PERFORM TIMES, arithmetic);</item>
 /// <item><c>PositionBinder.ResolveSubscriptName</c> — subscript positions (§2023:13.10.3 SR2: an integer
 /// constant-name stands where the format specifies an integer);</item>
@@ -32,7 +32,7 @@ using WiseOwl.Cobol.Runtime;
 /// <item><see cref="IntegerOperandConstants.ExpandPicConstants"/> — PICTURE repetition <c>X(K)</c> (SR2 second sentence);</item>
 /// <item><c>ExtractValue</c> — a VALUE-clause constant-name operand substitutes its raw literal text (the
 /// text-plumbed data path, the ConcatFolder RawText precedent);</item>
-/// <item><c>ExpressionBinder.ResolveReceiving</c> — a constant-name as a receiving operand rejects
+/// <item><c>ReceivingOperandBinder.ResolveReceiving</c> — a constant-name as a receiving operand rejects
 /// (<c>COBOL1548</c> — a literal cannot be a receiver; SR2 permits a constant only where a LITERAL is
 /// permitted).</item>
 /// </list>

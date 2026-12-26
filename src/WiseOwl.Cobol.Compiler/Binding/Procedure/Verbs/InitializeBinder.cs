@@ -155,7 +155,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         var members = new List<BoundStatement>();
         // The written REPLACING phrase rides every implicit statement GR3 creates — §2023:14.9.20.3 SR4's edition half
         // (§2023:14.9.25.3 SR5) is asked of it by VersionConformancePass.
-        foreach (var dref in host.Expr.ReceivingReferences(ini.initializeOperandList().receivingIdentifier()))
+        foreach (var dref in host.Receiving.ReceivingReferences(ini.initializeOperandList().receivingIdentifier()))
         {
             members.Add(host.ImplicitStatement(() =>   // GR3 — per identifier-1, in source order
             {
@@ -228,7 +228,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // receiver shape as COBOL0899), so no run-time InitializeErrorAction staging exists —
         // §2023:4.2.2 puts a syntax-rule violation in the compile-time mechanism.
         using var atReceiver = ctx.Edition.At(dref);
-        if (host.Expr.ResolveReceiving(dref) is not { } place) return;
+        if (host.Receiving.ResolveReceiving(dref) is not { } place) return;
         written = place;
         // ISO §2023:14.9.20.3 SR5: "The data description entry for the data item referenced by identifier-1 shall not
         // contain a RENAMES clause." ⛔ ON THE RESOLVED PATH, WHICH IS THE ONLY ARM THAT CAN REACH IT: the check
@@ -849,7 +849,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // literal-1. Both the glued (`ALL"*"`) and spaced spellings the parse tree can produce are the
         // classifier's business, not this site's.
         var form = FigurativeConstants.Classify(raw);
-        if (form.Kind is { } kind) return host.Expr.FigurativeOperand(kind);
+        if (form.Kind is { } kind) return host.Literal.FigurativeOperand(kind);
         if (form.AllLiteral is { } literal1) return ConcatFolder.AllLiteral(literal1, ctx.Edition);
         string t = raw.Trim();
         // N"…"/B"…" (and the apostrophe forms) VALUE clauses re-produce their category-tagged literal (declaration-time

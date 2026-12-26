@@ -507,7 +507,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                     + "(ISO §2014:14.9.30.2 SR1)");
         using var atRecord = ctx.Edition.At(rn);
         if (ctx.Validation.RefuseCounterAsRecordName(rn, "RELEASE", rule)) return BoundRejected.Reported(ctx.Edition);
-        if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } record)
+        if (host.Operand.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } record)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer
         // ⛔ SR1 IS A SYNTAX RULE AND IS DECIDED HERE, NOT AT RUN TIME (row SR-14.9.32.3-1).
         // The STAGE was the wrong one, and the cost was measured: with the statement on a path the flow GO TOs
@@ -585,7 +585,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         bool intoRefused = false;   // the phrases are bound all the same, so each of their statements reports its own faults
         if (r.INTO() is not null)
         {
-            if (r.receivingIdentifier() is { } d && host.Expr.ResolveReceivingAtStore(d) is { } ip)   // identified after the record is returned (§1985:XI.4.3.4 GR6b)
+            if (r.receivingIdentifier() is { } d && host.Receiving.ResolveReceivingAtStore(d) is { } ip)   // identified after the record is returned (§1985:XI.4.3.4 GR6b)
                 into = host.Move.BindIntoPhrase(file, area, ip, IntoPhraseRules.Return);
             else intoRefused = true;   // the receiving chokepoint reported it — not a deferral
         }

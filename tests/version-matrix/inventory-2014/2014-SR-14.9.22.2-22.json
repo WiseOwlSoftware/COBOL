@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.22.2-22",
  "rule-digest": "d8f56b598c8b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindClassInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindUniversalInvoke",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MethodActivationBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#OoBindClassInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UniversalInvokeBinder.cs#OoBindUniversalInvoke",
  "test-ref": "conformance:cases/14.9.23-INVOKE/l1-invoke-returning-constant-record; conformance:cases/14.9.23-INVOKE/l1-invoke-returning-constant-record-universal; conformance:cases/14.9.23-INVOKE/SR-14_9_23_3-22",
- "notes": "§2014:14.9.22.2 SR22: identifier-4 is receiving, so a CONSTANT RECORD item is refused COBOL1548 on the resolved and universal arms; treating it as sending would compile both."
+ "notes": "§2014:14.9.22.2 SR22: identifier-4 is receiving, so a CONSTANT RECORD item is refused COBOL1548 on the resolved and universal arms; treating it as sending would compile both. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindClassInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindUniversalInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

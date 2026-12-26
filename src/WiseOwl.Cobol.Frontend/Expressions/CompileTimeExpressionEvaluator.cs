@@ -125,7 +125,7 @@ public sealed class CompileTimeExpressionEvaluator
         // ONE contiguity test — ArithmeticFormationRules.SignIsPartOfLiteral — so `- - 5` is neither a
         // permissible (unary, literal) pair nor a single literal; what the ORDER buys is that the violation is
         // reported here instead of falling silently through to EvalArith. This method's recursion, the
-        // compiler's ExpressionBinder and that probe are three evaluating arms of one rule, which is exactly why
+        // compiler's ArithmeticExpressionBinder and that probe are three evaluating arms of one rule, which is exactly why
         // the rule is one shared frontend screen invoked per tree rather than a gate copied into each walker.
         if (FormationViolation(expr, where)) return null;
         // §2023:7.3.11.4 GR5 / §2023:13.10.3 SR1 — a single (possibly signed) numeric literal is a LITERAL, not an

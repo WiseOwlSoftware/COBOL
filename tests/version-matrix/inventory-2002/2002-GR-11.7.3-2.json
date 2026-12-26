@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-11.7.3-2",
  "rule-digest": "2b0bb8f753a5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/ObjectReferenceFacts.cs#ImplementsClosure; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#SelfSenderRefusals",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/ObjectReferenceFacts.cs#ImplementsClosure; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PredefinedObjectRules.cs#SelfSenderRefusals",
  "test-ref": "conformance:cases/11.7@2002-OBJECT-paragraph/2002-GR-11_7_3-2",
- "notes": "§2002:11.7.3 GR2 (checked). Case passes at 2002 (C1/C2/C3 GREET) and covers all three arms with an I1-typed reference: a) C1 OBJECT IMPLEMENTS I1; b) C3 implements I2 which INHERITS I1; c) C2 inherits C1. Mutations are refused (COBOL0826 objects do not implement I1): I2 no longer inheriting I1 (mut-11.7.3-2.cob), C2 no longer inheriting C1 (mut-11.7.3-2c.cob)."
+ "notes": "§2002:11.7.3 GR2 (checked). Case passes at 2002 (C1/C2/C3 GREET) and covers all three arms with an I1-typed reference: a) C1 OBJECT IMPLEMENTS I1; b) C3 implements I2 which INHERITS I1; c) C2 inherits C1. Mutations are refused (COBOL0826 objects do not implement I1): I2 no longer inheriting I1 (mut-11.7.3-2.cob), C2 no longer inheriting C1 (mut-11.7.3-2c.cob). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#SelfSenderRefusals (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

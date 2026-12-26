@@ -35,7 +35,7 @@ internal sealed record OoPendingPropertyOp(
     public Antlr4.Runtime.ParserRuleContext? Written { get; init; }
 
     /// <summary>The superclass <see cref="Get"/> is a method of when the class named before OF SUPER has none, so that no GET is located when
-    /// the statement runs (<c>OoBinder.WarnMethodOfAnotherSuperclass</c>); null otherwise.</summary>
+    /// the statement runs (<c>MethodSearchBinder.WarnMethodOfAnotherSuperclass</c>); null otherwise.</summary>
     public OoClassSymbol? GetOfOtherSuperclass { get; init; }
 
     /// <summary>As <see cref="GetOfOtherSuperclass"/>, for <see cref="Set"/>.</summary>

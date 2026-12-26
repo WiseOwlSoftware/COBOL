@@ -2,10 +2,10 @@
  "rule-id": "SR-14.9.4.3-7",
  "rule-digest": "644aa0b937b3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#OperandUnresolved",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallOperandScreens.cs#OperandUnresolved",
  "test-ref": "conformance:cases/14.9.4-CALL/pb132-call-returning-screen-name; conformance:cases/14.9.4-CALL/SR-14_9_4_3-7",
  "editions": "85,2002,2014,2023",
- "notes": "LANDED (kb/Work PB132): the section rule holds by construction for everything resolvable (report groups never enter the storage forest), and the one resolvable-in-name-only case - a SCREEN SECTION entry - now draws the CITED SR7 rejection at BIND time through OperandUnresolved, where the old resolve failure staged a runtime loud (the PB88 wrong-stage shape; the R32 posture distinguishes 'declared in an unsupported section' from 'not defined').",
+ "notes": "LANDED (kb/Work PB132): the section rule holds by construction for everything resolvable (report groups never enter the storage forest), and the one resolvable-in-name-only case - a SCREEN SECTION entry - now draws the CITED SR7 rejection at BIND time through OperandUnresolved, where the old resolve failure staged a runtime loud (the PB88 wrong-stage shape; the R32 posture distinguishes 'declared in an unsupported section' from 'not defined'). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#OperandUnresolved (kb/Work PB2325 split the class into one binder per question; the member moved to the file the row cites now)",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

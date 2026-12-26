@@ -149,13 +149,13 @@ WiseOwl.Cobol.Compiler/
 │    │    ├─ StatementBinder.cs                  (THIN dispatch table + shared BinderContext; §2.4)
 │    │    ├─ BinderContext.cs                    (NEW — the injected shared context, replaces shared partial state)
 │    │    ├─ ProcedureTableBuilder.cs            (paragraphs/sections/declaratives/pc + ResolveProcedure)
-│    │    ├─ ExpressionBinder.cs                 (BindExpr chain)
+│    │    ├─ ArithmeticExpressionBinder.cs       (BindExpr chain; the operand binders beside it)
 │    │    ├─ ConditionBinder.cs                  (BindCondition + AbbrevCarry + CheckedRelational)
 │    │    └─ Verbs/                              (one real class per verb-family; §2.4)
 │    │         ├─ MoveBinder.cs   ArithmeticBinder.cs  IfEvaluateBinder.cs
 │    │         ├─ SequentialIoBinder.cs  KeyedIoBinder.cs  FileLockBinder.cs  SortBinder.cs
 │    │         ├─ StringBinder.cs  InspectBinder.cs  InitializeBinder.cs
-│    │         ├─ CallBinder.cs  IntrinsicBinder.cs  UdfBinder.cs  ReportWriterBinder.cs
+│    │         ├─ CallBinder.cs  CallTargetResolver.cs  CallArgumentBinder.cs  CancelBinder.cs  GobackBinder.cs  IntrinsicBinder.cs  UdfBinder.cs  ReportWriterBinder.cs
 │    │         └─ AcceptDisplayBinder.cs  SetAlterBinder.cs  ExceptionBinder.cs
 │    ├─ Bound/                                WiseOwl.Cobol.Compiler.Binding.Bound
 │    │    ├─ BoundTree.cs                        (the record hierarchy — SSOT)
@@ -217,7 +217,7 @@ WiseOwl.Cobol.Compiler/
 | `StatementBinder` (core) | `StatementBinder.cs` dispatch only | `BoundStatement BindStatement(StatementContext)` |
 | `BinderContext` | the shared fields (`data`, `refs`, `Edition`, per-unit caches) | injected; read-only where possible |
 | `ProcedureTableBuilder` | `.cs` collect + `.Declaratives` | `ProcedureTable Build(...)`, `int ResolveProcedure(name)` |
-| `ExpressionBinder` | BindExpr chain in `.cs` | `BoundExpr Bind(ArithmeticExpressionContext)` |
+| `ArithmeticExpressionBinder`, `ArithmeticOperandScreen`, `LiteralOperandBinder`, `OperandBinder`, `ReceivingOperandBinder`, `ArithmeticReceiverBinder` | BindExpr chain and operands in `.cs` | `BoundExpr BindExpr(tree)`, `BoundOperand FieldOperand(DataReferenceContext)`, `Place? ResolveReceiving(DataReferenceContext)` |
 | `ConditionBinder` | BindCondition/AbbrevCarry/CheckedRelational | `BoundCondition Bind(ConditionContext)` |
 | `MoveBinder` | `.MoveFigurative` + BindMove | `BoundStatement Bind(MoveContext)` — resolves `MoveKind` |
 | `ArithmeticBinder` | ADD/SUBTRACT/MULTIPLY/DIVIDE/COMPUTE in `.cs` | |
@@ -229,7 +229,7 @@ WiseOwl.Cobol.Compiler/
 | `StringBinder` | `.StringUnstring` | |
 | `InspectBinder` | `.Inspect` | |
 | `InitializeBinder` | `.Initialize` | cursors yield structured `Place`, not C# strings |
-| `CallBinder` | `.Call` | |
+| `CallBinder`, `CallTargetResolver`, `CallArgumentBinder`, `CallArgumentSpellings`, `CallOperandScreens`, `CallConformanceScreen`; `CancelBinder`; `GobackBinder` | `.Call` | |
 | `IntrinsicBinder` | `.Intrinsics` | hand-rolled arg parser deleted (§2.9) |
 | `UdfBinder` | `.Udf` | |
 | `ReportWriterBinder` | `.ReportWriter` | |
@@ -299,7 +299,7 @@ file-qualifier), and `ScopeResolver` (the ONE scoped lookup that understands OO 
 `LookupData`/`LookupDataInScopeOf`/`TryGetVisibleIndexField`/`IndexFieldFor` quadruple). OO property binding
 (`ObjectPropertyResolver.ResolveObjectProperty`) moves to `Oo/OoStatementBinder.cs`. The hand-rolled intrinsic-arg expression parser is
 deleted — FUNCTION args parse as real grammar `arithmeticExpression` (edition-gated) and bind through
-`ExpressionBinder` (removes the 3rd parallel numeric evaluator).
+`ArithmeticExpressionBinder` (removes the 3rd parallel numeric evaluator).
 
 ### 2.10 OO — from cross-layer sprawl to one `Oo/` folder + `WiseOwl.Cobol.Compiler.Oo`
 
@@ -409,7 +409,7 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 ### StatementBinder god-class → dispatch + verb classes
 | # | Action | From | To | Why |
 |---|---|---|---|---|
-| 25 | S | `Binding/Bound/StatementBinder.cs` (1833) | `Binding/Procedure/StatementBinder.cs` (thin) + `BinderContext.cs` + `ProcedureTableBuilder.cs` + `ExpressionBinder.cs` + `ConditionBinder.cs` + `Verbs/{Move,Arithmetic,IfEvaluate,SequentialIo,SetAlter}Binder.cs` | Real classes over injected context |
+| 25 | S | `Binding/Bound/StatementBinder.cs` (1833) | `Binding/Procedure/StatementBinder.cs` (thin) + `BinderContext.cs` + `ProcedureTableBuilder.cs` + `ArithmeticExpressionBinder.cs` + `ConditionBinder.cs` + `Verbs/{Move,Arithmetic,IfEvaluate,SequentialIo,SetAlter}Binder.cs` | Real classes over injected context |
 | 26 | M/R | `StatementBinder.{KeyedIo,FileLock,Sort,StringUnstring,Inspect,Initialize,Call,Intrinsics,Udf,ReportWriter}.cs` | `Binding/Procedure/Verbs/{KeyedIo,FileLock,Sort,String,Inspect,Initialize,Call,Intrinsic,Udf,ReportWriter}Binder.cs` | One class per verb family |
 | 27 | R | `StatementBinder.Accept.cs` | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` | Kill misleading "Accept" name |
 | 28 | M | `StatementBinder.{Oo,MoveFigurative→Move,Evaluate→IfEvaluate,Corresponding,Boolean+Exceptions→Exception,AlterSwitches→SetAlter}.cs` | per §2.4 rows | Cohesion |

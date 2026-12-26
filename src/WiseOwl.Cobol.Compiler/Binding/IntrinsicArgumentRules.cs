@@ -529,7 +529,7 @@ internal static partial class IntrinsicArgumentRules
     /// the figurative constant ZERO …", so an operand is admissible in an arithmetic-expression position iff its
     /// class is (or, for a figurative, may be) NUMERIC.
     /// <para>
-    /// Before this, that question was answered by FOUR independent mechanisms — <c>ExpressionBinder</c>'s private
+    /// Before this, that question was answered by FOUR independent mechanisms — <c>ArithmeticOperandScreen</c>'s private
     /// <c>NonNumericOperandKind</c> category switch (which had no index-data-item arm, so
     /// <c>COMPUTE N = IDX + 1</c> compiled clean under STRICT and returned the occurrence number), its
     /// <c>BindPrimary</c> <c>ResultCategory</c> test (which folds §2023:15.2 GR6's INDEX functions into numeric),
@@ -663,7 +663,7 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>The ISO §2023:8.5.2.1 class of a place SPELLED for a diagnostic that names why an operand was refused —
     /// <see cref="ClassOfPlace"/>'s answer through <see cref="Name"/>, so a message never states a class of its own.
-    /// <para>⛔ ONE RULE, ONE PLACE. <c>ExpressionBinder.NonNumericOperandKind</c> spelled the class
+    /// <para>⛔ ONE RULE, ONE PLACE. <c>ArithmeticOperandScreen.NonNumericOperandKind</c> spelled the class
     /// itself — <c>"group item … (class alphanumeric, ISO §2023:8.5)"</c> for EVERY group and <c>"class alphanumeric"</c>
     /// for every reference-modified operand — so a <c>GROUP-USAGE BIT</c> group (class boolean, §2023:8.5.2.5 GR3), a
     /// <c>GROUP-USAGE NATIONAL</c> group (class national, §2023:8.5.2.10 GR3) and a reference-modified national item

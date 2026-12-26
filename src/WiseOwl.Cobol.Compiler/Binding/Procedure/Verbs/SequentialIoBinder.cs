@@ -199,7 +199,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             + "may be qualified\" ("
             + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR2, §1985:VIII.4.9.3 SR2, §1985:IX.4.9.3 SR2", "§2023:14.9.51.3 SR5", y2002: "§2002:14.8.47.2 SR5", y2014: "§2014:14.9.47.2 SR5") + ")";
         if (ctx.Validation.RefuseCounterAsRecordName(rn, "WRITE", rule)) return BoundRejected.Reported(ctx.Edition);
-        if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } resolved)
+        if (host.Operand.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } resolved)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer
         if (!ctx.Validation.ResolveRecordName(rn, resolved, "WRITE", rule,
                 "ISO §2023:14.9.51.3 SR21 — \"If record-name-1 is defined in a containing program and is referenced in a "
@@ -380,7 +380,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             + "may be qualified\" ("
             + ctx.Edition.Edition.CiteRule("§1985:VII.4.5.3 SR2, §1985:VIII.4.6.3 SR2, §1985:IX.4.6.3 SR2", "§2023:14.9.35.3 SR1", y2002: "§2002:14.8.33.2 SR2", y2014: "§2014:14.9.33.2 SR1") + ")";
         if (ctx.Validation.RefuseCounterAsRecordName(rn, "REWRITE", rule)) return BoundRejected.Reported(ctx.Edition);
-        if (host.Expr.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } resolved)
+        if (host.Operand.ResolveSending(rn) is var recordAnswer && recordAnswer.Place is not { } resolved)
             return recordAnswer.Refusal(ctx.Edition);   // the resolver's answer
         if (!ctx.Validation.ResolveRecordName(rn, resolved, "REWRITE", rule,
                 "ISO §2023:14.9.35.3 SR3 — \"If record-name-1 is defined in a containing program and is referenced in a "
@@ -585,7 +585,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             wba.integerLiteral() is { } il ? new BoundNumericLiteral(il.Digits())
             // identifier-2 in any identifier format, a temporary item among them, screened below.
             : wba.sendingIdentifier() is { } id ? host.SendingId.Bind(id, "WRITE ADVANCING")
-            : wba.literal() is { } lit ? host.Expr.LiteralOperand(lit)
+            : wba.literal() is { } lit ? host.Literal.LiteralOperand(lit)
             : new BoundNumericLiteral("1");
         ScreenAdvancingCount(lines, wba);
         return new BoundAdvancing(before, false, lines);

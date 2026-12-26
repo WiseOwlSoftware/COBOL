@@ -24,7 +24,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// (the argument-list parens carry their own token type — ISO §2023:8.4.3.2.3 SR6), each
 /// <c>functionArgument</c> one of the §2023:8.4.3.2.3 SR8 shapes (phrase word / OMITTED / non-numeric literal /
 /// arithmetic expression) — and every arithmetic argument binds through the ONE
-/// <see cref="ExpressionBinder.BindExpr"/> (nested <c>FUNCTION</c> calls recurse naturally through
+/// <see cref="ArithmeticExpressionBinder.BindExpr"/> (nested <c>FUNCTION</c> calls recurse naturally through
 /// <c>BindPrimary</c>). The keyword-omitted form <c>name(args)</c> (§2023:8.4.3.2.3 SR2) arrives as a
 /// <c>dataReference</c> whose <c>subscriptPart</c> carries the arguments (D2 — a grammar alternative is an
 /// irreducible ambiguity); every item of that list is a <c>functionArgument</c>, the SAME rule the FUNCTION-keyword
@@ -333,7 +333,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// Annex F.2 item 60 removed the restriction ("Numeric and integer functions may now be used anywhere a numeric sender is
     /// allowed"; §2002:F.2), so the edge is the construct row <c>numeric-function-identifier-operand-2002</c>, asked of the
     /// ONE function-identifier-as-identifier door (<see cref="IntrinsicOperand"/>) and of the arithmetic verbs' operand wrapper
-    /// (<c>ExpressionBinder.BindArithmeticStatementOperand</c>), never of a function inside an arithmetic expression (COMPUTE, a
+    /// (<c>ArithmeticExpressionBinder.BindArithmeticStatementOperand</c>), never of a function inside an arithmetic expression (COMPUTE, a
     /// relation operand, a subscript), which is the one place SR4 admits it. An ALPHANUMERIC function is the identifier SR3
     /// admits wherever an identifier is, and stays legal. Returns the operand the function is, so the door reads once.</summary>
     internal BoundOperand ScreenIdentifierPlacement(Core.FunctionCallContext fc, BoundExpr bound)
@@ -532,7 +532,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // E (COBOL1543 is not drawn for a class or a formal spelled like a zero-argument intrinsic).
         // So are an index-name, a constant-name, a symbolic-character and a report's VARYING counter: the forms ClassifyBareReference asks for next.
         if (!repositoryIntrinsic && (ctx.Symbols.DeclaresDataName(name, ctx.ActiveScope)
-            || host.Expr.NamesAnotherForm(dref)
+            || host.Operand.NamesAnotherForm(dref)
             || host.OoClasses?.Names.Lookup(dref, cw, Compiler.Oo.OoNameWant.Either)
                 is { Ok: true } or { IsFormal: true }))
             return null;
@@ -2425,7 +2425,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // ⛔ The --permissive coercion exists only for an operand that HOLDS CHARACTERS to coerce: an item of class
         // pointer or object holds a reference (§2023:8.5.2.1 Table 2), so there is nothing to render or decode and the
         // class violation stays an error — the same IsDigitDecodable question the §2023:8.8.1.1 operand screen asks
-        // (ExpressionBinder). Otherwise `BASECONVERT("1A" P 10)` / `ABS(P)` under --permissive would warn, then die in
+        // (ArithmeticExpressionBinder). Otherwise `BASECONVERT("1A" P 10)` / `ABS(P)` under --permissive would warn, then die in
         // Roslyn (CS1503: ManagedPointer to Int128).
         void ReportClass(string where, BoundOperand operand, bool isRead = false) =>
             Emit(where, !isRead && IntrinsicArgumentRules.IsDigitDecodable(operand));
@@ -3419,7 +3419,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // Asked of the parse node first, so an ordinary literal is bound ONCE (by NonNumericOperand) and its
             // screens report once.
             return activationArgument && nn.predefinedNull() is not null
-                ? host.Expr.NullAdmittingOperand(nn)!
+                ? host.Literal.NullAdmittingOperand(nn)!
                 : NonNumericOperand(nn);
         // §2023:8.4.3.2.3 SR8 — "a boolean expression" as an argument (FMT-15.45.2): bound through the ONE
         // boolean-expression binder; the class-boolean operand every §2023:15.3 item-3 rule (INTEGER-OF-BOOLEAN,
@@ -3438,13 +3438,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // intrinsic argument is such a position for whatever class the function's own §15.x argument rule admits.
         // Without this arm the reference would fall to `BindFunctionArgumentExpr` — the §2023:8.8.1.1 NUMERIC-expression bind —
         // and an alphanumeric or national constant would be "not a numeric operand", a symbolic-character "not defined".
-        // Asked of the ONE alias resolution (ExpressionBinder.LiteralAliasOf), so the shape is the one every position
+        // Asked of the ONE alias resolution (LiteralOperandBinder.LiteralAliasOf), so the shape is the one every position
         // gets: the substituted literal, or the bare figurative (taken once here, §2023:8.3.3.6.4 GR3).
         // ⚠ A NUMERIC constant deliberately falls through: the expression path already substitutes it correctly
-        // (ExpressionBinder.RefExpr → BoundNumLiteral) and it must keep participating in arithmetic — an argument
+        // (ArithmeticExpressionBinder.RefExpr → BoundNumLiteral) and it must keep participating in arithmetic — an argument
         // like `FUNCTION MAX(K-NUM + 1)` is an expression, not a bare literal, and only that path can bind it.
-        if (SoleOperand.DataRef(a.arithmeticExpression()) is { } aliasRef && host.Expr.LiteralAliasOf(aliasRef) is { IsNumeric: false } alias)
-            return host.Expr.AliasOperand(alias);
+        if (SoleOperand.DataRef(a.arithmeticExpression()) is { } aliasRef && host.Literal.LiteralAliasOf(aliasRef) is { IsNumeric: false } alias)
+            return host.Literal.AliasOperand(alias);
         // A SOLE argument (an unparenthesized item, literal or function-identifier) is NOT an §2023:8.8.1.1 arithmetic expression: its
         // legality comes from this function's own §15.x ARGUMENT RULE, and the string functions admit alphanumeric data. The named
         // entry (BindFunctionArgumentExpr) says so at the call site — TRIM / SUBSTITUTE / FIND-STRING / CONVERT over a PIC X item are
@@ -3455,7 +3455,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (activationArgument && a.arithmeticExpression() is { } ax)
         {
             if (WiseOwl.Cobol.Frontend.Expressions.SoleOperand.NumericLiteral(ax) is { } literal)
-                return host.Expr.NumericLiteralOperand(literal);
+                return host.Literal.NumericLiteralOperand(literal);
             // GROUPING-PAREN-ONLY: a primaryExpression's own parenthesis is the arithmetic grouping one (a function's argument
             // list is FNARG_LPAREN inside functionCall, a subscript REF_LPAREN inside dataReference), and only it makes (3) an expression.
             if (WiseOwl.Cobol.Frontend.Expressions.SoleOperand.Primary(ax) is not { } primary || primary.LPAREN() is not null)
@@ -3530,10 +3530,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// (§2023:8.3.3.2 Format 2) — DA3.</summary>
     private BoundOperand NonNumericOperand(Core.NonNumericLiteralContext nn)
     {
-        // Through the ONE literal mapping (ExpressionBinder.NonNumericLiteralOperand), so every literal position
+        // Through the ONE literal mapping (LiteralOperandBinder.NonNumericLiteralOperand), so every literal position
         // supports the same forms (the hexadecimal form included). §2023:8.8.3.3 GR3 concatenation folding and the §2023:8.3.3.4/.5/.6.4
         // decode + introduction gates all live there.
-        if (host.Expr.NonNumericLiteralOperand(nn) is { } op) return op;
+        if (host.Literal.NonNumericLiteralOperand(nn) is { } op) return op;
         // A literal shape the mapping does not take is refused here with a diagnostic, never left to a silent runtime stage.
         ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentNotAValue,
             $"the literal '{WrittenSource.Of(nn)}' is not a form this intrinsic-argument position admits (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + ")");

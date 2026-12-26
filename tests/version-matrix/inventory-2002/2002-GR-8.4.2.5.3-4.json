@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.4.2.5.3-4",
  "rule-digest": "96ab7b3ec0b9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBinder.OoApplyObjectView; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.ObjectView",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.ObjectView; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ObjectViewBinder.cs#ObjectViewBinder.OoApplyObjectView",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1425_object_view; conformance:cases/8.4.2.5@2002-Object-view/2002-GR-8_4_2_5_3-4",
- "notes": "§2002:8.4.2.5.3 GR4 (ONLY: exact class, else EC-OO-CONFORMANCE). pb1425_object_view MATCHES at 2002 on both legs: OU AS PB1425VD ONLY over a PB1425VD passes; a PB1425VD object viewed AS PB1425VA ONLY is handled (HANDLED / AFTER-GR4). The refuter's SEND FROM reach is accepted by the pinned build: drafts/w2s05/2002-GR-8.4.2.5.3-4-send-only.cob (SEND COUT FROM OU AS RQ5603C ONLY :: 'GETY' and FROM OFU AS FACTORY OF RQ5603C ONLY :: 'GETF') MATCHES its .out at 2002 (messages DEF and GHI received); a candidate placement."
+ "notes": "§2002:8.4.2.5.3 GR4 (ONLY: exact class, else EC-OO-CONFORMANCE). pb1425_object_view MATCHES at 2002 on both legs: OU AS PB1425VD ONLY over a PB1425VD passes; a PB1425VD object viewed AS PB1425VA ONLY is handled (HANDLED / AFTER-GR4). The refuter's SEND FROM reach is accepted by the pinned build: drafts/w2s05/2002-GR-8.4.2.5.3-4-send-only.cob (SEND COUT FROM OU AS RQ5603C ONLY :: 'GETY' and FROM OFU AS FACTORY OF RQ5603C ONLY :: 'GETF') MATCHES its .out at 2002 (messages DEF and GHI received); a candidate placement. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBinder.OoApplyObjectView (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

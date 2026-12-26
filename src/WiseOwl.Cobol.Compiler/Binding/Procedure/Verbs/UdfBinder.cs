@@ -359,7 +359,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             // An ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 Format 9) is "any identifier that is not permitted as
             // a receiving operand" (GR5 b) — a unique pointer item created at the reference — so it crosses BY
             // CONTENT (BY VALUE to a BY VALUE formal, SR10's class pointer) on the carrier CALL's address argument
-            // uses (CallBinder.AddressArg), never by reference to storage it does not have.
+            // uses (CallArgumentBinder.AddressArg), never by reference to storage it does not have.
             BoundAddressOperand ao => new BoundCallArg(formal.ByValue ? CobolPassMode.Value : CobolPassMode.Content, null, null)
             { Address = ao },
             _ => null,
@@ -373,11 +373,11 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// resolves to a data item — a function-identifier, keyword-omitted or not, is "not specified as a receiving
     /// operand" by §2023:8.4.3.2.3 SR1); an object property and an object data item are named exceptions; and the
     /// receiving-operand prohibitions are the ONE table the receiving chokepoint reports
-    /// (<see cref="ExpressionBinder.PermitsReceiving"/>).</summary>
+    /// (<see cref="ReceivingOperandBinder.PermitsReceiving"/>).</summary>
     private bool IsReferenceIdentifier(Core.FunctionArgumentContext a, Place place) =>
         WiseOwl.Cobol.Frontend.Expressions.SoleOperand.DataRef(a.arithmeticExpression()) is { } dref
         && ctx.Refs.NamedItem(dref) is not null
         && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(dref)
         && !ctx.Data.Oo.IsObjectData(place.Item)
-        && host.Expr.PermitsReceiving(dref, place);
+        && host.Receiving.PermitsReceiving(dref, place);
 }

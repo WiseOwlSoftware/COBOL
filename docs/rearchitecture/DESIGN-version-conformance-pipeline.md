@@ -92,7 +92,7 @@ is this closed, documented set:
    caps a numeric/fixed-point-numeric-edited item's PICTURE digit positions at 1–31).
 3. **The three sanctioned BEHAVIORAL edition reads** (they select semantics for VALID programs, no diagnostic):
    the <2002 keyword-omitted FUNCTION routing gate (`IntrinsicBinder` — §2023:8.4.3.2.3 SR2 routing is inert below
-   2002), its program twin, the <2002 program-prototype-name routing (`CallBinder.ProgramPrototypeNamesExist`,
+   2002), its program twin, the <2002 program-prototype-name routing (`CallTargetResolver.ProgramPrototypeNamesExist`,
    row program-prototype-name-2002: below 2002 a bare word after CALL or CANCEL is identifier-1, never §2023:14.9.4.2
    Format 2's bracket-omitted spelling, and the same read is what judges a CALL's argument spellings up front), and the ≥2002 MOVE CORRESPONDING pair-selection window (`CorrespondingBinder` — the
    Table-16 NE row).
@@ -289,7 +289,7 @@ The RULE itself lives in the frontend (`ArithmeticFormationRules`), not in the p
 expression evaluator applies the same rule during compiler-directive processing — before any compiler pass exists.
 The pass is the compiler's invocation of it, once per parse tree; `CompileTimeExpressionEvaluator` is the other
 consumer. This is the `BooleanExpressionResolver` pattern: one frontend rule, consumer-generic, so the three
-evaluating arms (`ExpressionBinder.BindExprCore`, `EvalArith`, and `SoleNumericLiteral`) cannot drift apart.
+evaluating arms (`ArithmeticExpressionBinder.BindExprCore`, `EvalArith`, and `SoleNumericLiteral`) cannot drift apart.
 
 #### 2.4.2 The ONE gate site that runs BEFORE the pipeline — compiler directives (§2023:7.3)
 

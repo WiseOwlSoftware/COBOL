@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.1.2-8",
  "rule-digest": "01d3a6454faa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoWrapPropertyOps; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.PropertyObject.cs#OoBindPropertyObject; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#propertyObject",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#propertyObject; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PropertyAccessBinder.cs#OoWrapPropertyOps; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PropertyObjectBinder.cs#OoBindPropertyObject",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb987_property_per_evaluation; conformance:cases/8.4.3.1-Identifier/pb1425_object_property_identifier; conformance:cases/8.4.3.1-Identifier/SR-8_4_3_1_3-8",
- "notes": "§2014:8.4.2.1.2 SR8: object property per §2014:8.4.2.9 as an identifier, sending and receiving (pb1425 lines SUB, CHAIN, INLINE, SUPERSET)."
+ "notes": "§2014:8.4.2.1.2 SR8: object property per §2014:8.4.2.9 as an identifier, sending and receiving (pb1425 lines SUB, CHAIN, INLINE, SUPERSET). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.PropertyObject.cs#OoBindPropertyObject (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoWrapPropertyOps (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

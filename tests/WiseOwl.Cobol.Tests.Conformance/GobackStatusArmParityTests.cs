@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ⛔ THE TWO ARMS OF THE §2023:14.9.18.4 GR2/GR4 FORK OWE THE STATUS PHRASE THE SAME SYNTAX RULES — the parity fact,
 /// asserted by compiling the SAME statement in a program and in a method and comparing the verdicts.
 /// <para>WHY IT IS WRITTEN THIS WAY. A missing rule is not the risk, a missing
-/// CALLER is: <c>CallBinder.BindGoback</c> forks to the OO binder when the GOBACK is inside a METHOD, and that
+/// CALLER is: <c>GobackBinder.BindGoback</c> forks to the OO binder when the GOBACK is inside a METHOD, and that
 /// binder must read the status phrase as well as the RETURNING and RAISING phrases, or the status phrase is discarded before any rule can
 /// see it. Testing the rules on the program arm alone proves
 /// nothing. Comparing the arms is what makes such a defect visible, and what keeps the next phrase from being

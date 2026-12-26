@@ -23,7 +23,7 @@ internal sealed class ReadPhraseBinder(BinderContext ctx, StatementBinder host, 
     /// §2023:13.18.33.4 GR3) exactly as the emitter's splice is. A file with no usable record area leaves the move null and the phrase
     /// inert. identifier-1 is identified after the record has been read (GR4b): <c>ResolveReceivingAtStore</c>.</summary>
     public BoundMove? BindInto(Core.ReadStatementContext r, FileModel file) =>
-        r.readInto()?.receivingIdentifier() is { } d && host.Expr.ResolveReceivingAtStore(d) is { } recv
+        r.readInto()?.receivingIdentifier() is { } d && host.Receiving.ResolveReceivingAtStore(d) is { } recv
             && ctx.Refs.Places.RecordArea(file) is { } readArea
             ? host.Move.BindIntoPhrase(file, readArea, recv, IntoPhraseRules.Read)
             : null;

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.2.3.3-2",
  "rule-digest": "da2f62b6cdf2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.ClassOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.QuotedLiteralOperand",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.ClassOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#LiteralOperandBinder.QuotedLiteralOperand",
  "test-ref": "conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/g2002_boolean_literal_class; conformance:cases/8.3.3.4-Boolean-literals/GR-8_3_3_4_4-2",
- "notes": "§2014:8.3.1.2.3.3 GR2. Boolean zero extension makes B\"1010\" item = B\"101\" false and = B\"10100\" true as the case states, and LENGTH(BX\"F\") is 4; an alphanumeric class would compare with space fill."
+ "notes": "§2014:8.3.1.2.3.3 GR2. Boolean zero extension makes B\"1010\" item = B\"101\" false and = B\"10100\" true as the case states, and LENGTH(BX\"F\") is 4; an alphanumeric class would compare with space fill. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.QuotedLiteralOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }

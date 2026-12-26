@@ -102,14 +102,14 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // receivers — §2023:14.9.43.4 GR6 moves the characters into identifier-3 and has identifier-4 "increased by
         // one prior to the move of the next character"; §2023:14.9.48.4 GR13 increments identifier-7 "for each character
         // examined" and GR14 identifier-8 by "the number of identifier-4 receiving data items accessed" — so each
-        // asks ExpressionBinder.ResolveReceiving, where the
+        // asks ReceivingOperandBinder.ResolveReceiving, where the
         // receiver-side rules live ONCE: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER (an integer-data-item context) and SR3
         // refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT. The
         // sending resolver these sites used knew none of them.
-        if (order.Receiving(() => host.Expr.ResolveReceiving(st.stringIntoPhrase().receivingIdentifier())) is not { } into)
+        if (order.Receiving(() => host.Receiving.ResolveReceiving(st.stringIntoPhrase().receivingIdentifier())) is not { } into)
         {
             // The chokepoint reported it — not a deferral. The POINTER phrase and the ON OVERFLOW statements report their own faults.
-            if (st.stringWithPointer()?.receivingIdentifier() is { } pointerBeside && host.Expr.ResolveReceiving(pointerBeside) is { } besidePlace)
+            if (st.stringWithPointer()?.receivingIdentifier() is { } pointerBeside && host.Receiving.ResolveReceiving(pointerBeside) is { } besidePlace)
                 _ = OperandClassScreen.Screen(ctx.Edition, OperandPositions.StringPointer, besidePlace, WrittenSource.Of(pointerBeside));
             _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
             return new BoundUnsupported("STRING INTO operand");
@@ -156,7 +156,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         if (st.stringWithPointer()?.receivingIdentifier() is { } pd)
         {
             using var atPointer = ctx.Edition.At(pd);
-            if (order.Receiving(() => host.Expr.ResolveReceiving(pd)) is not { } pp)
+            if (order.Receiving(() => host.Receiving.ResolveReceiving(pd)) is not { } pp)
             {
                 _ = PhraseBlocks.Bind(st.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
                 return new BoundUnsupported("STRING POINTER operand");   // identifier-4 is a receiver — the chokepoint reported it
@@ -230,7 +230,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // "Identifier-1 is a data item": 2023 says so in SR8, whose lineage record is 1985's GR2 ("represents the sending
         // area"); the 1985 rule that refuses a literal here is SR2 ("Identifier-1 ... must reference data items"), so the
         // citation is by hand.
-        if (un.sendingIdentifier().dataReference() is { } aliasRef && host.Expr.LiteralAliasOf(aliasRef) is { } alias)
+        if (un.sendingIdentifier().dataReference() is { } aliasRef && host.Literal.LiteralAliasOf(aliasRef) is { } alias)
             return Reject(alias.Constant is not null
                 ? $"UNSTRING sender '{senderText}' is a constant-name, which stands only where a format specifies a "
                     + $"literal; identifier-1 is a data item ({ctx.Edition.Edition.CiteRule("§1985:VI.6.27.3 SR2", "§2023:14.9.48.3 SR8", y2002: "§2002:14.8.44.2 SR8", y2014: "§2014:14.9.44.2 SR8")}{ctx.Edition.Edition.Cite("", "; §2023:13.10.3 SR2", y2002: "; §2002:13.9.2 SR2", y2014: "; §2014:13.10.2 SR2")})"
@@ -294,7 +294,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         {
             var drefs = t.receivingIdentifier();
             using var atInto = ctx.Edition.At(drefs[0]);
-            var target = order.Receiving(() => host.Expr.ResolveReceiving(drefs[0]));
+            var target = order.Receiving(() => host.Receiving.ResolveReceiving(drefs[0]));
             if (target is null) refusal ??= new BoundUnsupported("UNSTRING INTO operand");   // identifier-4 is a receiver — the chokepoint reported it
             // SR4 — identifier-4 shall be (usage display + category alphabetic/alphanumeric/numeric) or (usage
             // national + category national/numeric). A fixed-length group (SR10) and a reference-modified slice
@@ -332,7 +332,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             if (hasDelim)
             {
                 using var atDelimiterIn = ctx.Edition.At(drefs[next]);
-                var d5 = order.Receiving(() => host.Expr.ResolveReceiving(drefs[next]));
+                var d5 = order.Receiving(() => host.Receiving.ResolveReceiving(drefs[next]));
                 if (d5 is null) refusal ??= new BoundUnsupported("UNSTRING DELIMITER IN operand");   // identifier-5 is a receiver — the chokepoint reported it
                 // identifier-5 is SR2's fourth name — the delimiter RECEIVER shares the
                 // category rule, not SR4's receiver list.
@@ -348,7 +348,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             if (hasCount)
             {
                 using var atCountIn = ctx.Edition.At(drefs[next]);
-                var c6 = order.Receiving(() => host.Expr.ResolveReceiving(drefs[next]));
+                var c6 = order.Receiving(() => host.Receiving.ResolveReceiving(drefs[next]));
                 if (c6 is null) refusal ??= new BoundUnsupported("UNSTRING COUNT IN operand");   // identifier-6 is a receiver — the chokepoint reported it
                 else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringCountIn, c6, WrittenSource.Of(drefs[next])))
                     return BoundRejected.Reported(ctx.Edition);
@@ -387,7 +387,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         if (un.unstringWithPointer()?.receivingIdentifier() is { } pd)
         {
             using var atPointer = ctx.Edition.At(pd);
-            var pp = order.Receiving(() => host.Expr.ResolveReceiving(pd));
+            var pp = order.Receiving(() => host.Receiving.ResolveReceiving(pd));
             if (pp is null) refusal ??= new BoundUnsupported("UNSTRING POINTER operand");   // identifier-7 is a receiver — the chokepoint reported it
             else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringPointer, pp, WrittenSource.Of(pd)))
                 return BoundRejected.Reported(ctx.Edition);
@@ -400,7 +400,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         if (un.unstringTallying()?.receivingIdentifier() is { } td)
         {
             using var atTallying = ctx.Edition.At(td);
-            var tp = order.Receiving(() => host.Expr.ResolveReceiving(td));
+            var tp = order.Receiving(() => host.Receiving.ResolveReceiving(td));
             if (tp is null) refusal ??= new BoundUnsupported("UNSTRING TALLYING operand");   // identifier-8 is a receiver — the chokepoint reported it
             else if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringTallying, tp, WrittenSource.Of(td)))
                 return BoundRejected.Reported(ctx.Edition);
@@ -489,8 +489,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     private BoundOperand StrUnstrOperand(Core.StrUnstrOperandContext? op, string role)
         => op is null ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, role)
         : op.sendingIdentifier() is { } snd ? StrUnstrSender(snd, role)
-        : op.literal() is { } lit ? host.Expr.LiteralOperand(lit)
-        : op.figurativeConstant() is { } fig ? host.Expr.FigurativeOperand(fig)
+        : op.literal() is { } lit ? host.Literal.LiteralOperand(lit)
+        : op.figurativeConstant() is { } fig ? host.Literal.FigurativeOperand(fig)
         : BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
 
     /// <summary>The narrower SENDER shape — an identifier only, no literal, as §2023:14.9.48.2's `UNSTRING identifier-1` prints it —
@@ -502,7 +502,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     {
         using var operandAt = ctx.Edition.At(sender);   // the operand's own position, not the statement's
         var op = host.SendingId.Bind(sender, role);
-        return host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(sender), role)
+        return host.Operand.ScreenIndexNameOperand(op, WrittenSource.Of(sender), role)
             ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"{role}: the index-name '{WrittenSource.Of(sender)}' (ISO §2023:13.18.38.3 r7)")
             : op;
     }

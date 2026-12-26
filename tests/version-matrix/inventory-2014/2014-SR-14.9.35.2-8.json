@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.35.2-8",
  "rule-digest": "e4756a83ed1c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetFormatSelection.cs#Select; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetFormatSelection.cs#SelectForTo; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetFormatSelection.cs#Select; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetFormatSelection.cs#SelectForTo; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetObjectReferenceBinder.cs#OoBindSetObjectRef",
  "test-ref": "conformance:cases/14.9.39-SET/pb456-set-object-sender-numeric-receiver; conformance:cases/_unassigned/pb456-set-exception-object-receiver; conformance:cases/14.9.39-SET/SR-14_9_39_3-8",
- "notes": "§2014:14.9.35.2 SR8: a non-object receiver (COBOL0867) and EXCEPTION-OBJECT (COBOL2196) are refused at 2014."
+ "notes": "§2014:14.9.35.2 SR8: a non-object receiver (COBOL0867) and EXCEPTION-OBJECT (COBOL2196) are refused at 2014. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

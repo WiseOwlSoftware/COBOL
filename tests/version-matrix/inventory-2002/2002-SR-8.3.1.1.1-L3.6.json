@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.3.1.1.1-L3.6",
  "rule-digest": "3f235d03a070",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInstanceInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindByReceiver",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#InvokeBinder.OoBindInstanceInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#InvokeBinder.OoBindByReceiver",
  "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-L3_6",
- "notes": "§2002:8.3.1.1.1 SRL3.6: method-name literal in INVOKE and in an inline method invocation. INVOKE GREETER \"SAYHI\" and MOVE GREETER :: \"SAYHI\" both return HELLO at 2002 (case passes, both forms)."
+ "notes": "§2002:8.3.1.1.1 SRL3.6: method-name literal in INVOKE and in an inline method invocation. INVOKE GREETER \"SAYHI\" and MOVE GREETER :: \"SAYHI\" both return HELLO at 2002 (case passes, both forms). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindByReceiver (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInstanceInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

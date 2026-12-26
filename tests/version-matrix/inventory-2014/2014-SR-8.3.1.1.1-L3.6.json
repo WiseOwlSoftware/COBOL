@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.3.1.1.1-L3.6",
  "rule-digest": "3f235d03a070",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInstanceInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindByReceiver",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#InvokeBinder.OoBindInstanceInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvokeBinder.cs#InvokeBinder.OoBindByReceiver",
  "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-L3_6; conformance:cases/14.9.23-INVOKE/pb4893-interface-externalized-method-name",
- "notes": "§2014:8.3.1.1.1 SR list item 6. Arms: INVOKE and inline invocation by name (2002-L3_6, two HELLO lines); inline invocation by an AS name that differs from the method-name word (pb4893)."
+ "notes": "§2014:8.3.1.1.1 SR list item 6. Arms: INVOKE and inline invocation by name (2002-L3_6, two HELLO lines); inline invocation by an AS name that differs from the method-name word (pb4893). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindByReceiver (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInstanceInvoke (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

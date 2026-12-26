@@ -210,7 +210,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>⛔ ASK WHETHER AN INVOCATION MATCHES A METHOD, WITHOUT SAYING ANYTHING: while the scope is open nothing is recorded
     /// (<see cref="Muted"/>) and the conformance rules are not asked (<see cref="ConformanceChecking"/>), because method
     /// resolution asks the match alone (§2023:9.3.6) and the conformance is asked of the method it binds. Opened by the method search
-    /// (<c>OoBinder.OoBindSearchedInvoke</c>), which then binds the selected method outside it.</summary>
+    /// (<c>MethodSearchBinder.OoBindSearchedInvoke</c>), which then binds the selected method outside it.</summary>
     internal ProbeScope Probing()
     {
         _probing++;

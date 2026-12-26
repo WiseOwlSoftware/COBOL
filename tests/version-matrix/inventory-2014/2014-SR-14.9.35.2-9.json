@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.35.2-9",
  "rule-digest": "e4a440c61ffa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetFormatSelection.cs#Select; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetFormatSelection.cs#Select; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetObjectReferenceBinder.cs#OoBindSetObjectRef",
  "test-ref": "conformance:cases/14.9.39-SET/pb456-set-object-ref-literal-sender; conformance:cases/14.9.39-SET/pb4652-set-super-position; conformance:cases/14.9.39-SET/SR-14_9_39_3-9; conformance:cases/14.9.39-SET/pb9184-set-to-qualified-super",
- "notes": "§2014:14.9.35.2 SR9: a literal sender and SUPER are COBOL0867 at 2014; a break would compile either."
+ "notes": "§2014:14.9.35.2 SR9: a literal sender and SUPER are COBOL0867 at 2014; a break would compile either. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

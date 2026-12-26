@@ -181,7 +181,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                 return (null, Refusal());
             }
             // `name OF SUPER` with a class-name is the qualified SUPER (§2023:8.4.3.8.2) written as an operand: §2023:8.4.3.8.3 SR3
-            // admits it only as the object an invocation selects a method through (OoBinder.OoBindByReceiver).
+            // admits it only as the object an invocation selects a method through (InvokeBinder.OoBindByReceiver).
             if (terminal!.SUPER() is not null && dref.cobolWord() is { } head && IsClassName(dref, head))
             {
                 if (refs.ReportOnce(dref))
@@ -384,7 +384,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
     /// <summary>The accessor <paramref name="accessorName"/> of the object: <c>(accessor, null)</c> when the search finds it, <c>(accessor, class)</c> when the class
     /// named before OF SUPER has none and another superclass has. §2023:8.4.3.9.3 SR3 and SR4 ask that it exist "in the object referenced by
     /// identifier-1", which has the methods of every superclass, and §2023:8.4.3.8.4 GR4 limits only the search, as for an INVOKE
-    /// (<c>OoBinder.WarnMethodOfAnotherSuperclass</c>).</summary>
+    /// (<c>MethodSearchBinder.WarnMethodOfAnotherSuperclass</c>).</summary>
     private (OoMethodSymbol? Method, OoClassSymbol? OfOtherSuperclass) Accessor(PropertyReceiver receiver, string accessorName)
     {
         var key = new ExternalizedMethodName(accessorName);

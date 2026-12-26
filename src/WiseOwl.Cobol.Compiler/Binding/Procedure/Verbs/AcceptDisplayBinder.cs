@@ -51,7 +51,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         // An index-NAME receiver: not an identifier at all (ISO §2023:8.4.3.1.2 — an index-name is none of the
         // identifier formats), and §2023:13.18.38.3 SR7 closes the contexts that may reference one. The context
         // diagnostic (COBOL1637), not the §2023:8.4.2.1 UNDEFINED report the demanding resolve would produce.
-        if (ac.receivingIdentifier().dataReference() is { } dref && host.Expr.IndexFieldOf(dref) is not null)
+        if (ac.receivingIdentifier().dataReference() is { } dref && host.Operand.IndexFieldOf(dref) is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IndexNameContext, $"ACCEPT receiver '{WrittenSource.Of(dref)}' is an index-name — an "
                 + $"index-name is not an identifier ({EditionInfo.Designated(ctx.Edition.Edition.NotAnIdentifier())}) and ACCEPT is not among the contexts that "
@@ -60,10 +60,10 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
 
         // ⛔ THE RECEIVING CHOKEPOINT, NOT THE SENDING RESOLVER. ACCEPT's operand is the
         // statement's RECEIVER (§2023:14.9.1.4 GR6 — the transfer is "in accordance with the rules of the MOVE
-        // statement"), so it asks ExpressionBinder.ResolveReceiving, where the receiver-side rules are written
+        // statement"), so it asks ReceivingOperandBinder.ResolveReceiving, where the receiver-side rules are written
         // down once: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER and SR3 refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a
         // constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT.
-        if (host.Expr.ResolveReceiving(ac.receivingIdentifier()) is not { } target)
+        if (host.Receiving.ResolveReceiving(ac.receivingIdentifier()) is not { } target)
             return new BoundUnsupported("ACCEPT receiving operand");   // the chokepoint reported it — not a deferral
 
         // Format 2 is FROM a temporal source; FROM omitted / FROM mnemonic is the Format 1 device transfer.
@@ -306,7 +306,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             using var operandAt = ctx.Edition.At(child as Antlr4.Runtime.ParserRuleContext);   // null (a terminal) leaves the position standing
             Func<BoundOperand>? bind = child switch
             {
-                Core.LiteralContext lit => () => host.Expr.LiteralOperand(lit),
+                Core.LiteralContext lit => () => host.Literal.LiteralOperand(lit),
                 // §2023:14.9.11.2's identifier-1, in every format (§2023:8.4.3.1.3 SR1); the operand-class gate below refuses one of
                 // class object or pointer.
                 Core.DataReferenceContext or Core.FunctionCallContext or Core.InlineMethodInvocationContext or Core.AddressIdentifierContext
@@ -318,14 +318,14 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             string text = child is Antlr4.Runtime.ParserRuleContext written ? WrittenSource.Of(written) : child.GetText();
             // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts (kb/Work R16 — this compiled
             // clean and aborted at run time before).
-            if (child is Core.DataReferenceContext && host.Expr.ScreenIndexNameOperand(op, text, "DISPLAY"))
+            if (child is Core.DataReferenceContext && host.Operand.ScreenIndexNameOperand(op, text, "DISPLAY"))
             {
                 ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY of the index-name '{text}' (ISO §2023:13.18.38.3 r7)"));
                 continue;
             }
             // The operand-class gate — every operand shape, literals and intrinsic results
             // included (FUNCTION MAX(IX1 IX2) is class index per §2023:15.2 GR6).
-            if (host.Expr.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite()))
+            if (host.Operand.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite()))
             {
                 ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY operand '{text}' of an excluded class"));
                 continue;

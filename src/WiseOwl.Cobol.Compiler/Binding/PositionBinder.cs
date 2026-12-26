@@ -26,7 +26,7 @@ internal sealed record PositionSegment(List<IToken> Tokens, Core.FunctionArgumen
 /// §2023:8.4.2.3.4 GR1b names EC-BOUND-SUBSCRIPT for a subscript, §2023:8.4.3.3.4 GR5)c) names EC-BOUND-REF-MOD for a
 /// leftmost-position/length. Carried by parameter rather than a field — the renderer is
 /// re-entrant through <see cref="RefModBinder.ReadRefMod(CobolParserCore.RefModPartContext)"/>, and ambient
-/// state goes stale across a re-entrant descent (the ExpressionBinder OperandContext discipline).</summary>
+/// state goes stale across a re-entrant descent (the ArithmeticExpressionBinder OperandContext discipline).</summary>
 internal enum SegmentPosition
 {
     /// <summary>A subscript (ISO §2023:8.4.2.3.2 <c>arithmetic-expression-1</c>) — EC-BOUND-SUBSCRIPT.</summary>
@@ -377,7 +377,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // ⛔ BUT ONLY IN THE POSITION r7 LISTS. §2023:13.18.38.3 SR7's five contexts include "as a
         // subscript" and do NOT include a reference-modification position, and this line returned the index
         // field regardless of `position` — so `W(IX:2)` compiled clean. The R16 screen for exactly this rule
-        // already existed (ExpressionBinder.ScreenIndexNameOperand); it simply was not applied here.
+        // already existed (OperandBinder.ScreenIndexNameOperand); it simply was not applied here.
         // The name may be QUALIFIED (§2023:8.4.2.2.2 Format 3 / §2023:8.4.2.2.3 SR6 — `E(IX OF T)`), and a duplicated one
         // must be (SR1): the ONE resolution decides both.
         if (refs.Names.ResolveIndexName(written, nameToken.Token) is { Outcome: not IndexRefOutcome.NotAnIndexName } ix)
@@ -431,12 +431,12 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// BY THE SLOT KIND</b>. r7 is enforced at four sites and they do not all share one
     /// disposition; the axis that settles each one is what the slot IS, never which route reached it:
     /// <list type="bullet">
-    ///   <item><b>An ARITHMETIC-expression position</b> — <c>ExpressionBinder.IndexNameExpr</c> (R29) and THIS
+    ///   <item><b>An ARITHMETIC-expression position</b> — <c>ArithmeticOperandScreen.IndexNameExpr</c> (R29) and THIS
     ///   site. §2023:8.4.3.3.3 SR4 makes a reference-modification leftmost-position/length an arithmetic expression,
     ///   so the ref-mod bound is R29's family, not R16's. Posture: strict REJECTS with the r7 citation;
     ///   <c>--permissive</c> WARNS and computes the occurrence number (the documented GnuCOBOL coercion). The
     ///   emit floor is identical either way — this method's caller renders <c>field</c> in both lanes.</item>
-    ///   <item><b>An IDENTIFIER slot</b> — <c>ExpressionBinder.ScreenIndexNameOperand</c> (R16: DISPLAY, MOVE,
+    ///   <item><b>An IDENTIFIER slot</b> — <c>OperandBinder.ScreenIndexNameOperand</c> (R16: DISPLAY, MOVE,
     ///   STRING, the STOP RUN/GOBACK status operand) and <c>InspectBinder</c>. Posture: an unconditional Error in
     ///   BOTH lanes, and the written reason is that THERE IS NO COERCION TO OFFER — the slot needs an identifier,
     ///   and an occurrence number is not one. That is a leniency this compiler declines to invent, not an
@@ -471,7 +471,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// <c>W(XE:2)</c> with <c>XE PIC X(4)</c> are illegal, and <c>T(IDX)</c> with an index DATA item is illegal
     /// twice over (§2023:13.18.60.3 SR10's closed reference list has no subscript entry).</para>
     /// <para><b>Why the screen has to be HERE.</b> <see cref="ResolveSubscriptName"/> renders the position read
-    /// straight from the token — <c>ExpressionBinder.OperandRef</c> never runs, because the operand never enters
+    /// straight from the token — <c>ArithmeticOperandScreen.OperandRef</c> never runs, because the operand never enters
     /// the expression binder at all. Measured on 02c72682: <c>E(XE)</c> compiled clean and digit-decoded "0002"
     /// to occurrence 2, and so did the COMPOUND <c>E(XE + 1)</c> — the renderer routes to the screened D18 path
     /// only for a slash, a function, an unresolvable name, a SCALED operand inside a compound, or a token with no
@@ -496,7 +496,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // This method runs only when the fast path COMMITS to rendering the segment, and
         // HasDirectRead lets it commit only for a non-float numeric item, a character-category item or a promoted
         // image. A group, a pointer and an object reference route to D18 and are screened by
-        // <c>ExpressionBinder.OperandRef</c> instead — the same COBOL0844 over the same §2023:8.8.1.1, minus this
+        // <c>ArithmeticOperandScreen.OperandRef</c> instead — the same COBOL0844 over the same §2023:8.8.1.1, minus this
         // method's position phrase.
         // ⚠ THE INTERSECTION IS NARROWER THAN THAT LIST, and it is the second precondition that narrows it: only
         // an item <c>IntrinsicArgumentRules.IsArithmeticOperandClass</c> REJECTED is ever queued, and it accepts

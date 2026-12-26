@@ -2,9 +2,9 @@
  "rule-id": "2002-SR-14.8.22.2-16",
  "rule-digest": "6dc1bd6ab1b9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvocationArgumentBinder.cs#InvocationArgumentBinder.Bind",
  "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/9.3.6-Method-invocation/pb1051_method_by_value_match; conformance:cases/14.9.23-INVOKE/pb1051-by-value-literal-alphanumeric",
- "notes": "§2002:14.8.22.2 SR16 \"If literal-2 or its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall ...\" Observed at 2002: a nonnumeric literal is refused COBOL4268 with BY VALUE written or taken from the formal; numeric ones ran. Link right: SR-14.9.23.3-16 has the same words and effect.",
+ "notes": "§2002:14.8.22.2 SR16 \"If literal-2 or its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall ...\" Observed at 2002: a nonnumeric literal is refused COBOL4268 with BY VALUE written or taken from the formal; numeric ones ran. Link right: SR-14.9.23.3-16 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

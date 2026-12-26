@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.22.3-6",
  "rule-digest": "7a93d85b8902",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvocationArgumentBinder.cs#InvocationArgumentBinder.Bind",
  "test-ref": "conformance:cases/14.8.22@2002-INVOKE-STATEMENT/2002-GR-14_8_22_3-6; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/pb5610_factory_ws_invoke_arg; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/14.9.23-INVOKE/pb1135_invoke_keywordless_expression_argument",
- "notes": "§2014:14.9.22.3 GR6 arms: a)1 keywordless program item BY REFERENCE (AFTER); a)2 factory working-storage item not meeting SR10 goes BY CONTENT (FD1= 5 would read 6); b) keywordless argument to a BY VALUE formal (second N= 42 would read 43)."
+ "notes": "§2014:14.9.22.3 GR6 arms: a)1 keywordless program item BY REFERENCE (AFTER); a)2 factory working-storage item not meeting SR10 goes BY CONTENT (FD1= 5 would read 6); b) keywordless argument to a BY VALUE formal (second N= 42 would read 43). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

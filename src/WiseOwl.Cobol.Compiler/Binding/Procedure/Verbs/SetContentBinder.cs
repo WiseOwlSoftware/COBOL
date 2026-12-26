@@ -48,7 +48,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
         foreach (var dref in SetFormatSelection.Receivers(sc.setReceivingIdentifier()))
         {
             using var atReceiver = ctx.Edition.At(dref);
-            if (host.Expr.ResolveReceiving(dref) is not { } written)
+            if (host.Receiving.ResolveReceiving(dref) is not { } written)
                 return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
             // Format 15 states no identification of its own, so every identifier-14 is identified "in left to right order as the first operation
             // of the execution of that statement" (§2023:14.6.4), before the first store: SET CONTENT OF I T (I) sets the T the statement found.

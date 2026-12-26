@@ -2,9 +2,9 @@
  "rule-id": "2002-SR-8.3.1.2.5.2-4",
  "rule-digest": "a2c7659f11e5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SymbolicOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SymbolicOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#FigurativeOperand",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in_2002; conformance:cases/8.3.1.2.5@2002-FIGURATIVE-CONSTANT-VALUES/2002-SR-8_3_1_2_5_2-4",
- "notes": "§2002:8.3.1.2.5.2 SR4: \"Symbolic-character-1 shall be specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph\". Observed at --std 2002: symbolic characters give the ordinal characters, native and IN an alphabet. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.3.3.6.3-4). retired-witness: conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in (pb110_symbolic_and_class_in runs only at 2023; its 2002 twin pb110_symbolic_and_class_in_2002 (accepted at 2002, the same rules) is the row's own-edition witness (kb/Work PB7511))",
+ "notes": "§2002:8.3.1.2.5.2 SR4: \"Symbolic-character-1 shall be specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph\". Observed at --std 2002: symbolic characters give the ordinal characters, native and IN an alphabet. The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-8.3.3.6.3-4). retired-witness: conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in (pb110_symbolic_and_class_in runs only at 2023; its 2002 twin pb110_symbolic_and_class_in_2002 (accepted at 2002, the same rules) is the row's own-edition witness (kb/Work PB7511)) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

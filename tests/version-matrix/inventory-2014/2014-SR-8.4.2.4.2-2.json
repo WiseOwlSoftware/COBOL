@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.4.2.4.2-2",
  "rule-digest": "323c718fb0dd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBindInlineInvocation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InlineInvocationBinder.cs#OoBindInlineInvocation",
  "test-ref": "conformance:cases/8.4.2.4@2014-Inline-method-invocation/2014-SR-8_4_2_4_2-2; conformance:cases/8.4.3.4-Inline-method-invocation/pb1429-inline-chained-universal; conformance:cases/8.4.3.4-Inline-method-invocation/pb1425-inline-function-receiver-universal; conformance:cases/8.4.3.4-Inline-method-invocation/pb428-inline-invocation-null-receiver; conformance:cases/8.4.2.4@2014-Inline-method-invocation/2014-SR-8_4_2_4_2-2-2",
- "notes": "§2014:8.4.2.4.2 SR2. A universal object reference refused: pb1429-inline-chained-universal, pb1425-inline-function-receiver-universal (COBOL2138). NULL refused: first placed refusal (COBOL2138); pb428 holds NULL and a universal receiver under one code. A non-object identifier-1 refused: second placed refusal (COBOL0824)."
+ "notes": "§2014:8.4.2.4.2 SR2. A universal object reference refused: pb1429-inline-chained-universal, pb1425-inline-function-receiver-universal (COBOL2138). NULL refused: first placed refusal (COBOL2138); pb428 holds NULL and a universal receiver under one code. A non-object identifier-1 refused: second placed refusal (COBOL0824). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBindInlineInvocation (kb/Work PB2303 split the class into one binder per question; the member moved to the file the row cites now)"
 }

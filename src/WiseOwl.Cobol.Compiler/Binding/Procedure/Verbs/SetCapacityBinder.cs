@@ -57,7 +57,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
         CapacityRegisterPlace place;
         if (cap.Fault is not ReferenceResolver.CapacityRefFault.None || cap.Place is null)
         {
-            if (host.Expr.ResolveSending(targets[0]).Place is not CapacityRegisterPlace resolved)
+            if (host.Operand.ResolveSending(targets[0]).Place is not CapacityRegisterPlace resolved)
                 return new BoundUnsupported("SET receiving operand");
             place = resolved;
         }
@@ -96,7 +96,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
     /// so <c>SET D OF G TO 2</c> — legal source (§2023:8.4.2.2.3 SR2: "a name may be qualified even though it does
     /// not need qualification"; §2023:13.16.3 SR18 leaves an OCCURS clause impossible here, so the subscript half had
     /// nothing legal to exclude) — would fall into the Format-1 numeric store and die at run time. The ONE receiver
-    /// resolution is <see cref="ExpressionBinder.ResolveReceiving"/>, the same one the explicit arm uses;
+    /// resolution is <see cref="ReceivingOperandBinder.ResolveReceiving"/>, the same one the explicit arm uses;
     /// the format is selected before either arm is entered, so no peek is needed to keep a speculative resolve
     /// off the OO property hook.</summary>
     internal BoundStatement BindSetSize(IReadOnlyList<Core.DataReferenceContext> targets,
@@ -124,7 +124,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBinder host,
                                        bool explicitSizeOf)
     {
         using var atReceiver = ctx.Edition.At(dref);
-        if (host.Expr.ResolveReceiving(dref) is not { } p)
+        if (host.Receiving.ResolveReceiving(dref) is not { } p)
             return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // Below COBOL-2023 Format 16 is no statement of the edition: its gate, on the node, is its one report, and none of
         // Format 16's own rules (SR33, SR34) is asked (the gate first and alone; kb/Work PB7430).

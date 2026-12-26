@@ -55,7 +55,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         bool screenName = NamesScreenItem(reference);
         BoundOperand? operand = null;
         List<BoundStatement>? steps = null;
-        if (!screenName) (operand, steps) = host.Window.Capture(() => host.Expr.FieldOperand(reference));
+        if (!screenName) (operand, steps) = host.Window.Capture(() => host.Operand.FieldOperand(reference));
         var item = (operand as BoundFieldOperand)?.Place.DescribedItem;
         bool integer = item is not null && InOneOfTheFourSections(((BoundFieldOperand)operand!).Place.Item)
             && item.Pic is { Category: PicCategory.Numeric, Scale: 0, Signed: false, IsRecovery: false } && steps is not { Count: > 0 };
@@ -114,7 +114,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         bool written = entry.From is not null || entry.Using is not null || entry.Value is not null;
         BoundOperand? source =
             entry.From is { } from ? from.dataReference() is { } fromReference ? Identifier(entry, fromReference, occurrenceItems, where, "FROM")
-                : from.literal() is { } literal ? FromLiteral(host.Expr.LiteralOperand(literal), literal, where) : null
+                : from.literal() is { } literal ? FromLiteral(host.Literal.LiteralOperand(literal), literal, where) : null
             : entry.Using is { } usingClause ? Identifier(entry, usingClause.dataReference(), occurrenceItems, where, "USING")
             : entry.Value is { } value ? ValueLiteral(value)
             : new BoundFigurative(numeric || entry.Model.Spec.Category is ScreenFieldCategory.Boolean ? 'Z' : 'S');
@@ -173,9 +173,9 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         // The receiving field of a COMPUTE is numeric or numeric-edited (§2023:14.9.8.3 SR1), and the clause admits every operand
         // the screen item can be moved to (§2023:13.18.56.3 SR1). For an operand COMPUTE does not take, the value NUMVAL returns is
         // stored in the screen item and the screen item is moved to the operand, the MOVE the syntax rule measures.
-        bool resultant = ExpressionBinder.IsResultant(receiver, editedOk: true);
+        bool resultant = ArithmeticReceiverBinder.IsResultant(receiver, editedOk: true);
         BoundStatement? thenMove = resultant ? null : host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [receiver], OutOfScreenItem);
-        BoundCompute Compute(SizeErrorPhrase? sizeError) => new(call, [host.Expr.ReceiverOf(resultant ? receiver : conceptual, rounded: null)], sizeError);
+        BoundCompute Compute(SizeErrorPhrase? sizeError) => new(call, [host.Resultant.ReceiverOf(resultant ? receiver : conceptual, rounded: null)], sizeError);
         var operandSteps = store.ToArray();
         store.Add(Compute(sizeError: null));
         if (thenMove is not null) store.Add(thenMove);
@@ -200,7 +200,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
     {
         if (Temporary(PicInfo.BinaryItem(Usage.BinaryDouble, signed: true), "__SCR-SIZE-", "__scrSize", tag, justified: false, blankWhenZero: false) is not { } sizeError)
             return null;
-        BoundStatement Set(string value) => host.Move.BindMoveOf(host.Expr.NumericLiteralOperand(value), [sizeError], OutOfScreenItem);
+        BoundStatement Set(string value) => host.Move.BindMoveOf(host.Literal.NumericLiteralOperand(value), [sizeError], OutOfScreenItem);
         return new ScreenSizeChecked(
             [Set("0"), .. operandSteps, compute(new SizeErrorPhrase([Set("1")], thenMove is null ? null : [thenMove]))], sizeError);
     }
@@ -246,9 +246,9 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
     /// <summary>The literal of the VALUE clause: the one written, or the one a constant-name stands for (§2023:13.10.3 SR2,
     /// §2023:13.10.4 GR1).</summary>
     private BoundOperand? ValueLiteral(Core.ValueClauseOperandContext value) =>
-        value.nonNumericLiteral() is { } quoted ? host.Expr.NonNumericLiteralOperand(quoted)
-        : ctx.Data.ScreenValueWord(value) is { } word && host.Expr.LiteralAliasOf(word) is { } alias ? host.Expr.AliasOperand(alias)
-        : host.Expr.NumericLiteralOperand(value.GetText());
+        value.nonNumericLiteral() is { } quoted ? host.Literal.NonNumericLiteralOperand(quoted)
+        : ctx.Data.ScreenValueWord(value) is { } word && host.Literal.LiteralAliasOf(word) is { } alias ? host.Literal.AliasOperand(alias)
+        : host.Literal.NumericLiteralOperand(value.GetText());
 
     /// <summary>The literal-1 of the FROM clause, written or named by a constant-name: from 2014 it is no zero-length literal
     /// (§2023:13.18.25.3 SR5).</summary>
@@ -279,13 +279,13 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         }
         if (entry.Dimensions.Count == 0)
         {
-            var plain = host.Expr.FieldOperand(reference);
+            var plain = host.Operand.FieldOperand(reference);
             if (plain is BoundFieldOperand { Place: var operandPlace })
                 return OperandItemAdmitted(operandPlace.Item, operandPlace.DescribedItem, reference, where, clause) ? plain : null;
             // A constant-name or a symbolic-character stands where a literal is written (§2023:13.10.4 GR1): it is the literal-1 of
             // the FROM clause. TO and USING have no literal: their operand is a data item of the four sections.
             if (plain is null or BoundOperandError) return plain;
-            if (clause == "FROM" && host.Expr.LiteralAliasOf(reference) is not null) return FromLiteral(plain, reference, where);
+            if (clause == "FROM" && host.Literal.LiteralAliasOf(reference) is not null) return FromLiteral(plain, reference, where);
             Edition.Error(DiagnosticCatalog.ScreenOperandItem, $"{where}: the operand '{WrittenSource.Of(reference)}' of the {clause} "
                 + "clause names no data item of those sections; identifier-1 shall be defined in the file, working-storage, "
                 + $"local-storage, or linkage section ({SectionRule(clause)})");

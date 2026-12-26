@@ -23,7 +23,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 /// bound HERE through the host's ONE condition/expression binders). P7 Step 10f collaborator; the host is
 /// consumed only by <see cref="BindReportGroupClauses"/> (the standard (ctx, host) collaborator shape). The
 /// receiving-side counter guard (<c>ResolveReceiving</c>) did NOT ride along — it is the shared receiving
-/// spine (5 host pipelines consume it) and hoisted to the core, final home <c>ExpressionBinder</c> at 10q.
+/// spine (5 host pipelines consume it) and hoisted to the core, final home <c>OperandBinder</c> at 10q.
 /// </summary>
 internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host)
 {
@@ -199,7 +199,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             // The SUM clause's own ROUNDED phrase (§2023:13.18.54.2's trailing rounded-phrase) — §2023:13.18.54.4 GR4
             // computes the counter's delivery to the printable item "according to the general rules for the
             // COMPUTE statement with the ROUNDED phrase". Same §2023:14.7.4 reader as SOURCE's.
-            s.Rounding = host.Expr.RoundingOf(s.Rounded);
+            s.Rounding = host.Resultant.RoundingOf(s.Rounded);
         }
     }
 
@@ -294,7 +294,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                     rs.Steps = steps;
                     // identifier-1 is a data item, so an index-name is no sender (§2023:13.18.53.3 SR2 — a MOVE shall be
                     // valid, and §2023:13.18.38.3 SR7 admits an index-name in no MOVE).
-                    if (host.Expr.ScreenIndexNameOperand(operand, rs.Written, $"RD '{r.DisplayName}': SOURCE")
+                    if (host.Operand.ScreenIndexNameOperand(operand, rs.Written, $"RD '{r.DisplayName}': SOURCE")
                         || ScreenSourceIdentifier(r, rs, operand, printable)) rs.Rejected = true;
                     else rs.Value = operand;
                     break;
@@ -303,7 +303,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 {
                     using var at = ctx.Edition.At(cs.Ctx);
                     (cs.Value, cs.Steps) = WithSteps(() => host.Expr.BindExpr(cs.Ctx));
-                    cs.Rounding = host.Expr.RoundingOf(cs.Rounded);
+                    cs.Rounding = host.Resultant.RoundingOf(cs.Rounded);
                     break;
                 }
             }
@@ -315,11 +315,11 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// (§2023:8.4.3.1.2) — the forms <c>ReportOperandBinder.SourceIdentifierOf</c> classifies as identifier-1.</summary>
     private BoundOperand SourceIdentifierOperand(Antlr4.Runtime.ParserRuleContext identifier) => identifier switch
     {
-        Core.DataReferenceContext dref => host.Expr.FieldOperand(dref),
+        Core.DataReferenceContext dref => host.Operand.FieldOperand(dref),
         // Not IntrinsicOperand: a numeric function here is already the 85 SOURCE row's (report-source-expression-2002, asked by
         // VersionConformancePass.GateReportSourceFunctions), so the placement screen would report the one operand twice.
         Core.FunctionCallContext fc => IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(fc), functionValue: true),
-        _ => host.Oo.OoIdentifierOperand(identifier),
+        _ => host.OoIdentifier.OoIdentifierOperand(identifier),
     };
 
     /// <summary>Bind one report-clause CONDITION as its own per-evaluation window (see <see cref="BindReportGroupClauses"/>):
@@ -819,7 +819,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// <summary>The <see cref="ReportPageCounterPlace"/> for a PAGE-COUNTER RECEIVING reference (ISO §2023:8.4.3.15.3
     /// SR1 — "In the procedure division, PAGE-COUNTER and LINE-COUNTER may be referenced in any context where an
     /// integer data item may appear"; SR3 removes LINE-COUNTER, and only LINE-COUNTER, from the receiving side,
-    /// which <c>ExpressionBinder.ResolveReceiving</c> screens before it reaches here). Null when the reference
+    /// which <c>ReceivingOperandBinder.ResolveReceiving</c> screens before it reaches here). Null when the reference
     /// does not resolve to a report — the qualification diagnostic has then already been raised, exactly as on
     /// the sending side, because BOTH directions ask <see cref="CounterResolver.ReportOf"/>.</summary>
     public Place? CounterPlace(Core.DataReferenceContext dref) =>

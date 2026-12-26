@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// identifier operand is refused with COBOL0900 (construct <c>numeric-function-identifier-operand-2002</c>), through
 /// <c>IntrinsicBinder.ScreenIdentifierPlacement</c>; from 2002 it is a numeric sender (§2002:F.2 item 60). The screen has three
 /// doors: <c>IntrinsicBinder.IntrinsicOperand</c> (every sending operand but the arithmetic verbs'),
-/// <c>ExpressionBinder.BindArithmeticStatementOperand</c> (ADD, SUBTRACT, MULTIPLY, DIVIDE) and
+/// <c>ArithmeticExpressionBinder.BindArithmeticStatementOperand</c> (ADD, SUBTRACT, MULTIPLY, DIVIDE) and
 /// <c>PerformVaryingBinder.BindVaryingOperand</c> (PERFORM VARYING). Deleting one door's call left the gate green until each had
 /// a test of its own.
 /// <para>Each row of <see cref="Doors"/> is one statement, refused at 85 and not at 2002, so the call that stops asking fails
@@ -137,14 +137,14 @@ public sealed class NumericFunctionIdentifierDoorTests
     {
         ["SendingIdentifierBinder.cs"] = ["MOVE", "INITIALIZE REPLACING", "PERFORM TIMES", "GO TO DEPENDING", "WRITE ADVANCING", "SEND",
             "INSPECT identifier-1", "INSPECT pattern", "DISPLAY"],
-        ["ExpressionBinder.cs"] = ["ADD", "SUBTRACT", "MULTIPLY", "DIVIDE"],
+        ["ArithmeticExpressionBinder.cs"] = ["ADD", "SUBTRACT", "MULTIPLY", "DIVIDE"],
         ["PerformVaryingBinder.cs"] = ["PERFORM VARYING FROM", "PERFORM VARYING BY"],
     };
 
     /// <summary>The files whose calls no 85 statement reaches: the text names why, and the test that proves it.</summary>
     private static readonly Dictionary<string, string> FileReasons = new()
     {
-        ["CallBinder.cs"] = "a function-identifier as a CALL USING argument is refused at 85 outright (COBOL0900, §1985:X.5.2.3 SR4), whatever its category",
+        ["CallArgumentBinder.cs"] = "a function-identifier as a CALL USING argument is refused at 85 outright (COBOL0900, §1985:X.5.2.3 SR4), whatever its category",
     };
 
     private static string StripComments(string src) => Regex.Replace(src, @"//[^\r\n]*", "");

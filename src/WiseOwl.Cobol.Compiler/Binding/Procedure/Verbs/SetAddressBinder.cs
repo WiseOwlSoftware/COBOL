@@ -38,7 +38,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         foreach (var dref in drefs)
         {
             using var atReceiver = ctx.Edition.At(dref);
-            if (host.Expr.ResolveReceivingAtStore(dref) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (host.Receiving.ResolveReceivingAtStore(dref) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category is not PicCategory.FunctionPointer)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -121,8 +121,8 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // IBM spelling this compiler accepts for its program-pointer semantics, so the §2023:4.2.10 warning names it.
         ctx.Edition.Extension(ExtensionIds.SetProgramPointerToEntry, $"SET {SetFormatSelection.Written(drefs)} TO ENTRY");
         // The ENTRY operand's literal, as written or spelled by a constant-name (§2023:13.10.3 SR2).
-        ProgramNameOperand? entryLiteral = se.literal() is { } entryWritten ? ProgramNameLiteral.Of(host.Expr, entryWritten)
-            : se.dataReference() is { } entryRef ? ProgramNameLiteral.Of(host.Expr, entryRef)
+        ProgramNameOperand? entryLiteral = se.literal() is { } entryWritten ? ProgramNameLiteral.Of(host.Literal, entryWritten)
+            : se.dataReference() is { } entryRef ? ProgramNameLiteral.Of(host.Literal, entryRef)
             : null;
         if (drefs.Length < 1)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SET TO ENTRY with no receiving operand (ISO §2023:14.9.39.2)");
@@ -150,7 +150,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         }
         // The resolver reported (or defers) the reference; "the ENTRY identifier is unresolvable" on top named
         // no rule the program broke.
-        if (host.Expr.ResolveSending(se.dataReference()) is var entryAnswer && entryAnswer.Place is not { } namePlace)
+        if (host.Operand.ResolveSending(se.dataReference()) is var entryAnswer && entryAnswer.Place is not { } namePlace)
             return entryAnswer.Refusal(ctx.Edition);
         return RestrictedReceiverRefusesEntry(targets, written, WrittenSource.Of(se.dataReference()))
             ? BoundRejected.Reported(ctx.Edition)
@@ -186,7 +186,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         for (int i = 0; i < drefs.Length; i++)
         {
             using var atReceiver = ctx.Edition.At(drefs[i]);
-            if (host.Expr.ResolveReceivingAtStore(drefs[i]) is not { } tp) return null;   // reported by the receiving chokepoint
+            if (host.Receiving.ResolveReceivingAtStore(drefs[i]) is not { } tp) return null;   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
             {
                 ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,

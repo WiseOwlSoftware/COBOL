@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.3.6.3-11",
  "rule-digest": "7e3ba5f1487b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#SymbolicOperand; src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CodedCharacterSet; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindSymbolic",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#CodedCharacterSet; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Classes.cs#SwitchBindSymbolic; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#SymbolicOperand",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb110_symbolic_and_class_in; conformance:cases/12.3.7-SPECIAL-NAMES/l1_alphabet_ucs4_utf8_utf16_correspondence",
- "notes": "§2014:12.3.6.3 GR11: a/b (ordinal in native or IN set) and c (national IN UTF-16/UCS-4/UTF-8) print different ORD lines if the ordinal mapping broke (both run at 2014)."
+ "notes": "§2014:12.3.6.3 GR11: a/b (ordinal in native or IN set) and c (national IN UTF-16/UCS-4/UTF-8) print different ORD lines if the ordinal mapping broke (both run at 2014). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#SymbolicOperand (kb/Work PB2322 split the class into one binder per question; the member moved to the file the row cites now)"
 }
