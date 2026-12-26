@@ -5,7 +5,7 @@ What is about the pages alone (frontmatter, links and headings) is checked here.
 against `tests/doc-facts/compiler-facts.json`, which the Unit test DocumentedFactsDriftTests writes (the diagnostic codes the
 compiler allocates, and the command line's options, its exit statuses and the environment variables, each with one table row:
 TABLES). And what the compiler tests need FROM the manual is data they now read without the Markdown: the complete
-COBOL programs the pages print are extracted to `tests/doc-facts/manual-programs/*.cob` (the test compiles each file), and
+COBOL programs the pages print are extracted to `tests/doc-facts/manual-programs/*.cob`, and
 the exit-status examples the run-units page prints live in `tests/doc-facts/manual-exit-examples.json` (the test runs each
 program and expects each exit; this module requires the page to print each span). `--write-manual` regenerates the programs.
 """

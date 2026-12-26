@@ -131,4 +131,5 @@ SORT or MERGE and name the directory of its temporary files.
 
 The conformance statement carries the rest: the limits of a relative or indexed file (item 107), record sizes on the
 medium (item 146), sharing and record locking (the Annex A.4.7 row, which is claimed for every organization), and
-commit and rollback (the Annex A.4.3 row).
+commit and rollback (the Annex A.4.3 row). [File types](../file-types/) describes each organization, how it is stored, sharing,
+locking, commit and the I-O status values.

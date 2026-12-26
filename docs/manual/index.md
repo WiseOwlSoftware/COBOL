@@ -25,6 +25,7 @@ answered.
 | change how the compiler or a compiled program runs, without compiling again | [Environment variables](user-guide/environment-variables/) |
 | look up a language element, its rules and what WiseOwl COBOL does with them | [COBOL-85 language reference](reference/1985/) |
 | understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
+| choose a file organization, or look up an I-O status | [File types](user-guide/file-types/) |
 | understand floating-point items in arithmetic, and get exact results | [Floating-point items](user-guide/floating-point/) |
 | show a screen and read what an operator types into it | [Screens](user-guide/screens/) |
 | know how long an expression may be and how deep statements may nest | [Limits of the compiler](user-guide/limits/) |
