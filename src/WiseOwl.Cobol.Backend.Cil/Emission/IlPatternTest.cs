@@ -18,7 +18,7 @@ internal sealed class IlPatternTest(IlBodyFrame frame, IlExprEmitter expressions
         object? value = n.Value.Value;
         if (value is null)
         {
-            if (EmitBodyChecker.NullableValue(type) is { } held) HasValue(held, IlOp.Brtrue);
+            if (EmitTypeRules.NullableValue(type) is { } held) HasValue(held, IlOp.Brtrue);
             else if (!frame.IsValueType(type))
             {
                 _il.Emit(IlOp.Ldloc, subject);
@@ -97,7 +97,7 @@ internal sealed class IlPatternTest(IlBodyFrame frame, IlExprEmitter expressions
     /// <summary><c>{ }</c>: the subject is not null (a reference by its value, a <c>Nullable&lt;T&gt;</c> by <c>HasValue</c>; any other value is never null).</summary>
     public Unit Visit(PropertyPattern n)
     {
-        if (EmitBodyChecker.NullableValue(type) is { } held)
+        if (EmitTypeRules.NullableValue(type) is { } held)
         {
             HasValue(held, IlOp.Brfalse);
             return default;

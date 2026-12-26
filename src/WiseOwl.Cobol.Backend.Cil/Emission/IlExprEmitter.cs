@@ -702,7 +702,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         Test(n.Pattern, subject, type, fail);
         if (n.Designation is { } designation)
         {
-            if (EmitBodyChecker.NullableValue(type) is { } held)
+            if (EmitTypeRules.NullableValue(type) is { } held)
             {
                 _il.Emit(IlOp.Ldloca, subject);
                 _il.Emit(IlOp.Call, _refs.Method(RuntimeRefs.Nullable_1.GetValueOrDefault.On(held)));
