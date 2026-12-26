@@ -1,25 +1,26 @@
       *>--- conformance-case
       *> id: 2014-SR-14_7_6-2
-      *> rules: [2014-SR-14.7.6-2]
+      *> rules: [2014-SR-14.7.6-2, SR-14.7.7-2]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-14_7_6-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.7.6 SR2 (Common phrases and features for statements).
-      *> A refusal: the rule forbids line 12 of the program below, and
-      *> WiseOwl refuses it at 2014 with COBOL0805 there; a compiler
-      *> that accepts it fails. Placed from written and run by
-      *> inventory-2014 r15 by scripts/spec/place_witnesses.py (kb/Work
-      *> PB4995).
-      *> draft 2014-SR-14.7.6-2: with a floating-point literal the other
-      *> operands are still capped at 31 digits
+      *> §2014:14.7.6 SR2 b (§2023:14.7.7 SR2 b): when an operand is a
+      *> floating-point literal, "the composite of all other operands
+      *> shall not contain more than 31 digits." The composite of A and
+      *> B has 31 digits before the decimal point and one after it.
+      *> Fails if a statement with a floating-point literal among its
+      *> operands is not checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COMPBREF.
-      *> 2014-SR-14.7.6-2 b): with a floating-point literal among
-      *> the operands the OTHER operands are still capped at 31.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A PIC 9(20) VALUE 1.
-       01 B PIC V9(12) VALUE .5.
+       01 A PIC 9(31) VALUE 6.
+       01 B PIC 9V9 VALUE 2.
+       01 C PIC 9(5) VALUE 2.
+       01 R PIC 9(31).
        PROCEDURE DIVISION.
-           SUBTRACT 1.0E+0 A FROM B.
+       MAIN-P.
+<<         ADD 1.0E+0 A B GIVING R
+           IF R = 9 DISPLAY "OK" ELSE DISPLAY "NOT 9" END-IF
            STOP RUN.
