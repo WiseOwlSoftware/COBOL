@@ -4,7 +4,6 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
@@ -193,7 +192,7 @@ internal sealed partial class EcEmitter
     {
         var b = B;
         if (ctx.Element.PdRaisingObjectCsTypes.Count == 0) return b.Constant(BoolT, false);
-        EmitPattern pattern = ctx.Element.PdRaisingObjectCsTypes.Select(name => (EmitPattern)b.TypePattern(CarrierTypes.OfClass(new ClassRef(name)))).Aggregate(b.OrPattern);
+        EmitPattern pattern = ctx.Element.PdRaisingObjectCsTypes.Select(c => (EmitPattern)b.TypePattern(CarrierTypes.OfClass(c))).Aggregate(b.OrPattern);
         return b.IsPattern(obj, pattern);
     }
 
