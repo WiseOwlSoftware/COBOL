@@ -1,11 +1,1 @@
-{"rule-digest": "ddcfee5ea6775a1f",
- "parts": [
-  {"id": "relative", "text": "a relative file: the lengths may differ", "observable": "yes", "restricts": "no"},
-  {"id": "indexed", "text": "an indexed file: the lengths may differ", "observable": "yes", "restricts": "no"},
-  {"id": "identifier-1-literal-1-file", "text": "identifier-1 and literal-1 of the FILE phrase may differ in size from the record replaced", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite-file-from-identifier-1", "text": "a REWRITE FILE from an identifier-1 and a literal-1 whose size differs from the record replaced is successful on a relative or indexed file", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "2002-GR-14_8_33_3-19-2", "test-digest": "75a30fab9147f82e", "shows": ["relative", "identifier-1-literal-1-file", "rewrite-file-from-identifier-1"], "how": "read", "reader": "opus"},
-  {"test": "l1c25_rewrite_length_differs", "test-digest": "7bd0b1054a140be9", "shows": ["relative", "indexed"], "how": "read", "reader": "opus"},
-  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "f650e6feb9822842", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["relative"], "how": "read", "reader": "opus"}]}
+{"rule-digest": "ddcfee5ea6775a1f", "parts": [{"id": "relative", "text": "a relative file: the lengths may differ", "observable": "yes", "restricts": "no"}, {"id": "indexed", "text": "an indexed file: the lengths may differ", "observable": "yes", "restricts": "no"}, {"id": "identifier-1-literal-1-file", "text": "identifier-1 and literal-1 of the FILE phrase may differ in size from the record replaced", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "2002-GR-14_8_33_3-19-2", "test-digest": "75a30fab9147f82e", "shows": ["relative", "identifier-1-literal-1-file"], "how": "read", "reader": "opus"}, {"test": "l1c25_rewrite_length_differs", "test-digest": "7bd0b1054a140be9", "shows": ["relative", "indexed"], "how": "read", "reader": "opus"}, {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "f650e6feb9822842", "shows": [], "how": "read", "reader": "opus"}, {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["relative"], "how": "read", "reader": "opus"}]}

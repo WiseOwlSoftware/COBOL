@@ -17,9 +17,11 @@
   {"id": "e-1-a-factory-of-active-class-reference-holds-th", "text": "e) 1: a FACTORY OF ACTIVE-CLASS reference holds the factory object of the class that was invoked", "observable": "yes", "restricts": "no"},
   {"id": "universal-reference-holds-factory", "text": "b) the content of a universal object reference may be a reference to any object: a factory object", "observable": "yes", "restricts": "no"},
   {"id": "active-class-from-class-reference", "text": "e) the object referenced by an ACTIVE-CLASS item shall be of the same class as the object used to invoke the method: a reference described with a class-name is refused as the sender", "observable": "yes", "restricts": "yes"},
-  {"id": "object-reference-is-of-category-object-reference", "text": "An object reference is of category object-reference: INITIALIZE ... REPLACING OBJECT-REFERENCE DATA BY identifier-2 takes it as a receiving operand and stores the reference.", "observable": "yes", "restricts": "no"}],
+  {"id": "object-reference-is-of-category-object-reference", "text": "An object reference is of category object-reference: INITIALIZE ... REPLACING OBJECT-REFERENCE DATA BY identifier-2 takes it as a receiving operand and stores the reference.", "observable": "yes", "restricts": "no"},
+  {"id": "object-reference-is-of-class-object", "text": "An object reference is a data item of class object: a class condition whose operand is an object reference is refused.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "active_class_in_factory_and_object_working_storage", "test-digest": "df52de7e0ab940cd", "shows": ["e-1-a-factory-of-active-class-reference-holds-th"], "how": "read", "reader": "opus"},
+  {"test": "class-condition-of-an-object-reference", "test-digest": "b3d512e09466c653", "shows": ["object-reference-is-of-class-object"], "how": "read", "reader": "opus"},
   {"test": "l1-set-sr12a2-superclass-sender", "test-digest": "20aa70c7eb8475df", "shows": ["instance"], "how": "read", "reader": "opus"},
   {"test": "l1-set-sr12a2-superclass-sender-control", "test-digest": "109b7cae99463059", "shows": [], "how": "read", "reader": "opus"},
   {"test": "object-of-a-class-without-the-interface-set", "test-digest": "9bc8b8c0bc4b63f1", "shows": ["interface"], "how": "read", "reader": "opus"},
