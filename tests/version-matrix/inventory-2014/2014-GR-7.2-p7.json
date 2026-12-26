@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.2-p7",
  "rule-digest": "36ed6262cd55",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor",
  "test-ref": "conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable; conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_copy_replace; conformance:cases/7.2.4-REPLACE/l1c24_replace_source_text_is_cc_group",
  "notes": "§2014:7.2 p7. Arms: a) DEFINE, IF, EVALUATE (l1c07 GR1 lines); b) constant substitution in encounter order (pb1368 CT=1 before OVERRIDE, CU=2 after); c) COPY REPLACING (l1c24 AFTER-COPY-REPLACING)."
 }

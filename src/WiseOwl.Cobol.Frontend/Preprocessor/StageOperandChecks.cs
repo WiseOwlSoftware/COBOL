@@ -48,7 +48,7 @@ public static class StageOperandChecks
 {
     /// <summary>The conditional-compilation driver, which evaluates (and so already parses) the operands of its own
     /// directives in every branch.</summary>
-    public const string Driver = nameof(ConditionalCompilationProcessor);
+    public const string Driver = nameof(TextManipulationRun);
 
     /// <summary>A check-only entry: the directive word, its operand, the targeted dialect level, and where to report.</summary>
     private delegate void Check(string word, string operand, int dialectLevel, DiagnosticBag diagnostics, DirectivePosition position,

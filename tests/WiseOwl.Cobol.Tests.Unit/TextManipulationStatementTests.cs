@@ -27,7 +27,7 @@ public sealed class TextManipulationStatementTests : IDisposable
     {
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: edition, permissive: false);
-        string text = ConditionalCompilationProcessor.ProcessWithCopy(mainText, copy,
+        string text = TextManipulationDriver.ProcessWithCopy(mainText, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
         return (text, bag);
     }

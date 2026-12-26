@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7.1-2",
  "rule-digest": "5faf10ccca71",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor.ExpandCopiesOneLevel",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor.ExpandCopiesOneLevel",
  "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-2-2",
  "notes": "§2002:7.1 GR2 (directives in the order encountered). DEFINE X 1 / IF X=1 / DEFINE X 2 OVERRIDE / IF X=2 / IF X=1 prints FIRST ONE then SECOND TWO; a processor that hoisted every DEFINE ahead of the IFs would print SECOND TWO twice. Manipulate drives DEFINE, IF, EVALUATE and COPY in one pass in encounter order. The citing case has one DEFINE before one IF and does not discriminate."
 }

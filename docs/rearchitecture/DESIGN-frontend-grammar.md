@@ -1150,14 +1150,14 @@ Pipeline/TextStages.cs`):
 
 ```
 PhysicalLines.Read (line entry: terminators, tabs, --nist archive markers) → NormalizeToFreeFormMapped (§2023:6.5, main source)
-  → ConditionalCompilationProcessor.Manipulate, INTERLEAVED with CopyProcessor (§2023:7.2.1; library text normalized by
+  → TextManipulationDriver.Manipulate, INTERLEAVED with CopyProcessor (§2023:7.2.1; library text normalized by
     the same §2023:6.5 walker; for each text: select the lines, then COPY's REPLACING, and REPLACE last over the whole)
   → NistPreprocessor (if --nist) → DirectiveSiteProcessor → TurnDirectiveProcessor
   → PropagateDirectiveProcessor → RefModZeroLengthDirectiveProcessor → FlagDirectiveProcessor → COBOL-WORDS / LEAP-SECOND
 ```
 
 **One mechanism selects the lines, and it runs before either replacing step** (kb/Work PB7902; determination
-D-FALSE-PATH-NOT-COMPARED). `ConditionalCompilationProcessor.Run.Render` omits the lines of every false path; what it returns
+D-FALSE-PATH-NOT-COMPARED). `TextManipulationRun.Render` omits the lines of every false path; what it returns
 for a library text is what the COPY statement's REPLACING phrase then compares (`Run.RenderCopybook` →
 `CopyProcessor.Replace`), and what it returns for the compilation group is what the REPLACE statements compare. Neither
 replacing step has a filter of its own, and a line of a false path takes part in neither. A consumed directive line and an
@@ -1619,7 +1619,7 @@ code:
     carries the replayed timelines; the binder folds them as given.
   - **the conditional-compilation driver's state** — the compilation-variable table (§2023:7.3.22.4 GR3: "all instances
     of that directive are pushed") and the frontend-inline FLAG options. The driver runs BEFORE the parse, so
-    `Frontend.Parse` is a FIXED POINT: `ConditionalCompilationProcessor.Manipulate` returns the resultant text with
+    `Frontend.Parse` is a FIXED POINT: `TextManipulationDriver.Manipulate` returns the resultant text with
     every state ENCOUNTER (`StateEncounter`: its resultant line and whether it changed the driver's state — each
     directive and, while a source listing is produced, each library text's start and end, where §2023:7.2.3.4 GR5 reads
     the LISTING state; DESIGN-listing.md section 4.4), the parse places the
@@ -2865,7 +2865,7 @@ lowercase with Annex C. Three pieces, each in one place:
   `Comparer` every name table uses, `Same` / `StartsWith` / `EndsWith` / `Contains` over spans, and `UpperFold`, a
   word's one upper-case spelling (the fold with the basic letters raised), which is the key wherever a user-defined word
   is compared by ordinal, or as the name of the environment variable a PARAMETER phrase reads
-  (`ConditionalCompilationProcessor.ParameterText`, DOC-A.1-49 / DOC-A.1-55). No compiler, frontend or Editions file compares a word by
+  (`DefineParameterValue.ParameterText`, DOC-A.1-49 / DOC-A.1-55). No compiler, frontend or Editions file compares a word by
   `OrdinalIgnoreCase`, keys one by the host's `ToUpperInvariant`, or compares one with a keyword through it
   (the Runtime holds no COBOL word, and
   a string that is not a COBOL word says so on its line). **The fold applies a C.2 pair only when both letters are basic or both extended (kb/Work PB4420,

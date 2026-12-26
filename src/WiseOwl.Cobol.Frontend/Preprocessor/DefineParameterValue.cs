@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -53,4 +54,15 @@ internal static class DefineParameterValue
                 : ParameterValueForm.NoValue;
         return NumericLiteral.IsFixedPointLiteralForm(environmentText) ? ParameterValueForm.NumericLiteral : ParameterValueForm.Alphanumeric;
     }
+
+    /// <summary>The value of the PARAMETER phrase's compilation-variable-name from the operating environment (§2023:7.3.11.4
+    /// GR4, §2023:7.3.12.4 GR3), or null when none is made available: the environment variable named by the name in its
+    /// canonical UPPER-CASE spelling (DOC-A.1-49, DOC-A.1-55), which is <see cref="CobolNames.UpperFold"/> — the Annex C
+    /// fold of §2023:8.1.3.2 GR3b with the basic letters raised, the ONE upper-case key of a COBOL word — and not the
+    /// host's <c>ToUpperInvariant</c>. A compilation-variable-name is a COBOL word, so every spelling of one name (§2023:8.3.1;
+    /// an extended letter and its own lowercase) reads ONE variable, and two names Annex C keeps apart (the Kelvin sign
+    /// and K, kb/Work PB4420) read two. The ONE lookup of the DEFINE and DISPLAY directives,
+    /// recorded on the compilation's inputs.</summary>
+    public static string? ParameterText(string name, CompilationInputs inputs) =>
+        inputs.GetEnvironmentVariable(CobolNames.UpperFold(name));
 }

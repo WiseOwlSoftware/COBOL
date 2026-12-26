@@ -2,39 +2,39 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
-// The DISPLAY directive (ISO §2023:7.3.12) — the one directive of the text-manipulation stage that
-// PRODUCES output. Its operands are the compile-time operands every other directive reads (§2023:7.3.12.3 SR2/SR3 point at
-// §2023:7.3.6 and §2023:7.3.7), so they are parsed by the one directive-expression grammar and evaluated by the one shared
-// evaluator; what is specific to DISPLAY — the PARAMETER phrase, the UPON phrase's choice indicators, the image each
-// value is transferred as — lives here and nowhere else.
-public static partial class ConditionalCompilationProcessor
+/// <summary>
+/// The DISPLAY directive (ISO §2023:7.3.12) — the one directive of the text-manipulation stage that
+/// PRODUCES output. Its operands are the compile-time operands every other directive reads (§2023:7.3.12.3 SR2/SR3 point at
+/// §2023:7.3.6 and §2023:7.3.7), so they are parsed by the one directive-expression grammar and evaluated by the one shared
+/// evaluator; what is specific to DISPLAY — the PARAMETER phrase, the UPON phrase's choice indicators, the image each
+/// value is transferred as — lives here and nowhere else.
+/// </summary>
+internal sealed class DisplayDirective(DirectiveEvaluator evaluator, DirectiveFragmentScreen screen, DirectiveDiagnostics diag,
+    CompilationInputs inputs, DiagnosticBag? bag, TextStageTrace trace)
 {
     /// <summary>Process one <c>&gt;&gt;DISPLAY</c> line's operand text: parse it (§2023:7.3.12.2), evaluate each operand in
     /// order (§2023:7.3.12.4 GR4), resolve the destinations (GR5, GR6), and — when nothing is wrong and every PARAMETER value
     /// is available (GR3) — transfer ONE line per destination. A violation is reported and nothing is transferred: a
     /// half-evaluated line is not what the author wrote.
-    /// <para>⛔ WHERE THE LISTING DESTINATION GOES is decided here, once: with a listing (<paramref name="trace"/> records),
+    /// <para>⛔ WHERE THE LISTING DESTINATION GOES is decided here, once: with a listing (the trace records),
     /// "data is transferred to the same device as that used for source listings" (GR5 a) — the listing itself, at the
     /// directive at <paramref name="at"/> (DESIGN-listing.md section 6.10), "irrespective of whether it is suppressed by the
     /// LISTING directive" (GR2); with none, "the result of the DISPLAY directive is defined by the implementor" (GR2): the line
     /// is a <see cref="CompileOutputStream.Listing"/> transfer, which the command line writes to standard output (DOC-A.1-53,
     /// DOC-A.1-54).</para></summary>
-    private static void ApplyDisplay(string rest, CompileTimeExpressionEvaluator evaluator, DirectiveDiag diag,
-        CompilationInputs inputs, DiagnosticBag? bag, TextStageTrace trace, Common.SourceOrigin at)
+    public void ApplyDisplay(string rest, bool compiled, SourceOrigin at)
     {
         if (rest.Length == 0) return;   // §2023:7.3.12.2 writes at least one operand: that PRESENCE is the central check's (COBOL1911)
-        // An omitted directive comes here with the evaluator that reads no names: it is asked the rules a compiled one is, reads no
-        // environment and transfers nothing.
-        bool compiled = !evaluator.ReadsNoNames;
-        if (ParseDisplayFragment(rest, diag, ">>DISPLAY", compiled) is not { } fragment || !(compiled || diag.JudgesOmittedText)) return;
+        // An omitted directive is asked the rules a compiled one is, reads no environment and transfers nothing.
+        if (screen.ParseDisplayFragment(rest, ">>DISPLAY", compiled) is not { } fragment || !(compiled || diag.JudgesOmittedText)) return;
 
         var images = new List<string>();
         bool valid = true, available = true;
@@ -42,8 +42,7 @@ public static partial class ConditionalCompilationProcessor
         {
             if (operand.compileTimeOperand() is { } compileTime)
             {
-                if (compiled) diag.FlagArithmetic(compileTime);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b), as every evaluated operand
-                if (evaluator.EvaluateOperand(compileTime, ">>DISPLAY") is not { } value) valid = false;   // already reported by the shared evaluator
+                if (evaluator.EvaluateOperand(compileTime, ">>DISPLAY", compiled) is not { } value) valid = false;   // already reported by the shared evaluator
                 else if (value.HasValue) images.Add(DisplayImage(value));
                 continue;
             }
@@ -51,10 +50,10 @@ public static partial class ConditionalCompilationProcessor
             // implementor-defined method of DOC-A.1-55 (the DEFINE PARAMETER lookup, one rule); "If no value is made
             // available from the operating environment no transfer shall take place".
             if (!compiled) continue;
-            if (ParameterText(operand.cobolWord(1).GetText(), inputs) is { } text) images.Add(text);
+            if (DefineParameterValue.ParameterText(operand.cobolWord(1).GetText(), inputs) is { } text) images.Add(text);
             else available = false;
         }
-        var destinations = DisplayDestinations(fragment.displayUponPhrase(), diag);
+        var destinations = DisplayDestinations(fragment.displayUponPhrase());
         if (!compiled || !valid || !available || destinations is null || bag is null) return;
 
         // GR1 / GR4: the operands, in the order written, as one line; DOC-A.1-53 joins the images with one space.
@@ -63,17 +62,6 @@ public static partial class ConditionalCompilationProcessor
             if (destination == CompileOutputStream.Listing && trace.Records) trace.Display(at, line);
             else bag.Transfer(destination, line);
     }
-
-    /// <summary>The value of the PARAMETER phrase's compilation-variable-name from the operating environment (§2023:7.3.11.4
-    /// GR4, §2023:7.3.12.4 GR3), or null when none is made available: the environment variable named by the name in its
-    /// canonical UPPER-CASE spelling (DOC-A.1-49, DOC-A.1-55), which is <see cref="CobolNames.UpperFold"/> — the Annex C
-    /// fold of §2023:8.1.3.2 GR3b with the basic letters raised, the ONE upper-case key of a COBOL word — and not the
-    /// host's <c>ToUpperInvariant</c>. A compilation-variable-name is a COBOL word, so every spelling of one name (§2023:8.3.1;
-    /// an extended letter and its own lowercase) reads ONE variable, and two names Annex C keeps apart (the Kelvin sign
-    /// and K, kb/Work PB4420) read two. The ONE lookup of the DEFINE and DISPLAY directives,
-    /// recorded on the compilation's inputs.</summary>
-    private static string? ParameterText(string name, CompilationInputs inputs) =>
-        inputs.GetEnvironmentVariable(CobolNames.UpperFold(name));
 
     /// <summary>The streams an UPON phrase names, in the order written, or null (reported) when it breaks its format.
     /// §2023:7.3.12.4 GR6: no UPON phrase is as if UPON LISTING; GR5 a): LISTING is "the same device as that used for source
@@ -84,7 +72,7 @@ public static partial class ConditionalCompilationProcessor
     /// what a device-name means. §2023:7.3.12.2's braces carry §2023:5.2.6.4 CHOICE INDICATORS: one or more of the device group
     /// (<c>compile-time-device-1 …</c>, itself repeatable) and LISTING, EACH AT MOST ONCE, in any order — so LISTING
     /// twice, or two separate runs of devices, is refused.</summary>
-    private static List<CompileOutputStream>? DisplayDestinations(CobolParserCore.DisplayUponPhraseContext? upon, DirectiveDiag diag)
+    private List<CompileOutputStream>? DisplayDestinations(CobolParserCore.DisplayUponPhraseContext? upon)
     {
         if (upon is null) return [CompileOutputStream.Listing];
         var destinations = new List<CompileOutputStream>();
@@ -130,7 +118,7 @@ public static partial class ConditionalCompilationProcessor
         _ => value.Text,
     };
 
-    private static string DecimalImage(WiseOwl.Cobol.Runtime.CobolDec value)
+    private static string DecimalImage(CobolDec value)
     {
         if (value.Sig == 0) return "0";
         bool negative = value.Sig < 0;

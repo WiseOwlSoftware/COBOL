@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.3.10.2-12",
  "rule-digest": "9c7593ac62dd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#MatchWhen",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LineSelection.cs#MatchWhen",
  "test-ref": "conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-12; conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_thru_through; conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-12-2; conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-12-3",
  "notes": "§2014:7.3.10.2 SR12. With THROUGH all operands are numeric: alphanumeric, national and boolean ranges, each with operands of one category so that only this rule refuses them, are the placed refusals (COBOL1619). Numeric ranges run: l1c07_evaldir_thru_through."
 }

@@ -71,7 +71,7 @@ public static class CompilationVariableTimeline
         if (directiveLines.Length == 0) return DirectiveTimeline<CompilationVariableEvent>.Empty;
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([], bag, dialectLevel, permissive);
-        var stated = ConditionalCompilationProcessor.Manipulate(MappedText.Identity(directiveLines, "<recorded compilation variables>"), copy,
+        var stated = TextManipulationDriver.Manipulate(MappedText.Identity(directiveLines, "<recorded compilation variables>"), copy,
             leaveDirectives: null, diagnostics: bag, sourcePath: null, dialectLevel, permissive, inputs: null, implicitOps: []);
         if (bag.HasErrors)
             throw new InvalidOperationException("the recorded compilation-variable lines do not read back: "

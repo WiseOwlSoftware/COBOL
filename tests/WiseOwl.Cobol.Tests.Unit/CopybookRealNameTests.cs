@@ -64,7 +64,7 @@ public sealed class CopybookRealNameTests : IDisposable
         File.WriteAllText(real, "       01 QX PIC X(0).\n");
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
-        var m = ConditionalCompilationProcessor.ProcessWithCopyMapped(
+        var m = TextManipulationDriver.ProcessWithCopyMapped(
             MappedText.Identity("COPY gr9dbook.\n", "t.cob"), copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.9.3-4",
  "rule-digest": "410df835d864",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DefineDirective.cs#ApplyDefine",
  "test-ref": "conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2df04_parameter_environment; unit:ConditionalCompilationDefineTests.Parameter_SourcesFromEnvironment; unit:ConditionalCompilationDefineTests.Parameter_Unavailable_NotDefined; conformance:wiseowl/cases/7.3.11-DEFINE/suite23_define_parameter_from_the_environment",
  "notes": "§2014:7.3.9.3 GR4. The value comes from the operating environment (Parameter_SourcesFromEnvironment at 2014, suite23_define_parameter_from_the_environment); with none the name is not defined (Parameter_Unavailable_NotDefined, g2df04_parameter_environment)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-7.2.4-p1",
  "rule-digest": "1afac9645210",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-GR-7_2_4-p1; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-GR-7_2_10_3-5; conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-p7-subst",
  "notes": "§2002:7.2.4 p1: DEFINE, EVALUATE and IF select lines compiled or omitted, on compilation variables that constant entries may also reference. 7_2_4-p1 shows DEFINE with IF and IS DEFINED, 7_2_10_3-5 EVALUATE on a defined variable selecting WHEN OTHER, and 7-p7-subst CONSTANT FROM a compilation variable. Each display depends on the named mechanism."
 }

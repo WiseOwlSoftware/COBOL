@@ -181,7 +181,7 @@ public sealed class DirectiveStateStackTests
 
     private static void DefineIsRestored()
     {
-        string text = ConditionalCompilationProcessor.Process("""
+        string text = TextManipulationDriver.Process("""
             >>DEFINE V AS 1
             >>PUSH DEFINE
             >>DEFINE V AS 2 OVERRIDE
@@ -204,7 +204,7 @@ public sealed class DirectiveStateStackTests
     {
         var trace = new TextStageTrace();
         var copy = new CopyProcessor([], new DiagnosticBag(), dialectLevel: 2023, permissive: false, trace: trace);
-        ConditionalCompilationProcessor.ProcessWithCopy("""
+        TextManipulationDriver.ProcessWithCopy("""
             >>LISTING ON
             >>PUSH LISTING
             >>LISTING OFF
@@ -292,7 +292,7 @@ public sealed class DirectiveStateStackTests
                    >>POP ALL
             """);
         Assert.True(TurnState.Build(d.TurnEvents, new EditionContext(2023)).Enabled("EC-SIZE-OVERFLOW", null, Line(d, "IN")));
-        string text = ConditionalCompilationProcessor.Process("""
+        string text = TextManipulationDriver.Process("""
             >>DEFINE V AS 1
             >>DEFINE W AS 2
             >>PUSH DEFINE
@@ -321,7 +321,7 @@ public sealed class DirectiveStateStackTests
     [Fact]
     public void APushPopInAnOmittedBranch_ActsOnNothing()
     {
-        string text = ConditionalCompilationProcessor.Process("""
+        string text = TextManipulationDriver.Process("""
             >>DEFINE V AS 1
             >>IF V = 2
             >>PUSH DEFINE

@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-39",
  "rule-digest": "11afb024b94e",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-39; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#GetEnvironmentVariable",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-39; src/WiseOwl.Cobol.Frontend/Preprocessor/DefineDirective.cs#ApplyDefine; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#GetEnvironmentVariable",
  "test-ref": "unit:ConditionalCompilationDefineTests.Parameter_ThirtyOneDigitValue_IsNumericAtEveryEdition; conformance:wiseowl/cases/7.3.11-DEFINE/suite23_define_parameter_from_the_environment",
  "notes": "§2002:7.2.9.3 GR4: the value is obtained from the operating environment by an implementor-defined method; ours is the compiler process's environment variable. suite23_define_parameter_from_the_environment runs at 2002 (PATH is defined); the unit theory has a 2002 row. retired-witness: conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2df04_parameter_environment (the leg that reads the environment, WiseOwl COBOL's own method, stands in suite23_define_parameter_from_the_environment)"
 }

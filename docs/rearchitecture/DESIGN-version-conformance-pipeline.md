@@ -296,7 +296,7 @@ evaluating arms (`ExpressionBinder.BindExprCore`, `EvalArith`, and `SoleNumericL
 `VersionConformancePass` gates constructs the parser produced a tree for. A **compiler directive never becomes a
 tree**: ISO §2023:7.2 consumes it in the text-manipulation stage, so by the time any pass exists the line is a blank.
 Its edition gate therefore cannot live in the pass, and the disjointness charter above extends to say **exactly
-where it does live: `ConditionalCompilationProcessor`, at the single point it recognizes a `>>` word.** That one
+where it does live: `TextManipulationRun`, at the single point it recognizes a `>>` word.** That one
 site covers the whole §2023:7.3 family — the directives it consumes, the ones a downstream stage owns
 (`TextStages.LeftDirectives`), and the conditional-compilation directives its own switch handles — because §2023:7.3.2
 gives them ONE general format (`>>compiler-instruction`) and §2023:7.3.3 SR6 opens compiler-instruction with ONE

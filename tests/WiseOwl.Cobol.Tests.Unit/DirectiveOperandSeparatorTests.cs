@@ -60,7 +60,7 @@ public sealed class DirectiveOperandSeparatorTests
     public void ClosedWordRow_TakesASeparatorAfterTheDirectiveWord()
     {
         var bag = new DiagnosticBag();
-        ConditionalCompilationProcessor.Process(">>LISTING, OFF\n", Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob", 2023);
+        TextManipulationDriver.Process(">>LISTING, OFF\n", Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob", 2023);
         Assert.False(bag.HasErrors);
     }
 }

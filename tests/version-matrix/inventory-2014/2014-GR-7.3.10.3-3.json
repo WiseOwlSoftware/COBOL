@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.10.3-3",
  "rule-digest": "3de1485335ad",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateBoolean; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#MatchWhen",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateBoolean; src/WiseOwl.Cobol.Frontend/Preprocessor/LineSelection.cs#MatchWhen",
  "test-ref": "conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_boolean_operands; conformance:cases/7.3.13-EVALUATE/GR-7_3_13_4-3",
  "notes": "§2014:7.3.10.3 GR3: boolean subject and object expressions evaluated per §2014:7.3.6 (AND, NOT, XOR, OR and their precedence, lines A to E); a left-to-right evaluation would print C-WRONG-LEFT-TO-RIGHT."
 }

@@ -108,7 +108,7 @@ the engine's design specifics:
 
 **File map.** Frontend: `Preprocessor/TurnDirectiveProcessor.cs` (the `>>TURN` stage — runs LAST, after COPY/NIST,
 on the FINAL text so `TurnEvent.Line` is directly comparable to token `Start.Line`; line-count preserving, asserted
-by `Frontend.Parse`; an emitting-branch TURN survives `ConditionalCompilationProcessor` via `leaveTurnDirectives` —
+by `Frontend.Parse`; an emitting-branch TURN survives `TextManipulationRun` via `leaveTurnDirectives` —
 the legacy pipeline keeps consuming TURN there). **§2023:7.3.25.3 SR2 (every written exception-name is one of §2023:14.6.13.1's,
 in this edition) is a SYNTAX rule of the directive, so the `>>TURN` stage reports it** — COBOL0711 / 0878 — for a
 compiled line and, through `CheckOperand`, for a line in an OMITTED `>>IF` branch alike (§2023:7.2.1). The

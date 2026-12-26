@@ -26,7 +26,7 @@ public sealed class CobolWordsDirectiveTests
         // ONE directive-word edition gate (one rule, one place, at the point a >>WORD is
         // recognized); this stage then parses the >>COBOL-WORDS lines the driver left in the text. Running the
         // stage alone would test a path the compiler does not have.
-        string text = ConditionalCompilationProcessor.Process(
+        string text = TextManipulationDriver.Process(
             src, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob", std);
         // Then the site stage, which records the directive sites and consumes PUSH/POP into the ops the state stages
         // replay — and, after this stage has read the unit boundary with the group's own synonyms, the

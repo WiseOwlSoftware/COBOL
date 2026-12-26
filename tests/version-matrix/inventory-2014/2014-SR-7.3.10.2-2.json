@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.3.10.2-2",
  "rule-digest": "8dd21c3e4732",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#DropDirectiveContinuation",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#DropDirectiveContinuation",
  "test-ref": "conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-2; conformance:cases/7.3-Compiler-directives/pb1360-evaluate-operand-continued",
  "notes": "§2014:7.3.10.2 SR2. The EVALUATE phrase begins on a new line and is entirely on it: operand-1 continued is refused (pb1360-evaluate-operand-continued); >>EVALUATE after program text: the placed refusal (COBOL2691)."
 }

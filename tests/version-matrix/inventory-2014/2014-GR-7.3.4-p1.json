@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.4-p1",
  "rule-digest": "7ff943621b1c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor.Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7.3.16-IF/conditional_compilation; conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_fmt2_truth; conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable",
  "notes": "§2014:7.3.4 p1. Arms: IF includes or omits lines; EVALUATE does (l1c07); DEFINE variables are read by them and by constant entries (pb1368). Passed at 2014."
 }
