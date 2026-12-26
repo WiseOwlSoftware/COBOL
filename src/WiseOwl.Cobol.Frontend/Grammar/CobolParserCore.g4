@@ -20,8 +20,10 @@ options {
 // adjacent to arithmetic operators. Keeps ZERO and ZERO_ARITH in
 // completely disjoint grammar rules — zero ambiguity.
 // Virtual token: EMBEDDED_BLOCK, an embedded precompiler block (EXEC ... END-EXEC) EmbeddedBlockReading made one
-// token before the parse (kb/Work PB4341): see embeddedBlockStatement. No lexer rule emits either token.
-tokens { ZERO_ARITH, EMBEDDED_BLOCK }
+// token before the parse (kb/Work PB4341): see embeddedBlockStatement.
+// Virtual token: PERFORM_INLINE, a PERFORM the inline format alone may take, its reserved word being no procedure-name
+// (InlinePerformReading, kb/Work PB8562): see performStatement. No lexer rule emits any of these tokens.
+tokens { ZERO_ARITH, EMBEDDED_BLOCK, PERFORM_INLINE }
 
 import CobolIdentification, CobolEnvironment, CobolData, CobolProcedure, CobolExpressions, CobolReportWriter, CobolIO,
        CobolControlFlow, CobolOO, CobolScreen, CobolValidation, CobolCommunication, CobolWords;
