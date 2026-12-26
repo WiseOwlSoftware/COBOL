@@ -15,7 +15,8 @@
   {"id": "active-factory-for-instance", "text": "with ACTIVE-CLASS and no FACTORY: a factory object is refused", "observable": "yes", "restricts": "yes"},
   {"id": "only-subclass", "text": "with ONLY and no FACTORY: an instance object of a subclass is refused", "observable": "yes", "restricts": "yes"},
   {"id": "factory-only-subclass", "text": "with FACTORY and ONLY: the factory object of a subclass is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "storage", "text": "the storage of an object reference", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.60.3", "quote": "The amount of storage allocated for an object reference data item is implementor-defined"}],
+  {"id": "storage", "text": "the storage of an object reference", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.60.3", "quote": "The amount of storage allocated for an object reference data item is implementor-defined"},
+  {"id": "active-class-from-class-reference", "text": "e) the object referenced by an ACTIVE-CLASS item shall be of the same class as the object used to invoke the method: a reference described with a class-name is refused as the sender", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_58_3-14", "test-digest": "776396bb2ea74b9d", "shows": ["universal"], "how": "read", "reader": "opus"},
   {"test": "g2002_cd_record_object_reference_kinds", "test-digest": "4198e487c197d442", "shows": ["null", "universal", "interface", "class", "class-factory", "only"], "how": "read", "reader": "opus"},
@@ -39,4 +40,5 @@
   {"test": "pb929-set-sr10-class-sender-not-implementing", "test-digest": "3508ab620af4c72b", "shows": ["not-implementing"], "how": "read", "reader": "opus"},
   {"test": "pb929-set-sr10-class-sender-not-implementing-control", "test-digest": "bd88e5cf3ea5a117", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-reference-to-object-of-an-unrelated-class", "test-digest": "0c302dab6d19fd24", "shows": ["unrelated"], "how": "read", "reader": "opus"},
-  {"test": "set-reference-to-object-of-an-unrelated-class-control", "test-digest": "dda1c14fd8556dee", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "set-reference-to-object-of-an-unrelated-class-control", "test-digest": "dda1c14fd8556dee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-set-active-class-to-class", "test-digest": "b6bb5841693a4477", "shows": ["active-class-from-class-reference"], "how": "read", "reader": "opus"}]}

@@ -12,7 +12,8 @@
   {"id": "identical-specifications-one-name-accepted-3", "text": "identical specifications of one name are accepted: program prototype", "observable": "yes", "restricts": "no"},
   {"id": "identical-specifications-one-name-accepted-4", "text": "identical specifications of one name are accepted: function prototype", "observable": "yes", "restricts": "no"},
   {"id": "identical-specifications-one-name-accepted-5", "text": "identical specifications of one name are accepted: property", "observable": "yes", "restricts": "no"},
-  {"id": "name-specified-twice-identical-specification", "text": "a name specified twice with identical specifications is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "name-specified-twice-identical-specification", "text": "a name specified twice with identical specifications is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "third-repository-specification-differs", "text": "a name is specified more than twice in the REPOSITORY paragraph and only the last of all its specifications is not identical", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_3_7_2-1-3", "test-digest": "b4b43d1c3446e9a3", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-1-3-control", "test-digest": "63795e3869c55e66", "shows": [], "how": "read", "reader": "opus"},
@@ -28,5 +29,6 @@
   {"test": "g2002-repository-two-property-specifiers-control", "test-digest": "533e9e8115eced96", "shows": ["identical-specifications-one-name-accepted-5"], "how": "read", "reader": "opus"},
   {"test": "pb1017_repository_identical_repeats", "test-digest": "5fbf10279ef7335f", "shows": ["identical-specifications-one-name-accepted", "name-specified-twice-identical-specification"], "how": "read", "reader": "opus"},
   {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository-third-specification-differs", "test-digest": "0afd40d67fe75200", "shows": ["third-repository-specification-differs"], "how": "read", "reader": "opus"},
   {"test": "repository-two-expansions-of-one-name", "test-digest": "5a173a7216e81f89", "shows": ["expands"], "how": "read", "reader": "opus"},
   {"test": "repository-two-expansions-of-one-name-control", "test-digest": "aab8b207cecd622a", "shows": [], "how": "read", "reader": "opus"}]}

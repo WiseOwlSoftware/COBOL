@@ -1,7 +1,9 @@
 {"rule-digest": "aa90ae2ecc7d68f3",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "two-equal-signs-not-contiguous", "text": "two equal signs that are not contiguous are no pseudo-text delimiter: refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "two-equal-signs-not-contiguous", "text": "two equal signs that are not contiguous are no pseudo-text delimiter: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "pseudo-delimiter-with-space-85", "text": "two equal signs that are not contiguous (a space between them on one line) are no pseudo-text delimiter", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-7_2_1_3-p2", "test-digest": "1718e80853d98ce2", "shows": ["pseudo-delimiter-with-space-85"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pseudo-delimiter-split-85", "test-digest": "51be005af3943ce8", "shows": ["two-equal-signs-not-contiguous"], "how": "read", "reader": "opus"},
   {"test": "pb7028_pseudo_text_delimiter_85", "test-digest": "0c0cf80da3b213cb", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -4,9 +4,11 @@
   {"id": "identifier-3", "text": "Identifier-3 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-4", "text": "Identifier-4 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "yes"},
-  {"id": "later-argument", "text": "identifier-2 repeats: a later argument of the USING phrase with ANY LENGTH is refused, the first complying", "observable": "yes", "restricts": "yes"}],
+  {"id": "later-argument", "text": "identifier-2 repeats: a later argument of the USING phrase with ANY LENGTH is refused, the first complying", "observable": "yes", "restricts": "yes"},
+  {"id": "call-format-3-returning-any-length", "text": "identifier-3 described with the ANY LENGTH clause in format 3 (the rule stands under ALL FORMATS in 2002)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_4_2-10", "test-digest": "bc8daa743d95b4b9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-call-as-nested-any-length-returning-refused", "test-digest": "dacecf8f38a5e47f", "shows": ["call-format-3-returning-any-length"], "how": "read", "reader": "opus"},
   {"test": "g2002-call-as-nested-any-length-using-refused", "test-digest": "c145f1b9ea511621", "shows": ["identifier-2", "format-3"], "how": "read", "reader": "opus"},
   {"test": "g2002-call-as-nested-any-length-using-refused-ok", "test-digest": "99e254b3ca63dd20", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14anycon", "test-digest": "85f252e731950342", "shows": ["identifier-4"], "how": "read", "reader": "opus"},

@@ -5,7 +5,7 @@
   {"id": "middle", "text": "a P between digit positions is refused", "observable": "yes", "restricts": "yes"},
   {"id": "two-strings", "text": "two strings of P, one at each end, are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-13_18_40_2-13", "test-digest": "78d39fbbeda52e2e", "shows": ["two-strings"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-13", "test-digest": "9e8a29f6f20354ad", "shows": ["two-strings"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-13-control", "test-digest": "80aa205ea3a42b32", "shows": ["leftmost", "rightmost"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-p-in-middle-flagged", "test-digest": "378d314241cc3cf2", "shows": ["middle"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": ["rightmost"], "how": "read", "reader": "opus"},

@@ -7,7 +7,8 @@
   {"id": "alphanumeric", "text": "an alphanumeric literal is accepted", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "a boolean literal is accepted", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "without-file", "text": "without the FILE phrase a numeric literal in FROM is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "without-file", "text": "without the FILE phrase a numeric literal in FROM is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite-file-sender-not-to-record", "text": "REWRITE FILE: identifier-1 is valid as a sending operand in a MOVE statement, but not to the record the file describes", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-14_9_47_2-7", "test-digest": "7fa917e68d09dc00", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_47_2-7-2", "test-digest": "25397f5f3296212f", "shows": ["figurative"], "how": "read", "reader": "opus"},
@@ -27,6 +28,7 @@
   {"test": "rewrite-file-from-index-data-item-control", "test-digest": "06fad1633f84dd61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-numeric-literal", "test-digest": "d1b1f0d34cdc5124", "shows": ["literal-class"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-numeric-literal-control", "test-digest": "47f76582d7799040", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_file_from_no_sender_to_the_record", "test-digest": "983f3d0e63d8268b", "shows": ["rewrite-file-sender-not-to-record"], "how": "read", "reader": "opus"},
   {"test": "rewrite_from_boolean_and_national", "test-digest": "b7c2e0921e3d0775", "shows": ["boolean", "national"], "how": "read", "reader": "opus"},
   {"test": "rewrite_from_edits_the_value", "test-digest": "d346a7d5ee9b78bd", "shows": ["without-file"], "how": "read", "reader": "opus-last"},
   {"test": "w-file-without-from", "test-digest": "7cc5df75d5f1e72a", "shows": ["from"], "how": "read", "reader": "opus"},

@@ -6,7 +6,8 @@
   {"id": "pair-over", "text": "c) a pair whose own composite is too long is refused", "observable": "yes", "restricts": "yes"},
   {"id": "not-native", "text": "the limit is stated for native arithmetic: with standard arithmetic a longer composite is accepted", "observable": "yes", "restricts": "no"},
   {"id": "composite-exactly-31-digits-accepted", "text": "a composite of exactly 31 digits is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "add-giving-later-sending-operand", "text": "b) in format 2 'all of the operands in the statement': a later operand before GIVING", "observable": "yes", "restricts": "yes"}],
+  {"id": "add-giving-later-sending-operand", "text": "b) in format 2 'all of the operands in the statement': a later operand before GIVING", "observable": "yes", "restricts": "yes"},
+  {"id": "add-second-giving-item-excluded", "text": "b) 'excluding the data items that follow the word GIVING': the second of them", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_2_3-1", "test-digest": "c46aa89b3f0a18f5", "shows": ["not-native"], "how": "read", "reader": "opus"},
   {"test": "add-composite-second-receiving-operand", "test-digest": "92e7c55450648f4f", "shows": ["all"], "how": "read", "reader": "opus"},
@@ -18,5 +19,6 @@
   {"test": "add_composite_of_31_digits", "test-digest": "d68ebe9e956ec4ca", "shows": ["composite-exactly-31-digits-accepted"], "how": "read", "reader": "opus"},
   {"test": "add_corresponding_composite_for_each_pair", "test-digest": "6b8cb5bc023c47a0", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "add_giving_composite_without_receiver", "test-digest": "ab3fdb38cfaa30cb", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "add_giving_composite_without_second_receiver", "test-digest": "19375e2cf2e3bc9e", "shows": ["add-second-giving-item-excluded"], "how": "read", "reader": "opus"},
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "composite-beside-an-intrinsic-function", "test-digest": "01737fc9ce503404", "shows": ["add-giving-later-sending-operand"], "how": "read", "reader": "opus"}]}

@@ -4,9 +4,11 @@
   {"id": "section", "text": "a data description entry only in the working-storage section", "observable": "yes", "restricts": "yes"},
   {"id": "fd", "text": "accepted in a file description entry", "observable": "yes", "restricts": "no"},
   {"id": "record", "text": "accepted in a level 1 entry of the working-storage section", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "accepted in a level 1 type declaration", "observable": "yes", "restricts": "no"}],
+  {"id": "type", "text": "accepted in a level 1 type declaration", "observable": "yes", "restricts": "no"},
+  {"id": "external-type-outside-working-storage", "text": "the EXTERNAL clause in a level 1 type declaration that does not stand in the working-storage section", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_22_3-1", "test-digest": "ee64a449feeedeee", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "external_type_declared_in_linkage", "test-digest": "7855756950217f8a", "shows": ["external-type-outside-working-storage"], "how": "read", "reader": "opus"},
   {"test": "external_type_shares_storage_2023", "test-digest": "a3263d20d993f6d9", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["fd"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-5", "test-digest": "ceb008f1229db015", "shows": ["level"], "how": "read", "reader": "opus"},
