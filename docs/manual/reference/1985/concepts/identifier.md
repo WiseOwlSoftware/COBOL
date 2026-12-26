@@ -72,6 +72,7 @@ of a file, a report or a communication description (cd-name) that contains the i
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **DOC-A.3-40** (Annex A.3, processor-dependent): SOURCE phrase of RECORD KEY / ALTERNATE RECORD KEY
+- **D-FUNCTION-ADDRESS-POSITION** (determination): ADDRESS OF FUNCTION is an identifier, written wherever an operand of class pointer is
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
