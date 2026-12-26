@@ -35,7 +35,9 @@ performStatement
     // [ FINALLY … ] END-PERFORM`. §2023:5.2.6.2 licenses omission only inside brackets, so the body is REQUIRED in
     // both — `statementBlock`, not `statementBlock*` (kb/Work PB396: `PERFORM UNTIL cond END-PERFORM` with no
     // body compiled to a loop whose condition the body cannot change).
-    | PERFORM performInlineHead? statementBlock
+    // PERFORM_INLINE is a PERFORM whose next word is reserved here and names no procedure (InlinePerformReading): the alternatives
+    // that take a procedure-name do not take it, so an unclosed PERFORM around it cannot borrow its END-PERFORM (kb/Work PB8562).
+    | (PERFORM | PERFORM_INLINE) performInlineHead? statementBlock
         performWhenPhrase* performWhenOther? performWhenCommon? performFinally?
       END_PERFORM
     | PERFORM refProcedureName6=procedureName                                                    // PERFORM para (simple, out-of-line)

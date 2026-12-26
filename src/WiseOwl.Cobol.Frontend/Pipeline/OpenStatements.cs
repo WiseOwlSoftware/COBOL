@@ -46,11 +46,14 @@ internal sealed class OpenStatements
     /// what no legal text does.</summary>
     public bool Unmatched { get; private set; }
 
+    /// <summary>Whether the last token followed is the PERFORM of an inline PERFORM.</summary>
+    public bool OpensPerform { get; private set; }
+
     /// <summary>Follow token <paramref name="i"/>; the inline PERFORM it closes, when it is an END-PERFORM that closes one.</summary>
     public Holder? Follow(IList<IToken> tokens, int i)
     {
         var t = tokens[i];
-        Unmatched = false;
+        Unmatched = OpensPerform = false;
         if (t.Channel != TokenConstants.DefaultChannel) return null;
         Holder? closed = null;
         if (t.Type is CobolLexer.DOT or TokenConstants.EOF) CloseFrom(0);
@@ -81,6 +84,7 @@ internal sealed class OpenStatements
             {
                 _holders.Add(new Holder(_open.Count, IsPerform: true, hasLocation));
                 _open.Add(CobolParserCore.RULE_performStatement);
+                OpensPerform = true;
             }
         }
         else if (ParserGrammarFacts.TerminatedStatementOpenedBy(t.Type) is { } statement)

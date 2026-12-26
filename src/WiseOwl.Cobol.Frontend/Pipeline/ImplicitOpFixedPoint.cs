@@ -22,6 +22,13 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
     /// <inheritdoc cref="Passes"/>
     internal int LinesReadAgain { get; private set; }
 
+    /// <summary>How many readings of the source the last <see cref="Run"/> tried.</summary>
+    internal int Readings { get; private set; }
+
+    /// <summary>The most readings tried: what a source in error costs that no reading makes legal. The densest legal programs of a
+    /// random generator, with a line of two readings among every few, took 30 at most.</summary>
+    private const int MaxReadings = 64;
+
     /// <summary>Run the stages over <paramref name="raw"/> to the fixed point; the diagnostics of the pass that is the compilation's answer
     /// go to <paramref name="diagnostics"/>, and the facts of that pass are the result.</summary>
     public FrontendResult Run(string raw, string sourcePath, DiagnosticBag diagnostics)
@@ -42,15 +49,16 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
         var formatOps = ImplicitFormatOps.None;
         // The FIRST pass that did not parse, whose errors are the answer when no run settles.
         (DiagnosticBag Diagnostics, FrontendResult Result)? firstFailure = null;
-        // A line that is a remark in the format in force and an END-PERFORM in the other (EndPerformLocator) is read as the remark
-        // first; a source that is no legal text so is read a second time with such a line as the phrase, and when it is none that way
-        // either, the answer is the first reading's.
-        bool hasRemark = false;
-        (DiagnosticBag Diagnostics, FrontendResult Result)? remarksFailure = null;
-        // The ops of every pass of the reading: a pass depends on them alone, so one that would run with those of an earlier pass
-        // begins a cycle, and the text settles no more.
+        // A line that the format in force and the other one both read, the second as an END-PERFORM (EndPerformLocator), is read as the
+        // first; a reading that is no legal text is taken back to the last such line before its failure, which is then the phrase, and so
+        // on to the first. A source that no reading makes legal is refused for what the first one says of it.
+        var others = new Stack<(IReadOnlyList<KeyedDirectiveOp> Implicit, ImplicitFormatOps Format)>();
+        (DiagnosticBag Diagnostics, FrontendResult Result)? firstReading = null;
+        // The ops of every pass: a pass depends on them alone, so one that would run with those of an earlier pass begins a cycle, and
+        // the text settles no more, or goes on as an earlier reading did.
         var ran = new List<(IReadOnlyList<KeyedDirectiveOp> Implicit, ImplicitFormatOps Format)> { (implicitOps, formatOps) };
         Passes = LinesReadAgain = 0;
+        Readings = 1;
         for (int pass = 1; ; pass++)
         {
             Passes++;
@@ -65,7 +73,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             var passAreas = new FixedFormAreas(passLineMap, formats);
             int diagnosticsBeforeLexing = passDiagnostics.Diagnostics.Count;
             var lexParseSpan = PhaseTimings.Begin(CompilePhase.LexParse);
-            var (tree, parsed, sourceDebuggingLines, commentLines, textClasses, otherDebuggingReadings, tokens) = groupParse.LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
+            var (tree, parsed, sourceDebuggingLines, commentLines, textClasses, otherDebuggingReadings, tokens, offenders) = groupParse.LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
             lexParseSpan.Dispose();
             // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as the line map.
             var listed = new ListedPass(trace, formats, options.RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
@@ -88,20 +96,23 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             // parse, as other statements than the ones written. So the tokens say whether a phrase was misread, and place the ops
             // of a pass that misread one or did not parse; the tree places those of a pass that did neither.
             IReadOnlyList<DirectiveStackOp> ops = [];
+            IReadOnlyList<IReadOnlyList<DirectiveStackOp>> otherOps = [];
+            bool misread = false, failed = false;
             if (mayMatter)
             {
-                var locator = new EndPerformLocator(tokens, tree.TokenRetypes, processed, encounters.InclusionFormats, encounters.InclusionAt,
-                    EditionInfo.Of(options.DialectLevel, options.Permissive), passDiagnostics,
-                    remarksArePhrases: remarksFailure is not null);
-                var (read, misread, remark) = locator.Read();
-                hasRemark |= remark;
+                var locator = new EndPerformLocator(tokens, tree.TokenRetypes, processed, encounters,
+                    EditionInfo.Of(options.DialectLevel, options.Permissive), passDiagnostics, offenders);
+                (var read, misread, otherOps, failed) = locator.Read();
                 LinesReadAgain += locator.LinesReadAgain;
                 ops = misread || !parsed ? read : ExceptionPerformDirectiveScope.ImplicitOps(tree);
             }
-            var keyed = encounters.KeyImplicitOps(ops);
-            var placed = ImplicitFormatOps.Place(ops, processed.Lines, encounters.InclusionFormats, encounters.InclusionAt);
+            (IReadOnlyList<KeyedDirectiveOp> Implicit, ImplicitFormatOps Format) Placed(IReadOnlyList<DirectiveStackOp> of) =>
+                (encounters.KeyImplicitOps(of), ImplicitFormatOps.Place(of, processed.Lines, encounters.InclusionFormats, encounters.InclusionAt));
+            bool HasRun((IReadOnlyList<KeyedDirectiveOp> Implicit, ImplicitFormatOps Format) of) =>
+                ran.Any(r => of.Format.Equals(r.Format) && of.Implicit.SequenceEqual(r.Implicit));
+            var (keyed, placed) = Placed(ops);
             bool settled = keyed.SequenceEqual(implicitOps) && placed.Equals(formatOps);
-            if (settled && parsed && !(hasRemark && passDiagnostics.HasErrors))
+            if (settled && parsed && !(passDiagnostics.HasErrors && (firstReading is not null || otherOps.Count > 0)))
             {
                 foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
                 diagnostics.AddCompileOutput(passDiagnostics.CompileOutput);
@@ -114,7 +125,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             // the unparsable text depends on. Each re-run settles at least one more bracket (the text before a bracket's first
             // state-changing directive reads the same under every program), so the re-runs are bounded by the directives the
             // text holds.
-            if (!settled && pass <= SpeculationBound(encounters) && !ran.Any(r => placed.Equals(r.Format) && keyed.SequenceEqual(r.Implicit)))
+            if (!settled && !(failed && firstReading is not null) && pass <= SpeculationBound(encounters) && !HasRun((keyed, placed)))
             {
                 if (!parsed) firstFailure ??= (passDiagnostics, passResult);
                 implicitOps = keyed;
@@ -122,7 +133,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
                 ran.Add((implicitOps, formatOps));
                 continue;
             }
-            if (!settled && parsed && firstFailure is null && remarksFailure is null)
+            if (!settled && parsed && firstFailure is null && firstReading is null && otherOps.Count == 0)
                 throw new InvalidOperationException(
                     "the §2023:14.9.28.4 GR14 implicit-op fixed point did not converge (kb/Work PB1066) — each pass must "
                     + "settle at least one more directive");
@@ -130,14 +141,19 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             // run of which settles has no reading at all (the line of a COPY statement whose library text holds the phrase that would
             // restore the format the line needs): what the FIRST run that did not parse says of it is said.
             var failure = settled ? (passDiagnostics, passResult) : firstFailure ?? (passDiagnostics, passResult);
-            if (hasRemark && remarksFailure is null)
+            firstReading ??= failure;
+            foreach (var other in otherOps) others.Push(Placed(other));
+            bool found = false;
+            while (Readings < MaxReadings && !found && others.TryPop(out var other))
+                if (found = !HasRun(other)) (implicitOps, formatOps) = other;
+            if (found)
             {
-                // It goes on from the ops the first reading ended with, so a line it refuses is one no other phrase explains.
-                (remarksFailure, firstFailure, pass) = (failure, null, 0);
-                ran = [(implicitOps, formatOps)];
+                Readings++;
+                pass = 0;
+                ran.Add((implicitOps, formatOps));
                 continue;
             }
-            var (finalDiagnostics, final) = remarksFailure ?? failure;
+            var (finalDiagnostics, final) = firstReading.Value;
             foreach (var d in finalDiagnostics.Diagnostics) diagnostics.Add(d);
             diagnostics.AddCompileOutput(finalDiagnostics.CompileOutput);   // a DISPLAY directive's lines belong to the pass whose result this is
             return final with { Directives = final.Directives.WithStackOps([]) };
