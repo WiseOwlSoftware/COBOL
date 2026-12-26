@@ -1674,12 +1674,17 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // the expression arm, whose value the emitter sends through the one group-move sender (StorageImage.GroupMoveSender).
             else if (fnOperand is BoundComputedOperand { IsNumericFunctionValue: true } && formal.IsPlainGroup) { }
             // ⛔ A NUMERIC FUNCTION'S VALUE IS MOVED INTO AN ITEM OF THE FORMAL'S DESCRIPTION (§2023:14.2.3 GR9), never into one the compiler chose: its value has no
-            // description, and any chosen item would cut the digits a longer one has. Rule 2 d)'s question is asked of the function, not of that item.
+            // description, and any chosen item would cut the digits a longer one has. Rule 2 d)'s question is asked of the function, not of that item. ⛔ An ANY LENGTH formal
+            // describes no such item: its record is "a data item of the same category, usage, and length as the argument", so the call stays on the expression arm and the
+            // emitter sends its value at its own length (ParameterRecord.OwnLength).
             else if (IntrinsicResultType.OperandCategory(fnOperand) is PicCategory.Numeric)
             {
                 if (ContentArgumentVerdict(oof, LiteralArg(fnOperand)).Refusal is { } unfit) { Err(ContentRefusal(WrittenSource.Of(soleFn), unfit)); return null; }
-                inlinePlace = host.SendingValue.MaterializeFor(fnOperand, formal, "invokearg");
-                sentFunction = fnOperand;
+                if (!formal.IsAnyLength)
+                {
+                    inlinePlace = host.SendingValue.MaterializeFor(fnOperand, formal, "invokearg");
+                    sentFunction = fnOperand;
+                }
             }
             else if (host.SendingValue.Materialize(fnOperand, "invokearg") is { } fnTemp) inlinePlace = fnTemp;
             else
