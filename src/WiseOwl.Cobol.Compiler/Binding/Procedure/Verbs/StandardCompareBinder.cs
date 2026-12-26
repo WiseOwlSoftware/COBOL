@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -93,7 +95,7 @@ internal sealed class StandardCompareBinder(BinderContext ctx, IntrinsicArgument
             // POSITIVE level as "not a positive nonzero integer" — a false sentence; the level beyond the table's
             // highest is §2023:15.85.4 RV2's run-time outcome.
             if (level is BoundNumericLiteral { Text: { } text }
-                && (!IntegerOperandRules.TryHostValue(text, out int n) || n <= 0))
+                && (!HostIntegers.TryHostValue(text, out int n) || n <= 0))
                 return Malformed($"argument-4 is {text}, which is not a positive nonzero integer "
                     + "(" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.3 AR6") + ") — the ordering level is 1 (primary) through the highest level the "
                     + "ordering table defines");

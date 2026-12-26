@@ -2,7 +2,7 @@
  "rule-id": "AR-15.59.3-1",
  "rule-digest": "4064ba8a0d25",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#PredicateViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#PredicateViolation",
  "test-ref": "conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.59.3-Argument-rules/message-tag-refused-max-argument; conformance:cases/15.59-MAX-function/AR-15_59_3-1; conformance:wiseowl/cases/15.59.3-Argument-rules/max-object-argument; conformance:wiseowl/cases/15.3-Arguments/pb58-max-strong; conformance:cases/15.47@2002-MAX-function/2002-AR-15_47_2-1",
  "editions": "2002,2014,2023",
  "notes": "LANDED 2026-08-17 (kb/Work PB58 — the argument-screen table's missing predicate kinds and absent rows). MAX's row carries §15.59.3 r1's strong-type leg (NotStrongGroup — negative pb58-max-strong) beside its negative class list; and the 'p' arm's message now names the ROW's clause (it wrote §15.71.3 for MAX). retired-witness: conformance-test:CorpusRunnerTests.EnabledNegativeCase_RejectsWithItsDiagnostic (kb/Work PB3177 replaced the corpus runner with the conformance suite's: the refusal is asserted by ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic)",

@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.77.1",
  "rule-digest": "bc83f2127ffa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance:cases/15.77@2002-TEST-NUMVAL-F-FUNCTION/2002-FMT-15_77_1",
  "notes": "Own verdict from the read lineage-reads-2002/u-55.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer FMT-15.95.2, witnessed at 2002 by the cases test-ref names. The read: The 2002 general format of TEST-NUMVAL-F is identical, operand for operand, to the 2023 one (the similarity below 1.0 comes from the 2023 transcription's trailing section anchor). Format compared first: same keywords, operands, optionality and repetition. The host function-identifier (§2002:8.4.2.2; SR6 leaves arity to the function's own definition) reads the same; no list membership, no CD or debugging-line reach, no obsolete element. At --std 2002 every legal form compiles and runs with the same output as 2023, and every malformed reference probed is refused. Cited: §2002:15.77. retired-witness: conformance:cases/15.77@2002-TEST-NUMVAL-F-function/2002-FMT-15_77_1 (the suite's case folder is spelled 15.77@2002-TEST-NUMVAL-F-FUNCTION; the reference re-spelled to it (kb/Work PB7511))"
 }

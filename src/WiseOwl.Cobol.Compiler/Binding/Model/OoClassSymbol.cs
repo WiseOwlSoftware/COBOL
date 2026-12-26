@@ -62,6 +62,13 @@ public sealed record ImportedFrom(string AssemblyFile, Guid Mvid, string ClrName
 /// <c>PicInfo.Carrier</c> applies to a typed object reference's declared class (Sanitize + uppercase).</summary>
 public sealed class OoClassSymbol
 {
+    /// <summary>The key an imported class has in the class table and in every object-reference description naming it
+    /// (<see cref="Name"/>): <c>class "&lt;identity&gt;"</c>, the spelling DESIGN-external-repository §8.7 gives an
+    /// identity no source element has a word for. A word is per source element (§2023:8.4.6.4), so two elements may give one
+    /// identity two words or two identities one word; the key is group-wide and — a quote and a space are in no COBOL word —
+    /// can be neither a group class's word nor another identity's.</summary>
+    public static string ImportedKey(string identity) => $"class \"{identity}\"";
+
     /// <summary>A class of origin <paramref name="origin"/>: <see cref="OoSymbolOrigin.Source"/> (a CLASS-ID of this group, whose definition
     /// the bind session's source map holds), <see cref="OoSymbolOrigin.Standard"/> (BASE) or
     /// <see cref="OoSymbolOrigin.Imported"/>.</summary>

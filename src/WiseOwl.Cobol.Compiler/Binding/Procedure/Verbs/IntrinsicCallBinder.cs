@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Intrinsics;
@@ -302,5 +303,5 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
     /// leave this dispatch behind (<c>feedback_one_rule_one_place</c>).</remarks>
     private static bool IsClassNeutralOperand(BoundOperand op) =>
         OperandClass.CandidateClasses(op) is { Length: > 1 } candidates
-        && candidates.Contains(CobolClass.Numeric);
+        && candidates.Contains(Table2Class.Numeric);
 }

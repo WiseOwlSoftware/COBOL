@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.4.2.14.3-1",
  "rule-digest": "086ddfb658c6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#CounterRegisterDigits; src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#IsIntegerOperand; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#IsNumericIntegerOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/AlgebraicRanges.cs#CounterRegisterDigits; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/OperandClass.cs#IsIntegerOperand; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#IsNumericIntegerOperand",
  "test-ref": "conformance:cases/8.4.2.14@2014-LINAGE-COUNTER/2014-GR-8_4_2_14_3-1; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_byte_length; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image",
  "notes": "§2014:8.4.2.14.3 GR1. Unsigned integer in numeric use: pb1153 byte length and character image (LINAGE 20). Size equal to the page size's digits for page sizes 5, 100 and a PIC 9(3) data-name: the placed program (lengths 1, 3, 3)."
 }

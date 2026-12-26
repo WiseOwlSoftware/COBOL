@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -53,7 +54,7 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
     internal bool ByValueClassAdmitted(BoundOperand operand, string written, string subject)
     {
         if (OperandClass.ClassOf(operand) is not { } valueClass
-            || valueClass is CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer)
+            || valueClass is Table2Class.MessageTag or Table2Class.Numeric or Table2Class.Object or Table2Class.Pointer)
             return true;
         ctx.Edition.Error(DiagnosticArms.InvokeByValueOperandClass.ValueOperandClass, subject, written,
             OperandClass.ClassNameOf(operand, valueClass));

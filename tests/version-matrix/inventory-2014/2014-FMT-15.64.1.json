@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.64.1",
  "rule-digest": "ee32e8d680e7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.69.3-Argument-rules/numvalf_decimal_comma_and_spaces; conformance:cases/15.69-NUMVAL-F/l1-numvalf-arity; conformance:cases/15.69-NUMVAL-F/l1-numvalf-arity-zero",
  "notes": "§2014:15.64.1 general format of NUMVAL-F, read on the printed 2014 page; same diagram as the 2023 text and the 2002 twin. Arms by suite case: one argument: its values change [numvalf_decimal_comma_and_spaces]; two arguments refused [l1-numvalf-arity]; empty list refused [l1-numvalf-arity-zero]."
 }

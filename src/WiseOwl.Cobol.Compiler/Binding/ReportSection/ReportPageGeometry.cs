@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
@@ -83,7 +84,7 @@ internal static class ReportPageGeometry
     /// (§1985:XIII.3.11.3 SR2). <paramref name="year"/> is the edition.</summary>
     internal static List<object> PresentWhenClausesOf(IReportPresence entry, int year)
     {
-        var clauses = new List<object>(entry.PresentWhenCtxs);
+        var clauses = new List<object>(entry.PresentWhenClauses);
         if (entry.IndicatedBy is { } indicated && DialectBehaviors.IsActive(DialectBehavior.GroupIndicateAsPresentWhen, year)) clauses.Add(indicated);
         return clauses;
     }
@@ -91,7 +92,7 @@ internal static class ReportPageGeometry
     /// <summary>Whether <paramref name="line"/> is present in every presentation of its group: it is subject to no PRESENT WHEN or GROUP INDICATE clause
     /// and to no OCCURS clause with the DEPENDING phrase.</summary>
     internal static bool AlwaysPresent(ReportLineModel line) =>
-        line.PresentWhenCtxs.Count == 0 && line.IndicatedBy is null && line.RepetitionGuards.Count == 0;
+        line.PresentWhenClauses.Count == 0 && line.IndicatedBy is null && line.RepetitionGuards.Count == 0;
 
     /// <summary>"Each subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR7, SR8 a) and §2023:13.18.35.3 SR6 a)–e)):
     /// each of the two carries a clause the other does not. Two items under the very same clause — or one whose
@@ -332,7 +333,7 @@ internal static class ReportPageGeometry
                 // From COBOL-2002 a page heading's first absolute line bounds it instead (§2023:13.18.57.4 GR8b, "the line preceding the first line of the page heading").
                 var pageHeading = model.Groups.FirstOrDefault(x => x.Kind == ReportGroupKindModel.PageHeading);
                 bool absoluteFirst = DialectBehaviors.IsActive(DialectBehavior.ReportGroupVerticalLimits, year) && pageHeading is { Lines: [{ Kind: ReportLineKindModel.Absolute } first, ..] }
-                    && first.PresentWhenCtxs.Count == 0;
+                    && first.PresentWhenClauses.Count == 0;
                 return (model.Heading, absoluteFirst ? pageHeading!.Lines[0].Value - 1 : model.FirstDetail - 1);
             }
             // ⚖ EDITION: at COBOL-85 a page heading "presented on the page on which" a report heading was presented begins "one greater than the

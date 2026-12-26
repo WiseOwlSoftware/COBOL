@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.69-p2",
  "rule-digest": "4a0a0c66f970",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/ArithmeticOperandRule.cs#ArithmeticOperandRule",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/ArithmeticOperandRule.cs#ArithmeticOperandRule",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_69-p2-legal",
  "notes": "§2002:15.69 p2 'The function type is alphanumeric.' Catalog types STANDARD-COMPARE Alphanumeric. Witness 2002-RV-15_69-p2-legal passes at --std 2002: it reference-modifies the function ((1:1)), which §2002:8.4.2.3.2 SR2 allows only for an alphanumeric, boolean or national function, so a numeric typing would refuse it. Control run: COMPUTE R = FUNCTION STANDARD-COMPARE(...) refused COBOL0844 (alphanumeric function is not an arithmetic operand). The sibling case 2002-RV-15_69-p2 (not used) tests WHEN-COMPILED, not this function."
 }

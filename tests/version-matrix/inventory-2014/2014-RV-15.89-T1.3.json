@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.89-T1.3",
  "rule-digest": "c115a81bfb33",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15.2-Types-of-functions/pb15-trim-national-result-to-an",
  "notes": "National argument gives a national function: MOVE FUNCTION TRIM(N) TO PIC X is refused (a national sending operand); typed alphanumeric it would be accepted. Run at 2014: refused COBOL0819."
 }

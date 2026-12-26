@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.63",
  "rule-digest": "e0158ce2a97a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#PresentValueBase; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#PresentValue; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#PresentValueBase; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#PresentValue; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake",
  "test-ref": "conformance:cases/15.74-PRESENT-VALUE-function/AR-15_74_3-1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_61-p2-2",
  "notes": "§2014:15.6 Table 22 row 63. A wrong discount formula changes 100 300 200. Arms: value and numeric arguments (one rate, a series of amounts): AR-15_74_3-1; numeric type: probe only."
 }

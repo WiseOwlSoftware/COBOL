@@ -30,13 +30,13 @@ sys.path.insert(0, str(REPO / "scripts" / "spec"))
 sys.path.append(str(REPO / "scripts"))  # for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-OUT = REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "IntrinsicCitationConcordance.cs"
+OUT = REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding" / "Bound" / "Rules" / "IntrinsicCitationConcordance.cs"
 BINDING = REPO / "src" / "WiseOwl.Cobol.Compiler" / "Binding"
 # The tables whose rows carry a citation, and every procedure binder that asks for one, of IntrinsicCitations or through
 # IntrinsicCallTail.ArgumentClause.
 SOURCES = [
-    BINDING / "IntrinsicCatalog.cs",
-    BINDING / "IntrinsicArgumentRules.cs",
+    BINDING / "Bound" / "Rules" / "IntrinsicCatalog.cs",
+    BINDING / "Bound" / "Rules" / "IntrinsicArgumentRules.cs",
     BINDING / "DateTimeFormatArgument.cs",
     BINDING / "SpecialNamesBinder.cs",
     *sorted(p for p in (BINDING / "Procedure" / "Verbs").glob("*.cs") if re.search(r"IntrinsicCitations\.|\.ArgumentClause\(", p.read_text(encoding="utf-8"))),
@@ -143,7 +143,7 @@ HEADER = '''// Copyright (c) 2026 Brent Rector. All rights reserved.
 #nullable enable
 using WiseOwl.Cobol.Editions.Intrinsics;
 
-namespace WiseOwl.Cobol.Compiler.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>⛔ THE 2002 AND 2014 COUNTERPART OF EVERY §2023 INTRINSIC-FUNCTION CLAUSE THE BINDER CITES (kb/Work PB6118). Keyed by the
 /// clause (<c>15.19.3</c>), each row names the function it is of and the same clause as COBOL-2002 and COBOL-2014 number it, or

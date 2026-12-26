@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.22.1",
  "rule-digest": "8126c1f62a11",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.22@2002-E-function/2002-FMT-15_22_1",
  "notes": "§2002:15.22.1 prints FUNCTION E with no argument list. The case (accept 2002, PASSES at --std 2002) writes exactly COMPUTE X = FUNCTION E into PIC 9.9999 and shows 2.7182 (value per §2002:15.22.2 RV1, 2 + .7182818284590452353602874713526, truncated). Code: catalog arity Fixed 0..0, argument rule 'no arguments'. The read's note that the row's witness needs a 2014 construct is stale: the placed case compiles at 2002."
 }

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -9,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>The operand CLASSES a statement's identifier-position syntax rule can enumerate. Each member is one
 /// phrase the standard writes, read through the ONE §2023:8.5.2.1 Table-2 classifier
-/// (<see cref="OperandClass.ClassOfItem"/>) and the ONE §2023:5.5 integer primitive
+/// (<see cref="ItemClass.ClassOfItem"/>) and the ONE §2023:5.5 integer primitive
 /// (<see cref="PicInfo.IsIntegerDescription"/>) — never a private category switch at the call site.</summary>
 [Flags]
 internal enum OperandClasses
@@ -207,14 +208,14 @@ internal static class OperandClassScreen
         // is national; otherwise … class and category alphanumeric" — never integer, numeric or index. A
         // reference-modified place is the one kind that denotes no declared item (Place.DenotedItem).
         if (p.DenotedItem is null) return OperandClasses.None;
-        return OperandClass.ClassOfItem(p.Item) switch
+        return ItemClass.ClassOfItem(p.Item) switch
         {
             null => Undecidable,
-            CobolClass.Index => OperandClasses.IndexDataItem,
-            CobolClass.MessageTag => OperandClasses.MessageTagItem,
-            CobolClass.Object => OperandClasses.ObjectItem,
-            CobolClass.Pointer => OperandClasses.PointerItem,
-            CobolClass.Numeric => OperandClasses.NumericElementaryItem
+            Table2Class.Index => OperandClasses.IndexDataItem,
+            Table2Class.MessageTag => OperandClasses.MessageTagItem,
+            Table2Class.Object => OperandClasses.ObjectItem,
+            Table2Class.Pointer => OperandClasses.PointerItem,
+            Table2Class.Numeric => OperandClasses.NumericElementaryItem
                 | (p.Pic is { IsIntegerDescription: true } ? OperandClasses.IntegerItem : OperandClasses.None)
                 | (p.Pic is { IsUnscaledInteger: true } ? OperandClasses.UnscaledIntegerItem : OperandClasses.None),
             _ => OperandClasses.OtherClassItem,
@@ -312,13 +313,13 @@ internal static class OperandClassScreen
             return $"reference-modified, which makes it {edition.Choose("alphanumeric", "alphanumeric or national")} "
                 + $"({edition.CiteRule("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", y2002: "§2002:8.4.2.3.3 GR6", y2014: "§2014:8.4.2.3.3 GR6")})";
         if (p.Item.IsGroup) return "a group item";
-        return OperandClass.ClassOfItem(p.Item) switch
+        return ItemClass.ClassOfItem(p.Item) switch
         {
-            CobolClass.Index => "an index data item",
-            CobolClass.Numeric when p.Pic is { IsFloat: true } => "a floating-point numeric item",
-            CobolClass.Numeric when p.Pic is { IsIntegerDescription: false } => "a numeric item that is not an integer",
-            CobolClass.Numeric when p.Pic is { IsUnscaledInteger: false } => "an integer data item whose picture contains the symbol P",
-            CobolClass.Numeric => "an integer data item",
+            Table2Class.Index => "an index data item",
+            Table2Class.Numeric when p.Pic is { IsFloat: true } => "a floating-point numeric item",
+            Table2Class.Numeric when p.Pic is { IsIntegerDescription: false } => "a numeric item that is not an integer",
+            Table2Class.Numeric when p.Pic is { IsUnscaledInteger: false } => "an integer data item whose picture contains the symbol P",
+            Table2Class.Numeric => "an integer data item",
             { } c => $"of class {OperandClass.Name(c)}",   // the ONE Table-2 class spelling
             null => "of an undecidable class",
         };

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.33.3-1",
  "rule-digest": "c7998de5c0a5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.FoldFrom; src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#AlgebraicRanges.Of",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.FoldFrom; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/AlgebraicRanges.cs#AlgebraicRanges.Of",
  "test-ref": "conformance:cases/15.33@2002-HIGHEST-ALGEBRAIC-FUNCTION/2002-RV-15_33_3-1; conformance:cases/15.33@2002-HIGHEST-ALGEBRAIC-FUNCTION/pb6399-algebraic-float-edited-no-range-rule-2002",
  "notes": "§2002:15.33.3 RV1 (cite checked). 2002-RV-15_33_3-1 passes at 2002: S999 +999, S9(4) BINARY +9999, 99V9(3) +99.999, $**,**9.99 +99999.99. Probe p12: BINARY-CHAR SIGNED 127, UNSIGNED 255, $**,**9.99BCR 99999.99 (the NOTE table). The refuter's float-edited repro (PIC +9.9E+999, native, --std 2002) no longer refuses: p4 returns +9.9E+999 and pb6399 passes; the range screen is gated by DialectBehavior.AlgebraicArgumentInArithmeticRange, inactive at 2002 (2002 has no IN-ARITHMETIC-RANGE test), so the code agrees with the 2002 text."
 }

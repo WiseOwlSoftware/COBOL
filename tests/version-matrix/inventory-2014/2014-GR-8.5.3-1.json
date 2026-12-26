@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.3-1",
  "rule-digest": "40d110d9e58b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/ActivationDescriptions.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/Model/PictureClauseIdentity.cs#Key; src/WiseOwl.Cobol.Compiler/Oo/ActivationDescriptions.cs#ElementaryClauses; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/ActivationDescriptions.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/Model/PictureClauseIdentity.cs#Key; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemDescriptions.cs#ElementaryClauses; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
  "test-ref": "conformance:cases/8.5.3-Types/l1c34_strong_type_currency_string_match; conformance:cases/8.5.3-Types/l1c34-strong-type-currency-string-differs; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-1-2",
  "notes": "§2014:8.5.3 exception 1, 'if and only if'. Arms: same string under different symbols matches (l1c34 match, U -> '$' against $); different strings do not (l1c34 differs; 2002-GR-8_5_3-1-2 under one symbol; COBOL1688 at the CALL)."
 }

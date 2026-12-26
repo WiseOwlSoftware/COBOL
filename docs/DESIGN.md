@@ -1434,7 +1434,7 @@ result does not feed it — decision 20.
   **Format 15 (numeric-content, §2023:14.9.39.2, 2014) is a STATEMENT SURFACE OVER AN EXISTING COMPUTATION, not a new
   value calculator**. `SET CONTENT OF x … TO FARTHEST-FROM-ZERO / NEAREST-TO-ZERO` names exactly the
   quantity §2023:15.43/§2023:15.58/§2023:15.83's HIGHEST-/LOWEST-/SMALLEST-ALGEBRAIC name — Annex D.32 says so outright — so the
-  extremes live in **ONE evaluator, `AlgebraicRanges.Of`** (`Binding/AlgebraicRange.cs`), and both surfaces read it;
+  extremes live in **ONE evaluator, `AlgebraicRanges.Of`** (`Binding/Model/AlgebraicRange.cs`), and both surfaces read it;
   the `AlgebraicRange` record carries `Farthest` / `FarthestNegative` / `Nearest` / `Zero` because the two surfaces
   select *different* members of the same computation (an unsigned item's LOWEST-ALGEBRAIC is 0, but its
   FARTHEST-FROM-ZERO SIGN NEGATIVE is its magnitude negated). The whole statement folds at BIND time to one store

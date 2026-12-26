@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.18-p2",
  "rule-digest": "2cddacd77171",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_18-p2-2",
  "notes": "§2002:15.18 p2 (DATE-TO-YYYYMMDD is of type integer) with §2002:8.4.2.2.2 SR9: it is accepted as the integer argument of MOD and INTEGER-OF-DATE (315 and 140327 for 850315 with window 50, base year 2000). The existing case used DATE-OF-INTEGER."
 }

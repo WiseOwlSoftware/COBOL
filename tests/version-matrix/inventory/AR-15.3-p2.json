@@ -2,7 +2,7 @@
  "rule-id": "AR-15.3-p2",
  "rule-digest": "58456625736f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15.3-Arguments/pb58_argument_predicates_legal",
  "editions": "2002,2014,2023",
  "notes": "The two sentences say what an argument may be required to be and introduce the list; the requirements are items 1 to 14 of that list (their own AR-15.3 rows) and each function's argument rules; witness for a class requirement: pb58_argument_predicates_legal.",

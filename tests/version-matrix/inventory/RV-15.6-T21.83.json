@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.83",
  "rule-digest": "200e686bcf44",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.89.3-Argument-rule/l1_tan_format; conformance:cases/15.89.3-Argument-rule/l1-tan-class-numeric; conformance:cases/15.89-TAN/l1-tan-two-arguments; conformance:cases/15.4.1-Numeric-and-integer-functions/pb4075_wide_argument_consumers",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Value: EIGHTH=+1.000000, NEIGHTH=-1.000000. Class and arity refusals."

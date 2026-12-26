@@ -213,7 +213,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         item.IsAligned = clauses.IsAligned;
         if (clauses.SelectWhen is not null) BindSelectWhen(item, clauses.SelectWhen, clauses.Section);
         if (clauses.Validation is not null)
-            item.Validation = new ValidationClauses(item, clauses.Validation) { BeforeTypeClause = clauses.ValidationBeforeType };
+            _d.ClauseSyntax.SetValidation(item, new ValidationClauses(item, clauses.Validation) { BeforeTypeClause = clauses.ValidationBeforeType });
         _d.LengthClauses.ApplyAnyLength(item, clauses);
         _d.LengthClauses.ApplyDynamicLength(item, clauses);
 

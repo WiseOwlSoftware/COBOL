@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.2-p2",
  "rule-digest": "58456625736f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-AR-15.2-p2",
  "notes": "CONFORMS on the informative derivation DRV-2002-AR-15.2-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The first sentence says arguments may be required to have a class or to be a keyword, type declaration or mnemonic-name, and the second introduces the list. Neither requires anything by itself; the requirements are items 1 to 13 of that list (rows 2002-AR-15.2-1 to -13) and each function's Arguments rules (§2002:15.2 p2)."
 }

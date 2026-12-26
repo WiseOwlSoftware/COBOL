@@ -24,7 +24,7 @@ public readonly record struct BoundFailure
     /// <summary>The source is wrong and the caller has reported the rule it breaks: the refusal goes on the ledger under the
     /// channel's descriptor (<see cref="IBoundErrorNode{TSelf}.RefusalLedger"/>: COBOL2362, <c>UnreportedRefusal</c>, unless the
     /// channel names its own), which fails the compile if nothing else did.</summary>
-    public static TNode Refused<TNode>(EditionContext edition, string feature) where TNode : IBoundErrorNode<TNode>
+    public static TNode Refused<TNode>(IRefusalLedger edition, string feature) where TNode : IBoundErrorNode<TNode>
     {
         edition.NoteRefusal(TNode.RefusalLedger, TNode.RefusalNote(feature));
         return TNode.Of(new(feature, unbuilt: false));
@@ -32,7 +32,7 @@ public readonly record struct BoundFailure
 
     /// <summary>Report the message <paramref name="arm"/> states, with the site's <paramref name="values"/>, and return the refusal — the
     /// operand twin of <see cref="BoundRejected.Report(EditionContext, Editions.Diagnostics.DiagnosticArm, ReadOnlySpan{object?})"/>.</summary>
-    public static TNode Report<TNode>(EditionContext edition, Editions.Diagnostics.DiagnosticArm arm, string feature,
+    public static TNode Report<TNode>(IRefusalLedger edition, Editions.Diagnostics.DiagnosticArm arm, string feature,
         params ReadOnlySpan<object?> values) where TNode : IBoundErrorNode<TNode>
     {
         edition.Error(arm, values);
@@ -40,7 +40,7 @@ public readonly record struct BoundFailure
     }
 
     /// <summary>A legal shape WiseOwl COBOL has not built — announced by the statement funnel (COBOL1756).</summary>
-    public static TNode Unbuilt<TNode>(EditionContext edition, string feature) where TNode : IBoundErrorNode<TNode>
+    public static TNode Unbuilt<TNode>(IRefusalLedger edition, string feature) where TNode : IBoundErrorNode<TNode>
     {
         edition.NoteUnbuilt(feature);
         return TNode.Of(new(feature, unbuilt: true));

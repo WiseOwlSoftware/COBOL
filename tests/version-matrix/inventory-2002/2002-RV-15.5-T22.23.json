@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.23",
  "rule-digest": "41bf823db0b1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Status; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Status; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_23-legal; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_23",
  "notes": "§2002:15.5 Table 22 row 23 and §2002:15.28.2 RV1 (31-char uppercase exception-name; checked). Legal case: EC-SIZE checking on, DIVIDE by zero gives EC-SIZE-ZERO-DIVIDE; passes at 2002 (MATCH). Refusal case COMPUTE with the function is refused at 2002 (sidecar refuse-at 2002, COBOL0844), so Anum typing holds."
 }

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.37",
  "rule-digest": "54f40612be6f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.43.4-Returned-value-rules/l1_highest_algebraic_note_table; conformance:cases/15-Intrinsic-functions/RV-15_6-T21_37",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Integer, numeric and alphanumeric numeric-edited items give the greatest value; the national numeric-edited item (Nat1) is probe only."

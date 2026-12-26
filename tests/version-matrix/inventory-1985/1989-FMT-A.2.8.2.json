@@ -2,7 +2,7 @@
  "rule-id": "1989-FMT-A.2.8.2",
  "rule-digest": "3033ecf55e54",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgument; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#fnArgPhraseWord; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgument; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#fnArgPhraseWord; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/A.2.8@1985-ATAN-FUNCTION/g85_bf38_02",
  "notes": "§1989:A.2.8.2 \"FUNCTION ATAN ( argument-1 )\" Written as printed it compiles and runs; 14 further illegal forms with ATAN (no list, \"()\", too many or too few arguments, wrong operands) are refused and 3 legal ones accepted. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

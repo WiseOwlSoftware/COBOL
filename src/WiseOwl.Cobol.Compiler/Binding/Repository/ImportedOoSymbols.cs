@@ -26,7 +26,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
     /// module's namespace (§2023:4.5), the superclass resolved by identity through the table (transitively; the standard class BASE
     /// is the table's; one nothing answers is REPO-11), one <see cref="OoMethodSymbol"/> per recorded method over the decoded
     /// <see cref="DataItem"/>s, <see cref="OoMethodSymbol.OverrideOf"/> re-linked. Downstream — INVOKE binding,
-    /// <c>ActivationDescriptions.Of</c>, the universal <c>__CobolInvoke</c>, typed object references, override checks — reads the
+    /// <c>ItemDescriptions.Of</c>, the universal <c>__CobolInvoke</c>, typed object references, override checks — reads the
     /// symbol as a source one. Null when nothing answers, or the entry cannot (REPO-3/-4/-5/-7/-8, REPO-6: its module's namespace
     /// is another imported module's or this compilation's own).</summary>
     public ImportedClass? Class(string identity, OoClassTable table, Core.RepositoryEntryContext? specifier)
@@ -35,7 +35,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         if (Locate(RepositoryFamily.Class, identity, table) is not { } located) return null;
         var (hit, module) = located;
         var facts = hit.Record.Class!;
-        var symbol = new OoClassSymbol(OoClassTable.ImportedKey(identity), new ClrTypeName(facts.ClrName, module), OoSymbolOrigin.Imported)
+        var symbol = new OoClassSymbol(OoClassSymbol.ImportedKey(identity), new ClrTypeName(facts.ClrName, module), OoSymbolOrigin.Imported)
         {
             Imported = new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, module.ClrName, hit.Origin.AssemblyName),
             ExternalizedName = hit.Record.ExternalizedName,
@@ -91,7 +91,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         using var _ = _cache.Edition.At(specifier);
         if (Locate(RepositoryFamily.Interface, identity, table) is not { } located) return null;
         var (hit, module) = located;
-        var symbol = new OoInterfaceSymbol(OoClassTable.ImportedInterfaceKey(identity),
+        var symbol = new OoInterfaceSymbol(OoInterfaceSymbol.ImportedKey(identity),
             new ClrTypeName(hit.Record.Class!.ClrName, module), OoSymbolOrigin.Imported)
         {
             Imported = new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, module.ClrName, hit.Origin.AssemblyName),

@@ -74,7 +74,7 @@ assigns at entry — so a render can never run under a stale receiver: the H1 st
 ### 1.5 Literals and figuratives
 One literal boundary decodes a COBOL literal: `CobolLiteral` (`Frontend/Common/CobolLiteral.cs`: `DecodeCobolString`,
 `AllLiteralText`), which treats the quotation-mark and apostrophe delimiters as equal-standing (§2023:8.3.3.1: "may be either apostrophes or quotation marks").
-`FigurativeConstants` (`Binding/FigurativeConstants.cs`) is the one figurative service (§2.5's table).
+`FigurativeConstants` (`Binding/Model/FigurativeConstants.cs`) is the one figurative service (§2.5's table).
 
 ### 1.6 `RoslynBackend` throughput + packaging
 The framework `MetadataReference` set is built once and cached (`static readonly Lazy<ImmutableArray<MetadataReference>>`

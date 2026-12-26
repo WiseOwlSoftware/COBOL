@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.85.1",
  "rule-digest": "35efe0b2a63f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.92.4-Returned-value-rules/pb255_test_formatted_datetime_bounds; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.50-LENGTH/suite14_format_argument_counts; conformance:cases/15.92-TEST-FORMATTED-DATETIME-function/suite14-test-formatted-datetime-one-argument; conformance:cases/15.92-TEST-FORMATTED-DATETIME-function/suite14-test-formatted-datetime-three-arguments; conformance:cases/15.92.3-Argument-rules/suite14_test_formatted_datetime_same_type",
  "notes": "§2014:15.85.1 general format. Format: (argument-1 argument-2). Arms: two arguments accepted, the OFF0=000 and SHRT=008 lines of pb255; one or three refused, suite14_format_argument_counts, suite14-test-formatted-datetime-one-argument, suite14-test-formatted-datetime-three-arguments, suite14_test_formatted_datetime_same_type."
 }

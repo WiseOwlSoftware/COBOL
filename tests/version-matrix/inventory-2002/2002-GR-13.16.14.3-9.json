@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.14.3-9",
  "rule-digest": "b8159e65c90e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#ReportColumnSpec; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms; conformance:cases/13.18.14-COLUMN/pb1220_column_alignment; conformance:cases/13.18.14-COLUMN/horizontal_counter_by_page_width",
  "notes": "§2002:13.16.14.3 GR9: \"The rightmost column position of each printable item becomes the new value of the horizontal counter.\" Observed: PLUS 3 after an item ending in column 17 prints in 20, PLUS 1 then in 21; checked for absolute, centred, right and repeated items.",
  "next": {

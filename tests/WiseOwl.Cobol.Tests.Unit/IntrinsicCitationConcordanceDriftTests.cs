@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -91,7 +91,7 @@ public sealed class IntrinsicCitationConcordanceDriftTests
     /// <summary>The files the generator reads: the tables whose rows carry a citation, and the procedure binders that ask for one.</summary>
     public static TheoryData<string> Sources() =>
     [
-        "Binding/IntrinsicCatalog.cs", "Binding/DateTimeFormatArgument.cs", "Binding/SpecialNamesBinder.cs",
+        "Binding/Bound/Rules/IntrinsicCatalog.cs", "Binding/DateTimeFormatArgument.cs", "Binding/SpecialNamesBinder.cs",
         .. Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs"), "*.cs")
             .Where(file => File.ReadLines(file).Any(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal) && CitationLiteral.IsMatch(line)))
             .Select(file => "Binding/Procedure/Verbs/" + Path.GetFileName(file)).Order(StringComparer.Ordinal),

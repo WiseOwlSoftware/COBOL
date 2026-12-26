@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
@@ -375,6 +377,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// a TYPE expansion's, the parameter-name screen of <c>OoExpansion</c>), which is a group of its own.</summary>
     internal SourceElementScopes? Elements { get; set; }
 
+    /// <summary>The group's parse trees behind the report descriptions and VARYING counters (<see cref="SourceElementScopes.ClauseSyntax"/>).</summary>
+    internal ClauseSyntax ClauseSyntax => field ??= Elements?.ClauseSyntax ?? new ClauseSyntax();
+
     /// <summary>The group's §2023:12.3.8.3 SR6 / SR9 / SR16 REPOSITORY specifier answers (<see cref="RepositorySpecifierAnswers"/>),
     /// seeded by <c>BindSession.NewDataBinder</c>; null for a binder outside every compilation group, which asks none.</summary>
     internal RepositorySpecifierAnswers? RepositoryAnswers { get; set; }
@@ -697,7 +702,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// every unit's DATA has bound), so this is the prototype twin of <see cref="ExpandTypesPass.ResolveRestrictedTypes"/> run at the point
     /// those tables are built — <c>PointerRestrictionResolver.Resolve</c>, over every forest that declares pointers
     /// (a method's LINKAGE roots are on its class's). A name the table does not hold resolves to nothing, and the pointer
-    /// keeps its own name as its identity (<see cref="PrototypeSignatures.SignatureRestriction"/>). The first of two
+    /// keeps its own name as its identity (<see cref="PointerRestrictions.SignatureRestriction"/>). The first of two
     /// passes: <see cref="PrototypeSignatures.StampContentRestrictions"/> runs only once EVERY forest has been through this
     /// one, because a prototype's signature identity describes its formals, whose own restrictions may be declared in other
     /// forests. Both passes walk <see cref="DataForests.ClauseResolutionForest"/>, the TYPEDEF templates too: a data-pointer restricted

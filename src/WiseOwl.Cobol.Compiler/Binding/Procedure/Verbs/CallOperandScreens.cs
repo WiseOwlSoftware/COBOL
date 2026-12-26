@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -105,7 +106,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     {
         using var atOperand = ctx.Edition.On(operand);
         if (ParameterConformance.ValueArgumentClass(operand) is not { } actual
-            || actual is CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
+            || actual is Table2Class.Numeric or Table2Class.Object or Table2Class.Pointer) return;
         string rule = $"CALL USING BY VALUE operand '{what}' is of class {OperandClass.ClassNameOf(operand, actual)}; "
             + $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 22)} admits only class numeric, object or pointer by value";
         if (ctx.Edition.Permissive)

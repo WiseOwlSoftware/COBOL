@@ -36,11 +36,11 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
     internal static ArgumentVerdict ByReferenceArgumentVerdict(Place argument, OoFormal formal, OoClassTable? classes,
         ObjectRefDescriptor invokedWith, string setRules, EditionInfo edition, WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
     {
-        if (ActivationDescriptions.EitherRefused(argument.Item, formal.Item)) return default;
+        if (ItemDescriptions.EitherRefused(argument.Item, formal.Item)) return default;
         if (ActivationDescriptions.OfPlace(argument, classes) is not { } a)
-            return ArgumentVerdict.Refused(ActivationDescriptions.NoDescriptionReason(argument.Item, "argument"));
+            return ArgumentVerdict.Refused(ItemDescriptions.NoDescriptionReason(argument.Item, "argument"));
         if (ActivationDescriptions.OfFormal(formal, classes) is not { } f)
-            return ArgumentVerdict.Refused(ActivationDescriptions.NoDescriptionReason(formal.Item, "formal parameter"));
+            return ArgumentVerdict.Refused(ItemDescriptions.NoDescriptionReason(formal.Item, "formal parameter"));
         // ⛔ COBOL-2002 binds the method by its name alone (§2002:9.3.5), so there is no MATCH to ask: the typed lane's whole
         // question is §2002:14.7 conformance (§2002:14.8.22.2 SR5c), the one relation the universal switch asks at run time
         // (DialectBehavior.MethodResolutionBySignatureMatch).
@@ -83,7 +83,7 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
     /// data item it is equivalent to (<see cref="ActivationDescriptions.OfLiteral"/>), and one the formal truncates matches in resolution step 5 alone (<see cref="LiteralTruncation"/>).</para></summary>
     internal ArgumentVerdict ContentArgumentVerdict(OoFormal formal, BoundCallArg argument, ObjectRefDescriptor? invokedWith = null, bool literal = false)
     {
-        if (ActivationDescriptions.EitherRefused(formal.Item, argument.Place?.Item)) return default;
+        if (ItemDescriptions.EitherRefused(formal.Item, argument.Place?.Item)) return default;
         if (host.Params.ContentConformanceReason(formal.Item, argument, invokedWith) is { } refusal)
             return ArgumentVerdict.Refused(refusal);
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch,
@@ -101,7 +101,7 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
                 { ByName = OfAnotherSignature(argument, formal.ByValue) };
         }
         var described = literal ? ActivationDescriptions.OfLiteral(argument, ctx.Edition) : a;
-        var ofOtherKind = !host.MethodSearch.ResolvedByObject || ActivationDescriptions.OfOtherKind(formal) is not { } other
+        var ofOtherKind = !host.MethodSearch.ResolvedByObject || ItemDescriptions.OfOtherKind(formal) is not { } other
                 || WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, other, clauses) is not null ? MethodMatch.None
             : DescribedAs(other) ? MethodMatch.Exact : MethodMatch.Match;
         return new ArgumentVerdict(null, WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation(a, f, clauses), DescribedAs(f), ofOtherKind)
@@ -133,7 +133,7 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
     /// turns off (kb/Work PB7520); an elementary BY REFERENCE pair that does not match also fails its conformance, so both are
     /// set. <paramref name="Exact"/> is whether an argument passed by content or by value that matches is an exact match
     /// (<see cref="SameDescription"/>); one passed by reference always is (§2023:9.3.6). <paramref name="OfOtherKind"/> is how the argument meets
-    /// the parameter of a method of the name whose parameter is of the other kind (<see cref="ActivationDescriptions.OfOtherKind"/>), asked when the class of the object makes the search.</summary>
+    /// the parameter of a method of the name whose parameter is of the other kind (<see cref="ItemDescriptions.OfOtherKind"/>), asked when the class of the object makes the search.</summary>
     internal readonly record struct ArgumentVerdict(string? Refusal, string? NoMatch, bool Exact = false, MethodMatch OfOtherKind = MethodMatch.None)
     {
         /// <summary>The verdict of a pair that matches, or whose refusal is <paramref name="refusal"/>.</summary>
@@ -150,11 +150,11 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
     }
 
     /// <summary><paramref name="verdict"/> with how <paramref name="argument"/>, passed by reference, meets a parameter of the other kind than <paramref name="formal"/>
-    /// (<see cref="ActivationDescriptions.OfOtherKind"/>): exactly or not at all (§2023:9.3.6: "All parameters passed by reference are exact matches"), and for a slice whose
+    /// (<see cref="ItemDescriptions.OfOtherKind"/>): exactly or not at all (§2023:9.3.6: "All parameters passed by reference are exact matches"), and for a slice whose
     /// length is a run-time value exactly at one length.</summary>
     internal ArgumentVerdict WithMatchOfOtherKind(ArgumentVerdict verdict, Place argument, OoFormal formal)
     {
-        if (!host.MethodSearch.ResolvedByObject || ActivationDescriptions.OfOtherKind(formal) is not { } other
+        if (!host.MethodSearch.ResolvedByObject || ItemDescriptions.OfOtherKind(formal) is not { } other
             || ActivationDescriptions.OfPlace(argument, host.OoClasses) is not { } a) return verdict;
         var clauses = ConformanceChapter.Of(ctx.Edition.Edition);
         if (WiseOwl.Cobol.Runtime.ActivationMatch.MatchViolation(a, other, clauses) is null) return verdict with { OfOtherKind = MethodMatch.Exact };

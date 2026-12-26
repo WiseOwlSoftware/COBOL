@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -370,7 +369,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     internal char? FigurativeFill(string raw, PicInfo pic) =>
         FigurativeKind(raw) is { } k
             ? FigurativeConstants.FillChar(k, ctx.Data.Configuration.CollatingSequence,
-                OperandClass.CharacterContext(OperandClass.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating)
+                ItemClass.CharacterContext(ItemClass.ClassOfPic(pic)), ctx.Data.Configuration.NationalCollating)
             : null;
 
     /// <summary>The figurative KIND of a VALUE text — Formats 1–5, where the word <c>ALL</c> is OPTIONAL

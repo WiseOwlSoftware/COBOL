@@ -4,7 +4,6 @@
 using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -55,7 +54,7 @@ public sealed class ActivationKeyCultureTests
     private static string KeyOf(string which, DataItem item) => which switch
     {
         "TypeIdentityKey" => StrongTypeModel.TypeIdentityKey(item),
-        "ElementaryClauses" => ActivationDescriptions.ElementaryClauses(item).Clauses,
+        "ElementaryClauses" => ItemDescriptions.ElementaryClauses(item).Clauses,
         "PictureClauseKey" => item.Pic!.Clause!.Key,
         _ => throw new ArgumentOutOfRangeException(nameof(which), which, null),
     };

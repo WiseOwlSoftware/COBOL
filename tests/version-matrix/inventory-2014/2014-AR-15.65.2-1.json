@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.65.2-1",
  "rule-digest": "9dce60f98ace",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#PredicateViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#PredicateViolation",
  "test-ref": "conformance:cases/15.57@2002-ORD-FUNCTION/g2ord01; conformance:cases/_unassigned/pb58-ord-width; conformance:cases/_unassigned/pb58-ord-refmod; conformance:cases/15.70.3-Argument-rule/pb658-ord-numeric-edited-argument; conformance:cases/15.70.3-Argument-rule/pb8172-ord-numeric-item; conformance:cases/15.70.3-Argument-rule/pb8170_one_character_argument_at_run_time; conformance:cases/15.70.3-Argument-rule/pb8170_one_character_argument_dynamic_length",
  "notes": "§2014:15.65.2 AR1. One character of an allowed class: g2ord01 prints the ordinals. More than one character: pb58-ord-width and pb58-ord-refmod. Class numeric: pb8172-ord-numeric-item is refused. A numeric-edited item: pb658-ord-numeric-edited-argument. Length known at run time only: the pb8170 cases print the argument-exception line."
 }

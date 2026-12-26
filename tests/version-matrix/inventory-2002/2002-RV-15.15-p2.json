@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.15-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntegerArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_15-p2-2",
  "notes": "§2002:15.15 p2 (COS is of type numeric) with §2002:8.4.2.2.2 SR9: FACTORIAL(FUNCTION COS(0)) is refused as a numeric function at an integer position; the control COMPUTE N ROUNDED = COS(0) + 1 is accepted and gives 0002. The earlier COMPUTE draft could not show the type."
 }

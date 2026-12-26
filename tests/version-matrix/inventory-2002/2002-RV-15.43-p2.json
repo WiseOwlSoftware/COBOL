@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.43-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_43-p2-2",
  "notes": "§2002:15.43 p2: LOG returns a numeric function (not integer). The cited case exercises MEAN, not LOG. FACTORIAL(LOG(1)) is refused COBOL1627 citing §2002:8.4.2.2.2 SR9 although the value of LOG(1) is 0, so the refusal rests on the type; wrapped in INTEGER the same statement compiles and runs. Code: the catalog row types LOG Numeric."
 }

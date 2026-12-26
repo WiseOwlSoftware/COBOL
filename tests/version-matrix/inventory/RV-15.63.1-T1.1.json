@@ -2,7 +2,7 @@
  "rule-id": "RV-15.63.1-T1.1",
  "rule-digest": "df9d289e3a05",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
  "test-ref": "conformance:wiseowl/cases/15-Intrinsic-functions/rv_alphabetic_argument_functions",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.63.1: the case moves the result of an alphabetic argument to numeric-edited and alphanumeric receivers, legal for an alphanumeric sender only.",

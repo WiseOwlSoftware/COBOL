@@ -76,7 +76,7 @@ public sealed record PictureClauseIdentity(string CharacterString, string? Curre
             $"{r.Char1}:{r.Neg}:{r.Pos}:{(r.SimpleInsertion ? 'S' : '-')}{(r.Floating ? 'F' : '-')}"));
 
     /// <summary>The identity as one key, for the universal-dispatch activation description
-    /// (<c>ActivationDescriptions.ElementaryClauses</c>) — equal keys ⇔ the same PICTURE clause. The character-string
+    /// (<c>ItemDescriptions.ElementaryClauses</c>) — equal keys ⇔ the same PICTURE clause. The character-string
     /// holds picture symbols only (never '|'), the currency string is length-prefixed and the free-text editing rules
     /// come last, so no two identities share a key. Invariant culture: the key is compiled into the program and
     /// compared ordinally with another compilation's, and the absent currency string's <c>-1</c> printed U+2212 under

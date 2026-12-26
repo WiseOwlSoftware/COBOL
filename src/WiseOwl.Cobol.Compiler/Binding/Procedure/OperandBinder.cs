@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -141,12 +142,12 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     /// grammar-carried NULL word (class pointer via its CandidateClasses singleton — NULL is NOT a §2023:8.3.3.6.2
     /// figurative constant) rejects through the same gate). A figurative whose class the context would choose
     /// (ZERO, SPACE …) has no singleton class and passes untouched. Returns true when rejected.</summary>
-    public bool ScreenOperandClass(BoundOperand op, IReadOnlyList<CobolClass> excluded, string sourceText,
+    public bool ScreenOperandClass(BoundOperand op, IReadOnlyList<Table2Class> excluded, string sourceText,
         string where, string cite)
     {
         using var _ = ctx.Edition.On(op);
         if (OperandClass.ClassOf(op) is not { } cls || !excluded.Contains(cls)) return false;
-        if (cls is CobolClass.Index)
+        if (cls is Table2Class.Index)
             ctx.Edition.Error(DiagnosticArms.OperandClassExcluded.OperandClassIndexStatementRulesExclude, where, sourceText, cite);
         else
             ctx.Edition.Error(DiagnosticArms.OperandClassExcluded.OperandClassStatementRulesExclude, where, sourceText,

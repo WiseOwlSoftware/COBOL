@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.81.1",
  "rule-digest": "271bb99b0294",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.YearToYyyy",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.YearToYyyy",
  "test-ref": "conformance:cases/15.81@2002-YEAR-TO-YYYY-function/2002-FMT-15_81_1-2",
  "notes": "§2002:15.81.1 with 15.81.2 AR3 and AR5: argument-2 and argument-3 are optional, argument-2 defaults to 50 and argument-3 to the execution year. The case uses the one-, two- and three-argument forms, compares the defaults with the explicit values (date independent) and prints the NOTE 1 values 2004 and 1898. The catalog allows arity 1..3 and CobolDate.YearToYyyy has the overloads."
 }

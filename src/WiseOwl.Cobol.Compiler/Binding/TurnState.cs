@@ -10,10 +10,6 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The open modes, as a bit mask of <c>FileOpenMode</c> ordinals, for whose files checking for a name is enabled at a statement, and those of them for which
-/// the location information of a source statement is available too (<see cref="TurnState.EnabledInModes"/>).</summary>
-public readonly record struct EnabledModes(int Modes, int WithLocation);
-
 /// <summary>
 /// The compile-time <c>&gt;&gt;TURN</c> resolution (ISO/IEC 1989:2023 §2023:7.3.25; deep-dive D10): the source-ordered
 /// directive events, folded per query to decide WHETHER an EC guard is emitted at a statement at all — checking

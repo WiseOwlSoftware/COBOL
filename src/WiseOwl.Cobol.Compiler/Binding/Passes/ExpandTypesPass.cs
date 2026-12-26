@@ -87,7 +87,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
         foreach (var root in binder.State.Forest.Roots) binder.CompleteSynchronized(root);
         ResolveRestrictedTypes(binder);
         IndexLapsedTypeMembers(binder);
-        binder.State.Clauses.SettleValidationClauses(binder.Forests.CompositionForest());
+        binder.State.Clauses.SettleValidationClauses(binder.Forests.CompositionForest(), binder.ClauseSyntax);
     }
 
     /// <summary>Record the TYPE clauses of the CONTAINED programs that reference a GLOBAL type declaration of this one: §2023:8.4.2.2.1

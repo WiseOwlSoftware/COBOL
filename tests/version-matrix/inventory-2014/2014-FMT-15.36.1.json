@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-15.36.1",
  "rule-digest": "bc60188399d4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
  "test-ref": "conformance:cases/15.40-FORMATTED-DATETIME/l1_fdt_general_format; conformance:cases/15.40-FORMATTED-DATETIME/l1-fdt-arity-two-arguments; conformance:cases/15.40-FORMATTED-DATETIME/l1-fdt-arity-five-arguments",
  "notes": "Format read at §2014:15.36.1. Arms: argument-4 written and omitted, with and without the word FUNCTION: l1_fdt_general_format (the A3, A4 and KOF lines would change); two and five arguments refused: the two arity cases."
 }

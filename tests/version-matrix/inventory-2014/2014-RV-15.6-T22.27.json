@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.27",
  "rule-digest": "d5768f0fe017",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_26; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_31-p2-2",
  "notes": "§2014:15.6 Table 22 row 27. A wrong product changes 120 1 1 5040. Arms: value and integer argument: T22_26; integer type: probe only."
 }

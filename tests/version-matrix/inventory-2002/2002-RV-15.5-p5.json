@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-p5",
  "rule-digest": "8e44e4d96da6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OperandClass.cs#ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemClass.cs#ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-p5",
  "notes": "§2002:15.5 p5 (cite.py OK): Anum includes strongly-typed group items, and a function whose type follows its argument is alphanumeric when an argument is strongly typed. Case passes at 2002: REVERSE of a TYPEDEF STRONG group is accepted (argument half), moves to PIC X(3) as CBA and its LENGTH is 3 (alphanumeric result); without the rule the strong group would be refused as an argument or the result mistyped. Code: ClassOfItem answers a strong group as alphanumeric in argument position; Resolve FollowsArgument1 gives Alphanumeric unless the argument is national. MAX/MIN reject strong groups by §2002:15.47.2 AR1 and §2002:15.51.2 AR1 (probe: COBOL1627), so the audit-confirm basis admitting G1/G2 to MAX and MIN is wrong, but the REVERSE witness stands."
 }

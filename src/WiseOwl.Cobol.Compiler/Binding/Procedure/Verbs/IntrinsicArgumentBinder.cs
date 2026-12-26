@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -179,7 +180,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
         if (!soleOperand && bound is BoundNumRef or BoundNumLiteral)
         {
             var enclosedOperand = IntrinsicBinder.OperandOf(bound, functionValue: false);
-            return OperandClass.ClassOf(enclosedOperand) is not CobolClass.Boolean ? new BoundComputedOperand(bound)
+            return OperandClass.ClassOf(enclosedOperand) is not Table2Class.Boolean ? new BoundComputedOperand(bound)
                 : enclosedOperand is BoundFieldOperand { Place: var item } ? new BoundBoolOperand(new BoundBoolRef(item))
                 : enclosedOperand;
         }

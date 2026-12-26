@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.5-2",
  "rule-digest": "c55e73e9c484",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrRule2MoveValid; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#DataItemRefusal",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrRule2MoveValid; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#DataItemRefusal",
  "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_table16_85; conformance:cases/14.9.25-MOVE/pb391_corresponding_rule2_sr8_binary; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_6-2; conformance:cases/14.7.6-CORRESPONDING/pb7248-corresponding-odo-group-current-length; conformance:cases/14.7.6-CORRESPONDING/suite14_corresponding_elementary_to_group",
  "notes": "§2014:14.7.5 GR2. Arms: invalid pair skipped and valid pair moved (table16_85, sr8_binary: the unchanged receivers would change); group sender to elementary moved and group to group descended (GR-14_7_6-2: the PQRS and 21 lines). Elementary sender into group receiver is suite14_corresponding_elementary_to_group."
 }

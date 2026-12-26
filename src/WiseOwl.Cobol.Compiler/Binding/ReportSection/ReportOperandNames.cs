@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -119,7 +120,7 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
     /// arithmetic-expression-1 nor arithmetic-expression-2 references LINE-COUNTER or PAGE-COUNTER. Asked once per written entry.</summary>
     internal void ScreenReportVaryingCounters(ReportModel model)
     {
-        foreach (var ge in model.WrittenEntries)
+        foreach (var ge in model.WrittenEntries.Select(e => _d.ClauseSyntax.ReportEntries[e]))
             foreach (var spec in ge.reportGroupBody().reportGroupClause().Select(static c => c.reportVaryingClause())
                 .OfType<Core.ReportVaryingClauseContext>().SelectMany(static vc => vc.reportVaryingSpec()))
                 foreach (string counter in spec.arithmeticExpression().SelectMany(ReportCountersIn))
@@ -164,7 +165,7 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
     /// (<see cref="ReportSectionNameIn"/>, §2023:13.18.53.3 SR4 / §2023:13.18.54.3 SR6).</summary>
     internal void ScreenReportSubscripts(ReportModel model)
     {
-        foreach (var ge in model.WrittenEntries)
+        foreach (var ge in model.WrittenEntries.Select(e => _d.ClauseSyntax.ReportEntries[e]))
             foreach (var clause in ge.reportGroupBody().reportGroupClause())
             {
                 if (clause.reportPresentWhenClause() is not null) continue;

@@ -180,11 +180,11 @@ off-by-one through every later counter check.
   `ReportSectionBinder` (`Binding/ReportSectionBinder.cs`, `DataBinder.ReportSection`) binds the RD entries;
   `ReportResolver` (`DataBinder.ReportResolution`) resolves them once the data division is built; `ReportItemReferences`
   (`DataBinder.ReportReferences`) answers the report-item refusal other sections ask (`ReportEntryReferenceRefused`,
-  §2023:13.8.6.2.3). The facts it produces are `ReportScope` (`Binding/ReportScope.cs`,
+  §2023:13.8.6.2.3). The facts it produces are `ReportScope` (`Binding/Bound/Reports/ReportScope.cs`,
   `DataBindState.Reports`): the reports a unit `Declared`, the `Visible` ones (its own, then its containers' GLOBAL ones),
   each report's `Depth`, the sum counters, the refused PRESENT WHEN conditions, and the name lookups over them
   (`EntriesNamed`, `NearestInScope`; the report entry arm of the one name-set resolver, `NameSet.NearestInNameSet`, reads `EntriesNamed`). The report model types (`ReportModel` and what it holds) are
-  `Binding/ReportModel.cs`. The two phases are the only writers of the scope; every later phase reads it.
+  `Binding/Bound/Reports/ReportModel.cs`. The two phases are the only writers of the scope; every later phase reads it.
 - `BindReportSection` runs in `DataBinder.Bind` right after `BindFileSection`; `ResolveReports` runs
   post-build after `ResolveFiles` (the FILE STATUS capture-then-resolve pattern — ONE resolution point).
 - **Geometry defaults** per §2023:13.18.39.4 GR3 (HEADING→1; FIRST DETAIL→HEADING; LAST CH→LD else FOOTING else
@@ -509,13 +509,13 @@ off-by-one through every later counter check.
   way"), not §2023:13.8.6.2.3: an RD's OCCURS … DEPENDING ON (`ResolveClauseOperand`'s `inReportSection` arm) and the RD CODE
   clause (`ResolveReportCode`) ask the same refusal with `inReportSection`, which words the position by SR7 alone; a SOURCE operand keeps its own rule (`ReportSectionNameIn`, §2023:13.18.53.3 SR4, COBOL2144), a CONTROL operand
   §2023:13.18.16.3 SR2's and a PRESENT WHEN condition §2023:13.15.3 SR16's (COBOL1559). A clause refused in the data phase is not
-  bound again in the procedure phase (`ReportScope.PresentWhenRefused`; a CODE operand binds only once its base item
+  bound again in the procedure phase (`ReportPresentWhen.Refused`; a CODE operand binds only once its base item
   resolved), so each reference draws one verdict.
   **COBOL-85 has no section rule**: §2023:13.8.6.2.3 is ISO/IEC 1989:2002's (§2002:13.7.5.1.3), and
   §1985:XIII.3.9.3 SR10d ("Data-name-1 may be referenced only if the entry defines a sum counter") limits only which
   entry a reference names: an elementary (format 3) entry's; a level 1 (format 1) entry's data-name serves only the uses
   SR5 lists and a group (format 2) entry's only qualifies a sum counter (SR7), so the refusal cites the rule of the entry's
-  format (`ReportNamedEntry.Format`, `ReportEntryFormat`). So below 2002 the data-division OCCURS … DEPENDING ON lookup and `ResolveClauseOperand` (outside
+  format (`ReportEntry.Format`, `ReportEntryFormat`). So below 2002 the data-division OCCURS … DEPENDING ON lookup and `ResolveClauseOperand` (outside
   the report section) ask `ReportNames.SumCounterOperand85` (worded by `ReportItemReferences.SumCounterOperand85`) before the refusal: a reference that names one
   non-repeating sum counter resolves to the counter's register (`ReportSumFamily.Register`), whose place the ONE place
   builder answers as the counter's `ReportSumCounterPlace` (`IPlaceFacts.SumCounterPlaceOf`; the place table holds the
@@ -923,7 +923,7 @@ standard states no outcome for — is COBOL2712 (CONFORMANCE §3). The phrase ga
   lines in increasing order), b) (equal absolute lines overlap; a relative line of integer-2 zero is excepted by
   §2023:13.18.35.4 GR3), c) (every absolute line within `GroupLimits`, the §2023:13.18.57.4 GR7/GR8 limits) and e) (an absolute
   line described after a relative one), each excused only by different PRESENT WHEN clauses on the lines'
-  chains (`ReportLineModel.Entry`, `PresentWhenCtxs`); d) (an unconditional absolute line, then relative lines carrying
+  chains (`ReportLineModel.Entry`, `PresentWhenClauses`); d) (an unconditional absolute line, then relative lines carrying
   the last line past the lower limit — judged whole unless `EachDifferentPresentWhen`, then by the largest alone)
   through `MinimumLastLine`, the one placement walk the NEXT GROUP screen already read, asked for a chosen set of
   present lines. `GroupLimits` takes the WIDEST region each conditional limit allows (docs/CONFORMANCE.md, the

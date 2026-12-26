@@ -2,7 +2,7 @@
  "rule-id": "RV-15.70.1-p1",
  "rule-digest": "aed4eb2dd520",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Ord",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Ord",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb3_ord_collating_tail",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.70.1. Under ALPHABET \"A\" ALSO \"B\", ORD gives 1, 1, 67: the position is in the program collating sequence and the lowest is 1.",

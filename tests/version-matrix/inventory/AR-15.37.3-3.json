@@ -2,7 +2,7 @@
  "rule-id": "AR-15.37.3-3",
  "rule-digest": "5f21d9431264",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#PredicateViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IsIntegralDecimalPointLiteral",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#PredicateViolation; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IsIntegralDecimalPointLiteral",
  "test-ref": "conformance:cases/15.3-Arguments/pb58_argument_predicates_legal; conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.37.3-Argument-rules/pb4507_find_string_function_argument_3; conformance:cases/15.37.3-Argument-rules/pb7331-find-string-decimal-point-literal; conformance:cases/15.37.3-Argument-rules/pb7331_find_string_integer_literal_argument_3",
  "editions": "2023",
  "notes": "Position 3 carries the IntegerDataItemOrLiteralOnly predicate (kb/Work PB58, PB7331) beside the integer class kind. The predicate refuses an arithmetic expression (pb58-findstr-expr) and a literal with a decimal point whose value is integral (1.0: not an integer literal by 8.3.3.3.2's form); the class kind's 15.3 type 6 test refuses a non-integral or floating-point literal and a nested numeric function (pb4507-findstr-numeric-function). A nested function-identifier is a data item (8.4.3.2.4 GR1), so a nested INTEGER function binds (pb4507_find_string_function_argument_3). COBOL1627; --permissive coerces with a warning.",

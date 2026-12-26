@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -19,6 +20,9 @@ internal static class DiagnosticCursorAt
     /// <summary>Position at <paramref name="token"/> (null ⇒ no change of position, an empty scope).</summary>
     public static DiagnosticCursorScope At(this IDiagnosticSink sink, IToken? token) =>
         sink.At(ExpansionToken.CursorOf(token));   // the one token-to-cursor rule, the expansion's region included
+
+    /// <summary>Position at a report group description entry (null ⇒ no change of position, an empty scope).</summary>
+    public static DiagnosticCursorScope At(this IDiagnosticSink sink, ReportEntry? entry) => sink.At(entry?.At ?? default);
 
     /// <summary>Position at a bound data item's declaring entry (<see cref="Model.DataItem.DeclaredAt"/>) — the
     /// post-build model passes' form.</summary>

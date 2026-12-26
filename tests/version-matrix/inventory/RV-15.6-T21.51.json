@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.51",
  "rule-digest": "cd6acb759de0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IsNationalArgument",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
  "test-ref": "conformance:cases/15.57-LOWER-CASE-function/RV-15_57_4-5; conformance:cases/15.49.3-Argument-rule/pb19_argument_class_batch5; conformance:cases/_unassigned/pb172_sole_function_operand; conformance:cases/15.6-Argument-types/RV-15_6-T21_51",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Alphanumeric argument set to lowercase. A national argument gives a national result (probe: MOVE to PIC X is refused). Probe only, conforms: alphabetic argument-1 (Alph1), national argument-1 and result (Nat1) (drafts/new-11/RV-15.6-T21.51.cob)."
