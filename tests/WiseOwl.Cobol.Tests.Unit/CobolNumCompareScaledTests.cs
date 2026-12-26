@@ -60,7 +60,7 @@ public sealed class CobolNumCompareScaledTests
     }
 
     /// <summary>⛔ <c>Int128.Abs</c> THROWS on <c>Int128.MinValue</c>, so neither widening sibling may call it.
-    /// The value is reachable: <c>CobolArgAdapt.ReadNumericCell</c>'s R10 bits
+    /// The value is reachable: <c>NumericCell.ReadUnscaled</c>'s R10 bits
     /// contract delivers a 16-byte unsigned carrier's top-half content as exactly that <c>Int128</c>, and the
     /// CALL landing widens through <c>RescaleStoreCap</c> on every access. The store-semantics arm must
     /// answer the low-order digits (its magnitude's 39th digit can never survive a ≤38-digit cap, so dropping it

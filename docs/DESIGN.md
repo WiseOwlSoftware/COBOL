@@ -1984,7 +1984,8 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
                Files/Clock, ambient AsyncLocal), ProgramTable.cs (+ ProgramRegistry.cs static shim),
                ExternalTable.cs (+ ExternalStore.cs shim), ModuleStack.cs (+ CobolModule.cs shim),
                SwitchStore.cs (+ ExternalSwitches.cs shim), ManagedPointer.cs, CellPointer.cs,
-               StorageCell.cs, CallAbi.cs, CobolObject.cs, CobolPtr.cs, CobolInvokeArg.cs,
+               StorageCell.cs, CobolArg.cs, BoundaryItem.cs, ICobolProgram.cs, CobolArgAdapt.cs (the entries
+               compiled code calls) over one <class>ArgumentAdapter.cs per class of formal, CobolObject.cs, CobolPtr.cs, CobolInvokeArg.cs,
                Signals/ StopRun.cs, ProgramReturn.cs, MethodReturn.cs, ResumeSignal.cs, NotImplemented.cs
   Exceptions/  ExceptionState.cs (ExceptionEngine instance + ExceptionState static shim),
                ExceptionCatalog.cs (immutable — legitimately static), EcFunctions.cs, CobolFatalException.cs

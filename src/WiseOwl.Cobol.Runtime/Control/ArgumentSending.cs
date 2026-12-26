@@ -1,0 +1,126 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
+
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>The sending operand of §2023:14.2.3 GR9's MOVE (<see cref="MoveSending"/>) of an item that is a VALUE: an evaluated
+/// expression or function, a standard-decimal value, and the result of a method.</summary>
+internal static class ArgumentSending
+{
+    /// <summary>⛔ AN EVALUATED ARGUMENT AS GR9's MOVE SENDS IT: <paramref name="arg"/> — the cell an
+    /// arithmetic expression or a function-identifier was evaluated into ONCE, at call initiation (§2023:14.9.4.4 GR3a) — with
+    /// its <see cref="CobolArg.Sending"/> read back from that cell, so the expression is never evaluated a second time. A
+    /// fixed-point value sends the characters a MOVE of an intrinsic function's value sends (<see cref="CobolNum.FormatFunctionText"/>
+    /// without its sign, §2023:14.9.25.4 GR6a) and its algebraic value; a binary64 one its display form
+    /// (<see cref="CobolFloat.Display"/>) and its value; a character value its characters, and - when the value is of usage
+    /// national or bit - its representation too, by <paramref name="storageImage"/> (<see cref="MoveSending.StorageImage"/>).
+    /// <paramref name="approximate"/> states that a binary64 cell is an engine's approximation (a function's returned value),
+    /// which only the activating element knows (<see cref="MoveSending.Approximate"/>).</summary>
+    internal static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null, bool approximate = false) => arg with
+    {
+        // A cell that stated its own sending operand (SdidiValue) keeps it: its characters are the value's, not the cell's.
+        Sending = arg.Sending ?? arg.Carrier switch
+        {
+            // storageImage is stated when the value's usage is NATIONAL or BIT (a national or boolean function): its characters
+            // are then not its representation, and the compiler names the codec from the value's usage.
+            ManagedPointer<string> s => new MoveSending(s.Value ?? "", StorageImage: storageImage?.Invoke(s.Value ?? "")),
+            // ⛔ A NUMERIC VALUE STATES ITS DIGITS AS ITS GROUP-MOVE IMAGE: a numeric or integer function's value has
+            // no representation for §2023:14.9.25.4 GR4 to preserve (§2023:15.2 4)-5), §2023:15.4.1), so a plain-group formal reads the digits of
+            // the value, as a numeric literal and a MOVE of the function to a group send them (CobolNum.GroupDigits; D-B4).
+            ManagedPointer<double> d => new MoveSending(CobolFloat.Display(d.Value), Numeric: true, Real: d.Value, Approximate: approximate,
+                StorageImage: CobolNum.GroupDigits(CobolFloat.Display(d.Value)), Computed: true),
+            var c when NumericCell.ReadUnscaled(c) is { } v => NumericSending(v, arg.Scale),
+            _ => null,
+        },
+    };
+
+    /// <summary>The sending operand of an evaluated fixed-point value (<see cref="WithValueSending"/>): its characters and
+    /// algebraic value, and its digits as the group-move image (<see cref="CobolNum.GroupDigits"/>).</summary>
+    private static MoveSending NumericSending(Int128 unscaled, int scale, string? characters = null)
+    {
+        characters ??= CobolNum.FormatFunctionText(unscaled, scale, deSign: true);
+        return new MoveSending(characters, Numeric: true, Unscaled: unscaled, Scale: scale, StorageImage: CobolNum.GroupDigits(characters),
+            Computed: true);
+    }
+
+    /// <summary>⛔ A METHOD'S RESULT AS THE SENDER OF THE MOVE TO A RETURNING ITEM OF ANOTHER DESCRIPTION (§2023:9.3.6 match rule 7;
+    /// <see cref="CobolInvokeArg.Deliver"/>): <paramref name="result"/>, in the form in which an item crosses a method boundary, described by
+    /// <paramref name="sending"/> and, when it is numeric, <paramref name="profile"/>. It is what the activating element of a CALL states for an argument that is
+    /// a data item: a group sends its image (§2023:14.9.25.4 GR4), a numeric item its digits without the sign (GR6 a) and its value, a numeric-edited one its characters and
+    /// <paramref name="deEdit"/> (GR5), and any other item its characters, beside its representation when that is another.</summary>
+    internal static CobolArg ResultSending(object? result, ActivationDescription sending, NumProfile? profile, Func<string, CobolDec>? deEdit)
+    {
+        if (result is CobolVarGroup group)
+            result = VarGroupConversion.ToImage(group, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(sending), sending.Positions);
+        ManagedPointer carrier = result switch
+        {
+            string s => ManagedPointer<string>.Cell(s),
+            long v => ManagedPointer<long>.Cell(v),
+            ulong v => ManagedPointer<ulong>.Cell(v),
+            Int128 v => ManagedPointer<Int128>.Cell(v),
+            UInt128 v => ManagedPointer<UInt128>.Cell(v),
+            double v => ManagedPointer<double>.Cell(v),
+            float v => ManagedPointer<float>.Cell(v),
+            _ => throw new InvalidOperationException($"a result described as {sending} is no sending operand of a MOVE"),
+        };
+        var item = new CobolArg(CobolPassMode.Content, carrier, profile);
+        if (profile is { } p)
+        {
+            if (NumericLanding.IsFloatFormal(p))
+            {
+                double real = NumericLanding.LandFloat(item, p, checking: false) ?? 0;
+                return item with { Sending = new MoveSending(CobolFloat.Display(real), Numeric: true, Real: real) };
+            }
+            Int128 value = NumericLanding.LandScalar(item, p, p.FractionScale, checking: false) ?? 0;
+            string digits = Int128.Abs(value).ToString(CultureInfo.InvariantCulture).PadLeft(p.Digits, '0');
+            return item with { Sending = new MoveSending(digits, Numeric: true, Unscaled: value, Scale: p.FractionScale) };
+        }
+        string characters = result as string ?? throw new InvalidOperationException($"a result described as {sending} has no characters");
+        bool national = sending.Category == ActivationCategory.National;
+        return item with
+        {
+            Sending = new MoveSending(characters, Group: sending.Shape is ActivationShape.AlphanumericGroup or ActivationShape.StrongGroup or ActivationShape.VariableLengthGroup,
+                Numeric: deEdit is not null, NationalGroup: national && sending.Shape is ActivationShape.AsIfElementaryGroup, DeEdit: deEdit,
+                StorageImage: national ? NationalImage.Bytes(characters) : sending.Usage == "Bit" ? CobolBits.Pack(characters) : null),
+        };
+    }
+
+    /// <summary>⛔ AN SDIDI VALUE CROSSES AT ITS OWN EXPONENT, NOT AT A SCALE THE ACTIVATING ELEMENT CHOSE: the
+    /// <see cref="CobolArg"/> of a BY CONTENT / BY VALUE argument whose value is a <see cref="CobolDec"/> (a STANDARD-DECIMAL
+    /// expression, or a numeric function that returned an SDIDI) and whose formal the activating element cannot see (a Format-1
+    /// CALL, or a program located at run time). §2023:14.2.3 GR9 moves the argument "without conversion" into a record "of the same
+    /// length as the argument" and GR10 / GR9's second regime COMPUTE it into the formal's description "without the ROUNDED
+    /// phrase", so what the callee reads is the value, cut only by ITS formal. The activating element does not land the value at
+    /// 6 fraction digits (<c>ReceiverContext.SdidiLandingScaleFloor</c>), which would cut the value BEFORE any formal: the group formal
+    /// of <c>CALL "W" USING BY CONTENT FUNCTION MIN(F 3)</c> with <c>F</c> COMP-2 0.0001 would read <c>0000100</c> where the same
+    /// argument to a nested program and <c>MOVE FUNCTION MIN(F 3) TO G</c> store the 24 digits of the value, and the value 2 would read
+    /// <c>2000000</c> where they store <c>2</c>.
+    /// <para>The cell is the exact <see cref="Int128"/> carrier at the value's fraction digits (<c>-Exp</c>), capped at the
+    /// carrier's 38 digits <see cref="CobolNum.Rescale"/> can still scale from; a value beyond that cap keeps its
+    /// characters exactly in <see cref="CobolArg.Sending"/>, which is stated here from the value itself
+    /// (<see cref="CobolDec.ToFunctionText"/>, the text a MOVE of the function's value sends) so the cell's cap never shows in
+    /// a character formal. A magnitude the carrier cannot hold at that scale is the §2023:14.7.5 case-5 size error of every
+    /// intermediate landing (<see cref="CobolDec.ToUnscaledIntermediate"/>).</para></summary>
+    internal static CobolArg SdidiValue(CobolPassMode mode, CobolDec value, SignEncoding signEncoding)
+    {
+        if (value.IsNonFinite) return new CobolArg(mode, ManagedPointer<double>.Cell(value.ToDouble()), null);   // no digits to scale: a floating-point value
+        int scale = Math.Clamp(-value.Exp, 0, SdidiCellScaleCap);
+        Int128 unscaled = value.ToUnscaledIntermediate(scale, CobolRounding.Truncation);
+        var profile = new NumProfile
+        {
+            Digits = SdidiCellScaleCap,
+            FractionDigits = scale,
+            Signed = true,
+            SignKind = NumericSign.TrailingOverpunch,
+            Truncation = NumericTruncation.DigitCount,
+            ByteForm = NumericByteForm.Zoned,
+            SignEncoding = signEncoding,
+        };
+        return new CobolArg(mode, ManagedPointer<Int128>.Cell(unscaled), profile, Sending: NumericSending(unscaled, scale, value.ToFunctionText(deSign: true)));
+    }
+
+    /// <summary>The fraction digits the Int128 cell of <see cref="SdidiValue"/> can carry: the carrier's own 38 digits, the
+    /// widest scale difference <see cref="CobolNum.Rescale"/> divides or multiplies by.</summary>
+    private const int SdidiCellScaleCap = 38;
+}

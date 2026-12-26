@@ -481,7 +481,7 @@ public static partial class CobolNum
     /// <c>CobolDec.ToUnscaled</c>'s widening arm applies), so a receiver-bound rescale composes with the
     /// store's own digit-capacity mod instead of wrapping in binary. Selection results landing in a KNOWN
     /// receiver ride this (a MOVE has §2023:14.9.25.4 GR6 truncation semantics, not raise semantics), as does the
-    /// §2023:14.2.3 GR9/GR10 CALL-argument landing (<c>CobolArgAdapt.Land</c>); the receiverless
+    /// §2023:14.2.3 GR9/GR10 CALL-argument landing (<c>NumericLanding.Land</c>); the receiverless
     /// lane stays loud on <see cref="RescaleEscape"/>.
     /// <para>The cap test is the <c>keep</c> power-of-ten compare, not a digit-count loop: with
     /// <c>keep = max(0, 38 − shift)</c>, "<c>mag</c> has more than <c>keep</c> digits" IS

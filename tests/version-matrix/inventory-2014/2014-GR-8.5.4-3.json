@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.4-3",
  "rule-digest": "74697e51b699",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#ReturningSeed",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Runtime/Control/ReturningDelivery.cs#ReturningSeed",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-3; conformance:cases/8.5-Data-description-and-representation/GR-8_5_4-3; conformance:cases/8.5.4-Zero-length-items/pb1167_any_length_returning_zero_length; conformance:cases/8.8.4.1.3@2002-CLASS-CONDITION/g2_class_zero_length",
- "notes": "§2014:8.5.4 item 3. Arms: argument (2002-GR-8_5_4-3: ANY LENGTH formal LENGTH 0, then 3); returning item (pb1167: NRETLEN=000000000)."
+ "notes": "§2014:8.5.4 item 3. Arms: argument (2002-GR-8_5_4-3: ANY LENGTH formal LENGTH 0, then 3); returning item (pb1167: NRETLEN=000000000). retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#ReturningSeed (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged)"
 }

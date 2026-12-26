@@ -1,0 +1,234 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>
+/// THE ENTRIES COMPILED CODE CALLS TO ADOPT A FORMAL PARAMETER AND TO DELIVER A RETURNING ITEM (design D2/D5). Each maps
+/// <c>args[i]</c> onto a formal parameter's carrier shape. Same-shape carriers pass through untouched (fully typed
+/// aliasing); a category mismatch (e.g. a caller <c>PIC X(4)</c> viewed by the callee as <c>PIC 9(4)</c>) builds a
+/// CONVERTING view over the caller's storage — the one sanctioned transient-character boundary (design D5; legal COBOL
+/// exercised by NIST), never a persisted byte image.
+/// <para>⛔ THE COMPILER SELECTS THE ADAPTER. How a formal crosses is a fact of its description (the compiler's
+/// <c>ActivationCrossing.Of</c>), so the emitted call names the entry of its class and nothing is selected at run time. The
+/// rules live in one type per class: <see cref="NumericArgumentAdapter"/>, <see cref="CharacterArgumentAdapter"/>,
+/// <see cref="GroupArgumentAdapter"/>, <see cref="ReferenceArgumentAdapter"/> and <see cref="AreaArgumentAdapter"/> for the
+/// formals, <see cref="NumericLanding"/> and <see cref="ArgumentSending"/> for what the activating element prepares, and
+/// <see cref="ReturningDelivery"/> for the RETURNING item. The names and signatures here are part of the call ABI: the
+/// boundary hash of <c>RuntimeAbi.pin</c> reads them in the emitted code.</para>
+/// <para>Whatever its class, a missing or OMITTED argument yields the omitted carrier and a supplied one the formal cannot
+/// read fails the activation (<see cref="ArgumentAdoption"/>).</para>
+/// </summary>
+[GeneratedCodeCallable]
+public static class CobolArgAdapt
+{
+    /// <summary>True when argument <paramref name="i"/> was supplied and is not OMITTED (ISO §2023:14.9.4.4 GR11 —
+    /// the omitted-argument condition is the negation of this).</summary>
+    [GeneratedCodeCallable]
+    public static bool Present(CobolArg[] args, int i) => ArgumentAdoption.Present(args, i);
+
+    // ---- what the activating element prepares ----
+
+    /// <summary>The argument landed into a record of the numeric formal's description by the COMPUTE of ISO §2023:14.2.3 GR9
+    /// and GR10 (<see cref="NumericLanding.LandForFormal{T}"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CobolArg LandForFormal<T>(CobolArg arg, NumProfile formal, int formalScale, bool checking, bool underflowIsSizeError)
+        where T : struct, System.Numerics.INumberBase<T> =>
+        NumericLanding.LandForFormal<T>(arg, formal, formalScale, checking, underflowIsSizeError);
+
+    /// <summary>An evaluated argument with the sending operand of GR9's MOVE read back from its cell
+    /// (<see cref="ArgumentSending.WithValueSending"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null, bool approximate = false) =>
+        ArgumentSending.WithValueSending(arg, storageImage, approximate);
+
+    /// <summary>A standard-decimal value crossing at its own exponent (<see cref="ArgumentSending.SdidiValue"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CobolArg SdidiValue(CobolPassMode mode, CobolDec value, SignEncoding signEncoding) =>
+        ArgumentSending.SdidiValue(mode, value, signEncoding);
+
+    /// <summary>The BY CONTENT record of a group whose values ride managed slots
+    /// (<see cref="AreaArgumentAdapter.ContentRecord"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CellPointer? ContentRecord(CellPointer? area, int width, int components) =>
+        AreaArgumentAdapter.ContentRecord(area, width, components);
+
+    /// <summary>The carrier of a BY REFERENCE argument whose subscripts can select no occurrence
+    /// (<see cref="AreaArgumentAdapter.Selected{T}"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<T> Selected<T>(long position, ManagedPointer<T> view) => AreaArgumentAdapter.Selected(position, view);
+
+    /// <summary><see cref="Selected{T}"/> for an argument that crosses as <paramref name="width"/> characters: the empty value is spaces.</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> Selected(long position, ManagedPointer<string> view, int width) =>
+        AreaArgumentAdapter.Selected(position, view, width);
+
+    // ---- a formal laid over an area of storage ----
+
+    /// <summary>The area of a program's formal: argument <paramref name="i"/>'s own, or a fresh one
+    /// (<see cref="AreaArgumentAdapter.Area(CobolArg[], int, int, bool, GroupAtom[], Func{StorageCell})"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CellPointer Area(CobolArg[] args, int i, int areaWidth, bool byValueFormal, GroupAtom[]? formalShape,
+                                   Func<StorageCell>? fresh) =>
+        AreaArgumentAdapter.Area(args, i, areaWidth, byValueFormal, formalShape, fresh);
+
+    /// <summary>The area of a method's formal: <paramref name="sharedArea"/>, or a fresh one
+    /// (<see cref="AreaArgumentAdapter.Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CellPointer Area(CellPointer? sharedArea, bool present, int areaWidth, GroupAtom[]? formalShape,
+                                   Func<StorageCell>? fresh) =>
+        AreaArgumentAdapter.Area(sharedArea, present, areaWidth, formalShape, fresh);
+
+    /// <summary>The area of a formal the main-program entry finds unbound (<see cref="AreaArgumentAdapter.Unbound"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer Unbound(ManagedPointer carrier, int areaWidth, GroupAtom[]? formalShape,
+                                         Func<StorageCell> fresh) =>
+        AreaArgumentAdapter.Unbound(carrier, areaWidth, formalShape, fresh);
+
+    /// <summary>The area argument <paramref name="i"/> occupies when it is supplied BY REFERENCE from a cell, else null
+    /// (<see cref="AreaArgumentAdapter.ArgumentArea"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CellPointer? ArgumentArea(CobolArg[] args, int i) => AreaArgumentAdapter.ArgumentArea(args, i);
+
+    /// <summary>True when <paramref name="area"/> is argument <paramref name="i"/>'s own storage
+    /// (<see cref="AreaArgumentAdapter.Aliased"/>).</summary>
+    [GeneratedCodeCallable]
+    public static bool Aliased(CobolArg[] args, int i, ManagedPointer area) => AreaArgumentAdapter.Aliased(args, i, area);
+
+    // ---- a formal held in a carrier ----
+
+    /// <summary>Argument <paramref name="i"/> as a NUMERIC formal (<see cref="NumericArgumentAdapter.Num{T}"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<T> Num<T>(CobolArg[] args, int i, NumProfile formal, int formalScale)
+        where T : struct, System.Numerics.INumberBase<T> =>
+        NumericArgumentAdapter.Num<T>(args, i, formal, formalScale);
+
+    /// <summary>Argument <paramref name="i"/> as a BY VALUE NUMERIC formal
+    /// (<see cref="NumericArgumentAdapter.NumValue{T}"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<T> NumValue<T>(CobolArg[] args, int i, NumProfile formal, int formalScale)
+        where T : struct, System.Numerics.INumberBase<T> =>
+        NumericArgumentAdapter.NumValue<T>(args, i, formal, formalScale);
+
+    /// <summary>Argument <paramref name="i"/> as a CHARACTER formal of <paramref name="width"/> characters, or as an ANY
+    /// LENGTH one when <paramref name="width"/> is -1 (<see cref="CharacterArgumentAdapter.Text"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> Text(CobolArg[] args, int i, int width, GroupAtom[]? groupAtoms,
+                                              Func<string> unbound) =>
+        CharacterArgumentAdapter.Text(args, i, width, groupAtoms, unbound);
+
+    /// <summary>Argument <paramref name="i"/> as a BY VALUE formal held as a character image
+    /// (<see cref="CharacterArgumentAdapter.TextValue"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> TextValue(CobolArg[] args, int i, int width, NumProfile? formal, int formalScale,
+        GroupAtom[]? groupAtoms, Func<string> unbound) =>
+        CharacterArgumentAdapter.TextValue(args, i, width, formal, formalScale, groupAtoms, unbound);
+
+    /// <summary>Argument <paramref name="i"/> as a DYNAMIC LENGTH formal (<see cref="CharacterArgumentAdapter.DynText"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> DynText(CobolArg[] args, int i, int limit) => CharacterArgumentAdapter.DynText(args, i, limit);
+
+    /// <summary>Argument <paramref name="i"/> as a VARIABLE-LENGTH GROUP formal
+    /// (<see cref="GroupArgumentAdapter.VarGroup"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<CobolVarGroup> VarGroup(CobolArg[] args, int i, GroupAtom[] formalAtoms) =>
+        GroupArgumentAdapter.VarGroup(args, i, formalAtoms);
+
+    /// <summary>The detached twin of <see cref="VarGroup"/> (<see cref="GroupArgumentAdapter.VarGroupValue"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<CobolVarGroup> VarGroupValue(CobolArg[] args, int i, GroupAtom[] formalAtoms) =>
+        GroupArgumentAdapter.VarGroupValue(args, i, formalAtoms);
+
+    /// <summary>Argument <paramref name="i"/> as a formal of class pointer or object
+    /// (<see cref="ReferenceArgumentAdapter.Slot{T}"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<T> Slot<T>(CobolArg[] args, int i) => ReferenceArgumentAdapter.Slot<T>(args, i);
+
+    /// <summary>The detached twin of <see cref="Slot{T}"/> (<see cref="ReferenceArgumentAdapter.SlotValue{T}"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<T> SlotValue<T>(CobolArg[] args, int i) => ReferenceArgumentAdapter.SlotValue<T>(args, i);
+
+    // ---- the RETURNING item ----
+
+    /// <summary>The initial image of an ANY LENGTH returning item (<see cref="ReturningDelivery.ReturningSeed"/>).</summary>
+    [GeneratedCodeCallable]
+    public static string ReturningSeed(CobolArg? ret, char fill, int declared) => ReturningDelivery.ReturningSeed(ret, fill, declared);
+
+    /// <summary>The question the activating element put with its RETURNING item <paramref name="ret"/> (<see cref="CobolArg.Asked"/>), or null.</summary>
+    [GeneratedCodeCallable]
+    public static ResultLength? AskedLength(CobolArg? ret) => ReturningDelivery.AskedLength(ret);
+
+    /// <summary>Deliver a RETURNING value to the caller's RETURNING item (ISO §2023:14.6.5), or discard it when the CALL has
+    /// none (<see cref="ReturningDelivery.StoreReturn(CobolArg?, long)"/>). The overloads without a profile serve an item
+    /// that has no numeric description.</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, long value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <inheritdoc cref="StoreReturn(CobolArg?, long)"/>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, ulong value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <inheritdoc cref="StoreReturn(CobolArg?, long)"/>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, Int128 value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <inheritdoc cref="StoreReturn(CobolArg?, long)"/>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, UInt128 value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <summary>Deliver a fixed-point returning item held as a native cell and described by <paramref name="sent"/>
+    /// (<see cref="ReturningDelivery.StoreReturn(CobolArg?, Int128, NumProfile)"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent) => ReturningDelivery.StoreReturn(ret, value, sent);
+
+    /// <inheritdoc cref="StoreReturn(CobolArg?, Int128, NumProfile)"/>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, UInt128 value, NumProfile sent) => ReturningDelivery.StoreReturn(ret, value, sent);
+
+    /// <summary>Deliver a floating-point returning item (<see cref="ReturningDelivery.StoreReturn(CobolArg?, double)"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, double value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <summary>Deliver a numeric returning item held as a character image
+    /// (<see cref="ReturningDelivery.StoreReturn(CobolArg?, string, NumProfile)"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, string text, NumProfile sent) => ReturningDelivery.StoreReturn(ret, text, sent);
+
+    /// <summary>Deliver a returning item of characters, with no numeric description
+    /// (<see cref="ReturningDelivery.StoreReturn(CobolArg?, string)"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, string value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <summary>Deliver a fixed-length group with a table (<see cref="ReturningDelivery.StoreReturnGroup"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturnGroup(CobolArg? ret, string image, GroupAtom[] atoms) => ReturningDelivery.StoreReturnGroup(ret, image, atoms);
+
+    /// <summary>Deliver a variable-length group (<see cref="ReturningDelivery.StoreReturn(CobolArg?, CobolVarGroup, GroupAtom[])"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, CobolVarGroup value, GroupAtom[] atoms) => ReturningDelivery.StoreReturn(ret, value, atoms);
+
+    /// <summary>Deliver a group whose values ride managed slots into the receiver's area
+    /// (<see cref="ReturningDelivery.StoreReturnArea"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturnArea(CobolArg? ret, CellPointer source, int width, int components) =>
+        ReturningDelivery.StoreReturnArea(ret, source, width, components);
+
+    /// <summary>Deliver a data pointer (<see cref="ReturningDelivery.StoreReturn(CobolArg?, ManagedPointer)"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, ManagedPointer value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <summary>Deliver a program pointer (<see cref="ReturningDelivery.StoreReturn(CobolArg?, ProgramPointer)"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, ProgramPointer value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <summary>Deliver a function pointer (<see cref="ReturningDelivery.StoreReturn(CobolArg?, FunctionPointer)"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, FunctionPointer value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <summary>Deliver a message tag (<see cref="ReturningDelivery.StoreReturn(CobolArg?, MessageTag)"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn(CobolArg? ret, MessageTag value) => ReturningDelivery.StoreReturn(ret, value);
+
+    /// <summary>Deliver an object reference (<see cref="ReturningDelivery.StoreReturn{T}(CobolArg?, T)"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreReturn<T>(CobolArg? ret, T? value) where T : CobolObject => ReturningDelivery.StoreReturn<T>(ret, value);
+}
