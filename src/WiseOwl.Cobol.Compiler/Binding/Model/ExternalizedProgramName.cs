@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>A program's EXTERNALIZED name (ISO §2023:8.3.2.2 2)), formed from a literal by the implementor's rules
-/// (<see cref="ExternalizedNames"/>, DOC-A.1-68): the key of the AS NESTED callee table (<c>StatementBinder.NestedCallables</c>,
+/// (<see cref="ExternalizedNames"/>, DOC-A.1-68): the key of the AS NESTED callee table (<c>StatementBindContext.NestedCallables</c>,
 /// §2023:14.9.4.3 SR15), which a CALL's literal-1 names exactly as the run-time program table does. An externalized name is the
 /// operating environment's, no COBOL word the program declares, so the table is keyed by a type of its own, never a string
 /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 6"), and two names are equal by the mapping rule

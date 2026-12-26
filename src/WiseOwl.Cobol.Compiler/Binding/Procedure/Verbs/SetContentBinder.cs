@@ -12,7 +12,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Format 15, numeric content (ISO §2023:14.9.39.2; COBOL-2014): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SetContentBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary><c>SET CONTENT OF { identifier-14 } … TO { FARTHEST-FROM-ZERO [IN-ARITHMETIC-RANGE] |
     /// FLOAT-INFINITY | FLOAT-NOT-A-NUMBER | FLOAT-NOT-A-NUMBER-SIGNALING | NEAREST-TO-ZERO

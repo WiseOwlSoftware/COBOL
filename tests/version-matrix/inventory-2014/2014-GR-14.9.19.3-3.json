@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.19.3-3",
  "rule-digest": "c6e4eb367fc6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundImplicitSeries; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#ScreenedStores",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundStatement.cs#BoundImplicitSeries; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#ScreenedStores",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/GR-14_9_20_4-3; conformance:cases/14.9.20-INITIALIZE/pb419_initialize_resume_boundary; conformance:wiseowl/cases/14.9.20-INITIALIZE/initialize_function_pointer_resume_boundary",
  "notes": "Arms: a separate INITIALIZE per identifier-1 in written order (GR-14_9_20_4-3: redefining X and Y give a different [X] per order); RESUME NEXT STATEMENT continues at the next implicit INITIALIZE (pb419: a whole-statement resume leaves A1 and A2 unset). pb419 header needs 2014. The implicit SET of a function-pointer resumes there too: a group of three pointers that take an invalid address runs the declarative once, its later items are not initialized, and the next operand is (initialize_function_pointer_resume_boundary, kb/Work PB9351)."
 }

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <c>prop OF Class-name</c> factory form and for SELF / SUPER, which invoke on the current object — §2023:8.4.3.8.4), the
 /// accessor symbols found on the pinned-name roster (either may be null — SR3/SR4 checked against the CLASSIFIED
 /// polarity, not eagerly), and the source names for diagnostics. Registered by ReferenceResolver at resolution time,
-/// drained by StatementBinder.OoWrapPropertyOps after the carrying statement binds. <paramref name="InterfaceClrName"/>
+/// drained by <c>OoBinder.OoWrapPropertyOps</c> after the carrying statement binds. <paramref name="InterfaceClrName"/>
 /// is the emitted C# interface of an INTERFACE-typed receiver — the accessors are then the
 /// interface's prototypes, which have no owning class, and the interface carries their formals' statics exactly as
 /// it does for an INVOKE through the same reference; null for a class receiver (each accessor's own class).

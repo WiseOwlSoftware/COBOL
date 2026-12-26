@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// SR13 / zero-advance consumers in SequentialIoBinder share it. The <c>BoundAccept</c>/<c>AcceptKind</c>
 /// nodes stayed in <c>Binding/Bound/BoundAccept.cs</c>; the 0815 four-digit-year gate moved VERBATIM
 /// (Exec Step E folds it).</summary>
-internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder host)
+internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContext host)
 {
         /// <summary>Bind ACCEPT (ISO §2023:14.9.1). Format 1: no FROM (the implementor default device, GR5) or FROM a
     /// SPECIAL-NAMES mnemonic-name (SR2). Format 2: FROM a temporal source; the <c>YYYYMMDD</c>/<c>YYYYDDD</c>

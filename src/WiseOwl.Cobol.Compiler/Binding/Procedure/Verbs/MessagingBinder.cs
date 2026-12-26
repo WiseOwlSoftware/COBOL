@@ -24,7 +24,7 @@ using Core = CobolParserCore;
 /// their tail, and the grammar keeps one rule for both because which one a <c>SEND TO name FROM x</c> is depends on the declaration of <c>name</c>, which
 /// no parse alternative reads.</para>
 /// </summary>
-internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
+internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The citation of SEND's general formats, the clause that prints the TO and RETURNING operands.</summary>
     private const string SendClause = "ISO §2023:14.9.38.2";
@@ -355,7 +355,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
 
     private (IReadOnlyList<BoundStatement>? OnException, IReadOnlyList<BoundStatement>? NotOnException) BindExceptionPhrases(Core.ConditionalPhrasesContext phrases)
     {
-        var (on, notOn) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
+        var (on, notOn) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
         return (on, notOn);
     }
 

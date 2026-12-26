@@ -25,7 +25,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 /// receiving-side counter guard (<c>ResolveReceiving</c>) did NOT ride along — it is the shared receiving
 /// spine (5 host pipelines consume it) and hoisted to the core, final home <c>OperandBinder</c> at 10q.
 /// </summary>
-internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind every report-section PRESENT WHEN condition (ISO §2023:13.18.41 Format 1) and VARYING FROM/BY
     /// expression (§2023:13.18.64) captured on this unit's report models — once per unit bind, through the ONE
@@ -73,7 +73,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 // (Presenting below gives each such statement its BoundActivationSite).
                 using var evaluations = ctx.Data.Procedure.OperandEvaluations.Enter(default);
                 BindReportClauses(r, Bind);
-                // or'ed: a CONTROL or OCCURS DEPENDING ON subscript that runs steps set it already (StatementBinder.BindClauseOccurrences)
+                // or'ed: a CONTROL or OCCURS DEPENDING ON subscript that runs steps set it already (ClauseOccurrenceBinder.BindClauseOccurrences)
                 r.EvaluatesOperandSteps |= ctx.Data.Procedure.OperandEvaluations.Current.Steps > 0;
             }
             BindRolledValues(reports);   // after EVERY report's operands are bound: SR4 g) lets a total roll up another report's entry

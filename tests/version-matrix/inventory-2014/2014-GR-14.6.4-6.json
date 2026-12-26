@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.4-6",
  "rule-digest": "c15bbc7b9e31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.SubscriptSegments.cs#FreezeOdoExtentBeforeRefMod; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementSite.cs#FreezeOdoExtentBeforeRefMod; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
  "test-ref": "conformance:cases/14.6.4-Item-identification/pb1123_odo_length_before_refmod",
  "notes": "§2014:14.6.4 step 6. Arm: the occurs-depending group's length is taken before the reference modifier's function runs (the case prints the old length; a later read would print another). MATCH at 2014."
 }

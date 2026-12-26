@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Formats 11 and 12, the locale (ISO §2023:14.9.39.2; Annex A.4.9 item 9): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary><c>SET LOCALE {category… | USER-DEFAULT} TO {identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT}</c>
     /// (ISO §2023:14.9.39 Format 11; DESIGN-locale-facility §4.3). The first operand is USER-DEFAULT (GR22 —

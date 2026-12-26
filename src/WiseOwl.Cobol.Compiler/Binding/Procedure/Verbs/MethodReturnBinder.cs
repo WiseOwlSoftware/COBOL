@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>The statements that return from a method: GOBACK (ISO §2023:14.9.18.4 GR4) and, before COBOL-2023, EXIT METHOD.</summary>
-internal sealed class MethodReturnBinder(BinderContext ctx, StatementBinder host)
+internal sealed class MethodReturnBinder(BinderContext ctx, StatementBindContext host)
 {
     // ── Method-context control flow (deep-dive D8) ──────────────────────────────────────────────────────────
 

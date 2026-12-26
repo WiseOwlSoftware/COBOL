@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>A CALL's operands against the signature of the callee, where it is known at bind time (ISO §2023:14.9.4.3 SR19, SR21, SR24, SR25;
 /// §2023:14.8.2, §2023:14.8.3): from the containment table of AS NESTED, or from the definition a program prototype names.</summary>
-internal sealed class CallConformanceScreen(BinderContext ctx, StatementBinder host)
+internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Check the arguments against the formal parameters, and record on each the formal it corresponds to.</summary>
     internal void CheckArguments(Core.CallStatementContext call, CallTarget target, List<BoundCallArg> args)

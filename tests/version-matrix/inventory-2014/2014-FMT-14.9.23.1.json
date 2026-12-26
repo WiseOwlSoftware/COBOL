@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-14.9.23.1",
  "rule-digest": "d59179864b66",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sortCollatingPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sortCollatingPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MergeBinder.cs#BindMerge",
  "test-ref": "conformance:cases/14.9.23@2014-MERGE-statement/2014-FMT-14_9_23_1; conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrg-format-arms; conformance:cases/14.9.36@2014-SORT-statement/2014-FMT-14_9_36_1-legal; conformance:cases/14.9.24-MERGE/suite14_merge_key_and_format_control; conformance:cases/14.9.24-MERGE/suite14-merge-input-procedure; conformance:cases/14.9.24-MERGE/suite14-merge-duplicates",
  "notes": "§2014:14.9.23.1. KEY phrases, the COLLATING SEQUENCE forms, GIVING one and two files, OUTPUT PROCEDURE with THRU and THROUGH: g2mrg-format-arms; FOR omitted before ALPHANUMERIC: the sequence draft; one USING file refused: the refusal draft. INPUT PROCEDURE and DUPLICATES refused (suite14_merge_key_and_format_control, suite14-merge-input-procedure and suite14-merge-duplicates)."
 }

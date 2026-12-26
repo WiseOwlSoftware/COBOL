@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// <summary>What may stand as an operand of an arithmetic expression (ISO §2023:8.8.1.1), and the refusal of what may not: the class of an item
 /// and of an identifier that references a temporary, an index-name outside the contexts of §2023:13.18.38.3 SR7, a nonnumeric literal.
 /// <see cref="OperandContextRules"/> says which of the rules govern the position.</summary>
-internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBinder host)
+internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The §2023:13.18.38.3 SR7 screen for an INDEX-NAME reached as an expression operand (kb/Work R29 —
     /// the arithmetic sibling of R16's statement-slot screen). r7's closed context list admits an index-name

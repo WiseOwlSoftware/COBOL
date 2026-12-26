@@ -380,7 +380,7 @@ public sealed class MessageTagIntroductionGateTests
 
     /// <summary>The gate is the whole answer for a statement of ANY verb that names a gated message tag, a same-file function
     /// returning one, or a statement nested in a statement that does, and not only for SET. The statement is asked once, at the funnel every
-    /// statement passes through (<c>StatementBinder.NamesGatedMessageTag</c>), over its own operands: a statement NESTED in one that names the
+    /// statement passes through (<c>GatedMessageTagScreen.NamesGatedMessageTag</c>), over its own operands: a statement NESTED in one that names the
     /// tag is bound on its own, so an unrelated refusal inside an IF whose condition names no tag still speaks. At 2023 the same statements are
     /// bound, so the class refusals the gate suppressed speak and no COBOL0900 does.</summary>
     [Theory]

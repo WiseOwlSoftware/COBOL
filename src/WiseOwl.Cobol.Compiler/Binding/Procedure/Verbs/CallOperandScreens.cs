@@ -15,7 +15,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// <summary>The rules a CALL statement puts on an operand once it is bound: the storage section of identifier-2 and identifier-3
 /// (ISO §2023:14.9.4.3 SR3), the class of a BY VALUE operand (SR22), the numeric literal-2 (SR23), and the answer to an operand that
 /// names nothing.</summary>
-internal sealed class CallOperandScreens(BinderContext ctx, StatementBinder host, CallTargetResolver program)
+internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext host, CallTargetResolver program)
 {
     /// <summary>⛔ THE ONE answer to "may this literal-position operand cross BY VALUE?" — CALL §2023:14.9.4.3 SR23 and
     /// its INVOKE twin §2023:14.9.23.3 SR16 are the same sentence ("If literal-2 or its corresponding formal parameter

@@ -15,7 +15,7 @@ using CobolNames = WiseOwl.Cobol.Runtime.CobolNames;
 
 /// <summary>The predefined object references SELF, SUPER, NULL and EXCEPTION-OBJECT (ISO §2023:8.4.3.6 to §2023:8.4.3.8): where each may be written, the class the search
 /// through SELF or SUPER starts in, and what SELF may be assigned to.</summary>
-internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBinder host)
+internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ THE ONE §2023:8.4.3.8 METHOD-SEARCH ROOT OF SELF / [object-class-name-1 OF] SUPER, asked by
     /// both places that select a method through them: the invocation receiver (<see cref="InvokeBinder.OoBindByReceiver"/>) and the

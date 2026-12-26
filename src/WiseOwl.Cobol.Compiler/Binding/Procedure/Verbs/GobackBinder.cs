@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -11,7 +12,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>The GOBACK statement (ISO §2023:14.9.18): the phrases of every GOBACK, and the activation return of one that is in no
 /// method.</summary>
-internal sealed class GobackBinder(BinderContext ctx, StatementBinder host)
+internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind <c>GOBACK [RETURNING x]</c> (ISO §2023:14.9.18). GOBACK itself was introduced by ISO/IEC
     /// 1989:2002 — at <c>--std 85</c> it is rejected with a targeted diagnostic (the G1 lacks-it obligation;

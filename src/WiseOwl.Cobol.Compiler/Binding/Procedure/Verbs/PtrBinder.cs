@@ -28,7 +28,7 @@ using Core = CobolParserCore;
 /// place. A raw <c>ctx.Data.ByName</c> lookup in <c>PtrResolveBased</c> (a SymbolTable bypass) would answer a
 /// scoped question from the unit-wide map, so inside a method definition the §2023:14.9.39.3 SR18 / §2023:14.9.3.3 SR1
 /// based-item verdict would be wrong in both directions.</para></summary>
-internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
+internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ THE ONE BINDER FOR THE WHOLE PRINTED SET FORMAT 7 (ISO §2023:14.9.39.2).
     /// <para>The rendered figure (PDF p760 / folio 730) is
@@ -425,7 +425,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         var members = new List<BoundStatement>();
         foreach (var dref in fr.dataReference())
         {
-            if (host.ImplicitStatement(() => PtrResolvePointer(dref, "a FREE operand (ISO §2023:14.9.15.3 SR1 — data-pointers only)",
+            if (host.Statements.ImplicitStatement(() => PtrResolvePointer(dref, "a FREE operand (ISO §2023:14.9.15.3 SR1 — data-pointers only)",
                     PointerOperandRole.Receiving) is { } p ? new BoundFree([p]) : null) is not { } free)
                 return BoundRejected.Reported(ctx.Edition);
             members.Add(free);

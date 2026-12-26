@@ -23,7 +23,7 @@ using Core = CobolParserCore;
 /// the method" (§2023:8.4.3.8.4 GR1). A view or a function is bound by its own binder to the temporary it references, which
 /// is then an ordinary instance receiver.</para>
 /// </summary>
-internal sealed class PropertyObjectBinder(BinderContext ctx, StatementBinder host)
+internal sealed class PropertyObjectBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind <paramref name="po"/>'s object as a property receiver (see the class summary); null having reported,
     /// or — under a resolver <paramref name="probe"/> — null whenever the answer would need a side effect (a function's

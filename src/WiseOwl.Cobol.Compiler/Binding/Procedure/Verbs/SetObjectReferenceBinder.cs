@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>The object-reference SET statement (ISO §2023:14.9.39 Format 5) and the one relation its sender and receiver shall have.</summary>
-internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ THE ONE REPORT OF §2023:14.9.39.3 SR10/SR12's OBJECT-REFERENCE STORE — a sender object reference into a
     /// receiver one, as a written SET Format 5 (<see cref="OoBindSetObjectRef"/>) and as the implicit SET of

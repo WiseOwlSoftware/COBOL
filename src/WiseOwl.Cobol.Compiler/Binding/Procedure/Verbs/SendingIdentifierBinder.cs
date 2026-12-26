@@ -24,7 +24,7 @@ using Core = CobolParserCore;
 /// <para>A position whose rules give a BARE WORD another meaning first (CALL's program-prototype-name, SET LOCALE's locale-name,
 /// INSPECT's receiving identifier-1) asks <see cref="Temporary(Core.SendingIdentifierContext, string)"/>, which answers only an
 /// identifier that references a temporary item, and reads the data reference itself.</para></summary>
-internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>The operand of <c>identifier-n | literal-n</c>. <paramref name="site"/> names the operand's statement in a refusal of
     /// the identifier's own format rules.</summary>

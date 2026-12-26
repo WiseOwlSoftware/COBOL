@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>The SET Format 4, condition-names TO TRUE or FALSE (ISO §2023:14.9.39.2): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
-internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host)
+internal sealed class SetConditionBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary><c>SET condition-name+ TO TRUE | FALSE</c> (ISO §2023:14.9.39 Format 4).
     /// <para>⛔ ONE ARM, NOT TWO. §2023:14.9.39.4 GR6 and GR7 are the SAME sentence with one word changed — "<i>the

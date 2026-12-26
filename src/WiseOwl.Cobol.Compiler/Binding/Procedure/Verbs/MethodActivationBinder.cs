@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>An invocation bound to the method it activates: the correspondence of the arguments, the returning item and their conformance
 /// (ISO §2023:14.8). The methods of the standard class BASE have a call of their own.</summary>
-internal sealed class MethodActivationBinder(BinderContext ctx, StatementBinder host)
+internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind an invocation of a method of the standard class BASE (ISO §2023:16.2) — New or FactoryObject. Their
     /// §2023:16.2 signatures take no parameters and return an item described with ACTIVE-CLASS (New: <c>object reference

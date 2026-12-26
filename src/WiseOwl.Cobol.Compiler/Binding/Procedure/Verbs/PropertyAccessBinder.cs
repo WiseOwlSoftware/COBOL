@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>The object-property references of a statement (ISO §2023:8.4.3.9.4 GR1-GR3), as the GET that runs before it and the SET that runs after it, and the identification
 /// of the item an accessor or an invocation runs on.</summary>
-internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBinder host)
+internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Drain THIS statement's pending object-property ops (registered by the ReferenceResolver
     /// fallback while the statement bound) into the §2023:8.4.3.9.4 GR1–GR3 desugar: classify each temp's store

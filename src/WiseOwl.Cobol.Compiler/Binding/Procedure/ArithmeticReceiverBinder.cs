@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>The resultant-identifiers of an arithmetic statement: the class rule of each, its ROUNDED phrase (ISO §2023:14.7.4) and the list a
 /// statement writes.</summary>
-internal sealed class ArithmeticReceiverBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ArithmeticReceiverBinder(BinderContext ctx, StatementBindContext host)
 {
     // Receiving references resolve through ResolveReceiving below — the ONE
     // receiving-side chokepoint: a report counter receiver is rejected at bind (LINE-COUNTER illegal per ISO

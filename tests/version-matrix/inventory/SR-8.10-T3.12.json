@@ -2,7 +2,7 @@
  "rule-id": "SR-8.10-T3.12",
  "rule-digest": "0f1554713a49",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindRetry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindContinue",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#BindRetry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindContinue",
  "test-ref": "conformance:cases/14.7.9-RETRY/l1m8_rewrite_format_phrases; conformance:cases/14.9.9-CONTINUE/continue_after; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words; conformance:cases/8.10-Context-sensitive-words/SR-8_10-in-context",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.10. RETRY FOR n SECONDS and CONTINUE AFTER n SECONDS. User word: add 2023 to 2002-SR-8_10-T1_45 (passes at 2023). Use as a user-defined word elsewhere (§2023:8.3.2.1 SR3): probe only. The arm \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",

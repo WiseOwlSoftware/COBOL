@@ -18,7 +18,7 @@ using WiseOwl.Cobol.Runtime;
 /// (COBOL1597-1617; see <c>docs/rearchitecture/evidence/PHASE-13-c5-perform-format3-DESIGN.md</c>). The version
 /// gate (COBOL0900, below 2023) is the VersionConformancePass's <c>VisitPerformStatement</c> arm — not here.
 /// </summary>
-internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind an inline PERFORM that carries a WHEN / FINALLY phrase or a LOCATION head (§2023:14.9.28 Format 3).
     /// imp-1 binds under the GR14 implicit-TURN overlay (the WHEN-named ECs enabled over its extent); imp-2/3/4
@@ -61,13 +61,13 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         // directives at < it) — the GR14 synthetic is placed here so a pre-PERFORM >>TURN OFF loses to it.
         ctx.EcState.Turn = savedTurn.WithImplicitEnable(overlay, modes, withLocation, p.Start.Line);
         ctx.EcState.Group?.Record(p.statementBlock(), ctx.EcState.Turn);
-        var imp1 = host.BindBlocks([p.statementBlock()]);
+        var imp1 = host.Statements.BindBlocks([p.statementBlock()]);
         ctx.EcState.Turn = savedTurn;
 
         CheckCrossStatementBans(p);   // parse-subtree walks — order-independent; run once for both paths below
 
         // An F3 PERFORM inside an OO method binds its handler pc-ranges EXACTLY like a program's (design SSOT §9.10):
-        // AddF3Handler records ctx.CurrentMethodScope so StatementBinder.BindMethodRoster stamps each method's
+        // AddF3Handler records ctx.CurrentMethodScope so ProcedureDivisionBinder.BindMethodRoster stamps each method's
         // contiguous handler sub-range, and OoEmitter emits the method-LOCAL __RunUse/__RunF3 + the two-range
         // __MDispatch + the entry frame FLOOR. (Formerly rejected loud COBOL0899 — the F3StagedInMethodStub gap,
         // lifted here.)
@@ -108,7 +108,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         if (p.performFinally() is { } f)
         {
             using var finallyFrame = ctx.EnterConstruct(EnclosingConstruct.PerformFinally);
-            final = host.BindBlocks([f.statementBlock()]);
+            final = host.Statements.BindBlocks([f.statementBlock()]);
         }
         ctx.EcState.Turn = savedTurn;   // GR14's implicit POP ALL precedes END-PERFORM; GR22 governs from here
 
@@ -122,7 +122,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
     private int BindHandler(Core.StatementBlockContext[] body, int performId, int line, List<BoundStatement> handlers)
     {
         using var whenFrame = ctx.EnterConstruct(EnclosingConstruct.PerformWhen);
-        var bound = host.BindBlocks(body);
+        var bound = host.Statements.BindBlocks(body);
         handlers.AddRange(bound);
         return ctx.Table.AddF3Handler(bound, performId, line);
     }

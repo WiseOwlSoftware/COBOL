@@ -76,7 +76,7 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
 /// refuse every non-numeric identifier at a position that is not arithmetic at all. A PARENTHESIZED function is
 /// deliberately not a sole identifier — "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1) — and keeps
 /// the arithmetic screen.</para></summary>
-internal sealed class SetSenders(BinderContext ctx, StatementBinder host)
+internal sealed class SetSenders(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Classify the sending operand of <c>SET … TO <paramref name="amount"/></c>. A refused identifier (one
     /// whose own binder reported) comes back with <see cref="SetSender.Bound"/> an error expression, which the caller

@@ -21,7 +21,7 @@ using Core = CobolParserCore;
 /// <see cref="ConditionBinder"/> composes (DESIGN-architecture-review §8.3); a relation it binds goes
 /// through the relation part's one <see cref="RelationConditionBinder.CheckedRelational"/> checkpoint.
 /// </summary>
-internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder host, ConditionBinder cond)
+internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindContext host, ConditionBinder cond)
 {
     /// <summary>Bind a <c>booleanExpression</c> (ISO §2023:8.8.2) to a bound boolean tree via the ONE shared
     /// <see cref="BooleanExpressionResolver"/> (the same mechanism the compile-time expression evaluator uses).

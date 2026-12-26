@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// which the dispatch in <see cref="ConditionBinder"/> threads through every condition it binds. One of the four parts
 /// <see cref="ConditionBinder"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBinder host, ConditionBinder cond)
+internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBindContext host, ConditionBinder cond)
 {
 
     /// <summary>⛔ ISO §2023:14.9.13.3 SR8 — THE partial-expression rewrite, and the only place it happens: "If a

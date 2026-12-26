@@ -3412,7 +3412,7 @@ unchanged.
 > argument lists are parse nodes; §9.4 decides the space-separator question from the spec. A position is a typed `Position`
 > node from the parse to the code generator (DESIGN-binder-bound-tree.md §3.9). The binder reads each position's PARSE NODE
 > (`PositionBinder.BindPosition`); a position it cannot read term by term binds that same node through the
-> expression binder into the §2023:15.4 temporary (`StatementBinder.BindPositionTemporary`); every offset and ordinal of the
+> expression binder into the §2023:15.4 temporary (`StatementSite.BindPositionTemporary`); every offset and ordinal of the
 > place model is a `PositionOffset`; and only `PlaceTree.PositionOf` turns a position into emit-tree nodes.
 
 ### 9.1 Goal

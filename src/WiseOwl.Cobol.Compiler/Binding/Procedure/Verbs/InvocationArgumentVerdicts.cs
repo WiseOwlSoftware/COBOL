@@ -11,7 +11,7 @@ using CobolPassMode = WiseOwl.Cobol.Runtime.CobolPassMode;
 
 /// <summary>What the typed invocation answers of one argument and its formal parameter, asked of the run-time relations over their descriptions: whether
 /// it conforms (ISO §2023:14.8.2) and whether and how it matches (§2023:9.3.6), there and in a method of another signature.</summary>
-internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBinder host)
+internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ THE TYPED LANE'S VERDICT ON ONE BY REFERENCE ARGUMENT — the universal switch's relations over the
     /// SAME descriptions (OO_DESIGN D6 item 6), read at compile time because a typed receiver's descriptions are

@@ -24,7 +24,7 @@ using Core = CobolParserCore;
 /// de-editing, national conversion and the legality table arrive with no rule written here. An item in a table is bound once,
 /// against one occurrence-number temporary per dimension, which subscripts the operand (§2023:13.18.38.4 GR5).
 /// </summary>
-internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder host)
+internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindContext host)
 {
     private EditionContext Edition => ctx.Edition;
 

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.7.1-T1.3",
  "rule-digest": "6e72375fd151",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundBinary; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer.Visit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundExpr.cs#BoundBinary; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer.Visit",
  "test-ref": "conformance:cases/8.7@2002-Operators/2002-GR-8_7_1-T1_3",
  "notes": "§2002:8.7.1 Table 1 row 3: the binary operator means Multiplication. Case (MATCH at 2002) through COMPUTE: 6 * 7 = 42 and 12 * 10 = 120. A wrong operator would change the printed values. Code: BoundBinary carries the operator character and NumericRenderer.Visit(BoundBinary) combines the operands."
 }

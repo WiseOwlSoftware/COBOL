@@ -41,7 +41,7 @@ using Core = CobolParserCore;
 /// a sender in Format 2, so there the rule is a BIND-time check — the ONE
 /// <c>ArithmeticOperandRole</c> classification every arithmetic verb's Format-1 screen asks (pinned by <c>ArithmeticOperandRoleDriftTests</c>). This binder still never has to re-derive it.</para>
 /// </summary>
-internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBinder host)
+internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Bind one inline method invocation and return the expression that READS its result — a
     /// <see cref="BoundNumRef"/> over the §2023:8.4.3.4.4 GR1c temporary, the same carrier a user-defined

@@ -86,7 +86,7 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
     /// a data-name, an index-name, an arithmetic expression) is bound by the ONE subscript reading, with its screens
     /// (§2002:8.4.1.2.2 SR2/SR3/SR4), into positions read where the place is (§2002:14.5.4). A form the data phase cannot read (one that
     /// needs the §2023:15.4 temporary, or reads an item of a record held in a storage cell) is left
-    /// <see cref="ClauseOccurrence.Pending"/>, and the procedure phase binds it (<c>StatementBinder.BindClauseOccurrences</c>).
+    /// <see cref="ClauseOccurrence.Pending"/>, and the procedure phase binds it (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>).
     /// Null having reported: the clause then resolves to no item. <paramref name="written"/> is the operand as written;
     /// <paramref name="table"/> is the occurs-depending table whose data-name-1 the operand is, null for any other clause; <paramref name="report"/>
     /// the report whose description writes the operand, null outside the report section.</summary>
@@ -118,7 +118,7 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
     }
 
     /// <summary>A clause-operand occurrence whose subscripts are read at run time, with what the procedure phase reads it from
-    /// (<c>StatementBinder.BindClauseOccurrences</c>): the item, the operand as written, its clause's face, where it is written, and
+    /// (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>): the item, the operand as written, its clause's face, where it is written, and
     /// the occurs-depending table whose data-name-1 it is (null for any other clause), and the report whose description writes it (null outside
     /// the report section).</summary>
     internal sealed record RunTimeOccurrence(ClauseOccurrence Occurrence, DataItem Item, Core.DataReferenceContext Written, string Face,

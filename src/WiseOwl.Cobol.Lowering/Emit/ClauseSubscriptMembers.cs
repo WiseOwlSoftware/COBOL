@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
 /// ⛔ THE MEMBERS THAT EVALUATE A CLAUSE OPERAND'S SUBSCRIPT. A <see cref="PositionEvaluated"/> is a position whose steps — the §2023:15.4
-/// temporary's store and any activation it needs — run each time its clause reads it (<c>StatementBinder.BindClauseOccurrences</c>):
+/// temporary's store and any activation it needs — run each time its clause reads it (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>):
 /// at an input-output statement for FILE STATUS and RELATIVE KEY (§2002:14.5.4), at each page for a LINAGE operand, at each control break for a
 /// CONTROL, at each reference to the table for an OCCURS DEPENDING ON object. Those sites are expressions anywhere in the unit (a place's
 /// access path, a lambda, the report construction), and no statement can precede an expression, so the position renders as a call of a

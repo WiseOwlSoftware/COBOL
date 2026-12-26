@@ -23,7 +23,7 @@ using Core = CobolParserCore;
 /// its own), §2023:8.4.3.5.3 SR1 (inside <see cref="OoBindObjectView"/>). The object-reference positions that also admit
 /// SUPER (the INVOKE receiver, the inline receiver) bind it through <c>OoBindByReceiver</c>, never through here.</para>
 /// </summary>
-internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBinder host)
+internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>⛔ AN OBJECT-REFERENCE OPERAND WRITTEN AS A COMPUTED IDENTIFIER — an inline
     /// method invocation (§2023:8.4.3.1.2 Format 4) or a function-identifier (Format 1, including the keyword-omitted

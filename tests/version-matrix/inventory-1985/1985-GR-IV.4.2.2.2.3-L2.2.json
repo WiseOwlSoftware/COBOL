@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-IV.4.2.2.2.3-L2.2",
  "rule-digest": "0775a17e5cfe",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundAllLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundOperand.cs#BoundAllLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrOperand; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
  "test-ref": "conformance:cases/IV.4.2.2.2@1985-Literals/g85_bf02_01; conformance:cases/VI.6.24@1985-STOP-STATEMENT/pb5809_stop_symbolic_character",
  "notes": "§1985:IV.4.2.2.2.3 GRL2.2: \"When a figurative constant, other than ALL literal, is not associated with another data item as when the figurative constant appears in a ...\" Observed at --std 85: SPACES, ZEROS, QUOTE and symbolic-characters were one character each in DISPLAY and STRING, ZEROS one character as UNSTRING delimiter. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-8.3.3.6.4-3, GR-14.9.43.4-2).",
  "next": {
