@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.4.2-12",
  "rule-digest": "3e1ab09f7971",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#ScreenCallOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallOperandScreens.cs#ScreenCallOperand",
  "test-ref": "conformance:cases/14.9.4@2014-CALL-statement/2014-SR-14_9_4_2-12; conformance:cases/14.9.4-CALL/pb132-call-vlg-argument; conformance:cases/14.9.4@2014-CALL-statement/2014-SR-14_9_4_2-12-2",
  "notes": "§2014:14.9.4.2 SR12. A group holding a dynamic-length item BY REFERENCE (pb132-call-vlg-argument) and BY CONTENT (content draft), and a group holding a dynamic-capacity table (capacity draft), are refused; control with a fixed group."
 }

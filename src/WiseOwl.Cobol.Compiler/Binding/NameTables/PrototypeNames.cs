@@ -228,7 +228,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>Whether a PROGRAM specifier of the REPOSITORY paragraph in scope declares <paramref name="name"/>, whatever became of
     /// its externalized name: the one question every reader of "is this word a declared program-prototype-name"
-    /// asks (the spelling-(b) arm of <c>CallBinder</c>, <see cref="WhyNoPrototype"/>, the ADDRESS OF PROGRAM operand of
+    /// asks (the spelling-(b) arm of <c>CallTargetResolver</c>, <see cref="WhyNoPrototype"/>, the ADDRESS OF PROGRAM operand of
     /// <c>SetBinder</c> and the USAGE PROGRAM-POINTER TO screen of the data binder).</summary>
     internal bool DeclaresProgramSpecifier(string name) =>
         _programSpecifiers.ContainsKey(NameKeys.Key(name)) || _refusedProgramSpecifiers.ContainsKey(NameKeys.Key(name));
@@ -267,7 +267,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
         _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal.Why is ProgramSpecifierRefusal.Literal3 or ProgramSpecifierRefusal.SeveralUnits
             ? refusal.Entry : null;
 
-    /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallBinder.ResolvePrototype</c>
+    /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallTargetResolver.ResolvePrototype</c>
     /// (COBOL1760) and the ADDRESS OF PROGRAM operand of <c>SetBinder</c> (COBOL2157) add to their refusals. A word a
     /// specifier DECLARES is never called "neither declared"; the two routes to a declared word with no prototype
     /// that this sentence names are different refusals, and only the first is REPO-1. The third route reports nothing here

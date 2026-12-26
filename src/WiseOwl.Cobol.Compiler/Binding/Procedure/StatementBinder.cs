@@ -79,7 +79,13 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     private SortBinder? _sortBinder;
     private SortBinder Sort => _sortBinder ??= new SortBinder(Ctx, this);
     private CallBinder? _callBinder;
-    private CallBinder Call => _callBinder ??= new CallBinder(Ctx, this);
+    private CallBinder Call => _callBinder ??= new CallBinder(Ctx, this, CallTargets);
+    private CallTargetResolver? _callTargetResolver;
+    private CallTargetResolver CallTargets => _callTargetResolver ??= new CallTargetResolver(Ctx, this);
+    private CancelBinder? _cancelBinder;
+    private CancelBinder Cancel => _cancelBinder ??= new CancelBinder(Ctx, this, CallTargets);
+    private GobackBinder? _gobackBinder;
+    private GobackBinder Goback => _gobackBinder ??= new GobackBinder(Ctx, this);
     private UdfBinder? _udfBinder;
     internal UdfBinder Udf => _udfBinder ??= new UdfBinder(Ctx, this);
     private OperandEvaluationWindow? _window;
@@ -719,7 +725,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// ACTIVATES a function or method whose signature has one — its RETURNING item, which the operand's temporary takes the description of
     /// (§2023:8.4.3.2.4 GR1, §2023:8.4.3.4.4 GR1b), or a formal parameter its argument conforms to (§2023:14.8.2): a function-identifier
     /// (<see cref="IntrinsicBinder.SignatureOf(Core.FunctionCallContext)"/>; the keyword-omitted form is a data reference no data item answers
-    /// to), a Format-2 CALL (<see cref="CallBinder.CalleeSignatureOf"/>), an inline method invocation through any receiver (<see cref="OoBinder.InvokedMethodsOf"/>: a typed data item, a class-name, SELF,
+    /// to), a Format-2 CALL (<see cref="CallTargetResolver.CalleeSignatureOf"/>), an inline method invocation through any receiver (<see cref="OoBinder.InvokedMethodsOf"/>: a typed data item, a class-name, SELF,
     /// SUPER, an object view, a function-identifier, a previous segment) and an INVOKE statement, RETURNING phrase or not
     /// (<see cref="OoBinder.InvokedMethodOf"/>). Each is the diagnostic-free answer the binding reads again when it binds.
     /// ⛔ THE NO-OP IS EARNED BY A GATED OPERAND, NOT BY THE EDITION: an operand that is
@@ -756,7 +762,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
                     if (Oo.InvokedMethodOf(invoke) is { } method && NamesGatedMessageTag(method)) return true;
                     break;
                 case Core.CallStatementContext call:
-                    if (Call.CalleeSignatureOf(call) is { } callee && NamesGatedMessageTag(callee)) return true;
+                    if (CallTargets.CalleeSignatureOf(call) is { } callee && NamesGatedMessageTag(callee)) return true;
                     break;
             }
             for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(node.GetChild(i));
@@ -773,7 +779,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// <summary>Whether the signature of the user function an operand activates has a gated message-tag item: its RETURNING item or a formal.</summary>
     private static bool NamesGatedMessageTag(UserFunctionSignature function) => function.SignatureItems.Any(IsGatedMessageTag);
 
-    /// <summary>Whether the signature a Format-2 CALL activates (<see cref="CallBinder.CalleeSignatureOf"/>) has a gated message-tag item: its RETURNING item or a formal.</summary>
+    /// <summary>Whether the signature a Format-2 CALL activates (<see cref="CallTargetResolver.CalleeSignatureOf"/>) has a gated message-tag item: its RETURNING item or a formal.</summary>
     private static bool NamesGatedMessageTag(CalleeSignature callee) => callee.SignatureItems.Any(IsGatedMessageTag);
 
     /// <summary>Whether the signature of the method an invocation activates has a gated message-tag item: its RETURNING item or a formal.</summary>
@@ -866,10 +872,10 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // literal form does not bind as STOP RUN (it is edition-gated ≥2002 by
         // the validator, its 85 semantics implemented via BoundStopLiteral).
         _ when s.stopStatement() is { } stop => ControlFlow.BindStop(stop),
-        _ when s.gobackStatement() is { } gb => Call.BindGoback(gb),   // §2023:14.9.18 — called-program return; 2002+ gated
+        _ when s.gobackStatement() is { } gb => Goback.BindGoback(gb),   // §2023:14.9.18 — called-program return; 2002+ gated
         _ when s.invokeStatement() is { } inv => Oo.OoBindInvoke(inv),   // §2023:14.9.23 — OO method invocation (2002+ grammar-gated)
         _ when s.callStatement() is { } call => Call.BindCall(call),
-        _ when s.cancelStatement() is { } cancel => Call.BindCancel(cancel),
+        _ when s.cancelStatement() is { } cancel => Cancel.BindCancel(cancel),
         // ENTRY: ISO/IEC 1989 defines no ENTRY statement — a vendor extension, which this implementation admits under
         // no dialect (the COBOL1941/1970 posture). It is not a DEFERRAL (a COBOL1756
         // warning and a run-time abort), which would be a promise to build something the standard does not contain.

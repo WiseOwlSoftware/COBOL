@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.5.2-1",
  "rule-digest": "e8a87016deaa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCancel",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CancelBinder.cs#BindCancel",
  "test-ref": "conformance:cases/14.9.5@2014-CANCEL-statement/2014-SR-14_9_5_2-1; conformance:cases/14.9.5-CANCEL/pb154-cancel-numeric",
  "notes": "§2014:14.9.5.2 SR1. A national identifier cancels the program (this draft: 1, 2, 1); another category refused (pb154-cancel-numeric)."
 }

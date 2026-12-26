@@ -144,7 +144,7 @@ public sealed class NumericFunctionIdentifierDoorTests
     /// <summary>The files whose calls no 85 statement reaches: the text names why, and the test that proves it.</summary>
     private static readonly Dictionary<string, string> FileReasons = new()
     {
-        ["CallBinder.cs"] = "a function-identifier as a CALL USING argument is refused at 85 outright (COBOL0900, §1985:X.5.2.3 SR4), whatever its category",
+        ["CallArgumentBinder.cs"] = "a function-identifier as a CALL USING argument is refused at 85 outright (COBOL0900, §1985:X.5.2.3 SR4), whatever its category",
     };
 
     private static string StripComments(string src) => Regex.Replace(src, @"//[^\r\n]*", "");

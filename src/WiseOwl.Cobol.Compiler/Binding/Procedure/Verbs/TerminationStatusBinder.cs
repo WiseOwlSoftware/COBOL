@@ -18,7 +18,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
     /// ISO §2023:14.9.42.2 / §2023:14.9.18.2) into a <see cref="TerminationStatus"/>, or null when the phrase is absent. The
     /// ERROR/NORMAL keyword is mandatory when the phrase is present; the STATUS value operand is optional.
     /// Shared by STOP RUN and GOBACK — ONE method, so the two verbs cannot acquire different rules (verified, not
-    /// assumed: CallBinder's GOBACK arm is this method's only other caller).
+    /// assumed: GobackBinder is this method's only other caller).
     ///
     /// <para>⛔ THE POSITION IS NOT AN ARITHMETIC EXPRESSION, and binding it as one rejected legal COBOL.
     /// The general format §2023:14.9.42.2 writes the operand <c>{identifier-1 | literal-1}</c>, not

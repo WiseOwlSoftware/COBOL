@@ -731,7 +731,7 @@ callByReference
 // arms need no alternative at all — the spine subsumes both, and CallBinder RECOVERS them before it binds
 // (the GR8 reduction, `ActivationArguments.Reduce`), which is `callByContent`'s discipline rather than its alternation.
 callByValue
-    : BY? VALUE (addressIdentifier | arithmeticExpression | literal)   // introduction-gated at BIND time (CallBinder.Format1Narrowing → ConstructRegistry.Check(CallByValue2002); kb/Work PB4503)
+    : BY? VALUE (addressIdentifier | arithmeticExpression | literal)   // introduction-gated at BIND time (CallArgumentSpellings.Format1Narrowing → ConstructRegistry.Check(CallByValue2002); kb/Work PB4503)
     ;
 
 // ⛔ THE TWO FORMATS' BY CONTENT OPERAND SETS DIFFER, AND ONE RULE CANNOT BE BOTH (fix-queue PB46, CALL half).
@@ -797,7 +797,7 @@ cancelStatement
     : CANCEL cancelTarget+
     ;
 
-// The CALL target's rule, for the same reason (kb/Work PB5240); CallBinder.BindCancel asks §2023:14.9.5.3 SR1.
+// The CALL target's rule, for the same reason (kb/Work PB5240); CancelBinder.BindCancel asks §2023:14.9.5.3 SR1.
 cancelTarget
     : litProgramName1=literal
     | sendingOperand
@@ -1174,7 +1174,7 @@ displayNoAdvancing
 // once", with "The alternatives may be specified in any order." The rule used to be `(raisingPhrase |
 // statusPhrase)?`, which is the FALSELY-RESTRICTIVE reading: `GOBACK RAISING EXCEPTION EC-USER-X WITH ERROR
 // STATUS 5` and its reverse were both rejected as syntax errors. `*` expresses "zero or more, any order"; the
-// "each at most once" half is §2023:5.2.6.4's and is screened at bind (CallBinder.DecodeGobackPhrases →
+// "each at most once" half is §2023:5.2.6.4's and is screened at bind (GobackBinder.DecodeGobackPhrases →
 // ChoiceIndicators.AtMostOnce), because a grammar cannot say it without enumerating the orderings.
 //
 // ⚠ RETURNING / GIVING IS AN EXTENSION, and §2023:14.9.18.2 contains no such phrase — the figure above has exactly
