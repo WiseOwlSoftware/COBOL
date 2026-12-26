@@ -1,0 +1,16 @@
+{
+  "name": "MoveCorrespondingPosition",
+  "code": "COBOL2173",
+  "id": "move-corresponding-position",
+  "severity": "error",
+  "title": "A CORRESPONDING phrase follows a MOVE statement's sending operand.",
+  "citation": "ISO §2023:14.9.25.2",
+  "rule1985": "§1985:VI.6.19.2",
+  "doc": [
+    "A CORRESPONDING (or CORR) phrase was written after a MOVE statement's sending operand. Both",
+    "general formats of §2023:14.9.25.2 place the whole sending specification directly after the verb — Format 1",
+    "is <c>MOVE { identifier-1 | literal-1 } TO { identifier-2 } …</c> and Format 2 is",
+    "<c>MOVE { CORRESPONDING | CORR } identifier-3 TO identifier-4</c> — so no format admits a sending",
+    "operand FOLLOWED by CORRESPONDING."
+  ]
+}

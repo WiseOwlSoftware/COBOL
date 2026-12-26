@@ -1,0 +1,14 @@
+{
+  "name": "PictureEditingForSymbols",
+  "code": "COBOL1596",
+  "id": "picture-editing-for-symbols",
+  "severity": "error",
+  "title": [
+    "With a FOR (extended editing sign control) EDITING phrase the PICTURE character-string holds a symbol other than ",
+    "character-1, 9, the decimal point, the currency symbol, P, V or Z. §2023:13.18.40.3 SR12 b): \"Character-string-1 ",
+    "shall contain character-1 and only the symbols '9', '.', the currency symbol, 'P', 'V', or 'Z'.\""
+  ],
+  "citation": "ISO §2023:13.18.40.3 SR12 b)",
+  "no1985Reason": "No1985PictureEditing",
+  "doc": "COBOL1596 — picture editing for symbols."
+}

@@ -1,0 +1,22 @@
+{
+  "name": "ContinueIntervalPrecision",
+  "code": "COBOL9540",
+  "id": "continue-after-interval-precision",
+  "severity": "warning",
+  "title": [
+    "The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place. The precision of ",
+    "the interval is a processor-dependent element (§2023:4.2.6; Annex A.3 item 8), and WiseOwl COBOL provides milliseconds: the ",
+    "digits after the third are truncated, as §2023:14.9.9.4 GR1 stores the interval. See the conformance statement, DOC-A.3-8."
+  ],
+  "citation": "ISO §2023:4.2.6 ¶3 / Annex A.3 item 8 / §2023:14.9.9.4 GR1",
+  "suppressKey": "RecognizedNotImplemented",
+  "annex": "A3",
+  "no1985Rule": "The AFTER phrase of CONTINUE is not in ANSI X3.23-1985, whose CONTINUE statement is the word alone, so the 1985 text has no rule of it.",
+  "doc": [
+    "COBOL9540 — a CONTINUE AFTER interval written as a numeric literal finer than a millisecond (§2023:14.9.9.4 GR1), the warning",
+    "§2023:4.2.6 ¶3 asks for where a processor-dependent element is used beyond the support claimed. GR1 leaves the fraction digits m of the",
+    "interval to the implementor (\"Any value of m that is greater than 2 is processor-dependent\"), Annex A.3",
+    "item 8 lists the precision, and WiseOwl COBOL provides m = 3. A warning: the statement suspends for the interval in whole",
+    "milliseconds, which is GR1's own truncation."
+  ]
+}

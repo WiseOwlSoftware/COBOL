@@ -1,0 +1,26 @@
+{
+  "name": "ReportItemReference",
+  "code": "COBOL5092",
+  "id": "report-item-reference",
+  "severity": "error",
+  "title": [
+    "A reference names a report group description entry where the standard admits none. §2023:13.8.6.2.3: \"Report ",
+    "items shall not be accessed or referred to by any clauses in any other section of the data division or by ",
+    "any other procedure division statements, except in the following cases: 1) Sum counters may be inspected ",
+    "or altered in the procedure division. 2) Report groups of type DETAIL are accessed by the GENERATE ",
+    "statement.\" §2023:13.15.3 SR7: \"The data-name format of the entry-name clause shall be specified when the ",
+    "data-name is referenced in a GENERATE statement, a USE BEFORE REPORTING statement, as a qualifier for a SUM ",
+    "counter, in the UPON phrase of the SUM clause, or as an operand in a SUM clause. The data-name shall not be ",
+    "referenced in any other way.\""
+  ],
+  "citation": "ISO §2023:13.8.6.2.3 / §2023:13.15.3 SR7",
+  "rule1985": "§1985:XIII.3.9.3 SR5 / §1985:XIII.3.9.3 SR7 / §1985:XIII.3.9.3 SR10d",
+  "doc": [
+    "A reference to a report group description entry's data-name from a procedure division statement or from",
+    "a clause of a data division section other than the report section. The name IS declared — in the",
+    "report section — so the refusal is for the position, not for the name: §2023:13.8.6.2.3 closes the list of ways a",
+    "report item is reached (a sum counter in the procedure division, a DETAIL group by GENERATE), and §2023:13.15.3 SR7",
+    "closes the list for the entry's data-name. Before this descriptor the reference was told \"not defined\"",
+    "(COBOL1639), which is false and names the wrong rule."
+  ]
+}

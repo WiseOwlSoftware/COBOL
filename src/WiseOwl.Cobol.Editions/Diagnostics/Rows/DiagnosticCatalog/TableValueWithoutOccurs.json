@@ -1,0 +1,24 @@
+{
+  "name": "TableValueWithoutOccurs",
+  "code": "COBOL1944",
+  "id": "table-value-without-occurs",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.63.3 syntax rule 18: \"A data description entry that contains the VALUE clause shall contain ",
+    "an OCCURS clause or be subordinate to a data description entry that contains an OCCURS clause.\""
+  ],
+  "citation": "ISO §2023:13.18.63.3 SR18",
+  "no1985Rule": [
+    "The Format 2 (table) VALUE clause, VALUE … FROM … TO, is not in ANSI X3.23-1985: its VALUE clause has a format",
+    " 1 (literal-1) and a format 2 for condition-names (§1985:VI.5.15.2), so there is no 1985 rule to cite (the ",
+    "facility begins in COBOL-2002)."
+  ],
+  "comment": [
+    "The FORMAT 2 (table) VALUE GEOMETRY band (ResolveTableValuesPass). SR18, SR20's",
+    "and SR21's count sentences, and SR23 had NO site at all: one staged \"not implemented\" refusal stood in",
+    "for the whole population, so the shapes SR18 expressly PERMITS were rejected alongside the ones SR20/",
+    "SR22/SR23 forbid, and a user reading the diagnostic was told the compiler was incomplete rather than",
+    "that the program was wrong. SR20/SR21's ceiling sentences keep COBOL1586/1587 and SR22 keeps",
+    "COBOL1588 — those three were written down (one dimension deep) and their codes stay byte-stable."
+  ]
+}

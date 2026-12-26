@@ -1,0 +1,25 @@
+{
+  "name": "SetFalseWithoutFalsePhrase",
+  "code": "COBOL2049",
+  "id": "set-false-without-false-phrase",
+  "severity": "error",
+  "title": [
+    "ISO §2023:14.9.39.3 syntax rule 7: \"If the FALSE phrase is specified, the FALSE phrase shall be specified in ",
+    "the VALUE clause of the data description entry for condition-name-1.\" §2023:14.9.39.4 GR7 places \"the ",
+    "literal in the FALSE phrase of the VALUE clause associated with condition-name-1\" in the conditional ",
+    "variable, and §2023:13.18.63.4 GR20 says the same from the VALUE clause's side — with no such phrase there ",
+    "is no value to place, and the standard states no default (NOTE 3 on GR20: \"The WHEN SET TO FALSE ",
+    "phrase specifies just one of possibly many false values\", so the processor cannot choose one). Add ",
+    "'WHEN SET TO FALSE IS literal-4' to the condition-name's VALUE clause."
+  ],
+  "citation": "ISO §2023:14.9.39.3 SR7 / §2023:14.9.39.4 GR7 / §2023:13.18.63.4 GR20",
+  "no1985Rule": [
+    "SET condition-name TO FALSE and the WHEN SET TO FALSE phrase of the VALUE clause are not in ANSI X3.23-1985, whose ",
+    "SET statement sets a condition-name TO TRUE only, so there is no 1985 rule to cite (the phrase begins in ",
+    "COBOL-2002)."
+  ],
+  "doc": [
+    "COBOL2049 — §2023:14.9.39.3 SR7: <c>SET condition-name TO FALSE</c> over a condition-name whose",
+    "VALUE clause writes no <c>WHEN SET TO FALSE</c> phrase."
+  ]
+}

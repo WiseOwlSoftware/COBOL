@@ -1,0 +1,15 @@
+{
+  "name": "ScreenElementaryIncomplete",
+  "code": "COBOL9775",
+  "id": "screen-elementary-incomplete",
+  "severity": "error",
+  "title": [
+    "An elementary screen description entry has none of the clause combinations it needs. ISO §2023:13.17.3 SR7: \"For an ",
+    "elementary screen item, the associated screen description entry shall include at least one of the following\": a PICTURE ",
+    "clause and a FROM, TO, or USING clause; a PICTURE clause and a VALUE clause with a numeric literal; a VALUE clause ",
+    "specifying an alphanumeric, boolean, or national literal; a BLANK clause; an ERASE clause; a BELL clause."
+  ],
+  "citation": "ISO §2023:13.17.3 SR7",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9775: an elementary entry with none of the combinations SR7 lists."
+}

@@ -1,0 +1,23 @@
+{
+  "name": "SetLocaleCategories",
+  "code": "COBOL1666",
+  "id": "set-locale-categories",
+  "severity": "error",
+  "title": [
+    "The locale categories of a SET statement are malformed. The first operand of SET LOCALE (ISO §2023:14.9.39.2 format 11): a category is specified more than ",
+    "once (the category brace carries choice indicators — §2023:5.2.6.4: one or more of LC_ALL, LC_COLLATE, LC_CTYPE, ",
+    "LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, each at most once, in any order), a word that is not a locale ",
+    "category appears in the list, or USER-DEFAULT is combined with a category (the outer brace is a plain ",
+    "alternation — categories OR USER-DEFAULT). The TO phrase of SET pointer TO LOCALE (format 12), which saves a whole ",
+    "locale: a word other than LC_ALL or USER-DEFAULT follows LOCALE, or a second word does."
+  ],
+  "citation": "ISO §2023:14.9.39.2 format 11 / §2023:14.9.39.2 format 12 / §2023:5.2.6.4",
+  "no1985Reason": "No1985Locale",
+  "comment": [
+    "⛔ `LocaleNameDuplicate` (COBOL1665, `locale-name-duplicate`) LIVED HERE AND IS GONE, and this",
+    "comment stands where it did so it is not re-added. It refused a second LOCALE clause of one locale-name; the",
+    "ALPHABET, CLASS and switch condition-name registries dropped the same shape silently, and the DYNAMIC LENGTH",
+    "STRUCTURE clause kept a private refusal. All of them are now ONE rule at the declaration funnel,",
+    "SpecialNameDeclaredTwice (COBOL4250). The id is retired, never reallocated."
+  ]
+}

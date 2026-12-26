@@ -1,0 +1,12 @@
+{
+  "name": "CallOmittedNeedsOptional",
+  "code": "COBOL1685",
+  "id": "call-omitted-needs-optional",
+  "severity": "error",
+  "title": [
+    "ISO §2023:14.9.4.3 syntax rule 24: \"If the OMITTED phrase is specified, the OPTIONAL phrase shall be ",
+    "specified for the corresponding formal parameter in the procedure division header.\""
+  ],
+  "citation": "ISO §2023:14.9.4.3 SR24",
+  "no1985Reason": "No1985Arguments"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "EmbeddedPrecompilerBlock",
+  "code": "COBOL5818",
+  "id": "embedded-precompiler-block",
+  "severity": "error",
+  "title": [
+    "The source holds an embedded-language block, EXEC language-name through END-EXEC (EXEC SQL, EXEC CICS, EXEC ",
+    "DLI). ISO/IEC 1989 defines no EXEC construct: the block's text is another language, which a vendor's ",
+    "precompiler translates to COBOL before compilation, and ISO §2023:4.2.14 permits an implementation \"to require ",
+    "components outside the COBOL implementation, such as precompilers\". This implementation has no precompiler, ",
+    "so the block is reported once, at its EXEC, and the parse resumes after its END-EXEC. Run the source through ",
+    "the precompiler first and compile the COBOL it writes."
+  ],
+  "citation": "ISO §2023:4.2.14",
+  "no1985Rule": [
+    "ANSI X3.23-1985 defines no EXEC construct and says nothing about embedded precompiler blocks; it lets an ",
+    "implementation add nonstandard language elements (§1985:I.1.5.2.5.2), which is no rule that a block be refused, ",
+    "so there is no 1985 rule to cite."
+  ],
+  "comment": [
+    "EXEC SQL … END-EXEC drew \"cannot parse construct near 'SQL'\", the message of a typo, where the",
+    "cause is an embedded-language block for a precompiler. Emitted by the front end's EmbeddedBlockReading, which reads",
+    "each block as one token before the parse; EXEC and END-EXEC are not reserved words, so a source that writes EXEC as",
+    "a word is read as COBOL throughout and draws none. A block left without its END-EXEC is COBOL5842."
+  ]
+}

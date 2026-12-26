@@ -1,0 +1,13 @@
+{
+  "name": "ScreenClauseRepeated",
+  "code": "COBOL9778",
+  "id": "screen-clause-repeated",
+  "severity": "error",
+  "title": [
+    "A screen description entry writes a clause more than once, or writes both the HIGHLIGHT and the LOWLIGHT clause. The general ",
+    "format of the screen description entry (ISO §2023:13.17.2) has each clause once and HIGHLIGHT and LOWLIGHT as alternatives."
+  ],
+  "citation": "ISO §2023:13.17.2",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9778: a clause written twice in one entry, or HIGHLIGHT beside LOWLIGHT."
+}

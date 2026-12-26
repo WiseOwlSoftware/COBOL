@@ -1,0 +1,28 @@
+{
+  "name": "NationalData",
+  "family": "NotImplemented",
+  "id": "national-data",
+  "severity": "error",
+  "title": [
+    "A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an ",
+    "item of a usage (§2023:13.18.60) that WiseOwl COBOL does not yet represent, such as USAGE FUNCTION-POINTER or ",
+    "MESSAGE-TAG. This is recognized but not yet implemented. Every national item is carried in a record: a ",
+    "national position is laid out as its two UTF-16BE bytes (§2023:13.18.60.4 GR8), ",
+    "in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE ",
+    "key."
+  ],
+  "citation": "ISO §2023:8.5 / §2023:13.18.60",
+  "suppressKey": "RecognizedNotImplemented",
+  "no1985Reason": "No1985National",
+  "comment": [
+    "COBOL0899 — a file record whose leaf has no byte image",
+    "⛔ NOT A NATIONAL STAGE ANY MORE, AND THE NAME IS THE LAST TRACE OF ONE. Every national",
+    "shape this descriptor was written for is LIVE: the category and the national-edited form, the",
+    "byte surfaces, the SORT/MERGE keys, and §2023:13.18.60.3 SR12's",
+    "national-form numeric, numeric-edited and boolean. ONE caller remains,",
+    "GateFileRecordByteSurfacePass, and its residue clause now names only what",
+    "DataBinder.ByteWindowResidueOf still refuses: a leaf with no bound representation (the staged §2023:13.18.60",
+    "USAGE band — USAGE FUNCTION-POINTER / MESSAGE-TAG, which gain no PicInfo at all). The id stays",
+    "\"national-data\" because it is a PUBLISHED diagnostic key; the TEXT says what it reports."
+  ]
+}

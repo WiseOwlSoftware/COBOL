@@ -1,0 +1,29 @@
+{
+  "name": "LevelNumberHierarchy",
+  "code": "COBOL2771",
+  "id": "level-number-hierarchy",
+  "severity": "error",
+  "title": [
+    "A level-number is out of position in the record or report group hierarchy. A record description entry \"consists of a set of ",
+    "data description entries, the first of which shall have level-number 1\" (§2023:13.11.1; §2023:13.18.33.4 GR1: \"The ",
+    "level-number 1 identifies the first entry in each record description, type declaration, or report group\"), ",
+    "and a level-77 item is neither a subdivision of another item nor itself subdivided (§2023:8.5.1.3.2), so a ",
+    "level 2 through 49 entry has to follow an entry it is subordinate to. \"All items that are immediately ",
+    "subordinate to a given group item shall be described using numerically equal level-numbers greater than ",
+    "the level-number used to describe that group item\" (§2023:8.5.1.3.2), in a record description and in a report ",
+    "group description alike, and in a screen record (§2023:13.18.33.1: level-numbers 1 through 49 indicate position in ",
+    "the hierarchy of a data description entry, a report group description entry or a screen description entry)."
+  ],
+  "citation": "ISO §2023:13.11.1 / §2023:13.18.33.4 GR1 / §2023:8.5.1.3.2 / §2023:13.18.33.1",
+  "rule1985": "§1985:IV.4.3.2.1 / §1985:VI.5.7.4 GR1",
+  "doc": [
+    "COBOL2771 — a data description entry stands at a position in the record hierarchy its level-number",
+    "cannot take: it opens a record at a level other than 1 (§2023:13.11.1, §2023:13.18.33.4 GR1) — a",
+    "section or FD whose first entry is level 2-49, or a level 2-49 entry written after a level-77 item, which is",
+    "not itself subdivided (§2023:8.5.1.3.2) — or it joins a group whose other immediate members carry a different",
+    "level-number (§2023:8.5.1.3.2: \"numerically equal level-numbers\"), which a report group description entry and a screen",
+    "description entry obey too (§2023:13.18.33.1). The set of level-numbers a SECTION admits is",
+    "COBOL1746, the FORMAT axis is COBOL1747; this is the POSITION axis, which only the binder's nesting",
+    "walk can decide. One code for the family; the message names the rule."
+  ]
+}

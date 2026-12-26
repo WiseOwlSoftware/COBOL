@@ -1,0 +1,18 @@
+{
+  "name": "ObjectRelationShape",
+  "code": "COBOL0868",
+  "id": "object-relation-shape",
+  "severity": "error",
+  "title": "An object-reference relation condition is not of a shape ISO §2023:8.8.4.2.2 Format 3 admits — an ordering operator (that format prints only [NOT] EQUAL / '=' / '<>'), an operand that is neither of class message-tag, object or pointer nor the predefined NULL, or a pair whose two operands are of different categories (§2023:8.8.4.2.3 SR5). The site names the rule it caught.",
+  "citation": "ISO §2023:8.8.4.2.1 / §2023:8.8.4.2.2 Format 3 / §2023:8.8.4.2.3 SR5 / §2023:8.4.3.9 / §2023:8.4.3.10.3",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL0868 — the OBJECT-REFERENCE RELATION band: the fourth bare-string code of the sweep above,",
+    "missed because its only site was inside <c>ConditionBinder</c>'s relation arm rather",
+    "than a verb binder (that site is at the ONE relation checkpoint). It is",
+    "the class-OBJECT half of ISO §2023:8.8.4.2.2's Format 3 (message-tag-object-or-pointer-reference relation",
+    "condition): that format prints only <c>IS [NOT] EQUAL TO</c> / <c>=</c> / <c>&lt;&gt;</c>, and",
+    "§2023:8.8.4.2.3 SR5 requires both operands to be of class message-tag, object or pointer and of the same",
+    "category. The predefined object reference NULL rides (§2023:8.4.3.9; §2023:8.4.3.10.3 SR1)."
+  ]
+}

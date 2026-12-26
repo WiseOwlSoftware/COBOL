@@ -1,0 +1,23 @@
+{
+  "name": "InitializeValueChoiceMissing",
+  "code": "COBOL1981",
+  "id": "initialize-value-choice-missing",
+  "severity": "error",
+  "title": [
+    "The VALUE phrase of an INITIALIZE statement is printed `{ ALL | category-name } TO VALUE` — a BRACE, and ",
+    "§2023:5.2.6.3 says \"the syntax element contained within the braces or one of the alternatives contained ",
+    "within the braces shall be explicitly specified or is implicitly selected\". Nothing is implicitly ",
+    "selected here, so one of ALL and a category-name shall be written. The general rule that mentions ALL ",
+    "(§2023:14.9.20.4 GR2) says what ALL means, not that the choice may be omitted. Write `ALL TO VALUE` to ",
+    "initialize every category. TO itself is an optional word (it is not underlined), so `ALL VALUE` is equally correct."
+  ],
+  "citation": "ISO §2023:14.9.20.2 / §2023:5.2.6.3",
+  "no1985Reason": "No1985InitializeValue",
+  "doc": "COBOL1981 — <c>INITIALIZE … TO VALUE</c> written with neither ALL nor a category-name.",
+  "comment": [
+    "COBOL1981/1982/1983 — the INITIALIZE category-name, once it became the standard's SET of thirteen",
+    "words. 1981 closes an OVER-acceptance the old scalar shape hid; 1982 and 1983 are the",
+    "two syntax rules (§2023:14.9.20.3 SR3 and SR4) that were unreachable while the five pointer-ish category",
+    "names could not be spelled at all."
+  ]
+}

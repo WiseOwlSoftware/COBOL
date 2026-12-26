@@ -1,0 +1,9 @@
+{
+  "name": "EditionReservedWord",
+  "twinOf": "EditionCodes.ReservedWord",
+  "id": "edition-reserved-word",
+  "severity": "error",
+  "title": "A word reserved in the targeted edition is used as a user-defined word.",
+  "citation": "ISO §2023:8.9; §2023:8.3.2.1; §2023:8.3.2.4.1; §2023:7.3.10.4",
+  "rule1985": "§1985:IV.4.2.2.1.3 / §1985:IV.4.2.2.1 SR1a"
+}

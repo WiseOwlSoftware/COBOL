@@ -1,0 +1,13 @@
+{
+  "name": "UserFunctionArgumentRule",
+  "code": "COBOL1506",
+  "id": "user-function-argument-rule",
+  "severity": "error",
+  "title": [
+    "The number of arguments of a user-defined function activation differs from the number of its formal parameters, ",
+    "other than trailing OPTIONAL formals omitted (§2023:14.8.2.1). A refused argument is reported by its own rule only."
+  ],
+  "citation": "ISO §2023:14.8.2.1",
+  "no1985Reason": "No1985Function",
+  "doc": "COBOL1506 — user function argument rule."
+}

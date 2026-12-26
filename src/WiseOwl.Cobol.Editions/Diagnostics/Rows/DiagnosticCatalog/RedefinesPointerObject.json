@@ -1,0 +1,14 @@
+{
+  "name": "RedefinesPointerObject",
+  "code": "COBOL1697",
+  "id": "redefines-pointer-object",
+  "severity": "error",
+  "title": [
+    "ISO §2023:13.18.44.3 syntax rule 12: \"The REDEFINES clause shall not be specified for a data item of ",
+    "class object, message-tag, or pointer or a strongly-typed group item\"; syntax rule 14: ",
+    "\"Data-name-2 shall not be of class object, message-tag, or pointer, a strongly-typed group ",
+    "item, or an item subordinate to a strongly-typed group item.\""
+  ],
+  "citation": "ISO §2023:13.18.44.3 SR12/SR14",
+  "no1985Reason": "No1985Pointer"
+}

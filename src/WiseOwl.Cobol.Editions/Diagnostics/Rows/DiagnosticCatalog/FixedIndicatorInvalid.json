@@ -1,0 +1,20 @@
+{
+  "name": "FixedIndicatorInvalid",
+  "code": "COBOL2616",
+  "id": "fixed-indicator-invalid",
+  "severity": "error",
+  "title": [
+    "The indicator area (column 7) of a fixed-form line holds a character that is not a fixed indicator. ISO ",
+    "§2023:6.2.2 lists * and / (comment line), - (continuation line) and space (source line); write one of them, or ",
+    "compile a NIST CCVS program with --nist."
+  ],
+  "citation": "ISO §2023:6.2.2 / §2023:6.3.3",
+  "rule1985": "§1985:IV.7.2.2 / §1985:IV.7.2.4",
+  "doc": [
+    "COBOL2616 — the indicator area of a fixed-form line holds a character that is not a fixed indicator.",
+    "§2023:6.2.2 lists <c>*</c>, <c>/</c>, <c>-</c> and space (and COBOL-85's debugging indicator",
+    "<c>D</c>); the NIST CCVS column-7 conventions (S/Y debugging, P/J/H/E/U excluded alternates, any other letter a",
+    "primary-configuration line) are honored under <c>--nist</c> only. Before, every compilation silently dropped a",
+    "line marked E and silently compiled one marked X. The line is still read as source after the diagnostic."
+  ]
+}

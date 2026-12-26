@@ -1,0 +1,17 @@
+{
+  "name": "ReportResetNotControlOperand",
+  "code": "COBOL9505",
+  "id": "report-reset-not-control-operand",
+  "severity": "error",
+  "title": [
+    "A RESET ON operand is not an operand of the CONTROL clause, or its reference modification is not ",
+    "written with integer literals."
+  ],
+  "citation": "ISO §2023:13.18.54.3 SR8",
+  "rule1985": "§1985:XIII.3.19.3 SR4 / §1985:XIII.3.7.3 SR1",
+  "comment": [
+    "§2023:13.18.54.3 SR8 is §2023:13.18.57.3 SR10's twin over the SAME written reference: data-name-3",
+    "\"may be qualified and reference-modified\", \"shall be an operand of the CONTROL clause of the current",
+    "report description\", and its ref-mod positions \"shall be integer literals\"."
+  ]
+}

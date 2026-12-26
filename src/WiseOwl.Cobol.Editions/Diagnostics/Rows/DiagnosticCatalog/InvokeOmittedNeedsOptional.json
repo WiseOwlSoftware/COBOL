@@ -1,0 +1,14 @@
+{
+  "name": "InvokeOmittedNeedsOptional",
+  "code": "COBOL2237",
+  "id": "invoke-omitted-needs-optional",
+  "severity": "error",
+  "title": [
+    "ISO §2023:14.9.23.3 syntax rule 18: \"If an OMITTED phrase is specified, an OPTIONAL phrase shall be ",
+    "specified for the corresponding formal parameter in the procedure division header.\" The INVOKE twin ",
+    "of COBOL1685 (CALL, §2023:14.9.4.3 SR24); checked at compile time for a typed receiver, and at runtime ",
+    "through a universal one (§2023:14.9.23.4 GR7c, EC-OO-UNIVERSAL)."
+  ],
+  "citation": "ISO §2023:14.9.23.3 SR18",
+  "no1985Reason": "No1985Oo"
+}

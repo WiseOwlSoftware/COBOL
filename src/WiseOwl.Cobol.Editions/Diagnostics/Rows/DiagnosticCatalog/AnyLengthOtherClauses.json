@@ -1,0 +1,14 @@
+{
+  "name": "AnyLengthOtherClauses",
+  "code": "COBOL5978",
+  "id": "any-length-other-clauses",
+  "severity": "error",
+  "title": [
+    "An entry with an ANY LENGTH clause specifies a clause the combination does not allow. §2023:13.16.3 SR17: \"If the ANY ",
+    "LENGTH clause is specified, the only other clauses permitted are level-number, entry-name, PICTURE, USAGE, and ",
+    "VALUE.\""
+  ],
+  "citation": "ISO §2023:13.16.3 SR17",
+  "no1985Reason": "No1985Dynamic",
+  "doc": "COBOL5978 — any length other clauses."
+}

@@ -1,0 +1,21 @@
+{
+  "name": "ProcedureHeaderParameter",
+  "code": "COBOL2648",
+  "id": "procedure-header-parameter",
+  "severity": "error",
+  "title": [
+    "A procedure division header's USING parameter or RETURNING item is not admissible. ISO §2023:14.2.2 SR1: ",
+    "\"A particular user-defined word shall not appear more than once as data-name-1.\" ISO §2023:14.2.2 SR1: ",
+    "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause.\" ",
+    "ISO §2023:14.2.2 SR5: \"The data description entry for data-name-2 shall not contain a BASED clause or a ",
+    "REDEFINES clause.\" ISO §2023:14.2.2 SR6: \"Data-name-2 shall not be the same as data-name-1.\" ISO §2023:14.2.1 ",
+    "prints OPTIONAL only in the BY REFERENCE alternative of the using-phrase."
+  ],
+  "citation": "ISO §2023:14.2.2 SR1/SR5/SR6, §2023:14.2.1",
+  "rule1985": "§1985:X.5.1",
+  "doc": [
+    "COBOL2648 — a procedure division header's formal parameter or RETURNING item breaks §2023:14.2.2 SR1 /",
+    "SR5 / SR6 or the §2023:14.2.1 using-phrase format. <c>ProcedureHeaderScreen</c> is its only reporter,",
+    "called by the program / function arm and the method arm alike."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "PerformVaryingOperandShape",
+  "code": "COBOL2119",
+  "id": "perform-varying-operand-shape",
+  "severity": "error",
+  "title": [
+    "A PERFORM VARYING FROM or BY operand is not one of the alternatives the ISO §2023:14.9.28.2 varying-phrase ",
+    "prints in that slot. FROM admits { identifier-3 | index-name-2 | literal-1 } and BY admits ",
+    "{ identifier-4 | literal-2 } — an identifier in every §2023:8.4.3.1.2 form (qualified, subscripted, ",
+    "reference-modified, a function-identifier), an index-name, or a numeric literal including the ",
+    "figurative ZERO, but not an arithmetic expression. Compute the expression into a data item first."
+  ],
+  "citation": "ISO §2023:4.2.2 / §2023:14.9.28.2",
+  "rule1985": "§1985:VI.6.21.2",
+  "doc": [
+    "COBOL2119 — a PERFORM VARYING FROM or BY operand outside the brace group §2023:14.9.28.2's",
+    "varying-phrase prints: <c>{ identifier-3 | index-name-2 | literal-1 }</c> for FROM,",
+    "<c>{ identifier-4 | literal-2 }</c> for BY. Typing both slots",
+    "<c>arithmeticExpression</c> would be simultaneously WIDER than the group (<c>FROM A + B BY B * 2</c>",
+    "would compile and run at every <c>--std</c>) and, through the token rewriter that mints the arithmetic ZERO by",
+    "adjacency alone, NARROWER (the legal figurative <c>FROM ZERO</c> would be a hard parse error)."
+  ]
+}

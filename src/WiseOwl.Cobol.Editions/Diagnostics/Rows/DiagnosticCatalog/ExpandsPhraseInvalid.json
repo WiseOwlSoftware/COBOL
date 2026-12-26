@@ -1,0 +1,31 @@
+{
+  "name": "ExpandsPhraseInvalid",
+  "code": "COBOL2240",
+  "id": "expands-phrase-invalid",
+  "severity": "error",
+  "title": [
+    "A REPOSITORY EXPANDS phrase does not name a parameterized class or interface declared in the same ",
+    "REPOSITORY paragraph, supplies a different number of actual parameters than the definition's USING ",
+    "clause, supplies an actual parameter of the wrong kind or one that is not declared in the same ",
+    "paragraph, reuses an expansion's name for a different expansion, or names an expansion that shares a run unit with another ",
+    "of the same externalized name but different actual parameters (an assembly the group references, or the file the expansion ",
+    "would be written to)."
+  ],
+  "citation": "ISO §2023:12.3.8.3 SR4/SR7 / §2023:12.3.8.4 GR5/GR8 / §2023:9.3.12 / §2023:9.3.13",
+  "no1985Rule": [
+    "The REPOSITORY paragraph, parameterized classes and interfaces and the EXPANDS phrase are not in ANSI X3.23-1985, ",
+    "which has no object-orientation and no REPOSITORY paragraph, so there is no 1985 rule to cite; the facility begins in ",
+    "COBOL-2002."
+  ],
+  "doc": [
+    "A REPOSITORY class-specifier or interface-specifier EXPANDS phrase cannot create the class or",
+    "interface it names: the parameterized name or an actual parameter is not declared in the",
+    "same REPOSITORY paragraph (ISO §2023:12.3.8.3 SR4 / SR7); the EXPANDS operand is not a parameterized class",
+    "(resp. interface) of the compilation group; the actual-parameter count differs from the definition's",
+    "USING clause (§2023:12.3.8.4 GR5 / GR8); an actual is not a class or interface of the kind its formal was",
+    "declared as, so the §2023:12.3.8.4 GR5 substitution would write a specifier naming the wrong kind; or two",
+    "specifiers give one externalized name to expansions of different definitions or with different actual",
+    "parameters (§2023:9.3.12: they \"shall not have the same externalized object-class-name\"; §2023:9.3.13 is the",
+    "interface twin)."
+  ]
+}

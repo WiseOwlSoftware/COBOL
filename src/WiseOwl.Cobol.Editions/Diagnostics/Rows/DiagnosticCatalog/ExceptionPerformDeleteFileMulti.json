@@ -1,0 +1,18 @@
+{
+  "name": "ExceptionPerformDeleteFileMulti",
+  "code": "COBOL1613",
+  "id": "exception-perform-delete-file-multi",
+  "severity": "error",
+  "title": [
+    "A DELETE FILE statement that names more than one file-name is specified in imperative-statement-1 of an ",
+    "exception-checking PERFORM. §2023:14.9.10.3 SR4: \"A DELETE FILE statement that specifies more than one ",
+    "file-name shall not be specified in imperative-statement-1 in an exception-checking PERFORM ",
+    "statement.\""
+  ],
+  "citation": "ISO §2023:14.9.10.3 SR4",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL1613 — §2023:14.9.10.3 SR4: a DELETE FILE naming more than one file-name in imperative-statement-1",
+    "of an exception-checking PERFORM."
+  ]
+}

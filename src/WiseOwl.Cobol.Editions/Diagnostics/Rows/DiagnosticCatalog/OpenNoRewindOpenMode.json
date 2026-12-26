@@ -1,0 +1,14 @@
+{
+  "name": "OpenNoRewindOpenMode",
+  "code": "COBOL1803",
+  "id": "open-norewind-open-mode",
+  "severity": "error",
+  "title": [
+    "An OPEN statement's WITH NO REWIND phrase in an I-O or EXTEND group: \"The NO REWIND phrase may be ",
+    "specified only when the INPUT or OUTPUT phrase is specified.\" §2023:14.9.27.4 GR12a corroborates the ",
+    "rule by naming only EXTEND as the mode that suppresses the beginning-of-file positioning the phrase ",
+    "talks about."
+  ],
+  "citation": "ISO §2023:14.9.27.3",
+  "rule1985": "§1985:VII.4.3.2"
+}

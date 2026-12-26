@@ -1,0 +1,13 @@
+{
+  "name": "DisplayScreenPositionOperand",
+  "code": "COBOL9813",
+  "id": "display-screen-position-operand",
+  "severity": "error",
+  "title": [
+    "The LINE or COLUMN phrase of a DISPLAY screen statement names an identifier that is not an unsigned integer data item. ISO ",
+    "§2023:14.9.11.3 SR3: \"Identifier-2 and identifier-3 shall be unsigned integer data items.\""
+  ],
+  "citation": "ISO §2023:14.9.11.3 SR3",
+  "no1985Reason": "No1985Screen",
+  "doc": "COBOL9813: the LINE or COLUMN identifier of a DISPLAY screen statement (§2023:14.9.11.3 SR3)."
+}

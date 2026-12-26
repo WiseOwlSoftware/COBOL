@@ -1,0 +1,29 @@
+{
+  "name": "PropertyClauseRule",
+  "code": "COBOL2563",
+  "id": "property-clause-rule",
+  "severity": "error",
+  "title": [
+    "A PROPERTY clause is written where ISO §2023:13.18.42.3 does not admit it: SR1 — only in the working-storage section ",
+    "of a factory definition or an instance definition; SR2 — not for a data item subject to an OCCURS clause; ",
+    "SR3 — only for an elementary item whose name does not require qualification for uniqueness of reference; ",
+    "SR4 — the subject's data-name shall not be a property-name defined in a superclass; ",
+    "SR5 — in or under a CONSTANT RECORD, the SET phrase (WITH NO SET) shall be specified; SR6 — not for an ",
+    "object reference described with ACTIVE-CLASS. The site names the rule it caught."
+  ],
+  "citation": "ISO §2023:13.18.42.3 SR1/SR2/SR3/SR4/SR5/SR6",
+  "no1985Rule": [
+    "The PROPERTY clause, the factory and instance definitions it belongs to, ACTIVE-CLASS and CONSTANT RECORD are ",
+    "not in ANSI X3.23-1985, which has no object-oriented facility, so there is no 1985 rule to cite (the facility begins ",
+    "in COBOL-2002)."
+  ],
+  "doc": [
+    "COBOL2563 — a PROPERTY clause breaks one of §2023:13.18.42.3's syntax rules: SR1 (only in",
+    "the working-storage section of a factory or instance definition — <c>DataBinder.BindEntry</c>), SR3's elementary",
+    "half (the clause-placement table's ElementaryOnly row), and SR2 / SR3's qualification half / SR5 / SR6, asked of",
+    "the item that carries the clause by <c>OoDataBinder.BindPropertyClauses</c>, and SR4 (the subject's data-name is",
+    "a property-name defined in a superclass), asked once every roster of the group is complete by",
+    "<c>OverrideResolver.ResolveOverrides</c> (source-order free). The site names the rule it caught.",
+    "§2023:13.16.3 SR21 keeps COBOL2333."
+  ]
+}

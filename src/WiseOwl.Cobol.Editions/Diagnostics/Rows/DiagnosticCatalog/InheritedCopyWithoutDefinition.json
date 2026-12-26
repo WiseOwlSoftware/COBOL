@@ -1,0 +1,22 @@
+{
+  "name": "InheritedCopyWithoutDefinition",
+  "code": "COBOL9467",
+  "id": "inherited-copy-without-definition",
+  "severity": "error",
+  "title": [
+    "A class that inherits from more than one class derives from one class of its lineage and carries every other class of ",
+    "its lineage as a copy made from that class's definition (§2002:9.3.9). A class imported from the external repository is ",
+    "copied from the definition its module carries, which a module carries only when it is compiled with ",
+    "--repository-definitions on; this lineage needs a copy of an imported class whose module carries none. Recompile that ",
+    "module with --repository-definitions on."
+  ],
+  "citation": "§2002:9.3.9 / §2023:11.3.2",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL9467 — a class of several superclasses needs a copy of a class imported from the external repository whose module",
+    "was compiled without <c>--repository-definitions on</c> (or withheld it, COBOL9437): a copy is made from the class's definition",
+    "(§2002:9.3.9 NOTE: \"as if their source code had a copy of the superclass definitions\"), and the importer has only its signatures.",
+    "Raised only when no class of the lineage serves as the emitted base without that copy (the standard class BASE alone always",
+    "serves), chiefly two imported classes on two lineages; a module carries its definitions only under --repository-definitions on."
+  ]
+}

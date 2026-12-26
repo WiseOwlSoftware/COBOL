@@ -1,0 +1,20 @@
+{
+  "name": "ValueEditedLiteralForm",
+  "code": "COBOL1659",
+  "id": "value-edited-literal-form",
+  "severity": "error",
+  "title": [
+    "The form of a numeric VALUE literal for a numeric-edited item shall match the item's form (ISO §2023:13.18.63.3 SR6): ",
+    "a fixed-point numeric-edited item takes a fixed-point literal, a floating-point numeric-edited item a ",
+    "floating-point literal (a mantissa and an exponent, e.g. 1.5E+3); the figurative constant ZERO and the ",
+    "integer / decimal literal zero are legal for either."
+  ],
+  "citation": "ISO §2023:13.18.63.3 SR6",
+  "no1985Rule": "COBOL-85 requires every literal in the VALUE clause of a numeric edited item to be nonnumeric (§1985:VI.5.15.4 GR1b: \"all literals in the VALUE clause must be nonnumeric literals\") and has no floating-point literal or floating-point numeric-edited picture, so there is no form rule for a numeric literal to break; a numeric literal there is refused first by the gate value-numeric-literal-numeric-edited-2023 (COBOL0900) and a floating-point literal by floating-point-literal-2002.",
+  "comment": [
+    "§2023:13.18.63.3 SR6 — a numeric-edited item's numeric VALUE literal shall be of the item's FORM:",
+    "a fixed-point numeric-edited item takes a fixed-point literal, a floating-point numeric-edited item a",
+    "floating-point literal; ZERO and the zero forms are legal for either. Reaches the item VALUE (formats 1, 2 and 4); a",
+    "condition-name's numeric literal is COBOL1657's."
+  ]
+}

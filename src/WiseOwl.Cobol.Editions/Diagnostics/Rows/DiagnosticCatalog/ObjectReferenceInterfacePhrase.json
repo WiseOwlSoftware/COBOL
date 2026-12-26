@@ -1,0 +1,24 @@
+{
+  "name": "ObjectReferenceInterfacePhrase",
+  "code": "COBOL1925",
+  "id": "object-reference-interface-phrase",
+  "severity": "error",
+  "title": [
+    "The USAGE OBJECT REFERENCE general format (ISO §2023:13.18.60.2) gives interface-name-1 its OWN alternative, ",
+    "written bare: FACTORY OF belongs to the ACTIVE-CLASS and object-class-name-1 alternatives and ONLY to ",
+    "object-class-name-1 alone. §2023:13.18.60.4 general rule 22 c) states the interface reading with no ",
+    "subordinate rules — \"If interface-name-1 is specified, the object referenced by this data item shall ",
+    "implement interface-1\" — while the FACTORY and ONLY readings (22 d) and 22 e)) are stated only for a ",
+    "class or the active class."
+  ],
+  "citation": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR22c",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL1925 — the FACTORY OF or ONLY phrase written on the interface-name-1 alternative of the",
+    "USAGE OBJECT REFERENCE general format (ISO §2023:13.18.60.2). The printed format stacks THREE",
+    "alternatives in one bracket pair — <c>interface-name-1</c>, <c>[FACTORY OF] ACTIVE-CLASS</c> and",
+    "<c>[FACTORY OF] object-class-name-1 [ONLY]</c> — and only the third carries FACTORY and ONLY together.",
+    "The grammar cannot separate an interface-name from an object-class-name (both are one user-defined word),",
+    "so it parses the superset and the binder makes this rejection once the name resolves."
+  ]
+}

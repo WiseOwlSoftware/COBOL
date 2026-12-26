@@ -1,0 +1,20 @@
+{
+  "name": "ReportPageClauseRule",
+  "code": "COBOL2744",
+  "id": "report-page-clause-rule",
+  "severity": "error",
+  "title": [
+    "A PAGE clause violates a syntax rule on its integers. ISO §2023:13.18.39.3 SR5: \"Integer-1 shall not exceed ",
+    "9999.\" SR6: \"Integer-3, integer-4, integer-5, integer-6, integer-7, and integer-1 shall be greater than ",
+    "zero. Wherever specified, they shall be in ascending order, with equality allowed.\" The order is HEADING, ",
+    "FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING, then the page limit."
+  ],
+  "citation": "ISO §2023:13.18.39.3 SR5/SR6",
+  "rule1985": "§1985:XIII.3.8.3 SR2 / §1985:XIII.3.8.3 SR4 / §1985:XIII.3.8.3 SR5 / §1985:XIII.3.8.3 SR6 / §1985:XIII.3.8.3 SR7",
+  "doc": [
+    "COBOL2744 — a PAGE clause whose integers break §2023:13.18.39.3 SR5 or SR6: integer-1 (the page limit)",
+    "over 9999, or the HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL and FOOTING integers and the page",
+    "limit not in ascending order (equality allowed) where they are specified. The \"greater than zero\" half of SR6",
+    "is COBOL2386; the phrases-need-a-limit rule is COBOL2709."
+  ]
+}

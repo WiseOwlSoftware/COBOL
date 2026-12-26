@@ -1,0 +1,20 @@
+{
+  "name": "ReplacingResultForbidden",
+  "code": "COBOL2574",
+  "id": "replacing-result-forbidden",
+  "severity": "error",
+  "title": [
+    "The replacing action of a COPY or REPLACE statement produces a COPY statement, a REPLACE statement (REPLACE ",
+    "only), a SOURCE FORMAT directive, or a comment."
+  ],
+  "citation": "ISO §2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9",
+  "rule1985": "§1985:XII.2.4 GR12 / §1985:XII.3.4 GR5",
+  "doc": [
+    "COBOL2574 — a replacing action that produces text its statement's rule forbids:",
+    "§2023:7.2.3.4 GR13 (COPY: a COPY statement, a SOURCE FORMAT directive, a comment or a blank line) and §2023:7.2.4.4 GR9",
+    "(REPLACE: the same, and a REPLACE statement). Checked on the resultant text, where a replacement forms words",
+    "with the text beside it, and reported once per operand pair (ReplacingResultScreen). A blank line cannot be",
+    "produced: logical conversion discarded every blank line before text manipulation (§2023:6.5 GR2). Before, such text",
+    "was spliced and processed (or silently lost downstream)."
+  ]
+}

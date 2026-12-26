@@ -1,0 +1,17 @@
+{
+  "name": "UseExceptionObjectName",
+  "code": "COBOL0859",
+  "id": "use-exception-object-name",
+  "severity": "error",
+  "title": "A USE AFTER EXCEPTION OBJECT operand does not name a class or interface in scope.",
+  "citation": "ISO §2023:14.9.49.3 SR16/SR17 / §2023:8.4.6.4",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL0859 — the USE Format-4 operand does not name a class or interface the referring",
+    "SOURCE ELEMENT may reference (ISO §2023:14.9.49.3 SR16/SR17, scoped by §2023:8.4.6.4). The code is kept byte-stable (goldens pin it);",
+    "the operand is resolved against the source element's REPOSITORY,",
+    "not the whole compilation group, and BOTH alternatives",
+    "of the format's brace group resolve."
+  ],
+  "comment": "COBOL0899 — object-oriented refinements (deferred)"
+}

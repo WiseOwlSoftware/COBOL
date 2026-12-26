@@ -1,0 +1,14 @@
+{
+  "name": "CrtStatusClauseItem",
+  "code": "COBOL9817",
+  "id": "crt-status-clause-item",
+  "severity": "error",
+  "title": [
+    "The data item that the SPECIAL-NAMES CRT STATUS clause names cannot hold the CRT status. ISO §2023:12.3.7.3 SR30: \"Data-name-2 ",
+    "shall be described in the working-storage or local-storage section as an alphanumeric data item 4 characters in length.\" The ",
+    "CRT status is four characters (ISO §2023:9.2.3)."
+  ],
+  "citation": "ISO §2023:12.3.7.3 SR30",
+  "no1985Reason": "No1985Screen",
+  "doc": "COBOL9817: the description of the item the CRT STATUS clause names (§2023:12.3.7.3 SR30)."
+}

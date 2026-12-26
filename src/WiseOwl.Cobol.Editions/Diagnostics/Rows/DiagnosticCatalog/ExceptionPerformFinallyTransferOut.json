@@ -1,0 +1,24 @@
+{
+  "name": "ExceptionPerformFinallyTransferOut",
+  "code": "COBOL2927",
+  "id": "exception-perform-finally-transfer-out",
+  "severity": "error",
+  "title": [
+    "A statement in the FINALLY phrase (imperative-statement-5) of an exception-checking PERFORM transfers control ",
+    "out of the PERFORM statement. §2023:14.9.28.4 GR16: \"There shall be no statements that include a transfer of ",
+    "control out of the PERFORM statement within imperative-statement-5.\" EXIT PERFORM is the way to leave the ",
+    "FINALLY phrase early."
+  ],
+  "citation": "ISO §2023:14.9.28.4 GR16",
+  "no1985Reason": "No1985Exception",
+  "doc": [
+    "COBOL2927 — a statement that transfers control OUT of an exception-checking (Format-3) PERFORM is",
+    "written in its FINALLY phrase, imperative-statement-5. §2023:14.9.28.4 GR16: \"There shall be no statements that",
+    "include a transfer of control out of the PERFORM statement within imperative-statement-5\" — a GO TO (every",
+    "procedure-name is outside a statement), an EXIT PARAGRAPH / SECTION / PROGRAM / METHOD / FUNCTION, a GOBACK,",
+    "a NEXT SENTENCE or a STOP RUN, after which \"control is transferred to the operating system\" (§2023:14.9.42.4 GR6).",
+    "It is one region predicate beside its siblings in <c>ExceptionPerformBinder.CheckCrossStatementBans</c>.",
+    "<para>An EXIT PERFORM is NOT a transfer out and stays admitted: GR16's own third sentence sends it to \"an",
+    "implicit CONTINUE statement following the END-PERFORM\".</para>"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "CobolWordsDirectiveInvalid",
+  "code": "COBOL1623",
+  "id": "cobol-words-directive-invalid",
+  "severity": "error",
+  "title": [
+    "A >>COBOL-WORDS directive is malformed or violates a syntax rule — a missing/unknown option word, a ",
+    "missing WITH/BY, a non-plain-alphanumeric literal (SR2), a word used in more than one directive (SR5), ",
+    "an existing word that is not a reserved / ",
+    "context-sensitive / intrinsic-function word (SR3), or a new word that is not a valid user-defined word ",
+    "or is itself reserved/context/intrinsic (SR4). The message names the specific rule."
+  ],
+  "citation": "ISO §2023:7.3.10.2 / §2023:7.3.10.3",
+  "no1985Reason": "No1985Directive",
+  "comment": [
+    "§2023:7.3.10 COBOL-WORDS directive — a malformed directive or a syntax-rule violation. Error: an ill-formed or",
+    "rule-violating word-modification would silently mis-shape the reserved/context/function word tables."
+  ]
+}

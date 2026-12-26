@@ -1,0 +1,28 @@
+{
+  "name": "GroupUsageRule",
+  "code": "COBOL1653",
+  "id": "group-usage-rule",
+  "severity": "error",
+  "title": [
+    "A GROUP-USAGE clause violates one of its syntax rules: it is specified on an entry that is not a group item, ",
+    "on a strongly-typed group, or on a variable-length group (SR1); a USAGE clause is explicitly specified on ",
+    "the same entry (SR2/SR3 — the usage is implied); or a subordinate group declares the other GROUP-USAGE ",
+    "(SR2/SR3 — every subordinate group is the same, explicitly or implicitly); or a USAGE clause of another usage is written for a group ",
+    "the entry is subordinate to, and applies to each elementary item in it (SR2/SR3); or a signed numeric item subordinate to a ",
+    "national group is not described with the SIGN IS SEPARATE clause (SR3)."
+  ],
+  "citation": "ISO §2023:13.18.29.3",
+  "no1985Reason": "No1985GroupUsage",
+  "comment": [
+    "⛔ `object-computer-duplicate-clause` (COBOL1652) is DELETED, not disabled: the binder's count of the",
+    "OBJECT-COMPUTER paragraph's PROGRAM COLLATING SEQUENCE and CHARACTER CLASSIFICATION clauses (§2023:12.3.6.2's",
+    "choice indicators — §2023:5.2.6.4: each at most once, any order), beside a ClauseCardinalities table that exempted the",
+    "list; the list is now a table row, read by ClosedFormatPass like every other closed clause list, which also",
+    "owns the COBOL-85 figure's sequence. A repeated clause is COBOL2423 (format-element-repeated) and a misplaced one",
+    "COBOL2987. The code and the name are retired and never reused.",
+    "Data-model design D20: the GROUP-USAGE clause's syntax rules — SR1 (a group item that is not",
+    "strongly typed and not a variable-length group), SR2/SR3 (no explicit USAGE on the subject; every subordinate",
+    "group the same GROUP-USAGE). The subordinate LEAF conformance rides the shared §2023:13.18.60.4 GR1 usage-inheritance",
+    "check (COBOL0881 / the national-form staged 0899 legs), never a second copy here."
+  ]
+}

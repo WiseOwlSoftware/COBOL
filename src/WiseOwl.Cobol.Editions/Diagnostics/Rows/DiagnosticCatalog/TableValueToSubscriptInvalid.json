@@ -1,0 +1,15 @@
+{
+  "name": "TableValueToSubscriptInvalid",
+  "code": "COBOL1587",
+  "id": "table-value-to-subscript-invalid",
+  "severity": "error",
+  "title": [
+    "A subscript-2 of a Format 2 VALUE TO phrase exceeds the maximum number of occurrences of its OCCURS clause, or ",
+    "names a table element before the one subscript-1 names. §2023:13.18.63.3 SR21: \"The specification of subscript-2 in ",
+    "one TO phrase shall be such that the table element associated with subscript-2 is the same occurrence or a ",
+    "successive occurrence of the table element associated with the corresponding subscript-1.\""
+  ],
+  "citation": "ISO §2023:13.18.63.3 SR21",
+  "no1985Reason": "No1985TableValue",
+  "doc": "COBOL1587 — table value to subscript invalid."
+}

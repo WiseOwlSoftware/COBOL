@@ -1,0 +1,182 @@
+[
+ {
+  "line": 200,
+  "citation": "§2023:8.8.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 538,
+  "citation": "§2023:8.3.3.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 733,
+  "citation": "§2023:8.4.3.4.4 GR1",
+  "kind": "designator-not-canonical",
+  "reason": "it has one canonical form: run --canonicalize over its file"
+ },
+ {
+  "line": 762,
+  "citation": "§2023:8.3.3.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 766,
+  "citation": "§2023:8.3.3.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 898,
+  "citation": "§2023:8.4.6.3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1020,
+  "citation": "§2023:14.8.2.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 1078,
+  "citation": "§2023:5.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 1098,
+  "citation": "§2023:15.2",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1136,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 1179,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 1189,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 1203,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 1207,
+  "citation": "§2023:8.3.2.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 1210,
+  "citation": "§2023:8.3.2.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 1215,
+  "citation": "§2023:8.3.2.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 1223,
+  "citation": "§2023:8.3.2.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 1228,
+  "citation": "§2023:8.3.2.2",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 1232,
+  "citation": "§2023:8.4.3.3.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1239,
+  "citation": "§2023:8.4.3.3.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1243,
+  "citation": "§2023:14.6.13.1.3",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 1247,
+  "citation": "§2023:8.4.3.3.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1247,
+  "citation": "§2023:14.6.13.1.3",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 1256,
+  "citation": "§2023:8.4.3.3.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1258,
+  "citation": "§2023:8.4.3.3.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1258,
+  "citation": "§2023:14.6.13.1.3",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 1728,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 1734,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 2028,
+  "citation": "§2023:14.9.23.3 SR4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 2033,
+  "citation": "§2023:14.9.23.3 SR4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ }
+]

@@ -1,0 +1,16 @@
+{
+  "name": "UnreportedConditionRefusal",
+  "code": "COBOL2319",
+  "id": "unreported-condition-refusal",
+  "severity": "error",
+  "title": [
+    "WiseOwl COBOL internal error: the binder refused a condition form without reporting the rule it breaks. The ",
+    "compile is failed rather than let the unbound condition reach the generated program, where it would ",
+    "abort the run unit when evaluated. Please report the source that produced it."
+  ],
+  "citation": "WiseOwl COBOL internal (no ISO rule)",
+  "doc": [
+    "The internal-error net under the ONE <c>BoundConditionError</c> construction site:",
+    "a condition refused with no failing diagnostic recorded would compile clean and throw at run time."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "SearchEndSearchNextSentence",
+  "code": "COBOL2409",
+  "id": "search-end-search-next-sentence",
+  "severity": "error",
+  "title": [
+    "A SEARCH or SEARCH ALL statement specifies both the END-SEARCH phrase and a WHEN phrase whose body is ",
+    "NEXT SENTENCE. ISO §2023:14.9.37.3 SR4: \"If the END-SEARCH phrase is specified, the NEXT SENTENCE phrase ",
+    "shall not be specified.\" With END-SEARCH the statement no longer runs to the separator period that ",
+    "NEXT SENTENCE targets (§2023:14.9.37.4 GR1a), so the standard gives the pair no meaning. Write CONTINUE in ",
+    "the WHEN phrase (control then goes to the end of the SEARCH statement), or drop END-SEARCH and end the ",
+    "sentence with a period."
+  ],
+  "citation": "ISO §2023:14.9.37.3 SR4",
+  "rule1985": "§1985:VI.6.22.3 SR5",
+  "doc": [
+    "COBOL2409 — ISO §2023:14.9.37.3 SR4, both SEARCH formats: END-SEARCH and a NEXT SENTENCE WHEN arm",
+    "in one statement. Before, the pair compiled and was given a MEANING — NEXT SENTENCE jumped",
+    "past the terminator to the separator period — with no message beyond the unrelated archaic-feature",
+    "warning, and none at all below COBOL-2023."
+  ]
+}

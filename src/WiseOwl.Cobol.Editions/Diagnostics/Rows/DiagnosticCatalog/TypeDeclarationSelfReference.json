@@ -1,0 +1,16 @@
+{
+  "name": "TypeDeclarationSelfReference",
+  "code": "COBOL1530",
+  "id": "type-declaration-self-reference",
+  "severity": "error",
+  "title": [
+    "A type declaration references itself, directly or indirectly. §2023:13.18.58.3 SR2: \"The description of the subject ",
+    "of the entry, including its subordinate items, shall not contain a TYPE clause that directly or indirectly ",
+    "references this type definition.\" COBOL-2002 has no such syntax rule; its general rule of the type name ",
+    "(§2002:13.16.55.3 GR1) leaves the declaration without a description, and its NOTE says the rules prohibit the ",
+    "circular reference."
+  ],
+  "citation": "ISO §2023:13.18.58.3 SR2",
+  "no1985Reason": "No1985Type",
+  "doc": "COBOL1530 — type declaration self reference."
+}

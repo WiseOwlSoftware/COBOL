@@ -1,0 +1,17 @@
+{
+  "name": "BeforeReportingPerformRange",
+  "code": "COBOL7234",
+  "id": "before-reporting-perform-range",
+  "severity": "error",
+  "title": [
+    "A PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMINATE statement in its range. \"A PERFORM statement in a ",
+    "USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range.\" (§1985:XIII.4.9.3 SR3)"
+  ],
+  "citation": "§1985:XIII.4.9.3 SR3",
+  "doc": [
+    "COBOL7234 — a PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMINATE statement in its range.",
+    "§1985:XIII.4.9.3 SR3: \"A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or",
+    "TERMINATE statements in its range.\" A COBOL-85 rule, reported at --std 85, asked of the bound program",
+    "(<c>ProcedureRangeRules.GateBeforeReportingPerformRange</c>); COBOL-2002 and later replace it by the run-time EC-FLOW-REPORT."
+  ]
+}

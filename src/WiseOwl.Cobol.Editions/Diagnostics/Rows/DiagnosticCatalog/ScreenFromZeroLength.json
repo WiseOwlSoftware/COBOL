@@ -1,0 +1,13 @@
+{
+  "name": "ScreenFromZeroLength",
+  "code": "COBOL9788",
+  "id": "screen-from-zero-length",
+  "severity": "error",
+  "title": [
+    "The literal of the FROM clause of a screen description entry is a zero-length literal. ISO §2023:13.18.25.3 SR5: \"Literal-1 ",
+    "shall not be a zero-length literal.\" The rule begins with COBOL-2014."
+  ],
+  "citation": "ISO §2023:13.18.25.3 SR5",
+  "no1985Reason": "NoScreenSectionIn1985",
+  "doc": "COBOL9788: a zero-length literal in FROM."
+}

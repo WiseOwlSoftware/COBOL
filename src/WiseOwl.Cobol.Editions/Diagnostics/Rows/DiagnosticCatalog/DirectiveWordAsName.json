@@ -1,0 +1,20 @@
+{
+  "name": "DirectiveWordAsName",
+  "code": "COBOL2650",
+  "id": "directive-word-as-compilation-variable-name",
+  "severity": "error",
+  "title": [
+    "A compilation-variable-name is the same as a compiler-directive word. ISO §2023:7.3.11.3 SR1: ",
+    "\"Compilation-variable-name-1 shall not be the same as a compiler-directive word.\" ISO §2023:7.3.8.4.3 SR1 says ",
+    "the same of a defined condition. ISO §2023:7.3.3 SR7: a compiler-directive word is reserved within the context of ",
+    "a directive that specifies it, and §2023:8.12 lists the words — and reserves every exception-name of §2023:14.6.13.1 ",
+    "in the context of compiler directives. §2023:7.3.3 SR9 reserves IMP for the implementor."
+  ],
+  "citation": "ISO §2023:7.3.11.3 SR1 / §2023:7.3.8.4.3 SR1 / §2023:7.3.3 SR7, SR9 / §2023:8.12",
+  "no1985Reason": "No1985Directive",
+  "doc": [
+    "COBOL2650 — a compilation-variable-name is a compiler-directive word: the name of a",
+    "DEFINE directive or of a defined condition. <c>CompilerDirectiveWords</c> is the one §2023:8.12 representation and",
+    "the DEFINE arm of <c>ConditionalCompilationProcessor</c> and the defined-condition evaluation are its callers."
+  ]
+}

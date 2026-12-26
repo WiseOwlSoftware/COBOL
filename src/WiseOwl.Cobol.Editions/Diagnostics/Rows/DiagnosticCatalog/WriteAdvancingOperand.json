@@ -1,0 +1,22 @@
+{
+  "name": "WriteAdvancingOperand",
+  "code": "COBOL2365",
+  "id": "write-advancing-operand",
+  "severity": "error",
+  "title": [
+    "The ADVANCING phrase of a WRITE statement counts lines with an operand its syntax rules do not admit. ISO ",
+    "§2023:14.9.51.3 SR14: \"Identifier-2 shall reference an integer data item.\" SR15: \"Integer-1 shall be ",
+    "positive or zero.\" An alphanumeric, numeric-edited, group, index, floating-point or scaled item is refused ",
+    "(§2023:14.9.51.4 GR25a advances the page \"the number of lines equal to that value\" — a count of lines, ",
+    "defined only for an integer), and so is a literal that is not an unsigned integer; before this screen a PIC X item holding \"2\" advanced two lines and a PIC 9V9 ",
+    "holding 1.5 advanced one. A constant-name standing for an integer literal is integer-1. Refused in both ",
+    "dialect lanes."
+  ],
+  "citation": "ISO §2023:14.9.51.3 SR14 / SR15",
+  "rule1985": "§1985:VII.4.7.3 SR4 / §1985:VII.4.7.3 SR5",
+  "doc": [
+    "The WRITE … ADVANCING count is neither an integer data item (identifier-2, §2023:14.9.51.3 SR14) nor an",
+    "integer literal that is positive or zero (integer-1, SR15). identifier-2 is the",
+    "<c>OperandPositions.WriteAdvancingIdentifier</c> row of the ONE operand-class screen."
+  ]
+}

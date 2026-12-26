@@ -1,0 +1,20 @@
+{
+  "name": "FileNameOperandShape",
+  "code": "COBOL2972",
+  "id": "file-name-operand-shape",
+  "severity": "error",
+  "title": [
+    "A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special ",
+    "register. A file-name is a user-defined word naming a file connector: ISO §2023:8.4.2.2.2 gives it no qualified ",
+    "format (it appears there only as the file-report-qualifier of another name), and subscripting (§2023:8.4.2.3) ",
+    "and reference modification (§2023:8.4.3.3) decorate identifiers. Write the file-name alone."
+  ],
+  "citation": "ISO §2023:8.4.2.2.2",
+  "rule1985": "§1985:IV.4.3.8.1 / §1985:IV.4.3.8.2.1 / §1985:IV.4.3.8.4.1",
+  "comment": [
+    "The procedure-division file-name positions that share the dataReference production (OPEN, SORT,",
+    "MERGE, SORT/MERGE USING and GIVING, FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N) handed the resolver the",
+    "reference's GLUED text, so `OPEN OUTPUT A OF B` opened a file named AOFB and `SORT S OF X` sorted S with the",
+    "qualifier dropped — both silently. StatementValidation.ScreenFileNameOperand is the ONE screen."
+  ]
+}

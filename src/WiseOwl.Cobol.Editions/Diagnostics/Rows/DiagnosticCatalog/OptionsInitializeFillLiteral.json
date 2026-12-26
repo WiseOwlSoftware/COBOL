@@ -1,0 +1,22 @@
+{
+  "name": "OptionsInitializeFillLiteral",
+  "code": "COBOL1727",
+  "id": "options-initialize-fill-literal",
+  "severity": "error",
+  "title": [
+    "ISO §2023:11.9.10.3 syntax rule 1: \"Literal-1 shall specify a one-byte hexadecimal-alphanumeric literal.\" ",
+    "(A hexadecimal-alphanumeric literal is §2023:8.3.3.2.2's FORMAT 2 — X\"…\" or X'…' — whose ",
+    "hex-character-sequence \"shall be composed of hexadecimal digits\" (§2023:8.3.3.2.3 SR5). One byte is ",
+    "exactly two hexadecimal digits.)"
+  ],
+  "citation": "ISO §2023:11.9.10.3 SR1",
+  "no1985Reason": "No1985Options",
+  "comment": [
+    "The OPTIONS INITIALIZE clause's ONE syntax rule. ⛔ \"hexadecimal-alphanumeric literal\" is a",
+    "DEFINED TERM, not loose wording for \"alphanumeric or hex\": §2023:8.3.3.2.2 gives the alphanumeric literal exactly",
+    "two formats — format 1 `\"…\"` / `'…'` and format 2 `X\"…\"` / `X'…'` — and \"hexadecimal-alphanumeric\" names",
+    "format 2. So `INITIALIZE ALL TO \"Z\"` is NOT a conforming spelling; `X\"5A\"` is. Measured on 41bf3492, the",
+    "decoder took `raw[0]` for ANY shape, so `INITIALIZE ALL TO \"AB\"` silently became 'A' — a fill character the",
+    "program never asked for, from a literal the standard does not admit."
+  ]
+}

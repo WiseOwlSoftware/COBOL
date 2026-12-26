@@ -1,0 +1,23 @@
+{
+  "name": "IntrinsicArgumentNotAValue",
+  "code": "COBOL1638",
+  "id": "intrinsic-argument-not-a-value",
+  "severity": "error",
+  "title": [
+    "A function's argument position holds a reserved word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ",
+    "ALPHANUMERIC, NATIONAL) that no phrase of the function's general format takes there. An argument is an identifier, a ",
+    "literal, a boolean expression or an arithmetic expression, and a reserved word is none of them. Five functions have ",
+    "phrases made of these words: CONVERT, FIND-STRING, MODULE-NAME, SUBSTITUTE and TRIM. The message names the clause that prints ",
+    "the function's general format."
+  ],
+  "citation": "ISO §2023:8.4.3.2.3 SR8 / §2023:4.2.2 ¶3",
+  "rule1985": "§1985:IV.4.3.8.3.3 SR1",
+  "comment": [
+    "kb/Work R19 (ledger F18). The OMITTED arm one line above it reports (COBOL1544) while this arm",
+    "returned a silent BoundOperandError — the program compiled with zero diagnostics and threw",
+    "NotImplementedCobolFeatureException at run time. §2023:4.2.2 ¶3 obliges the warning mechanism to indicate a",
+    "syntactically-distinguishable violation, and a reserved phrase word in an argument slot of a function",
+    "that takes no phrase is exactly that. Generic to every catalogued function — reported at the ONE arm,",
+    "never per function."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "RaisingObjectOperandRule",
+  "code": "COBOL4211",
+  "id": "raising-object-operand-rule",
+  "severity": "error",
+  "title": [
+    "The identifier-1 of a GOBACK or EXIT statement's RAISING phrase breaks a syntax rule: identifier-1 shall be ",
+    "an object reference and shall not be a universal object reference, and the class (or a superclass) or ",
+    "interface its description names — the containing object's class for ACTIVE-CLASS — shall be specified, ",
+    "with the same presence or absence of FACTORY, in the RAISING phrase of the procedure division header. ",
+    "The site names the sub-rule it caught."
+  ],
+  "citation": "ISO §2023:14.9.18.2 / §2023:14.9.18.3 SR4 / §2023:14.9.14.2 / §2023:14.9.14.3 SR5",
+  "no1985Reason": "No1985Oo",
+  "doc": [
+    "COBOL4211 — the RAISING phrase of a GOBACK or EXIT statement names an identifier-1 that breaks the",
+    "statement's object-reference rule (GOBACK §2023:14.9.18.3 SR4, EXIT §2023:14.9.14.3 SR5): it is",
+    "not an object reference (NULL included — it references no object), it is a universal object reference",
+    "(sub-rule d)), or what its description names is not specified in the RAISING phrase of the procedure division",
+    "header (a) class, b) interface, c) ACTIVE-CLASS).",
+    "Split off COBOL0849, which had carried this mandatory rule beside the Annex A.4.10 decline."
+  ]
+}

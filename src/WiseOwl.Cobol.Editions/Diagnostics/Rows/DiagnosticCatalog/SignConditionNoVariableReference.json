@@ -1,0 +1,19 @@
+{
+  "name": "SignConditionNoVariableReference",
+  "code": "COBOL7610",
+  "id": "sign-condition-no-variable-reference",
+  "severity": "warning",
+  "title": [
+    "The arithmetic expression of a sign condition references no variable. §1985:VI.6.3.1.5: ",
+    "\"Arithmetic-expression-1 must contain at least one reference to a variable.\" `IF 3 IS POSITIVE` and ",
+    "`IF 2 * 2 IS NOT ZERO` are outside the 1985 text. The program compiles and the condition is evaluated as ",
+    "written; the warning is the indication that the source is outside the standard."
+  ],
+  "citation": "§1985:VI.6.3.1.5",
+  "doc": [
+    "COBOL7610 — a sign condition whose arithmetic expression references no variable, at COBOL-85.",
+    "§1985:VI.6.3.1.5: \"Arithmetic-expression-1 must contain at least one reference to a variable.\"",
+    "The 2002 and 2023 sign-condition texts have no such sentence, so it is raised below 2002 only; a WARNING, as",
+    "COBOL7609."
+  ]
+}

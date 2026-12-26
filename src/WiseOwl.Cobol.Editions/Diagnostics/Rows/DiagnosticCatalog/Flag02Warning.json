@@ -1,0 +1,16 @@
+{
+  "name": "Flag02Warning",
+  "code": "COBOL1620",
+  "id": "flag-02-incompatibility",
+  "severity": "warning",
+  "title": [
+    "A construct is flagged by an active >>FLAG-02 option — a 2002-to-2014 incompatibility potentially ",
+    "affecting existing programs (the specific option + change is named in the message)."
+  ],
+  "citation": "ISO §2023:7.3.14",
+  "no1985Reason": "No1985Directive",
+  "comment": [
+    "§2023:7.3.14 / §2023:7.3.15 migration-flagging directives — the warning channel (one code per directive; each emit",
+    "carries the specific option's message + GR4/Annex-E citation). Warning: a flag NEVER fails a compile."
+  ]
+}
