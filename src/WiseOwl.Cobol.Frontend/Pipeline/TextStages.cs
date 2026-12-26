@@ -190,8 +190,17 @@ public sealed class TextStages(FrontendOptions options)
         var leapSecondEvents = LeapSecondDirectiveProcessor.Process(finalLines, stackOps);
 
         return (new MappedText(finalLines.Text, lineOrigins),   // the constructor re-asserts the line-count invariant
-            new DirectiveResults(turnEvents, refModZeroLengthEvents, flagEvents, propagateEvents, cobolWordsMap, leapSecondEvents,
-                compilationVariables, directiveSites),
+            new DirectiveResults
+            {
+                TurnEvents = turnEvents,
+                RefModZeroLengthEvents = refModZeroLengthEvents,
+                FlagEvents = flagEvents,
+                PropagateEvents = propagateEvents,
+                CobolWordsMap = cobolWordsMap,
+                LeapSecondEvents = leapSecondEvents,
+                CompilationVariables = compilationVariables,
+                DirectiveSites = directiveSites,
+            },
             manipulated, copy.ReferenceFormats, resolved.ProgramText, copy.CopyNames, copy.FoundSavedFormats);
     }
 
