@@ -178,7 +178,7 @@ maximum), §2023:13.18.19.3 SR4's bound on the LIMIT phrase, and — as part of 
 same-type test. The layout itself (length field, GR19's binary-zero delimiter) is RECORDED on the model, not
 materialized: §2023:8.5.1.10.3 leaves the item's location to the implementor, and no WiseOwl COBOL operation gives the item a
 byte image a program can address (a variable-length group has no fixed record window — the record-area image of
-one is the loud `TierCIsland` stage). A physical-structure-name is an implementor set WiseOwl COBOL leaves EMPTY
+one is the loud `ImagelessGroup` stage). A physical-structure-name is an implementor set WiseOwl COBOL leaves EMPTY
 (§2023:12.3.7.3 SR32; determination D-DL3 in `docs/CONFORMANCE.md` §3), refused as COBOL2257.
 
 **Key rule (unifies invariant #1 + #2):** `CharImage` is the ONE case that subsumes *every* string-stored leaf,
@@ -391,7 +391,7 @@ build; there was a predicate that stopped short.
     under `DataItem.IsImageCapable`, or a COMP/binary leaf under the stricter `DataItem.IsCharacterImage`) has no
     whole-group character image, so ~12 emit-time verbs (MOVE/STRING/UNSTRING/INSPECT/ACCEPT/DISPLAY/CALL/SORT-key/
     record-area distribution/FILE-STATUS) staged loud with copy-pasted, drifted message text. Step C routes every
-    such guard's message through the ONE `Binding/Model/TierCIsland.Reason` source, **preserving each site's own
+    such guard's message through the ONE `Binding/Model/ImagelessGroup.Reason` source, **preserving each site's own
     predicate** (P1 `IsImageCapable` vs P2 `IsCharacterImage` — no lossy single-predicate collapse) and its
     operation-specific lead + offending-leaf descriptor. `TierCRejectionTests` locks that every shape still fails
     loud through the one reason (the "Tier-C" substring). The OO/SORT/UDF bind-time conformance guards keep their

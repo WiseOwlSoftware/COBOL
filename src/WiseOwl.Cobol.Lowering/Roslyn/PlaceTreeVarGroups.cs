@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// and the stores that distribute a carrier or a contiguous record back. Each reads the one composition decision (<see cref="PlaceFacts.ComposeVarGroup"/>) and builds its three
 /// arms: a cell-backed class's window composes through its cell's helpers (<c>StorageCell.ContiguousAt</c>, <c>VarGroupAt</c>, <c>StoreVarGroupAt</c>, <c>ContiguousExtentsAt</c>,
 /// <c>StoreContiguousAt</c>), a record struct through its generated methods (<see cref="RecordStructMembers"/>), and a group neither composes is the Tier-C island, a value or a
-/// statement that fails loud naming the item and the operation (<see cref="TierCIsland.Reason"/>).
+/// statement that fails loud naming the item and the operation (<see cref="ImagelessGroup.Reason"/>).
 /// </summary>
 internal sealed partial class PlaceTree
 {
@@ -47,7 +47,7 @@ internal sealed partial class PlaceTree
             VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => _b.Call(RuntimeRefs.StorageCell.VarGroupAt, Value(Walk(g.Cell, AccessDir.Sending)),
                 Int32Of(v.Offset), _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), CellCount(count), CellLayoutNodes.Shapes(_b, g.DynElem),
                 _b.Constant(Bool, byReference)),
-            VarGroupComposition.Loud { Item: var item } => Loud(RuntimeRefs.Types.CobolVarGroup, TierCIsland.Reason(item, context)),
+            VarGroupComposition.Loud { Item: var item } => Loud(RuntimeRefs.Types.CobolVarGroup, ImagelessGroup.Reason(item, context)),
             // a statement's read asks a LINKAGE dynamic-length member to agree with its clause (agree); the boundary's own copy-out references nothing
             VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => Selected(inner, StructCall(inner, AccessDir.Sending, t => RecordStructMembers.AsVarImage(t, odo is not OdoCount.NoTable),
                 [.. StructCount(odo), _b.Constant(Bool, agree), _b.Constant(Bool, byReference)])),
@@ -62,7 +62,7 @@ internal sealed partial class PlaceTree
         ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) switch
         {
             VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => CellContiguous(v, g, CellCount(count), transfer),
-            VarGroupComposition.Loud { Item: var item } => Loud(Text, TierCIsland.Reason(item, context)),
+            VarGroupComposition.Loud { Item: var item } => Loud(Text, ImagelessGroup.Reason(item, context)),
             VarGroupComposition.Struct { Inner: var inner, Odo: var odo } =>
                 Selected(inner, StructCall(inner, AccessDir.Sending, t => RecordStructMembers.CurrentImage(t, odo is not OdoCount.NoTable), [.. StructCount(odo)])),
         };
@@ -74,7 +74,7 @@ internal sealed partial class PlaceTree
         (transfer ? v.Item.CurrentExtentTransferImageCapable : v.Item.CurrentExtentImageCapable)
             ? _b.Call(RuntimeRefs.StorageCell.ContiguousAt, Value(Walk(g.Cell, AccessDir.Sending)), Int32Of(v.Offset), _b.Constant(Int, v.Width), Int32Of(g.DynBase),
                 CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), count, CellLayoutNodes.Shapes(_b, g.DynElem))
-            : Loud(Text, TierCIsland.Reason(v.Item, "variable-length group image of"));
+            : Loud(Text, ImagelessGroup.Reason(v.Item, "variable-length group image of"));
 
     /// <summary>⛔ THE EXTENT TABLE THAT TRAVELS BESIDE <see cref="CurrentImage"/> (docs/CONFORMANCE.md D-FRA (v)): where each variable-length component of the group ends in that
     /// image, the generated <c>CurrentExtents</c> or the cell's <c>ContiguousExtentsAt</c>, arm for arm the image's twin over the same use, so a record is never sent with a table
@@ -109,7 +109,7 @@ internal sealed partial class PlaceTree
         RedefViewPlace { Coding: VarGroupWindow g } v => _b.Do(_b.Call(RuntimeRefs.StorageCell.StoreVarGroupAt, Value(Walk(g.Cell, AccessDir.Receiving)), Int32Of(v.Offset),
             _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax), CellLayoutNodes.Span(_b, g.DynStructure), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo),
             count ?? _b.Constant(Int, g.Odo.Max), carrier, CellLayoutNodes.Shapes(_b, g.DynElem), _b.Constant(Bool, formalStorage))),
-        _ when !group.Item.CurrentExtentImageCapable => LoudStatement(TierCIsland.Reason(group.Item, context)),
+        _ when !group.Item.CurrentExtentImageCapable => LoudStatement(ImagelessGroup.Reason(group.Item, context)),
         _ => _b.Do(GroupTargetCall(group, t => RecordStructMembers.FromVarImage(t, DataItem.HasOdoBeneath(group.Item)),
             DataItem.HasOdoBeneath(group.Item) ? [carrier, _b.Constant(Bool, formalStorage), count ?? _b.Constant(Int, int.MaxValue)] : [carrier, _b.Constant(Bool, formalStorage)])),
     };
@@ -126,7 +126,7 @@ internal sealed partial class PlaceTree
     public EmitStmt WriteVarGroupContiguous(Place group, EmitExpr record, EmitExpr extents, string context, bool fixedForm = false)
     {
         var composition = ComposeVarGroup(group, VarGroupUse.Store);
-        if (composition is VarGroupComposition.Loud { Item: var loud }) return LoudStatement(TierCIsland.Reason(loud, context));
+        if (composition is VarGroupComposition.Loud { Item: var loud }) return LoudStatement(ImagelessGroup.Reason(loud, context));
         if (group is not OdoGroupPlace odo || !DataItem.HasOdoTableOfVariableLengthElements(odo.Inner.Item))
             return _b.Do(ContiguousStore(composition, record, extents, fixedForm, count: null));
         // the first decomposition answers whether the record stated its own count; when it did not, data-name-1 is decomposed for, then searched

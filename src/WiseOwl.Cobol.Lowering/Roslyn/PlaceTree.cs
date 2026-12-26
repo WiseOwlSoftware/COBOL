@@ -1031,7 +1031,7 @@ internal sealed partial class PlaceTree
         RedefViewPlace or RenamesPlace or DebugRegisterPlace => Read(group),
         // the wrapper is unwrapped before the capability guard: a wrapper over a REDEFINES view's window has the window's image
         OdoGroupPlace o => GroupImage(o.Inner, transfer, context),
-        _ when !(transfer ? group.TransferImageCapable : group.ImageCapable) => Loud(Text, TierCIsland.Reason(group.Item, context)),
+        _ when !(transfer ? group.TransferImageCapable : group.ImageCapable) => Loud(Text, ImagelessGroup.Reason(group.Item, context)),
         MemberPlace m => Selected(m, StructCall(m.Path, AccessDir.Sending, RecordStructMembers.AsImage)),
         DynTablePlace d => Selected(d, StructCall(d.Path, AccessDir.Sending, RecordStructMembers.AsImage)),
         _ => throw new InvalidOperationException($"PlaceTree.GroupImage has no arm for a {group.GetType().Name}"),
@@ -1174,7 +1174,7 @@ internal sealed partial class PlaceTree
         // a level-66 alias is an alphanumeric group over the storage it spans (§2023:13.18.45.4 GR2): its group image is its value, distributed into its leaves
         RenamesPlace n => WriteRenames(n, image),
         RedefViewPlace or DebugRegisterPlace => Write(group, image),
-        _ when !(fromFile ? group.RecordImageCapable : group.ImageCapable) => LoudStatement(TierCIsland.Reason(group.Item, context)),
+        _ when !(fromFile ? group.RecordImageCapable : group.ImageCapable) => LoudStatement(ImagelessGroup.Reason(group.Item, context)),
         OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) => ReceiveInto(o, image, fromFile),
         OdoGroupPlace o => Tested(o, WriteGroupImage(o.Inner, image, context, fromFile)),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
@@ -1236,7 +1236,7 @@ internal sealed partial class PlaceTree
             // a pointer or an object reference has no storage image
             _ => null,
         };
-        if (characters is null) return Loud(Text, TierCIsland.Reason(p.Item, context));
+        if (characters is null) return Loud(Text, ImagelessGroup.Reason(p.Item, context));
         return p.Item.Pic is { Usage: Usage.National } ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, characters) : characters;
     }
 

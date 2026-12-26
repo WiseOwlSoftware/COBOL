@@ -77,7 +77,7 @@ public sealed record BoundUnstringStmt(
 
     /// <summary>GR11 c)'s conceptual item — "the characters examined, excluding any delimiting characters",
     /// "treated as an elementary national data item if identifier-1 is of category national, and otherwise as an
-    /// elementary alphanumeric data item" (<c>SendingValueTemp.ConceptualCharacterItem</c>). The emitter writes each
+    /// elementary alphanumeric data item" (<c>CompilerTemps.ForExaminedCharacters</c>). The emitter writes each
     /// examination into it; every receiver's <see cref="BoundUnstringReceiver.Store"/> moves FROM it.</summary>
     public required Place Examined { get; init; }
 

@@ -27,6 +27,19 @@ public interface IBoundImplicitOperands
 /// </summary>
 public interface IBoundTransfersControl;
 
+/// <summary>⛔ A LAYER OF ONE WRITTEN STATEMENT: a node that is no statement of its own but holds the statement it stands for, with what a bind-time desugar or a check put round it (a
+/// hoisted operand evaluation, a receiver's accessors, the scope of enabled checking, an operand's activation landing, a debugging section), or the implicit statements one written
+/// statement is made of. A walk that asks something of the written statement goes through every layer by this interface and names a layer only for a policy of its own, so a new layer is
+/// covered by declaring it. A statement written inside another (an IF's branch, a PERFORM's body) is no layer.</summary>
+public interface IBoundStatementLayer
+{
+    /// <summary>The statements the layer holds, in the order they are executed.</summary>
+    IEnumerable<BoundStatement> Layered();
+
+    /// <summary>The layer with <paramref name="map"/> applied to each statement it holds.</summary>
+    BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map);
+}
+
 /// <summary>A statement whose conditional phrases (EVALUATE's WHEN matches, SEARCH's WHEN conditions) are each evaluated only when control
 /// reaches them. An operand written in a phrase that was not evaluated does not make the statement reference it (X3.23-1985 USE FOR
 /// DEBUGGING general rules 5 and 6: "If identifier-1 is specified in a phrase that is not executed or evaluated, the associated debugging

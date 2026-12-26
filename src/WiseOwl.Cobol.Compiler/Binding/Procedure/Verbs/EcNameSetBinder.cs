@@ -23,22 +23,15 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
     /// <summary>Give every <see cref="IProfiledStatement"/> in <paramref name="node"/> the activating
     /// statement's own checking profile (§2023:14.9.18.4 GR1b). A no-op when nothing is enabled at the line — the
     /// zero-scaffolding gate: such a site emits byte-identical text.
-    /// <para>BOTH container shapes are traversed, and both must be: a bind-time desugar hoists its activation
-    /// into a <see cref="BoundSequence"/>, and <see cref="BoundImplicitSeries.Rewrap"/> keeps a multi-operand
-    /// statement's SERIES outermost with that sequence as its FIRST member, so a
-    /// sequence-only recursion would miss a function-identifier written in an operand of a multi-operand
-    /// CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE — the activation would carry an empty profile
-    /// and the condition it stages would never be raised here. <see cref="StatementRaiseDeclarations.DeclaredRaisableNames"/> traverses the
-    /// same shapes for the same reason.</para></summary>
+    /// <para>Every layer of the statement is traversed (<see cref="IBoundStatementLayer"/>): a bind-time desugar hoists its activation into a <see cref="BoundSequence"/>, which
+    /// <see cref="BoundImplicitSeries.Rewrap"/> keeps as the FIRST member of a multi-operand statement's SERIES, and an activation left without the profile would carry an empty one, so
+    /// the condition it stages would never be raised here. <see cref="StatementRaiseDeclarations.DeclaredRaisableNames"/> traverses the same layers for the same reason.</para></summary>
     private static BoundStatement StampActivators(BoundStatement node, EcCheckingProfile profile) =>
         profile.IsEmpty ? node
         : node switch
         {
-            BoundSequence seq => seq with { Steps = [.. seq.Steps.Select(st => StampActivators(st, profile))] },
-            BoundReceiverBrackets brackets => brackets.Mapped(st => StampActivators(st, profile)),
-            BoundImplicitSeries ser =>
-                new BoundImplicitSeries([.. ser.Members.Select(st => StampActivators(st, profile))]),
             BoundActivationSite site => site with { Inner = StampActivators(site.Inner, profile), CheckingProfile = profile },
+            IBoundStatementLayer layer => layer.MapLayered(st => StampActivators(st, profile)),
             IProfiledStatement a => a.WithCheckingProfile(profile),
             _ => node,
         };
@@ -65,7 +58,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         // THIS element's §2023:7.3.25 state at THIS line into the run. The recursion reaches the activations a
         // desugar hoisted into a sequence (a user-function reference inside a COMPUTE); a new activating node
         // inherits the stamp by implementing IProfiledStatement, never by remembering to set a property.
-        if (bound is IProfiledStatement or BoundSequence or BoundImplicitSeries or BoundActivationSite or BoundReceiverBrackets)   // the shapes a profile lands on
+        if (bound is IProfiledStatement or IBoundStatementLayer)   // the shapes a profile lands on
             bound = StampActivators(bound, ctx.EcState.Turn.ProfileAt(line));
         // ⛔ ONE ENUMERATION (CONDITIONS_EXCEPTIONS_DESIGN D13): the exception-names this statement
         // can raise come from DeclaredRaisableNames — the statement-shape rows, the operand rows and the ambient rows —
@@ -128,9 +121,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         // an activation with no operand identifies nothing
         BoundCallProgram { DynamicName: null, Args.Count: 0, Returning: null } or BoundInvoke { Receiver: null, Args: null or { Count: 0 }, Returning: null } => IdentificationRule.StatementGoesOn,
         BoundCallProgram or BoundInvoke or BoundInvokeUniversal => IdentificationRule.NothingActivated,
-        BoundSequence sequence => sequence.Steps.Select(IdentificationRuleOf).FirstOrDefault(static rule => rule is not IdentificationRule.StatementGoesOn),
-        BoundActivationSite site => IdentificationRuleOf(site.Inner),
-        BoundReceiverBrackets brackets => IdentificationRuleOf(brackets.Inner),
+        IBoundStatementLayer layer => layer.Layered().Select(IdentificationRuleOf).FirstOrDefault(static rule => rule is not IdentificationRule.StatementGoesOn),
         _ => IdentificationRule.StatementGoesOn,
     };
 
@@ -140,7 +131,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
     {
         IProfiledStatement => bound.OperandEvaluation,
         BoundActivationSite or BoundReceiverBrackets => true,
-        BoundSequence sequence => sequence.Steps.Any(OperandActivates),
+        IBoundStatementLayer layer => layer.Layered().Any(OperandActivates),
         _ => false,
     };
 

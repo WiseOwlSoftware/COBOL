@@ -333,7 +333,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// overwrite the structured constant. A boolean expression rides the same BY CONTENT
     /// boolean value channel as CALL's boolean-expression-1 (<see cref="BoundCallArg.ContentBool"/>); a figurative
     /// constant or ALL literal is a literal wherever 'literal' appears in a rule (§2023:8.3.3.6.3 SR1), and its crossing
-    /// fills the formal (<c>CallArgumentNodes.FigurativeArgument</c>, §2023:8.3.3.6.4 GR2), except that ZERO into a numeric
+    /// fills the formal (<c>ParameterRecord.Fill</c>, §2023:8.3.3.6.4 GR2), except that ZERO into a numeric
     /// formal is the numeric literal 0 (<see cref="ParameterConformance.ArgumentForFormal"/>).</item>
     /// </list>
     /// Null = an operand shape no arm has learned (the caller announces it as unbuilt; a refused operand never reaches here).</summary>

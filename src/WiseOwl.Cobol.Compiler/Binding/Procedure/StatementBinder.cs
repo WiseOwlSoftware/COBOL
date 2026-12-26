@@ -114,7 +114,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     private SendingValueTemp? _sendingValue;
     /// <summary>The ONE §2023:14.9.25.4 GR1 / §2023:14.9.13.4 GR3 sending-value materializer — shared by
     /// every verb that uses one sender in more than one place.</summary>
-    internal SendingValueTemp SendingValue => _sendingValue ??= new SendingValueTemp(Ctx);
+    internal SendingValueTemp SendingValue => _sendingValue ??= new SendingValueTemp(Ctx, Window);
 
     private OperandOrder? _operandOrder;
     /// <summary>The ONE §2023:8.4.3.2.4 GR2 left-to-right argument order — shared by the intrinsic
