@@ -1998,8 +1998,8 @@ public static partial class DiagnosticArms
             "{0}: leftmost-position {1} is not a position of the {2}-position item ({rule0})",
             new ArmCitation("§1985:IV.4.3.8.4.4 GR4a", "§2023:8.4.3.3.4 GR5b", "§2002:8.4.2.3.3 GR5b", "§2014:8.4.2.3.3 GR5b"));
 
-        public static readonly DiagnosticArm ZeroLengthNotPositiveNonzeroInteger = new(DiagnosticCatalog.RefModLiteralOutOfRange,
-            "{0}: a zero length is not a positive nonzero integer ({rule0}{1}",
+        public static readonly DiagnosticArm LengthNotPositiveNonzeroInteger = new(DiagnosticCatalog.RefModLiteralOutOfRange,
+            "{0}: length {1} is not a positive nonzero integer ({rule0}{2}",
             new ArmCitation("§1985:IV.4.3.8.4.4 GR4b", "§2023:8.4.3.3.4 GR5c", "§2002:8.4.2.3.3 GR5c", "§2014:8.4.2.3.3 GR5c"));
 
         public static readonly DiagnosticArm ReferenceModificationExtendsPastPositionItem = new(DiagnosticCatalog.RefModLiteralOutOfRange,

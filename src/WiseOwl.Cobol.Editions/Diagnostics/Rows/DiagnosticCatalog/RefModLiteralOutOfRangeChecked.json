@@ -4,7 +4,7 @@
   "id": "refmod-literal-out-of-range-checked",
   "severity": "warning",
   "title": [
-    "A reference modification of an item of fixed size has a literal leftmost-position or length that lies ",
+    "A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies ",
     "outside the item (ISO §2023:8.4.3.3.4 5) b)/c)). Checking for EC-BOUND-REF-MOD is enabled at this statement, so ",
     "the program compiles and every execution of the statement raises the fatal EC-BOUND-REF-MOD."
   ],

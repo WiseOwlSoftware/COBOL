@@ -227,9 +227,9 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <para>The screen judges a reference against <paramref name="size"/>, the positions of identifier-1: a data item's
     /// <see cref="FixedPositionCount"/>, or a function result's static width (<c>IntrinsicBinder.ResultRefMod</c>),
     /// each null where only the run time knows it. <paramref name="start"/> /
-    /// <paramref name="length"/> are null for a position that is not an integer literal; a bound is judged only when
-    /// it is known, so <c>X(1:N)</c> is never screened and <c>X(7:N)</c> is refused on its start alone. A length
-    /// literal that exceeds the whole item is refused whatever the start, because no start in 1..size can make it fit.
+    /// <paramref name="length"/> are null for a position the compiler does not know; a bound is judged only when
+    /// it is known, so <c>X(1:N)</c> is never screened and <c>X(7:N)</c> is refused on its start alone. A known
+    /// length that exceeds the whole item is refused whatever the start, because no start in 1..size can make it fit.
     /// Returns the violated clause's words, or null.</para></summary>
     internal static DiagnosticMessage? LiteralRefModRangeViolation(string what, int size, Int128? start,
         Int128? length, bool omittedLength, bool allowZeroLength, EditionInfo edition)
@@ -237,9 +237,9 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         if (start is { } s && (s < 1 || s > size))
             return DiagnosticArms.RefModLiteralOutOfRange.LeftmostPositionNotPositionPositionItem.With(what, s, size);
         if (omittedLength || length is not { } len) return null;
-        if (len == 0 && !allowZeroLength)
-            return DiagnosticArms.RefModLiteralOutOfRange.ZeroLengthNotPositiveNonzeroInteger.With(what,
-                ConstructRegistry.IsAvailable(edition, Constructs.RefModZeroLength2023)
+        if (len < 0 || len == 0 && !allowZeroLength)
+            return DiagnosticArms.RefModLiteralOutOfRange.LengthNotPositiveNonzeroInteger.With(what, len,
+                len == 0 && ConstructRegistry.IsAvailable(edition, Constructs.RefModZeroLength2023)
                     ? "; REF-MOD-ZERO-LENGTH is not on)" : ")");   // the directive that permits it begins in COBOL-2023
         // (written `len > size - s2 + 1`, never `s2 + len - 1 > size`: a literal near Int128's top would wrap the sum;
         // s2 is within 1..size here, so the rewritten form cannot overflow)
@@ -259,17 +259,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             ? null
             : RefModPlace.PositionCount(item);
 
-    /// <summary>The decimal-integer literal a rendered position is, or null when it is anything else (a data-name
-    /// read, an expression, a narrowing call): the screen's "is this position known at compile time". A figurative
-    /// ZERO is included: <see cref="BindPosition"/> reads it as <c>PositionConstant(0)</c>.</summary>
-    private static Int128? LiteralPosition(Position? position) => position switch
-    {
-        PositionConstant { Value: >= 0 } c => c.Value,
-        PositionWideConstant w when w.Value >= 0 => w.Value,   // past long: the screen names the literal itself
-        _ => null,
-    };
+    /// <summary>The value of a position the compiler knows, a literal or an expression of literals, or null when a term of it is read at run time.
+    /// A figurative ZERO is the integer 0: <see cref="BindPosition"/> reads it as <c>PositionConstant(0)</c>.</summary>
+    private static Int128? KnownPosition(Position? position) =>
+        position is PositionWideConstant w ? w.Value : position?.ConstantValue;   // past long: the screen names the literal itself
 
-    /// <summary>Screen the literal positions of a reference modification of an identifier-1 of <paramref name="size"/> positions
+    /// <summary>Screen the positions the compiler knows of a reference modification of an identifier-1 of <paramref name="size"/> positions
     /// (null: a size only the run time knows, never screened) written at
     /// <paramref name="line"/> and report a violation once per written reference: the error
     /// (<see cref="DiagnosticCatalog.RefModLiteralOutOfRange"/>, the reference is refused, the caller returns
@@ -285,7 +280,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         string? written = null)
     {
         if (refs.Probing || size is not { } positions) return true;   // a probe never diagnoses
-        if (LiteralRefModRangeViolation($"'{written ?? WrittenSource.Of(writtenAt)}'", positions, LiteralPosition(spec.Start), LiteralPosition(spec.Length),
+        if (LiteralRefModRangeViolation($"'{written ?? WrittenSource.Of(writtenAt)}'", positions, KnownPosition(spec.Start), KnownPosition(spec.Length),
                 spec.Length is null, spec.AllowZeroLength, data.Edition.Edition) is not { } why) return true;
         bool checking = refs.Site?.RefModCheckingAt(line) ?? false;
         if (refs.ReportOnce(writtenAt))
