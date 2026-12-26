@@ -37,8 +37,8 @@ semantics).
   plus the gates conditioned on file-organization / access-mode / USAGE / pointer-category). Recognition-based
   syntactic gating is required so an introduction gate names its edition even when the below-edition construct
   ALSO fails to bind: the bound node it would have produced is dropped (`BoundUnsupported`/`BoundNop`), but its
-  PARSE node is always present. Every parse-arm gate goes through `ParseArm.Check`, which reports a construct once among the FORMAT PHRASES of one
-  statement or entry (`ParseArm.PhraseOwnerOf`: a `...Phrase` or `...Clause` node that is one of the nearest `...Statement` or
+  PARSE node is always present. Every parse-arm gate goes through `ConformanceWalk.Check`, which reports a construct once among the FORMAT PHRASES of one
+  statement or entry (`ConformanceWalk.PhraseOwnerOf`: a `...Phrase` or `...Clause` node that is one of the nearest `...Statement` or
   `...Entry` node's own phrases): a phrase the format allows once, written twice (GOBACK's `(raisingPhrase |
   statusPhrase)*`, a data description entry's clauses in any order), is one construct whose repetition is the binder's own error
   (`ChoiceIndicators.AtMostOnce`). Every other occurrence (a subscript, a function call, a literal at another site) is independent
