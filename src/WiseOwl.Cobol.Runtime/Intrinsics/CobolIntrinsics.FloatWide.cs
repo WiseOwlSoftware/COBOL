@@ -21,41 +21,26 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 public static partial class CobolIntrinsics
 {
-    private static readonly CobolWide OneWide = CobolWide.From(1);
-    private static readonly CobolWide MinusOneWide = CobolWide.From(-1);
-
-    /// <summary>The SAME argument-1 domain screen as <see cref="DomainDecAdmitted"/> — one predicate, <see cref="Admits"/> — over
-    /// an exact wide operand: the admitted value itself, or <c>null</c> after the condition is raised.</summary>
-    [GeneratedCodeCallable]
-    public static CobolWide? DomainWideAdmitted(CobolWide value, int scale, ArgumentDomain domain, string function, string rule)
-    {
-        if (Admits(domain, Math.Sign(CobolWide.Compare(value, scale, MinusOneWide, 0)), value.Sign,
-                Math.Sign(CobolWide.Compare(value, scale, OneWide, 0))))
-            return value;
-        DomainViolation(domain, function, rule);
-        return null;
-    }
-
     /// <summary>§2023:15.82 SIN of an exact wide argument: sin(q·π/2 + r) over the residue r of the 39-to-77-digit magnitude itself
     /// (<see cref="ReduceQuarterTurns(CobolWide, int)"/>); below π/4 the double body.</summary>
     [GeneratedCodeCallable]
     public static double SinWide(CobolWide x, int scale)
     {
-        return IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Sin(d) : SinReduced(ReduceQuarterTurns(x, scale), x.Sign < 0);
+        return NumericArguments.IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Sin(d) : SinReduced(ReduceQuarterTurns(x, scale), x.Sign < 0);
     }
 
     /// <summary>§2023:15.20 COS of an exact wide argument.</summary>
     [GeneratedCodeCallable]
     public static double CosWide(CobolWide x, int scale)
     {
-        return IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Cos(d) : CosReduced(ReduceQuarterTurns(x, scale));
+        return NumericArguments.IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Cos(d) : CosReduced(ReduceQuarterTurns(x, scale));
     }
 
     /// <summary>§2023:15.89 TAN of an exact wide argument.</summary>
     [GeneratedCodeCallable]
     public static double TanWide(CobolWide x, int scale)
     {
-        return IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Tan(d) : TanReduced(ReduceQuarterTurns(x, scale), x.Sign < 0);
+        return NumericArguments.IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Tan(d) : TanReduced(ReduceQuarterTurns(x, scale), x.Sign < 0);
     }
 
     /// <summary>§2023:15.55 LOG of an exact wide argument: ln(1 + u) of the EXACT u = x − 1 within ½ of 1
@@ -79,7 +64,7 @@ public static partial class CobolIntrinsics
     {
         u = 0;
         if (!(Math.Abs(v.ToDouble(scale) - 1) < 0.5)) return false;
-        u = CobolWide.Sub(v, CobolWide.Up(OneWide, scale)).ToDouble(scale);
+        u = CobolWide.Sub(v, CobolWide.Up(NumericArguments.OneWide, scale)).ToDouble(scale);
         return true;
     }
 
@@ -89,7 +74,7 @@ public static partial class CobolIntrinsics
     public static double AcosWide(CobolWide? x, int scale)
     {
         if (x is not { } v) return double.NaN;
-        if (IsBinary64(v, scale, out double d) || Math.Abs(d) <= 0.5) return Math.Acos(d);
+        if (NumericArguments.IsBinary64(v, scale, out double d) || Math.Abs(d) <= 0.5) return Math.Acos(d);
         double fromOne = AcosOfMagnitudeWide(v, scale);
         return v.Sign > 0 ? fromOne : (PiHi - fromOne) + PiLo;
     }
@@ -99,7 +84,7 @@ public static partial class CobolIntrinsics
     public static double AsinWide(CobolWide? x, int scale)
     {
         if (x is not { } v) return double.NaN;
-        if (IsBinary64(v, scale, out double d) || Math.Abs(d) <= 0.5) return Math.Asin(d);
+        if (NumericArguments.IsBinary64(v, scale, out double d) || Math.Abs(d) <= 0.5) return Math.Asin(d);
         double r = (HalfPiHi - AcosOfMagnitudeWide(v, scale)) + HalfPiLo;
         return v.Sign > 0 ? r : -r;
     }
@@ -107,12 +92,12 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.34 EXP of an exact wide argument: the binary64 body for a value that is a binary64, the SDIDI body over the
     /// image for another.</summary>
     [GeneratedCodeCallable]
-    public static double ExpWide(CobolWide x, int scale) => IsBinary64(x, scale, out double d) ? Exp(d) : Exp(x.ToDec(scale));
+    public static double ExpWide(CobolWide x, int scale) => NumericArguments.IsBinary64(x, scale, out double d) ? Exp(d) : Exp(x.ToDec(scale));
 
     /// <summary>§2023:15.35 EXP10 of an exact wide argument, as <see cref="ExpWide"/>.</summary>
     [GeneratedCodeCallable]
-    public static double Exp10Wide(CobolWide x, int scale) => IsBinary64(x, scale, out double d) ? Exp10(d) : Exp10(x.ToDec(scale));
+    public static double Exp10Wide(CobolWide x, int scale) => NumericArguments.IsBinary64(x, scale, out double d) ? Exp10(d) : Exp10(x.ToDec(scale));
 
     private static double AcosOfMagnitudeWide(CobolWide v, int scale) =>
-        AcosOfGap(CobolWide.Sub(CobolWide.Up(OneWide, scale), CobolWide.Abs(v)).ToDouble(scale));
+        AcosOfGap(CobolWide.Sub(CobolWide.Up(NumericArguments.OneWide, scale), CobolWide.Abs(v)).ToDouble(scale));
 }

@@ -35,16 +35,16 @@ internal sealed partial class IntrinsicRenderer
 
     private static EmitExpr Flg(bool value) => K.Flag(value);
 
-    private static EmitExpr Body(string method, params EmitExpr[] arguments) => N.Body(method, arguments);
+    private static EmitExpr Body(RuntimeBody body, params EmitExpr[] arguments) => N.Body(body, arguments);
 
     /// <summary>A body call of the helpers the renderer wrote as plain text and never folded (the integer intakes, the domain screens): folded only as a part of the call that holds them, as the text twin did.</summary>
-    private static EmitExpr Plain(string method, params EmitExpr[] arguments) => N.StaticUnfolded("CobolIntrinsics", method, arguments);
+    private static EmitExpr Plain(RuntimeBody body, params EmitExpr[] arguments) => N.StaticUnfolded(body.Type, body.Method, arguments);
 
-    private static EmitExpr BodyN(string method, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.BodyNamed(method, arguments, [.. named.SelectMany(n => n)]);
+    private static EmitExpr BodyN(RuntimeBody body, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.BodyNamed(body, arguments, [.. named.SelectMany(n => n)]);
 
-    private static EmitExpr DateB(string method, params EmitExpr[] arguments) => N.Date(method, arguments);
+    private static EmitExpr DateB(RuntimeBody body, params EmitExpr[] arguments) => N.Date(body, arguments);
 
-    private static EmitExpr DateN(string method, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.DateNamed(method, arguments, [.. named.SelectMany(n => n)]);
+    private static EmitExpr DateN(RuntimeBody body, EmitExpr[] arguments, params IEnumerable<Named>[] named) => N.DateNamed(body, arguments, [.. named.SelectMany(n => n)]);
 
     private static EmitExpr LocaleB(string method, params EmitExpr[] arguments) => N.Locale(method, arguments);
 
@@ -128,7 +128,7 @@ internal sealed partial class IntrinsicRenderer
     private static (string Function, int Argument)? UndecidedIntegerSite(BoundIntrinsicCall ic, int i) =>
         TypeSixClassifier.NeedsRunTimeIntegerCheck(ic.Args[i], ic.Arithmetic) ? (ic.Sig.Name, i + 1) : null;
 
-    private static EmitExpr Checked(string body, EmitExpr value, int? scale, (string Function, int Argument) site) =>
+    private static EmitExpr Checked(RuntimeBody body, EmitExpr value, int? scale, (string Function, int Argument) site) =>
         scale is { } s ? Plain(body, value, Int(s), Txt(site.Function), Int(site.Argument)) : Plain(body, value, Txt(site.Function), Int(site.Argument));
 
     /// <summary>A refused argument of a function whose own rule refuses a negative integer.</summary>
@@ -137,7 +137,7 @@ internal sealed partial class IntrinsicRenderer
     /// <summary>⛔ THE ONE INTEGER INTAKE OF AN ARGUMENT (§2023:15.3 type 6 and its siblings), on the operand's own carrier: the binary64, the SDIDI or the scaled integer, narrowed
     /// to a <c>long</c> (<paramref name="wide"/> false, <c>IntegerArg</c>) or kept on the <c>Int128</c> carrier (<paramref name="wide"/> true). <paramref name="site"/> adds the run-time
     /// integrality check where the value is undecided at compile time. <paramref name="refused"/> is the integer an infinity or a NaN is handed on as with checking off
-    /// (<c>CobolIntrinsics.NoInteger</c>): one for which the function gives its documented result; the <c>long</c> landing hands on the extreme of the sign.</summary>
+    /// (<c>NumericArguments.NoInteger</c>): one for which the function gives its documented result; the <c>long</c> landing hands on the extreme of the sign.</summary>
     internal static EmitExpr IntegerIntake(NumX a, bool wide, (string Function, int Argument)? site = null, long refused = RefusedBySign)
     {
         a = NumericRenderer.DeU(a);
@@ -163,7 +163,7 @@ internal sealed partial class IntrinsicRenderer
     /// <summary>The trailing arguments of a domain screen: the domain, the function name and the rule cited.</summary>
     private EmitExpr[] DomainTail(BoundIntrinsicCall ic) =>
     [
-        B.Constant(RuntimeRefs.Types.CobolIntrinsics_ArgumentDomain, (int)Enum.Parse<CobolIntrinsics.ArgumentDomain>(ic.Sig.Domain.ToString())),
+        B.Constant(RuntimeRefs.Types.NumericArguments_ArgumentDomain, (int)Enum.Parse<NumericArguments.ArgumentDomain>(ic.Sig.Domain.ToString())),
         Txt(ic.Sig.Name),
         Txt(DomainRuleCited(ic)),
     ];

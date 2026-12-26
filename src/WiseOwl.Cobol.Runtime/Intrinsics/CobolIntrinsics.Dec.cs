@@ -42,12 +42,12 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.81 SIGN over the SDIDI — the sign of the significand IS the sign of the value.</summary>
     [GeneratedCodeCallable]
     public static long SignDec(CobolDec a) =>
-        NoReturnedValue(a.IsNaN, "SIGN", "§2023:15.81.4 RV1") ? 0 : a.Sig == 0 ? 0 : a.Sig < 0 ? -1 : 1;
+        NumericResults.NoReturnedValue(a.IsNaN, "SIGN", "§2023:15.81.4 RV1") ? 0 : a.Sig == 0 ? 0 : a.Sig < 0 ? -1 : 1;
 
     /// <summary>§2023:15.7 ABS — |argument|, exponent untouched.</summary>
     [GeneratedCodeCallable]
     public static CobolDec AbsDec(CobolDec a) =>
-        NoReturnedValue(a.IsNaN, "ABS", "§2023:15.7.4 RV1") ? CobolDec.From(0, 0) : a.Sig < 0 ? new CobolDec(-a.Sig, a.Exp) : a;
+        NumericResults.NoReturnedValue(a.IsNaN, "ABS", "§2023:15.7.4 RV1") ? CobolDec.From(0, 0) : a.Sig < 0 ? new CobolDec(-a.Sig, a.Exp) : a;
 
     /// <summary>§2023:15.44 INTEGER — the greatest integer not greater than the argument (floor).</summary>
     /// <remarks>⛔ ON THE DECIMAL, NEVER THROUGH AN Int128 LANDING: <c>ToUnscaled</c> is the UNCHECKED
@@ -56,19 +56,19 @@ public static partial class CobolIntrinsics
     /// <see cref="CobolDec.FloorToInteger"/>.</remarks>
     [GeneratedCodeCallable]
     public static CobolDec FloorDec(CobolDec a) =>
-        NoReturnedValue(a.IsNonFinite, "INTEGER", "§2023:15.44.4 RV1") ? CobolDec.From(0, 0) : a.FloorToInteger();
+        NumericResults.NoReturnedValue(a.IsNonFinite, "INTEGER", "§2023:15.44.4 RV1") ? CobolDec.From(0, 0) : a.FloorToInteger();
 
     /// <summary>§2023:15.49 INTEGER-PART — truncation toward zero (<see cref="CobolDec.TruncateToInteger"/>; the same
     /// no-landing rule as <see cref="FloorDec"/>), by its equivalent arithmetic expression under ARITHMETIC IS STANDARD
     /// (<see cref="DecArithmetic.IntegerPart"/>), so FRACTION-PART and REM inherit it.</summary>
     [GeneratedCodeCallable]
     public static CobolDec TruncDec(DecArithmetic ar, CobolDec a) =>
-        NoReturnedValue(a.IsNonFinite, "INTEGER-PART", "§2023:15.49.4 RV1") ? CobolDec.From(0, 0) : ar.IntegerPart(a);
+        NumericResults.NoReturnedValue(a.IsNonFinite, "INTEGER-PART", "§2023:15.49.4 RV1") ? CobolDec.From(0, 0) : ar.IntegerPart(a);
 
     /// <summary>§2023:15.42 FRACTION-PART — argument − INTEGER-PART(argument), exact (aligned subtraction).</summary>
     [GeneratedCodeCallable]
     public static CobolDec FractionPartDec(DecArithmetic ar, CobolDec a) =>
-        NoReturnedValue(a.IsNonFinite, "FRACTION-PART", "§2023:15.42.4 RV1") ? CobolDec.From(0, 0) : ar.Sub(a, ar.IntegerPart(a));
+        NumericResults.NoReturnedValue(a.IsNonFinite, "FRACTION-PART", "§2023:15.42.4 RV1") ? CobolDec.From(0, 0) : ar.Sub(a, ar.IntegerPart(a));
 
     /// <summary>§2023:15.64 MOD — argument-1 − argument-2 × INTEGER(argument-1 / argument-2) (§2023:15.64.4 RV1's EAE).
     /// A zero divisor violates §2023:15.64.3 AR2 → the one raise site shared with the exact carrier.</summary>
@@ -96,7 +96,7 @@ public static partial class CobolIntrinsics
         // The expression's own steps, as MOD's: an infinite divisor is multiplied by the zero its quotient is, the invalid operation.
         // The quotient is the argument of its INTEGER-PART: an infinite or NaN one has no integer part, so REM has no value.
         CobolDec quotient = ar.Div(a, b);
-        return NoReturnedValue(quotient.IsNonFinite, "REM", "§2023:15.77.4 RV1")
+        return NumericResults.NoReturnedValue(quotient.IsNonFinite, "REM", "§2023:15.77.4 RV1")
             ? CobolDec.From(0, 0)
             : ar.Sub(a, ar.Mul(b, ar.IntegerPart(quotient)));
     }
@@ -231,7 +231,7 @@ public static partial class CobolIntrinsics
     /// <summary>§2023:15.9 ANNUITY — rate = 0 → 1/periods; else rate / (1 − (1 + rate)^(−periods)) (§2023:15.9.4 RV1a/r1b).
     /// Domain per §2023:15.9.3 AR2/r3, through the SAME raise site as the double carrier (one site per rule).
     /// <para>⛔ <paramref name="periods"/> IS A <see cref="CobolDec"/> HOLDING AN INTEGER — the SDIDI integer the §2023:15.3
-    /// type-6 position intake already produced (<see cref="IntegerArgUnboundedDec"/>), never narrowed to a native
+    /// type-6 position intake already produced (<see cref="NumericArguments.IntegerArgUnboundedDec"/>), never narrowed to a native
     /// carrier. Argument-2 is a TOTAL integer argument: §2023:15.9.3 AR3 constrains it to "a positive
     /// integer" and nothing about its magnitude, so §2023:15.3 AR14 has no "incorrect value for that argument" to fire on
     /// and the value is the returned-value rule's: §2023:15.4.1 r1 makes the standard-decimal result EQUAL the equivalent

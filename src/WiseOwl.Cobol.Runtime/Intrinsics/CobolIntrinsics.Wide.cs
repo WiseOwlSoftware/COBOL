@@ -26,60 +26,6 @@ public static partial class CobolIntrinsics
 {
     private static int CompareAligned(CobolWide a, CobolWide b) => CobolWide.Compare(a, 0, b, 0);   // one scale: the emitter aligned them
 
-    /// <summary>The value at <paramref name="scale"/> cut to an integer toward zero, with the cut fraction (the dividend's sign).
-    /// A non-positive scale is already an integer: the trailing P positions are multiplied in.</summary>
-    private static CobolWide IntegerPart(CobolWide v, int scale, out CobolWide fraction)
-    {
-        if (scale <= 0)
-        {
-            fraction = default;
-            return CobolWide.Up(v, -scale);
-        }
-        return CobolWide.DivRem(v, CobolWide.PowerOfTen(scale), out fraction);
-    }
-
-    /// <summary>§2023:15.3 type 6 on the exact wide carrier: the argument's integer at scale 0, behind the same integrality test every
-    /// carrier's intake applies (<see cref="RequireIntegral"/>; with checking off the fraction truncates toward zero,
-    /// DOC-A.1-124). The integer stays wide, so MOD and REM see every digit of a 39-digit dividend.</summary>
-    [GeneratedCodeCallable]
-    public static CobolWide IntegerArgWide(CobolWide v, int scale)
-    {
-        CobolWide integer = IntegerPart(v, scale, out CobolWide fraction);
-        RequireIntegral(fraction.Sign != 0, () => v.ToDouble(scale).ToString("R", System.Globalization.CultureInfo.InvariantCulture));
-        return integer;
-    }
-
-    /// <summary>§2023:15.3 type 6 on an exact value whose scale only the run time knows (<see cref="CobolExact"/>): the
-    /// wide arm of <see cref="IntegerArgWide"/> for a value on the wide form, <see cref="IntegerArgUnboundedDec"/> for one the SDIDI
-    /// carries, so the integer keeps every digit the value has and the one integrality test applies to both.</summary>
-    /// <remarks>A value at a scale of 0 or less is an integer already and is its own integer, even where its digits written out pass
-    /// the wide form (<c>P * 1.0E40</c>), which <see cref="CobolExact.TryWide"/> cannot write and whose image would round it. An infinity or a
-    /// NaN is no integer (<see cref="NoInteger"/>): it is refused and handed on as it is, since this form can hold it, and each body
-    /// that takes an integer on this form gives its documented result for it.</remarks>
-    [GeneratedCodeCallable]
-    public static CobolExact IntegerArgExact(CobolExact v) =>
-        v.IsNonFinite(out double nonFinite) ? RefusedExact(v, nonFinite)
-        : v.Scale <= 0 ? v.WithPrecision(0)
-        : v.TryWide(out CobolWide wide, out int scale)
-            ? CobolExact.FromWide(IntegerArgWide(wide, scale), 0)
-            : v.IsBig ? BigIntegerArg(v)
-            : CobolExact.FromDec(IntegerArgUnboundedDec(v.Image), 0);
-
-    private static CobolExact RefusedExact(CobolExact v, double nonFinite)
-    {
-        NoInteger(nonFinite, 0);
-        return v;
-    }
-
-    /// <summary>§2023:15.3 type 6 on a value past the wide form: its integer on the arbitrary-precision form behind the same
-    /// integrality test, so <c>MOD (P * P + 1, 1000)</c> of a 39-digit P sees all 78 digits of its dividend.</summary>
-    private static CobolExact BigIntegerArg(CobolExact v)
-    {
-        CobolExact integer = v.IntegerPartBig(floor: false, out bool fraction);
-        RequireIntegral(fraction, () => v.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture));
-        return integer;
-    }
-
     // ⛔ THE UNARY EXACT FAMILY ON THE RUN-TIME-SCALED EXACT VALUE: ABS, SIGN, INTEGER,
     // INTEGER-PART and FRACTION-PART of an argument expression in which a wide value met an SDIDI operand (CobolExact). Their value is
     // the argument's own digits, so each keeps every one: a value on the wide form through the …Wide body at its run-time scale, an
@@ -90,19 +36,19 @@ public static partial class CobolIntrinsics
     /// <summary>ABS (§2023:15.7.4) of an exact value: its magnitude, the same precision.</summary>
     [GeneratedCodeCallable]
     public static CobolExact AbsExact(CobolExact v) =>
-        NoReturnedValue(v.IsNotANumber, "ABS", "§2023:15.7.4 RV1") ? CobolExact.From(0, 0) : v.Sign < 0 ? CobolExact.Negate(v) : v;
+        NumericResults.NoReturnedValue(v.IsNotANumber, "ABS", "§2023:15.7.4 RV1") ? CobolExact.From(0, 0) : v.Sign < 0 ? CobolExact.Negate(v) : v;
 
     /// <summary>SIGN (§2023:15.81.4) of an exact value: −1, 0 or +1.</summary>
     [GeneratedCodeCallable]
-    public static long SignExact(CobolExact v) => NoReturnedValue(v.IsNotANumber, "SIGN", "§2023:15.81.4 RV1") ? 0 : v.Sign;
+    public static long SignExact(CobolExact v) => NumericResults.NoReturnedValue(v.IsNotANumber, "SIGN", "§2023:15.81.4 RV1") ? 0 : v.Sign;
 
     /// <summary>INTEGER (§2023:15.44.4) of an exact value: the greatest integer not greater than it, held at precision 0.</summary>
     [GeneratedCodeCallable]
-    public static CobolExact FloorExact(CobolExact v) => Returned(IntegerOfExact(v, floor: true), "INTEGER", "§2023:15.44.4 RV1");
+    public static CobolExact FloorExact(CobolExact v) => NumericResults.Returned(IntegerOfExact(v, floor: true), "INTEGER", "§2023:15.44.4 RV1");
 
     /// <summary>INTEGER-PART (§2023:15.49.4) of an exact value: its integer part (truncation toward zero), held at precision 0.</summary>
     [GeneratedCodeCallable]
-    public static CobolExact TruncateExact(CobolExact v) => Returned(IntegerOfExact(v, floor: false), "INTEGER-PART", "§2023:15.49.4 RV1");
+    public static CobolExact TruncateExact(CobolExact v) => NumericResults.Returned(IntegerOfExact(v, floor: false), "INTEGER-PART", "§2023:15.49.4 RV1");
 
     /// <summary>FRACTION-PART (§2023:15.42.4) of an exact value: <c>argument − FUNCTION INTEGER-PART (argument)</c>, at its own scale.</summary>
     [GeneratedCodeCallable]
@@ -132,20 +78,20 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolWide FloorWide(CobolWide v, int scale)
     {
-        CobolWide integer = IntegerPart(v, scale, out CobolWide fraction);
+        CobolWide integer = NumericArguments.IntegerPart(v, scale, out CobolWide fraction);
         return fraction.Sign < 0 ? CobolWide.Sub(integer, CobolWide.From(1)) : integer;
     }
 
     /// <summary>INTEGER-PART (§2023:15.49.4): the integer part of the argument (truncation toward zero), at scale 0.</summary>
     [GeneratedCodeCallable]
-    public static CobolWide TruncateWide(CobolWide v, int scale) => IntegerPart(v, scale, out _);
+    public static CobolWide TruncateWide(CobolWide v, int scale) => NumericArguments.IntegerPart(v, scale, out _);
 
     /// <summary>FRACTION-PART (§2023:15.42.4): <c>argument − FUNCTION INTEGER-PART (argument)</c>, at the argument's own scale.</summary>
     [GeneratedCodeCallable]
     public static CobolWide FractionPartWide(CobolWide v, int scale)
     {
         if (scale <= 0) return default;
-        IntegerPart(v, scale, out CobolWide fraction);
+        NumericArguments.IntegerPart(v, scale, out CobolWide fraction);
         return fraction;
     }
 

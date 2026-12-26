@@ -1847,7 +1847,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// is EXACT — binary64 is never the method for a power that has an exact decimal value — and the rest
     /// is the arm below. A native-arithmetic exponentiation whose result has no exact
     /// representation is an IMPLEMENTOR-DEFINED approximation, computed in double and quantized through the ONE
-    /// <c>CobolIntrinsics.FromDouble</c> at the landing <see cref="ReceiverContext.FloatLanding"/> chooses — the
+    /// <c>NumericResults.FromDouble</c> at the landing <see cref="ReceiverContext.FloatLanding"/> chooses — the
     /// resultant identifier's scale + the statement's ROUNDED mode when the power IS the transfer into a fixed-point
     /// resultant, and NO quantization at all (the binary64 stays, as a <c>COMP-2</c> item's content does) when it is a
     /// nested intermediate, a float receiver or a receiver-less render (a hard-coded NEAREST-AWAY-FROM-ZERO would make <c>COMPUTE A = 3 ** 0.5</c> round where

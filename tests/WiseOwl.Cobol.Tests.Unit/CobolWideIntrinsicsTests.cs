@@ -107,8 +107,8 @@ public sealed class CobolWideIntrinsicsTests
     [Fact]
     public void TheIntegerIntake_KeepsEveryDigit_AndTruncatesAFractionWithCheckingOff()
     {
-        Assert.Equal(Product39, Of(CobolIntrinsics.IntegerArgWide(W(Product39 * 100), 2)));
-        Assert.Equal(Product39, Of(CobolIntrinsics.IntegerArgWide(W(Product39 * 10 + 7), 1)));
+        Assert.Equal(Product39, Of(NumericArguments.IntegerArgWide(W(Product39 * 100), 2)));
+        Assert.Equal(Product39, Of(NumericArguments.IntegerArgWide(W(Product39 * 10 + 7), 1)));
     }
 
     [Fact]

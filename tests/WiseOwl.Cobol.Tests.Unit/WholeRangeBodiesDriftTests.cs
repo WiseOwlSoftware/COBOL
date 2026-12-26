@@ -190,7 +190,7 @@ public sealed class WholeRangeBodiesDriftTests
     public void TheExactScreen_IsTheOnePredicate()
     {
         static CobolExact? Screen(CobolExact x) =>
-            CobolIntrinsics.DomainExactAdmitted(x, CobolIntrinsics.ArgumentDomain.ClosedUnit, "ACOS", "§2023:15.8.3 rule 2");
+            NumericArguments.DomainExactAdmitted(x, NumericArguments.ArgumentDomain.ClosedUnit, "ACOS", "§2023:15.8.3 rule 2");
         UnderChecking(false, () =>
         {
             Assert.NotNull(Screen(CobolExact.FromBinary64(-1)));
@@ -288,10 +288,10 @@ public sealed class WholeRangeBodiesDriftTests
     {
         UnderChecking(true, () =>
         {
-            Assert.Equal(Pow10(-400), CobolIntrinsics.DomainDecAdmitted(Pow10(-400), CobolIntrinsics.ArgumentDomain.Positive, "LOG10", "§2023:15.56.3 rule 2"));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.DomainDecAdmitted(new CobolDec(-1, -400), CobolIntrinsics.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2"));
+            Assert.Equal(Pow10(-400), NumericArguments.DomainDecAdmitted(Pow10(-400), NumericArguments.ArgumentDomain.Positive, "LOG10", "§2023:15.56.3 rule 2"));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.DomainDecAdmitted(new CobolDec(-1, -400), NumericArguments.ArgumentDomain.NonNegative, "SQRT", "§2023:15.84.3 rule 2"));
         });
         UnderChecking(false, () =>
-            Assert.Null(CobolIntrinsics.DomainDecAdmitted(new CobolDec(0, 0), CobolIntrinsics.ArgumentDomain.Positive, "LOG", "§2023:15.55.3 rule 2")));
+            Assert.Null(NumericArguments.DomainDecAdmitted(new CobolDec(0, 0), NumericArguments.ArgumentDomain.Positive, "LOG", "§2023:15.55.3 rule 2")));
     }
 }

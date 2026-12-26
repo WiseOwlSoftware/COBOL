@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The check of a returned value (<c>CobolIntrinsics.NoReturnedValue</c>, kb/Work PB9757) on every carrier: §2023:15.3 sets EC-ARGUMENT-FUNCTION
+/// The check of a returned value (<c>NumericResults.NoReturnedValue</c>, kb/Work PB9757) on every carrier: §2023:15.3 sets EC-ARGUMENT-FUNCTION
 /// for "an incorrect value for that argument or for the returned value", §2014:15.3 and §2002:15.2 for the argument alone. An infinity
 /// or a NaN is the only argument for which these functions have no value.
 /// </summary>

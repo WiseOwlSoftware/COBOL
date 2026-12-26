@@ -167,7 +167,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             Assert.Equal(carrier, x.Carrier);
             using var family = WiseOwl.Cobol.Lowering.Emit.NumNodes.Shared.B.Family(WiseOwl.Cobol.Lowering.Tree.EmitFamily.IntrinsicFunctions);
             string call = WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(WiseOwl.Cobol.Lowering.Emit.IntrinsicRenderer.IntegerIntake(x, wide));
-            Assert.StartsWith("CobolIntrinsics.IntegerArg", call);
+            Assert.StartsWith("NumericArguments.IntegerArg", call);
             // A scaled operand (scale != 0) and every non-scaled carrier go through the integrality-checked family; a
             // scale-0 operand is integral by construction and is the only shape that is not routed through it.
             Assert.Contains(carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.Scaled || carrier == WiseOwl.Cobol.Lowering.Emit.NumXCarrier.UnsignedWide
@@ -183,40 +183,40 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     public void TheIntegerIntake_RaisesOnAFractionOnEveryCarrier_AndAcceptsAnIntegralValue()
     {
         // Integral values are integers on every carrier, narrow and wide.
-        Assert.Equal(2, CobolIntrinsics.IntegerArgScaled(20, 1));
-        Assert.Equal(3, CobolIntrinsics.IntegerArgReal(3.0));
-        Assert.Equal(1, CobolIntrinsics.IntegerArgDec(new CobolDec(10, -1)));
-        Assert.Equal((Int128)2, CobolIntrinsics.IntegerArgWideScaled(20, 1));
-        Assert.Equal((Int128)3, CobolIntrinsics.IntegerArgWideReal(3.0, -1));
-        Assert.Equal((Int128)1, CobolIntrinsics.IntegerArgWideDec(new CobolDec(10, -1), -1));
+        Assert.Equal(2, NumericArguments.IntegerArgScaled(20, 1));
+        Assert.Equal(3, NumericArguments.IntegerArgReal(3.0));
+        Assert.Equal(1, NumericArguments.IntegerArgDec(new CobolDec(10, -1)));
+        Assert.Equal((Int128)2, NumericArguments.IntegerArgWideScaled(20, 1));
+        Assert.Equal((Int128)3, NumericArguments.IntegerArgWideReal(3.0, -1));
+        Assert.Equal((Int128)1, NumericArguments.IntegerArgWideDec(new CobolDec(10, -1), -1));
         // A trailing-P item (negative scale) is the stored digits times 10^|scale|.
-        Assert.Equal(200, CobolIntrinsics.IntegerArgScaled(2, -2));
+        Assert.Equal(200, NumericArguments.IntegerArgScaled(2, -2));
 
         // A fraction raises EC-ARGUMENT-FUNCTION when its checking is enabled (fatal, Table 13) ...
         UnderChecking(() =>
         {
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgScaled(35, 1));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgReal(2.5));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgDec(new CobolDec(35, -1)));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgWideScaled(35, 1));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgWideReal(2.5, -1));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgWideDec(new CobolDec(35, -1), -1));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgScaled(35, 1));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgReal(2.5));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgDec(new CobolDec(35, -1)));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgWideScaled(35, 1));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgWideReal(2.5, -1));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgWideDec(new CobolDec(35, -1), -1));
             // ... a digit PAST the ninth fraction digit is still a fraction (the exact value, never a truncated copy).
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgScaled(Int128.Parse("20000000000000001"), 16));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgDec(new CobolDec(1, -50)));
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgUnboundedDec(new CobolDec(35, -1)));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgScaled(Int128.Parse("20000000000000001"), 16));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgDec(new CobolDec(1, -50)));
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgUnboundedDec(new CobolDec(35, -1)));
             // The integer of a binary64 past Int128 is an integer: every digit of its exact expansion (MOD (1.0E+39, 7) is 5).
-            Assert.Equal("999999999999999939709166371603178586112", CobolIntrinsics.IntegerArgExact(CobolExact.FromBinary64(1.0E+39)).MagnitudeDigits());
-            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgExact(CobolExact.FromBinary64(2.5)));
+            Assert.Equal("999999999999999939709166371603178586112", NumericArguments.IntegerArgExact(CobolExact.FromBinary64(1.0E+39)).MagnitudeDigits());
+            Assert.Throws<CobolFatalException>(() => NumericArguments.IntegerArgExact(CobolExact.FromBinary64(2.5)));
             // The SDIDI integer the position keeps ON the SDIDI (IntrinsicRenderer.RawArg) is past Int128 and raises
             // nothing even under checking: 10^40 is an integer (MOD(10 ** 40, 3)).
-            Assert.Equal(new CobolDec(1, 40), CobolIntrinsics.IntegerArgUnboundedDec(new CobolDec(1, 40)));
+            Assert.Equal(new CobolDec(1, 40), NumericArguments.IntegerArgUnboundedDec(new CobolDec(1, 40)));
         });
         // ... and with checking off the truncated integer is the result the implementor defines.
-        Assert.Equal(3, CobolIntrinsics.IntegerArgScaled(35, 1));
-        Assert.Equal(2, CobolIntrinsics.IntegerArgReal(2.5));
-        Assert.Equal(-3, CobolIntrinsics.IntegerArgScaled(-35, 1));
-        Assert.Equal(new CobolDec(-3, 0), CobolIntrinsics.IntegerArgUnboundedDec(new CobolDec(-35, -1)));
+        Assert.Equal(3, NumericArguments.IntegerArgScaled(35, 1));
+        Assert.Equal(2, NumericArguments.IntegerArgReal(2.5));
+        Assert.Equal(-3, NumericArguments.IntegerArgScaled(-35, 1));
+        Assert.Equal(new CobolDec(-3, 0), NumericArguments.IntegerArgUnboundedDec(new CobolDec(-35, -1)));
     }
 
     /// <summary>An infinity and a NaN are no integers (§2023:15.3 AR6): every integer intake raises EC-ARGUMENT-FUNCTION for one, and
@@ -230,15 +230,15 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         CobolDec image = double.IsNaN(value) ? CobolDec.NaN : CobolDec.Infinite(value);
         Func<Int128>[] intakes =
         [
-            () => CobolIntrinsics.IntegerArgWideReal(value, -7), () => CobolIntrinsics.IntegerArgWideDec(image, -7),
-            () => CobolIntrinsics.IntegerArgSaturatingReal(value, -7), () => CobolIntrinsics.IntegerArgSaturatingDec(image, -7),
+            () => NumericArguments.IntegerArgWideReal(value, -7), () => NumericArguments.IntegerArgWideDec(image, -7),
+            () => NumericArguments.IntegerArgSaturatingReal(value, -7), () => NumericArguments.IntegerArgSaturatingDec(image, -7),
         ];
         Assert.All(intakes, intake => Assert.Equal(-7, intake()));
         UnderChecking(() => Assert.All(intakes, intake => Assert.Contains("EC-ARGUMENT-FUNCTION", Assert.Throws<CobolFatalException>(() => { intake(); }).Message)));
         // A refused date is out of range (1), never the valid one that 0 would say; a refused argument-3 of FIND-STRING leaves no match.
-        Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingReal(value, -1)));
-        Assert.Equal(1, CobolDate.TestDayYyyyddd(CobolIntrinsics.IntegerArgSaturatingReal(value, -1)));
-        Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, CobolIntrinsics.IntegerArgSaturatingReal(value, long.MaxValue), false));
+        Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(value, -1)));
+        Assert.Equal(1, CobolDate.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingReal(value, -1)));
+        Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(value, long.MaxValue), false));
     }
 
     /// <summary>The behaviour the carrier exists for, asserted end to end on the runtime bodies: the three total
@@ -257,22 +257,22 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             // A binary64 argument reaches the ONE body through the clamping intake (IntrinsicRenderer.IntArgWideSaturating),
             // which clamps past the carrier rather than raising (0 would be "valid" on its own binary64
             // body). These asserts are the witness that the clamp cannot change the answer for its members.
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingReal(1e19, -1)));
-            Assert.Equal(1, CobolDate.TestDayYyyyddd(CobolIntrinsics.IntegerArgSaturatingReal(1e19, -1)));
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingReal(1e40, -1)));
+            Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(1e19, -1)));
+            Assert.Equal(1, CobolDate.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingReal(1e19, -1)));
+            Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(1e40, -1)));
             // The SDIDI twin: 10^40 under STANDARD-DECIMAL was a fatal EC-SIZE-OVERFLOW through the wide landing.
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(1, 40), -1)));
-            Assert.Equal(1, CobolDate.TestDayYyyyddd(CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1)));
-            Assert.Equal(20240229, CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(20240229, 0), -1));
-            Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(1, 40), -1), false));
-            Assert.Equal(1, CobolIntrinsics.FindString("abcabc", "abc", false, CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1), false));
+            Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingDec(new CobolDec(1, 40), -1)));
+            Assert.Equal(1, CobolDate.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1)));
+            Assert.Equal(20240229, NumericArguments.IntegerArgSaturatingDec(new CobolDec(20240229, 0), -1));
+            Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingDec(new CobolDec(1, 40), -1), false));
+            Assert.Equal(1, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1), false));
             // §2023:15.37.4 RV3 — argument-3 ignores every match, so none is left and the answer is 0, not a position.
             Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, past, false));
             Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", true, past, false));
             // ... and the clamped extremes answer as every count past the matches (0) and every negative count (the
             // first match) does.
-            Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, CobolIntrinsics.IntegerArgSaturatingReal(1e39, -1), false));
-            Assert.Equal(1, CobolIntrinsics.FindString("abcabc", "abc", false, CobolIntrinsics.IntegerArgSaturatingReal(-1e39, -1), false));
+            Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(1e39, -1), false));
+            Assert.Equal(1, CobolIntrinsics.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(-1e39, -1), false));
             Assert.Equal(1, CobolIntrinsics.FindString("abcabc", "abc", false, -1, false));
         });
         // The in-window verdicts are unchanged by the widening (the r1a guard makes the int narrowing exact).

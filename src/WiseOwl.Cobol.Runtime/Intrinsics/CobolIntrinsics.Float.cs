@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// Family F1 — the floating-point math intrinsics (ISO §15; WISEOWL_COBOL_INTRINSICS deep-dive D1: these compute in
 /// <see cref="double"/> under the §2023:15.4.1 native-arithmetic license — "the value returned is an implementor-defined
 /// approximation of the value of [the equivalent arithmetic] expression"). Out-of-domain arguments produce NaN here
-/// and become the EC-ARGUMENT-FUNCTION default result 0 in <see cref="CobolIntrinsics.RealResult"/> (§2023:15.3).
+/// and become the EC-ARGUMENT-FUNCTION default result 0 in <see cref="NumericResults.RealResult"/> (§2023:15.3).
 /// <para><b>Standard arithmetic (ISO §2023:15.4.1, P10 Step 12).</b> The trig/log/SQRT/E/PI rows stay conforming under
 /// ARITHMETIC IS STANDARD / STANDARD-DECIMAL: their returned-value rules are prose approximations, NOT equivalent
 /// arithmetic expressions, so the value is implementor-defined in EVERY mode (§2023:15.4.1 last paragraph), and a
@@ -17,118 +17,6 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 public static partial class CobolIntrinsics
 {
-    // ── The argument-1 VALUE domains (ISO §2023:15.3 AR14) ────────────────────────────────────────
-
-    /// <summary>The rational bounds a §15.x.3 "The value of argument-1 shall be …" rule states for the §2023:15.4.1
-    /// binary64 family — the whole set, read off the standard (<c>IntrinsicArgumentDomainDriftTests</c> keeps the
-    /// catalog's <c>Domain</c> column equal to it).</summary>
-    [GeneratedCodeCallable]
-    public enum ArgumentDomain
-    {
-        /// <summary>[−1, +1] — ACOS §2023:15.8.3 AR2, ASIN §2023:15.10.3 rule 2.</summary>
-        ClosedUnit,
-        /// <summary>[0, ∞) — SQRT §2023:15.84.3 AR2 ("zero or positive"), ANNUITY §2023:15.9.3 rule 2.</summary>
-        NonNegative,
-        /// <summary>(0, ∞) — LOG §2023:15.55.3 AR2, LOG10 §2023:15.56.3 AR2 ("greater than zero").</summary>
-        Positive,
-        /// <summary>(−1, ∞) — PRESENT-VALUE §2023:15.74.3 AR2 ("greater than −1").</summary>
-        AboveMinusOne,
-    }
-
-    /// <summary>⛔ THE ONE argument-domain SCREEN of the binary64 family, and it runs on the EXACT operand, BEFORE the
-    /// binary64 conversion. §2023:15.3 AR14: "If the evaluation of an argument results in an incorrect
-    /// value for that argument … the EC-ARGUMENT-FUNCTION exception condition is set to exist" — a rule about the
-    /// ARGUMENT'S value, and the binary64 the body computes on is not that value. Deciding it
-    /// after the conversion is partial two ways: ACOS/ASIN by the NaN <c>Math.Acos</c> returns past ±1,
-    /// SQRT/LOG/LOG10 by an explicit test on the double. A correctly-rounded conversion moves a value
-    /// ACROSS a bound: <c>1.000000000000000001</c> (PIC 9V9(18), held exactly) becomes 1.0, so under armed checking
-    /// <c>ASIN</c> would answer π/2 and raise nothing; <c>-0.99999999999999999999</c> becomes −1.0, so PRESENT-VALUE
-    /// would raise on a legal rate; an SDIDI's <c>ToDouble</c> underflows a tiny negative to −0.0, which SQRT's
-    /// <c>x &lt; 0</c> would admit. So each carrier is screened on its own terms: an exact scaled integer
-    /// (<see cref="DomainScaled"/>), the SDIDI (<see cref="DomainDec"/>), or a value that IS a binary64 already —
-    /// a float operand, whose double is its exact value (<see cref="DomainReal"/>).</summary>
-    /// <returns>The binary64 the body computes on; when the argument is outside the domain, the condition is
-    /// raised (fatal under checking) and NaN is returned, so the body's result is NaN and <see cref="RealResult"/>,
-    /// which the renderer wraps around every domain row's result and no other, hands back the §2023:15.3
-    /// documented default exactly as for every other rejected argument.</returns>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double DomainScaled(Int128 unscaled, int scale, ArgumentDomain domain, string function, string rule) =>
-        Admits(domain, CompareScaled(unscaled, scale, -1), (int)Int128.Sign(unscaled),
-               CompareScaled(unscaled, scale, 1))
-            ? CobolFloat.ScaledToDouble(unscaled, scale)
-            : DomainViolation(domain, function, rule);
-
-    /// <inheritdoc cref="DomainScaled"/>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double DomainDec(CobolDec value, ArgumentDomain domain, string function, string rule) =>
-        AdmitsDec(value, domain) ? value.ToDouble() : DomainViolation(domain, function, rule);
-
-    /// <summary>The SAME screen as <see cref="DomainDec"/> — one predicate, <see cref="AdmitsDec"/> — for a body
-    /// that takes its argument on the SDIDI carrier UNNARROWED (the renderer's
-    /// <c>Binary64Intake</c>). It returns the admitted value itself rather than its binary64,
-    /// because the SDIDI reaches 10^±6144 and binary64 does not: <c>DomainDec</c>'s <c>ToDouble</c> turned the
-    /// LEGAL argument 10^−400 into +0.0, and LOG10 of it into −∞ where §2023:15.56.4 RV1 requires −400. A rejected
-    /// argument raises exactly as <c>DomainDec</c> does and comes back <c>null</c> — the carrier's NaN — which the
-    /// body turns into the NaN every rejected argument becomes on its way to the §2023:15.3 default.</summary>
-    [GeneratedCodeCallable]
-    public static CobolDec? DomainDecAdmitted(CobolDec value, ArgumentDomain domain, string function, string rule)
-    {
-        if (AdmitsDec(value, domain)) return value;
-        DomainViolation(domain, function, rule);
-        return null;
-    }
-
-    private static bool AdmitsDec(CobolDec value, ArgumentDomain domain) =>
-        Admits(domain, Math.Sign(CobolDec.Compare(value, MinusOneDec)), Math.Sign(value.Sig.CompareTo(Int128.Zero)),
-               Math.Sign(CobolDec.Compare(value, OneDec)));
-
-    /// <inheritdoc cref="DomainScaled"/>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double DomainReal(double value, ArgumentDomain domain, string function, string rule) =>
-        AdmitsReal(value, domain) ? value : DomainViolation(domain, function, rule);
-
-    private static bool AdmitsReal(double value, ArgumentDomain domain) =>
-        !double.IsNaN(value) && Admits(domain, value.CompareTo(-1d), Math.Sign(value), value.CompareTo(1d));
-
-    private static readonly CobolDec OneDec = CobolDec.From(1, 0);
-    private static readonly CobolDec MinusOneDec = CobolDec.From(-1, 0);
-
-    /// <summary>The domain decided from the argument's sign against −1, 0 and +1 — the only bounds the rules state.</summary>
-    private static bool Admits(ArgumentDomain domain, int vsMinusOne, int vsZero, int vsOne) => domain switch
-    {
-        ArgumentDomain.ClosedUnit => vsMinusOne >= 0 && vsOne <= 0,
-        ArgumentDomain.NonNegative => vsZero >= 0,
-        ArgumentDomain.Positive => vsZero > 0,
-        ArgumentDomain.AboveMinusOne => vsMinusOne > 0,
-        _ => throw new ArgumentOutOfRangeException(nameof(domain), domain, "no such argument domain"),
-    };
-
-    /// <summary>sign(<c>unscaled × 10^−scale</c> − <paramref name="bound"/>) for a bound of ±1, EXACTLY: against
-    /// 10^scale when the scale is non-negative (a magnitude past 10^38 at scale ≥ 39 is below 1); a negative scale
-    /// is an integer multiple of ten, so only zero lies inside (−10, 10).</summary>
-    private static int CompareScaled(Int128 unscaled, int scale, int bound)
-    {
-        if (scale < 0) return unscaled == 0 ? -bound : Math.Sign(unscaled.CompareTo(Int128.Zero));
-        if (scale > 38) return -bound;
-        Int128 unit = Pow10.AsWide(scale);
-        return Math.Sign(unscaled.CompareTo(bound > 0 ? unit : -unit));
-    }
-
-    /// <summary>The breach of a domain screen. <paramref name="rule"/> is the rule as the message prints it, chosen and designated by
-    /// the compiler for the compilation's edition (<c>IntrinsicRenderer.DomainRuleCited</c>: <c>§1989:A.2.5.3 AR2</c> at COBOL-85,
-    /// <c>ISO §2023:15.8.3 AR2</c> after it).</summary>
-    private static double DomainViolation(ArgumentDomain domain, string function, string rule)
-    {
-        Exceptions.ExceptionState.ArgumentError($"{function} argument-1 shall be {domain switch
-        {
-            ArgumentDomain.ClosedUnit => "greater than or equal to -1 and less than or equal to +1",
-            ArgumentDomain.NonNegative => "greater than or equal to zero",
-            ArgumentDomain.Positive => "greater than zero",
-            _ => "greater than -1",
-        }} ({rule})");
-        return double.NaN;
-    }
-
     // ── Trigonometric / logarithmic (each returns the §15.x.4 equivalent-expression value) ────────────────────
     // ⛔ NO DOMAIN TEST IN ANY BODY BELOW. ACOS / ASIN / SQRT / LOG / LOG10 carry §15.x.3 rule-2 VALUE domains and
     // every one is decided by the screen above, on the exact operand, before the value reaches the body
@@ -140,16 +28,16 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Asin(double x) => Math.Asin(x);     // §2023:15.10.4 RV1 — arcsin in [−π/2, π/2]
     [GeneratedCodeCallable]
-    public static double Atan(double x) => Returned(Math.Atan(x), "ATAN", "§2023:15.11.4 RV1");     // §2023:15.11 — arctan in (−π/2, π/2)
+    public static double Atan(double x) => NumericResults.Returned(Math.Atan(x), "ATAN", "§2023:15.11.4 RV1");     // §2023:15.11 — arctan in (−π/2, π/2)
     [GeneratedCodeCallable]
-    public static double Cos(double x) => Returned(Math.Cos(x), "COS", "§2023:15.20.4 RV1");       // §2023:15.20
+    public static double Cos(double x) => NumericResults.Returned(Math.Cos(x), "COS", "§2023:15.20.4 RV1");       // §2023:15.20
     [GeneratedCodeCallable]
-    public static double Sin(double x) => Returned(Math.Sin(x), "SIN", "§2023:15.82.4 RV1");       // §2023:15.82
+    public static double Sin(double x) => NumericResults.Returned(Math.Sin(x), "SIN", "§2023:15.82.4 RV1");       // §2023:15.82
     [GeneratedCodeCallable]
-    public static double Tan(double x) => Returned(Math.Tan(x), "TAN", "§2023:15.89.4 RV1");       // §2023:15.89
+    public static double Tan(double x) => NumericResults.Returned(Math.Tan(x), "TAN", "§2023:15.89.4 RV1");       // §2023:15.89
     /// <summary>SQRT (§2023:15.84) on the NATIVE carrier.</summary>
     /// <remarks><para>§2023:15.84.3 <b>rule 2</b> ("The value of argument-1 shall be zero or positive") is decided by the
-    /// <see cref="DomainScaled"/> screen on the exact operand (an explicit <c>x &lt; 0</c> test
+    /// <see cref="NumericArguments.DomainScaled"/> screen on the exact operand (an explicit <c>x &lt; 0</c> test
     /// here would be the right rule on the wrong value: an SDIDI's <c>ToDouble</c> underflows a tiny negative
     /// argument to −0.0, which it would admit).</para>
     /// <para>⛔ §2023:15.84.4 <b>rule 4</b> — "When native arithmetic is in effect, the returned value is the
@@ -211,7 +99,7 @@ public static partial class CobolIntrinsics
     {
         u = 0;
         if (!(Math.Abs(v.ToDouble() - 1) < 0.5)) return false;
-        u = CobolDec.Sub(v, OneDec, CobolRounding.NearestEven).ToDouble();
+        u = CobolDec.Sub(v, NumericArguments.OneDec, CobolRounding.NearestEven).ToDouble();
         return true;
     }
 
@@ -234,13 +122,13 @@ public static partial class CobolIntrinsics
     /// <see cref="SqrtDec"/>). Off the normal binary64 range the root is taken on the exact carrier
     /// (<see cref="CobolDec.Sqrt"/>) and only THEN narrowed — SQRT(10^−400) is the representable 10^−200, not the
     /// root of an underflowed +0.0 - and a root outside binary64's own range is the size error condition
-    /// (<see cref="InBinary64Range"/>), as EXP's value is. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
+    /// (<see cref="NumericResults.InBinary64Range"/>), as EXP's value is. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(CobolDec? x) =>
         x is not { } v ? double.NaN
         : v.ToDouble() is var d && (v.Sig == 0 || double.IsNormal(d)) ? Sqrt(d)
         : v.IsNonFinite ? Sqrt(v.ToDouble())
-        : InBinary64Range(CobolDec.Sqrt(v, CobolRounding.NearestEven).ToDouble(), nonzero: true, "SQRT");
+        : NumericResults.InBinary64Range(CobolDec.Sqrt(v, CobolRounding.NearestEven).ToDouble(), nonzero: true, "SQRT");
 
     /// <summary>§2023:15.8 ACOS of an exact argument: past |x| = ½ it is 2·asin(√((1 − |x|)/2)) (π minus that for a
     /// negative x) over the EXACT 1 − |x| — at ±1 the arccosine is ill-conditioned, and ACOS(1 − 10^−26) is
@@ -249,7 +137,7 @@ public static partial class CobolIntrinsics
     public static double Acos(CobolDec? x)
     {
         if (x is not { } v) return double.NaN;
-        if (IsBinary64(v, out double d) || Math.Abs(d) <= 0.5) return Math.Acos(d);
+        if (NumericArguments.IsBinary64(v, out double d) || Math.Abs(d) <= 0.5) return Math.Acos(d);
         double fromOne = AcosOfMagnitude(v);
         return v.Sig > 0 ? fromOne : (PiHi - fromOne) + PiLo;
     }
@@ -260,7 +148,7 @@ public static partial class CobolIntrinsics
     public static double Asin(CobolDec? x)
     {
         if (x is not { } v) return double.NaN;
-        if (IsBinary64(v, out double d) || Math.Abs(d) <= 0.5) return Math.Asin(d);
+        if (NumericArguments.IsBinary64(v, out double d) || Math.Abs(d) <= 0.5) return Math.Asin(d);
         double r = (HalfPiHi - AcosOfMagnitude(v)) + HalfPiLo;
         return v.Sig > 0 ? r : -r;
     }
@@ -268,7 +156,7 @@ public static partial class CobolIntrinsics
     /// <summary>arccos |x| for ½ &lt; |x| ≤ 1 as 2·asin(√((1 − |x|)/2)), with 1 − |x| formed on the EXACT carrier —
     /// the half-angle identity, well conditioned in 1 − |x| where arccos is not in x.</summary>
     private static double AcosOfMagnitude(CobolDec v) =>
-        AcosOfGap(CobolDec.Sub(OneDec, v with { Sig = Int128.Abs(v.Sig) }, CobolRounding.NearestEven).ToDouble());
+        AcosOfGap(CobolDec.Sub(NumericArguments.OneDec, v with { Sig = Int128.Abs(v.Sig) }, CobolRounding.NearestEven).ToDouble());
 
     /// <summary>arccos of the magnitude 1 − <paramref name="fromOne"/> as 2·asin(√(fromOne/2)) — the half-angle identity over the
     /// gap to 1, which <paramref name="fromOne"/> carries at binary64's RELATIVE precision (formed on the exact carrier).</summary>
@@ -281,7 +169,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Sin(CobolDec x)
     {
-        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Sin(d);
+        if (NumericArguments.IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Sin(d);
         return SinReduced(ReduceQuarterTurns(x), x.Sig < 0);
     }
 
@@ -297,7 +185,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Cos(CobolDec x)
     {
-        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Cos(d);
+        if (NumericArguments.IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Cos(d);
         return CosReduced(ReduceQuarterTurns(x));
     }
 
@@ -316,7 +204,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Tan(CobolDec x)
     {
-        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Tan(d);
+        if (NumericArguments.IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Tan(d);
         return TanReduced(ReduceQuarterTurns(x), x.Sig < 0);
     }
 
@@ -347,58 +235,29 @@ public static partial class CobolIntrinsics
     /// <summary>log10 e, correctly rounded.</summary>
     private const double Log10E = 0.4342944819032518276511289189166051;
 
-    // ── THE RANGE OF THE RETURNED VALUE ────────────────────────────────────────────────────────
-    // ⛔ A RESULT PAST BINARY64 IS THE SIZE ERROR CONDITION, NEVER ±Infinity OR A FLUSHED ZERO. Under native
-    // arithmetic "the characteristics and representation of the returned value are defined by the implementor"
-    // (§2023:15.4.1), and WiseOwl COBOL's determination is that this family's returned value IS a binary64 (CONFORMANCE.md
-    // DOC-A.1-92) — so binary64's range is the range of the native intermediate the value is formed in. §2023:14.7.5
-    // case 5 makes a value outside that range the size error condition when "the implementor defines that the
-    // range of values allowed for the intermediate data item is to be checked", which WiseOwl COBOL defines
-    // (DOC-A.1-179), and the no-phrase rule 3 names the condition: "farther from zero or nearer to zero than is
-    // allowed for the intermediate data item" — EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW. An exact native value past
-    // its published range answers the same way (CobolBig), and
-    // the standard modes do past decimal128 (§2023:8.8.1.5.2 GR2, CobolDec). EXP(1000) was
-    // printed "Infinity" and EXP(−1000) stored 0 with NOT ON SIZE ERROR taken. "Nearer to zero than allowed" is a
-    // nonzero value that ROUNDS to zero: a subnormal is a binary64 value (IEC 60559 gradual underflow), not an
-    // underflow. A NON-FINITE argument is not an arithmetic operation leaving the range — a COMP-2 already holding
-    // ±Infinity or NaN keeps its DOC-A.1-70 disposition — so only a finite argument's result is checked.
-    // ⛔ The check itself is CobolFloat.InBinary64Range — the SAME one the checked native binary64 operators use,
-    // so FUNCTION EXP(1000) and `C * C` over COMP-2 answer one range question one way.
-
-    /// <summary>A float-family returned value range-checked by the ONE binary64 intermediate check
-    /// (<see cref="CobolFloat.InBinary64Range"/>), named for the function.</summary>
-    private static double InBinary64Range(double r, bool nonzero, string function) =>
-        CobolFloat.InBinary64Range(r, nonzero, $"FUNCTION {function}", SizeChecks.Range);
-
-    /// <summary>An EXACT returned value narrowed to the family's binary64, range-checked against its own value
-    /// (<see cref="InBinary64Range"/>) — the one narrowing of an SDIDI-evaluated body. A value the body evaluated in binary64
-    /// (<see cref="CobolExact.TryBinary64"/>) is that binary64, already range-checked by its float body.</summary>
-    private static double NarrowResult(CobolExact v, string function) =>
-        v.TryBinary64(out double binary64) ? binary64 : InBinary64Range(v.ToDouble(), v.Sign != 0, function);
-
     /// <summary>§2023:15.34 EXP of a floating argument — e^x is never zero, so a finite argument's zero is an underflow.</summary>
     [GeneratedCodeCallable]
     public static double Exp(double x) =>                      // §2023:15.34 — e ** argument (COBOL-2002+)
-        double.IsFinite(x) ? InBinary64Range(Math.Exp(x), nonzero: true, "EXP") : Math.Exp(x);
+        double.IsFinite(x) ? NumericResults.InBinary64Range(Math.Exp(x), nonzero: true, "EXP") : Math.Exp(x);
 
     /// <summary>§2023:15.35 EXP10 of a floating argument — as <see cref="Exp(double)"/>.</summary>
     [GeneratedCodeCallable]
     public static double Exp10(double x) =>                    // §2023:15.35 — 10 ** argument (COBOL-2002+)
-        double.IsFinite(x) ? InBinary64Range(Math.Pow(10, x), nonzero: true, "EXP10") : Math.Pow(10, x);
+        double.IsFinite(x) ? NumericResults.InBinary64Range(Math.Pow(10, x), nonzero: true, "EXP10") : Math.Pow(10, x);
 
     /// <summary>§2023:15.34 EXP of an exact argument: e^i · e^f over x's integer part i and its EXACT fraction f = x − i.
     /// EXP's condition number is |x|, so the narrowed argument's error of |x|·2^−53 was a RELATIVE result error of
     /// the same size — 150 ulps at x ≈ 700 — while i is exact in binary64 and f is below 1. Below |x| = 1 nothing is
     /// amplified and the overload IS the double body; past |x| = 1000 the result is outside binary64 whatever the
-    /// argument's digits, which <see cref="InBinary64Range"/> makes the size error condition — an
+    /// argument's digits, which <see cref="NumericResults.InBinary64Range"/> makes the size error condition — an
     /// SDIDI argument past binary64's own range narrows to ±∞ and lands there too, correctly.</summary>
     [GeneratedCodeCallable]
     public static double Exp(CobolDec x)
     {
-        if (IsBinary64(x, out double d)) return Exp(d);
-        if (!(Math.Abs(d) is >= 1 and <= 1000)) return InBinary64Range(Math.Exp(d), nonzero: true, "EXP");
+        if (NumericArguments.IsBinary64(x, out double d)) return Exp(d);
+        if (!(Math.Abs(d) is >= 1 and <= 1000)) return NumericResults.InBinary64Range(Math.Exp(d), nonzero: true, "EXP");
         double i = Math.Truncate(d);
-        return InBinary64Range(Math.Exp(i) * Math.Exp(FractionAfter(x, i)), nonzero: true, "EXP");
+        return NumericResults.InBinary64Range(Math.Exp(i) * Math.Exp(FractionAfter(x, i)), nonzero: true, "EXP");
     }
 
     /// <summary>§2023:15.35 EXP10 of an exact argument: 10^i · 10^f, as <see cref="Exp(CobolDec)"/> (condition number
@@ -406,10 +265,10 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Exp10(CobolDec x)
     {
-        if (IsBinary64(x, out double d)) return Exp10(d);
-        if (!(Math.Abs(d) is >= 1 and <= 400)) return InBinary64Range(Math.Pow(10, d), nonzero: true, "EXP10");
+        if (NumericArguments.IsBinary64(x, out double d)) return Exp10(d);
+        if (!(Math.Abs(d) is >= 1 and <= 400)) return NumericResults.InBinary64Range(Math.Pow(10, d), nonzero: true, "EXP10");
         double i = Math.Truncate(d);
-        return InBinary64Range(Math.Pow(10, i) * Math.Pow(10, FractionAfter(x, i)), nonzero: true, "EXP10");
+        return NumericResults.InBinary64Range(Math.Pow(10, i) * Math.Pow(10, FractionAfter(x, i)), nonzero: true, "EXP10");
     }
 
     /// <summary>x − <paramref name="integer"/>, formed on the EXACT carrier and then narrowed. <paramref name="integer"/>
@@ -489,10 +348,10 @@ public static partial class CobolIntrinsics
 
     /// <summary>PRESENT-VALUE's discount base <c>1 + argument-1</c> formed on the rate's EXACT carrier (an SDIDI, or
     /// a scaled operand lifted exactly by <c>CobolDec.From</c>) and only then narrowed.
-    /// <c>null</c> = rejected by the ONE screen (<see cref="DomainDecAdmitted"/>) — the carrier's NaN.</summary>
+    /// <c>null</c> = rejected by the ONE screen (<see cref="NumericArguments.DomainDecAdmitted"/>) — the carrier's NaN.</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double PresentValueBase(CobolDec? rate) =>
-        rate is not { } r ? double.NaN : CobolDec.Add(OneDec, r, CobolRounding.NearestEven).ToDouble();
+        rate is not { } r ? double.NaN : CobolDec.Add(NumericArguments.OneDec, r, CobolRounding.NearestEven).ToDouble();
 
     /// <summary>The discount base of a FLOATING rate: the operand IS its binary64, so <c>1 + rate</c> is its own
     /// value (exact by Sterbenz's lemma for every rate in [−1, −½], where the cancellation lives).</summary>
@@ -556,7 +415,7 @@ public static partial class CobolIntrinsics
     public static double Variance(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3 — at least one argument
-        return NarrowResult(VarianceExact(mode, xs), "VARIANCE");
+        return NumericResults.NarrowResult(VarianceExact(mode, xs), "VARIANCE");
     }
 
     /// <summary>§2023:15.86 STANDARD-DEVIATION of an all-exact argument list: §2023:15.86.4 RV1's
@@ -566,7 +425,7 @@ public static partial class CobolIntrinsics
     public static double StandardDeviation(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "STANDARD-DEVIATION");
-        return NarrowResult(StdDevExact(mode, xs), "STANDARD-DEVIATION");
+        return NumericResults.NarrowResult(StdDevExact(mode, xs), "STANDARD-DEVIATION");
     }
 
     /// <summary>§2023:15.74 PRESENT-VALUE of an all-exact argument list: §2023:15.74.4's Σ amountᵢ / (1 + rate)^i on the exact values
@@ -578,7 +437,7 @@ public static partial class CobolIntrinsics
     public static double PresentValue(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
     {
         IntrinsicArguments.RequireArguments(amounts.Length, "PRESENT-VALUE");
-        return NarrowResult(PresentValueExact(mode, rate, amounts), "PRESENT-VALUE");
+        return NumericResults.NarrowResult(PresentValueExact(mode, rate, amounts), "PRESENT-VALUE");
     }
 
     // ── RANDOM (ISO §2023:15.75) ────────────────────────────────────────────────────────────────────────────────────

@@ -31,7 +31,7 @@ internal sealed partial class IntrinsicRenderer
     }
 
     /// <summary>INTEGER (§2023:15.44), a floor, and INTEGER-PART (§2023:15.49), a truncation, to scale 0.</summary>
-    private NumX IntegralScaled(BoundIntrinsicCall ic, string body)
+    private NumX IntegralScaled(BoundIntrinsicCall ic, RuntimeBody body)
     {
         NumX a = Arg(ic, 0);
         NumX whole = a.U
@@ -61,7 +61,7 @@ internal sealed partial class IntrinsicRenderer
     // ── Arguments beside each other ─────────────────────────────────────────────────────────────────────────
 
     /// <summary>MOD (§2023:15.64), the floored modulus, and REM (§2023:15.77), the truncated remainder, at the common scale.</summary>
-    private NumX PairScaled(BoundIntrinsicCall ic, string body)
+    private NumX PairScaled(BoundIntrinsicCall ic, RuntimeBody body)
     {
         NumX a = Arg(ic, 0), b = Arg(ic, 1);
         int s = Math.Max(a.Scale, b.Scale);
@@ -76,7 +76,7 @@ internal sealed partial class IntrinsicRenderer
     /// rescales (escape-checked) to the common scale. The aligned forms wrapped silently at 39 aligned
     /// digits — MIN of two positive arguments returned a NEGATIVE value, the content of NO argument.
     /// </remarks>
-    private NumX SelectionScaled(BoundIntrinsicCall ic, string body)
+    private NumX SelectionScaled(BoundIntrinsicCall ic, RuntimeBody body)
     {
         var (vals, scales, s) = RawArgPairs(ic);
         // ⛔ THE SELECTED VALUE REACHES A RECEIVER WITH EVERY DIGIT IT HAS. The result scale
@@ -102,7 +102,7 @@ internal sealed partial class IntrinsicRenderer
 
     /// <summary>ORD-MAX and ORD-MIN (§2023:15.71, §2023:15.72): the 1-based ordinal, the first of equals. Arguments compared as strings are
     /// compared under the program collating sequence.</summary>
-    private NumX OrdinalScaled(BoundIntrinsicCall ic, string body, string ofStrings)
+    private NumX OrdinalScaled(BoundIntrinsicCall ic, RuntimeBody body, RuntimeBody ofStrings)
     {
         if (ic.ComparesStrings) return new NumX(Body(ofStrings, [.. CollatePrefix(ic), .. StrArgList(ic)]), 0);
         // Pure selection with NO result rescale — every legal argument list has its defined ordinal
@@ -114,10 +114,10 @@ internal sealed partial class IntrinsicRenderer
     /// <summary>SUM (§2023:15.88) and RANGE (§2023:15.76) at the common scale; MEDIAN and MIDRANGE (§2023:15.61, §2023:15.62) one place further
     /// (<paramref name="halved"/>), where the halving is exact (×10/2).</summary>
     /// <remarks>They ADD, so the arguments are aligned, escape-CHECKED both at the per-argument alignment (<c>Align</c> emits
-    /// <c>RescaleEscape</c>) AND across the accumulation itself (<c>CobolIntrinsics.SizeEscape</c>): every step past the Int128 intermediate is the
+    /// <c>RescaleEscape</c>) AND across the accumulation itself (<c>NumericResults.SizeEscape</c>): every step past the Int128 intermediate is the
     /// size-error condition, never a wrap. They are taken here under NATIVE arithmetic only: under a standard mode a function that
     /// cross-aligns is on the SDIDI (<see cref="ValueShapes.StandardValueIsTheSdidiBodys"/>), where §2023:15.4.1 r1 admits no approximation at all.</remarks>
-    private NumX AlignedScaled(BoundIntrinsicCall ic, string body, bool halved = false)
+    private NumX AlignedScaled(BoundIntrinsicCall ic, RuntimeBody body, bool halved = false)
     {
         var (argList, s) = AlignedArgs(ic);
         return new NumX(Body(body, argList), halved ? s + 1 : s);
@@ -214,7 +214,7 @@ internal sealed partial class IntrinsicRenderer
     /// §2023:15.90.3 AR1 / §2023:15.91.3 AR1 constrain nothing but integer-ness and r1a is a CATCH-ALL — which is also
     /// why a binary64 past the Int128 carrier may be clamped here: the verdict past the window never varies.
     /// </remarks>
-    private NumX TestDate(BoundIntrinsicCall ic, string body) => new(DateB(body, IntArgWideSaturating(ic, 0)), 0);
+    private NumX TestDate(BoundIntrinsicCall ic, RuntimeBody body) => new(DateB(body, IntArgWideSaturating(ic, 0)), 0);
 
     /// <summary>The date conversions (§2023:15.22, §2023:15.24, §2023:15.46, §2023:15.47).</summary>
     /// <remarks>
@@ -224,7 +224,7 @@ internal sealed partial class IntrinsicRenderer
     /// the exact opposite of the TEST- validators above.
     /// The 1989 module's form has no upper bound on the year (BoundIntrinsicCall.IntegerDateFormUnbounded).
     /// </remarks>
-    private NumX DateConversion(BoundIntrinsicCall ic, string body) =>
+    private NumX DateConversion(BoundIntrinsicCall ic, RuntimeBody body) =>
         new(DateN(body, [IntArg(ic, 0)], Flag("unbounded", ic.IntegerDateFormUnbounded)), 0);
 
     /// <summary>The windowed years (§2023:15.23, §2023:15.25, §2023:15.100): integer results.</summary>
@@ -234,7 +234,7 @@ internal sealed partial class IntrinsicRenderer
     /// (50 / the execution-time year via the argument-3 = 0 sentinel), so only the present arguments
     /// render.
     /// </remarks>
-    private NumX WindowedYear(BoundIntrinsicCall ic, string body) =>
+    private NumX WindowedYear(BoundIntrinsicCall ic, RuntimeBody body) =>
         new(DateB(body, [.. Enumerable.Range(0, ic.Args.Count).Select(i => IntArg(ic, i))]), 0);
 
     /// <summary>COMBINED-DATETIME (§2023:15.17): argument-1 + argument-2 / 100000.</summary>

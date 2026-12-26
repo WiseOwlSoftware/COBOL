@@ -49,14 +49,14 @@ internal sealed record NumericRecipe : FunctionRecipe
     public NumberBody? Scaled { get; init; }
 
     /// <summary>The body over the exact wide intermediate (<see cref="CarrierColumns.Wide"/>, <c>IntrinsicRenderer.RenderWide</c>).</summary>
-    public string? Wide { get; init; }
+    public RuntimeBody? Wide { get; init; }
 
     /// <summary>The body of a native list whose common-scale value may leave the Int128 carrier: the exact arguments in, the whole value out
     /// (<see cref="CarrierColumns.WholeAligned"/>).</summary>
-    public string? WholeAligned { get; init; }
+    public RuntimeBody? WholeAligned { get; init; }
 
     /// <summary>The body over one run-time-scaled exact argument (<see cref="CarrierColumns.ExactUnary"/>).</summary>
-    public string? ExactUnary { get; init; }
+    public RuntimeBody? ExactUnary { get; init; }
 
     /// <summary>The SDIDI body under native arithmetic (<see cref="CarrierColumns.NativeSdidi"/>).</summary>
     public SdidiBody? NativeSdidi { get; init; }
@@ -95,7 +95,7 @@ internal sealed record FoldedRecipe : FunctionRecipe;
 /// <summary>One SDIDI body: the runtime body and how its arguments enter it. The carrier it returns its value on is the profile's
 /// (<see cref="NumericProfile.SdidiResultFor"/>). <paramref name="LocaleBody"/> is NUMVAL-C's LOCALE form (§2023:15.68.2), the one body that
 /// depends on the call.</summary>
-internal sealed record SdidiBody(string Body, SdidiIntake Intake, string? LocaleBody = null);
+internal sealed record SdidiBody(RuntimeBody Body, SdidiIntake Intake, RuntimeBody? LocaleBody = null);
 
 /// <summary>How a <see cref="SdidiBody"/>'s arguments enter it. <c>Mode</c> is the intermediate rounding mode (the exact-value
 /// bodies round once in it), <c>Arithmetic</c> the decimal engine's mode, <c>Dec</c> an SDIDI operand, <c>Exact</c> the argument's
@@ -144,7 +144,7 @@ internal enum SdidiIntake
 
 /// <summary>One binary64 body, how its arguments enter it, and the body that takes an argument past the Int128 carrier exactly
 /// (<see cref="Binary64Intake.WideLead"/>).</summary>
-internal sealed record Binary64Body(string Body, Binary64Intake Intake = Binary64Intake.Doubles, string? WideBody = null);
+internal sealed record Binary64Body(RuntimeBody Body, Binary64Intake Intake = Binary64Intake.Doubles, RuntimeBody? WideBody = null);
 
 /// <summary>⛔ HOW A BINARY64 BODY'S ARGUMENTS ENTER IT.</summary>
 /// <remarks>
@@ -173,7 +173,7 @@ internal sealed record Binary64Body(string Body, Binary64Intake Intake = Binary6
 /// substitute's result IS the approximation: ATAN (≤ 1), and SQRT for a scaled operand (½). A float operand IS
 /// its binary64 and keeps the double body. <c>WholeRangeBodiesDriftTests</c> holds the values each arm owes.</para>
 /// <para>⛔ A function with a domain still passes the ONE argument-domain screen (§2023:15.3 AR14): its
-/// operand is <c>CobolIntrinsics.DomainDecAdmitted</c>, <c>DomainDec</c>'s predicate returning the admitted
+/// operand is <c>NumericArguments.DomainDecAdmitted</c>, <c>DomainDec</c>'s predicate returning the admitted
 /// carrier instead of its binary64, so the rule is decided in one place on either lane.</para>
 /// <para>The equivalent expression of each <see cref="ExactList"/> body SUBTRACTS its arguments from one another, so narrowing each exact argument first is
 /// not an approximation of the returned value — its low digits cancel away: <c>Variance</c> (§2023:15.98.4 RV1, the

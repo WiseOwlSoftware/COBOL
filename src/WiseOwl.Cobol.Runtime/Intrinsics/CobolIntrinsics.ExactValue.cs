@@ -183,7 +183,7 @@ public static partial class CobolIntrinsics
             : CobolExact.FromDec(CobolExact.Quotient(Total(xs), CobolExact.From(xs.Length, 0), mode, jam: false));
     }
 
-    /// <summary>An argument of MOD that the integer intake refused (<see cref="IntegerArgExact"/>): the value is 0 (DOC-A.1-90).</summary>
+    /// <summary>An argument of MOD that the integer intake refused (<see cref="NumericArguments.IntegerArgExact"/>): the value is 0 (DOC-A.1-90).</summary>
     private static bool ModOfNoInteger(CobolExact a, CobolExact b) => a.IsNonFinite(out _) || b.IsNonFinite(out _);
 
     /// <summary>MOD (§2023:15.64.4 RV1): <c>argument-1 − argument-2 × FUNCTION INTEGER (argument-1 / argument-2)</c>, the floored modulus of the

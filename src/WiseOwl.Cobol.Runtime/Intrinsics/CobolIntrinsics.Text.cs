@@ -644,7 +644,7 @@ public static partial class CobolIntrinsics
     /// <remarks>⛔ <paramref name="skip"/> IS <c>Int128</c> BECAUSE ARGUMENT-3 IS TOTAL.
     /// §2023:15.37.3 AR3 is the whole argument rule — "argument-3 shall be an integer data item or integer literal" —
     /// and places no constraint on the value, while §2023:15.37.4 RV2/r3 answer for every integer: ignore that many
-    /// matches, and return 0 when none is left. So argument-3 must NOT cross <c>CobolIntrinsics.IntegerArg</c>,
+    /// matches, and return 0 when none is left. So argument-3 must NOT cross <c>NumericArguments.IntegerArg</c>,
     /// the §2023:15.3 landing for the PARTIAL integer functions — that landing answered an argument past
     /// <c>long</c> with the checking-off default 0, i.e. "ignore no matches", and returned the FIRST match
     /// where rule 3 requires zero; under <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c> it terminated the
