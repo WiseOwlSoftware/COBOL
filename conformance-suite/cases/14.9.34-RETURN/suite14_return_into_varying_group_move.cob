@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: suite14_return_into_varying_group_move
       *> rules: [2002-GR-14.8.32.3-5, 2014-GR-14.9.32.3-5,
-      *>    GR-14.9.34.4-5]
-      *> accept: {from: 2002}
+      *>    GR-14.9.34.4-5, 1985-GR-XI.4.3.4-5]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2014:14.9.32.3 GR5 b (§2002:14.8.32.3 GR5, §2023:14.9.34.4

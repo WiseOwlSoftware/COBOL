@@ -2,8 +2,9 @@
       *> id: type_control_heading_the_only_body_group
       *> rules: [2002-SR-13.16.55.2-15, 2014-SR-13.18.57.2-15,
       *>    SR-13.18.57.3-15, 2002-SR-13.16.55.2-16,
-      *>    2014-SR-13.18.57.2-16, SR-13.18.57.3-16]
-      *> accept: {from: 2002}
+      *>    2014-SR-13.18.57.2-16, SR-13.18.57.3-16,
+      *>    1985-SR-XIII.3.20.3-7]
+      *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
