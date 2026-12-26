@@ -129,15 +129,13 @@ terminal and is shared by the run units that have it; `Terminate` first leaves t
 shape reset a HAND LIST of members on the one ambient object, and the switch, locale and report-flow state (and the
 process-static factory singletons) survived into the next run unit.
 
-**Static storage is ADOPTED by the run unit.** The one run-unit state a new object cannot make fresh
-is STATIC data on a generated type: a RECURSIVE program's or a FUNCTION-ID's WORKING-STORAGE (§2023:13.5.4 GR1) and a
-class's METHOD WORKING-STORAGE (OO deep-dive D3). Each such unit emits `__ResetStatics`, and the run unit adopts it
-(`RunUnit.AdoptStaticStorage`, once per reset): a program at `ProgramTable.Register`, a class when the run unit
-creates its factory object (`RunUnit.FactoryObject` → the generated override of `CobolObject.__AdoptRunUnitStorage`,
-which adopts both halves' resets and calls base, so every superclass adopts its own). Adoption runs the reset —
-§2023:14.6.2.3.2 1), the initial state at the first activation in a run unit — and `RunUnit.Terminate`, the ONE
-termination epilogue `ProgramTable.RunMain` and `RunUnit.Run` both call, closes every file (§2023:14.6.11 GR2 and runs every
-adopted reset again, so a static POINTER, OBJECT REFERENCE or dynamic item releases what it held (§2023:14.6.11 3, 4, 6).
+**Static storage belongs to the run unit.** The static items of a unit whose every activation has an instance of its own (a RECURSIVE program's or a FUNCTION-ID's
+WORKING-STORAGE and FILE SECTION, §2023:13.5.4 GR1) are "one copy in a run unit" (§2023:8.6.4), so they are never C# statics, of which a process has one. They are the fields of
+one object that the module's registrar creates when the run unit registers the module (INTERPROGRAM_DESIGN.md D4, "The static storage object"), reachable only from that
+run unit's program table. A run unit of the same process therefore starts in the initial state (§2023:14.6.2.3.2 1)) and cannot see or reset another's, whether they are
+active one after another or together. `RunUnit.Terminate`, the ONE termination epilogue `ProgramTable.RunMain` and `RunUnit.Run` both call, closes every file
+(§2023:14.6.11 GR2); what a POINTER, OBJECT REFERENCE or dynamic item held (§2023:14.6.11 3, 4, 6) is released with the run unit object, because every COBOL item belongs to an
+object of it.
 
 **What the end of a run unit reports, and where it ended** (kb/Work PB9226). `RunUnitReport.Write` is the one way the runtime writes to standard error what no statement of the
 program can say: the abnormal termination (§2023:14.6.12), the records an implicit CLOSE or commit lost (`IO/LostRecords`), and a failure of the close at process exit. An abnormal

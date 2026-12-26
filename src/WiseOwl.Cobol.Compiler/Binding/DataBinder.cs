@@ -108,13 +108,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>True when this binder binds a RECURSIVE-and-not-INITIAL PROGRAM unit or a FUNCTION unit
     /// (functions "are always recursive", ISO §2023:8.6.6 :8821 / §2023:9.4 :12529), contained programs or not — the
-    /// unit whose WORKING-STORAGE and FILE SECTION emit STATIC (set once by <c>UnitDataBinder.Bind</c>,
+    /// unit whose WORKING-STORAGE and FILE SECTION are in its static storage (<c>StaticStorage</c>; set once by <c>UnitDataBinder.Bind</c>,
     /// init-only). The same flag scopes the unit's internal FILE CONNECTORS to the run unit: ONE registration,
     /// LAST-USED across activations (§2023:14.6.2.3.2 action 3 returns them to no open mode only on the initial-state
     /// cases 1–3; §2023:14.6.2.3.3 keeps them last-used otherwise) — a per-INSTANCE flag would re-run registration on every
     /// fresh RECURSIVE activation and <c>FileRegistration.Register</c> would silently REPLACE the live connector (the
-    /// depth-2 WRITE would answer '42'). A containee reaches this unit's static members through the
-    /// class name, never an instance (<c>BoundUnit.AnchorOf</c>).
+    /// depth-2 WRITE would answer '42'). A containee reaches this unit's static items through the
+    /// storage object its container's instance holds (<c>BoundUnit.AnchorOf</c>).
     /// <para><b>The §-derivation this flag realizes</b> (storage class × unit kind → copy semantics):
     /// §2023:13.5.4 GR1 — WS of "a program that does not have the initial attribute, a function, a factory, or an
     /// object" is STATIC data; §2023:14.6.2.3.3 — "Static and external data are the only data that are in the
@@ -124,12 +124,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// §2023:13.6.4 GR1 — LOCAL-STORAGE is AUTOMATIC data → §2023:14.6.2.3.2 "Automatic data and initial data is placed
     /// in the initial state every time the … program … is activated" (a separate copy per activation).
     /// LINKAGE formals are the activator's storage (§2023:13.7.1), per-activation by construction; EXTERNAL data is
-    /// run-unit storage on the ExternalStore (§2023:8.6.7, last-used per §2023:14.6.2.3.3), never per-class static.
+    /// run-unit storage on the ExternalStore (§2023:8.6.7, last-used per §2023:14.6.2.3.3), never the unit's static storage.
     /// An INITIAL program's WS is INITIAL data (§2023:13.5.4 GR2) → per-activation initial state, so the flag keys
     /// on Recursive AND NOT Initial (the two attributes are mutually exclusive anyway, §2023:11.10.3 SR5–6).
     /// A NON-recursive NON-initial program's WS is equally static data, but such a program can never be
     /// concurrently active (§2023:8.6.6 :8823) — the registry's cached singleton instance realizes its last-used
-    /// state without statics, byte-identically to the pre-slice emission.</para></summary>
+    /// state without a static storage object.</para></summary>
     public bool UnitStaticWs { get; init; }
 
     /// <summary>Whether the source element carries the RECURSIVE attribute (§2023:11.10) — §2023:12.4.6.3.3 SR5's antecedent (a
@@ -141,10 +141,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// once the group tail has run, when every slice is frozen — the two late doors of the procedure binders
     /// (<see cref="ForestSlice.AddTemporaryRoot"/>, <see cref="StorageTierSlice.ClaimTemporaryCell"/>) included — and every
     /// fact set complete. A fact a backend needs is copied or answered here, never read back from the binder.
-    /// <para>The static-reset condition, the ONE condition for both EMITTING <c>__ResetStatics</c> and REGISTERING it as the
-    /// unit's initial-state hook: static storage exists, or the unit-scoped file-registration flag does — the
-    /// flag must return to false on the §2023:14.6.2.3.2 initial-state cases so a run-unit re-run and a post-CANCEL activation
-    /// re-register their connectors — or a <see cref="UnitStaticWs"/> unit declares a screen record, whose attribute settings are
+    /// <para>The static-storage condition (<see cref="DataBindResult.HasStaticStorage"/>): static data items exist, or the unit-scoped file-registration guard does — the
+    /// guard must return to false on the §2023:14.6.2.3.2 initial-state cases so a post-CANCEL activation
+    /// re-registers its connectors — or a <see cref="UnitStaticWs"/> unit declares a screen record, whose attribute settings are
     /// static items (§2023:8.6.4), which the same cases set as their screen description entry specifies. The static channel is populated for one kind of storage — a <see cref="UnitStaticWs"/>
     /// unit's WORKING-STORAGE (<see cref="RouteStaticUnitStoragePass.Run"/>) — so a non-empty channel IS the condition, with no
     /// unit-kind conjunct (a METHOD owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1).</para>
@@ -172,7 +171,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             NumericDisplay = Edition.NumericDisplay,
             LeapSecond = LeapSecond,
             UnitStaticWs = UnitStaticWs,
-            EmitsStaticReset = State.StorageTier.HasStaticMembers || (UnitStaticWs && (State.Files.Declared.Count > 0 || State.Screens.Declared.Count > 0)),
+            HasStaticStorage = State.StorageTier.HasStaticMembers || (UnitStaticWs && (State.Files.Declared.Count > 0 || State.Screens.Declared.Count > 0)),
             DeclaredCapacityRegisterTables = [.. Symbols.CapacityRegisters.DeclaredCapacityRegisterTables],
             CellLifetimes = CellLifetimes(),
         };

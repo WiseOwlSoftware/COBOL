@@ -117,16 +117,8 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         if (lifeCycle)
             extras.Add(ClassHalfMembers.CreateOverride(members, cls.Symbol.ClrName, CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: true)),
                 CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: false))));   // New (ISO §2023:16.2.1.2 GR1)
-        // The class's METHOD working-storage is static data (OO deep-dive D3), so a new run unit cannot make it fresh
-        // by construction: each half that has any emits __ResetStatics (the ONE predicate, DataBindResult.EmitsStaticReset,
-        // shared with RecordStructEmitter), and the factory ADOPTS both into the run unit that creates it — reset at
-        // its start (§2023:14.6.2.3.2 case 1) and released at its termination (§2023:14.6.11 3/4/6). The base
-        // call keeps a superclass's own adoption on the chain.
         // A copy of an imported class renders the unit its carried definition bound to (OoClassSymbol.CopySource).
         var copyUnits = CopyUnits(cls, group);
-        var adopt = StaticResetOwners(cls, group);
-        if (adopt.Count > 0)   // method WORKING-STORAGE → this run unit (ISO §2023:14.6.2.3.2 / §2023:14.6.11)
-            extras.Add(ClassHalfMembers.AdoptRunUnitStorageOverride(members, cls.Symbol.FactoryClrName, BaseAdoption(cls.Symbol, group), adopt));
         text.Add(EmitTypeHalf(new(cls.Symbol, 0, Factory: true, publishes), cls.Name, cls.Symbol.FactoryClrName, cls.Symbol.HalfKey(factory: true), facBase, facFaces,
             cls.FactoryData, cls.FactoryPlaces, cls.FactoryBound, cls.Symbol.FactoryMethods, headerMembers: extras,
             sealedType: cls.Symbol.IsFinal,
@@ -145,32 +137,6 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
     private static List<OoClassUnit> CopyUnits(OoClassUnit cls, IReadOnlyList<OoClassUnit> group) =>
         [.. cls.Symbol.CopiedSuperclasses().Select(c => group.FirstOrDefault(u => ReferenceEquals(u.Symbol, c.CopySource ?? c)) is { } u ? u
             : throw new InvalidOperationException($"ClassUnitEmitter: class '{cls.Name}' carries a copy of '{c.Name}', which this module does not bind (OoClassTableBuilder refuses it COBOL9467 or COBOL9468)"))];
-
-    /// <summary>The types of <paramref name="cls"/>'s derivation whose method WORKING-STORAGE its factory adopts (OO deep-dive D3): each half, its own and each copy's, that emits
-    /// <c>__ResetStatics</c> (the ONE predicate, <see cref="DataBindResult.EmitsStaticReset"/>, shared with RecordStructEmitter).</summary>
-    private static List<ClrTypeName> StaticResetOwners(OoClassUnit cls, IReadOnlyList<OoClassUnit> group) =>
-        [.. new[] { (cls.Data, cls.Symbol.ClrName), (cls.FactoryData, cls.Symbol.FactoryClrName) }
-            .Concat(CopyUnits(cls, group).SelectMany((u, k) => new[]
-            {
-                (u.Data, NamingConvention.CopyClassName(cls.Symbol.ClrName, k + 1)),
-                (u.FactoryData, NamingConvention.FactoryClassName(NamingConvention.CopyClassName(cls.Symbol.ClrName, k + 1))),
-            }))
-            .Where(h => h.Item1.EmitsStaticReset)
-            .Select(h => h.Item2)];
-
-    /// <summary>The <c>__AdoptRunUnitStorage</c> a factory's own adoption runs first, by a base call: the nearest factory down the emitted bases that declares one (a class of the
-    /// module whose factory adopts any storage, <see cref="StaticResetOwners"/>), else the runtime root's; a class the module only imports answers for itself, as its own
-    /// factory type (Roslyn reads it; the IL emitter refuses a module that names one). A copy's factory declares none: its class's factory adopts the copy's storage.</summary>
-    private static MethodRef BaseAdoption(OoClassSymbol cls, IReadOnlyList<OoClassUnit> group)
-    {
-        for (var below = cls.EmittedBase; below is not null && CarrierTypes.OfClass(below.ClrName) is ModuleType; below = below.EmittedBase)
-        {
-            var unit = group.FirstOrDefault(u => ReferenceEquals(u.Symbol, below));
-            if (unit is null || StaticResetOwners(unit, group).Count > 0)
-                return new MethodRef(CarrierTypes.OfModuleClass(NamingConvention.FactoryClassName(below.ClrName)), "__AdoptRunUnitStorage", [RuntimeRefs.Types.RunUnit], OoSignatureNodes.Void, false, 0);
-        }
-        return RuntimeRefs.CobolObject.__AdoptRunUnitStorage;
-    }
 
     /// <summary>The C# base of the emitted type at <paramref name="position"/> of a class's derivation stack: position 0 is the
     /// class's own type, position k (1-based) its k-th copy (<see cref="EmitCopy"/>). Each derives from the copy below it, and the

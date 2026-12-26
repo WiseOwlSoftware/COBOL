@@ -1867,7 +1867,6 @@ WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.Registrar.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.RuntimeVersion.get -> string!
 WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.SchemaVersion.get -> int
 WiseOwl.Cobol.Runtime.RunUnit
-WiseOwl.Cobol.Runtime.RunUnit.AdoptStaticStorage(System.Action! reset) -> void
 WiseOwl.Cobol.Runtime.RunUnit.Clock.get -> WiseOwl.Cobol.Runtime.IO.IClock!
 WiseOwl.Cobol.Runtime.RunUnit.Clock.set -> void
 WiseOwl.Cobol.Runtime.RunUnit.DebugMode.get -> bool
@@ -3431,7 +3430,6 @@ virtual WiseOwl.Cobol.Runtime.__FACTORY_BASE.__New() -> WiseOwl.Cobol.Runtime.Co
 virtual WiseOwl.Cobol.Runtime.CobolCollation.KeyOf(string? value) -> WiseOwl.Cobol.Runtime.Collation.CollationKey?
 virtual WiseOwl.Cobol.Runtime.CobolCollation.Snapshot() -> WiseOwl.Cobol.Runtime.CobolCollation!
 virtual WiseOwl.Cobol.Runtime.CobolCollation.SupportsKeys.get -> bool
-virtual WiseOwl.Cobol.Runtime.CobolObject.__AdoptRunUnitStorage(WiseOwl.Cobol.Runtime.RunUnit! runUnit) -> void
 virtual WiseOwl.Cobol.Runtime.CobolObject.__CobolInvoke(string! name, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
 virtual WiseOwl.Cobol.Runtime.CobolObject.__FactoryClassType.get -> System.Type?
 virtual WiseOwl.Cobol.Runtime.CobolObject.__InstanceClassType.get -> System.Type?

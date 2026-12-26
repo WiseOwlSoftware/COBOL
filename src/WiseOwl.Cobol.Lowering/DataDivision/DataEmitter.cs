@@ -41,6 +41,12 @@ internal sealed class DataEmitter
     /// <summary>Emit every WORKING-STORAGE / FILE-SECTION type, profile, index field, and root field.</summary>
     public ImmutableArray<EmitMember> Emit() => _structs.Emit();
 
+    /// <summary><see cref="RecordStructEmitter.StaticFields"/>: the fields of the unit's static storage.</summary>
+    public IEnumerable<EmitMember> StaticFields() => _structs.StaticFields();
+
+    /// <summary><see cref="RecordStructEmitter.StaticReset"/>: the static storage's return to the initial state.</summary>
+    public MethodDecl StaticReset(ModuleType unit) => _structs.StaticReset(unit);
+
     /// <summary><see cref="RecordStructEmitter.RootDecl"/>: the root field's type and its composed initializer as a node.</summary>
     public (EmitType Type, EmitExpr Init) RootDeclNode(DataItem item) => _structs.RootDecl(item);
 

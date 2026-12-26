@@ -279,7 +279,7 @@ of the source element that declares it, by the mechanism that holds those items 
 |---|---|---|---|
 | program, neither recursive nor initial | fields of the one instance the run unit keeps | the engine's own, in that instance | a new instance: the first CALL, the first CALL after CANCEL or after an activation of an initial container |
 | initial program | fields of the instance of one activation | the engine's own, in that instance | every activation |
-| recursive program, function | static fields, one copy for every activation | the static field `__SCR_n_Attributes`, which the engine of each activation reads | `__ResetStatics`: the start of the run unit, CANCEL |
+| recursive program, function | fields of the unit's static storage object, one for the run unit and every activation | its field `__SCR_n_Attributes`, which the engine of each activation reads | a new object with the run unit; `__Reset`: CANCEL |
 | factory, object | fields of the object | the engine's own, in the object | a new object (§2023:14.6.2.4) |
 
 A GLOBAL record is one engine of the program that declares it, so the program and the programs it contains set and show one set of
@@ -471,10 +471,10 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
   no zero is suppressed, which the FULL clause is tested with, section 4.4);
 - per screen record its attribute settings, a `ScreenAttributeSettings` the engine is constructed over (section 2.11). Where the
   instance holds the unit's static data, the construction passes a new one, and a new instance is the initial state. In a unit whose
-  static data are static fields (`DataBindResult.UnitStaticWs`: a function, a recursive program) the settings are the static field
-  `__SCR_n_Attributes`, the engine of each activation reads it, and `__ResetStatics` assigns it a new one beside the unit's other
-  static data (`ScreenSectionEmitter.AttributeResets`, called by `RecordStructEmitter`; a unit that has such a field emits and
-  registers `__ResetStatics`, `DataBindResult.EmitsStaticReset`);
+  static data are in a static storage object (`DataBindResult.UnitStaticWs`: a function, a recursive program) the settings are its field
+  `__SCR_n_Attributes`, the engine of each activation reads it, and the object's `__Reset` assigns it a new one beside the unit's other
+  static data (`ScreenSectionEmitter.AttributeResets`, called by `RecordStructEmitter`; a unit that has such a field has
+  the object, `DataBindResult.HasStaticStorage`);
 - per screen record five generated methods, which the engine receives as delegates. Two of them are the only screen code that touches
   the program's data:
   `string __SCR_n_Load(int item, int occurrence1, int occurrence2)` stores the occurrence numbers in the item's occurrence temporaries,
