@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// the object, and hands it the invocation by name. An argument passed by reference crosses as a universal one's does; one passed by content or by value crosses as the sending operand a
 /// CALL states to a program it does not see, which the bound method's arm lands in its parameter's record (<see cref="MethodBoundary.Landed"/>).</para>
 /// </summary>
-internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer num, PtrEmitter ptr, CallEmitter activation, MethodBoundary boundary, EcState ecState)
+internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer num, PtrEmitter ptr, EcEmitter ec, CallArgumentRenderer arguments, BoundaryImages images, ArgumentFacts facts, BoundaryItemNodes items, ResultLengthNodes lengths, ActivationReturnEmitter returns, MethodBoundary boundary, EcState ecState)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
@@ -59,7 +59,7 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
         body.Add(b.LocalDecl(boxArray, b.ArrayInit(argType, boxes.ToImmutable())));
         var returned = b.NewLocal(NameStems.UniversalReturned.At(id), u.Returning is not null ? argType : new NullableType(argType));
         body.Add(b.LocalDecl(returned, u.ReturningDescription is { } rd && u.Returning is not null
-            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, activation.DescribedItem(u.Returning, rd))
+            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, facts.DescribedItem(u.Returning, rd))
             : b.Constant(new NullableType(argType), null)));
         EmitExpr selector, written;
         if (u.MethodLiteral is { } lit) (selector, written) = (b.Constant(Str, WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(lit)), b.Constant(Str, lit));
@@ -74,11 +74,11 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
         }
         var receiver = ObjectNodes.RequireNonNull(b, tree.Places.Read(u.Receiver), ObjectNodes.ObjectTypeOf(u.Receiver));
         body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, selector, written, b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
-        body.AddRange(activation.ElementReturned());
+        body.AddRange(ec.ElementReturned());
         if (u.Returning is { } ret)
             body.Add(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));
-        body.AddRange(activation.EmitActivationReturned(u, out _));   // the universal path returns identically (D-EO6)
+        body.AddRange(returns.EmitActivationReturned(u, out _));   // the universal path returns identically (D-EO6)
         return body.ToImmutable();
     }
 
@@ -92,19 +92,19 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
         var boxArray = b.NewLocal(NameStems.UniversalArguments.At(id), new ArrayType(argType));
         using (var unit = num.OpenUnit())
             body.Add(b.LocalDecl(boxArray, unit.Evaluated(b.ArrayInit(argType, [.. args.Select(a => NamedArgument(b, tree, a) is var arg && (a.ContentExpr ?? (object?)a.ContentBool) is not null ? num.Operator(arg) : arg)]))));
-        var length = activation.AskLength(inv.Returning);
+        var length = lengths.AskLength(inv.Returning);
         if (length is not null) body.Add(length.Declaration);
         var returned = b.NewLocal(NameStems.UniversalReturned.At(id), inv.Returning is null ? NullableInvokeArg : argType);
         body.Add(b.LocalDecl(returned, inv.Returning is not { } receiving ? b.Constant(NullableInvokeArg, null)
-            : b.Call(RuntimeRefs.CobolInvokeArg.Receiving, null, activation.DescribedItem(receiving, named.Returning!), MethodBoundary.ReceiverLength(b, tree, receiving),
+            : b.Call(RuntimeRefs.CobolInvokeArg.Receiving, null, facts.DescribedItem(receiving, named.Returning!), MethodBoundary.ReceiverLength(b, tree, receiving),
                 length is null ? OoSignatureNodes.NoQuestion(b) : b.Load(b.LocalAt(length.Asked)), MovedResult(b, receiving))));
         body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, b.Constant(Str, key), b.Constant(Str, inv.Method!.DisplayName), b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
         if (length is not null) body.Add(length.Received);
-        body.AddRange(activation.ElementReturned());
+        body.AddRange(ec.ElementReturned());
         if (inv.Returning is { } ret)
             body.Add(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));
-        body.AddRange(activation.EmitActivationReturned(inv, out _));
+        body.AddRange(returns.EmitActivationReturned(inv, out _));
         return body.ToImmutable();
     }
 
@@ -118,16 +118,16 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
         var sent = a.Sent;
         // a strongly-typed group that no characters represent crosses as its leaves, which only a parameter of its type takes
         var leaves = sent?.Place is { } typed && ActivationCrossing.LeafCarried(typed.Item) ? typed : null;
-        EmitExpr Described(ActivationDescription d) => activation.DescribedItem(sent?.Place, d);
+        EmitExpr Described(ActivationDescription d) => facts.DescribedItem(sent?.Place, d);
         var passed = b.Call(RuntimeRefs.CobolInvokeArg.Passed, null, Described(named.Description),
             named.Equivalent is { } equivalent ? Described(equivalent) : b.Constant(NullableDescription, null),
             named.Literal is { } literal ? LiteralNodes.Shape(b, literal) : b.Constant(new NullableType(RuntimeRefs.Types.LiteralShape), null),
             leaves is null ? b.Constant(ObjectNodes.NullableObject, null) : ObjectNodes.ToObject(b, tree.Places.GroupLeaves(leaves)),
-            sent is null ? activation.ObjectArgument(named.Mode, tree.Self, b.Load(b.ThisAt(tree.Self)))   // SELF
-                : leaves is null ? activation.Arg(sent, describe: false, landsAtRunTime: true) : activation.ObjectArgument(named.Mode, ObjectNodes.ObjectType, b.Constant(ObjectNodes.NullableObject, null)),
+            sent is null ? arguments.ObjectArgument(named.Mode, tree.Self, b.Load(b.ThisAt(tree.Self)))   // SELF
+                : leaves is null ? arguments.Arg(sent, describe: false, landsAtRunTime: true) : arguments.ObjectArgument(named.Mode, ObjectNodes.ObjectType, b.Constant(ObjectNodes.NullableObject, null)),
             b.Constant(Bool, ecState.SizeTruncationChecking));
         return leaves is not null && ctx.Element.WholeFormalProbe(leaves) is { } probe
-            ? b.Conditional(activation.Omitted(probe), Typed(b.Call(RuntimeRefs.CobolInvokeArg.OmittedArgument, null)), passed) : passed;
+            ? b.Conditional(facts.Omitted(probe), Typed(b.Call(RuntimeRefs.CobolInvokeArg.OmittedArgument, null)), passed) : passed;
     }
 
     /// <summary>The box of the argument <paramref name="src"/>, passed by reference and described by <paramref name="described"/>.</summary>
@@ -141,13 +141,13 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
         var v = b.Stamp(new ParameterDecl("__v", ObjectNodes.ObjectType, Nullability.Nullable, null));
         var setter = b.Lambda(null, [v], b.Block(UniversalWrite(b, tree, src, b.Load(b.ParamAt(0, "__v", ObjectNodes.ObjectType)), argumentView: true)),
             new GenericInstance(RuntimeRefs.Types.Action_1, [ObjectNodes.ObjectType]), isStatic: false);
-        var area = activation.ArgumentAreaNode(src) ?? OoSignatureNodes.NoArea(b);
+        var area = facts.ArgumentAreaNode(src) ?? OoSignatureNodes.NoArea(b);
         EmitExpr live = src is RefModPlace
             ? b.Call(RuntimeRefs.CobolInvokeArg.ReferenceModified, null, description, getter, setter, area)
             : b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Func_Object_Action_Object_CellPointer, description, getter, setter, area);
         // A forwarded formal (§2023:8.8.4.8.4 GR1c) boxes its presence and is read only when present (§2023:14.9.23.4 GR10's "except as an argument").
         return ctx.Element.WholeFormalProbe(src) is { } probe
-            ? b.Conditional(activation.Omitted(probe),
+            ? b.Conditional(facts.Omitted(probe),
                 b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(described), b.Constant(ObjectNodes.NullableObject, null), b.Constant(Bool, true)),
                 live)
             : live;
@@ -166,21 +166,21 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
         p is RefModPlace ? tree.Places.Read(p)
         : ActivationCrossing.Of(p) is CallCrossing.VarGroup ? tree.Places.VarGroupBoundaryImage(p, "INVOKE argument", byReference: true)
         : ActivationCrossing.LeafCarried(p.Item) ? tree.Places.GroupLeaves(p)
-        : p.Item.IsGroup ? activation.BoundaryImage(p)
+        : p.Item.IsGroup ? images.BoundaryImage(p)
         : boundary.NumericAs(p.Item, tree.Places.Read(p), OoSignatureNodes.CrossingType(p.Item));
 
     /// <summary>The caller's copy-out or RETURNING delivery of a universal box — the twin of <see cref="UniversalRead"/>, arm for arm. The box comes back in the argument's own form
     /// (a smaller formal group's write-back is spliced over the argument's image by the callee, §2023:14.8.2.2 SR1), so a fixed group takes its whole image back through the
     /// boundary writer that distributes the FULL image.
     /// <para>⛔ <paramref name="argumentView"/> is true for the WRITE HALF of an argument's live box, false for the RETURNING delivery. The write half of a group's box is the method's
-    /// whole image stored back at its return, so it is a boundary copy that records no receiving reference (<see cref="CallEmitter.BoundaryCopy"/>); the RETURNING delivery is the
-    /// INVOKE statement's own store into its receiving item (§2023:14.9.23.4 GR8), recorded like any other store (<see cref="CallEmitter.BoundaryStore"/>).</para></summary>
+    /// whole image stored back at its return, so it is a boundary copy that records no receiving reference (<see cref="BoundaryImages.BoundaryCopy"/>); the RETURNING delivery is the
+    /// INVOKE statement's own store into its receiving item (§2023:14.9.23.4 GR8), recorded like any other store (<see cref="BoundaryImages.BoundaryStore"/>).</para></summary>
     private EmitStmt UniversalWrite(EmitBuilder b, TreeEmission tree, Place p, EmitExpr box, bool argumentView)
     {
         if (p is RefModPlace) return tree.Places.Write(p, ObjectNodes.FromObject(b, box, Str));
         if (ActivationCrossing.Of(p) is CallCrossing.VarGroup) return tree.Places.WriteVarGroupImage(p, ObjectNodes.FromObject(b, box, RuntimeRefs.Types.CobolVarGroup), "INVOKE copy-out into");
         if (ActivationCrossing.LeafCarried(p.Item)) return tree.Places.WriteGroupLeaves(p, ObjectNodes.FromObject(b, box, new ArrayType(ObjectNodes.NullableObject)));
-        if (p.Item.IsGroup) return argumentView ? activation.BoundaryCopy(p, ObjectNodes.FromObject(b, box, Str)) : activation.BoundaryStore(p, ObjectNodes.FromObject(b, box, Str));
+        if (p.Item.IsGroup) return argumentView ? images.BoundaryCopy(p, ObjectNodes.FromObject(b, box, Str)) : images.BoundaryStore(p, ObjectNodes.FromObject(b, box, Str));
         if (p.Item.Pic is { Category: PicCategory.Numeric }) return tree.Places.Write(p, boundary.NumericAs(p.Item, ObjectNodes.FromObject(b, box, OoSignatureNodes.CrossingType(p.Item)), MethodBoundary.StoredType(p.Item)));
         if (ActivationCrossing.StringCarried(p.Item)) return tree.Places.Write(p, ObjectNodes.FromObject(b, box, Str));
         if (p.Item.Pic is { Category: PicCategory.ObjectReference })
@@ -196,7 +196,7 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
         var type = new GenericInstance(RuntimeRefs.Types.Func_2, [RuntimeRefs.Types.CobolArg, ObjectNodes.NullableObject]);
         if (receiving is RefModPlace || receiving.Item.Pic is { Category: PicCategory.ObjectReference } || ActivationCrossing.LeafCarried(receiving.Item)) return b.Constant(type, null);
         var sent = b.Stamp(new ParameterDecl("__r", RuntimeRefs.Types.CobolArg, Nullability.Oblivious, null));
-        var landed = b.Call(RuntimeRefs.CobolInvokeArg.LandedResult, null, activation.LandingItem(b, receiving.Item), b.Load(b.ParamAt(0, "__r", RuntimeRefs.Types.CobolArg)));
+        var landed = b.Call(RuntimeRefs.CobolInvokeArg.LandedResult, null, items.LandingItem(b, receiving.Item), b.Load(b.ParamAt(0, "__r", RuntimeRefs.Types.CobolArg)));
         return b.Lambda(null, [sent], b.Block(b.Return(ObjectNodes.ToObject(b, boundary.Landed(b, receiving.Item, landed)))), type, isStatic: false);
     }
 }

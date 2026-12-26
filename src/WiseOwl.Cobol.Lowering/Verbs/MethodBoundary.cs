@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// (<see cref="OoSignatureNodes.CrossingType"/>), the store of a value that arrived in that form, and the conversion between that form and the item's storage form. The activated
 /// method and the activating statement use the one pair, so they cannot speak two forms.
 /// </summary>
-internal sealed class MethodBoundary(EmitContext ctx, CallEmitter activation)
+internal sealed class MethodBoundary(EmitContext ctx, BoundaryImages images)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -29,18 +29,18 @@ internal sealed class MethodBoundary(EmitContext ctx, CallEmitter activation)
         var places = ctx.Tree!.Places;
         if (OoSignatureNodes.VarGroupCarried(item)) return places.VarGroupBoundaryImage(place, what + " of");
         if (ActivationCrossing.LeafCarried(item)) return places.GroupLeaves(place);
-        return CrossesAsCharacters(item) && !IsNumericLeaf(item) ? activation.BoundaryImage(place)
+        return CrossesAsCharacters(item) && !IsNumericLeaf(item) ? images.BoundaryImage(place)
             : NumericAs(item, places.Read(place), OoSignatureNodes.CrossingType(item));
     }
 
     /// <summary>The inverse of <see cref="Value"/>, arm for arm: a formal's copy-in, so a boundary copy that records no receiving reference
-    /// (<see cref="CallEmitter.BoundaryCopy"/>).</summary>
+    /// (<see cref="BoundaryImages.BoundaryCopy"/>).</summary>
     public EmitStmt Store(DataItem item, Place place, EmitExpr value)
     {
         var places = ctx.Tree!.Places;
         if (OoSignatureNodes.VarGroupCarried(item)) return places.WriteVarGroupImage(place, value, "OO method LINKAGE formal copy-in of", formalStorage: true);
         if (ActivationCrossing.LeafCarried(item)) return places.WriteGroupLeaves(place, value);
-        return CrossesAsCharacters(item) && !IsNumericLeaf(item) ? activation.BoundaryCopy(place, value)
+        return CrossesAsCharacters(item) && !IsNumericLeaf(item) ? images.BoundaryCopy(place, value)
             // An ACTIVE-CLASS formal crosses as the universal type and is viewed as the containing class: §2023:13.18.60.4 GR22 e) guarantees the invoker's class is that class
             // or a subclass.
             : places.Write(place, OoSignatureNodes.IsActiveClassFormal(item) ? ctx.Tree!.Builder.Convert(value, item.ElementTreeType(), ConversionKind.Reference) : NumericAs(item, value, StoredType(item)));
@@ -65,7 +65,7 @@ internal sealed class MethodBoundary(EmitContext ctx, CallEmitter activation)
         if (!EmitTypeText.Is(crossing, Primitive.String)) return Value(crossing, b.Call(new MethodInstance(RuntimeRefs.CobolArgAdapt.SlotValue, [crossing]), null, args, first));
         return Value(Str, item.IsDynamicLength ? b.Call(RuntimeRefs.CobolArgAdapt.DynText, null, args, first, b.Constant(Int, item.DynMaxSize))
             : b.Call(RuntimeRefs.CobolArgAdapt.Text, null, args, first,
-                b.Constant(Int, item.IsAnyLength ? -1 : item.IsGroup ? Math.Max(1, CallEmitter.BoundaryImageWidth(item)) : CallEmitter.ElementaryFormalWindow(item)),
+                b.Constant(Int, item.IsAnyLength ? -1 : item.IsGroup ? Math.Max(1, BoundaryFacts.BoundaryImageWidth(item)) : BoundaryFacts.ElementaryFormalWindow(item)),
                 ActivatedFormalEmitter.GroupFormalAtoms(b, ctx.Atoms, item),
                 b.Lambda(null, [], b.Block(b.Return(b.Constant(Str, ""))), new GenericInstance(RuntimeRefs.Types.Func_1, [Str]), isStatic: true)));
     }
@@ -75,7 +75,7 @@ internal sealed class MethodBoundary(EmitContext ctx, CallEmitter activation)
     public static EmitExpr ReceiverLength(EmitBuilder b, TreeEmission tree, Place recv) =>
         recv is RefModPlace || recv.Item is { IsAnyLength: true } or { IsDynamicLength: true }
             ? b.Call(RuntimeRefs.String.get_Length, tree.Places.Read(recv))
-            : b.Constant(Int, CallEmitter.FormalWindow(recv.Item));
+            : b.Constant(Int, BoundaryFacts.FormalWindow(recv.Item));
 
     /// <summary>An elementary item of category numeric, whose storage form and crossing form may differ (<see cref="NumericAs"/>).</summary>
     private static bool IsNumericLeaf(DataItem item) => item is { IsGroup: false, Pic.Category: PicCategory.Numeric };

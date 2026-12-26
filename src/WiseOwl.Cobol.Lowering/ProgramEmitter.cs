@@ -232,7 +232,7 @@ internal sealed class ProgramEmitter
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
             signEncoding = ModuleSignEncoding.Of(types, comp.SignEncoding);
             Unit("module trailer", null,
-                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null, references, signEncoding));
+                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.BoundaryItems : null, references, signEncoding));
         }
         Unit("method resolution", null, _resolution.Emit());   // every invocation and returning description §2023:9.3.6 reads at run time, once, after the units that named them
         Unit("method links", null, _links.Emit());   // every member of another module a statement names, once, after the units that named them

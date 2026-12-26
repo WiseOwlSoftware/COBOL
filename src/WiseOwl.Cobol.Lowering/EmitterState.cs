@@ -626,7 +626,7 @@ internal sealed class EcState
     /// per level-3 NAME, not per family). One bit of <see cref="EnabledChecks"/>, read by the ONE
     /// store shape that has no arithmetic statement to latch a flag in and therefore RAISES instead: the
     /// §2023:14.2.3 GR9/GR10 argument crossing performed by the ACTIVATING element, on both the CALL lane
-    /// (<c>CallEmitter.LandedForFormal</c>) and the INVOKE lane (<c>InvokeArgumentEmitter</c>'s BY CONTENT arms). It lives HERE rather than in either emitter because those two lanes are one rule, and a
+    /// (<c>CallArgumentRenderer.LandedForFormal</c>) and the INVOKE lane (<c>InvokeArgumentEmitter</c>'s BY CONTENT arms). It lives HERE rather than in either emitter because those two lanes are one rule, and a
     /// per-emitter copy of the enablement test is how they would come to disagree.</summary>
     public bool SizeTruncationChecking => (EnabledChecks & SizeChecks.Truncation) != 0;
 }

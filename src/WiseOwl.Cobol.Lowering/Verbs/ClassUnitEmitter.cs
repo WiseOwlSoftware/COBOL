@@ -295,7 +295,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
                 : [];
             // the type's emitters, over the half's own collaborators (BeginUnit)
             var slotEmitter = new MethodSlotEmitter(frame, self, U.MethodCalls, resolution);
-            var methods = new MethodEmitter(Ctx, U.Places, U.MethodBoundary, slotEmitter, U.Call, U.Ec, U.SeqIo, U.ClauseSubscripts, U.ReportWriter, U.Dispatch, dispatch, ecState);
+            var methods = new MethodEmitter(Ctx, U.Places, U.MethodBoundary, slotEmitter, U.ResultLengths, U.Ec, U.SeqIo, U.ClauseSubscripts, U.ReportWriter, U.Dispatch, dispatch, ecState);
             var slots = new EmitBuilder();
             using var slotFamily = slots.Family(EmitFamily.ObjectOrientedUnits);
             for (int i = 0; i < roster.Count; i++)
@@ -316,7 +316,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             // the members that evaluate the clause operands' subscripts the half's code named (ClauseSubscriptMembers), once every method is emitted
             using (Ctx.Tree!.Builder.Family(EmitFamily.ObjectOrientedUnits)) classMembers.AddRange(U.ClauseSubscripts.TakeMembers(Ctx.Tree!.Builder));
             // D10: the universal-dispatch switch (BOTH halves — a universal reference can hold a factory object)
-            foreach (var member in new UniversalDispatchEmitter(Ctx, frame, self, U.MethodBoundary, U.MethodCalls, U.Call, modules).CobolInvokeMembers(cobolName, emits is null ? roster : [.. roster.Where(emits)])) classMembers.Add(member);
+            foreach (var member in new UniversalDispatchEmitter(Ctx, frame, self, U.MethodBoundary, U.MethodCalls, U.BoundaryItems, U.MoveSending, modules).CobolInvokeMembers(cobolName, emits is null ? roster : [.. roster.Where(emits)])) classMembers.Add(member);
             classMembers.AddRange(links.TakeMembers());   // the base calls of methods another module declares
         }
         var typeBuilder = Ctx.Tree!.Builder;

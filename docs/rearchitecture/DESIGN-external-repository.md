@@ -398,8 +398,8 @@ it is enabled in both the activated program and activating runtime element" (§2
 a RUN-TIME rule about the program actually activated. The compile-time check ran against a record of that program, which
 the callee's later build can replace; only the activated program's own registered formals say what it is now. Today one
 flag, `BoundCallProgram.CalleeSignatureKnown`, answers two different questions — "did the bind check §2023:14.8.2 against a
-signature?" (it decides `CallEmitter.LandsAtRunTime`: a site with no formal leaves GR9 / GR10's landing to the boundary)
-and "can the activated program differ from that signature?" (it decides `CallEmitter.DescribesOperands`) — and the two
+signature?" (it decides `CallSiteEmitter.LandsAtRunTime`: a site with no formal leaves GR9 / GR10's landing to the boundary)
+and "can the activated program differ from that signature?" (it decides `CallSiteEmitter.DescribesOperands`) — and the two
 part exactly at GR10 b) and c). Slice 7 splits it into `CalleeSignatureKnown` (the first question, unchanged: true for
 AS NESTED, GR10 a), b) and c) once c) carries a record, and every user-defined function) and `CalleeCompiledHere` (the
 second: true only when the activated element is a definition this compilation group compiles — AS NESTED and GR10 a) /
@@ -502,7 +502,7 @@ public static class ACCT_UPDATE
   An edited formal (numeric-edited, alphanumeric-edited) takes the host string as its character content under the
   same fit rule; a host that holds the number formats it.
 - **The arguments are the ones a COBOL CALL renders.** For each formal the entry renders the `CobolArg` that
-  `CallEmitter`'s argument renderer produces for an argument of the FORMAL's OWN description passed by CONTENT over
+  `CallArgumentRenderer` produces for an argument of the FORMAL's OWN description passed by CONTENT over
   that detached storage, with the mode set to the formal's (`Reference` / `Value`). One renderer serves both
   (`ArgText`); a change to the CALL lane's carrier for a shape (the cell areas) is the host entry's change by
   construction. A BY VALUE value, already landed exactly, reaches `CobolArgAdapt.LandForFormal` in range, so that
@@ -512,7 +512,7 @@ public static class ACCT_UPDATE
   could hold, and the validity rule below decides it; a floating-point or index formal crosses in its own native cell,
   a pointer or object-reference formal in its managed slot, a character formal as its character image. The fixed
   storage length and the §2023:14.8.2 description each argument states are the CALL lane's own
-  (`CallEmitter.ArgumentLength(DataItem, CallCrossing)`, `ActivationDescriptions.Of`), stated as at a CALL site that
+  (`BoundaryFacts.ArgumentLength(DataItem, CallCrossing)`, `ActivationDescriptions.Of`), stated as at a CALL site that
   checks EC-PROGRAM-ARG-MISMATCH.
 - **One storage for one variable passed twice.** Two `ref` parameters that refer to the same variable
   (`Unsafe.AreSame`; only parameters of one CLR type can) are given ONE storage when their formals' descriptions are
@@ -630,8 +630,8 @@ to share; what IS shared is the storage geometry and the door rules):
   (`HostLanding.RequireImage`).
 - **Crossing.** The record image is the group's storage; a bit or national group (§2023:13.18.29.4 GR1b/GR2b) crosses as the
   elementary item it is treated as, its boolean or national positions, exactly as the CALL lane's text crossing carries
-  it (`CallArgumentNodes.BoundaryImage`). A record holding a pointer or object-reference member (a strongly-typed group,
-  §2023:13.18.60.3 SR14) crosses as the CALL lane's cell area (`CallEmitter.AreaOf`): its storage is a
+  it (`BoundaryImages.BoundaryImage`). A record holding a pointer or object-reference member (a strongly-typed group,
+  §2023:13.18.60.3 SR14) crosses as the CALL lane's cell area (`ArgumentFacts.AreaNode`): its storage is a
   `StorageCell` holding the image and each reference in its managed slot (`__Area`, `__PutSlots` through
   `CobolPtr.SlotWrite`), the argument states `Area: new CellPointer(cell, 0)` so the activated program's formal occupies
   that storage (§2023:14.2.3 GR8), and the write-back reads each slot back (`CobolPtr.SlotRead`). An image alone
@@ -2212,12 +2212,12 @@ work edits the same member.
 | `ProgramRegistry` | `[EditorBrowsable(Never)]` on the type; its remarks state that it is the generated code's ABI over the ambient run unit, callable from generated code in other assemblies, with no contract for a hand-written caller (§4.4) | — |
 | `ProgramEmitter.Emit` | Every outermost program, function and prototype yields its host-entry class (§4.3) through `HostEntryEmitter` and `PublishedRecordEmitter`; the OO arm's records (classes, factory types, methods, accessors, interfaces; `ClassUnitEmitter` transcribes `OoClassUnit.Record` and `BoundCompilation.InterfaceRecords`); each host entry's record attributes when the unit carries its record (`BoundUnit.Record`, written at bind time under `--repository-update on`); the assembly attribute's index and the `[CobolUnit]`s always; `HostEntryEmitter.EntryUnits` pairs a prototype with its definition by DOC-A.1-68's one mapping rule, the Annex C fold (§7.2). A skeleton is a `[CobolSkeleton]` class and an expansion follows §10.5's steps | `HostEntryEmitter`, `RepositoryAttributeRenderer`, `CompilerDriver` (an expansion assembly is a second emission) |
 | `CsNames.Allocate(baseName, scope)` | The ONE allocator for internal and published names: the Sanitized base, then the smallest free `_n`, over a scope seeded with the emitter's own members in that scope and the imported type names (§4.5). `NameAllocator` (the `__`-prefixed temporaries, which no COBOL word can spell) is a separate mechanism | `DataBinder` (every caller), `RecordStructEmitter`, `HostEntryEmitter`, `PublishedRecordEmitter`, `ClassUnitEmitter` |
-| `CallEmitter.ArgText` | The one argument renderer is callable for "an argument of description D passed by CONTENT over a detached value" (`CallEmitter.Described`, `ArgumentLength`), so the host entry renders through it | `HostEntryEmitter` |
+| `CallArgumentRenderer.Arg` | The one argument renderer is callable for "an argument of description D passed by CONTENT over a detached value" (`CallArgumentRenderer.Described`, `ArgumentLength`), so the host entry renders through it | `HostEntryEmitter` |
 | `PublishedRecordEmitter` | A group FORMAL has no internal record struct (the program reads it through windows over its area), so there is no member walk to share with `RecordStructEmitter`; the emitter renders the published record from the DESCRIPTION over the shared geometry (`BitLayout`) and the door rules (§4.3) | `HostEntryEmitter` |
 | `HostLanding` (runtime, `[EditorBrowsable(Never)]`) | The exact landing that refuses every loss (`ArgumentOutOfRangeException`), the alias grouping (`ArgumentException`), the validity decode (`CobolNum.IsNumericImage`; `FormatException`): one implementation of §4.3's door rules | `HostEntryEmitter`, `PublishedRecordEmitter` |
 | `BindSession.Repository : RepositoryResolver` | The resolver over `GroupRepositoryProvider` (its `Find` answers the provider interface; `ResolveProgram` / `ResolveFunction` apply `RepositoryNameRule`'s D-R3) and the metadata provider (§8.0) | `CompilationGroupBinder.Bind`, `BuildGroupRepository`, `UserFunctionsOf`, `ProgramPrototypesOf`, `BindUnitProcedure`, `OoDriver` |
 | `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature Signature)` | Resolver-driven: a specifier no provider answers is REPO-1 and registers no prototype; `ProgramPrototype.Details` and `Signature` are non-nullable; `PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault (`PrototypeSignatures.Differ`). There is no `HasSignature` flag on `PrototypeRecord` or `CobolPrototypeAttribute`; an old module's "EXTERNAL TO" description text is refused by its runtime major first (§6.4) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationClauses.MaySet` |
-| `BoundCallProgram.CalleeSignatureKnown`, `CalleeCompiledHere` | `CalleeSignatureKnown` says "checked at bind time"; `CalleeCompiledHere` says "cannot differ at run time"; a site whose callee is compiled elsewhere describes its operands for GR3 d) (§4.2) | `CallBinder`, `UdfBinder`, `CallEmitter` (`DescribesOperands` / `LandsAtRunTime`) |
+| `BoundCallProgram.CalleeSignatureKnown`, `CalleeCompiledHere` | `CalleeSignatureKnown` says "checked at bind time"; `CalleeCompiledHere` says "cannot differ at run time"; a site whose callee is compiled elsewhere describes its operands for GR3 d) (§4.2) | `CallBinder`, `UdfBinder`, `CallSiteEmitter` (`DescribesOperands` / `LandsAtRunTime`) |
 | `ObjectRefDescriptor`; `ActivationDescriptions.Of`'s `ObjectName` / `ObjectClasses` / `ObjectInterfaces` | `Target` on the descriptor; `ClrTypeName` over `Target`; the description's class facts are folded EXTERNALIZED names (§6.4) | `PictureAnalyzer`/`DataBinder` (sets `Target`), `ObjectReferenceFacts.SetOperand`, `OoSignatureNodes.ReturnProjection`, `OoConformance`, `SetBinder` Format 5 |
 | `DescriptionClauses`, `ActivationDescriptions`, `RaisingTarget` | A dynamic-length structure compares by its DEFINITION key (§6.4, `DynamicLengthStructure.DefinitionKey`); `ClassRaisingCovered` reads `RaisingTarget.Target` | `StrongTypeModel`, `OoConformance`, `RaisingTarget` |
 | `DataItem.RestrictedPrototype`, `DataItem.PointerRestrictionIdentity`, `PointerRestrictions.NamedRestriction` / `SignatureRestriction` / `Identity` | Attached by `DataBinder.ResolveRestrictedPrototypes` and stamped by `PrototypeSignatures.StampContentRestrictions` from `PointerRestrictionResolver.Resolve`, before every signature check. What a restricted program- or function-pointer may CONTAIN is its prototype's SIGNATURE (§2023:13.18.60.4 GR25 / GR26), read through `ActivationDescription.ContentRestriction` by the SET relation alone; every other relation, the signature itself included, reads the TO phrase by name through `ActivationDescription.Clauses`; `PicInfo.RestrictedPrototypeName` is the written name. `RepositoryCodec.Decode` rebuilds `RestrictedPrototype` from `ReferencedPrototypes` with a `PrototypeOrigin` per row, so a decoded pointer may contain what its decoded SIGNATURE allows (§6.4). The content identity is canonical, `SIG <hex>`, group-independent, equal exactly when `Same` holds; a signature describes a pointer formal by the prototype it names, so the identity is a hash of the signature's own key | `ActivationDescriptions` (`ElementaryClauses`, `OfAddress`), `OoConformance`, `SetObjectReferenceBinder`, `CompilationGroupBinder`, `OoDriver` |
@@ -2315,7 +2315,7 @@ guarded on both sides of the boundary, each by a recorded version.**
   incompatibly. The recorded major is `RuntimeAbi.Version.Major`.
 - **The compiler side — the call ABI.** The crossing of each boundary item is a COMPILER decision: its crossing arm
   and carrier type (`ActivationCrossing.Of`, `ActivatedFormalEmitter.FormalCarrierType`), the
-  `NumProfile`/width it registers (`CallEmitter.RegisteredFormal`, `RegisteredReturning`) and the BY VALUE landing
+  `NumProfile`/width it registers (`BoundaryItemNodes.RegisterFormal`, `RegisteredReturning`) and the BY VALUE landing
   (`LandForFormal`'s arguments). A compiler-only change there keeps the runtime's surface and major and still makes a new
   caller and an old callee disagree. So the runtime declares `RuntimeAbi.CallAbi`, an integer naming the boundary
   layout it adopts; the compiler emits it into every module's `[CobolRepository(callAbi)]` and `EnsureRegistered`;
@@ -2644,7 +2644,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   by `CsNames.Allocate`, and two compiles give the same names.
 - **One renderer**: what a host entry's
   argument states for §2023:14.9.4.4 GR3d — its storage length and its description — is rendered by the CALL lane's
-  `CallEmitter.Described`, from the builders a CALL argument's facts come from (`CallEmitter.ArgumentLength`,
+  `CallArgumentRenderer.Described`, from the builders a CALL argument's facts come from (`BoundaryFacts.ArgumentLength`,
   `ActivationDescriptions.Of`); the entry composes neither fact itself, and every described argument of the emitted
   fixture is in that renderer's form.
 - **One registration set:** `__CobolModule.EnsureRegistered` is every module's only public registration member,

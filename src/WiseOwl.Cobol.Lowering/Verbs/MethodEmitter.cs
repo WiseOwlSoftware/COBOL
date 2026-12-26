@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// stack, the external items, the module frame, the LINKAGE and LOCAL-STORAGE roots as locals), its statements in a dispatcher of its own, and what it hands back. One instance per
 /// class half, over the half's collaborators.
 /// </summary>
-internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBoundary boundary, MethodSlotEmitter slots, CallEmitter results, EcEmitter ec, SequentialIoEmitter seqIo,
+internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBoundary boundary, MethodSlotEmitter slots, ResultLengthNodes lengths, EcEmitter ec, SequentialIoEmitter seqIo,
     ClauseSubscriptMembers clauseSubscripts, ReportWriterEmitter reportWriter, DispatchEmitter dispatcher, DispatchState dispatch, EcState ecState)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
@@ -370,7 +370,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         {
             var result = boundary.Value(r, MethodRootPlace(r), "OO method RETURNING delivery");
             var projected = OoSignatureNodes.ReturnProjection(m);
-            activation.AddRange(results.AnswerLength(r, () => Trailing(OoSignatureNodes.ResultLengthParam)));
+            activation.AddRange(lengths.AnswerLength(r, () => Trailing(OoSignatureNodes.ResultLengthParam)));
             activation.Add(b.Commented(b.Return(EmitTypeText.Same(projected, OoSignatureNodes.CrossingType(r)) ? result : b.Convert(result, projected, ConversionKind.Reference)),
                 "the invocation result (§2023:14.9.23.4 GR8)"));
         }
@@ -436,7 +436,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
     /// (§2023:13.18.44.3 SR8 lets a level-01 redefinition be wider), two a national position and eight boolean positions a byte.</para>
     /// <para>Any other root is a C# LOCAL of its own (§2023:8.6.4: a new one each activation), an <see cref="AccessPath"/> of one
     /// <see cref="LocalRootSegment"/> over the root's identity (<see cref="DataItem.ActivationLocal"/>). It is never an
-    /// <c>OdoGroupPlace</c>: a method boundary carries the FULL allocation (§2023:14.2.3 GR8), as <c>CallArgumentNodes.BoundaryImage</c>
+    /// <c>OdoGroupPlace</c>: a method boundary carries the FULL allocation (§2023:14.2.3 GR8), as <c>BoundaryImages.BoundaryImage</c>
     /// derives for CALL.</para></summary>
     private Place MethodRootPlace(DataItem root) =>
         root.Class is { Tier: RedefinesTier.StringCanonical }

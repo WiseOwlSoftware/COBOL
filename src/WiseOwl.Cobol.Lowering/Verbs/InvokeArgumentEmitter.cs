@@ -13,11 +13,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ WHAT A TYPED INVOKE HANDS TO ITS METHOD AND TAKES FROM IT (ISO §2023:14.2.3 GR8, GR9; §2023:14.9.23.4 GR8): each argument's value in its formal's crossing form, the view a BY
-/// REFERENCE argument crosses as, and the delivery of the result. It is built from the activation boundary's one set of readers and writers (<see cref="CallEmitter.BoundaryImage"/>,
-/// <see cref="CallEmitter.ContentImage"/>, <see cref="CallEmitter.BoundaryCopy"/>, <see cref="CallEmitter.BoundaryStore"/>) and the place tree's variable-length and leaf-vector
+/// REFERENCE argument crosses as, and the delivery of the result. It is built from the activation boundary's one set of readers and writers (<see cref="BoundaryImages.BoundaryImage"/>,
+/// <see cref="BoundaryImages.ContentImage"/>, <see cref="BoundaryImages.BoundaryCopy"/>, <see cref="BoundaryImages.BoundaryStore"/>) and the place tree's variable-length and leaf-vector
 /// carriers, so a CALL and an INVOKE cross the same storage the same way.
 /// </summary>
-internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num, ElementaryMoveConverter converter, ParameterRecord parameterRecord, PtrEmitter ptr, CallEmitter activation,
+internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num, ElementaryMoveConverter converter, ParameterRecord parameterRecord, PtrEmitter ptr, BoundaryImages images,
     MethodBoundary boundary, OtherModules modules, EcState ecState)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
@@ -61,9 +61,9 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
             if (a.Source is not { } vgp) return b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty));
             if (FixedArgumentShapes(vgp, a.Formal) is var (argImageShape, formalShapeOfFixed))
                 return a.ByContent
-                    ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, places.FixedGroupCarrier(vgp, argImageShape, activation.ContentImage(vgp)), AtomsNode(b, argImageShape),
+                    ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, places.FixedGroupCarrier(vgp, argImageShape, images.ContentImage(vgp)), AtomsNode(b, argImageShape),
                         AtomsNode(b, formalShapeOfFixed))
-                    : b.Call(RuntimeRefs.VarGroupConversion.ArgumentImageView, null, activation.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
+                    : b.Call(RuntimeRefs.VarGroupConversion.ArgumentImageView, null, images.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
             var carrier = VarGroupArgument(places, a, vgp);
             return VarGroupShapes(vgp, a.Formal) is var (argShape, formalShape)
                 ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, carrier, AtomsNode(b, argShape), AtomsNode(b, formalShape))
@@ -144,12 +144,12 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     {
         EmitExpr read = a.ByContent && parameterRecord.GroupMoveSender(sender, a.Formal, "INVOKE argument") is { } image ? image
             : a.Source is not { } source ? throw new InvalidOperationException("an INVOKE argument into a group formal is neither an identifier, a literal nor a numeric function")
-            : a.ByContent ? activation.ContentImage(source) : activation.BoundaryImage(source);
+            : a.ByContent ? images.ContentImage(source) : images.BoundaryImage(source);
         // ⛔ AN ANY LENGTH FORMAL TAKES THE ARGUMENT'S LENGTH, never its one-symbol PICTURE's: n is "the length of the corresponding argument" (§2023:13.18.2.4 GR1b), its
         // BY CONTENT record "a data item of the same category, usage, and length as the argument" (§2023:14.2.3 GR9) — an occurs-depending group's current extent
         // (ContentImage, §2023:14.8.2.2), a zero-length item when that is zero (GR1a).
-        if (a.Formal is { IsGroup: false, IsAnyLength: true }) return a is { ByContent: true, Source: { } content } ? activation.WholeContent(content, read) : read;
-        return StringStore(b, read, b.Constant(Int, CallEmitter.FormalWindow(a.Formal)));
+        if (a.Formal is { IsGroup: false, IsAnyLength: true }) return a is { ByContent: true, Source: { } content } ? images.WholeContent(content, read) : read;
+        return StringStore(b, read, b.Constant(Int, BoundaryFacts.FormalWindow(a.Formal)));
     }
 
     /// <summary>An argument into an ELEMENTARY string-carried formal whose record no MOVE fills whole (<see cref="ParameterRecord.Moved"/>): an identifier through
@@ -158,7 +158,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     {
         if (a.Source is { } sp) return StringRead(b, tree, sp, a, profile);
         if (a.StringLiteral is { } slit)
-            return StringStore(b, b.Constant(Str, slit.Value), b.Constant(Int, CallEmitter.ElementaryFormalWindow(a.Formal)));
+            return StringStore(b, b.Constant(Str, slit.Value), b.Constant(Int, BoundaryFacts.ElementaryFormalWindow(a.Formal)));
         return converter.Convert(sender.Operand!, a.Formal);
     }
 
@@ -167,7 +167,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     private static EmitExpr StringStore(EmitBuilder b, EmitExpr value, EmitExpr width) => AlphanumericMove.Fit(b, value, width, justified: false);
 
     /// <summary>An identifier argument into an ELEMENTARY string-carried formal whose record no MOVE fills whole (<see cref="ParameterRecord.Moved"/>). An ANY LENGTH formal takes the
-    /// argument's characters AT the argument's length (ISO §2023:13.18.2.4 GR1), an occurrence out of range at its item's (<see cref="CallEmitter.WholeContent"/>); a BY REFERENCE
+    /// argument's characters AT the argument's length (ISO §2023:13.18.2.4 GR1), an occurrence out of range at its item's (<see cref="BoundaryImages.WholeContent"/>); a BY REFERENCE
     /// argument crosses as it reads. ⛔ A FIXED-POINT NUMERIC formal carried as its image (a redefined formal) BY CONTENT from a numeric argument (a float one included:
     /// §2023:14.2.3 GR9 has no float exemption on the sender): the argument's VALUE stored into the formal's description through the OWNER's profile, and the carrier that record's
     /// STORAGE image; from any other argument, the receiving category's store (<see cref="ElementaryMoveConverter.Convert"/>).</summary>
@@ -175,7 +175,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     {
         var read = tree.Places.Read(sp is RefModPlace || ActivationCrossing.StringCarried(sp.Item) ? sp : new NumericImagePlace(sp));
         if (!a.ByContent || a.Formal.Pic is not { } fp) return read;
-        if (a.Formal.IsAnyLength) return activation.WholeContent(sp, read);
+        if (a.Formal.IsAnyLength) return images.WholeContent(sp, read);
         if (fp.IsClassNumericFixedPoint && sp.DescribedItem is { Pic.IsClassNumeric: true })
             return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
@@ -215,8 +215,8 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         var (written, received) = CarrierView.Parameters(b, crossing);
         var store = InvokeArgumentStore(b, tree, a, src, written, received, out bool overStorage);
         // an argument or a formal that is a group crosses at the formal's width (InvokeArgumentStore's prefix splice), every other one at the argument's
-        return activation.Selected(src, crossing, CarrierView.Over(b, crossing, value, store, overStorage), !a.Formal.IsGroup && !src.Item.IsGroup || src is RefModPlace ? null
-            : CallEmitter.FormalWindow(a.Formal));
+        return images.Selected(src, crossing, CarrierView.Over(b, crossing, value, store, overStorage), !a.Formal.IsGroup && !src.Item.IsGroup || src is RefModPlace ? null
+            : BoundaryFacts.FormalWindow(a.Formal));
     }
 
     /// <summary>⛔ HOW A STORE THROUGH A METHOD FORMAL REACHES ITS BY REFERENCE ARGUMENT (ISO §2023:14.2.3 GR8): <paramref name="value"/>, in the formal's crossing form, written into
@@ -233,7 +233,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
             // No prefix splice: a variable-length crossing carries whole components, so the write-back is the exact inverse of the read — for a FIXED-length argument, the inverse
             // of its decomposition, each component fitted to its fixed table as §2023:14.6.9.2 fits a dynamic sender into a non-dynamic receiver.
             if (FixedArgumentShapes(src, a.Formal) is var (fixedArgShape, fixedFormalShape))
-                return activation.BoundaryCopy(src, b.Call(RuntimeRefs.VarGroupConversion.OverlaidImage, null, activation.BoundaryImage(src), AtomsNode(b, fixedArgShape), value,
+                return images.BoundaryCopy(src, b.Call(RuntimeRefs.VarGroupConversion.OverlaidImage, null, images.BoundaryImage(src), AtomsNode(b, fixedArgShape), value,
                     AtomsNode(b, fixedFormalShape)));
             // …and of a variable-length argument of another shape, the formal's store overlaid on the argument's storage: its material past the formal and its components the
             // formal does not reach survive (§2023:14.2.3 GR8).
@@ -253,12 +253,12 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         if (ActivationCrossing.LeafCarried(a.Formal)) return places.WriteGroupLeaves(src, value);   // the leaf vector's copy-back
         if (a.Formal.IsGroup || src.Item.IsGroup)
         {
-            int fw = CallEmitter.FormalWindow(a.Formal);
+            int fw = BoundaryFacts.FormalWindow(a.Formal);
             // The §2023:14.8.2.2 rule-1 prefix: splice the formal's characters back over the argument's LEADING positions, preserving the tail beyond the formal's width — a
             // to-the-end window from fw+1 (the OMITTED-length sentinel), empty when the argument is no wider than the formal: an image WINDOW the compiler chose, not a program's
             // reference modification, so it neither raises nor terminates.
-            var tail = b.Call(RuntimeRefs.CobolString.Window, null, activation.BoundaryImage(src), b.Constant(Int, fw + 1), b.Constant(Int, CobolString.OmittedRefModLength));
-            return activation.BoundaryCopy(src, b.Concat(value, tail));
+            var tail = b.Call(RuntimeRefs.CobolString.Window, null, images.BoundaryImage(src), b.Constant(Int, fw + 1), b.Constant(Int, CobolString.OmittedRefModLength));
+            return images.BoundaryCopy(src, b.Concat(value, tail));
         }
         // The universal crossing narrows back into the argument: §2023:14.8.2.3.2 rule 4 / §2023:14.8.2.3.3 proved the argument is of the active class, so the cast cannot fail.
         if (OoSignatureNodes.IsActiveClassFormal(a.Formal)) return tree.Places.Write(src, b.Convert(value, src.Item.ElementTreeType(), ConversionKind.Reference));
@@ -280,7 +280,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         const string Context = "INVOKE RETURNING delivery into";
         if (OoSignatureNodes.VarGroupCarried(rs) && recv.DescribedItem is { } ri && ActivationCrossing.Of(recv) is not CallCrossing.VarGroup && ItemCategory.IsGroupItem(ri)
             && VariableLengthCompatibility.GroupAtoms(rs) is { } rsShape && VariableLengthCompatibility.GroupAtoms(ri) is { } riShape)
-            return activation.BoundaryStore(recv, b.Call(RuntimeRefs.VarGroupConversion.ToImage, null, result, AtomsNode(b, rsShape), AtomsNode(b, riShape), b.Constant(Int, ri.ImageWidth)));
+            return images.BoundaryStore(recv, b.Call(RuntimeRefs.VarGroupConversion.ToImage, null, result, AtomsNode(b, rsShape), AtomsNode(b, riShape), b.Constant(Int, ri.ImageWidth)));
         if (OoSignatureNodes.VarGroupCarried(rs))
             return places.WriteVarGroupImage(recv, VarGroupShapes(recv, rs) is var (recvShape, sendShape)
                 ? b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, result, AtomsNode(b, sendShape), AtomsNode(b, recvShape))
@@ -288,7 +288,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         if (ItemCategory.IsGroupItem(rs) && VarPlaceShapes(recv, rs) is var (recvVarShape, rsFixedShape))
             return places.WriteVarGroupImage(recv, b.Call(RuntimeRefs.VarGroupConversion.FromImage, null, result, AtomsNode(b, rsFixedShape), AtomsNode(b, recvVarShape)), Context);
         if (ActivationCrossing.LeafCarried(rs)) return places.WriteGroupLeaves(recv, result);
-        if (rs.IsGroup || recv.Item.IsGroup) return activation.BoundaryStore(recv, result);
+        if (rs.IsGroup || recv.Item.IsGroup) return images.BoundaryStore(recv, result);
         if (recv is RefModPlace) return tree.Places.Write(recv, result);
         if (recv.Item.Pic is { Category: PicCategory.ObjectReference }) return tree.Places.Write(recv, ObjectNodes.AsObjectOf(b, result, recv));
         bool retString = ActivationCrossing.MethodCrossesAsCharacters(rs);
@@ -326,7 +326,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     /// — what <c>VarGroupConversion.FromImage</c> / <c>OverlaidImage</c> convert between; null when the
     /// argument is itself variable-length (it composes its own carrier) or is not a group place a shape can be stated for.
     /// A redefinition or cell VIEW of a group is that group's storage and has its shape like any other (a group passed BY
-    /// REFERENCE is claimed onto a cell — the INVOKE twin of <c>CallEmitter.BoundaryAtomsNode</c>); a
+    /// REFERENCE is claimed onto a cell — the INVOKE twin of <c>ArgumentFacts.BoundaryAtomsNode</c>); a
     /// reference-modified operand denotes no item, so it has none. Bind has already run the §2023:8.5.1.12 relation, so the
     /// pair is compatible here, as it is for a MOVE.</summary>
     private static (GroupAtom[] Argument, GroupAtom[] Formal)? FixedArgumentShapes(Place arg, DataItem formal) =>

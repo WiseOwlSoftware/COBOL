@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// invocation that locates no method, and the question to an object whose class resolves the name by a search of its own. Its arguments and its RETURNING delivery are
 /// <see cref="InvokeArgumentEmitter"/>'s, the method it names <see cref="MethodCallNodes"/>'.
 /// </summary>
-internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, CallEmitter activation, InvokeArgumentEmitter arguments, MethodCallNodes calls,
+internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, EcEmitter ec, ArgumentFacts facts, ResultLengthNodes lengths, ActivationReturnEmitter returns, InvokeArgumentEmitter arguments, MethodCallNodes calls,
     UniversalObjectEmitter universal, OtherModules modules, MethodResolutionTable resolution)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
@@ -75,8 +75,8 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             call = b.Call(newMethod, modules.Linked(b, b.Call(ObjectNodes.FactoryInstanceGetter(ObjectNodes.FactoryClassOf(inv.ClassClrName)), null), "New"));
         body.Add(b.Commented(tree.Places.Write(ret, b.Constant(new NullableType(ObjectNodes.ObjectTypeOf(ret)), null)), "§2023:16.2.1.2 GR2 — NULL unless New creates the object"));
         body.Add(b.Commented(tree.Places.Write(ret, ObjectNodes.AsObjectOf(b, call, ret)), "INVOKE … \"New\" (ISO §2023:16.2.1.2)"));
-        body.AddRange(activation.ElementReturned());
-        body.AddRange(activation.EmitActivationReturned(inv, out _));   // a NEW OVERRIDE is a user method: it returns like any other
+        body.AddRange(ec.ElementReturned());
+        body.AddRange(returns.EmitActivationReturned(inv, out _));   // a NEW OVERRIDE is a user method: it returns like any other
         return body.ToImmutable();
     }
 
@@ -159,7 +159,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             // §2023:14.9.23.4 GR10 / §2023:14.9.4.4 GR12 exempt a reference "as an argument" — it is read only when it is present (a view reads lazily; a detached cell's value is
             // taken under the presence test). The recognition is the ONE ElementEmissionScope.WholeFormalProbe the CALL arm uses.
             var forwarded = a.Source is { } fsrc ? ctx.Element.WholeFormalProbe(fsrc) : null;
-            EmitExpr Presence() => forwarded is { } probe ? activation.Omitted(probe) : b.Constant(Bool, false);
+            EmitExpr Presence() => forwarded is { } probe ? facts.Omitted(probe) : b.Constant(Bool, false);
             var profile = arguments.OwnerProfile(b, inv, a.Formal);
             EmitExpr value;
             if (a.ContentExpr is not null || a.ContentBool is not null) value = num.Operator(arguments.ArgumentValue(b, tree, a, crossing, profile));
@@ -167,7 +167,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             if (a.WriteBack && a.Source is { } src)
             {
                 argList.Add(arguments.ArgumentView(b, tree, a, src, crossing, value));
-                argList.Add(activation.ArgumentAreaNode(src) ?? OoSignatureNodes.NoArea(b));
+                argList.Add(facts.ArgumentAreaNode(src) ?? OoSignatureNodes.NoArea(b));
                 argList.Add(Presence());
                 continue;
             }
@@ -193,7 +193,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             argList.Add(inv.Returning is { } anyRecv ? MethodBoundary.ReceiverLength(b, tree, anyRecv) : b.Constant(Int, Math.Max(1, anyRetPic.Length)));
 
         // How much of the result is in use, asked when the result does not tell it (§2023:14.6.5, §2023:13.18.38.4 GR8 a).
-        var length = activation.AskLength(inv.Returning);
+        var length = lengths.AskLength(inv.Returning);
         if (OoSignatureNodes.TakesResultLength(presented))
             argList.Add(length is null ? OoSignatureNodes.NoQuestion(b) : b.Load(b.LocalAt(length.Asked)));
         else if (length is not null)
@@ -210,7 +210,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
             if (length is not null) body.Add(length.Received);
-            body.AddRange(activation.ElementReturned());
+            body.AddRange(ec.ElementReturned());
             if (inv.ReturningVia is { } via)
             {
                 // A returning item that matches identifier-4 by §2023:9.3.6 rule 7 without conforming to it: received unchanged into a temporary of its
@@ -226,9 +226,9 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         else
         {
             body.Add(b.Commented(b.Do(call), "INVOKE (§2023:14.9.23; null receiver → EC-OO-NULL, §2023:14.9.23.4 GR5)"));
-            body.AddRange(activation.ElementReturned());
+            body.AddRange(ec.ElementReturned());
         }
-        body.AddRange(activation.EmitActivationReturned(inv, out _));   // after GR8: identifier-4 already holds the result
+        body.AddRange(returns.EmitActivationReturned(inv, out _));   // after GR8: identifier-4 already holds the result
         return body.ToImmutable();
     }
 

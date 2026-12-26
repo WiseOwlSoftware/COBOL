@@ -71,7 +71,22 @@ internal sealed class UnitEmitters
     /// <summary>ACCEPT and DISPLAY of a screen, and SET of a screen item's attributes.</summary>
     public ScreenStatementEmitter ScreenStatements { get; }
     public ControlFlowEmitter ControlFlow { get; }
-    public CallEmitter Call { get; }
+    /// <summary>The CALL and CANCEL statements and the function activation.</summary>
+    public CallSiteEmitter Call { get; }
+    /// <summary>The arguments and the RETURNING item of an activation.</summary>
+    public CallArgumentRenderer CallArguments { get; }
+    /// <summary>The one read and the one store of a place at the activation boundary.</summary>
+    public BoundaryImages Boundary { get; }
+    /// <summary>What an argument or a receiver states beside its value: its area, atoms, description and presence.</summary>
+    public ArgumentFacts ArgumentFacts { get; }
+    /// <summary>The sending half of an argument's MOVE.</summary>
+    public MoveSendingNodes MoveSending { get; }
+    /// <summary>The registered description of a formal or a returning item.</summary>
+    public BoundaryItemNodes BoundaryItems { get; }
+    /// <summary>The length of a result only part of which can be in use.</summary>
+    public ResultLengthNodes ResultLengths { get; }
+    /// <summary>The tail of an activating statement.</summary>
+    public ActivationReturnEmitter ActivationReturn { get; }
     /// <summary>How an item crosses a method boundary.</summary>
     public MethodBoundary MethodBoundary { get; }
     /// <summary>The C# method a call of a COBOL method names, SUPER calls included.</summary>
@@ -144,14 +159,21 @@ internal sealed class UnitEmitters
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
-        Call = new CallEmitter(Ctx, Places, Num, ecState, Ec, Move, Records, ParameterRecord, dispatchState, Ptr, Brackets, Statements, Debug);
-        MethodBoundary = new MethodBoundary(Ctx, Call);
+        Boundary = new BoundaryImages(Ctx, Num);
+        ArgumentFacts = new ArgumentFacts(Ctx);
+        MoveSending = new MoveSendingNodes(Ctx, Num, ParameterRecord, ArgumentFacts);
+        BoundaryItems = new BoundaryItemNodes(Ctx, Records);
+        ResultLengths = new ResultLengthNodes(Ctx, Places);
+        ActivationReturn = new ActivationReturnEmitter(Ctx, ecState, Ec, dispatchState);
+        CallArguments = new CallArgumentRenderer(Ctx, Num, ecState, ParameterRecord, Ptr, Boundary, ArgumentFacts, MoveSending);
+        Call = new CallSiteEmitter(Ctx, Num, ecState, Ec, Ptr, CallArguments, ResultLengths, ActivationReturn, Brackets, Statements);
+        MethodBoundary = new MethodBoundary(Ctx, Boundary);
         MethodCalls = new MethodCallNodes(Ctx, modules);
-        UniversalInvoke = new UniversalObjectEmitter(Ctx, Num, Ptr, Call, MethodBoundary, ecState);
-        Invoke = new InvokeEmitter(Ctx, Num, Move, Call, new InvokeArgumentEmitter(Ctx, Num, Converter, ParameterRecord, Ptr, Call, MethodBoundary, modules, ecState), MethodCalls, UniversalInvoke, modules, resolution);
+        UniversalInvoke = new UniversalObjectEmitter(Ctx, Num, Ptr, Ec, CallArguments, Boundary, ArgumentFacts, BoundaryItems, ResultLengths, ActivationReturn, MethodBoundary, ecState);
+        Invoke = new InvokeEmitter(Ctx, Num, Move, Ec, ArgumentFacts, ResultLengths, ActivationReturn, new InvokeArgumentEmitter(Ctx, Num, Converter, ParameterRecord, Ptr, Boundary, MethodBoundary, modules, ecState), MethodCalls, UniversalInvoke, modules, resolution);
         ObjectReferences = new ObjectReferenceEmitter(Ctx, modules);
-        Transactions = new TransactionEmitter(Ctx, Places, SeqIo, Call);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
-        ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
+        Transactions = new TransactionEmitter(Ctx, Places, SeqIo, ArgumentFacts);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
+        ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Boundary);   // the REPORT SECTION's engines, over the activation boundary's image pair
         ScreenSection = new ScreenSectionEmitter(Ctx, Num, Cond, NumericStore, ecState);   // the SCREEN SECTION's engines and the methods they call back
         ScreenStatements = new ScreenStatementEmitter(Ctx, Num, NumericStore, Ec, ecState, Statements);
         ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements, clauseSubscriptMembers);   // a clause operand's evaluated subscript, a member of the class

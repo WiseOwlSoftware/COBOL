@@ -161,7 +161,7 @@ internal sealed class ProgramClassEmitter
             }
 
             // the opaque-ABI Call method, a blank line after the formals' members
-            members.Add(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, self, ActivateBody(unit), _owner.Current.Call) with { BlankLinesBefore = 1 });
+            members.Add(_formals.EmitCallMethod(unit, formals, dataEmitter, _owner.Current.Ctx, self, ActivateBody(unit), _owner.Current.Boundary, _owner.Current.ArgumentFacts, _owner.Current.ResultLengths) with { BlankLinesBefore = 1 });
             // ⛔ THE MAIN-PROGRAM ENTRY BINDS NO FORMAL (ISO §2023:13.7.4 GR3 and GR5; docs/CONFORMANCE.md DOC-A.1-116):
             // an AREA formal no earlier Call laid over an argument still holds its class's never-set NULL
             // data-address pointer, so it takes the same category-default cell an omitted argument gives it
