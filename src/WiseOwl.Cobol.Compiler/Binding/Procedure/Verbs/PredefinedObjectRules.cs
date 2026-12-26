@@ -207,7 +207,7 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
     /// ask would get "not defined" (COBOL1639) from the ordinary resolver, which is false about a name the standard declares.</para>
     /// <para>A binder does not call this for a written reference: it calls
     /// <c>ReferenceResolver.IsExceptionObjectRegister</c>, which adds the form and the edition to the spelling and
-    /// asks this member for the spelling. The other caller is the reserved-word edition gate
+    /// asks this member for the spelling. The other caller is the §2023:8.9 reserved-word edition gate
     /// (<c>CobolWordGate</c>), which has only an IDENTIFIER token.
     /// Comparing the spelling in one place keeps every reader agreeing on what the name is.</para>
     /// <para>The word is asked through the group's <c>&gt;&gt;COBOL-WORDS</c> map. EXCEPTION-OBJECT is

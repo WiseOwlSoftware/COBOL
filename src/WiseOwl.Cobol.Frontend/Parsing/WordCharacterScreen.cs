@@ -205,7 +205,7 @@ public static class WordCharacterScreen
             if (IsCandidate(token, out string? text)) (_words ??= []).Add(new(text, ExpansionToken.CursorOf(token)));
         }
 
-        /// <summary>A hyphen followed by digits alone: a numeric literal's sign and its digits (§2023:8.3.3.3.2 SR2).</summary>
+        /// <summary>A hyphen followed by digits alone: a numeric literal's sign and its digits (§2023:8.3.3.3.2 2).</summary>
         private static bool IsSignedInteger(string word)
         {
             if (word.Length < 2 || word[0] != '-') return false;

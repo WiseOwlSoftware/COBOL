@@ -344,8 +344,9 @@ dataDescriptionClauses
 // The §2023:13.16.2 format-1 clause list is closed (the general format is rendered from the printed
 // page, PDF p393/folio 363, and carries exactly the 21 optional clause slots of §2023:13.16.2).
 // A word this list does not know must be diagnosed, never swallowed by a catch-all: a catch-all would silently discard
-// a real clause (ALIGNED), bind a bare `01 M MESSAGE-TAG.` with no usage, and make every "the only other clauses
-// permitted are" rule of §2023:13.16.3 (SR12/SR13/SR17/SR18) unenforceable against a word the parser never classified.
+// a real clause (the §2023:13.18.1 ALIGNED clause), bind a bare `01 M MESSAGE-TAG.` (legal by §2023:13.18.60.2) with no
+// usage, and make every "…the only other clauses permitted are…" rule of §2023:13.16.3 (SR12/SR13/SR17/SR18)
+// unenforceable against a word the parser never classified.
 // The last alternative is therefore `unrecognizedDataClause` (CobolExpressions.g4), the grammar's error production in the
 // form a level-number may follow (its run never holds the unsigned integer that may open the next entry):
 // it still recognizes the word run (which keeps recovery local, one diagnostic per entry instead of a cascade)

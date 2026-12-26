@@ -237,8 +237,8 @@ internal static class ReportGroupRules
     /// <see cref="DataItem.SubscriptLevels"/>), not with <c>Occurs is not null</c>. <see cref="DataItem.Occurs"/> is
     /// the fixed physical capacity and is null for a Format-4 dynamic-capacity table, so that test would miss both the
     /// operand that is the dynamic table and the operand subordinate to one. SR7 cannot cover the first of them:
-    /// "variable-length group" is defined over items subordinate to the group, so the table entry itself is never
-    /// one.</para></summary>
+    /// §2023:8.5.1.12.1 defines "variable-length group" over items subordinate to the group, so the table
+    /// entry itself is never one.</para></summary>
     internal static (DiagnosticDescriptor Code, string Clause)? ControlOperandShapeViolation(
         DataItem item, EditionInfo edition, bool occursAdmitted, bool indexAdmitted)
     {

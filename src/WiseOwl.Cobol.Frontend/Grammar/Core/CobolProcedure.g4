@@ -922,7 +922,6 @@ setSizeStatement
 // One rule for every `SET receivers TO sender` the other rules do not claim by a keyword.
 // Formats 1, 5, 7, 8, 9, 14, 16 (bare) and 17 of §2023:14.9.39.2 share the shape `SET { operand } … TO operand`, and
 // only the receivers' categories tell them apart, which is SetFormatSelection's question at bind, never the
-// only the receivers' categories tell them apart, which is SetFormatSelection's question at bind, never the
 // parser's. Splitting the shape on the sender into several rules that can all consume `NULL` would leave SLL
 // prediction unable to choose after `SET X TO NULL`, forcing the whole file to be re-parsed under full LL. Here the
 // format decision is the sender rule's own, made at its left edge: NULL first, so `NULL` alone is the predefinedNull

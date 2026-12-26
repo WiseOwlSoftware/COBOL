@@ -877,7 +877,6 @@ internal static class ParseErrorDiagnoses
     ///         Format-2 alternative on seeing a LIST of procedure-names and then found no DEPENDING. The
     ///         half-built <c>GoToStatementContext</c> already holds the children matched so far, so the counts
     ///         handed to <see cref="GoToFormats.DiagnoseWrittenShape"/> are the ones actually written (no
-    ///         handed to <see cref="GoToFormats.DiagnoseWrittenShape"/> are the ones actually written (no
     ///         re-scan of the token stream, and no second copy of the format rule).</item>
     ///   <item>The offending token is <c>DEPENDING</c> immediately after <c>GO</c> or <c>GO TO</c>: the
     ///         and the shape has to be read off the stream. The <c>GO</c> anchor is what keeps this off an

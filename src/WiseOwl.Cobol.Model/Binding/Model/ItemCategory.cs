@@ -9,9 +9,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>
 /// The one reader of a described data item's ISO/IEC 1989:2023 §2023:8.5.2 class and category for a syntax rule
 /// that is worded in one of them, and the one English face for it.
-/// <para>Why it exists. Three rules of the file control entry are worded the same way: §2023:12.4.5.2 SR7
-/// (<i>"Data-name-1 shall reference an alphanumeric data item"</i>, ASSIGN … USING), §2023:12.4.5.12.3 SR2 and
-/// §2023:12.4.5.6.3 SR2 (<i>"category alphanumeric or category national"</i>, the record keys). One rule written
+/// <para>Why it exists. Three rules of the file control entry ask the same question: §2023:12.4.5.2 SR7
+/// (<i>"Data-name-1 shall reference an alphanumeric data item"</i>, ASSIGN … USING), and the two record keys,
+/// §2023:12.4.5.12.3 SR2 (<i>"category alphanumeric or category national"</i>) and §2023:12.4.5.6.3 SR2
+/// (<i>"category alphanumeric or national"</i>). One rule written
 /// down in more than one place drifts, so the predicate lives here and the rules cite it. The definition of an
 /// <i>alphanumeric group item</i> is the same: <see cref="IsAlphanumericGroup"/> is its one spelling, which
 /// <c>CheckGroupValueDeclarationsPass</c> and the INTO-receiver rules of §2023:14.9.30.3 SR1b and §2023:14.9.34.3 SR2b

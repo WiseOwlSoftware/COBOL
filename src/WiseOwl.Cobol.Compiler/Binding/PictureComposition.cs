@@ -267,6 +267,8 @@ internal static class PictureComposition
         // The one definition of the digit positions (§2023:13.18.40.4 GR14): 9, the zero-suppression
         // symbols, every 'P' ("not counted in the size of the item, but each symbol 'P' is counted in the maximum number
         // of digit positions") and each occurrence of a floating insertion string, of every floating insertion symbol
+        // §2023:13.18.40.5 GR6 names: "The currency symbol, the extended editing sign control symbols, if specified,
+        // and the fixed editing sign control symbols '+' and '-' are used as the floating insertion symbols", each
         // string's second symbol "the leftmost limit of the numeric data". SR16 asks only for the leftmost and the
         // rightmost, and the P split below (which the analyzer's scale reads from the shape) is decided from them. The
         // extended symbols must be counted, or `PIC LLLPPV EDITING L FOR NEGATIVE IS "-"` reads its 'P's as leading
@@ -470,7 +472,7 @@ internal static class PictureComposition
         }
 
         // SR12 a) "Character-string-1 shall contain: — at least on one of the symbols from the set 'A', 'N',
-        // 'X', 'Z', '1', '9', *', or — at least two occurrences of one of the symbols from the set character-1,
+        // 'X', 'Z', '1', '9', *, or — at least two occurrences of one of the symbols from the set character-1,
         // 'x', '+', '-', and the currency symbol." (The two printed defects, "at least on one" and the
         // lowercase "'x'" (which is the symbol 'X' and is already covered by the first bullet), are the printed
         // standard's, verified against the canonical PDF; the transcription is faithful.) Without one of these a

@@ -571,7 +571,6 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>After an I/O verb, the statement that stores the file's two-character I-O status into its FILE STATUS item (ISO §2023:9.1.13.1), or null when the
     /// SELECT declared none.
     /// <para>It returns the statement, and writes nothing: the caller places it among the statements it returns, or in a converted member's statement list. The
-    /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes; a declared FILE status name that did not resolve, and a group item with no character image, are loud
     /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes; a declared FILE status name that did not resolve, and a group item with no character image, are loud,
     /// and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para>
     /// <para>The store is also given to the statement's guard (<see cref="EcState.StatusStores"/>), which makes it when an exception condition

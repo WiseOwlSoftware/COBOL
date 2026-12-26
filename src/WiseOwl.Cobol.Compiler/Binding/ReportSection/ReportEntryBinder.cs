@@ -517,8 +517,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 // FieldValueSource), so they are screened here. §2023:13.18.63.3 SRs 1-9 open "ALL FORMATS", so SR2's
                 // range ("all literals in the VALUE clause shall be numeric and shall be permissible values within the
                 // range indicated by the PICTURE clause"), SR3's sign and SR4/SR5's class bind a format-4 literal
-                // exactly as a format-1 one. SR6 names format 4 ("literals in formats 1, 2, and 4 of the VALUE clause
-                // may be numeric"), so a report printable item's numeric literal has the same COBOL-2023 edition gate
+                // exactly as a format-1 one. §2023:13.18.63.3 SR6 names format 4 ("literals in formats 1,
+                // 2, and 4 of the VALUE clause may be numeric"), so a report printable item's numeric literal has the same COBOL-2023 edition gate
                 // (Annex E.3.3 item 43). The text the screen returns (the --permissive rewrite, or a fixed-point
                 // subject's expansion of a floating-point literal) is what the printable item stores. The subject is an
                 // elementary item: a printable item is one (§2023:13.18.14), and its size is its PICTURE's, written or

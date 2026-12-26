@@ -195,6 +195,7 @@ public static class NumericResults
 
     // ── The range of the returned value ────────────────────────────────────────────────────────
     // A result past binary64 is the size error condition, never ±Infinity or a flushed zero. Under native
+    // arithmetic "the characteristics and representation of the returned value are defined by the implementor"
     // (§2023:15.4.1), and WiseOwl COBOL's determination is that this family's returned value is a binary64 (docs/conformance
     // DOC-A.1-92), so binary64's range is the range of the native intermediate the value is formed in. §2023:14.7.5
     // case 5 makes a value outside that range the size error condition when "the implementor defines that the

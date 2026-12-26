@@ -35,7 +35,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
     internal AbbreviatedConditionBinder Abbreviated => _abbreviated ??= new AbbreviatedConditionBinder(ctx, host, this);
 
     private ClassConditionBinder? _class;
-    /// <summary>The class condition, its operand screen and a user-defined class-name (ISO §2023:8.8.4.3).</summary>
+    /// <summary>The class condition, its operand screen and a user-defined class-name (ISO §2023:8.8.4.4).</summary>
     internal ClassConditionBinder Class => _class ??= new ClassConditionBinder(ctx, Relation);
 
     private RelationConditionBinder? _relation;

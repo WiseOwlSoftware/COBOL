@@ -5,7 +5,7 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// The second round of the question "is this report-entry <c>SUM (</c> the SUM clause or the SUM function?", asked of the
+/// The second round of the question whether a report-entry <c>SUM (</c> is the SUM clause or the SUM function, asked of the
 /// grammar. The lexer answers first, from the token before the SUM (<c>CobolLexerBase.IsReportSumClauseKeyword</c>): in a
 /// report description entry, a SUM that stands where a clause can begin (after a complete operand) is the clause keyword,
 /// and its '(' opens a parenthesized addend, a plain group paren. That is the reading of ISO §2023:13.18.54.3 SR9 (from

@@ -87,9 +87,10 @@ internal static class IntrinsicArgumentRules
         // Numeric is for a rule that says class numeric in those words: §2023:15.7.3 AR1 (ABS), §2023:15.9.3 AR1, §2023:15.74.3 AR1,
         // §2023:15.75.3 AR1, §2023:15.76.3 AR1, §2023:15.77.3 AR1 and the trig family. Table 2 puts numeric-edited under class
         // alphanumeric, so such an operand is excluded, however numeric it looks.
-        // It is not admitted through §2023:15.3 type 10 ("Numeric": an arithmetic expression or a numeric data item) either:
-        // §2023:8.8.1.1 builds an arithmetic expression from identifiers referencing a numeric data item, numeric literals and
-        // the figurative constant ZERO, and a numeric-edited item is category numeric-edited and class alphanumeric, so it is neither.
+        // It is not admitted through §2023:15.3 type 10 ("Numeric": "An arithmetic expression or a numeric data item shall be
+        // specified") either: §2023:8.8.1.1 builds an arithmetic expression from "an identifier referencing a numeric data item,
+        // a numeric literal, the figurative constant ZERO …", and a numeric-edited item is category numeric-edited and class
+        // alphanumeric, so it is neither of type 10's two alternatives.
         // The conformance case `pb1-numeric-arg-numeric-edited` pins the exclusion.
         ArgClass.Numeric => ClassNumeric,
         // Boolean: class boolean. §2023:15.45.3 AR1 (INTEGER-OF-BOOLEAN) is the only rule in the catalogue that
@@ -101,8 +102,8 @@ internal static class IntrinsicArgumentRules
         ArgClass.Boolean => ClassBoolean,
         // Integer screens exactly as Numeric does: §2023:15.3 type 6 admits an arithmetic expression that always results in an
         // integer value, or an integer data item, and a numeric-edited item is neither:
-        //   · §2023:8.8.1.1 admits an identifier referencing a numeric data item; §2023:8.5.2.13 says a numeric-edited
-        //     item is referred to as a numeric-edited data item, a distinct defined term, and §2023:8.5.2.1
+        //   · §2023:8.8.1.1 admits "an identifier referencing a numeric data item"; §2023:8.5.2.13 says a numeric-edited
+        //     item "is referred to as a numeric-edited data item", a distinct defined term, and §2023:8.5.2.1
         //     Table 2 puts category numeric-edited in class alphanumeric or national, never numeric;
         //   · type 6's only other alternative is an integer data item, which it also is not;
         //   · de-editing is granted by the MOVE rules (§2023:14.9.25.4 GR6d.1) and nowhere extended to arithmetic, a

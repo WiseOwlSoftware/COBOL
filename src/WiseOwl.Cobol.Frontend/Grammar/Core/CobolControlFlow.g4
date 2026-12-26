@@ -280,8 +280,8 @@ evaluateWhenOther
 // (verified against the printed page, folio 618): selection-objects repeat only through ALSO, this rule's own loop,
 // never by juxtaposition. §2023:14.9.13.3 SR2 fixes the count against the subjects ("The number of selection objects
 // within each set of selection objects shall be equal to the number of selection subjects"), and the figure
-// records the object brace as a single pair of braces spanning ten stacked alternatives, exactly one of which
-// shall be selected.
+// records the object brace as "a single pair of braces spanning ten stacked alternatives — exactly one shall be
+// selected".
 // A repetition here would silently miscompile a function-identifier object.
 // `WHEN FUNCTION SQRT(W-Z) > 1` has two readings: the correct one (a relation condition whose left operand is the
 // function-identifier) and a peeled one that takes `FUNCTION SQRT` as a bare zero-argument object and re-reads the
@@ -300,8 +300,8 @@ evaluateWhenPhrase
     ;
 
 // One selection-object (§2023:14.9.13.2), spelled alternative by alternative as the printed brace stacks them.
-// The `[ NOT ]` is printed on five alternatives, and it is written on exactly those: the bracketed NOT
-// applies only to the first five alternatives, exactly as stacked, which are identifier-2,
+// The `[ NOT ]` is printed on five alternatives, and it is written on exactly those:
+// "The bracketed `NOT` applies only to the first five alternatives, exactly as stacked", which are identifier-2,
 // literal-2, arithmetic-expression-2, boolean-expression-2, range-expression. condition-2 and partial-expression-1
 // carry no bracketed not because each already owns its own: `NOT A > B` is a negated condition (§2023:8.8.4.10.1, "A
 // condition is negated by use of the logical operator 'NOT'"), and `NOT > 5` / `NOT NUMERIC` / `NOT POSITIVE` are

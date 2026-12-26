@@ -113,6 +113,7 @@ internal sealed partial class DispatchState
     /// path there is (<c>__IoCheck</c>, <c>__IoCheckEc</c>, <c>__EcDispatch</c>, <c>__EcObjDispatch</c>,
     /// <c>__RunGlobalUse</c> and the report engine's BEFORE REPORTING hook). The pair handed to
     /// <c>__RunUse</c> is the declarative section's own range and nothing else: ISO §2023:14.9.49.3 SR1 makes the use
+    /// procedure "the remainder of the section", and §2023:14.9.14.4 GR7's NOTE puts the USE return mechanism after
     /// that section's last paragraph. A shorter end derived from paragraph shape would run the selected declarative
     /// only in part, so the pair is spelled once, here, and no selection site can differ.
     /// <para>The exception-checking (Format-3) PERFORM's <c>imp-2</c>/<c>imp-3</c>/<c>imp-4</c> handlers

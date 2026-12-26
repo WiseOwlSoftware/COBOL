@@ -32,7 +32,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// which §2023:12.3.8.3 restates for the specifier's scope (SR12 for <c>FUNCTION name INTRINSIC</c>, SR13 for
     /// <c>FUNCTION ALL INTRINSIC</c>); the membership is <see cref="IsRepositoryIntrinsic"/>. Reported once per
     /// word (a TYPE expansion re-registers a clone). Returns true when the word is reserved.
-    /// <para>The REPOSITORY sets are consulted at declaration time (§2023:15.43.2 / §2023:15.58.2), so a table named
+    /// <para>The REPOSITORY sets are consulted at declaration time (§2023:12.3.8.3 SR12 / SR13), so a table named
     /// HIGHEST-ALGEBRAIC is refused rather than read by the keyword-omitted reference `HIGHEST-ALGEBRAIC(A1)`. The check
     /// reaches every type (data-, condition-, index-, file-, paragraph- and section-names, an alphabet-name,
     /// a class-name, a symbolic-character, a program-name and a function-prototype-name).

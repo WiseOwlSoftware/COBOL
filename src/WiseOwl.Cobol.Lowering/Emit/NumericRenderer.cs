@@ -579,7 +579,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// Scale and carrier are properties of how the operand was written (<see cref="Power"/> asks
     /// <see cref="NumericLanes.IsIntegerByValue"/>, an Int128-lane
     /// carrier at scale 0 or below, so a P-scaled exponent item is an integer too). Keyed on them, <c>10 ** 30</c> would take
-    /// the exact Int128 power and <c>10 ** 30.0</c> (scale 1) or <c>10 ** 3.0E+1</c> would not, the same expression in three
+    /// the exact Int128 power and <c>10 ** 30.0</c> (scale 1) or <c>10 ** 3.0E+1</c> would drop to the
+    /// §2023:8.8.1.2 binary64 approximation, the same expression in three
     /// notations with different answers. §2023:8.3.3.3.3 GR5 makes a floating-point literal's value "the algebraic product
     /// of the value of its significand and the quantity derived by raising ten to the power of the exponent" and
     /// nothing more, and §2023:8.3.3.3.2's fixed-point form is likewise a value, so trailing zeros
@@ -958,7 +959,6 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // characteristics and representation of the returned value" to the implementor) and a non-integer native
         // power is an engine-computed approximation too (§2023:8.8.1.3: under native arithmetic the method of
         // evaluation is the implementor's). Beside operands that are not floats nothing licenses carrying them in
-        // binary64, and doing so loses a digit: `COMPUTE R = 13.2 + FUNCTION SQRT(16)` into PIC 99V9 stored 17.1
         // binary64, and doing so loses a digit: `COMPUTE R = 13.2 + FUNCTION SQRT(16)` into PIC 99V9 would store 17.1
         // approximation enters the arithmetic through its shortest-round-trip decimal (CobolDec.FromApproximation:
         // an engine-produced approximation carries at most 17 meaningful digits, and the shortest decimal is the same

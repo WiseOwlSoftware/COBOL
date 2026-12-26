@@ -294,7 +294,7 @@ public static class IntrinsicCatalog
         // 1 byte/character-position for DISPLAY (and boolean/BIT, the §2023:13.18.40.4 GR14 one-character
         // representation), 2 bytes/position for NATIONAL (UTF-16, D-N1), the binary/packed StorageWidth,
         // 4/8 for the float trio, 8 for index/pointer/object-reference carriers. A runtime-length shape
-        // (reference modification, OCCURS DEPENDING, ANY LENGTH) takes the run-time body.
+        // (reference modification, OCCURS DEPENDING, ANY LENGTH) takes the run-time body (§2023:15.14.4 RV2/r5).
         IntrinsicFunction.ByteLength => new(IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Fold,   // §2023:15.14 (byte size, which differs from FUNCTION LENGTH); the runtime body serves the runtime-length shapes
             new ArgumentRule.Unscreened("§2023:15.14.3 r1 admits an argument of ANY class or category"),
             DeviceForm: FunctionDeviceForm.Literal),
@@ -373,8 +373,8 @@ public static class IntrinsicCatalog
         // an ISO/IEC 14651:2020 cultural ordering table (SPECIAL-NAMES ORDER TABLE, §2023:12.3.7.4 GR17), and its support is
         // claimed under A.3 item 25 over the derived CLDR/UCA collation engine, so its row binds Runtime.
         // LOCALE-DATE and LOCALE-TIME both take argument-1 as alphanumeric or national, never an integer.
-        // §2023:15.52.3 AR1 and §2023:15.53.3 AR1 each say "Argument-1 shall be of class alphanumeric or
-        // national and shall be 8 [resp. 6] character positions in length", and the normative Table 21 agrees
+        // §2023:15.52.3 AR1 says "Argument-1 shall be of class alphanumeric or national and shall be 8 character
+        // positions in length"; §2023:15.53.3 AR1 says the same with 6. The normative Table 21 agrees
         // for both: `Anum1 or Nat1, Loc2`; the two rows carry the same value.
         // Annex D differs and does not govern: D.31.4.2 describes argument-1 as "a date in standard date
         // form (YYYYMMDD)", which reads as an integer, but Annex D is informative, so clause 15 and Table 21 decide.

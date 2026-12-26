@@ -300,7 +300,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             // bit position, so consecutive same-level bit members share a byte. Giving each bit member its own
             // ceil(n/8) characters would make the composition wider than the group and shift every member after the
             // first run. In `01 CTL. 05 H1 PIC 1(4) USAGE BIT VALUE B"0100". 05 H2 PIC 1(4) USAGE BIT VALUE
-            // B"0001". 05 H3 PIC X(1) VALUE "B". 01 CV REDEFINES CTL PIC X(2).` the one run gives CV(1:1) = 0x41 ('A')
+            // B"0001". 05 H3 PIC X(1) VALUE "B". 01 CV REDEFINES CTL PIC X(2).` §2023:8.5.1.6.3's one run gives CV(1:1) = 0x41 ('A')
             // and §2023:13.18.44.4 GR1's storage association then puts "B" in CV(2:1).
             // What this walk shares with PhysicalModel is the run law and not the field list:
             // `PhysicalModel.PhysicalChildrenOf` answers empty for the children of a Tier-B canonical

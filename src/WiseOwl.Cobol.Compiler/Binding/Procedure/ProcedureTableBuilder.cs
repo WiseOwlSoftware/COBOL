@@ -327,7 +327,6 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// <summary>Resolve a procedure-name reference to its inclusive pc range (ISO §2023:8.4.2.2): a section name is its
     /// paragraph range; a paragraph is (pc, pc). The head/qualifier are taken from the context's children, never
     /// <c>GetText()</c> of the whole context, which concatenates <c>PAR-1A OF SEC-1</c> into an unmatchable key.
-    /// <c>GetText()</c> of the whole context, which concatenates <c>PAR-1A OF SEC-1</c> into an unmatchable key.
     /// Resolution order: explicit <c>OF/IN section</c> qualifier → the named section's own map; unqualified → a
     /// paragraph of the current section (implicit qualification of duplicated names), then the whole source element's
     /// paragraph and section names together. Null when unknown.
