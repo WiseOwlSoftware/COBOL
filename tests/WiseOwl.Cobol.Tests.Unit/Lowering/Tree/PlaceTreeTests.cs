@@ -58,7 +58,7 @@ public sealed class PlaceTreeTests
         Assert.False(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.At_TArray_Occurrence_Occurrence_Int32_Int32, [dec])));
     }
 
-    /// <summary>Every carrier kind that names a type has one tree type, and the C# printer's spelling of it is the carrier's key text (<see cref="Carrier.KeyText"/>): a kind added to
+    /// <summary>Every carrier kind that names a type has one tree type, and the C# printer's spelling of it is the carrier's key text (<see cref="Carrier.KeyText"/>), an object reference's its class: a kind added to
     /// one table and not the other is red here.</summary>
     [Fact]
     public void EveryCarrierKind_HasOneTreeType_ThatPrintsAsItsKeyText()
@@ -71,8 +71,8 @@ public sealed class PlaceTreeTests
         Assert.Equal(Enum.GetValues<CarrierKind>().Length - 1, carriers.Select(c => c.Kind).Distinct().Count());   // every kind but None
         foreach (var carrier in carriers)
         {
-            // An object reference is nullable in its declaration (§2023:13.18.63: its initial state is NULL); the type itself is the class.
-            Assert.Equal(carrier.KeyText.TrimEnd('?'), CSharpTypeText.Of(CarrierTypes.Of(carrier)));
+            // An object reference's type is its class, which the key states apart, by its externalized name.
+            Assert.Equal(carrier.Kind is CarrierKind.ObjectReference ? "Account" : carrier.KeyText, CSharpTypeText.Of(CarrierTypes.Of(carrier)));
         }
         Assert.Throws<InvalidOperationException>(() => CarrierTypes.Of(default));
     }
