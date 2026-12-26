@@ -99,7 +99,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
             foreach (var ren in root.Renames66)
             {
                 // An alias this walk refuses reports why while it is decided, and goes on the refusal ledger then, so a
-                // reference to it is that report's consequence (ReferenceResolver.ItemFailure; kb/Work PB7440).
+                // reference to it is that report's consequence (ReferenceResolver.ItemFailure).
                 int decided = binder.Edition.ErrorsRecorded;
                 ResolveAlias(binder, root, ren, ref tiler);
                 if (binder.Edition.ErrorsRecorded != decided) binder.Edition.NoteEntryRefusalReported(ren);

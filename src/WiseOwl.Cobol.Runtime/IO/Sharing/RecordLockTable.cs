@@ -286,7 +286,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         return FileStatusCode.Success;
     }
 
-    /// <summary>⛔ THE LOCKS OF A CONNECTOR UNDER COMMIT CONTROL ARE OUTSIDE BOTH MAXIMA, whatever the file's organization: they
+    /// <summary>The locks of a connector under commit control are outside both maxima, whatever the file's organization: they
     /// have no limit but the host's, and the run unit's maximum does not count them, so a long transaction takes no lock from
     /// the run unit's other connectors. Such a connector locks every record it reads and only a COMMIT or ROLLBACK
     /// releases the locks (§2023:9.1.16); §2023:12.4.5.9.4 GR7 lets the implementor set the maxima (DOC-A.1-154, DOC-A.1-155).</summary>

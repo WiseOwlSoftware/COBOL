@@ -1580,7 +1580,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             return RecordProcessed(WriteAdvancingRecord(line, -1, DeviceOnOpenLine ? 1 : 0, before: false, page: null, national: false,
                 extents: null, blankLines, blankLine), records: blankLines + 1);
         }
-        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30' — see Write
+        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
     }
 
     /// <summary>The body of <see cref="WriteAdvancing"/>, inside its medium-boundary catch, and the one

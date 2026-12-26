@@ -973,7 +973,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// <summary>Where the parse goes on after the run being consumed (<see cref="ConsumeTheRun"/>); null while none is.</summary>
     private ATNState? _nextEntryFrom;
 
-    /// <summary>⛔ DOES THE WORD AHEAD BEGIN THE NEXT ENTRY OF THE LIST, NOT CONTINUE THE REFUSED RUN? An entry of the
+    /// <summary>Does the word ahead begin the next entry of the list, not continue the refused run? An entry of the
     /// SPECIAL-NAMES paragraph may begin with a word that is no reserved word (ISO §2023:12.3.7.2: switch-name-1,
     /// feature-name-1, device-name-1), and so may a run, so the word's type does not tell. The word begins an entry where a
     /// general format takes it and the token after it at the position (<see cref="ResimulationWalk.TakesTheHeadAt"/>), and it

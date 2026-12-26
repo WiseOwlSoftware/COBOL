@@ -12,7 +12,7 @@ internal sealed class UniversalAnswers(EditionInfo edition)
     private readonly Dictionary<(OoClassSymbol, ExternalizedMethodName, bool), IReadOnlyList<OoMethodSymbol>?> _answers = [];
     private readonly Dictionary<(OoClassSymbol, ExternalizedMethodName, bool), OoMethodSymbol?> _sections = [];
 
-    /// <summary>⛔ WHAT A CLASS'S OWN UNIVERSAL DISPATCH ASKS for a name it can answer (<see cref="OoClassSymbol.NamesAnsweredHere"/>), or null when
+    /// <summary>What a class's own universal dispatch asks for a name it can answer (<see cref="OoClassSymbol.NamesAnsweredHere"/>), or null when
     /// the dispatch it inherits answers it. Several methods of the name an invocation can bind are asked here, in resolution order
     /// (<see cref="MethodRoster.Candidates"/>). One method that overrides none is asked here too. One that overrides another is
     /// delivered by C# dispatch from the section below, which calls <c>this.M(…)</c>, unless that section would ask it by another

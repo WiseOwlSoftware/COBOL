@@ -278,8 +278,8 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
 
     /// <summary>Write one record, page line <paramref name="line"/> of this report, on a line of its own in the file, whichever
     /// report printed the line before it, after <paramref name="blankLines"/> records that hold <paramref name="blankLine"/>.
-    /// <para>The position moves only when the write did. A refused write — a line holding a character with no byte image in the
-    /// file coded character set ('91', Annex A.1 item 159), or a medium the host reports full ('34') — "does not take place"
+    /// <para>The position moves only when the write did. A refused write (a line holding a character with no byte image in the
+    /// file coded character set ('91', Annex A.1 item 159), or a medium the host reports full ('34')) "does not take place"
     /// (§2023:14.9.51.4 GR15), advance and blank lines included, and the next line's blank records then cover the refused
     /// line's place, so every later line of the page still stands on its own LINE-COUNTER line.</para></summary>
     private void WriteRecord(long line, string record, int blankLines = 0, string blankLine = "")

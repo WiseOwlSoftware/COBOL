@@ -794,7 +794,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, ReportState st
                 + "(ISO §2023:13.18.35.4 GR3)"))
             return true;                            // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5: resume at the next line
         _page.LineCounter = target;                     // §2023:13.18.35.4 GR6: before the compose
-        // §2023:13.18.53.4 GR1/GR3 — evaluated at presentation time; the CODE characters are no part of the line (§2023:13.18.12.4 GR2).
+        // §2023:13.18.53.4 GR1/GR3: evaluated at presentation time; the CODE characters are no part of the line (§2023:13.18.12.4 GR2).
         _page.Print(target, _state.Code, line.Compose());
         return true;
     }

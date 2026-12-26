@@ -41,7 +41,7 @@ internal sealed class OffendingPosition
         : this(recognizer, token)
         => (_walk, _walked, CarriedForward, _carriedAsked, _closed) = (walk, true, true, true, closed);
 
-    /// <summary>⛔ THE POSITION OF A LITERAL THE PARSE CUT IN TWO: the place of <paramref name="literal"/>, a comma decimal whose
+    /// <summary>The position of a literal the parse cut in two: the place of <paramref name="literal"/>, a comma decimal whose
     /// integer the parser took for a whole operand before it died at the comma (<c>OCCURS 1,5 TIMES</c>). The literal is one
     /// character-string, so the fault is the literal at its own first character, where the parser no longer stands: the innermost
     /// construct that began before the literal is re-simulated from its start to there. Null where that walk cannot reach the
@@ -205,7 +205,7 @@ internal sealed class OffendingPosition
     public bool EndsARunBeforeTheNextSentence
         => ResidueRun is not null && APeriodLetsTheSentenceFollow();
 
-    /// <summary>⛔ IS THE TOKEN AN INTEGER THAT NO ENTRY'S LEVEL-NUMBER CAN BE? In the data division an integer follows a separator
+    /// <summary>Is the token an integer that no entry's level-number can be? In the data division an integer follows a separator
     /// period only as the next entry's level-number, "expressed as a one-digit or two-digit number" (ISO §2023:8.3.2.2.13;
     /// <see cref="LevelNumberCst.IsWrittenAsALevelNumber"/>), so <c>123</c> never does. No forgotten period stands before such a
     /// token: it is an operand or a residue of the entry it is written in. False outside the data division, where an integer after

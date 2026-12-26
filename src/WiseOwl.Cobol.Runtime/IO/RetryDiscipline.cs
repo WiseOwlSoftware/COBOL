@@ -91,7 +91,7 @@ internal static class RetryDiscipline
             return TimeSpan.FromMilliseconds(Math.Clamp(left, 0, RetryInterval.TotalMilliseconds));
         }
 
-        /// <summary>One wait — observed instead of slept when a test is watching.</summary>
+        /// <summary>One wait, observed instead of slept when a test is watching.</summary>
         public void Pause(TimeSpan interval)
         {
             if (PauseObserver.Value is not { } observe) { Thread.Sleep(interval); return; }

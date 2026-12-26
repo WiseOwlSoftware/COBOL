@@ -254,17 +254,17 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
 /// (the digits derived from the entry's PICTURE) and its size error indicator.</summary>
 internal sealed class SumCounter
 {
-    /// <summary>The counter's content, unscaled at its own scale. ⛔ THE CARRIER IS <see cref="Int128"/>, THE
-    /// WIDEST NATIVE FIXED-POINT CARRIER THE COMPILER USES (the 19–38-digit tier of <c>PicInfo.Carrier</c>),
-    /// NOT A <c>long</c>. GR1 derives the counter's digit count from the
+    /// <summary>The counter's content, unscaled at its own scale. The carrier is <see cref="Int128"/>, the
+    /// widest native fixed-point carrier the compiler uses (the 19-38-digit tier of <c>PicInfo.Carrier</c>),
+    /// not a <c>long</c>. GR1 derives the counter's digit count from the
     /// entry's PICTURE, and a numeric PICTURE may describe up to 31 digit positions (§2023:13.18.40.3 SR14), so
-    /// a <c>long</c> — 18 digits — would wrap a 20-digit total modulo 2^64 or report a false size error.</summary>
+    /// a <c>long</c> (18 digits) would wrap a 20-digit total modulo 2^64 or report a false size error.</summary>
     public Int128 Value;
 
-    /// <summary>⛔ THE COUNTER'S CHARACTER CELL, held only while it is not its value's own image.
-    /// The counter is a signed USAGE DISPLAY item (docs/CONFORMANCE.md A.4.11), so a procedure-division store of
-    /// characters — through a reference modifier (§2023:8.4.3.3.4 GR5: "a subset of the data item referenced by
-    /// identifier-1"), or a pre-2023 figurative fill — puts THOSE characters in it, a non-digit included, exactly
+    /// <summary>The counter's character cell, held only while it is not its value's own image.
+    /// The counter is a signed USAGE DISPLAY item (docs/conformance A.4.11), so a procedure-division store of
+    /// characters, through a reference modifier (§2023:8.4.3.3.4 GR5: "a subset of the data item referenced by
+    /// identifier-1"), or a pre-2023 figurative fill, puts those characters in it, a non-digit included, exactly
     /// as it would in a stored item. <see cref="Value"/> alone cannot hold them, so they are kept here, with
     /// <see cref="Value"/> the image's lenient decode, until a numeric store replaces the content. A reference to
     /// the content while they are not a valid numeric image is §2023:14.6.13.2 GR2's incompatible data (<see cref="Current"/>).</summary>
@@ -273,20 +273,20 @@ internal sealed class SumCounter
     /// <summary>The counter's GR1 profile <see cref="Image"/> was stored under (the decode it is read back with).</summary>
     public NumProfile ImageProfile;
 
-    /// <summary>⛔ ISO §2023:13.18.54.4 GR1 — "Each entry containing a SUM clause establishes an independent sum
+    /// <summary>ISO §2023:13.18.54.4 GR1: "Each entry containing a SUM clause establishes an independent sum
     /// counter AND SIZE ERROR INDICATOR". Set by an addition that is a size error (GR3);
-    /// unset with the counter's reset — at INITIATE (§2023:14.9.21.4 GR1a) and at the end of the group that
+    /// unset with the counter's reset, at INITIATE (§2023:14.9.21.4 GR1a) and at the end of the group that
     /// prints it or of its RESET level's control footing (GR2). While it is set the printable item is filled
     /// with spaces (GR4).</summary>
     public bool SizeError;
 
-    /// <summary>ISO §2023:13.18.54.4 GR3 — one addition "consistent with the general rules of the ADD statement with
+    /// <summary>ISO §2023:13.18.54.4 GR3, one addition "consistent with the general rules of the ADD statement with
     /// the ON SIZE ERROR phrase": <paramref name="apply"/> is the compiler's own ADD evaluation of the group's
-    /// addends into THIS counter (the counter's content, then the addends, summed at the wider of their scales
-    /// and stored ONCE at the counter's scale with its ROUNDED mode and its GR1 capacity — the digit count of
+    /// addends into this counter (the counter's content, then the addends, summed at the wider of their scales
+    /// and stored once at the counter's scale with its ROUNDED mode and its GR1 capacity, the digit count of
     /// the entry's PICTURE, enforced by the store through the counter's profile). When
-    /// that evaluation or store is a size error — a sum past the capacity, an intermediate past the Int128
-    /// carrier, a PROHIBITED-inexact transfer — the counter is left unchanged (§2023:14.7.5 GRL2.1 — with the phrase,
+    /// that evaluation or store is a size error, a sum past the capacity, an intermediate past the Int128
+    /// carrier, a PROHIBITED-inexact transfer, the counter is left unchanged (§2023:14.7.5 GRL2.1, with the phrase,
     /// "the values of all of the resultant data items remain unchanged from the values they had at the start
     /// of the execution of the arithmetic statement") and the size error indicator is set. Returns false on a
     /// size error.</summary>
@@ -306,8 +306,8 @@ internal sealed class SumCounter
     }
 
     /// <summary>The counter's content as the addition's first operand (GR3: "consistent with the general rules of
-    /// the ADD statement"): its value, or — when a store left characters that are not a numeric image — their
-    /// decode through the ONE checked sending read, which sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR2: "the
+    /// the ADD statement"): its value, or (when a store left characters that are not a numeric image) their
+    /// decode through the one checked sending read, which sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR2: "the
     /// content of a numeric sending item … would evaluate to false in a numeric class condition").</summary>
     private Int128 Current() => Image is null ? Value : NumericImage.ParseImageSending(Image, ImageProfile);
 
@@ -316,9 +316,9 @@ internal sealed class SumCounter
     public string ImageOf(in NumProfile profile) => Image ?? NumericImage.FormatImage(Value, profile);
 
     /// <summary>A procedure-division store of the counter's character image (GR12): a valid numeric image becomes the
-    /// counter's value; the characters are kept as they were stored (<see cref="Image"/>) unless they ARE the value's
+    /// counter's value; the characters are kept as they were stored (<see cref="Image"/>) unless they are the value's
     /// own image, so a valid but non-canonical image (a plain digit in the sign position, a negative zero) reads
-    /// back character for character (§2023:8.4.3.3.4 GR5; train 1045 review).</summary>
+    /// back character for character (§2023:8.4.3.3.4 GR5).</summary>
     public void Store(string image, in NumProfile profile)
     {
         Value = NumericImage.ParseImage(image, profile);
@@ -326,7 +326,7 @@ internal sealed class SumCounter
         ImageProfile = profile;
     }
 
-    /// <summary>GR2 / §2023:14.9.21.4 GR1a — the counter set to zero and its size error indicator unset.</summary>
+    /// <summary>GR2 / §2023:14.9.21.4 GR1a: the counter set to zero and its size error indicator unset.</summary>
     public void Reset()
     {
         Value = 0;

@@ -225,7 +225,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, WrittenSource.Of(counter),
             $"a report counter, which is a binary integer ({AdmittedUsages(data.Edition.Edition)}),");
 
-    /// <summary>⛔ one compile-time range screen of a reference modification: the bind-time half of
+    /// <summary>The one compile-time range screen of a reference modification: the bind-time half of
     /// <c>CobolString.RefModOutOfRange</c>, written for literal positions. ISO §2023:8.4.3.3.4
     /// 5) b): leftmost-position is a position of the item, 1 through its size; 5) c): a specified length is a positive
     /// nonzero integer (zero only under REF-MOD-ZERO-LENGTH, §2023:7.3.23) and "The sum of leftmost-position and length

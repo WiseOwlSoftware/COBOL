@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ A RECORD AS ITS ENTRIES ARE WRITTEN, BEFORE ALL OF THEM ARE BOUND: the tree of its data description entries, in which
+/// <summary>A record as its entries are written, before all of them are bound: the tree of its data description entries, in which
 /// data-name-2 and data-name-3 of a RENAMES clause are identified ("names of elementary items or groups of elementary items in the same
 /// record", §2023:13.18.45.3 SR4) and the area from the one through the other is measured, for a constant entry's length phrase that measures
 /// the level-66 item (§2023:13.10.4 GR5, GR6) while the record is still being described.
