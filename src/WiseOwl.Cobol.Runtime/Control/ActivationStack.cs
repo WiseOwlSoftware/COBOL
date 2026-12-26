@@ -105,7 +105,7 @@ public static class ActivationStack
     public static void RequireForMethod(string method, string className)
     {
         if (!IsAvailable())
-            throw ExceptionState.OoMethodViolation(   // checking-gated
+            throw ExceptionState.Violation(CheckedCondition.OoMethod,    // checking-gated
                 $"INVOKE '{method}' of class '{className}': the stack the method needs {Exhausted} "
                 + "(ISO §2023:14.9.23.4 GR7b; docs/CONFORMANCE.md DOC-A.1-102)");
     }

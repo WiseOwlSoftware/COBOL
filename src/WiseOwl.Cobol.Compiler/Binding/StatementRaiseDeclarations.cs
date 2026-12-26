@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <c>UndetectedExceptionConditionTests</c> holds equal to the catalog less <see cref="AllDeclaredNames"/>.
 /// <para>⛔ IT IS A RULE TABLE, NOT A BINDER: every member is static and reads only bound nodes, the file
 /// model and the dialect behaviors, and it is asked from outside the binder too (<c>EcNameSetBinder.EcWrap</c>, the checking fold's
-/// <see cref="CheckingFold"/> EC-EXTERNAL mask and the emitter's <c>EcEmitter.ActivatingHalfGates</c>), so it is a static type of its own in compiler.binding beside <see cref="EcNameResolution"/>, never a partial of the
+/// <see cref="CheckingFold"/> EC-EXTERNAL mask), so it is a static type of its own in compiler.binding beside <see cref="EcNameResolution"/>, never a partial of the
 /// statement binder that every asker would have to name.</para>
 /// </summary>
 internal static class StatementRaiseDeclarations
@@ -339,7 +339,7 @@ internal static class StatementRaiseDeclarations
         new(s => s is BoundFree, ["EC-STORAGE-NOT-ALLOC"]),   // §2023:14.9.15.4 GR1c (nonfatal; Phase-4b inc 2)
         // EC-RANGE-PERFORM-VARYING (fatal, §2023:14.9.28.4 GR3): a PERFORM VARYING that initializes an index-name from a
         // non-positive FROM item raises it. A PERFORM is ONE identifiable node, so a PRECISE row drives the
-        // FatalAmbientGates wrapper — the emitted index-init check (ControlFlowEmitter) throws inside that try.
+        // statement guard — the emitted index-init check (ControlFlowEmitter) throws inside that try.
         new(s => s is BoundInlinePerform { Control: PerformVarying { CheckIndexRange: true } }
                   or BoundOutOfLinePerform { Control: PerformVarying { CheckIndexRange: true } },
             ["EC-RANGE-PERFORM-VARYING"]),

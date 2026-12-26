@@ -79,10 +79,10 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
         {
             // The activated element's own checking scope is open here (all off but what its statements enable), so the
             // activator's latched answer is put in force for this one raise and the scope's value handed back.
-            bool scoped = exceptions.FlowApplyCommitChecking;
-            exceptions.FlowApplyCommitChecking = exceptions.ActivatorFlowApplyCommit;
-            try { exceptions.FlowApplyCommitError($"an APPLY COMMIT clause activated {why} (ISO §2023:12.4.6.3.4 GR3/GR4)"); }
-            finally { exceptions.FlowApplyCommitChecking = scoped; }
+            bool scoped = exceptions.IsChecked(CheckedCondition.FlowApplyCommit);
+            exceptions.SetChecking(CheckedCondition.FlowApplyCommit, exceptions.ActivatorFlowApplyCommit);
+            try { exceptions.RaiseIfEnabled(CheckedCondition.FlowApplyCommit, $"an APPLY COMMIT clause activated {why} (ISO §2023:12.4.6.3.4 GR3/GR4)"); }
+            finally { exceptions.SetChecking(CheckedCondition.FlowApplyCommit, scoped); }
             return;
         }
         var participant = _participants.Find(p => ReferenceEquals(p.Owner, owner) && !p.Retired);
@@ -104,7 +104,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     public ManagedPointer ChangeAddress(ManagedPointer? from, int width, ManagedPointer to)
     {
         if (from is CellPointer at && !at.IsNull && at.Generation == at.Cell.Generation && !ManagedPointer.SameTarget(at, to) && _saved.HoldsArgument(at, width))
-            exceptions.FlowApplyCommitError("the address of a data item is changed that holds the argument of a linkage item subject to an active APPLY COMMIT "
+            exceptions.RaiseIfEnabled(CheckedCondition.FlowApplyCommit, "the address of a data item is changed that holds the argument of a linkage item subject to an active APPLY COMMIT "
                 + "clause (ISO §2023:12.4.6.3.4 GR6)");
         return to;
     }
@@ -137,7 +137,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
         if (!AnyActive) return null;   // GR1 — CONTINUE, before GR2 is asked
         if (FlowForbidden(out string why))
         {
-            exceptions.FlowCommitError($"COMMIT executed {why} (ISO §2023:14.9.7.4 GR2)");
+            exceptions.RaiseIfEnabled(CheckedCondition.FlowCommit, $"COMMIT executed {why} (ISO §2023:14.9.7.4 GR2)");
             return null;
         }
         if (files.Transactions.Commit() is { } refused) return Refused(refused);
@@ -163,7 +163,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
         if (!AnyActive) return null;   // GR1 — CONTINUE, before GR2 is asked
         if (FlowForbidden(out string why))
         {
-            exceptions.FlowRollbackError($"ROLLBACK executed {why} (ISO §2023:14.9.36.4 GR2)");
+            exceptions.RaiseIfEnabled(CheckedCondition.FlowRollback, $"ROLLBACK executed {why} (ISO §2023:14.9.36.4 GR2)");
             return null;
         }
         string? refused = files.Transactions.Rollback();

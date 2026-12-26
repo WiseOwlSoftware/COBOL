@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
@@ -20,38 +19,38 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ExceptionCheckingFlagsDriftTests
 {
-    private static PropertyInfo[] EngineCheckingFlags() =>
-        [.. typeof(ExceptionEngine)
-            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.PropertyType == typeof(bool) && p.Name.EndsWith("Checking", StringComparison.Ordinal))];
-
     [Fact]   // PUSH ALL clears every flag and returns the prior state; POP ALL restores every flag exactly.
     public void PushAllCheckingOff_ClearsEveryFlag_AndPopRestoresThem()
     {
         var engine = new ExceptionEngine(new ModuleStack());
-        var props = EngineCheckingFlags();
+        var conditions = Enum.GetValues<CheckedCondition>();
 
-        foreach (var p in props) p.SetValue(engine, true);
+        foreach (var c in conditions) engine.SetChecking(c, true);
+        engine.NonfatalGoesOnChecking = true;
 
         var saved = engine.PushAllCheckingOff();
-        foreach (var p in props)
-            Assert.False((bool)p.GetValue(engine)!,
-                $"{p.Name} survived PUSH ALL / TURN OFF ALL — GR14 requires every flag off inside a handler body");
+        foreach (var c in conditions)
+            Assert.False(engine.IsChecked(c),
+                $"{c} survived PUSH ALL / TURN OFF ALL — GR14 requires every flag off inside a handler body");
+        Assert.False(engine.NonfatalGoesOnChecking);
 
         engine.RestoreChecking(saved);
-        foreach (var p in props)
-            Assert.True((bool)p.GetValue(engine)!,
-                $"{p.Name} was not restored by POP ALL — GR14 restores the state taken at the end of imp-1");
+        foreach (var c in conditions)
+            Assert.True(engine.IsChecked(c),
+                $"{c} was not restored by POP ALL — GR14 restores the state taken at the end of imp-1");
+        Assert.True(engine.NonfatalGoesOnChecking);
     }
 
     [Fact]   // A flag set to false before PUSH ALL stays false after POP ALL — POP restores, it does not enable.
     public void RestoreChecking_RestoresFalseFlagsAsFalse()
     {
-        var engine = new ExceptionEngine(new ModuleStack()) { BoundRefModChecking = true, ArgumentFunctionChecking = false };
+        var engine = new ExceptionEngine(new ModuleStack());
+        engine.SetChecking(CheckedCondition.BoundRefMod, true);
+        engine.SetChecking(CheckedCondition.ArgumentFunction, false);
         var saved = engine.PushAllCheckingOff();
         engine.RestoreChecking(saved);
-        Assert.True(engine.BoundRefModChecking);
-        Assert.False(engine.ArgumentFunctionChecking);
+        Assert.True(engine.IsChecked(CheckedCondition.BoundRefMod));
+        Assert.False(engine.IsChecked(CheckedCondition.ArgumentFunction));
     }
 
     /// <summary>the AMBIENT STATEMENT CONTEXT has the flags' scope because it is part of the same value:

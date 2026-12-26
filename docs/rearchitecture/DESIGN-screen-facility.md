@@ -485,7 +485,7 @@ calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSec
   has a size error where the executing ACCEPT checks that condition. One method serves every ACCEPT of the record, so the method asks
   at run time: the statement that enables EC-SIZE-TRUNCATION makes its engine call inside the checking scope every statement guard
   opens (`EcEmitter.SizeCheckingScope`, which GENERATE and TERMINATE use for the implicit arithmetic of a report), and the arm of a
-  COMPUTE reads `ExceptionState.SizeTruncationChecking` and runs either the store's size-checked steps (`ScreenStore.Checked`, a
+  COMPUTE reads `ExceptionState.IsChecked(CheckedCondition.SizeTruncation)` and runs either the store's size-checked steps (`ScreenStore.Checked`, a
   COMPUTE with ON SIZE ERROR that sets a latch, so the receiving item is unchanged by the arithmetic emitter's own rule) or the plain
   ones. A compilation group that checks no exception condition has the plain steps alone. Each of the two methods is a `Switch` over
   the item number whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;

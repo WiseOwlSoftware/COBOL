@@ -128,7 +128,7 @@ public sealed class LocaleState
         string tag = LocaleIdentification.Normalize(external);
         if (!LocaleIdentification.IsAvailable(tag))
         {
-            ExceptionState.LocaleMissingError($"SET LOCALE: the locale '{external}' is not available in this operating environment (ISO §2023:14.9.39.4 GR24)");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleMissing, $"SET LOCALE: the locale '{external}' is not available in this operating environment (ISO §2023:14.9.39.4 GR24)");
             return;
         }
         _current = _current.With(categories, LocaleValue.Of(tag));
@@ -160,7 +160,7 @@ public sealed class LocaleState
         string tag = LocaleIdentification.Normalize(external);
         if (!LocaleIdentification.IsAvailable(tag))
         {
-            ExceptionState.LocaleMissingError($"SET LOCALE USER-DEFAULT: the locale '{external}' is not available in this operating environment (ISO §2023:14.9.39.4 GR24)");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleMissing, $"SET LOCALE USER-DEFAULT: the locale '{external}' is not available in this operating environment (ISO §2023:14.9.39.4 GR24)");
             return;
         }
         UserDefault = LocaleValue.Of(tag);
@@ -199,7 +199,7 @@ public sealed class LocaleState
         string what = pointer is null || pointer.IsNull ? "NULL"
             : pointer is SavedLocalePointer ? "a saved locale of another run unit"
             : "a data address, not saved locale information";
-        ExceptionState.LocaleInvalidPtrError($"{statement}: the pointer does not reference saved locale information of this run unit ({what}) — ISO §2023:14.9.39.4 GR21");
+        ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleInvalidPtr, $"{statement}: the pointer does not reference saved locale information of this run unit ({what}) — ISO §2023:14.9.39.4 GR21");
         return false;
     }
 

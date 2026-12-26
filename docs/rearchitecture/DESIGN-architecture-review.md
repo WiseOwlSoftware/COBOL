@@ -1189,7 +1189,7 @@ control. Neither alternative is taken: `RunUnit.Current.Exceptions` at each site
 the per-access AsyncLocal read on a raise path), and an ad hoc engine argument per kernel is no contract. The route: the
 values layer declares the ONE condition-raising contract it needs, an interface in its own namespace holding exactly the
 members its kernels call (the data, range, bound, subscript, float, storage and locale raises, the
-`DataIncompatibleChecking` gate and `EditionRule`); `ExceptionEngine` implements it from above; a kernel that raises receives
+`IsChecked` question and `EditionRule`); `ExceptionEngine` implements it from above; a kernel that raises receives
 it from its caller, and the emitted call passes the captured run unit's engine through its `RuntimeMembers` handle, the
 handle Cut 3 introduces, which is why the threading lands with Cut 3 and not before it. `LocaleCollation` takes the current
 LC_COLLATE locale from its caller (`Snapshot` and the current-locale resolve receive the `LocaleState`).

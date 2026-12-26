@@ -722,7 +722,7 @@
       "WiseOwl.Cobol.Tests.Unit.ExceptionPerformDefineScopeTests": 0.1,
       "WiseOwl.Cobol.Tests.Unit.ExceptionPerformDirectiveScopeTests": 0.1,
       "WiseOwl.Cobol.Tests.Unit.ExceptionPerformSourceFormatScopeTests": 0.1,
-      "WiseOwl.Cobol.Tests.Unit.ExceptionRaiseHelperDriftTests": 0.0,
+      "WiseOwl.Cobol.Tests.Unit.CheckedConditionTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.ExceptionSelectionOperandDriftTests": 0.1,
       "WiseOwl.Cobol.Tests.Unit.ExceptionSelectionTierDriftTests": 0.3,
       "WiseOwl.Cobol.Tests.Unit.ExpansionFreeFormTests": 0.4,

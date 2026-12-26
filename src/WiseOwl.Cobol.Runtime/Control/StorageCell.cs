@@ -389,12 +389,12 @@ public sealed class StorageCell
         if (ordinal < 0) return DynTableAt(~ordinal, min, elementWidth).CopyOf(static e => e).WithoutOccurrences();
         if (SlotAt(TableKey(ordinal)) is CobolDynTable<StorageCell> table)
         {
-            if (ExceptionState.DataIncompatibleChecking && Disagreement(table, min, elementWidth) is { } why)
-                ExceptionState.DataIncompatibleError($"a dynamic-capacity table {why} (ISO §2023:14.6.13.2 GR6)");
+            if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && Disagreement(table, min, elementWidth) is { } why)
+                ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, $"a dynamic-capacity table {why} (ISO §2023:14.6.13.2 GR6)");
             return table;
         }
-        if (ExceptionState.DataIncompatibleChecking)
-            ExceptionState.DataIncompatibleError(
+        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 $"the storage area holds no dynamic-capacity table at component {ordinal}: the area was created by a "
                 + "description that does not agree with this one (ISO §2023:14.6.13.2 GR6)");
         var formed = new CobolDynTable<StorageCell>(() => new StorageCell(new string(' ', elementWidth)), min, null, initialized: false);

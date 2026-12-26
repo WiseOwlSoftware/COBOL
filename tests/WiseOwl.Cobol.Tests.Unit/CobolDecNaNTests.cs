@@ -71,7 +71,7 @@ public sealed class CobolDecNaNTests
     [Fact]
     public void Checked_ASignalingNaN_AndAnOrderingRelation_RaiseTheFatalCondition_WhichIsNoSizeError()
     {
-        ExceptionState.DataIncompatibleChecking = true;
+        ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
         try
         {
             Action[] signaling =
@@ -88,7 +88,7 @@ public sealed class CobolDecNaNTests
             Assert.True(double.IsNaN(CobolFloat.SignalInvalid(double.NaN)));
             Assert.Equal(1, CobolDec.CompareEquality(Quiet, Two));
         }
-        finally { ExceptionState.DataIncompatibleChecking = false; }
+        finally { ExceptionState.SetChecking(CheckedCondition.DataIncompatible, false); }
     }
 
     [Fact]

@@ -45,12 +45,12 @@ public sealed class CobolTimingTests
         var suspensions = Observe(() => RunUnit.Run(_ =>
         {
             ExceptionState.Clear();
-            ExceptionState.FloatNotFiniteChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataNotFinite, true);
             Assert.True(CobolTiming.ContinueAfter(double.NegativeInfinity, checkLessThanZero: true));   // GR1b: reported
             Assert.Equal("EC-CONTINUE-LESS-THAN-ZERO", ExceptionState.LastName);
             Assert.False(ExceptionState.LastFatal);
             ExceptionState.Clear();
-            ExceptionState.FloatNotFiniteChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.DataNotFinite, true);
             Assert.False(CobolTiming.ContinueAfter(double.NegativeInfinity, checkLessThanZero: false)); // GR1c: nothing
             Assert.False(CobolTiming.ContinueAfter(double.NaN, checkLessThanZero: true));                // zero interval
             Assert.False(CobolTiming.ContinueAfter(double.NaN, checkLessThanZero: false));

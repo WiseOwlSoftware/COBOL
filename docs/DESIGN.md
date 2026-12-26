@@ -1038,7 +1038,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   `CobolSort.EnterProcedure`, `Sort` ends the input phase, and an output-procedure at-end sets the GR3 latch. The
   program's RELEASE and RETURN STATEMENTS render the checked entries `ReleaseStatement` / `ReturnStatement`, which
   test that phase before acting — §2023:14.9.32.4 GR1 EC-FLOW-RELEASE, §2023:14.9.34.4 GR1 EC-FLOW-RETURN, §2023:14.9.34.4 GR3
-  EC-SORT-MERGE-RETURN, each a `FatalAmbientGates` row whose `StatementRaiseDeclarations.NodeKindRaises` row is the bound RELEASE / RETURN node —
+  EC-SORT-MERGE-RETURN, each an `EcEmitter.Gates` row whose `StatementRaiseDeclarations.NodeKindRaises` row is the bound RELEASE / RETURN node —
   while the implicit USING release and GIVING return keep the unchecked `Release` / `Return` primitives, because
   each verb's GR1 governs the statement the program writes. With checking off nothing is raised and the statement
   proceeds (a RELEASE with no SORT executing has no store to release to).

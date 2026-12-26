@@ -220,8 +220,8 @@ public sealed class TransactionControlTests
         r.OpenIO("F");
         Assert.Equal("00", r.Write(7, "A007"));
         r.Unit.SortFiles.Get("SD1").Phase = ProcedurePhase.Input;
-        r.Unit.Exceptions.FlowCommitChecking = true;
-        r.Unit.Exceptions.FlowRollbackChecking = true;
+        r.Unit.Exceptions.SetChecking(CheckedCondition.FlowCommit, true);
+        r.Unit.Exceptions.SetChecking(CheckedCondition.FlowRollback, true);
         Assert.False(r.Txn.AnyActive);
         Assert.Null(r.Txn.Rollback());
         Assert.Null(r.Txn.Commit());
@@ -478,7 +478,7 @@ public sealed class TransactionControlTests
         bool ran = false;
         void Item8UnderTheControl()
         {
-            r.Unit.Exceptions.FlowRollbackChecking = checking;
+            r.Unit.Exceptions.SetChecking(CheckedCondition.FlowRollback, checking);
             Assert.True(r.Txn.RollbackDueOnFatal("F", checkingEnabled: false));
             raised = Record.Exception(r.Txn.RollbackOnFatal);
             Assert.Equal("CHANGED", clause.Item);            // nothing was rolled back under the control
@@ -531,8 +531,8 @@ public sealed class TransactionControlTests
         r.OpenIO("F");
         Change(r);
         clause.Item = "CHANGED";
-        r.Unit.Exceptions.FlowCommitChecking = checking;
-        r.Unit.Exceptions.FlowRollbackChecking = checking;
+        r.Unit.Exceptions.SetChecking(CheckedCondition.FlowCommit, checking);
+        r.Unit.Exceptions.SetChecking(CheckedCondition.FlowRollback, checking);
         // in either procedure, and in neither: the USE procedure of a USING or GIVING file's implicit transfer
         foreach (var phase in new[] { ProcedurePhase.Input, ProcedurePhase.Output, ProcedurePhase.None })
         {
@@ -576,7 +576,7 @@ public sealed class TransactionControlTests
         Assert.False(r.Txn.AnyActive);
         Assert.False(r.Reg.IsCommitControlled("F"));
         Assert.Equal(0, clause.Saves);
-        Assert.False(r.Unit.Exceptions.FlowApplyCommitChecking);
+        Assert.False(r.Unit.Exceptions.IsChecked(CheckedCondition.FlowApplyCommit));
     }
 
     /// <summary>§2023:12.4.6.3.4 GR6: "If an attempt is made to change the address of a data item containing a data-item subject to an APPLY COMMIT
@@ -597,7 +597,7 @@ public sealed class TransactionControlTests
         var elsewhere = new CellPointer(new StorageCell { Ref = new string('Y', 16) }, 0);
         var at = new CellPointer(cell, start);
         unit.Transactions.Activate(this, [], () => [CommitItem.Area(new CellPointer(cell, 0), 4, 4, 0, 0, ofContainer: false, ofArgument: argument)], _ => false);
-        unit.Exceptions.FlowApplyCommitChecking = true;
+        unit.Exceptions.SetChecking(CheckedCondition.FlowApplyCommit, true);
         if (raises)
             Assert.Equal("EC-FLOW-APPLY-COMMIT",
                 Assert.Throws<CobolFatalException>(() => unit.Transactions.ChangeAddress(at, width, elsewhere)).EcName);
@@ -605,10 +605,10 @@ public sealed class TransactionControlTests
             Assert.Same(elsewhere, unit.Transactions.ChangeAddress(at, width, elsewhere));
         Assert.NotNull(unit.Transactions.ChangeAddress(at, width, new CellPointer(cell, start)));   // the same address
 
-        unit.Exceptions.FlowApplyCommitChecking = false;
+        unit.Exceptions.SetChecking(CheckedCondition.FlowApplyCommit, false);
         Assert.Same(elsewhere, unit.Transactions.ChangeAddress(at, width, elsewhere));
 
-        unit.Exceptions.FlowApplyCommitChecking = true;
+        unit.Exceptions.SetChecking(CheckedCondition.FlowApplyCommit, true);
         unit.Transactions.Retire(this);
         unit.Transactions.Commit();
         Assert.Same(elsewhere, unit.Transactions.ChangeAddress(at, width, elsewhere));
@@ -632,8 +632,8 @@ public sealed class TransactionControlTests
         r.OpenIO("F");
         Change(r);
         clause.Item = "CHANGED";
-        r.Unit.Exceptions.FlowCommitChecking = checking;
-        r.Unit.Exceptions.FlowRollbackChecking = checking;
+        r.Unit.Exceptions.SetChecking(CheckedCondition.FlowCommit, checking);
+        r.Unit.Exceptions.SetChecking(CheckedCondition.FlowRollback, checking);
         r.Unit.Modules.Push("M", "C", isNested: false, recursive: true);
         try
         {
@@ -679,7 +679,7 @@ public sealed class TransactionControlTests
         r.OpenIO("F");
         Change(r);
         clause.Item = "CHANGED";
-        r.Unit.Exceptions.FlowCommitChecking = true;
+        r.Unit.Exceptions.SetChecking(CheckedCondition.FlowCommit, true);
         r.Unit.Modules.PushMain("MAIN", recursive: false);
         r.Unit.Modules.Push("P", "P", isNested: false, recursive: false);
         Assert.Null(r.Txn.Commit());
@@ -711,7 +711,7 @@ public sealed class TransactionControlTests
         Assert.False(r.Txn.AnyActive);
         Assert.False(r.Reg.IsCommitControlled("F"));
         Assert.Equal(0, clause.Saves);
-        Assert.False(r.Unit.Exceptions.FlowApplyCommitChecking);
+        Assert.False(r.Unit.Exceptions.IsChecked(CheckedCondition.FlowApplyCommit));
     }
 
     // ── Retirement: a canceled element or a returned INITIAL program (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR4-GR6) ──────────
