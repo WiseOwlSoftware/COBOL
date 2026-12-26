@@ -2301,7 +2301,9 @@ each line's `ListingLine.Names` (built once from the reference occurrences, sect
 lists from `ListingCrossReference`; the renderer joins nothing and computes nothing.
 
 (Step 9:) built as `HtmlListingRenderer` (`src/WiseOwl.Cobol.Listing/Html`, namespace `WiseOwl.Cobol.Listing.Html` in the `listing`
-layer), `--listing-format html`, `BASE.lst.html`. What the page holds:
+layer), `--listing-format html`, `BASE.lst.html`. Beside it stand the page's link vocabulary, `HtmlAnchors` (the element id of every
+record the page anchors, and where a name's link leads), and the primitives every part writes with, `HtmlMarkup` (the escape, the
+cell, link and number writers, the class names). What the page holds:
 - The identification (the compiler, the source, the edition, the instant, the outcome and the parse) and every file read with its
   digest; a bar of links to each section held, with the filter (text on a source line; only the lines with diagnostics) and the
   expand / collapse buttons, the page's one script. The bar is sticky, so every link target (a section heading, a line, a data
@@ -2348,8 +2350,8 @@ layer), `--listing-format html`, `BASE.lst.html`. What the page holds:
   `HtmlListingRendererTests.EveryWordThePageSharesWithTheText_IsTheTextListings` renders one document holding every section both
   ways and finds each shared word of the page in the text listing.
 - The markup is well-formed XML as well as HTML (every element closed, the five XML characters escaped by the one
-  `HtmlListingRenderer.Escape`, the script in a CDATA section), so the tests read the page with `XmlReader` and find each row by the
-  renderer's id functions (`LineId`, `DiagnosticId`, `InclusionId`, `DataItemId`, `FileEntryId`, `ProgramId`, `MethodId`,
+  `HtmlMarkup.Escape`, the script in a CDATA section), so the tests read the page with `XmlReader` and find each row by the
+  id functions of `HtmlAnchors` (`LineId`, `DiagnosticId`, `InclusionId`, `DataItemId`, `FileEntryId`, `ProgramId`, `MethodId`,
   `SectionId`).
  **Syntax colouring of the source, from the compiler's own reading (owner decision: "it would be great for the HTML
 version to syntax color the COBOL source code").** Decided: no published pattern grammar (the TextMate grammar
@@ -2357,7 +2359,7 @@ VS Code's COBOL extensions use, highlight.js's or Prism's `cobol`): the page loa
 knows, and "the renderer joins nothing and computes nothing". So each `ListingLine` carries `Spans`, `ListingSpan(Column, Length,
 Class)` in 1-based character positions of `Text`, in column order and never overlapping, made once by `SyntaxSpanBuilder`
 (Compiler, `Listing/`) for the source section only; `ListingSpanClass` is the front end's `SourceTextClass`, mapped by the one
-switch `ListingSpanClasses.Of`. The HTML renderer wraps each span in `<span class="s-<class>">` (`HtmlListingRenderer.SpanClass`,
+switch `ListingSpanClasses.Of`. The HTML renderer wraps each span in `<span class="s-<class>">` (`HtmlMarkup.SpanClass`,
 the member's name in lower case) and the style colours every class for a light and a dark page; a diagnostic's marked column nests
 inside its span; the text listing ignores the spans; the JSON carries them. As built, with the corrections the code proved:
 - **Two readers, not one (correction).** The decision said the classes come "from the token stream"; three kinds of text never reach
@@ -2400,7 +2402,7 @@ inside its span; the text listing ignores the spans; the JSON carries them. As b
 (correction:) "each statement opens its method, IL offset range and (when requested) IL instructions beside it" and the
 object-code section's own instructions printed every instruction TWICE, most of the page's rows (IX113A: 52,026 table rows, of them
 its 24,882 instructions twice over). Each stretch's instructions now stand ONCE: under its statement's line when the page holds that line, in the stretch's
-collapsed block (`id="C<n>"`, `HtmlListingRenderer.RangeId`, n its 1-based place in `ListingObjectCodeMap.Ranges`), and the
+collapsed block (`id="C<n>"`, `HtmlAnchors.RangeId`, n its 1-based place in `ListingObjectCodeMap.Ranges`), and the
 object-code section's entry for the stretch keeps its line, its heading (now a link to that block) and its source text; a stretch
 whose line the page does not hold (no source section) shows its instructions in the object-code section. The text listing is
 unchanged: it has one copy (the object-code section). `HtmlListingRendererTests.EachInstruction_StandsOnce_UnderItsLine_AndTheObjectCodeSectionLinksToIt`
@@ -2410,11 +2412,11 @@ writer with no string of its own.
 (Step 9b, checked and held:) `HtmlListingRendererTests.EveryKindOfName_LinksToItsDefinition_AndItsRowListsItsReferencesAsLinks` reads
 `ListingSymbolKind` off the enum, so every kind of name (and a name with no listed definition, which links to its row) is held to
 the rule the day it exists, with each expected link computed from the document's own references. A link's address is made once for each symbol (`SourceWriter.HrefOf`), never for each name
-written, and a number or an element id is written without a string of its own (`NumberLink`).
+written, and a number or an element id is written without a string of its own (`HtmlMarkup.LineLink`).
 (Step 7b, built:) each reference on a source line (`ListingLine.Names`) links its WORD (the span that starts at its column) to the
 line its symbol is defined on, or to the symbol's cross-reference row when the page does not hold that line
-(`HtmlListingRenderer.NameHref`), so a link holds one span whole and links never nest when one reference is written inside another;
-the cross-reference section (`id="Y<n>"`, `HtmlListingRenderer.SymbolId`) lists each symbol's references as links to their lines,
+(`HtmlAnchors.NameHref`), so a link holds one span whole and links never nest when one reference is written inside another;
+the cross-reference section (`id="Y<n>"`, `HtmlAnchors.SymbolId`) lists each symbol's references as links to their lines,
 and the PERFORM and CALL graphs link both ends; a statement line's margin links each defining line. The words are the text
 listing's (`CrossReferenceText`).
 
