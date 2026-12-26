@@ -321,6 +321,10 @@ The word COPY as word-1 or word-2 of a COPY REPLACING phrase is refused by COBOL
 indicator is a comment to the scanner and never a word. 2023 removed the word forms (COBOL0902); under `--permissive`, which still accepts them,
 the 2014 set applies (`OperandScreen.CopyWord`).
 
+A COPY in the phrase that begins a COPY statement is COBOL2451 instead, at every edition (§2023:7.2.3.3 SR1). `BeginsCopyStatement` tells the two apart by the general format: COPY is an
+operand where BY follows the first operand, or the period or another pair follows the second. The COPY statement within ends the phrase and is the one error. A replacement operand that holds COPY is refused where it is
+written and not applied, so COBOL2574 is left to the COPY a replacement forms. REPLACE has no such rule: a COPY statement in it is expanded before REPLACE is read.
+
 ### §3.7 The lines a replacement introduces
 
 A debugging line reaches this stage as `TextCarrier.DebugLine.Text` plus its text, and `DebuggingLineRewriter` later keeps or
