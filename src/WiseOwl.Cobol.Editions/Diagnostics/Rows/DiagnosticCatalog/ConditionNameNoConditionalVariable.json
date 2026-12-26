@@ -18,5 +18,23 @@
     "data description entry describing a data item. A silent drop is wrong:",
     "<c>BindEntries</c> binding the entry only <c>if (stack.Count > 0)</c> and saying nothing otherwise would let a compile-time syntax rule",
     "surface, if at all, as a RUN-TIME <c>NotImplementedCobolFeatureException</c> on the first reference."
+  ],
+  "arms": [
+    {
+      "name": "Level88EntryDoesNotImmediately",
+      "template": [
+        "{0}: this level-88 entry does not immediately follow a data description entry describing a data item — the ",
+        "condition-name entries for a particular conditional variable shall immediately follow the entry describing the item ",
+        "with which the condition-name is associated ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.3.4 GR2",
+          "later": "§2023:13.16.3 SR24",
+          "y2002": "§2002:13.14.2 SR22",
+          "y2014": "§2014:13.16.2 SR24"
+        }
+      ]
+    }
   ]
 }

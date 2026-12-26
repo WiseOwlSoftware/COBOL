@@ -21,5 +21,22 @@
     "no answer when both words are written. Every other malformed shape the old two-phrase grammar could",
     "build (two BEFOREs, two AFTERs, two ADVANCING operands) is now unspellable: §2023:5.2.6.4 lets each",
     "choice-indicator alternative appear only once and Format 1 prints one operand."
+  ],
+  "arms": [
+    {
+      "name": "BeforeAfterPhrasesNotBothSpecified",
+      "template": [
+        "WRITE BEFORE and AFTER ADVANCING PAGE: the BEFORE and AFTER phrases shall not both be specified if the PAGE phrase is ",
+        "specified ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.51.3 SR17",
+          "later": "§2023:14.9.51.3 SR17",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -17,5 +17,23 @@
     "2002 wording (an operand that is not a literal) from 2002 on; the 1985 text is stricter, since an arithmetic",
     "expression of literals references no variable. A WARNING by the same determination (docs/CONFORMANCE.md",
     "D-RELLITERAL): the severity is implementor latitude and GnuCOBOL warns."
+  ],
+  "arms": [
+    {
+      "name": "RelationConditionReferencesNoVariableEach",
+      "template": [
+        "this relation condition references no variable — each operand is a literal, a figurative constant or an arithmetic ",
+        "expression of literals — and {cite0} requires that \"The relation condition must contain at least one reference to a ",
+        "variable\"; compare a data item; the relation is evaluated as written"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.3.1.1",
+          "later": "§1985:VI.6.3.1.1",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

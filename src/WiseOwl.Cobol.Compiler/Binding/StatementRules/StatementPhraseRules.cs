@@ -100,10 +100,8 @@ internal sealed class StatementPhraseRules(EditionContext edition)
     public bool ScreenOmittedRequiredPhrase(bool omitted, string phrase, string verb, string because, string citation)
     {
         if (!omitted) return false;
-        edition.Error(DiagnosticCatalog.FormatRequiredPhraseOmitted,
-            $"the {phrase} phrase is required on every {verb} statement and is omitted — {because} "
-            + $"({citation}; brackets are the only convention that makes a portion of a general format "
-            + $"omissible, {edition.Edition.CiteRule("§1985:IV.2.1.4", "§2023:5.2.6.2", y2002: "§2002:5.1.5.1", y2014: "§2014:5.2.5.1")})");
+        edition.Error(DiagnosticArms.FormatRequiredPhraseOmitted.PhraseRequiredEveryStatementOmittedBrackets, phrase, verb, because,
+            citation);
         return true;
     }
 }

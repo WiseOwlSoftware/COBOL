@@ -24,5 +24,31 @@
     "declaration's own error, so one mistake drew a diagnostic per reference. The reference now answers for its statement",
     "through the refusal ledger (EditionContext.NoteCauseReportedAtEntry; kb/Work PB7440). The id is retired, never",
     "reallocated."
+  ],
+  "arms": [
+    {
+      "name": "NondeclarativePortionProcedureDivisionStatementDeclarative",
+      "template": [
+        "{0} '{1}': '{1}' is in the nondeclarative portion of the procedure division, and this statement is in declarative ",
+        "section '{2}' — \"Except in the USE FOR DEBUGGING statement itself, there must be no reference to any non-declarative ",
+        "procedure within the debugging section\" ({cite0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:XV.3.2.3 SR2",
+          "later": "§1985:XV.3.2.3 SR2",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "NondeclarativePortionProcedureDivisionStatementDeclarativeSection",
+      "template": [
+        "{0} '{1}': '{1}' is in the nondeclarative portion of the procedure division, and this statement is in declarative ",
+        "section '{2}' — {3}"
+      ],
+      "citations": []
+    }
   ]
 }

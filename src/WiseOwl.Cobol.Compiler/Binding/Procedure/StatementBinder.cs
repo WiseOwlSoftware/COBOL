@@ -90,7 +90,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // X3.23-1985 USE FOR DEBUGGING syntax rule 11 — asked HERE, of every statement, because this is the one funnel and
         // BoundReferences reads the statement's OWN references (a nested statement is asked at its own position).
         if (!InDebuggingSection && ctx.Table.HasDebugRegisters && ReferencesDebugItem(core, marks.PreOps, identificationMark))
-            ctx.Edition.Error(DiagnosticCatalog.DebugItemOutsideDebuggingSection, NameTables.DebugRegisterNames.OutsideDebuggingSectionMessage);
+            ctx.Edition.Error(DiagnosticArms.DebugItemOutsideDebuggingSection.StatementReferencesDebugItemSpecialRegister);
         // The USAGE rules that list where an index data item, a data-pointer and a program-pointer may be referenced
         // explicitly (§2023:13.18.60.3 SR8-SR10): asked HERE, of every name the statement writes, so no verb binder has
         // to remember to ask (ExplicitReferenceRules).
@@ -140,9 +140,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // item would draw COBOL2096 AND "not implemented") sends the user after the wrong party.
         if (!drewError && deferred is null && (core is BoundUnsupported { Feature: var f } ? f : unbuiltOperand) is { } gap)
         {
-            ctx.Edition.Warning(DiagnosticCatalog.StatementNotImplemented,
-                $"{gap} — not implemented; reaching this statement aborts the run unit "
-                + "(DESIGN §1.4)");
+            ctx.Edition.Warning(DiagnosticArms.StatementNotImplemented.NotImplementedReachingStatementAbortsRun, gap);
             // ⛔ AND THE STATEMENT IS THE DEFERRAL, so what the warning says is what runs. An unbuilt OPERAND leaves an
             // error node inside the verb's bound node, and a verb emitter has no character image, place or value for it:
             // lowering the verb crashed the compiler (kb/Work PB7370, INSPECT … FOR ALL LINAGE-COUNTER). The statement
@@ -282,9 +280,8 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
     private BoundStatement BindEnter(Core.EnterStatementContext enter) =>
         GateRefuses(Constructs.EnterRemoved2002)
             ? new BoundNop()
-            : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.EnterStatementNotProvided,
-                $"ENTER {enter.enterOperand().GetText().ToUpperInvariant()}: this implementation does not provide the ENTER "
-                + "statement (§1985:I.1.5.2.5.5 leaves it to the implementor; no language-name is specified, §1985:VI.6.12.3 SR1)");
+            : BoundRejected.Report(ctx.Edition, DiagnosticArms.EnterStatementNotProvided.ImplementationDoesNotProvideEnterStatement,
+        enter.enterOperand().GetText().ToUpperInvariant());
 
     private BoundStatement BindStatementCore(Core.StatementContext s) => s switch
     {
@@ -340,20 +337,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // as a whole brace alternative (IsNextSentenceArm), refused everywhere else.
         _ when s.nextSentenceStatement() is not null => IsNextSentenceArm(s.Parent as Core.StatementBlockContext)
             ? new BoundNextSentence(ctx.SourceLine(s))
-            : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "NEXT SENTENCE: it is a "
-                + ctx.Edition.Edition.Cite(
-                    "phrase of exactly two general formats — IF (§1985:VI.6.16.2), as the whole of the THEN or "
-                    + "ELSE phrase, and both SEARCH formats (§1985:VI.6.22.2), as the whole of a WHEN phrase's body",
-                    "phrase of exactly three general formats — IF Format 2 (§2023:14.9.19.2), as the whole of the THEN or "
-                    + "ELSE phrase, and both SEARCH formats (§2023:14.9.37.2), as the whole of a WHEN phrase's body",
-                    y2002: "phrase of exactly three general formats — IF Format 2 (§2002:14.8.18.1), as the whole of the THEN or "
-                    + "ELSE phrase, and both SEARCH formats (§2002:14.8.34.1), as the whole of a WHEN phrase's body",
-                    y2014: "phrase of exactly three general formats — IF Format 2 (§2014:14.9.18.1), as the whole of the THEN or "
-                    + "ELSE phrase, and both SEARCH formats (§2014:14.9.34.1), as the whole of a WHEN phrase's body")
-                + " — and "
-                + "this position is none of them: not an AT END or other conditional phrase, not an inline PERFORM "
-                + "or EVALUATE body, not a sentence of its own, and never beside another statement in the same "
-                + "phrase. Use CONTINUE, or restructure with a scope terminator"),
+            : BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.PhraseExactlyThreeGeneralFormatsIf),
         // STOP RUN vs STOP literal (X3.23-1985 Format 2 — communicate to the operator, then CONTINUE): the
         // literal form does not bind as STOP RUN (it is edition-gated ≥2002 by
         // the validator, its 85 semantics implemented via BoundStopLiteral).
@@ -365,12 +349,8 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // ENTRY: ISO/IEC 1989 defines no ENTRY statement — a vendor extension, which this implementation admits under
         // no dialect (the COBOL1941/1970 posture). It is not a DEFERRAL (a COBOL1756
         // warning and a run-time abort), which would be a promise to build something the standard does not contain.
-        _ when s.entryStatement() is not null => BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "ENTRY: ISO/IEC 1989 defines no ENTRY statement — a secondary entry point is a vendor extension, and "
-            + "this implementation admits none ("
-            + ctx.Edition.Edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:4.2.2",
-                y2002: "§2002:3.1.1",
-                y2014: "§2014:3.2.1") + "). Make the entry point a separate program, or a "
-            + "nested program, and CALL it"),
+        _ when s.entryStatement() is not null => BoundRejected.Report(ctx.Edition,
+        DiagnosticArms.StatementFormatShape.Iec1989DefinesNoEntryStatement),
         // ENTER language-name [routine-name] (X3.23-1985 Nucleus, deleted by ISO 2002 — 0902-gated >=2002 by the
         // version-conformance pass's parse arm, VCR Table 7 row 7.16): not provided at 85, refused by name.
         _ when s.enterStatement() is { } enter => BindEnter(enter),
@@ -379,12 +359,11 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // statement bound HERE is misplaced by construction: in a nondeclarative paragraph, in a declarative
         // paragraph, or after the section's first sentence. It must not fall to the bottom arm and be announced as
         // a feature WiseOwl COBOL has not implemented.
-        _ when s.useStatement() is not null => BoundRejected.Report(ctx.Edition, DiagnosticCatalog.UseStatementPlacement,
-            "USE: a USE statement shall immediately follow a section header in the declaratives portion of the "
-            + $"procedure division and shall appear in a sentence by itself ({ctx.UsePlacementRule(s.useStatement())}); this one is "
-            + (ctx.Enclosing.InDeclarative
+        _ when s.useStatement() is not null => BoundRejected.Report(ctx.Edition,
+        DiagnosticArms.UseStatementPlacement.UseStatementImmediatelyFollowSectionHeader, ctx.UsePlacementRule(s.useStatement()),
+        ctx.Enclosing.InDeclarative
                 ? "inside a declarative section, after its first sentence"
-                : "in the nondeclarative portion of the procedure division")),
+                : "in the nondeclarative portion of the procedure division"),
         _ when s.sortStatement() is { } srt => host.Sort.BindSort(srt),
         _ when s.mergeStatement() is { } mrg => host.Merge.BindMerge(mrg),
         _ when s.releaseStatement() is { } rls => host.Sort.BindRelease(rls),
@@ -465,9 +444,8 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         string cite = isCommit ? "§2023:14.9.7.3 SR1" : "§2023:14.9.36.3 SR1";
         if (host.UnitRecursive || host.InMethod || ctx.UnitKind is SourceElementKind.FunctionDefinition or SourceElementKind.FunctionPrototype)
         {
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CommitRollbackContext,
-                $"{verb} shall not be specified in a recursive source element ({EditionInfo.Designated(cite)}; a function or "
-                + "method is always recursive, §2023:8.6.6)");
+            return BoundRejected.Report(ctx.Edition, DiagnosticArms.CommitRollbackContext.NotSpecifiedRecursiveSourceElementFunction, verb,
+                EditionInfo.Designated(cite));
         }
         // The files of a CONTAINER's clause this element names (ApplyCommitBinder.ForeignCommitFiles): a refusal of one is told by
         // its describing element, and a TURN directive here that names it still decides the checking of that refusal

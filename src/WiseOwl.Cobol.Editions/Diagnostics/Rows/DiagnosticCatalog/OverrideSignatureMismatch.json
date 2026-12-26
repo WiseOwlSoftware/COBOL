@@ -23,5 +23,31 @@
     "base member's C# name, which C# forbids a type to declare (CS0542). OverrideResolver.NameMethodSlots now names every",
     "method slot (an override chain with the interface prototypes it implements) away from every type that declares",
     "a member of it. The id is retired, never reallocated."
+  ],
+  "arms": [
+    {
+      "name": "ClassMethodOverriding",
+      "template": "class '{0}', method '{1}' overriding '{2}'.'{3}': {4}; {rule0}",
+      "citations": [
+        {
+          "y1985": "§2023:11.7.3 SR9",
+          "later": "§2023:11.7.3 SR9",
+          "y2002": "§2002:11.6.2 SR9",
+          "y2014": "§2014:11.7.2 SR9"
+        }
+      ]
+    },
+    {
+      "name": "InterfaceMethodNameInheritedFromInterface",
+      "template": "interface '{0}', method '{1}', a name inherited from interface '{2}': {3}; {rule0}",
+      "citations": [
+        {
+          "y1985": "§2023:11.7.3 SR9",
+          "later": "§2023:11.7.3 SR9",
+          "y2002": "§2002:11.6.2 SR9",
+          "y2014": "§2014:11.7.2 SR9"
+        }
+      ]
+    }
   ]
 }

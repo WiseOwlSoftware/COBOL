@@ -14,5 +14,82 @@
   "doc": [
     "COBOL5965 — REPO-4: a repository entry's record or index is malformed or over the reader's limits",
     "(DESIGN-external-repository §14, §15.2, §15.3)."
+  ],
+  "arms": [
+    {
+      "name": "RepositoryEntryPublishesNamesNoRegistrar",
+      "template": [
+        "the repository entry '{0}' publishes the {1} \"{2}\" and names no registrar type, so the namespace its types live in is ",
+        "unknown ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ClassTypeDerivesFromNoClass",
+      "template": "{0} \"{1}\" as the class its type derives from, which is no class it inherits ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "ClassRecordsTwoMethodsExternalized",
+      "template": "{0}: the class \"{1}\" records two {2}methods externalized \"{3}\" ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "InterfaceRecordsTwoMethodsExternalized",
+      "template": "{0}: the interface \"{1}\" records two methods externalized \"{2}\" ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "RepositoryEntryListsIndexCarriesNo",
+      "template": "the repository entry '{0}' lists {1} \"{2}\" in its index and carries no record of it ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    },
+    {
+      "name": "Message2",
+      "template": "{0} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

@@ -52,8 +52,7 @@ internal sealed class CheckSignClausesPass : IBindPass
             if (defect is not null)
             {
                 using var _ = binder.Edition.At(item);
-                binder.Edition.Error(DiagnosticCatalog.SignClauseSubject,
-                    $"data item '{item.DisplayName}': {defect}");
+                binder.Edition.Error(DiagnosticArms.SignClauseSubject.DataItem, item.DisplayName, defect);
                 item.OwnSign = null;
                 item.DescriptionRefused |= !item.IsGroup;   // the clause and the PICTURE or usage contradict each other
             }

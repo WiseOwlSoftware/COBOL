@@ -118,17 +118,15 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         string kind = RepositoryIndexCache.KindWord(family);
         if (ModuleNamespace.OfRegistrar(hit.Registrar) is not { } module)
         {
-            _cache.Edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                $"the repository entry '{hit.Origin.Path}' publishes the {kind} \"{hit.Record.ExternalizedName}\" and names no registrar type, "
-                + "so the namespace its types live in is unknown (ISO §2023:8.13)");
+            _cache.Edition.Error(DiagnosticArms.RepositoryEntryMalformed.RepositoryEntryPublishesNamesNoRegistrar, hit.Origin.Path, kind,
+                hit.Record.ExternalizedName);
             _cache.Refuse(family, identity);
             return null;
         }
         if (NamespaceCollision(hit, module) is { } collision)
         {
-            _cache.Edition.Error(DiagnosticCatalog.RepositoryAssemblyNamespaceCollision,
-                $"the repository entry '{hit.Origin.Path}' publishes the {kind} \"{hit.Record.ExternalizedName}\" in the namespace "
-                + $"{module.ClrName}, which {collision}; one assembly simple name names one assembly per load context (ISO §2023:8.13)");
+            _cache.Edition.Error(DiagnosticArms.RepositoryAssemblyNamespaceCollision.RepositoryEntryPublishesNamespaceOneAssembly,
+                hit.Origin.Path, kind, hit.Record.ExternalizedName, module.ClrName, collision);
             _cache.Refuse(family, identity);
             return null;
         }
@@ -167,8 +165,7 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
             if (symbol.Lineage().Skip(1).FirstOrDefault(c => ExternalizedNames.Same(c.ExternalizedName, emittedBase)) is { } derived)
                 symbol.DeriveFrom(derived);
             else if (symbol.Superclasses.Count == facts.Superclasses.Count)
-                _cache.Edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                    $"{what} \"{emittedBase}\" as the class its type derives from, which is no class it inherits (ISO §2023:8.13)");
+                _cache.Edition.Error(DiagnosticArms.RepositoryEntryMalformed.ClassTypeDerivesFromNoClass, what, emittedBase);
         }
         // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them.
         foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);
@@ -180,9 +177,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         {
             var m = MethodOf(symbol, dm, what);
             if (!(dm.Record.IsFactory ? symbol.TryAddFactoryMethod(m) : symbol.TryAddMethod(m)))
-                _cache.Edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                    $"{hit.Origin.Path}: the class \"{hit.Record.ExternalizedName}\" records two {(dm.Record.IsFactory ? "factory " : "")}methods "
-                    + $"externalized \"{m.ExternalizedName}\" (ISO §2023:8.13)");
+                _cache.Edition.Error(DiagnosticArms.RepositoryEntryMalformed.ClassRecordsTwoMethodsExternalized, hit.Origin.Path,
+                    hit.Record.ExternalizedName, dm.Record.IsFactory ? "factory " : "", m.ExternalizedName);
             else if (dm.Record.Override)
                 m.OverrideOf = symbol.Lineage().Skip(1).Select(c => c.OwnMethod(m.RosterKey, m.IsFactory)).FirstOrDefault(b => b?.ClrName == m.ClrName);   // an override has the member of what it overrides
         }
@@ -209,9 +205,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         {
             var proto = MethodOf(owner: null, dm, what);
             if (!symbol.TryAddPrototype(proto))
-                _cache.Edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                    $"{hit.Origin.Path}: the interface \"{hit.Record.ExternalizedName}\" records two methods externalized "
-                    + $"\"{proto.ExternalizedName}\" (ISO §2023:8.13)");
+                _cache.Edition.Error(DiagnosticArms.RepositoryEntryMalformed.InterfaceRecordsTwoMethodsExternalized, hit.Origin.Path,
+                    hit.Record.ExternalizedName, proto.ExternalizedName);
         }
     }
 

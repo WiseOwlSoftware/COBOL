@@ -79,10 +79,8 @@ internal sealed class CheckAlignedClausesPass : IBindPass
             if (item.FaultIsOfCopySource(Offends)) continue;
 
             using var _ = binder.Edition.At(item);
-            binder.Edition.Error(DiagnosticCatalog.AlignedClauseSubject,
-                $"data item '{item.DisplayName}': the ALIGNED clause may be specified only for a bit "
-                + $"group item or an elementary bit data item ({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.1.2 SR1", "§2023:13.18.1.3 SR1", y2014: "§2014:13.18.1.2 SR1")}) — this entry is "
-                + $"{DescribeAlignedSubject(item, binder.Edition.Edition)}");
+            binder.Edition.Error(DiagnosticArms.AlignedClauseSubject.AlignedClauseMaySpecifiedOnlyBit, item.DisplayName,
+                DescribeAlignedSubject(item, binder.Edition.Edition));
         }
         foreach (var item in offenders) item.IsAligned = false;
 

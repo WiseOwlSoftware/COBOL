@@ -15,5 +15,131 @@
     "§1985:VI.6.2.1 / §1985:VI.6.6.3 SR1 / §1985:VI.6.6.3 SR2 / §1985:VI.6.11.3 SR1 / §1985:VI.6.11.3 SR2 / ",
     "§1985:VI.6.20.3 SR1 / §1985:VI.6.20.3 SR2 / §1985:VI.6.26.3 SR1 / §1985:VI.6.26.3 SR2"
   ],
-  "doc": "COBOL0844 — arithmetic operand not numeric."
+  "doc": "COBOL0844 — arithmetic operand not numeric.",
+  "arms": [
+    {
+      "name": "NotNumericOperandAcceptedUnderPermissive",
+      "template": "{0} is not a numeric operand ({1}); accepted under --permissive, decoding its digit characters as an unsigned integer",
+      "citations": []
+    },
+    {
+      "name": "NotNumericOperand",
+      "template": "{0} is not a numeric operand: {1}.{2}",
+      "citations": []
+    },
+    {
+      "name": "NotNumericOperand2",
+      "template": "{0} and is not a numeric operand: {1}",
+      "citations": []
+    },
+    {
+      "name": "ConstantNameSubstitutesLiteralCategoryNot",
+      "template": "constant-name '{0}' substitutes a literal of category {1} and is not a numeric operand (ISO {cite0} / {cite1})",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.2.1",
+          "later": "§2023:8.8.1.1",
+          "y2002": "§2002:8.8.1",
+          "y2014": "§2014:8.8.1"
+        },
+        {
+          "y1985": "§2002:13.9.2 SR2",
+          "later": "§2023:13.10.3 SR2",
+          "y2002": "§2002:13.9.2 SR2",
+          "y2014": "§2014:13.10.2 SR2"
+        }
+      ]
+    },
+    {
+      "name": "SymbolicCharacterFigurativeConstantOtherThan",
+      "template": "symbolic-character '{0}' is a figurative constant other than ZERO and is not a numeric operand {cite0}",
+      "citations": [
+        {
+          "y1985": "(§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES))",
+          "later": "(ISO §2023:8.8.1.1; §2023:12.3.7.4 GR11a; §2023:8.3.3.6.3 SR1a)",
+          "y2002": "(ISO §2002:8.8.1; §2002:12.2.6.3 GR11a; §2002:8.3.1.2.5.2 SR1a)",
+          "y2014": "(ISO §2014:8.8.1; §2014:12.3.6.3 GR11a; §2014:8.3.1.2.5.2 SR1a)"
+        }
+      ]
+    },
+    {
+      "name": "NotNumericOperand3",
+      "template": "{0} is not a numeric operand: {1}{2}",
+      "citations": []
+    },
+    {
+      "name": "ConcatenationExpressionNotNumericOperandClass",
+      "template": [
+        "a concatenation expression is not a numeric operand ({rule0} — class alphanumeric/boolean/national; {rule1} — ",
+        "arithmetic operands shall be numeric){0}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.8.3.2 SR1",
+          "later": "§2023:8.8.3.2 SR1",
+          "y2002": "§2002:8.8.3.2 SR1",
+          "y2014": "§2014:8.8.3.2 SR1"
+        },
+        {
+          "y1985": "§1985:VI.6.2.1",
+          "later": "§2023:8.8.1.1",
+          "y2002": "§2002:8.8.1",
+          "y2014": "§2014:8.8.1"
+        }
+      ]
+    },
+    {
+      "name": "FigurativeConstantNotNumericOperandOnly",
+      "template": "figurative constant '{0}' is not a numeric {cite0}{1}",
+      "citations": [
+        {
+          "y1985": "operand (§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES))",
+          "later": "operand (ISO §2023:8.8.1.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES); §2023:8.3.3.6.3 SR1a — where the literal is restricted to a numeric literal, ZERO is permitted WITHOUT the ALL phrase)",
+          "y2002": "operand (ISO §2002:8.8.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES); §2002:8.3.1.2.5.2 SR1a — where the literal is restricted to a numeric literal, ZERO is permitted WITHOUT the ALL phrase)",
+          "y2014": "operand (ISO §2014:8.8.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES); §2014:8.3.1.2.5.2 SR1a — where the literal is restricted to a numeric literal, ZERO is permitted WITHOUT the ALL phrase)"
+        }
+      ]
+    },
+    {
+      "name": "LiteralNotNumericOperandArithmeticOperands",
+      "template": "a {0} literal is not a numeric operand ({rule0} — arithmetic operands shall be numeric){1}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.2.1",
+          "later": "§2023:8.8.1.1",
+          "y2002": "§2002:8.8.1",
+          "y2014": "§2014:8.8.1"
+        }
+      ]
+    },
+    {
+      "name": "AlphanumericLiteralNotNumericOperandArithmetic",
+      "template": "an alphanumeric literal is not a numeric operand {cite0}{0}",
+      "citations": [
+        {
+          "y1985": "(§1985:VI.6.2.1 — an arithmetic expression is an identifier of a numeric elementary item, a numeric literal or the figurative constant ZERO; a nonnumeric literal is none of them)",
+          "later": "(ISO §2023:8.8.1.1 — arithmetic operands shall be numeric; §2023:8.3.3.2.1 — both formats of the alphanumeric literal are of class and category alphanumeric)",
+          "y2002": "(ISO §2002:8.8.1 — arithmetic operands shall be numeric; §2002:8.3.1.2.1 — both formats of the alphanumeric literal are of class and category alphanumeric)",
+          "y2014": "(ISO §2014:8.8.1 — arithmetic operands shall be numeric; §2014:8.3.1.2.1 — both formats of the alphanumeric literal are of class and category alphanumeric)"
+        }
+      ]
+    },
+    {
+      "name": "LiteralNotNumericOperandArithmeticOperandsNumeric",
+      "template": "the literal '{0}' is not a numeric operand ({rule0} — arithmetic operands shall be numeric){1}",
+      "citations": [
+        {
+          "y1985": "§1985:VI.6.2.1",
+          "later": "§2023:8.8.1.1",
+          "y2002": "§2002:8.8.1",
+          "y2014": "§2014:8.8.1"
+        }
+      ]
+    },
+    {
+      "name": "ObjectReferencePredefinedNullAddress",
+      "template": "{0} is not a numeric operand: {1}, and it is an object reference, the predefined NULL or an address.",
+      "citations": []
+    }
+  ]
 }

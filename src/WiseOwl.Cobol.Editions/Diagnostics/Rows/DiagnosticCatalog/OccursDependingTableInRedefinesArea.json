@@ -9,5 +9,22 @@
   ],
   "citation": "ISO §2023:13.18.44.3 SR5",
   "rule1985": "§1985:VI.5.10.3 SR5",
-  "doc": "COBOL0855 — occurs depending table in redefines area."
+  "doc": "COBOL0855 — occurs depending table in redefines area.",
+  "arms": [
+    {
+      "name": "NeitherOriginalNorRedefinitionMayInclude",
+      "template": [
+        "occurs-depending table '{0}' lies within a REDEFINES area: neither the original nor a redefinition may include an ",
+        "OCCURS DEPENDING ON table ({rule0}){1}"
+      ],
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.44.3 SR5",
+          "y2002": "§2002:13.16.42.2 SR6",
+          "y2014": "§2014:13.18.44.2 SR5"
+        }
+      ]
+    }
+  ]
 }

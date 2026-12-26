@@ -33,11 +33,7 @@ internal static class CarriedDefinitions
         {
             using var _ = edition.At(other);
             string name = definition.classIdParagraph().className(0).GetText();
-            edition.Warning(DiagnosticCatalog.RepositoryDefinitionWithheld,
-                $"class '{name}' is published without its definition (--repository-definitions on): a compiler directive written inside it, "
-                + $"before line {other.Line}, changes the state the rest of it is compiled under, and a carried definition states one state "
-                + "for the whole definition, so a later compilation could not copy it as it was compiled "
-                + $"({edition.Edition.CiteRuleFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")})");
+            edition.Warning(DiagnosticArms.RepositoryDefinitionWithheld.CompilerDirectiveWrittenInsideBeforeLine, name, other.Line);
             return null;
         }
         return new CarriedDefinition(SkeletonText.Of(definition),

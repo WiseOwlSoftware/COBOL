@@ -14,5 +14,22 @@
   "doc": [
     "COBOL5968 — REPO-8: a specifier resolves to an entry built with <c>--repository-update off</c>",
     "(DESIGN-external-repository §9.1)."
+  ],
+  "arms": [
+    {
+      "name": "RepositoryEntryCompiledRepositoryUpdateOff",
+      "template": [
+        "the repository entry '{0}' was compiled with --repository-update off and carries no signature for {1} \"{2}\"; ",
+        "recompile it with --repository-update on ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

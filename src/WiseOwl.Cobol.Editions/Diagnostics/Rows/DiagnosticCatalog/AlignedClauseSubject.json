@@ -18,5 +18,22 @@
     "without it, `05 B2 PIC 1(4) USAGE BIT ALIGNED.`",
     "would lay out at the WRONG bit offset in silence — the exact silent-wrong-layout case §2023:13.18.1.4 GR1 exists to",
     "prevent."
+  ],
+  "arms": [
+    {
+      "name": "AlignedClauseMaySpecifiedOnlyBit",
+      "template": [
+        "data item '{0}': the ALIGNED clause may be specified only for a bit group item or an elementary bit data item ",
+        "({rule0}) — this entry is {1}"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.1.2 SR1",
+          "later": "§2023:13.18.1.3 SR1",
+          "y2002": "§2002:13.16.1.2 SR1",
+          "y2014": "§2014:13.18.1.2 SR1"
+        }
+      ]
+    }
   ]
 }

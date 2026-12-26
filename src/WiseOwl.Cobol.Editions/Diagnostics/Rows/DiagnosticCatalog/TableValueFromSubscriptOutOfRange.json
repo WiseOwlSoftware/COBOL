@@ -10,5 +10,12 @@
   ],
   "citation": "ISO §2023:13.18.63.3 SR20",
   "no1985Reason": "No1985TableValue",
-  "doc": "COBOL1586 — table value from subscript out of range."
+  "doc": "COBOL1586 — table value from subscript out of range.",
+  "arms": [
+    {
+      "name": "Format2ValueFromSubscriptOut",
+      "template": "{0}: a Format 2 VALUE FROM subscript ({1}) is out of range 1..{2} for {3} ({4}{5})",
+      "citations": []
+    }
+  ]
 }

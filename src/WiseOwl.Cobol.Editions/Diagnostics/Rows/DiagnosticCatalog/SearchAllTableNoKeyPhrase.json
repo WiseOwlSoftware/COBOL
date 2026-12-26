@@ -26,5 +26,22 @@
     "of a WHEN comparison (1965), or the SENDING side (1966). A WHEN whose SHAPE is not Format 2 at all —",
     "an ordering operator, OR, NOT, a class/sign condition, an abbreviated relation — is the EXISTING",
     "COBOL1757 (an operand the statement's own general format does not admit) and gets no fourth code."
+  ],
+  "arms": [
+    {
+      "name": "OccursClauseAssociatedIdentifier1Contain",
+      "template": [
+        "SEARCH ALL '{0}': {cite0} ({1}). Declare ASCENDING/DESCENDING KEY on the OCCURS clause, or use the serial SEARCH ",
+        "(Format 1), whose WHEN admits any conditional expression ({2})."
+      ],
+      "citations": [
+        {
+          "y1985": "\"The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause\"",
+          "later": "the OCCURS clause associated with identifier-1 shall contain the KEY phrase",
+          "y2002": "the OCCURS clause associated with identifier-1 shall contain the KEY phrase",
+          "y2014": "the OCCURS clause associated with identifier-1 shall contain the KEY phrase"
+        }
+      ]
+    }
   ]
 }

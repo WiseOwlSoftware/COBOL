@@ -13,5 +13,17 @@
   "doc": [
     "COBOL5970 — REPO-10: a <c>--repository</c> directory or <c>--reference</c> file that does not exist or cannot",
     "be listed (DESIGN-external-repository §9.3)."
+  ],
+  "arms": [
+    {
+      "name": "NoSuchDirectoryExternalRepositoryCannot",
+      "template": "--repository '{0}': no such directory, so the external repository cannot be read there",
+      "citations": []
+    },
+    {
+      "name": "NoSuchFileExternalRepositoryCannot",
+      "template": "--reference '{0}': no such file, so the external repository cannot be read there",
+      "citations": []
+    }
   ]
 }

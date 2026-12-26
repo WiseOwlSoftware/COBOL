@@ -10,5 +10,22 @@
   ],
   "citation": "ISO §2023:14.9.49.3 SR14",
   "no1985Reason": "No1985Exception",
-  "doc": "COBOL0716 — use exception file pair repeated."
+  "doc": "COBOL0716 — use exception file pair repeated.",
+  "arms": [
+    {
+      "name": "ExceptionNameFilePairFileAlready",
+      "template": [
+        "declarative section '{0}': the exception-name/file pair '{1} FILE {2}' is already specified in another USE statement ",
+        "of this procedure division ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.45.2 SR14",
+          "later": "§2023:14.9.49.3 SR14",
+          "y2002": "§2002:14.8.45.2 SR14",
+          "y2014": "§2014:14.9.45.2 SR14"
+        }
+      ]
+    }
+  ]
 }

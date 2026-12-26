@@ -17,5 +17,28 @@
   "doc": [
     "COBOL1983 — §2023:14.9.20.3 SR4's SET validity for a pointer / object-reference REPLACING pair:",
     "identifier-2's category does not agree with the category-name."
+  ],
+  "arms": [
+    {
+      "name": "RequiresSetItemIdentifier2Valid",
+      "template": [
+        "INITIALIZE REPLACING {0} DATA BY {1}, which is {2}: {rule0} requires that `SET <a {0} item> TO identifier-2` be ",
+        "valid, and {cite1} admits only a sending operand of the receiver's own category"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.19.2 SR3",
+          "later": "§2023:14.9.20.3 SR4",
+          "y2002": "§2002:14.8.19.2 SR3",
+          "y2014": "§2014:14.9.19.2 SR3"
+        },
+        {
+          "y1985": "§2002:14.8.35",
+          "later": "§2023:14.9.39",
+          "y2002": "§2002:14.8.35",
+          "y2014": "§2014:14.9.35"
+        }
+      ]
+    }
   ]
 }

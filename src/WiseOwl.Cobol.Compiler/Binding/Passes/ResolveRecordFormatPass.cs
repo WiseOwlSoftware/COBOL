@@ -70,19 +70,18 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         if (candidates.Count == 0)
         {
             bool misqualified = operand.Qualifiers.Count > 0 && binder.Symbols.IdentifySelectWhenCondition(record, new WrittenDataName(operand.Name)).Count > 0;
-            edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                misqualified
-                    ? $"SELECT WHEN {sw.Written}: {NameResolution.MisqualifiedConditionText(operand.Written, operand.SpelledName, operand.QualifiersAsWritten ?? operand.Qualifiers, edition.Edition)}"
-                    : $"SELECT WHEN {sw.Written}: '{operand.Written}' is not the name of a level-88 entry (a SELECT WHEN clause names a condition-name, "
-                      + $"{RecordFormatCitations.SelectWhen(edition.DialectLevel, "SR3")})");
+            if (misqualified)
+                edition.Error(DiagnosticArms.SelectWhenClauseViolation.SelectWhen, sw.Written,
+                    NameResolution.MisqualifiedConditionText(operand.Written, operand.SpelledName, operand.QualifiersAsWritten ?? operand.Qualifiers, edition.Edition));
+            else
+                edition.Error(DiagnosticArms.SelectWhenClauseViolation.NotNameLevel88EntrySelect, sw.Written, operand.Written,
+                    RecordFormatCitations.SelectWhen(edition.DialectLevel, "SR3"));
             return null;
         }
         if (candidates.Count > 1)
         {
-            edition.Error(DiagnosticCatalog.UndefinedReference,
-                $"SELECT WHEN {sw.Written}: the condition-name '{operand.Written}' does not uniquely identify a level-88 — {candidates.Count} declarations match "
-                + $"({edition.Edition.CiteRuleFrom2002("§2002:8.4.1.1 Format 2", "§2023:8.4.2.2 Format 2", y2014: "§2014:8.4.1.1 Format 2")} — qualification shall establish "
-                + "uniqueness). Qualify by the conditional variable or its containing groups");
+            edition.Error(DiagnosticArms.UndefinedReference.ConditionNameDoesNotUniquelyIdentify, sw.Written, operand.Written,
+                candidates.Count);
             return null;
         }
         var condition = candidates[0];
@@ -102,9 +101,8 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             foreach (var record in records.Where(r => r.SelectWhen is null))
             {
                 using var _ = edition.At(record);
-                edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"record description entry '{record.DisplayName}' of file '{file.DisplayName}' has no SELECT WHEN clause, and a SELECT WHEN clause is specified for "
-                    + $"another record description entry associated with the file: one shall be specified for all of them ({RecordFormatCitations.SelectWhen(level, "SR2")})");
+                edition.Error(DiagnosticArms.SelectWhenClauseViolation.OneSpecifiedAllThem, record.DisplayName, file.DisplayName,
+                    RecordFormatCitations.SelectWhen(level, "SR2"));
             }
         var named = new Dictionary<Condition88, DataItem>(ReferenceEqualityComparer.Instance);
         for (int i = 0; i < records.Count; i++)
@@ -116,26 +114,23 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             {
                 // SR6: "The OTHER phrase may be specified only in the last record description entry associated with a given file."
                 if (i != records.Count - 1)
-                    edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                        $"SELECT WHEN OTHER is in record description entry '{record.DisplayName}', which is not the last one associated with file '{file.DisplayName}' "
-                        + $"({RecordFormatCitations.SelectWhen(level, "SR6")})");
+                    edition.Error(DiagnosticArms.SelectWhenClauseViolation.SelectWhenOtherRecordDescriptionEntry, record.DisplayName,
+                        file.DisplayName, RecordFormatCitations.SelectWhen(level, "SR6"));
                 continue;
             }
             if (Identify(binder, record, sw) is not { } condition) continue;
             if (!FileKeyMatching.IsInRecordOfFile(file, condition.Parent))
             {
-                edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.Written}: '{sw.Written}' is not a condition-name of a record description entry of file '{file.DisplayName}' "
-                    + $"(the conditional variables of the condition-names of one file lie in its records, {RecordFormatCitations.SelectWhen(level, "SR4")})");
+                edition.Error(DiagnosticArms.SelectWhenClauseViolation.NotConditionNameRecordDescriptionEntry, sw.Written,
+                    file.DisplayName, RecordFormatCitations.SelectWhen(level, "SR4"));
                 continue;
             }
             sw.Condition = condition;
             // SR3: "A given condition-name-1 shall be specified in the SELECT WHEN clause of only one record description entry
             // associated with a given file-name."
             if (named.TryGetValue(sw.Condition, out var first))
-                edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.Written} is specified in record description entry '{record.DisplayName}' and in '{first.DisplayName}' of file "
-                    + $"'{file.DisplayName}' ({RecordFormatCitations.SelectWhen(level, "SR3")})");
+                edition.Error(DiagnosticArms.SelectWhenClauseViolation.SelectWhenSpecifiedRecordDescriptionEntry, sw.Written,
+                    record.DisplayName, first.DisplayName, file.DisplayName, RecordFormatCitations.SelectWhen(level, "SR3"));
             else named[sw.Condition] = record;
         }
 
@@ -148,17 +143,15 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             using var _ = edition.At(sw.At);
             if (shape is null)
             {
-                edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.Written}: its conditional variable '{cond.Parent.DisplayName}' has no one position in the record, so it cannot be "
-                    + $"at the same position in every record description entry ({RecordFormatCitations.SelectWhen(level, "SR4")})");
+                edition.Error(DiagnosticArms.SelectWhenClauseViolation.ConditionalVariableNoOnePositionRecord, sw.Written,
+                    cond.Parent.DisplayName, RecordFormatCitations.SelectWhen(level, "SR4"));
                 continue;
             }
             if (reference is not { } r) { reference = shape; continue; }
             if (shape.Value != r)
-                edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.Written}: its conditional variable '{cond.Parent.DisplayName}' is {shape.Value.Describe()}, but "
-                    + $"another condition-name of file '{file.DisplayName}' has a variable that is {r.Describe()}: all shall be at the same position, with the same "
-                    + $"usage and the same size ({RecordFormatCitations.SelectWhen(level, "SR4")})");
+                edition.Error(DiagnosticArms.SelectWhenClauseViolation.ConditionalVariableAnotherConditionNameFile, sw.Written,
+                    cond.Parent.DisplayName, shape.Value.Describe(), file.DisplayName, r.Describe(),
+                    RecordFormatCitations.SelectWhen(level, "SR4"));
         }
 
         if (file.Format is null)
@@ -171,18 +164,16 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         using var at = edition.At(file.FormatAt);
         // The file description entry's rule: "If the FORMAT clause is specified, variable-length records shall be specified for the file."
         if (!file.HasVariableLengthRecords)
-            edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                $"file '{file.DisplayName}' has a FORMAT clause and its records are not variable-length: the RECORD clause shall say they vary, as RECORD IS VARYING or RECORD "
-                + $"CONTAINS … TO … ({RecordFormatCitations.VariableLength(level)})");
+            edition.Error(DiagnosticArms.FormatClauseViolation.RecordClauseSayTheyVaryRecord, file.DisplayName,
+                RecordFormatCitations.VariableLength(level));
         // SR1: "If more than one record description entry is associated with a file description entry in which the FORMAT clause is
         // specified, each of these record description entries shall contain a SELECT WHEN clause."
         if (records.Count > 1)
             foreach (var record in records.Where(r => r.SelectWhen is null))
             {
                 using var _ = edition.At(record);
-                edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"record description entry '{record.DisplayName}' of file '{file.DisplayName}' has no SELECT WHEN clause, and the file has a FORMAT clause and more than one "
-                    + $"record description entry ({RecordFormatCitations.Format(level, "SR1")})");
+                edition.Error(DiagnosticArms.FormatClauseViolation.RecordDescriptionEntryFileNoSelect, record.DisplayName,
+                    file.DisplayName, RecordFormatCitations.Format(level, "SR1"));
             }
         foreach (var record in records)
         {
@@ -193,9 +184,8 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                 && (!ReferenceEquals(FirstElementary(record), cond.Parent) || sw.Subscripts.Any(static s => s != 1)))
             {
                 using var _ = edition.At(sw.At);
-                edition.Error(DiagnosticCatalog.SelectWhenClauseViolation,
-                    $"SELECT WHEN {sw.Written}: its conditional variable '{cond.Parent.DisplayName}' is not the first elementary data item of record description entry "
-                    + $"'{record.DisplayName}', and file '{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.SelectWhen(level, "SR5")})");
+                edition.Error(DiagnosticArms.SelectWhenClauseViolation.ConditionalVariableNotFirstElementaryData, sw.Written,
+                    cond.Parent.DisplayName, record.DisplayName, file.DisplayName, RecordFormatCitations.SelectWhen(level, "SR5"));
             }
         }
         CheckLayouts(binder, file, records);
@@ -210,9 +200,8 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         foreach (var alias in record.Renames66)
         {
             using var _ = edition.At(alias);
-            edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                $"RENAMES entry '{alias.DisplayName}' is in record description entry '{record.DisplayName}' of file '{file.DisplayName}', which has a FORMAT clause "
-                + $"({RecordFormatCitations.Format(level, "SR2")})");
+            edition.Error(DiagnosticArms.FormatClauseViolation.RenamesEntryRecordDescriptionEntryFile, alias.DisplayName,
+                record.DisplayName, file.DisplayName, RecordFormatCitations.Format(level, "SR2"));
         }
         Walk(record);
 
@@ -220,13 +209,12 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         {
             using var _ = edition.At(item);
             if (item.RedefinesTargetName is not null)
-                edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"'{item.DisplayName}' has a REDEFINES clause and is in record description entry '{record.DisplayName}' of file '{file.DisplayName}', which has a FORMAT "
-                    + $"clause ({RecordFormatCitations.Format(level, "SR2")}; {RecordFormatCitations.Redefines(level)})");
+                edition.Error(DiagnosticArms.FormatClauseViolation.RedefinesClauseRecordDescriptionEntryFile, item.DisplayName,
+                    record.DisplayName, file.DisplayName, RecordFormatCitations.Format(level, "SR2"),
+                    RecordFormatCitations.Redefines(level));
             if (ClassOfItem(item) is { } excluded)
-                edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                    $"'{item.DisplayName}' is a data item of class {excluded} and is in record description entry '{record.DisplayName}' of file '{file.DisplayName}', which has a "
-                    + $"FORMAT clause ({RecordFormatCitations.Format(level, "SR3")})");
+                edition.Error(DiagnosticArms.FormatClauseViolation.DataItemClassRecordDescriptionEntry, item.DisplayName, excluded,
+                    record.DisplayName, file.DisplayName, RecordFormatCitations.Format(level, "SR3"));
             foreach (var child in item.Children) Walk(child);
         }
     }
@@ -254,9 +242,8 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         {
             if (RecordPlans.UnplannableReason(record, file) is not { } why) continue;
             using var _ = edition.At(record);
-            edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-                $"record description entry '{record.DisplayName}' of file '{file.DisplayName}' {why}, which the translation by item "
-                + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR3")}) needs");
+            edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.RecordDescriptionEntryFileTranslationItem, record.DisplayName,
+                file.DisplayName, why, RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR3"));
         }
     }
 

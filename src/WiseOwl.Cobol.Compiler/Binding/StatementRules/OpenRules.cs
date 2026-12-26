@@ -31,9 +31,7 @@ internal sealed class OpenRules(EditionContext edition)
     {
         if (file.SubjectToApplyCommit) return true;   // SR8's leading conjunct — cf. §2023:12.4.5.9.3 SR1
         if (!(effectiveSharing is SharingMode.AllOther && file.LockMode is null)) return true;
-        edition.Error(DiagnosticCatalog.OpenSharingAllRequiresLockMode, $"OPEN of file '{file.DisplayName}' with SHARING WITH ALL OTHER "
-            + "requires the file to have a LOCK MODE clause ("
-            + edition.Edition.CiteRuleFrom2002("§2002:14.8.26.2 SR6", "§2023:14.9.27.3 SR8", y2014: "§2014:14.9.26.2 SR6") + ")");
+        edition.Error(DiagnosticArms.OpenSharingAllRequiresLockMode.OpenFileSharingAllOtherRequires, file.DisplayName);
         return false;
     }
 
@@ -104,34 +102,26 @@ internal sealed class OpenRules(EditionContext edition)
         bool ok = true;
         if (file.IsReportFile && mode is BoundOpenMode.Input or BoundOpenMode.IO)
         {
-            edition.Error(DiagnosticCatalog.OpenReportFileMode,
-                $"OPEN {OpenModeFace(mode)} '{file.DisplayName}' — a report file shall not be opened INPUT or I-O "
-                + $"({edition.Edition.CiteRule("§1985:XIII.4.5.3 SR1", "§2023:14.9.27.3 SR1; §2023:13.18.46.3 SR3",
-                y2002: "§2002:14.8.26.2 SR1; §2002:13.16.44.2 SR3", y2014: "§2014:14.9.26.2 SR1; §2014:13.18.46.2 SR3")})");
+            edition.Error(DiagnosticArms.OpenReportFileMode.OpenReportFileNotOpenedInput, OpenModeFace(mode), file.DisplayName);
             ok = false;
         }
         if (file.Format is not null && mode is BoundOpenMode.IO)
         {
-            edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                $"OPEN I-O '{file.DisplayName}' — the file description entry specifies a FORMAT clause, and the I-O phrase shall not be specified for such a file "
-                + $"({FormatOpenIoRule})");
+            edition.Error(DiagnosticArms.FormatClauseViolation.OpenIOFileDescriptionEntry, file.DisplayName, FormatOpenIoRule);
             ok = false;
         }
         var extendRefusals = mode is BoundOpenMode.Extend ? file.ExtendRefusals : ExtendRefusal.None;   // the model's ONE rule
         if (extendRefusals.HasFlag(ExtendRefusal.AccessMode))
         {
-            edition.Error(DiagnosticCatalog.OpenExtendAccessLinage,
-                $"OPEN EXTEND '{file.DisplayName}' — the file's access mode is "
-                + $"{file.AccessMode.ToString().ToUpperInvariant()}; EXTEND requires sequential access "
-                + $"({edition.Edition.CiteRule(file.Organization is FileOrganization.Indexed ? "§1985:IX.4.4.3 SR1" : "§1985:VIII.4.4.3 SR1", "§2023:14.9.27.3 SR2",
-                y2002: "§2002:14.8.26.2 SR2", y2014: "§2014:14.9.26.2 SR2")})");
+            edition.Error(file.Organization is FileOrganization.Indexed
+                ? DiagnosticArms.OpenExtendAccessLinage.OpenExtendFileAccessModeExtend
+                : DiagnosticArms.OpenExtendAccessLinage.OpenExtendFileAccessModeExtendRequires, file.DisplayName,
+                file.AccessMode.ToString().ToUpperInvariant());
             ok = false;
         }
         if (extendRefusals.HasFlag(ExtendRefusal.Linage))
         {
-            edition.Error(DiagnosticCatalog.OpenExtendAccessLinage,
-                $"OPEN EXTEND '{file.DisplayName}' — the file description entry specifies a LINAGE clause, which "
-                + $"EXTEND does not admit ({edition.Edition.CiteRule("§1985:VII.4.3.3 SR3", "§2023:14.9.27.3 SR2", y2002: "§2002:14.8.26.2 SR2", y2014: "§2014:14.9.26.2 SR2")})");
+            edition.Error(DiagnosticArms.OpenExtendAccessLinage.OpenExtendFileDescriptionEntrySpecifies, file.DisplayName);
             ok = false;
         }
         // The X3.23-1985 multiple file reel rules: the MULTIPLE FILE TAPE clause is the program's statement
@@ -142,17 +132,13 @@ internal sealed class OpenRules(EditionContext edition)
         {
             if (extendRefusals.HasFlag(ExtendRefusal.MultipleFileReel))
             {
-                edition.Error(DiagnosticCatalog.OpenExtendMultipleFileReel,
-                    $"OPEN EXTEND '{file.DisplayName}' — the file is named in a MULTIPLE FILE TAPE clause, so it resides on a "
-                    + "multiple file reel, for which the EXTEND phrase must not be specified (§1985:VII.4.3.3 SR2)");
+                edition.Error(DiagnosticArms.OpenExtendMultipleFileReel.OpenExtendFileNamedMultipleFile, file.DisplayName);
                 ok = false;
             }
             foreach (var member in file.MultipleFileReels.SelectMany(r => r.Members).Distinct().Where(f => !f.IsSequential))
             {
-                edition.Error(DiagnosticCatalog.OpenMultipleFileReelNotSequential,
-                    $"OPEN {OpenModeFace(mode)} '{file.DisplayName}' — the file resides on a multiple file reel with "
-                    + $"'{member.DisplayName}', whose organization is {member.OrganizationFace(edition.Edition)}; each of the files of a multiple "
-                    + "file reel must be a sequential file (§1985:VII.4.3.4 GR20d)");
+                edition.Error(DiagnosticArms.OpenMultipleFileReelNotSequential.OpenFileResidesMultipleFileReel, OpenModeFace(mode),
+                    file.DisplayName, member.DisplayName, member.OrganizationFace(edition.Edition));
                 ok = false;
             }
         }

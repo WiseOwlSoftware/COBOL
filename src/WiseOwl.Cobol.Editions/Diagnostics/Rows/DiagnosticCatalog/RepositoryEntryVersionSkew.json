@@ -15,5 +15,17 @@
   "doc": [
     "COBOL5967 — REPO-7: a repository entry of another schema version, runtime major version or call ABI",
     "(DESIGN-external-repository §15.4)."
+  ],
+  "arms": [
+    {
+      "name": "RepositoryEntryCannotUsedRecompile",
+      "template": "the repository entry '{0}' cannot be used: {1}; recompile it ({2})",
+      "citations": []
+    },
+    {
+      "name": "RepositoryEntryCannotReadRecompile",
+      "template": "the repository entry '{0}' cannot be read: {1}; recompile it ({2})",
+      "citations": []
+    }
   ]
 }

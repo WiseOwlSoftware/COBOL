@@ -35,5 +35,53 @@
     "the whole of an IF Format-2 or SEARCH WHEN phrase — <c>StatementBinder.IsNextSentenceArm</c>), and the",
     "parse-layer twin in <c>DiagnosticDescriptors</c>, for a SEARCH phrase the grammar now refuses (NOT AT END,",
     "a KEY phrase, a second Format-2 WHEN)."
+  ],
+  "arms": [
+    {
+      "name": "PhraseExactlyThreeGeneralFormatsIf",
+      "template": [
+        "NEXT SENTENCE: it is a {cite0} — and this position is none of them: not an AT END or other conditional phrase, not an ",
+        "inline PERFORM or EVALUATE body, not a sentence of its own, and never beside another statement in the same phrase. ",
+        "Use CONTINUE, or restructure with a scope terminator"
+      ],
+      "citations": [
+        {
+          "y1985": "phrase of exactly two general formats — IF (§1985:VI.6.16.2), as the whole of the THEN or ELSE phrase, and both SEARCH formats (§1985:VI.6.22.2), as the whole of a WHEN phrase's body",
+          "later": "phrase of exactly three general formats — IF Format 2 (§2023:14.9.19.2), as the whole of the THEN or ELSE phrase, and both SEARCH formats (§2023:14.9.37.2), as the whole of a WHEN phrase's body",
+          "y2002": "phrase of exactly three general formats — IF Format 2 (§2002:14.8.18.1), as the whole of the THEN or ELSE phrase, and both SEARCH formats (§2002:14.8.34.1), as the whole of a WHEN phrase's body",
+          "y2014": "phrase of exactly three general formats — IF Format 2 (§2014:14.9.18.1), as the whole of the THEN or ELSE phrase, and both SEARCH formats (§2014:14.9.34.1), as the whole of a WHEN phrase's body"
+        }
+      ]
+    },
+    {
+      "name": "Iec1989DefinesNoEntryStatement",
+      "template": [
+        "ENTRY: ISO/IEC 1989 defines no ENTRY statement — a secondary entry point is a vendor extension, and this ",
+        "implementation admits none ({rule0}). Make the entry point a separate program, or a nested program, and CALL it"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.2",
+          "later": "§2023:4.2.2",
+          "y2002": "§2002:3.1.1",
+          "y2014": "§2014:3.2.1"
+        }
+      ]
+    },
+    {
+      "name": "UseGlobalAfterGlobalPhraseWritten",
+      "template": [
+        "declarative section '{0}': USE GLOBAL AFTER {1}: the GLOBAL phrase is written only in the file-exception and BEFORE ",
+        "REPORTING formats of the USE statement; the exception-name and exception-object formats do not take it ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:14.8.45.1",
+          "later": "§2023:14.9.49.2",
+          "y2002": "§2002:14.8.45.1",
+          "y2014": "§2014:14.9.45.1"
+        }
+      ]
+    }
   ]
 }

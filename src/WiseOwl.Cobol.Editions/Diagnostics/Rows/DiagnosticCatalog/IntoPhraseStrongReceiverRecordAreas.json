@@ -22,5 +22,15 @@
     "(the record area shall be a strongly-typed group item of the SAME type) is the same predicate over the",
     "same pair that §2023:14.9.25.3 SR2 applies to the implicit move's sender, and is reported there — COBOL1533",
     "— rather than written down a second time."
+  ],
+  "arms": [
+    {
+      "name": "Identifier1StronglyTypedGroupItem",
+      "template": [
+        "{0} '{1}': identifier-1 is a strongly-typed group item, so {2} ({3}) — {4}. The record descriptions share one record ",
+        "area, so which type the area holds is not decidable from the statement."
+      ],
+      "citations": []
+    }
   ]
 }

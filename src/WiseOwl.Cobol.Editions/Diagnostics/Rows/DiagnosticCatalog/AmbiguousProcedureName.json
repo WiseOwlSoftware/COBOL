@@ -28,5 +28,30 @@
     "have different repairs: rule-1 ambiguity is cured by writing the qualifier the standard asks for, and an",
     "SR7 in-section duplicate cannot be qualified at all — the section-name is the only qualifier a",
     "paragraph-name takes, and both declarations already carry it, so one of them has to be renamed."
+  ],
+  "arms": [
+    {
+      "name": "ParagraphReferenceNotUniqueParagraphsNamed",
+      "template": [
+        "{0} '{1} OF {2}': the paragraph reference is not unique — {3} paragraphs named '{1}' lie in sections named '{2}' ",
+        "({4}) — so it identifies no one paragraph ({5}). {6}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "ReferenceNotUniqueSourceElementDeclares",
+      "template": [
+        "{0} '{1}': the reference is not unique — this source element declares that name {2} times ({3}) — so it identifies no ",
+        "one procedure ({4}). {cite0}"
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.4.3.8.1 SRL2.1 requires that \"uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference\" for each nonunique user-defined name that is explicitly referenced, and SRL2.6 excuses only a paragraph-name referred to from within the same section, which this reference is not. Write the qualifier — paragraph-name IN section-name, §1985:IV.4.3.8.1 format 2 — or rename one of the declarations; a duplicated SECTION-name takes no qualifier at all and can only be renamed.",
+          "later": "§2023:8.4.2.2.1 requires that \"uniqueness shall be established through qualification for each user-defined name explicitly referenced, except as specified in rules 2 through 6\": rule 1 (\"No other name has the identical spelling\") is false here, and rule 6 (\"The name is a paragraph-name and the section containing the reference also contains the named paragraph\") does not apply to this reference. Write the qualifier — paragraph-name IN section-name, §2023:8.4.2.2.2 format 4 — or rename one of the declarations; a duplicated SECTION-name takes no qualifier at all and can only be renamed.",
+          "y2002": "§2002:8.4.1.1 requires that every user-defined name explicitly referenced \"shall be uniquely referenced\", either because \"No other name has the identical spelling\" (rule 1), which is false here, or through qualifiers (rule 6), and §2002:8.4.1.1.2 SR5 excuses only a paragraph-name referred to from within the same section (\"A paragraph-name need not be qualified when referred to from within the same section\"), which this reference is not. Write the qualifier — paragraph-name IN section-name, §2002:8.4.1.1.1 format 4 — or rename one of the declarations; a duplicated SECTION-name takes no qualifier at all and can only be renamed.",
+          "y2014": "§2014:8.4.1.1 requires that \"uniqueness shall be established through qualification for each user-defined name explicitly referenced, except as specified in rules 2 through 6\": rule 1 (\"No other name has the identical spelling\") is false here, and rule 6 (\"The name is a paragraph-name and the section containing the reference also contains the named paragraph\") does not apply to this reference. Write the qualifier — paragraph-name IN section-name, §2014:8.4.1.1.1 format 4 — or rename one of the declarations; a duplicated SECTION-name takes no qualifier at all and can only be renamed."
+        }
+      ]
+    }
   ]
 }

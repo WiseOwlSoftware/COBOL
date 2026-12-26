@@ -23,5 +23,15 @@
     "run-unit EXTERNAL area of a file with an out-of-line record is not this diagnostic: each",
     "out-of-line record is a run-unit cell of its own.)"
   ],
-  "comment": "COBOL0899 — a file's IMPLICITLY shared record area of a shape the storage model cannot share"
+  "comment": "COBOL0899 — a file's IMPLICITLY shared record area of a shape the storage model cannot share",
+  "arms": [
+    {
+      "name": "SharedRecordAreaShapeRecognizedNot",
+      "template": [
+        "the record area of '{0}' is shared — {1} — and {2}: a shared record area of that shape is recognized but not yet ",
+        "implemented"
+      ],
+      "citations": []
+    }
+  ]
 }

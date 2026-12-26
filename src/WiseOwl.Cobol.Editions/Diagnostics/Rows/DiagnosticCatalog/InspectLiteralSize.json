@@ -18,5 +18,24 @@
     "so it is not re-added. It refused a national argument of FUNCTION CHAR, which the intrinsic argument-class",
     "screen already refuses under §2023:15.15.3 AR1 as COBOL1627, so one argument drew two codes (kb/Work PB7390,",
     "PB4480 item 1). The id is retired, never reallocated."
+  ],
+  "arms": [
+    {
+      "name": "InspectReplacingCharactersReplacementOneCharacter",
+      "template": "INSPECT REPLACING CHARACTERS BY {0} — the replacement shall be one character in length ({cite0})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:14.9.22.3 SR7",
+          "y2002": "§2002:14.8.21.2 SR7",
+          "y2014": "§2014:14.9.21.2 SR7"
+        }
+      ]
+    },
+    {
+      "name": "DifferSizeSameSizeUnlessFigurative",
+      "template": "INSPECT {0}: {1} and {2} differ in size ({3} — the same size unless {4} is a figurative constant)",
+      "citations": []
+    }
   ]
 }

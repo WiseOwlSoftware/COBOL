@@ -16,5 +16,34 @@
     "procedureName (word [OF|IN word]) is the one production of the two header slots AND every",
     "reference, so `P1 OF S1.` / `S1 OF X SECTION.` parsed, were declared under their glued text (P1OFS1, S1OFX)",
     "and `PERFORM P1OFS1` ran the procedure. ProcedureTableBuilder.HeaderName is the ONE reader of a header's name."
+  ],
+  "arms": [
+    {
+      "name": "NameWrittenQualifiedHeaderNameBeing",
+      "template": [
+        "{0}-name '{1}' is written qualified in its {0} header — a {0}-name that is being defined is written alone ({rule0}); ",
+        "qualification ({cite1}) belongs to a reference{cite2}. Write '{2}' in the header and qualify the references."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:IV.6.4.1.4.2: \"section-name SECTION.\", \"paragraph-name.\"",
+          "later": "§2023:14.2.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"",
+          "y2002": "§2002:14.1.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\"",
+          "y2014": "§2014:14.2.1: \"section-name-1 SECTION.\", \"paragraph-name-1.\""
+        },
+        {
+          "y1985": "§1985:IV.4.3.8.1",
+          "later": "§2023:8.4.2.2.2",
+          "y2002": "§2002:8.4.1.1.1",
+          "y2014": "§2014:8.4.1.1.1"
+        },
+        {
+          "y1985": "",
+          "later": ", and §2023:14.4.1 gives it to the procedure-name that refers to a paragraph",
+          "y2002": ", and §2002:14.3 gives it to the procedure-name that refers to a paragraph",
+          "y2014": ", and §2014:14.4 gives it to the procedure-name that refers to a paragraph"
+        }
+      ]
+    }
   ]
 }

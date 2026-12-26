@@ -25,5 +25,22 @@
     "a property-name defined in a superclass), asked once every roster of the group is complete by",
     "<c>OverrideResolver.ResolveOverrides</c> (source-order free). The site names the rule it caught.",
     "§2023:13.16.3 SR21 keeps COBOL2333."
+  ],
+  "arms": [
+    {
+      "name": "PropertySubjectSuperclassAlreadyDefinesProperty",
+      "template": [
+        "class '{0}'{1}: property subject '{2}': superclass '{3}' already defines a property of that name; the data-name for ",
+        "the subject of the entry shall not be the same as a property-name defined in a superclass ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:13.16.40.2 SR4",
+          "later": "§2023:13.18.42.3 SR4",
+          "y2002": "§2002:13.16.40.2 SR4",
+          "y2014": "§2014:13.18.42.2 SR4"
+        }
+      ]
+    }
   ]
 }

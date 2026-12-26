@@ -107,22 +107,9 @@ internal sealed class ArithmeticCompositeRule(DataBinder data)
         int composite = maxInt + maxFrac;
         int cap = data.Edition.MaxDigits;
         if (composite <= cap) return true;
-        data.Edition.Error(DiagnosticCatalog.ArithmeticCompositeTooWide,
-            $"{verb}: the composite of operands spans {composite} digits ({maxInt} integer + {maxFrac} fraction); "
-            + (leftOut
-                ? data.Edition.Edition.Cite(
-                    "ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)",
-                    "where an operand is an intrinsic function, a floating-point literal or an item of a binary or floating-point "
-                    + "usage, ISO/IEC 1989 caps the composite of all other operands at 31 digits (§2023:14.7.7 rule 2 b))",
-                    "where an operand is an intrinsic function or an item of a binary or floating-point usage, ISO/IEC 1989 caps "
-                    + "the composite of the other operands at 31 digits (§2002:14.6.6 rule 2 b))",
-                    "where an operand is an intrinsic function, a floating-point literal or an item of a binary or floating-point "
-                    + "usage, ISO/IEC 1989 caps the composite of all other operands at 31 digits (§2014:14.7.6 rule 2 b))")
-                : data.Edition.Edition.Cite(
-                    "ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)",
-                    "ISO/IEC 1989 caps the composite of operands at 31 digits (§2023:14.7.7 rule 2 a))",
-                    "ISO/IEC 1989 caps the composite of operands at 31 digits (§2002:14.6.6 rule 2 a))",
-                    "ISO/IEC 1989 caps the composite of operands at 31 digits (§2014:14.7.6 rule 2 a))")));
+        data.Edition.Error(leftOut
+            ? DiagnosticArms.ArithmeticCompositeTooWide.CompositeOperandsSpansDigitsIntegerFraction
+            : DiagnosticArms.ArithmeticCompositeTooWide.CompositeOperandsSpansDigitsIntegerFraction2, verb, composite, maxInt, maxFrac);
         return false;
     }
 }

@@ -16,5 +16,19 @@
   "doc": [
     "COBOL5963 — REPO-2: a later entry of the external repository publishes the unit the resolver chose, from",
     "another build, with a different signature (DESIGN-external-repository §8.6)."
+  ],
+  "arms": [
+    {
+      "name": "UsedComesLaterSearchOrderDiffers",
+      "template": "{0} is used; {1} comes later in the search order and differs in {2} ({rule0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.13",
+          "later": "§2023:8.13",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

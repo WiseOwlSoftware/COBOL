@@ -20,5 +20,12 @@
     "COBOL1966 — the SENDING side of a Format-2 WHEN comparison: identifier-3 / identifier-4, the",
     "identifiers inside arithmetic-expression-1 / -2, and literal-1 / literal-2 (§2023:14.9.37.3 SR10, SR13, and",
     "SR12's identifier arm)."
+  ],
+  "arms": [
+    {
+      "name": "SearchAll",
+      "template": "SEARCH ALL '{0}': {1}",
+      "citations": []
+    }
   ]
 }

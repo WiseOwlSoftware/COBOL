@@ -18,5 +18,22 @@
     "phrase. ONE code because it is ONE rule restated by five clauses; the message names the paragraph and",
     "cites that clause, so a reader is never sent to the wrong one."
   ],
-  "comment": "The identification-division AS externalized-name phrase"
+  "comment": "The identification-division AS externalized-name phrase",
+  "arms": [
+    {
+      "name": "ExternalizedNameBeginsNamesStandardClass",
+      "template": [
+        "{0} '{1}' AS {2}: an externalized name that begins with \"{3}\" names the standard class {4} or one of its interfaces ",
+        "({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.3.1.1.1",
+          "later": "§2023:8.3.2.2",
+          "y2002": "§2002:8.3.1.1.1",
+          "y2014": "§2014:8.3.1.1.1"
+        }
+      ]
+    }
+  ]
 }

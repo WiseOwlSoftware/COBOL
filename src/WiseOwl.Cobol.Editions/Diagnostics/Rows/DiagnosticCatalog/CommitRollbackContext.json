@@ -11,5 +11,19 @@
     "ROLLBACK, with SORT unqualified."
   ],
   "citation": "ISO §2023:14.9.7.3 / §2023:14.9.36.3",
-  "no1985Reason": "No1985Commit"
+  "no1985Reason": "No1985Commit",
+  "arms": [
+    {
+      "name": "NotSpecifiedRecursiveSourceElementFunction",
+      "template": "{0} shall not be specified in a recursive source element ({1}; a function or method is always recursive, {cite0})",
+      "citations": [
+        {
+          "y1985": "§2023:8.6.6",
+          "later": "§2023:8.6.6",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

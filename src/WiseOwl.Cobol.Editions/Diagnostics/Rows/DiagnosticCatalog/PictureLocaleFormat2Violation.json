@@ -14,5 +14,19 @@
     "EDITING phrase — it is format 1's)."
   ],
   "citation": "ISO §2023:13.18.40.3 SR32-SR37 / §2023:13.18.40.6 Table 11",
-  "no1985Reason": "No1985Locale"
+  "no1985Reason": "No1985Locale",
+  "arms": [
+    {
+      "name": "Format2PictureClauseNotSpecified",
+      "template": "'{0}': a format 2 PICTURE clause shall not be specified in {1} described with the CONSTANT RECORD clause (ISO {cite0})",
+      "citations": [
+        {
+          "y1985": "§2014:13.18.40.2 SR29",
+          "later": "§2023:13.18.40.3 SR32",
+          "y2002": "§2014:13.18.40.2 SR29",
+          "y2014": "§2014:13.18.40.2 SR29"
+        }
+      ]
+    }
+  ]
 }

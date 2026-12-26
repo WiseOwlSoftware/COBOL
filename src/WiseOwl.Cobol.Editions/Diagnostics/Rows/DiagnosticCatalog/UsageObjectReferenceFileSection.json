@@ -10,5 +10,22 @@
     "COBOL2960; this is the DIRECT declaration arm.)"
   ],
   "citation": "ISO §2023:13.18.60.3 SR15",
-  "no1985Reason": "No1985Oo"
+  "no1985Reason": "No1985Oo",
+  "arms": [
+    {
+      "name": "DataItemDescribedUsageObjectReference",
+      "template": [
+        "data item '{0}' is described with USAGE OBJECT REFERENCE and belongs to a file section record — the USAGE OBJECT ",
+        "REFERENCE clause shall not be specified in the file section ({rule0})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:13.18.60.3 SR15",
+          "later": "§2023:13.18.60.3 SR15",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
+  ]
 }

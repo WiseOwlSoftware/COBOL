@@ -9,5 +9,30 @@
     "item of the record the level-66 entry follows."
   ],
   "citation": "ISO §2023:13.18.45.3 / §2023:8.4.2.1",
-  "rule1985": "§1985:VI.5.11.3 SR4"
+  "rule1985": "§1985:VI.5.11.3 SR4",
+  "arms": [
+    {
+      "name": "DoesNotNameItemRecord",
+      "template": "'{0}' RENAMES {1}{2}: '{3}' does not name an item of the record ({rule0}; {cite1})",
+      "citations": [
+        {
+          "y1985": null,
+          "later": "§2023:13.18.45.3 SR4",
+          "y2002": "§2002:13.16.43.2 SR4",
+          "y2014": "§2014:13.18.45.2 SR4"
+        },
+        {
+          "y1985": "§1985:IV.4.3.8",
+          "later": "§2023:8.4.2.1",
+          "y2002": "§2002:8.4.1",
+          "y2014": "§2014:8.4.1"
+        }
+      ]
+    },
+    {
+      "name": "RecordLeavesDoNotTileAlias",
+      "template": "'{0}' RENAMES {1} THRU {2}: the record's leaves do not tile the alias's storage window",
+      "citations": []
+    }
+  ]
 }

@@ -16,16 +16,8 @@ internal sealed class InitializeRules(EditionContext edition)
     public bool CheckInitializeCategoryUnique(InitializeCategorySet namedSoFar, InitializeCategory cat)
     {
         if (!namedSoFar.Contains(cat)) return true;
-        edition.Error(DiagnosticCatalog.InitializeCategoryRepeated,
-            $"INITIALIZE REPLACING repeats the category-name {InitializeCategories.Spelling(cat)} "
-            + edition.Edition.Cite(
-                "(§1985:VI.6.17.3 SR3 — \"The same category cannot be repeated in a REPLACING phrase\")",
-                "(ISO §2023:14.9.20.3 SR6 — each category at most once in the phrase; §2023:5.2.6.4 — each alternative at "
-                + "most once within one category-name)",
-                "(ISO §2002:14.8.19.2 SR5 — each category at most once in the phrase; §2002:5.1.5.3 — each alternative at "
-                + "most once within one category-name)",
-                "(ISO §2014:14.9.19.2 SR5 — each category at most once in the phrase; §2014:5.2.5.3 — each alternative at "
-                + "most once within one category-name)"));
+        edition.Error(DiagnosticArms.InitializeCategoryRepeated.InitializeReplacingRepeatsCategoryNameEach,
+            InitializeCategories.Spelling(cat));
         return false;
     }
 
@@ -51,10 +43,8 @@ internal sealed class InitializeRules(EditionContext edition)
         foreach (var cat in InitializeCategories.All)
             if (cats.Contains(cat) && InitializeCategories.IsSetForm(cat))
             {
-                edition.Error(DiagnosticCatalog.InitializeReplacingPointerNeedsIdentifier,
-                    $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY the literal {literalText}: "
-                    + $"identifier-2 shall be specified ({edition.Edition.CiteRuleFrom2002("§2002:14.8.19.2 SR2", "§2023:14.9.20.3 SR3", y2014: "§2014:14.9.19.2 SR2")} — the implicit statement for this "
-                    + $"category is a SET, {edition.Edition.CiteFrom2002("§2002:14.8.19.3 GR4", "§2023:14.9.20.4 GR4", y2014: "§2014:14.9.19.3 GR4")}, and no SET format admits a literal sending operand)");
+                edition.Error(DiagnosticArms.InitializeReplacingPointerNeedsIdentifier.Identifier2SpecifiedImplicitStatementCategory,
+                    InitializeCategories.Spelling(cat), literalText);
                 return;   // one message per REPLACING item, naming the first offending category
             }
     }
@@ -68,11 +58,8 @@ internal sealed class InitializeRules(EditionContext edition)
         InitializeCategory cat, InitializeCategory? senderCat, string senderText)
     {
         string spelled = InitializeCategories.Spelling(cat);
-        edition.Error(DiagnosticCatalog.InitializeReplacingSetCategoryMismatch,
-            $"INITIALIZE REPLACING {spelled} DATA BY {senderText}, which is "
-            + (senderCat is { } sc ? $"an item of category {InitializeCategories.Spelling(sc)}" : "not a data item")
-            + $": {edition.Edition.CiteRuleFrom2002("§2002:14.8.19.2 SR3", "§2023:14.9.20.3 SR4", y2014: "§2014:14.9.19.2 SR3")} requires that `SET <a {spelled} item> TO identifier-2` be valid, and "
-            + $"{edition.Edition.CiteFrom2002("§2002:14.8.35", "§2023:14.9.39", y2014: "§2014:14.9.35")} admits only a sending operand of the receiver's own category");
+        edition.Error(DiagnosticArms.InitializeReplacingSetCategoryMismatch.RequiresSetItemIdentifier2Valid, spelled, senderText,
+            senderCat is { } sc ? $"an item of category {InitializeCategories.Spelling(sc)}" : "not a data item");
     }
 
     /// <summary>ISO §2023:14.9.20.3 SR5 — "The data description entry for the data item referenced by identifier-1
@@ -92,9 +79,7 @@ internal sealed class InitializeRules(EditionContext edition)
     {
         using var atOperand = edition.On(place);
         if (place.NamedItem.Renames is null) return true;   // the entry the name denotes, under any decoration (Place.NamedItem)
-        edition.Error(DiagnosticCatalog.InitializeRenamesItem,
-            $"INITIALIZE '{refText}' — the data description entry for identifier-1 shall not contain a RENAMES "
-            + "clause (" + edition.Edition.CiteRuleByChain("§2023:14.9.20.3 SR5", y2002: "§2002:14.8.19.2 SR4", y2014: "§2014:14.9.19.2 SR4") + ")");
+        edition.Error(DiagnosticArms.InitializeRenamesItem.InitializeDataDescriptionEntryIdentifier1, refText);
         return false;
     }
 }

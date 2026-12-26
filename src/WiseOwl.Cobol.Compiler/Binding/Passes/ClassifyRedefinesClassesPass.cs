@@ -66,10 +66,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(sideItem, binder.Edition.Edition) is { } shape)
             {
                 using var atSide = binder.Edition.At(PositionOf(sideItem));
-                binder.Edition.Error(DiagnosticCatalog.RedefinesVariableLength,
-                    $"'{sideItem.DisplayName}' is {side} but is {shape}: neither "
-                    + "data-name-2 nor the subject of the entry shall be a variable-length group or a "
-                    + "dynamic-length elementary item (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.2 SR17", "§2023:13.18.44.3 SR17") + ")");
+                binder.Edition.Error(DiagnosticArms.RedefinesVariableLength.NeitherDataName2NorSubject, sideItem.DisplayName, side, shape);
             }
         // §2023:13.18.44.3 SR5 SENTENCE 1 — the OBJECT side, per written entry like its two neighbours above.
         // "The data description entry for data-name-2 shall not contain an OCCURS clause." ANY format: the
@@ -89,14 +86,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // either definition, not merely on data-name-2's own entry) and which already rejects every entry
         // this arm would also match. One rule, four sentences, two disjoint screens.
         if (target.IsTable && target.OccursSpec?.DependingOperand is null)
-            binder.Edition.Error(DiagnosticCatalog.RedefinesTargetOccurs,
-                $"'{item.DisplayName}' REDEFINES '{target.DisplayName}', "
-                + "whose data description entry contains an OCCURS clause: the data description entry for "
-                + "data-name-2 shall not contain an OCCURS clause ("
-                + binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5",
-                    y2002: "§2002:13.16.42.2 SR6",
-                    y2014: "§2014:13.18.44.2 SR5") + ") — data-name-2 may be "
-                + "SUBORDINATE to an item that has one, but shall not carry one itself");
+            binder.Edition.Error(DiagnosticArms.RedefinesTargetOccurs.DataDescriptionEntryDataName2, item.DisplayName, target.DisplayName);
     }
 
     /// <summary>Group every redefining entry with the non-redefining anchor it ultimately overlays (SR7/SR11) into a
@@ -195,12 +185,8 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 && cls.Members.FirstOrDefault(m => !ReferenceEquals(m, cls.Canonical) && m.IsDynamicTable) is { } dynSubject)
             {
                 using var dynamicSubjectAt = binder.Edition.At(dynSubject);   // the REDEFINES entry as written; this pass runs post-build
-                binder.Edition.Error(DiagnosticCatalog.RedefinesSubjectIsDynamicTable, $"REDEFINES entry '{dynSubject.DisplayName}' is "
-                    + "itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO "
-                    + binder.Edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")
-                    + "), so it has no fixed area for the storage association "
-                    + binder.Edition.Edition.Cite("§2014:13.18.44.3 GR1", "§2023:13.18.44.4 GR1", y2002: "§2002:13.16.42.3 GR1", y2014: "§2014:13.18.44.3 GR1")
-                    + " requires; it shall not be the subject of a REDEFINES");
+                binder.Edition.Error(DiagnosticArms.RedefinesSubjectIsDynamicTable.CapacityMayVaryDuringExecutionNo,
+                    dynSubject.DisplayName);
                 binder.Edition.NoteEntryRefusalReported(dynSubject);
                 tier = RedefinesTier.Rejected;
                 reject ??= "REDEFINES subject is a dynamic-capacity table (§2023:13.18.44.4 GR1 / §2023:8.5.1.9.1)";
@@ -272,9 +258,8 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                           + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.7.4 GR3", "§2023:13.18.33.4 GR3", y2002: "§2002:13.16.31.3 GR3", y2014: "§2014:13.18.33.3 GR3")})";
                     var sharedAt = cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical;
                     using var __ = binder.Edition.At(sharedAt);
-                    binder.Edition.Error(DiagnosticCatalog.ImplicitRecordAreaShape,
-                        $"the record area of '{cls.Canonical.DisplayName}' is shared — {rule} — "
-                        + $"and {reject}: a shared record area of that shape is recognized but not yet implemented");
+                    binder.Edition.Error(DiagnosticArms.ImplicitRecordAreaShape.SharedRecordAreaShapeRecognizedNot,
+                        cls.Canonical.DisplayName, rule, reject);
                     binder.Edition.NoteEntryRefusalReported(sharedAt);
                 }
             }

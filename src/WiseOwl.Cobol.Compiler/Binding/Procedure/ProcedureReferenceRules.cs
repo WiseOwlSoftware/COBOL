@@ -44,27 +44,22 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
     public bool RejectProcedureName(string refText, string head, string verb, string rule, bool methodLocal)
     {
         bool isDataName = data.Symbols.DeclaresDataName(head, data.ActiveScope);
-        data.Edition.Error(DiagnosticCatalog.UndefinedReference,
-            $"{verb} '{refText}' names no procedure: no paragraph or section in this source element carries "
-            + $"that name, so the reference identifies no resource ({EditionInfo.Designated(data.Edition.Edition.QuotedDash())}; "
-            + data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.6 — a paragraph-name or section-name \"may not be referenced from any other program\"",
-                "§2023:8.4.6.1 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
-                "§2002:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
-                "§2014:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"")
-            + ")"
-            + (isDataName
-                ? $"; '{head}' is declared as a DATA ITEM, and a procedure-name is a different class of "
-                  + "user-defined word (" + data.Edition.Edition.CiteFrom2002("§2002:8.3.1.1.1", "§2023:8.3.2.2", y2014: "§2014:8.3.1.1.1") + ")"
-                : "")
-            + (methodLocal
-                ? "; resolution inside a method is METHOD-LOCAL — a method definition begins with an "
-                  + $"identification division ({data.Edition.Edition.CiteRuleFrom2002("§2002:11.6", "§2023:11.7.1", y2014: "§2014:11.7")}) so it is a "
-                  + $"contained source unit ({data.Edition.Edition.CiteFrom2002("§2002:10.2", "§2023:3.165", y2014: "§2014:10.3")}) and therefore its own "
-                  + $"source element ({data.Edition.Edition.CiteFrom2002("§2002:10.4", "§2023:3.164", y2014: "§2014:10.5")}: \"source unit excluding "
-                  + "any contained source units\"), which is what the scope rule above is measured against — so the paragraphs of "
-                  + "sibling methods and of the driver program are not visible here"
-                : "")
-            + (rule.Length > 0 ? $". {rule}" : ""));
+        if (isDataName)
+        {
+            if (methodLocal)
+                data.Edition.Error(DiagnosticArms.UndefinedReference.NoParagraphSectionSourceElementCarries, verb, refText,
+                    EditionInfo.Designated(data.Edition.Edition.QuotedDash()), head, rule.Length > 0 ? $". {rule}" : "");
+            else
+                data.Edition.Error(DiagnosticArms.UndefinedReference.NoParagraphSectionSourceElementCarriesName, verb, refText,
+                    EditionInfo.Designated(data.Edition.Edition.QuotedDash()), head, rule.Length > 0 ? $". {rule}" : "");
+        }
+        else
+            if (methodLocal)
+                data.Edition.Error(DiagnosticArms.UndefinedReference.NoParagraphSectionSourceElementCarriesNameReference, verb, refText,
+                    EditionInfo.Designated(data.Edition.Edition.QuotedDash()), rule.Length > 0 ? $". {rule}" : "");
+            else
+                data.Edition.Error(DiagnosticArms.UndefinedReference.NoParagraphSectionSourceElementCarriesNameReferenceIdentifies, verb, refText,
+                    EditionInfo.Designated(data.Edition.Edition.QuotedDash()), rule.Length > 0 ? $". {rule}" : "");
         return false;
     }
 
@@ -92,35 +87,14 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
         string candidates = string.Join("; ", ambiguity.Candidates);
         if (ambiguity.Rule == Procedure.ProcedureAmbiguityRule.InSectionDuplicate)
         {
-            data.Edition.Error(DiagnosticCatalog.ParagraphNameDuplicatedInSection,
-                $"{verb} '{ambiguity.Name}': that paragraph-name is declared {ambiguity.Candidates.Count} times "
-                + $"within section '{ambiguity.Section}' ({candidates}), "
-                + data.Edition.Edition.Cite(
-                    "and it is explicitly referenced here (§1985:IV.4.3.8.1 SRL2.6 — \"If explicitly referenced, a "
-                    + "paragraph-name must not be duplicated within a section\"). No qualifier can separate the "
-                    + "two: the qualification format of a paragraph-name gives it only its section-name as a qualifier "
-                    + "(§1985:IV.4.3.8.1), and both declarations carry the same one — rename one of the paragraphs.",
-                    "and it is explicitly referenced here (ISO §2023:8.4.2.2.3 SR7 — \"If explicitly referenced, a "
-                    + "paragraph-name shall not be duplicated within a section\"). No qualifier can separate the "
-                    + "two: §2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and "
-                    + "both declarations carry the same one — rename one of the paragraphs.",
-                    y2002: "and it is explicitly referenced here (ISO §2002:8.4.1.1.2 SR5 — \"If explicitly referenced, a "
-                    + "paragraph-name shall not be duplicated within a section\"). No qualifier can separate the "
-                    + "two: §2002:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and "
-                    + "both declarations carry the same one — rename one of the paragraphs.",
-                    y2014: "and it is explicitly referenced here (ISO §2014:8.4.1.1.2 SR7 — \"If explicitly referenced, a "
-                    + "paragraph-name shall not be duplicated within a section\"). No qualifier can separate the "
-                    + "two: §2014:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and "
-                    + "both declarations carry the same one — rename one of the paragraphs."));
+            data.Edition.Error(DiagnosticArms.ParagraphNameDuplicatedInSection.ParagraphNameDeclaredTimesWithinSection, verb,
+                ambiguity.Name, ambiguity.Candidates.Count, ambiguity.Section, candidates);
             return false;
         }
         if (ambiguity.Rule == Procedure.ProcedureAmbiguityRule.QualifiedParagraph)
         {
-            data.Edition.Error(DiagnosticCatalog.AmbiguousProcedureName,
-                $"{verb} '{ambiguity.Name} OF {ambiguity.Section}': the paragraph reference is not unique — "
-                + $"{ambiguity.Candidates.Count} paragraphs named '{ambiguity.Name}' lie in sections named '{ambiguity.Section}' "
-                + $"({candidates}) — so it identifies no one paragraph ({data.Edition.Edition.Quoted()}). "
-                + data.Edition.Edition.Cite(
+            data.Edition.Error(DiagnosticArms.AmbiguousProcedureName.ParagraphReferenceNotUniqueParagraphsNamed, verb, ambiguity.Name,
+                ambiguity.Section, ambiguity.Candidates.Count, candidates, data.Edition.Edition.Quoted(), data.Edition.Edition.Cite(
                     "§1985:IV.4.3.8.1 SRL2.1 requires that \"uniqueness must be established through a sequence of qualifiers which "
                     + "precludes any ambiguity of reference\", and the qualifier written does not separate these paragraphs: the only "
                     + "qualifier a paragraph-name takes is its section-name (§1985:IV.4.3.8.1 format 2), and every candidate carries it. "
@@ -139,18 +113,8 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
                     + "it. Rename one of the paragraphs or one of the sections."));
             return false;
         }
-        data.Edition.Error(DiagnosticCatalog.AmbiguousProcedureName,
-            $"{verb} '{ambiguity.Name}': the reference is not unique — this source element declares that name "
-            + $"{ambiguity.Candidates.Count} times ({candidates}) — so it identifies no one procedure ({data.Edition.Edition.Quoted()}). "
-            + data.Edition.Edition.Cite(
-                "§1985:IV.4.3.8.1 SRL2.1 requires that \"uniqueness must be established through a sequence of qualifiers which "
-                + "precludes any ambiguity of reference\" for each nonunique user-defined name that is explicitly referenced, and "
-                + "SRL2.6 excuses only a paragraph-name referred to from within the same section, which this reference is not. "
-                + "Write the qualifier — paragraph-name IN section-name, §1985:IV.4.3.8.1 format 2 — or rename one of the "
-                + "declarations; a duplicated SECTION-name takes no qualifier at all and can only be renamed.",
-                SameUniquenessRules("§2023:8.4.2.2.1", "§2023:8.4.2.2.2"),
-                y2002: SameUniquenessRules2002,
-                y2014: SameUniquenessRules("§2014:8.4.1.1", "§2014:8.4.1.1.1")));
+        data.Edition.Error(DiagnosticArms.AmbiguousProcedureName.ReferenceNotUniqueSourceElementDeclares, verb, ambiguity.Name,
+            ambiguity.Candidates.Count, candidates, data.Edition.Edition.Quoted());
         return false;
     }
 
@@ -228,25 +192,8 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
         // Either end is: then BOTH shall be procedure-names in the SAME declarative section. One object.
         if (ReferenceEquals(first.Section, thru.Section)) return true;
 
-        data.Edition.Error(DiagnosticCatalog.PerformRangeDeclaratives,
-            $"{verb} '{name1}' THRU '{name2}': {Portion(first, name1)} and {Portion(thru, name2)}, so the range "
-            + "straddles a boundary the standard does not admit — "
-            + data.Edition.Edition.Cite(
-                "\"Where procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in "
-                + "the declaratives portion of the Procedure Division, both must be procedure-names in the same declarative "
-                + "section\" (§1985:VI.6.21.3 SR11)",
-                PerformRangeDeclarativesRule("§2023:14.9.28.3 SR11"),
-                y2002: PerformRangeDeclarativesRule("§2002:14.8.27.2 SR9"),
-                y2014: PerformRangeDeclarativesRule("§2014:14.9.27.2 SR9"))
-            + ". The range is a SEQUENCE of procedures ("
-            + data.Edition.Edition.Cite(
-                "§1985:VI.6.21.4 GR7 — control is transferred to \"the first statement of the specified set of statements\"",
-                PerformRangeSequenceRule("§2023:14.9.28.4 GR4"),
-                y2002: PerformRangeSequenceRule("§2002:14.8.27.3 GR2"),
-                y2014: PerformRangeSequenceRule("§2014:14.9.27.3 GR2"))
-            + "), and the procedures between the two ends here belong to a different USE "
-            + "procedure, or to none. Perform the declarative range and the nondeclarative range separately, "
-            + "or name two procedures of the one declarative section.");
+        data.Edition.Error(DiagnosticArms.PerformRangeDeclaratives.RangeStraddlesBoundaryStandardDoesNot, verb, name1, name2,
+            Portion(first, name1), Portion(thru, name2));
         return false;
     }
 
@@ -286,43 +233,36 @@ internal sealed class ProcedureReferenceRules(DataBinder data)
         // ANY statement: the rule has no PERFORM exception. Only a compiled debugging section has procedures.
         if (target.Section is { IsDebugging: true } debugging && referencingSection is not { IsDebugging: true })
         {
-            data.Edition.Error(DiagnosticCatalog.DebuggingProcedureReferenced,
-                $"{verb} '{name}': '{name}' is a procedure of the debugging section '{debugging.Name}', and this statement is "
-                + "outside the set of debugging sections; §1985:XV.3.2.3 SR3: \"Statements appearing outside of the set of "
-                + "debugging sections must not reference procedure-names defined within the set of debugging sections.\"");
+            data.Edition.Error(DiagnosticArms.DebuggingProcedureReferenced.ProcedureDebuggingSectionStatementOutsideSet, verb, name,
+                debugging.Name);
             return false;
         }
         // SR4 — a procedure of a declarative section, referenced from outside THAT section by anything but PERFORM.
         if (target.IsDeclarative && !ReferenceEquals(target.Section, referencingSection)
             && kind != ProcedureReferenceKind.Perform)
         {
-            data.Edition.Error(DiagnosticCatalog.DeclarativeReferencedFromOutside,
-                $"{verb} '{name}': '{name}' is a procedure of declarative section '{target.Section!.Name}', and this "
-                + "statement is " + (fromDeclarative
+            data.Edition.Error(DiagnosticArms.DeclarativeReferencedFromOutside.ProcedureDeclarativeSectionStatementProcedureNames, verb,
+                name, target.Section!.Name, fromDeclarative
                     ? $"in a different declarative section, '{referencingSection!.Name}'"
-                    : "in the nondeclarative portion of the procedure division")
-                + " — \"" + data.Edition.Edition.Cite(target.Section!.IsBeforeReporting
+                    : "in the nondeclarative portion of the procedure division", target.Section!.IsBeforeReporting
                         ? "Procedure-names associated with a USE BEFORE REPORTING statement" : "Procedure-names associated with a USE statement",
-                    "Procedure-names within a declarative section", y2002: "Procedure-names within a declarative section",
-                    y2014: "Procedure-names within a declarative section")
-                + " may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM "
-                + "statement\" ("
-                + EditionInfo.Designated((target.Section.IsBeforeReporting
+                EditionInfo.Designated((target.Section.IsBeforeReporting
                     ? new EditionCite("§2023:14.9.49.3 SR4", "§1985:XIII.4.9.4 GR3", Iso2002: "§2002:14.8.45.2 SR4", Iso2014: "§2014:14.9.45.2 SR4")
                     : new EditionCite("§2023:14.9.49.3 SR4", "§1985:VII.4.6.4 GR3", "§1985:VIII.4.8.4 GR3", "§1985:IX.4.8.4 GR3",
-                        "§2002:14.8.45.2 SR4", "§2014:14.9.45.2 SR4")).AtEveryOrganization(data.Edition.Edition.Year))
-                + "). A USE "
-                + "procedure is entered by its USE dispatch or performed; PERFORM it, or move the shared code out of "
-                + "the declaratives.");
+                        "§2002:14.8.45.2 SR4", "§2014:14.9.45.2 SR4")).AtEveryOrganization(data.Edition.Edition.Year)));
             return false;
         }
         // SR3 — a nondeclarative procedure, referenced from inside a declarative procedure by anything but RESUME.
         // A debugging section has a rule of its own, §1985:XV.3.2.3 SR2.
         if (fromDeclarative && !target.IsDeclarative && kind != ProcedureReferenceKind.Resume)
-            data.Edition.Warning(DiagnosticCatalog.DeclarativeReferencesNondeclarative,
-                $"{verb} '{name}': '{name}' is in the nondeclarative portion of the procedure division, and this "
-                + $"statement is in declarative section '{referencingSection!.Name}' — "
-                + (referencingSection.IsDebugging ? DebuggingNoReference : NoReferenceRule(data.Edition.Edition, referencingSection)));
+        {
+            if (referencingSection!.IsDebugging)
+                data.Edition.Warning(DiagnosticArms.DeclarativeReferencesNondeclarative.NondeclarativePortionProcedureDivisionStatementDeclarative,
+                    verb, name, referencingSection.Name);
+            else
+                data.Edition.Warning(DiagnosticArms.DeclarativeReferencesNondeclarative.NondeclarativePortionProcedureDivisionStatementDeclarativeSection,
+                    verb, name, referencingSection.Name, NoReferenceRule(data.Edition.Edition, referencingSection));
+        }
         return true;
     }
 

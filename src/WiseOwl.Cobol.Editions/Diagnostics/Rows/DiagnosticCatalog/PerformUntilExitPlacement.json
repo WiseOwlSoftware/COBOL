@@ -23,5 +23,30 @@
     "with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\". The ONE screen is",
     "<c>PerformBinder.CheckUntilExitPlacement</c>; the out-of-line half reports from",
     "<c>UntilExitPlacement.Report</c> once every procedure of the source element is bound."
+  ],
+  "arms": [
+    {
+      "name": "StatementParagraphPerformRangeUntilExit",
+      "template": [
+        "the UNTIL EXIT phrase is specified in a PERFORM statement under the PERFORM statement at line {0}, which has the ",
+        "VARYING phrase or a TEST BEFORE / TEST AFTER phrase: this statement's paragraph is in that PERFORM's range ({rule0}), ",
+        "and \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with the ",
+        "VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:14.9.28.4 GR1",
+          "later": "§2023:14.9.28.4 GR1",
+          "y2002": null,
+          "y2014": null
+        },
+        {
+          "y1985": "§2023:14.9.28.3 SR8",
+          "later": "§2023:14.9.28.3 SR8",
+          "y2002": null,
+          "y2014": null
+        }
+      ]
+    }
   ]
 }

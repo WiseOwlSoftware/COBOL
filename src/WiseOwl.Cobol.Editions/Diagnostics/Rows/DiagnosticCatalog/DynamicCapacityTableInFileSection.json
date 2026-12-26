@@ -13,5 +13,19 @@
     "fixed-capacity and DEPENDING ON tables only (§1985:VI.5.8), so there is no 1985 rule to cite (the facility ",
     "begins in COBOL-2014)."
   ],
-  "doc": "COBOL1526 — dynamic capacity table in file section."
+  "doc": "COBOL1526 — dynamic capacity table in file section.",
+  "arms": [
+    {
+      "name": "DynamicCapacityTableNotDefinedFile",
+      "template": "OCCURS DYNAMIC on '{0}': a dynamic-capacity table shall not be defined in the FILE SECTION ({rule0}){1}",
+      "citations": [
+        {
+          "y1985": "§2014:8.5.1.6.3 SR3",
+          "later": "§2023:8.5.1.9.1 SR3",
+          "y2002": "§2014:8.5.1.6.3 SR3",
+          "y2014": "§2014:8.5.1.6.3 SR3"
+        }
+      ]
+    }
+  ]
 }
