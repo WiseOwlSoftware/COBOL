@@ -20,10 +20,10 @@
   {"test": "c13d-occurs-over-depending-table", "test-digest": "713396a66a9f16cf", "shows": ["over-depending"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-table-level-01", "test-digest": "ef13ae5abd535da0", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "occurs-depending-table-over-a-depending-table", "test-digest": "a31c63e97dcf8614", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-over-a-depending-table", "test-digest": "abaa09e8f4217fb0", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-dynamic-table-level-01", "test-digest": "961601d610e41c70", "shows": ["format-4"], "how": "read", "reader": "opus"},
-  {"test": "occurs-dynamic-table-over-a-depending-table", "test-digest": "0f749433bda58e8f", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-over-a-depending-table", "test-digest": "714c87c1804ff87f", "shows": ["format-4"], "how": "read", "reader": "opus"},
   {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-over-a-depending-table-two-levels-down", "test-digest": "e529b5cbb5c253c4", "shows": ["over-depending", "over-depending-deep"], "how": "read", "reader": "opus"},
   {"test": "occurs-over-a-depending-table-two-levels-down-control", "test-digest": "d86af21965ee0bcc", "shows": [], "how": "read", "reader": "opus"}]}

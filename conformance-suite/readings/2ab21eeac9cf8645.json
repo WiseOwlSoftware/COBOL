@@ -9,5 +9,5 @@
   {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": [], "how": "read", "reader": "opus"},
   {"test": "search-all-identifier-3-variable-length-group", "test-digest": "77874edc80f4388d", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
   {"test": "search-all-identifier-3-variable-length-group-control", "test-digest": "86280109f623875b", "shows": ["fixed-length-group-operand-accepted"], "how": "read", "reader": "opus"},
-  {"test": "search-all-identifier-4-variable-length-group", "test-digest": "1be03fea2dae2ac6", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "search-all-identifier-4-variable-length-group", "test-digest": "6247df04987fb4f9", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
   {"test": "search-all-identifier-4-variable-length-group-control", "test-digest": "380ee22a64117168", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,6 +3,6 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "giving-twice", "text": "one file named twice in the GIVING phrase is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "merge-giving-one-file-twice-85", "test-digest": "f26ffc3b1ef1973f", "shows": ["giving-twice"], "how": "read", "reader": "opus"},
+  {"test": "merge-giving-one-file-twice-85", "test-digest": "339b99d0daa93df1", "shows": ["giving-twice"], "how": "read", "reader": "opus"},
   {"test": "pb1139-merge-file-in-using-and-giving", "test-digest": "880db4597a86e6d9", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1139-merge-file-repeated", "test-digest": "cfa5ab996c82f2c3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

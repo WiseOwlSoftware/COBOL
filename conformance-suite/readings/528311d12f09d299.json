@@ -13,7 +13,7 @@
  "pairs": [
   {"test": "1985-GR-VI_6_22_4-10", "test-digest": "42495e18fed9911d", "shows": ["a-negative-by-literal-with-an-index-name-is-lega"], "how": "read", "reader": "opus"},
   {"test": "pb432_varying_brace_group", "test-digest": "eb6335baa62a0bca", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "perform-after-index-noninteger-by", "test-digest": "427cc6bfebda2f43", "shows": ["by-item"], "how": "read", "reader": "opus"},
+  {"test": "perform-after-index-noninteger-by", "test-digest": "b7d8226f3c50644f", "shows": ["by-item"], "how": "read", "reader": "opus"},
   {"test": "perform-after-index-noninteger-by-control", "test-digest": "d035d1bcc7fc1b79", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-by-noninteger-literal", "test-digest": "b34b73169d60806c", "shows": ["by-integer"], "how": "read", "reader": "opus"},
   {"test": "perform-index-varying-by-noninteger-literal-control", "test-digest": "36424b3dfae86457", "shows": [], "how": "read", "reader": "opus"},

@@ -7,12 +7,12 @@
   {"id": "first-key-begins-at-prime", "text": "a first key that begins at the prime record key and has another size is refused", "observable": "yes", "restricts": "yes"},
   {"id": "merge-only-later-key-prime", "text": "the data item of the first specification of data-name-1 shall occupy the positions of the prime record key: here only the second key does", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_8_23_2-10", "test-digest": "14cb1fbe973c5e4b", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_23_2-10", "test-digest": "4ca15800d3ba6a46", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_23_2-10-2", "test-digest": "33a2726dff5d65db", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_23_2-10-control", "test-digest": "c97de5c438625801", "shows": ["first-only"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_24_3-10", "test-digest": "6a9213ed9189b680", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "merge-giving-indexed-key-other-size", "test-digest": "9356c01fe9172f2b", "shows": ["first-key-begins-at-prime"], "how": "read", "reader": "opus"},
+  {"test": "merge-giving-indexed-key-other-size", "test-digest": "1088df475c453007", "shows": ["first-key-begins-at-prime"], "how": "read", "reader": "opus"},
   {"test": "merge-giving-indexed-key-other-size-control", "test-digest": "f10e7f68913a7bd1", "shows": ["ascending-first-key-at-position"], "how": "read", "reader": "opus"},
-  {"test": "merge-giving-indexed-prime-key-second", "test-digest": "84a15a8d92f8fd33", "shows": ["merge-only-later-key-prime"], "how": "read", "reader": "opus"},
-  {"test": "pb994-merge-giving-indexed-first-key-descending", "test-digest": "8e0047cdc7f0e01f", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "merge-giving-indexed-prime-key-second", "test-digest": "76005331697e86da", "shows": ["merge-only-later-key-prime"], "how": "read", "reader": "opus"},
+  {"test": "pb994-merge-giving-indexed-first-key-descending", "test-digest": "c79de2559ea8efee", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "pb994-merge-giving-indexed-first-key-descending-control", "test-digest": "6ea03b424994eb34", "shows": ["first-only"], "how": "read", "reader": "opus"}]}

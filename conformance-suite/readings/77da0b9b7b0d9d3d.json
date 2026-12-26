@@ -7,7 +7,7 @@
   {"id": "dynamic-sequential-access-accepted-for", "text": "DYNAMIC (or sequential) access accepted for a USING or GIVING file: the restriction is on RANDOM only", "observable": "yes", "restricts": "no"},
   {"id": "sort-merge-random-indexed-file", "text": "the RANDOM clause is refused for an indexed file in the USING or GIVING phrase, not only for a relative one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g85-merge-giving-random-access", "test-digest": "6d9b1c220d3fc276", "shows": ["merge"], "how": "read", "reader": "opus"},
+  {"test": "g85-merge-giving-random-access", "test-digest": "9c8dc4984ebfb03b", "shows": ["merge"], "how": "read", "reader": "opus"},
   {"test": "g85-merge-using-random-access", "test-digest": "74dfa6c515ed8ce3", "shows": ["merge"], "how": "read", "reader": "opus"},
   {"test": "g85-sort-giving-random-access", "test-digest": "5f3c425a451d9ca2", "shows": ["sort-giving"], "how": "read", "reader": "opus"},
   {"test": "pb994-merge-using-random-access", "test-digest": "f47147b023bbdde5", "shows": ["sort-merge-random-indexed-file"], "how": "read", "reader": "opus"},
