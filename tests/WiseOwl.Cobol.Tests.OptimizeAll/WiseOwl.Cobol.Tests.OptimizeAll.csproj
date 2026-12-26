@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Tests.OptimizeAll: the process that has the .NET just-in-time compiler optimize every method of one of the
+    compiler's assemblies. NOT a test project: a method the just-in-time compiler cannot compile ends the process, and
+    Unit's OptimizedMethodTests names it.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- tests/Directory.Build.props links tests/_shared/**/*.cs into every project under tests/; this process uses none of it. -->
+    <Compile Remove="$(MSBuildThisFileDirectory)../_shared/**/*.cs" />
+    <EmbeddedResource Remove="$(MSBuildThisFileDirectory)../_shared/**/*.json" />
+  </ItemGroup>
+
+</Project>
