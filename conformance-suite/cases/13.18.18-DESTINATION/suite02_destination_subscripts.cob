@@ -3,7 +3,8 @@
       *> rules: [GR-13.18.18.4-5, 2014-GR-13.18.18.3-5,
       *>    2002-GR-13.16.17.3-5, GR-13.18.18.4-6,
       *>    2014-GR-13.18.18.3-6, 2002-GR-13.16.17.3-6,
-      *>    2014-FMT-13.16.1, SR-13.18.18.3-1]
+      *>    2014-FMT-13.16.1, SR-13.18.18.3-1, 2002-SR-13.16.17.2-1,
+      *>    2014-SR-13.18.18.2-1]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
@@ -18,6 +19,9 @@
       *> specified". A holds 3 and IX holds 1: IX gets 3 first, and
       *> OUT-2 (IX) is then the third element: 003. A compiler that
       *> finds the element before it moves to IX gives 300.
+      *> §2002:13.16.17.2 SR1, §2014:13.18.18.2 SR1: the MOVE has "the
+      *> subject of the entry, qualified and subscripted where
+      *> necessary", as its sending operand: E, a table element.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S02DSB.
        DATA DIVISION.

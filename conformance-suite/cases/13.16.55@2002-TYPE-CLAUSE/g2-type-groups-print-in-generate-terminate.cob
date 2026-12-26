@@ -4,7 +4,7 @@
       *>    2002-GR-13.16.55.3-6, 2014-GR-13.18.57.3-5,
       *>    2014-GR-13.18.57.3-6, 2014-GR-14.9.45.3-8, GR-13.18.57.4-6, GR-13.18.57.4-5,
       *>    2002-GR-14.8.15.3-4, 2014-GR-14.9.15.3-4, GR-14.9.16.4-4,
-      *>    GR-14.9.46.4-2]
+      *>    GR-14.9.46.4-2, 2002-GR-14.8.42.3-2, 2014-GR-14.9.42.3-2]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -44,6 +44,9 @@
       *>  printed only at a first GENERATE (GR6a) and its RF only if a
       *>  GENERATE was executed since INITIATE (GR6g), so nothing
       *>                                    -> "R2 DONE" alone
+      *>  (§2002:14.8.42.3 GR2: with no GENERATE since INITIATE,
+      *>  TERMINATE "causes no processing of any kind to take place
+      *>  for any report groups": no PH, no PF before AFTER CYCLE 3)
       *> A leg fails if a group prints at INITIATE, outside a GENERATE or
       *> TERMINATE, a detail prints without its own GENERATE, or the
       *> GENERATE of an earlier cycle is remembered.

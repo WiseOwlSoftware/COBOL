@@ -1,14 +1,20 @@
       *>--- conformance-case
       *> id: 1985-SR-II_4_2-3
-      *> rules: [1985-SR-II.4.2-3, GR-13.18.63.4-9]
-      *> accept: [85, 2023]
+      *> rules: [1985-SR-II.4.2-3, GR-13.18.63.4-9,
+      *>    2002-GR-13.16.61.3-9, 2014-GR-13.18.63.3-9]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:II.4.2 SR3 (TABLE HANDLING). An output test: the program
-      *> must translate and run at 85 and DISPLAY exactly the lines its
+      *> must translate and run and DISPLAY exactly the lines its
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by the witness-drafting pass (a rule the audit never
       *> drafted) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.16.61.3 GR9, §2014:13.18.63.3 GR9: the clause "causes
+      *> every occurrence of the associated data item to be assigned
+      *> the specified value". E3 stands within two OCCURS clauses, so
+      *> all six occurrences hold 5. Fails if only the inner or only
+      *> the outer table is filled.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TBLVAL.
        DATA DIVISION.

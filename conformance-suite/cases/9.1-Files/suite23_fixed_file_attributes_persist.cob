@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: suite23_fixed_file_attributes_persist
 *> rules: [GR-9.1.6-p1, GR-12.4.5.6.4-3, GR-9.1.7.4-p3, GR-9.1.11-p2,
-*>    GR-9.1.7.4-p1]
-*> accept: {from: 2023}
+*>    GR-9.1.7.4-p1, 2002-GR-9.1.7.3-p1, 2014-GR-9.1.7.3-p1]
+*> accept: {from: 2002}
 *> requires: [A.3-32]
 *> source-format: free
 *>---
@@ -20,6 +20,8 @@
 *> keys, among them the record that FS added, and WRITE applies the attributes of both alternate keys:
 *> status 02 for a value that DUPLICATES allows, 22 for one it does not (§2023:9.1.13.2, 9.1.13.5).
 *> What an OPEN with other attributes does is the implementor's to validate (§2023:14.9.27.4 GR10).
+*> §2002:9.1.7.3, §2014:9.1.7.3: "For each key data item defined for the records of a file, an index is maintained",
+*> so the READ by the second alternate key, M-ONE, finds the record of its value.
 *> Fails if a key, its place, its number or its DUPLICATES phrase is lost or changed after the file was
 *> created: a READ by that key then finds no record or another one, or WRITE sets another status.
 IDENTIFICATION DIVISION.
