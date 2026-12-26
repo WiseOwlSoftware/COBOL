@@ -323,7 +323,7 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-111 conformance-suite test(s) name a rule of this entry in their header:
+117 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
@@ -364,6 +364,8 @@ WEST100D1
 - `conformance-suite/cases/14.9.40-SORT/sort-using-and-giving-same-sort-area`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed-second-description`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed-second-description-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-largest`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-largest-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-below-smallest`
@@ -371,7 +373,9 @@ WEST100D1
 - `conformance-suite/cases/14.9.40-SORT/sort-using-second-file-sort-merge-file`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file-control`
+- `conformance-suite/cases/14.9.40-SORT/sort_ends_with_records_not_returned`
 - `conformance-suite/cases/14.9.40-SORT/suite14_sort_giving_opened_after_input`
+- `conformance-suite/cases/B.2@1985-SUBSTANTIVE-CHANGES/1985-SR-B_2_1-97`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-closes-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/sort-merge-using-below-a-later-larger-record-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb3511_sort_merge_procedure_ends_at_last_paragraph`
@@ -420,6 +424,7 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-keep-sizes-occurs-depending`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-range-by-call-and-exit`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-giving-locked-file-use-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-in-independent-segment-input-proc-partly-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-in-independent-segment-input-proc-partly-85-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-ends-at-the-minimum-record-size`
@@ -432,6 +437,7 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-with-occurs-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-with-occurs-85-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-second-key-with-occurs-85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort_giving_file_range_of_its_descriptions-at-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5a`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5b`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_pb704_sort_duplicates_in_order_85`

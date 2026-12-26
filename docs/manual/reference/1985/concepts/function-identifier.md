@@ -154,7 +154,7 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-105 conformance-suite test(s) name a rule of this entry in their header:
+107 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.10-ASIN-function/asin-alphanumeric-argument`
 - `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`

@@ -345,7 +345,7 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-121 conformance-suite test(s) name a rule of this entry in their header:
+122 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by-control`
@@ -379,6 +379,7 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/14.9.28-PERFORM/pb433_perform_range_one_declarative_section`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_range_composition`
+- `conformance-suite/cases/14.9.28-PERFORM/pb5101_varying_after_from_outer_1985`
 - `conformance-suite/cases/14.9.28-PERFORM/perform-inline-index-varying-negative-from`
 - `conformance-suite/cases/14.9.28-PERFORM/perform-inline-index-varying-negative-from-control`
 - `conformance-suite/cases/14.9.28-PERFORM/perform-range-across-declarative-sections`

@@ -182,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-124 conformance-suite test(s) name a rule of this entry in their header:
+125 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.33-Level-number/pb1246-level-number-three-digits`
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_number_two_digits`

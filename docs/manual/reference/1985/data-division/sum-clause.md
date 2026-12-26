@@ -359,7 +359,7 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 ## Proven by
 
 <!-- generated:proven-by -->
-64 conformance-suite test(s) name a rule of this entry in their header:
+65 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control`
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control-ok`
