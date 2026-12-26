@@ -18814,6 +18814,46 @@
     "reached": false,
     "why": "The one INDEXED BY phrase names two different index-names, OD-I1 and OD-I2, each defined once."
    }
+  },
+  "page-heading-of-a-second-report-without-page-control": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "Neither report description has a CONTROL clause, so the page heading can refer to no control data item, and no report is generated."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "No PAGE clause writes a page width, and every printable item is one position in column 1, far inside the 999 of §2002:13.16.37.3 GR5; no report is generated."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The one heading group is a page heading of one line in a report with FIRST DETAIL 3, so it lies on line 1 inside the limit of both editions; there is no report heading, no footing group and no INITIATE, so no line is presented."
+   }
+  },
+  "usage_report_item_display": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width, and the one printable item ends in column 4; no report is generated."
+   },
+   "VCR-7.102": {
+    "reached": false,
+    "why": "The one printable entry has COLUMN, PICTURE, SOURCE and USAGE DISPLAY and no GROUP INDICATE clause: Table 1 of 1985 permits the combination, and §2002:13.13.2 SR10 has its SOURCE clause."
+   }
+  },
+  "fd-code-set-relative-control": {
+   "F.1-7": {
+    "reached": false,
+    "why": "The alphabet is STANDARD-1 and is used as the code set of F, but the program never opens the file and moves no data, so no character is converted."
+   }
+  },
+  "generate-a-control-footing-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report has no PAGE clause, and its printable items end in columns 3 and 5, far inside the 999 of §2002:13.16.37.3 GR5."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "The CONTROL clause names FINAL alone, once, and no data-name."
+   }
   }
  }
 }
