@@ -58,17 +58,10 @@ internal sealed class CancelBinder(BinderContext ctx, StatementBindContext host,
                 // identifier-1 that references a temporary item, the CALL twin's arm: SR1 asks its category.
                 var beforeTarget = host.Window.Mark;
                 var computed = host.SendingId.Temporary(identifier1, "CANCEL");
-                if (computed is null && cWord is not null)
-                {
-                    // §2023:14.9.5.3 SR1 and SR3 together: the word is neither an alphanumeric/national data item nor a
-                    // program prototype, so NEITHER identifier-shaped alternative of §2023:14.9.5.2's operand brace is
-                    // available. The resolver's §2023:8.4.2.1 "not defined" report names only the data reading, which
-                    // would leave SR3's obligation invisible on the one operand that can violate it.
-                    program.ResolvePrototype(cWord, "CANCEL",
-                        ", and no data item of that name is defined either — §2023:14.9.5.2's operand brace is "
-                        + "identifier-1, literal-1 or program-prototype-name-1");
+                // §2023:14.9.5.3 SR1 and SR3 together: neither identifier-shaped alternative of the operand is available.
+                if (computed is null && cWord is not null
+                    && program.RefusedAsNeither(cWord, dref!, "CANCEL", ctx.Edition.Edition.CiteFrom2002("§2002:14.8.5.1", "§2023:14.9.5.2", y2014: "§2014:14.9.5.1")))
                     continue;
-                }
                 if (computed is null && dref is not null)
                 {
                     // ⛔ A TARGET THAT DID NOT RESOLVE IS NEVER DROPPED SILENTLY: a reported one keeps

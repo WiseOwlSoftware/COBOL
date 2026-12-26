@@ -10,22 +10,16 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⛔ A MESSAGE STANDS ON THE NAME IT OPENS WITH (kb/Work PB9225). A message that begins by quoting a name written in the statement, or in the
 /// entry, it stands in is about that name, so its line and column are that name's; or it opens with the operand its statement is known by and then
-/// names the operand or the clause at fault (<c>SEARCH ALL 'T': 'V (IX)' is not referenced …</c>), and stands on that one. It never stands on the first
-/// word of the statement. The rule is asked of every error the conformance suites' refused programs draw, each at the latest edition that refuses it.
-/// <para><b>The list only shrinks.</b> <c>diagnostic-positions.txt</c> holds the messages that do not stand there yet, one line for each
-/// code and opening, up to the name, its quoted text and its
-/// upper-case words blanked so that a second program for one rule adds none. A message that is not
-/// listed fails, and so does a listed one that no longer occurs: remove its line, or run this class with
-/// <c>WISEOWL_COBOL_UPDATE_SNAPSHOTS=1</c>, which removes lines and never adds one.</para>
+/// names the operand or the clause at fault (<c>SEARCH ALL 'T': 'V (IX)' is not referenced …</c>), and stands on that one. It stands on the first
+/// word of the statement only when its sentence is about the statement (<c>a RETURN statement of 'S' stands outside …</c>). The rule is asked of
+/// every error the conformance suites' refused programs draw, each at the latest edition that refuses it, and it has no exception list.
 /// </summary>
 public sealed partial class OpeningNamePositionTests
 {
-    private static string ListFile => TestRepo.Tests("WiseOwl.Cobol.Tests.Conformance", "diagnostic-positions.txt");
-
     [Fact]
-    public void EveryMessageThatOpensWithAName_StandsOnIt_ExceptTheListed()
+    public void EveryMessageThatOpensWithAName_StandsOnIt()
     {
-        var seen = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+        var misplaced = new ConcurrentBag<string>();
         int asked = 0;
         Parallel.ForEach(SuiteManifest.Manifest.Refusals.Values, new ParallelOptions { MaxDegreeOfParallelism = 2 }, refusal =>
         {
@@ -37,26 +31,13 @@ public sealed partial class OpeningNamePositionTests
                 if (OpeningName().Match(d.Message) is not { Success: true } opening) continue;
                 Interlocked.Increment(ref asked);
                 if (source.IsMisplaced(opening.Groups[1].Value, at.Line + 1, at.Column + 1, d.Message))
-                    seen.TryAdd($"{d.Code} {Shape(d.Message)}", $"{refusal.Id} at {edition}: ({at.Line + 1},{at.Column + 1}) {d.Message}");
+                    misplaced.Add($"{d.Code} {refusal.Id} at {edition}: ({at.Line + 1},{at.Column + 1}) {d.Message}");
             }
         });
         Assert.True(asked > 1000, $"only {asked} messages open with a name: the suites' refusals were not read");
-
-        string[] listed = File.Exists(ListFile) ? File.ReadAllLines(ListFile) : [];
-        if (Environment.GetEnvironmentVariable("WISEOWL_COBOL_UPDATE_SNAPSHOTS") == "1")
-        {
-            var kept = listed.Length == 0 ? seen.Keys : listed.Where(seen.ContainsKey);
-            File.WriteAllText(ListFile, string.Concat(kept.Order(StringComparer.Ordinal).Select(line => line + "\n")));
-            listed = File.ReadAllLines(ListFile);
-        }
-
-        string[] added = [.. seen.Where(s => !listed.Contains(s.Key)).Select(s => $"{s.Key}\n      {s.Value}").Order(StringComparer.Ordinal)];
-        Assert.True(added.Length == 0, $"{added.Length} message(s) open with a name of their statement and do not stand on it. Position the rule: "
+        Assert.True(misplaced.IsEmpty, $"{misplaced.Count} message(s) open with a name of their statement and do not stand on it. Position the rule: "
             + "`using var _ = edition.On(operand);` or `edition.At(context)` at the head of the method that asks it (WrittenPositions):\n   "
-            + string.Join("\n   ", added.Take(25)));
-        string[] gone = [.. listed.Where(line => !seen.ContainsKey(line))];
-        Assert.True(gone.Length == 0, $"{gone.Length} listed message(s) stand on their name now, or occur no more. Remove the lines from {ListFile}:\n   "
-            + string.Join("\n   ", gone.Take(25)));
+            + string.Join("\n   ", misplaced.Order(StringComparer.Ordinal).Take(25)));
     }
 
     /// <summary>The measure itself: what counts as standing on the name, by the position of A or B in a statement and of a clause in an entry.</summary>
@@ -67,6 +48,9 @@ public sealed partial class OpeningNamePositionTests
     [InlineData("A", 4, 21, false, "'A' is not admitted with 'B' (§1)")]         // on another operand the message names
     [InlineData("A", 4, 21, true, "'A' is not admitted (§1: \"B is\")")]         // which its rule, not the message, writes
     [InlineData("A", 4, 8, true, "MOVE 'A': not admitted")]                      // the verb is no operand
+    [InlineData("A", 4, 8, false, "MOVE 'A' is not admitted in a declarative")]  // the sentence is about the statement
+    [InlineData("A", 4, 8, false, "a MOVE statement of 'A' stands in a declarative")]
+    [InlineData("A", 4, 8, true, "MOVE sender 'A' is not admitted")]             // about its operand
     [InlineData("C", 4, 8, false)]      // the statement does not write the name
     [InlineData("D", 4, 8, false)]      // the next statement does
     [InlineData("A", 2, 8, false)]      // the entry's own name: the message may stand at the entry or at the clause at fault
@@ -75,6 +59,30 @@ public sealed partial class OpeningNamePositionTests
     public void TheMeasure_AsksTheStatementOrEntryTheMessageStandsIn(string name, int line, int column, bool misplaced, string message = "")
     {
         var source = new SourceWords("       DATA DIVISION.\n       01  A  PIC 9.\n       PROCEDURE DIVISION.\n       MOVE A TO    B MOVE D TO A.\n", "fixed");
+        Assert.Equal(misplaced, source.IsMisplaced(name, line, column, message));
+    }
+
+    /// <summary>A word that stands for another is named by the one it stands for: a condition-name by its conditional variable, a constant-name by its
+    /// literal. A quotation cut short names the word it is cut in, a separator period and an end marker are named as such, and a character outside
+    /// the basic plane is one column.</summary>
+    [Theory]
+    [InlineData("T", 6, 26, false, "SEARCH ALL 'T': the key 'K' is not referenced")]     // on IS-K, a condition-name of K
+    [InlineData("T", 6, 26, true, "SEARCH ALL 'T': the key 'M' is not referenced")]
+    [InlineData("C", 7, 17, false, "SET 'C' TO -1: shall be positive")]                  // on N, the constant -1
+    [InlineData("C", 7, 17, true, "SET 'C' TO 1: shall be negative")]
+    [InlineData("C", 7, 17, false, "it ends after 'SET C TO N…'")]                       // cut in a word that begins as N does
+    [InlineData("C", 7, 17, true, "it ends after 'SET C T…'")]
+    [InlineData("C", 7, 23, false, "a separator period follows 'SET C TO N'")]
+    [InlineData("C", 7, 23, true, "'C' is not admitted")]
+    [InlineData("P", 8, 8, false, "PROGRAM-ID 'P': END FUNCTION cannot close a program definition")]
+    [InlineData("P", 8, 8, true, "PROGRAM-ID 'P': END METHOD cannot close a program definition")]
+    [InlineData("𐀍B", 9, 12, false)]                                                      // on the name
+    [InlineData("𐀍B", 9, 17, true)]
+    [InlineData("ZZ", 9, 15, false)]
+    public void TheMeasure_KnowsWhatAWordIsNamedBy(string name, int line, int column, bool misplaced, string message = "")
+    {
+        var source = new SourceWords("       DATA DIVISION.\n       01  K  PIC 9.\n       88  IS-K VALUE 1.\n       01  N1 CONSTANT AS -1.\n"
+            + "       PROCEDURE DIVISION.\n       SEARCH ALL T WHEN IS-K.\n       SET C TO N1    .\n       END FUNCTION P.\n       01  𐀍B ZZ .\n", "fixed");
         Assert.Equal(misplaced, source.IsMisplaced(name, line, column, message));
     }
 
@@ -105,16 +113,6 @@ public sealed partial class OpeningNamePositionTests
     [GeneratedRegex(@"^[^']{0,60}'((?=[\w-]*[A-Za-z])[A-Za-z0-9][\w-]*)[^']*'")]
     private static partial Regex OpeningName();
 
-    [GeneratedRegex(@"'[^']*'|""[^""]*""|\b[A-Z0-9][A-Z0-9-]*\b")]
-    private static partial Regex Variable();
-
-    /// <summary>What makes one message of a rule: the words up to the name it opens with, with what differs from program to program blanked.</summary>
-    private static string Shape(string message) =>
-        BlankRun().Replace(Variable().Replace(message[..OpeningName().Match(message).Length], "_"), "_");
-
-    [GeneratedRegex(@"_(?:[ :>]*_)+")]
-    private static partial Regex BlankRun();
-
     /// <summary>The words of a source text by line and column, and the statement or entry each is in.</summary>
     private sealed partial class SourceWords
     {
@@ -137,7 +135,8 @@ public sealed partial class OpeningNamePositionTests
                 foreach (Match m in Word().Matches(line))
                 {
                     if (m.Value == "*>") break;
-                    _words.Add((m.Value.ToUpperInvariant(), i + 1, m.Index + 1));
+                    // a column is a character position (ISO §2023:6.3.1), which a character of two UTF-16 units is one of
+                    _words.Add((m.Value.ToUpperInvariant(), i + 1, m.Index - line[..m.Index].Count(char.IsLowSurrogate) + 1));
                 }
             }
             _inProcedure = new bool[_words.Count];
@@ -151,8 +150,8 @@ public sealed partial class OpeningNamePositionTests
             }
         }
 
-        /// <summary>Whether the statement or entry at the position writes <paramref name="name"/> and the position is neither that word nor another
-        /// word, after the first of the statement or entry, that <paramref name="message"/> writes before the rule it cites.</summary>
+        /// <summary>Whether the statement or entry at the position writes <paramref name="name"/> and the position is neither that word nor one
+        /// that <paramref name="message"/> names before the rule it cites (<see cref="Names"/>).</summary>
         public bool IsMisplaced(string name, int line, int column, string message = "")
         {
             name = name.ToUpperInvariant();
@@ -161,10 +160,48 @@ public sealed partial class OpeningNamePositionTests
             int first = at, last = at;
             while (first > 0 && !Begins(first) && _words[first - 1].Text != ".") first--;
             while (last + 1 < _words.Count && _words[last].Text != "." && !Begins(last + 1)) last++;
-            if (!_inProcedure[first] && first < last && _words[first + 1].Text == name) return false;   // the subject of an entry
-            if (at > first && Regex.IsMatch(message.Split('§')[0], $@"(?<![\w-]){Regex.Escape(_words[at].Text)}(?![\w-])", RegexOptions.IgnoreCase)) return false;
+            int subject = first < last && _words[first + 1].Text == "OPTIONAL" ? first + 2 : first + 1;   // SELECT OPTIONAL file-name-1
+            if (!_inProcedure[first] && subject <= last && _words[subject].Text == name) return false;    // the subject of an entry
+            if (Names(message.Split('§')[0], at, first)) return false;
             return _words.FindIndex(first, last - first + 1, w => w.Text == name) >= 0;
         }
+
+        /// <summary>Whether <paramref name="said"/> names the word <paramref name="at"/> of the statement or entry that begins at
+        /// <paramref name="first"/>. The word that begins one is named by a sentence about the whole: about a statement, <c>VERB 'x' is …</c> and
+        /// <c>a VERB statement of 'x' is …</c>, not <c>VERB 'x': …</c>, which only says where the message is; about an end marker, its two words.</summary>
+        private bool Names(string said, int at, int first)
+        {
+            string word = _words[at].Text;
+            if (word == ".") return Says(said, "separator period");
+            if (at == first)
+                return word == "END" ? at + 1 < _words.Count && Says(said, $"END {_words[at + 1].Text}")
+                    : Begins(at) && Regex.IsMatch(said, $@"(?<![\w-]){word}(?: statement)?(?: of| for)? '[^']*'(?!:)");
+            return StandsFor(word).Prepend(word).Any(w => Says(said, w))
+                || CutWord().Matches(said).Any(cut => word.StartsWith(cut.Value, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool Says(string said, string words) =>
+            Regex.IsMatch(said, $@"(?<![\w-]){Regex.Escape(words)}(?![\w-])", RegexOptions.IgnoreCase);
+
+        /// <summary>What the entries that declare <paramref name="word"/> make it stand for: the conditional variable of a condition-name (ISO
+        /// §2023:13.16.3 SR23), the literal of a constant-name (§2023:13.10.4 GR1).</summary>
+        private IEnumerable<string> StandsFor(string word)
+        {
+            string variable = "";
+            for (int i = 1; i + 2 < _words.Count; i++)
+            {
+                if (_inProcedure[i] || _words[i - 1].Text != "." || !_words[i].Text.All(char.IsAsciiDigit)) continue;
+                string level = _words[i].Text, declared = _words[i + 1].Text;
+                if (level != "88") variable = declared;
+                else if (declared == word) yield return variable;
+                if (declared == word && _words[i + 2].Text == "CONSTANT")
+                    yield return _words.Skip(i + 3).First(w => w.Text is not ("IS" or "GLOBAL" or "AS")).Text;
+            }
+        }
+
+        /// <summary>The part before the ellipsis of the word a quotation is cut in.</summary>
+        [GeneratedRegex(@"(?<![\w-])[\w-]+(?=…)")]
+        private static partial Regex CutWord();
 
         private bool Begins(int word) => _inProcedure[word] && Verbs.Contains(_words[word].Text);
 
@@ -173,7 +210,7 @@ public sealed partial class OpeningNamePositionTests
             + "RECEIVE RELEASE RESUME RETURN REWRITE ROLLBACK SEARCH SEND SET SORT START STOP STRING SUBTRACT SUPPRESS TERMINATE UNLOCK UNSTRING USE "
             + "VALIDATE WRITE").Split(' ')];
 
-        [GeneratedRegex(@"\*>|[A-Za-z]{0,2}""[^""]*""|[A-Za-z]{0,2}'[^']*'|(?<=\s)[+-]\d+|[A-Za-z0-9][\w-]*(\.(?=\w)[\w-]+)*|\.|[^\s\w]")]
+        [GeneratedRegex(@"\*>|[A-Za-z]{0,2}""[^""]*""|[A-Za-z]{0,2}'[^']*'|(?<=\s)[+-]\d+|(?:\w|[\uD800-\uDBFF][\uDC00-\uDFFF])(?:[\w-]|[\uD800-\uDBFF][\uDC00-\uDFFF])*(\.(?=\w)[\w-]+)*|\.|[^\s\w]")]
         private static partial Regex Word();
     }
 }

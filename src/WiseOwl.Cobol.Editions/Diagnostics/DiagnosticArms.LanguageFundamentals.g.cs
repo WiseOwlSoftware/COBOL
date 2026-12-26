@@ -1649,8 +1649,8 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm NoProgramPrototypeNameHereNo = new(DiagnosticCatalog.ProgramAddressOperand,
             "{0} ADDRESS OF PROGRAM {1}: '{1}' is no program-prototype-name here — {2} ({3}) — and no resolvable identifier (SR1)");
 
-        public static readonly DiagnosticArm NeitherProgramPrototypeNameDeclaredRepository = new(DiagnosticCatalog.ProgramAddressOperand,
-            "{0} ADDRESS OF PROGRAM {1}: '{1}' is neither a program-prototype-name declared in the REPOSITORY paragraph ({2}) nor "
+        public static readonly DiagnosticArm NeitherPrototypeNameDeclaredRepository = new(DiagnosticCatalog.ProgramAddressOperand,
+            "{0} ADDRESS OF {2} {1}: '{1}' is neither a {3}-prototype-name declared in the REPOSITORY paragraph ({4}) nor "
             + "a resolvable identifier (SR1)");
 
         public static readonly DiagnosticArm Literal1AlphanumericNationalLiteralWhose = new(DiagnosticCatalog.ProgramAddressOperand,

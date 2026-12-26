@@ -19,9 +19,11 @@ public sealed class ExpressionOperandPositionTests
 
     private const string Repository = "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\nFUNCTION UF.\n";
 
-    private const string Items = "01 N PIC 9(4) VALUE 1.\n01 X PIC X(4) VALUE \"ABCD\".\n01 V PIC 9V9.\n01 TB.\n02 E PIC 9 OCCURS 5 INDEXED BY IX.\n";
+    private const string Items = "01 N PIC 9(4) VALUE 1.\n01 X PIC X(4) VALUE \"ABCD\".\n01 V PIC 9V9.\n01 TWINS.\n02 TWIN PIC X.\n01 TWINS2.\n02 TWIN PIC X.\n01 TB.\n02 E PIC 9 OCCURS 5 INDEXED BY IX.\n"
+        + "01 KS.\n02 K OCCURS 3 ASCENDING KEY IS K1 K2 K3 INDEXED BY KX.\n03 K1 PIC 9.\n03 K2 PIC 9.\n03 K3 PIC 9.\n88 C3 VALUE 3.\n";
 
-    private const string Items2002 = "01 NA PIC N(4).\n01 B4 PIC 1(4).\n01 PP USAGE PROGRAM-POINTER.\n";
+    private const string Items2002 = "01 NA PIC N(4).\n01 B4 PIC 1(4).\n01 PP USAGE PROGRAM-POINTER.\n"
+        + "01 TT TYPEDEF STRONG.\n02 T1 PIC X.\n01 PT TYPEDEF USAGE POINTER TO TT.\n01 RP TYPE PT.\n01 GT TYPEDEF STRONG.\n02 DP USAGE POINTER.\n01 GP TYPE GT.\n";
 
     private const string Items2014 = "01 FP USAGE FUNCTION-POINTER TO UF.\n";
 
@@ -76,6 +78,31 @@ public sealed class ExpressionOperandPositionTests
     public void ARuleAboutTheFunction_StandsAtTheFunction(string statement, string expected) =>
         Assert.Equal(expected, Places(statement, 2023));
 
+    /// <summary>An operand that is identifier-1 or a prototype-name (§2023:8.4.3.12.3 SR1, SR2; §2023:8.4.3.13.3 SR1, SR3; §2023:14.9.4.3 SR1, SR16;
+    /// §2023:14.9.5.3 SR1, SR3) and names neither has the one message that names both. One that can only be identifier-1, or that names a data
+    /// item no reference identifies, has the message about that reference (§2023:8.4.2.1, §2023:8.4.2.2, §2023:8.4.2.3.3 SR5).</summary>
+    [Theory]
+    [InlineData("SET PP TO ADDRESS OF PROGRAM", "COBOL2157")]
+    [InlineData("SET FP TO ADDRESS OF FUNCTION", "COBOL1960")]
+    [InlineData("CALL", "COBOL1760")]
+    [InlineData("CANCEL", "COBOL1760")]
+    public void AnOperandOfTwoReadingsThatNamesNothing_HasOneMessage(string statement, string neither)
+    {
+        Assert.Equal($"{neither}@2,1", Places($"{statement}\nNOSUCH", 2023));
+        Assert.Equal($"{neither}@2,1", Places($"{statement}\nP1", 2023));             // a paragraph-name
+        Assert.Equal("COBOL1639@2,1", Places($"{statement}\nNOSUCH OF TB", 2023));
+        Assert.Equal("COBOL1639@2,1", Places($"{statement}\nX OF TB", 2023));
+        Assert.Equal("COBOL1639@2,1", Places($"{statement}\nNOSUCH (1)", 2023));
+        Assert.Equal("COBOL1639@2,1", Places($"{statement}\nTWIN", 2023));            // two declarations
+        Assert.Equal("COBOL2270@2,1", Places($"{statement}\nE", 2023));               // a table element without its subscript
+    }
+
+    /// <summary>COBOL-85 has no program prototype, so a word that names nothing is an undefined data item (§1985:IV.4.3.8).</summary>
+    [Theory]
+    [InlineData("CALL\nNOSUCH")]
+    [InlineData("CANCEL\nNOSUCH")]
+    public void AnOperandOfOneReadingThatNamesNothing_IsUndefined(string statement) => Assert.Equal("COBOL1639@2,1", Places(statement, 85));
+
     /// <summary>A rule about an operand of an expression, or about what an address-identifier names, stands at that operand.</summary>
     [Theory]
     [InlineData("COMPUTE N = 1 + (2 *\nX)", "COBOL0844@2,1")]
@@ -86,8 +113,13 @@ public sealed class ExpressionOperandPositionTests
     [InlineData("IF N = 1 AND\nB4 CONTINUE END-IF", "COBOL1511@2,1")]
     [InlineData("SET PP TO ADDRESS OF PROGRAM\nN", "COBOL2157@2,1")]
     [InlineData("SET PP TO ADDRESS OF PROGRAM\nB\"1\"", "COBOL2157@2,1")]
+    [InlineData("CALL \"X\" USING ADDRESS OF PROGRAM\nNOSUCH", "COBOL2157@2,1")]
+    [InlineData("IF PP = ADDRESS OF PROGRAM\nNOSUCH CONTINUE END-IF", "COBOL2157@2,1")]
     [InlineData("SET FP TO ADDRESS OF FUNCTION\nN", "COBOL1960@2,1")]
     [InlineData("GO TO P1 P2 DEPENDING ON\nX", "COBOL2324@2,1")]
+    [InlineData("SEARCH ALL K WHEN K1 (KX) = 1 AND\nK3 (KX) = 3 CONTINUE", "COBOL1965@2,1")]             // K3 requires K2 (§2023:14.9.37.3 SR11)
+    [InlineData("SEARCH ALL K WHEN K1 (KX) = 1 AND\nC3 (KX) CONTINUE", "COBOL1965@2,1")]
+    [InlineData("INITIALIZE GP REPLACING DATA-POINTER DATA BY\nRP", "COBOL0869@2,1")]                      // the implicit SET (§2023:14.9.20.4 GR4)
     public void ARuleAboutAnOperand_StandsAtTheOperand(string statement, string expected) =>
         Assert.Equal(expected, Places(statement, 2023));
 
