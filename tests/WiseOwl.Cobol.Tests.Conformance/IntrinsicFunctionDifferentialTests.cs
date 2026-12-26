@@ -1138,7 +1138,7 @@ public sealed class IntrinsicFunctionDifferentialTests
                 "    MOVE FUNCTION CONCAT(\"x\" FUNCTION BOOLEAN-OF-INTEGER(5 8)) TO RS.\n    DISPLAY RS."));
         Assert.False(ok, "a boolean function's implicit usage bit violates §2023:15.18.3 r2");
         Assert.Contains("COBOL1627", detail);
-        Assert.Contains("Bit", detail);
+        Assert.Contains("BIT", detail);
     }
 
     [Fact]
