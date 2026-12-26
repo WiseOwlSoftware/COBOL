@@ -16,10 +16,11 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// resets through <see cref="SumCounters"/> and reads the control values a page group sees from
 /// <see cref="ReportControlBreaks"/> (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance page, SumCounters sums,
+internal sealed class ReportGroupPresentation(CobolReport report, ReportState state, PageAdvance page, SumCounters sums,
     ReportControlBreaks controls, int lastControlHeading, int lastDetail)
 {
     private readonly CobolReport _report = report;
+    private readonly ReportState _state = state;
     private readonly PageAdvance _page = page;
     private readonly SumCounters _sums = sums;
     private readonly ReportControlBreaks _controls = controls;
@@ -37,7 +38,6 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
 
     // ── The CODE clause (ISO §2023:13.18.12) ──────────────────────────────────────────────────────────────────────
     private Func<string>? _codeRead;       // literal-1 (a constant) or identifier-1 (read at each evaluation); null = no CODE clause
-    private string _code = "";             // the characters in force — "used until the next evaluation" (GR3)
 
     /// <summary>Register the report's CODE clause (§2023:13.18.12.2): <paramref name="read"/> yields literal-1, or the
     /// character image of identifier-1 each time it is called. The engine calls it at the points GR3 names
@@ -46,7 +46,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
 
     /// <summary>The characters in force: what an evaluation of identifier-1 that gave no value leaves (§2023:13.18.12.4 GR3). Before any evaluation has given one they are spaces,
     /// <paramref name="positions"/> of them, because the characters of the code "are included in the logical record size" (GR2) whatever they are.</summary>
-    internal string CodeInForce(int positions) => _code.Length > 0 ? _code : new string(' ', positions);
+    internal string CodeInForce(int positions) => _state.Code.Length > 0 ? _state.Code : new string(' ', positions);
 
     /// <summary>⛔ THE ONE EVALUATION OF THE CODE CLAUSE (§2023:13.18.12.4 GR3 — "If identifier-1 is specified, it is evaluated
     /// at the start of the processing for each body group, either during page advance processing, as detailed in the
@@ -57,7 +57,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// the code too, else by <see cref="PresentBody"/>. A literal re-reads as the same constant.</summary>
     internal void EvaluateCode()
     {
-        _code = _codeRead?.Invoke() ?? "";
+        _state.Code = _codeRead?.Invoke() ?? "";
         _codeIsForNextBody = true;
     }
 
@@ -92,6 +92,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     internal void Add(ReportGroup g)
     {
         g.Index = _groups.Count;
+        g.Indicated = _state.Indicated(g.Index);
         _groups.Add(g);
         _page.Add(g);
         switch (g.Kind)
@@ -310,7 +311,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         }
         // The group the OR PAGE headings were reprinted for: when the lines their NEXT GROUP clauses leave blank take it past
         // its lower limit it follows the last of them directly, for every further page would hold the same headings.
-        if (firstTarget is null && _reprintedHeadingEnd is { } end && lines[first].Kind != ReportLineKind.Absolute && !RelativeGroupFits(group))
+        if (firstTarget is null && _state.ReprintedHeadingEnd is { } end && lines[first].Kind != ReportLineKind.Absolute && !RelativeGroupFits(group))
             firstTarget = end + ReportLinePlacement.RelativeOperand(lines[first].Kind, lines[first].Value, lines[first].RelativeBase);
 
         // §2023:13.18.35.4 GR5 for the first PRESENT line — unless the preceding body group's absolute NEXT GROUP placed
@@ -321,16 +322,12 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         // own NEXT GROUP clause (ApplyNextGroup) sets it again: §1985:XIII.3.10.8 GR3 asks whether it "was set when the final body group was
         // presented on the preceding page". It is still filled here at --std 85 alone, for a group that fitted on the page of the one that filled it.
         _page.NextGroupSave = 0;
-        _reprintedHeadingEnd = reprint ? _page.LineCounter : null;
+        _state.ReprintedHeadingEnd = reprint ? _page.LineCounter : null;
         if (!whole) return true;   // a raised EC-REPORT-PAGE-LIMIT — resume at the next report group (PresentLine)
         if (applyNextGroup) ApplyNextGroup(group, reprint);   // §2023:13.18.37.4 GR2 — after the group's last line is printed
         _sums.EndOfGroupSumReset(group);
         return true;
     }
-
-    /// <summary>The line the last OR PAGE heading reprinted on this page ended on, before its NEXT GROUP clause moved LINE-COUNTER; null
-    /// when none was, and once the body group they were reprinted for has been presented (<see cref="PresentBody"/>).</summary>
-    private long? _reprintedHeadingEnd;
 
     /// <summary>The trial sum of §2023:13.18.35.4 GR4c: whether a group of relative lines placed from LINE-COUNTER ends within its lower
     /// limit.</summary>
@@ -409,7 +406,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         }
         if (!DialectBehaviors.IsActive(DialectBehavior.RelativeGroupLeavesSavedNextGroupInPlace, _report.Edition))
             _page.LineCounter = saved;                                             // §1985:XIII.3.10.8 GR3b
-        else if (_reprintedHeadingEnd > saved)
+        else if (_state.ReprintedHeadingEnd > saved)
             return null;                                                           // a reprinted OR PAGE heading occupies the line saved + 1
         if (LowestLine(group, saved + 1) <= LowerLimit(group)) return saved + 1;  // GR4a 3
         AdvancePage(group);                                                       // the page devoid of body groups
@@ -642,8 +639,8 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// an event that re-arms GROUP INDICATE (§2023:13.18.28.4 GR1b).</summary>
     private void PageFeed()
     {
-        _page.Feed(_code);                                                   // GR6b precedes GR6c: the ended page has the old value
-        _reprintedHeadingEnd = null;
+        _page.Feed(_state.Code);                                                   // GR6b precedes GR6c: the ended page has the old value
+        _state.ReprintedHeadingEnd = null;
         ArmGroupIndicate();                                                  // §2023:13.18.28.4 GR1b — a page advance
     }
 
@@ -794,7 +791,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
             return true;                            // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 — resume at the next line
         _page.LineCounter = target;                     // §2023:13.18.35.4 GR6 — BEFORE the compose
         // §2023:13.18.53.4 GR1/GR3 — evaluated at presentation time; the CODE characters are no part of the line (§2023:13.18.12.4 GR2).
-        _page.Print(target, _code, line.Compose());
+        _page.Print(target, _state.Code, line.Compose());
         return true;
     }
 }

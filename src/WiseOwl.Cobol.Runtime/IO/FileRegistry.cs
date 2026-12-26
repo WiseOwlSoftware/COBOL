@@ -383,9 +383,10 @@ internal sealed class FileRegistry
     internal void SetOpenLineHolder(string name, IPrintLineHolder holder) =>
         ConnectorOf<SequentialConnector>(name, "REPORT").OpenLineHolder = holder;
 
-    /// <summary>Does the print device of the connector of <paramref name="name"/> stand on a line that has been
-    /// presented and not travelled past (<see cref="SequentialConnector.DeviceOnOpenLine"/>)?</summary>
-    internal bool DeviceOnOpenLine(string name) => ConnectorOf<SequentialConnector>(name, "REPORT").DeviceOnOpenLine;
+    /// <summary>Write a print line of a report and the blank lines above it to the connector of <paramref name="name"/>
+    /// (<see cref="SequentialConnector.WriteReportLine"/>).</summary>
+    internal void WriteReportLine(string name, string line, int blankLines, string blankLine) =>
+        ConnectorOf<SequentialConnector>(name, "REPORT").WriteReportLine(line, blankLines, blankLine);
 
     /// <summary>The paged store the keyed connector of <paramref name="name"/> is attached to, or null
     /// (<see cref="KeyedConnector.PagedStore"/>; the seam of DESIGN-runtime-library.md 2.2.1.11's witnesses).</summary>

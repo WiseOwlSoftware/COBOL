@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// heading and page footing, the NEXT GROUP save location and the WITH RESET request of §2023:13.18.37.4), the page
 /// feed of §2023:14.9.16.4 GR6b to GR6e, and the physical device: the lines held back while a later line of the
 /// page can still be printed on or above them (§2023:13.18.35.4 GR3, GR7) and the records of the page. It writes the report file through
-/// <see cref="CobolFile.WriteAdvancing"/> (a print-control stream), one record for each line of the page, an unoccupied line
+/// <see cref="CobolFile.WriteReportLine"/> (a print-control stream), one record for each line of the page, an unoccupied line
 /// included, so the records of a report are its pages whatever other report of the file prints between them.
 /// <see cref="_physLine"/> is the line of the last record, independently of LINE-COUNTER, because a NEXT GROUP clause moves
 /// LINE-COUNTER without printing (§2023:8.4.3.15.4 GR4, §2023:13.18.37.4). An owned collaborator of <see cref="CobolReport"/>; the group presentation
@@ -273,24 +273,21 @@ internal sealed class PageAdvance(string fileName, bool paged, int pageLimit, in
     private void Write(long line, PrintLine print)
     {
         long next = _physLine is { } last ? last + 1 : Math.Min(line, 1);
-        for (; next < line; next++)
-            if (!WriteRecord(next, print.Code)) return;
-        WriteRecord(next, print.Code + print.Image);
+        WriteRecord(Math.Max(next, line), print.Code + print.Image, (int)Math.Max(0, line - next), print.Code);
     }
 
-    /// <summary>Write one record, page line <paramref name="line"/> of this report, on a line of its own in the file: the advance
-    /// ends the line the device stands on, whichever report printed it, and a device at the start of a line needs none.
+    /// <summary>Write one record, page line <paramref name="line"/> of this report, on a line of its own in the file, whichever
+    /// report printed the line before it, after <paramref name="blankLines"/> records that hold <paramref name="blankLine"/>.
     /// <para>The position moves only when the write did. A refused write — a line holding a character with no byte image in the
     /// file coded character set ('91', Annex A.1 item 159), or a medium the host reports full ('34') — "does not take place"
-    /// (§2023:14.9.51.4 GR15), advance included, and the next line's blank records then cover the refused line's place, so
-    /// every later line of the page still stands on its own LINE-COUNTER line.</para></summary>
-    private bool WriteRecord(long line, string record)
+    /// (§2023:14.9.51.4 GR15), advance and blank lines included, and the next line's blank records then cover the refused
+    /// line's place, so every later line of the page still stands on its own LINE-COUNTER line.</para></summary>
+    private void WriteRecord(long line, string record, int blankLines = 0, string blankLine = "")
     {
-        CobolFile.WriteAdvancing(_fileName, record, CobolFile.DeviceOnOpenLine(_fileName) ? 1 : 0, before: false, page: null);   // no LINAGE on a report FD (§2023:13.4.5.2 Format 3)
-        if (CobolFile.Status(_fileName) is not [ '0', _ ]) return false;
+        CobolFile.WriteReportLine(_fileName, record, blankLines, blankLine);
+        if (CobolFile.Status(_fileName) is not [ '0', _ ]) return;
         CobolFile.SetOpenLineHolder(_fileName, this);
         _physLine = line;
-        return true;
     }
 
     /// <summary>Take the report file's print device before printing to it: the other reports of the file write the lines they

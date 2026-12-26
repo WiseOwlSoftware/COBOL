@@ -62,9 +62,17 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
 - **The engine is one entry type over four collaborators** (DESIGN-architecture-review §8.3). `CobolReport`
   keeps every member the emitted code names (registration, INITIATE / GENERATE / TERMINATE, SUPPRESS, the counters, the
   SUM counter images, `NewLine` / `Place`) and writes each statement's order of events once; each step is a
-  collaborator's. Only `PageAdvance` writes the report file (`CobolFile.WriteAdvancing`), and only
-  `SumCounters` holds a counter. The behavior table below names each
+  collaborator's. Only `PageAdvance` writes the report file (`CobolFile.WriteReportLine`, and
+  `CobolFile.WriteAdvancing` for the form feed), and only `SumCounters` holds a counter. The behavior table below names each
   rule's method; the type is the collaborator the row's subject belongs to.
+- **The engine is a description over one activation's data; what the report keeps between statements is a
+  `ReportState`** (`IO/ReportState.cs`): active or not, the page model and the lines not yet written, the sum counters, the
+  prior controls, the GROUP INDICATE conditions and the CODE in force. The engine's delegates read the instance's data
+  (a SOURCE, SUM or CONTROL operand may be a local-storage or linkage item), so there is an engine for each instance. The
+  report belongs to its report file, and a file connector is a static item with one copy in the run unit (§2023:8.6.4), so a
+  recursive program or a function keeps the state in its static storage (`__Statics.__RPT_n_State`, INTERPROGRAM_DESIGN
+  "The static storage object"): a report initiated in one activation is active in the next, and in an inner one. A CANCEL gives the
+  field a new state. Every other unit makes the state with the engine.
 
 - **Every report line is ONE generated compose method** (`Func<string>` over the program instance's typed
   fields), invoked by the engine **at presentation time, after LINE-COUNTER is set to the line's number**.
@@ -105,8 +113,8 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   `01 X PIC ZZ9.99 VALUE 10.` was refused there. The bind now asks the ONE screen,
   `ValueLiteralScreen.ScreenNumericEditedNumericLiteral`, once per operand and once the printable item's picture is
   settled (a multi-operand format-4 clause — SR35 — gates each of its literals).
-- **Physical output** goes through the report file's ordinary connector (`CobolFile.WriteAdvancing` — the
-  print-control stream). The engine tracks `PageAdvance._physLine`, the page line of the report's own last
+- **Physical output** goes through the report file's ordinary connector (`CobolFile.WriteReportLine`: the line
+  and the blank lines above it, released together). The engine tracks `PageAdvance._physLine`, the page line of the report's own last
   record, separately from LINE-COUNTER,
   because a NEXT GROUP clause moves LINE-COUNTER without printing (§2023:8.4.3.15.4 GR4, §2023:13.18.37.4).
   ⛔ **A LINE NUMBER IS A PAGE LINE NUMBER, AND LINE 1 IS WHERE THE STREAM ALREADY RESTS**:
@@ -721,8 +729,8 @@ off-by-one through every later counter check.
 COLUMN, SOURCE, VALUE), `ReportPresenceEmitter` (PRESENT WHEN, GROUP INDICATE, OCCURS … DEPENDING), `ReportVaryingEmitter`, `ReportControlEmitter` and `ReportSumEmitter`.
 `ReportClauseEmitter` is the one rule of a clause operand's evaluation: its steps, its missing value and the presenting statement's size checking.
 
-- Per report: `private CobolReport __RPT_n` + construction inside `__Activate`'s `if (!__filesRegistered)`
-  block, **after** `EmitFileRegistration` — the registration order is load-bearing (§7 hazard 1). Report FDs
+- Per report: `private CobolReport __RPT_n` + construction inside `__Activate`'s
+  `if (!__reportsConstructed)` block, over a new `ReportState` or the unit's static one, **after** `EmitFileRegistration` — the registration order is load-bearing (§7 hazard 1). Report FDs
   with `Records.Count == 0` register in `EmitFileRegistration` with the report's line width (without this
   the OPEN falls into the keyed-organization else-branch and every report write silently no-ops).
 - Per line: `private string __RPT_C_{r}_{g}_{l}()` — a space-filled `ReportLineImage` of LineWidth
@@ -754,7 +762,7 @@ COLUMN, SOURCE, VALUE), `ReportPresenceEmitter` (PRESENT WHEN, GROUP INDICATE, O
   unconditioned emission is byte-identical.
 - Verbs: `__RPT_n.Initiate()/.Generate("DETAIL-NAME" | null)/.Terminate()`; multi-name statements unroll in
   written order (§2023:14.9.21.4 GR5 / §2023:14.9.46.4 GR4).
-- Multi-unit: engine fields are per-instance; the engine's file name is the SAME emit-qualified
+- Multi-unit: engine fields are per-instance, the report's state is where its file connector is (§2); the engine's file name is the SAME emit-qualified
   `"PROG::FILE"` name `EmitFileRegistration` registers (the IC114A connector precedent).
 
 ## 5. The full §13/§14 RW surface

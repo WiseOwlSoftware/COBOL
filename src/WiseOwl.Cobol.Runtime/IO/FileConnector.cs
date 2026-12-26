@@ -1751,9 +1751,12 @@ internal abstract class FileConnector
     /// authority) is the file's own I-O status '30', as a record the medium refuses is (§2023:9.1.13.6 GR1: "A permanent
     /// error exists and no further information is available concerning the input-output operation"; item 6 b's '37' is
     /// stated of OPEN and DELETE FILE alone): the rerun information that was promised is not on the device, and the program
-    /// is told. Returns <paramref name="status"/>, or the refusal.</summary>
-    private protected string RecordProcessed(string status)
+    /// is told. <paramref name="records"/> is how many records the operation processed: one, but for a report line and the
+    /// blank lines above it. Returns <paramref name="status"/>, or the refusal.</summary>
+    private protected string RecordProcessed(string status, int records = 1)
     {
+        for (; records > 1; records--)
+            if (RecordProcessed(status) is var each && each != status) return each;
         if (RerunRecords is not { } point || status.Length == 0 || status[0] != '0') return status;
         if (++_recordsSinceOpen % point.Every != 0) return status;
         try

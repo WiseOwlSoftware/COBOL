@@ -1235,7 +1235,7 @@ WiseOwl.Cobol.Runtime.IO.CobolReport.AddGroup(WiseOwl.Cobol.Runtime.IO.ReportGro
 WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.AddSum(int id, int resetLevel, WiseOwl.Cobol.Runtime.IO.ReportGroup! printedIn, int presentSlot = -1) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.AddSumTerm(int id, System.Func<System.Int128, System.Int128>! apply, string![]? uponDetails) -> void
-WiseOwl.Cobol.Runtime.IO.CobolReport.CobolReport(string! name, string! fileName, int lineWidth, int pageWidth, bool paged, int pageLimit, int heading, int firstDetail, int lastControlHeading, int lastDetail, int footing) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.CobolReport(WiseOwl.Cobol.Runtime.IO.ReportState! state, string! name, string! fileName, int lineWidth, int pageWidth, bool paged, int pageLimit, int heading, int firstDetail, int lastControlHeading, int lastDetail, int footing) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.GroupIndicatePresent.get -> bool
 WiseOwl.Cobol.Runtime.IO.CobolReport.Initiate() -> void

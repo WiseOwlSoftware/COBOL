@@ -168,10 +168,9 @@ public static class CobolFile
     /// <summary>The line just written is <paramref name="holder"/>'s (<see cref="FileConnector.OpenLineHolder"/>).</summary>
     internal static void SetOpenLineHolder(string name, IPrintLineHolder holder) => _reg.SetOpenLineHolder(name, holder);
 
-    /// <summary>Does the print device of the connector of <paramref name="name"/> stand on a line that was
-    /// presented and not yet travelled past? The report writer's next record then takes an advance to stand on a line of
-    /// its own.</summary>
-    internal static bool DeviceOnOpenLine(string name) => _reg.DeviceOnOpenLine(name);
+    /// <summary>Write a print line of a report and the blank lines above it (<see cref="SequentialConnector.WriteReportLine"/>).</summary>
+    internal static void WriteReportLine(string name, string line, int blankLines, string blankLine) =>
+        _reg.WriteReportLine(name, line, blankLines, blankLine);
 
     // ⛔ No ungoverned READ / REWRITE / BEFORE-AND-AFTER-WRITE entry exists on this facade any more, and none may
     // come back: the emitted code reaches those verbs ONLY through ReadShared / RewriteShared /

@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Runtime.Communication;
 
 /// <summary>
-/// One communication description entry of one program instance: what the program's activation holds about that CD (§1985:XIV.2.2.4 GR31), so it dies with the
-/// instance. The generated program owns one per CD and passes it to every statement that references the CD; a CANCELled program, and each CALL of a program with the
+/// One communication description entry of one program: what the program holds about that CD (§1985:XIV.2.2.4 GR31), so it lives as long as the CD's area, with the
+/// program's instance or, in a recursive program or a function, in its static storage (§2002:8.6.3). The generated program owns one per CD and passes it to every statement that references the CD; a CANCELled program, and each CALL of a program with the
 /// INITIAL attribute, is a fresh instance and so has none of the old one's, and two programs that name a CD alike share nothing (§1985:X.5.3.4 GR2).
 /// </summary>
 [GeneratedCodeCallable]

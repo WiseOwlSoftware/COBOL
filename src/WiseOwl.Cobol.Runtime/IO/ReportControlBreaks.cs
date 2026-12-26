@@ -10,16 +10,19 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// footings print. An owned collaborator of <see cref="CobolReport"/>, which runs the break's footings
 /// and headings (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class ReportControlBreaks(CobolReport report)
+internal sealed class ReportControlBreaks(CobolReport report, ReportState state)
 {
     /// <summary>The report the controls belong to: its edition for a dialect question.</summary>
     private readonly CobolReport _report = report;
+
+    /// <summary>Where the prior controls are: they outlive the activation this description belongs to.</summary>
+    private readonly ReportState _state = state;
 
     /// <summary>One CONTROL operand (ISO §2023:13.18.16): FINAL or a data item reached through generated get/set
     /// delegates over the program's typed storage. The character image is what §2023:13.18.16.4 GR3's prior control
     /// SAVES and RESTORES (representation-faithful for every category); whether two images are EQUAL is the
     /// program's own comparison, <see cref="Equal"/>.</summary>
-    private sealed class ControlEntry(bool isFinal, Func<string> get, Action<string> set, Func<string, string, bool>? equal)
+    private sealed class ControlEntry(PriorControl prior, bool isFinal, Func<string> get, Action<string> set, Func<string, string, bool>? equal)
     {
         public bool IsFinal { get; } = isFinal;
         public Func<string> Get { get; } = get;
@@ -39,7 +42,9 @@ internal sealed class ReportControlBreaks(CobolReport report)
         /// whose image is a function of its value.</summary>
         public Func<string, string, bool>? Equal { get; } = equal;
 
-        public string? Prior { get; set; }   // saved at the first GENERATE (§2023:13.18.16.4 GR3); null until then
+        /// <summary>The saved image of the prior control, null until the first GENERATE saves one (§2023:13.18.16.4 GR3).</summary>
+        public string? Prior { get => _prior.Image; set => _prior.Image = value; }
+        private readonly PriorControl _prior = prior;
 
         /// <summary>§2023:13.18.16.4 GR3 — has this control data item changed from its prior control?</summary>
         public bool ChangedFrom(string prior)
@@ -53,7 +58,7 @@ internal sealed class ReportControlBreaks(CobolReport report)
 
     /// <summary>Register the next CONTROL operand, major → minor (<see cref="CobolReport.AddControl"/>).</summary>
     internal void Add(bool isFinal, Func<string> get, Action<string> set, Func<string, string, bool>? equal) =>
-        _controls.Add(new ControlEntry(isFinal, get, set, equal));
+        _controls.Add(new ControlEntry(_state.Prior(_controls.Count), isFinal, get, set, equal));
 
     /// <summary>The number of CONTROL operands, FINAL included.</summary>
     internal int Count => _controls.Count;
