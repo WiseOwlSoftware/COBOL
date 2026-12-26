@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_24_3-6
       *> rules: [2002-GR-14.8.24.3-6, 2014-GR-14.9.24.3-11,
-      *>    2002-GR-14.6.5-p3]
-      *> accept: [2002, 2014]
+      *>    2002-GR-14.6.5-p3, GR-14.7.6-p3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.24.3 GR6 (MOVE statement). An output test: the
@@ -10,6 +10,12 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.7.6: "Any item identification associated with a
+      *> corresponding pair of operands is done at the start of the
+      *> execution of the statement containing the CORRESPONDING
+      *> phrase". S is 1 at the start, and the first pair stores 3
+      *> into it. Both pairs go to T (1): 3Z2B3C. A compiler that
+      *> reads S again for the second pair displays 3A2B3Z.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MOVCORR.
        DATA DIVISION.

@@ -14,6 +14,10 @@
       *> condition with it; with L1, a complete locale, they do not.
       *> Fails if default content stands in for the content that is not
       *> there and no condition is set, or if another condition is set.
+      *> The condition is fatal, so "processing of the statement is
+      *> interrupted" (§2023:14.6.13.1.3): the MOVE statement stores
+      *> nothing, and X is KEPT after it. Fails if the condition is
+      *> set and the default content is stored too.
        >>TURN EC-LOCALE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCINCOM.
@@ -39,8 +43,12 @@
            MOVE FUNCTION LOCALE-DATE("20021231" L1) TO X
            MOVE FUNCTION LOCALE-TIME("134507" L1) TO X
            DISPLAY "LOCALE-DATE"
+           MOVE "KEPT" TO X
            MOVE FUNCTION LOCALE-DATE("20021231" LX) TO X
+           DISPLAY X
            DISPLAY "LOCALE-TIME"
+           MOVE "KEPT" TO X
            MOVE FUNCTION LOCALE-TIME("134507" LX) TO X
+           DISPLAY X
            DISPLAY "END"
            STOP RUN.
