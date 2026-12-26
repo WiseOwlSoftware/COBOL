@@ -1,6 +1,10 @@
 {"rule-digest": "5fc83be87d14f6c1",
  "parts": [
   {"id": "i-o", "text": "the file must be open in the I-O mode", "observable": "yes", "restricts": "no"},
-  {"id": "mass-storage", "text": "it must be a mass storage file, a property of the device", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.3.4", "quote": "must be a mass storage file"}],
+  {"id": "mass-storage", "text": "it must be a mass storage file, a property of the device", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.3.4", "quote": "must be a mass storage file"},
+  {"id": "output-mode", "text": "open in another mode than the input mode, the output mode: the DELETE statement is unsuccessful with the I-O status 49", "observable": "yes", "restricts": "no"},
+  {"id": "closed-file", "text": "the file must be open: the DELETE statement for a file that was closed is unsuccessful with the I-O status 49", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "delete-of-a-closed-relative-file-85", "test-digest": "cdf3d2b77af5ce5c", "shows": ["closed-file"], "how": "read", "reader": "opus"},
+  {"test": "delete-relative-file-open-output-85", "test-digest": "25605e727f0b24c7", "shows": ["output-mode"], "how": "read", "reader": "opus"},
   {"test": "g85_bf30_03-use-85", "test-digest": "05803c138c5d528e", "shows": ["i-o"], "how": "read", "reader": "opus"}]}

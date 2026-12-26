@@ -5,10 +5,19 @@
   {"id": "justified", "text": "JUSTIFIED is", "observable": "yes", "restricts": "no"},
   {"id": "usage", "text": "USAGE is", "observable": "yes", "restricts": "no"},
   {"id": "rules", "text": "the rules of each clause", "observable": "no", "restricts": "no", "clause": "§2023:13.15.4", "quote": "shall obey the syntax rules and general rules defined for each clause"},
-  {"id": "report-usage-obeys-its-rules", "text": "the USAGE clause of a report group description entry shall obey the syntax rules of the USAGE clause (the refused side is shown for BLANK WHEN ZERO and JUSTIFIED only)", "observable": "yes", "restricts": "yes"},
-  {"id": "report-picture-obeys-its-rules", "text": "the PICTURE clause of a report group description entry shall obey the syntax rules of the PICTURE clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "report-usage-obeys-its-rules", "text": "the USAGE clause of a report group description entry shall obey the syntax rules of the USAGE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "report-picture-obeys-its-rules", "text": "the PICTURE clause of a report group description entry shall obey the syntax rules of the PICTURE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "report-blank-obeys-its-rules", "text": "the BLANK WHEN ZERO clause of a report group description entry shall obey the syntax rules of the BLANK WHEN ZERO clause", "observable": "yes", "restricts": "yes"},
+  {"id": "report-justified-obeys-its-rules", "text": "the JUSTIFIED clause of a report group description entry shall obey the syntax rules of the JUSTIFIED clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_13_3-2", "test-digest": "bf1bea726e925bcb", "shows": ["picture"], "how": "read", "reader": "opus"},
-  {"test": "pb1288_report_entry_placement", "test-digest": "42ec7e33a0391f14", "shows": ["picture", "blank", "justified"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1288-report-blank-when-zero-alphanumeric", "test-digest": "51a4d7858cc7eb1e", "shows": ["report-blank-obeys-its-rules"], "how": "read", "reader": "opus"},
+  {"test": "pb1288-report-blank-when-zero-alphanumeric-control", "test-digest": "9a63bcb0aea971e9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1288-report-justified-numeric", "test-digest": "d8ba871ddfaf6856", "shows": ["report-justified-obeys-its-rules"], "how": "read", "reader": "opus"},
+  {"test": "pb1288-report-justified-numeric-control", "test-digest": "dd3e2ae8f6fdb7e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1288_report_entry_placement", "test-digest": "42ec7e33a0391f14", "shows": ["picture", "blank", "justified"], "how": "read", "reader": "opus"},
+  {"test": "report-item-picture-in-order", "test-digest": "1f521d0c7b9bbada", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report-item-picture-out-of-order", "test-digest": "5aeb18075fca47b9", "shows": ["report-picture-obeys-its-rules"], "how": "read", "reader": "opus"},
   {"test": "report_item_clauses_as_in_data_description", "test-digest": "9c152b420ad8ec60", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite02_report_usage_national_as_in_data_description", "test-digest": "deee5b49ef2b6699", "shows": ["usage"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite02_report_usage_national_as_in_data_description", "test-digest": "deee5b49ef2b6699", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "usage-report-item-binary", "test-digest": "9d81b10908368a57", "shows": ["report-usage-obeys-its-rules"], "how": "read", "reader": "opus"}]}

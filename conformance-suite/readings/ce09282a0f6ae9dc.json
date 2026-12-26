@@ -7,6 +7,7 @@
  "pairs": [
   {"test": "1985-GR-VI_4_3_4-4", "test-digest": "86225c9cf4bc37a1", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_3_4-5", "test-digest": "998c560fa3b00520", "shows": ["without-clause-debugging-lines-not"], "how": "read", "reader": "opus"},
+  {"test": "pb1705_debugging_lines_compiled", "test-digest": "96ffdec6298e7d3e", "shows": ["one", "every", "debugging-line-in-data-division"], "how": "read", "reader": "opus"},
   {"test": "pb5214-debugging-line-copy-mode", "test-digest": "e09a3337ab0f35cb", "shows": ["one", "every"], "how": "read", "reader": "opus"},
   {"test": "pb5453-blank-debugging-line-before-object-computer", "test-digest": "b67bf391670b3498", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5466-debugging-line-no-mode-parses-both-ways", "test-digest": "8d759943d8c9cdae", "shows": [], "how": "read", "reader": "opus"}]}

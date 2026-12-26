@@ -156,7 +156,7 @@ AT END
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+33 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3`
 - `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3-control`
@@ -182,6 +182,7 @@ AT END
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-3`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/g85-padding-item-in-report-section`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/g85-padding-item-in-report-section-control`
+- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/padding-item-in-the-linkage-section-85`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb3212-external-fd-item-padding-refused`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb5420-padding-symbolic-character`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb5499-padding-table-element`

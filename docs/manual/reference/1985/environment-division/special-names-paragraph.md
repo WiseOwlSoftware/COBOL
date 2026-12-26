@@ -329,8 +329,9 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-130 conformance-suite test(s) name a rule of this entry in their header:
+136 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.3-Configuration-section/nested_special_names_inheritance`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/alphabet-character-twice-in-one-literal`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
@@ -412,6 +413,8 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-also-literal-of-two-characters-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-also-symbolic-character`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-also-symbolic-character-control`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-character-and-its-ordinal`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-character-and-its-ordinal-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-character-within-range-again`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-character-within-range-again-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-duplicate-character`
@@ -439,6 +442,8 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-through-literal-of-two-characters`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-through-symbolic-character`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-through-symbolic-character-control`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-two-characters-in-later-operand`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-two-characters-in-later-operand-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-currency-sign-high-value`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-currency-sign-high-value-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-switch-mnemonic-name-outside-set`
@@ -454,6 +459,7 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-symbolic-characters-fewer-than-integers-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-symbolic-characters-more-than-integers`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-symbolic-characters-more-than-integers-control`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-symbolic-second-integer-beyond-native`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/sort-by-native-under-another-program-sequence-85`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_ca3_figurative_display_pcs`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/1985-SR-VII_3_4_3-2`

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: invoke_working_storage_item_by_content
       *> rules: [2002-SR-14.8.22.2-10, 2014-SR-14.9.22.2-10,
-      *>    SR-14.9.23.3-10]
+      *>    SR-14.9.23.3-10, 2002-SR-14.8.22.2-15,
+      *>    2014-SR-14.9.22.2-15, SR-14.9.23.3-15]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

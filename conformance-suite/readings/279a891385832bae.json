@@ -2,7 +2,7 @@
  "parts": [
   {"id": "first", "text": "the SELECT clause is the first of the file control entry", "observable": "yes", "restricts": "yes"},
   {"id": "any-order", "text": "the clauses after it are written in any order", "observable": "yes", "restricts": "no"},
-  {"id": "relative-clauses-any-order", "text": "the clauses which follow the SELECT clause may appear in any order, in the entry of a relative file", "observable": "yes", "restricts": "no"}],
+  {"id": "relative-clauses-any-order", "text": "the clauses which follow the SELECT clause may appear in any order, in the entry of a relative file", "observable": "yes", "restricts": "no", "open-at": ["1985-SR-VII.2.3.3-1", "1985-SR-IX.2.3.3-1", "1985-SR-XIII.2.3.3-1"], "clause": "§1985:VIII.2.3.3 SR1", "quote": "The clauses which follow the SELECT clause may appear in any order", "reason": "The row is of another file control entry than that of a relative file."}],
  "pairs": [
   {"test": "g85_bf21_05", "test-digest": "193f79cef26568c6", "shows": ["relative-clauses-any-order"], "how": "read", "reader": "opus"},
   {"test": "l1c11-select-not-first", "test-digest": "c51fb22559369492", "shows": ["first"], "how": "read", "reader": "opus", "places": 4},

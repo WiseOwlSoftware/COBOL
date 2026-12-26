@@ -8,7 +8,14 @@
   {"id": "padding-item-in-linkage-section", "text": "data-name-1 is defined in the Data Division outside the Communication, File and Report Sections: in the Linkage Section", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_3_4_10_2-3", "test-digest": "b988a49ee5b2f345", "shows": ["one-character"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-12_3_4_10_2-3-control", "test-digest": "ddadfb9012390e92", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-padding-item-in-cd-record", "test-digest": "65cf54d1884717f4", "shows": ["communication-section"], "how": "read", "reader": "opus"},
+  {"test": "g2002-padding-item-in-cd-record-control", "test-digest": "f6643199749a9f52", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-padding-item-in-file-section", "test-digest": "9c83a94e39ed2dcb", "shows": ["file-section"], "how": "read", "reader": "opus"},
+  {"test": "g2002-padding-item-in-file-section-control", "test-digest": "189c2dc94a45ae7b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-padding-item-numeric", "test-digest": "a7e73a4c124f3c8a", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "g85-padding-item-in-report-section", "test-digest": "69b0a5dc53a313ea", "shows": ["report-section"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-padding-item-numeric-control", "test-digest": "4256b1ae64515484", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85-padding-item-in-report-section", "test-digest": "69b0a5dc53a313ea", "shows": ["report-section"], "how": "read", "reader": "opus"},
+  {"test": "g85-padding-item-in-report-section-control", "test-digest": "e0212f2107c47485", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "padding-item-in-the-linkage-section-85", "test-digest": "dad32fba974ef656", "shows": ["padding-item-in-linkage-section"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_padding_character_data_name_85", "test-digest": "79eb5883cff71ed0", "shows": [], "how": "read", "reader": "opus"}]}

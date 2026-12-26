@@ -1,7 +1,13 @@
 {"rule-digest": "6eaea884e85b7cd2",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "generate-a-control-footing", "text": "data-name-1 names a type detail report group: another group than the page heading, a control footing, which is a body group as the detail is", "observable": "yes", "restricts": "yes"}],
+  {"id": "generate-a-control-footing", "text": "data-name-1 names a type detail report group: another group than the page heading, a control footing, which is a body group as the detail is", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-detail", "text": "data-name-1 that names a type detail report group, without a qualifier, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "qualified", "text": "data-name-1 qualified by a report-name is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-generate-non-detail-group", "test-digest": "5afa42453a841928", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g85_f31_01", "test-digest": "66ca3435df46b2a1", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "g2-generate-non-detail-group-ok", "test-digest": "3e03c882930cc6e4", "shows": ["accepted-detail"], "how": "read", "reader": "opus"},
+  {"test": "g85_f31_01", "test-digest": "66ca3435df46b2a1", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "generate-a-control-footing", "test-digest": "1d6dc1c3019141e6", "shows": ["rule", "generate-a-control-footing"], "how": "read", "reader": "opus"},
+  {"test": "generate-a-control-footing-control", "test-digest": "52ac66915de73197", "shows": ["accepted-detail"], "how": "read", "reader": "opus"},
+  {"test": "pb5910_reset_plain_qualified_control_85", "test-digest": "51ddcbff581fec4c", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

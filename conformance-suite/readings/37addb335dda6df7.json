@@ -4,4 +4,5 @@
   {"id": "range", "text": "the storage holds the maximum range of values of the PICTURE", "observable": "yes", "restricts": "no"},
   {"id": "packed-digit-less-than-character", "text": "each digit position must occupy the minimum possible configuration in computer storage", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_5_14_4-9", "test-digest": "77ba6c10edb0847a", "shows": ["range"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_5_14_4-9", "test-digest": "77ba6c10edb0847a", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "packed-digits-fewer-characters-than-digits-85", "test-digest": "3e1c62fc73c214b3", "shows": ["packed-digit-less-than-character"], "how": "read", "reader": "opus"}]}

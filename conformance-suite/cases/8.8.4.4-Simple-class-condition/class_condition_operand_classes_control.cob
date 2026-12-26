@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: class_condition_operand_classes_control
       *> rules: [SR-8.8.4.4.3-1, 2014-SR-8.8.4.1.3.2-1,
-      *>    2002-SR-8.8.4.1.3.2-1]
+      *>    2002-SR-8.8.4.1.3.2-1, SR-8.8.4.4.3-6,
+      *>    2014-SR-8.8.4.1.3.2-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

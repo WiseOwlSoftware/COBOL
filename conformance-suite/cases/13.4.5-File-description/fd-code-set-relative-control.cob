@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: fd-code-set-relative-control
       *> rules: [SR-13.4.5.3-5, 2014-SR-13.4.4.2-4,
-      *>    2002-SR-13.3.4.2-4]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.3.4.2-4, 1985-SR-X.4.2.3-2]
+      *> accept: {from: 85}
       *> requires: [A.3-27]
       *> source-format: fixed
       *>---

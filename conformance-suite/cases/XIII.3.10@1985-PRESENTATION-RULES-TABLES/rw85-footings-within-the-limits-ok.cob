@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: rw85-footings-within-the-limits-ok
-      *> rules: [1985-GR-XIII.3.10.10-1, 1985-GR-XIII.3.10.10-2]
-      *> accept: [85]
+      *> rules: [1985-GR-XIII.3.10.10-1, 1985-GR-XIII.3.10.10-2,
+      *>    GR-13.18.57.4-7, 2014-GR-13.18.57.3-7,
+      *>    2002-GR-13.16.55.3-7]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

@@ -1,6 +1,8 @@
 {"rule-digest": "8ef9ff5e0ad50522",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "only", "text": "containing only: a group with a fixed item beside the table of zero occurrences is no zero-length item", "observable": "yes", "restricts": "no"}],
+  {"id": "only", "text": "containing only: a group with a fixed item beside the table of zero occurrences is no zero-length item", "observable": "yes", "restricts": "no"},
+  {"id": "table-with-occurrences", "text": "the group contains only a variable-occurrence data item and the number of occurrences is not zero, so it is no zero-length item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_5_4-1", "test-digest": "99fbb158a16cfa6c", "shows": ["rule", "only"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_4-1", "test-digest": "99fbb158a16cfa6c", "shows": ["rule", "only"], "how": "read", "reader": "opus"},
+  {"test": "g2_class_zero_length", "test-digest": "9ca85585063a9943", "shows": ["table-with-occurrences"], "how": "read", "reader": "opus"}]}

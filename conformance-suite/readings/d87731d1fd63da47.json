@@ -4,4 +4,6 @@
   {"id": "sum-with-fraction-not-integer", "text": "SUM of arguments that are not all integers returns a numeric value, not an integer one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1989-RV-A_2_42_4-3", "test-digest": "5f41e90adfa5f454", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-RV-15_81-T1_2", "test-digest": "9d916d6923bc2719", "shows": ["sum-with-fraction-not-integer"], "how": "read", "reader": "opus"},
+  {"test": "2014-RV-15_81-T1_2-control", "test-digest": "00b3efa1fead099c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf40_08", "test-digest": "c7174c10f8937c27", "shows": ["rule"], "how": "read", "reader": "opus"}]}

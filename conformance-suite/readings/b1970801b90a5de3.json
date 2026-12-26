@@ -1,8 +1,10 @@
 {"rule-digest": "b1970801b90a5de3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-function-where-integer-required", "text": "an integer function other than ABS where an integer is required that need not be unsigned", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_2_2-10", "test-digest": "d8ac63507cdb09f4", "shows": [], "how": "read", "reader": "opus-screen-21"},
+  {"test": "numeric-function-as-an-integer-argument-control", "test-digest": "cac6de2be4c74f95", "shows": ["integer-function-where-integer-required"], "how": "read", "reader": "opus"},
   {"test": "pb5922-concat-integer-function-unsigned-2002", "test-digest": "e3139d600961f095", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "scr-legal-accept-at-function-identifiers", "test-digest": "34c8fffcc8e4fbd1", "shows": [], "how": "read", "reader": "opus-screen-21"},
   {"test": "scr-sr-integer-function-as-a-line-number", "test-digest": "d2944866261d0cc1", "shows": ["rule"], "how": "read", "reader": "opus-screen-21"},

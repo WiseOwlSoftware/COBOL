@@ -202,6 +202,8 @@ def case_07_parts_divide_a_rule(expect):
                  _record(_line(), {"edition": "2023", "row": "n", "parts": parts}).changed[RULE].pairs[0].shows, ("a", "c"))
     expect.equal("a reading of the whole rule is of each part", _record({"edition": "2002", "row": "r", "parts": parts},
                  held={RULE: _whole()}).changed[RULE].pairs[0].shows, ("a", "c"))
+    expect.equal("a case added to the whole rule is shown by no test read before", _record({"edition": "2002", "row": "r", "parts": [
+                 _part(id="rule"), _part(id="c")]}, held={RULE: _whole()}).changed[RULE].pairs[0].shows, ("rule",))
     alone = _record({"edition": "2002", "row": "r", "parts": [{"id": "rule", "text": "it permits", "restricts": "no"}]}, restricts=True)
     expect.equal("a line without a test says that a rule restricts nothing", (alone.refused, alone.changed[RULE].parts[0].restricts), ([], False))
 

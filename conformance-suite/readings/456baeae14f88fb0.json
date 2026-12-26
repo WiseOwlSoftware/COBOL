@@ -4,12 +4,15 @@
   {"id": "truncation", "text": "it loses no nonzero digit", "observable": "yes", "restricts": "yes"},
   {"id": "size", "text": "a nonnumeric literal is no longer than the item", "observable": "yes", "restricts": "yes"},
   {"id": "zero-digit", "text": "a literal that loses only a zero digit is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "negative-value-of-unsigned-item", "text": "a value within the range of values indicated by the PICTURE clause: the lower bound, a negative literal for an item without S", "observable": "yes", "restricts": "yes"}],
+  {"id": "negative-value-of-unsigned-item", "text": "a value within the range of values indicated by the PICTURE clause: the lower bound, a negative literal for an item without S", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted-size", "text": "a nonnumeric literal exactly as long as the item does not exceed its size and is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_22_3-2", "test-digest": "43240a4252448b3d", "shows": ["size"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-XIII_3_22_3-2-control", "test-digest": "698505c0269e9f3c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_22_3-2-control", "test-digest": "698505c0269e9f3c", "shows": ["accepted-size"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["accepted-size"], "how": "read", "reader": "opus"},
   {"test": "r85-report-value-out-of-range", "test-digest": "55c68d9202254612", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "r85-report-value-out-of-range-control", "test-digest": "1d090d237e0d4fb4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-report-value-truncated", "test-digest": "18a2a5ac13a423c7", "shows": ["truncation"], "how": "read", "reader": "opus"},
-  {"test": "r85-report-value-truncated-control", "test-digest": "ab45964e3538ef35", "shows": ["zero-digit"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-report-value-truncated-control", "test-digest": "ab45964e3538ef35", "shows": ["zero-digit"], "how": "read", "reader": "opus"},
+  {"test": "report-value-negative-for-an-unsigned-item-85", "test-digest": "2f0065060bb3c232", "shows": ["negative-value-of-unsigned-item"], "how": "read", "reader": "opus"},
+  {"test": "report-value-negative-for-an-unsigned-item-85-control", "test-digest": "ab300d872fad9af3", "shows": [], "how": "read", "reader": "opus"}]}

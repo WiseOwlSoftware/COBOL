@@ -19,6 +19,8 @@
   {"test": "1985-GR-VI_5_9_5-3-control", "test-digest": "8a2dd40d72a940d4", "shows": ["alone-currency"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_9_5-4", "test-digest": "59611231e35009f4", "shows": ["alone-0-comma"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-plus-85", "test-digest": "59c4e3c7bf76f2a9", "shows": ["least"], "how": "read", "reader": "opus"},
+  {"test": "picture-s-with-an-editing-symbol-85", "test-digest": "26e30c2e166548d0", "shows": ["s-in-numeric-edited-item"], "how": "read", "reader": "opus"},
+  {"test": "picture-s-with-an-editing-symbol-85-control", "test-digest": "4996d4db6484ec67", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-cr-twice-control", "test-digest": "986e52c8cccb196a", "shows": ["alone-cr"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-db-twice-control", "test-digest": "fb4f324a0fed73cf", "shows": ["alone-db"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-edited-19-positions-with-p", "test-digest": "e438bb0fe495f8c2", "shows": ["more-than-18-digit-positions"], "how": "read", "reader": "opus"},

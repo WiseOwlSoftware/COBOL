@@ -186,7 +186,7 @@ TOTAL= 47
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
+54 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
 - `conformance-suite/cases/14.9.2-ADD/add-giving-later-literal-nonnumeric`
@@ -234,6 +234,8 @@ TOTAL= 47
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-operand-lists-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-second-literal-nonnumeric`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-second-literal-nonnumeric-ok`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-composite-with-a-literal-85`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-composite-with-a-literal-85-control`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/g85_bf04_06`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/g85_bf14_03`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb5814_add_corresponding_subscript_once_85`

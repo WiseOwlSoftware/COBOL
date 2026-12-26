@@ -3,10 +3,13 @@
   {"id": "literals-alphanumeric", "text": "basic letters in non-hexadecimal alphanumeric literals are case-sensitive", "observable": "yes", "restricts": "no"},
   {"id": "literals-national", "text": "basic letters in non-hexadecimal national literals are case-sensitive", "observable": "yes", "restricts": "no"},
   {"id": "elsewhere", "text": "basic letters elsewhere are case-insensitive, by folding", "observable": "yes", "restricts": "no"},
-  {"id": "two-sets", "text": "a character represented in the alphanumeric set is equivalent to the same one represented in the national set of the source", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.3.2 GR1", "quote": "The COBOL character repertoire may be represented in any encoding scheme chosen by the implementor"}],
+  {"id": "two-sets", "text": "a character represented in the alphanumeric set is equivalent to the same one represented in the national set of the source", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.3.2 GR1", "quote": "The COBOL character repertoire may be represented in any encoding scheme chosen by the implementor"},
+  {"id": "national-hexadecimal-digits-case-2014", "text": "basic letters outside the non-hexadecimal formats are case-insensitive: the digits of a hexadecimal national literal", "observable": "yes", "restricts": "no"},
+  {"id": "national-hexadecimal-digits-case-2023", "text": "basic letters outside the non-hexadecimal formats are case-insensitive: the digits of a hexadecimal national literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_1_1-p2", "test-digest": "e01a5f23f4fc48dd", "shows": ["literals-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_1_2_1-3", "test-digest": "4569ac0cb4cd7a26", "shows": ["literals-alphanumeric", "literals-national", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "national_literal_hexadecimal_format", "test-digest": "3fbc59cc1e1e350d", "shows": ["national-hexadecimal-digits-case-2014", "national-hexadecimal-digits-case-2023"], "how": "read", "reader": "opus"},
   {"test": "pb1402_extended_letters_2023", "test-digest": "d9226e717e6af087", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "pb4265_csharp_keyword_data_names", "test-digest": "2e608ccdefb56281", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_alphanumeric_and_national_equivalent", "test-digest": "de987e305a97696c", "shows": ["literals-alphanumeric", "literals-national"], "how": "read", "reader": "opus"}]}

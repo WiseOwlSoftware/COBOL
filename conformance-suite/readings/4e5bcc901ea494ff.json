@@ -13,4 +13,5 @@
   {"test": "ca17_indexed_rewrite_collating", "test-digest": "aa136235c104052d", "shows": ["collating"], "how": "read", "reader": "opus"},
   {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["sequential", "random", "duplicate", "unsuccessful", "random-access"], "how": "read", "reader": "opus"},
   {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "26ab89caefaba2a4", "shows": ["sequential", "random", "duplicate", "unsuccessful", "duplicates-allowed", "own-value"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_random_and_alternate_key_collating", "test-digest": "3a652659a38c81d1", "shows": ["collating", "random", "duplicate", "unsuccessful", "own-value", "rewrite-alternate-key-collating"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_collating_and_suppress_2023", "test-digest": "3af8ec19c8d80ce7", "shows": ["collating", "random", "duplicate"], "how": "read", "reader": "opus"}]}

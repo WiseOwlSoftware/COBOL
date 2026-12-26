@@ -18814,6 +18814,116 @@
     "reached": false,
     "why": "The one INDEXED BY phrase names two different index-names, OD-I1 and OD-I2, each defined once."
    }
+  },
+  "inspect_item_of_usage_display": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "The one INSPECT only tallies, FOR ALL \"1\": the program has no REPLACING or CONVERTING phrase, so no operand has a size that must equal another's."
+   }
+  },
+  "index-name-of-another-table-of-the-record-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "IA and IB are different words, each declared once, in the INDEXED BY phrase of its own table, and referenced without qualification."
+   }
+  },
+  "page-heading-of-a-second-report-without-page-control": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "Neither report description has a CONTROL clause, so the page heading can refer to no control data item, and no report is generated."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "No PAGE clause writes a page width, and every printable item is one position in column 1, far inside the 999 of §2002:13.16.37.3 GR5; no report is generated."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The one heading group is a page heading of one line in a report with FIRST DETAIL 3, so it lies on line 1 inside the limit of both editions; there is no report heading, no footing group and no INITIATE, so no line is presented."
+   }
+  },
+  "usage_report_item_display": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width, and the one printable item ends in column 4; no report is generated."
+   },
+   "VCR-7.102": {
+    "reached": false,
+    "why": "The one printable entry has COLUMN, PICTURE, SOURCE and USAGE DISPLAY and no GROUP INDICATE clause: Table 1 of 1985 permits the combination, and §2002:13.13.2 SR10 has its SOURCE clause."
+   }
+  },
+  "fd-code-set-relative-control": {
+   "F.1-7": {
+    "reached": false,
+    "why": "The alphabet is STANDARD-1 and is used as the code set of F, but the program never opens the file and moves no data, so no character is converted."
+   }
+  },
+  "generate-a-control-footing-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report has no PAGE clause, and its printable items end in columns 3 and 5, far inside the 999 of §2002:13.16.37.3 GR5."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "The CONTROL clause names FINAL alone, once, and no data-name."
+   }
+  },
+  "counter-within-an-external-or-a-global-record-85": {
+   "R:1985-GR-VII.3.3.3-5": {
+    "reached": false,
+    "why": "The program has no FILE SECTION and no file description entry: EXTERNAL stands on the two working-storage records CE and RE alone, so no external file connector exists that could lack BLOCK CONTAINS."
+   },
+   "R:1985-GR-VII.3.4.4-3": {
+    "reached": false,
+    "why": "The program has no FILE SECTION and no file description entry: EXTERNAL stands on the two working-storage records CE and RE alone, so no external file connector exists that could lack CODE-SET."
+   }
+  },
+  "2014-RV-15_81-T1_2-control": {
+   "VCR-7.58": {
+    "reached": false,
+    "why": "The program has no Report Writer SUM counter: SUM is the intrinsic function."
+   },
+   "VCR-7.87": {
+    "reached": false,
+    "why": "The program has no Report Writer SUM clause: SUM is the intrinsic function."
+   }
+  },
+  "inspect_tallying_replacing_transitive_phrases": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every REPLACING operand is a literal of one character replaced by a literal of one character: the sizes are equal in the source."
+   }
+  },
+  "rw85-footings-within-the-limits-ok": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The RD has no CONTROL clause, so there is no control data item whose prior value the page footing could show; its one item is VALUE \"PF\"."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The word is the COLUMN clause of three items PIC XX at column 1; the PAGE clause has no COLUMNS phrase, and even the 999 of §2002:13.16.37.3 GR5 truncates nothing."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The page footing is on line 16, after FOOTING 14 and within the page limit 20, and the report footing on line 17, the line after it: both editions allow the two lines (§1985:XIII.3.10.10 GR1; §2002:13.16.55.3 GR7 e and g, GR8)."
+   }
+  },
+  "group_indicate_minor_and_major_break_85": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The one MOVE of a figurative constant is MOVE SPACES TO WS-LINE, a PIC X(30) item: no digit fill and no numeric receiver."
+   },
+   "VCR-7.60": {
+    "reached": false,
+    "why": "No GENERATE is suppressed: the program has no USE BEFORE REPORTING procedure, no SUPPRESS statement and no PRESENT WHEN clause, so each GENERATE presents D1 and the first occasion is the first presentation."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The word is the COLUMN clause of two report items. The RD has no PAGE clause, and the one line ends at column 4, so no page width changes what is printed."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "CONTROLS ARE K1 K2 names two different data items, each once."
+   }
   }
  }
 }

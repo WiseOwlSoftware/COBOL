@@ -250,7 +250,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-78 conformance-suite test(s) name a rule of this entry in their header:
+81 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/condition-name-on-an-item-of-an-index-group`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
@@ -269,12 +269,14 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/13.18.60-USAGE/usage-contradicts-a-group-two-levels-above`
 - `conformance-suite/cases/13.18.60-USAGE/usage-index-record-written`
 - `conformance-suite/cases/13.18.60-USAGE/usage-packed-decimal-alphanumeric-picture`
+- `conformance-suite/cases/13.18.60-USAGE/usage-report-item-binary`
 - `conformance-suite/cases/13.18.60-USAGE/usage-subordinate-contradicts-group`
 - `conformance-suite/cases/13.18.60-USAGE/usage-subordinate-group-contradicts-group`
 - `conformance-suite/cases/13.18.60-USAGE/usage_computational_numeric_picture`
 - `conformance-suite/cases/13.18.60-USAGE/usage_group_and_subordinate_group_agree`
 - `conformance-suite/cases/13.18.60-USAGE/usage_packed_decimal_numeric_picture`
 - `conformance-suite/cases/13.18.60-USAGE/usage_record_beside_index_written`
+- `conformance-suite/cases/13.18.60-USAGE/usage_report_item_display`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-FMT-VI_5_14_2`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-GR-VI_5_14_4-6`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-GR-VI_5_14_4-8`
@@ -291,6 +293,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_f10_01`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85-ok`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/packed-digits-fewer-characters-than-digits-85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5188_index_data_item_function_argument_refused_at_85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5189-sync-index-item-1985`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5189-sync-inherited-index-item-1985`

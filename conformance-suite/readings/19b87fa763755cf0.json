@@ -7,6 +7,8 @@
   {"id": "converting-character-repeated-apart", "text": "the same character appears more than once in literal-4 with another character between the two: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_6_18_5-p7", "test-digest": "0e0149707b1c7fb0", "shows": ["repeated-character-literal-5-accepted"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_18_3-10", "test-digest": "1b095b1bcb90fede", "shows": ["literal-4", "converting-character-repeated-apart"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_18_3-10-control", "test-digest": "cb0ac0b5ec9d2e36", "shows": [], "how": "read", "reader": "opus"},
   {"test": "inspect-converting-repeated-character", "test-digest": "db15fcc7c78d194a", "shows": ["literal-4"], "how": "read", "reader": "opus"},
   {"test": "inspect-converting-repeated-character-control", "test-digest": "5fcc268ed4a43601", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4305-inspect-converting-to-all-at-85-control", "test-digest": "ee17e76be53b0dd9", "shows": ["same-character-more-than-once"], "how": "read", "reader": "opus"},

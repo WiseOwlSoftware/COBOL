@@ -2,11 +2,15 @@
  "parts": [
   {"id": "farthest", "text": "FARTHEST-FROM-ZERO is refused for an item whose category is not numeric", "observable": "yes", "restricts": "yes"},
   {"id": "arithmetic-range", "text": "IN-ARITHMETIC-RANGE is refused for such an item", "observable": "yes", "restricts": "yes"},
-  {"id": "nearest", "text": "NEAREST-TO-ZERO is refused for such an item", "observable": "yes", "restricts": "yes"}],
+  {"id": "nearest", "text": "NEAREST-TO-ZERO is refused for such an item", "observable": "yes", "restricts": "yes"},
+  {"id": "other-condition", "text": "none of the three is specified: a class condition with NUMERIC takes an item whose category is not numeric", "observable": "yes", "restricts": "no"},
+  {"id": "extreme-conditions-of-floating-point-item", "text": "the three phrases with an item of category numeric that has no PICTURE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-8_8_4_1_3_2-6", "test-digest": "f05d5ef75998f3ea", "shows": ["arithmetic-range"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_4_1_3_2-6-control", "test-digest": "23542b7515de4511", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_4_4_3-6", "test-digest": "dd883d5f179d4246", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "class_condition_operand_classes_control", "test-digest": "067961bfc9269b39", "shows": ["other-condition"], "how": "read", "reader": "opus"},
+  {"test": "extreme_class_conditions_of_a_decimal_float_item", "test-digest": "6a2d337b1d629abf", "shows": ["extreme-conditions-of-floating-point-item"], "how": "read", "reader": "opus"},
   {"test": "farthest-from-zero-of-an-alphanumeric-item", "test-digest": "322b70e992c96463", "shows": ["farthest"], "how": "read", "reader": "opus"},
   {"test": "farthest-from-zero-of-an-alphanumeric-item-control", "test-digest": "e1db2efdba542def", "shows": [], "how": "read", "reader": "opus"},
   {"test": "nearest-to-zero-of-an-alphanumeric-item", "test-digest": "0209b5192456c5b9", "shows": ["nearest"], "how": "read", "reader": "opus"},

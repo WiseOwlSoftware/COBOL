@@ -7,6 +7,5 @@
   {"test": "constants_among_the_report_groups", "test-digest": "816ac7c9f1840d5b", "shows": ["display", "national"], "how": "read", "reader": "opus"},
   {"test": "national_columns_fixed_correspondence", "test-digest": "b20ca16a2ef8b892", "shows": ["display", "national"], "how": "read", "reader": "opus"},
   {"test": "usage-report-group-binary", "test-digest": "d12bd1536316b7e7", "shows": ["other"], "how": "read", "reader": "opus"},
-  {"test": "usage-report-item-binary", "test-digest": "31951353475d385b", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "usage_report_group_display", "test-digest": "39b7747d57a1a0db", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "usage_report_item_display", "test-digest": "446d35517d74d5a8", "shows": ["display"], "how": "read", "reader": "opus"}]}

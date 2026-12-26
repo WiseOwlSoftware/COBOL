@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-RV-15_63-T1_2-2-control
-      *> rules: [2002-RV-15.63-T1.2, 2014-RV-15.6-T22.65,
+      *> rules: [1989-RV-A.2.36.1-T1.2,
+      *>    2002-RV-15.63-T1.2, 2014-RV-15.6-T22.65,
       *>    2014-RV-15.71-T1.2, RV-15.76.1-T1.2]
-      *> accept: {from: 2002}
+      *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> The control of 2002-RV-15_63-T1_2-2: the same program with

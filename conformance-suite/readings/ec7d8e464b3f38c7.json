@@ -10,6 +10,8 @@
   {"test": "alphabet-character-twice-in-one-literal", "test-digest": "ca4039fd09929c3b", "shows": ["alphabet-character-twice-one-literal"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-also-character-again", "test-digest": "d9b0e869d601de69", "shows": ["rule", "also"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-also-character-again-control", "test-digest": "f08e120aafcc0b8c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-alphabet-character-and-its-ordinal", "test-digest": "1af5afca57593a59", "shows": ["rule", "alphabet-character-and-its-ordinal"], "how": "read", "reader": "opus"},
+  {"test": "r85-alphabet-character-and-its-ordinal-control", "test-digest": "c7e5c8701ada8140", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-character-within-range-again", "test-digest": "384e39c8ba1d7523", "shows": ["rule", "range"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-character-within-range-again-control", "test-digest": "49fa395e91c1f205", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-duplicate-character", "test-digest": "1caddea701a9d4f1", "shows": ["rule"], "how": "read", "reader": "opus"},

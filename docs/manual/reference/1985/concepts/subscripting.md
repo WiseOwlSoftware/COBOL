@@ -204,13 +204,15 @@ FLAG 2 OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-46 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2`
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2-control`
 - `conformance-suite/cases/8.4.2.3-Subscripts/fewer-subscripts-than-occurs-clauses`
 - `conformance-suite/cases/8.4.2.3-Subscripts/fewer-subscripts-than-occurs-clauses-control`
+- `conformance-suite/cases/8.4.2.3-Subscripts/index-name-of-another-table-of-the-record`
+- `conformance-suite/cases/8.4.2.3-Subscripts/index-name-of-another-table-of-the-record-control`
 - `conformance-suite/cases/8.4.2.3-Subscripts/index_name_r7_windows`
 - `conformance-suite/cases/8.4.2.3-Subscripts/pb877-subscript-count-mismatch`
 - `conformance-suite/cases/8.4.2.3-Subscripts/pb877-subscript-count-mismatch-control`

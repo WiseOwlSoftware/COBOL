@@ -134,12 +134,14 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                  "are those of the value of SUITE-LOCALE"),
     SUITE_LOCALE_MISSING: Placeholder(LITERAL, "a literal the LOCALE clause accepts though no locale of it is available when the "
                                                "program runs"),
-    SUITE_ORDER_TABLE: Placeholder(LITERAL, "a literal of an ORDER TABLE clause that names an ordering table the compiler has"),
+    SUITE_ORDER_TABLE: Placeholder(LITERAL, "a literal of an ORDER TABLE clause that names an ordering table the compiler has, in "
+                                            "which the letters o and U+00F8 are equal at level 1"),
     SUITE_ORDER_TABLE_MISSING: Placeholder(LITERAL, "a literal the ORDER TABLE clause accepts though no ordering table of it is available "
                                                     "when the program runs"),
     SUITE_OTHER_ORDER_TABLE: Placeholder(LITERAL, "a literal the ORDER TABLE clause accepts, of an ordering table that is available "
                                                   "when the program runs and, at its highest level, puts a^b before a-b, which the "
-                                                  "default table of STANDARD-COMPARE at 2023 puts after it"),
+                                                  "default table of STANDARD-COMPARE at 2023 puts after it, and at level 1 puts the letter "
+                                                  "o before U+00F8"),
     SUITE_RECORD_DELIMITER: Placeholder(SYSTEM_NAME, "a feature-name the RECORD DELIMITER clause accepts for a sequential file of "
                                                      "variable-length records, whose program may write and read the file; its "
                                                      "method of determining a record's length is not the one of a file control "

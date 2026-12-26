@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: pb578_advancing_page_overflow_85
       *> rules: [GR-8.4.3.14.4-2, GR-13.18.34.4-7, GR-14.9.51.4-28,
-      *>    1985-SR-VII.4.7.3-7]
-      *> accept: [85, 2002]
-      *> requires: [A.3-37]
+      *>    1985-SR-VII.4.7.3-7, 2002-SR-14.8.47.2-17,
+      *>    2014-SR-14.9.47.2-17, SR-14.9.51.3-18]
+      *> accept: {from: 85}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB578 -- WRITE ADVANCING PAGE on a logical page IS A

@@ -302,7 +302,7 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-108 conformance-suite test(s) name a rule of this entry in their header:
+109 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
@@ -312,6 +312,7 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/merge-using-sort-file-second`
 - `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge`
 - `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge-control`
+- `conformance-suite/cases/14.9.24-MERGE/l1c18_merge_key_order_ties`
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-key-other-size`
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-key-other-size-control`
 - `conformance-suite/cases/14.9.24-MERGE/merge-giving-second-file-of-shorter-records`

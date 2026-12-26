@@ -6,5 +6,5 @@
   {"id": "receiving", "text": "a reference to an omitted parameter as a receiving item sets EC-PROGRAM-ARG-OMITTED", "observable": "yes", "restricts": "no"},
   {"id": "given-invoke-argument-no-condition", "text": "A parameter for which the omitted-argument condition is not true is referenced in the invoked method: EC-PROGRAM-ARG-OMITTED is not set to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_22_3-10", "test-digest": "0c22894119ac4ae7", "shows": ["set", "condition", "receiving"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_22_3-10", "test-digest": "8c021b7a53ba82ef", "shows": ["set", "condition", "receiving", "given-invoke-argument-no-condition"], "how": "read", "reader": "opus"},
   {"test": "invoke_omitted_parameter_as_an_argument_2002", "test-digest": "4e53fa4481ef1840", "shows": ["set", "argument"], "how": "read", "reader": "opus"}]}

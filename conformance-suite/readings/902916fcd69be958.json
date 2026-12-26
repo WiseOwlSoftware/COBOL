@@ -13,5 +13,7 @@
   {"test": "global-clause-in-the-linkage-section", "test-digest": "984c3cc98dec1149", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "global-record-of-a-file-that-is-not-global-85", "test-digest": "801c16916f836143", "shows": ["file-section"], "how": "read", "reader": "opus"},
   {"test": "linkage_record_without_global", "test-digest": "f747f41fbf5538d3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6010-cd-record-global-85", "test-digest": "c866604099f1902d", "shows": ["section", "global-in-communication-section-record"], "how": "read", "reader": "opus"},
+  {"test": "pb6010-cd-record-global-85-control", "test-digest": "d9fc88df1818b867", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_global_report_scope_85", "test-digest": "42e34615b3538e8d", "shows": ["report-description"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["working-storage", "file-description"], "how": "read", "reader": "opus"}]}

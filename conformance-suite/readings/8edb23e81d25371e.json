@@ -2,7 +2,7 @@
  "parts": [
   {"id": "data", "text": "object internal data is initialized as in the initial state at creation", "observable": "yes", "restricts": "no"},
   {"id": "files", "text": "internal file connectors of the object too", "observable": "yes", "restricts": "no"},
-  {"id": "screen", "text": "screen item attributes too", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "screen item attributes too", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.39.4 GR11", "quote": "The latest settings of the attributes are used when screen-name-1 is referenced in an ACCEPT screen or DISPLAY screen statement.", "reason": "a changed attribute is seen on the terminal alone; no result line of a program changes with it"},
   {"id": "data-factory-object", "text": "the data of a factory object", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_7_4-5", "test-digest": "db3707bd72152549", "shows": ["data"], "how": "read", "reader": "opus-screen-c"},

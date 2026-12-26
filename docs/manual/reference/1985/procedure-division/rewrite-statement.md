@@ -333,7 +333,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-134 conformance-suite test(s) name a rule of this entry in their header:
+138 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
@@ -380,6 +380,10 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-indexed-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-indexed`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-indexed-control`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-indexed-only-not-invalid-key-85`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-indexed-only-not-invalid-key-85-control`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-indexed-sequential-no-invalid-key-85`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-indexed-sequential-no-invalid-key-85-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-indexed`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-indexed-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-indexed`

@@ -5,8 +5,10 @@
   {"id": "not-equal-symbol", "text": "the alternative <> of format 2", "observable": "yes", "restricts": "no"},
   {"id": "short", "text": "the optional words IS, THAN and TO left out, except in the alternatives of short-greater-or-equal and short-not-than", "observable": "yes", "restricts": "no"},
   {"id": "short-greater-or-equal", "text": "GREATER THAN OR EQUAL TO without IS, THAN and TO", "observable": "yes", "restricts": "no"},
-  {"id": "short-not-than", "text": "NOT GREATER THAN and NOT LESS THAN without THAN", "observable": "yes", "restricts": "no"}],
+  {"id": "short-not-than", "text": "NOT GREATER THAN and NOT LESS THAN without THAN", "observable": "yes", "restricts": "no"},
+  {"id": "not-equal-symbol-without-is", "text": "IS left out before <> (IS is an optional word)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_7_5_1", "test-digest": "6a6a4048ab9dbde7", "shows": ["format-1", "format-2", "not-equal-symbol", "short-not-than"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_7_5_2-11", "test-digest": "81bc7401416b6f6f", "shows": ["not-equal-symbol-without-is"], "how": "read", "reader": "opus"},
   {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": ["short-greater-or-equal"], "how": "read", "reader": "opus"},
   {"test": "l1c26_relational_operator_spellings", "test-digest": "28c6b72aff4ff5f7", "shows": ["short"], "how": "read", "reader": "opus"}]}

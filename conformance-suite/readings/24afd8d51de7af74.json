@@ -1,7 +1,9 @@
 {"rule-digest": "24afd8d51de7af74",
  "parts": [
   {"id": "seconds", "text": "ON specified: a seconds subfield of 60 is valid, 61 is not", "observable": "yes", "restricts": "no"},
-  {"id": "implied", "text": "ON implied has the same effect", "observable": "yes", "restricts": "no"}],
+  {"id": "implied", "text": "ON implied has the same effect", "observable": "yes", "restricts": "no"},
+  {"id": "leap-second-on-seconds-zero", "text": "ON: the seconds subfield is \"greater than or equal to zero\": the value zero itself", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "leap_second_bare_is_on", "test-digest": "36a89c684cccdf19", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "leap_second_on_bounds_of_the_time_form", "test-digest": "acf366c670b11a00", "shows": ["leap-second-on-seconds-zero"], "how": "read", "reader": "opus"},
   {"test": "pb65_leap_second_on", "test-digest": "969f8c15ed23adc1", "shows": ["seconds"], "how": "read", "reader": "opus"}]}

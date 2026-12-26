@@ -6,5 +6,7 @@
   {"id": "function-received-outside-move", "text": "a data item function \"can not be receiving operands\" of a statement other than MOVE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "fn85-function-as-a-receiving-item", "test-digest": "dcd15c48a07efa11", "shows": ["not-receiving"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-function-as-a-string-receiver", "test-digest": "93889c4e086d0fe3", "shows": ["function-received-outside-move"], "how": "read", "reader": "opus"},
+  {"test": "fn85-string-into-a-data-item", "test-digest": "1b4cf2ad8e065c83", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fn85-types-of-the-functions", "test-digest": "0617e4f6ef292260", "shows": ["elementary", "types"], "how": "read", "reader": "sonnet"},
   {"test": "pb5924-fn-sending-elementary-85", "test-digest": "57b649e6155491d8", "shows": [], "how": "read", "reader": "opus"}]}

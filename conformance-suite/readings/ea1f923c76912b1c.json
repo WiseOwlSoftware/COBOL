@@ -6,6 +6,8 @@
   {"id": "comparison-by-the-named-table", "text": "Ordering-name-1 identifies the ordering table to be used for the comparison", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_85_3-5", "test-digest": "b8bc9a8b5f0dee51", "shows": ["default"], "how": "read", "reader": "sonnet"},
+  {"test": "character_arguments_of_the_compare_functions", "test-digest": "16fc429ed456ffb2", "shows": ["named"], "how": "read", "reader": "opus"},
   {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["named", "default"], "how": "read", "reader": "sonnet"},
   {"test": "standard-compare-alphabet-as-ordering-name", "test-digest": "9c8dcafc06da4ccf", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "standard_compare_by_each_named_table", "test-digest": "49ac693fe649b961", "shows": ["named", "default", "comparison-by-the-named-table"], "how": "read", "reader": "opus"},
   {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["named"], "how": "read", "reader": "sonnet"}]}

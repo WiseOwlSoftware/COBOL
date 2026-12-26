@@ -1,11 +1,15 @@
 {"rule-digest": "351592c679843222",
  "parts": [
   {"id": "capacity", "text": "data-name-3 is numeric and holds the current capacity", "observable": "yes", "restricts": "no"},
-  {"id": "receiving", "text": "data-name-3 shall not be a receiving operand", "observable": "yes", "restricts": "yes"}],
+  {"id": "receiving", "text": "data-name-3 shall not be a receiving operand", "observable": "yes", "restricts": "yes"},
+  {"id": "capacity-after-implicit-growth", "text": "data-name-3 contains the current capacity after a receiving reference increased it", "observable": "yes", "restricts": "no"},
+  {"id": "capacity-as-arithmetic-receiver", "text": "data-name-3 as a receiving operand of a statement other than MOVE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-13_18_38_4-15", "test-digest": "3f9b67208d1b3929", "shows": ["capacity"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c20-capacity-register-add-receiver", "test-digest": "68ca9134a8886af7", "shows": ["capacity-as-arithmetic-receiver"], "how": "read", "reader": "opus"},
   {"test": "l1c20-capacity-register-move-receiver", "test-digest": "14940bd8616e65fc", "shows": ["receiving"], "how": "read", "reader": "sonnet"},
   {"test": "pb7861_capacity_register_hides_global_constant", "test-digest": "cd8fb3e1f79763a7", "shows": ["capacity"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7862_capacity_register_linage", "test-digest": "08258b6d98123172", "shows": ["capacity"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7862_capacity_register_report_occurs", "test-digest": "c555752f5ba9f826", "shows": ["capacity"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7862_capacity_register_report_sum", "test-digest": "df8968a81cd6fc3a", "shows": ["capacity"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7862_capacity_register_report_sum", "test-digest": "df8968a81cd6fc3a", "shows": ["capacity"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w70c_pb1268_dynamic_table_bound_subscript", "test-digest": "0bd01a665199861b", "shows": ["capacity-after-implicit-growth"], "how": "read", "reader": "opus"}]}

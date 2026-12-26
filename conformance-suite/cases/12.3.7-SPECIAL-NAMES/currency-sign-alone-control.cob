@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: currency-sign-alone-control
-*> rules: [SR-12.3.7.3-22, 2014-SR-12.3.6.2-22, 2002-SR-12.2.6.2-19]
+*> rules: [SR-12.3.7.3-22, 2014-SR-12.3.6.2-22, 2002-SR-12.2.6.2-19,
+*>    2014-SR-12.3.6.2-19, SR-12.3.7.3-19]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
