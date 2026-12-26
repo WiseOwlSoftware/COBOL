@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
-using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cache;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Runtime;
@@ -77,10 +77,10 @@ public static class RuntimeConfig
             typeof(LocaleState), "Control/LocaleState.cs"),
 
         // ── collation (Collation/ — site data directories, the key cache, the eager warm-up) ──
-        new(TailoringRules.EnvDirectory, "collation",
+        new(TailoringSearch.EnvDirectory, "collation",
             "a directory of site collation tailoring files (<tag>.tailor), searched before Collation/ and Collation/Locales/ beside the application and the embedded tailorings",
             "a directory path; unset = no site directory",
-            typeof(TailoringRules), "Collation/TailoringRules.cs"),
+            typeof(TailoringSearch), "Collation/Locale/TailoringSearch.cs"),
         new(CldrLocaleLoader.EnvDirectory, "collation",
             "a directory of site CLDR collation files (<locale>.xml LDML or the documented <locale>.json mirror), searched before Collation/CLDR/ beside the application and the embedded CLDR pack",
             "a directory path; unset = no site directory",

@@ -202,16 +202,16 @@ public sealed class LocaleManagerTests
     public void SiteTailoringDirectory_IsDiscoveredAndSelectable()
     {
         string dir = ScratchDirectory.Create("wiseowl-cobol-locales-");
-        string saved = Environment.GetEnvironmentVariable(TailoringRules.EnvDirectory) ?? "";
+        string saved = Environment.GetEnvironmentVariable(TailoringSearch.EnvDirectory) ?? "";
         try
         {
             int afterZ = CollationTable.Root.Lookup('z').Primary + 1;
             File.WriteAllText(Path.Combine(dir, "xx-SV.tailor"),
                 $"@locale xx-SV\n0x00E4 {afterZ:X} 0020 0002\n0x00C4 {afterZ:X} 0020 0008\n");
-            Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, dir);
+            Environment.SetEnvironmentVariable(TailoringSearch.EnvDirectory, dir);
             LocaleCollationResolver.ClearLocaleCache();
-            Assert.Contains(dir, TailoringRules.SearchDirectories());
-            Assert.Contains("xx-SV", TailoringRules.TailoringsIn(dir));
+            Assert.Contains(dir, TailoringSearch.SearchDirectories());
+            Assert.Contains("xx-SV", TailoringSearch.TailoringsIn(dir));
             Assert.Contains("xx-SV", LocaleManager.TailoredLocales);
             Assert.True(LocaleCollationResolver.IsKnownLocale("xx-SV"));
             var info = LocaleManager.GetLocale("xx-SV");
@@ -219,11 +219,11 @@ public sealed class LocaleManagerTests
             Assert.Equal(Path.Combine(dir, "xx-SV.tailor"), info.Tailoring!.Source);
             Assert.True(info.Collator.Compare("ä", "z") > 0);       // ä after z under the site tailoring
             Assert.True(CollationEngine.Root.Compare("ä", "z") < 0);
-            Assert.Contains("xx-SV.tailor", TailoringRules.DescribeSearch("xx-SV"));
+            Assert.Contains("xx-SV.tailor", TailoringSearch.DescribeSearch("xx-SV"));
         }
         finally
         {
-            Environment.SetEnvironmentVariable(TailoringRules.EnvDirectory, saved.Length == 0 ? null : saved);
+            Environment.SetEnvironmentVariable(TailoringSearch.EnvDirectory, saved.Length == 0 ? null : saved);
             LocaleCollationResolver.ClearLocaleCache();
             ScratchDirectory.Remove(dir);
         }

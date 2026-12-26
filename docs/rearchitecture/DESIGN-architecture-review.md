@@ -339,9 +339,9 @@ layer's warm-up resolves the default locale through `LocaleManager`, so `Runtime
 layer, control, by placement, until the Move waves give `Control/` its namespace. The locale resolution sits above the
 table and collator core: `Collation.Locale.LocaleCollationResolver` turns a tag or an `ORDER TABLE` name into a
 `ResolvedLocaleCollation` through the CLDR loader and builder and asks `CollationEngine.For` for its collator, and the key
-cache is reached from above (`CollationKeyCache.For(collator)`). One `Collation → Cldr` edge remains: the `.tailor`
-lookup chain (`TailoringRules.Candidates` reads `CldrLocaleLoader.Chain`), which moves with the locale half of
-`TailoringRules` in a later wave.
+cache is reached from above (`CollationKeyCache.For(collator)`). The `.tailor` lookup, which walks the CLDR inheritance
+chain, is `Collation.Locale.TailoringSearch`, so the core reads the rules a file holds (`TailoringRules`) and no core
+type names a CLDR or a locale type; `CollationLayerDriftTests` pins that direction.
 
 ### 8.2 Layout and naming rules
 

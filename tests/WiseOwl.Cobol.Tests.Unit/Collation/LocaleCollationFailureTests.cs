@@ -96,7 +96,7 @@ public sealed class LocaleCollationFailureTests
     [Fact]
     public void AStaleSiteTailoring_IsTheResolutionFailure_AndWarmupWarns()
     {
-        using var site = new SiteDirectory(TailoringRules.EnvDirectory);
+        using var site = new SiteDirectory(TailoringSearch.EnvDirectory);
         string file = site.Write("qab.tailor", "@version 16.0.0\n");
 
         var failure = LocaleCollationResolver.ResolveLocale("qab").Failure;
@@ -114,7 +114,7 @@ public sealed class LocaleCollationFailureTests
     [Fact]
     public void AMalformedSiteTailoring_IsTheResolutionFailure_WithItsLine()
     {
-        using var site = new SiteDirectory(TailoringRules.EnvDirectory);
+        using var site = new SiteDirectory(TailoringSearch.EnvDirectory);
         string file = site.Write("qad.tailor", "@locale qad\nU+00F1 [25718 0020 0002\n");
 
         Assert.False(LocaleCollationResolver.IsKnownLocale("qad"));
@@ -134,7 +134,7 @@ public sealed class LocaleCollationFailureTests
     {
         using var cldr = new SiteDirectory(CldrLocaleLoader.EnvDirectory);
         cldr.Write("qac.xml", Ldml("qac", "&a<z"));
-        using var site = new SiteDirectory(TailoringRules.EnvDirectory);
+        using var site = new SiteDirectory(TailoringSearch.EnvDirectory);
         site.Write("qac.tailor", "@version 16.0.0\n");
 
         Assert.NotNull(LocaleCollationResolver.ResolveLocale("qac").Failure);
