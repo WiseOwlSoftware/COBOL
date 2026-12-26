@@ -1,15 +1,24 @@
       *>--- conformance-case
       *> id: 2014-GR-9_1_12-p5
-      *> rules: [2014-GR-9.1.12-p5]
-      *> accept: [2014]
+      *> rules: [2014-GR-9.1.12-p5, 2002-GR-9.1.12-p5,
+      *>    GR-9.1.13.1-p5]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:9.1.12 p5 (Files). An output test: the program must
-      *> translate and run at 2014 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2014 r30 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:9.1.12 p5 (§2002:9.1.12 p5): if EC-I-O-AT-END exists and
+      *> the statement "is specified with an AT END or INVALID KEY
+      *> phrase respectively, no USE procedure shall be executed", and
+      *> otherwise "the exception condition that exists determines
+      *> whether an applicable USE procedure shall be executed"
+      *> (§2023:9.1.13.1 p5: "no other applicable exception processing
+      *> statements shall be executed").
+      *> The USE procedure is one of an exception-name, EC-I-O-AT-END.
+      *> The file is empty, so each READ meets the end. The first has an
+      *> AT END phrase: PHRASE 10 and no USE. The second has a NOT AT
+      *> END phrase alone: the USE procedure runs, and control returns
+      *> to the statement after the READ.
+      *> Fails if the phrase keeps only a USE procedure of a file or an
+      *> open mode from running.
        >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PATEND.

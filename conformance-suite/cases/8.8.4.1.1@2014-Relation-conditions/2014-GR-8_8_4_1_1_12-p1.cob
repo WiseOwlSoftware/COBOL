@@ -1,15 +1,19 @@
       *>--- conformance-case
       *> id: 2014-GR-8_8_4_1_1_12-p1
-      *> rules: [2014-GR-8.8.4.1.1.12-p1]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.8.4.1.1.12-p1, 2002-GR-8.8.4.1.1.12-p1,
+      *>    GR-8.8.4.2.16-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.8.4.1.1.12 p1 (Relation conditions). An output test:
-      *> the program must translate and run at 2014 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r29 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.8.4.1.1.12 p1 (§2002:8.8.4.1.1.12 p1, §2023:8.8.4.2.16
+      *> p1): "The operands are equal if they reference the same
+      *> address."
+      *> GRP-CHILD: a group and its first item begin at one address.
+      *> REDEF: so do an item and the item that redefines it. OTHER: the
+      *> second item of the group stands two characters further on.
+      *> PGM-SAME and PGM-DIFF: the addresses of one program and of two.
+      *> Fails if two pointers are equal only when they were set from
+      *> the same data item, or if any two are.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PTREQ.
        DATA DIVISION.

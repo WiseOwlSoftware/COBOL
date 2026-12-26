@@ -4,13 +4,19 @@
       *> accept: [2014]
       *> requires: [A.3-10, A.3-14, arithmetic-standard-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.8.1.3.1.3.1 p2 (Standard intermediate data item). An
-      *> output test: the program must translate and run at 2014 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014 r29 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.8.1.3.1.3.1 p2: when an intermediate data item "is
+      *> being moved to a resultant-identifier for which the ROUNDED
+      *> phrase is specified, the number of digits to which rounding
+      *> occurs is as specified in 14.7.3, ROUNDED phrase": one
+      *> rounding, to the one decimal of W.
+      *> NEAR: .25 less 5 units of the 32nd decimal is .2499...95, 32
+      *> digits, so the intermediate data item holds it exactly. Nearest
+      *> to it in one decimal is .2.
+      *> AWAY: .2 plus one unit of the 32nd decimal, held exactly too, is
+      *> above .2, and AWAY-FROM-ZERO gives .3.
+      *> Fails if the value is rounded to 31 digits or fewer first: then
+      *> .25 gives .3 and .2 stays .2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RNDP.
        OPTIONS.

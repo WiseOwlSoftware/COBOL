@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: suite14-inspect-typed-group
       *> rules: [2002-SR-14.8.21.2-1, 2014-SR-14.9.21.2-1,
-      *>    SR-14.9.22.3-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-14.9.22.3-1, GR-8.5.2.1-p2]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the class of the
+      *>    group item is a condition of the syntax rule on
+      *>    identifier-1"}
       *> control: suite14_inspect_typed_group_control
       *> source-format: fixed
       *>---
@@ -10,7 +12,10 @@
       *> alphanumeric or national group item or an elementary item
       *> described implicitly or explicitly as usage display or
       *> national." T is a strongly-typed group item, which is none of
-      *> these.
+      *> these: §2023:8.5.2.1 says that "Both the class and the category
+      *> of a strongly-typed group item are the type-name specified in
+      *> the TYPE clause", where a group item that is not strongly typed,
+      *> as G is, may be an alphanumeric one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W3E7DA9D.
        DATA DIVISION.
