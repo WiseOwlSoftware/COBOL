@@ -58,6 +58,7 @@
                         "SUITE-DISTINCT-LC-NUMERIC": "\"tr-TR\"",
                         "SUITE-LOCALE-NAME": "tr-TR",
                         "SUITE-LOCALE-MISSING": "\"xx-NOWHERE\"",
+                        "SUITE-LOCALE-INCOMPLETE": "\"sgs\"",
                         "SUITE-ORDER-TABLE": "\"ISO14651_2010_TABLE1\"",
                         "SUITE-ORDER-TABLE-MISSING": "\"NO SUCH TABLE\"",
                         "SUITE-OTHER-ORDER-TABLE": "\"ISO14651_2002_TABLE1\"",

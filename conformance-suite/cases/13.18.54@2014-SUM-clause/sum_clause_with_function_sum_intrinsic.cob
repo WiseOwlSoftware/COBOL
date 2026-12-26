@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: sum_clause_with_function_sum_intrinsic
-      *> rules: [SR-13.18.54.3-9, 2014-SR-13.18.54.2-9]
+      *> rules: [SR-13.18.54.3-9, 2014-SR-13.18.54.2-9,
+      *>    GR-12.3.8.4-13, 2014-GR-12.3.7.3-13]
       *> accept: {from: 2014}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
@@ -12,6 +13,9 @@
       *> details are summed, with K 5 and M 6: SUM (K * M) is 60, SUM K M
       *> is 22; FUNCTION SUM (K M) is 11. Fails if a SUM clause is taken
       *> as the function.
+      *> §2023:12.3.8.4 GR13 (§2014:12.3.7.3 GR13): the function the
+      *> paragraph names needs no FUNCTION "unless specific rules
+      *> require the use of the keyword FUNCTION"; SR9 is such a rule.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUMINTR.
        ENVIRONMENT DIVISION.
