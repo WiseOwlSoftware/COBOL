@@ -24,13 +24,55 @@ The identifier of the FROM, TO or USING clause of a screen description entry is 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+FROM, TO or USING names something that the clause does not admit: another screen item, a report counter, a
+communication section item, or (from COBOL-2014) a variable-length group. For TO,
+[§2023:13.18.56.3 SR2](../../../standard/2023/clause-13-18-56/#13-18-56-3-sr2) says: "Identifier-1 shall be defined in the file,
+working-storage, local-storage, or linkage section. Identifier-1 shall not specify a variable-length group." The FROM
+and USING clauses have the same limits.
+
+To fix it, declare a data item for the value in one of those sections, and name that.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The second entry takes its value from another screen item:
+
+```cobol edition=2002 format=fixed expect=COBOL9787
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCRFROM.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  TITLE-FIELD LINE 1 COLUMN 1 VALUE "MENU".
+           05  LINE 2 COLUMN 1 PIC X(4) FROM TITLE-FIELD.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program keeps the text in working storage:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SCRFROM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  MENU-TITLE      PIC X(4) VALUE "MENU".
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(4) FROM MENU-TITLE.
+           05  LINE 2 COLUMN 1 PIC X(4) FROM MENU-TITLE.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->
