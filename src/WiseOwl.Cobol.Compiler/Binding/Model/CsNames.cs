@@ -103,9 +103,11 @@ public static class CsNames
     ], StringComparer.Ordinal);
 
     /// <summary>Whether <paramref name="c"/> may BEGIN a CLR name the module emits: a letter (Unicode categories Lu, Ll,
-    /// Lt, Lm, Lo), a letter number (Nl) or the underscore. These are the identifier characters of the CLS (ECMA-335
-    /// Partition I, CLS Rule 4, after Unicode Technical Report 15 Annex 7) and of a C# identifier, so a name built from
-    /// them is the same text in either backend's output and the Roslyn backend writes it unescaped. Stated here, never
+    /// Lt, Lm, Lo), a letter number (Nl) or the underscore. This is the C# rule, so a name built from these characters is
+    /// the same text in either backend's output and the Roslyn backend writes it unescaped. The CLS (ECMA-335 Partition I,
+    /// CLS Rule 4, after Unicode Technical Report 15 Annex 7) admits the same start characters without the underscore, which it
+    /// lets only continue a name: a name that begins with one is not CLS-compliant, and the emitted assemblies make no claim of
+    /// CLS compliance (they carry no <c>CLSCompliantAttribute</c>). Stated here, never
     /// asked of Roslyn, because the model references no code-generation backend;
     /// <c>RoslynFreeSeamDriftTests</c> pins it to <c>SyntaxFacts.IsIdentifierStartCharacter</c> for every UTF-16 code
     /// unit.</summary>
@@ -114,7 +116,7 @@ public static class CsNames
 
     /// <summary>Whether <paramref name="c"/> may CONTINUE a CLR name the module emits: a character that may begin one
     /// (<see cref="IsIdentifierStartCharacter"/>), a decimal digit (Nd), a connector punctuation (Pc), a combining mark
-    /// (Mn, Mc) or a formatting character (Cf); the same CLS and C# rule, pinned to
+    /// (Mn, Mc) or a formatting character (Cf); the C# rule, and the CLS's for a character after the first, pinned to
     /// <c>SyntaxFacts.IsIdentifierPartCharacter</c> by <c>RoslynFreeSeamDriftTests</c>.</summary>
     public static bool IsIdentifierPartCharacter(char c) =>
         c < 0x80
