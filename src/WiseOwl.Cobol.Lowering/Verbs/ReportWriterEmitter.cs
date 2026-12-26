@@ -237,7 +237,7 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
 
     /// <summary>The engine call(s) of a PRESENTING statement — a GENERATE or TERMINATE, the two statements that print report
     /// lines — inside the checking scope that carries the statement's EC-SIZE enablement to the compose and presence
-    /// methods those calls run (<c>ReportSectionEmitter.UnderPresentingChecking</c> and <c>ReportSectionEmitter.FieldImage</c>): the compose reads the flags back as the
+    /// methods those calls run (<c>ReportClauseEmitter.UnderPresentingChecking</c> and <c>ReportLineEmitter.FieldImage</c>): the compose reads the flags back as the
     /// <see cref="SizeChecks"/> it passes to every checked operator (<c>ExceptionState.SizeChecksEnabled</c>) and, for EC-SIZE-TRUNCATION, as the raising final
     /// transfer's selector. The scope is <see cref="CheckingScopeEmitter.SizeCheckingScope"/>, so a USE BEFORE REPORTING procedure the engine runs between two groups starts
     /// from its own baseline and the flags stand again for the next compose.</summary>

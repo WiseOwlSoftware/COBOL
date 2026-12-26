@@ -487,7 +487,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     // A SUM counter read (ISO §2023:13.18.54.4 GR4 — the counter is its printable entry's source item): an unscaled
     // integer at the counter's PICTURE-derived scale (GR1), engine-sourced.
     // A report VARYING counter read (ISO §2023:13.18.64.4 GR3/GR4): the compose-local Int128 counter the report section declared
-    // (ReportSectionEmitter.VaryingCounters), scale 0. A read where no declaration stands is a counter out of its §2023:13.18.64.3 SR2 scope, which bind refused.
+    // (ReportVaryingEmitter.VaryingCounters), scale 0. A read where no declaration stands is a counter out of its §2023:13.18.64.3 SR2 scope, which bind refused.
         public NumX Visit(BoundVaryingCounterRef n)
     {
         using var scope = Numeric();

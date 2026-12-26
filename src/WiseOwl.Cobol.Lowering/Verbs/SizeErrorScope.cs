@@ -211,7 +211,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
     /// <c>CobolSizeError.ProhibitedInexact</c>'s condition alone (<c>catch (CobolSizeError e) when (e.IsProhibitedInexact) { }</c>) and does nothing, so the resultant
     /// keeps its content and execution continues (docs/CONFORMANCE.md DOC-A.1-70). Its two callers are the two places an implicit or explicit COMPUTE lands a PROHIBITED
     /// resultant with checking off: an arithmetic statement's receiver (<see cref="KeepsOnProhibitedInexact"/>) and a report printable item's §2023:13.18.53.4 GR2 /
-    /// §2023:13.18.54.4 GR4 implicit COMPUTE (<c>ReportSectionEmitter.KeptOnProhibitedInexact</c>).</summary>
+    /// §2023:13.18.54.4 GR4 implicit COMPUTE (<c>ReportLineEmitter.KeptOnProhibitedInexact</c>).</summary>
     internal static EmitStmt ProhibitedInexactKeep(EmitBuilder b, NameAllocator names, ImmutableArray<EmitStmt> body)
     {
         var cse = b.NewLocal(names.Next(NameStems.SizeErrorCaught), RuntimeRefs.Types.CobolSizeError);

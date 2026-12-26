@@ -80,6 +80,8 @@ internal sealed class UnitEmitters
     public MessagingEmitter Messaging { get; }
     public ReportWriterEmitter ReportWriter { get; }
     public ReportSectionEmitter ReportSection { get; }
+    /// <summary>The CONTROL clause of the report section, which names the fields of its held subscripts.</summary>
+    public ReportControlEmitter ReportControls { get; }
     /// <summary>The SCREEN SECTION's engines and their callbacks.</summary>
     public ScreenSectionEmitter ScreenSection { get; }
     /// <summary>ACCEPT and DISPLAY of a screen, and SET of a screen item's attributes.</summary>
@@ -158,7 +160,13 @@ internal sealed class UnitEmitters
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Raises, dispatchState);
         Call = new CallEmitter(Ctx, Places, Num, ecState, Raises, OperandEvaluation, Move, Records, ParameterRecord, dispatchState, Ptr, Brackets, Statements, Debug);
         Transactions = new TransactionEmitter(Ctx, Places, SeqIo, Call);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
-        ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
+        var reportClauses = new ReportClauseEmitter(Ctx, Cond, ecState);
+        var reportVarying = new ReportVaryingEmitter(Ctx, Num, ecState, reportClauses);
+        var reportPresence = new ReportPresenceEmitter(Ctx, Places, Cond, ecState, reportClauses, reportVarying);
+        ReportControls = new ReportControlEmitter(Ctx, Num, Cond, Call, reportClauses);
+        ReportSection = new ReportSectionEmitter(Ctx, ecState, Call, reportClauses, reportPresence,
+            new ReportLineEmitter(Ctx, Converter, ecState, reportClauses, reportVarying, reportPresence), ReportControls,
+            new ReportSumEmitter(Ctx, Num, ecState, reportClauses, reportVarying, reportPresence));
         ScreenSection = new ScreenSectionEmitter(Ctx, Num, Cond, NumericStore, ecState);   // the SCREEN SECTION's engines and the methods they call back
         ScreenStatements = new ScreenStatementEmitter(Ctx, Num, NumericStore, Raises, CheckingScopes, ecState, Statements);
         ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements, clauseSubscriptMembers);   // a clause operand's evaluated subscript, a member of the class

@@ -304,7 +304,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   outside its operations agrees with them.
 >   **A report SUM clause is one operation**: `ReportWriterBinder` asks `BinderContext.SumClauseArithmetic` over
 >   the clause's addends (a rolled addend's SOURCE operand included), binds the addends under it and records it on
->   `ReportSumModel.NativeArithmetic`, which `ReportSectionEmitter.SumAddition` pushes around the counter's ADD-consistent
+>   `ReportSumModel.NativeArithmetic`, which `ReportSumEmitter.SumAddition` pushes around the counter's ADD-consistent
 >   addition, so a FLOAT-LONG addend sums in binary64 as the ADD statement does. Both phases read the model in force through `OptionsModel.InForce`: the
 >   binder's `BinderContext.Options` and the emitter's `EmitContext.CurrentOptions`. In `IF FL > 1 AND D / 3 * 3 = 20`
 >   the first relation's operation is native and the second's standard (EQ, as it is alone); a bound function keeps the
@@ -745,7 +745,7 @@ under a SIZE ERROR phrase or EC-SIZE checking the statement's own catch takes th
 neither, `SizeErrorScope.KeepsOnProhibitedInexact` wraps a PROHIBITED receiver's compute-and-store in a try that
 catches THAT condition alone, so the receiver is unchanged and the statement goes on (CONFORMANCE.md DOC-A.1-70). The
 try is ONE emitted shape, `SizeErrorScope.ProhibitedInexactKeep`, and its other caller is the report's implicit
-COMPUTE (§2023:13.18.53.4 GR2 / §2023:13.18.54.4 GR4): `ReportSectionEmitter.FieldImage` forms a PROHIBITED printable item's image
+COMPUTE (§2023:13.18.53.4 GR2 / §2023:13.18.54.4 GR4): `ReportLineEmitter.FieldImage` forms a PROHIBITED printable item's image
 inside it over a local holding the item's unchanged content, SPACES, because the compose runs outside every
 statement's EC-SIZE checking (uncaught, the raise would end the run unit).
 **No other landing carries the rule:** there is no `CobolNum.DivideOrThrow`, no `checkedLanding`-gated raise in

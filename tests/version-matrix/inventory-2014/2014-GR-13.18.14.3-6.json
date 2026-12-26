@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.14.3-6",
  "rule-digest": "a4e4ea1c02f2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportColumnSpec.cs#ReportColumnSpec; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#FieldPlacements",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb1220_column_alignment",
  "notes": "A wrong start column shifts the printed fields of pb1220_column_alignment. Arms: LEFT, RIGHT, CENTER odd size and CENTER even size, each a field in that case."
 }
