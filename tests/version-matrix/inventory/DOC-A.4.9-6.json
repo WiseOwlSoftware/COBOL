@@ -2,7 +2,7 @@
  "rule-id": "DOC-A.4.9-6",
  "rule-digest": "8d1f2a309ec7",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#LowerCase",
+ "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#LowerCase",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase",
  "editions": "2014,2023",
  "notes": "Claimed; PHRASE-LO=00306, the dotless i of tr-TR, comes from the LOCALE phrase of LOWER-CASE.",

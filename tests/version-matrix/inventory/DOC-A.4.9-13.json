@@ -2,7 +2,7 @@
  "rule-id": "DOC-A.4.9-13",
  "rule-digest": "ebeb72fffd52",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#UpperCase",
+ "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#UpperCase",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase",
  "editions": "2014,2023",
  "notes": "Claimed; PHRASE-UP=00305, the dotted I of tr-TR, comes from the LOCALE phrase of UPPER-CASE.",
