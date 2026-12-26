@@ -1884,26 +1884,22 @@ split would cut a table by size. Two
 things about it are work, and neither is an Extract of this section: the hand-allocated member values and
 `VERSION_CHANGE_REFERENCE.md` rows that collide between branches are a Data-ize the work register holds, and the file's second public type is a §8.2 rule-2 finding for the Move change of its folder.
 
-**(17) `WiseOwl.Cobol.Lowering.PublishedRecordEmitter`** (one file; `DESIGN-external-repository` §4.3 describes the record it
-emits). *Responsibilities, from the members.* The emitter of ONE emitted type, the record struct a host entry publishes for a
-group, and three things that are not emission: the shape facts of a published group (`Renders`, `HoldsComponents`,
-`HoldsSlots`, `ComponentsOf`, `OrdinalWithin`, `MinimumCapacity`, `DependingInRecord`, `RelativeBits`, `Occupies`, `MembersOf`,
-`Width`, `HostTreeType`), static over the description, which `HostEntryEmitter` reads as often as the emitter does; the
-emitted record's method surface (`RecordMethods`: `__Land`, `__Put`, `__PutSlots`, `__TryGet`, `__TryGetDyn`, `__PutDyn`,
-`__Var`, `__Area`, `__TryGetArea`, the accessors and the two fields), which `HostEntryEmitter` constructs to call what this
-emitter declares; and the tree shorthand of its bodies.
-*Target types,* in `Lowering/` (`lowering`): `PublishedRecordShape` (the facts); `PublishedRecordMethods` (the surface, one
-statement of it for the declarer and the caller); `PublishedRecordEmitter` keeps the declaration and its bodies.
-*Seam:* `PublishedRecordShape.Renders` / `HoldsComponents` / `HoldsSlots` / `HostTreeType(…)` and `new
-PublishedRecordMethods(ModuleType self)`, which also declares the emit-type constants the surface is built from; the two
-emitters read both types, and neither new type reads an emitter. `EmitFamilies` assigns the emitter's file to the Repository
-family, and the two new files join that row.
+**(17) `WiseOwl.Cobol.Lowering.PublishedRecordEmitter`** (landed; `DESIGN-external-repository` §4.3 describes the record it
+emits). The emitter of ONE emitted type, the record struct a host entry publishes for a group: the record's declaration and its
+bodies. Beside it in `Lowering/` (`lowering`):
+- `PublishedRecordShape`: the shape facts of a published group, static over the description (`Renders`, `HoldsComponents`,
+  `HoldsSlots`, its members, their ordinals and bit positions, the DEPENDING ON item a table counts by, `HostTreeType`).
+- `PublishedRecordMethods(ModuleType self)`: the emitted record's method surface, one statement of it for the declarer and the
+  caller, with the emit-type constants it is built from. A new emitted member is a row of it and a method of the emitter.
+- `HostNumericNodes`: a fixed-point item at the boundary, its host value landed as the record image and the image decoded, for an
+  elementary formal and a record's member alike.
+
+`HostEntryEmitter` and `PublishedRecordEmitter` both read the three, and none of the three reads an emitter: the host entry builds the
+record's emitter, never the reverse.
 *Not cut further.* The record crosses in three forms (its image, the variable-length carrier, the cell area), and the members
 that emit them (`LandMethod`, `TryGetMethod`, `PutMember`, `GetMember`; `EmitVar`, `PutDyn`, `GetDyn`; `EmitArea`, `PutSlots`)
 are methods of the one declaration over one member walk (`Member`, `Position`, `PutLeaf`, `GetLeaf`, `Loop`, `Each`): a type
-per form would hand each the other's leaf codec. A new crossing form would be the reason to revisit that. One wave.
-*In flight:* the emit-tree conversion adds members to the emitted record; a new one is a row of `PublishedRecordMethods` and a
-method of the emitter.
+per form would hand each the other's leaf codec. A new crossing form would be the reason to revisit that.
 
 **(18) `WiseOwl.Cobol.Lowering.DispatchEmitter`** (one file). *Responsibilities, from the members.* Three: the pc dispatcher of
 a program class or an OO method (`EmitDispatcher` with `Dispatcher`, `EmitDispatchMethod` with `DispatchBody`, and the helpers
