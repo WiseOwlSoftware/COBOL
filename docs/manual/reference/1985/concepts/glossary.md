@@ -323,7 +323,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-160 conformance-suite test(s) name a rule of this entry in their header:
+162 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
 - `conformance-suite/cases/12.4.4-FILE-CONTROL/l1c10-file-control-no-period`
@@ -468,6 +468,8 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period-control`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-GR-VI_6_27_4-10`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-2`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb7030_class_tests_alnum_85`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/1985-SR-VII_2_5_3-1`
 - `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/g85_f18_01`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/w85_pb523_linage_margins_on_the_medium_85`

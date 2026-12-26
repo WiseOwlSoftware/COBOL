@@ -317,7 +317,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Proven by
 
 <!-- generated:proven-by -->
-78 conformance-suite test(s) name a rule of this entry in their header:
+81 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-body-group-legal`
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-groups-legal`
@@ -337,6 +337,9 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-report-footings-flagged`
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-report-headings-flagged`
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
+- `conformance-suite/cases/13.18.57-TYPE/type-control-footing-of-another-report`
+- `conformance-suite/cases/13.18.57-TYPE/type-control-footing-of-another-report-control`
+- `conformance-suite/cases/13.18.57-TYPE/type_control_heading_the_only_body_group`
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details`
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_02`

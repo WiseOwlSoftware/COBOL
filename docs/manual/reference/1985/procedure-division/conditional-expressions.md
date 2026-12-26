@@ -471,7 +471,7 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-165 conformance-suite test(s) name a rule of this entry in their header:
+167 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings`
@@ -584,6 +584,8 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/relation-comp-item-as-the-object-85-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/relation-of-expressions-without-a-variable-85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/relation-of-expressions-without-a-variable-85-control`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/second-relation-without-a-variable-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/second-relation-without-a-variable-85-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/sign-condition-of-literals-only-85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/sign-condition-of-literals-only-85-control`
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_1`

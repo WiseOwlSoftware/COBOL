@@ -270,7 +270,7 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state`
 - `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`
@@ -316,6 +316,7 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-exception-without-its-phrase-ignores-not-on-exception-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-imperative-statement-that-branches-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-of-a-common-program-from-within-it-85`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/external-file-and-data-after-the-exit-of-an-initial-program-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_bf31_08`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_04`

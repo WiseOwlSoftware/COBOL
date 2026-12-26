@@ -318,7 +318,7 @@ TEXT LENGTH 11      50
 ## Proven by
 
 <!-- generated:proven-by -->
-53 conformance-suite test(s) name a rule of this entry in their header:
+57 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-5-legal`
 - `conformance-suite/cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-6`
@@ -357,9 +357,11 @@ TEXT LENGTH 11      50
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5384-send-with-linage-counter`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5384-send-with-refmod`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5384_send_linage_counter_85`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-alphanumeric-85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-mnemonic-name-85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-non-integer-85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-non-integer-85-control`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-fraction-85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-not-integer-85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-not-integer-85-control`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-signed-85`
@@ -370,6 +372,8 @@ TEXT LENGTH 11      50
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-input-cd-85-control`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-85-control`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-format-1-85`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-format-1-85-control`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/w85_pb7024_send_forms_accepted`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/w85_pb7035_send_formats_both_output_cd_kinds`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/w85_pb7175_send_function_forms`

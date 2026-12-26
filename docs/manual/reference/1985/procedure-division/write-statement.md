@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-167 conformance-suite test(s) name a rule of this entry in their header:
+176 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
@@ -507,13 +507,16 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/14.9.51-WRITE/l1c37_write_keeps_fpi`
 - `conformance-suite/cases/14.9.51-WRITE/l1c38_write_key_any_order`
 - `conformance-suite/cases/14.9.51-WRITE/pb1023_write_advancing_count`
+- `conformance-suite/cases/14.9.51-WRITE/pb1027_plain_write_is_after_advancing_85`
 - `conformance-suite/cases/14.9.51-WRITE/pb347-write-record-of-no-file`
 - `conformance-suite/cases/14.9.51-WRITE/pb347-write-record-of-no-file-control`
 - `conformance-suite/cases/14.9.51-WRITE/w-advancing-alphanumeric-item`
 - `conformance-suite/cases/14.9.51-WRITE/w-advancing-page-with-end-of-page`
 - `conformance-suite/cases/14.9.51-WRITE/write-advancing-refusal-control`
 - `conformance-suite/cases/14.9.51-WRITE/write_unsuccessful_keeps_record_area`
+- `conformance-suite/cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_overflow_85`
 - `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p19`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-GR-IX_2_5_4-3`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/indexed_write_to_a_closed_file_85`
@@ -546,7 +549,10 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-use-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6752-idx-write-rewrite-status`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6854-idx-key-in-non-global-record-85`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-extend-above-the-highest-existing-key-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-from-indexed-refusal-control-85`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-dynamic-without-invalid-key-85`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-dynamic-without-invalid-key-85-control`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-numeric-function-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-same-storage-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-only-not-invalid-key-85`
@@ -556,6 +562,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-advancing-page`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
+- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/suite85_linage_without_margins_and_footing`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_not_read_back_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_open_no_use_no_status_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_open_use_declarative_85`
@@ -650,6 +657,8 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-from-numeric-function-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-from-same-storage-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-only-not-invalid-key-85`
+- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-random-without-invalid-key-85`
+- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-random-without-invalid-key-85-control`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-use-procedure-of-another-file-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-use-procedure-of-another-file-85-control`
 - `conformance-suite/wiseowl/cases/IX.4.9@1985-WRITE-STATEMENT/pb5591_indexed_input_use_excuses_write_85`

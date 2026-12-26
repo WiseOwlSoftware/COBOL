@@ -333,7 +333,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-130 conformance-suite test(s) name a rule of this entry in their header:
+134 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
@@ -351,6 +351,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/e85-idx-rewrite-creates-duplicate`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-statement-not-permitted-in-mode`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb7032_indexed_duplicate_keys_85`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-FMT-IX_4_6_2`
@@ -414,6 +415,8 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_medium_85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_size_85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb6752-seq-write-rewrite-status-use-85`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-a-record-of-the-same-record-area`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-a-record-of-the-same-record-area-control`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-integer-function-sequential`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-integer-function-sequential-control`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-own-record-area`
@@ -457,6 +460,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-relative-seq-access-control`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-relative`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-relative-control`
+- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-relative-after-the-key-item-has-changed-85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-relative-only-not-invalid-key-85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-relative`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-relative-control`

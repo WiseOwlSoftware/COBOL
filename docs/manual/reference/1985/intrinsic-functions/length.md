@@ -128,8 +128,11 @@ count at each reference ([§1989:A.2.19.3 AR2](../../../../standard/1985/amendme
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/15.39@2002-LENGTH-FUNCTION/2002-FMT-15_39_1`
+- `conformance-suite/cases/15.39@2002-LENGTH-FUNCTION/2002-FMT-15_39_1-legal`
+- `conformance-suite/cases/15.39@2002-LENGTH-FUNCTION/length-without-an-argument`
 - `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/1989-AR-A_2_19_3-1`
 - `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/1989-FMT-A_2_19_2`
 - `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/1989-GR-A_2_19_1-p1`

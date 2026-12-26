@@ -222,10 +222,11 @@ TRACE OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-67 conformance-suite test(s) name a rule of this entry in their header:
+68 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.35@2002-SET-STATEMENT/g2set05-set-receiver-alphanumeric`
 - `conformance-suite/cases/14.8.35@2002-SET-STATEMENT/g2set05-set-receiver-alphanumeric-control`
+- `conformance-suite/cases/14.9.39-SET/GR-14_9_39_4-5`
 - `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited`
 - `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited-control`
 - `conformance-suite/cases/14.9.39-SET/pb212-set-receiver-noninteger`

@@ -219,7 +219,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.3-Arguments/pb62-all-subscript-mod`
 - `conformance-suite/cases/15.3-Arguments/pb62-subscript-mod-control`
@@ -228,6 +228,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 - `conformance-suite/cases/15.57-LOWER-CASE-function/lower-case-numeric-argument`
 - `conformance-suite/cases/15.70-ORD-function/ord-numeric-argument`
 - `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-argument`
+- `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-literal-argument`
 - `conformance-suite/cases/15.84-SQRT-function/sqrt-alphanumeric-argument`
 - `conformance-suite/cases/15.97-UPPER-CASE-function/upper-case-numeric-argument`
 - `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/1989-GR-A_2_23_1-T1_1`
@@ -273,4 +274,6 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_x03`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_x42`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_x43`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-mod-with-one-argument`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-upper-case-with-two-arguments`
 <!-- /generated:proven-by -->
