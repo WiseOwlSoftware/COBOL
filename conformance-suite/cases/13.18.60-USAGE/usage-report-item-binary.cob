@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: usage-report-item-binary
       *> rules: [SR-13.18.60.3-7, 2014-SR-13.18.60.2-7,
-      *>    2002-SR-13.16.58.2-6]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.58.2-6, 1985-SR-XIII.3.21.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: usage_report_item_display
       *> requires: [A.3-15, A.4.11]
       *> source-format: fixed
