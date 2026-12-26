@@ -323,7 +323,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-164 conformance-suite test(s) name a rule of this entry in their header:
+166 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
 - `conformance-suite/cases/12.4.4-FILE-CONTROL/l1c10-file-control-no-period`
@@ -338,6 +338,8 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/5.5-Integer-operands/occurs-signed-second-integer-control`
 - `conformance-suite/cases/5.5-Integer-operands/pb859-occurs-zero-times`
 - `conformance-suite/cases/5.5-Integer-operands/pb859_integer_n_zero_permitted`
+- `conformance-suite/cases/7.2.1@2014-Text-manipulation-elements/2014-SR-7_2_1_3-p2`
+- `conformance-suite/cases/7.2.1@2014-Text-manipulation-elements/2014-SR-7_2_1_3-p2-control`
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-15`
 - `conformance-suite/cases/A.2.40@1985-SQRT-FUNCTION/g85_bf42_05`
