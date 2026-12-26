@@ -2,7 +2,7 @@
       *> id: exit-raising-last-before-when-phrases
       *> rules: [SR-14.9.14.3-6]
       *> flag: {kind: syntax, at: {from: 2023}}
-      *> control: exit-raising-last-in-a-when-phrase
+      *> control: exit-raising-last-before-when-phrases-control
       *> source-format: fixed
       *>---
       *> §2023:14.9.14.3 SR6: "The LAST phrase may be specified only

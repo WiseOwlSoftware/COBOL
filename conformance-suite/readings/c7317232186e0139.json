@@ -28,7 +28,6 @@
   {"test": "implements-parameter-currency-string-differs-control", "test-digest": "9f7e079f1cf74a61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-decimal-point-differs", "test-digest": "ba56b8a2a2ce8063", "shows": ["comma"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-decimal-point-differs-control", "test-digest": "7bd56e2a87cfc769", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "implements-parameter-decimal-point-of-the-class-alone", "test-digest": "55ef3228a4e445b4", "shows": ["comma", "interface-1-only"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-dynamic-length-differs", "test-digest": "91ef89e679c17aa2", "shows": ["dynamic"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-dynamic-length-differs-control", "test-digest": "bec3a9bbbf79f143", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-justified-added", "test-digest": "71f9f68218667a59", "shows": ["clause-added"], "how": "read", "reader": "opus"},
