@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_2_6-1-2
       *> rules: [2002-GR-8.5.2.6-1, 2014-GR-8.5.2.7-1,
-      *>    GR-8.5.2.8-1]
+      *>    GR-8.5.2.8-1,
+      *>    2002-GR-13.16.58.3-9, 2014-GR-13.18.60.3-9,
+      *>    GR-13.18.60.4-10]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The usage of the
       *>    operand is in the source text"}
       *> control: 2002-GR-8_5_2_6-1-2-ok
