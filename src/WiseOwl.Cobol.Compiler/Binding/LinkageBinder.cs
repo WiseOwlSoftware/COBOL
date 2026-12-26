@@ -632,7 +632,7 @@ internal sealed class LinkageBinder(DataBinder data)
     {
         foreach (var file in data.State.Files.Declared)
             if (file is { IsExternal: true, ExternalName: { } extName })
-                yield return new ExternalizedSubject(ExternalizedSubjectKind.File, extName, $"file '{file.DisplayName}'", file.EntryAt);
+                yield return new ExternalizedSubject(ExternalizedSubjectKind.File, extName, $"file '{file.DisplayName}'", file.DescriptionAt);
         foreach (var backing in _externalBackings)
             if (!backing.ExternalName.StartsWith(FileRegistryKey.ExternalRecordAreaPrefix, StringComparison.Ordinal))
                 yield return new ExternalizedSubject(ExternalizedSubjectKind.DataItem, backing.ExternalName,
