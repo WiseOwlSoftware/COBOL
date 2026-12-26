@@ -55,9 +55,6 @@ internal readonly record struct LaneContext(ArithmeticMode Arithmetic, bool Floa
 internal readonly record struct IntakeCarrier(NumericLane Lane, bool Integral = false, IntrinsicCarrierRules.AlignedOperand? Aligned = null,
     bool Significance = false, bool Approximation = false)
 {
-    /// <summary>Is the value a binary64 (a float item's content or an engine's approximation)?</summary>
-    public bool IsBinary64 => NumericLanes.IsBinary64(Lane);
-
     /// <summary>A value on the Int128 lane, an integer by value or not, with the digit bound the renderer states for it, if any.</summary>
     public static IntakeCarrier Exact(bool integral, IntrinsicCarrierRules.AlignedOperand? aligned = null) =>
         new(NumericLane.Scaled, integral, aligned);
@@ -80,12 +77,6 @@ internal readonly record struct NodeLane(IReadOnlySet<NumericLane> Lanes, bool K
     public IntakeCarrier Intake { get; init; }
 
     public NumericLane Single => Lanes.Single();
-
-    /// <summary><c>NumX.FractionPrecision</c> of an exact-lane value: its precision, else its scale.</summary>
-    public int FractionPrecision => Precision ?? Scale;
-
-    /// <summary>Is the value an integer BY VALUE on the Int128 lane (<see cref="NumericLanes.IsIntegerByValue"/>), for certain?</summary>
-    public bool IntegerByValue => Known && NumericLanes.IsIntegerByValue(Single, Scale);
 }
 
 internal static partial class NumericLanes

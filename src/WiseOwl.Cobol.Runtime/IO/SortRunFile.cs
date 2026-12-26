@@ -76,9 +76,6 @@ internal sealed class SortRunFile : IDisposable
         catch (Exception e) when (IsHostFailure(e)) { throw Failure(directory, "created", e); }
     }
 
-    /// <summary>How many records the run holds.</summary>
-    public long Count => _written;
-
     /// <summary>Append <paramref name="frame"/> after the run's last record.</summary>
     public void Append(in StoredFrame frame)
     {

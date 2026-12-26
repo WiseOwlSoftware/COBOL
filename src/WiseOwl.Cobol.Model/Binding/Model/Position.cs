@@ -283,11 +283,6 @@ public sealed record PositionPointerDynBase(string PointerField) : Position;
 /// again.</para></summary>
 public sealed record PositionOffset(Position Origin, IReadOnlyList<OffsetTerm> Terms) : Position
 {
-    /// <summary>The offset at the compile-time position <paramref name="origin"/>, displaced by no subscript yet.</summary>
-    public static PositionOffset At(long origin) => new(new PositionConstant(origin), []);
-
-    /// <summary>This offset displaced by one more subscript term (an inner OCCURS level).</summary>
-    public PositionOffset Plus(Position oneBasedIndex, long stride) => this with { Terms = [.. Terms, new(oneBasedIndex, stride)] };
 }
 
 /// <summary>One subscript term of a <see cref="PositionOffset"/>: <c>(Index − 1) × Stride</c>, the displacement of the

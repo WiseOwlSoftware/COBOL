@@ -449,16 +449,6 @@ internal sealed class SequentialJournal
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
-    /// <summary>⛔ A DEATH, FOR A WITNESS: the holder and the record are closed as the operating environment closes a dead
-    /// process's handles — the holder's name is left for the next entry to find dead — and nothing is retired.</summary>
-    internal void AbandonAsADeathDoes()
-    {
-        _record?.Dispose();
-        _record = null;
-        _holder?.DropAsADeathDoes();
-        _holder = null;
-    }
-
     // ── The rollback sequence, run by the owner or by whoever settles a dead owner's journal ─────────────────────────
 
     /// <summary>⛔ THE ONE ROLLBACK SEQUENCE (2.2.2.7), idempotent at every step, run by the OWNER (<see cref="Rollback"/>) or by the

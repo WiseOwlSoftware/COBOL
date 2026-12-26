@@ -111,16 +111,6 @@ public readonly record struct IntrinsicSig(
     /// (CONVERT and FIND-STRING are Variadic through their PHRASE words and repeat nothing: MaxArgs 4 and 3.)</summary>
     public bool RepeatsAnArgument => MaxArgs == int.MaxValue;
 
-    /// <summary>The data category of the function result (§2023:15.2 → §2023:8.4.2) — what MOVE/comparison/DISPLAY consult.
-    /// <para>
-    /// ⚠ For a row whose <see cref="Result"/> rule is not <see cref="IntrinsicResultRule.Fixed"/> this is the
-    /// DECLARED type's category, which is only the answer for a call whose arguments select that row of the
-    /// §15.x.1 table. The binder resolves the call's actual type through
-    /// <c>IntrinsicResultType.Resolve</c> and stores the resulting category on the bound node — read
-    /// <c>BoundIntrinsicCall.ResultCategory</c>, not this, when a call is in hand.
-    /// </para></summary>
-    public PicCategory ResultCategory => CategoryOf(Type);
-
     /// <summary>THE §2023:15.2-type → §2023:8.4.2-category mapping, in ONE place so the declared and the argument-resolved
     /// paths cannot disagree. A NATIONAL-type function's result IS category national (§2023:15.2 type 4 — NATIONAL-OF
     /// §2023:15.66.1: "the type of the function is national"), and a BOOLEAN-type function's result IS class/category
