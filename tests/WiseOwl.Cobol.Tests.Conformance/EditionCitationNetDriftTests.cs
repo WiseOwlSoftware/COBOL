@@ -9,6 +9,19 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the edition in force, and at COBOL-85 no later edition.</summary>
 public sealed class EditionCitationNetDriftTests
 {
+    /// <summary>The 2023 arm reports a message whose clauses the code's descriptor does not name (kb/Work PB9337), and takes a clause for its
+    /// subdivisions: COBOL0710 records §2023:14.9.18.3 and not §2023:14.9.4.3, and COBOL1627 records §2023:15 for the rules of every
+    /// function. §2023:1 is no clause above §2023:14.9.18.3.</summary>
+    [Theory]
+    [InlineData("COBOL0710", "§2023:14.9.18.3 SR2", false)]
+    [InlineData("COBOL0710", "§2023:14.9.18", false)]
+    [InlineData("COBOL0710", "§2023:14.9.4.3 SR2", true)]
+    [InlineData("COBOL0710", "§2023:1", true)]
+    [InlineData("COBOL1627", "§2023:15.22.3", false)]
+    [InlineData("COBOL1627", "§2023:14.9.4.3", true)]
+    public void AMessageAt2023_CitesAClauseItsDescriptorNames(string code, string citation, bool reported) =>
+        Assert.Equal(reported, EditionCitationNet.MisRecordedAt2023([$"P.cob(1,1): error {code}: a message (ISO {citation})"]).Count == 1);
+
     /// <summary>⛔ A MESSAGE THAT CITES BOTH A 1985 RULE AND A 2023 CLAUSE PASSES THE NET (a 1985 citation beside it is a way out), yet
     /// one arm of it can still name only the later edition: COBOL2318's switch-mnemonic arm, COBOL1639's unreserved-word arm and
     /// COBOL0862's START NOT EQUAL arm did. The net cannot tell such an arm from a message that quotes 2023 on purpose, so each arm that note

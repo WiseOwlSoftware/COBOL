@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `raise-operand-rule`
-- **Rule:** ISO [§2023:14.9.29.3 SR2](../../../standard/2023/clause-14-9-29/#14-9-29-3-sr2)
+- **Rule:** ISO [§2023:14.9.29.2](../../../standard/2023/clause-14-9-29/#14-9-29-2); [§2023:14.9.29.3 SR2](../../../standard/2023/clause-14-9-29/#14-9-29-3-sr2)
 - **At `--std 85`:** Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct.
 
 The operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER. "Identifier-1 shall be an object reference; the predefined object references NULL and SUPER shall not be specified." ([§2023:14.9.29.3 SR2](../../../standard/2023/clause-14-9-29/#14-9-29-3-sr2)). SELF outside a method is the predefined object reference's own placement rule, COBOL6002.

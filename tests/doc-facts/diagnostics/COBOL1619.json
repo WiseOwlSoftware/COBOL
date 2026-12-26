@@ -6,7 +6,7 @@
       "id": "directive-expression-violation",
       "severity": "error",
       "title": "A compiler-directive expression is malformed — a syntax error, or a formation-rule violation such as a floating-point literal / figurative constant / concatenation in a directive (§2023:7.3.3 SR10), a non-literal or wrong-category operand, an exponentiation or division-by-zero in a compile-time arithmetic expression, or a category-mismatched / non-numeric-ordering constant-conditional relation.",
-      "rule": "ISO §2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8",
+      "rule": "ISO §2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8 / §2023:7.3.11 / §2023:7.3.13.3 / §2023:8.8.4.3.3 SR1",
       "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
     }
   ]

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `ec-user-not-specified-in-raising`
-- **Rule:** ISO [§2023:14.9.18.3 SR2](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr2)
+- **Rule:** ISO [§2023:14.9.18.3 SR2](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr2); [§2023:14.9.14.3 SR3](../../../standard/2023/clause-14-9-14/#14-9-14-3-sr3); [§2023:14.6.13.1.6 Table 13](../../../standard/2023/clause-14-6/#14-6-13-1-6)
 - **At `--std 85`:** Exception checking (exception-names, the RAISE and RESUME statements, the RAISING phrase, USE AFTER EXCEPTION, the exception-checking PERFORM and the EXCEPTION-* functions) is not in ANSI X3.23-1985, so the 1985 text has no rule of it; at --std 85 the edition gate refuses the construct.
 
 A level-3 EC-USER exception-name used by a GOBACK, RAISE, EXIT or STOP statement is not specified in the RAISING phrase of the procedure division header. [§2023:14.9.18.3 SR2](../../../standard/2023/clause-14-9-18/#14-9-18-3-sr2): "If exception-name-1 is a level-3 exception-name for EC-USER, exception-name-1 shall be specified in the RAISING phrase of the procedure division header of the source element in which this GOBACK statement is contained."

@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `object-class-name-not-resolvable`
-- **Rule:** ISO [§2023:8.4.6.4](../../../standard/2023/clause-8-4/#8-4-6-4)
+- **Rule:** ISO [§2023:8.4.6.4](../../../standard/2023/clause-8-4/#8-4-6-4); [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2); [§2023:13.18.60.4 GR22](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr22)
 - **At `--std 85`:** USAGE OBJECT REFERENCE, the REPOSITORY paragraph and object-class-names are not in ANSI X3.23-1985, which has no object-oriented facility, so there is no 1985 rule to cite (the facility begins in COBOL-2002).
 
 The class or interface a USAGE OBJECT REFERENCE description names, or the declared class of an INVOKE receiver, is not one the source element may reference. [§2023:8.4.6.4](../../../standard/2023/clause-8-4/#8-4-6-4): "The object-class-name of an object class referenced within a source element shall be either the name of the containing object class definition or declared in the REPOSITORY paragraph of that or a containing source element."
