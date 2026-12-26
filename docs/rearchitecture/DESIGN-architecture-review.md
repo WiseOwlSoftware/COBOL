@@ -1863,24 +1863,18 @@ binder) and `TerminationStatusBinder` (`TerminationStatus`, which `ControlFlowBi
 `PerformBinder` composes `PerformVaryingBinder`; no caller reaches a binder through `ControlFlowBinder`, which keeps STOP,
 CONTINUE, GO TO, EXIT and IF.
 
-**(15) `WiseOwl.Cobol.Listing.Html.HtmlListingRenderer`** (one file, a static class with two nested types).
-*Responsibilities, from the members* (`DESIGN-listing.md` section 7.2 describes the page). Five: the page frame (`Write`,
-`Identification`, `Navigation`, and the inline `Style` and `Script`); the link vocabulary, public because the tests address
-the page by it (`SectionId`, `LineId`, `RangeId`, `DiagnosticId`, `InclusionId`, `DataItemId`, `FileEntryId`, `ProgramId`,
-`MethodId`, `SymbolId`, and `NameHref`, where a name's link leads); the markup primitives (`Escape`, `Head`, `Term`, `Cell`,
-`Indented`, `Note`, `Link`, the number writers, and the class-name tables `SpanClass`, `KindClass`, `SeverityClass`); the
-sections, one method per `ListingSection` on the nested visitor `Sections`; and the source section, the nested `SourceWriter`,
-which has state no other section has (the open inclusion blocks, the link memo) and is as long as the other sections together.
-The text listing already has this shape: `TextListingRenderer` beside one type per section (`Listing/Text/`).
-*Target types,* all in `Listing/Html/` (`listing`, which reads no other layer): `HtmlAnchors` (the ids and `NameHref`);
-`HtmlMarkup` (the primitives and the class tables); `HtmlSourceSection` (the nested `SourceWriter`, with `HiddenReason`);
-`HtmlObjectCodeBlock` (`Instructions` and `StretchHeading`, which the object-code section and the source section both print);
-`HtmlListingRenderer` keeps the frame and the section visitor.
-*Seams:* `HtmlAnchors.<Record>Id(int)`, its three prefixes (internal: the section visitor and the source section write them)
-and `HtmlMarkup.<Writer>(TextWriter, …)`, static; `new HtmlSourceSection(document, page, items, methods, lines).Write()`, the
-nested writer's constructor unchanged, which takes what it reads at construction and holds no reference to the renderer.
-*Order:* the vocabulary and the primitives first (leaves: every other part calls them), then the source section and the
-object-code block. *Proof:* §4, through the Unit and Conformance listing tests, which render the page.
+**(15) `WiseOwl.Cobol.Listing.Html.HtmlListingRenderer`** (landed). `HtmlListingRenderer` is the page frame (`Write`,
+`Identification`, `Navigation`, and the inline `Style` and `Script`) and the sections, one method per `ListingSection` on the
+nested visitor `Sections` (`DESIGN-listing.md` section 7.2 describes the page). The text listing has the same shape:
+`TextListingRenderer` beside one type per section (`Listing/Text/`). Beside it in `Listing/Html/` (`listing`, which reads no other
+layer):
+- `HtmlAnchors`: the link vocabulary, public because the tests address the page by it: the id of every record the page anchors, and
+  `NameHref`, where a name's link leads. The three prefixes a writer prints itself are internal.
+- `HtmlMarkup`: the primitives, static over a `TextWriter` (`Escape`, the table, definition, cell, note and link writers, the
+  number and line-number writers), and the class-name tables (`SpanClass`, `KindClass`, `SeverityClass`).
+- `HtmlSourceSection(document, page, items, methods, lines).Write()`: the source section, which has state no other section has (the
+  open inclusion blocks, the link memo). It takes what it reads at construction and holds no reference to the renderer.
+- `HtmlObjectCodeBlock`: a stretch's heading and instructions, which the object-code section and the source section both print.
 
 **(16) `WiseOwl.Cobol.Runtime.DialectBehavior`** (`Control/DialectBehavior.cs`, with `DialectBehaviors`). **Not a god class.**
 The candidate is an `enum`: one member per behaviour change between editions, and its length is the members' documentation,
