@@ -8,4 +8,8 @@
   {"test": "2002-SR-13_16_59_2-2", "test-digest": "bf76aa31fee14605", "shows": [], "how": "read", "reader": "opus-screen-21"},
   {"test": "2002-SR-13_16_59_2-2-2", "test-digest": "2053584b3077ebdd", "shows": ["refused"], "how": "read", "reader": "opus-screen-21"},
   {"test": "2002-SR-13_16_59_2-2-2-control", "test-digest": "1518732729fc24f7", "shows": [], "how": "read", "reader": "opus-screen-21"},
-  {"test": "scr-legal-using-each-category-move-allows", "test-digest": "bd482a512632c17c", "shows": ["permitted"], "how": "read", "reader": "opus-screen-21"}]}
+  {"test": "scr-legal-using-each-category-move-allows", "test-digest": "bd482a512632c17c", "shows": ["permitted"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-using-national-in-an-alphanumeric-item", "test-digest": "252b854b5e4a7968", "shows": ["refused-national"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-using-national-in-an-alphanumeric-item-control", "test-digest": "72ed43b8d9c6ccae", "shows": [], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-using-noninteger-in-an-alphanumeric-item", "test-digest": "08295d93080b5c81", "shows": ["refused-noninteger"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-using-noninteger-in-an-alphanumeric-item-control", "test-digest": "6ce393c6c201e459", "shows": [], "how": "read", "reader": "opus-screen-21"}]}

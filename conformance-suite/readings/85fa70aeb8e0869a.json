@@ -11,4 +11,8 @@
   {"id": "no-occurs", "text": "a LINE clause without PLUS or MINUS is accepted in an entry without OCCURS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_36_2-14", "test-digest": "45f4f4a6bdf7d625", "shows": ["line-plus", "column-plus", "no-occurs"], "how": "read", "reader": "opus-screen-21"},
-  {"test": "scr-legal-occurs-with-a-line-clause", "test-digest": "2e304ded96f27961", "shows": ["line-plus", "line-minus", "column-plus", "column-minus", "no-line", "no-occurs"], "how": "read", "reader": "opus-screen-21"}]}
+  {"test": "2002-SR-13_16_36_2-14-2", "test-digest": "a89935f3eb73c66c", "shows": ["refused"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "2002-SR-13_16_36_2-14-2-control", "test-digest": "172d3c67de69f1b4", "shows": ["line-plus", "no-occurs"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-legal-occurs-with-a-line-clause", "test-digest": "2e304ded96f27961", "shows": ["line-plus", "line-minus", "column-plus", "column-minus", "no-line", "no-occurs"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-occurs-group-line-without-plus", "test-digest": "c30b8d1dc7b5d84f", "shows": ["group-entry"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-occurs-group-line-without-plus-control", "test-digest": "795a609c69ddc089", "shows": ["line-plus", "no-occurs"], "how": "read", "reader": "opus-screen-21"}]}

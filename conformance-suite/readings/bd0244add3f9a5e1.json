@@ -10,4 +10,5 @@
   {"test": "2002-SR-12_2_6_2-4-2", "test-digest": "b1cca1e72354be3c", "shows": ["crt-status"], "how": "read", "reader": "opus-screen-21"},
   {"test": "2002-SR-12_2_6_2-4-2-control", "test-digest": "50652962ef82fd44", "shows": ["crt-status-global"], "how": "read", "reader": "opus-screen-21"},
   {"test": "2002-SR-12_2_6_2-4-3", "test-digest": "b241a3e428228057", "shows": ["cursor"], "how": "read", "reader": "opus-screen-21"},
-  {"test": "2002-SR-12_2_6_2-4-3-control", "test-digest": "e7ead57ff1670296", "shows": ["cursor-global"], "how": "read", "reader": "opus-screen-21"}]}
+  {"test": "2002-SR-12_2_6_2-4-3-control", "test-digest": "e7ead57ff1670296", "shows": ["cursor-global"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-legal-cursor-and-crt-status-in-a-program", "test-digest": "4a0ab0d472ad8cc2", "shows": ["no-contained-program"], "how": "read", "reader": "opus-screen-21"}]}

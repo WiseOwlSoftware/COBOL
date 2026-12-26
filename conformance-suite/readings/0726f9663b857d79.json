@@ -13,6 +13,7 @@
   {"test": "2002-SR-12_2_6_2-3", "test-digest": "9ebc92d46e12c0c1", "shows": [], "how": "read", "reader": "opus-screen-c"},
   {"test": "SR-12_3_7_3-3", "test-digest": "0742449689a8787e", "shows": [], "how": "read", "reader": "opus-screen-c"},
   {"test": "interface-class-clause", "test-digest": "6ca6ce81c45a92d6", "shows": ["class"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "interface-locale-clause-2002", "test-digest": "61e60baab13dd7c5", "shows": ["permitted-locale"], "how": "read", "reader": "opus-screen-21"},
   {"test": "interface-order-table-alone", "test-digest": "3b519b10409e959b", "shows": ["others"], "how": "read", "reader": "opus-screen-c"},
   {"test": "interface-special-names-control", "test-digest": "e204430e81f7b416", "shows": [], "how": "read", "reader": "opus-screen-c"},
   {"test": "interface-symbolic-characters-alone", "test-digest": "148de9ef5a172269", "shows": ["symbolic"], "how": "read", "reader": "opus-screen-c"},

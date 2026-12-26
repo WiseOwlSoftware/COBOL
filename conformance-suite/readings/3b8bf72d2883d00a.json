@@ -7,4 +7,5 @@
   {"id": "program", "text": "the rule is of a class alone: both clauses are accepted at the outer level of a program definition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_6_2-1", "test-digest": "7f7f2168a7549268", "shows": ["program"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-legal-cursor-and-crt-status-in-a-program", "test-digest": "4a0ab0d472ad8cc2", "shows": ["program"], "how": "read", "reader": "opus-screen-21"},
   {"test": "scr-legal-cursor-and-crt-status-inside-a-class", "test-digest": "523459ba47cf3261", "shows": ["cursor-inside", "crt-status-inside"], "how": "read", "reader": "opus-screen-21"}]}
