@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -54,8 +55,8 @@ public sealed class ObsoleteElementsDriftTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(85),
                 SourceFormat: WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat.Fixed), new RoslynBackend());
-            string warning = Assert.Single(r.Warnings, w => w.Contains("COBOL0903", StringComparison.Ordinal));
-            Assert.Contains("hidden.cob(11,8)", warning, StringComparison.Ordinal);
+            var warning = Assert.Single(r.Diagnostics.Warnings(), w => w.Code == "COBOL0903");
+            Assert.Contains("hidden.cob(11,8)", warning.ToString(), StringComparison.Ordinal);
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -84,8 +85,8 @@ public sealed class ObsoleteElementsDriftTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition),
                 SourceFormat: WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat.Fixed, CheckOnly: true), new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
-            Assert.Equal(warnings, r.Warnings.Count(w => w.Contains("COBOL0903", StringComparison.Ordinal)));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+            Assert.Equal(warnings, r.Diagnostics.Warnings().Count(w => w.Code == "COBOL0903"));
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -33,8 +33,8 @@ public sealed class ExpressionOperandPositionTests
         int before = head.Count(c => c == '\n');
         var (_, errors, _) = EditionHarness.CompileFull(head + statement + ".\nSTOP RUN.\nP2.\nCONTINUE.\nEND PROGRAM T.\n", edition,
             format: InitialReferenceFormat.Free);
-        return string.Join(" ", errors.Select(e => Regex.Match(e, @"\((\d+),(\d+)\): \w+ (COBOL\d+): ") is { Success: true } m
-            ? $"{m.Groups[3].Value}@{int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) - before},{m.Groups[2].Value}" : e));
+        return string.Join(" ", errors.Select(e => Regex.Match(e.ToString(), @"\((\d+),(\d+)\): \w+ (COBOL\d+): ") is { Success: true } m
+            ? $"{m.Groups[3].Value}@{int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) - before},{m.Groups[2].Value}" : e.ToString()));
     }
 
     /// <summary>A rule about an argument stands at the argument; one between two arguments at the one that breaks it; one of a phrase at the

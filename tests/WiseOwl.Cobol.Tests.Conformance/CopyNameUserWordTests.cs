@@ -61,7 +61,7 @@ public sealed class CopyNameUserWordTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program(declaration, copy), 85, copybooks: Copybooks, format: InitialReferenceFormat.Fixed);
         Assert.False(ok, what);
-        Assert.Contains(errors, e => e.Contains(Conflict));
+        Assert.Contains(errors, e => e.ToString().Contains(Conflict));
     }
 
     [Theory]
@@ -81,9 +81,9 @@ public sealed class CopyNameUserWordTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program("", "COPY PB5482TXT OF PB5482TXT."), 85, copybooks: Copybooks, format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains(Conflict));
-        Assert.Contains("(text-name and library-name)", error);
-        Assert.Contains("§1985:IV.4.2.2.1.1", error);
+        var error = Assert.Single(errors, e => e.ToString().Contains(Conflict));
+        Assert.Contains("(text-name and library-name)", error.Message);
+        Assert.Contains("§1985:IV.4.2.2.1.1", error.Message);
     }
 
     /// <summary>A paragraph-name spelled like the text-name: the paragraph is the second declaration, so the refusal is sited at it.</summary>
@@ -93,9 +93,9 @@ public sealed class CopyNameUserWordTests
         var (ok, errors, _) = EditionHarness.CompileFull(Program("", "COPY PB5482TXT.", paragraph: "PB5482TXT"), 85,
             copybooks: Copybooks, format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains(Conflict));
-        Assert.Contains("(text-name and paragraph-name)", error);
-        Assert.Contains("prog.cob(9,", error);   // the paragraph header, line 9 of the program
+        var error = Assert.Single(errors, e => e.ToString().Contains(Conflict));
+        Assert.Contains("(text-name and paragraph-name)", error.Message);
+        Assert.Contains("prog.cob(9,", error.ToString());   // the paragraph header, line 9 of the program
     }
 
     /// <summary>The same text-name copied twice, and a library-name written three times, are one type of user-defined word each.
@@ -130,7 +130,7 @@ public sealed class CopyNameUserWordTests
             + "       COPY CPYB.\n       END PROGRAM OUTERP.\n";
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85, copybooks: new Dictionary<string, string> { ["CPYB.cpy"] = Inner2Copybook }, format: InitialReferenceFormat.Fixed);
         if (legal) Assert.True(ok, string.Join('\n', errors));
-        else Assert.Contains(errors, e => e.Contains(Conflict));
+        else Assert.Contains(errors, e => e.ToString().Contains(Conflict));
     }
 
     /// <summary>A COPY statement between two separate programs lies in no source program (§1985:IV.4.2.2.1.1 "within a given source
@@ -142,7 +142,7 @@ public sealed class CopyNameUserWordTests
             + "           DISPLAY \"{0}\".\n           STOP RUN.\n       END PROGRAM {0}.\n";
         string source = string.Format(Prog, "PROGA", "CPYB") + string.Format(Prog, "PROGB", "B-PARA") + "       COPY CPYB.\n";
         var (_, errors, _) = EditionHarness.CompileFull(source, 85, copybooks: new Dictionary<string, string> { ["CPYB.cpy"] = string.Format(Prog, "PROGC", "C-PARA") }, format: InitialReferenceFormat.Fixed);
-        Assert.DoesNotContain(errors, e => e.Contains(Conflict));
+        Assert.DoesNotContain(errors, e => e.ToString().Contains(Conflict));
     }
 
     /// <summary>A name written as a literal is no user-defined word (and below 2002 is refused as a literal form: a different
@@ -152,6 +152,6 @@ public sealed class CopyNameUserWordTests
     {
         var (_, errors, _) = EditionHarness.CompileFull(Program("01 PB5482TXT PIC X.", "COPY \"PB5482TXT.cpy\"."), 85,
             copybooks: Copybooks, format: InitialReferenceFormat.Fixed);
-        Assert.DoesNotContain(errors, e => e.Contains(Conflict));
+        Assert.DoesNotContain(errors, e => e.ToString().Contains(Conflict));
     }
 }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -16,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class ParameterizedClassTests
 {
-    private static IReadOnlyList<string> ErrorsOf(string source, int edition = 2002)
+    private static IReadOnlyList<Diagnostic> ErrorsOf(string source, int edition = 2002)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok, "must be rejected");
@@ -294,7 +295,7 @@ public sealed class ParameterizedClassTests
             END CLASS PCBAD.
             """ + Driver("CLASS PCB1 CLASS PCB2 CLASS PCBAD "
                 + "CLASS PCX1 EXPANDS PCBAD USING PCB1 CLASS PCX2 EXPANDS PCBAD USING PCB2"));
-        Assert.Single(errors, e => e.Contains("PCNOSUCH", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Message.Contains("PCNOSUCH", StringComparison.Ordinal));
     }
 
     /// <summary>A definition some expansion re-binds is asked through that expansion only, never also as itself:
@@ -344,13 +345,13 @@ public sealed class ParameterizedClassTests
             END CLASS PCECSK.
             """ + Driver("CLASS PCEB1 CLASS PCECSK INTERFACE PCEISK "
                 + "CLASS PCEX EXPANDS PCECSK USING PCEB1 INTERFACE PCEY EXPANDS PCEISK USING PCEB1"));
-        Assert.Single(errors, e => e.Contains("COBOL0822", StringComparison.Ordinal)
-            && e.Contains("a second method named", StringComparison.Ordinal));
-        Assert.Single(errors, e => e.Contains("COBOL0822", StringComparison.Ordinal)
-            && e.Contains("a second method prototype named", StringComparison.Ordinal));
-        Assert.Single(errors, e => e.Contains("COBOL1519", StringComparison.Ordinal));
-        Assert.DoesNotContain(errors, e => e.Contains("'PCECSK'", StringComparison.Ordinal)
-            || e.Contains("'PCEISK'", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Code == "COBOL0822"
+            && e.Message.Contains("a second method named", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Code == "COBOL0822"
+            && e.Message.Contains("a second method prototype named", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Code == "COBOL1519");
+        Assert.DoesNotContain(errors, e => e.Message.Contains("'PCECSK'", StringComparison.Ordinal)
+            || e.Message.Contains("'PCEISK'", StringComparison.Ordinal));
     }
 
     /// <summary>Below the introducing edition the parameterized definition and the EXPANDS specifier draw the

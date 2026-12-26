@@ -256,7 +256,7 @@ public sealed class Listing2023Tests : IDisposable
         string source = Path.Combine(_dir, "nolst.cob");
         File.WriteAllText(source, string.Join("\n", (string[])[.. _cases.Prologue, "       >>DISPLAY \"FIRST\"", "       >>DISPLAY \"SECOND\" UPON LISTING", .. ListingHookCases.Epilogue]));
         var result = CompiledProgramCache.CompileCold(new CompilerDriver.Options(source, EditionInfo.Of(2023), Path.Combine(_dir, "nolst.dll"), CheckOnly: true));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         Assert.Null(result.Listing);
         Assert.Equal([new CompileOutputLine(CompileOutputStream.Listing, "FIRST"), new CompileOutputLine(CompileOutputStream.Listing, "SECOND")],
             result.CompileOutput);

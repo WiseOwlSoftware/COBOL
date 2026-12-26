@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -19,12 +20,12 @@ public sealed class CopiedDescriptionTests
     private static string InWorkingStorage(string data, string statements = " STOP RUN.") => Program(
         "IDENTIFICATION DIVISION.\nPROGRAM-ID. MAINP.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n" + data + "\nPROCEDURE DIVISION.\n" + statements);
 
-    private static string[] Errors(string source, int edition) => [.. EditionHarness.CompileFull(source, edition).Errors];
+    private static Diagnostic[] Errors(string source, int edition) => [.. EditionHarness.CompileFull(source, edition).Errors];
 
-    private static string SingleError(string source, int edition, string code)
+    private static Diagnostic SingleError(string source, int edition, string code)
     {
-        string error = Assert.Single(Errors(source, edition));
-        Assert.Contains(code, error, StringComparison.Ordinal);
+        var error = Assert.Single(Errors(source, edition));
+        Assert.Equal(code, error.Code);
         return error;
     }
 
@@ -81,7 +82,7 @@ public sealed class CopiedDescriptionTests
     public void AFaultOnlyTheCopyHas_IsReportedAtTheCopy(string code, string data)
     {
         foreach (int edition in new[] { 2002, 2014, 2023 })
-            Assert.Contains("'S'", SingleError(InWorkingStorage(data), edition, code), StringComparison.Ordinal);
+            Assert.Contains("'S'", SingleError(InWorkingStorage(data), edition, code).Message, StringComparison.Ordinal);
     }
 
     /// <summary>§2023:13.18.29.3 SR2 and SR3: the elementary items of a GROUP-USAGE group "shall be explicitly or implicitly described as usage"
@@ -100,7 +101,7 @@ public sealed class CopiedDescriptionTests
     public void AGroupUsageClauseBelowAnotherUsage_IsReportedAtItsGroup(string data)
     {
         foreach (int edition in new[] { 2002, 2014, 2023 })
-            Assert.Contains("'M'", SingleError(InWorkingStorage(data), edition, "COBOL1653"), StringComparison.Ordinal);
+            Assert.Contains("'M'", SingleError(InWorkingStorage(data), edition, "COBOL1653").Message, StringComparison.Ordinal);
     }
 
     /// <summary>The usage the GROUP-USAGE clause implies "may be implicitly specified" (§2023:13.18.29.3 SR2, SR3), so a group above may write the same one.</summary>
@@ -128,7 +129,7 @@ public sealed class CopiedDescriptionTests
     public void AFaultOfTheSource_IsNotRepeatedAtTheCopy(string code, string data)
     {
         foreach (int edition in new[] { 2002, 2014, 2023 })
-            Assert.Contains("'E'", SingleError(InWorkingStorage(data), edition, code), StringComparison.Ordinal);
+            Assert.Contains("'E'", SingleError(InWorkingStorage(data), edition, code).Message, StringComparison.Ordinal);
     }
 
     /// <summary>The conforming half: a USAGE BIT clause travels to the subject (§2023:13.18.49.4 GR3), so its ALIGNED clause has a bit item; a
@@ -178,10 +179,10 @@ public sealed class CopiedDescriptionTests
             + " SET NOSUCH U C TO EXCEPTION-OBJECT\n STOP RUN.\nEND PROGRAM MAINP.");
         foreach (int edition in new[] { 2002, 2014, 2023 })
         {
-            string[] errors = Errors(source, edition);
+            var errors = Errors(source, edition);
             Assert.Equal(2, errors.Length);
-            Assert.Contains("'NOSUCH'", Assert.Single(errors, static e => e.Contains("COBOL1639", StringComparison.Ordinal)), StringComparison.Ordinal);
-            Assert.Contains("SET 'C'", Assert.Single(errors, static e => e.Contains("COBOL0867", StringComparison.Ordinal)), StringComparison.Ordinal);
+            Assert.Contains("'NOSUCH'", Assert.Single(errors, static e => e.Code == "COBOL1639").Message, StringComparison.Ordinal);
+            Assert.Contains("SET 'C'", Assert.Single(errors, static e => e.Code == "COBOL0867").Message, StringComparison.Ordinal);
         }
     }
 
@@ -195,10 +196,10 @@ public sealed class CopiedDescriptionTests
             " SET NOSUCH PZ PY TO PZ\n STOP RUN.");
         foreach (int edition in new[] { 2002, 2014, 2023 })
         {
-            string[] errors = Errors(source, edition);
+            var errors = Errors(source, edition);
             Assert.Equal(2, errors.Length);
-            Assert.Contains("'NOSUCH'", Assert.Single(errors, static e => e.Contains("COBOL1639", StringComparison.Ordinal)), StringComparison.Ordinal);
-            Assert.Contains("'PY'", Assert.Single(errors, static e => !e.Contains("COBOL1639", StringComparison.Ordinal)), StringComparison.Ordinal);
+            Assert.Contains("'NOSUCH'", Assert.Single(errors, static e => e.Code == "COBOL1639").Message, StringComparison.Ordinal);
+            Assert.Contains("'PY'", Assert.Single(errors, static e => e.Code != "COBOL1639").Message, StringComparison.Ordinal);
         }
     }
 }

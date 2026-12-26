@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
@@ -332,7 +333,7 @@ public sealed class CobolTimingTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, assemblyName + ".dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Errors));
+            Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Diagnostics.Errors()));
             var assembly = ScratchDirectory.LoadAssembly(Path.Combine(dir, assemblyName + ".dll"));
             Type program = assembly.GetTypes().Single(t => typeof(ICobolProgram).IsAssignableFrom(t) && !t.IsAbstract);
             var instance = (ICobolProgram)Activator.CreateInstance(program, nonPublic: true)!;

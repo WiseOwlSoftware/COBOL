@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -30,7 +31,7 @@ public sealed class RefusalCitesItsEditionTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 REC.\n          05 A PIC X.\n"
             + "          66 AL RENAMES REC.\n" + Proc, edition);
-        Assert.Contains(errors, e => e.Contains("COBOL") && e.Contains("(" + cite + ":"));
+        Assert.Contains(errors, e => e.Code.StartsWith("COBOL", StringComparison.Ordinal) && e.Message.Contains("(" + cite + ":"));
         Assert.DoesNotContain(edition < 2023 ? "§2023" : "§2002", string.Join("\n", errors));
     }
 
@@ -44,7 +45,7 @@ public sealed class RefusalCitesItsEditionTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 REC.\n          05 A PIC X.\n"
             + "          05 B PIC X.\n          66 AL RENAMES B THRU A.\n" + Proc, edition);
-        Assert.Contains(errors, e => e.Contains("(" + cite + ":"));
+        Assert.Contains(errors, e => e.Message.Contains("(" + cite + ":"));
         Assert.DoesNotContain(edition < 2023 ? "§2023" : "§2002", string.Join("\n", errors));
     }
 
@@ -60,7 +61,7 @@ public sealed class RefusalCitesItsEditionTests
             + "           SELECT F1 ASSIGN TO \"f.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n"
             + "       FD F1 RECORD VARYING FROM 1 TO 10 DEPENDING ON LEN.\n       01 R1 PIC X(10).\n"
             + "       WORKING-STORAGE SECTION.\n       01 TBL.\n          05 LEN PIC 99 OCCURS 2.\n" + Proc, edition);
-        Assert.Contains(errors, e => e.Contains("DEPENDING ON") && e.Contains("(" + cite + ")"));
+        Assert.Contains(errors, e => e.Message.Contains("DEPENDING ON") && e.Message.Contains("(" + cite + ")"));
         Assert.DoesNotContain(edition < 2023 ? "§2023" : "§2002", string.Join("\n", errors));
     }
 
@@ -77,7 +78,7 @@ public sealed class RefusalCitesItsEditionTests
         string clause = literal.StartsWith('N') ? "ALPHABET A1 FOR NATIONAL IS " : "ALPHABET A1 IS ";
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           "
             + clause + literal + ".\n" + Proc, edition);
-        Assert.Contains(errors, e => e.Contains("zero-length") && e.Contains("(" + cite + ")"));
+        Assert.Contains(errors, e => e.Message.Contains("zero-length") && e.Message.Contains("(" + cite + ")"));
     }
 
     /// <summary>A clause operand that is no data-name. The general format's data-name-n is "a user-defined word including
@@ -91,7 +92,7 @@ public sealed class RefusalCitesItsEditionTests
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n"
             + "           SELECT F1 ASSIGN TO \"f.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n"
             + "       FD F1 RECORD VARYING FROM 1 TO 10 DEPENDING ON LINAGE-COUNTER.\n       01 R1 PIC X(10).\n" + Proc, edition);
-        Assert.Contains(errors, e => e.Contains("LINAGE-COUNTER is a special register") && (edition == 2002 || e.Contains(cite)));
+        Assert.Contains(errors, e => e.Message.Contains("LINAGE-COUNTER is a special register") && (edition == 2002 || e.ToString().Contains(cite)));
         Assert.DoesNotContain("E.2", string.Join("\n", errors));
     }
 
@@ -106,7 +107,7 @@ public sealed class RefusalCitesItsEditionTests
             + "           SELECT F1 ASSIGN TO \"f.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n"
             + "       FD F1 LINAGE IS L(1) LINES.\n       01 R1 PIC X(10).\n       WORKING-STORAGE SECTION.\n       01 T.\n"
             + "          05 L PIC 99 OCCURS 2.\n" + Proc, edition);
-        Assert.Contains(errors, e => e.Contains(words));
+        Assert.Contains(errors, e => e.ToString().Contains(words));
         Assert.DoesNotContain("E.2", string.Join("\n", errors));
     }
 
@@ -121,7 +122,7 @@ public sealed class RefusalCitesItsEditionTests
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n"
             + "           FUNCTION ABS INTRINSIC.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 ABS PIC X.\n"
             + Proc, edition);
-        Assert.Contains(errors, e => e.Contains("(" + cite + ";"));
+        Assert.Contains(errors, e => e.Message.Contains("(" + cite + ";"));
     }
 
     /// <summary>A reserved word declared as a data-name: syntax rule 1 of the user-defined words clause.</summary>
@@ -131,7 +132,7 @@ public sealed class RefusalCitesItsEditionTests
     public void ReservedWordAsUserWord_CitesTheEditionsSr1(int edition, string cite)
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 MOVE PIC X.\n" + Proc, edition);
-        Assert.Contains(errors, e => e.Contains("(" + cite + ")"));
+        Assert.Contains(errors, e => e.Message.Contains("(" + cite + ")"));
     }
 
     /// <summary>A GLOBAL item's name declared twice: COBOL-2002 states the sentence under Qualification, of a "data-name"
@@ -144,7 +145,7 @@ public sealed class RefusalCitesItsEditionTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 X PIC X GLOBAL.\n"
             + "       01 X PIC X.\n" + Proc, edition);
-        Assert.Contains(errors, e => e.Contains(words) && e.Contains("(" + cite + ")"));
+        Assert.Contains(errors, e => e.ToString().Contains(words) && e.Message.Contains("(" + cite + ")"));
     }
 
     /// <summary>A class-name written with no identifier before it: the class condition's general format.</summary>
@@ -157,7 +158,7 @@ public sealed class RefusalCitesItsEditionTests
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n"
             + "           CLASS HEXA IS \"0\" THRU \"9\".\n       PROCEDURE DIVISION.\n       MAIN.\n"
             + "           IF HEXA CONTINUE END-IF.\n           STOP RUN.\n", edition);
-        Assert.Contains(errors, e => e.Contains("identifier-1 IS [NOT] class-name-1 (" + cite + ")"));
+        Assert.Contains(errors, e => e.Message.Contains("identifier-1 IS [NOT] class-name-1 (" + cite + ")"));
     }
 
     /// <summary>A sending operand where Format 1 of an arithmetic statement prints receivers: every edition's citation names the
@@ -169,7 +170,7 @@ public sealed class RefusalCitesItsEditionTests
     public void ArithmeticReceiverThatIsALiteral_CitesTheStatementsFormat1(int edition, string statement, string cite)
     {
         var errors = Compile(Head + "       PROCEDURE DIVISION.\n       MAIN.\n           " + statement + ".\n           STOP RUN.\n", edition);
-        Assert.Contains(errors, e => e.Contains("Format 1 prints receiving identifiers only (" + cite + ")"));
+        Assert.Contains(errors, e => e.Message.Contains("Format 1 prints receiving identifiers only (" + cite + ")"));
     }
 
     /// <summary>WRITE and REWRITE state the FILE phrase's rules in the same words under different numbers, and each statement
@@ -195,13 +196,13 @@ public sealed class RefusalCitesItsEditionTests
             + "       FD F1.\n       01 R1 PIC X(10).\n       WORKING-STORAGE SECTION.\n       01 OBJ USAGE OBJECT REFERENCE.\n"
             + "       PROCEDURE DIVISION.\n       MAIN.\n           OPEN I-O F1.\n           " + statement + " FILE F1 FROM "
             + operand + ".\n           STOP RUN.\n", edition);
-        string line = Assert.Single(errors, e => e.Contains("COBOL7352"));
-        Assert.Contains("(" + cite + ")", line);
-        Assert.DoesNotContain(statement == "WRITE" ? ":14.9.35." : ":14.9.51.", line);
-        Assert.Equal(1, line.Split("§" + edition).Length - 1);
+        var line = Assert.Single(errors, e => e.Code == "COBOL7352");
+        Assert.Contains("(" + cite + ")", line.Message);
+        Assert.DoesNotContain(statement == "WRITE" ? ":14.9.35." : ":14.9.51.", line.ToString());
+        Assert.Equal(1, line.ToString().Split("§" + edition).Length - 1);
     }
 
-    private static IReadOnlyList<string> Compile(string source, int edition)
+    private static IReadOnlyList<Diagnostic> Compile(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB6072_");
         try
@@ -211,7 +212,7 @@ public sealed class RefusalCitesItsEditionTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "pb6072u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             Assert.False(r.Success, "the source is non-conforming and must be rejected");
-            return r.Errors;
+            return r.Diagnostics.Errors();
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -47,9 +47,9 @@ public sealed class EditionCitationTests
             """);
         var (ok, errors) = EditionHarness.Compile(source, edition);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL1964", StringComparison.Ordinal));
-        Assert.Contains(cites, error, StringComparison.Ordinal);
-        Assert.DoesNotContain(never, error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == "COBOL1964");
+        Assert.Contains(cites, error.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(never, error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>The MOVE validity a clause of the VALIDATE facility asks is refused with that clause's rule in the text in force: a numeric
@@ -81,9 +81,9 @@ public sealed class EditionCitationTests
             """);
         var (ok, errors) = EditionHarness.Compile(source, edition);
         Assert.False(ok);
-        string error = Assert.Single(errors);
-        Assert.Contains("COBOL0819", error, StringComparison.Ordinal);
-        Assert.Contains($"({cites})", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors);
+        Assert.Equal("COBOL0819", error.Code);
+        Assert.Contains($"({cites})", error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>A function-identifier in SEND WITH at 85 is one fault (COBOL-85 has no function-identifier
@@ -106,8 +106,8 @@ public sealed class EditionCitationTests
             """);
         var (ok, errors) = EditionHarness.Compile(source, 85);
         Assert.False(ok);
-        string error = Assert.Single(errors);
-        Assert.Contains("COBOL0900", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors);
+        Assert.Equal("COBOL0900", error.Code);
     }
 
     /// <summary>A 19-digit VALUE literal at 85 is refused as a literal (§1985:IV.4.2.2.2.2 "The implementor
@@ -126,8 +126,8 @@ public sealed class EditionCitationTests
             """);
         var (ok, errors) = EditionHarness.Compile(source, 85);
         Assert.False(ok);
-        string error = Assert.Single(errors);
-        Assert.Contains("COBOL0802", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors);
+        Assert.Equal("COBOL0802", error.Code);
     }
 
     /// <summary>A literal written as SOURCE-COMPUTER's computer-name reads as an unrecognized paragraph,
@@ -145,10 +145,10 @@ public sealed class EditionCitationTests
             """);
         var (ok, errors) = EditionHarness.Compile(source, 85);
         Assert.False(ok);
-        string error = Assert.Single(errors);
-        Assert.Contains("COBOL7654", error, StringComparison.Ordinal);
-        Assert.Contains("computer-name-1 stands", error, StringComparison.Ordinal);
-        Assert.Contains("§1985:VI.4.3.3 SR1", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors);
+        Assert.Equal("COBOL7654", error.Code);
+        Assert.Contains("computer-name-1 stands", error.Message, StringComparison.Ordinal);
+        Assert.Contains("§1985:VI.4.3.3 SR1", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>LINAGE-COUNTER OF a file of the containing program that is not GLOBAL names a file this program
@@ -187,9 +187,9 @@ public sealed class EditionCitationTests
             """;
         var (ok, errors) = EditionHarness.Compile(source, 85);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL0863", StringComparison.Ordinal));
-        Assert.Contains("names no file this program can reference", error, StringComparison.Ordinal);
-        Assert.Contains("§1985:II.6.2.1", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == "COBOL0863");
+        Assert.Contains("names no file this program can reference", error.Message, StringComparison.Ordinal);
+        Assert.Contains("§1985:II.6.2.1", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>PAGE-COUNTER OF a report of the containing program that is not GLOBAL
@@ -234,10 +234,10 @@ public sealed class EditionCitationTests
             """;
         var (ok, errors) = EditionHarness.Compile(source, std);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
-        Assert.Contains("names no report this program can reference", error, StringComparison.Ordinal);
-        Assert.Contains(rule, error, StringComparison.Ordinal);
-        Assert.DoesNotContain("the qualifier shall name a report", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == "COBOL2729");
+        Assert.Contains("names no report this program can reference", error.Message, StringComparison.Ordinal);
+        Assert.Contains(rule, error.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("the qualifier shall name a report", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>LINE-COUNTER and PAGE-COUNTER OF a FILE-name draw COBOL2729 worded as "a file-name cannot qualify
@@ -269,11 +269,11 @@ public sealed class EditionCitationTests
             """;
         var (ok, errors) = EditionHarness.Compile(source, std);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
-        Assert.Contains("is declared as a file-name", error, StringComparison.Ordinal);
-        Assert.Contains("and only a report-name can qualify " + counter, error, StringComparison.Ordinal);
-        Assert.Contains(rule, error, StringComparison.Ordinal);
-        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == "COBOL2729");
+        Assert.Contains("is declared as a file-name", error.Message, StringComparison.Ordinal);
+        Assert.Contains("and only a report-name can qualify " + counter, error.Message, StringComparison.Ordinal);
+        Assert.Contains(rule, error.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>LINE-COUNTER OF a visible data-name, condition-name, index-name or
@@ -307,10 +307,10 @@ public sealed class EditionCitationTests
             """;
         var (ok, errors) = EditionHarness.Compile(source, std);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
-        Assert.Contains($"is declared as {kind}", error, StringComparison.Ordinal);
-        Assert.Contains("and only a report-name can qualify LINE-COUNTER", error, StringComparison.Ordinal);
-        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == "COBOL2729");
+        Assert.Contains($"is declared as {kind}", error.Message, StringComparison.Ordinal);
+        Assert.Contains("and only a report-name can qualify LINE-COUNTER", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>The same wrong-kind explanation when the counter is written in a REPORT SECTION clause, which binds
@@ -341,10 +341,10 @@ public sealed class EditionCitationTests
             """;
         var (ok, errors) = EditionHarness.Compile(source, std);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
-        Assert.Contains("is declared as a procedure-name", error, StringComparison.Ordinal);
-        Assert.Contains("and only a report-name can qualify " + counter, error, StringComparison.Ordinal);
-        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == "COBOL2729");
+        Assert.Contains("is declared as a procedure-name", error.Message, StringComparison.Ordinal);
+        Assert.Contains("and only a report-name can qualify " + counter, error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>LINAGE-COUNTER OF a REPORT-name or a DATA-name draws COBOL0863 worded as "a report-name (data-name)
@@ -394,10 +394,10 @@ public sealed class EditionCitationTests
             """;
         var (ok, errors) = EditionHarness.Compile(source, std);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL0863", StringComparison.Ordinal));
-        Assert.Contains($"is declared as {kind}", error, StringComparison.Ordinal);
-        Assert.Contains("and only the file-name of a file", error, StringComparison.Ordinal);
-        Assert.DoesNotContain("GLOBAL", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == "COBOL0863");
+        Assert.Contains($"is declared as {kind}", error.Message, StringComparison.Ordinal);
+        Assert.Contains("and only the file-name of a file", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("GLOBAL", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>The programs each refused at every edition by one code, each citing at 85 the rule of the 1985 text and not
@@ -518,10 +518,10 @@ public sealed class EditionCitationTests
     {
         var (ok, errors) = EditionHarness.Compile(Pb6010Source(name), 85);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains(code, StringComparison.Ordinal) && e.Contains("§1985:", StringComparison.Ordinal)
-            || e.Contains(code, StringComparison.Ordinal) && e.Contains(never, StringComparison.Ordinal));
-        Assert.Contains(cites, error, StringComparison.Ordinal);
-        Assert.DoesNotContain(never, error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == code && e.Message.Contains("§1985:", StringComparison.Ordinal)
+            || e.Code == code && e.ToString().Contains(never, StringComparison.Ordinal));
+        Assert.Contains(cites, error.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(never, error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>An out-of-order comment-entry paragraph is quoted by its header as written, never with the
@@ -540,9 +540,9 @@ public sealed class EditionCitationTests
             """;
         var (ok, errors) = EditionHarness.Compile(source, 85);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL2987", StringComparison.Ordinal));
-        Assert.Contains("'AUTHOR.' is written after 'DATE-WRITTEN.'", error, StringComparison.Ordinal);
-        Assert.DoesNotContain(". .'", error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == "COBOL2987");
+        Assert.Contains("'AUTHOR.' is written after 'DATE-WRITTEN.'", error.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(". .'", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>kb/Work PB7482: the SPECIAL-NAMES clauses are written in the sequence the edition's OWN general format
@@ -577,12 +577,12 @@ public sealed class EditionCitationTests
         Assert.True(legalOk, string.Join("\n", legalErrors));
         var (ok, errors) = EditionHarness.Compile(firstIsLegal ? switchLast : switchFirst, edition);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL2987", StringComparison.Ordinal));
+        var error = Assert.Single(errors, e => e.Code == "COBOL2987");
         string late = firstIsLegal ? "'SWITCH-1 IS PB-SW' is written after 'DECIMAL-POINT IS COMMA'"
                                    : "'DECIMAL-POINT IS COMMA' is written after 'SWITCH-1 IS PB-SW'";
-        Assert.Contains(late, error, StringComparison.Ordinal);
-        Assert.Contains(figure, error, StringComparison.Ordinal);
-        Assert.Contains(sequenceRule, error, StringComparison.Ordinal);
+        Assert.Contains(late, error.ToString(), StringComparison.Ordinal);
+        Assert.Contains(figure, error.ToString(), StringComparison.Ordinal);
+        Assert.Contains(sequenceRule, error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>A reserved word written where computer-name-1 stands is the name written as something that
@@ -605,11 +605,11 @@ public sealed class EditionCitationTests
             """);
         var (ok, errors) = EditionHarness.Compile(source, edition);
         Assert.False(ok);
-        string error = Assert.Single(errors);
-        Assert.Contains("COBOL7654", error, StringComparison.Ordinal);
-        Assert.Contains("computer-name-1 stands", error, StringComparison.Ordinal);
-        Assert.Contains(computerNameRule, error, StringComparison.Ordinal);
-        Assert.Contains(reservedRule, error, StringComparison.Ordinal);
+        var error = Assert.Single(errors);
+        Assert.Equal("COBOL7654", error.Code);
+        Assert.Contains("computer-name-1 stands", error.Message, StringComparison.Ordinal);
+        Assert.Contains(computerNameRule, error.ToString(), StringComparison.Ordinal);
+        Assert.Contains(reservedRule, error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>A paragraph qualified by a section-name declared twice, under both of which the paragraph
@@ -641,9 +641,9 @@ public sealed class EditionCitationTests
             """;
         var (ok, errors) = EditionHarness.Compile(source, std);
         Assert.False(ok);
-        string error = Assert.Single(errors, e => e.Contains("COBOL2121", StringComparison.Ordinal));
-        Assert.Contains("'P2 OF S1': the paragraph reference is not unique", error, StringComparison.Ordinal);
-        Assert.Contains(cites, error, StringComparison.Ordinal);
-        Assert.DoesNotContain(never, error, StringComparison.Ordinal);
+        var error = Assert.Single(errors, e => e.Code == "COBOL2121");
+        Assert.Contains("'P2 OF S1': the paragraph reference is not unique", error.Message, StringComparison.Ordinal);
+        Assert.Contains(cites, error.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(never, error.ToString(), StringComparison.Ordinal);
     }
 }

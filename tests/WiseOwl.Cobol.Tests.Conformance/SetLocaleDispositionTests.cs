@@ -45,7 +45,7 @@ public sealed class SetLocaleDispositionTests
         var (ok, errors, warnings) = EditionHarness.CompileFull(Header + $"\n               {stmt}\n               STOP RUN.\n", 2023);
         Assert.True(ok, string.Join("\n", errors));
         Assert.Empty(errors);
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL0901"));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL0901");
     }
 
     [Theory]
@@ -73,7 +73,7 @@ public sealed class SetLocaleDispositionTests
         var (ok, errors, _) = EditionHarness.CompileFull(Header + $"\n               {stmt}\n               STOP RUN.\n", 85);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1639"));   // never "'LOCALE' is not defined"
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1639");   // never "'LOCALE' is not defined"
     }
 
     /// <summary>At COBOL-85 LOCALE is a user word: `SET LOCALE TO I5` over an integer item named LOCALE is Format 1

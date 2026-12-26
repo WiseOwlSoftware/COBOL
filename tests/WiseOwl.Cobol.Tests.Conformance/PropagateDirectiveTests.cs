@@ -48,7 +48,7 @@ public sealed class PropagateDirectiveTests
         var (ok, diag) = EditionHarness.Compile(Prog("      >>PROPAGATE ON"), 85);
         Assert.False(ok, ">>PROPAGATE must be rejected at COBOL-85 (introduced 2002)");
         EditionHarness.AssertHasDiagnostic(diag, "COBOL0900");
-        Assert.DoesNotContain(diag, d => d.Contains("COBOL0883"));   // 0883 does not own the edition half
+        Assert.DoesNotContain(diag, d => d.Code == "COBOL0883");   // 0883 does not own the edition half
     }
 
     /// <summary>A malformed operand (not ON/OFF) is the §2023:7.3.21.2 syntax diagnostic, never a silent accept — and
@@ -61,7 +61,7 @@ public sealed class PropagateDirectiveTests
         var (ok, diag) = EditionHarness.Compile(Prog("      >>PROPAGATE MAYBE"), 2014);
         Assert.False(ok, ">>PROPAGATE with a non-ON/OFF operand must be rejected (ISO §2023:7.3.21.2)");
         EditionHarness.AssertHasDiagnostic(diag, "COBOL1911");
-        Assert.DoesNotContain(diag, d => d.Contains("COBOL0883"));   // retired — never reallocate
+        Assert.DoesNotContain(diag, d => d.Code == "COBOL0883");   // retired — never reallocate
     }
 
     /// <summary>§2023:7.3.3 SR3/SR4 — a directive "may be followed only by space characters and an optional inline

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -68,23 +69,24 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
         CompilerDriver.Result result = ConformanceSuiteRunner.CompileRefusal(refusal, edition);
         Assert.True(result.Status is CompilerDriver.Outcome.FrontendError or CompilerDriver.Outcome.BindError,
             $"[{edition}/{id}] must be REFUSED by the front end or the binder at --std {edition}; the compile ended "
-            + $"{result.Status}: {string.Join("\n", result.Errors)}");
-        EditionHarness.AssertHasDiagnostic(result.Errors, refusal.Expect);
+            + $"{result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
+        EditionHarness.AssertHasDiagnostic(result.Diagnostics.Errors(), refusal.Expect);
         // ⛔ AND EVERY DIAGNOSTIC THE REFUSAL DREW NAMES ITS FILE AND LINE: the one net under every
         // producer of a diagnostic that sits outside a cursor-setting walker.
-        EditionHarness.AssertEveryDiagnosticPositioned([.. result.Errors, .. result.Warnings], $"[{edition}/{id}]");
+        EditionHarness.AssertEveryDiagnosticPositioned(result.Diagnostics, $"[{edition}/{id}]");
         // ⛔ NO MESSAGE OPENS WITH AN ELIDED STATEMENT: `CALL … USING BY VALUE` renders as `CALL . USING`,
         // a statement nobody wrote. Asked of the RENDERED text of every negative golden, so a head that string-building
         // assembled from a label is seen too. Warnings
         // ride along: a --permissive Removed(...) or a declined element's accept-inert warning has the same head.
-        string? elided = result.Errors.Concat(result.Warnings).FirstOrDefault(e => ElidedMessageOpening.Rendered.IsMatch(e));
+        string[] printed = [.. result.Diagnostics.Select(d => d.ToString())];
+        string? elided = printed.FirstOrDefault(ElidedMessageOpening.Rendered.IsMatch);
         Assert.True(elided is null,
             $"[{edition}/{id}] a diagnostic OPENS with a statement whose phrase it elided (kb/Work PB4160): {elided}");
         // ⛔ AND AT --std 85 EVERY DIAGNOSTIC CITES THE 1985 RULE (kb/Work PB4950): the net under every producer that
         // spells a later edition's rule where the edition in force has its own.
-        EditionCitationNet.AssertCitesTheEditionInForce([.. result.Errors, .. result.Warnings], edition, $"[{edition}/{id}]");
+        EditionCitationNet.AssertCitesTheEditionInForce(printed, edition, $"[{edition}/{id}]");
         // ⛔ AND NONE NAMES A FACILITY THE EDITION DOES NOT HAVE (a national literal or a class index at 85, a dynamic-length item at 2002).
-        EditionCitationNet.AssertNamesOnlyWhatTheEditionHas([.. result.Errors, .. result.Warnings], edition, $"[{edition}/{id}]");
+        EditionCitationNet.AssertNamesOnlyWhatTheEditionHas(printed, edition, $"[{edition}/{id}]");
     }
 }
 

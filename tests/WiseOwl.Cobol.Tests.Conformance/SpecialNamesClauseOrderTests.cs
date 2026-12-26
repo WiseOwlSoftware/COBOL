@@ -48,8 +48,8 @@ public sealed class SpecialNamesClauseOrderTests
         Assert.True(ok, $"[{pid}A] must COMPILE with '{clauseA}' before '{clauseB}': {string.Join("\n", errors)}");
         var (reversedOk, reversedErrors, _) = EditionHarness.CompileFull(Prog(pid + "B", clauseB, clauseA), 2023);
         Assert.False(reversedOk, $"[{pid}B] '{clauseA}' after '{clauseB}' is out of §2023:12.3.7.2's sequence");
-        string error = Assert.Single(reversedErrors);
-        Assert.Contains("COBOL2987", error, StringComparison.Ordinal);
+        var error = Assert.Single(reversedErrors);
+        Assert.Equal("COBOL2987", error.Code);
     }
 
     /// <summary>The negative control: the lookup that now runs after the whole paragraph still REFUSES a name no

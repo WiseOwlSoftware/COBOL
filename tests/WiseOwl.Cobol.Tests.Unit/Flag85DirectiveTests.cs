@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -62,9 +63,9 @@ public sealed class Flag85DirectiveTests
                 + word + " ON\n    \"A\"\n    STOP RUN.\n");
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(year), Path.Combine(dir, "f.dll"),
                 CheckOnly: true, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
-            string line = Assert.Single(r.Warnings, w => w.Contains("between statements in the procedure division", StringComparison.Ordinal));
-            Assert.Contains(cite, line, StringComparison.Ordinal);
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+            var line = Assert.Single(r.Diagnostics.Warnings(), w => w.Message.Contains("between statements in the procedure division", StringComparison.Ordinal));
+            Assert.Contains(cite, line.ToString(), StringComparison.Ordinal);
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -208,7 +209,7 @@ public sealed class Flag85DirectiveTests
         "           " + body + "\n" +
         "           STOP RUN.\n";
 
-    private static IReadOnlyList<string> Compile(string source, int dialect = 2002)
+    private static IReadOnlyList<Diagnostic> Compile(string source, int dialect = 2002)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Flag85_");
         try
@@ -217,8 +218,8 @@ public sealed class Flag85DirectiveTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(dialect), Path.Combine(dir, "flag85.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
-            return r.Warnings;
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
+            return r.Diagnostics.Warnings();
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -247,8 +248,8 @@ public sealed class Flag85DirectiveTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    private static int Flags(string code, IReadOnlyList<string> warnings) =>
-        warnings.Count(w => w.Contains("warning " + code, StringComparison.Ordinal));
+    private static int Flags(string code, IReadOnlyList<Diagnostic> warnings) =>
+        warnings.Count(w => w.Code == code);
 
     /// <summary>One GR4 sub-rule: the option's flagged statement draws exactly one COBOL7390 with the option's word and its
     /// GR4 citation under <c>&gt;&gt;FLAG-85 option</c>, none under OFF, none without the directive, and the control
@@ -275,8 +276,8 @@ public sealed class Flag85DirectiveTests
     {
         var on = Compile(Program($">>FLAG-85 {option} ON", flagged));
         Assert.Equal(1, Flags("COBOL7390", on));   // once per statement
-        Assert.Contains(on, w => w.Contains($">>FLAG-85 {option}", StringComparison.Ordinal));
-        Assert.Contains(on, w => w.Contains("ISO §2002:7.2.11.3 GR4", StringComparison.Ordinal) || w.Contains("(1985↔2002)", StringComparison.Ordinal));
+        Assert.Contains(on, w => w.Message.Contains($">>FLAG-85 {option}", StringComparison.Ordinal));
+        Assert.Contains(on, w => w.Message.Contains("ISO §2002:7.2.11.3 GR4", StringComparison.Ordinal) || w.Message.Contains("(1985↔2002)", StringComparison.Ordinal));
 
         Assert.Equal(0, Flags("COBOL7390", Compile(Program($">>FLAG-85 {option} OFF", flagged))));   // GR3
         Assert.Equal(0, Flags("COBOL7390", Compile(Program("", flagged))));                           // GR5: off by default
@@ -396,11 +397,11 @@ public sealed class Flag85DirectiveTests
             "       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY \"OK\"\n       " + directive + "\n" +
             "           DISPLAY\n" + (inside ? "       " + directive + "\n" : "") +
             "             \"OK\"\n           STOP RUN.\n";
-        var warned = Compile(Source(inside: true)).Where(w => w.Contains("COBOL2344", StringComparison.Ordinal)).ToList();
-        string only = Assert.Single(warned);
-        Assert.Contains(rule, only, StringComparison.Ordinal);
-        Assert.Contains("DISPLAY statement", only, StringComparison.Ordinal);
-        Assert.DoesNotContain(Compile(Source(inside: false)), w => w.Contains("COBOL2344", StringComparison.Ordinal));
+        var warned = Compile(Source(inside: true)).Where(w => w.Code == "COBOL2344").ToList();
+        var only = Assert.Single(warned);
+        Assert.Contains(rule, only.ToString(), StringComparison.Ordinal);
+        Assert.Contains("DISPLAY statement", only.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(Compile(Source(inside: false)), w => w.Code == "COBOL2344");
     }
 
     [Fact]
@@ -414,10 +415,10 @@ public sealed class Flag85DirectiveTests
             "       PROCEDURE DIVISION.\n       MAIN.\n           STOP RUN.\n";
         var one = Compile(Source(">>FLAG-85 STANDARD-1 ON", "ALPHABET A1 IS STANDARD-1"));
         Assert.Equal(1, Flags("COBOL7390", one));
-        Assert.Contains(one, w => w.Contains(">>FLAG-85 STANDARD-1", StringComparison.Ordinal));
+        Assert.Contains(one, w => w.Message.Contains(">>FLAG-85 STANDARD-1", StringComparison.Ordinal));
         var two = Compile(Source(">>FLAG-85 STANDARD-2 ON", "ALPHABET A2 IS STANDARD-2"));
         Assert.Equal(1, Flags("COBOL7390", two));
-        Assert.Contains(two, w => w.Contains(">>FLAG-85 STANDARD-2", StringComparison.Ordinal));
+        Assert.Contains(two, w => w.Message.Contains(">>FLAG-85 STANDARD-2", StringComparison.Ordinal));
         Assert.Equal(0, Flags("COBOL7390", Compile(Source(">>FLAG-85 STANDARD-2 ON", "ALPHABET A1 IS STANDARD-1"))));
         Assert.Equal(0, Flags("COBOL7390", Compile(Source(">>FLAG-85 ALL ON", "ALPHABET A1 IS NATIVE"))));
         Assert.Equal(0, Flags("COBOL7390", Compile(Source(">>FLAG-85 ALL OFF", "ALPHABET A1 IS STANDARD-1"))));

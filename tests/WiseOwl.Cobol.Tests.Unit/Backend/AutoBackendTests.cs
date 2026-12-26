@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Tests.Shared;
@@ -45,7 +46,7 @@ public sealed class AutoBackendTests
         CompilerDriver.Result result = Compile(auto, out string dir);
         try
         {
-            Assert.True(result.Success, string.Join("\n", result.Errors));
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
             Assert.Equal(BackendId.CSharp, result.Backend);
             Assert.Equal("no construct family is lowered to IL yet", result.BackendReason);
             Assert.True(File.Exists(Path.ChangeExtension(result.OutputDll, ".g.cs")), "auto always prints the .g.cs");
@@ -91,7 +92,7 @@ public sealed class AutoBackendTests
         CompilerDriver.Result result = Compile(auto, out string dir);
         try
         {
-            Assert.True(result.Success, string.Join("\n", result.Errors));
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
             Assert.Equal(BackendId.CSharp, result.Backend);
             // the first decline: the program shell, whose module header is a node, is not lowered
             Assert.Contains("program definitions is not lowered, so the auto back end prints the program as C#", result.BackendReason, StringComparison.Ordinal);

@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -133,7 +134,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "lanepin.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
-        Assert.True(compiled.Errors.Count == 0, "the lane program drew a diagnostic:\n  " + string.Join("\n  ", compiled.Errors));
+        Assert.True(compiled.Diagnostics.Errors().Count == 0, "the lane program drew a diagnostic:\n  " + string.Join("\n  ", compiled.Diagnostics.Errors()));
         var stores = File.ReadAllLines(compiled.GeneratedSourcePath!)
             .Where(l => Regex.IsMatch(l, @"^\s*R = ")).ToList();
         Assert.Equal(pairs.Count, stores.Count);

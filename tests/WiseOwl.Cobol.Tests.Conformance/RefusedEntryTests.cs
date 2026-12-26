@@ -148,7 +148,7 @@ public sealed class RefusedEntryTests
 
     private static IEnumerable<string> Errors(string source, int edition) =>
         EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Free).Diagnostics
-            .Select(message => Regex.Match(message, @"\((\d+),\d+\): error (COBOL\d+)")).Where(m => m.Success)
+            .Select(message => Regex.Match(message.ToString(), @"\((\d+),\d+\): error (COBOL\d+)")).Where(m => m.Success)
             .Select(m => $"{m.Groups[2].Value}@{m.Groups[1].Value}");
 
     [Theory]

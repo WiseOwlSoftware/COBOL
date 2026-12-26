@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -126,7 +127,7 @@ public sealed class ConditionNameSubjectClassDriftTests
             string src = Path.Combine(dir, "CNDRIFT.cob");
             File.WriteAllText(src, Program(decls, tests));
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Success, $"{klass}: " + string.Join("\n", r.Errors));
+            Assert.True(r.Success, $"{klass}: " + string.Join("\n", r.Diagnostics.Errors()));
             Assert.NotNull(r.GeneratedSourcePath);
 
             var compares = CompareCalls(File.ReadAllText(r.GeneratedSourcePath!));
@@ -222,8 +223,8 @@ public sealed class ConditionNameSubjectClassDriftTests
             string src = Path.Combine(dir, "CNDRIFT.cob");
             File.WriteAllText(src, Program(decls, "            CONTINUE."));
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            var codes = r.Errors
-                .SelectMany(e => e.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            var codes = r.Diagnostics.Errors()
+                .SelectMany(e => e.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 .Select(w => w.TrimEnd(':'))
                 .Where(w => DiagnosticCode.IsMatch(w))
                 .Distinct().Order(StringComparer.Ordinal);

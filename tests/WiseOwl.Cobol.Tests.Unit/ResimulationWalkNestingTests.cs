@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -58,7 +59,7 @@ public sealed class ResimulationWalkNestingTests
     [InlineData(3)]
     [InlineData(5)]
     public void NestedFunctionCallSyntaxError_IsReportedAtTheOffendingWord(int depth)
-        => Assert.Contains(Check(depth).Errors, e => e.Contains("COBOL0001") && e.Contains("near 'FROM'"));
+        => Assert.Contains(Check(depth).Diagnostics.Errors(), e => e.Code == "COBOL0001" && e.Message.Contains("near 'FROM'"));
 
     /// <summary>The bytes the compiling thread allocates to check the program at <paramref name="depth"/>, warm: the least
     /// of three compiles after a discarded one, so the parser's shared DFA cache holds everything this program's parse

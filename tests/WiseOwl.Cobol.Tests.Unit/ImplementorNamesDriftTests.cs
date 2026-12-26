@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -17,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ImplementorNamesDriftTests
 {
-    private static (bool Ok, IReadOnlyList<string> Errors) Compile(string special, string procedure, int edition)
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors) Compile(string special, string procedure, int edition)
     {
         string source = $"""
                    IDENTIFICATION DIVISION.
@@ -38,7 +39,7 @@ public sealed class ImplementorNamesDriftTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return (r.Success, r.Success ? [] : [.. r.Errors]);
+            return (r.Success, r.Success ? [] : [.. r.Diagnostics.Errors()]);
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -93,7 +94,7 @@ public sealed class ImplementorNamesDriftTests
     {
         var (ok, errors) = Compile(special, "           DISPLAY \"NO\".", 2023);
         Assert.False(ok, $"compiled: {special}");
-        Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code.StartsWith(code, StringComparison.Ordinal));
     }
 
     /// <summary>The mnemonic's USE is keyed on its name's KIND (§2023:12.3.7.3 SR5/SR6/SR7, §2023:14.9.51.3 SR16): a
@@ -111,7 +112,7 @@ public sealed class ImplementorNamesDriftTests
     {
         var (ok, errors) = Compile(special, procedure, 2023);
         Assert.False(ok, $"compiled: {special} / {procedure}");
-        Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code.StartsWith(code, StringComparison.Ordinal));
     }
 
     /// <summary>The CLASS clause's FOR phrase at its PRINTED position (§2023:12.3.7.2, folio 290 — between class-name-1

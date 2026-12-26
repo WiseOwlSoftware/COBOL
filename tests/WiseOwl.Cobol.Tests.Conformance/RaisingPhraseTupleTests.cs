@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -15,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class RaisingPhraseTupleTests
 {
-    private static IReadOnlyList<string> ErrorsOf(string source, int edition = 2002)
+    private static IReadOnlyList<Diagnostic> ErrorsOf(string source, int edition = 2002)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok, "must be rejected");
@@ -123,7 +124,7 @@ public sealed class RaisingPhraseTupleTests
         var errors = ErrorsOf(ExitProgramRaising("RPT5", "FACTORY OF CRPT5", "CRPT5")
             .Replace("SET F TO CRPT5.", "INVOKE CRPT5 \"NEW\" RETURNING F."));
         EditionHarness.AssertHasDiagnostic(errors, "COBOL4211");
-        Assert.Contains(errors, e => e.Contains("§2002:14.8.13.2 SR5a", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Message.Contains("§2002:14.8.13.2 SR5a", StringComparison.Ordinal));
     }
 
     /// <summary>A method IS a source element: each method's GOBACK is checked against ITS OWN header. The
@@ -186,6 +187,6 @@ public sealed class RaisingPhraseTupleTests
             END CLASS Exc-A.
             """);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL2692");
-        Assert.Contains(errors, e => e.Contains("COBOL2692", StringComparison.Ordinal) && e.Contains("'Exc-a'", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL2692" && e.Message.Contains("'Exc-a'", StringComparison.Ordinal));
     }
 }

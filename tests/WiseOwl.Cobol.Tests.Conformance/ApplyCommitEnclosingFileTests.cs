@@ -69,9 +69,9 @@ public sealed class ApplyCommitEnclosingFileTests
         var (ok, errors) = EditionHarness.Compile(Nested(globalFile: true, "RELF"), 2023);
         Assert.False(ok);
         var only = Assert.Single(errors);
-        Assert.Contains("COBOL4709", only, StringComparison.Ordinal);
-        Assert.Contains("ISO §2023:12.4.6.3.3 SR11", only, StringComparison.Ordinal);
-        Assert.Contains("GLOBAL", only, StringComparison.Ordinal);
+        Assert.Equal("COBOL4709", only.Code);
+        Assert.Contains("ISO §2023:12.4.6.3.3 SR11", only.Message, StringComparison.Ordinal);
+        Assert.Contains("GLOBAL", only.Message, StringComparison.Ordinal);
         EditionHarness.AssertNoDiagnostic(errors, "COBOL1639");
         EditionHarness.AssertNoDiagnostic(errors, "no declaration in this source element");
     }
@@ -84,9 +84,9 @@ public sealed class ApplyCommitEnclosingFileTests
         var (ok, errors) = EditionHarness.Compile(Nested(globalFile: true, "RREC"), 2023);
         Assert.False(ok);
         var only = Assert.Single(errors);
-        Assert.Contains("COBOL4709", only, StringComparison.Ordinal);
-        Assert.Contains("ISO §2023:12.4.6.3.3 SR11", only, StringComparison.Ordinal);
-        Assert.Contains("record area", only, StringComparison.Ordinal);
+        Assert.Equal("COBOL4709", only.Code);
+        Assert.Contains("ISO §2023:12.4.6.3.3 SR11", only.Message, StringComparison.Ordinal);
+        Assert.Contains("record area", only.Message, StringComparison.Ordinal);
     }
 
     /// <summary>SR11's record area written with its file-report-qualifier (§2023:8.4.2.2.2 Format 1: <i>"data-name-1 [
@@ -99,9 +99,9 @@ public sealed class ApplyCommitEnclosingFileTests
         var (ok, errors) = EditionHarness.Compile(Nested(globalFile: true, "RREC IN RELF"), 2023);
         Assert.False(ok);
         var only = Assert.Single(errors);
-        Assert.Contains("COBOL4709", only, StringComparison.Ordinal);
-        Assert.Contains("ISO §2023:12.4.6.3.3 SR11", only, StringComparison.Ordinal);
-        Assert.Contains("'RREC OF RELF' is a record area of file 'RELF'", only, StringComparison.Ordinal);
+        Assert.Equal("COBOL4709", only.Code);
+        Assert.Contains("ISO §2023:12.4.6.3.3 SR11", only.Message, StringComparison.Ordinal);
+        Assert.Contains("'RREC OF RELF' is a record area of file 'RELF'", only.Message, StringComparison.Ordinal);
         EditionHarness.AssertNoDiagnostic(errors, "COBOL1639");
     }
 
@@ -124,8 +124,8 @@ public sealed class ApplyCommitEnclosingFileTests
         var (ok, errors) = EditionHarness.Compile(Nested(globalFile: false, "RELF"), 2023);
         Assert.False(ok);
         var only = Assert.Single(errors);
-        Assert.Contains("COBOL4709", only, StringComparison.Ordinal);
-        Assert.Contains("ISO §2023:12.4.6.3.3 SR1:", only, StringComparison.Ordinal);
+        Assert.Equal("COBOL4709", only.Code);
+        Assert.Contains("ISO §2023:12.4.6.3.3 SR1:", only.Message, StringComparison.Ordinal);
         EditionHarness.AssertNoDiagnostic(errors, "COBOL1639");
     }
 
@@ -180,8 +180,8 @@ public sealed class ApplyCommitEnclosingFileTests
                 + "       01 DL TYPE DETAIL LINE PLUS 1.\n           05 RREC COLUMN 1 PIC X(5) SOURCE RK.\n")), 2023);
         Assert.False(ok);
         var only = Assert.Single(errors);
-        Assert.Contains("COBOL5092", only, StringComparison.Ordinal);
-        Assert.Contains("APPLY COMMIT identifier-1 'RREC'", only, StringComparison.Ordinal);
+        Assert.Equal("COBOL5092", only.Code);
+        Assert.Contains("APPLY COMMIT identifier-1 'RREC'", only.Message, StringComparison.Ordinal);
         EditionHarness.AssertNoDiagnostic(errors, "COBOL4709");
     }
 
@@ -203,12 +203,12 @@ public sealed class ApplyCommitEnclosingFileTests
         var (ok, errors) = EditionHarness.Compile(Source("R1", "R IN F2"), 2023);
         Assert.False(ok);
         var only = Assert.Single(errors);
-        Assert.Contains("COBOL4709", only, StringComparison.Ordinal);
-        Assert.Contains("'R OF F2' is a record area of file 'F2'", only, StringComparison.Ordinal);
+        Assert.Equal("COBOL4709", only.Code);
+        Assert.Contains("'R OF F2' is a record area of file 'F2'", only.Message, StringComparison.Ordinal);
 
         var (sameOk, same) = EditionHarness.Compile(Source("R", "R IN F2"), 2023);
         Assert.False(sameOk);
-        Assert.Contains(same, e => e.Contains("COBOL6862", StringComparison.Ordinal));
+        Assert.Contains(same, e => e.Code == "COBOL6862");
     }
 
     /// <summary>⛔ DEPTH, BOTH WAYS: the nearest containing element's declaration is the referenced item
@@ -232,8 +232,8 @@ public sealed class ApplyCommitEnclosingFileTests
             Chain(("PB3557A", "", "", wsX), ("PB3557B", fileX, "", fdX), ("PB3557C", "", inner, "")), 2023);
         Assert.False(fileOk);
         var only = Assert.Single(fileErrors);
-        Assert.Contains("COBOL4709", only, StringComparison.Ordinal);
-        Assert.Contains("ISO §2023:12.4.6.3.3 SR11", only, StringComparison.Ordinal);
-        Assert.Contains("'X' is a file of a containing source element", only, StringComparison.Ordinal);
+        Assert.Equal("COBOL4709", only.Code);
+        Assert.Contains("ISO §2023:12.4.6.3.3 SR11", only.Message, StringComparison.Ordinal);
+        Assert.Contains("'X' is a file of a containing source element", only.Message, StringComparison.Ordinal);
     }
 }

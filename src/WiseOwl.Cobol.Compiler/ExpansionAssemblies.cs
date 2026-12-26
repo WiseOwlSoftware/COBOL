@@ -25,16 +25,15 @@ namespace WiseOwl.Cobol.Compiler;
 /// </summary>
 internal static class ExpansionAssemblies
 {
-    /// <summary>What <see cref="Write"/> produced: the files written, and either the errors of the compilation that failed (with the
-    /// generated source of that compilation, null when it wrote none, and <paramref name="Failure"/>, the outcome that compilation
-    /// reached, which the group's result takes as its own: an expansion whose assembly the host refuses is OutputNotWritable, not a
-    /// backend error) or none (<paramref name="Failure"/> is then Success), with the warnings of every
-    /// compilation that ran of the text of a skeleton read from the repository (one of a skeleton written in the group is the group's to
-    /// report, <see cref="Write"/>). <paramref name="Diagnostics"/> holds the record of every diagnostic of <paramref name="Errors"/>
-    /// and <paramref name="Warnings"/> that has one (each line of them is its record's <see cref="Diagnostic.Render"/>; the other lines name
-    /// no source: a header, an output the host refused), located at the entry (DESIGN-listing.md section 6.3).</summary>
-    public sealed record Written(IReadOnlyList<string> Files, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, string? GeneratedSourcePath,
-        CompilerDriver.Outcome Failure, IReadOnlyList<Diagnostic> Diagnostics);
+    /// <summary>What <see cref="Write"/> produced: the files written, and either the failure of the compilation that failed (its generated
+    /// source, null when it wrote none, and <paramref name="Failure"/>, the outcome that compilation reached, which the group's result
+    /// takes as its own: an expansion whose assembly the host refuses is OutputNotWritable, not a backend error) or none
+    /// (<paramref name="Failure"/> is then Success). <paramref name="Diagnostics"/> holds the warnings of every compilation that ran of the
+    /// text of a skeleton read from the repository (one of a skeleton written in the group is the group's to report, <see cref="Write"/>),
+    /// then a line that names the expansion that failed and that compilation's errors, each located at the entry (DESIGN-listing.md
+    /// section 6.3).</summary>
+    public sealed record Written(IReadOnlyList<string> Files, IReadOnlyList<Diagnostic> Diagnostics, string? GeneratedSourcePath,
+        CompilerDriver.Outcome Failure);
 
     /// <summary>Compile every expansion <paramref name="expansions"/> places in an assembly of its own, dependency order, and return the files
     /// written; the first failure stops the run and is returned as the group's result, under the outcome that compilation reached (`Written.Failure`), with the generated C# of the compilation that
@@ -52,8 +51,7 @@ internal static class ExpansionAssemblies
         Backend.CodeGenBackend backend)
     {
         var files = new List<string>();
-        var warnings = new List<string>();
-        var records = new List<Diagnostic>();
+        var warnings = new List<Diagnostic>();
         var references = new List<string>(options.ReferencePaths ?? []);
         foreach (var (text, state, placement, requestedAt, region, clientWritten) in expansions.ToWrite)
         {
@@ -87,13 +85,12 @@ internal static class ExpansionAssemblies
                 var reported = AtTheEntry(result, temp, name, requestedAt);
                 if (region.IsRepositoryText)
                 {
-                    warnings.AddRange(reported.Warnings);
-                    records.AddRange(reported.Records.Where(d => !d.IsError));
+                    warnings.AddRange(reported.Warnings());
                     edition.WithdrawWarningsOf(region);
                 }
                 if (!result.Success)
-                    return new(files, [$"the expansion assembly '{target}' (ISO §2023:9.3.12):",
-                        .. reported.Errors], warnings, result.GeneratedSourcePath, result.Status, [.. records, .. reported.Records.Where(d => d.IsError)]);
+                    return new(files, [.. warnings, Diagnostic.OfTheHost($"the expansion assembly '{target}' (ISO §2023:9.3.12):"), .. reported.Errors()],
+                        result.GeneratedSourcePath, result.Status);
                 files.AddRange(result.OutputFiles);
                 references.Add(target);
             }
@@ -103,30 +100,24 @@ internal static class ExpansionAssemblies
                 Directory.Delete(folder);
             }
         }
-        return new(files, [], warnings, null, CompilerDriver.Outcome.Success, records);
+        return new(files, warnings, null, CompilerDriver.Outcome.Success);
     }
 
     /// <summary>The report of <paramref name="result"/>, the compilation of the text of expansion <paramref name="expansion"/>, where
-    /// the expansion was asked for: each diagnostic's record moved to the entry (<see cref="AtTheEntry(Diagnostic, string, string,
-    /// SourceLocation)"/>, the one decider), each of its lines that one record's rendering, and each other line (one that names no
-    /// source, such as an output the host refused) kept with a mention of <paramref name="temp"/> made the expansion's name.</summary>
-    internal static (IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, IReadOnlyList<Diagnostic> Records) AtTheEntry(
-        CompilerDriver.Result result, string temp, string expansion, SourceLocation requestedAt)
-    {
-        var moved = new Dictionary<string, Diagnostic>(StringComparer.Ordinal);
-        foreach (var record in result.Diagnostics) moved.TryAdd(record.ToString(), AtTheEntry(record, temp, expansion, requestedAt));
-        string Line(string line) => moved.TryGetValue(line, out var record) ? record.ToString() : Named(line, temp, expansion);
-        return ([.. result.Errors.Select(Line)], [.. result.Warnings.Select(Line)], [.. result.Diagnostics.Select(d => moved[d.ToString()])]);
-    }
+    /// the expansion was asked for: each diagnostic moved to the entry (<see cref="AtTheEntry(Diagnostic, string, string,
+    /// SourceLocation)"/>, the one decider).</summary>
+    internal static IReadOnlyList<Diagnostic> AtTheEntry(
+        CompilerDriver.Result result, string temp, string expansion, SourceLocation requestedAt) =>
+        [.. result.Diagnostics.Select(d => AtTheEntry(d, temp, expansion, requestedAt))];
 
     /// <summary>A diagnostic of the compilation of the text of expansion <paramref name="expansion"/>, reported where the expansion was
     /// asked for: <paramref name="requestedAt"/> replaces the position in <paramref name="temp"/> (a line of text the user never wrote, in a
     /// file that is gone by then), a diagnostic that names no position takes it, and the expansion is named after the message so the
-    /// text it concerns can be found. A diagnostic located elsewhere (a Roslyn diagnostic of the generated C#) keeps its location; a
-    /// remaining mention of <paramref name="temp"/> in its message becomes the expansion's name.</summary>
+    /// text it concerns can be found. A diagnostic located elsewhere (a Roslyn diagnostic of the generated C#) keeps its location, and one of
+    /// the host (<see cref="Diagnostic.OfTheHost"/>: an output it refused) names no source and gets none; a remaining mention of <paramref name="temp"/> in its message becomes the expansion's name.</summary>
     internal static Diagnostic AtTheEntry(Diagnostic diagnostic, string temp, string expansion, SourceLocation requestedAt)
     {
-        bool atTheText = diagnostic.Location is not { } at || string.Equals(at.FileName, temp, StringComparison.Ordinal);
+        bool atTheText = !diagnostic.IsOfTheHost && (diagnostic.Location is not { } at || string.Equals(at.FileName, temp, StringComparison.Ordinal));
         string message = atTheText ? $"{diagnostic.Message} {DiagnosticRegion.InTheExpansion(expansion)}" : diagnostic.Message;
         return diagnostic with { Message = Named(message, temp, expansion), Location = atTheText ? requestedAt : diagnostic.Location };
     }

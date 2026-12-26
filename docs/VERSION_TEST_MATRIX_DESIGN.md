@@ -265,7 +265,7 @@ strict is the default, every named `--std` is strict); `List<string> Warnings` +
 `HasErrors`; and the ONE severity seam `Removed(code,msg)` = Error when strict / Warning when permissive.
 **`Diagnostics` stays ERRORS-ONLY** — `CompilerDriver.Compile` returns on any error diagnostic, so a warning
 appended there would fail the compile; `Warning()` is the only writer to `Warnings`. Carriers:
-`CompilerDriver.Options` + `bool Permissive = false`; `Result` + `IReadOnlyList<string> Warnings = []` (set on
+`CompilerDriver.Options` + `bool Permissive = false`; `Result.Diagnostics` (the warnings among them, set on
 every return); CLI `--permissive` flag (orthogonal to `--std`/`--nist`; the `--nist`-without-`--std` ⇒ 85 logic
 untouched); `Program.cs` prints warnings to stderr always.
 

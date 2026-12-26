@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -60,7 +61,7 @@ public sealed class SortSlotRecordAdmissionTests
 {Phases}
 """;
 
-    private static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) Compile(string source)
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) Compile(string source)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB4772_");
         try
@@ -69,7 +70,7 @@ public sealed class SortSlotRecordAdmissionTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "pb4772.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return (r.Success, r.Errors, r.Warnings);
+            return (r.Success, r.Diagnostics.Errors(), r.Diagnostics.Warnings());
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -78,8 +79,8 @@ public sealed class SortSlotRecordAdmissionTests
     {
         var (ok, errors, warnings) = Compile(source);
         Assert.True(ok, string.Join(Environment.NewLine, errors));
-        Assert.Contains(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal)
-                                       && w.Contains(reason, StringComparison.Ordinal));
+        Assert.Contains(warnings, w => w.Code == "COBOL1756"
+                                       && w.ToString().Contains(reason, StringComparison.Ordinal));
     }
 
     private const string ProcForm = "SORT SF ON ASCENDING KEY SKEY OF SREC INPUT PROCEDURE IS INP OUTPUT PROCEDURE IS OUTP.";
@@ -89,7 +90,7 @@ public sealed class SortSlotRecordAdmissionTests
     {
         var (ok, errors, warnings) = Compile(Program("PB4772A", "", Files, ProcForm));
         Assert.True(ok, string.Join(Environment.NewLine, errors));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>A RECORD VARYING SD: RELEASE sends only the released size (§2023:13.18.43.4 GR13a), which the leaf-vector
@@ -111,6 +112,6 @@ public sealed class SortSlotRecordAdmissionTests
     {
         var (ok, errors, warnings) = Compile(Program(id, "", Files, statement));
         Assert.True(ok, string.Join(Environment.NewLine, errors));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 }

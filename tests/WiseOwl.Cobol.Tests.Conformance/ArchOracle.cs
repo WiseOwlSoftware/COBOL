@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -303,9 +304,9 @@ public static class ArchOracle
         diagnostics.Append("outcome=").Append(r.Status).Append('\n');
         foreach (var line in r.CompileOutput)
             diagnostics.Append("output[").Append(line.Stream).Append("]: ").Append(line.Text).Append('\n');
-        foreach (string e in r.Errors)
+        foreach (var e in r.Diagnostics.Errors())
             diagnostics.Append("error: ").Append(e).Append('\n');
-        foreach (string w in r.Warnings)
+        foreach (var w in r.Diagnostics.Warnings())
             diagnostics.Append("warning: ").Append(w).Append('\n');
         if (r.Inputs.ReadsCompilationTime)
             diagnostics.Append("reads-compilation-time\n");

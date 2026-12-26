@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 public sealed class EditionPinnedCitationTests
 {
     private static string Rendered(string source, int edition, string code) =>
-        EditionHarness.CompileFull(source, edition).Errors.FirstOrDefault(e => e.Contains(code, StringComparison.Ordinal))
+        EditionHarness.CompileFull(source, edition).Errors.FirstOrDefault(e => e.Code == code)?.ToString()
         ?? throw new Xunit.Sdk.XunitException($"--std {edition}: no {code} among the diagnostics");
 
     [Theory]
@@ -91,10 +91,10 @@ public sealed class EditionPinnedCitationTests
         const string source = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB6219E.\n       ENVIRONMENT DIVISION.\n"
             + "       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BOXX EXPANDS BOXQ USING ELEM.\n"
             + "       PROCEDURE DIVISION.\n       M-P.\n           STOP RUN.\n";
-        var errors = EditionHarness.CompileFull(source, edition).Errors.Where(e => e.Contains("COBOL2240", StringComparison.Ordinal)).ToList();
-        Assert.Contains(errors, e => e.Contains(sameRepository, StringComparison.Ordinal));
-        Assert.Contains(errors, e => e.Contains(expansion, StringComparison.Ordinal));
-        Assert.DoesNotContain(errors, e => e.Contains(edition == 2023 ? "§2002:" : "§2023:", StringComparison.Ordinal));
+        var errors = EditionHarness.CompileFull(source, edition).Errors.Where(e => e.Code == "COBOL2240").ToList();
+        Assert.Contains(errors, e => e.ToString().Contains(sameRepository, StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.ToString().Contains(expansion, StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.ToString().Contains(edition == 2023 ? "§2002:" : "§2023:", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -122,8 +122,8 @@ public sealed class EditionPinnedCitationTests
             + "           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB7022I AS \"X\" INITIAL.\n"
             + "       PROCEDURE DIVISION.\n           GOBACK.\n       END PROGRAM PB7022I.\n       END PROGRAM PB7022R.\n";
         var errors = EditionHarness.CompileFull(source, edition).Errors;
-        Assert.Contains(errors, e => e.Contains("COBOL2755", StringComparison.Ordinal) && e.Contains($"(ISO {clause} SR5)", StringComparison.Ordinal));
-        Assert.Contains(errors, e => e.Contains("COBOL1795", StringComparison.Ordinal) && e.Contains($"(ISO {clause} SR2)", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL2755" && e.Message.Contains($"(ISO {clause} SR5)", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL1795" && e.Message.Contains($"(ISO {clause} SR2)", StringComparison.Ordinal));
     }
 
     /// <summary>the end-marker rules are numbered alike in every edition (§2002:10.6.2, §2014:10.7.2, §2023:10.7.3),
@@ -153,10 +153,10 @@ public sealed class EditionPinnedCitationTests
         var errors = EditionHarness.CompileFull(source, edition).Errors;
         if (citation is null)
         {
-            Assert.Contains(errors, e => e.Contains("COBOL0900", StringComparison.Ordinal));
-            Assert.DoesNotContain(errors, e => e.Contains("COBOL1523", StringComparison.Ordinal));
+            Assert.Contains(errors, e => e.Code == "COBOL0900");
+            Assert.DoesNotContain(errors, e => e.Code == "COBOL1523");
         }
         else
-            Assert.Contains(errors, e => e.Contains("COBOL1523", StringComparison.Ordinal) && e.Contains($"(ISO {citation})", StringComparison.Ordinal));
+            Assert.Contains(errors, e => e.Code == "COBOL1523" && e.Message.Contains($"(ISO {citation})", StringComparison.Ordinal));
     }
 }

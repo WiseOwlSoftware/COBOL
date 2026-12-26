@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -14,10 +15,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class EditionGateDiagnosticTests
 {
-    private static IReadOnlyList<string> ErrorsAt(string source, int edition)
+    private static IReadOnlyList<Diagnostic> ErrorsAt(string source, int edition)
         => EditionHarness.CompileFull(source, edition).Errors;
 
-    private static void AssertNames(IReadOnlyList<string> errors, string requiredEdition, string targeting)
+    private static void AssertNames(IReadOnlyList<Diagnostic> errors, string requiredEdition, string targeting)
     {
         EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
         EditionHarness.AssertHasDiagnostic(errors, $"requires COBOL-{requiredEdition}");

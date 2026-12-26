@@ -5,6 +5,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Text;
 using WiseOwl.Cobol.Tests.Shared;
@@ -102,7 +103,7 @@ public sealed class ListingObjectCodeTests : IDisposable
     public void EachStatement_IsPlacedAtItsLine_WithTheMethodAndRangeThePdbHolds()
     {
         var result = Compile(ListingSectionSet.Of(ListingSection.Source, ListingSection.ObjectMap));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var listing = result.Listing!;
         Assert.Contains(new ListingSectionStatus(ListingSection.ObjectMap, true, null), listing.Sections);
         var map = Assert.IsType<ListingObjectCodeMap>(listing.ObjectCode);

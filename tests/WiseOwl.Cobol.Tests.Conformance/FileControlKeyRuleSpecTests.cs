@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -96,7 +97,7 @@ public sealed class FileControlKeyRuleSpecTests
     private static string OccursBanCitationAt(string citation2023, int edition) =>
         edition == 2014 ? "§2014:8.4.1.2.2 SR5" : CitationAt(citation2023, edition);
 
-    private static IReadOnlyList<string> Diagnostics(string source, int edition)
+    private static IReadOnlyList<Diagnostic> Diagnostics(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Fckr_");
         try
@@ -105,7 +106,7 @@ public sealed class FileControlKeyRuleSpecTests
             src = CompiledProgramCache.StageSource(src, source);
             var r = CompiledProgramCache.Compile(
                 new WiseOwl.Cobol.Compiler.CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), SourceFormat: TestSourceFormat.Inline));
-            return [.. r.Errors];
+            return [.. r.Diagnostics.Errors()];
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -265,7 +266,7 @@ public sealed class FileControlKeyRuleSpecTests
             // The edition gate is not the format rule: at --std 85 a RELATIVE KEY clause written outside the ACCESS MODE clause is the
             // 2002 construct relative-key-clause-alone-2002, refused COBOL0900 citing the same §1985:VIII.2.3.2 (its rule1985) on every organization, so its line is not a hit of the format rule counted here.
             int hits = Diagnostics(source, edition)
-                .Count(e => e.Contains(cited, StringComparison.Ordinal) && !e.Contains("COBOL0900", StringComparison.Ordinal));
+                .Count(e => e.ToString().Contains(cited, StringComparison.Ordinal) && e.Code != "COBOL0900");
             Assert.True(hits == (expectRefusal ? 1 : 0),
                 $"[{organization.Trim()} + {clauses.Trim()}] @ {edition}: {cited} reported {hits}×, expected "
                 + (expectRefusal ? 1 : 0));
@@ -283,9 +284,9 @@ public sealed class FileControlKeyRuleSpecTests
         {
             string cited = CitationAt("§2023:12.4.5.2 SR8", edition);
             int entryOnly = Diagnostics(Organized("", "        RECORD KEY IS F-KEY.", record, "", EntryOnlyBody), edition)
-                .Count(e => e.Contains(cited, StringComparison.Ordinal));
+                .Count(e => e.ToString().Contains(cited, StringComparison.Ordinal));
             int withVerb = Diagnostics(Organized("", "        RECORD KEY IS F-KEY.", record, "", WithKeyedVerbBody), edition)
-                .Count(e => e.Contains(cited, StringComparison.Ordinal));
+                .Count(e => e.ToString().Contains(cited, StringComparison.Ordinal));
             Assert.Equal(1, entryOnly);
             Assert.Equal(1, withVerb);
         }
@@ -312,14 +313,14 @@ public sealed class FileControlKeyRuleSpecTests
                 {
                     var gated = Diagnostics(Indexed(p[0], p[1], p[2], body), edition);
                     Assert.NotEmpty(gated);
-                    Assert.All(gated, e => Assert.Contains("COBOL0900", e));
+                    Assert.All(gated, e => Assert.Equal("COBOL0900", e.Code));
                 }
                 continue;
             }
             int entryOnly = Diagnostics(Indexed(p[0], p[1], p[2], EntryOnlyBody), edition)
-                .Count(e => e.Contains(citation, StringComparison.Ordinal));
+                .Count(e => e.ToString().Contains(citation, StringComparison.Ordinal));
             int withVerb = Diagnostics(Indexed(p[0], p[1], p[2], WithKeyedVerbBody), edition)
-                .Count(e => e.Contains(citation, StringComparison.Ordinal));
+                .Count(e => e.ToString().Contains(citation, StringComparison.Ordinal));
             // ⛔ THE DISCRIMINATOR: the entry rule is reported EXACTLY ONCE whether or not a keyed verb names
             // the file. A screen on the verb would give an entry-only count of 0 and a verb-bearing one of 1.
             Assert.True(entryOnly == 1, $"{name} @ {edition}: entry-only program reported {citation} {entryOnly}×, expected 1");
@@ -339,8 +340,8 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions)
         {
             var entryOnly = Diagnostics(Relative(access, "        .", "01 F-REC PIC X(8).", "", EntryOnlyBody), edition);
-            Assert.Contains(entryOnly, e => e.Contains(CitationAt("§2023:12.4.5.2 SR10", edition), StringComparison.Ordinal));
-            Assert.DoesNotContain(entryOnly, e => e.Contains("§2023:12.4.5.13 —", StringComparison.Ordinal));
+            Assert.Contains(entryOnly, e => e.ToString().Contains(CitationAt("§2023:12.4.5.2 SR10", edition), StringComparison.Ordinal));
+            Assert.DoesNotContain(entryOnly, e => e.Message.Contains("§2023:12.4.5.13 —", StringComparison.Ordinal));
         }
     }
 
@@ -352,7 +353,7 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions)
         {
             var d = Diagnostics(Relative("SEQUENTIAL", "        .", "01 F-REC PIC X(8).", "", EntryOnlyBody), edition);
-            Assert.DoesNotContain(d, e => e.Contains("COBOL0863", StringComparison.Ordinal));
+            Assert.DoesNotContain(d, e => e.Code == "COBOL0863");
         }
     }
 
@@ -374,8 +375,8 @@ public sealed class FileControlKeyRuleSpecTests
             // subscript.
             string expected = edition == 2002 && citation.EndsWith("SR1", StringComparison.Ordinal) ? "§2002:8.4.1.2.2 SR3, SR5"
                 : citation.EndsWith("SR1", StringComparison.Ordinal) ? OccursBanCitationAt(citation, edition) : CitationAt(citation, edition);
-            Assert.Contains(entryOnly, e => e.Contains(expected, StringComparison.Ordinal));
-            Assert.DoesNotContain(entryOnly, e => e.Contains("§2023:12.4.5.13 SR", StringComparison.Ordinal));
+            Assert.Contains(entryOnly, e => e.ToString().Contains(expected, StringComparison.Ordinal));
+            Assert.DoesNotContain(entryOnly, e => e.Message.Contains("§2023:12.4.5.13 SR", StringComparison.Ordinal));
         }
     }
 
@@ -392,7 +393,7 @@ public sealed class FileControlKeyRuleSpecTests
             "01 F-REC.\n   05 F-KEY.\n      10 F-K1 PIC X.\n      10 F-K2 PIC X.\n   05 F-ALT PIC X(2).",
             "", WithKeyedVerbBody);
         foreach (int edition in AllEditions)
-            Assert.DoesNotContain(Diagnostics(source, edition), e => e.Contains("COBOL0863", StringComparison.Ordinal));
+            Assert.DoesNotContain(Diagnostics(source, edition), e => e.Code == "COBOL0863");
     }
 
     /// <summary>A sort-merge entry, whose SELECT is the caller's — §2023:12.4.5.1 Format 4 admits ASSIGN and an
@@ -440,7 +441,7 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions)
         {
             int hits = Diagnostics(SortMerge(clauses), edition)
-                .Count(e => e.Contains("COBOL1900", StringComparison.Ordinal));
+                .Count(e => e.Code == "COBOL1900");
             int want = edition == 85 ? expected85 : expected;
             Assert.True(hits == want, $"[SD + {clauses.Trim()}] @ {edition}: COBOL1900 {hits}×, expected {want}");
         }
@@ -486,15 +487,15 @@ public sealed class FileControlKeyRuleSpecTests
             """;
         foreach (int edition in AllEditions)
         {
-            var hits = Diagnostics(source, edition).Where(e => e.Contains("COBOL5701", StringComparison.Ordinal)).ToList();
+            var hits = Diagnostics(source, edition).Where(e => e.Code == "COBOL5701").ToList();
             Assert.True(hits.Count == expected, $"[{select}] @ {edition}: COBOL5701 {hits.Count}×, expected {expected}: {string.Join(" | ", hits)}");
             Assert.All(hits, hit =>
             {
-                Assert.Contains("file 'F' has no ASSIGN clause", hit, StringComparison.Ordinal);
+                Assert.Contains("file 'F' has no ASSIGN clause", hit.Message, StringComparison.Ordinal);
                 // At COBOL-85 the general format of the entry's module: §1985:VII.2.3.2, VIII.2.3.2, IX.2.3.2 or XI.2.3.2.
-                if (edition < 2002) Assert.Matches(@"§1985:(VII|VIII|IX|XI)\.2\.3\.2", hit);
+                if (edition < 2002) Assert.Matches(@"§1985:(VII|VIII|IX|XI)\.2\.3\.2", hit.ToString());
                 else Assert.Contains(edition switch { < 2014 => "ISO §2002:12.3.4.1", < 2023 => "ISO §2014:12.4.4.1", _ => "ISO §2023:12.4.5.1" },
-                    hit, StringComparison.Ordinal);
+                    hit.ToString(), StringComparison.Ordinal);
             });
         }
     }
@@ -509,8 +510,8 @@ public sealed class FileControlKeyRuleSpecTests
         {
             // The 1985 entry is SELECT and ASSIGN alone (§1985:XI.2.3.3 SR2); ORGANIZATION IS SEQUENTIAL is Format 4's from 2002.
             var d = Diagnostics(SortMerge(edition == 85 ? "        ." : "        ORGANIZATION IS SEQUENTIAL."), edition);
-            Assert.DoesNotContain(d, e => e.Contains("COBOL0863", StringComparison.Ordinal));
-            Assert.DoesNotContain(d, e => e.Contains("COBOL1900", StringComparison.Ordinal));
+            Assert.DoesNotContain(d, e => e.Code == "COBOL0863");
+            Assert.DoesNotContain(d, e => e.Code == "COBOL1900");
         }
     }
 
@@ -535,8 +536,8 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions.Where(e => e >= minEdition))
         {
             int hits = Diagnostics(SortMerge(clauses), edition)
-                .Count(e => e.Contains("COBOL1900", StringComparison.Ordinal)
-                    && e.Contains($"(ISO {CitationAt($"§2023:12.4.5.2 {rule}", edition)})", StringComparison.Ordinal));
+                .Count(e => e.Code == "COBOL1900"
+                    && e.Message.Contains($"(ISO {CitationAt($"§2023:12.4.5.2 {rule}", edition)})", StringComparison.Ordinal));
             Assert.True(hits == 1, $"[SD + {clauses.Trim()}] @ {edition}: {rule} reported {hits}×, expected 1");
         }
     }
@@ -549,8 +550,8 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions.Where(e => e >= 2002))
         {
             var d = Diagnostics(SortMerge("        FILE STATUS IS F-FS\n        RECORD DELIMITER IS STANDARD-1."), edition);
-            Assert.Equal(1, d.Count(e => e.Contains($"(ISO {CitationAt("§2023:12.4.5.2 SR13", edition)})", StringComparison.Ordinal)));
-            Assert.Equal(1, d.Count(e => e.Contains($"(ISO {CitationAt("§2023:12.4.5.2 SR11", edition)})", StringComparison.Ordinal)));
+            Assert.Equal(1, d.Count(e => e.Message.Contains($"(ISO {CitationAt("§2023:12.4.5.2 SR13", edition)})", StringComparison.Ordinal)));
+            Assert.Equal(1, d.Count(e => e.Message.Contains($"(ISO {CitationAt("§2023:12.4.5.2 SR11", edition)})", StringComparison.Ordinal)));
         }
     }
 
@@ -569,9 +570,9 @@ public sealed class FileControlKeyRuleSpecTests
     {
         string source = SortMerge("").Replace("SELECT F ASSIGN TO \"fckr-sd.tmp\"", select, StringComparison.Ordinal);
         var d = Diagnostics(source, 85);
-        Assert.Equal(expected, d.Count(e => e.Contains("COBOL1900", StringComparison.Ordinal)
-            && e.Contains("§1985:XI.2.3.3 SR2", StringComparison.Ordinal)));
-        Assert.DoesNotContain(d, e => e.Contains("(ISO §2023:12.4.5.2 SR", StringComparison.Ordinal));
+        Assert.Equal(expected, d.Count(e => e.Code == "COBOL1900"
+            && e.Message.Contains("§1985:XI.2.3.3 SR2", StringComparison.Ordinal)));
+        Assert.DoesNotContain(d, e => e.Message.Contains("(ISO §2023:12.4.5.2 SR", StringComparison.Ordinal));
     }
 
     /// <summary>§2023:12.4.5.2 SR11 SENTENCE 1 — <i>"Format 3 shall be specified only for a sequential file or a report
@@ -590,7 +591,7 @@ public sealed class FileControlKeyRuleSpecTests
             "WORKING-STORAGE SECTION.\n01 F-FS PIC XX.", EntryOnlyBody);
         foreach (int edition in AllEditions)
         {
-            int hits = Diagnostics(source, edition).Count(e => e.Contains("COBOL2912", StringComparison.Ordinal));
+            int hits = Diagnostics(source, edition).Count(e => e.Code == "COBOL2912");
             Assert.True(hits == expected, $"[{clauses.Replace('\n', ' ').Trim()}] @ {edition}: COBOL2912 {hits}×, expected {expected}");
         }
     }
@@ -617,7 +618,7 @@ public sealed class FileControlKeyRuleSpecTests
             foreach (string body in new[] { EntryOnlyBody, WithKeyedVerbBody })
             {
                 int hits = Diagnostics(Indexed(keyClauses, record, "", body), edition)
-                    .Count(e => e.Contains(CitationAt("§2023:12.4.5.6.3 SR4", edition), StringComparison.Ordinal));
+                    .Count(e => e.ToString().Contains(CitationAt("§2023:12.4.5.6.3 SR4", edition), StringComparison.Ordinal));
                 Assert.True(hits == expected,
                     $"[{keyClauses.Replace('\n', ' ').Trim()}] @ {edition}: SR4 reported {hits}×, expected {expected}");
             }
@@ -639,8 +640,8 @@ public sealed class FileControlKeyRuleSpecTests
             "WORKING-STORAGE SECTION.\n01 W-RK PIC 9(4).", EntryOnlyBody);
         foreach (int edition in AllEditions)
         {
-            Assert.DoesNotContain(Diagnostics(indexed, edition), e => e.Contains("COBOL0863", StringComparison.Ordinal));
-            Assert.DoesNotContain(Diagnostics(relative, edition), e => e.Contains("COBOL0863", StringComparison.Ordinal));
+            Assert.DoesNotContain(Diagnostics(indexed, edition), e => e.Code == "COBOL0863");
+            Assert.DoesNotContain(Diagnostics(relative, edition), e => e.Code == "COBOL0863");
         }
     }
 
@@ -679,10 +680,10 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions)
         {
             var d = Diagnostics(source, edition);
-            Assert.DoesNotContain(d, e => e.Contains("has no RECORD KEY clause", StringComparison.Ordinal));
+            Assert.DoesNotContain(d, e => e.Message.Contains("has no RECORD KEY clause", StringComparison.Ordinal));
             if (edition == 85)
-                Assert.Contains(d, e => e.Contains("COBOL0900", StringComparison.Ordinal)
-                    && e.Contains("SOURCE phrase", StringComparison.Ordinal));
+                Assert.Contains(d, e => e.Code == "COBOL0900"
+                    && e.Message.Contains("SOURCE phrase", StringComparison.Ordinal));
             else
                 Assert.True(d.Count == 0, $"[{keyClauses.Replace('\n', ' ').Trim()}] @ {edition}: {string.Join(" | ", d)}");
         }
@@ -709,10 +710,10 @@ public sealed class FileControlKeyRuleSpecTests
             // pb5602-record-key-source-unsubscripted-table-element), so the SR1 rows are the 2014 and later editions'.
             if (edition == 2002 && citation.EndsWith(" SR1", StringComparison.Ordinal)) continue;
             string cited = citation.EndsWith(" SR1", StringComparison.Ordinal) ? OccursBanCitationAt(citation, edition) : CitationAt(citation, edition);
-            var hits = Diagnostics(source, edition).Where(e => e.Contains(cited, StringComparison.Ordinal)).ToList();
+            var hits = Diagnostics(source, edition).Where(e => e.ToString().Contains(cited, StringComparison.Ordinal)).ToList();
             Assert.True(hits.Count == 1, $"[{keyClauses.Replace('\n', ' ').Trim()}] @ {edition}: {cited} reported "
                 + $"{hits.Count}×: {string.Join(" | ", hits)}");
-            Assert.Contains(operand, hits[0], StringComparison.Ordinal);
+            Assert.Contains(operand, hits[0].ToString(), StringComparison.Ordinal);
         }
     }
 
@@ -765,8 +766,8 @@ public sealed class FileControlKeyRuleSpecTests
                 _ => CitationAt(citation, edition),
             };
             if (refused)
-                Assert.Contains(d, e => e.Contains(cited, StringComparison.Ordinal)
-                    && e.Contains("record-key-name of another file", StringComparison.Ordinal));
+                Assert.Contains(d, e => e.ToString().Contains(cited, StringComparison.Ordinal)
+                    && e.Message.Contains("record-key-name of another file", StringComparison.Ordinal));
             else
                 Assert.True(d.Count == 0, $"[{statement}] @ {edition}: {string.Join(" | ", d)}");
         }
@@ -827,7 +828,7 @@ public sealed class FileControlKeyRuleSpecTests
             // SR4 and SR5 keep their words and numbers in §2002:12.3.4.6.2 and §2014:12.4.4.6.2.
             string clause = edition switch { 2002 => "§2002:12.3.4.6.2", 2014 => "§2014:12.4.4.6.2", _ => "§2023:12.4.5.7.3" };
             if (refused)
-                Assert.Contains(d, e => e.Contains($"is not a RECORD KEY or ALTERNATE RECORD KEY of this file (ISO {clause} SR4/SR5)",
+                Assert.Contains(d, e => e.Message.Contains($"is not a RECORD KEY or ALTERNATE RECORD KEY of this file (ISO {clause} SR4/SR5)",
                     StringComparison.Ordinal));
             else
                 Assert.True(d.Count == 0, $"[{operand}] @ {edition}: {string.Join(" | ", d)}");
@@ -912,9 +913,9 @@ public sealed class FileControlKeyRuleSpecTests
         {
             var d = Diagnostics(source, edition);
             if (refused)
-                Assert.True(d.Count(e => e.Contains("does not uniquely identify a record key or data item", StringComparison.Ordinal)
-                    && e.Contains($"{matches} declarations match", StringComparison.Ordinal)
-                    && e.Contains(edition switch
+                Assert.True(d.Count(e => e.Message.Contains("does not uniquely identify a record key or data item", StringComparison.Ordinal)
+                    && e.Message.Contains($"{matches} declarations match", StringComparison.Ordinal)
+                    && e.ToString().Contains(edition switch
                     {
                         < 2002 => "§1985:IV.4.3.8.1 SR3",
                         < 2023 => $"ISO §{edition}:8.4.1.1.2 SR1",   // 2002's and 2014's qualification rules (cite.py: OK)
@@ -939,10 +940,10 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in SourceEditions)
         {
             string cited = CitationAt("§2023:12.4.5.12.3 SR4", edition);
-            var hits = Diagnostics(source, edition).Where(e => e.Contains(cited, StringComparison.Ordinal)).ToList();
+            var hits = Diagnostics(source, edition).Where(e => e.ToString().Contains(cited, StringComparison.Ordinal)).ToList();
             Assert.True(hits.Count == 1, $"@ {edition}: SR4 reported {hits.Count}×: {string.Join(" | ", hits)}");
-            Assert.Contains("'F-K2'", hits[0], StringComparison.Ordinal);
-            Assert.DoesNotContain("'F-K1'", hits[0], StringComparison.Ordinal);
+            Assert.Contains("'F-K2'", hits[0].Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("'F-K1'", hits[0].Message, StringComparison.Ordinal);
         }
     }
 
@@ -961,8 +962,8 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions)
         {
             var d = Diagnostics(source, edition);
-            Assert.DoesNotContain(d, e => e.Contains("SOURCE phrase", StringComparison.Ordinal));
-            Assert.DoesNotContain(d, e => e.Contains("COBOL0863", StringComparison.Ordinal));
+            Assert.DoesNotContain(d, e => e.Message.Contains("SOURCE phrase", StringComparison.Ordinal));
+            Assert.DoesNotContain(d, e => e.Code == "COBOL0863");
         }
     }
 
@@ -983,12 +984,12 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions)
         {
             var d = Diagnostics(source, edition);
-            var ambiguous = d.Where(e => e.Contains("COBOL1639", StringComparison.Ordinal)).ToList();
-            Assert.True(ambiguous.Count == 1 && ambiguous[0].Contains($": {refusedFace} 'F-K'", StringComparison.Ordinal),
+            var ambiguous = d.Where(e => e.Code == "COBOL1639").ToList();
+            Assert.True(ambiguous.Count == 1 && ambiguous[0].ToString().Contains($": {refusedFace} 'F-K'", StringComparison.Ordinal),
                 $"@ {edition}: expected one COBOL1639 on the {refusedFace} operand: {string.Join(" | ", d)}");
-            var missing = d.Where(e => e.Contains("COBOL0863", StringComparison.Ordinal)).ToList();
-            Assert.True(missing.Count == 1 && missing[0].Contains($": {otherFace} 'F-K'", StringComparison.Ordinal)
-                    && missing[0].Contains(CitationAt(sr2, edition), StringComparison.Ordinal),
+            var missing = d.Where(e => e.Code == "COBOL0863").ToList();
+            Assert.True(missing.Count == 1 && missing[0].ToString().Contains($": {otherFace} 'F-K'", StringComparison.Ordinal)
+                    && missing[0].ToString().Contains(CitationAt(sr2, edition), StringComparison.Ordinal),
                 $"@ {edition}: expected one COBOL0863 citing {CitationAt(sr2, edition)} on the {otherFace} operand: {string.Join(" | ", d)}");
         }
     }

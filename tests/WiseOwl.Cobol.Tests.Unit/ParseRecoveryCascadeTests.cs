@@ -28,7 +28,7 @@ public sealed class ParseRecoveryCascadeTests
         for (int i = 0; i < codeAtWord.Length; i++)
         {
             var (code, word) = (codeAtWord[i].Split('@')[0], codeAtWord[i].Split('@')[1]);
-            Assert.True(errors[i].Contains(code, StringComparison.Ordinal) && errors[i].Contains($"'{word}'", StringComparison.Ordinal),
+            Assert.True(errors[i].Code == code && errors[i].Message.Contains($"'{word}'", StringComparison.Ordinal),
                 $"diagnostic {i + 1} should be {code} at '{word}', got:\n{string.Join("\n", errors)}");
         }
     }
@@ -304,8 +304,8 @@ public sealed class ParseRecoveryCascadeTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program(
             "IF W-N = 1 DISPLAY \"Q\" IF W-K = 1 END-IF ELSE DISPLAY \"Z\" ELSE DISPLAY \"Y\" END-IF."));
-        Assert.Contains(errors, e => e.Contains("COBOL2269", StringComparison.Ordinal)
-                                     && e.Contains("The IF statement ends before this token", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL2269"
+                                     && e.Message.Contains("The IF statement ends before this token", StringComparison.Ordinal));
     }
 
     /// <summary>COBOL2073 is drawn by a WHEN OTHER phrase that repeats one or stands before every WHEN group,

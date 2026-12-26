@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -48,8 +49,8 @@ public sealed class FlagOrderingLevelTests : WiseOwlCobolTestBase
                     STOP RUN.
 
                 """, year);
-            Assert.True(result.Success, string.Join("\n", result.Errors));
-            Assert.Equal(flagged ? 1 : 0, result.Warnings.Count(w => w.Contains("COBOL7391", StringComparison.Ordinal)));
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
+            Assert.Equal(flagged ? 1 : 0, result.Diagnostics.Warnings().Count(w => w.Code == "COBOL7391"));
         }
     }
 

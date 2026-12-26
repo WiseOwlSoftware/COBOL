@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Intrinsics;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -119,7 +120,7 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
             if (result.Status == CompilerDriver.Outcome.BackendError)
             {
                 offenders.Add($"{name}: {Fixtures[name]} reached the BACKEND and failed there — "
-                    + string.Join(" | ", result.Errors));
+                    + string.Join(" | ", result.Diagnostics.Errors()));
                 continue;
             }
             if (result.GeneratedSourcePath is not { } csPath || !File.Exists(csPath)) continue;

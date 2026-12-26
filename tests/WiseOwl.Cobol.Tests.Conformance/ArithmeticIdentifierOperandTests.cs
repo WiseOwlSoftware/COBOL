@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -80,8 +81,8 @@ public sealed class ArithmeticIdentifierOperandTests
        END CLASS {id}C.
 """;
 
-    private static int Count(IEnumerable<string> diagnostics, string code) =>
-        diagnostics.Count(d => d.Contains(code, StringComparison.Ordinal));
+    private static int Count(IEnumerable<Diagnostic> diagnostics, string code) =>
+        diagnostics.Count(d => d.Code == code);
 
     /// <summary>Every Format-1 verb × every non-receiver arm the mixed operand rules write: ONE COBOL1689 per
     /// bad operand, no crash — at 2002 (Format 4's introduction) and at the default 2023. The MULTIPLY row with a

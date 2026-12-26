@@ -111,7 +111,7 @@ internal static class CilWitness
             CompilerDriver.Result made = CompilerDriver.Compile(new CompilerDriver.Options(published, EditionInfo.Of(witness.Edition),
                 Path.Combine(dir, RepositoryAssemblyFile), SourceFormat: witness.Format), new RoslynBackend());
             if (!made.Success)
-                throw new InvalidOperationException($"{witness}: its repository module does not compile: {string.Join(" | ", made.Errors)}");
+                throw new InvalidOperationException($"{witness}: its repository module does not compile: {string.Join(" | ", made.Diagnostics.Errors())}");
         }
         string source = Path.Combine(dir, witness.SourceFile);
         File.WriteAllText(source, witness.Source);
@@ -147,7 +147,7 @@ internal static class CilWitness
 
     /// <summary>The compilation's failure, as a test message names it.</summary>
     public static string Describe(CilCompilation c) =>
-        $"{BackendNames.Of(c.Backend)} on {c.Witness.Name}: {c.Result.Status}: {string.Join(" | ", c.Result.Errors)}";
+        $"{BackendNames.Of(c.Backend)} on {c.Witness.Name}: {c.Result.Status}: {string.Join(" | ", c.Result.Diagnostics.Errors())}";
 }
 
 /// <summary>

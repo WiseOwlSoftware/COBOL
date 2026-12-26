@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -238,8 +239,8 @@ public sealed class ClosedFormatReservedWordTests
     public void SignedLiteralAfterAWordTakingClause_IsRefusedByName(string name, string body, string refusal)
     {
         var errors = Compile(Head + body + Proc);
-        Assert.True(errors.Any(e => e.Contains("error " + refusal)), $"[{name}] no refusal by name:\n{string.Join("\n", errors)}");
-        Assert.DoesNotContain(errors, e => e.Contains("period may be missing") || e.Contains("COBOL0001"));
+        Assert.True(errors.Any(e => e.ToString().Contains("error " + refusal)), $"[{name}] no refusal by name:\n{string.Join("\n", errors)}");
+        Assert.DoesNotContain(errors, e => e.Message.Contains("period may be missing") || e.Code == "COBOL0001");
     }
 
     /// <summary>A sign SEPARATED from its digits at the run's opening is screened as it is in every other signed literal
@@ -250,8 +251,8 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ - 1.\n" + Proc);
         Assert.True(errors.Count == 2, $"expected the sign screen and the refusal, got:\n{string.Join("\n", errors)}");
-        Assert.Contains(errors, e => e.Contains("error COBOL2155: "));
-        Assert.Contains(errors, e => e.Contains("error COBOL1970: '- 1' is not a clause of the SOURCE-COMPUTER paragraph"));
+        Assert.Contains(errors, e => e.ToString().Contains("error COBOL2155: "));
+        Assert.Contains(errors, e => e.ToString().Contains("error COBOL1970: '- 1' is not a clause of the SOURCE-COMPUTER paragraph"));
     }
 
     [Theory]
@@ -260,12 +261,12 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(source);
         Assert.True(errors.Count == 1, $"[{name}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains($"error {code}: ", errors[0]);
-        Assert.Contains(sentence, errors[0]);
+        Assert.Contains($"error {code}: ", errors[0].ToString());
+        Assert.Contains(sentence, errors[0].ToString());
         // A closed format's own sentence, except where the run stands in a computer-name slot, whose sentence says what the slot holds.
-        Assert.Contains(code == "COBOL7654" ? "it is no system-name" : "is a closed list", errors[0]);
+        Assert.Contains(code == "COBOL7654" ? "it is no system-name" : "is a closed list", errors[0].ToString());
         // The "a data-name is expected here" guess yields to the structural refusal.
-        Assert.DoesNotContain("data-name is expected", errors[0]);
+        Assert.DoesNotContain("data-name is expected", errors[0].Message);
     }
 
     /// <summary>⛔ A WORD REFUSED BY A TEXT-PREDICATED CLAUSE IS REFUSED BY NAME, IN ITS OWN FORMAT. The
@@ -313,9 +314,9 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n" + paragraph + Proc, edition);
         Assert.True(errors.Count == 1, $"[{name}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains($"error {code}: ", errors[0]);
-        Assert.Contains(sentence, errors[0]);
-        Assert.Contains("is a closed list", errors[0]);
+        Assert.Contains($"error {code}: ", errors[0].ToString());
+        Assert.Contains(sentence, errors[0].ToString());
+        Assert.Contains("is a closed list", errors[0].Message);
     }
 
     /// <summary>The data division's sibling: PICTURE's LOCALE phrase is text-predicated, so after
@@ -330,9 +331,9 @@ public sealed class ClosedFormatReservedWordTests
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X FOO SIZE 3.\n"
             + "       01 W-Y PIC X BLOCK.\n" + Proc, edition);
         Assert.True(errors.Count == 2, $"expected exactly two diagnostics, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("error COBOL1941: ", errors[0]);
-        Assert.Contains("'FOO' is not a clause of the data description entry for 'W-X'", errors[0]);
-        Assert.Contains("'BLOCK' is not a clause of the data description entry for 'W-Y'", errors[1]);
+        Assert.Contains("error COBOL1941: ", errors[0].ToString());
+        Assert.Contains("'FOO' is not a clause of the data description entry for 'W-X'", errors[0].Message);
+        Assert.Contains("'BLOCK' is not a clause of the data description entry for 'W-Y'", errors[1].Message);
     }
 
     /// <summary>The recovery after a refused word consumes its run, never the next paragraph: the
@@ -344,8 +345,8 @@ public sealed class ClosedFormatReservedWordTests
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XYZ FOO IS 12.\n"
             + "       SPECIAL-NAMES. GLOBAL.\n" + Proc, 85);
         Assert.True(errors.Count == 2, $"expected exactly two diagnostics, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("'FOO' is not a clause of the OBJECT-COMPUTER paragraph", errors[0]);
-        Assert.Contains("'GLOBAL' is not a clause of the SPECIAL-NAMES paragraph", errors[1]);
+        Assert.Contains("'FOO' is not a clause of the OBJECT-COMPUTER paragraph", errors[0].Message);
+        Assert.Contains("'GLOBAL' is not a clause of the SPECIAL-NAMES paragraph", errors[1].Message);
     }
 
     /// <summary>The word the predicate ACCEPTS keeps its clause: <c>SEGMENT-LIMIT IS</c> with
@@ -355,7 +356,7 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XYZ SEGMENT-LIMIT IS.\n" + Proc, 85);
         Assert.NotEmpty(errors);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1970"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1970");
     }
 
     /// <summary>At COBOL-85 the misreading would also draw edition diagnostics about a word it misplaced:
@@ -369,7 +370,7 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       " + paragraph + "\n" + Proc, 85);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains($"error COBOL1970: '\"LIT\"' is not a clause of the {subject} paragraph", errors[0]);
+        Assert.Contains($"error COBOL1970: '\"LIT\"' is not a clause of the {subject} paragraph", errors[0].ToString());
     }
 
     /// <summary>The literal written IN PLACE of the computer-name is one refusal too, about the name it is
@@ -384,7 +385,7 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       " + paragraph + "\n" + Proc, edition);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains($"error COBOL7654: '\"LIT\"' is written where the {subject} paragraph's computer-name-1 stands", errors[0]);
+        Assert.Contains($"error COBOL7654: '\"LIT\"' is written where the {subject} paragraph's computer-name-1 stands", errors[0].ToString());
     }
 
     /// <summary>An unsigned integer the data division's run never holds keeps the missing-period diagnosis where it may
@@ -395,9 +396,9 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X\n       05 W-Y PIC X.\n" + Proc);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("error COBOL0307: ", errors[0]);
-        Assert.Contains("'05'", errors[0]);
-        Assert.Contains("period may be missing", errors[0]);
+        Assert.Contains("error COBOL0307: ", errors[0].ToString());
+        Assert.Contains("'05'", errors[0].Message);
+        Assert.Contains("period may be missing", errors[0].Message);
     }
 
     /// <summary>After a foreign word the level-number is never the one run <c>FOO 05 W-Y</c>, which read
@@ -420,11 +421,11 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + body + Proc);
         Assert.True(errors.Count == 2, $"[{name}] expected the run's refusal and the missing period, got:\n{string.Join("\n", errors)}");
-        Assert.Contains($"error {code}: ", errors[0]);
-        Assert.Contains(sentence, errors[0]);
-        Assert.Contains("error COBOL0307: ", errors[1]);
-        Assert.Contains(at, errors[1]);
-        Assert.Contains("period may be missing", errors[1]);
+        Assert.Contains($"error {code}: ", errors[0].ToString());
+        Assert.Contains(sentence, errors[0].ToString());
+        Assert.Contains("error COBOL0307: ", errors[1].ToString());
+        Assert.Contains(at, errors[1].ToString());
+        Assert.Contains("period may be missing", errors[1].Message);
     }
 
     [Theory]
@@ -433,9 +434,9 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(source);
         Assert.True(errors.Count == 1, $"[{name}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains($"error {code}: ", errors[0]);
-        Assert.Contains(sentence, errors[0]);
-        Assert.Contains("is a closed list", errors[0]);
+        Assert.Contains($"error {code}: ", errors[0].ToString());
+        Assert.Contains(sentence, errors[0].ToString());
+        Assert.Contains("is a closed list", errors[0].Message);
     }
 
     /// <summary>A word that could begin what follows the entry's separator period is a MISSING PERIOD, not a stray
@@ -444,8 +445,8 @@ public sealed class ClosedFormatReservedWordTests
     public void MissingPeriodBeforeTheNextConstruct_IsNotCalledAClause()
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X\n" + Proc);
-        Assert.Contains(errors, e => e.Contains("error COBOL0307: ") && e.Contains("'PROCEDURE'"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1941"));
+        Assert.Contains(errors, e => e.ToString().Contains("error COBOL0307: ") && e.Message.Contains("'PROCEDURE'"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1941");
     }
 
     /// <summary>A computer-name with its second period missing before the next paragraph header is a MISSING PERIOD,
@@ -456,7 +457,7 @@ public sealed class ClosedFormatReservedWordTests
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ\n"
             + "       OBJECT-COMPUTER. XYZ.\n" + Proc);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("error COBOL3408: SOURCE-COMPUTER paragraph: it ends after 'XYZ' without a separator period", errors[0]);
+        Assert.Contains("error COBOL3408: SOURCE-COMPUTER paragraph: it ends after 'XYZ' without a separator period", errors[0].ToString());
     }
 
     /// <summary>A stray token right before a superset-parsed period is deleted as it would be before a required one:
@@ -473,11 +474,11 @@ public sealed class ClosedFormatReservedWordTests
             + "       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT SF ASSIGN TO \"f.dat\" ) .\n"
             + "       DATA DIVISION.\n       FILE SECTION.\n       FD SF.\n       01 R PIC X.\n" + Proc);
         Assert.True(errors.Count == 2, $"expected two diagnostics, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("(5,", errors[0]);
-        Assert.Contains("error COBOL2995", errors[0]);
-        Assert.Contains("(8,", errors[1]);
-        Assert.Contains("error COBOL2995", errors[1]);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL3408"));
+        Assert.Contains("(5,", errors[0].ToString());
+        Assert.Contains("error COBOL2995", errors[0].ToString());
+        Assert.Contains("(8,", errors[1].ToString());
+        Assert.Contains("error COBOL2995", errors[1].ToString());
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL3408");
     }
 
     /// <summary>A superset-parsed paragraph whose period is missing, followed by a paragraph header the position cannot
@@ -502,9 +503,9 @@ public sealed class ClosedFormatReservedWordTests
             + "           SELECT TF ASSIGN TO \"g.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD SF.\n"
             + "       01 R PIC X.\n       FD TF.\n       01 S PIC X.\n" + Proc);
         Assert.True(errors.Count == 1, $"{paragraph}: expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains(at, errors[0]);
-        Assert.Contains("'FILE-CONTROL'", errors[0]);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1970") || e.Contains("COBOL1971"));
+        Assert.Contains(at, errors[0].ToString());
+        Assert.Contains("'FILE-CONTROL'", errors[0].Message);
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1970" || e.Code == "COBOL1971");
     }
 
     /// <summary>The theory above holds a case for EVERY superset-parsed paragraph, so a paragraph that joins the table
@@ -526,7 +527,7 @@ public sealed class ClosedFormatReservedWordTests
             + "       FILE-CONTROL.\n           SELECT SF ASSIGN TO \"f.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n"
             + "       FD SF.\n       01 R PIC X.\n" + Proc);
         Assert.NotEmpty(errors);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1970"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1970");
     }
 
     /// <summary>A clause the format DOES print, written malformed (<c>SD SF RECORD.</c>), fails inside that clause; the
@@ -536,7 +537,7 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + Select + "       DATA DIVISION.\n       FILE SECTION.\n       SD SF RECORD.\n       01 R PIC X.\n" + Proc);
         Assert.NotEmpty(errors);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1970"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1970");
     }
 
     /// <summary>⛔ A RESERVED WORD WHERE THE ENTRY'S NAME IS DUE IS THE NAME THE SOURCE WROTE. ISO §2023:13.16.3 SR4
@@ -564,9 +565,9 @@ public sealed class ClosedFormatReservedWordTests
         {
             var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + entry + "\n" + Proc, edition);
             Assert.True(errors.Count == 1, $"[{edition}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-            Assert.Contains("error " + diagnostic, errors[0]);
-            Assert.DoesNotContain("COBOL1941", errors[0]);
-            Assert.DoesNotContain("is not a clause", errors[0]);
+            Assert.Contains("error " + diagnostic, errors[0].ToString());
+            Assert.NotEqual("COBOL1941", errors[0].Code);
+            Assert.DoesNotContain("is not a clause", errors[0].Message);
         }
     }
 
@@ -582,9 +583,9 @@ public sealed class ClosedFormatReservedWordTests
     public void ReservedWordSentence_NamesUserDefinedWordAndSystemName_AndCitesItsOwnEdition(int edition, string citation)
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 MOVE PIC X.\n" + Proc, edition);
-        string first = Assert.Single(errors);
-        Assert.Contains("cannot be used as a user-defined word or system-name " + citation, first);
-        Assert.DoesNotContain(edition < 2023 ? "§2023" : "§2002", first);
+        var first = Assert.Single(errors);
+        Assert.Contains("cannot be used as a user-defined word or system-name " + citation, first.Message);
+        Assert.DoesNotContain(edition < 2023 ? "§2023" : "§2002", first.ToString());
     }
 
     /// <summary>The word AFTER a name or after a clause is a clause position only, so the closed-format refusal stands
@@ -602,8 +603,8 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + entry + "\n" + Proc);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("error COBOL1941: ", errors[0]);
-        Assert.Contains(sentence, errors[0]);
+        Assert.Contains("error COBOL1941: ", errors[0].ToString());
+        Assert.Contains(sentence, errors[0].ToString());
     }
 
     /// <summary>⛔ A WORD THAT BEGINS WHAT FOLLOWS THE ENTRY IS A MISSING PERIOD, NOT A RESERVED WORD WRITTEN AS ITS NAME.
@@ -623,7 +624,7 @@ public sealed class ClosedFormatReservedWordTests
         {
             var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + entry + "\n" + Proc, edition);
             Assert.True(errors.Count == 1, $"[{edition}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-            Assert.Contains("error " + diagnostic, errors[0]);
+            Assert.Contains("error " + diagnostic, errors[0].ToString());
         }
     }
 
@@ -662,7 +663,7 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + rest, edition);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("error " + diagnostic, errors[0]);
+        Assert.Contains("error " + diagnostic, errors[0].ToString());
     }
 
     /// <summary>⛔ A FOREIGN RUN THAT A HEADER ENDS IS STILL NAMED: the run begins BEFORE the header's
@@ -677,7 +678,7 @@ public sealed class ClosedFormatReservedWordTests
     public void AForeignRunEndedByAHeader_IsNamed(string rest, string diagnostic)
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + rest, 2023);
-        Assert.Contains("error " + diagnostic, errors[0]);
+        Assert.Contains("error " + diagnostic, errors[0].ToString());
     }
 
     /// <summary>⛔ THE FAULT AFTER THE HEADER DOES NOT UNWRITE THE PERIOD BEFORE IT: the
@@ -692,8 +693,8 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + rest + "\n" + Proc);
         Assert.True(errors.Count >= 2, $"expected the period's report and the fault after it, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("error " + first, errors[0]);
-        Assert.Contains("error " + second, errors[1]);
+        Assert.Contains("error " + first, errors[0].ToString());
+        Assert.Contains("error " + second, errors[1].ToString());
     }
 
     /// <summary>The header's words at the other slots that take a data-name: the report group and constant
@@ -706,8 +707,8 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       " + section + "\n" + Proc);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("error COBOL0307: ", errors[0]);
-        Assert.Contains("'PROCEDURE'. A period may be missing", errors[0]);
+        Assert.Contains("error COBOL0307: ", errors[0].ToString());
+        Assert.Contains("'PROCEDURE'. A period may be missing", errors[0].Message);
     }
 
     /// <summary>⛔ A HEADER OUT OF ORDER AFTER A DANGLING LEVEL-NUMBER IS THE SAME REPORT AT EVERY ENTRY SLOT.
@@ -726,8 +727,8 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       " + section + "\n" + Proc);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("error " + diagnostic, errors[0]);
-        Assert.DoesNotContain("COBOL5506", errors[0]);
+        Assert.Contains("error " + diagnostic, errors[0].ToString());
+        Assert.NotEqual("COBOL5506", errors[0].Code);
     }
 
     /// <summary>⛔ A SECTION'S ENTRY LOOP NAMES NO ENTRY AFTER A HEADER'S FIRST WORD. The report section's loop
@@ -751,7 +752,7 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       REPORT SECTION.\n       RD R.\n       " + line + "\n" + Proc, edition);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains(diagnostic, errors[0]);
+        Assert.Contains(diagnostic, errors[0].ToString());
     }
 
     /// <summary>The legal readings the header rule leaves alone: a word that only STARTS like a header, a word
@@ -773,12 +774,12 @@ public sealed class ClosedFormatReservedWordTests
             File.WriteAllText(src, Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + entry + "\n" + Proc);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "pb4706u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    private static IReadOnlyList<string> Compile(string source, int edition = 2023)
+    private static IReadOnlyList<Diagnostic> Compile(string source, int edition = 2023)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB2533_");
         try
@@ -788,7 +789,7 @@ public sealed class ClosedFormatReservedWordTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "pb2533u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
             Assert.False(r.Success, "the source is non-conforming and must be rejected");
-            return r.Errors;
+            return r.Diagnostics.Errors();
         }
         finally { ScratchDirectory.Remove(dir); }
     }

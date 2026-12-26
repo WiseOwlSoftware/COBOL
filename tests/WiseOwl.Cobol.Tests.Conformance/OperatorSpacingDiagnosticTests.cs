@@ -38,10 +38,10 @@ public sealed class OperatorSpacingDiagnosticTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program("COMPUTE R = 2*3."), edition);
         Assert.False(ok);
-        string error = Assert.Single(errors);
-        Assert.Contains("COBOL2993", error);
-        Assert.Contains(edition == 85 ? "§1985:VI.6.2.2" : $"§{edition}:8.7.1", error);
-        Assert.Contains("(11,", error);  // sited at the operator's own line
+        var error = Assert.Single(errors);
+        Assert.Equal("COBOL2993", error.Code);
+        Assert.Contains(edition == 85 ? "§1985:VI.6.2.2" : $"§{edition}:8.7.1", error.ToString());
+        Assert.Contains("(11,", error.ToString());  // sited at the operator's own line
     }
 
     [Fact] // the misleading advice: under DECIMAL-POINT IS COMMA the comma of *,1 is the literal's decimal
@@ -50,10 +50,10 @@ public sealed class OperatorSpacingDiagnosticTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program("COMPUTE R = 1 *,1.", decimalComma: true), 2023);
         Assert.False(ok);
-        string error = Assert.Single(errors);
-        Assert.Contains("COBOL2993", error);
-        Assert.DoesNotContain("COBOL2631", error);
-        Assert.Contains("write a space after it", error);
+        var error = Assert.Single(errors);
+        Assert.Equal("COBOL2993", error.Code);
+        Assert.NotEqual("COBOL2631", error.Code);
+        Assert.Contains("write a space after it", error.Message);
     }
 
     [Theory] // a reference modifier's unary operator: its colon is a separator (§2023:8.3.5 SR7) but not the
@@ -65,10 +65,10 @@ public sealed class OperatorSpacingDiagnosticTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program(statement), 2023);
         Assert.False(ok);
-        string error = Assert.Single(errors);
-        Assert.Contains("COBOL2993", error);
-        Assert.Contains($"unary arithmetic operator '-' is not immediately {side} by", error);
-        Assert.Contains(fix, error);
+        var error = Assert.Single(errors);
+        Assert.Equal("COBOL2993", error.Code);
+        Assert.Contains($"unary arithmetic operator '-' is not immediately {side} by", error.Message);
+        Assert.Contains(fix, error.ToString());
     }
 
     [Theory] // the conforming spellings of the same reference modifiers
@@ -103,7 +103,7 @@ public sealed class OperatorSpacingDiagnosticTests
             + "           STOP RUN.\n";
         var (okBad, errorsBad, _) = EditionHarness.CompileFull("       >>DEFINE X AS 2*3\n" + unit, 2023);
         Assert.False(okBad);
-        Assert.Single(errorsBad, e => e.Contains("COBOL2993") && e.Contains("§2023:8.7.1"));
+        Assert.Single(errorsBad, e => e.Code == "COBOL2993" && e.Message.Contains("§2023:8.7.1"));
         var (okGood, errorsGood, _) = EditionHarness.CompileFull("       >>DEFINE X AS 2 * 3\n" + unit, 2023);
         Assert.True(okGood, string.Join("; ", errorsGood));
     }
@@ -128,7 +128,7 @@ public sealed class OperatorSpacingDiagnosticTests
             + "           STOP RUN.\n";
         var (ok, errors, _) = EditionHarness.CompileFull(src, 85);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL5506"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL7672"));
+        Assert.Contains(errors, e => e.Code == "COBOL5506");
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL7672");
     }
 }

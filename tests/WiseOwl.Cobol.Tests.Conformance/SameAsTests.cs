@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -13,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class SameAsTests
 {
-    private static (bool Ok, System.Collections.Generic.IReadOnlyList<string> Diags) C(string src) =>
+    private static (bool Ok, System.Collections.Generic.IReadOnlyList<Diagnostic> Diags) C(string src) =>
         EditionHarness.Compile(src, 2002);
 
     /// <summary>§2023:13.16.3 SR12 — SAME AS composes only with CONSTANT RECORD, entry-name, EXTERNAL, GLOBAL,

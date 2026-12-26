@@ -167,7 +167,7 @@ public sealed class BooleanOperatorTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Prog(id, proc), 2002);
         Assert.False(ok, "a boolean relation admits only [NOT] EQUAL between boolean operands (ISO §2023:8.8.4.2.2 Format 2)");
-        Assert.Single(errors, e => e.Contains("COBOL5995", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Code == "COBOL5995");
         EditionHarness.AssertNoDiagnostic(errors, "COBOL1511");
     }
 

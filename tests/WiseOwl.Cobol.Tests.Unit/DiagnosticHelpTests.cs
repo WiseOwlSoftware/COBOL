@@ -77,10 +77,9 @@ public sealed class DiagnosticHelpTests
             new SourceLocation("hello.cob", 0, 6, 11), default);
         var backend = new Diagnostic("CS0103", DiagnosticSeverity.Error, "The name 'x' does not exist.", null, default);
         var warning = new Diagnostic("COBOL0903", DiagnosticSeverity.Warning, "An obsolete element.", null, default);
-        var result = new CompilerDriver.Result(CompilerDriver.Outcome.FrontendError, "hello.dll", null,
-            [located.ToString(), backend.ToString(), "error: the source file could not be read"], [warning.ToString()])
+        var result = new CompilerDriver.Result(CompilerDriver.Outcome.FrontendError, "hello.dll", null)
         {
-            Diagnostics = [located, backend, warning],
+            Diagnostics = [located, backend, Diagnostic.OfTheHost("cannot write the output of 'hello.dll': denied"), warning],
         };
         using var output = new StringWriter { NewLine = "\n" };
         using var error = new StringWriter { NewLine = "\n" };
@@ -89,7 +88,7 @@ public sealed class DiagnosticHelpTests
             "  warning COBOL0903: An obsolete element. (https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol0903/)\n"
             + "  hello.cob(7,12): error COBOL0809: A MOVE operand is of class index. (https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/cobol0809/)\n"
             + "  error CS0103: The name 'x' does not exist.\n"
-            + "  error: the source file could not be read\n",
+            + "  cannot write the output of 'hello.dll': denied\n",
             error.ToString());
     }
 }

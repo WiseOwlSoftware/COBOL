@@ -51,7 +51,7 @@ public sealed class PhaseTimingsTests : WiseOwlCobolTestBase
         {
             var result = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.ChangeExtension(src, ".dll"), SourceFormat: InitialReferenceFormat.Free), codegen);
-            Assert.True(result.Success, string.Join("; ", result.Errors));
+            Assert.True(result.Success, string.Join("; ", result.Diagnostics.Errors()));
         }
         finally { timings.Stop(); }
 

@@ -36,7 +36,7 @@ public sealed class ReportedRuleTests
     [InlineData(2014)]
     [InlineData(2023)]
     public void TwoExternalRecordsOfOneNameInOneProgram_AreTheSameElementRuleAlone(int edition) =>
-        Assert.Contains("COBOL2159", Assert.Single(EditionHarness.GetDiagnostics(ExternalTwiceInOneProgram, edition)));
+        Assert.Equal("COBOL2159", Assert.Single(EditionHarness.GetDiagnostics(ExternalTwiceInOneProgram, edition)).Code);
 
     /// <summary>…and the agreement rule still compares two PROGRAMS of the compilation group that describe one external
     /// record of different sizes (§1985:X.4.5.4 GR2: "the records must define the same number of standard data format
@@ -68,7 +68,7 @@ public sealed class ReportedRuleTests
                    STOP RUN.
                END PROGRAM PB7382C.
         """;
-        Assert.Contains("COBOL7735", Assert.Single(EditionHarness.GetDiagnostics(source, edition)));
+        Assert.Equal("COBOL7735", Assert.Single(EditionHarness.GetDiagnostics(source, edition)).Code);
     }
 
     private const string AlphabetNameClassTest = """
@@ -98,7 +98,7 @@ public sealed class ReportedRuleTests
     [InlineData(2002, "COBOL2202")]
     [InlineData(2023, "COBOL2202")]
     public void AlphabetNameClassTest_IsItsGateAloneBelowItsEdition(int edition, string code) =>
-        Assert.Contains(code, Assert.Single(EditionHarness.GetDiagnostics(AlphabetNameClassTest, edition)));
+        Assert.Equal(code, Assert.Single(EditionHarness.GetDiagnostics(AlphabetNameClassTest, edition)).Code);
 
     private static string FileWith(string clause) => $"""
                IDENTIFICATION DIVISION.
@@ -132,9 +132,9 @@ public sealed class ReportedRuleTests
     [InlineData(2023, "BLOCK CONTAINS 10 TO 5 RECORDS", "§2023:13.18.10.3 SR1")]
     public void AnInvertedSizePair_IsRefusedUnderTheEditionsRule(int edition, string clause, string rule)
     {
-        string diagnostic = Assert.Single(EditionHarness.GetDiagnostics(FileWith(clause), edition));
-        Assert.Contains("COBOL2009", diagnostic);
-        Assert.Contains(rule, diagnostic);
+        var diagnostic = Assert.Single(EditionHarness.GetDiagnostics(FileWith(clause), edition));
+        Assert.Equal("COBOL2009", diagnostic.Code);
+        Assert.Contains(rule, diagnostic.ToString());
     }
 
     /// <summary>…and the equal pairs COBOL-85 admits stay legal there.</summary>

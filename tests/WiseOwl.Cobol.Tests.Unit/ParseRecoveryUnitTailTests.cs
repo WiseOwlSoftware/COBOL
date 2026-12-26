@@ -36,8 +36,8 @@ public sealed class ParseRecoveryUnitTailTests
         string entries = workingStorage.Length == 0 ? "" : "01 TB.\n   " + workingStorage;
         var errors = RecoverySources.Errors(RecoverySources.Program(statements, entries, f1Clauses));
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("COBOL5506", errors[0]);
-        Assert.Contains(operand, errors[0]);
+        Assert.Equal("COBOL5506", errors[0].Code);
+        Assert.Contains(operand, errors[0].ToString());
     }
 
     /// <summary>The discard ends at the unit's period: the next entry and the next sentence are parsed afresh, so a
@@ -49,10 +49,10 @@ public sealed class ParseRecoveryUnitTailTests
             "PERFORM \"A\" TIMES DISPLAY \"X\" END-PERFORM. MOVE 1 W-N.",
             "01 TB.\n   05 E PIC X OCCURS \"A\" TIMES.\n01 UB PIC X VALUE IS."));
         Assert.True(errors.Count == 4, $"expected four diagnostics, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("'\"A\"'", errors[0]);
-        Assert.Contains("COBOL", errors[1]);
-        Assert.Contains("'\"A\"'", errors[2]);
-        Assert.Contains("'W-N'", errors[3]);
+        Assert.Contains("'\"A\"'", errors[0].Message);
+        Assert.Contains("COBOL", errors[1].ToString());
+        Assert.Contains("'\"A\"'", errors[2].Message);
+        Assert.Contains("'W-N'", errors[3].Message);
     }
 
     /// <summary>The missing-token fault has no tail: the recovery conjures the token and the statement goes on, so a
@@ -62,8 +62,8 @@ public sealed class ParseRecoveryUnitTailTests
     {
         var errors = RecoverySources.Errors(RecoverySources.Program("MOVE 1 W-N MOVE 2 W-K."));
         Assert.True(errors.Count == 2, $"expected two diagnostics, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("'W-N'", errors[0]);
-        Assert.Contains("'W-K'", errors[1]);
+        Assert.Contains("'W-N'", errors[0].Message);
+        Assert.Contains("'W-K'", errors[1].Message);
     }
 
     private const string Header = """
@@ -85,8 +85,8 @@ public sealed class ParseRecoveryUnitTailTests
             + "MAIN-PARA.\n    IF W-N = 1 MOVE 1 TO W-N END-ADD\nEND PROGRAM 123.\n";
         var errors = RecoverySources.Errors(source);
         Assert.True(errors.Count == 2, $"expected two diagnostics, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("COBOL0306", errors[0]);
-        Assert.Contains("'123'", errors[1]);
+        Assert.Equal("COBOL0306", errors[0].Code);
+        Assert.Contains("'123'", errors[1].Message);
     }
 
     /// <summary>The next program's header, the end of the declaratives, the next section's header and the next division
@@ -106,8 +106,8 @@ public sealed class ParseRecoveryUnitTailTests
         string source = string.Format(Header, "PRTAIL2") + procedure;
         var errors = RecoverySources.Errors(source);
         Assert.True(errors.Count == 2, $"expected two diagnostics, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains(first, errors[0]);
-        Assert.Contains(second, errors[1]);
+        Assert.Contains(first, errors[0].ToString());
+        Assert.Contains(second, errors[1].ToString());
     }
 
     /// <summary>A nested program after the host's faulted last sentence (which lacks its period): the nested program's
@@ -120,7 +120,7 @@ public sealed class ParseRecoveryUnitTailTests
             + "PROCEDURE DIVISION.\n    DISPLAY \"N\".\nEND PROGRAM PRNEST.\nEND PROGRAM PRHOST.\n";
         var errors = RecoverySources.Errors(source);
         Assert.True(errors.Count == 1, $"expected one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("COBOL0306", errors[0]);
+        Assert.Equal("COBOL0306", errors[0].Code);
     }
 
     /// <summary>A data entry that lacks its period, then the procedure division: the division header is where the
@@ -141,8 +141,8 @@ public sealed class ParseRecoveryUnitTailTests
             """;
         var errors = RecoverySources.Errors(source);
         Assert.True(errors.Count == 2, $"expected two diagnostics, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("'\"A\"'", errors[0]);
-        Assert.Contains("'W-N'", errors[1]);
+        Assert.Contains("'\"A\"'", errors[0].Message);
+        Assert.Contains("'W-N'", errors[1].Message);
     }
 
     /// <summary>A paragraph header cannot be told from the last operand of the sentence and its period, so a faulted
@@ -155,8 +155,8 @@ public sealed class ParseRecoveryUnitTailTests
             + "MAIN-PARA.\n    IF W-N = 1 MOVE 1 TO W-N END-ADD\nNEXT-PARA.\n    MOVE 1 W-N.\n";
         var errors = RecoverySources.Errors(source);
         Assert.True(errors.Count == 2, $"expected two diagnostics, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("COBOL0306", errors[0]);
-        Assert.Contains("'W-N'", errors[1]);
+        Assert.Equal("COBOL0306", errors[0].Code);
+        Assert.Contains("'W-N'", errors[1].Message);
     }
 
     /// <summary>⛔ THE NEXT ENTRY OF THE SAME LIST IS PARSED AFRESH WHERE THE FAULTED ENTRY LACKS ITS PERIOD.
@@ -187,9 +187,9 @@ public sealed class ParseRecoveryUnitTailTests
             """;
         var errors = RecoverySources.Errors(source);
         Assert.True(errors.Count == 3, $"expected three diagnostics, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("'\"A\"'", errors[0]);
-        Assert.Contains("(6,", errors[1]);
-        Assert.Contains("'W-N'", errors[2]);
+        Assert.Contains("'\"A\"'", errors[0].Message);
+        Assert.Contains("(6,", errors[1].ToString());
+        Assert.Contains("'W-N'", errors[2].Message);
     }
 
     /// <summary>The integers of an entry's own tail are not the next entry's level-number: <c>OCCURS 2 STEP
@@ -218,7 +218,7 @@ public sealed class ParseRecoveryUnitTailTests
             """;
         var errors = RecoverySources.Errors(source);
         Assert.True(errors.Count == 1, $"expected one diagnostic, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("'\"A\"'", errors[0]);
+        Assert.Contains("'\"A\"'", errors[0].Message);
     }
 
     /// <summary>A unit that opens with SEVERAL token types (a sentence: any verb) never resumes at its own list's next
@@ -230,8 +230,8 @@ public sealed class ParseRecoveryUnitTailTests
         var errors = RecoverySources.Errors(RecoverySources.Program(
             "PERFORM \"A\" TIMES DISPLAY \"X\" MOVE 1 W-N END-PERFORM. MOVE 1 W-K W-N."));
         Assert.True(errors.Count == 2, $"expected two diagnostics, got:\n{RecoverySources.Listing(errors)}");
-        Assert.Contains("'\"A\"'", errors[0]);
-        Assert.Contains("'W-K'", errors[1]);
+        Assert.Contains("'\"A\"'", errors[0].Message);
+        Assert.Contains("'W-K'", errors[1].Message);
     }
 
     /// <summary>The drift guard of the resumption: the data description entry opens with ONE token type

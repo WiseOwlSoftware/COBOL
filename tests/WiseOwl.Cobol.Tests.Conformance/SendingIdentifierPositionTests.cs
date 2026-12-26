@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -175,15 +176,15 @@ public sealed partial class SendingIdentifierPositionTests
             END PROGRAM ISET.
             """, 2023);
         Assert.False(ok);
-        string refusal = Assert.Single(diagnostics, d => d.Contains("error COBOL0869", StringComparison.Ordinal));
-        Assert.Contains("the implicit SET 'P' TO 'ADDRESS OF SG'", refusal, StringComparison.Ordinal);
-        Assert.Contains("§2023:8.4.3.11.4 GR2", refusal, StringComparison.Ordinal);
+        var refusal = Assert.Single(diagnostics, d => d.ToString().Contains("error COBOL0869", StringComparison.Ordinal));
+        Assert.Contains("the implicit SET 'P' TO 'ADDRESS OF SG'", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains("§2023:8.4.3.11.4 GR2", refusal.Message, StringComparison.Ordinal);
     }
 
-    private static Dictionary<int, SortedSet<string>> CodesByLine(IReadOnlyList<string> diagnostics)
+    private static Dictionary<int, SortedSet<string>> CodesByLine(IReadOnlyList<Diagnostic> diagnostics)
     {
         var byLine = new Dictionary<int, SortedSet<string>>();
-        foreach (var match in diagnostics.Select(d => Diagnostic().Match(d)).Where(m => m.Success))
+        foreach (var match in diagnostics.Select(d => Diagnostic().Match(d.ToString())).Where(m => m.Success))
         {
             int line = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
             if (!byLine.TryGetValue(line, out var codes)) byLine[line] = codes = new SortedSet<string>(StringComparer.Ordinal);

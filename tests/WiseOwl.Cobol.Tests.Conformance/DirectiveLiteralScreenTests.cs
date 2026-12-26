@@ -54,11 +54,11 @@ public sealed class DirectiveLiteralScreenTests
                 Program("DLS" + positions, Fill(directives, "\"" + new string('A', positions) + "\"")), 2023);
             Assert.False(ok, $"[{position}] the {positions}-position line is over §2023:6.1 SR3a's 255");
             if (positions <= 8191)
-                Assert.DoesNotContain(errors, e => e.Contains("COBOL0814"));   // §2023:8.3.3.2.3 SR1 '≤ 8,191'
+                Assert.DoesNotContain(errors, e => e.Code == "COBOL0814");   // §2023:8.3.3.2.3 SR1 '≤ 8,191'
             else
             {
-                Assert.Single(errors, e => e.Contains("COBOL0814"));   // once: one screen
-                Assert.DoesNotContain(errors, e => e.Contains("COBOL1619") && e.Contains("literal"));   // not the evaluator's as well
+                Assert.Single(errors, e => e.Code == "COBOL0814");   // once: one screen
+                Assert.DoesNotContain(errors, e => e.Code == "COBOL1619" && e.Message.Contains("literal"));   // not the evaluator's as well
             }
         }
     }
@@ -71,7 +71,7 @@ public sealed class DirectiveLiteralScreenTests
     {
         var (_, errors, _) = EditionHarness.CompileFull(
             Program("DLC" + kind, ">>DEFINE D AS " + open + new string(ch[0], 8192) + "\""), 2023);
-        Assert.Single(errors, e => e.Contains("COBOL0814"));   // an 8,192-position literal shall be rejected
+        Assert.Single(errors, e => e.Code == "COBOL0814");   // an 8,192-position literal shall be rejected
     }
 
     /// <summary>The hexadecimal grouping rule (§2023:8.3.3.2.3 SR6 pairs, §2023:8.3.3.5.3 SR5 groups of four) and the content
@@ -84,7 +84,7 @@ public sealed class DirectiveLiteralScreenTests
         {
             var (ok, errors, _) = EditionHarness.CompileFull(Program("DLH", Fill(directives, literal)), 2023);
             Assert.False(ok, $"[{position}] {literal} shall be rejected (§2023:8.3.3.2.3 SR6 / §2023:8.3.3.5.3 SR5)");
-            Assert.Single(errors, e => e.Contains("COBOL1635"));
+            Assert.Single(errors, e => e.Code == "COBOL1635");
         }
     }
 
@@ -96,7 +96,7 @@ public sealed class DirectiveLiteralScreenTests
         var (ok, errors, _) = EditionHarness.CompileFull(
             Program("DLR", ">>IF 1 = 2\n>>DEFINE D AS " + literal + "\n>>END-IF"), 2023);
         Assert.False(ok, $"{literal} shall be rejected even in an omitted branch (§2023:7.2.1: directives are syntactically correct)");
-        Assert.Single(errors, e => e.Contains(code));
+        Assert.Single(errors, e => e.Code == code);
     }
 
     /// <summary>A directive literal that the rules refuse has NO value, so a later reference neither evaluates it nor
@@ -108,7 +108,7 @@ public sealed class DirectiveLiteralScreenTests
             Program("DLONCE", ">>DEFINE V AS \"A\"\n>>IF V = X\"414\"\n>>END-IF"), 2023);
         Assert.False(ok);
         Assert.Single(errors);
-        Assert.Contains("COBOL1635", errors[0]);
+        Assert.Equal("COBOL1635", errors[0].Code);
     }
 
     /// <summary>The edition gate of the literal's FORMAT (§2023:8.3.3.1: the zero-length literal is a COBOL-2014 introduction,
@@ -131,7 +131,7 @@ public sealed class DirectiveLiteralScreenTests
         else
         {
             Assert.False(ok, "the zero-length literal is a COBOL-2014 introduction");
-            Assert.Single(errors, e => e.Contains("COBOL0900") && e.Contains("zero-length literal"));
+            Assert.Single(errors, e => e.Code == "COBOL0900" && e.Message.Contains("zero-length literal"));
         }
     }
 
@@ -149,7 +149,7 @@ public sealed class DirectiveLiteralScreenTests
         else
         {
             Assert.False(ok);
-            Assert.Contains(errors, e => e.Contains("COBOL0801"));
+            Assert.Contains(errors, e => e.Code == "COBOL0801");
         }
     }
 }

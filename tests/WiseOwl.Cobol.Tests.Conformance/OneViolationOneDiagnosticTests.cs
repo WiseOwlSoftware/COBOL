@@ -21,7 +21,7 @@ public sealed partial class OneViolationOneDiagnosticTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok, $"the program breaks a rule at --std {edition} and must be refused");
-        return [.. errors.Select(e => ErrorCode().Match(e)).Where(m => m.Success).Select(m => m.Groups[1].Value)];
+        return [.. errors.Select(e => ErrorCode().Match(e.ToString())).Where(m => m.Success).Select(m => m.Groups[1].Value)];
     }
 
     private static void AssertOnly(string source, int edition, string code) =>
@@ -254,8 +254,8 @@ public sealed partial class OneViolationOneDiagnosticTests
             """, 2023);
         Assert.False(ok);
         var error = Assert.Single(errors);
-        Assert.Contains("COBOL0892", error, StringComparison.Ordinal);
-        Assert.Contains("this is a figurative constant", error, StringComparison.Ordinal);
+        Assert.Equal("COBOL0892", error.Code);
+        Assert.Contains("this is a figurative constant", error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>§1985:VII.2.11.2 prints `MULTIPLE FILE TAPE CONTAINS {file-name-1 [POSITION integer-1]} ...`: at least

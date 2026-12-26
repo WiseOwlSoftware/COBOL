@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -20,7 +21,7 @@ public sealed class MessageTagIntroductionGateTests
     private const string Bare = "01 M MESSAGE-TAG.";
     private const string Group = "01 G USAGE MESSAGE-TAG.\n   05 M PIC X.";
 
-    private static IReadOnlyList<string> ErrorsAt(string entry, int edition) =>
+    private static IReadOnlyList<Diagnostic> ErrorsAt(string entry, int edition) =>
         EditionHarness.CompileFull($"""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. MTIG.
@@ -195,7 +196,7 @@ public sealed class MessageTagIntroductionGateTests
         else
         {
             EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-            Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no second message
+            Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no second message
         }
     }
 
@@ -274,7 +275,7 @@ public sealed class MessageTagIntroductionGateTests
         else
         {
             EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-            Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no COBOL0869 beside it
+            Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no COBOL0869 beside it
         }
     }
 
@@ -320,7 +321,7 @@ public sealed class MessageTagIntroductionGateTests
                 """);
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(caller, EditionInfo.Of(edition), Path.Combine(dir, "MTFCALL.dll"), SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [dir]));
             Assert.False(r.Success);
-            EditionHarness.AssertHasDiagnostic(r.Errors, "COBOL0869");
+            EditionHarness.AssertHasDiagnostic(r.Diagnostics.Errors(), "COBOL0869");
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -373,7 +374,7 @@ public sealed class MessageTagIntroductionGateTests
                 """);
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(caller, EditionInfo.Of(edition), Path.Combine(dir, "MTPCALL.dll"), SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [dir]));
             Assert.Equal(succeeds, r.Success);
-            if (!succeeds) EditionHarness.AssertHasDiagnostic(r.Errors, "COBOL0869");
+            if (!succeeds) EditionHarness.AssertHasDiagnostic(r.Diagnostics.Errors(), "COBOL0869");
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -449,7 +450,7 @@ public sealed class MessageTagIntroductionGateTests
         else
         {
             EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-            Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no class diagnostic beside it
+            Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no class diagnostic beside it
         }
     }
 
@@ -475,7 +476,7 @@ public sealed class MessageTagIntroductionGateTests
             """, 2014).Errors;
         EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
         EditionHarness.AssertHasDiagnostic(errors, "UNDEFINED-NAME");
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL0809"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL0809");
     }
 
     /// <summary>A statement that ACTIVATES a same-file method or function whose signature has a message-tag item — its
@@ -627,7 +628,7 @@ public sealed class MessageTagIntroductionGateTests
             else
             {
                 EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-                Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no class diagnostic beside it
+                Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no class diagnostic beside it
             }
         }
     }
@@ -687,7 +688,7 @@ public sealed class MessageTagIntroductionGateTests
             else
             {
                 EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-                Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone: no class diagnostic beside it
+                Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone: no class diagnostic beside it
             }
         }
     }
@@ -708,7 +709,7 @@ public sealed class MessageTagIntroductionGateTests
         else
         {
             EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
-            Assert.All(errors, e => Assert.Contains("COBOL0900", e));   // the gate alone
+            Assert.All(errors, e => Assert.Equal("COBOL0900", e.Code));   // the gate alone
         }
         EditionHarness.AssertNoDiagnostic(errors, "floating-point usage");
         EditionHarness.AssertNoDiagnostic(errors, "COBOL1521");
