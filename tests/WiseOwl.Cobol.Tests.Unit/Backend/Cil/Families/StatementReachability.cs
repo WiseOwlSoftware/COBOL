@@ -3,14 +3,14 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Lowering;
+namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
 /// ⛔ WHICH STATEMENTS NO CONTROL FLOW REACHES BY FALLING THROUGH: those that follow an unconditional STOP RUN or GOBACK in their paragraph (kb/Work PB6834 decision 11).
-/// The CIL family tests (<c>CilPdbTests</c>) excuse by it the sequence point such a statement has in a CIL image and lacks in the Roslyn
+/// <see cref="CilPdbTests"/> excuses by it the sequence point such a statement has in a CIL image and lacks in the Roslyn
 /// image (Roslyn drops the code after the throw that ends the run unit; the CIL lowering emits it).
 /// </summary>
-public static class StatementReachability
+internal static class StatementReachability
 {
     /// <summary>Every bound program of <paramref name="program"/> whose paragraphs hold statements: units, and each class unit's object and factory halves.</summary>
     internal static IEnumerable<BoundProgram> Programs(BoundCompilation program)
@@ -24,7 +24,7 @@ public static class StatementReachability
     }
 
     /// <summary>Each top-level statement of <paramref name="bound"/>'s paragraphs, in order, with whether an unconditional STOP RUN or GOBACK precedes it in its paragraph.</summary>
-    public static IEnumerable<(BoundStatement Statement, bool AfterUnconditionalEnd)> Of(BoundProgram bound)
+    internal static IEnumerable<(BoundStatement Statement, bool AfterUnconditionalEnd)> Of(BoundProgram bound)
     {
         foreach (BoundParagraph paragraph in bound.Paragraphs)
         {

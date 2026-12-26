@@ -7,11 +7,8 @@ count), `CacheConfig.cs` (size, eviction strategy, enable flag, text-length cap,
 ## 1. Strategy
 
 - **One cache per `Collator`.** Keys are comparable only within one collator (table + settings), so
-  `CollationKeyCache.For(collator)` hands out that collator's cache (created on demand, held weakly);
-  `CollationKeyCache.Shared` is the root collator's, and the static `CollationKeyCache.GetOrBuild(string)` is its
-  convenience form. Instance API: `GetKey(text)`, `TryGet(text, out key)`, `Compare(a, b)` (through keys),
-  `Count`/`Hits`/`Misses`/`Evictions`, `Entries`, `Clear()`; and, inside the runtime, `GetKey(ReadOnlySpan<char>)`,
-  the same lookup by a span of characters (the dictionary's alternate lookup), so a consumer that decodes its operand into
+  `CollationKeyCache.For(collator)` hands out that collator's cache (created on demand, held weakly).
+  Instance API: `GetKey(text)`, `Count`/`Hits`/`Misses`/`Evictions` and `Entries`. The lookup is by a span of characters (the dictionary's alternate lookup), so a consumer that decodes its operand into
   a buffer (the keyed store's locale key order) finds a cached key with no string; a miss makes the one
   string the entry keeps.
 - **A `ConcurrentDictionary<string, CacheEntry>`** keyed by the text (ordinal). A hit is one lookup plus interlocked
@@ -46,7 +43,6 @@ integration follows:
 | a relation condition, `MAX/MIN`, `ORD/CHAR` (`Collator.Compare` / `LocaleCollation.Compare`) | **no** | one comparison per operand pair; streaming wins |
 | **SORT / MERGE** key columns (`CobolSort.KeyColumns`) | **yes** — every record's alphanumeric key window under a LOCALE sequence is keyed once (`CobolCollation.KeyOf` → the cache), the sort compares keys | n key builds instead of 2·n·log n element walks; records sharing a value share one key |
 | **INDEXED file** key comparison (`IndexedConnector.KeyCompare`) | **yes** — a LOCALE-keyed file compares `KeyOf(a).CompareTo(KeyOf(b))` | the file's stored key values are compared on every lookup and insert; after the first, all hits |
-| `LocaleCollationResolver.GetKey(text, locale)`, `CollationKeyCache.For(collator).GetKey(text)` | yes | the explicit "key me this" API for hosts |
 
 `CobolCollation.SupportsKeys` / `KeyOf` are the seam: the LOCALE arm answers true and keys through the cache of the
 collator in effect (the §8.8.4.2.11 trim applied first, EC-LOCALE-INCOMPATIBLE for an ill-formed operand, exactly as

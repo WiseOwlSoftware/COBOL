@@ -149,7 +149,7 @@ public sealed class CobolDynStringTests
             ExceptionState.SetChecking(CheckedCondition.StorageNotAvail, true);
             Assert.Equal(expected, SetSize("ABC", newLen, 5));
             Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
-            Assert.False(ExceptionState.LastFatal);   // Table 13: EC-STORAGE-NOT-AVAIL is nonfatal
+            Assert.False(RunUnit.Current.Exceptions.LastFatal);   // Table 13: EC-STORAGE-NOT-AVAIL is nonfatal
         });
     }
 

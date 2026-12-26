@@ -456,7 +456,7 @@ internal sealed partial class PlaceTree
 
     /// <summary>The store of <paramref name="rhs"/> through the coded window of <paramref name="v"/>: a USAGE BIT member's boolean
     /// positions, stored first to exactly its count with §2023:14.6.8.6's boolean-ZERO fill (<c>CobolBool.Store</c>) and stored into the area bit by bit
-    /// (<c>CobolBits.WriteWindow</c>: two members may share one byte, §2023:8.5.1.6.3); a national member's positions spliced as UTF-16BE pairs (<c>NationalImage.WriteWindow</c>);
+    /// (<c>CobolBits.WriteWindow</c>: two members may share one byte, §2023:8.5.1.6.3); a national member's positions spliced as UTF-16BE pairs (<c>NationalImage.StoreWindow</c>);
     /// a dynamic-length member's content stored on its cell's slot (<c>StorageCell.SetDynAt</c>, a national one as its UTF-16BE bytes), the cell reached RECEIVING
     /// (§2023:8.5.1.9.3). Every other byte of the area is untouched (§2023:13.18.44.4 GR1). A view of a pointer-located class records the store on its cell, as the byte window does
     /// (<see cref="Received"/>).</summary>

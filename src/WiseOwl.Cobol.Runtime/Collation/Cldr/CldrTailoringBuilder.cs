@@ -10,9 +10,8 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 /// <param name="Options">The engine settings the collation (and the tag's <c>-u-</c> keys) asked for.</param>
 /// <param name="Unsupported">What could not be honored — settings the engine lacks, rules that had to be skipped.</param>
 /// <param name="Notes">Informational: how the builder represented constructs (prefix contexts as contractions, …).</param>
-/// <param name="RulesApplied">The number of resets + relations processed (imports expanded).</param>
 public sealed record CldrBuildResult(CollationTable Table, CollationOptions Options, IReadOnlyList<string> Unsupported,
-    IReadOnlyList<string> Notes, int RulesApplied);
+    IReadOnlyList<string> Notes);
 
 /// <summary>
 /// The CLDR TAILORING BUILDER: turns a CLDR collation's rules (<see cref="CldrCollation"/>, imports expanded through the
@@ -75,7 +74,7 @@ public static partial class CldrTailoringBuilder
         private readonly List<string> _unsupported = [];
         private readonly List<string> _notes = [];
         private List<BuildElement> _position = [];
-        private int _rulesApplied, _prefixContexts;
+        private int _prefixContexts;
         private (int First, int Last) _variableRootRange;      // root scale: space.first .. punct.last
 
         public Builder(CollationTable baseTable, string name)
@@ -120,8 +119,8 @@ public static partial class CldrTailoringBuilder
                     {
                         switch (rule)
                         {
-                            case CldrReset r: Reset(r); _rulesApplied++; break;
-                            case CldrRelation rel: Relation(rel); _rulesApplied++; break;
+                            case CldrReset r: Reset(r); break;
+                            case CldrRelation rel: Relation(rel); break;
                         }
                     }
                     catch (NotSupportedException ex)
@@ -135,7 +134,7 @@ public static partial class CldrTailoringBuilder
             var options = settings.ToOptions(CollationOptions.Default);
 
             if (_tailored.Count == 0 && settings.Reorder is null && settings.SuppressContractions is null)
-                return new CldrBuildResult(_base, options, _unsupported, _notes, _rulesApplied);
+                return new CldrBuildResult(_base, options, _unsupported, _notes);
 
             // ---- number the lines --------------------------------------------------------------------------
             // The digit zero's primary slot, when a rule inserted it, keeps the value below it free: that value is the
@@ -232,7 +231,7 @@ public static partial class CldrTailoringBuilder
             if (table.ClosedComposites > 0) _notes.Add($"{table.ClosedComposites} precomposed character(s) re-derived from tailored components (canonical closure)");
             if (_p.Overflowed || _s.Overflowed || _t.Overflowed)
                 _notes.Add($"renumbered: {(_p.Overflowed ? "primary " : "")}{(_s.Overflowed ? "secondary " : "")}{(_t.Overflowed ? "tertiary " : "")}gap(s) widened");
-            return new CldrBuildResult(table, options, _unsupported, _notes, _rulesApplied);
+            return new CldrBuildResult(table, options, _unsupported, _notes);
         }
 
 

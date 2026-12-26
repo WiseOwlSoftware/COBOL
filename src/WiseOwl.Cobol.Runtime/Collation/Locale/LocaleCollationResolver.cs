@@ -30,21 +30,6 @@ public static class LocaleCollationResolver
     /// once, not once per STANDARD-COMPARE call; <see cref="ClearLocaleCache"/> forgets it with the locales.</summary>
     private static readonly ConcurrentDictionary<string, CollationTable?> s_orderingTables = new(StringComparer.Ordinal);
 
-    /// <summary>The materialized key of <paramref name="text"/> under a locale's collation (null/empty/"root" = the
-    /// root order), through that collator's <see cref="Cache.CollationKeyCache"/> — build once, compare many times.</summary>
-    public static CollationKey GetKey(string? text, string? localeTag = null) =>
-        Cache.CollationKeyCache.For(ForLocale(localeTag)).GetKey(text);
-
-    /// <summary>The collator of a locale ("es-ES", "fr_FR", "en", "de-u-co-phonebk", …): the locale's CLDR collation
-    /// plus its <c>.tailor</c> layer (<see cref="ResolveLocale"/>) at the locale's own settings, or at the given
-    /// strength / alternate handling where stated. Null/empty/"root" is the root order. Cached.</summary>
-    public static Collator ForLocale(string? localeTag, CollationStrength? strength = null, AlternateHandling? alternate = null)
-    {
-        var r = ResolveLocale(localeTag);
-        if (strength is null && alternate is null) return r.Collator;
-        return CollationEngine.For(r.Table, r.Options with { Strength = strength ?? r.Options.Strength, Alternate = alternate ?? r.Options.Alternate });
-    }
-
     /// <summary>Resolve (once per locale; cached) what a locale tag means to the engine: the CLDR collation of the tag
     /// (<see cref="CldrLocaleLoader.ResolveCollation"/> → <see cref="CldrTailoringBuilder"/>) over the root table,
     /// then the site's numeric tailoring for the tag or its language (<see cref="TailoringRules.ForLocale"/>) on top,
@@ -83,7 +68,7 @@ public static class LocaleCollationResolver
             // A locale whose resolution failed is not available, WHICHEVER source would otherwise make it known: its own
             // CLDR file can be sound while the site's .tailor layered over it is stale or malformed, and answering
             // available then would compare in the root order this failed resolution carries, silently.
-            var rootOrder = new CldrCollationSelection(CldrLocaleTag.Parse(tag), null, null, null, "standard", []);
+            var rootOrder = new CldrCollationSelection(CldrLocaleTag.Parse(tag), null, null, "standard", []);
             return new ResolvedLocaleCollation(tag, CollationTable.Root, CollationOptions.Default, rootOrder, null,
                 [failure.Message], []) { Failure = failure, IsAvailable = false };
         }

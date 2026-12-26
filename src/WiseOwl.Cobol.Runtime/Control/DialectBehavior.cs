@@ -915,7 +915,6 @@ public enum DialectBehavior
     /// (<see cref="ActiveClassRaisingAgreesOnFactory"/>); its GOBACK rule names the class and its superclasses and not the FACTORY phrase
     /// (§2014:14.9.17.2 SR4c), and the disagreement raises EC-OO-EXCEPTION at run time (§2014:14.6.12.1.4 item 1).</summary>
     ActiveClassGobackRaisingAgreesOnFactory = 105,
-
 }
 
 /// <summary>
@@ -1432,9 +1431,6 @@ public static class DialectBehaviors
     /// <summary>Every behaviour change, in enum order — the drift test's and the documentation generators'
     /// enumeration. There is no second list.</summary>
     public static ReadOnlySpan<Row> All => Table;
-
-    /// <summary>The row describing <paramref name="behavior"/>.</summary>
-    public static Row Of(DialectBehavior behavior) => Table[(int)behavior];
 
     /// <summary>⛔ THE ONE PREDICATE: does the edition targeted by this compilation state the NEW behaviour?
     /// <paramref name="editionYear"/> is the ISO edition the program was compiled for (the CLI's <c>--std</c>,
