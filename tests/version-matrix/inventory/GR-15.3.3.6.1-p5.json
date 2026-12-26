@@ -2,7 +2,7 @@
  "rule-id": "GR-15.3.3.6.1-p5",
  "rule-digest": "fa95eb871184",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze",
  "test-ref": "conformance:cases/15.3.3.6-Offset-time-formats/GR-15_3_3_6_1-p5; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.40.3-Argument-rules/l1_fdt_offset_omitted_is_zero",
  "editions": "2014,2023",
  "notes": "§2023:15.3.3.6.1: offset-hours and offset-minutes hold zero when the offset is not given or is zero."

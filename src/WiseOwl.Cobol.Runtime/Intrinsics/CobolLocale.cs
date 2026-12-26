@@ -136,9 +136,9 @@ public static class CobolLocale
     {
         // The predicate has already raised EC-ARGUMENT-FUNCTION (§2023:15.54.3 AR1 through §2023:7.3.17.4); this arm owes only
         // the substituted result, and it reads the CLASS rather than spelling a literal (see LocaleSubstitutePositions).
-        if (CobolDate.SecondsOutOfStandardFormFor("LOCALE-TIME-FROM-SECONDS", secUnscaled, secScale, leapSecond))
+        if (NumericTimeForm.SecondsOutOfStandardFormFor("LOCALE-TIME-FROM-SECONDS", secUnscaled, secScale, leapSecond))
             return ArgumentSubstitute.Spaces(LocaleSubstitutePositions);
-        CobolDate.WholeSecondsAtScale(ref secUnscaled, ref secScale);   // a trailing-P argument has a negative scale
+        NumericTimeForm.WholeSecondsAtScale(ref secUnscaled, ref secScale);   // a trailing-P argument has a negative scale
         Int128 pow = Pow10.AsWide(secScale);
         long whole = (long)(secUnscaled / pow);
         Int128 frac = secUnscaled % pow;
@@ -146,7 +146,7 @@ public static class CobolLocale
         // argument-1" (§2023:15.3.3.3: the seconds subfield is up to 60 under LEAP-SECOND ON): the ONE reading of a
         // whole-seconds value as a time of day, which under LEAP-SECOND ON makes 86 400 the leap second 23:59:60
         // (not 24:00:00, a time the day does not have, which en-US renders "12:00:00 AM").
-        var (hh, mm, ss) = CobolDate.TimeOfDay(whole, leapSecond);
+        var (hh, mm, ss) = NumericTimeForm.TimeOfDay(whole, leapSecond);
         string? fraction = secScale > 0 ? frac.ToString().PadLeft(secScale, '0') : null;
         var facts = Facts(localeTag, LocaleCategory.Time, "LOCALE-TIME-FROM-SECONDS");
         return TimeFacts.Of(facts).FormatTime(hh, mm, ss, fraction);

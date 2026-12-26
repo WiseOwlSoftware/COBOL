@@ -802,7 +802,7 @@ Three consequences the design must carry:
    extended, when the module is claimed.
 2. **The 00–24 / 00–99 ranges are this clause's own** — wider than CURRENT-DATE's — so a shared CURRENT-DATE
    validator cannot be reused; LOCALE-TIME needs its own range pair. The existing
-   `CobolDate.SecondsOutOfStandardForm` (an exact `Int128` comparison against 86 400, citing §2023:7.3.17) is the
+   `NumericTimeForm.SecondsOutOfStandardForm` (an exact `Int128` comparison against 86 400, citing §2023:7.3.17) is the
    right screen for LOCALE-TIME-FROM-SECONDS and is reused as-is.
 3. **The result length is run-time-determined.** The catalog already models result-length rules declaratively
    (`IntrinsicResultRule.Fixed | FollowsArgument1 | FollowsUniformArguments | IntegerFollowsAllArguments |
