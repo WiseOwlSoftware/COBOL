@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `validate-operand-overlap`
-- **Rule:** [§2002:14.8.46.3 GR9](../../../standard/2002/clause-14-8-46/#14-8-46-3-gr9) / GR10
+- **Rule:** ISO [§2023:14.9.50.4 GR9](../../../standard/2023/clause-14-9-50/#14-9-50-4-gr9), GR10 / [§2002:14.8.46.3 GR9](../../../standard/2002/clause-14-8-46/#14-8-46-3-gr9) / GR10
 - **At `--std 85`:** The VALIDATE statement and its data-division clauses are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
 The data item a VALIDATE statement references contains or overlaps a data item that a DESTINATION clause, or a DEFAULT clause that does not follow the description of the item it references, of the operand's elements names. [§2002:14.8.46.3 GR9](../../../standard/2002/clause-14-8-46/#14-8-46-3-gr9): identifier-1 shall not contain or overlap any data item specified in a DESTINATION clause contained in or subordinate to the description of identifier-1; GR10: nor any data item specified in a DEFAULT clause there, unless that DEFAULT clause follows, within the subordinate items of identifier-1, the description of the data item that the DEFAULT clause references.

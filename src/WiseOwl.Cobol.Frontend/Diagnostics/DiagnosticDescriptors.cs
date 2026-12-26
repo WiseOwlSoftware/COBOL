@@ -60,7 +60,7 @@ public static class DiagnosticDescriptors
     public static readonly DiagnosticDescriptor COBOL0305 = new("COBOL0305",
         "Unexpected token in SPECIAL-NAMES. Check implementor-name or mnemonic-name syntax.");
     public static readonly DiagnosticDescriptor COBOL0306 = new("COBOL0306",
-        "{0} appears without a matching {1} statement.");
+        "{0} appears without a matching {1} statement. {2}");
     public static readonly DiagnosticDescriptor COBOL0307 = new("COBOL0307",
         "A period may be missing at the end of the previous sentence.");
     // COBOL0308 ("A data-name is expected here, not a literal.") and COBOL0309 ("A literal value is expected here, not

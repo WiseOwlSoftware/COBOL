@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `edition-reserved-word`
-- **Rule:** ISO [§2023:8.9](../../../standard/2023/clause-8-9/#8-9)
+- **Rule:** ISO [§2023:8.9](../../../standard/2023/clause-8-9/#8-9); [§2023:8.3.2.1](../../../standard/2023/clause-8-3/#8-3-2-1); [§2023:8.3.2.4.1](../../../standard/2023/clause-8-3/#8-3-2-4-1); [§2023:7.3.10.4](../../../standard/2023/clause-7/#7-3-10-4)
 - **At `--std 85`:** [§1985:IV.4.2.2.1.3](../../../standard/1985/section-iv/#iv-4-2-2-1-3) / [§1985:IV.4.2.2.1 SR1a](../../../standard/1985/section-iv/#iv-4-2-2-1-sr1)
 
 A word reserved in the targeted edition is used as a user-defined word.

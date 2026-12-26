@@ -156,13 +156,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var subject = violation is null ? hints.OrderBy(h => h.Rank).FirstOrDefault().Subject : null;
         // A word that ends in a hyphen is refused once, as a word (COBOL2773, WordCharacterScreen); the parse's death at the token after
         // its split-off hyphen is that fault's consequence, recovered from as any fault is, counted, and never reported twice.
-        if (at.FollowsAHyphenEdgeWord) ((CobolParserCoreBase)recognizer).CountUnreportedParseError();
+        if (at.FollowsAHyphenEdgeWord) ((CobolParserCoreBase)recognizer).CountUnreportedParseError(subject ?? named, Diagnosis());
         else if (!repeatedProcedureWord && (subject is null || NoteRunRefused(subject)))
-            Notify(recognizer, subject ?? named,
-                violation is not null ? RefusalOfTheWord(recognizer, named, at, violation)
-                    // ⛔ ONE FAULT, ONE WORDING: which decision met the word after a dangling level-number is the
-                    // grammar's shape (a data entry's optional name, a section's entry loop) and tells the user nothing.
-                    : ParseErrorDiagnoses.BuildMessage(subject ?? at.Token, at.EntrySlotYields ? ErrorKind.InputMismatch : kind, hints), e);
+            Notify(recognizer, subject ?? named, Diagnosis(), e);
         // ⛔ ONLY THE WORD THE REPORT NAMED IS READ AS THE NAME. Where the report names an earlier word than
         // the offending token (a procedure-name the misreading died after), the offending token is no word the user
         // wrote as a name — `PERFORM STOP.` dies at its period — and reading IT as an IDENTIFIER re-parsed the sentence with
@@ -175,6 +171,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             _fault.OrphansItsTail = false;            // and the construct it is in is not closed early: it is parsed afresh
             _fault.ReparsedFromItsStart = true;       // from the decision's first token (Recover)
         }
+
+        ParseError Diagnosis() => violation is not null ? RefusalOfTheWord(recognizer, named, at, violation)
+            // ⛔ ONE FAULT, ONE WORDING: which decision met the word after a dangling level-number is the
+            // grammar's shape (a data entry's optional name, a section's entry loop) and tells the user nothing.
+            : ParseErrorDiagnoses.BuildMessage(subject ?? at.Token, at.EntrySlotYields ? ErrorKind.InputMismatch : kind, hints);
     }
 
     /// <summary>What the report says of the reserved word <paramref name="named"/>: that it is no name (<paramref name="violation"/>), except

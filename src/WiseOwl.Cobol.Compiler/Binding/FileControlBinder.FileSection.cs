@@ -689,8 +689,9 @@ public sealed partial class FileControlBinder
     /// single-byte code — EBCDIC, kb/Work PB793 — and the ISO/IEC 646 sets STANDARD-1/2 (GR7 c) and the ASCII
     /// code-name, whose identity correspondence covers only 128 characters) is CLAIMED and
     /// carried to the connector, which applies GR6 a/b at the medium boundary and refuses, at the WRITE or
-    /// REWRITE, a record character outside the set. <c>NotProvided</c> (a literal-phrase
-    /// alphabet's remapped ordinals; UTF-8 / UCS-4 as variable-width medium encodings) is the DOCUMENTED A.3
+    /// REWRITE, a record character outside the set. <c>National</c> (UCS-4, UTF-8) is carried to the connector too, once
+    /// <c>CheckCodeSetRecordItemsPass</c> has seen that the file's records can be converted whole. <c>NotProvided</c> (a literal-phrase
+    /// alphabet's remapped ordinals) is the DOCUMENTED A.3
     /// item 27 non-support (COBOL1672 — "dependent upon a device capable of supporting the specified code";
     /// CONFORMANCE.md DOC-A.3-27), never a silent identity.</summary>
     private void BindCodeSetClause(Core.CodeSetClauseContext cs, FileModel file)
@@ -747,11 +748,13 @@ public sealed partial class FileControlBinder
                 Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET {name}: the {set.Phrase} coded "
                     + "character set has no representation on the medium that WiseOwl COBOL provides, so the clause's conversion "
                     + $"cannot be done ({Edition.Edition.Cite("§1985:C.3 item 8", "Annex A §2023:A.3 item 27", y2002: "Annex B §2002:B.3 item 11", y2014: "Annex A §2014:A.3 item 21")} ; "
-                    + "the conformance statement, DOC-A.3-27). The code sets provided on a medium are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and "
+                    + "the conformance statement, DOC-A.3-27). The code sets provided on a medium are NATIVE, STANDARD-1, STANDARD-2, UCS-4, UTF-8, UTF-16 and "
                     + "the ASCII and EBCDIC code-names");
             else if (set.Medium is CodeSetMedium.Translated)
                 // GR1/GR2 — the alphabet the medium's data is represented in, from the successful OPEN onwards.
                 file.CodeSetCorrespondence = set.MediumCorrespondence;
+            else if (set.Medium is CodeSetMedium.National)
+                file.CodeSetNationalMedium = set.NationalMedium;
         }
         // SR3 a/b — the selected class's usage over every elementary record item; signed numeric SIGN SEPARATE.
         // ⛔ DEFERRED, not written here: both sentences ask what an item IS DESCRIBED WITH, and

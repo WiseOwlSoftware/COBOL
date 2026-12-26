@@ -333,15 +333,22 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
     /// <summary>⛔ THE ONE ANSWER to "what does §2023:13.18.13.4 GR6 have to DO to a record described with this coded
     /// character set on the storage medium?" — asked by the CODE-SET binder and by nothing else, so the A.3
     /// item 27 refusal is a PROPERTY OF THE SET rather than a list of phrase names in the file-description
-    /// binder: spelling it as <c>Table is not null || Phrase is "UTF-8" or "UCS-4"</c> would
-    /// refuse every code-name set that gains a table.</summary>
+    /// binder: spelling it as <c>Table is not null</c> would refuse every code-name set that gains a table.</summary>
     public CodeSetMedium Medium => MediumNotProvided ? CodeSetMedium.NotProvided
+        : NationalMedium is not null ? CodeSetMedium.National
         : MediumCorrespondence is null ? CodeSetMedium.Identity : CodeSetMedium.Translated;
 
-    /// <summary>The documented A.3 item 27 non-support: a literal-phrase alphabet's remapped ordinals (GR7 k4) and
-    /// UTF-8 / UCS-4 as variable-width MEDIUM encodings. A code-name's set is never one — its row carries its
-    /// own correspondence (GR7 i).</summary>
-    private bool MediumNotProvided => CodeName is null && (Table is not null || Phrase is "UTF-8" or "UCS-4");
+    /// <summary>The documented A.3 item 27 non-support: a literal-phrase alphabet's remapped ordinals (GR7 k4). A code-name's
+    /// set is never one — its row carries its own correspondence (GR7 i).</summary>
+    private bool MediumNotProvided => CodeName is null && Table is not null;
+
+    /// <summary>The coded characters of a national set that is not the native UTF-16 (GR7 f and g), or null.</summary>
+    public WiseOwl.Cobol.Runtime.IO.NationalMediumCode? NationalMedium => Phrase switch
+    {
+        "UCS-4" => WiseOwl.Cobol.Runtime.IO.NationalMediumCode.Ucs4,
+        "UTF-8" => WiseOwl.Cobol.Runtime.IO.NationalMediumCode.Utf8,
+        _ => null,
+    };
 
     /// <summary>§2023:13.18.13.4 GR6's correspondence, as the native character each medium code unit represents —
     /// non-null exactly when <see cref="Medium"/> is <see cref="CodeSetMedium.Translated"/>: a code-name's own
@@ -421,7 +428,7 @@ public sealed record CodedCharacterSet(string Phrase, bool National, CollatingTa
 }
 
 /// <summary>What ISO §2023:13.18.13.4 GR1/GR6 conversion a coded character set asks of the storage medium — the
-/// three states a CODE-SET clause can be in, decided once by <see cref="CodedCharacterSet.Medium"/>.</summary>
+/// four states a CODE-SET clause can be in, decided once by <see cref="CodedCharacterSet.Medium"/>.</summary>
 public enum CodeSetMedium
 {
     /// <summary>The set's correspondence with the native character set is the IDENTITY over the WHOLE one-byte
@@ -436,6 +443,10 @@ public enum CodeSetMedium
     /// over FEWER characters than the channel holds (ISO/IEC 646: STANDARD-1, STANDARD-2, ASCII), which the
     /// connector needs so an output statement can refuse a character outside the set.</summary>
     Translated,
+
+    /// <summary>The set is UCS-4 or UTF-8 (<see cref="CodedCharacterSet.NationalMedium"/>): its characters are the native national ones, each
+    /// coded in another number of bytes, so a record converted whole has another size on the medium (§2023:13.18.43.4 GR2).</summary>
+    National,
 
     /// <summary>The set names a medium representation this processor does not provide — Annex A §2023:A.3 item 27,
     /// "<i>The CODE-SET clause is dependent upon a device capable of supporting the specified code</i>". Refused

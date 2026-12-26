@@ -29,7 +29,7 @@ and keyed organizations alike: an OPEN OUTPUT that replaces a RELATIVE or INDEXE
 > no inert reading: compiling it with the clause ignored would run the whole program under a different
 > arithmetic than the source selected, and the divergence would appear as wrong VALUES, not as a missing
 > facility. The usages FLOAT-BINARY-128, FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 (COBOL1564) and a CODE-SET alphabet
-> with no encoding on the medium (COBOL1672) are errors for the same reason: another format or the native code in their place
+> with no encoding on the medium of the file (COBOL1672) are errors for the same reason: another format or the native code in their place
 > would put other data in the program's items or its file.
 > `ARITHMETIC IS STANDARD` (removed 2023) and the removed and introduced edition gates are errors for the same reason.
 
