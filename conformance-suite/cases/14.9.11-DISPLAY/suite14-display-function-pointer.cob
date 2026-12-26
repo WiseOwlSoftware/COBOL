@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite14-display-function-pointer
-      *> rules: [2014-SR-14.9.10.2-1, SR-14.9.11.3-1]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [2014-SR-14.9.10.2-1, SR-14.9.11.3-1,
+      *>    2014-GR-8.5.2-T3.8, GR-8.5.2.1-T2.9]
+      *> flag: {kind: syntax, at: {from: 2014},
+      *>    why: "the class of FP follows from its USAGE clause"}
       *> control: suite14_display_function_pointer_control
       *> source-format: fixed
       *>---
