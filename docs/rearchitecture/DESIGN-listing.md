@@ -1268,8 +1268,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       `conformance:cases/13.18.54-SUM/pb5775-upon-homonym`. The head and the report-name qualifier are read by ONE decomposition,
       `ReportGroupResolution.Words`, which the table's lookup, the funnel's diagnostic and an UPON operand's quote
       (`ReportDetailRef.ToString`) all call, so the reference the table reads as qualified is the one the funnel treats as qualified.
-    - *A report clause's site is an input (correction, slice 5).* The VARYING counters in scope were a name table the clause binder
-      set for each entry (`ReferenceResolver.VaryingScope`, a dictionary). They are the reference's SITE, as a procedure-name's
+    - *A report clause's site is an input (correction, slice 5).* The VARYING counters in scope are the reference's SITE, as a procedure-name's
       method and section are: `ReportSite(Report, Varyings)` carries the enclosing report (§2023:13.18.53.3 SR4, "a sum counter
       defined in the current report") and the counters in scope, in declaration order (§2023:13.18.64.3 SR2), and the table finds
       the nearest declaration of a spelling. Only the sum-counter and VARYING classes read it.
@@ -1543,8 +1542,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       whether an unqualified reference to a type-declaration member alone should be dropped the same way is an open question, with the sum-counter funnel that still asks the qualified set for an unqualified name.
     - *Each written word is read once (correction, section 9).* The first build answered the `None` row 0.05 to 0.32 MB over its
       parent: the identification step read the head word for its arms and again to make the `WrittenQualifiedName`, and a qualified
-      reference's qualifier words in `ReferenceResolver.ReadWritten` and again in the name. `WrittenQualifiedName.OfRead(dataReference,
-      qualifierWords)` makes the name from the words `ReadWritten` already read, reading the head once, and the identification step reads
+      reference's qualifier words in `ReferenceResolver.ReadWritten` and again in the name. `WrittenReference.Name`
+      makes the name from the words `ReadWritten` already read, reading the head once, and the identification step reads
       the reference once before its arms; every `None` row is then below the parent's (section 9).
     - *What remains of the class: the procedure division's word probes and ambiguity counts, and the data division's operands.*
      The procedure division still answers a

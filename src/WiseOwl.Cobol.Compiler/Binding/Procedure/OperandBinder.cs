@@ -17,27 +17,25 @@ using Core = CobolParserCore;
 /// index-name, a special register, a literal's name, a function), the operand it binds to, and the screens of an operand's class.</summary>
 internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>The C# <c>long</c> index cell when <paramref name="dref"/> is an INDEXED BY index-name reference
+    /// <summary>The C# <c>long</c> index cell when <paramref name="reference"/> is an INDEXED BY index-name reference
     /// — bare or QUALIFIED (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6 — <c>SET IX OF T TO 1</c>) — else
     /// <see langword="null"/>. Index-names are a separate name class (<see cref="ForestSlice.IndexNames"/>), not the
     /// data-item tree; the ONE resolution <see cref="NameResolution.ResolveIndexName"/> counts the candidates, so
     /// a duplicated spelling written without the qualifiers that settle it is §2023:8.4.2.2.3 SR1's error — reported
     /// there, and still answered with an (inert) cell so the caller keeps the index-name shape instead of
     /// re-resolving the word as a data-name.</summary>
-    public string? IndexFieldOf(Core.DataReferenceContext dref) => IndexRefOf(dref)?.Cell;
+    public string? IndexFieldOf(WrittenReference reference) => IndexRefOf(reference)?.Cell;
 
     /// <summary>The resolved index-name reference behind <see cref="IndexFieldOf"/> (cell and declaring table), or
-    /// <see langword="null"/> when <paramref name="dref"/> is no index-name reference.</summary>
-    private IndexRef? IndexRefOf(Core.DataReferenceContext dref)
+    /// <see langword="null"/> when <paramref name="reference"/> is no index-name reference.</summary>
+    private IndexRef? IndexRefOf(WrittenReference reference)
     {
-        if (WrittenQualifiedName.Of(dref) is not { } written) return null;
-        foreach (var suffix in dref.dataReferenceSuffix())
-        {
-            // Only qualification: an index-name is never subscripted or reference-modified (§2023:8.4.2.2.2 Format 3
-            // has neither), so such a reference is not an index-name reference.
-            if (suffix.qualification() is not { } q || q.ChildCount != 2) return null;
-        }
-        var ix = ctx.Refs.Names.ResolveIndexName(written, dref);
+        if (WrittenQualifiedName.Of(reference) is not { } written) return null;
+        // Only qualification: an index-name is never subscripted or reference-modified (§2023:8.4.2.2.2 Format 3
+        // has neither), so such a reference is not an index-name reference.
+        foreach (var part in reference.Parts)
+            if (part.Node is not Core.CobolWordContext) return null;
+        var ix = ctx.Refs.Names.ResolveIndexName(written, reference.Whole ?? (object)reference.Head!.Start);
         return ix.Outcome is IndexRefOutcome.NotAnIndexName ? null : ix;
     }
 
@@ -60,14 +58,14 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
         : host.Receiving.ResolveReceivingAtStore(dref) is { } p ? new SetPlaceTarget(p)   // a SET receiver IS a receiving operand, identified as it is set (GR2)
         : null;
 
-    public BoundOperand FieldOperand(Core.DataReferenceContext dref)
+    public BoundOperand FieldOperand(WrittenReference reference)
     {
         // ⛔ A DIAGNOSTIC ABOUT A REFERENCE STANDS AT THE REFERENCE, FOR EVERY ARM BELOW (the
         // post-resolution half): ReferenceResolver.ResolveImpl positions what the resolution reports,
         // and this scope positions what the mapping reports after it (the LINAGE-COUNTER refusal, a keyword-omitted
         // function's COBOL1543), so an operand on a continuation line is never reported at the statement's first token.
-        using var _ = ctx.Edition.At(dref);
-        return (ClassifyBareReference(dref) switch
+        using var _ = ctx.Edition.At(reference.Node);
+        return (ClassifyBareReference(reference) switch
         {
             BareDataReference.KeywordOmittedFunction k => IntrinsicBinder.OperandOf(k.Function, functionValue: true),
             BareDataReference.LinageCounter { File: { } lcf } => new BoundComputedOperand(new BoundLinageCounterRef(lcf)) { CounterRegisterValue = true },
@@ -77,7 +75,7 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
             BareDataReference.IndexName ix => new BoundComputedOperand(new BoundIndexRef(ix.Field)),
             BareDataReference.LiteralAlias a => host.Literal.AliasOperand(a.Alias),
             BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? new BoundFieldOperand(p) : r.OperandError(ctx.Edition),
-        }).PlacedAt(dref);
+        }).PlacedAt(reference.Node);
     }
 
     /// <summary>The operand of a SENDING reference to a counter register (LINE-COUNTER, PAGE-COUNTER, LINAGE-COUNTER), or null when
@@ -96,20 +94,20 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     /// register (§2023:8.4.3.14), the report writer's LINE-COUNTER / PAGE-COUNTER (§2023:8.4.3.15) and VARYING counter
     /// (§2023:13.18.64.3 SR2) ahead of name resolution, then an index-name (§2023:13.18.38), then a constant-name or
     /// symbolic-character that stands for a literal, and only then the reference resolver.</summary>
-    internal BareDataReference ClassifyBareReference(Core.DataReferenceContext dref) =>
-        host.Intrinsic.KeywordOmittedFunction(dref) is { } kof ? new BareDataReference.KeywordOmittedFunction(kof)
-        : dref.LINAGE_COUNTER() is not null ? new BareDataReference.LinageCounter(ctx.Refs.Counters.LinageFileOf(dref), WrittenSource.Of(dref))
-        : host.Rw.CounterExpr(dref) is { } rcx ? new BareDataReference.ReportRegister(rcx)
-        : host.Rw.VaryingExpr(dref) is { } rvx ? new BareDataReference.ReportRegister(rvx)
-        : IndexFieldOf(dref) is { } ix ? new BareDataReference.IndexName(ix)
-        : host.Literal.LiteralAliasOf(dref) is { } alias ? new BareDataReference.LiteralAlias(alias)
-        : new BareDataReference.Resolved(ctx.Refs.Resolve(dref));
+    internal BareDataReference ClassifyBareReference(WrittenReference reference) =>
+        host.Intrinsic.KeywordOmittedFunction(reference) is { } kof ? new BareDataReference.KeywordOmittedFunction(kof)
+        : reference.Whole is { } linage && linage.LINAGE_COUNTER() is not null ? new BareDataReference.LinageCounter(ctx.Refs.Counters.LinageFileOf(linage), reference.Text)
+        : reference.Whole is { } whole && host.Rw.CounterExpr(whole) is { } rcx ? new BareDataReference.ReportRegister(rcx)
+        : host.Rw.VaryingExpr(reference) is { } rvx ? new BareDataReference.ReportRegister(rvx)
+        : IndexFieldOf(reference) is { } ix ? new BareDataReference.IndexName(ix)
+        : host.Literal.LiteralAliasOf(reference) is { } alias ? new BareDataReference.LiteralAlias(alias)
+        : new BareDataReference.Resolved(ctx.Refs.Resolve(reference));
 
-    /// <summary>Whether <paramref name="dref"/> names one of the forms <see cref="ClassifyBareReference"/> asks for after a function and before a data item: a
+    /// <summary>Whether <paramref name="reference"/> names one of the forms <see cref="ClassifyBareReference"/> asks for after a function and before a data item: a
     /// report's VARYING counter, an index-name, a constant-name or a symbolic-character. Such a declared word is no intrinsic function's name unless the REPOSITORY
     /// paragraph makes it one (ISO §2023:8.3.2.1 SR5: "Intrinsic-function-names may be used as user-defined words").</summary>
-    internal bool NamesAnotherForm(Core.DataReferenceContext dref) =>
-        host.Rw.VaryingExpr(dref) is not null || IndexFieldOf(dref) is not null || host.Literal.LiteralAliasOf(dref) is not null;
+    internal bool NamesAnotherForm(WrittenReference reference) =>
+        host.Rw.VaryingExpr(reference) is not null || IndexFieldOf(reference) is not null || host.Literal.LiteralAliasOf(reference) is not null;
 
     /// <summary>The §2023:13.18.38.3 SR7 screen for an operand slot OUTSIDE the five contexts that may reference an
     /// index-name (a subscript · PERFORM VARYING · SEARCH VARYING · SET · a relation-condition operand) — kb/Work

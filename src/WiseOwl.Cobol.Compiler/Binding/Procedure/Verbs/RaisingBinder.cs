@@ -208,7 +208,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
     {
         string cite = site.Citation(ctx.Edition.Edition, EcRaiseRule.Object);
         if (host.OoIdentifier.OoBindComputedObjectReference(oref) is { } computed)
-            return host.OoIdentifier.OoObjectReferenceTemporary(computed, oref, rule.Code,
+            return host.OoIdentifier.OoObjectReferenceTemporary(computed, oref, WrittenSource.Of(oref), rule.Code,
                 $"identifier-1 shall be an object reference ({cite})");
         var term = oref.objectReferenceAtom()!.objectReferenceTerm()!;
         if (term.dataReference() is { } written && ExceptionNameWithoutKeyword(written, site, rule)) return null;

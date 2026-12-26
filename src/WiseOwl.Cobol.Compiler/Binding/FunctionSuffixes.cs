@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Frontend.Expressions;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -13,25 +13,28 @@ using Core = CobolParserCore;
 /// the one takes for an argument the other does.</summary>
 /// <param name="Arguments">The parenthesized list after the name, null when none is written.</param>
 /// <param name="ResultRefMod">The reference modification of the result, null when none is written.</param>
-public readonly record struct FunctionSuffixes(Core.SubscriptPartContext? Arguments, Core.RefModPartContext? ResultRefMod)
+internal readonly record struct FunctionSuffixes(Core.SubscriptPartContext? Arguments, Core.RefModPartContext? ResultRefMod)
 {
     /// <summary>False when the suffixes have none of the four shapes: a qualification, a second argument list or a second modifier.</summary>
-    public static bool TryRead(Core.DataReferenceContext dref, out FunctionSuffixes read)
+    public static bool TryRead(WrittenReference written, out FunctionSuffixes read)
     {
-        var written = dref.dataReferenceSuffix();
-        read = written switch
+        read = default;
+        switch (written.Parts)
         {
-            [var only] => new(only.subscriptPart(), only.refModPart()),
-            [var args, var modifier] => new(args.subscriptPart(), modifier.refModPart()),
-            _ => default,
-        };
-        return written.Length switch
-        {
-            0 => true,
-            1 => read.Arguments is not null || read.ResultRefMod is not null,
-            2 => read.Arguments is not null && read.ResultRefMod is not null,
-            _ => false,
-        };
+            case []:
+                return true;
+            case [{ Node: Core.SubscriptPartContext args }]:
+                read = new(args, null);
+                return true;
+            case [{ Node: Core.RefModPartContext modifier }]:
+                read = new(null, modifier);
+                return true;
+            case [{ Node: Core.SubscriptPartContext args }, { Node: Core.RefModPartContext modifier }]:
+                read = new(args, modifier);
+                return true;
+            default:
+                return false;
+        }
     }
 
     /// <summary>The items of an argument list the grammar parses as a subscript list, in the order written: each is a

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// is absent, GR3). The clause serves two facilities: a report group description entry's (<see cref="ReportVaryingModel"/>) and a data description
 /// entry's, read by the VALIDATE statement (<see cref="ValidateVaryingModel"/>). A counter is no data item: a written reference to it is
 /// identified through the name class of the counters in scope (<c>NameClasses.VaryingCounter</c>, scoped by
-/// <c>ReferenceResolver.VaryingScope</c>; §2023:13.18.64.3 SR2: "This definition of data-name-1 may be referenced only within the current entry or
+/// <c>ReferenceResolver.ReportSite</c>; §2023:13.18.64.3 SR2: "This definition of data-name-1 may be referenced only within the current entry or
 /// a subordinate entry") and reads the counter's local (<see cref="Bound.BoundVaryingCounterRef"/>).</summary>
 public abstract class VaryingCounterModel
 {

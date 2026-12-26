@@ -105,14 +105,16 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
             CheckContentEntryConnective(value, validPhrase, subject);
         // `[ IN alphabet-name-1 ]`, IN optional — decided BEFORE the operand loop,
         // because with IN omitted the parser has handed the word in AS the last operand.
-        var (alphaWord, alphaOperand) = _d.ValueOperands.RangeAlphabetPhraseOf(value);
+        var (alphaWord, alphaOperand, highWord) = _d.ValueOperands.RangeAlphabetPhraseOf(value);
         foreach (var item in value.valueItem())
         {
+            // The clause's last operand is the one the phrase may have been read into: it is named by the word without the phrase.
+            var lastWord = item == value.valueItem()[^1] ? highWord : null;
             // Numeric operands normalize to dot-decimal form (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7.4 GR14a).
-            if (item.valueClauseRange() is { } range) BindRange(range, cond, subject);
+            if (item.valueClauseRange() is { } range) BindRange(range, lastWord, cond, subject);
             else
                 foreach (var operand in item.valueClauseOperand())
-                    if (operand != alphaOperand) BindLiteral(operand, cond, subject);   // alphabet-name-1 is no literal-2
+                    if (operand != alphaOperand) BindLiteral(operand, operand == item.valueClauseOperand()[^1] ? lastWord : null, cond, subject);   // alphabet-name-1 is no literal-2
         }
         if (alphaWord is not null) BindRangeAlphabet(alphaWord, cond, subject);
         // §2023:13.18.63.3 SR26 — every THROUGH pair ascends, in the sequence cond.Collation (just resolved)
@@ -134,7 +136,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
     }
 
     /// <summary>One <c>literal-2 THROUGH literal-3</c> pair.</summary>
-    private void BindRange(Core.ValueClauseRangeContext range, Condition88 cond, string subject)
+    private void BindRange(Core.ValueClauseRangeContext range, WrittenReference? highWord, Condition88 cond, string subject)
     {
         var parent = cond.Parent;
         // §2023:13.18.63.3 SR29: THROUGH shall not be specified for a boolean conditional
@@ -178,7 +180,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         // NULL = the operand is not a literal position at all and has been reported;
         // the range binds nothing rather than storing a raw word.
         string? rawLo = _d.ValueOperands.RawValueOperandText(range.valueClauseOperand(0), subject);
-        string? rawHi = _d.ValueOperands.RawValueOperandText(range.valueClauseOperand(1), subject);
+        string? rawHi = _d.ValueOperands.RawValueOperandText(range.valueClauseOperand(1), subject, word: highWord);
         if (rawLo is null || rawHi is null) return;
         // ⛔ NATIONAL IS NOT EXCLUDED FROM THE CATEGORY FUNNEL, and that is half of the
         // national THROUGH rule rather than an afterthought: a national range kept
@@ -201,7 +203,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
     }
 
     /// <summary>One <c>literal-2</c> that is no end of a range.</summary>
-    private void BindLiteral(Core.ValueClauseOperandContext op, Condition88 cond, string subject)
+    private void BindLiteral(Core.ValueClauseOperandContext op, WrittenReference? word, Condition88 cond, string subject)
     {
         var parent = cond.Parent;
         // §2023:13.18.63.3 SR4/SR5/SR24→SR10 (both directions): an N"…"/B"…" literal seeds
@@ -215,7 +217,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         // Fold ONCE (a §2023:8.8.3 concat folds in RawValueOperandText) so the category
         // check and the stored value share one text without double diagnostics.
         // NULL = a non-literal operand, already reported.
-        if (_d.ValueOperands.RawValueOperandText(op, subject) is not { } raw) return;
+        if (_d.ValueOperands.RawValueOperandText(op, subject, word: word) is not { } raw) return;
         if (parent.OperandPic is { } sp)
             raw = _d.ValueLiterals.ScreenValueLiteral(sp, raw, subject,
                 ValueSubject.ForConditionName(sp, Edition.Edition));

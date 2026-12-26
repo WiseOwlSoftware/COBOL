@@ -16,17 +16,17 @@ public sealed partial class SpecialNamesBinder
     /// <summary>The symbolic character a BARE (unqualified, unsubscripted) data reference names, or null — the
     /// twin of <c>ConstantOf</c> (one shape for "a word that stands for a literal"). A resolution: the word is
     /// recorded as used as a symbolic-character (§2023:8.3.2.2).</summary>
-    internal (string Value, bool National)? SymbolicOf(Core.DataReferenceContext dref) =>
-        dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w ? SymbolicOf(w) : null;
+    internal (string Value, bool National)? SymbolicNamedBy(WrittenReference reference) =>
+        reference is { IsBareWord: true, Head: { } w } ? SymbolicOf(w) : null;
 
     /// <summary>Does a BARE data reference spell a symbolic character visible here? The predicate twin of
-    /// <see cref="SymbolicOf(Core.DataReferenceContext)"/>, recording no use.</summary>
-    internal bool NamesSymbolic(Core.DataReferenceContext dref) =>
-        dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w && NamesSymbolic(w.GetText());
+    /// <see cref="SymbolicNamedBy"/>, recording no use.</summary>
+    internal bool NamesSymbolic(WrittenReference reference) =>
+        reference is { IsBareWord: true, Head: { } w } && NamesSymbolic(w.GetText());
 
     /// <summary>Does the bare word <paramref name="word"/> name a symbolic character visible here (one
     /// <see cref="HidesSymbolic"/> does not hide)? The predicate twin of
-    /// <see cref="SymbolicOf(Antlr4.Runtime.ParserRuleContext)"/>, recording no use.</summary>
+    /// <see cref="SymbolicOf"/>, recording no use.</summary>
     internal bool NamesSymbolic(string word) =>
         _host.Symbols.DeclaresConfigurationName(NameClasses.SymbolicCharacter, word) && !HidesSymbolic(word);
 

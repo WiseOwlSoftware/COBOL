@@ -275,14 +275,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         return [.. chain.SelectMany(CountersOf)];
     }
 
-    /// <summary>Bind with <paramref name="counters"/> nameable (<see cref="ReferenceResolver.VaryingScope"/>, the one scope a VARYING counter's
-    /// reference is identified in; <c>ReportWriterBinder.VaryingExpr</c>, <c>PositionBinder</c>), restored after.</summary>
+    /// <summary>Bind with <paramref name="counters"/> nameable (<see cref="ReferenceResolver.ReportSite"/>, the one scope a VARYING counter's
+    /// reference is identified in; <c>ReportWriterBinder.VaryingExpr</c>, <c>PositionBinder</c>) for the span of the binding.</summary>
     private T InCounterScope<T>(IReadOnlyList<VaryingCounterModel> counters, Func<T> bind)
     {
-        var saved = ctx.Refs.VaryingScope;
-        ctx.Refs.VaryingScope = counters.Count == 0 ? null : counters;
-        try { return bind(); }
-        finally { ctx.Refs.VaryingScope = saved; }
+        using var scope = ctx.InVaryingScope(counters.Count == 0 ? null : counters);
+        return bind();
     }
 
     /// <summary>The counters <paramref name="child"/>'s VARYING clause declares, bound for one statement's loop over its occurrences

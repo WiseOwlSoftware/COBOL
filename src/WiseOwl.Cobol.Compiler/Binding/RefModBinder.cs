@@ -50,30 +50,30 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// place stands for, not the name as written — for a no-THROUGH RENAMES alias that is data-name-2, whose
     /// attributes §2023:13.18.45.4 GR1 makes data-name-1's own. Null having reported, with the answer in
     /// <paramref name="refusal"/>.</summary>
-    internal RefModSpec? ReadScreenedRefMod(Core.DataReferenceContext dref, WrittenReference written, DataItem described,
+    internal RefModSpec? ReadScreenedRefMod(WrittenReference reference, DataItem described,
         out RefResolution? refusal)
     {
         refusal = null;
         if (RefModExclusion(described, data.Edition.Edition) is { } why)
         {
-            if (refs.ReportOnce(dref))   // R30 purity: a probe never diagnoses
+            if (refs.ReportOnce(reference))   // R30 purity: a probe never diagnoses
                 data.Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted,
-                    $"'{WrittenSource.Of(dref)}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
-            refusal = RefResolution.Refused(WrittenSource.Of(dref));
+                    $"'{reference.Text}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
+            refusal = RefResolution.Refused(reference.Text);
             return null;
         }
-        if (ReadRefMod(written.RefModPart!) is not { } spec)   // RefModCount > 0 ⇒ the first modifier is in hand
+        if (ReadRefMod(reference.RefModPart!, out bool deferred) is not { } spec)   // RefModCount > 0 ⇒ the first modifier is in hand
         {
-            refusal = refs.SegmentFailure(WrittenSource.Of(dref));   // a bound the materializer refused or deferred (§2023:8.4.3.3.3 SR4)
+            refusal = refs.SegmentFailure(reference.Text, deferred);   // a bound the materializer refused or deferred (§2023:8.4.3.3.3 SR4)
             // A REFUSED segment was reported by whoever refused it (the materializer, or ReadRefMod's omitted
             // leftmost-position), so the reference counts as diagnosed: a caller that asks (ADDRESS OF's binder) then
             // adds no second, misleading "mis-subscripted" error of its own.
-            if (refusal.Outcome == RefOutcome.Reported) _ = refs.ReportOnce(dref);   // the report was made; only the ledger entry is taken
+            if (refusal.Outcome == RefOutcome.Reported) _ = refs.ReportOnce(reference);   // the report was made; only the ledger entry is taken
             return null;
         }
-        if (!ScreenRefModLiterals(dref, FixedPositionCount(described), spec, dref.Start.Line))
+        if (!ScreenRefModLiterals(reference.Node, FixedPositionCount(described), spec, reference.Node.Start.Line, reference.Text))
         {
-            refusal = RefResolution.Refused(WrittenSource.Of(dref));
+            refusal = RefResolution.Refused(reference.Text);
             return null;
         }
         return spec;
@@ -97,7 +97,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
                 $"'{what}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
             return null;
         }
-        return ReadRefMod(written[0]) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
+        return ReadRefMod(written[0], out _) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
             ? RefModView(inner.Item, inner, spec) : null;
     }
 
@@ -347,8 +347,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// function result all name §2023:8.4.3.3.2. The grammar admits the omission
     /// (<c>refModSpec : leftmost=functionArgument? COLON …</c>) precisely so that it reaches this report rather than
     /// a raw parse error.</summary>
-    internal RefModSpec? ReadRefMod(Core.RefModPartContext rmp)
+    /// <param name="rmp">The modifier as written.</param>
+    /// <param name="deferred">Whether a null answer is a deferral: a bound's own operand is a deferred shape
+    /// (<see cref="PositionBinder.BindPosition"/>).</param>
+    internal RefModSpec? ReadRefMod(Core.RefModPartContext rmp, out bool deferred)
     {
+        deferred = false;
         var spec = rmp.refModSpec();
         if (spec.leftmost is null)
         {
@@ -364,13 +368,14 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             return null;
         }
         // The length is bound whatever became of the leftmost position: each reports its own fault.
-        var start = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(spec.leftmost), spec.leftmost), SegmentPosition.RefMod);
+        var start = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(spec.leftmost), spec.leftmost), SegmentPosition.RefMod, out deferred);
         Position? rmLen = null;
         if (spec.length is { } lengthExpr)
         {
-            if (refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(lengthExpr), lengthExpr), SegmentPosition.RefMod)
-                is not { } l) return null;
-            rmLen = l;
+            rmLen = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(lengthExpr), lengthExpr), SegmentPosition.RefMod,
+                out bool lengthDeferred);
+            deferred |= lengthDeferred;
+            if (rmLen is null) return null;
         }
         if (start is not { } rmStart) return null;
         // §2023:7.3.23 / §2023:8.4.3.3.4 GR5c: the ref-mod allows a zero-length result iff REF-MOD-ZERO-LENGTH is ON at
@@ -383,19 +388,15 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// qualification. The one walk of the suffixes: a caller that asks only whether one is written counts these, and
     /// <see cref="ReadOperandSuffixes"/> reads their values.</summary>
     internal static (IReadOnlyList<Core.SubscriptPartContext> Subscripts, IReadOnlyList<Core.RefModPartContext> RefMods) SuffixParts(
-        Core.DataReferenceContext dref)
+        WrittenReference reference)
     {
         List<Core.SubscriptPartContext> subscripts = [];
         List<Core.RefModPartContext> refMods = [];
-        foreach (var suffix in dref.dataReferenceSuffix())
+        foreach (var part in reference.Parts)
         {
-            if (suffix.qualification() is { } q)
-            {
-                subscripts.AddRange(q.subscriptPart());
-                refMods.AddRange(q.refModPart());
-            }
-            else if (suffix.refModPart() is { } rmp) refMods.Add(rmp);
-            else if (suffix.subscriptPart() is { } sp) subscripts.Add(sp);
+            if (part.Node is Core.SubscriptPartContext list) subscripts.Add(list);
+            // A function object's result modifiers are the property value's (§2023:8.4.3.1.4 GR1g), none of this reference's own suffixes.
+            else if (part.Node is Core.RefModPartContext { Parent: not Core.FunctionCallContext } modifier) refMods.Add(modifier);
         }
         return (subscripts, refMods);
     }
@@ -409,11 +410,11 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// no procedure-phase state are involved. A position that is anything else — a data-name, an arithmetic
     /// expression, a figurative constant — comes back <see cref="RefModSuffixes.NonLiteral"/>, for the CLAUSE's own
     /// syntax rule to reject with its own diagnostic.</para></summary>
-    /// <param name="dref">The operand as written.</param>
+    /// <param name="reference">The operand as written.</param>
     /// <param name="constantOf">The constant a bare reference names (<see cref="ConstantEntryBinder.ConstantOf"/>), or null.</param>
-    internal static RefModSuffixes ReadOperandSuffixes(Core.DataReferenceContext dref, Func<Core.DataReferenceContext, ConstantDef?> constantOf)
+    internal static RefModSuffixes ReadOperandSuffixes(WrittenReference reference, Func<WrittenReference, ConstantDef?> constantOf)
     {
-        var (subscriptParts, refModParts) = SuffixParts(dref);
+        var (subscriptParts, refModParts) = SuffixParts(reference);
         // ⛔ THE SUBSCRIPTS' VALUES ARE READ HERE TOO, in written order: a clause that admits a
         // subscripted data-name-n (COBOL-2002, §2002:5.1.3 "including qualification and subscription if needed") fixes the
         // item at compile time, so it reads each subscript as the INTEGER LITERAL it must be — the same lexical reading
@@ -451,7 +452,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// an int.TryParse would send an 11-digit literal to the "not an integer literal" branch, a false
     /// sentence; the reader answers "integer literal, beyond the host range" (<c>Beyond</c>) instead.</summary>
     private static (int Start, int? Length, bool Ok, bool Beyond) ReadLiteralPositions(
-        Core.RefModPartContext rmp, Func<Core.DataReferenceContext, ConstantDef?> constantOf)
+        Core.RefModPartContext rmp, Func<WrittenReference, ConstantDef?> constantOf)
     {
         var spec = rmp.refModSpec();
         if (spec.leftmost is null || IntegerLiteralText(spec.leftmost, constantOf) is not { } leftmost
@@ -466,7 +467,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>The text a subscript or a reference-modifier position is read as an integer literal from: the integer of the
     /// constant-name it is (null for a constant that is not an integer), else its own source text, which the integer-literal
     /// reader then accepts or refuses. Null for the figurative ZERO.</summary>
-    private static string? IntegerLiteralText(Core.FunctionArgumentContext position, Func<Core.DataReferenceContext, ConstantDef?> constantOf) =>
+    private static string? IntegerLiteralText(Core.FunctionArgumentContext position, Func<WrittenReference, ConstantDef?> constantOf) =>
         WritesFigurativeZero(position) ? null
         : SoleOperand.DataRef(position.arithmeticExpression()) is { } word && constantOf(word) is { } constant ? constant.IntegerText
         : position.GetText();

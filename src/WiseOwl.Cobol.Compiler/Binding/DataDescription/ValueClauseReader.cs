@@ -179,7 +179,7 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
         // withheld when any operand failed, so no glued spelling reaches the emitter.
         bool ok = true;
         foreach (var op in ops.Concat(item.valueClauseRange()?.valueClauseOperand() ?? []))
-            if (!_d.ValueOperands.IsLiteralValueOperand(op)) { _d.ValueOperands.ReportNonLiteralValueOperand(op, where); ok = false; }
+            if (ValueOperandReader.BareValueOperandWord(op) is var word && !_d.ValueOperands.IsLiteralValueOperand(op, word)) { _d.ValueOperands.ReportNonLiteralValueOperand(op, word, where); ok = false; }
         if (!ok) return null;
         return item.GetText() is { } raw ? _d.SpecialNames.NormalizeIfNumericLiteral(raw) : null;
     }

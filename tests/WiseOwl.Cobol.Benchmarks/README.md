@@ -880,7 +880,7 @@ compilation is identified through the new path, so the slice measures the no-lis
 Windows host, the built `WiseOwl.Cobol.Benchmarks.exe --filter '*CompileBenchmarks.FrontEndAndBind*'` on the parent `8dd07d2eab` and
 the `listing-step-6b-r1` branch, alternating (parent, branch, branch, parent, then branch, branch, parent). The first build
 (0b3ea76906) read the reference's head word twice and a qualified reference's qualifier words twice; the measured branch (8e36bf0de5)
-reads each once (`WrittenQualifiedName.OfRead`). Allocated bytes per front end and bind:
+reads each once (`WrittenReference.Name`). Allocated bytes per front end and bind:
 
 | Program | Listing | Parent 8dd07d2eab (3 runs) | First build 0b3ea76906 | Branch 8e36bf0de5 |
 |---|---|---|---|---|
