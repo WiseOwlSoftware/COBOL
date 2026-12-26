@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.36.3-3",
  "rule-digest": "3360f693bb5e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sortDuplicatesPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindSort; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Sort; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SortedOrder; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#Cascade; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SortMergeCursor; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#EmitTableSort",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sortDuplicatesPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindSort; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Sort; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SortedOrder; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#Cascade; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SortMergeCursor; src/WiseOwl.Cobol.Lowering/Verbs/TableSortEmitter.cs#EmitTableSort",
  "test-ref": "conformance:cases/14.9.40-SORT/pb704_sort_duplicates_in_order_2023; conformance:cases/14.9.40-SORT/pb704_sort_duplicates_in_order_85; conformance:cases/14.9.40-SORT/pb704_sort_duplicates_gr3_arms",
  "notes": "§2002:14.8.36.3 GR3 \"If the DUPLICATES phrase is specified and the contents of all the key data items associated ...\" Observed at 2002: equal keys kept the order of the USING files (B before A as written), of the RELEASE statements and of the table. Link right: GR-14.9.40.4-3 has the same words and effect.",
  "next": {

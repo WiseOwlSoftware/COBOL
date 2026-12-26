@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.54.3-10",
  "rule-digest": "c66b199ee1a9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#PlanOf; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#EndOfGroupSumReset",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Lowering/Verbs/ReportPresenceEmitter.cs#PlanOf; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#EndOfGroupSumReset",
  "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/pb1271_report_sum_counter_occurrences; conformance:cases/13.18.54-SUM/GR-13_18_54_4-10; conformance:cases/13.18.64-VARYING/pb5624-present-when-varying-counter",
  "notes": "§2014:13.18.54.3 GR10. Arms: OCCURS DEPENDING, not printed and not reset (pb1271: the 05 and 10 lines would change); PRESENT WHEN, not printed (pb5624: line 01 would show a sum at column 5); PRESENT WHEN, not reset (GR-13_18_54_4-10: 35 would change)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-9.1.13-1",
  "rule-digest": "7d45b230bfd0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use",
  "notes": "§2014:9.1.13 GR1: W-DUP=22, R-MISS, RW-MISS, D-MISS and S-MISS=23 would change if the status were not set. Arms: WRITE, READ, REWRITE, DELETE, START (those five lines)."
 }

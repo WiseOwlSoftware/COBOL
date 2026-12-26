@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.2.3-1",
  "rule-digest": "19286e982d55",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#BoundaryLength; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#ReturningSeed; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/BoundaryFacts.cs#BoundaryLength; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#ReturningSeed; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#EmitCallMethod",
  "test-ref": "conformance:cases/13.18.2-ANY-LENGTH/any-length-occurs-depending-argument; conformance:cases/8.5.4-Zero-length-items/pb1167_any_length_returning_zero_length; conformance:cases/13.18.2-ANY-LENGTH/oo_any_length; conformance:cases/13.18.2-ANY-LENGTH/any_length_contained; conformance:cases/13.18.2-ANY-LENGTH/pb1167_any_length_returning; conformance:wiseowl/cases/13.18.2-ANY-LENGTH/any-length-bit-group-argument; conformance:cases/8.3.3.6-Figurative-constant-values/pb7201_figurative_national_any_length; conformance:cases/14.9.13-EVALUATE/pb8002_any_length_value_held_whole",
  "notes": "§2014:13.18.2.3 GR1. The item behaves as n occurrences of its picture symbol: a) a zero-length argument (any-length-occurs-depending-argument, pb1167_any_length_returning_zero_length) or returning item (the latter); b) n from the argument (any-length-occurs-depending-argument, oo_any_length, any_length_contained), from the returning item (pb1167_any_length_returning), boolean (any-length-bit-group-argument), national formal (pb7201_figurative_national_any_length)."
 }

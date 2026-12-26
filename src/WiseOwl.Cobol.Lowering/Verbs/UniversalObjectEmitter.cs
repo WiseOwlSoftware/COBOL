@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// the object, and hands it the invocation by name. An argument passed by reference crosses as a universal one's does; one passed by content or by value crosses as the sending operand a
 /// CALL states to a program it does not see, which the bound method's arm lands in its parameter's record (<see cref="MethodBoundary.Landed"/>).</para>
 /// </summary>
-internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer num, PtrEmitter ptr, EcEmitter ec, CallArgumentRenderer arguments, BoundaryImages images, ArgumentFacts facts, BoundaryItemNodes items, ResultLengthNodes lengths, ActivationReturnEmitter returns, MethodBoundary boundary, EcState ecState)
+internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer num, PtrEmitter ptr, OperandEvaluationEmitter operands, CallArgumentRenderer arguments, BoundaryImages images, ArgumentFacts facts, BoundaryItemNodes items, ResultLengthNodes lengths, ActivationReturnEmitter returns, MethodBoundary boundary, EcState ecState)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
@@ -74,7 +74,7 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
         }
         var receiver = ObjectNodes.RequireNonNull(b, tree.Places.Read(u.Receiver), ObjectNodes.ObjectTypeOf(u.Receiver));
         body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, selector, written, b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
-        body.AddRange(ec.ElementReturned());
+        body.AddRange(operands.ElementReturned());
         if (u.Returning is { } ret)
             body.Add(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));
@@ -100,7 +100,7 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
                 length is null ? OoSignatureNodes.NoQuestion(b) : b.Load(b.LocalAt(length.Asked)), MovedResult(b, receiving))));
         body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, b.Constant(Str, key), b.Constant(Str, inv.Method!.DisplayName), b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
         if (length is not null) body.Add(length.Received);
-        body.AddRange(ec.ElementReturned());
+        body.AddRange(operands.ElementReturned());
         if (inv.Returning is { } ret)
             body.Add(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));

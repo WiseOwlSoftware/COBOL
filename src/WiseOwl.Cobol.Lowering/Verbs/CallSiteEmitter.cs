@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// CALL's: the invocation through the run unit's program table, the EC-PROGRAM catch arms of §2023:14.9.4.4 GR3h and the exception phrases. Its arguments are
 /// <see cref="CallArgumentRenderer"/>'s and its tail <see cref="ActivationReturnEmitter"/>'s.
 /// </summary>
-internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec, PtrEmitter ptr, CallArgumentRenderer arguments, ResultLengthNodes lengths, ActivationReturnEmitter returns,
+internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, OperandEvaluationEmitter operands, PtrEmitter ptr, CallArgumentRenderer arguments, ResultLengthNodes lengths, ActivationReturnEmitter returns,
     ReceiverBracketEmitter brackets, IStatementSink statements)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
@@ -70,7 +70,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         {
             // Nothing catches: the condition leaves the statement and takes §2023:14.6.13.1. A NOT ON phrase is reached only by a normal return (GR3i).
             stmts.AddRange(activated);
-            stmts.AddRange(ec.ElementReturned());
+            stmts.AddRange(operands.ElementReturned());
             stmts.AddRange(brackets.Settle(receivers));
             stmts.AddRange(returns.EmitActivationReturned(c, out var propagatedBare, reportRaised: c.NotOnException is not null));
             if (c.NotOnException is { } notBare)
@@ -100,7 +100,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
                 "§2023:14.9.4.4 GR3h item 1 (checking not enabled → no status is set) / GR3i"))));
         }
         stmts.Add(b.Try(body, catches.ToImmutable()));
-        stmts.AddRange(ec.ElementReturned());
+        stmts.AddRange(operands.ElementReturned());
         if (called is not null)
             stmts.Add(b.If(b.Load(b.LocalAt(called)), b.Block(brackets.Settle(receivers))));
         else
@@ -223,7 +223,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         if (phraseFlag is not null)
             body.Add(b.Commented(b.Do(b.Store(b.LocalAt(phraseFlag), b.Constant(Bool, true))), "the activation failed — GR3i's NOT ON phrase shall not run"));
         if (!byPhrase)
-            body.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Call(RuntimeRefs.Exception.get_Message, b.Convert(b.Load(b.LocalAt(failed)), RuntimeRefs.Exception.get_Message.DeclaringType, ConversionKind.Reference))), out _));
+            body.AddRange(raises.Select(Name, () => raises.FatalTermination(Name, () => b.Call(RuntimeRefs.Exception.get_Message, b.Convert(b.Load(b.LocalAt(failed)), RuntimeRefs.Exception.get_Message.DeclaringType, ConversionKind.Reference))), out _));
         return b.Catch(RuntimeRefs.Types.CobolCallException, failed, b.Logical(LogicalOp.AndAlso, NotTransferred(failed), named), b.Block(body.ToImmutable()));
     }
 

@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// invocation that locates no method, and the question to an object whose class resolves the name by a search of its own. Its arguments and its RETURNING delivery are
 /// <see cref="InvokeArgumentEmitter"/>'s, the method it names <see cref="MethodCallNodes"/>'.
 /// </summary>
-internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, EcEmitter ec, ArgumentFacts facts, ResultLengthNodes lengths, ActivationReturnEmitter returns, InvokeArgumentEmitter arguments, MethodCallNodes calls,
+internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, OperandEvaluationEmitter operands, ArgumentFacts facts, ResultLengthNodes lengths, ActivationReturnEmitter returns, InvokeArgumentEmitter arguments, MethodCallNodes calls,
     UniversalObjectEmitter universal, OtherModules modules, MethodResolutionTable resolution)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
@@ -75,7 +75,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             call = b.Call(newMethod, modules.Linked(b, b.Call(ObjectNodes.FactoryInstanceGetter(ObjectNodes.FactoryClassOf(inv.ClassClrName)), null), "New"));
         body.Add(b.Commented(tree.Places.Write(ret, b.Constant(new NullableType(ObjectNodes.ObjectTypeOf(ret)), null)), "§2023:16.2.1.2 GR2 — NULL unless New creates the object"));
         body.Add(b.Commented(tree.Places.Write(ret, ObjectNodes.AsObjectOf(b, call, ret)), "INVOKE … \"New\" (ISO §2023:16.2.1.2)"));
-        body.AddRange(ec.ElementReturned());
+        body.AddRange(operands.ElementReturned());
         body.AddRange(returns.EmitActivationReturned(inv, out _));   // a NEW OVERRIDE is a user method: it returns like any other
         return body.ToImmutable();
     }
@@ -210,7 +210,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
             if (length is not null) body.Add(length.Received);
-            body.AddRange(ec.ElementReturned());
+            body.AddRange(operands.ElementReturned());
             if (inv.ReturningVia is { } via)
             {
                 // A returning item that matches identifier-4 by §2023:9.3.6 rule 7 without conforming to it: received unchanged into a temporary of its
@@ -226,7 +226,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
         else
         {
             body.Add(b.Commented(b.Do(call), "INVOKE (§2023:14.9.23; null receiver → EC-OO-NULL, §2023:14.9.23.4 GR5)"));
-            body.AddRange(ec.ElementReturned());
+            body.AddRange(operands.ElementReturned());
         }
         body.AddRange(returns.EmitActivationReturned(inv, out _));   // after GR8: identifier-4 already holds the result
         return body.ToImmutable();

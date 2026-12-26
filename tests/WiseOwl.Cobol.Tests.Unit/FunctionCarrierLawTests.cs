@@ -255,8 +255,8 @@ public sealed class FunctionCarrierLawTests
     public void ARecipe_HasABodyForEachColumnItsProfileDeclares()
     {
         foreach (var function in FunctionTable<FunctionRecipe>.Functions)
-            Assert.Equal(NumericProfiles.Of(function) is not null, IntrinsicRenderer.Recipe(function) is NumericRecipe or FoldedRecipe);
-        var sum = (NumericRecipe)IntrinsicRenderer.Recipe(IntrinsicFunction.Sum);
+            Assert.Equal(NumericProfiles.Of(function) is not null, FunctionRecipes.Recipe(function) is NumericRecipe or FoldedRecipe);
+        var sum = (NumericRecipe)FunctionRecipes.Recipe(IntrinsicFunction.Sum);
         Assert.Throws<System.Diagnostics.UnreachableException>(() => FunctionRecipe.Checked(IntrinsicFunction.Sum, sum with { Wide = null }));
         Assert.Throws<System.Diagnostics.UnreachableException>(() => FunctionRecipe.Checked(IntrinsicFunction.UpperCase, sum));
     }

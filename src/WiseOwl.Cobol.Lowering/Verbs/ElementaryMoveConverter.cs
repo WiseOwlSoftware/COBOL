@@ -208,7 +208,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// size error condition may occur as a result of). It governs the receivers an implicit COMPUTE can have — numeric
     /// and numeric-edited (§2023:13.18.53.3 SR3) — and nothing else. It is the FINAL TRANSFER only: the operations that develop
     /// the result take the checked kernels from the render's own checking state (<c>NumericRenderer.Taken</c>, from <c>EcState.EnabledChecks</c>, which the
-    /// report compose sets for its checked render — <c>ReportSectionEmitter.UnderPresentingChecking</c>), as every other
+    /// report compose sets for its checked render — <c>ReportClauseEmitter.UnderPresentingChecking</c>), as every other
     /// receiver-less render does.</param>
     /// <param name="unroundedCompute">The conversion is an implicit COMPUTE without the ROUNDED phrase, so under ARITHMETIC IS STANDARD the standard intermediate data item
     /// is rounded to 31 digits as it is moved (<see cref="NumericRenderer.SidiMovedUnrounded"/>); a MOVE moves the value as it is.</param>
@@ -339,7 +339,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         }
         int ems = pic.ReceiverScale();
         e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError, unsignedWide: false, lowOrderBits: 0);
-        bool nativeScaled = e.Carrier == NumXCarrier.Scaled && (rounding == CobolRounding.Truncation || e.Scale <= ems);
+        bool nativeScaled = e.Carrier is ScaledCarrier && (rounding == CobolRounding.Truncation || e.Scale <= ems);
         var value = nativeScaled ? new NumValue(e.Node, e.Scale) : new NumValue(NumericRenderer.EditedLandingNode(e, ems, rounding, checkedLanding: raiseOnSizeError), ems);
         return raiseOnSizeError
             ? RaisingImage(target, image => NumericMove.TryEdited(b, value, target, image))
@@ -377,17 +377,17 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target, receiverProfile);
         NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(pic), SendingRef.MoveToNumeric, keepWide: true);
         SendersSignCapture? signed = SendersSignStore.CanSendNegativeZero(source) ? SendersSign(source, ref value) : null;
-        if (!value.Exact) value = NumericRenderer.LowerWide(value);
+        if (value.Carrier is not ExactCarrier) value = NumericRenderer.LowerWide(value);
         // §2023:14.9.25.4 GR6d.4a: "If the algebraic value of the sending operand is farther from zero than is permitted by the usage specifications of the receiving
         // data item, the EC-DATA-OVERFLOW exception condition is set to exist" — a FATAL condition (Table 13), MOVE-only. THE TEST IS ON THE ALGEBRAIC VALUE, so a
         // decimal sender is handed over WHOLE (an SDIDI reaches ±9.999…E+6144 and collapses to ±Infinity in ToDouble). A non-decimal sender cannot exceed binary64
         // (a fixed-point item caps at 31 digits, a float item is already binary64), so it keeps the double-domain single-precision check; a fixed-point sender converts
         // to binary32 in ONE rounding (narrowing its binary64 is a second one, and a value just above a binary32 midpoint lands on the midpoint).
-        EmitExpr stored = value.Dec || value.Exact
-            ? b.Convert(b.Call(value.Exact ? RuntimeRefs.CobolFloat.StoreExactChecked : RuntimeRefs.CobolFloat.StoreChecked, null, value.Node, b.Constant(Bool, pic.IsSingle)), carrier,
+        EmitExpr stored = value.Carrier is SdidiCarrier or ExactCarrier
+            ? b.Convert(b.Call(value.Carrier is ExactCarrier ? RuntimeRefs.CobolFloat.StoreExactChecked : RuntimeRefs.CobolFloat.StoreChecked, null, value.Node, b.Constant(Bool, pic.IsSingle)), carrier,
                 pic.IsSingle ? ConversionKind.NumericNarrowUnchecked : ConversionKind.Identity)
             : pic.IsSingle
-                ? value.Real
+                ? value.Carrier is Binary64Carrier
                     ? b.Call(RuntimeRefs.CobolFloat.StoreSingleChecked, null, NumericRenderer.RealOf(value))
                     : b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, NumericRenderer.ScaledSingleNode(value))
                 : b.Convert(NumericRenderer.RealOf(value), carrier, ConversionKind.Identity);
@@ -445,7 +445,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// <summary>⛔ THE SIGN OF THE SENDING OPERAND OF A NUMERIC STORE (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1; DESIGN-data-model §2.1.1), read from what the operand IS,
     /// never from the truncated value: a negative literal is negative at compile time; an image-carried sign holder's sign is the one its characters or its sign nibble carry, a
     /// negative zero's included (<c>CobolNum.ImageIsNegative</c>, so a negative zero moved on stays negative); a floating-point item's is its content's, sign bit included
-    /// (<c>CobolNum.IsNegativeContent</c>); a function that returns the content of an argument has that content's (<see cref="IntrinsicRenderer.SelectedContent"/>); every other
+    /// (<c>CobolNum.IsNegativeContent</c>); a function that returns the content of an argument has that content's (<see cref="DecimalFunctionRenderer.SelectedContent"/>); every other
     /// sender's is its value's. ⛔ THE SENDER IS READ ONCE
     /// (§2023:14.9.25.4 GR1, §1985:VI.6.19.4 GR2: a subscript, reference modifier or function-identifier "is evaluated only once"): the one read is CAPTURED and both the sign and the value
     /// read the capture (<paramref name="n"/> is rewritten to read it). An image sender's capture is its image, and its value is decoded from it by the one windowed
@@ -468,7 +468,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             default:
             {
                 bool content = SendersSignStore.CanSendNegativeZero(source);
-                if (source is BoundComputedOperand { IsNumericFunctionValue: true, Expr: BoundIntrinsicCall call } && num.Intrinsics.SelectedContent(call) is { } selected) n = selected;
+                if (source is BoundComputedOperand { IsNumericFunctionValue: true, Expr: BoundIntrinsicCall call } && num.Intrinsics.Decimals.SelectedContent(call) is { } selected) n = selected;
                 var variable = b.NewLocal(ctx.Names.Next(NameStems.SenderHeld), n.Node.Type);
                 var value = n.Node;
                 n = n with { Node = b.Load(b.LocalAt(variable)), WithPrecision = null };

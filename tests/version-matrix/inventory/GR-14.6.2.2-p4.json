@@ -2,7 +2,7 @@
  "rule-id": "GR-14.6.2.2-p4",
  "rule-digest": "88900390d256",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#ExitProgram; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitGoback",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#ExitProgram; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#Goback",
  "test-ref": "conformance:cases/10.6-COBOL-compilation-group/FMT-10_6_1; conformance:cases/14.9.5-CANCEL/pb154_cancel_active; conformance:cases/14.9.5-CANCEL/pb5241_cancel_main_program_active",
  "editions": "2002,2014,2023",
  "notes": "§2023:14.6.2.2: EXIT PROGRAM in a called program deactivates (FMT-10_6_1 calls SUBPROG twice: SUB 1, SUB 1); GOBACK deactivates (A154 is called twice) and the instance stays active until then (CANCEL-ACTIVE raised). Draft GR-14.6.2.2-p4 also matches."

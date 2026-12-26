@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.12-p5",
  "rule-digest": "d936816775a6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitIoCheckEc; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog.IoEcOfStatus",
  "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_12-p5-2",
  "notes": "§2002:9.1.12 p5 (and p4 for the TURN). All four arms: the AT END and INVALID KEY phrases suppress the USE procedure, the same statements without the phrase run it, and the exception is set to exist in each case. Output A EC-I-O-AT-END / USE EC-I-O-AT-END / I EC-I-O-INVALID-KEY / USE EC-I-O-INVALID-KEY. Passes at --std 2002. Code: EmitIoCheckEc returns before any USE tier when AT END or INVALID KEY covers the status."
 }

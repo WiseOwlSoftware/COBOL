@@ -257,7 +257,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
 
     /// <summary>Operand-evaluation steps as statements, in order, through the ONE statement emitter (<see cref="PreOps"/>): the steps a per-evaluation window (<see cref="Visit(BoundUdfEvaluated)"/>)
     /// runs, and every report-section clause operand the report section evaluates in a compose, a presence probe, a sum addition, a VARYING setting or a CODE read
-    /// (<c>ReportSectionEmitter.Steps</c>) — one emission, never a second. Each step is a statement, so its operands are units of its own: a step that stands in a condition whose
+    /// (<c>ReportClauseEmitter.Steps</c>) — one emission, never a second. Each step is a statement, so its operands are units of its own: a step that stands in a condition whose
     /// unit is open (the high end of a range, evaluated after the subject and the low end) is no part of that unit.</summary>
     internal ImmutableArray<EmitStmt> Steps(IEnumerable<BoundStatement> steps)
     {
@@ -489,7 +489,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // ⛔ KEEP AN EXACT WIDE OPERAND: `IF A * B = C * D` over operands whose products pass the Int128
         // carrier compares the EXACT products — §2023:8.8.4.2.4 compares algebraic values, and two products that differ below the
         // SDIDI's 34th digit are not equal; nor are `P - 1` and `FUNCTION NUMVAL ("2") + P`, an exact wide value beside an SDIDI-carried operand
-        // (NumX.Exact). A pair with no exact form to compare on lowers to the SDIDI as before.
+        // (ExactCarrier). A pair with no exact form to compare on lowers to the SDIDI as before.
         // A held value was computed for its own working scale, and a quotient beside it on either side is computed for the same one, so equal expressions are equal values.
         int held = Math.Max(HeldScaleOf(r.Left), HeldScaleOf(r.Right));
         NumX l = num.AsNum(r.Left, ReceiverContext.None with { Scale = Math.Max(held, StaticScaleOf(r.Right)) }, keepWide: true),
@@ -506,7 +506,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // the rules of native arithmetic" "when native arithmetic is in effect"; §1985:VI.6.3.1.1.1 knows only "a comparison is made
         // with respect to the algebraic value of the operands", so at --std 85 a float operand is lifted and compared decimally below:
         // a float item to its exact value, an engine-produced approximation to its shortest round-trip decimal (NumericRenderer.DecOperand).
-        if ((l.Real || rr.Real) && !num.StandardDecimal && DialectBehaviors.IsActive(DialectBehavior.NativeArithmeticComparison, ctx.Data.DialectLevel))
+        if ((l.Carrier is Binary64Carrier || rr.Carrier is Binary64Carrier) && !num.StandardDecimal && DialectBehaviors.IsActive(DialectBehavior.NativeArithmeticComparison, ctx.Data.DialectLevel))
             return num.OrderBesideBinary64(l, rr) is { } order
                 ? nodes.CompareValues(r.Op, order, NumNodes.Shared.B.Constant(new PrimitiveType(Primitive.Double), 0.0))
                 : nodes.CompareValues(r.Op, NumericRenderer.RealOf(l), NumericRenderer.RealOf(rr));
@@ -518,15 +518,20 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // native (double)-rounded compare would lose. A native STANDARD-DECIMAL intermediate (.Dec) also lands here.
         // So does a fixed-point operand the intermediate may not hold (a floating-point literal of 35 digits, a 16-byte binary item): the
         // comparison is of the converted values (§2023:8.8.4.2.4, §2014:8.8.4.1.1.3), 2.0 for 1.99999999999999999999999999999999999E+0.
-        bool convertsLeft = num.StandardConversionRounds(l.Shape), convertsRight = num.StandardConversionRounds(rr.Shape);
-        if (l.Dec || rr.Dec || l.Real || rr.Real || convertsLeft || convertsRight)
-            return DecRelation(r.Op, num.SidiRoundedNode(l with { Node = num.DecOperandNode(l), Dec = l.Dec || convertsLeft }),
-                num.SidiRoundedNode(rr with { Node = num.DecOperandNode(rr), Dec = rr.Dec || convertsRight }));   // §2002:8.8.1.3.1.3 situation 1
+        bool convertsLeft = num.StandardConversionRounds(l.Carrier), convertsRight = num.StandardConversionRounds(rr.Carrier);
+        if (l.Carrier is SdidiCarrier or Binary64Carrier || rr.Carrier is SdidiCarrier or Binary64Carrier || convertsLeft || convertsRight)
+        {
+            var left = num.DecOperandNode(l);
+            if (l.Carrier is SdidiCarrier || convertsLeft) left = num.SidiRoundedNode(new NumX(left, new SdidiCarrier()));   // §2002:8.8.1.3.1.3 situation 1
+            var right = num.DecOperandNode(rr);
+            if (rr.Carrier is SdidiCarrier || convertsRight) right = num.SidiRoundedNode(new NumX(right, new SdidiCarrier()));
+            return DecRelation(r.Op, left, right);
+        }
         // An UNSIGNED-WIDE operand (a 16-byte unsigned COMP-5 read or the HIGHEST-ALGEBRAIC fold literal —
         // kb/Work R10) compares by algebraic VALUE over the full [0, 2^128) range: CobolNum.CompareU's overload
         // set covers U-vs-U and either mixed order, so the comparison never narrows through the Int128 funnel
         // (which would be loud for exactly the values this relation exists to test).
-        if (l.U || rr.U)
+        if (l.Carrier is UnsignedWideCarrier || rr.Carrier is UnsignedWideCarrier)
             return nodes.Against0(r.Op, CompareU(l, rr));
         int s = Math.Max(l.Scale, rr.Scale);
         // ⛔ DIFFERING SCALES COMPARE WITHOUT WIDENING (§2023:8.8.4.2.4): aligning to the common scale first
@@ -556,10 +561,10 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     {
         var b = K.B;
         EmitExpr Signed(NumX x) => NumNodes.Shared.W(x.Node);
-        MethodRef method = l.U && rr.U ? RuntimeRefs.CobolNum.CompareU_UInt128_Int32_UInt128_Int32
-            : l.U ? RuntimeRefs.CobolNum.CompareU_UInt128_Int32_Int128_Int32
+        MethodRef method = l.Carrier is UnsignedWideCarrier && rr.Carrier is UnsignedWideCarrier ? RuntimeRefs.CobolNum.CompareU_UInt128_Int32_UInt128_Int32
+            : l.Carrier is UnsignedWideCarrier ? RuntimeRefs.CobolNum.CompareU_UInt128_Int32_Int128_Int32
             : RuntimeRefs.CobolNum.CompareU_Int128_Int32_UInt128_Int32;
-        return b.Call(method, null, l.U ? l.Node : Signed(l), K.I(l.Scale), rr.U ? rr.Node : Signed(rr), K.I(rr.Scale));
+        return b.Call(method, null, l.Carrier is UnsignedWideCarrier ? l.Node : Signed(l), K.I(l.Scale), rr.Carrier is UnsignedWideCarrier ? rr.Node : Signed(rr), K.I(rr.Scale));
     }
 
     /// <summary>A relational comparison where one side is a figurative constant — it materializes to the other
@@ -797,14 +802,14 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // form keeps the three kinds one mechanism.)
         // (The zero is typed Int128 — an int constant converts implicitly to BOTH Int128 and UInt128, and the
         // untyped form is a CS0121 ambiguity in the generated code.)
-        else if (v.U)
+        else if (v.Carrier is UnsignedWideCarrier)
             test = nodes.Against0(op, b.Call(RuntimeRefs.CobolNum.CompareU_UInt128_Int32_Int128_Int32, null, v.Node, nodes.I(0), NumNodes.Shared.W(nodes.I(0)), nodes.I(0)));
         // An SDIDI intermediate (§2023:8.8.1.5.2 — every STANDARD-DECIMAL arithmetic expression, and under native
         // arithmetic an integer power) is compared with zero as the relation is, a NaN included (DecRelation): exact at every
         // exponent, and never a landing that could overflow (`IF 9 ** TWO + (180 - 90) IS
         // NOT POSITIVE`, NIST NC250A, must not be a Roslyn CS0019 on `CobolDec > 0`).
         // A sign test compares the item to zero: §2002:8.8.1.3.1.3 situation 1
-        else if (v.Dec)
+        else if (v.Carrier is SdidiCarrier)
             test = DecRelation(op, num.SidiRoundedNode(v), NumNodes.Shared.DecFrom(nodes.I(0), 0));
         else
             test = nodes.CompareValues(op, v.Node, v.Node.Type switch

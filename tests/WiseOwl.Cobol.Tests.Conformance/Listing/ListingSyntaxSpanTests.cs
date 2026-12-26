@@ -227,8 +227,8 @@ public sealed class ListingSyntaxSpanTests : IDisposable
     {
         Compile("syn85", Fixed85, 85);
         string html = File.ReadAllText(Path.Combine(_dir, "syn85.lst.html"));
-        Assert.Contains($"<span class=\"{HtmlListingRenderer.SpanClass(ListingSpanClass.UserWord)}\">GOBACK</span>", html, StringComparison.Ordinal);
-        Assert.Contains($"<span class=\"{HtmlListingRenderer.SpanClass(ListingSpanClass.Comment)}\">A COMMENT LINE</span>", html,
+        Assert.Contains($"<span class=\"{HtmlMarkup.SpanClass(ListingSpanClass.UserWord)}\">GOBACK</span>", html, StringComparison.Ordinal);
+        Assert.Contains($"<span class=\"{HtmlMarkup.SpanClass(ListingSpanClass.Comment)}\">A COMMENT LINE</span>", html,
             StringComparison.Ordinal);
     }
 }

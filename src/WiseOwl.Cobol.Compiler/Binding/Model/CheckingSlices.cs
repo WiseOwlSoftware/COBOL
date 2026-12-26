@@ -36,7 +36,7 @@ public readonly record struct CheckingReach(bool OdoReference, bool OperandBound
 /// written in a clause, whose evaluating statement is not known where it is bound or lowered.</param>
 /// <param name="AutomaticPropagation">Is automatic propagation of exception conditions enabled for this program or function
 /// unit (ISO §2023:7.3.21.4 GR1/GR3)? Folded at the unit's first line; read by <c>ProgramEmitter</c> into the
-/// emitter's per-element propagation state, which <c>EcEmitter.EmitSelection</c> applies (§2023:14.6.13.1.3 GR6).</param>
+/// emitter's per-element propagation state, which <c>ConditionRaiseEmitter.Select</c> applies (§2023:14.6.13.1.3 GR6).</param>
 public sealed record UnitChecking(
     int ExternalCheckMask, bool ArgMismatchChecking, CheckingReach Reach, bool AutomaticPropagation)
 {

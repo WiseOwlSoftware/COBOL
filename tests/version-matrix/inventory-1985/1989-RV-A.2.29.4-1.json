@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.29.4-1",
  "rule-digest": "b9ce1d908672",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#FromParsed; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#FromParsed; src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec",
  "test-ref": "conformance:cases/A.2.29@1985-NUMVAL-FUNCTION/g85_f38_04",
  "notes": "§1989:A.2.29.4 RV1 \"The returned value is the numeric value represented by argument-1.\" 19 forms in both formats, signs before and after, CR, DB, \".5\", \"5.\", 18 digits before and after the point; 10 malformed strings terminate. More than 18 digits is PB9203, not this rule. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

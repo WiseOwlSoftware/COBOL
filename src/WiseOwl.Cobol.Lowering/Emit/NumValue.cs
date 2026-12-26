@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>
 /// ⛔ A SCALED NUMERIC VALUE AS EMIT-TREE NODES (kb/Work PB6872; DESIGN-emit-tree.md section 4): the tree twin of <see cref="NumX"/>'s scaled carrier
-/// (<see cref="NumXCarrier.Scaled"/>), the value <paramref name="Unscaled"/> holds being <c>Unscaled × 10^-Scale</c>. Its carrier is the node's own type
+/// (<see cref="ScaledCarrier"/>), the value <paramref name="Unscaled"/> holds being <c>Unscaled × 10^-Scale</c>. Its carrier is the node's own type
 /// (<c>long</c> or <c>Int128</c>, from <c>CarrierTypes</c> for a data item and the literal's magnitude for a constant), never a printer's spelling, so a consumer
 /// converts it where the tree says, with the conversion stated. The SDIDI, binary64, unsigned-wide and exact-intermediate carriers are <see cref="NumX"/>'s.
 /// </summary>
@@ -38,7 +38,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     /// <summary>The node a local that holds <paramref name="value"/> is given, total over the carriers: a float value is a double, a scaled one an <c>Int128</c> (the
     /// unsigned-wide one a <c>UInt128</c>).</summary>
     public static EmitExpr Held(EmitBuilder b, NumX value) =>
-        value.Wide || value.Exact || value.Dec || value.Real || value.U ? value.Node : Widened(b, value.Node) ?? value.Node;
+        value.Carrier is ScaledCarrier ? Widened(b, value.Node) ?? value.Node : value.Node;
 
     /// <summary>The most digits a fixed-point value held in a native <c>long</c> has: <see cref="NarrowedCarrier"/>'s bound, and the bound of a fill's <c>long</c>
     /// constant (<c>ElementaryMoveConverter.AllLiteralNumber</c>, <c>NumericMove</c>).</summary>
@@ -72,7 +72,7 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     public static EmitExpr OnCarrier(EmitBuilder b, EmitExpr value, DataItem item) =>
         value.Type is PrimitiveType { Kind: Primitive.Int128 } && item.Pic is { Category: PicCategory.Numeric, IsFloat: false } pic ? Narrowed(b, value, NarrowedCarrier(pic)) : value;
 
-    /// <summary>Whether a value's carrier is an unsigned 16-byte binary item's <c>UInt128</c>, the unsigned-wide lane (<see cref="NumXCarrier.UnsignedWide"/>), which
+    /// <summary>Whether a value's carrier is an unsigned 16-byte binary item's <c>UInt128</c>, the unsigned-wide lane (<see cref="UnsignedWideCarrier"/>), which
     /// <see cref="Widened"/> refuses: each consumer takes it on that lane's own member (<c>CobolNum.StoreU</c>, <c>CobolNum.RescaleStoreCapU</c>, <c>CobolNum.Widen</c>,
     /// a <c>UInt128</c> overload).</summary>
     public static bool IsUnsignedWide(EmitExpr value) => value.Type is PrimitiveType { Kind: Primitive.UInt128 };

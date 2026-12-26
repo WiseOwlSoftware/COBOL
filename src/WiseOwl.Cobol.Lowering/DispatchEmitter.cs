@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -20,18 +19,15 @@ using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 /// <c>StopRun</c>, caught at <c>Main</c>. This realizes the legacy's proven return-address / exit-bounded
 /// dispatch (DEVLOG 259–260) in idiomatic C#. Parameterized over program AND class units — the
 /// <c>__MDispatch</c> swap rides <see cref="DispatchState.DispatchName"/> (the OO emit-into-a-type reuse).
-/// <para>⛔ THE DISPATCHER IS EMIT-TREE NODES (kb/Work PB6906, plan r2 section 4.2 P2 step 4): its constant, the debugging fields (<see cref="DebugRunnerEmitter.Fields"/>), <c>__Activate</c>, the USE machinery's
-/// guard array, <c>__RunUse</c> and <c>__IoCheck</c>, the debug runners (<see cref="DebugRunnerEmitter.Runner"/>) and the dispatch method (a <see cref="While"/> over a <see cref="Switch"/> of one section per paragraph, the
+/// <para>⛔ THE DISPATCHER IS EMIT-TREE NODES (kb/Work PB6906, plan r2 section 4.2 P2 step 4): its constant, the debugging fields (<see cref="DebugRunnerEmitter.Fields"/>), <c>__Activate</c>, the USE machinery
+/// (<see cref="DeclarativeDispatchEmitter.EmitUseMachinery"/>), the debug runners (<see cref="DebugRunnerEmitter.Runner"/>) and the dispatch method (a <see cref="While"/> over a <see cref="Switch"/> of one section per paragraph, the
 /// transfer <see cref="Label"/> after it) are declarations of the program class, and each paragraph body is the statements its emitters return, standing in its section
-/// between the dispatcher's own nodes. An OO method builds the same bodies as local functions of its body (<see cref="LocalFunctionDecl"/>, kb/Work PB6907), returned in order
-/// (<see cref="EmitMethodUseMachinery"/>).</para>
+/// between the dispatcher's own nodes.</para>
 /// </summary>
-internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, ProgramClassRefs classRefs, DebugRunnerEmitter debugRunner, EcState ecState,
+internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, ProgramClassRefs classRefs, DebugRunnerEmitter debugRunner,
     ReportSectionEmitter reportSection, ScreenSectionEmitter screenSection, SequentialIoEmitter seqIo, KeyedIoEmitter keyedIo,
-    EcEmitter ec, IStatementSink statements, TransactionEmitter transactions, CommunicationEmitter communication)
+    DeclarativeDispatchEmitter declaratives, IStatementSink statements, TransactionEmitter transactions, CommunicationEmitter communication)
 {
-    private static readonly ArrayType Flags = new(Bool);
-
     /// <summary>The single program-counter dispatcher of a program class, its declarations in order: the constant <c>__N</c>, the ALTER and segment state and the report
     /// engines, the <c>__Activate</c> entry (file registration at first activation — the IC114A lesson), the USE machinery when declared, and the instance <c>__Dispatch</c>
     /// over the full paragraph range. Every producer returns its nodes.</summary>
@@ -49,7 +45,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         members.AddRange(AlterSwitchEmitter.Fields(bound, b));   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
         members.AddRange(AlterSwitchEmitter.SegmentState(bound, b, self, out bool segmentEntry));   // an independent segment's initial state (§1985:XVI.1.4.3)
         dispatchState.SegmentEntry = segmentEntry;
-        members.AddRange(reportSection.EmitReportMembers());   // per-report engine fields, presence probes and line compose methods (Verbs/ReportSectionEmitter.cs)
+        members.AddRange(reportSection.EmitReportMembers());   // per-report engine fields, presence probes and line compose methods
         members.AddRange(screenSection.EmitScreenMembers());   // per screen record its engine field and the methods the engine calls back (Verbs/ScreenSectionEmitter.cs)
         if (ctx.Element.DebugActive) members.AddRange(debugRunner.Fields(bound, b));
         members.Add(Activate());
@@ -57,7 +53,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // (__IoCheckEc needs no declaratives to bridge status→EC and apply the fatal default) — gated so an
         // EC-free program's source is unchanged.
         if (ctx.Element.UseDecls || bound.Ec is { HasIoChecked: true } || bound.Ec is { HasF3Perform: true })
-            members.AddRange(EmitUseMachinery(bound.Declaratives ?? [], bound.F3HandlerBasePc is int hb0 ? bound.Paragraphs.Count - hb0 : 0,
+            members.AddRange(declaratives.EmitUseMachinery(bound.Declaratives ?? [], bound.F3HandlerBasePc is int hb0 ? bound.Paragraphs.Count - hb0 : 0,
                 bound.Ec is { HasIoChecked: true }, bound.Ec is { HasF3Perform: true }));   // an F3 PERFORM needs __RunUse/__EcPerform even with no USE declaratives (§2023:14.9.28)
         if (ctx.Element.DebugActive) members.AddRange(debugRunner.Runner(b, self));
         if (n == 0) return members.ToImmutable();   // nothing to dispatch: the activation has a prologue alone
@@ -344,357 +340,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             dispatchState.SentenceEnd = null;
             return terminated;
         }
-    }
-
-    /// <summary>An OO method's body, which its selection machinery joins (kb/Work PB6907): <paramref name="Builder"/> is the method's, <paramref name="MethodDispatch"/> its
-    /// dispatcher, the local function <c>__MDispatch</c> the method declares.</summary>
-    public sealed record LocalUse(EmitBuilder Builder, LocalFunction MethodDispatch);
-
-    /// <summary>Which members of the USE machinery a unit declares: the invoker <c>__RunUse</c> for USE procedures or Format-3 PERFORM handlers, a selector per kind of
-    /// declarative, <c>__IoCheckEc</c> for an input-output statement under enabled checking, the Format-3 PERFORM's <c>__EcPerform</c> and <c>__RunF3</c>, and <c>__IoCheck</c>
-    /// for the Format-1 declaratives. The one rule <see cref="EmitUseMachinery"/> declares by and <see cref="MethodUseFunctions"/> names a method's functions by.</summary>
-    private sealed record UsePlan(bool RunUse, bool EcDispatch, bool ObjDispatch, bool IoCheckEc, bool F3Perform, bool IoCheck);
-
-    private UsePlan PlanOf(IReadOnlyList<BoundDeclarative> decls, bool hasIoChecked, bool hasF3Perform) => new(
-        RunUse: decls.Count > 0 || hasF3Perform,
-        EcDispatch: decls.Any(d => d.EcEntries is not null),
-        ObjDispatch: decls.Any(d => d.Eo is not null),
-        IoCheckEc: hasIoChecked,
-        F3Perform: ctx.Element.UnitHasF3Perform,
-        IoCheck: ctx.Element.UseDecls);
-
-    /// <summary>The local functions an OO method's USE machinery declares (<see cref="EmitUseMachinery"/> with <c>method</c>), named by <paramref name="b"/>, the method's builder,
-    /// before any is built: its reports' USE BEFORE REPORTING selectors are built first and call <c>__RunUse</c>, and the selectors call one another.</summary>
-    public MethodUseFunctions MethodUseFunctions(EmitBuilder b, IReadOnlyList<BoundDeclarative> decls, bool hasIoChecked, bool hasF3Perform)
-    {
-        var plan = PlanOf(decls, hasIoChecked, hasF3Perform);
-        var functions = new MethodUseFunctions(b);
-        bool ecModel = ecState.Active;
-        if (plan.RunUse) functions.Declare("__RunUse", ecModel ? Int : Void);
-        if (plan.EcDispatch) functions.Declare("__EcDispatch", Int);
-        if (plan.ObjDispatch) functions.Declare("__EcObjDispatch", Int);
-        if (plan.IoCheckEc) functions.Declare("__IoCheckEc", Int);
-        if (plan.F3Perform)
-        {
-            functions.Declare("__EcPerform", Int);
-            functions.Declare("__RunF3", Int);
-        }
-        if (plan.IoCheck) functions.Declare("__IoCheck", ecModel ? Int : Bool);
-        return functions;
-    }
-
-    /// <summary>Emit the USE-declaratives machinery (ISO §2023:14.9.49; emitted ONLY when the program declares USE
-    /// procedures — a declarative-free program's generated source is byte-identical): the per-section
-    /// re-entrancy guards (GR2 — instance state, reset by a fresh activation instance §2023:14.6.2.3.2), the
-    /// <c>__RunUse</c> bounded-dispatch invoker, and the <c>__IoCheck</c> selector (GR3/GR5/GR6 + §2023:9.1.13.1:
-    /// after an unsuccessful I-O status not covered by the statement's own AT END / INVALID KEY phrase, run at
-    /// most ONE declarative — file-scoped first, then the open-mode scope incl. a file in the process of being
-    /// opened).
-    /// <para>⛔ THE ONE SELECTION-MACHINERY EMITTER for a program AND an OO method: a program's members are declarations of its class
-    /// (returned); a method whose own declaratives (§2023:14.2.2 SR10 admits them) or Format-3 PERFORM give it a selection scope passes <paramref name="method"/>, so every
-    /// member below becomes a statement of the emitted method's body, returned in order (<see cref="EmitMethodUseMachinery"/>): the guard array a local, <c>__RunUse</c> and
-    /// the selectors local functions (<see cref="LocalFunctionDecl"/>, kb/Work PB6907) — capturing the method's locals (its LINKAGE / LOCAL-STORAGE data, which its USE procedures
-    /// reference) — whose identities <see cref="MethodUseFunctions"/> named first, so each call in the body reaches the declaratives of the source element containing it
-    /// (§2023:14.9.49.4 GR4a) and never a sibling method's (<see cref="DispatchState.UseMachineryCall"/>).
-    /// <paramref name="f3Handlers"/> is the handler slot count above the declarative slots — the unit's own
-    /// appended handlers for a program, the CLASS total for a method (the ONE <c>HandlerUseId</c> formula).</para></summary>
-    public ImmutableArray<EmitMember> EmitUseMachinery(IReadOnlyList<BoundDeclarative> decls, int f3Handlers, bool hasIoChecked, bool hasF3Perform) =>
-        UseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, method: null).Members;
-
-    /// <summary>An OO method's USE machinery (<see cref="EmitUseMachinery"/>, <paramref name="method"/>): the statements of the method's body, in order, that declare it.</summary>
-    public ImmutableArray<EmitStmt> EmitMethodUseMachinery(IReadOnlyList<BoundDeclarative> decls, int f3Handlers, bool hasIoChecked, bool hasF3Perform, LocalUse method) =>
-        UseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, method).Statements;
-
-    private (ImmutableArray<EmitMember> Members, ImmutableArray<EmitStmt> Statements) UseMachinery(IReadOnlyList<BoundDeclarative> decls, int f3Handlers, bool hasIoChecked,
-        bool hasF3Perform, LocalUse? method)
-    {
-        var plan = PlanOf(decls, hasIoChecked, hasF3Perform);
-        bool asLocal = method is not null;
-        if (asLocal && dispatchState.MethodUse is null)
-            throw new InvalidOperationException("internal: an object-oriented method's USE machinery is emitted outside the scope that names its local functions (DispatchState.EnterMethodUse)");
-        var members = ImmutableArray.CreateBuilder<EmitMember>();
-        var statements = ImmutableArray.CreateBuilder<EmitStmt>();
-        var b = method?.Builder ?? ctx.Tree!.Builder;   // an OO method stands in no program class: its local functions are statements of its body
-        var self = ctx.RequiredTree("DispatchEmitter.EmitUseMachinery").Self;   // the program class, or the class half an OO method's functions are instance functions of
-        using var shell = b.Family(EmitFamily.ProgramShell);
-        var guards = asLocal ? b.NewLocal(DispatchState.UseActiveField, Flags) : null;
-        EmitPlace UseActive() => guards is { } local ? b.LocalAt(local) : Field(b, self, DispatchState.UseActiveField, Flags);
-        // The exception-checking (Format-3) PERFORM handler bodies (imp-2/3/4) are appended pc-ranges invoked by the
-        // SAME __RunUse; each needs a __useActive slot above the declarative slots (§2023:14.9.28.4 GR17). H is 0 until the
-        // pc-range synthesis wave, so a non-F3-PERFORM unit's array is byte-identical.
-        if (plan.RunUse)
-        {
-            var size = b.NewArray(Bool, b.Constant(Int, decls.Count + f3Handlers));   // §2023:14.9.49.4 GR2 re-entrancy guards
-            if (asLocal)
-            {
-                statements.Add(b.LocalDecl(guards!, size));
-                dispatchState.MethodUse!.DeclareSlot(guards!);   // a format 1 SORT in the method's body registers them for §2023:14.9.40.4 GR17 (SortEmitter.UseScope)
-            }
-            else members.Add(b.Stamp(new FieldDecl(DispatchState.UseActiveField, Flags, Nullability.Oblivious, false, true, Visibility.Private, [], size)));
-            // The EC-model form (an EC-model group): __RunUse RETURNS the declarative's resume action (the dispatch result
-            // protocol — EcEmitter): a RESUME statement unwinds via ResumeSignal (§2023:14.9.33; the
-            // StopRun/ProgramReturn exception-as-control precedent) and __RunUse converts it to the
-            // action; normal completion is -1 (§2023:14.6.13.1.2). An EC-free build keeps the void form.
-            bool ecModel = ecState.Active;
-            var body = EmitRunUseBody(asLocal ? null : self, UseActive, ecModel, inMethod: asLocal);
-            ImmutableArray<ParameterDecl> parameters = [Param(b, "__id", Int), Param(b, "__startPc", Int), Param(b, "__endPc", Int)];
-            Declare("__RunUse", parameters, ecModel ? Int : Void, body);
-        }
-        // the exception-statements family's selectors (EcEmitter), each a member or a local function as the machinery is
-        if (plan.EcDispatch) Place(ec.EmitDispatchSelector(decls));
-        if (plan.ObjDispatch) Place(ec.EmitObjDispatchSelector(decls));   // F4 (EC-OO)
-        if (plan.IoCheckEc) Place(ec.EmitIoCheckEc(decls, asLocal));
-        if (plan.F3Perform)   // __EcPerform + __RunF3 (§2023:14.9.28 F3 interceptor)
-        {
-            Place(ec.EmitEcPerformMember());
-            Place(ec.EmitRunF3());
-        }
-        if (!plan.IoCheck) return (members.ToImmutable(), statements.ToImmutable());   // an EC-only program (no F1/F2 declaratives) needs no plain __IoCheck hooks
-        // Under the EC model __RunUse RETURNS the declarative's resume action, and __IoCheck must HAND IT BACK
-        // to the verb site — discarding it (`__RunUse(…); return;`) would leave a Format-1 declarative's RESUME AT
-        // procedure-name untransferred on the plain (non-EC-masked) path of any I-O verb (RESUME NEXT
-        // STATEMENT alone would survive, because discarding −1 happens to mean fall-through). An EC-free
-        // build keeps the void form byte-identical.
-        // ⛔ THE HOOK REPORTS WHETHER A PROCEDURE RAN. Every explicit I-O statement treats "no
-        // declarative applied" and "a declarative completed normally" alike — both fall through — but the SORT/MERGE
-        // implicit transfers do not: MERGE's rules turn on "an applicable USE procedure that completes normally"
-        // (§2023:14.9.24.4 GR7a, GR12 a)/b)). So the EC-model form answers -3 (no procedure) apart from -1 (ran,
-        // completed normally), exactly as __IoCheckEc and __EcDispatch already do, and the EC-free form answers a
-        // bool (a void __RunUse that returns HAS completed normally — RESUME is an EC-model statement, and every
-        // other not-normal completion unwinds by its own signal). Callers that do not need the answer discard it.
-        bool ecInt = ecState.Active;
-        var ioCheck = IoCheckBody(decls, ecInt);
-        Declare("__IoCheck", [Param(b, "__f", Str), Param(b, "__atEnd", Bool), Param(b, "__invKey", Bool)], ecInt ? Int : Bool, ioCheck);
-        return (members.ToImmutable(), statements.ToImmutable());
-
-        // a member of the machinery
-        void Declare(string name, ImmutableArray<ParameterDecl> parameters, EmitType returns, Block body) =>
-            Place(b.Stamp(new MethodDecl(name, parameters, returns, Nullability.Oblivious, false, Visibility.Private, body, [])));
-        // ⛔ THE ONE PLACE A MEMBER OF THE MACHINERY BECOMES WHAT ITS UNIT DECLARES: a private method of the program class, or the OO method's local function of its name (kb/Work
-        // PB6907), in the family that built it, where it stands among the method's statements
-        void Place(MethodDecl member)
-        {
-            if (asLocal) statements.Add(b.LocalFunctionDecl(dispatchState.MethodUse!.Declared(member.Name), member.Parameters, member.Body) with { Origin = member.Origin });
-            else members.Add(member);
-        }
-
-        // The body of __IoCheck(string __f, bool __atEnd, bool __invKey): no declarative for a successful status (ISO §2023:14.9.49.4 GR6) or one the
-        // statement's own AT END or INVALID KEY phrase covers (§2023:9.1.13.1); else the file-name and open-mode tiers; else the outward walk.
-        Block IoCheckBody(IReadOnlyList<BoundDeclarative> decls, bool ecInt)
-        {
-            EmitStmt None() => ecInt ? b.Return(b.Constant(Int, DispatchResult.Normal)) : b.Return(b.Constant(Bool, false));
-            var file = b.Load(b.ParamAt(0, "__f", Str));
-            var status = b.NewLocal("__st", Str);
-            EmitExpr St() => b.Load(b.LocalAt(status));
-            var body = new List<EmitStmt>
-            {
-                b.LocalDecl(status, b.Call(RuntimeRefs.CobolFile.Status, null, file)),
-                // successful — no declarative (ISO §2023:14.9.49.4 GR6)
-                b.If(b.Logical(LogicalOp.OrElse, b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.String.get_Length, St()), b.Constant(Int, 0)), IoStatusClass.Successful(b, St())),
-                    b.Block(None())),
-                // the statement's AT END phrase covers the at-end family (§2023:9.1.13.1)
-                b.If(b.Logical(LogicalOp.AndAlso, b.Load(b.ParamAt(1, "__atEnd", Bool)), IoStatusClass.AtEnd(b, St())), b.Block(None())),
-                // the statement's INVALID KEY phrase covers its family (§2023:9.1.13.1)
-                b.If(b.Logical(LogicalOp.AndAlso, b.Load(b.ParamAt(2, "__invKey", Bool)), IoStatusClass.InvalidKey(b, St())), b.Block(None())),
-            };
-            // The GR3a/GR5 file-name tier and the GR3b/GR6b–e open-mode tier are rendered by the ONE
-            // UseTierEmitter that __IoCheckEc and __RunGlobalUse also use. Both tiers are EDITION-INVARIANT —
-            // the determination is written once, on UseTierEmitter itself. Its cases are nodes (kb/Work PB6908).
-            // A case runs its declarative through __RunUse: `return __RunUse(…);` under the EC model, else `__RunUse(…); return true;`; an OO method's __RunUse is its
-            // local function (kb/Work PB6907)
-            ImmutableArray<EmitStmt> Run(int i)
-            {
-                var call = dispatchState.RunUseNode(b, self, i, decls[i].Range, ecState.Active);
-                return ecInt ? [b.Return(call)] : [b.Do(call), b.Return(b.Constant(Bool, true))];
-            }
-            body.AddRange(UseTierEmitter.EmitScopeTiers(b, decls, () => b.Load(b.ParamAt(0, "__f", Str)), self, Run));
-            // No local declarative qualified — walk OUTWARD to the nearest containing program with a USE GLOBAL
-            // declarative (ISO §2023:14.9.49.4 GR4b: "a qualifying declarative with the GLOBAL attribute in the next
-            // inclusive directly containing source element", repeated outward). The declarative executes in the
-            // DECLARING program's instance — its data (§2023:8.4.6.2) — via the container's __RunGlobalUse (whose
-            // RESUME, if any, resolves in the DECLARING program's own dispatch, never this one's pc space).
-            if (ctx.Element.OuterGlobalUse)
-            {
-                if (asLocal || ctx.Element.OuterClass is not { } container)
-                    throw new InvalidOperationException("internal: the outward USE GLOBAL walk is a contained program's, and this unit is no program class contained in another");
-                var outer = new ModuleType(container);
-                var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [Str], Bool, false, 0), b.Load(Field(b, self, MemberNames.OuterField, outer)), file);
-                body.Add(b.If(walk, b.Block(ecInt ? b.Return(b.Constant(Int, DispatchResult.Normal)) : b.Return(b.Constant(Bool, true)))));
-            }
-            // no qualifying declarative (the __EcDispatch convention)
-            body.Add(ecInt ? b.Return(b.Constant(Int, DispatchResult.NoHandler)) : b.Return(b.Constant(Bool, false)));
-            return b.Block([.. body]);
-        }
-
-        // The shared __RunUse(int __id, int __startPc, int __endPc) body (bounded-dispatch invoker, ISO §2023:14.9.49.4 GR2 re-entrancy guard): the dispatch it
-        // runs is DispatchState.DispatchName's — the program's __Dispatch (a node), or a method's local function __MDispatch (a LocalFunctionCall,
-        // kb/Work PB6907) — so the ONE body serves both scopes. ecModel = the int RESUME-returning form (an EC-model group) vs the void form;
-        // inMethod = the method-local form, whose EXIT/GOBACK signal is MethodReturn; useActive is the guard array, the program
-        // class's field or the method's local.
-        // ⛔ THE GUARD IS THE RAISE SITE. §2023:14.9.49.4 GR2's sole normative content is
-        // the condition, not the decline: "During the execution of a USE procedure, if a statement raises an
-        // exception condition that would cause the execution of a USE procedure that had previously been activated
-        // and had not yet returned control to the activating entity, the EC-FLOW-USE exception condition is set to
-        // exist." This body is the ONE place in the compiler that knows that has happened — every selection path
-        // (__IoCheck, __IoCheckEc, __EcDispatch, __EcObjDispatch, __RunGlobalUse
-        // and the report engine's BEFORE REPORTING hook) reaches the active procedure only through here — so the
-        // raise is written here and every path inherits it. With checking enabled the fatal condition unwinds to
-        // the RAISING statement's own guard for the §2023:14.6.13.1.3 #5/#7 dispatch (a USE AFTER EC EC-FLOW-USE
-        // declarative, its RESUME, else abnormal termination); with checking off it is not raised
-        // (§2023:14.6.13.1.1) and the quiet decline below is the #8 implementor answer.
-        // ⛔ Only a DECLARATIVE id is a USE procedure. The ids at and above DispatchState.DeclCount
-        // are the exception-checking PERFORM's imp-2/3/4 handler ranges, which share this array and this invoker but
-        // are selected by §2023:14.9.28.4 GR17 — they are not USE procedures and GR2 does not reach them. An OO method's
-        // method-local __RunUse is ALL handlers (DeclCount 0), so it emits the bare guard unchanged.
-        Block EmitRunUseBody(ModuleType? self, Func<EmitPlace> useActive, bool ecModel, bool inMethod)
-        {
-            EmitExpr Id() => b.Load(b.ParamAt(0, "__id", Int));
-            EmitPlace Slot() => b.ElementAt(b.Load(useActive()), Id());
-            // the guard array as the run unit's USE scope (an object parameter of the runtime's declarative and SORT bookkeeping)
-            EmitExpr Scope() => b.Convert(b.Load(useActive()), new PrimitiveType(Primitive.Object), ConversionKind.Reference);
-            EmitStmt Dispatch()
-            {
-                if (self is not null) return classRefs.BoundedDispatch(b, self, b.Load(b.ParamAt(1, "__startPc", Int)), b.Load(b.ParamAt(2, "__endPc", Int)));
-                // a method's dispatcher is its local function __MDispatch(__startPc, __exitPc, __direct), called with no direct return (the declaration's default)
-                return b.Do(b.CallLocal(method!.MethodDispatch, b.Load(b.ParamAt(1, "__startPc", Int)), b.Load(b.ParamAt(2, "__endPc", Int)), b.Constant(Bool, false)));
-            }
-            EmitStmt Release() => Set(b, Slot(), b.Constant(Bool, false));
-            var normal = b.Constant(Int, DispatchResult.Normal);
-            // The void form belongs to an EC-FREE group (EmitUseMachinery picks it on !ecState.Active), and enabling
-            // EC-FLOW-USE checking anywhere makes the group EC-active by construction — EcNameSetBinder.EcWrap binds a
-            // BoundEcChecked for it, which is EcFeatures.HasChecked. So the void arm provably cannot need the raise,
-            // and skipping it there keeps a declarative-bearing EC-free program byte-identical (SSOT §18.16).
-            int decls = ecModel ? ctx.Element.DeclCount : 0;
-            bool handlers = ctx.Element.F3HandlerBasePc is not null;   // the id test is emitted only where handler slots exist; with none, every id is a declarative
-            EmitExpr IsDeclarative(int count) => b.Binary(BinaryOp.Less, Id(), b.Constant(Int, count));
-            EmitStmt Decline() => ecModel ? b.Return(b.Constant(Int, DispatchResult.Normal)) : b.Return();
-            var body = new List<EmitStmt>();
-            if (decls > 0)
-            {
-                EmitStmt raise = b.Do(EcEmitter.RaiseIfEnabled(b, CheckedCondition.FlowUse, b.Concat(
-                    b.Constant(Str, "USE declarative "), b.Call(RuntimeRefs.Int32.ToString_, b.AddressOf(b.ParamAt(0, "__id", Int))),
-                    b.Constant(Str, " is already active (ISO §2023:14.9.49.4 GR2 - a USE procedure activated during its own execution)"))));
-                body.Add(b.If(b.Load(Slot()), b.Block(handlers ? b.If(IsDeclarative(decls), b.Block(raise)) : raise,
-                    b.Commented(Decline(), "not re-invoked — the §2023:14.6.13.1.3 GR8 outcome when checking is off"))));
-            }
-            else body.Add(b.If(b.Load(Slot()), b.Block(b.Commented(Decline(), "ISO §2023:14.9.49.4 GR2 — an active USE procedure is not re-invoked"))));
-            body.Add(Set(b, Slot(), b.Constant(Bool, true)));
-            // §1985:XV.3.2.4 GR21: the USE procedure "that is to be executed" is a debug trigger of its own cause, 'USE PROCEDURE';
-            // DEBUG-LINE is the statement that caused it (StatementEmitter records each statement's line). Only a declarative id is a
-            // USE procedure: the exception-checking PERFORM's handler ranges share this invoker.
-            if (ctx.Element.DebugActive)
-            {
-                // The statement that raised the procedure is a debugging section's or not (§1985:XV.3.2.4 GR1): StatementEmitter records it with the line
-                // in a program with a debugging section on a USE procedure, the only one that can run for this cause.
-                var cause = RuntimeRefs.Types.DebugCause;
-                var record = b.Block(
-                    Set(b, Field(b, self!, DispatchState.DebugCauseField, cause), b.Constant(cause, (int)DebugCause.UseProcedure)),
-                    Set(b, Field(b, self!, DispatchState.DebugFromField, Int), b.Constant(Int, DispatchState.NoDebugSource)),
-                    Set(b, Field(b, self!, DispatchState.DebugInSectionField, Bool), b.Load(Field(b, self!, DispatchState.DebugRaisedInSectionField, Bool))));
-                body.Add(handlers ? b.If(IsDeclarative(ctx.Element.DeclCount), record) : record);
-            }
-            if (ecModel)
-            {
-                // The procedure's statements are OTHER source text than the statement whose raise selected it, and
-                // that statement's guard flags are still standing here — so the procedure starts from all-off and each
-                // of its statements sets only what its own line enables (§2023:7.3.25.4 GR6). This is also
-                // §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL for the F3 handlers imp-2/3/4, which run here.
-                var baseline = b.NewLocal("__ckU", RuntimeRefs.Types.CheckingFlags);
-                body.Add(b.Commented(EcEmitter.PushedBaseline(b, baseline), "the procedure's checking baseline (§2023:7.3.25.4 GR6)"));
-                EmitStmt Restore() => EcEmitter.RestoredChecking(b, baseline);
-                var signal = b.NewLocal("__rs", RuntimeRefs.Types.ResumeSignal);
-                EmitExpr Resumed() => b.Call(RuntimeRefs.ResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal)));
-                // ⛔ THE FALL-OFF IS TWO-WAY. §2023:14.6.13.1.2 GR1: a declarative does not complete normally
-                // when a RESUME / GOBACK / EXIT PROGRAM / STOP it specifies is executed "or a fatal exception occurs within
-                // the scope of the declarative" (the last condition at COBOL-2023 only:
-                // ExceptionEngine.MarkFatalInDeclaratives). The statements unwind (a RESUME returns its action below; the others
-                // leave through the finally), so what is left to record is the fatal exception, a RESUME that
-                // §2023:14.9.33.4 GR1 made a CONTINUE, which fell through, and a RESUME that ended another declarative run
-                // during this one (the catch below). They land on the activation record this declarative opens here; falling
-                // off the end answers by what the record says. Only a DECLARATIVE id opens one: the exception-checking
-                // PERFORM's imp-2/3/4 handler ids share this invoker (ids at and above DeclCount) but are not
-                // declaratives, and §2023:14.6.13.1.2 speaks of declaratives only. A unit with no declaratives never emits it.
-                if (decls > 0)
-                {
-                    var token = b.NewLocal("__tok", Int);
-                    var action = b.NewLocal("__act", Int);
-                    var enter = b.Call(RuntimeRefs.ExceptionState.EnterDeclarative, null, Scope());
-                    body.Add(b.Commented(b.LocalDecl(token, handlers ? b.Conditional(IsDeclarative(decls), enter, b.Constant(Int, -1)) : enter),
-                        "the declarative's activation record (§2023:14.6.13.1.2 GR1)"));
-                    body.Add(b.LocalDecl(action));
-                    var fellOff = b.Conditional(b.Call(RuntimeRefs.ExceptionState.DeclarativeNotNormal, null, b.Load(b.LocalAt(token))),
-                        b.Constant(Int, DispatchResult.NotNormal), normal);
-                    body.Add(b.Try(
-                        b.Block(Dispatch(), b.Commented(Set(b, b.LocalAt(action), fellOff),
-                            "fell off its end: normal completion unless its record says otherwise (§2023:14.6.13.1.2 GR1)")),
-                        [
-                            b.Catch(RuntimeRefs.Types.ResumeSignal, signal, null, b.Block(
-                                b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, Scope())),
-                                    "a RESUME of this element was executed, so a declarative of it that this one interrupted does not complete normally either (§2023:14.6.13.1.2 GR1)"),
-                                b.Commented(Set(b, b.LocalAt(action), Resumed()), "RESUME (§2023:14.9.33) — the resume action"))),
-                            // EXIT PROGRAM / GOBACK (and an automatic propagation's return) leave the declarative by the element's
-                            // return signal — a completion that is not normal (§2023:14.6.13.1.2 GR1) that the §2023:14.9.40.4 GR17 question
-                            // below never sees. The filter asks it on the way out and declines (CobolSort.UseProcedureExited):
-                            // another element's active SORT is then terminated once this activation has returned.
-                            UseProcedureExitFilter(b, Scope, inMethod, handlers ? IsDeclarative(decls) : null),
-                        ],
-                        b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.LeaveDeclarative, null, b.Load(b.LocalAt(token)))), Release(), Restore())));
-                    // ⛔ §2023:14.9.40.4 GR17: "If a USE procedure invoked while a format 1 SORT statement is
-                    // active does not complete normally, the SORT statement is terminated." A declarative invoked by a
-                    // statement of the SORT's INPUT or OUTPUT PROCEDURE is in that procedure's range (GR10, GR13) and runs
-                    // below the procedure's nested dispatch, so no raise site can jump to the statement's end. The question
-                    // is therefore asked HERE, the one place every selection path reaches a declarative through, after the
-                    // declarative has finished: CobolSort.AfterUseProcedure throws SortTerminationSignal when the completion
-                    // was not normal and a format 1 SORT is active in the run unit — this element's, or one whose range CALLed
-                    // or INVOKEd it — and SortEmitter's landing ends the statement: one mechanism for every USE procedure
-                    // the rule reaches, implicit transfers and other elements' declaratives included. Only
-                    // a DECLARATIVE id asks: the exception-checking PERFORM's handlers are not USE procedures (§2023:14.9.28.4
-                    // GR17 selects them), and their RESUME keeps the §2023:14.9.33.4 GR2a landing at the raise site.
-                    var gr17 = b.Call(RuntimeRefs.CobolSort.AfterUseProcedure, null, Scope(), b.Load(b.LocalAt(action)));
-                    body.Add(b.Commented(b.Return(handlers ? b.Conditional(IsDeclarative(decls), gr17, b.Load(b.LocalAt(action))) : gr17),
-                        "§2023:14.9.40.4 GR17 — a SORT procedure's USE procedure that did not complete normally terminates the SORT"));
-                }
-                else
-                {
-                    // No declarative id exists (an OO method's all-handlers invoker, or an F3-PERFORM-only unit): nothing
-                    // to record, the fall-off is the handler's completion.
-                    body.Add(b.Try(b.Block(Dispatch()),
-                        [b.Catch(RuntimeRefs.Types.ResumeSignal, signal, null, b.Block(b.Commented(b.Return(Resumed()), "RESUME (§2023:14.9.33) — the resume action")))],
-                        b.Block(Release(), Restore())));
-                    body.Add(b.Commented(b.Return(normal), "the handler completed (§2023:14.6.13.1.2: only declaratives carry the fatal-in-scope half)"));
-                }
-            }
-            else
-            {
-                // The EC-free __RunUse's activation record of a declarative: the EC model opens one to answer
-                // §2023:14.6.13.1.2 GR1; an EC-free group opens it too, so the I-O status trace (IoStatusTrace) knows whether the run
-                // unit is inside a USE procedure when it goes on, whatever the edition. Every id of an EC-free group is a declarative.
-                var token = b.NewLocal("__tok", Int);
-                body.Add(b.Commented(b.LocalDecl(token, b.Call(RuntimeRefs.ExceptionState.EnterDeclarative, null, Scope())), "the declarative's activation record (kb/Work PB6883)"));
-                var leave = b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.LeaveDeclarative, null, b.Load(b.LocalAt(token)))), Release());
-                // An EC-FREE group's declarative completes not normally only by EXIT PROGRAM / GOBACK / STOP — RESUME and
-                // the fatal-in-scope mark are EC-model facts — and the first two are §2023:14.9.40.4 GR17's question when another
-                // element's SORT is active. GR17 arrives with the 2002 exception model, so a 1985 program's
-                // void form keeps its shape.
-                body.Add(Editions.EditionInfo.Of(ctx.Data.DialectLevel).HasExceptionConditions
-                    ? b.Try(b.Block(Dispatch()), [UseProcedureExitFilter(b, Scope, inMethod, null)], leave)
-                    : b.Try(b.Block(Dispatch()), [], leave));
-            }
-            return b.Block([.. body]);
-        }
-    }
-
-    /// <summary>The declining exception filter a declarative's <c>__RunUse</c> puts on its element's return signal —
-    /// <c>MethodReturn</c> in a method, <c>ProgramReturn</c> otherwise — for §2023:14.9.40.4 GR17: an EXIT
-    /// PROGRAM, EXIT METHOD or GOBACK leaves the declarative not normally (§2023:14.6.13.1.2 GR1), and
-    /// <c>CobolSort.UseProcedureExited</c> records it when another element's format 1 SORT is active, which is then
-    /// terminated once this activation has returned. <paramref name="idTest"/> limits it to DECLARATIVE ids.</summary>
-    private static CatchClause UseProcedureExitFilter(EmitBuilder b, Func<EmitExpr> scope, bool inMethod, EmitExpr? idTest)
-    {
-        EmitExpr exited = b.Call(RuntimeRefs.CobolSort.UseProcedureExited, null, scope());
-        return b.Catch(inMethod ? RuntimeRefs.Types.MethodReturn : RuntimeRefs.Types.ProgramReturn, null,
-            idTest is null ? exited : b.Logical(LogicalOp.AndAlso, idTest, exited),
-            b.Block(b.Commented(b.Rethrow(), "§2023:14.9.40.4 GR17 — the filter declines (never runs): the return goes on")));
     }
 
     /// <summary>True when a statement list contains a <see cref="BoundNextSentence"/> anywhere — recursing over the

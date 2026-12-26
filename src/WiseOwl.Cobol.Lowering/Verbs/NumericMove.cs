@@ -451,7 +451,7 @@ internal static class NumericMove
     /// (<see cref="DialectBehavior.RoundedResultMayExceedSdidi"/>), so every other store reads the value as it is.</summary>
     internal static NumX RoundedWithinIntermediate(EmitContext ctx, NumX value, PicInfo pic, CobolRounding mode)
     {
-        if (!value.Dec || mode is CobolRounding.Truncation or CobolRounding.Prohibited
+        if (value.Carrier is not SdidiCarrier || mode is CobolRounding.Truncation or CobolRounding.Prohibited
             || ctx.CurrentOptions.Arithmetic != ArithmeticMode.StandardDecimal
             || DialectBehaviors.IsActive(DialectBehavior.RoundedResultMayExceedSdidi, ctx.Data.DialectLevel)
             || CobolEdit.FloatMask.Parse(pic.EditMask!, pic.DecimalPointIsComma).ExpDigits < 4)
@@ -469,25 +469,24 @@ internal static class NumericMove
     private static EmitExpr RoundingMode(EmitBuilder b, CobolRounding mode) => b.Constant(RuntimeRefs.Types.CobolRounding, (int)mode);
 
     /// <summary>The floating-point numeric-edited form's entry (unchecked and checked members and the leading value arguments) for a value's carrier — ONE choice for the
-    /// two forms, total over <see cref="NumXCarrier"/> and the exact value a floating-point resultant takes whole (<see cref="NumericRenderer.ExactWhole"/>). The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the
+    /// two forms, total over <see cref="NumCarrier"/>, with the exact value a floating-point resultant takes whole (<see cref="NumericRenderer.ExactWhole"/>). The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the
     /// <c>Int128</c> overload). An engine-produced approximation (a function's returned value, a non-integer power) is its SHORTEST ROUND-TRIP decimal - 0.3 is
     /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.FromNativeApproximation</c>); only a
     /// floating-point DATA ITEM is read by its exact binary value.</summary>
-    private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Exact
-        ? (RuntimeRefs.CobolEdit.FormatFloatStoreExact,
-            RuntimeRefs.CobolEdit.TryFormatFloatExact, [value.Node])
-        : value.Carrier switch
+    private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Carrier switch
     {
-        NumXCarrier.Binary64 when value.Approximate => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+        ExactCarrier => (RuntimeRefs.CobolEdit.FormatFloatStoreExact, RuntimeRefs.CobolEdit.TryFormatFloatExact, [value.Node]),
+        Binary64Carrier { Approximate: true } => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
             RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, value.Node)]),
-        NumXCarrier.Binary64 => (RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+        Binary64Carrier => (RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray,
             RuntimeRefs.CobolEdit.TryFormatFloat_Double_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
-        NumXCarrier.Sdidi => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+        SdidiCarrier => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
             RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
-        NumXCarrier.UnsignedWide => (RuntimeRefs.CobolEdit.FormatFloatStoreU, RuntimeRefs.CobolEdit.TryFormatFloatU, [value.Node, b.Constant(Int, value.Scale)]),
-        _ => (RuntimeRefs.CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+        UnsignedWideCarrier => (RuntimeRefs.CobolEdit.FormatFloatStoreU, RuntimeRefs.CobolEdit.TryFormatFloatU, [value.Node, b.Constant(Int, value.Scale)]),
+        ScaledCarrier => (RuntimeRefs.CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
             RuntimeRefs.CobolEdit.TryFormatFloat_Int128_Int32_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray,
             [NumValue.Widened(b, value.Node) ?? throw new InvalidOperationException("a floating-point edited resultant of a value no Int128 holds"), b.Constant(Int, value.Scale)]),
+        WideCarrier => throw value.Carrier.Unsettled(),
     };
 
     /// <summary>The default the method <paramref name="method"/> declares for its <c>char</c> parameter, the currency symbol an edit takes when the item names none.</summary>
@@ -701,7 +700,7 @@ internal static class NumericMove
     /// scale, truncating on either end (§2023:14.6.8.2 GR4), and keeps the receiver's digits; an unsigned 16-byte sender's <c>UInt128</c> enters <c>CobolNum.StoreU</c>, the
     /// unsigned-wide lane's store. A <c>long</c> or <c>ulong</c> carrier takes the result through <c>Int128</c>'s explicit narrowing, exact since the stored value fits the
     /// receiver's digits; a <c>UInt128</c> carrier through <c>Int128</c>'s explicit operator to <c>UInt128</c>, the reinterpretation of the container's bits the text writes
-    /// as <c>unchecked((UInt128)(…))</c>: the compilation checks no overflow, so the cast calls that same operator (<c>HostEntryEmitter.Unsigned16</c> states it so).
+    /// as <c>unchecked((UInt128)(…))</c>: the compilation checks no overflow, so the cast calls that same operator (<c>HostNumericNodes.Unsigned16</c> states it so).
     /// A sender's <c>long</c> or <c>ulong</c> enters the <c>Int128</c> parameter through <c>Int128</c>'s implicit widening, written explicit as an argument (B2).</summary>
     internal static EmitExpr Stored(EmitBuilder b, NumValue value, EmitExpr profile, PrimitiveType carrier) => NumValue.Narrowed(b, Truncated(b, value, profile), carrier);
 

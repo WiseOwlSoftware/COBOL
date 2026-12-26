@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-X.5.4.4-1",
  "rule-digest": "3490258c78b9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#ExitProgram; src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
  "test-ref": "conformance:cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f26_02",
  "notes": "§1985:X.5.4.4 GR1: \"If the EXIT PROGRAM statement is executed in a program which is not under the control of a calling program, the EXIT PROGRAM statement ...\" Observed at --std 85: EXIT PROGRAM in the main program was passed over, the next paragraph ran. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.9.14.4-2, GR-14.6.3-p4).",
  "next": {

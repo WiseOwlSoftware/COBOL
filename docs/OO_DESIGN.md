@@ -1435,7 +1435,7 @@ included. `ExpansionKey.Normalized` drops a class's definition: an expansion gen
   inherited interfaces' methods (`InterfaceUnitEmitter.EmitClassInterfaces`, `InterfaceClosure`). An item typed by a C# interface reaches the universal
   type only by an explicit conversion, so the three places that hand an object reference to a universal crossing (the ACTIVE-CLASS formal
   carrier, an INVOKE argument temporary, a RETURNING delivered through `CobolArgAdapt.StoreReturn`) convert through
-  `CallEmitter.ObjectReferenceAs`; an interface-name reference needed it before and has it now.
+  `ObjectNodes.ReferenceAs`; an interface-name reference needed it before and has it now.
 - **An expansion is carried as any class is**, wherever it is placed: it "is treated in all respects the same as if it were a class that is not a
   parameterized class" (§2023:9.3.12), so it can be one superclass of several. A module names the types of an expansion that lives in another
   assembly by the placement (`ExpansionPlacement.Types`: the two halves, the class interfaces and the copy types, `OoClassSymbol.ClrNamesAs`), and an expansion that is a

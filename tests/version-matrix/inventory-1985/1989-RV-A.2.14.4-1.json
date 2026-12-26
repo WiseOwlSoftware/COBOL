@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.14.4-1",
  "rule-digest": "f0b96e0cd5b3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AsInt; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#FactorialDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/FunctionIntegerIntake.cs#AsInt; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#FactorialDec",
  "test-ref": "conformance:cases/15.36.4-Returned-value-rule/l1_factorial_eae_native",
  "notes": "§1989:A.2.14.4 RV1 \"If the value of argument-1 is zero, the value 1 is returned.\" 0, 1, 3, 5, 12, 18, 19 right. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

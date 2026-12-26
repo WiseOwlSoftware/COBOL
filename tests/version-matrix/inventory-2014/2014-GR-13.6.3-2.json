@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.6.3-2",
  "rule-digest": "c9f34f2391c6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitMethod; src/WiseOwl.Cobol.Lowering/DataDivision/InitialStateBackground.cs#FillFor; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#EmitContext",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MethodEmitter.cs#EmitMethod; src/WiseOwl.Cobol.Lowering/DataDivision/InitialStateBackground.cs#FillFor; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#EmitContext",
  "test-ref": "conformance:cases/13.5@2002-LOCAL-STORAGE-SECTION/g2-ls-value-every-activation; conformance:cases/13.5@2002-LOCAL-STORAGE-SECTION/2002-GR-13_5_3-2",
  "notes": "§2014:13.6.3 GR2. VALUE reapplied at each activation of program, function and method (a persistent item would print CHGD)."
 }

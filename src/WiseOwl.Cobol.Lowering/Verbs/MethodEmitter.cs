@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// stack, the external items, the module frame, the LINKAGE and LOCAL-STORAGE roots as locals), its statements in a dispatcher of its own, and what it hands back. One instance per
 /// class half, over the half's collaborators.
 /// </summary>
-internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBoundary boundary, MethodSlotEmitter slots, ResultLengthNodes lengths, EcEmitter ec, SequentialIoEmitter seqIo,
-    ClauseSubscriptMembers clauseSubscripts, ReportWriterEmitter reportWriter, DispatchEmitter dispatcher, DispatchState dispatch, EcState ecState)
+internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBoundary boundary, MethodSlotEmitter slots, ResultLengthNodes lengths, ConditionRaiseEmitter raises, SequentialIoEmitter seqIo,
+    ClauseSubscriptMembers clauseSubscripts, ReportWriterEmitter reportWriter, DispatchEmitter dispatcher, DeclarativeDispatchEmitter declaratives, DispatchState dispatch, EcState ecState)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -275,7 +275,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
             // the statements of __MDispatch call them, each through DispatchState.UseMachineryCall.
             var mdispatch = b.NewLocalFunction("__MDispatch", Int);
             bool methodIoChecked = mDecls.Count > 0 && bound.Ec is { HasIoChecked: true };
-            using var methodUse = methodSelects ? dispatch.EnterMethodUse(dispatcher.MethodUseFunctions(b, mDecls, methodIoChecked, methodF3)) : null;
+            using var methodUse = methodSelects ? dispatch.EnterMethodUse(declaratives.MethodUseFunctions(b, mDecls, methodIoChecked, methodF3)) : null;
             // the method's cached LINAGE readers are its locals, declared before the local functions that capture them (CS0841)
             int linageReadersAt = activation.Count;
             seqIo.Registration.EnterMethodLinageReaders();
@@ -288,11 +288,11 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
                 // CLASS total handler count (the ONE HandlerUseId formula). ⛔ EMITTED BEFORE __MDispatch, as a
                 // program's machinery is emitted before its __Dispatch: the guard array is a LOCAL here, and C#
                 // refuses a local function body that names a local declared after it (CS0841) — a format 1 SORT
-                // in the method's body registers it for §2023:14.9.40.4 GR17 (EcEmitter.SortUseScope).
+                // in the method's body registers it for §2023:14.9.40.4 GR17 (SortEmitter.HasEcModelDeclaratives).
                 // The local functions themselves may reference __MDispatch before its declaration.
-                activation.AddRange(dispatcher.EmitMethodUseMachinery(mDecls,
+                activation.AddRange(declaratives.EmitMethodUseMachinery(mDecls,
                     methodF3 && bound.F3HandlerBasePc is int cb ? bound.Paragraphs.Count - cb : 0,
-                    hasIoChecked: methodIoChecked, hasF3Perform: methodF3, new DispatchEmitter.LocalUse(b, mdispatch)));
+                    hasIoChecked: methodIoChecked, hasF3Perform: methodF3, new DeclarativeDispatchEmitter.LocalUse(b, mdispatch)));
             var dispatchBody = methodF3
                 ? dispatcher.EmitDispatchMethod(bound, b, m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true,
                     m.Binding!.HandlerStartPc, m.Binding!.HandlerStartPc + m.Binding!.HandlerCount - 1, mdispatch)
@@ -311,16 +311,16 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
             // guard the INVOKE ran under, and the activator's flags come back on return. Taken HERE, after
             // __CobolInvoke's §2023:14.9.23.4 GR7c check has read the activator's EC-OO-UNIVERSAL half.
             var baseline = b.NewLocal("__ckM", RuntimeRefs.Types.CheckingFlags);
-            activation.Add(b.Commented(EcEmitter.PushedBaseline(b, baseline), "the method's checking baseline (§2023:7.3.25.4 GR6)"));
-            EmitStmt Restore() => EcEmitter.RestoredChecking(b, baseline);
+            activation.Add(b.Commented(CheckingScopeEmitter.PushedBaseline(b, baseline), "the method's checking baseline (§2023:7.3.25.4 GR6)"));
+            EmitStmt Restore() => CheckingScopeEmitter.RestoredChecking(b, baseline);
             if (nfInstall)
             {
                 // the selector over this method's declaratives: the EC funnel's selection over the raised name and no file, or none
                 EmitExpr selector = b.Load(b.FieldAt(null, RuntimeRefs.NonfatalSelectorFn.None));
-                if (ec.UnitHasDispatchFunnel)
+                if (raises.UnitHasDispatchFunnel)
                 {
                     var ecName = b.Stamp(new ParameterDecl("__ec", Str, Nullability.Oblivious, null));
-                    var select = ec.EcDispatchNode(b, ctx.RequiredTree("MethodEmitter: a method's nonfatal selector").Self, b.Load(b.ParamAt(0, "__ec", Str)), b.Constant(Str, ""));
+                    var select = raises.EcDispatchNode(b, ctx.RequiredTree("MethodEmitter: a method's nonfatal selector").Self, b.Load(b.ParamAt(0, "__ec", Str)), b.Constant(Str, ""));
                     selector = b.New(RuntimeRefs.NonfatalSelectorFn.New,
                         b.Lambda(null, [ecName], b.Block(b.Return(select)), new GenericInstance(RuntimeRefs.Types.Func_2, [Str, Int]), isStatic: false));
                 }

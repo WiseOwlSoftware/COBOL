@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.43.3-13",
  "rule-digest": "c5df70fcbc31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#RecordArea; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#SortEmitter.RecordRange",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#RecordArea; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs#RecordRange",
  "test-ref": "conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-13; conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/13.18.32-JUSTIFIED/pb339_into_current_record_2014; conformance:cases/13.18.43-RECORD/GR-13_18_43_4-8; conformance:cases/13.18.38-OCCURS/l1c20_odo_record_varying_no_depending; conformance:cases/14.9.24-MERGE/pb1140_sort_merge_short_record_fill; conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-13-2; conformance:cases/14.9.35-REWRITE/pb4598_relative_rewrite_new_length",
  "notes": "§2014:13.18.43.3 GR13. Arms: a) data-name-1 content (l1c23_record_varying_bounds_depending); b) without data-name-1 and without a depending item the fixed record size, for WRITE (pb339_into_current_record_2014), RELEASE (pb1140_sort_merge_short_record_fill and the placed programs) and REWRITE (the second placed program); c) an occurs-depending record without data-name-1 (GR-13_18_43_4-8; REWRITE and RELEASE l1c20_odo_record_varying_no_depending)."
 }

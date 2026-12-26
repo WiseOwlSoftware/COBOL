@@ -74,7 +74,7 @@ internal sealed class MovedRecordBuilder(ElementaryMoveConverter converter)
     {
         var pic = record.OperandPic!;
         if (pic.IsFloatEdited)
-            return converter.Edited(record, new NumX(b.Call(RuntimeRefs.MoveSending.get_ExactValue, sending()), 0, Dec: true), CobolRounding.Truncation, raiseOnSizeError: false);
+            return converter.Edited(record, new NumX(b.Call(RuntimeRefs.MoveSending.get_ExactValue, sending()), new SdidiCarrier()), CobolRounding.Truncation, raiseOnSizeError: false);
         int scale = pic.ReceiverScale();
         return converter.Edited(record, new NumX(b.Call(RuntimeRefs.MoveSending.AtScale, sending(), b.Constant(IntType, scale)), scale), CobolRounding.Truncation, raiseOnSizeError: false);
     }

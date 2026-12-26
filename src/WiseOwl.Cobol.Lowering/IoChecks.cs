@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Lowering;
 
-/// <summary>The EC-I-O checking of one statement for one file (<see cref="EcEmitter.IoChecksFor"/>), as masks of <c>ExceptionCatalog.IoBit</c> bits.</summary>
+/// <summary>The EC-I-O checking of one statement for one file (<see cref="EcState.IoChecksFor"/>), as masks of <c>ExceptionCatalog.IoBit</c> bits.</summary>
 /// <param name="Mask">The names whose checking is enabled whatever the file's open mode.</param>
 /// <param name="LocMask">Those of <paramref name="Mask"/> enabled WITH LOCATION: the same bit positions, so the generated <c>__IoCheckEc</c> answers §2023:15.32.3 RV1 for
 /// the name it raises, and one name's LOCATION gives another no location information.</param>

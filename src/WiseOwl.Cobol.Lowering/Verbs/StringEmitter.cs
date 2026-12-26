@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>The STRING / UNSTRING verb emitter: both statements as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
 /// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.43.4 GR3a, §2023:14.9.48.4 GR11), <see cref="PlaceTree"/> for every store and <c>RuntimeRefs</c> for every runtime call. Each statement
 /// returns its nodes; a phrase body or an implicit MOVE is the statements its own emitter returns, placed where it runs.</summary>
-internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, EcEmitter ec, MoveEmitter move,
+internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, EcState ecState, ConditionRaiseEmitter raises, MoveEmitter move,
     ReceiverBracketEmitter brackets, IStatementSink statements, OperandCharacters chars)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
@@ -235,7 +235,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
     private bool ChecksContent(BoundOperand operand) =>
         operand is BoundFieldOperand { Place: var p }
         && (p is RefModPlace window ? window.Category : p.Item.Pic?.Category) is PicCategory.Numeric or PicCategory.Boolean
-        && (ec.EnabledHere("EC-DATA-INCOMPATIBLE") || ec.EnabledHere("EC-DATA-NOT-FINITE"));
+        && (ecState.Checks("EC-DATA-INCOMPATIBLE") || ecState.Checks("EC-DATA-NOT-FINITE"));
 
     /// <summary>⛔ CAN A TRANSFER OF THIS STRING REACH THIS OPERAND? (kb/Work PB1908; §2023:14.9.43.4 GR10, Annex A.2 item
     /// 60). Identifier-3 is the one place a STRING stores before it ends (the POINTER item is stored last, after every
@@ -542,10 +542,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
     /// imperative runs exactly when the flag is set, the NOT imperative exactly when it is not; with neither
     /// phrase the (nonfatal) condition lets execution continue, §2023:14.6.13.1.4. Under enabled EC-OVERFLOW checking
     /// (>>TURN, §2023:7.3.25) the raise (status + the no-phrase F3 selection) precedes the phrase branch — STRING
-    /// GR8b / UNSTRING GR16b via the <see cref="EcEmitter"/> overflow emission.</summary>
+    /// GR8b / UNSTRING GR16b via the <see cref="ConditionRaiseEmitter"/> overflow emission.</summary>
     private ImmutableArray<EmitStmt> EmitOverflow(EmitBuilder b, Func<EmitExpr> flag, string ecName, IReadOnlyList<BoundStatement>? onOverflow, IReadOnlyList<BoundStatement>? notOnOverflow)
     {
-        var raised = ec.EmitOverflow(flag(), ecName, hasPhrase: onOverflow is not null);
+        var raised = raises.EmitOverflow(flag(), ecName, hasPhrase: onOverflow is not null);
         return [.. raised, .. ConditionalPhrase.ComplementaryPair(b, statements, flag, onOverflow, notOnOverflow)];
     }
 

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.2.1.1-p2",
  "rule-digest": "19ddc436d32d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitGoback; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#Goback; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
  "test-ref": "conformance:cases/14.5.2.1@2002-State-of-a-function-method-or/2002-GR-14_5_2_1_1-p2",
- "notes": "§2002:14.5.2.1.1 p2 a function instance 'remains active until the execution of a GOBACK or STOP statement or an implicit or explicit function format of the EXIT statement'. DOUBLER's P1 ends with GOBACK and P2 DISPLAYs 'STILL ACTIVE'; the case prints '  42'/'DONE' (EXPECT: MATCH at --std 2002), so GOBACK ended the instance and returned; a compiler that did not end the activation at GOBACK would fall into P2. GOBACK lowers to the return-to-activator unwind (CallEmitter.EmitGoback); the activation's finally in ProgramTable.Activate decrements n.Active."
+ "notes": "§2002:14.5.2.1.1 p2 a function instance 'remains active until the execution of a GOBACK or STOP statement or an implicit or explicit function format of the EXIT statement'. DOUBLER's P1 ends with GOBACK and P2 DISPLAYs 'STILL ACTIVE'; the case prints '  42'/'DONE' (EXPECT: MATCH at --std 2002), so GOBACK ended the instance and returned; a compiler that did not end the activation at GOBACK would fall into P2. GOBACK lowers to the return-to-activator unwind (TerminationNodes.Goback); the activation's finally in ProgramTable.Activate decrements n.Active."
 }

@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <c>FunctionPointer</c> carrier; every runtime rule lives in <c>CobolPtr</c> (UpBy, Allocate, Free) and <c>ProgramRegistry</c> (EntryOf, FunctionAddressOf): the nodes only wire
 /// places to those members. A place reads and stores through <see cref="PlaceTree"/>.
 /// </summary>
-internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec, ReceiverBracketEmitter brackets)
+internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, ReceiverBracketEmitter brackets)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -235,7 +235,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         NumX x = num.LandedAmount(num.Render(s.Amount, ReceiverContext.None));
-        var amount = x.Dec || x.Real ? x.Node
+        var amount = x.Carrier is SdidiCarrier or Binary64Carrier ? x.Node
             : NumValue.Widened(b, x.Node) ?? throw new InvalidOperationException($"internal: a SET pointer amount of the carrier {EmitTypeText.Format(x.Node.Type)} has no Int128 widening");
         var by = b.NewLocal(ctx.Names.Next(NameStems.PointerAmount), amount.Type);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -247,8 +247,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
                 var current = tree.Places.Read(t);
                 var amountBy = b.Load(b.LocalAt(by));
                 var down = b.Constant(Bool, s.Down);
-                return x.Dec ? b.Call(RuntimeRefs.CobolPtr.UpByAmountDec, null, current, amountBy, down)
-                    : x.Real ? b.Call(RuntimeRefs.CobolPtr.UpByAmountReal, null, current, amountBy, down)
+                return x.Carrier is SdidiCarrier ? b.Call(RuntimeRefs.CobolPtr.UpByAmountDec, null, current, amountBy, down)
+                    : x.Carrier is Binary64Carrier ? b.Call(RuntimeRefs.CobolPtr.UpByAmountReal, null, current, amountBy, down)
                     : b.Call(RuntimeRefs.CobolPtr.UpByAmount, null, current, amountBy, b.Constant(Int, x.Scale), down);
             }));
         }
@@ -297,8 +297,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             return body.ToImmutable();
         }
         NumX x = num.LandedAmount(num.Render(s.Chars!, ReceiverContext.None));   // an SDIDI keeps its own exponent: GR1 rounds its FRACTION up, GR5 answers its magnitude
-        EmitExpr allocated = x.Real ? b.Call(RuntimeRefs.CobolPtr.AllocateReal, null, x.Node, fill, Out())
-            : x.Dec ? b.Call(RuntimeRefs.CobolPtr.AllocateDec, null, x.Node, fill, Out())
+        EmitExpr allocated = x.Carrier is Binary64Carrier ? b.Call(RuntimeRefs.CobolPtr.AllocateReal, null, x.Node, fill, Out())
+            : x.Carrier is SdidiCarrier ? b.Call(RuntimeRefs.CobolPtr.AllocateDec, null, x.Node, fill, Out())
             : b.Call(RuntimeRefs.CobolPtr.Allocate, null, NumValue.Widened(b, NumericRenderer.AlignRoundedUpNode(x))
                 ?? throw new InvalidOperationException("internal: an ALLOCATE size has no Int128 widening"), fill, Out(), b.Default(NullImageSpan));
         if ((Checking("EC-BOUND-SUBSCRIPT") || Checking("EC-BOUND-REF-MOD")) && ItemIdentification.IdentifiesAtRunTime(s.Returning!))
@@ -325,8 +325,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         return [b.If(b.Load(b.LocalAt(notAvail)), b.Block(Raise("EC-STORAGE-NOT-AVAIL", "§2023:14.9.3.4 GR5c — set to exist (nonfatal)")))];
     }
 
-    /// <summary>The statements of <see cref="EcEmitter.RaiseCondition"/> for <paramref name="ecName"/>, to stand inside the raise site's own test.</summary>
-    private ImmutableArray<EmitStmt> Raise(string ecName, string why, Func<EmitExpr>? detail = null) => ec.RaiseCondition(ecName, why, detail);
+    /// <summary>The statements of <see cref="ConditionRaiseEmitter.RaiseCondition"/> for <paramref name="ecName"/>, to stand inside the raise site's own test.</summary>
+    private ImmutableArray<EmitStmt> Raise(string ecName, string why, Func<EmitExpr>? detail = null) => raises.RaiseCondition(ecName, why, detail);
 
     /// <summary>The shared §2023:14.6.2.3.2 background resolver, held once rather than constructed per ALLOCATE: it caches the section-root sets it may need.</summary>
     private readonly InitialStateBackground _background = new(ctx);
@@ -377,7 +377,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary>⛔ THE ONE SCREEN OF §2023:14.9.39.4 GR14 AROUND THE STORES OF A SET: an address that is neither NULL nor the address of a function of
     /// <paramref name="expectedFormals"/> formals sets EC-FUNCTION-PTR-INVALID, "no data items are changed, and the execution of the SET statement is terminated". The
     /// store-skip is not checking-gated: the standard names the outcome, so it holds whether or not the condition is checked (docs/conformance D-ADDRNF); only the raise is.
-    /// <para>The raise is the throw every condition of an operand makes, which the guard of the statement selects a declarative for (<see cref="EcEmitter.Gates"/>): a
+    /// <para>The raise is the throw every condition of an operand makes, which the guard of the statement selects a declarative for (<see cref="EcCheckingEmitter.Gates"/>): a
     /// RESUME AT NEXT STATEMENT ends that statement. For an INITIALIZE it is the implicit INITIALIZE of one identifier-1, and "processing resumes at the next implicit
     /// INITIALIZE statement, if any" (§2023:14.9.20.4 GR3), as after a condition of its implicit MOVE: the elementary items that remain are not initialized.</para></summary>
     private ImmutableArray<EmitStmt> ScreenedStores(Local address, int id, int expectedFormals, IReadOnlyList<Place> receivers)
@@ -412,7 +412,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> (§2023:14.9.39 Format 9 with the address-identifier of §2023:8.4.3.13): the named OUTERMOST program is
     /// located ONCE through <c>ProgramRegistry.EntryOf</c>, its name read once so the lookup and the miss's message name the same content, and the result is stored into each
     /// receiver in order (§2023:14.9.39.4 GR16). Not locatable is GR4: the value is the NULL program address, which is stored, and EC-PROGRAM-NOT-FOUND is set to exist. The
-    /// condition is FATAL (Table 13): with checking enabled it is raised (<see cref="EcEmitter.RaiseCondition"/>, its detail the miss's reason as the CALL arm gives it), and
+    /// condition is FATAL (Table 13): with checking enabled it is raised (<see cref="ConditionRaiseEmitter.RaiseCondition"/>, its detail the miss's reason as the CALL arm gives it), and
     /// unless a declarative or WHEN phrase RESUMEs the run unit terminates abnormally (§2023:14.6.13.1.3 5), 7)). With checking off §2023:14.6.13.1.3 8) leaves continuation to
     /// the implementor; this one continues with the NULL value.</summary>
     public ImmutableArray<EmitStmt> EmitSetEntry(BoundSetEntry s)
