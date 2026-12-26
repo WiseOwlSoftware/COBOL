@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.2.4.1-p3",
  "rule-digest": "e3da59b5021b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Analyze; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.EmitFormatted",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#DateTimeParser.Analyze; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs#DateTimeFormatter.EmitFormatted",
  "test-ref": "conformance:cases/15.3.3.7-Combined-date-and-time-formats/l1_fdt_rules_2014; conformance:cases/15.3.1.2.4@2014-Offset-time-formats/2014-GR-15_3_1_2_4_1-3",
  "notes": "§2014:15.3.1.2.4.1. Arms: plus - A4-OFFSET=19950215T123456+0500; minus - OFF-M345=19950215T123456-0545; zero accepted in data - ZERO-SIGN-0000=0000; any other character rejected - probe only (timefmt.cob SIGNSTAR=007)."
 }

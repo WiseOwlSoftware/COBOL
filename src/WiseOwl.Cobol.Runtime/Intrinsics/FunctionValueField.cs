@@ -174,7 +174,7 @@ public readonly struct FunctionValueField
     /// TEMPORARY: an exact value that is a float item's content or an engine's approximation (<see cref="CobolExact.TryBinary64"/>,
     /// a nested selection's returned content and its negation, which only the run time knows) is <see cref="OfBinary64"/> in
     /// <paramref name="mode"/> or <see cref="OfFloat"/>, as the renderer describes a binary64 it knows at compile time, so an even
-    /// <see cref="Median"/> reads the same middle kind on DISPLAY as <c>CobolIntrinsics.MedianExact</c> on COMPUTE.</summary>
+    /// <see cref="Median"/> reads the same middle kind on DISPLAY as <c>StatisticalFunctions.MedianExact</c> on COMPUTE.</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfExact(CobolExact value, CobolRounding mode) =>
         !value.TryBinary64(out double binary64) ? OfExactValue(value)
@@ -275,7 +275,7 @@ public readonly struct FunctionValueField
     /// <summary>§2023:15.61.4 - an odd count returns the content of the middle argument of the sorted list (equal values keep their
     /// written order, so the first of a run is the earlier one); an even count returns the arithmetic mean of the two middle
     /// values, a value with no item of its own. ⛔ A binary64 mean is a float item's content on both channels:
-    /// <see cref="OfBinary64"/> in <paramref name="mode"/>, ordered by its exact value as <c>CobolIntrinsics.MedianExact</c>'s
+    /// <see cref="OfBinary64"/> in <paramref name="mode"/>, ordered by its exact value as <c>StatisticalFunctions.MedianExact</c>'s
     /// <see cref="CobolExact.FromBinary64"/> orders it, never <see cref="OfFloat"/>'s shortest image.</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField Median(CobolRounding mode, params ReadOnlySpan<FunctionValueField> arguments)
@@ -284,13 +284,13 @@ public readonly struct FunctionValueField
         if (!even) return low;
         // ⛔ THE MEAN IS THE ONE VALUE EVERY NATIVE CHANNEL GIVES (§2023:15.61.4 RV2, §2023:15.4.1),
         // so DISPLAY shows what COMPUTE stores. When a MIDDLE value is binary64 the function's equivalent expression is evaluated in
-        // binary64 (docs/CONFORMANCE.md DOC-A.1-92b), as the renderer's float lane and CobolIntrinsics.MedianExact forms it: the mean
+        // binary64 (docs/CONFORMANCE.md DOC-A.1-92b), as the renderer's float lane and StatisticalFunctions.MedianExact forms it: the mean
         // of the two middles, each as its double; a binary64 elsewhere in the list is no operand of the mean. Otherwise it is the exact sum
         // times the exact one half, whatever form the sum takes (a sum truncated at 34 digits and then halved was 4.5 units off in its 34th
         // digit, and MEDIAN (A B) = (A + B) / 2 was true on COMPUTE alone). Under a standard mode the mean is the SDIDI's
         // (<see cref="MedianStandard"/>).
         if (low._shape == Shape.Float || high._shape == Shape.Float)
-            return OfBinary64(CobolIntrinsics.MedianReal(low.Double(), high.Double()), mode);
+            return OfBinary64(StatisticalFunctions.MedianReal(low.Double(), high.Double()), mode);
         return OfExactValue(CobolExact.Mul(CobolExact.Add(low.Exact(), high.Exact()), CobolExact.From(5, 1)));
     }
 
@@ -299,7 +299,7 @@ public readonly struct FunctionValueField
 
     /// <summary>MEDIAN under a STANDARD arithmetic mode (§2023:15.61.4 RV2): the mean of the two middle values is the arithmetic expression
     /// <c>(A + B) / 2</c> whose every step is an SDIDI (§2023:15.4.1), rounded by the mode's intermediate rounding
-    /// (<paramref name="mode"/>) exactly as <c>CobolIntrinsics.MedianDec</c> forms it for COMPUTE, so DISPLAY shows what COMPUTE stores
+    /// (<paramref name="mode"/>) exactly as <c>StatisticalFunctions.MedianDec</c> forms it for COMPUTE, so DISPLAY shows what COMPUTE stores
     /// (the exact mean of <see cref="Median"/> showed a 35th digit the standard form cannot hold).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField MedianStandard(CobolRounding mode, params ReadOnlySpan<FunctionValueField> arguments)

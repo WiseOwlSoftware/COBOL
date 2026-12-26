@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.64-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.RemScaled; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#NumericFunctions.RemScaled; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_64-p2",
  "notes": "§2002:15.64 p2 'The type of this function is numeric.' Case at --std 2002 MATCHES: REM(11.5,4)=3.5 and REM(-11.5,4)=-3.5 survive in a PIC -9.9 receiver; an integer-typed REM would truncate to 3. Catalog row REM is Numeric; the exact body keeps the aligned scale."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.32.3-1",
  "rule-digest": "d54cf8c5c663",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FunctionValue; src/WiseOwl.Cobol.Runtime/Values/Numeric/FixedPointStore.cs#Store; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Exp10; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#InBinary64Range",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FunctionValue; src/WiseOwl.Cobol.Runtime/Values/Numeric/FixedPointStore.cs#Store; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Exp10; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#InBinary64Range",
  "test-ref": "conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/exp_standard_decimal_eae; conformance:cases/15.35-EXP10-function/AR-15_35_3-1; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4623_function_overflow_alone_and_beside_operator",
  "notes": "§2014:15.32.3 RV1. EXP10(23) is exactly 10 ** 23 under STANDARD-DECIMAL (the E23= line would change for a binary64 value); native arm: AR-15_35_3-1 values."
 }

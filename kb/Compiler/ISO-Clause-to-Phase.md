@@ -48,7 +48,7 @@ phase(s) implement or enforce it.** Phases: **Pre** (preprocess), **Lex**, **Par
 | **§2023:14.6.12/.13** | Exception conditions (EC) | Bind · Run | `EcBinder` → `ExceptionCatalog`/`ExceptionState` |
 | **§2023:14.7.4 / §2023:14.7.5** | ROUNDED / ON SIZE ERROR | Run | `CobolRounding` / `TryStore` funnel |
 | **§2023:14.9.x** | Individual verbs | Bind · Gen · Run | one binder + emitter + runtime call each → [[kb/Spec/Lookup/IR Mapping]] |
-| **§15** | Intrinsic functions | Bind · Run | `IntrinsicCatalog` (arity/edition) → `CobolIntrinsics`/`CobolDate` |
+| **§15** | Intrinsic functions | Bind · Run | `IntrinsicCatalog` (arity/edition) → `NumericFunctions` … `DateTimeFunctions` (one type per family) |
 | **§16** | Standard classes (predefined) | Bind · Run | `CobolObject` root, NEW/factory |
 | **Annex E** | Added features (by edition) | **Val** | introduction gates (`constructs.json`) |
 | **Annex F** | Obsolete / archaic | **Val** | 0902 removed / 0903 obsolete |

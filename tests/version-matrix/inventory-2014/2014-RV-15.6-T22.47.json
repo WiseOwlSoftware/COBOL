@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.47",
  "rule-digest": "42e08a8bd665",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#LowerCase; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_40; conformance:cases/15.45@2002-LOWER-CASE-FUNCTION/2002-AR-15_45_2-1",
  "notes": "§2014:15.6 Table 22 row 47. Identity or upper-casing changes hello 123a abc-xyz. Arms: value: T22_40; alphabetic, alphanumeric and national arguments: 2002-AR-15_45_2-1; national type: probe only."
 }

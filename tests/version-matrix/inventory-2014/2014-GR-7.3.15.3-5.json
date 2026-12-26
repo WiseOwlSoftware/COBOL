@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.15.3-5",
  "rule-digest": "05d95bd8af52",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsOfReal; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsOfDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#SecondsOfReal; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#SecondsOfDec",
  "test-ref": "conformance:cases/7.3.15@2014-LEAP-SECOND-directive/2014-GR-7_3_15_3-5; conformance:cases/7.3.17-LEAP-SECOND/l1_fdt_argument3_time_form; conformance:cases/7.3.17-LEAP-SECOND/pb1379_time_form_floor_float_carriers_off; conformance:cases/7.3.17-LEAP-SECOND/pb65_leap_second_off; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_seconds_range_ec",
  "notes": "§2014:7.3.15.3 GR5 \"When OFF is specified or implied, a standard numeric\". Written OFF: 86400 and 235960 are valid in the program after >>LEAP-SECOND ON and invalid in the program after >>LEAP-SECOND OFF (the placed case). Implied OFF: ceiling 86399 accepted and 86400 refused (l1_fdt_argument3_time_form), floor zero and negatives (pb1379 off), 86399 accepted (pb65_leap_second_off)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.89.3-1",
  "rule-digest": "9558db5640eb",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Trim",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.Trim",
  "test-ref": "conformance:cases/15.89@2014-TRIM-function/2014-RV-15_89_3-1",
  "notes": "§2014:15.89.3 RV1. LEADING removes leading spaces only (LEAD lines), for alphanumeric and national arguments."
 }

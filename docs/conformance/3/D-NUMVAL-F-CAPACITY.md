@@ -10,4 +10,4 @@
   definition". EC-ARGUMENT-FUNCTION can be read from them. But RV1b 6 defines the value of TEST-NUMVAL-F, and no rule of
   NUMVAL-F's own definition limits the magnitude. **Determination:** at both editions the condition is EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW, the
   condition the same value has as a literal or as the result of an operation. A portable program does not depend on which it is at 2023.
-  Code: `CobolIntrinsics.Exact.cs`. Witness: `conformance:wiseowl/cases/15.69.4-Returned-values-rules/pb9204_numval_f_beyond_the_intermediate_item`.
+  Code: `NumvalFunctions.cs`. Witness: `conformance:wiseowl/cases/15.69.4-Returned-values-rules/pb9204_numval_f_beyond_the_intermediate_item`.

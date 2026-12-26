@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.1.6-p4",
  "rule-digest": "e843d48b898d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
  "notes": "§2014:15.3.1.1.6 p4. Wednesday 2021-06-16 gives D=3 and Friday 1874-10-16 gives 5: another day numbering changes them. Day 0 and 8 rejected: probe only."
 }

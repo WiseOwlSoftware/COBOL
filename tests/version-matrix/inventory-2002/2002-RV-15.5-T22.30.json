@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.30",
  "rule-digest": "f746d80e395e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#IntegerOfBoolean; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#IntegerOfBoolean; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_30",
  "notes": "§2002:15.5 Table 22 row 30 and §2002:15.35.3 RV1 (unsigned binary value of the bit configuration). Case passes at 2002: B\"101\" gives 5, B\"00001010\" gives 10; a left-justified or signed reading would change both lines. Catalog: Integer type, argument class Boolean."
 }

@@ -22,8 +22,17 @@ internal static class ConstantEvaluator
     /// 128-bit integers of the BCL. No I/O, run-unit or program-state type is in scope.</summary>
     private static readonly Dictionary<string, Type> Scope = new(StringComparer.Ordinal)
     {
-        [nameof(CobolIntrinsics)] = typeof(CobolIntrinsics),
-        [nameof(CobolDate)] = typeof(CobolDate),
+        [nameof(NumericArguments)] = typeof(NumericArguments),
+        [nameof(NumericResults)] = typeof(NumericResults),
+        [nameof(NumericFunctions)] = typeof(NumericFunctions),
+        [nameof(StatisticalFunctions)] = typeof(StatisticalFunctions),
+        [nameof(FinancialFunctions)] = typeof(FinancialFunctions),
+        [nameof(TrigonometricFunctions)] = typeof(TrigonometricFunctions),
+        [nameof(SelectionFunctions)] = typeof(SelectionFunctions),
+        [nameof(NumvalFunctions)] = typeof(NumvalFunctions),
+        [nameof(TextFunctions)] = typeof(TextFunctions),
+        [nameof(ConversionFunctions)] = typeof(ConversionFunctions),
+        [nameof(DateTimeFunctions)] = typeof(DateTimeFunctions),
         [nameof(CobolNum)] = typeof(CobolNum),
         [nameof(DeviceNumber)] = typeof(DeviceNumber),
         [nameof(FixedPointStore)] = typeof(FixedPointStore),

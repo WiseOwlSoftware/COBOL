@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.21.3-4",
  "rule-digest": "5dfc4bbc94aa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#DisplayOf; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Repertoire",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#DisplayOf; src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#Repertoire",
  "test-ref": "conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/2002-RV-15_21_3-4; conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2-display-of-substitution-argument",
  "notes": "§2002:15.21.3 RV4: the length of the returned value is the number of display positions needed for the converted argument and depends on the number of characters of argument-1. 2002-RV-15_21_3-4 (accept 2002, PASSES) prints LENGTH(DISPLAY-OF(N(5))) = 5 and of N(3) = 3; g2-display-of-substitution-argument prints LEN=003 with an argument-2 present. A fixed or wrong length changes these. Code: DisplayOf returns the argument string unchanged (one position per national character under the documented identity correspondence), so the length follows the argument."
 }

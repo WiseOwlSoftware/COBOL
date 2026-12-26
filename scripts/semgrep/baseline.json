@@ -24,7 +24,7 @@
     },
     {
       "rule": "wiseowl-cobol-no-biginteger",
-      "path": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs",
       "match": "System.Numerics.BigInteger",
       "ordinal": 1,
       "reason": "tolerated debt that no note decides: BASECONVERT accumulates the value of an argument of any length"
@@ -143,17 +143,17 @@
     },
     {
       "rule": "wiseowl-cobol-no-decimal",
-      "path": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs",
       "match": "decimal frac =",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: the date and time formats split a seconds value, exact within decimal's 28 digits (CobolDate)"
+      "reason": "tolerated debt that no note decides: the date and time formats split a seconds value, exact within decimal's 28 digits (DateTimeFormatter)"
     },
     {
       "rule": "wiseowl-cobol-no-decimal",
-      "path": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs",
+      "path": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs",
       "match": "decimal secs =",
       "ordinal": 1,
-      "reason": "tolerated debt that no note decides: the date and time formats split a seconds value, exact within decimal's 28 digits (CobolDate)"
+      "reason": "tolerated debt that no note decides: the date and time formats split a seconds value, exact within decimal's 28 digits (DateTimeFormatter)"
     }
   ]
 }

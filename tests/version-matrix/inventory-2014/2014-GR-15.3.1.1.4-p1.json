@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.1.4-p1",
  "rule-digest": "6d2acd617114",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat",
  "test-ref": "conformance:cases/15.3.1.1@2014-Date-formats/2014-GR-15_3_1_1_2-p3",
  "notes": "§2014:15.3.1.1.4 p1. Ordinal year greater than 1600: ord 1600001, 1601001, 9999365 and ordx 1600-001. The arm is in this case."
 }

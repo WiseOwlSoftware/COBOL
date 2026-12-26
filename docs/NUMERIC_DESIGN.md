@@ -143,7 +143,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   `DecOperand`. An engine-produced APPROXIMATION (a floating-math function's returned value, a function of approximations only, a non-integer power) is
 >   not a data item: it enters through `CobolDec.FromApproximation`, its SHORTEST round-trip decimal (at most 17
 >   digits; what a reader of `FUNCTION SIN (1)` expects), and it LANDS into a fixed-point receiver by the same value
->   (`CobolFloat.ToScaledApproximation*`, `CobolIntrinsics.FromDouble`; `NumX.Approximate` chooses it at every emitted
+>   (`CobolFloat.ToScaledApproximation*`, `NumericResults.FromDouble`; `NumX.Approximate` chooses it at every emitted
 >   landing) while a float item lands by its exact binary value, and so does a value a function derives from a float ITEM's content
 >   (ABS, MAX, MIN, an odd MEDIAN, INTEGER, INTEGER-PART, FRACTION-PART, REM, SUM, MEAN, RANGE, MIDRANGE: `IntrinsicCarrierRules.Binary64ResultIsApproximation`,
 >   asked by `FunctionValueLane.Of` and `IntrinsicRenderer.RenderFloat`). The renderer routes `Combine`/`Power`/comparisons through
@@ -165,7 +165,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   expression must return exactly the SDIDI-evaluated EAE value. The exact-Int128 family (MAX/MIN/
 >   RANGE/SUM/MEDIAN/MIDRANGE/ABS/SIGN/INTEGER…) satisfies it **for an argument list that is entirely
 >   fixed-point** — every EAE step is exact in both engines
->   (the documented-equivalence header of `CobolIntrinsics.Exact.cs`; the one recorded residue: an exact result
+>   (the remarks of `NumericFunctions`; the one recorded residue: an exact result
 >   past 34 digits — FACTORIAL 31–33, a >34-digit SUM chain — keeps MORE precision than the per-op-rounded
 >   SDIDI would). MOD and REM are not of that family: their expression rounds a quotient and a product, so
 >   `ModDec` and `RemDec` evaluate it operation by operation for integers as for fractions (MOD (10^37, 7) is 0, not the
@@ -183,7 +183,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >     same `WorkingScale(floor)` discipline the NUMVAL and float families use.
 >   · **A float argument still demotes the whole list to binary64** — ✅ **CLOSED IN TWO STAGES**: the
 >     mode-before-float ordering is at the ONE landing, and **the Dec-carrier body
->     itself** — `CobolIntrinsics.Dec.cs`, dispatched by `IntrinsicRenderer.RenderDec`: under a standard mode a
+>     itself** — the `…Dec` bodies, dispatched by `IntrinsicRenderer.RenderDec`: under a standard mode a
 >     Dec/float-bearing argument list evaluates its §2023:15.4.1 r1 equivalent arithmetic expression ON the SDIDI
 >     (arguments lifted exactly per §2023:8.8.1.5.1/.2 r1, NEVER quantized) and lands at the receiver once. An
 >     all-fixed-point list stays on the exact Int128 family (the documented equivalence above). The same change
@@ -196,7 +196,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   · **MEDIAN and MIDRANGE wrapped on the EXACT path**, at one fifth the magnitude of MAX/MIN/SUM/RANGE,
 >     because returning at scale common+1 spends a decimal digit of carrier headroom that its siblings do not.
 >     **Now `EC-SIZE-OVERFLOW`** per the substrate paragraph's escape-boundary policy, which the code had simply
->     never implemented (`CobolIntrinsics.ExactMul`).
+>     never implemented (`NumericResults.ExactMul`).
 >   · **SUM and RANGE wrapped the same way and were NOT reached by that pass**: `SumScaled` was
 >     `Int128 s = 0; foreach (var x in xs) s += x;` and `RangeScaled` was `MaxScaled(xs) - MinScaled(xs)`, both
 >     in an unchecked context, while the per-argument `RescaleEscape` bounds each ALIGNED ARGUMENT and says
@@ -232,7 +232,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   §2023:15.68.4 RV1 "the numeric value represented by argument-1", and §2023:15.69.4 RV3 says it outright for NUMVAL-F
 >   under standard-decimal (r2 grants NATIVE and standard-binary the approximation) — and §2023:15.4.1 places it in
 >   an SDIDI temporary. So the standard-mode value is the ONE positional scan's (sign, unscaled, frac[, exp])
->   lifted to `CobolDec` EXACTLY at the parsed scale (`CobolIntrinsics.NumvalDec` / `NumvalCDec` / `NumvalFDec`
+>   lifted to `CobolDec` EXACTLY at the parsed scale (`NumvalFunctions.NumvalDec` / `NumvalCDec` / `NumvalFDec`
 >   — projections of the same `NvScan`/`NvfScan` the native twins and the TEST- validators ride, sharing the
 >   native twins' reject projections), dispatched by `IntrinsicRenderer.RenderDec`'s NUMVAL arm, which routes
 >   UNCONDITIONALLY under the standard modes (the argument is a string — no carrier question arises). No working
@@ -273,7 +273,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   whatever the DEFAULT ROUNDED clause says (§2014:8.8.1.3.1.3.4, §2014:11.9.5.2 GR1; `SidiRoundingOf`), and it is the phrase implied when
 >   none is written (determination D-STANDARD-INTERMEDIATE-ROUNDING). A numeric function's returned value is a standard intermediate data item
 >   (§2002:15.3.1; `NumericRenderer.FunctionValue`), and a function with an equivalent arithmetic expression evaluates it
->   in the 32-digit model: every decimal body (`CobolIntrinsics.*Dec`) takes a `DecArithmetic`, the ONE parameter that
+>   in the 32-digit model: every decimal body (the `…Dec` bodies of the function families) takes a `DecArithmetic`, the ONE parameter that
 >   is either the SDIDI (`DecArithmetic.Sdidi`, 34 digits, per-operation rounding) or the standard intermediate data
 >   item (`DecArithmetic.Standard`, each operation cut by `ToSidi`), and `IntrinsicRenderer.RenderDec` takes every such
 >   call under ARITHMETIC IS STANDARD (the exact family's digit-identity with the SDIDI is a 34-digit one). FUNCTION PI
@@ -679,7 +679,7 @@ four the sibling sweep found, `**` included — it reaches the same quantizer an
   scale with truncation first would make `SQRT(1.5241383936E-24)` into `+9.999E+99` display +0.000E+00).
 
 Two consumers, one rule: `IntrinsicRenderer.RenderFloatNative` (the §2023:15.4.1 float family) and
-`NumericRenderer.Power` (native `**`). `CobolIntrinsics.FromDouble` takes the mode as a
+`NumericRenderer.Power` (native `**`). `NumericResults.FromDouble` takes the mode as a
 REQUIRED parameter — no default — so a new call site must decide rather than inherit.
 
 **A nested operand keeps its binary64.** Landing a nested intermediate at the
@@ -737,7 +737,7 @@ sees the discarded fraction; PROHIBITED is therefore never a rounding DIRECTION.
 `RoundingRule`, raises `CobolSizeError.ProhibitedInexact` for it from `RoundingRule.StepOf`, which every
 lane asks only once it knows the value is inexact: the scaled carrier's divide kernels (`RoundDiv`, `LandQuotient`,
 through `RoundingRule.Bumps`; so `Rescale`, `Store`, `RescaleStoreCap`, `Divide`, `CobolFloat.TryExactScaled` and
-`CobolIntrinsics.FromDouble` all raise), `CobolExact`'s quotient, and the SDIDI's `DecUnscaled.RoundFromRemainder`
+`NumericResults.FromDouble` all raise), `CobolExact`'s quotient, and the SDIDI's `DecUnscaled.RoundFromRemainder`
 (`ToUnscaled`, `MulAtScale`'s `TransferWide`, `CobolWide.ToUnscaled`) — and the two float resultants raise from their own outcome (`FloatResultant`'s
 unchecked entries, `FloatEdit.FormatFloatStore`). A Try form (`TryStore`, `TryStoreU`, `FloatResultant.TryFrom*`,
 `TryFormatFloat`) answers false instead. So one mechanism serves every receiver category, carrier and statement:
@@ -874,7 +874,7 @@ if (CobolNum.IsNumericClass(rawImageOrValue, P_X)) ...
 
 **The governing rule.** §2023:8.8.1.3 makes native arithmetic implementor-defined; this design defines the intermediate as unscaled `Int128` and declares its range **CHECKED**, which is precisely the precondition of §2023:14.7.5 rule 5 — *"if native arithmetic is in effect and the implementor defines that the range of values allowed for the intermediate data item is to be checked, when an arithmetic operation on the intermediate data item would cause the new value to be outside of the allowed range"*. The declaration holds where EC-SIZE-OVERFLOW is taken, by the SIZE ERROR phrase or by EC-SIZE checking: a sum, a difference, a negation or an exact function's value that leaves the carrier is then the size error condition, which lands on `ON SIZE ERROR` leaving the receiver unchanged (§2023:14.7.5 rule 1) or raises EC-SIZE-OVERFLOW. Where it is not taken, the range is not checked and the value is exact on the wide form (`NumericLanes.Additive`, `Negation`; `IntrinsicCarrierRules.ValueMayPassTheLane`; `NumericRenderer.InCheckedRange`; DOC-A.1-179). An operation whose digit bounds prove that it stays in the carrier is the bare `Int128` operator either way. **A wrap is never an answer** — §2023:15.4.1 asks at worst for "an implementor-defined approximation", and a sign-flipped value approximates nothing.
 
-⛔ **The guard is not for MULTIPLY alone.** A guard written for products only would leave the intrinsic family's ADD and SUBTRACT unguarded: MEDIAN/MIDRANGE, SUM's `s += x` and RANGE's `max - min` would wrap — `FUNCTION SUM` would store a sign-flipped value through an `ON SIZE ERROR` phrase that was NOT taken, and `FUNCTION RANGE` would return a NEGATIVE range, a value §2023:15.76.4 RV1 cannot produce. The policy is per-OPERATION: `CobolIntrinsics.Exact.cs#SizeEscape` is the one raise site, with `ExactAdd` / `ExactSub` / `ExactMul` beside it; every exact-carrier entry point is guarded or explicitly exempted.
+⛔ **The guard is not for MULTIPLY alone.** A guard written for products only would leave the intrinsic family's ADD and SUBTRACT unguarded: MEDIAN/MIDRANGE, SUM's `s += x` and RANGE's `max - min` would wrap — `FUNCTION SUM` would store a sign-flipped value through an `ON SIZE ERROR` phrase that was NOT taken, and `FUNCTION RANGE` would return a NEGATIVE range, a value §2023:15.76.4 RV1 cannot produce. The policy is per-OPERATION: `NumericResults.cs#SizeEscape` is the one raise site, with `ExactAdd` / `ExactSub` / `ExactMul` beside it; every exact-carrier entry point is guarded or explicitly exempted.
 
 ⚠ It is per-site `checked`, deliberately NOT `<CheckForOverflowUnderflow>` on the Runtime project: binary-field stores and truncation paths wrap MODULARLY on purpose (§2023:13.18.40, §2023:14.9.25.4 GR6) and a project-wide switch would turn every one of those conforming wraps into an exception.
 
@@ -1130,11 +1130,11 @@ the LOW-ORDER digits), INVOKE BY CONTENT — keeps the low-order digits, because
 truncating a sentinel stores garbage: a saturated value moved to `PIC V9(9)` would store 884105727 and
 `COMPUTE X5 = <COMP-2 1.0E+40>` would store 03715, the low digits of `Int128.MaxValue`. The SDIDI carrier has the two
 forms (`CobolDec.ToUnscaledChecked` / `ToUnscaled`); the pair exists for the native exact family
-(`CobolIntrinsics.Rescaled(…, checkedLanding)` — the unchecked arm is `CobolNum.RescaleStoreCap`, digits a ≤38-digit
+(checked at the scale of the receiver — the unchecked arm is `CobolNum.RescaleStoreCap`, digits a ≤38-digit
 store could never use dropped BEFORE the multiply) and the float family (`CobolFloat.ToScaled` checked /
 `ToScaledUnchecked` unchecked — inside the carrier ONE function, `CobolFloat.TryExactScaled`; past it
 `CobolFloat.LowOrderDigits`, the SAME exact expansion taken modulo 10^38, rounded by the ONE `CobolNum.RoundDiv`
-kernel; `CobolIntrinsics.FromDouble(…, checkedLanding)` likewise). ⛔ THE CHECKED FORM RAISES, IT NEVER SATURATES:
+kernel; `NumericResults.FromDouble(…, checkedLanding)` likewise). ⛔ THE CHECKED FORM RAISES, IT NEVER SATURATES:
 past the carrier `ToScaled`, the checked `FromDouble` and the checked `Rescaled` throw
 `CobolSizeError` EC-SIZE-TRUNCATION — the twin of `CobolDec.ToUnscaledChecked` — because the saturated
 `Int128.MaxValue` a saturating return would be a LEGAL value in a 16-byte COMP-5 receiver (its capacity is the whole
@@ -1145,7 +1145,7 @@ EC-SIZE-OVERFLOW, §2023:14.7.5 5), the twin of `CobolDec.ToUnscaledIntermediate
 ("no store follows to be fooled by the sentinel"), but an intermediate that compares or selects loses the order of two
 values past the carrier through a sentinel (1E300 and 1E301 would both land as `Int128.MaxValue`) while the SDIDI lane raises
 for the same pair, so the lane in force would decide the answer. The one consumer that wants a membership answer, the
-formatted-time seconds (`CobolDate.SecondsOfReal`, "out of the standard numeric time form"), states its own screen
+formatted-time seconds (`DateTimeFunctions.SecondsOfReal`, "out of the standard numeric time form"), states its own screen
 (a magnitude of 10^19 or more saturates by sign, the bound `SecondsOfDec` uses) and lands the rest through the
 intermediate form. The lowering NAMES the landing at every site —
 `NumNodes.FloatToScaled(…, bool checkedLanding)` has no
@@ -1333,7 +1333,7 @@ and `MoveAlphanumericSenderTests`.
    are a closed list: a several-receiver COMPUTE's one initial evaluation (snapshotted as a
    `CobolWide`, settled per receiver), a relation (`CobolWide.Compare`), an intrinsic function's argument
    (`IntrinsicRenderer.RawWideArg`: the exact family evaluates on the wide form, `IntrinsicRenderer.RenderWide` over
-   `CobolIntrinsics.*Wide`, and returns a wide value settled like a nested product, INTRINSICS_DESIGN), the
+   the `…Wide` bodies, and returns a wide value settled like a nested product, INTRINSICS_DESIGN), the
    temporary DISPLAY shows (`FunctionValueField.OfWide`), a MOVE's store of a function whose value is wide
    (`NumericRenderer.TransferWide`, the final transfer `Settle` itself takes, unchecked as a MOVE is), and that value's text
    image (`OperandText`, `NumericText.FormatWideFunctionText`). ⛔ **Beside an SDIDI-carried operand** (a power, a
@@ -1347,9 +1347,9 @@ and `MoveAlphanumericSenderTests`.
    above), a relation (`CobolExact.Compare`, which also compares a wide value beside an SDIDI or an unsigned 16-byte value:
    the round-to-odd image of a 39-digit P equals a 34-digit literal P lies below, so the images compared it equal), the
    several-receiver snapshot, an intrinsic argument (`RawWideArg`, whose §2023:15.3 type-6 intake is
-   `CobolIntrinsics.IntegerArgExact`; `RenderWide` declines it, so the call takes `RenderDec`'s exact intake) and the
+   `NumericArguments.IntegerArgExact`; `RenderWide` declines it, so the call takes `RenderDec`'s exact intake) and the
    temporary DISPLAY shows (`FunctionValueField.OfExact`). ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART of one return
-   their value on the same carrier (`IntrinsicRenderer.RenderExactUnary`, `CobolIntrinsics.AbsExact` and its siblings; every
+   their value on the same carrier (`IntrinsicRenderer.RenderExactUnary`, `NumericFunctions.AbsExact` and its siblings; every
    other function takes it through `RenderDec`'s exact intake, and the two lists equal
    `RenderWide`'s), shown whole by DISPLAY and sent whole as text (`NumericText.FormatExactFunctionText`). An exact BASE — a wide
    value or one of these — raised to an INTEGER exponent keeps every digit (`NumericRenderer.Power`: a literal exponent whose
@@ -1378,7 +1378,7 @@ and `MoveAlphanumericSenderTests`.
    the list is routed too, as `CombineAdditive`'s exact additive takes the same operands; with no shift
    the alignment is the identity and the native arm keeps the list; a WHOLE-VALUE argument (a nested call of this family, `NumX.Exact`) is such an operand of unknown bound
    and run-time scale, read unlowered by `IntrinsicRenderer.AlignedOperands` (`AlignedOperand.RunTimeScaled`) so `SUM (SUM (A B) Z) ROUNDED` stores `.00` too, where the lowered 34-digit image
-   read as an SDIDI operand and stored `.01`; an even MEDIAN with a binary64 MIDDLE value is the binary64 mean on every channel, DISPLAY included, decided at run time from each middle value's own binary64 mark (`CobolExact.TryBinary64`, carried whole through a nested selection and a negation; `CobolIntrinsics.MedianExact`; SUM, MEAN, MIDRANGE and RANGE read the same mark (`CobolIntrinsics.TryBinary64Body`) and return `CobolExact`, as do VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE and ANNUITY (`VarianceExact`, `StdDevExact`, `PresentValueExact`, `AnnuityExact`: the binary64 body when an argument is binary64, always an approximation, else the exact value rounded once; the subsidiary quotient of a native `DIVIDE ... REMAINDER` reads it in `CobolExact.SubsidiaryQuotient`), and the exact operations `Add`, `Sub`, `Mul`, `DivTruncated`, `DivToOdd`, `QuotientAtScale` and `Pow` evaluate in binary64 when an operand is a float item's content (`CobolExact.TryBinary64Operands`)) (MOD / REM and MAX / MIN are routed by the same rule, `IntrinsicCarrierRules.ValueStandsAtTheCommonScale`: a
+   read as an SDIDI operand and stored `.01`; an even MEDIAN with a binary64 MIDDLE value is the binary64 mean on every channel, DISPLAY included, decided at run time from each middle value's own binary64 mark (`CobolExact.TryBinary64`, carried whole through a nested selection and a negation; `StatisticalFunctions.MedianExact`; SUM, MEAN, MIDRANGE and RANGE read the same mark (`StatisticalFunctions.TryBinary64Args`) and return `CobolExact`, as do VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE and ANNUITY (`VarianceExact`, `StdDevExact`, `PresentValueExact`, `AnnuityExact`: the binary64 body when an argument is binary64, always an approximation, else the exact value rounded once; the subsidiary quotient of a native `DIVIDE ... REMAINDER` reads it in `CobolExact.SubsidiaryQuotient`), and the exact operations `Add`, `Sub`, `Mul`, `DivTruncated`, `DivToOdd`, `QuotientAtScale` and `Pow` evaluate in binary64 when an operand is a float item's content (`CobolExact.TryBinary64Operands`)) (MOD / REM and MAX / MIN are routed by the same rule, `IntrinsicCarrierRules.ValueStandsAtTheCommonScale`: a
    remainder is a difference of nearly equal magnitudes — REM(9E30 + 1, 1.00000001) needs 39 digits of the dividend — so it is
    formed on the exact values, `ModWhole` / `RemWhole`, never on the 34-digit SDIDI, and a selection returns the selected
    exact value, `MaxExact` / `MinExact`; REM, MAX and MIN add nothing, so a list whose arguments all have one scale stays
@@ -1412,11 +1412,11 @@ and `MoveAlphanumericSenderTests`.
 **Report SUM.** §2023:13.18.54.4 GR3 is literal: a term's addition is the ADD statement's — `Sum` of the addends, `SumInto`
 the counter's content at the wider scale, `StoreNode(raiseOnSizeError)` once through the counter's profile
 (`ReportWriterEmitter`; `ReportWriter.SumTerm` is `Func<Int128, Int128>`). **Integer arguments.** §2023:15.3
-type 6 is a rule about the VALUE: `CobolIntrinsics.IntegerArg*` ask `CobolNum.HasFraction` / `CobolDec.HasFraction` / the
+type 6 is a rule about the VALUE: `NumericArguments.IntegerArg*` ask `CobolNum.HasFraction` / `CobolDec.HasFraction` / the
 binary64 truncation test on EVERY carrier (narrow and wide, `IntrinsicRenderer.IntegerIntake`) and raise EC-ARGUMENT-FUNCTION; the
 unsigned-wide carrier funnels through `DeU` first (`IntegerIntake` is total over `NumXCarrier`).
-**Time form.** The seconds argument lands rounding toward NEGATIVE infinity (`CobolDate.SecondsOfReal` / `SecondsOfDec`)
-so the §2023:7.3.17.4 floor sees a negative value as negative; `CobolDate.TimeOfDay` is the one hh:mm:ss reading (86 400 under
+**Time form.** The seconds argument lands rounding toward NEGATIVE infinity (`DateTimeFunctions.SecondsOfReal` / `SecondsOfDec`)
+so the §2023:7.3.17.4 floor sees a negative value as negative; `NumericTimeForm.TimeOfDay` is the one hh:mm:ss reading (86 400 under
 ON is 23:59:60 in FORMATTED-TIME, FORMATTED-DATETIME and LOCALE-TIME-FROM-SECONDS alike).
 
 **Covered by** `conformance:cases/14.9.26-MULTIPLY/pb1143_native_product_beyond_scaled_int128`, `conformance:cases/_unassigned/pb621_statistics_beyond_the_aligned_carrier`,

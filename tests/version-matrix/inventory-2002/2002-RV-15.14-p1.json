@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.14-p1",
  "rule-digest": "4f83838ca008",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Char; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.CharNational; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.Char; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.CharNational; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_14-p1",
  "notes": "§2002:15.14 p1 (checked): one-character value at the ordinal position of the argument. Case passes at 2002: CHAR-NATIONAL(ORD(N\"A\")) = N\"A\" and LENGTH of the result = 1; ORD is an independent function, so an off-by-one in CHAR-NATIONAL breaks the round trip. A draft probe also shows CHAR-NATIONAL(66) = N\"A\". Code: CharNational returns code unit n-1. The audit's WRONG was on the superseded layout; the placed case is within column 72."
 }

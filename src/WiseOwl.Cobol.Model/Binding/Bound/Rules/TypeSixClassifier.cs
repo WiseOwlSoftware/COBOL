@@ -41,7 +41,7 @@ internal static class TypeSixClassifier
     /// <summary>Does this argument at an integer position need the run-time check (kb/Work PB5889): an arithmetic expression the
     /// classifier neither proves an integer nor refutes? The code generator asks it of every integer position it renders
     /// (<c>IntrinsicRenderer.RawWideArg</c>), so an UNDECIDED argument is tested at its evaluation, naming the function and the
-    /// argument (<c>CobolIntrinsics.CheckedIntegerArgument</c>).</summary>
+    /// argument (<c>NumericArguments.CheckedIntegerArgument</c>).</summary>
     internal static bool NeedsRunTimeIntegerCheck(BoundOperand op, ArithmeticMode arithmetic) =>
         op is BoundComputedOperand { Expr: not BoundIntrinsicCall } computed
         && ClassifyTypeSix(computed.Expr, arithmetic).Outcome is TypeSixOutcome.Undecided;

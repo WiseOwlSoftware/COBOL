@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-15.4-p3",
  "rule-digest": "1850efa5ea88",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateOfInteger; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfDate",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_4-p3",
  "notes": "§2002:15.4 p3: standard date form YYYYMMDD, observable as the form DATE-OF-INTEGER returns and INTEGER-OF-DATE takes. The case passes at 2002: DATE-OF-INTEGER(INTEGER-OF-DATE(20240229)+1)=20240301 and its YYYY/MM/DD redefinition reads 2024 3 1. Code returns year*10000+month*100+day and parses its argument the same way."
 }

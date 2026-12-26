@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.2.1.2-p3",
  "rule-digest": "0ef59bb01c9d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.MaxFractionDigits; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.EmitFormatted",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.MaxFractionDigits; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormatter.cs#DateTimeFormatter.EmitFormatted",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_time_fraction_max_digits",
  "notes": "§2014:15.3.1.2.1.2. Arms: nine digits accepted - F9=[12:34:56.500000000]; the documented maximum 18 (DOC-A.1-202) - F18 line; 19 refused at 2014 - probe only (frac19.cob; the suite case l1-time-fraction-past-max is pinned at 2023 only)."
 }

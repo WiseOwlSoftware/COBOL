@@ -407,7 +407,7 @@ public sealed record BoundIntrinsicCall(
     public IReadOnlyList<int>? SubstituteModes { get; init; }
 
     /// <summary>SUBSTITUTE with a table(ALL) argument in any position: argument-1 and the argument-2 / argument-3 pairs are formed at run
-    /// time from the enumerated elements (<c>CobolIntrinsics.SubstituteFlat</c>); see <see cref="SubstituteModes"/>.</summary>
+    /// time from the enumerated elements (<c>TextFunctions.SubstituteFlat</c>); see <see cref="SubstituteModes"/>.</summary>
     public bool SubstituteFlat { get; init; }
 
     /// <summary>FUNCTION LENGTH measured in BYTES over the argument's storage image: §2023:15.50.4 RV6

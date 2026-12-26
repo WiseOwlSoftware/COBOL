@@ -371,7 +371,7 @@ The rules, each listed with the measure that shows today's distance from it:
    `CobolArg`, `BoundaryItem`…; `EmitCore.cs` holds `EmitContext`, `NumX`, `NumXCarrier`; `ReportWriter.cs` holds
    `CobolReport`; the text scan had counted 22).
 4. **A partial type splits only along a named concern, and the partial is named for it.** Measured: 11 of the 52
-   candidates are partial, with 45 named concerns between them (`DataBinder.Reports.cs`, `CobolIntrinsics.Dec.cs`);
+   candidates are partial, with 45 named concerns between them (`DataBinder.Reports.cs`);
    `DESIGN-module-topology.md` §2.15 goes further ("partial files are allowed only for source-generated halves") and
    that is the end state for a hand-maintained type: a concern that deserves a partial deserves a type (§8.3), so a
    partial is a transitional seam, allowed while the concern it names is on its way out.
@@ -1028,20 +1028,24 @@ arms. The generator refuses a written part that an arm states. `title` stays wri
 and explains the rule where the message names the program's words, and a template with its holes would say less. A decline's
 title is its message (`EditionContext.Declined`), so its row has no arm.
 
-**(3) `WiseOwl.Cobol.Runtime.CobolIntrinsics`** (its partials: `Dec`, `Exact`, `Float`, `NumvalLocale`,
-`RealArgs`, `Select`, `Text`, `TwoPi`; `Intrinsics/` under the root namespace); its members are emitted text
-(reached from emitted text).
-*Responsibilities.* The partials are ARMS, not families: `Dec`, `Float`, `Exact` and `RealArgs` are the two bodies
-every numeric function has (`RenderNum` routes on `AnyRealArgument`), the measured defect shape: a rule corrected in one arm. The families are `Select` (MAX/MIN/ORD-*), `Text`, `NumvalLocale`
-(the NUMVAL family), `TwoPi` (trigonometric argument reduction), the statistical and arithmetic functions, and
-`CobolDate` (already its own type).
-*Target types,* one per §15 family ("Each intrinsic function definition specifies: the name…, the type…, the
-arguments…, the returned value", §2023:15.1): `NumericFunctions`, `TrigonometricFunctions`, `SelectionFunctions`,
-`NumvalFunctions`, `TextFunctions`, `DateTimeFunctions` (from `CobolDate`), each owning BOTH arms of each function
-adjacent behind one entry per function; the shared argument coercions become `NumericArguments`. *Seam:* one static
-entry per function on its family type, reached by emitted code through a `RuntimeMembers` handle (9); a rename changes
-the emitted call text and no program's output.
-*As built:* `FunctionValueField` and `IntrinsicArguments` (the `table(ALL)` argument-list ABI, `AllArgs`, `ArgConcat`, `With`,
+**(3) The intrinsic functions of the runtime** (`Intrinsics/`; from `CobolIntrinsics` and `CobolDate`); their members are emitted text.
+*Responsibilities.* A numeric function has one body per carrier (`…Scaled`, `…Real`, `…Dec`, `…Exact` and `…Wide`), and the partials of
+`CobolIntrinsics` were those ARMS, the measured defect shape: a rule corrected in one arm. The families are those of §15 ("Each intrinsic
+function definition specifies: the name…, the type…, the arguments…, the returned value", §2023:15.1).
+*Target types, as built,* one `public static class` per family in the namespace of the runtime, each holding every carrier's body of a function
+side by side: `NumericFunctions` (ABS, SIGN, INTEGER, INTEGER-PART, FRACTION-PART, MOD, REM, FACTORIAL, SQRT, LOG, LOG10, EXP, EXP10, E, PI,
+RANDOM), `StatisticalFunctions` (SUM, RANGE, MEAN, MIDRANGE, MEDIAN, VARIANCE, STANDARD-DEVIATION), `FinancialFunctions` (ANNUITY,
+PRESENT-VALUE), `TrigonometricFunctions` over the internal `QuarterTurnReduction` (the exact reduction by π/2), `SelectionFunctions`
+(MAX, MIN, ORD-MAX, ORD-MIN over one `ExtremeIndex`), `NumvalFunctions` (NUMVAL, NUMVAL-C, NUMVAL-F and their TEST- validators) over the
+internal `NumvalCLocaleScan`, `TextFunctions` (characters and strings), `ConversionFunctions` (BASECONVERT, CONVERT, DISPLAY-OF,
+NATIONAL-OF and the boolean conversions) and `DateTimeFunctions` over the internal `DateTimeFormat` (a format literal parsed once),
+`DateTimeFormatter`, `DateTimeParser` and `NumericTimeForm` (§2023:15.5.5). What every family shares is two types: `NumericArguments` (the
+landings of an integer argument and the argument-domain screens, asked before a body is chosen) and `NumericResults` (what becomes of a computed
+value: the function without a value, the range of the intermediate, the size escape).
+*Seam:* one static entry per function and carrier on its family type. The emitter chooses the carrier from the types of the arguments, so an entry
+keeps its carrier's name; the lowering names a body by its type and its method (`RuntimeBody`, `Emit/IntrinsicBodies.cs`) and every other
+entry through a `RuntimeMembers` handle (9). Constant folding may call the types of `ConstantEvaluator.Scope`, which holds every family.
+*Beside them:* `FunctionValueField` and `IntrinsicArguments` (the `table(ALL)` argument-list ABI, `AllArgs`, `ArgConcat`, `With`,
 and the one §2023:15.3 empty-list raise `RequireOccurrences`/`RequireArguments` share) are in `Intrinsics/`; `Values/` names no type of `Intrinsics/`.
 *Not an intrinsic:* the arithmetic operator `**` is no §15 function. Its binary64 arm and the one §2023:8.8.1.2 rule-6 screen
 every carrier's power asks are `CobolPower` in the value library (`Values/Numeric/`, beside `CobolDec.Pow` and
@@ -2205,7 +2209,7 @@ carries its order and blockers):
 | `CodeGen.MoveEmitter` | the MOVE statement (receivers, overlap stores, zero-length routing, the GR9 group move, element moves); the one elementary MOVE conversion (`Convert`) that INITIALIZE, Report Writer, INVOKE and CALL share; the §2023:14.2.3 GR9 record a MOVE fills at the activation boundary | `MoveEmitter` (the statement; it takes the converter by constructor); `ElementaryMoveConverter` (Convert, CharacterStore, AllLiteralNumber, SendersSign, RaisingImage, SenderContext, GroupSenderImage, SendingCharacters, FillNumber, IsNumericOperand; its `ctx` and `NumericRenderer` the only collaborators, and the implicit COMPUTE's rounding and raising an explicit option of `Convert`); `MovedRecordBuilder` (RecordValue, MovedRecord, EditedValue) | ElementaryMoveConverter.Convert(source, receiver description, width, transfer options); MovedRecordBuilder.RecordValue / MovedRecord(record, sending) |
 | `Binding.Procedure.InitializeBinder` | categories (`InitializeCategories` in `Bound/` is a rule table), REPLACING | the INITIALIZE category rows as data; `ReplacingPhraseBinder` (`InitializeCategories` holds the item and slice category rows, `ReplacingPhraseBinder` the REPLACING phrase and its SR3/SR4/SR6 screens) | InitializeCategories (existing rows) and ReplacingPhraseBinder.Bind(ctx) → the REPLACING phrase node |
 | `Binding.Procedure.ProcedureTableBuilder` | pc indices and ranges; the procedure-name scope | `ProcedureTableBuilder`; `ProcedureScopeRecorder` (landed, as two named by what they record: `UseStatementBinder`, a USE statement's trigger scope with the SR7/SR8/SR9/SR14 repeat screens, and `DebugDeclarativeResolver`, the USE FOR DEBUGGING subjects and targets; the table keeps the pc space, sections, declarative scopes and procedure-name resolution) | the procedure table it returns (pc index → range), unchanged |
-| `Runtime.CobolDate` | calendar arithmetic (`Of`, `To`), FORMATTED-* rendering (`Datetime`), parsing | `CobolDate`; `DateTimeFormatter`; `DateTimeParser` | emitted entries unchanged; the formatter and parser are owned collaborators |
+| `Runtime.CobolDate` | calendar arithmetic, FORMATTED-* rendering, parsing | `DateTimeFunctions`; `DateTimeFormat`; `DateTimeFormatter`; `DateTimeParser`; `NumericTimeForm` | the emitted entries are on `DateTimeFunctions` (3); the others are internal |
 | `Binding.Procedure.StatementBinder` | composition root; the statement funnel and its dispatch; the pc space of a procedure division; the statement site; the clause operands' subscripts; the message-tag gate question | **landed** (PB2347), all in Binding/Procedure: `StatementBindContext` (the composition root: one instance of every binder, and the unit facts only they read); `StatementBinder` (`BindStatement`, its dispatch, nested blocks, implicit statements); `ProcedureDivisionBinder` (a program's and a method roster's one pc space); `StatementSite` (the one `IStatementSite`: the position temporary, the occurs-depending pin); `ClauseOccurrenceBinder`; `GatedMessageTagScreen` | `StatementBindContext`, passed to the verb binders beside `BinderContext`: `BinderContext` answers what is in scope and where binding stands, `StatementBindContext` who binds what. A binder that asks no other binder takes `BinderContext` alone |
 | `CodeGen.Emit.OperandText` | the operand character text (`AsString` and its two visitors, `AsTransferString`, the 1985 comparison temporaries); the record-area channel; the storage-representation codec; DISPLAY's device form | `OperandText` (the character text); `RecordAreaImage` (with `AreaUse`) beside the input-output, sort, messaging, communication and debug emitters; `StorageImage` (the storage bytes, the group-move sender, the representation-by-usage codec); `DisplayDeviceText` beside `FunctionDeviceText`, the one home of DISPLAY's §2023:14.9.11.4 GR1 device form | RecordAreaImage.Of / Extents / SendImage / SendExtents / CurrentRecord (a Place or the bound current record, an `AreaUse`); StorageImage.Of(Place, context, transfer) and StorageImage.GroupMoveSender(BoundOperand, NumericRenderer, context); DisplayDeviceText.Of(operand, renderer, form, context), which reaches the field text through the one entry `OperandText.FieldDeviceImage`. Landed; a non-zoned windowed leaf's text decodes through NumericRenderer.WindowedNum, the one windowed reader |
 | `Frontend.Pipeline.FrontendDriver` (landed: `FrontendResult`, `FrontendOptions`, `ImplicitOpFixedPoint`, `TextStages`, `GroupParse`, `DebuggingLineSyntax`) | six concerns, each now its own type: the §2023:14.9.28.4 GR14 implicit-op fixed point (`ImplicitOpFixedPoint`: `Run`, `SpeculationBound`; `EndPerformLocator`: `Read`; `OpenStatements`: `Follow`), the comment-entry fixed point and the text stages (`TextStages`: `Run`, `Normalize`, `Preprocess`, `LeftDirectives`), the lex-and-parse stage with the post-lex screens (`GroupParse`: `LexAndParse`, `LexAndParseOnce`, `NewParser`, `ParseCopyOf`, `ReportTokenScreens`), the §1985:VI.7.3 debugging-line both-ways rules (`DebuggingLineSyntax`: `ReportMisplaced`, `ReportBreakingTheProgram`, `ReportBreakingTheProgramAsSource`), the options (`FrontendOptions`) and the listing capture; its output was eleven mutable last-parsed-source properties set unevenly on three exit arms | step 1 (landed): `FrontendResult` (Tree or null, `LineMap`, `Directives`, `Areas`, `CopyNames`, `ListedPass`) returned from every exit of `Parse`, beside the one decision `DebuggingModeUnits` the tree carries (`DebuggingLineRewriter` decides WITH DEBUGGING MODE once, the binder's slice and `ProcedureTableBuilder.DeclCollectSection` read it); step 2 (landed, one extraction per commit): `FrontendOptions` (the one immutable options record: the six former init properties and `CopySearchPaths`, replacing `AddCopySearchPath`), then `DebuggingLineSyntax`, `GroupParse`, `TextStages`, `ImplicitOpFixedPoint` (in dependency order, so no forwarder stood between them); `FrontendDriver` keeps only the composition | `FrontendDriver(FrontendOptions).Parse(path, diagnostics)` returns `FrontendResult`; `ImplicitOpFixedPoint` is constructed over the options, a `TextStages` and a `GroupParse` and called by `Parse`, with no member of `FrontendDriver` forwarding to any of them |
@@ -2508,12 +2512,12 @@ Cut 3 (with the `ExceptionEngine` split; R69 §1). "Leaves first" stays as the O
    into §8.1's list), the front end's three folders, the editions' multi-type files, the CLI root flip, the runtime
    control and I-O folder moves, the binding and code-generation folder renames, and the editions, front-end and compiler
    root flips.
-3. **Extract, Unify and data-ize** — the leaves' (`CobolDec`, `CobolEdit`, `CobolDate`; `DebugLineCarrier`;
+3. **Extract, Unify and data-ize** — the leaves' (`CobolDec`, `CobolEdit`, `DateTimeFunctions`; `DebugLineCarrier`;
    `DiagnosticCatalog`, the frontend catalog and `EditionCodes` as one data file; the runtime I-O, control and
    report-writer extracts; the preprocessor and parser-superclass extracts), then binding's and code generation's by
    the notes' `blocked_by` order: the moves out of `Bound/` and its family split, the parse-arm split of
    §8.3 (6) after the grammar regroup, the `ReferenceResolver` → `DataBinder` hand-off that removes §8.1's largest
-   refusal, the runtime extracts that rename emitted entries (`CobolIntrinsics`, `CobolNum`), Cut 3 with the
+   refusal, the runtime extracts that rename emitted entries (the intrinsic functions, `CobolNum`), Cut 3 with the
    `ExceptionEngine` split at v1.0, the rest. The tests re-home is a change of this kind too.
 4. **Modernize** — the SDK decision, then §8.5's order, then §5.5's analyzer changes, one rule each.
 

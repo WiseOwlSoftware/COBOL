@@ -41,9 +41,9 @@ public sealed class CobolDecWithPrecisionTests
     [InlineData("-0.10", 2)]
     public void ANumvalValuesPrecision_IsItsArgumentsWrittenPlaces(string text, int expected)
     {
-        Assert.Equal(expected, CobolDecWithPrecision.Own(CobolIntrinsics.NumvalDec(text)).Precision);
-        Assert.Equal(expected, CobolDecWithPrecision.Own(CobolIntrinsics.NumvalCDec(text, "$")).Precision);
-        Assert.Equal(expected, CobolDecWithPrecision.Own(CobolIntrinsics.NumvalFDec(CobolRounding.NearestAwayFromZero, text)).Precision);
+        Assert.Equal(expected, CobolDecWithPrecision.Own(NumvalFunctions.NumvalDec(text)).Precision);
+        Assert.Equal(expected, CobolDecWithPrecision.Own(NumvalFunctions.NumvalCDec(text, "$")).Precision);
+        Assert.Equal(expected, CobolDecWithPrecision.Own(NumvalFunctions.NumvalFDec(CobolRounding.NearestAwayFromZero, text)).Precision);
     }
 
     /// <summary>The relation `NUMVAL ("2.50") / 3 * 1000000000000000 > 833333333333333` with no receiver.
@@ -52,7 +52,7 @@ public sealed class CobolDecWithPrecisionTests
     [Fact]
     public void ATrailingZero_IsAPlaceOfThePrecision()
     {
-        var q = CobolDecWithPrecision.DivTruncatedToOdd(CobolDecWithPrecision.Own(CobolIntrinsics.NumvalDec("2.50")), Known(3, 0, 0), 0);
+        var q = CobolDecWithPrecision.DivTruncatedToOdd(CobolDecWithPrecision.Own(NumvalFunctions.NumvalDec("2.50")), Known(3, 0, 0), 0);
         Assert.Equal(2, q.Precision);
         Assert.Equal(0, CobolDec.Compare(q.Value, new CobolDec(8333333333333333, -16)));
         var product = CobolDecWithPrecision.Mul(q, Known(1000000000000000, 0, 0), CobolRounding.NearestAwayFromZero);
@@ -152,7 +152,7 @@ public sealed class CobolDecWithPrecisionTests
         Assert.Equal(new CobolDec(0, -3), CobolDec.FromParsed(0, -3, mode));                                  // NUMVAL ("0.000")
         Assert.Equal(new CobolDec(0, -3), CobolDec.FromUnsigned(0, 3, mode));
         Assert.Equal(new CobolDec(0, -2), CobolDec.SubsidiaryQuotient(new CobolDec(0, -5), 2));             // the receiver's scale
-        Assert.Equal(3, CobolDecWithPrecision.Own(CobolIntrinsics.NumvalDec("0.000")).Precision);
+        Assert.Equal(3, CobolDecWithPrecision.Own(NumvalFunctions.NumvalDec("0.000")).Precision);
         // 0E-40 + 7: as near the preferred -40 as the 34-digit significand holds, exactly 7.000…0 at 33 places
         Assert.Equal(new CobolDec(Int128.Parse("7000000000000000000000000000000000"), -33),
             CobolDec.Add(new CobolDec(0, -40), new CobolDec(7, 0), mode));

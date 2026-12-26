@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.85",
  "rule-digest": "67c9efc770d9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Variance",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/StatisticalFunctions.cs#StatisticalFunctions.Variance",
  "test-ref": "conformance:cases/15.98.4-Returned-value-rules/pb257_variance_eae_native; conformance:cases/15.98.4-Returned-value-rules/pb257_variance_eae_arms; conformance:cases/15.98.3-Argument-rule/stat-variance-arg-class-numeric",
  "notes": "§2014:15.6 Table 22 row 85. A wrong variance would change VA2=1.00000 or VA3=0.66666. Arms: one or several numeric arguments and value: pb257_variance_eae_native, pb257_variance_eae_arms; class numeric: stat-variance-arg-class-numeric."
 }

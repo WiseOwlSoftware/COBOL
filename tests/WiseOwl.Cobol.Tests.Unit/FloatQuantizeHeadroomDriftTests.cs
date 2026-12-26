@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// one remaining working-scale landing is an SDIDI intermediate's, <c>ReceiverContext.WorkingScale</c> at
 /// <c>SdidiLandingScaleFloor</c>: the float family lands at the receiver's own scale, <c>FloatLanding</c>).
 /// <para>
-/// A landing (<c>CobolIntrinsics.FromDouble</c> at a float working scale) puts a value at a WORKING scale and saturates at <c>Int128.MaxValue</c>.
+/// A landing (<c>NumericResults.FromDouble</c> at a float working scale) puts a value at a WORKING scale and saturates at <c>Int128.MaxValue</c>.
 /// The store then rescales working→receiver scale, which DIVIDES the saturation sentinel back down — so the
 /// receiver's digit-capacity check, the one thing that would have raised the size error, never sees it. With the
 /// old flat <c>ws = max(Scale, 9)</c>, <c>COMPUTE R = FUNCTION EXP(70)</c> into a <c>PIC 9(31)</c> stored

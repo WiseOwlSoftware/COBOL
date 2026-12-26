@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-30",
  "rule-digest": "26ba8f6a048c",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-30; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Repertoire; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte; src/WiseOwl.Cobol.Lowering/Emit/StorageImage.cs#StorageImage",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-30; src/WiseOwl.Cobol.Runtime/Intrinsics/ConversionFunctions.cs#Repertoire; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte; src/WiseOwl.Cobol.Lowering/Emit/StorageImage.cs#StorageImage",
  "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity; conformance:cases/15.2-Types-of-functions/national_intrinsics",
  "notes": "Own verdict from the read lineage-reads-2002/u-38.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer DOC-A.1-33, witnessed at 2002 by the cases test-ref names. The read: Identical item; only the referenced clause numbers moved. Total identity correspondence at every edition from 2002; both pointer witnesses pass at 2002. Cited: §2002:B.1. retired-witness: src/WiseOwl.Cobol.Lowering/Emit/StorageImage.cs#Of (the member the row named is not in the tree; the new code-location names the member that does the work now)"
 }

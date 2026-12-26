@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.93.3-2",
  "rule-digest": "a77436002bc8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#YearToYyyyAt",
  "test-ref": "conformance:cases/15.100-YEAR-TO-YYYY-function/RV-15_100_4-1; conformance:cases/15.100-YEAR-TO-YYYY-function/RV-15_100_4-2; conformance:cases/15.100.3-Arguments-rule/l1_year_to_yyyy_defaults_and_sum_window",
  "notes": "§2014:15.93.3 RV2. Arms: a) MOD >= argument-1 at equality: 2045; b) otherwise: 1946; NOTE 1: 2004, 1898; sliding window: S00..S99."
 }

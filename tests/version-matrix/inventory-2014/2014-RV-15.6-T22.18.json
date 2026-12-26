@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.18",
  "rule-digest": "8a5a67d20d60",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#E; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#E; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_6-T22_18; conformance:cases/15.24@2014-E-function/2014-RV-15_24_2-2; conformance:cases/15.24@2014-E-function/2014-RV-15_24_2-4; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_17; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_22-p2; conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_6-T22_18-2",
  "notes": "§2014:15.6 Table 22 row. Arms: value of e (2014-RV-15_24_2-2 and -4, T22_17 2.7182, 15_22-p2 2718); numeric type refused at an integer position (the placed case, COBOL1627); no argument (the second placed case, E (1) refused COBOL1504)."
 }

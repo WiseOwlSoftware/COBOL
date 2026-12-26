@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.36",
  "rule-digest": "d1582632b9d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#IntegerOfDate; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/1989-GR-A_2_16_1-p1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_36-p2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_12",
  "notes": "§2014:15.6 Table 22 row 36. A wrong day count turns the OK lines into FAIL. Arms: value, integer argument and integer type (used as an integer operand): 1989-GR-A_2_16_1-p1, 2002-RV-15_36-p2."
 }

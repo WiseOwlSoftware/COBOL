@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.11.3-2",
  "rule-digest": "8d6392f28535",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Format21; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CurrentDate; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringNode",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#Format21; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#CurrentDate; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringNode",
  "derivation": "docs/CONFORMANCE.md#DRV-1989-RV-A.2.11.3-2",
  "notes": "§1989:A.2.11.3 RV2 \"If the system does not have the facility to provide fractional parts of a ...\" The condition is never true on this implementation: positions 15-16 are always given by the clock (pinned .45 gives 45); derivation DRV-1989-RV-A.2.11.3-2 stands. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "GR-15.3.3.3-p1",
  "rule-digest": "3b05ad5d6315",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze",
  "test-ref": "conformance:cases/15.3.3-Common-time-formats/GR-15_3_3_3-p1",
  "editions": "2014,2023",
  "notes": "§2023:15.3.3.3: the hours subfield of a common time format runs from 00 to 23, in basic, extended, UTC, offset and combined formats."

@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.13.4-1",
  "rule-digest": "eef6424ab90b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayOfInteger; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DayOfInteger; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
  "test-ref": "conformance:cases/A.2.13@1985-DAY-OF-INTEGER-FUNCTION/g85_f35_03",
  "notes": "§1989:A.2.13.4 RV1 \"The returned value represents the Julian equivalent of the integer specified in argument-1.\" 12 dates from 1601001 to 9999365 agree with an independent calendar. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

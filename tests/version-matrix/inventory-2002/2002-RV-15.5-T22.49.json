@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.49",
  "rule-digest": "45c770ee7b8b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalDec",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalDec",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_49",
  "notes": "§2002:15.5 Table 22 row 49 + §2002:15.54 (NUMVAL returns the numeric value represented by argument-1; leading/trailing spaces ignored). Case passes at --std 2002: NUMVAL(\"  12.5  \")+1=13.5, NUMVAL(\"3.25-\")=-3.25; a wrong parse of padding/trailing sign would change the output. My probe nat.cob: NUMVAL(N\" -12.5 \")=-12.5 (national argument). Code agrees."
 }

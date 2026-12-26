@@ -2,7 +2,7 @@
  "rule-id": "RV-15.4-p1",
  "rule-digest": "d4d9c6e4d322",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#ReturnedValueOverMaximum; docs/CONFORMANCE.md#DOC-A.1-93",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#ReturnedValueOverMaximum; docs/CONFORMANCE.md#DOC-A.1-93",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_returned_value_limit_boolean_repro; conformance:cases/A.1-Implementor-defined-language-element-list/l1_returned_value_length_limit; unit:ReturnedValueMaximumTests.OnePastTheMaximum_IsTheZeroLengthValue; conformance:cases/15-Intrinsic-functions/RV-15_4-p1",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.4. Past the maximum: OVER=[] and OVERLEN=0 (checking off); under checking the declarative runs (probe). The type sentence is carried by 15.2."

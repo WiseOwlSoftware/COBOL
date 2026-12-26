@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.84",
  "rule-digest": "5ac9636a793b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.UpperCase",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#TextFunctions.UpperCase",
  "test-ref": "conformance:cases/15.97-UPPER-CASE-function/RV-15_97_4-5; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-alphabetic-alphanumeric; conformance:cases/15.78@2002-UPPER-CASE-FUNCTION/g2upr01-no-correspondence-unchanged",
  "notes": "§2014:15.6 Table 22 row 84. A letter left lowercase would change RV-15_97_4-5's [ABC XYZ 1]. Arms: alphanumeric: RV-15_97_4-5; alphabetic: g2-arg-alphabetic-alphanumeric line AL1; national argument accepted and converted: g2upr01; national argument gives a national function: probe only (UPNAT refused, COBOL0819); numeric argument refused: probe only (REVCTL, COBOL1627)."
 }

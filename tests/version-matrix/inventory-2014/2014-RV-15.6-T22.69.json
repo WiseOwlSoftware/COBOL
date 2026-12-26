@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.69",
  "rule-digest": "c25040377751",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.SecondsPastMidnight",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.SecondsPastMidnight",
  "test-ref": "conformance:cases/15.80-SECONDS-PAST-MIDNIGHT-function/RV-15_80_3-2; conformance:cases/15.80.3-Returned-value-rules/seconds_past_midnight; conformance:cases/15.6-Summary-of-functions/suite14-seconds-past-midnight-row-argument",
  "notes": "§2014:15.6 Table 22 row 69. A value other than the local time of day would change RV-15_80_3-2's line. Arms: numeric value from the system clock: RV-15_80_3-2, seconds_past_midnight; no arguments: suite14-seconds-past-midnight-row-argument."
 }

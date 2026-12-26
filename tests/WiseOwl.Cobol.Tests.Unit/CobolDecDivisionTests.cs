@@ -53,9 +53,9 @@ public sealed class CobolDecDivisionTests
         // §2023:15.4.1 item 1: the returned value equals the equivalent arithmetic expression's (§2023:15.64.4 RV1, §2023:15.77.4 RV1),
         // each operation rounded to 34 digits. A 30-digit dividend and a 21-digit quotient lose no digit, so these are the remainder.
         var a2 = CobolExact.Pow(CobolExact.FromDec(CobolDec.From(999999999999999, 0)), 2).Image;   // 999999999999998000000000000001
-        var m = CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), a2, CobolDec.From(1000000007, 0));
+        var m = NumericFunctions.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), a2, CobolDec.From(1000000007, 0));
         Assert.Equal("13657001E0", $"{m.Sig}E{m.Exp}");
-        var r = CobolIntrinsics.RemDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), new CobolDec(-11, 0), CobolDec.From(5, 0));
+        var r = NumericFunctions.RemDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), new CobolDec(-11, 0), CobolDec.From(5, 0));
         Assert.Equal("-1E0", $"{r.Sig}E{r.Exp}");                        // §2023:15.77.4 — the sign follows the dividend
     }
 
@@ -69,8 +69,8 @@ public sealed class CobolDecDivisionTests
     {
         var ar = DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero);
         var a = new CobolDec(Int128.Parse(dividend), exponent);
-        Assert.Equal((double)expected, CobolIntrinsics.ModDec(ar, a, CobolDec.From(divisor, 0)).ToDouble());
-        Assert.Equal((double)expected, CobolIntrinsics.RemDec(ar, a, CobolDec.From(divisor, 0)).ToDouble());
+        Assert.Equal((double)expected, NumericFunctions.ModDec(ar, a, CobolDec.From(divisor, 0)).ToDouble());
+        Assert.Equal((double)expected, NumericFunctions.RemDec(ar, a, CobolDec.From(divisor, 0)).ToDouble());
     }
 
     // ── An EXACT quotient / root is held at ISO/IEC 60559:2020 5.4.1's preferred exponent ───────────────
@@ -140,7 +140,7 @@ public sealed class CobolDecDivisionTests
     [InlineData(new[] { 1L, 2L, 4L }, "2333333333333333333333333333333333E-33")]
     public void TheMean_IsHeldAtThePreferredExponentWhenExact(long[] values, string expected)
     {
-        var m = CobolIntrinsics.MeanDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), values.Select(v => CobolDec.From(v, 0)).ToArray());
+        var m = StatisticalFunctions.MeanDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), values.Select(v => CobolDec.From(v, 0)).ToArray());
         Assert.Equal(expected, $"{m.Sig}E{m.Exp}");
     }
 

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// expansion (<see cref="FromBinary64"/>, a float ITEM's content) or through its shortest round-trip decimal (an engine approximation).
 /// Two consumers take it:
 /// <list type="bullet">
-///   <item>the bodies that evaluate a function under NATIVE arithmetic on the SDIDI lane (<c>CobolIntrinsics.*Exact</c>), which form
+///   <item>the bodies that evaluate a function under NATIVE arithmetic on the SDIDI lane (the <c>…Exact</c> bodies of the function families), which form
 ///         the value of the function's equivalent arithmetic expression from these exact values and round it ONCE into the
 ///         returned-value carrier;</item>
 ///   <item>⛔ the native ARITHMETIC EXPRESSION in which an exact intermediate meets an SDIDI-carried operand (a floating-point
@@ -652,7 +652,7 @@ public readonly struct CobolExact
     /// <summary>The value on the wide form at a scale of at least 0 (an integer the product of a positive exponent left at a
     /// negative scale written out there), or false for an SDIDI value, an arbitrary-precision one, or one that leaves the form when
     /// written out: the one question the consumers that keep every digit (<c>FunctionValueField.OfExact</c>,
-    /// <c>CobolIntrinsics.IntegerArgExact</c>) ask before they take their wide arm, or their SDIDI arm over <see cref="Image"/>.</summary>
+    /// <c>NumericArguments.IntegerArgExact</c>) ask before they take their wide arm, or their SDIDI arm over <see cref="Image"/>.</summary>
     internal bool TryWide(out CobolWide wide, out int scale)
     {
         (wide, scale) = (_wide, Math.Max(0, _scale));
@@ -713,7 +713,7 @@ public readonly struct CobolExact
     /// pair with the SDIDI value written on the wide form at its own exponent — or, when its integer is past the 256-bit range, on the
     /// arbitrary-precision form (a wide value at a negative scale can be larger still) — and any pair with an arbitrary-precision value on that
     /// form (<see cref="CobolBig.Compare"/>). The ordering every selection over mixed carriers
-    /// takes (<c>CobolIntrinsics.OrdMaxExact</c> and its siblings, and <see cref="FunctionValueField"/>'s temporaries).</summary>
+    /// takes (<c>SelectionFunctions.OrdMaxExact</c> and its siblings, and <see cref="FunctionValueField"/>'s temporaries).</summary>
     [GeneratedCodeCallable]
     public static int Compare(CobolExact a, CobolExact b)
     {
@@ -756,11 +756,11 @@ public readonly struct CobolExact
 
     /// <summary>The truncated remainder (<c>REM</c>) or the floored modulus (<c>MOD</c>) of two exact values past the wide form, exact
     /// (<see cref="CobolBig.Remainder"/>) at their larger scale; the caller owns the zero-divisor rule. Over an infinity or a NaN it is the
-    /// binary64 remainder the item holding it has (<see cref="CobolIntrinsics.RemReal"/>); a MOD never meets one, because its arguments are
-    /// integers (<see cref="CobolIntrinsics.IntegerArgExact"/>).</summary>
+    /// binary64 remainder the item holding it has (<see cref="NumericFunctions.RemReal"/>); a MOD never meets one, because its arguments are
+    /// integers (<see cref="NumericArguments.IntegerArgExact"/>).</summary>
     internal static CobolExact Remainder(CobolExact a, CobolExact b, bool floored) =>
         a.IsNonFinite(out _) || b.IsNonFinite(out _)
-            ? FromBinary64(CobolIntrinsics.RemReal(a.AsBinary64(), b.AsBinary64()))
+            ? FromBinary64(NumericFunctions.RemReal(a.AsBinary64(), b.AsBinary64()))
             : Of(CobolBig.Remainder(a.AsBig(), b.AsBig(), floored), 0);
 
     /// <summary>The integer part of an arbitrary-precision value (truncation toward zero, or the floor) held at precision 0, and whether

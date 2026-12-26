@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.28",
  "rule-digest": "dff47660d7c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Exp; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#Exp; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.34-EXP/AR-15_34_3-1; conformance:cases/15.34.3-Argument-rules/pb12-exp-alphanumeric-argument; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_29-p2-2",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Arms: value - EXP1 OK, EXP2 OK; argument class - pb12-exp-alphanumeric-argument ; type numeric - probe only."

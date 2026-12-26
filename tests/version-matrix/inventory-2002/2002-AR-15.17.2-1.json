@@ -2,7 +2,7 @@
  "rule-id": "2002-AR-15.17.2-1",
  "rule-digest": "51c7059c0745",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateOfInteger",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateOfInteger",
  "test-ref": "conformance:cases/15.17@2002-DATE-OF-INTEGER-function/2002-AR-15_17_2-1-2",
  "notes": "§2002:15.17.2 AR1 with §2002:15.2 p3: the argument is a positive integer not exceeding 3,067,671. 3067671 maps to 99991231; 3067672, 0 and -5 raise EC-ARGUMENT-FUNCTION (declarative displays RAISED). The existing case maps only valid values."
 }

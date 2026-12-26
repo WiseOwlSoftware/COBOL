@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.79.3-2",
  "rule-digest": "908e49726ef6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#OrderNotSupportedError",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/TextFunctions.cs#StandardCompare; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#OrderNotSupportedError",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_ec_order_not_supported; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-2",
  "notes": "Arms: table not available (pb101_ec_order_not_supported, line HANDLED=EC-ORDER-NOT-SUPPORTED); level not defined in the table (RV-15_85_4-2, level 999, EXCEPTION RAISED); the \"specified level not available\" arm is the same level test."
 }

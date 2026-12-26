@@ -120,7 +120,7 @@ internal static class IntrinsicCarrierRules
     /// (<paramref name="meanOfMiddlePair"/>): the mean of the two middle values is a NEW value, evaluated as its
     /// equivalent expression is (§2023:15.4.1) in binary64 beside a float item, where the exact lane landed it one binary64 low. A MIXED
     /// even list keeps the exact lane because WHICH values are the middle pair is a run-time fact: its body
-    /// (<c>CobolIntrinsics.MedianExact</c>) forms the binary64 mean when a MIDDLE value is binary64 and the
+    /// (<c>StatisticalFunctions.MedianExact</c>) forms the binary64 mean when a MIDDLE value is binary64 and the
     /// exact mean when both are fixed-point (a binary64 elsewhere in the list is not an operand of the mean).
     /// </summary>
     internal static bool SelectionNeedsExactLane(bool anyBinary64, bool allBinary64, bool anyFloatItem, bool anyApproximation,
@@ -132,7 +132,7 @@ internal static class IntrinsicCarrierRules
     /// arguments as its ranges hold (<see cref="TableAllPlace.StaticCount"/>, the product of a fixed OCCURS's counts), so a list of
     /// fixed tables has a bind-time count and a bind-time parity. A table(ALL) over an OCCURS DEPENDING or dynamic-capacity range has a
     /// RUN-TIME count (<see cref="CountIsRunTime"/>): the parity is not a bind-time fact, so this answers false and the list is
-    /// not routed to the float lane here; the exact lane decides the parity at run time (<c>CobolIntrinsics.MedianExact</c>). A mean is a NEW value that no argument's own kind describes, so the kind-preserving exact lane of
+    /// not routed to the float lane here; the exact lane decides the parity at run time (<c>StatisticalFunctions.MedianExact</c>). A mean is a NEW value that no argument's own kind describes, so the kind-preserving exact lane of
     /// <see cref="SelectionNeedsExactLane"/> has nothing to preserve for it.</summary>
     internal static bool ReturnsMeanOfMiddlePair(IntrinsicFunction function, IReadOnlyList<BoundOperand> arguments)
     {
@@ -201,7 +201,7 @@ internal static class IntrinsicCarrierRules
         // alignment ended the run unit (EC-SIZE-OVERFLOW) for a value its receiver holds: SUM (FUNCTION INTEGER (D) F) of
         // 1000000000000000001 and 1.01. With NO shift the alignment is the identity and only the sum can leave the carrier, the
         // documented size error (DOC-A.1-179 (1)); the native arm keeps that list, as it did.
-        // Such a list is NOT taken by the SDIDI's 34-digit image (which would round a 36-digit sum the Int128 lane held whole): the renderer evaluates it on the exact family's whole value (CobolIntrinsics.SumWhole and siblings). The rule is the
+        // Such a list is NOT taken by the SDIDI's 34-digit image (which would round a 36-digit sum the Int128 lane held whole): the renderer evaluates it on the exact family's whole value (StatisticalFunctions.SumWhole and siblings). The rule is the
         // exact additive's own (NumericLanes.AlignmentLeavesLane); a run-time-scaled operand is taken to shift.
         if (xs.Any(x => x.Unbounded))
             return NumericLanes.AlignmentLeavesLane(xs.Any(x => x.Scale != s || x.RunTimeScaled),

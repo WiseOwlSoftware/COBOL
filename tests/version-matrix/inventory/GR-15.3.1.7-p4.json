@@ -2,7 +2,7 @@
  "rule-id": "GR-15.3.1.7-p4",
  "rule-digest": "e843d48b898d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeParser.cs#Analyze",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form; conformance:cases/15.3.1.6-Week-date-formats/week_date_letter_and_day_bounds",
  "editions": "2014,2023",
  "notes": "§2023:15.3.1.7: the day of the week is 1 through 7 (week_date_letter_and_day_bounds rejects 0 and 8; pb11 shows Friday as 5)."
