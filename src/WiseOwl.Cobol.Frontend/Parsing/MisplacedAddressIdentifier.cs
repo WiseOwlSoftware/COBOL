@@ -24,13 +24,13 @@ internal static class MisplacedAddressIdentifier
     internal static string? Message(ITokenStream stream, IToken address, IReadOnlyCollection<string>? openRules, EditionInfo edition)
     {
         if (address.Type != Core.ADDRESS) return null;
-        int at = address.TokenIndex + 1;
-        var next = Following(stream, ref at);
+        if (TokenSpan.NextDefault(stream, address.TokenIndex) is not { } next) return null;
         string written = WrittenSource.Of(address);
         if (next.Type == Core.OF)
         {
             written += " " + WrittenSource.Of(next);
-            next = Following(stream, ref at);
+            if (TokenSpan.NextDefault(stream, next.TokenIndex) is not { } operand) return null;
+            next = operand;
         }
         if (Form(next.Type, edition) is not { } form) return null;
         string why = openRules?.Contains("arithmeticExpression") == true
@@ -64,14 +64,8 @@ internal static class MisplacedAddressIdentifier
     /// leaves the parser at the statement's first token, so the open grammar rules do not name the statement.</summary>
     private static int VerbBefore(ITokenStream stream, int index)
     {
-        while (--index >= 0)
-            if (stream.Get(index) is { Channel: TokenConstants.DefaultChannel } token && ParserGrammarFacts.StatementOpeners.Contains(token.Type)) return token.Type;
+        for (var token = TokenSpan.PreviousDefault(stream, index); token is not null; token = TokenSpan.PreviousDefault(stream, token.TokenIndex))
+            if (ParserGrammarFacts.StatementOpeners.Contains(token.Type)) return token.Type;
         return TokenConstants.InvalidType;
-    }
-
-    private static IToken Following(ITokenStream stream, ref int at)
-    {
-        while (stream.Get(at) is { Channel: not TokenConstants.DefaultChannel, Type: not TokenConstants.EOF }) at++;
-        return stream.Get(at++);
     }
 }
