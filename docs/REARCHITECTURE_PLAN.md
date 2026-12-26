@@ -332,11 +332,11 @@ already-derivable coverage; none change the pipeline.
   corpus (NIST × per-token ≈ 10^5 files → repo bloat); commit the harness + a fixed seed and GENERATE the deletions at
   test time (reproducible). Explicitly a bounded deterministic corpus, NOT a continuous fuzzer. *(§1.4)*
 - **I3 — Edition-delta coverage report** *(→ PHASE-14 deliverable; published PHASE-15).* `scripts/gen-edition-delta-
-  report.ps1` (a sibling to `gen-vcr.ps1`) folds `constructs/` + `docs/VERSION_CHANGE_REFERENCE.md` +
+  report.ps1` folds `constructs/` + `docs/VERSION_CHANGE_REFERENCE.md` +
   `docs/CONFORMANCE.md` dispositions into `docs/EDITION-DELTA-COVERAGE.md` — Supported / Deferred / Rejected-loud
   tables per 2014→2023 (and prior) delta. Land the generator at **P14** (all source data exists now;
   it also renders the live P13 wave rollup) and finalize/publish with the **P15** conformance docs.
-  *(VERSION_CHANGE_REFERENCE.md, the construct catalogue, CONFORMANCE.md, gen-vcr.ps1)*
+  *(VERSION_CHANGE_REFERENCE.md, the construct catalogue, CONFORMANCE.md)*
 - **I4 — Negative-corpus edition-boundary coverage** *(→ PHASE-14, extends exit criterion 4).* EC#4 already
   asserts every DIAGNOSTIC descriptor has ≥1 negative case; I4 adds the orthogonal CONSTRUCT×EDITION axis:
   `NegativeCorpusCoverageTests` enumerates every `constructs/` row and asserts a below-edition negative fixture
@@ -373,7 +373,7 @@ already-derivable coverage; none change the pipeline.
   `wiseowl/cases/`), each with a metadata header (`rules`, `accept`, `source-format`); refused programs are
   `wiseowl/diagnostics/<id>.json` files (`refuse-at`, `expect`); `ConformanceSuiteTests` is the runner
   (conformance-suite/README.md). Matrix rows: `tests/version-matrix/constructs/` (+ `reserved-words.json`); regen `.g.cs` via
-  `scripts/gen-constructs.ps1` / docs via `gen-vcr.ps1`, `gen_diagnostics.py`.
+  `scripts/gen-constructs.ps1` / docs via `doc_audits.py --write-vcr`, `gen_diagnostics.py`.
 - Work register: `python scripts/spec/work.py check` (frontmatter well-formed, and the register against the inventory).
 
 ## §10 Document map (post-consolidation)
@@ -450,7 +450,7 @@ edition's state.
 
 - **Version-gating was unaudited and the VCR ledger was stale** (`DESIGN-edition-framework.md` P7/P8). The "four compilers in one" mission
   (`docs/VERSION_TEST_MATRIX_DESIGN.md`) is only validated at its deltas/boundaries; a `TODO` row is an un-proven claim. P3 made the
-  status harness-driven (`scripts/gen-vcr.ps1` + `--emit-status`); P14 is where the burn-down reaches zero.
+  status index generated (`python scripts/doc_audits.py --write-vcr`); P14 is where the burn-down reaches zero.
 - **The default shipping edition (2023) must be behaviorally executed** (`COMPLETION_ROADMAP_COUNCIL.md` decision #10). The
   `WISEOWL_COBOL_NIST_STD` / `WISEOWL_COBOL_NIST_PERMISSIVE` override (`NistDifferentialTests.cs`) re-targets the whole golden run to
   `--std 2023 --permissive`; P14 makes that run a first-class test.
@@ -509,7 +509,7 @@ class-/interface-specifier `AS literal` is not yet parsed. CONFORMANCE-BLOCKING 
 
 **Files:** `docs/VERSION_CHANGE_REFERENCE.md`; per-row, a `constructs/` row (`tests/version-matrix/constructs/`) + its `VersionConformancePass`
 check (the ONE gating mechanism — never a binder-embedded `Check`; see `docs/rearchitecture/DESIGN-version-conformance-pipeline.md`);
-`tests/conformance/negative/<row>.{cob,err}` for each newly-gated row.
+a `conformance-suite/wiseowl/diagnostics/<id>.json` refusal for each newly-gated row.
 
 For each `TODO` row, ONE of:
 - **Gate it** (the row names a real, in-scope gating obligation whose feature is implemented): add/confirm the `constructs/` row + its
@@ -525,27 +525,27 @@ and (for a gate) in the code.
 
 #### Step 2 — VCR status is derived from the matrix
 
-`scripts/gen-vcr.ps1` regenerates every row's status column from `constructs/` + a `VersionMatrixTests --emit-status` run (a row is `GATED`
-iff its `(construct × edition)` cells pass; `DISPOSITION` rows are pass-through from a `disposition` field in `constructs/`), so a status is
-never hand-ticked (`DESIGN-edition-framework.md` §2.10 / P8).
+`scripts/doc_audits.py` (`docchecks/vcr.py`) holds the gating status index between the `GEN:VCR-STATUS` markers of
+`docs/VERSION_CHANGE_REFERENCE.md` to what the `gate:` anchors and the construct catalogue render, and
+`python scripts/doc_audits.py --write-vcr` regenerates it, so a status is never hand-ticked (`DESIGN-edition-framework.md` §2.10 / P8).
 
 #### Step 3 — INV-1-strong at `--std 2023`
 
-`Inv1StrongGoldenTests` compiles AND runs every golden-bearing program in `corpus.tsv` (status `green`) at `DialectLevel: 2023, Permissive:
-true` and compares the normalized output with `tests/nist/valid/<name>.txt`, sharing one NIST runner with `NistDifferentialTests`
-(`RunNist` / `Normalize` / `Chains`). The env override stays for ad-hoc runs at 2002/2014. A program that differs at 2023-permissive is a
+The NIST golden programs compile and run byte-exact at `--std 2023 --permissive`: CI's step "INV-1-strong" runs
+`NistDifferentialTests`'s `NistProgram_MatchesGolden` cases with `WISEOWL_COBOL_NIST_STD=2023` and
+`WISEOWL_COBOL_NIST_PERMISSIVE=1` (`.github/workflows/build-and-test.yml`). A program that differs at 2023-permissive is a
 version-gating bug: triage it against a VCR behavior row and fix the gate (decision #10).
 
 #### Step 4 — Complete the negative corpus
 
-`DiagnosticRegistryCoverageTests` enumerates every `DiagnosticDescriptor` in the P2 registry and asserts each `Code` is unique and appears
-in ≥1 negative-corpus `.err` case (or an inline diagnostic-snapshot case for codes no whole-program `.cob` can trigger, e.g. internal ICE
-guards, each allowlisted with a reason). Each uncovered code gets a minimal `<name>.cob` that triggers it + a `<name>.err` naming the code,
-listed in `tests/conformance/negative/manifest.json` with the editions it should reject at.
+A refused program is a `conformance-suite/wiseowl/diagnostics/<id>.json` file (`refuse-at`, `expect`). No test asserts that every
+registered descriptor has one: `DiagnosticRegistryDriftTests` holds each descriptor to its row, unique id and unique code. The step is
+done when each code has a case, or an inline diagnostic-snapshot case for a code no whole-program `.cob` can trigger (internal
+guards), each allowlisted with a reason.
 
 #### Step 5 — INV-1 / INV-2 / INV-3 at every edition (strict + permissive)
 
-Over `VersionMatrixTests` (INV-1 weak + INV-2), `Inv1StrongGoldenTests` (INV-1 strong), `VersionBehaviorMatrixTests` (INV-3) and
+Over `VersionMatrixTests` (INV-1 weak + INV-2), CI's INV-1-strong step (Step 3), `VersionBehaviorMatrixTests` (INV-3) and
 `scripts/version-continuity-sweep.sh` (INV-1 permissive, check-batch), every failure is a version-gating bug to fix. A strict later-edition
 failure of a COBOL-85 program must carry one of the recognized edition-band codes. INV-3 (behavior-variant) is "the currently-weakest leg of
 four-compilers-in-one" (`DESIGN-edition-framework.md` §2.10): running every `variant` row under all four `--std` and diffing stdout catches
@@ -596,7 +596,7 @@ is spec-first; cite `specs/ISO_COBOL_2023.md` §s in every row and gate.
 - **Annex A.4 documented-non-support dispositions** (screen A.4.2, MCS A.3, commit/rollback A.4.3, locale A.4.9, extended-letters A.4.6, A.4.8, A.4.13, VALIDATE A.4.14 — per ratified decision #3): these VCR rows are `DISPOSITION:` (documented non-support with a uniform diagnostic + the §2023:4.2 conformance document), never `TODO`.
 
 **Conformance tests / goldens:**
-- One negative-corpus `.cob`/`.err` per newly-gated VCR row (Step 1) + per uncovered diagnostic descriptor (Step 4), listed in `tests/conformance/negative/manifest.json`.
+- One refused program (`conformance-suite/wiseowl/diagnostics/<id>.json` beside its `.cob`) per newly-gated VCR row (Step 1) + per uncovered diagnostic descriptor (Step 4).
 - INV-3 behavior-variant `.out` fixtures for every `variant`-tagged row (Step 5), one per edition where the behavior differs.
 - The INV-1-strong run (Step 3) adds no new goldens — it re-runs the existing `tests/nist/valid/*.txt` at `--std 2023 --permissive`.
 
@@ -785,7 +785,7 @@ from memory:
 - `docs/ISO2023_CONFORMANCE_PLAN.md` — the M3/M4 pending list; anything still pending is documented as **not supported**
   (honest absence), not silently claimed. §2023:4.2.6/§2023:4.2.7 explicitly require documenting non-support.
 
-Recommended: extend an existing generator (P3's `scripts/gen-vcr.ps1`) to emit the A.1/A.3/A.4/F.1/F.2 claim tables
+Recommended: write a generator (alongside `scripts/doc_audits.py`) to emit the A.1/A.3/A.4/F.1/F.2 claim tables
 from `constructs/` + harness results so the conformance doc is regenerated from the implementation's own data. A
 hand-written narrative wraps the generated tables.
 
