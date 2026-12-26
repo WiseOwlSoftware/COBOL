@@ -329,7 +329,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-147 conformance-suite test(s) name a rule of this entry in their header:
+148 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
 - `conformance-suite/cases/13.16-Data-description/pb515_index_item_without_value`
@@ -359,6 +359,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/13.18.40.5-Editing-rules/edited_zero_with_each_suppression_and_floating_symbol`
 - `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings`
 - `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings_comma`
+- `conformance-suite/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-13`
 - `conformance-suite/cases/13.18.40@2014-PICTURE-clause/c13r-picture-cr-not-rightmost-flagged`
 - `conformance-suite/cases/8.5.2.8-Index-category/l1c04_index_category_implicit`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb5924-nonnumeric-literal-160-85`

@@ -227,7 +227,7 @@ NO REGION D OR LATER, STATUS 23
 ## Proven by
 
 <!-- generated:proven-by -->
-71 conformance-suite test(s) name a rule of this entry in their header:
+72 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3`
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3-control`
@@ -273,6 +273,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/pb5979-start-key-qualified-operand-printed-as-written-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-indexed-key-less-than-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-indexed-only-not-invalid-key-85`
+- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-of-absent-optional-file-leaves-no-position`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-with-use-of-another-file-indexed-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-with-use-of-another-file-indexed-85-control`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-without-invalid-key-indexed-85`

@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-195 conformance-suite test(s) name a rule of this entry in their header:
+196 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -621,6 +621,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/pb336_optional_absent_read_46_85-use-85`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/pb5525-relative-not-at-end-85`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/pb5525-relative-not-at-end-85-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/random-read-with-an-exception-other-than-invalid-key-85`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-into-own-record-relative`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-into-own-record-relative-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-relative`
