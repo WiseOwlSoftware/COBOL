@@ -1,0 +1,9 @@
+{
+  "name": "ReservedWord",
+  "code": "COBOL0901",
+  "doc": [
+    "Word reserved in COBOL-YYYY used as a user-defined word (ISO §2023:8.9). Error strict / warning",
+    "permissive (via the removed-construct severity seam — the reserved-word check is an interval-encoded",
+    "removal of the SPELLING from the user-word space)."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "RemovedConstruct",
+  "code": "COBOL0902",
+  "doc": [
+    "Construct removed in COBOL-YYYY. Error strict / warning permissive (via the removed-construct",
+    "severity seam; permissive preserves the pre-removal semantics)."
+  ]
+}
