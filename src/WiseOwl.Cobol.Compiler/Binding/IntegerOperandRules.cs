@@ -5,27 +5,27 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore; WrittenSource — the operand as written, for a message
+using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
-/// <summary>The per-position exceptions to §2023:5.5 SR1)'s NONZERO default, and nothing else (see
+/// <summary>The per-position exceptions to §2023:5.5 SR1)'s nonzero default, and nothing else (see
 /// <c>IntegerOperandPass</c>).</summary>
 internal static class IntegerOperandRules
 {
-    /// <summary>A classifier for the operands of ONE grammar rule: given the rule's context and the operand,
+    /// <summary>A classifier for the operands of one grammar rule: given the rule's context and the operand,
     /// the operand's slot.</summary>
     internal delegate IntegerSlot Classifier(ParserRuleContext owner, ParserRuleContext operand);
 
     private static Classifier All(IntegerSlot slot) => (_, _) => slot;
     private static readonly Classifier Nonzero = All(IntegerSlot.Default);
 
-    /// <summary>⛔ EVERY grammar rule that writes <c>integerLiteral</c>, classified. Enumerated from the generated
-    /// parser by <c>IntegerOperandSlotDriftTests</c> in both directions — a rule missing here, or a row naming a
-    /// rule that does not write <c>integerLiteral</c>, is red. Only the ZERO-PERMITTED and NOT-GOVERNED rows
-    /// carry a decision; a <see cref="Nonzero"/> row records that the rule was read and found silent.</summary>
+    /// <summary>Every grammar rule that writes <c>integerLiteral</c>, classified. A rule the table does not name takes
+    /// §2023:5.5 SR1's nonzero default (<see cref="Classify"/>). Only the zero-permitted and not-governed rows and the
+    /// classifier methods carry a decision; a <see cref="Nonzero"/> row records that the rule was read and found
+    /// silent.</summary>
     internal static readonly IReadOnlyDictionary<Type, Classifier> Slots = new Dictionary<Type, Classifier>
     {
         // ── IDENTIFICATION / ENVIRONMENT ────────────────────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ internal static class IntegerOperandRules
             "SYMBOLIC CHARACTERS integer-1 is an ORDINAL whose range, one through the size of the character set, is "
             + "§2023:12.3.7.3 SR16's own rule, reported by SpecialNamesBinder.SwitchBindSymbolic")),
 
-        // ── PROCEDURE DIVISION HEADERS ──────────────────────────────────────────────────────────────────────
+        // ── Procedure division headers ──────────────────────────────────────────────────────────────────────
         [typeof(Core.SectionDefinitionContext)] = All(IntegerSlot.Not(
             "the section header's segment-number is the 1985 Segmentation module's priority-number (0 through 99), "
             + "not an integer-n; its range is that module's rule, §1985:XVI.3.2.3 SR1 (VersionConformancePass ScreenSegmentNumber, COBOL6819)")),
@@ -47,7 +47,7 @@ internal static class IntegerOperandRules
             + "§1985:XVI.3.2.3 SR3 (VersionConformancePass ScreenSegmentNumber, COBOL6819)")),
 
         // ── DATA DIVISION ───────────────────────────────────────────────────────────────────────────────────
-        [typeof(Core.BlockContainsClauseContext)] = Nonzero,   // §2023:13.18.10 — nothing permits 0; SR1 orders them (FileSectionBinder.BindBlockContainsClause)
+        [typeof(Core.BlockContainsClauseContext)] = Nonzero,   // §2023:13.18.10: nothing permits 0; SR1 orders them (FileSectionBinder.BindBlockContainsClause)
         [typeof(Core.RecordClauseContext)] = RecordClause,
         [typeof(Core.LinageClauseContext)] = Nonzero,          // §2023:13.18.34 integer-1
         [typeof(Core.LinageFootingPhraseContext)] = Nonzero,   // §2023:13.18.34 integer-2
@@ -59,9 +59,9 @@ internal static class IntegerOperandRules
         [typeof(Core.OccursStepPhraseContext)] = Nonzero,      // §2023:13.18.38 Format 3 STEP integer-3
         [typeof(Core.OccursDynamicPhraseContext)] = OccursDynamic,
 
-        // ── REPORT WRITER ───────────────────────────────────────────────────────────────────────────────────
-        [typeof(Core.ReportPageClauseContext)] = Nonzero,      // §2023:13.18.39.3 SR6 — "shall be greater than zero"
-        [typeof(Core.ReportPageWidthContext)] = Nonzero,       // integer-2 COLUMNS — §2023:5.5 SR1 NONZERO default (SR6 lists integer-1 and 3–7)
+        // ── Report writer ───────────────────────────────────────────────────────────────────────────────────
+        [typeof(Core.ReportPageClauseContext)] = Nonzero,      // §2023:13.18.39.3 SR6: "shall be greater than zero"
+        [typeof(Core.ReportPageWidthContext)] = Nonzero,       // integer-2 COLUMNS: §2023:5.5 SR1 nonzero default (SR6 lists integer-1 and 3-7)
         [typeof(Core.ReportPageSubclauseContext)] = Nonzero,   // ditto
         [typeof(Core.ReportLineOperandContext)] = ReportLine,
         [typeof(Core.ReportNextGroupClauseContext)] = Nonzero, // §2023:13.18.37 NEXT GROUP integer-1 / PLUS integer-2
@@ -119,17 +119,17 @@ internal static class IntegerOperandRules
             ? IntegerSlot.Zero("ISO §2023:13.18.35.3 SR3")
             : IntegerSlot.Default;
 
-    /// <summary>⛔ The grammar rules whose <c>integer-n</c> is NOT bound into the compiler's model as an
+    /// <summary>The grammar rules whose <c>integer-n</c> is not bound into the compiler's model as an
     /// <see cref="int"/>, because its value is meaningful at any magnitude and is carried at full width:
     /// <list type="bullet">
     /// <item>a statement's repeat count (§2023:14.9.28 PERFORM integer-1 TIMES) and line count (§2023:14.9.51 WRITE
-    /// ADVANCING integer-1 LINES), carried to run time through the one narrowing
-    /// <c>WiseOwl.Cobol.Runtime.HostInteger</c>;</item>
+    /// ADVANCING integer-1 LINES), carried to run time through the saturating <c>CobolNum.Position</c> (TIMES, a
+    /// <see cref="long"/>) and <c>CobolNum.Position32</c> (ADVANCING, an <see cref="int"/>);</item>
     /// <item>the DYNAMIC LENGTH clause's LIMIT integer-1, read as an <see cref="Int128"/> and bounded by
     /// §2023:8.5.1.10.1 ("The maximum size of a dynamic-length elementary item is smallest of") against the implementor maximum.</item>
     /// </list>
     /// Every other rule's operand is bound through <see cref="HostValue"/>. A rule added here must read its
-    /// operand wide; <c>IntegerOperandSlotDriftTests</c> holds the set.</summary>
+    /// operand wide.</summary>
     internal static readonly IReadOnlySet<Type> FullValueSlots = new HashSet<Type>
     {
         typeof(Core.PerformTimesContext),
@@ -138,7 +138,7 @@ internal static class IntegerOperandRules
     };
 
     /// <summary>True when <paramref name="operand"/> is bound into the compiler's model (it is not one of
-    /// <see cref="FullValueSlots"/>) and its value exceeds <see cref="HostIntegers.HostLimit"/> — the one question
+    /// <see cref="FullValueSlots"/>) and its value exceeds <see cref="HostIntegers.HostLimit"/>: the one question
     /// <c>IntegerOperandPass</c> asks before any binder reads the value.</summary>
     internal static bool BeyondHostLimit(Core.IntegerLiteralContext operand) =>
         !IsFullValueSlot(operand)
@@ -150,56 +150,55 @@ internal static class IntegerOperandRules
         BeyondHostLimit(operand)
         || operand.Digits().AsSpan().Trim('0').IsEmpty && Classify(operand, dialectLevel).Kind == IntegerSlotKind.NonZero;
 
-    /// <summary>True when <paramref name="operand"/> sits in one of the <see cref="FullValueSlots"/> — the written
+    /// <summary>True when <paramref name="operand"/> sits in one of the <see cref="FullValueSlots"/>: the written
     /// literal and the integer constant-name that stands for it (ISO §2023:13.10.3 SR2) are both exempt from the host limit
     /// there.</summary>
     internal static bool IsFullValueSlot(ParserRuleContext operand) =>
         OwnerOf(operand) is { } owner && FullValueSlots.Contains(owner.GetType());
 
-    /// <summary>The <c>integerOperand</c> node an operand sits in — the operand itself when it is one, its parent
+    /// <summary>The <c>integerOperand</c> node an operand sits in: the operand itself when it is one, its parent
     /// when it is the <c>integerLiteral</c> arm of one, and the operand unchanged when the clause writes a bare
     /// <c>integerLiteral</c>.</summary>
     internal static ParserRuleContext OperandOf(ParserRuleContext operand) =>
         operand is Core.IntegerLiteralContext && operand.Parent is Core.IntegerOperandContext wrapper ? wrapper : operand;
 
-    /// <summary>The grammar rule that OWNS an <c>integer-n</c> operand — the clause whose general format prints it,
+    /// <summary>The grammar rule that owns an <c>integer-n</c> operand: the clause whose general format prints it,
     /// which is what <see cref="Slots"/> classifies. An <c>integerOperand</c> is only the shared carrier of "a literal or
     /// a constant-name" (§2023:13.10.3 SR2) and never a clause of its own, so it is looked through.</summary>
     internal static ParserRuleContext? OwnerOf(ParserRuleContext operand) => OperandOf(operand).Parent as ParserRuleContext;
 
-    /// <summary>⛔ THE ONE READER of an <c>integer-n</c> the binder keeps in its model. A value
+    /// <summary>The one reader of an <c>integer-n</c> the binder keeps in its model. A value
     /// beyond <see cref="HostIntegers.HostLimit"/> has already been reported by <c>IntegerOperandPass</c> (it runs
-    /// pre-bind), so this returns <see cref="HostIntegers.HostLimit"/> for it — a value past every range rule the binder then
-    /// screens — rather than throwing: an <c>int.Parse</c> here would take the whole compiler down with an
+    /// pre-bind), so this returns <see cref="HostIntegers.HostLimit"/> for it (a value past every range rule the binder then
+    /// screens) rather than throwing: an <c>int.Parse</c> here would take the whole compiler down with an
     /// unhandled <see cref="OverflowException"/> on <c>PAGE LIMIT 77777777777</c>, <c>COLUMN 77777777777</c>
     /// and <c>LINAGE 77777777777</c>.</summary>
     internal static int HostValue(Core.IntegerLiteralContext operand) => HostValue(operand.Digits());
 
-    /// <summary>⛔ THE ONE READER of a SPECIAL-NAMES ORDINAL too (ISO §2023:12.3.7.3 SR14 b1/c1, SR16 e/f, SR17 b2/c2):
-    /// an unsigned integer literal naming a 1-based position in a character set is read through THIS, whether
+    /// <summary>The one reader of a SPECIAL-NAMES ordinal too (ISO §2023:12.3.7.3 SR14 b1/c1, SR16 e/f, SR17 b2/c2):
+    /// an unsigned integer literal naming a 1-based position in a character set is read through this, whether
     /// it is written as an <c>integerLiteral</c> (SYMBOLIC CHARACTERS integer-1) or as a numeric literal of an ALPHABET
-    /// or CLASS literal phrase (whose digits <c>SpecialNamesBinder.IntegerLiteralDigits</c> extracts). The value SATURATES at
+    /// or CLASS literal phrase (whose digits <c>SpecialNamesBinder.IntegerLiteralDigits</c> extracts). The value saturates at
     /// <see cref="HostIntegers.HostLimit"/>, which no character set reaches (UCS-4, the largest, has 0x110000 − 0x800), so a
-    /// saturated ordinal is out of range exactly when the literal is and the clause's range rule — never a "not an
-    /// integer" answer — reports it. A second, private saturating reader for the
-    /// literal phrases, beside an <c>int.TryParse</c>, would be two decoders for one rule, the two-arm shape;
-    /// <c>SpecialNamesOrdinalReaderDriftTests</c> holds it to this one.</summary>
+    /// saturated ordinal is out of range exactly when the literal is and the clause's range rule (never a "not an
+    /// integer" answer) reports it. A second, private saturating reader for the literal phrases would be two decoders
+    /// for one rule.</summary>
     /// <param name="integerText">The literal's text: decimal digits, optionally signed.</param>
     internal static int HostValue(string integerText) =>
         HostIntegers.TryHostValue(integerText, out int v) ? v : HostIntegers.HostLimit;
 
-    /// <summary>⛔ THE ONE SENTENCE of COBOL2427 — the pre-bind screen of a written
+    /// <summary>The one sentence of COBOL2427: the pre-bind screen of a written
     /// <c>integer-n</c> and every binder site that meets the same over-limit integer by another road (an integer
     /// constant-name substituted for integer-n, a reference-modification literal of a data-division clause
     /// operand) report it in the same words, quoting the integer as the source wrote it.</summary>
     /// <param name="where">The construct, as the site names it.</param>
     /// <param name="subject">What the integer is, e.g. <c>the integer operand 77777777777</c>.</param>
-    /// <param name="dialectLevel">The edition in force: §1985:I.1.7 states the same allowance for COBOL-85 (kb/Work PB4950).</param>
+    /// <param name="edition">The edition in force: §1985:I.1.7 states the same allowance for COBOL-85.</param>
     internal static DiagnosticMessage BeyondLimit(string where, string subject, EditionInfo edition) =>
         DiagnosticArms.IntegerOperandBeyondLimit.ExceedsImplementationLimitIntegerNSizes.With(where, subject, $"{HostIntegers.HostLimit:N0}");
 
     /// <summary>The slot of <paramref name="operand"/>, from the grammar rule that spells it. A rule the table
-    /// does not name takes §2023:5.5 SR1's default — the drift test keeps that from being silent.</summary>
+    /// does not name takes §2023:5.5 SR1's default: the drift test keeps that from being silent.</summary>
     internal static IntegerSlot Classify(ParserRuleContext operand, int dialectLevel) =>
         OwnerOf(operand) is { } owner && Slots.TryGetValue(owner.GetType(), out var classify)
             ? classify(owner, operand).At(dialectLevel)
@@ -240,7 +239,7 @@ internal static class IntegerOperandRules
     private static IEnumerable<string> Tokens(IParseTree node)
     {
         if (node is ITerminalNode t) { yield return t.GetText(); yield break; }
-        // A signed integer literal is ONE character-string (the grammar's contiguity predicate): name it as written, '+3'.
+        // A signed integer literal is one character-string (the grammar's contiguity predicate): name it as written, '+3'.
         if (node is Core.IntegerLiteralContext literal) { yield return literal.GetText(); yield break; }
         for (int i = 0; i < node.ChildCount; i++)
             foreach (var s in Tokens(node.GetChild(i))) yield return s;

@@ -10,7 +10,10 @@
     "referenced by data-name-2 has been specified with level number 1 and without the EXTERNAL clause.\""
   ],
   "rule1985": "§1985:VI.5.10.3 SR6",
-  "doc": "COBOL1539 — redefines storage larger than target.",
+  "doc": [
+    "COBOL1539: the storage area of a REDEFINES subject is larger than that of data-name-2, and data-name-2 is not a ",
+    "level-1 item without the EXTERNAL clause (§2023:13.18.44.3 SR8)."
+  ],
   "arms": [
     {
       "name": "RedefiningStorageAreaBitsLargerThan",

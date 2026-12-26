@@ -6,7 +6,7 @@ using System.Text;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE COMPARISON OF TWO TYPE IDENTITIES WRITTEN AS TEXT (ISO §2023:8.5.3.1, §2014:8.5.3, §2002:8.5.3). A type identity crosses
+/// The one comparison of two type identities written as text (ISO §2023:8.5.3.1, §2014:8.5.3, §2002:8.5.3). A type identity crosses
 /// from one compilation to another as a string (the compiler's <c>StrongTypeModel.TypeIdentityKey</c>), and every fact in
 /// it but one is the same exactly when its text is the same. The exception is a LOCALE phrase's external identification, "the external-locale-name
 /// or literal value associated with a locale-name": two literal values are compared character for character, and a pair that involves an
@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// is not transitive, so no spelling of an identification makes equal texts of the same identifications and of no others. The identity
 /// therefore carries its identifications in a block of their own (<see cref="LocaleBlock"/>), and <see cref="Same"/> compares the blocks by
 /// that relation and all other text ordinally.
-/// <para>⛔ AN IDENTITY IS THE SAME TEXT WHICHEVER EDITION COMPILED IT, AND THE ASKING STATEMENT'S EDITION DECIDES WHAT IS COMPARED. COBOL-2023
+/// <para>An identity is the same text whichever edition compiled it, and the asking statement's edition decides what is compared. COBOL-2023
 /// compares facts that COBOL-2002 and COBOL-2014 do not (<see cref="ConformanceClauses.ComparesStrongAndAligned"/>): the STRONG phrase and the EXTERNAL
 /// clause of the declaration and the ALIGNED clauses of its elementary items. The text holds the facts every edition compares, and the complete ones
 /// as a mark at its end (<see cref="Of"/>), which only a relation of COBOL-2023 reads (<see cref="Same(string?, string?, ConformanceClauses)"/>).</para>

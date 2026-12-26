@@ -19,10 +19,9 @@
   "citation": "ISO §2023:14.9.39.2 / §2023:14.9.39.3 SR1, SR8, SR17, SR20, SR21, SR23, SR29, SR33",
   "rule1985": "§1985:VI.6.23.2 / §1985:VI.6.23.2 Format 2 / §1985:VI.6.23.4 GR4 / §1985:VI.6.23.3 SR2",
   "doc": [
-    "COBOL2112 — §2023:14.9.39.2: the receiving operands of a SET statement match no printed general",
+    "COBOL2112: §2023:14.9.39.2: the receiving operands of a SET statement match no printed general",
     "format's receiving brace, or match one whose own syntax rule excludes some of them."
   ],
-  "comment": "COBOL2112 / COBOL2113 — THE SET STATEMENT'S FORMAT SELECTION",
   "arms": [
     {
       "name": "NoSetGeneralFormatAdmitsReceiving",

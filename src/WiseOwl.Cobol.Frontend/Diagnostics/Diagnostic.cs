@@ -7,9 +7,9 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Diagnostics;
 
 /// <summary>
-/// A compiler diagnostic (error, warning, or informational message): THE ONE RECORD of a diagnostic, for every phase that
-/// reports one — the front end's (<see cref="DiagnosticBag"/>), the binder's (<c>EditionContext</c>, DESIGN-listing.md section
-/// 6.3) and a code-generation backend's (the seam's <c>BackendArtifact.Diagnostics</c>).
+/// A compiler diagnostic (error, warning, or informational message): the one record of a diagnostic, for every phase that
+/// reports one, the front end's (<see cref="DiagnosticBag"/>), the binder's (<c>EditionContext</c>)
+/// and a code-generation backend's (the seam's <c>BackendArtifact.Diagnostics</c>).
 /// </summary>
 /// <param name="Code">The diagnostic's code (<c>COBOL0001</c>; a backend's own identifier, such as Roslyn's <c>CS0103</c>), or empty for a
 /// fault of the command line or of the host (<see cref="OfTheHost"/>).</param>
@@ -26,7 +26,7 @@ public sealed record Diagnostic(
     TextSpan Span)
 {
     /// <summary>The edition flag this diagnostic is (an obsolete or removed construct, a nonstandard extension in use), stamped
-    /// where the flag is raised (<see cref="EditionFlag"/>; DESIGN-listing.md section 6.11), or null for any other diagnostic. It
+    /// where the flag is raised (<see cref="EditionFlag"/>), or null for any other diagnostic. It
     /// is part of the record, never of its line: <see cref="Render"/> prints the code and the message alone.</summary>
     public EditionFlag? Flag { get; init; }
 
@@ -55,7 +55,7 @@ public sealed record Diagnostic(
 
     public override string ToString() => Render(Location, Severity, Code, Message);
 
-    /// <summary>The ONE text of a diagnostic line: <c>file(line,col): error CODE: message</c>, or <c>error CODE: message</c>
+    /// <summary>The one text of a diagnostic line: <c>file(line,col): error CODE: message</c>, or <c>error CODE: message</c>
     /// for a diagnostic that names no source position, or the message alone for one with no code (<see cref="OfTheHost"/>).</summary>
     public static string Render(SourceLocation? location, DiagnosticSeverity severity, string code, string message)
     {
@@ -64,7 +64,7 @@ public sealed record Diagnostic(
         return location is { } at ? $"{at}: {sev} {code}: {message}" : $"{sev} {code}: {message}";
     }
 
-    /// <summary>⛔ THE ONE WORD a severity is printed as on a diagnostic line. The source listing, which references no compiler
+    /// <summary>The one word a severity is printed as on a diagnostic line. The source listing, which references no compiler
     /// assembly, prints the same words (<c>TextListingRenderer.SeverityWord</c>), and <c>DiagnosticRecordsTests</c> holds the two
     /// equal for every severity.</summary>
     public static string SeverityWord(DiagnosticSeverity severity) => severity switch

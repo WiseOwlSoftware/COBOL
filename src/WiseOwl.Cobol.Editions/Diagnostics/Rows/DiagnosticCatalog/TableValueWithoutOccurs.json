@@ -13,12 +13,8 @@
     "facility begins in COBOL-2002)."
   ],
   "comment": [
-    "The FORMAT 2 (table) VALUE GEOMETRY band (ResolveTableValuesPass). SR18, SR20's",
-    "and SR21's count sentences, and SR23 had NO site at all: one staged \"not implemented\" refusal stood in",
-    "for the whole population, so the shapes SR18 expressly PERMITS were rejected alongside the ones SR20/",
-    "SR22/SR23 forbid, and a user reading the diagnostic was told the compiler was incomplete rather than",
-    "that the program was wrong. SR20/SR21's ceiling sentences keep COBOL1586/1587 and SR22 keeps",
-    "COBOL1588 — those three were written down (one dimension deep) and their codes stay byte-stable."
+    "The rules about the shape of a Format 2 (table) VALUE clause are checked by ResolveTableValuesPass. The ceiling",
+    "sentences of SR20 and SR21 are COBOL1586 and COBOL1587, and SR22 is COBOL1588."
   ],
   "arms": [
     {

@@ -5,39 +5,39 @@ using System.Collections.Concurrent;
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
-/// ONE runtime element's <c>&gt;&gt;TURN</c> checking state AT ONE STATEMENT, in a form that can be asked about a
-/// name not known until run time (ISO/IEC 1989:2023 §2023:7.3.25.4 GR6/GR8 — a directive enables/disables checking
+/// One runtime element's <c>&gt;&gt;TURN</c> checking state at one statement, in a form that can be asked about a
+/// name not known until run time (ISO/IEC 1989:2023 §2023:7.3.25.4 GR6/GR8, a directive enables/disables checking
 /// "for the procedure division statements … that follow in the compilation group", so the state is a property of
-/// a (source element, line), and §2023:14.6.13.1.1 — "if checking for an exception that occurs is not enabled, no
+/// a (source element, line), and §2023:14.6.13.1.1, "if checking for an exception that occurs is not enabled, no
 /// exception condition is raised").
 ///
 /// <para><b>Why a runtime object at all, when <see cref="ExceptionState"/>'s other gates are compile-time.</b>
-/// Every ordinary raise site knows its exception-name at COMPILE time, so the binder folds the TURN state there
+/// Every ordinary raise site knows its exception-name at compile time, so the binder folds the TURN state there
 /// and the emitter simply does not write the guard when checking is off. §2023:14.9.18.4 GR1b asks the same question
-/// about a name that is NOT known at compile time: a callee's <c>GOBACK … RAISING LAST EXCEPTION</c> decides the
-/// name at run time, and the rule localises the raise in the ACTIVATING runtime element — "an exception condition
+/// about a name that is not known at compile time: a callee's <c>GOBACK … RAISING LAST EXCEPTION</c> decides the
+/// name at run time, and the rule localises the raise in the ACTIVATING runtime element, "an exception condition
 /// is raised in the activating runtime element if checking for that exception condition is enabled in the
 /// activating runtime element". So the ACTIVATING statement has to carry its own per-condition checking state
-/// into the run, and this is that carrier. (The compiler never asks the CALLEE's TURN state at
-/// bind time instead, which is a different element's answer.)</para>
+/// into the run, and this is that carrier. (The callee's TURN state at bind time would not do: it
+/// is a different element's answer.)</para>
 ///
 /// <para><b>The encoding is the directive stream, not the answer set.</b> A profile is the ordered
-/// <c>(exception-name, on)</c> prefix of the element's TURN directives that governs the statement — exactly what
-/// <c>TurnState.Fold</c> walks — so <see cref="Enabled"/> reproduces the compile-time fold for ANY name: last
+/// <c>(exception-name, on)</c> prefix of the element's TURN directives that governs the statement (exactly what
+/// <c>TurnState.Fold</c> walks) so <see cref="Enabled"/> reproduces the compile-time fold for ANY name: last
 /// matching event wins, with §2023:7.3.25.4 GR2/GR3/GR4's hierarchy expansion supplied by
-/// <see cref="ExceptionCatalog.DirectiveCovers"/>, the ONE place that rule is written. Encoding the ANSWER set
+/// <see cref="ExceptionCatalog.DirectiveCovers"/>, the one place that rule is written. Encoding the answer set
 /// instead would mean naming every level-3 name the catalog holds at every activating statement. The profile carries the
 /// activating element's EDITION with its directives, because the expansion is the edition's own list of exception-names
 /// (§2002:7.2.19.3 GR3): a COBOL-2002 element's <c>&gt;&gt;TURN EC-DATA</c> does not enable an EC-DATA-OVERFLOW that a COBOL-2014
 /// callee raises.</para>
 ///
-/// <para>FILE-SCOPED directives (<c>&gt;&gt;TURN EC-I-O … FILE F1</c>) are deliberately absent: GR6 scopes those
-/// to statements referencing that file, and an activating statement references none — the compile-time query is
+/// <para>File-scoped directives (<c>&gt;&gt;TURN EC-I-O … FILE F1</c>) are deliberately absent: GR6 scopes those
+/// to statements referencing that file, and an activating statement references none, the compile-time query is
 /// <c>Enabled(name, file: null, line)</c>, whose fold skips them, so the profile that feeds this must too.</para>
 /// </summary>
 public sealed class EcCheckingProfile
 {
-    /// <summary>No directive governs the site — every query is disabled (the §2023:7.3.25.4 GR1 default).</summary>
+    /// <summary>No directive governs the site: every query is disabled (the §2023:7.3.25.4 GR1 default).</summary>
     public static readonly EcCheckingProfile None = new("", 0, []);
 
     /// <summary>The profile of an activation written in no statement: a report clause's, or a file or occurs-depending clause's subscript. A TURN directive governs procedure
@@ -52,7 +52,7 @@ public sealed class EcCheckingProfile
     /// <summary>The activating element's edition (its <c>--std</c> year), the list of exception-names its hierarchy names expand to.</summary>
     private readonly int _dialectLevel;
 
-    /// <summary>The wire form — see <see cref="Of"/>. Rendered as a C# string literal at the activating site,
+    /// <summary>The wire form: see <see cref="Of"/>. Rendered as a C# string literal at the activating site,
     /// so a profile costs one interned literal and no allocation on the call path.</summary>
     public string Encoded { get; }
 
@@ -63,7 +63,7 @@ public sealed class EcCheckingProfile
         _events = events;
     }
 
-    /// <summary>Build a profile from its ordered events in the edition <paramref name="dialectLevel"/> (the compiler side —
+    /// <summary>Build a profile from its ordered events in the edition <paramref name="dialectLevel"/> (the compiler side,
     /// <c>TurnState.ProfileAt</c>).</summary>
     public static EcCheckingProfile FromEvents(IEnumerable<(string Ec, bool On)> events, int dialectLevel)
     {
@@ -75,7 +75,7 @@ public sealed class EcCheckingProfile
     }
 
     /// <summary>Parse (once per distinct literal) the wire form emitted at an activating statement:
-    /// <c>"2023:+EC-USER;-EC-SIZE-OVERFLOW"</c> — the activating element's edition, then its directives in source order,
+    /// <c>"2023:+EC-USER;-EC-SIZE-OVERFLOW"</c>, the activating element's edition, then its directives in source order,
     /// <c>+</c> = CHECKING ON, <c>-</c> = CHECKING OFF; the empty string = <see cref="None"/>. Cached because the literal is
     /// interned and the same site is reached many times. A literal with no edition is no profile this compiler writes, and
     /// it fails loudly rather than being read against an edition it does not name.</summary>
@@ -97,7 +97,7 @@ public sealed class EcCheckingProfile
     }
 
     /// <summary>Is checking for level-3 <paramref name="level3"/> enabled at the statement this profile
-    /// describes? The LAST directive covering the name wins (§2023:7.3.25.4 GR6/GR8 — enabled/disabled "until" the
+    /// describes? The last directive covering the name wins (§2023:7.3.25.4 GR6/GR8, enabled/disabled "until" the
     /// next toggle); no covering directive is the GR1 default, disabled.</summary>
     public bool Enabled(string? level3)
     {
@@ -108,7 +108,7 @@ public sealed class EcCheckingProfile
         return on;
     }
 
-    /// <summary>True when no directive governs the site at all — the emitter's zero-scaffolding gate (an
-    /// activating statement in an element with no TURN emits the same text it always did).</summary>
+    /// <summary>True when no directive governs the site at all: the emitter's zero-scaffolding gate (an
+    /// activating statement in an element with no TURN gets no checking scaffolding).</summary>
     public bool IsEmpty => _events.Length == 0;
 }

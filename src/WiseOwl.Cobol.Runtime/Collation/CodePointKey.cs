@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// A code point SEQUENCE as a set or dictionary key — one code point, or a contraction — with value equality over
+/// A code point SEQUENCE as a set or dictionary key (one code point, or a contraction) with value equality over
 /// the sequence. The one key shape a tailoring is looked up by: a <c>.tailor</c> file's entries
 /// (<see cref="TailoringRules"/>), the entries a <see cref="TailoringPlan"/> defines, and the canonical-closure keys
 /// <see cref="CollationTable.Rebuild"/> derives from them, so "does the tailoring define this sequence" has one

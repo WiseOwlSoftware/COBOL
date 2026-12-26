@@ -9,7 +9,10 @@
     "clause or a basic letter character A, B, C, D, E, N, P, R, S, V, X, Z or their lowercase equivalents.\""
   ],
   "no1985Reason": "No1985PictureEditing",
-  "doc": "COBOL1591 — picture editing character invalid.",
+  "doc": [
+    "COBOL1591: the character-1 of a PICTURE EDITING phrase is not a basic letter usable as an editing sign control ",
+    "symbol (§2023:13.18.40.3 SR8)."
+  ],
   "arms": [
     {
       "name": "PictureEditingCharacter1MustSingle",

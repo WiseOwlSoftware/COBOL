@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE STORE OF A FIXED-POINT VALUE IN ITS RECEIVER: the value is aligned at the receiver's scale by
+/// The store of a fixed-point value in its receiver: the value is aligned at the receiver's scale by
 /// <see cref="CobolNum"/>'s carrier arithmetic and committed by the receiver's own capacity (its <see cref="NumProfile"/>), either
 /// truncating (ISO §2023:14.9.25.4 GR6, a MOVE or a statement with no SIZE ERROR checking) or checked (§2023:14.7.5).
 /// </summary>
@@ -15,23 +15,23 @@ public static class FixedPointStore
     /// into the receiver: rescale to the receiver's scale (rounding with <paramref name="mode"/>), drop any
     /// high-order digits beyond the picture (the no-ON-SIZE-ERROR behavior), and apply the unsigned-magnitude rule
     /// for an unsigned receiver (ISO §2023:14.9.25.4 GR6d.2.b). Returns the receiver's stored unscaled integer.
-    /// <para>This IS the determination <c>CONFORMANCE.md</c> DOC-A.1-70 documents for a §2023:14.7.5 case-3 size error
+    /// <para>This is the determination <c>docs/conformance</c> DOC-A.1-70 documents for a §2023:14.7.5 case-3 size error
     /// with no SIZE ERROR phrase and EC-SIZE checking off (§2023:14.7.5 no-phrase rule 4 names the condition;
     /// §2023:14.6.13.1.3 GR8 hands the disposition to the implementor): "execution continues and the resultant
     /// identifier receives the LOW-ORDER digits of the result aligned at its scale". It is the same rule for a
     /// MOVE, whose §2023:14.6.8.2 GR4 alignment is "transferred to the receiving digits with zero fill or truncation on
     /// either end".</para>
-    /// <para>⛔  — WHY THE WIDENING IS SPLIT BY CAPACITY DISCIPLINE. "Low-order digits" is a DECIMAL
+    /// <para>Why the widening is split by capacity discipline. "Low-order digits" is a decimal
     /// statement for a DISPLAY/COMP/PACKED receiver and the container's two's-complement residue for a
     /// BinaryCapacity one; neither is "the Int128 carrier's binary wrap, then a decimal mod". Aligning through the
-    /// plain <see cref="CobolNum.Rescale"/> and only THEN taking the decimal mod composed the two:
-    /// <c>COMPUTE WC = 1000000000000000000000000000000</c> into <c>PIC S9(9)V9(9)</c> stored
-    /// −123822295.304634368 — the low digits of 10^39 wrapped modulo 2^128 — where the result's low-order 18
+    /// plain <see cref="CobolNum.Rescale"/> and then taking the decimal mod would compose the two:
+    /// <c>COMPUTE WC = 1000000000000000000000000000000</c> into <c>PIC S9(9)V9(9)</c> would store
+    /// the low digits of 10^39 wrapped modulo 2^128, where the result's low-order 18
     /// digits are all zero. <see cref="CobolNum.RescaleStoreCap"/> drops the digits a ≤38-digit store could never use
-    /// BEFORE the multiply, so the composition is exact: 10^D divides 10^38 for every D ≤ 38, hence
+    /// before the multiply, so the composition is exact: 10^D divides 10^38 for every D ≤ 38, hence
     /// (v·10^s mod 10^38) mod 10^D = v·10^s mod 10^D. The BinaryCapacity arm keeps <see cref="CobolNum.Rescale"/>, whose
-    /// carrier wrap IS modulo 2^128 and therefore already exact modulo the container's 2^bits.
-    /// (<see cref="StoreU"/> has had this split — its cap argument — since R10; this was the unfixed arm.)</para>
+    /// carrier wrap is modulo 2^128 and therefore already exact modulo the container's 2^bits.
+    /// <see cref="StoreU"/> makes the same split through the capacity argument it passes.</para>
     /// </summary>
     [GeneratedCodeCallable]
     public static Int128 Store(Int128 value, int valueScale, in NumProfile receiver,
@@ -46,21 +46,21 @@ public static class FixedPointStore
         return Commit(aligned, receiver);
     }
 
-    /// <summary>Store a STANDARD-DECIMAL intermediate (§2023:8.8.1.5) into the receiver: the §2023:14.7 final transfer —
+    /// <summary>Store a STANDARD-DECIMAL intermediate (§2023:8.8.1.5) into the receiver: the §2023:14.7 final transfer,
     /// the SDIDI rescales to the receiver's scale with the statement's ROUNDED <paramref name="mode"/>, then the
     /// normal capacity rules apply.</summary>
     [GeneratedCodeCallable]
     public static Int128 Store(CobolDec value, in NumProfile receiver, CobolRounding mode = CobolRounding.Truncation)
     {
         if (mode == CobolRounding.Prohibited) return ExactOnly(TryStore(value, receiver, mode, out Int128 exact), exact);
-        // The UNSIGNED 16-BYTE container: its magnitude range [0, 2^128) is past the Int128 landing.
+        // The unsigned 16-byte container: its magnitude range [0, 2^128) is past the Int128 landing.
         if (HoldsPastInt128(receiver))
             return unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, mode, checkedTransfer: false));
         return Commit(receiver.Truncation == NumericTruncation.BinaryCapacity
             ? value.ToUnscaledBits(receiver.FractionScale, mode, 8 * receiver.StorageLength) : value.ToUnscaled(receiver.FractionScale, mode), receiver);
     }
 
-    /// <summary>⛔ THE UNCHECKED STORE UNDER ROUNDED MODE IS PROHIBITED: the checked store's answer, or the raise of §2023:14.7.4.3 GR7. "Cannot be represented
+    /// <summary>The unchecked store under ROUNDED mode is PROHIBITED: the checked store's answer, or the raise of §2023:14.7.4.3 GR7. "Cannot be represented
     /// exactly in the resultant identifier" is asked of the whole value, so one with more integer digits than the receiver (12345 into PIC 9(3)) is refused as one with
     /// more fraction digits is, and no digit of it is stored whether or not checking is enabled (docs/conformance DOC-A.1-70). The statement's keep
     /// (<c>SizeErrorScope.KeepsOnProhibitedInexact</c>) takes the raise, and the resultant is unchanged.</summary>
@@ -69,27 +69,27 @@ public static class FixedPointStore
     /// <summary>
     /// Store an arithmetic result with SIZE ERROR checking (ISO §2023:14.7.5 phase-b): rescale to the receiver scale
     /// (rounding with <paramref name="mode"/>) and bounds-check against the picture before committing. Returns
-    /// <c>false</c> — leaving <paramref name="stored"/> meaningless and the receiver to be left unchanged by the
-    /// caller — when (a) the rescaled value's magnitude exceeds the receiver's digit capacity (high-order overflow,
+    /// <c>false</c> (leaving <paramref name="stored"/> meaningless and the receiver to be left unchanged by the
+    /// caller) when (a) the rescaled value's magnitude exceeds the receiver's digit capacity (high-order overflow,
     /// §2023:14.7.5 case 3), or (b) <paramref name="mode"/> is <see cref="CobolRounding.Prohibited"/> and the rescale is
     /// inexact (a nonzero fraction would be dropped, §2023:14.7.4.3 GR7). Otherwise stores the value (unsigned-magnitude
     /// rule applied, §2023:14.9.25.4 GR6d.2.b) and returns <c>true</c>. This is the checked sibling of <see cref="Store"/>, used
     /// only when an ON SIZE ERROR phrase is present.
-    /// <para>⛔ : the capacity check must never look at a WRAPPED alignment. The widening multiply
+    /// <para>The capacity check must never look at a wrapped alignment. The widening multiply
     /// in <see cref="CobolNum.Rescale"/> wraps in the carrier, and a wrap can land back inside the receiver's capacity, so
-    /// the guard silently passed exactly the magnitudes it exists to catch — see <see cref="CobolNum.WideningFits"/>,
-    /// which is now consulted first.</para>
+    /// the check would pass exactly the magnitudes it exists to catch. <see cref="CobolNum.WideningFits"/>
+    /// is therefore consulted first.</para>
     /// </summary>
     [GeneratedCodeCallable]
     public static bool TryStore(Int128 value, int valueScale, in NumProfile receiver, CobolRounding mode, out Int128 stored)
     {
         stored = 0;
-        // PROHIBITED: an inexact rescale is a size error regardless of capacity (§2023:14.7.4.3 GR7) — receiver unchanged.
+        // PROHIBITED: an inexact rescale is a size error regardless of capacity (§2023:14.7.4.3 GR7), receiver unchanged.
         if (mode == CobolRounding.Prohibited && CobolNum.IsInexactAtScale(value, valueScale, receiver.FractionScale))
             return false;
 
-        // §2023:14.7.5 case 3 on the ALIGNMENT itself: a widening the Int128 carrier cannot form is further from zero
-        // than ANY fixed-point receiver permits — storing rule 2 leaves the receiver unchanged.
+        // §2023:14.7.5 case 3 on the alignment itself: a widening the Int128 carrier cannot form is further from zero
+        // than any fixed-point receiver permits, and storing rule 2 leaves the receiver unchanged.
         if (!CobolNum.WideningFits(value, receiver.FractionScale - valueScale)) return false;
 
         return TryCommit(CobolNum.Rescale(value, valueScale, receiver.FractionScale, mode), receiver, out stored);
@@ -103,61 +103,61 @@ public static class FixedPointStore
         stored = 0;
         if (HoldsPastInt128(receiver))
         {
-            // The UNSIGNED 16-BYTE container: every magnitude below 2^128 is in its range (DOC-A.1-208),
+            // The unsigned 16-byte container: every magnitude below 2^128 is in its range (DOC-A.1-208),
             // so only the PROHIBITED-inexact transfer (§2023:14.7.4.3 GR7) and a value past every container fail.
             try { stored = unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, mode, checkedTransfer: true)); }
             catch (CobolSizeError) { return false; }
             return true;
         }
         Int128 v;
-        // The CHECKED transfer: a magnitude past the Int128 carrier is a size error here, never the
-        // low-order digits the unchecked ToUnscaled keeps — those passed the capacity check below as 0 and stored,
-        // so COMPUTE X5 = 10 ** 100 ON SIZE ERROR ran NOT ON SIZE ERROR under STANDARD-DECIMAL.
+        // The checked transfer: a magnitude past the Int128 carrier is a size error here, never the
+        // low-order digits the unchecked ToUnscaled keeps: those can be 0 (10 ** 100), pass the capacity check
+        // below and be stored, running NOT ON SIZE ERROR.
         try { v = value.ToUnscaledChecked(receiver.FractionScale, mode); }
         catch (CobolSizeError) { return false; }   // PROHIBITED-inexact transfer (§2023:14.7.4.3 GR7) or the §2023:14.7.5 case-3 overflow
         return TryCommit(v, receiver, out stored);
     }
 
-    /// <summary>Does this receiver's container hold a value past <see cref="Int128.MaxValue"/> — an UNSIGNED 16-byte
+    /// <summary>Does this receiver's container hold a value past <see cref="Int128.MaxValue"/>: an unsigned 16-byte
     /// radix-2 item of the BinaryCapacity discipline (<see cref="NumProfile.ImageExceedsInt128"/>; DOC-A.1-208 gives
-    /// the item its full container, kb/Work R10)? The ONE test the SDIDI landings ask for their unsigned arm.</summary>
+    /// the item its full container)? The one test the SDIDI landings and <see cref="TryCommitU"/> ask for their unsigned arm.</summary>
     private static bool HoldsPastInt128(in NumProfile receiver) =>
         receiver.Truncation == NumericTruncation.BinaryCapacity && receiver.ImageExceedsInt128;
 
-    /// <summary>⛔ THE RAISING FINAL TRANSFER — the store for a receiver whose statement has EC-SIZE checking
-    /// enabled but NO <c>ON SIZE ERROR</c> flag to latch, because the store is not inside an arithmetic
+    /// <summary>The raising final transfer: the store for a receiver whose statement has EC-SIZE checking
+    /// enabled but no <c>ON SIZE ERROR</c> flag to latch, because the store is not inside an arithmetic
     /// statement at all. The two dispositions of a §2023:14.7.5 case-3 overflow are already written
     /// once each: <see cref="Store(Int128, int, in NumProfile, CobolRounding)"/> is the checking-OFF one
-    /// (<c>CONFORMANCE.md</c> DOC-A.1-70 — the result's LOW-ORDER digits) and
+    /// (<c>docs/conformance</c> DOC-A.1-70, the result's low-order digits) and
     /// <see cref="TryStore(Int128, int, in NumProfile, CobolRounding, out Int128)"/> is the phrase-driven one
-    /// (false ⇒ the receiver is left unchanged). This is the THIRD caller shape, and it is an expression:
-    /// §2023:14.7.5's no-phrase rule 4 — "if the result of the arithmetic statement is a value further from zero
+    /// (false ⇒ the receiver is left unchanged). This is the third caller shape, and it is an expression:
+    /// §2023:14.7.5's no-phrase rule 4 ("if the result of the arithmetic statement is a value further from zero
     /// than permitted for the associated resultant data item, the EC-SIZE-TRUNCATION exception condition is set
-    /// to exist" — with the disposition of §2023:14.6.13.1.3, which for this implementation is a
+    /// to exist") with the disposition of §2023:14.6.13.1.3, which for this implementation is a
     /// <see cref="CobolSizeError"/> the enclosing statement's fatal-ambient guard dispatches
-    /// (<c>EcEmitter.Gates</c>).
-    /// <para>Its live callers are the ACTIVATING element's §2023:14.2.3 GR9/GR10 argument crossings — "if the formal
-    /// parameter is numeric, a COMPUTE statement without the ROUNDED phrase" — on the CALL lane (through
-    /// <c>CobolArgAdapt.LandForFormal</c>) and the INVOKE lane (<c>OoEmitter</c>'s BY CONTENT arms), which have
-    /// no SIZE ERROR phrase to offer and no arithmetic statement to hang one on. Every such crossing is
-    /// compiled as this store when EC-SIZE-TRUNCATION checking is enabled at the activating statement and as
-    /// the plain <see cref="Store(Int128, int, in NumProfile, CobolRounding)"/> when it is not — the same
-    /// compile-time kernel selection the arithmetic store makes.</para></summary>
+    /// (<c>EcCheckingEmitter.Gates</c>).
+    /// <para>Its callers include the activating element's §2023:14.2.3 GR9/GR10 argument crossings ("if the formal
+    /// parameter is numeric, a COMPUTE statement without the ROUNDED phrase") on the CALL lane (through
+    /// <c>CobolArgAdapt.LandForFormal</c>) and the INVOKE lane (<c>InvokeArgumentEmitter</c>), and the report
+    /// writer's implicit COMPUTE (<c>ReportLineEmitter</c>, <c>ReportSumEmitter</c>), none of which has
+    /// a SIZE ERROR phrase. A crossing is compiled as this store when EC-SIZE-TRUNCATION checking is enabled
+    /// at the activating statement and as the plain <see cref="Store(Int128, int, in NumProfile, CobolRounding)"/>
+    /// when it is not: the same compile-time kernel selection the arithmetic store makes.</para></summary>
     [GeneratedCodeCallable]
     public static Int128 StoreOrRaise(Int128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
         TryStore(value, valueScale, receiver, mode, out Int128 stored) ? stored : throw SizeTruncation(receiver);
 
-    /// <summary>The STANDARD-DECIMAL lane of <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>
-    /// — the §2023:14.7 final transfer of an SDIDI intermediate (§2023:8.8.1.5).</summary>
+    /// <summary>The STANDARD-DECIMAL lane of <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>:
+    /// the §2023:14.7 final transfer of an SDIDI intermediate (§2023:8.8.1.5).</summary>
     [GeneratedCodeCallable]
     public static Int128 StoreOrRaise(CobolDec value, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
         TryStore(value, receiver, mode, out Int128 stored) ? stored : throw SizeTruncation(receiver);
 
     /// <summary>The unsigned-wide lane of <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>
-    /// (kb/Work R10's container-bits contract — named, never overloaded, because an int constant converts
-    /// implicitly to both wide types).</summary>
+    /// (the value is a <see cref="UInt128"/>; the method is named apart, never an overload, because an int constant
+    /// converts implicitly to both wide types).</summary>
     [GeneratedCodeCallable]
     public static Int128 StoreUOrRaise(UInt128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
@@ -170,10 +170,10 @@ public static class FixedPointStore
             + "(ISO §2023:14.7.5 GR3 — EC-SIZE-TRUNCATION)");
 
     /// <summary>Store an unsigned wide value (a 16-byte unsigned COMP-5 item's full-container value, or the
-    /// HIGHEST-ALGEBRAIC fold of one — §2023:15.43.4 RV2) into the receiver: rescale to the receiver's scale, then the
-    /// receiver's capacity discipline. The unsigned-magnitude rule (§2023:14.9.25.4 GR6d.2.b) is a no-op — the sending
-    /// value is non-negative. Returns the stored unscaled integer; ⛔ for a 16-byte BinaryCapacity receiver the
-    /// return is the container's two's-complement BITS (see <see cref="WrapBinary"/>) — the emitted
+    /// HIGHEST-ALGEBRAIC fold of one, §2023:15.43.4 RV2) into the receiver: rescale to the receiver's scale, then the
+    /// receiver's capacity discipline. The unsigned-magnitude rule (§2023:14.9.25.4 GR6d.2.b) is a no-op: the sending
+    /// value is non-negative. Returns the stored unscaled integer; for a 16-byte BinaryCapacity receiver the
+    /// return is the container's two's-complement bits (see <see cref="WrapBinary"/>): the emitted
     /// <c>unchecked((UInt128))</c> store cast reinterprets exactly.</summary>
     [GeneratedCodeCallable]
     public static Int128 StoreU(UInt128 value, int valueScale, in NumProfile receiver,
@@ -193,7 +193,7 @@ public static class FixedPointStore
         stored = 0;
         if (mode == CobolRounding.Prohibited && CobolNum.IsInexactAtScale(value, valueScale, receiver.FractionScale))
             return false;   // inexact narrowing under PROHIBITED (§2023:14.7.4.3 GR7)
-        // Align exactly for the range check: a WIDENING beyond UInt128 already exceeds every capacity below it.
+        // Align exactly for the range check: a widening beyond UInt128 already exceeds every capacity below it.
         int up = receiver.FractionScale - valueScale;
         if (!CobolNum.WideningFitsU(value, up)) return false;
         UInt128 v = up > 0 ? value * CobolNum.Pow10U(up)
@@ -204,17 +204,16 @@ public static class FixedPointStore
 
     /// <summary>2^bits as a <see cref="UInt128"/> capacity modulus, with <c>0</c> encoding the full 2^128 (which
     /// <see cref="UInt128"/> cannot represent; a C# shift count is masked, so <c>1 &lt;&lt; 128</c> would silently
-    /// be 1 — the F74 bug shape this helper exists to fence off).</summary>
+    /// be 1, which this helper exists to prevent).</summary>
     private static UInt128 BinaryModulusU(int bits) => bits >= 128 ? 0 : (UInt128)1 << bits;
 
-    // ── ⛔ THE RECEIVER'S CAPACITY DISCIPLINE: ONE truncating commit and ONE checked commit over a value
-    // already ALIGNED at the receiver's scale. The capacity of a receiver is a property of its NumProfile, never of the
+    // ── The receiver's capacity discipline: one truncating commit and one checked commit over a value
+    // already aligned at the receiver's scale. The capacity of a receiver is a property of its NumProfile, never of the
     // carrier the result arrived on: every Store / TryStore / StoreOrRaise lane (Int128, the SDIDI's CobolDec, the
     // unsigned-wide UInt128) does only its own alignment and ends here, and the class test's range half
-    // (CobolNum.Image's IsNumericImage, its binary and packed arms) asks the same Fits. Before it the discipline was written once per lane and a
-    // fourth time for the class test, and the R10/F74 shift-mask bug had to be found and fixed in each copy. ──────────
+    // (NumericImage.IsNumericImage, its binary and packed arms) asks the same Fits. ──────────
 
-    /// <summary>Whether a value ALIGNED at the receiver's scale is within the receiver's capacity — the §2023:14.7.5 GR3
+    /// <summary>Whether a value aligned at the receiver's scale is within the receiver's capacity: the §2023:14.7.5 GR3
     /// test ("further from zero than permitted for the associated resultant data item"). A BinaryCapacity receiver
     /// (COMP-5 / the BINARY-CHAR family) is bounded by the native two's-complement range of its byte width
     /// (§2023:13.18.60.4 GR12 / DOC-A.1-208, <see cref="InBinaryRange"/>); every other by its digit count, 10^Digits.
@@ -224,15 +223,15 @@ public static class FixedPointStore
             ? InBinaryRange(aligned, receiver)
             : DecUnscaled.UAbs(aligned) < (UInt128)CobolNum.Pow10Wide(receiver.Digits);
 
-    /// <summary>The truncating commit — the no-ON-SIZE-ERROR disposition (<c>CONFORMANCE.md</c> DOC-A.1-70: the
-    /// LOW-ORDER digits): a BinaryCapacity receiver keeps the container's residue (<see cref="WrapBinary"/>), every other
+    /// <summary>The truncating commit: the no-ON-SIZE-ERROR disposition (<c>docs/conformance</c> DOC-A.1-70: the
+    /// low-order digits): a BinaryCapacity receiver keeps the container's residue (<see cref="WrapBinary"/>), every other
     /// the value modulo 10^Digits; an unsigned receiver then stores the magnitude (§2023:14.9.25.4 GR6d.2.b).</summary>
     private static Int128 Commit(Int128 aligned, in NumProfile receiver) =>
         receiver.Truncation == NumericTruncation.BinaryCapacity
             ? WrapBinary(aligned, receiver)
             : StoredSign(aligned % CobolNum.Pow10Wide(receiver.Digits), receiver);
 
-    /// <summary>The checked commit — the ON SIZE ERROR disposition (§2023:14.7.5 storing rule 2, the receiver unchanged): false when the value
+    /// <summary>The checked commit: the ON SIZE ERROR disposition (§2023:14.7.5 storing rule 2, the receiver unchanged): false when the value
     /// does not <see cref="Fits"/> (the caller leaves the receiver unchanged), else the stored value with the
     /// unsigned-magnitude rule applied.</summary>
     private static bool TryCommit(Int128 aligned, in NumProfile receiver, out Int128 stored)
@@ -248,8 +247,8 @@ public static class FixedPointStore
     private static Int128 StoredSign(Int128 v, in NumProfile receiver) => receiver.Signed ? v : BinaryMagnitude(v);
 
     /// <summary>The unsigned-wide lane's entry to <see cref="Commit"/>: a value past <see cref="Int128.MaxValue"/> is
-    /// reduced to what the receiver keeps first — a 16-byte container keeps it whole as its two's-complement BITS (kb/Work
-    /// R10), a narrower container its residue modulo 2^bits, a digit-count receiver its low-order 38 digits (10^Digits
+    /// reduced to what the receiver keeps first, a 16-byte container keeps it whole as its two's-complement bits,
+    /// a narrower container its residue modulo 2^bits, a digit-count receiver its low-order 38 digits (10^Digits
     /// divides 10^38).</summary>
     private static Int128 CommitU(UInt128 aligned, in NumProfile receiver)
     {
@@ -274,14 +273,13 @@ public static class FixedPointStore
     }
 
     /// <summary>Reduce an unscaled value to the native two's-complement range of a BinaryCapacity receiver's
-    /// storage width — the deterministic no-ON-SIZE-ERROR truncation for COMP-5 / the BINARY-CHAR family (the
+    /// storage width: the deterministic no-ON-SIZE-ERROR truncation for COMP-5 / the BINARY-CHAR family (the
     /// width analog of the DigitCount path's <c>%= 10^Digits</c>). A signed receiver folds by modulo 2^bits into
     /// [-2^(bits-1), 2^(bits-1)) (exactly a native sbyte/short/int/long cast); an unsigned receiver stores the
     /// magnitude (ISO §2023:14.9.25.4 GR6d.2.b) reduced modulo 2^bits into [0, 2^bits). §2023:13.18.60.4 GR12/GR21 / DOC-A.1-208.
-    /// <para>⛔ THE 16-BYTE TIER RETURNS CONTAINER BITS (kb/Work R10, F74). A C# <c>Int128</c> shift count is
-    /// masked to 7 bits, so the old <c>1 &lt;&lt; 128</c> silently produced modulus 1 and every 16-byte store
-    /// collapsed to 0. At bits = 128 the container range equals (unsigned: doubles) the <c>Int128</c> domain, so
-    /// the residue is returned as the container's TWO'S-COMPLEMENT BITS: an unsigned 16-byte receiver's stored
+    /// <para>The 16-byte tier returns container bits and is handled apart: a C# <c>Int128</c> shift count is
+    /// masked to 7 bits, so <c>1 &lt;&lt; 128</c> would give modulus 1. At bits = 128 the container range equals (unsigned: doubles) the <c>Int128</c> domain, so
+    /// the residue is returned as the container's two's-complement bits: an unsigned 16-byte receiver's stored
     /// value in [2^127, 2^128) lands with its high bit in the sign position, and the emitted store's
     /// <c>unchecked((UInt128))</c> cast reinterprets it exactly. The magnitude of <c>Int128.MinValue</c> (2^127,
     /// which <c>Int128.Abs</c> cannot represent) is exactly its own bit pattern.</para></summary>
@@ -299,11 +297,11 @@ public static class FixedPointStore
     }
 
     /// <summary>Whether a value fits the native two's-complement range of a BinaryCapacity receiver's storage
-    /// width — the SIZE ERROR test for COMP-5 / the BINARY-CHAR family: signed [-2^(bits-1), 2^(bits-1));
+    /// width, the SIZE ERROR test for COMP-5 / the BINARY-CHAR family: signed [-2^(bits-1), 2^(bits-1));
     /// unsigned magnitude [0, 2^bits) (§2023:13.18.60.4 GR12 / DOC-A.1-208; §2023:14.9.25.4 GR6d.2.b for the unsigned-magnitude rule).
-    /// At bits = 128 every <c>Int128</c> value is in range — signed because the domains coincide, unsigned
-    /// because every magnitude ≤ 2^127 &lt; 2^128 (kb/Work R10, F74 — the shift-mask bug made this leg answer
-    /// "[0, 1)" and the signed leg answer "never", so SIZE ERROR fired on every in-range 16-byte store).</summary>
+    /// At bits = 128 every <c>Int128</c> value is in range, signed because the domains coincide, unsigned
+    /// because every magnitude ≤ 2^127 &lt; 2^128. That case returns early, since a masked
+    /// <c>1 &lt;&lt; 128</c> shift would give a modulus of 1.</summary>
     private static bool InBinaryRange(Int128 value, in NumProfile receiver)
     {
         int bits = 8 * receiver.StorageLength;
@@ -318,7 +316,7 @@ public static class FixedPointStore
     /// <summary>The unsigned BinaryCapacity receiver's stored value for an in-range input: the magnitude
     /// (§2023:14.9.25.4 GR6d.2.b) as the container's bits in the <see cref="Int128"/> carrier. A magnitude of 2^127
     /// (only <see cref="Int128.MinValue"/> has it) is its own bit pattern, which the 16-byte tier's
-    /// <c>unchecked((UInt128))</c> store reinterprets exactly (kb/Work R10); every narrower container's
+    /// <c>unchecked((UInt128))</c> store reinterprets exactly; every narrower container's
     /// magnitude is below 2^120 and converts unchanged.</summary>
     private static Int128 BinaryMagnitude(Int128 value) => unchecked((Int128)DecUnscaled.UAbs(value));
 }

@@ -16,7 +16,7 @@
   "citation": "ISO §2023:14.9.18.3 SR5 / §2023:14.9.14.3 SR6",
   "no1985Reason": "No1985Exception",
   "doc": [
-    "COBOL2103 — the RAISING LAST placement rule: ISO §2023:14.9.18.3 SR5 (GOBACK) and §2023:14.9.14.3 SR6",
+    "COBOL2103: the RAISING LAST placement rule: ISO §2023:14.9.18.3 SR5 (GOBACK) and §2023:14.9.14.3 SR6",
     "(EXIT), which admit the phrase in exactly two positions."
   ],
   "arms": [

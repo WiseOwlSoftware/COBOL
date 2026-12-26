@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Common;
 
 /// <summary>
-/// The <b>Compiler-directive words</b> of each edition — §2002:8.12, §2014:8.12 and §2023:8.12 — the ONE representation of the
+/// The <b>Compiler-directive words</b> of each edition (§2002:8.12, §2014:8.12 and §2023:8.12) the one representation of the
 /// words "reserved in compiler directives". §2023:7.3.3 SR7 reserves each of them within the context
 /// of a directive that specifies it, and §2023:7.3.11.3 SR1 / §2023:7.3.8.4.3 SR1 forbid any of them as a
 /// compilation-variable-name; without the list, <c>&gt;&gt;DEFINE OFF AS 1</c> and
@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// <c>CompilerDirectiveWordsDriftTests</c>; that test also asserts every word of the directive catalog
 /// (<see cref="WiseOwl.Cobol.Editions.CompilerDirectiveCatalog"/>) is reserved at every edition at which its directive
 /// exists, so a new directive cannot be added without its word being reserved. "In addition to the above list, all of the
-/// exception-names specified in 14.6.13.1, Exception conditions, are reserved in the context of compiler directives" —
+/// exception-names specified in 14.6.13.1, Exception conditions, are reserved in the context of compiler directives" -
 /// those are the <see cref="ExceptionCatalog"/>'s, asked through it (at the edition that introduced each), never copied.</para>
 /// </summary>
 public static class CompilerDirectiveWords
@@ -94,7 +94,7 @@ public static class CompilerDirectiveWords
 
     /// <summary>True when <paramref name="word"/> is reserved in compiler directives at <paramref name="edition"/> (the
     /// targeted edition's year): a word of that edition's clause-8.12 table, or an exception-name of the edition's
-    /// exception-condition clause (§2023:14.6.13.1; the <c>EC-USER-</c> family and the <c>EC-IMP-suffix</c> FORM included:
+    /// exception-condition clause (§2023:14.6.13.1; the <c>EC-USER-</c> family and the <c>EC-IMP-suffix</c> form included:
     /// §2023:8.12 reserves the family whether or not an implementor defines a member). Case-insensitive, like every COBOL
     /// word (§2023:8.3.1).</summary>
     public static bool IsReserved(string word, int edition) =>

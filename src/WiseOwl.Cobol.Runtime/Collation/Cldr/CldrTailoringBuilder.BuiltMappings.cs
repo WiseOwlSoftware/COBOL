@@ -13,12 +13,12 @@ public static partial class CldrTailoringBuilder
     // =========================================================================================================
 
     /// <summary>
-    /// The mappings the rules have built SO FAR, over the base table, in the shape the UTS #10 S2.1 walk reads — what
+    /// The mappings the rules have built so far, over the base table, in the shape the UTS #10 S2.1 walk reads: what
     /// a reset string (<c>&amp;X</c>), an extension (<c>x/y</c>) and a prefix (<c>p|x</c>) take their current elements
     /// from. ICU's CollationBuilder reads each of the three as <c>getCEs</c> of the string's NFD over the data built so
     /// far (<c>addReset</c>, <c>addRelation</c>), so this does the same: the string is normalized to NFD and walked by
-    /// the one <see cref="ContractionWalker"/> — the longest contraction, tailored or base, then the discontiguous
-    /// extension over unblocked non-starters — and each step takes the tailored mapping when these rules made one,
+    /// the one <see cref="ContractionWalker"/> (the longest contraction, tailored or base, then the discontiguous
+    /// extension over unblocked non-starters) and each step takes the tailored mapping when these rules made one,
     /// else the base table's. A tailored string is keyed by its NFD spelling (ICU's data builder maps the NFD string;
     /// the precomposed spellings are canonical closure's, <see cref="CollationTable.Rebuild"/>). A first code point's
     /// base contractions are copied in when it is first walked or first given a tailored contraction (ICU's

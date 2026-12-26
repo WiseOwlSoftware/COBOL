@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering;
 namespace WiseOwl.Cobol.Cli;
 
 /// <summary>
-/// THE HOST'S COMPOSITION OF THE BACK ENDS (kb/Work PB6832; docs/rearchitecture/DESIGN-backend-abstraction.md): the compiler
+/// The host's composition of the back ends: the compiler
 /// references no back end, so the command line, which ships them, constructs the one a compilation uses and hands it to
 /// <c>CompilerDriver.Compile</c>. Each is constructed by name, never found by reflection, so trimming, ahead-of-time compilation
 /// and the ReadyToRun images of the compiler process see every back end the host can run.
@@ -21,7 +21,7 @@ internal static class Backends
 
     /// <summary>The back end <paramref name="id"/> names (<c>--backend</c>, spelled by <see cref="BackendNames"/>): one direct
     /// construction per back end. An id with no arm is refused by name, never replaced by another back end. <paramref name="emitTree"/> (<c>--emit-tree</c>)
-    /// asks the C# printer (auto's and csharp's) to write the emit tree it lowered; a back end that does not lower through the tree yet is refused it, by the parser.</summary>
+    /// asks the C# printer (auto's and csharp's) to write the emit tree it lowered; the parser refuses the option with the CIL back ends.</summary>
     public static CodeGenBackend Create(BackendId id, bool emitTree = false) => id switch
     {
         BackendId.Auto => Auto(emitTree),
@@ -33,10 +33,9 @@ internal static class Backends
     };
 
     // One method per back end, never inlined: the runtime loads a back end's assembly when it compiles the method that constructs its type, so the arms of Create above name none
-    // and a compile loads only the assemblies of the back end it selects: auto or csharp load no Backend.Cil* assembly, cecil and srm no Roslyn (the plan's D9, held by
-    // BackendLoadingDriftTests).
-    // auto prefers the current IL default, Cecil (the plan's amendment 12: which IL writer is auto's is PB6838 P3's measurement); it prints C# while no family is Lowered.
-    // Its IL emitter is a delegate to Cecil(), which constructs nothing until auto admits a program to IL, so auto loads no Backend.Cil* assembly until then.
+    // and a compile loads only the assemblies of the back end it selects: csharp loads no Backend.Cil* assembly, cecil and srm no Roslyn.
+    // auto's IL writer is Cecil; auto prints C# while no construct family is Lowered. Its IL emitter is a delegate to Cecil(), which is not called
+    // while no family is Lowered, so auto then loads no Backend.Cil* assembly.
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static CodeGenBackend Auto(bool emitTree) => new AutoBackend(new RoslynBackend { EmitTree = emitTree }, BackendId.CilCecil, Cecil);
 

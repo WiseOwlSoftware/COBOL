@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Editions.Intrinsics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE CATALOG FACTS OF ONE FUNCTION CALL THAT DECIDE WHICH CARRIER ITS VALUE ARRIVES ON, as data the
+/// <summary>The catalog facts of one function call that decide which carrier its value arrives on, as data the
 /// bound layer reads: the bind-time carrier prediction (<c>Binding.Bound.FunctionValueLane</c>) and the lane of a numeric node
 /// (<c>NumericLanes.LaneOf</c>) live in the bound layer, which may not read the binder's catalog (<c>IntrinsicSig</c>) or argument schemas
 /// (<c>IntrinsicSig.Schema</c>). The call's facts are decided once, with its type, when the call is bound

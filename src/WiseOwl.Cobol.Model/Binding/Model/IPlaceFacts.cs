@@ -3,8 +3,8 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// The facts of a binding that <see cref="PlaceBuilder"/> reads and the data model does not carry on the item
-/// (DESIGN-architecture-review §8.3 (4)): the binder implements them, the builder asks them, and the
+/// The facts of a binding that <see cref="PlaceBuilder"/> reads and the data model does not carry on the item:
+/// the binder implements them, the builder asks them, and the
 /// model layer therefore needs no reference to the binder. Each is answered for the unit's own binding, so a
 /// builder built over a unit's facts after its binding finished builds the places the code generator needs.
 /// </summary>
@@ -15,7 +15,7 @@ public interface IPlaceFacts
     /// (<see cref="OdoReferenceCheck"/>); false keeps the zero-scaffolding invariant.</summary>
     bool OdoReferenceChecking { get; }
 
-    /// <summary>True when the item's storage is forced to its character image by a use the binder met EARLY — a
+    /// <summary>True when the item's storage is forced to its character image by a use the binder met early: a
     /// fact recorded mid-bind, before the storage-form pass settles <c>StoreAsImage</c> (a reference
     /// modification or a RENAMES span composes the item's image only when it is not already the item's storage).</summary>
     bool IsImageBackedEarly(DataItem item);

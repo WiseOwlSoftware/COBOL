@@ -258,7 +258,7 @@ def render(data: dict[str, list[tuple[int, int]]], names: list[str], namespace: 
         "D2002Mappings": "Annex D.2 (COBOL 2002): the case mappings (uppercase, lowercase) COBOL 2002's fold applies "
                          "(§2002:8.1.2.1 GR4c), less <see cref=\"NotApplied\"/>.",
         "NotApplied": "The pairs of Annex C.2, E.2 item 14 and E.3.3 item 6 that map an extended letter to a basic one, which the "
-                      "fold of a COBOL word does not apply (§2023:8.1.3.2 GR4b: the corresponding lowercase EXTENDED letter; kb/Work PB4420).",
+                      "fold of a COBOL word does not apply (§2023:8.1.3.2 GR4b: the corresponding lowercase extended letter).",
     }
     for name in names:
         out.append(f"    /// <summary>{docs[name]}</summary>")

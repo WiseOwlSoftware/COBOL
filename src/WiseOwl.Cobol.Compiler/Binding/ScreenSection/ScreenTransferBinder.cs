@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.ScreenSection;
 using Core = CobolParserCore;
 
 /// <summary>
-/// The procedure phase of the SCREEN SECTION (docs/rearchitecture/DESIGN-screen-facility.md section 3.1): the operands that are data
+/// The procedure phase of the SCREEN SECTION: the operands that are data
 /// references, and each elementary item's two transfers. A screen item is a description and not storage, so each item gets a
 /// conceptual item, a compiler temporary of its own description, and the transfers are the statements the standard names: the MOVE
 /// into the item (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR13) and, out of it, COMPUTE of NUMVAL or NUMVAL-C over the field's characters
@@ -129,7 +129,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
             {
                 List<BoundStatement> steps = [.. host.Window.TakeOperandSteps(mark) ?? []];
                 steps.Add(host.Move.BindMoveOf(source, [conceptual], IntoScreenItem));
-                // The device form of a numeric item (row I4) is the MOVE of the conceptual item to its device item; a
+                // The device form of a numeric item is the MOVE of the conceptual item to its device item; a
                 // numeric-edited item appears as its own edited characters, and its device item holds the numeric form that
                 // stands for a field the operator did not change.
                 if (device is not null) steps.Add(host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [device], IntoScreenItem));
@@ -186,16 +186,16 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
     /// one its own PICTURE's currency symbol stands for (§2023:12.3.7.4 GR13), which is the string the item shows. General rule 22
     /// writes the function without argument-2, where the function looks for the one currency string of the compilation unit
     /// (§2023:15.68.3 AR3, AR4 a), so an item whose PICTURE has no currency symbol admits that string, and none in a compilation unit
-    /// that has several (docs/rearchitecture/DESIGN-screen-facility.md row U14).</summary>
+    /// that has several.</summary>
     private string CurrencyStringOf(PicInfo picture) =>
         picture.CurrencyClass is null ? ctx.Data.State.Configuration.SoleCurrencyString ?? "" : picture.CurrencyString ?? "$";
 
     /// <summary>The COMPUTE of a numeric transfer as an ACCEPT with EC-SIZE-TRUNCATION checking runs it. General rule 22 writes the
     /// COMPUTE without a SIZE ERROR phrase, so a value "further from zero than permitted for the associated resultant data item"
     /// sets EC-SIZE-TRUNCATION to exist under checking (§2023:14.7.5) and the receiving item is unchanged. The transfer runs
-    /// outside the statement, which raises the condition once the CRT status and the cursor locator are stored (row U13 of the
-    /// design), so here the COMPUTE takes the size error itself and records it in a temporary; the MOVE to an operand that
-    /// COMPUTE does not take follows only a COMPUTE without one.</summary>
+    /// outside the statement, which raises the condition once the CRT status and the cursor locator are stored, so here the
+    /// COMPUTE takes the size error itself and records it in a temporary; the MOVE to an operand that COMPUTE does not take
+    /// follows only a COMPUTE without one.</summary>
     private ScreenSizeChecked? SizeChecked(IReadOnlyList<BoundStatement> operandSteps, Func<SizeErrorPhrase?, BoundCompute> compute, BoundStatement? thenMove, string tag)
     {
         if (Temporary(PicInfo.BinaryItem(Usage.BinaryDouble, signed: true), "__SCR-SIZE-", "__scrSize", tag, justified: false, blankWhenZero: false) is not { } sizeError)
@@ -224,7 +224,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         return ctx.Refs.Places.ResolveItem(ctx.Data.Temps.Create(model, cobolPrefix, clrPrefix, tag));
     }
 
-    /// <summary>The device item of a numeric or numeric-edited item (docs/rearchitecture/DESIGN-screen-facility.md row I4): the
+    /// <summary>The device item of a numeric or numeric-edited item: the
     /// numeric-edited item <c>-9(i).9(d)</c> with the program's decimal separator, no sign position for an item that holds no sign and no
     /// point without decimal places. Null when the PICTURE has no digit position.</summary>
     private Place? DeviceItem(PicInfo picture, string tag)
@@ -242,7 +242,6 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         return device.IsRecovery ? null : Temporary(device, "__SCR-DEV-", "__scrDev", tag, justified: false, blankWhenZero: false);
     }
 
-    /// <summary>A literal of the FROM clause; §2023:13.18.25.3 SR5 (from 2014) refuses a zero-length one.</summary>
     /// <summary>The literal of the VALUE clause: the one written, or the one a constant-name stands for (§2023:13.10.3 SR2,
     /// §2023:13.10.4 GR1).</summary>
     private BoundOperand? ValueLiteral(Core.ValueClauseOperandContext value) =>

@@ -6,7 +6,7 @@ using System.Text;
 namespace WiseOwl.Cobol.Listing.Text;
 
 /// <summary>
-/// The words and rows of the cross-reference (DESIGN-listing.md section 6.7), read by the text listing and the HTML page alike: one
+/// The words and rows of the cross-reference, read by the text listing and the HTML page alike: one
 /// statement of each, so the two renderings cannot disagree.
 /// </summary>
 public static class CrossReferenceText

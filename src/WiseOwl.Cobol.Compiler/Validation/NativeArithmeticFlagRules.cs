@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// operation. Which operation uses native arithmetic is <see cref="NativeArithmeticOperations"/>' one rule (§2002:8.8.1.3).</summary>
 internal sealed class NativeArithmeticFlagRules(FlagContext flags)
 {
-    // ── FLAG-NATIVE-ARITHMETIC (§2002:7.2.12.3 GR1–GR4). "If standard arithmetic has been specified or implied for the
+    // ── FLAG-NATIVE-ARITHMETIC (§2002:7.2.12.3 GR1-GR4). "If standard arithmetic has been specified or implied for the
     //    source unit and ON is explicitly or implicitly specified, flagging is enabled for any operation that uses or has the
     //    potential to use native arithmetic" (GR2); "If native arithmetic is in effect, no flagging … occurs" (GR4). Under
     //    standard arithmetic an operation uses native arithmetic when an operand is described with usage binary-char,
@@ -29,14 +29,14 @@ internal sealed class NativeArithmeticFlagRules(FlagContext flags)
             flags.Flag(FlagOption.FlagNativeArithmeticOperation, line, "the arithmetic operation with an operand that uses native arithmetic");
     }
 
-    /// <summary>Whether the unit — or the method — has standard arithmetic specified: its effective OPTIONS paragraph names
+    /// <summary>Whether the unit (or the method) has standard arithmetic specified: its effective OPTIONS paragraph names
     /// ARITHMETIC IS STANDARD; absent or NATIVE is native arithmetic in effect (§2002:8.8.1.2), and the 2014 modes
     /// STANDARD-BINARY / STANDARD-DECIMAL use no native arithmetic (§2014:7.3.13.3 GR2).</summary>
     private bool StandardArithmeticInEffect() => flags.Procedure?.Options.Arithmetic == ArithmeticMode.Standard;
 
     /// <summary>An arithmetic expression that is not part of one of the flagged operations (a condition's, a subscript's, a
     /// function argument's …) is an arithmetic operation of its own when it is an <see cref="IsOperation"/>; only the
-    /// OUTERMOST is asked, its operands including every nested one.
+    /// outermost is asked, its operands including every nested one.
     /// <para>A numeric or integer intrinsic function (§2002:15.3.1) is an arithmetic operation whose operands are its
     /// arithmetic arguments; asked when it is not inside another flagged operation.</para></summary>
     public void CheckOwnOperation(ParserRuleContext operation)

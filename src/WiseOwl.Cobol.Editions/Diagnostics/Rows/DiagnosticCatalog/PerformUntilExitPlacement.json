@@ -14,13 +14,13 @@
     " there is no 1985 rule to cite; the phrase begins in COBOL-2023."
   ],
   "doc": [
-    "COBOL2954— the UNTIL EXIT phrase is specified in a PERFORM statement that also carries the",
+    "COBOL2954: the UNTIL EXIT phrase is specified in a PERFORM statement that also carries the ",
     "VARYING phrase or a written TEST BEFORE / TEST AFTER phrase, or in a PERFORM that is UNDER one (in its range:",
     "lexically inside an inline PERFORM's imperative-statement-1, or in a procedure the PERFORM's range reaches",
     "through an out-of-line PERFORM, a SORT/MERGE procedure or an exception-checking PERFORM handler). §2023:14.9.28.3",
     "SR8: \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement",
-    "with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\". The ONE screen is",
-    "<c>PerformBinder.CheckUntilExitPlacement</c>; the out-of-line half reports from",
+    "with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\". The screen is ",
+    "<c>PerformBinder.CheckUntilExitPlacement</c>; the out-of-line half reports from ",
     "<c>UntilExitPlacement.Report</c> once every procedure of the source element is bound."
   ],
   "arms": [

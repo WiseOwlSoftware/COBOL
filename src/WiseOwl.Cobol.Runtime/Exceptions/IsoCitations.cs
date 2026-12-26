@@ -5,8 +5,8 @@ using System.Text.RegularExpressions;
 
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
-/// <summary>⛔ A MESSAGE THAT CITES 2023'S RULES, IN THE NUMBERS OF COBOL-2002 OR COBOL-2014 (kb/Work PB7540, PB7733;
-/// docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a). One algorithm, <see cref="Restate"/>, over two generated tables: the compiler's covers
+/// <summary>A message that cites 2023's rules, restated in the numbers of COBOL-2002 or COBOL-2014.
+/// One algorithm, <see cref="Restate"/>, over two generated tables: the compiler's covers
 /// every rule of the standard (<c>RuleChains.Iso.g.cs</c>, asked by <c>EditionInfo.CitingInForce</c> for every diagnostic), the run
 /// time's the rules its own messages cite (<c>IsoCitations.g.cs</c>, asked by <see cref="InForce"/> for every exception a program ends
 /// with). Both are written by <c>scripts/spec/iso_rule_chains.py</c> from the transcriptions.</summary>
@@ -47,7 +47,7 @@ public static partial class IsoCitations
     };
 
     /// <summary><paramref name="message"/> with every §2023 citation restated as <paramref name="rules"/> and <paramref name="clauses"/>
-    /// give it, when EVERY one of them has a counterpart (the rule there, the clause there) and the message numbers nothing else in
+    /// give it, when every one of them has a counterpart (the rule there, the clause there) and the message numbers nothing else in
     /// 2023's terms; otherwise the message unchanged, for its site to choose its words by edition.</summary>
     public static string Restate(string message, IReadOnlyDictionary<string, string> rules, IReadOnlyDictionary<string, string> clauses)
     {

@@ -15,8 +15,8 @@ internal sealed record ActivationPointerSeed(FieldRef Member, EmitExpr Fresh, Em
     /// <summary>The place of <see cref="Member"/>.</summary>
     public EmitPlace At(EmitBuilder b) => At(b, Member);
 
-    /// <summary>⛔ THE ONE SAVE AND RESTORE OF PER-ACTIVATION CELLS HELD BY MEMBERS OF A SHARED OBJECT (a method's activation; a clause operand's evaluation,
-    /// <c>ClauseSubscriptMembers</c>): on entry each member's value is saved in a local and the member starts afresh, and on exit — a <c>finally</c> of what runs between —
+    /// <summary>The one save and restore of per-activation cells held by members of a shared object (a method's activation; a clause operand's evaluation,
+    /// <c>ClauseSubscriptMembers</c>): on entry each member's value is saved in a local and the member starts afresh, and on exit (a <c>finally</c> of what runs between)
     /// this activation's cell ends and the member is the activator's again.</summary>
     public static (ImmutableArray<EmitStmt> Entry, ImmutableArray<EmitStmt> Exit) Around(EmitBuilder b, IReadOnlyList<ActivationPointerSeed> seeds)
     {

@@ -7,13 +7,13 @@ namespace WiseOwl.Cobol.Editions;
 /// <summary>How the compiler treats the source form a <see cref="NonstandardExtension"/> row names.</summary>
 public enum ExtensionSupport
 {
-    /// <summary>ACCEPTED at every edition: the construct compiles and runs, and the §2023:4.2.10 warning mechanism
+    /// <summary>Accepted at every edition: the construct compiles and runs, and the §2023:4.2.10 warning mechanism
     /// (<c>--flag-extensions</c>, COBOL2894) names each use at every edition whose text does not define it
-    /// (<see cref="NonstandardExtension.StandardFrom"/>). This is a CLAIMED extension — the one
-    /// <c>docs/CONFORMANCE.md</c> §3.2 must identify.</summary>
+    /// (<see cref="NonstandardExtension.StandardFrom"/>). This is a claimed extension: the one
+    /// <c>docs/conformance</c> §3.2 must identify.</summary>
     Accepted,
 
-    /// <summary>RECOGNIZED and REFUSED by name: the words are reserved (§2023:4.2.10 permits added reserved words, and
+    /// <summary>Recognized and refused by name: the words are reserved (§2023:4.2.10 permits added reserved words, and
     /// requires the documentation to specify them) so the vendor construct can be refused with a named diagnostic
     /// rather than mis-parsed as user words, but no support is claimed. The row exists to document the reserved
     /// words, never to flag a use: a refused construct is already an error.</summary>
@@ -21,30 +21,30 @@ public enum ExtensionSupport
 }
 
 /// <summary>
-/// One NONSTANDARD EXTENSION this implementation recognizes — a row of the §2023:4.2.10 register
+/// One nonstandard extension this implementation recognizes: a row of the §2023:4.2.10 register
 /// (<see cref="NonstandardExtensionRegister"/>). ISO/IEC 1989:2023 §2023:4.2.10 asks three things of an
 /// implementation that has extensions, and this record is the one place all three are answered:
 /// <list type="bullet">
 /// <item>"Documentation associated with an implementation shall identify nonstandard extensions for which support is
-/// claimed and shall specify any reserved words added for nonstandard extensions" — <c>docs/CONFORMANCE.md</c> §3.2 is
+/// claimed and shall specify any reserved words added for nonstandard extensions", <c>docs/conformance</c> §3.2 is
 /// rendered by hand from these rows and held equal to them by <c>NonstandardExtensionRegisterDriftTests</c>, and
 /// <see cref="ReservedWords"/> is held equal to <c>cobol-words.json</c>'s <c>extensionReserved</c>;</item>
 /// <item>"An implementation shall provide a warning mechanism that optionally may be invoked by the user at compile
-/// time to indicate use of a nonstandard extension in a compilation group" — <c>--flag-extensions</c>, read by the ONE
+/// time to indicate use of a nonstandard extension in a compilation group", <c>--flag-extensions</c>, read by the one
 /// binder seam <c>EditionContext.Extension</c>;</item>
-/// <item>"This warning mechanism shall flag only extensions that are syntactically distinguishable" —
-/// <see cref="Distinguishable"/>: an extension that is a property of how the compiler is INVOKED rather than of the
+/// <item>"This warning mechanism shall flag only extensions that are syntactically distinguishable",
+/// <see cref="Distinguishable"/>: an extension that is a property of how the compiler is invoked rather than of the
 /// source text (<c>--source-format auto</c>) is documented here and never flagged.</item>
 /// </list>
-/// ⛔ A NEW EXTENSION IS A ROW, never a bespoke decision: a usage spelling joins <see cref="Spellings"/> and the one
+/// A new extension is a row, never a bespoke decision: a usage spelling joins <see cref="Spellings"/> and the one
 /// <c>UsageKeywords.ParseUsage</c> funnel flags it with no edit; a statement or phrase gets one
-/// <c>EditionContext.Extension(ExtensionIds.X, …)</c> call at the ONE place its binder accepts it, and the drift test
+/// <c>EditionContext.Extension(ExtensionIds.X, …)</c> call at the one place its binder accepts it, and the drift test
 /// refuses a <see cref="ExtensionSupport.Accepted"/> row that nothing in the compiler references.
 /// </summary>
 /// <param name="Id">The stable kebab-case id (<see cref="ExtensionIds"/> carries each as a constant).</param>
 /// <param name="Display">The extension as a user would name it.</param>
 /// <param name="Support">Whether the construct is accepted (a claimed extension) or only recognized and refused.</param>
-/// <param name="Origin">Where the construct comes from — the dialect whose programs are written to it.</param>
+/// <param name="Origin">Where the construct comes from, the dialect whose programs are written to it.</param>
 /// <param name="Standard">The standard construct that does the same job, or the reason there is none; what a user
 /// writes to leave the extension.</param>
 /// <param name="Distinguishable">§2023:4.2.10's "syntactically distinguishable": true when the compilation group's TEXT
@@ -61,9 +61,9 @@ public sealed record NonstandardExtension(
     IReadOnlyList<string> Spellings, IReadOnlyList<string> ReservedWords, int? StandardFrom = null,
     string? Standard1985 = null, string? Standard2002 = null, string? Standard2014 = null)
 {
-    /// <summary><see cref="Standard"/> as the edition in force states it (kb/Work PB7495): a citation of 2023's text is the
-    /// 2002 or 2014 clause there, and at COBOL-85 the 1985 construct, or the edition that introduced one where 1985 has none
-    /// (VERSION_TEST_MATRIX_DESIGN P2.3a). A row whose form cites no edition's clause gives one text for all.</summary>
+    /// <summary><see cref="Standard"/> as the edition in force states it: a citation of 2023's text is the
+    /// 2002 or 2014 clause there, and at COBOL-85 the 1985 construct, or the edition that introduced one where 1985 has none.
+    /// A row whose form cites no edition's clause gives one text for all.</summary>
     public string StandardAt(EditionInfo edition) =>
         edition.Choose(Standard1985 ?? Standard2002 ?? Standard, Standard, Standard2002, Standard2014);
 
@@ -72,7 +72,7 @@ public sealed record NonstandardExtension(
     public bool IsExtensionAt(int edition) => StandardFrom is not { } from || edition < from;
 }
 
-/// <summary>The id of every <see cref="NonstandardExtension"/> row, as a constant a use site can name — so a call is
+/// <summary>The id of every <see cref="NonstandardExtension"/> row, as a constant a use site can name, so a call is
 /// a compile-checked reference and the drift test can find every one by text.</summary>
 public static class ExtensionIds
 {
@@ -89,13 +89,13 @@ public static class ExtensionIds
 }
 
 /// <summary>
-/// THE §2023:4.2.10 REGISTER: every nonstandard extension this implementation recognizes, as data. See
+/// The §2023:4.2.10 register: every nonstandard extension this implementation recognizes, as data. See
 /// <see cref="NonstandardExtension"/> for the three obligations it answers. Held equal to its documentation and to
 /// the reserved-word table by <c>NonstandardExtensionRegisterDriftTests</c>.
-/// <para><b>What is NOT a row, and why.</b> The §2023:4.2.10 class-3 behaviours with a standard default and an
-/// implementor-defined selector (<c>--sign-encoding</c>, §2023:13.18.52.4 GR4/GR5 — implementor latitude, not an
-/// extension) and the constructs <c>--permissive</c> accepts (each a VIOLATION of a standard rule that the user opts
-/// into and that is flagged, unconditionally, by its own named warning through <c>EditionContext.Removed</c> — the
+/// <para><b>What is not a row, and why.</b> The §2023:4.2.10 class-3 behaviours with a standard default and an
+/// implementor-defined selector (<c>--sign-encoding</c>, §2023:13.18.52.4 GR4/GR5, implementor latitude, not an
+/// extension) and the constructs <c>--permissive</c> accepts (each a violation of a standard rule that the user opts
+/// into and that is flagged, unconditionally, by its own named warning through <c>EditionContext.Removed</c>, the
 /// §2023:4.2.10 warning mechanism for them already). A row is a construct that is accepted <i>silently</i>, or an option
 /// that changes what the source means.</para>
 /// </summary>
@@ -109,7 +109,7 @@ public static class NonstandardExtensionRegister
         Spellings: [$"COMP-{n}", $"COMPUTATIONAL-{n}"], ReservedWords: [$"COMP-{n}", $"COMPUTATIONAL-{n}"],
         Standard1985: standard1985, Standard2002: standard2002, Standard2014: standard2014);
 
-    /// <summary>Every row, in the order <c>docs/CONFORMANCE.md</c> §3.2 lists them.</summary>
+    /// <summary>Every row, in the order <c>docs/conformance</c> §3.2 lists them.</summary>
     public static readonly IReadOnlyList<NonstandardExtension> Entries =
     [
         Usage(ExtensionIds.UsageComp1, "USAGE COMP-1 / COMPUTATIONAL-1 (single-precision floating point)",
@@ -180,8 +180,8 @@ public static class NonstandardExtensionRegister
             ? row
             : throw new ArgumentException($"no nonstandard-extension row '{id}' (NonstandardExtensionRegister.Entries)", nameof(id));
 
-    /// <summary>The ACCEPTED usage row whose <see cref="NonstandardExtension.Spellings"/> include
-    /// <paramref name="usageWord"/> (compared by the Annex C fold, <see cref="CobolNames.Comparer"/>), or null — the
+    /// <summary>The accepted usage row whose <see cref="NonstandardExtension.Spellings"/> include
+    /// <paramref name="usageWord"/> (compared by the Annex C fold, <see cref="CobolNames.Comparer"/>), or null: the
     /// lookup the one usage funnel makes, so a new usage spelling is flagged by adding it to its row and nothing else.</summary>
     public static NonstandardExtension? ForUsageSpelling(string usageWord)
     {
@@ -194,8 +194,8 @@ public static class NonstandardExtensionRegister
     /// <summary>Whether <paramref name="word"/> is a reserved word of this implementation on the account of ANY row: the
     /// §2023:4.2.10 GR3 additions (<see cref="NonstandardExtension.ReservedWords"/>, JSON, XML, COMP-3, ENTRY and the rest),
     /// which §2023:8.3.2.1 SR1 makes reserved words like the standard's own. It is compared as a keyword
-    /// (<see cref="CobolKeywords.Comparer"/>, the basic-letter fold: a word written with an extended letter is no keyword,
-    /// PB4420). The one lookup the <c>&gt;&gt;COBOL-WORDS</c> category rules (§2023:7.3.10.3 SR3 and SR4) ask
+    /// (<see cref="CobolKeywords.Comparer"/>, the basic-letter fold: a word written with an extended letter is no keyword).
+    /// The one lookup the <c>&gt;&gt;COBOL-WORDS</c> category rules (§2023:7.3.10.3 SR3 and SR4) ask
     /// beside the three lists the standard prints, so a word added to a row reaches them with no edit.</summary>
     public static bool ReservesWord(string word) =>
         (_reservedWords ??= Entries.SelectMany(e => e.ReservedWords).ToHashSet(CobolKeywords.Comparer)).Contains(word);

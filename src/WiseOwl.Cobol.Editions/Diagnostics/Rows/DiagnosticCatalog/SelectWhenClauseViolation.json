@@ -13,7 +13,7 @@
   "citation": "ISO §2023:13.18.51.3 SR1 - SR6; §2023:13.16.3 SR23; §2002:13.16.49.2",
   "no1985Reason": "No1985RecordFormat",
   "doc": [
-    "COBOL7343 — a SELECT WHEN clause breaks one of its syntax rules. §2023:13.18.51.3 SR1: \"A SELECT WHEN",
+    "COBOL7343: a SELECT WHEN clause breaks one of its syntax rules. §2023:13.18.51.3 SR1: \"A SELECT WHEN",
     "clause may be specified only at the 01 level of a record description entry\"; SR2: \"If a SELECT WHEN clause is specified for any",
     "record description entry associated with a given file-name, then a SELECT WHEN clause shall be specified for all record",
     "description entries associated with that file-name\"; SR3: \"A given condition-name-1 shall be specified in the SELECT WHEN clause",

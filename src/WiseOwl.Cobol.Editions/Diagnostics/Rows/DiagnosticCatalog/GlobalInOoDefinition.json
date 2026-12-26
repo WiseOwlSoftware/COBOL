@@ -10,7 +10,7 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL1520 — a GLOBAL clause written in a factory, instance or method definition.",
+    "COBOL1520: a GLOBAL clause written in a factory, instance or method definition.",
     "Its only reporter is <c>OoDefinitionRules.Screen</c>, which walks each such definition's data division for",
     "every entry §2023:13.18.27.3 SR1 lets carry the clause (constant, data description, file description and report",
     "description entries): \"The GLOBAL clause shall not be specified in a factory definition, an instance",

@@ -12,12 +12,12 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 using Core = CobolParserCore;
 
 /// <summary>
-/// ⛔ <b>THE READER OF A WRITTEN LIST, AS THE PARSE GIVES IT</b> (DESIGN-architecture-review §8.3 (4)). A
+/// <b>The reader of a written list, as the parse gives it</b>. A
 /// subscript list and every argument list separate their items by a space alike
 /// (§2023:8.3.5 SR1), so one reader serves them all: the leaf-token walk of a parse node, the name-token test, the segmenter of
 /// a subscript list (<see cref="SegmentsOf"/>) and the one declaration-informed reading (<see cref="ReadByDeclarations"/>) that
 /// decides whether the '(' after a name is that name's or begins the next item. It is a parse utility that holds no binding state: the subscript binder, the reference-modification binder, the intrinsic argument
-/// lists, the CONSTANT entries, the report writer and the SEARCH ALL rules call it by this name.
+/// lists, the CONSTANT entries, the report writer and the SEARCH ALL rules all call it.
 /// </summary>
 internal static class WrittenListReader
 {
@@ -36,11 +36,11 @@ internal static class WrittenListReader
     }
 
     /// <summary>A name as the subscript reader reads one: a word that can name a data item, an index-name or a
-    /// constant (the lexer's own data-name word set, <c>CobolLexer.SubscriptTriggerTokens</c> — IDENTIFIER plus every
-    /// context-sensitive word that can be user-defined). Whether it names one HERE is the resolver's question.</summary>
+    /// constant (the lexer's own data-name word set, <c>CobolLexer.SubscriptTriggerTokens</c>, IDENTIFIER plus every
+    /// context-sensitive word that can be user-defined). Whether it names one here is the resolver's question.</summary>
     internal static bool IsNameToken(IToken t) => CobolLexer.SubscriptTriggerTokens.Contains(t.Type);
 
-    /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST AS SEGMENTS, ONE PER SUBSCRIPT, read off the PARSE. The grammar split the list, each
+    /// <summary>The written subscript list as segments, one per subscript, read off the parse. The grammar split the list, each
     /// <c>subscriptItem</c> one operand, separated by §2023:8.3.5's space or comma/semicolon-plus-space, and
     /// <see cref="ReadByDeclarations"/> has given every '(' to the name or the item that owns it, so a segment is an item.
     /// <para>Where a '(' has no reading (<paramref name="unreadable"/>), its item splits there into two pieces that carry no operand,
@@ -63,7 +63,7 @@ internal static class WrittenListReader
         return segments;
     }
 
-    /// <summary>⛔ THE ITEMS OF A KEYWORD-OMITTED FUNCTION'S ARGUMENT LIST (§2023:8.4.3.2.3 SR2), read from the list the grammar shares
+    /// <summary>The items of a keyword-omitted function's argument list (§2023:8.4.3.2.3 SR2), read from the list the grammar shares
     /// with a table's subscripts. The parse reads <c>ALL W</c> as the subscript ALL and a second item, which it is after a table's name;
     /// after a function's name ALL is no argument of its own (SR8), so an ALL directly before a bare word is the figurative
     /// constant <c>ALL W</c>, W a constant-name (§2023:8.3.3.6.2 Format 6) or a symbolic-character (Format 7), as the FUNCTION-keyword
@@ -101,8 +101,8 @@ internal static class WrittenListReader
         }
     }
 
-    /// <summary>⛔ THE ONE DECLARATION-INFORMED READING OF A LIST: does the '(' after a name, at the level of the list's own items, belong
-    /// to that name, or does it begin the NEXT item? Every list whose items a space may separate (§2023:8.3.5 SR1) asks it, a
+    /// <summary>The one declaration-informed reading of a list: does the '(' after a name, at the level of the list's own items, belong
+    /// to that name, or does it begin the next item? Every list whose items a space may separate (§2023:8.3.5 SR1) asks it, a
     /// subscript list (<see cref="SubscriptBinder.SubscriptSegmentsOf"/>), an argument list of either function-identifier form
     /// (<c>IntrinsicBinder.ReadArguments</c>) and the operand list of a CALL, an INVOKE or an inline invocation, because the lexer types
     /// the paren after a word that can name a data item as that reference's, and only the description says whether the name may
@@ -127,7 +127,7 @@ internal static class WrittenListReader
     }
 
     /// <summary>The first subscript list under <paramref name="node"/> hung on a name that cannot be subscripted, with the reference it
-    /// hangs on, at the items' OWN level: inside a nested paren (another reference's subscripts or reference modifier, a function's
+    /// hangs on, at the items' own level: inside a nested paren (another reference's subscripts or reference modifier, a function's
     /// arguments, a parenthesized expression) the question belongs to that paren's owner, so the walk does not descend there.</summary>
     private static (Core.DataReferenceContext Reference, Core.SubscriptPartContext Paren)? FirstNotOfItsName(ParserRuleContext node,
         Func<WrittenQualifiedName, bool> cannotBeSubscripted)
@@ -155,7 +155,7 @@ internal static class WrittenListReader
             case Core.SubscriptPartContext or Core.RefModPartContext or Core.FunctionCallContext:
                 return null;
             case Core.PrimaryExpressionContext p when p.LPAREN() is not null:
-                return null;   // GROUPING-PAREN-ONLY: a parenthesized expression's inside is its own level (FNARG_ / REF_ parens belong to functionCall / subscriptPart, handled above)
+                return null;   // GROUPING-PAREN-ONLY: a parenthesized expression's inside is its own level (FNARG_ / ref_ parens belong to functionCall / subscriptPart, handled above)
         }
         for (int i = 0; i < node.ChildCount; i++)
             if (node.GetChild(i) is ParserRuleContext child && FirstNotOfItsName(child, cannotBeSubscripted) is { } found) return found;

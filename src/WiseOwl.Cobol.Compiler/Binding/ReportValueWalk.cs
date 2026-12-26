@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>⛔ THE ONE WALK OVER THE VALUE NODES A REPORT DESCRIPTION HOLDS: the PRESENT WHEN conditions, the
+/// <summary>The one walk over the value nodes a report description holds: the PRESENT WHEN conditions, the
 /// SOURCE operands, the SUM addends and the VARYING FROM / BY expressions that a GENERATE or TERMINATE evaluates (ISO
 /// §2023:14.9.16.4 GR1, §2023:13.18.53.4 GR1/GR2, §2023:13.18.54.4 GR3/GR7, §2023:13.18.41.4 GR2). They live in the report
 /// MODEL, not in the statement's own bound properties: <see cref="BoundGenerate"/> holds the model by reference, and the
@@ -15,11 +15,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// parts and descends each node with <see cref="BoundValueWalk"/>; it keeps no report-specific arm, so the report's operands
 /// answer every question the statement's own do (EC-ARGUMENT-FUNCTION, EC-PROGRAM-NOT-FOUND, …).
 ///
-/// <para>The graph is walked by CONTAINMENT: each model node is entered once (a reference-equality set), so a node reached by two
+/// <para>The graph is walked by containment: each model node is entered once (a reference-equality set), so a node reached by two
 /// paths (a SUM entry's occurrence is held by the report's occurrence list, its family and the counter) or by a cycle is read once.
 /// The edges NOT followed are the references that name another part of the report description rather than hold one:
 /// <c>Family</c>, <c>Report</c>, <c>Group</c> and <c>PrintedIn</c> point back up the containment, and
-/// <c>ReportSumTerm.Upon</c> names the detail of ANOTHER report that a SUM UPON triggers on, whose own operands that report's
+/// <c>ReportSumTerm.Upon</c> names the detail of another report that a SUM UPON triggers on, whose own operands that report's
 /// GENERATE evaluates. <c>ReportValueWalkDriftTests</c> populates every property of every model type with a sentinel node and fails
 /// when the walk does not read it and the property is not one of those named references, so a model property added tomorrow
 /// cannot be skipped.</para>
@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal static class ReportValueWalk
 {
     /// <summary>The value nodes the report description evaluates when <paramref name="statement"/> runs: every operand of the
-    /// report a GENERATE names (its groups, counters and item occurrences — the whole description, because a GENERATE prints
+    /// report a GENERATE names (its groups, counters and item occurrences, the whole description, because a GENERATE prints
     /// the control and page groups around the detail, §2023:14.9.16.4 GR4/GR5) and of each report a TERMINATE names
     /// (§2023:14.9.46.4 GR3b, GR3c), plus the SUM terms of other reports that name a detail of that report in UPON, which a GENERATE
     /// of the detail adds (§2023:13.18.54.4 GR7c.2). A statement that presents no report evaluates none.</summary>

@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
-/// <summary>Which printer the decision is for (kb/Work PB6855, the plan's section 3).</summary>
+/// <summary>Which printer the decision is for.</summary>
 public enum AdmissionPolicy
 {
     /// <summary><c>auto</c>: the IL emitter takes a module whose every node is of a <see cref="EmitFamilyStatus.Lowered"/> family. The walk stops at the first decline.</summary>
@@ -30,7 +30,7 @@ public sealed record AdmissionReason(EmitFamily Family, StatementSpan? Span, str
 public sealed record AdmissionResult(bool Admitted, ImmutableArray<AdmissionReason> Reasons);
 
 /// <summary>
-/// ⛔ THE ONE ADMISSION PREDICATE (kb/Work PB6838 plan section 3, PB6855): whether the IL emitter takes an <see cref="EmitModule"/>. It walks the tree that would be
+/// The one admission predicate: whether the IL emitter takes an <see cref="EmitModule"/>. It walks the tree that would be
 /// printed, so the decision cannot disagree with the program: there is no pre-scan of the bound tree and the IL emitter has no refusal logic of its own.
 /// <list type="number">
 /// <item>Under <see cref="AdmissionPolicy.Auto"/>, a node whose <see cref="EmitNode.Origin"/> family is not <see cref="EmitFamilyStatus.Lowered"/> declines it. A shape lowered by

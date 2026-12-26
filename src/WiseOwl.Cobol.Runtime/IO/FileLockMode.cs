@@ -7,10 +7,10 @@ namespace WiseOwl.Cobol.Runtime.IO;
 [GeneratedCodeCallable]
 public enum FileLockMode
 {
-    /// <summary>No LOCK MODE clause — no record locking (the implementor default, GR1).</summary>
+    /// <summary>No LOCK MODE clause: no record locking (the implementor default, GR1).</summary>
     None,
-    /// <summary>LOCK MODE IS MANUAL — a lock is acquired only for a READ … WITH LOCK (GR5).</summary>
+    /// <summary>LOCK MODE IS MANUAL: a lock is acquired only for a READ … WITH LOCK (GR5).</summary>
     Manual,
-    /// <summary>LOCK MODE IS AUTOMATIC — a lock is acquired on every successful READ (GR4).</summary>
+    /// <summary>LOCK MODE IS AUTOMATIC: a lock is acquired on every successful READ (GR4).</summary>
     Automatic,
 }

@@ -7,16 +7,16 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// HOW A CANDIDATE COBOL-85 COMMENT-ENTRY LINE TRAVELS from the §2023:6.5 logical conversion to the stage that decides it
-/// (<see cref="CommentEntryResolver"/>; docs/CONFORMANCE.md D-CE2).
+/// How a candidate COBOL-85 comment-entry line travels from the §2023:6.5 logical conversion to the stage that decides it
+/// (<see cref="CommentEntryResolver"/>; docs/conformance D-CE2).
 /// <para>Whether a line such as <c>AUTHOR. Pat O'Brien.</c> is a comment-entry paragraph or the program's own paragraph
-/// depends on the division the TEXT stands in, and "the text" is what the stages between the conversion and the parse
+/// depends on the division the text stands in, and "the text" is what the stages between the conversion and the parse
 /// leave: §2023:6.5 converts "before the application of replacing and conditional compilation actions", so the conversion has
 /// not seen which branch of a <c>&gt;&gt;IF</c> is compiled, what a <c>COPY … REPLACING</c> or a <c>REPLACE</c> wrote, or
 /// the synonyms a <c>&gt;&gt;COBOL-WORDS</c> directive gave <c>DIVISION</c>. The conversion therefore asks the one question
-/// it CAN answer — does the line begin, in the Area-A sense of COBOL-85, with a comment-entry paragraph's word? — and
-/// CARRIES the candidate: each physical line of the entry becomes one line of the logical text that every later stage reads
-/// as a COMMENT (the <c>*&gt;</c> floating comment indicator and a Unicode noncharacter, so no comment a programmer writes
+/// it can answer (does the line begin, in the Area-A sense of COBOL-85, with a comment-entry paragraph's word?) and
+/// carries the candidate: each physical line of the entry becomes one line of the logical text that every later stage reads
+/// as a comment (the <c>*&gt;</c> floating comment indicator and a Unicode noncharacter, so no comment a programmer writes
 /// is one), holding the physical line itself. A comment-entry is arbitrary text (an apostrophe in a name, an unclosed
 /// quotation mark), so it must stay out of every scanner until the decision is made.</para>
 /// <para>The carrier is the same device as <see cref="TextCarrier.DebugLine.Text"/> (a fixed-form
@@ -83,5 +83,5 @@ internal static class CommentEntryCarrier
     }
 
     private static InvalidOperationException Damaged(string logicalLine)
-        => new($"a comment-entry carrier was damaged between the logical conversion and the comment-entry decision (docs/CONFORMANCE.md D-CE2): '{logicalLine}'");
+        => new($"a comment-entry carrier was damaged between the logical conversion and the comment-entry decision (docs/conformance D-CE2): '{logicalLine}'");
 }

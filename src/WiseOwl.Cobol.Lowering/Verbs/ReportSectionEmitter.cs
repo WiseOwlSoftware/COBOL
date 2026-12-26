@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// THE REPORT SECTION (ISO/IEC 1989:2023 §2023:13.14–§2023:13.18; REPORT_WRITER_DESIGN §4), as emit-tree nodes of the family
+/// The REPORT SECTION (ISO/IEC 1989:2023 §2023:13.14, §2023:13.18), as emit-tree nodes of the family
 /// <see cref="EmitFamily.ReportScreenCommunicationSections"/>: per report an engine instance field (<c>__RPT_n</c>, a <c>CobolReport</c>), constructed in
 /// <c>__Activate</c> (or an OO class half's constructor) after the file registration (<see cref="EmitReportConstruction"/>): the engine with its §2023:13.18.39.4 geometry, each group
 /// with its compose table, and the CODE clause. The clauses are types of their own: a line's compose method is <see cref="ReportLineEmitter"/>'s, a group's presence probe
@@ -43,11 +43,11 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
                 BlankLinesBefore = members.Count == 0 ? 1 : 0,
                 Comments = [Note($"RD {r.Name} (ISO §2023:13.14) — constructed in __Activate")],
             });
-        // The NumProfile of each SUM counter's implicitly-defined register (ISO §2023:13.18.54.4 GR1 — "a conceptual
+        // The NumProfile of each SUM counter's implicitly-defined register (ISO §2023:13.18.54.4 GR1, "a conceptual
         // data item that behaves as a data item of the category numeric"). Like a printable item, the register
-        // lives OUTSIDE the storage forest, so RecordStructEmitter.ProfiledItems never sees it — and unlike a printable
-        // item it is a RECEIVER too (GR12), so the store needs its profile emitted here.
-        // ONE profile per SUM ENTRY: a repeating entry's occurrences share the one register.
+        // lives outside the storage forest, so RecordStructEmitter.ProfiledItems never sees it, and unlike a printable
+        // item it is a receiver too (GR12), so the store needs its profile emitted here.
+        // One profile per SUM ENTRY: a repeating entry's occurrences share the one register.
         foreach (var r in reports)
             foreach (var family in r.SumFamilies)
                 if (family.Register.Pic is { } rpic)
@@ -56,9 +56,9 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
                         Comments = [Note($"{r.Name} sum counter {family.BaseId}{(family.Count > 1 ? $"..{family.BaseId + family.Count - 1}" : "")}"
                             + $"{(family.Name is null ? "" : $" '{family.Name}'")} (ISO §2023:13.18.54.4 GR1)")],
                     });
-        // The NumProfile of each report's PAGE-COUNTER register (ISO §2023:8.4.3.15.4 GR1 — a temporary unsigned
+        // The NumProfile of each report's PAGE-COUNTER register (ISO §2023:8.4.3.15.4 GR1, a temporary unsigned
         // integer data item maintained per report). Same reason as the sum counter above: the register lives
-        // outside the storage forest and §2023:8.4.3.15.3 SR1 makes it a RECEIVER, so its store needs a profile.
+        // outside the storage forest and §2023:8.4.3.15.3 SR1 makes it a receiver, so its store needs a profile.
         foreach (var r in reports)
             if (r.PageCounterRegister.Pic is { } ppic)
                 members.Add(Profile(r.PageCounterRegister.ProfileName, ppic) with { Comments = [Note($"{r.Name} PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1)")] });
@@ -79,7 +79,7 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
     }
 
     /// <summary>The per-instance report-engine construction (inside <c>__Activate</c>'s once-per-instance block, right after the file registration, or an OO class
-    /// half's constructor — hazard: the report FD must be registered BEFORE the engine's first write, REPORT_WRITER_DESIGN §4): the engine with its
+    /// half's constructor; the report FD must be registered before the engine's first write): the engine with its
     /// §2023:13.18.39.4 geometry, each group with its compose table, the CODE clause (§2023:13.18.12), the CONTROL get/set delegates (§2023:13.18.16) and the
     /// SUM counters (§2023:13.18.54).</summary>
     public ImmutableArray<EmitStmt> EmitReportConstruction()
@@ -92,7 +92,7 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
         var statements = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var r in reports)
         {
-            if (r.File is null) continue;   // diagnosed at bind (§2023:13.18.46) — compile already failed
+            if (r.File is null) continue;   // diagnosed at bind (§2023:13.18.46): compile already failed
             statements.Add(b.Do(b.Store(Tree.Places.ReportEnginePlace(r.CsIndex, 0), b.ObjectInit(
                 b.New(RuntimeRefs.CobolReport.New, b.Constant(Str, r.Name), UseTierEmitter.FileKey(b, r.File, Tree.Self), I(r.LineWidth), I(r.EnginePageWidth), b.Constant(Bool, r.Paged),
                     I(r.PageLimit), I(r.Heading), I(r.FirstDetail), I(r.LastControlHeading), I(r.LastDetail), I(r.Footing)),
@@ -109,8 +109,8 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
             statements.AddRange(sums.Sums(r, groups));
         }
         statements.AddRange(sums.CrossEngineAdditions(reports, groups));
-        // ⛔ NO USE BEFORE REPORTING HOOK IS INSTALLED HERE. The declarative run before a group is
-        // produced is selected per STATEMENT (§2023:14.9.49.4 GR4 — "FORMATS 1 AND 2"), so it travels with the GENERATE /
+        // No use before reporting hook is installed here. The declarative run before a group is
+        // produced is selected per STATEMENT (§2023:14.9.49.4 GR4, "FORMATS 1 AND 2"), so it travels with the GENERATE /
         // TERMINATE call as the selector ReportWriterEmitter.EmitBeforeReportingSelectors writes; an engine-wide hook installed by the
         // declaring program would run the declaring program's NON-global declaratives for a contained program's
         // GENERATE of a GLOBAL report, and could never run the contained program's own.
@@ -125,7 +125,7 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
     }
 
     /// <summary>The CODE clause (§2023:13.18.12): the characters every logical record of this report begins with (GR1). A
-    /// literal is a constant; an identifier is READ by the engine at each body group (GR3 — the value is used
+    /// literal is a constant; an identifier is read by the engine at each body group (GR3, the value is used
     /// until the next evaluation), through the one boundary image read the CONTROL operands use.</summary>
     private EmitStmt Code(ReportModel r, ReportCodeModel code)
     {
@@ -144,7 +144,7 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
     }
 
     /// <summary>One report group's construction: <c>var __rg = new ReportGroup(kind, name, level, lines)</c>, its presence probe, its OR PAGE and NEXT GROUP, and its
-    /// registration with the engine. A conditioned line carries its slot in the group's presence snapshot, which the engine takes once per presentation, BEFORE any
+    /// registration with the engine. A conditioned line carries its slot in the group's presence snapshot, which the engine takes once per presentation, before any
     /// LINE processing (§2023:13.18.41.4 GR2); an unconditional line takes the three-argument construction. A line that seeds or steps from a §2023:13.18.38.4
     /// GR12c/GR12d step anchor adds the anchor pair, which then forces the slot argument to be written out even when it is −1. A first line whose LINE clause
     /// carries the NEXT PAGE phrase (§2023:13.18.35.2 Format 1) adds it.</summary>
@@ -176,11 +176,11 @@ internal sealed class ReportSectionEmitter(EmitContext ctx, EcState ecState, Bou
         // The entries a GROUP INDICATE clause gates (§2023:13.18.28.4 GR1): the engine adds its condition to their slots.
         if (plan.Indicated.ToList() is { Count: > 0 } indicated)
             yield return b.Do(b.Call(RuntimeRefs.ReportGroup.SetGroupIndicated, Read(rg), b.ArrayInit(Int, [.. indicated.Select(I)])));
-        // The OR PAGE phrase of a control heading (§2023:13.18.57.2) — the engine reprints the
+        // The OR PAGE phrase of a control heading (§2023:13.18.57.2): the engine reprints the
         // heading after each page advance (§2023:13.18.57.4 GR6c).
         if (group.OrPage)
             yield return b.Do(b.Call(RuntimeRefs.ReportGroup.set_OrPage, Read(rg), b.Constant(Bool, true)));
-        // The NEXT GROUP clause (§2023:13.18.37) — the bound runtime record; the engine applies it after the group's last line (GR2).
+        // The NEXT GROUP clause (§2023:13.18.37): the bound runtime record; the engine applies it after the group's last line (GR2).
         if (group.NextGroup is { } ng)
             yield return b.Do(b.Call(RuntimeRefs.ReportGroup.set_NextGroup, Read(rg), b.New(RuntimeRefs.ReportNextGroup.New,
                 b.Constant(RuntimeRefs.Types.ReportNextGroupKind, (int)ng.Kind), I(ng.Value), b.Constant(Bool, ng.Reset))));

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace WiseOwl.Cobol.Listing.Text;
 
-/// <summary>The data map and the file map of the text listing (DESIGN-listing.md section 6.6).</summary>
+/// <summary>The data map and the file map of the text listing.</summary>
 public static class DataMapText
 {
     /// <summary>The 0-based column a data map row's name starts at, before its nesting indent.</summary>

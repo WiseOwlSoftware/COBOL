@@ -6,13 +6,13 @@ using WiseOwl.Cobol.Runtime.Interop;
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The terminal of a process whose standard output is a console (docs/rearchitecture/DESIGN-screen-facility.md sections 5.2 to
-/// 5.5). It shows the screen with control sequences through the console's writer (<see cref="VtWriter"/>), reads its keys with
+/// The terminal of a process whose standard output is a console.
+/// It shows the screen with control sequences through the console's writer (<see cref="VtWriter"/>), reads its keys with
 /// <see cref="Console.ReadKey(bool)"/>, or from the key stream of standard input when that is redirected, and takes its size from
 /// the console's window.
 /// </summary>
 /// <remarks>
-/// <para><b>One device for the screens and for device ACCEPT and DISPLAY (section 5.4, row I13).</b> While the terminal is in
+/// <para><b>One device for the screens and for device ACCEPT and DISPLAY.</b> While the terminal is in
 /// screen mode <see cref="Console.Out"/> is a writer that draws on the virtual screen at its cursor (a line feed goes to column 1
 /// of the next line, and the screen scrolls at its last line) and <see cref="Console.In"/> is a reader whose line is the field
 /// editor's over one alphanumeric field from the cursor to the end of the line. What the writer draws on a line, for as long
@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// the cursor below the screen and restores the console's output mode. The run unit's end calls it; so do the process's exit
 /// and an interrupt from the keyboard, because a terminal left in another rendition or without a cursor outlives the process.</para>
 /// <para><b>Size.</b> The window's size is read when asked and between the keys of an ACCEPT: when it changed, the virtual
-/// screen takes the new size and is shown whole (section 5.5). No signal handler is installed, and the device is never asked
+/// screen takes the new size and is shown whole. No signal handler is installed, and the device is never asked
 /// for its cursor position.</para>
 /// </remarks>
 internal sealed class ConsoleTerminal : ITerminal
@@ -216,7 +216,7 @@ internal sealed class ConsoleTerminal : ITerminal
         }
     }
 
-    /// <summary>The key of the design's section 4.4 that a console key is. Shift with F1 to F12 is F13 to F24, as the key stream
+    /// <summary>The terminal key that a console key is. Shift with F1 to F12 is F13 to F24, as the key stream
     /// reads xterm's sequences; a cursor or function key with Control or Alt is no key of the editor. A line feed is Enter, as
     /// it is in the key stream: it is what a Unix terminal makes of an Enter typed before the program took the keys as typed
     /// (<see cref="TakeKeysAsTyped"/>), and what Control with J or with Enter sends.</summary>
@@ -251,8 +251,8 @@ internal sealed class ConsoleTerminal : ITerminal
     }
 
     /// <summary>On Windows, make the console's output read control sequences; the mode it had, to give back, or null when
-    /// nothing was changed. A console host that knows no such mode refuses the call: it cannot show a screen, and the
-    /// <see cref="IOException"/> is the statement's CRT status 9002 (row I7 of the design's section 2.14).</summary>
+    /// nothing was changed. A console host that knows no such mode refuses the call: it cannot show a screen, and after the
+    /// <see cref="IOException"/> an ACCEPT of a screen completes with CRT status 9002.</summary>
     private static uint? EnableControlSequences()
     {
         if (!OperatingSystem.IsWindows()) return null;

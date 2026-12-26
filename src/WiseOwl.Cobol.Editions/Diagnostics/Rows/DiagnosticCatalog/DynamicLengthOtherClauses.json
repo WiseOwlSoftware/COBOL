@@ -9,7 +9,7 @@
     "USAGE, and VALUE.\""
   ],
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL1563 — dynamic length other clauses.",
+  "doc": "COBOL1563: a DYNAMIC LENGTH entry specifies a clause the combination does not allow (§2023:13.16.3 SR18).",
   "arms": [
     {
       "name": "DynamicLengthClauseOnlyOtherClauses",

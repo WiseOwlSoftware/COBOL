@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Backend.Cil.Emission;
 
 /// <summary>
-/// ⛔ WHERE A LAMBDA'S BODY GOES (the plan's section 2.1, closures): the tree states a <see cref="Lambda"/> and the IL emitter lays it out. A lambda that captures
+/// Where a lambda's body goes (closures): the tree states a <see cref="Lambda"/> and the IL emitter lays it out. A lambda that captures
 /// nothing is a private method of the type whose member holds it; a static one's delegate is made once and cached in a private static field, as C# caches it (C# puts both in a
 /// nested <c>&lt;&gt;c</c> class, a private layout no caller sees), and one that captures <c>this</c> binds the method to the instance.
 /// <para>A closure environment (<see cref="DisplayClassDecl"/>) is a sealed class nested in the host type, as C# lays out a display class (ECMA-335 II.10.1.3): a field per
@@ -192,8 +192,8 @@ internal sealed class IlLambdaHost(IlReferences refs, IlTypeDef type, Func<strin
         return method;
     }
 
-    /// <summary>What the delegate's <c>Invoke</c> returns, as its declaration states it (<see cref="RuntimeInterfaceMembers.DelegateSignature"/>, the one answer the checker's
-    /// B4 holds the lambda to).</summary>
+    /// <summary>What the delegate's <c>Invoke</c> returns, as its declaration states it (<see cref="RuntimeInterfaceMembers.DelegateSignature"/>, the one answer the tree checker's
+    /// lambda rule holds the lambda to).</summary>
     private static EmitType InvokeReturn(EmitType delegateType) => RuntimeInterfaceMembers.DelegateSignature(delegateType)?.Return
         ?? throw new IlModelException($"the lambda's delegate type {EmitTypeText.Format(delegateType)} is no runtime delegate (rule B4)");
 }

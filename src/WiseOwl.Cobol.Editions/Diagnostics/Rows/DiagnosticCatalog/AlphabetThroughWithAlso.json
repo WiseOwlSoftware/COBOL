@@ -14,8 +14,8 @@
   ],
   "rule1985": "§1985:VI.4.5.2",
   "doc": [
-    "One ALPHABET literal-phrase entry writes BOTH a THROUGH range and ALSO operands.",
-    "The printed literal-phrase figure (§2023:12.3.7.2, folio 291, RENDERED) stacks the two inside ONE pair of square",
+    "One ALPHABET literal-phrase entry writes both a THROUGH range and ALSO operands.",
+    "The printed literal-phrase figure (§2023:12.3.7.2, folio 291) stacks the two inside one pair of square",
     "brackets with no choice indicators, and §2023:5.2.6.2 makes stacked bracket alternatives mutually exclusive.",
     "<c>\"A\" THRU \"C\" ALSO \"D\"</c> would otherwise compile clean and silently drop the ALSO operands."
   ],

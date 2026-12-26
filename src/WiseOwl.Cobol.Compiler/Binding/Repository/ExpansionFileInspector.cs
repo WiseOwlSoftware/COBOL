@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// THE OUTPUT DIRECTORY'S EXPANSION FILES (ISO §2023:10.5; DESIGN-external-repository §10.5): what the search space publishes under an
+/// The output directory's expansion files: what the search space publishes under an
 /// expansion's externalized name, what the file an expansion's own assembly would be written to holds, and which assemblies reference
 /// a stale one, over the locations of the search (<see cref="RepositoryIndexCache"/>). <c>ExpansionPlacementPass</c> is its reader.
 /// </summary>
@@ -14,7 +14,7 @@ internal sealed class ExpansionFileInspector(RepositoryIndexCache cache)
 {
     private readonly RepositoryIndexCache _cache = cache;
 
-    /// <summary>An expansion some assembly of the search space publishes (DESIGN-external-repository §10.5): its record (the class facts and
+    /// <summary>An expansion some assembly of the search space publishes: its record (the class facts and
     /// the <see cref="ExpansionIdentity"/> with its key) and the assembly that holds it, with the namespace its types live in.</summary>
     internal sealed record PublishedExpansion(RepositoryRecord Record, ImportedFrom From)
     {
@@ -22,10 +22,10 @@ internal sealed class ExpansionFileInspector(RepositoryIndexCache cache)
         public ExpansionIdentity Identity => Record.Expansion!;
     }
 
-    /// <summary>EVERY expansion of the search space published under the externalized name <paramref name="externalizedName"/>, in search
-    /// order, one build in two places once (§2023:8.6): the fresh copy, the stale copies and a same-name expansion of another definition or
+    /// <summary>Every expansion of the search space published under the externalized name <paramref name="externalizedName"/>, in search
+    /// order, one build in two places once: the fresh copy, the stale copies and a same-name expansion of another definition or
     /// other actuals alike, because telling them apart is the caller's (the key, then the identities). An entry that cannot be read is
-    /// skipped quietly: what an expansion whose assembly is unreadable would have said, the expansion made here replaces (§2023:10.5).</summary>
+    /// skipped quietly: what an expansion whose assembly is unreadable would have said, the expansion made here replaces.</summary>
     internal IReadOnlyList<PublishedExpansion> ExpansionsNamed(string externalizedName)
     {
         _cache.Consult();
@@ -38,7 +38,7 @@ internal sealed class ExpansionFileInspector(RepositoryIndexCache cache)
         return found;
     }
 
-    /// <summary>What a file an expansion's own assembly would be written to holds (§2023:10.5).</summary>
+    /// <summary>What a file an expansion's own assembly would be written to holds.</summary>
     internal enum TargetFile
     {
         /// <summary>Nothing: the file does not exist.</summary>
@@ -48,11 +48,11 @@ internal sealed class ExpansionFileInspector(RepositoryIndexCache cache)
         Expansion,
         /// <summary>An assembly of this family of another repository schema, runtime major or call ABI: replaced under REPO-12.</summary>
         Skewed,
-        /// <summary>Anything else — another unit, or no WiseOwl COBOL module at all: not ours to overwrite.</summary>
+        /// <summary>Anything else: another unit, or no WiseOwl COBOL module at all: not ours to overwrite.</summary>
         Foreign,
     }
 
-    /// <summary>The directory the compilation's output lives in, where an expansion's own assembly is written (§2023:10.5); null for a
+    /// <summary>The directory the compilation's output lives in, where an expansion's own assembly is written; null for a
     /// bind with no output (an in-process bind, <see cref="RepositorySearchSpace.None"/>), which writes no assembly and so has no file
     /// for an expansion's own: every expansion it makes is in the group.</summary>
     internal string? OutputDirectory => _cache.Output is { } output ? Path.GetDirectoryName(output) : null;
@@ -70,8 +70,8 @@ internal sealed class ExpansionFileInspector(RepositoryIndexCache cache)
             : (TargetFile.Foreign, find.Reason is { } reason ? $"is no expansion of that name ({reason})" : "is no expansion of that name");
     }
 
-    /// <summary>The assemblies of the search space that REFERENCE the assembly named <paramref name="assemblyName"/>, read from each
-    /// file's <c>AssemblyRef</c> table (nothing is loaded): the groups compiled against it (§2023:10.5's stale-expansion scan), each once.</summary>
+    /// <summary>The assemblies of the search space that reference the assembly named <paramref name="assemblyName"/>, read from each
+    /// file's <c>AssemblyRef</c> table (nothing is loaded): the groups compiled against it (the stale-expansion scan), each once.</summary>
     internal IReadOnlyList<string> ReferencersOf(string assemblyName)
     {
         _cache.Consult();

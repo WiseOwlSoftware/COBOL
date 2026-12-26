@@ -5,12 +5,12 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>The census of ONE source element behind ISO §2023:8.3.2.2's "<i>Within a source element, a given user-defined
+/// <summary>The census of one source element behind ISO §2023:8.3.2.2's "<i>Within a source element, a given user-defined
 /// word may be used as only one type of user-defined word</i>": the type each word was first recorded as, and the
 /// words already reported as two types. A program's binder is one source element and owns one census; a class
-/// binder also hosts its METHODS, each a source element of its own (§2023:10.5, "A source element is a source unit
+/// binder also hosts its methods, each a source element of its own (§2023:10.5, "A source element is a source unit
 /// excluding any contained source units"), so each method has its own census, which the class table keeps for its symbol
-/// (<see cref="SourceElementScopes.CensusOf(Model.OoMethodSymbol)"/>: one shared census refused a METHOD-ID spelled like its
+/// (<see cref="SourceElementScopes.CensusOf(Model.OoMethodSymbol)"/>: one shared census would refuse a METHOD-ID spelled like its
 /// CLASS-ID, and a condition-name in one method spelled like a data-name in another, both COBOL2692 on legal
 /// source). Each element's census is the one <see cref="SourceElementScopes.CensusOf"/> keeps for it. Recorded
 /// by <see cref="UserWordDeclarations.DeclareUserWord"/> for every declaration, and by
@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// interface-name or parameter-name, including one another element declares (a method's class, a contained
 /// program's container), and for every reference to a name a configuration section declares
 /// (<see cref="UserWordDeclarations.RecordConfigurationNameUse"/>: a contained program's class condition over its
-/// container's class-name). A table of the names of one element, so it is a type of the name tables' namespace (docs/rearchitecture/DESIGN-listing.md
-/// section 6.7.1; DESIGN-architecture-review section 8.3 (10): a table keyed by a COBOL name lives in Binding.NameTables), keyed by <see cref="CobolName"/>; it holds no
+/// container's class-name). A table of the names of one element, so it is a type of the name tables' namespace (a table keyed by a COBOL name lives in Binding.NameTables),
+/// keyed by <see cref="CobolName"/>; it holds no
 /// symbol, only the type each word was used as, so its members take the word as text.</summary>
 internal sealed class UserWordCensus
 {
@@ -31,7 +31,7 @@ internal sealed class UserWordCensus
     /// class a contained program's container's REPOSITORY names) is used in the referring element as that type, so a
     /// METHOD-ID or a paragraph-name spelled like that class-name is two types in the referring source element,
     /// while the same word in an element that never references the class-name is legal (§2023:8.4.6.1). Returns the
-    /// type the word was FIRST recorded as when this record is a §2023:8.3.2.2 conflict not
+    /// type the word was first recorded as when this record is a §2023:8.3.2.2 conflict not
     /// yet reported; null for a first record, a pair <see cref="UserWordKinds.MayBeOneWord"/> admits at <paramref name="edition"/> (the same type
     /// twice included: a TYPE expansion re-registers a clone of its template's words, and a class-name is referenced
     /// as often as it is written), or a word already reported, so a third record does not repeat the refusal.</summary>
@@ -44,7 +44,7 @@ internal sealed class UserWordCensus
         return UserWordKinds.MayBeOneWord(first, kind, edition) || !_conflictReported.Add(key) ? null : first;
     }
 
-    /// <summary>THE one wording of a §2023:8.3.2.2 conflict (COBOL2692), for the declaration funnel and the method
+    /// <summary>The one wording of a §2023:8.3.2.2 conflict (COBOL2692), for the declaration funnel and the method
     /// reference record alike: <paramref name="first"/> is the type the word was first recorded as.</summary>
     public static DiagnosticMessage Conflict(string word, UserWordKind first, UserWordKind second, EditionInfo edition) =>
         (UserWordKinds.IsCopyName(first) || UserWordKinds.IsCopyName(second)

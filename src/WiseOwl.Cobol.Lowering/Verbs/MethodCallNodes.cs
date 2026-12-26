@@ -9,13 +9,13 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ WHICH C# METHOD A CALL OF A COBOL METHOD NAMES, AND HOW A SUPER CALL REACHES IT (ISO §2023:8.4.3.8.4; §2023:9.3.6): the one place that answers it for a statement
+/// Which C# method a call of a COBOL method names, and how a SUPER call reaches it (ISO §2023:8.4.3.8.4; §2023:9.3.6): the one place that answers it for a statement
 /// of a program or method and for the members a class's type declares of its own, read from the derivation the type being rendered stands in
 /// (<see cref="ElementEmissionScope.Derivation"/>).
 /// </summary>
 internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
 {
-    /// <summary>⛔ THE C# METHOD AN INVOKE CALLS, as the type that declares it states it (C# member lookup from the receiver's type): the method of the interface that presents
+    /// <summary>The C# method an INVOKE calls, as the type that declares it states it (C# member lookup from the receiver's type): the method of the interface that presents
     /// it for a reference described with an interface-name (<see cref="BoundInvoke.ReceiverInterface"/>); for a class that crosses as its C# interface, that interface's, which
     /// declares the class's every method typed by the root of its override chain (<c>InterfaceUnitEmitter.EmitClassInterfaces</c>); the runtime's <c>BASE</c> or <c>__FACTORY_BASE</c> for a method of
     /// the standard class BASE (§2023:16.2); for SELF, the method a call on <c>this</c> finds in the definition being rendered (<see cref="OoClassSymbol.SelfCallReach"/>: a
@@ -38,10 +38,10 @@ internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
         return OoSignatureNodes.MethodRefOf(CarrierTypes.OfClass(inv.OwnerClrName ?? throw new InvalidOperationException($"MethodCallNodes: the INVOKE of '{m.Name}' names no owning class")), name, m);
     }
 
-    /// <summary>⛔ A SUPER call as a node (§2023:8.4.3.8.4 GR3/GR4), of the method <paramref name="method"/> the selected definition <paramref name="selected"/> overrides or is, made in
-    /// the type being rendered, <paramref name="self"/>: through the virtual SUPER ENTRY of the class whose definitions the type renders when <paramref name="entry"/> (an
+    /// <summary>A SUPER call as a node (§2023:8.4.3.8.4 GR3/GR4), of the method <paramref name="method"/> the selected definition <paramref name="selected"/> overrides or is, made in
+    /// the type being rendered, <paramref name="self"/>: through the virtual SUPER entry of the class whose definitions the type renders when <paramref name="entry"/> (an
     /// unqualified SUPER) and the class has one; else a non-virtual base call when the emitted derivation reaches the selected method below the type, naming the type that
-    /// defines it; else the selected method's SUPER TARGET in the type that defines it, reached directly.</summary>
+    /// defines it; else the selected method's SUPER target in the type that defines it, reached directly.</summary>
     public Call SuperCall(EmitBuilder b, ModuleType self, OoMethodSymbol? selected, MethodRef method, bool entry, params ImmutableArray<EmitExpr> args)
     {
         MethodRef Named(EmitType type, string name) => method with { DeclaringType = type, Name = name, Role = MethodRole.Ordinary };
@@ -56,7 +56,7 @@ internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
         return SuperTargetCall(b, self, frame.Stack, selected, method, args);
     }
 
-    /// <summary>The call of <paramref name="selected"/>'s SUPER TARGET on <c>this</c>, an object of <paramref name="stack"/>, in the type of its derivation that defines the method.</summary>
+    /// <summary>The call of <paramref name="selected"/>'s SUPER target on <c>this</c>, an object of <paramref name="stack"/>, in the type of its derivation that defines the method.</summary>
     private Call SuperTargetCall(EmitBuilder b, ModuleType self, OoClassSymbol stack, OoMethodSymbol selected, MethodRef method, ImmutableArray<EmitExpr> args)
     {
         var (host, hostPosition) = stack.DefinitionSite(selected.Owner);

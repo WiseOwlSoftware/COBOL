@@ -2,16 +2,16 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ WHAT A FAULT OF LOADING A PROGRAM'S CODE IS, AND HOW IT READS: the one classification the
+/// <summary>What a fault of loading a program's code is, and how it reads: the one classification the
 /// activation (<c>ProgramTable.Create</c>), the entry's own registration (<c>ProgramTable.RegisterEntryModule</c>), a
 /// module's registrar (<see cref="ProgramCatalog.RegisterModule"/>) and the sibling-module probe
 /// (<see cref="SiblingModuleProbe.ProbeFaultReason"/>) share.</summary>
 internal static class CodeLoadFaults
 {
-    /// <summary>A failure of the CLR to LOAD or INITIALIZE code: a type that cannot be loaded or whose static initializer throws,
+    /// <summary>A failure of the CLR to load or INITIALIZE code: a type that cannot be loaded or whose static initializer throws,
     /// a dependency assembly that is missing, unreadable or of another format, a member that is not there. The faults of an
-    /// activation's code that are not the program executing: a program whose code cannot be loaded is not located (docs/CONFORMANCE.md
-    /// DOC-A.1-14 / -89; DESIGN-external-repository §11.2), however early or late the CLR happens to load it.</summary>
+    /// activation's code that are not the program executing: a program whose code cannot be loaded is not located (docs/conformance
+    /// DOC-A.1-14 / -89), however early or late the CLR happens to load it.</summary>
     public static bool IsCodeLoadFailure(Exception e) =>
         e is TypeLoadException or TypeInitializationException or System.IO.FileNotFoundException or System.IO.FileLoadException
             or BadImageFormatException or MissingMemberException;

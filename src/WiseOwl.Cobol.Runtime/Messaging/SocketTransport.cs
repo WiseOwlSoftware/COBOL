@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
-/// ⛔ <see cref="IPeerTransport"/> OVER AF_UNIX STREAM SOCKETS AND THE SOCKET DIRECTORY (docs/rearchitecture/DESIGN-message-control.md §5.1, §5.4.1, §5.5, §9 S2b).
+/// <see cref="IPeerTransport"/> over AF_UNIX stream sockets and the socket directory.
 /// A run unit's endpoints are files under <c>&lt;S&gt;</c>: a server's listener <c>s/&lt;N&gt;/&lt;r&gt;</c> and a requestor's pending bell <c>p/&lt;N&gt;/&lt;r&gt;</c>.
 /// <para><b>Publishing.</b> .NET's <c>Bind</c> and <c>Listen</c> are separate calls, and a connect that lands between them finds a socket that is not
 /// listening (refused on Linux and Windows, witnessed by <c>PlatformAssumptionTests</c>). So a listener is bound at <c>t/&lt;r&gt;</c>, listens, and only then
@@ -75,8 +75,8 @@ internal sealed class SocketTransport : IPeerTransport
     /// <summary>How many connect calls this transport has issued, each retry of an unfinished connect counted: a test reads it to see that a retry costs a slice, not a spin.</summary>
     internal long ConnectsIssued => Interlocked.Read(ref _connectsIssued);
 
-    /// <summary>Called by <see cref="Publish"/> after the listener is bound and listening and before its file takes its final name: the window design 5.4.1
-    /// closes. A test that enumerates, connects or rings here proves that no one sees a listener that is not yet listening.</summary>
+    /// <summary>Called by <see cref="Publish"/> after the listener is bound and listening and before its file takes its final name: the window in
+    /// which the listener must not yet be visible. A test that enumerates, connects or rings here proves that no one sees a listener that is not yet listening.</summary>
     internal Action<PeerEndpoint>? BetweenListenAndRename { get; set; }
 
     /// <summary>The accept every listener's thread blocks on (the listener's close ends it); a test replaces it to fail an accept the way the OS does, or to deliver a socket after the
@@ -168,7 +168,7 @@ internal sealed class SocketTransport : IPeerTransport
             }
             catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException)
             {
-                // design 5.4.1: a ring decides nothing, and a lost one costs one enumeration
+                // a ring decides nothing, and a lost one costs one enumeration
             }
         }
     }
@@ -180,7 +180,7 @@ internal sealed class SocketTransport : IPeerTransport
         return true;
     }
 
-    /// <summary>Connects to a notify socket another process listens on and closes it again (design 5.4.5: the server tells the requestor that started it that
+    /// <summary>Connects to a notify socket another process listens on and closes it again (this is how the server tells the requestor that started it that
     /// its listener is published). A notify socket that refuses is an <see cref="IOException"/>: the requestor that bound it is gone, or never listened.</summary>
     internal void Notify(string path)
     {
@@ -249,7 +249,7 @@ internal sealed class SocketTransport : IPeerTransport
     }
 
     /// <summary>Connects to the socket file <paramref name="path"/>. Null when its owner has ended: a refused connect deletes the file and a file already gone is skipped
-    /// (the refusal rule, design 5.4.1). Any other failure is an <see cref="IOException"/>, a path no AF_UNIX socket can hold among them (<see cref="McsSocketDirectory.EndPointOf"/>),
+    /// (the refusal rule). Any other failure is an <see cref="IOException"/>, a path no AF_UNIX socket can hold among them (<see cref="McsSocketDirectory.EndPointOf"/>),
     /// and so is a connect still unfinished after <see cref="ConnectBound"/> (a listener that is stopped or hung leaves its backlog full, and a blocking connect would wait for ever).</summary>
     private Socket? ConnectTo(string path)
     {
@@ -418,7 +418,7 @@ internal sealed class SocketTransport : IPeerTransport
             }
             catch (Exception e)
             {
-                // A connection that cannot be adopted (a stream over a socket that has become disconnected is an IOException) is dropped alone. Leaving the loop here would leave
+                // A connection that cannot be adopted is dropped alone. Leaving the loop here would leave
                 // a published listener nothing accepts from: the OS still queues each later connect in the backlog, so its requestor would wait for a Hello for good.
                 MessagingThreads.Sort(e, $"messaging adoption {listener.Path}", Fault);
                 accepted.Dispose();

@@ -12,7 +12,7 @@
   "citation": "§2023:12.4.5.1",
   "no1985Rule": "The three types are COBOL-2002's (§2002:8.3.1.1.2): §1985:IV.4.2.2.1.2 has one type, implementor-name, for a device, a feature and a switch, so the word is admitted there.",
   "doc": [
-    "COBOL9770 — the ASSIGN clause writes a feature-name or a switch-name where device-name-1 stands.",
+    "COBOL9770: the ASSIGN clause writes a feature-name or a switch-name where device-name-1 stands.",
     "<c>AssignTargetRule.ScreenDeviceName</c> is its only reporter."
   ],
   "arms": [

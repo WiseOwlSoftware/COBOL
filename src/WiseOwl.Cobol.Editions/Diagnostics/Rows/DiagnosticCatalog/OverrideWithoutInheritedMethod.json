@@ -9,7 +9,8 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL0838 — a METHOD-ID specifies OVERRIDE but no superclass defines a method of its name",
+    "COBOL0838: a METHOD-ID specifies OVERRIDE but no superclass defines a method for it to override: none of its ",
+    "method-name, or, from COBOL-2014, where methods resolve by signature, none with the same method resolution signature ",
     "(§2023:11.7.3 SR3, first sentence)."
   ],
   "arms": [

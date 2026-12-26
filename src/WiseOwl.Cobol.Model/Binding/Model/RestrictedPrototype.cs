@@ -5,8 +5,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The prototype a restricted program- or function-pointer's <c>TO prototype-name-1</c> phrase resolves to
 /// through its unit's prototype tables (<c>RepositoryPrototypeBinder.ResolvePrograms</c> / <c>RepositoryPrototypeBinder.ResolveFunctions</c>, ISO §2023:8.4.6.8 /
-/// §2023:8.4.6.6 and §2023:12.3.8.4 GR10 / GR11): its namespace, its externalized name, and its signature — the external repository
-/// entry's when GR10 c) / GR11 c) take the details from there (DESIGN-external-repository §8.2). Attached to the pointer as
+/// §2023:8.4.6.6 and §2023:12.3.8.4 GR10 / GR11): its namespace, its externalized name, and its signature, the external repository
+/// entry's when GR10 c) / GR11 c) take the details from there. Attached to the pointer as
 /// <see cref="DataItem.RestrictedPrototype"/>, it gives the pointer its two restrictions: the TO phrase's
 /// identity, the externalized name (<see cref="PointerRestrictions.NamedRestriction(DataItem)"/>), and what it may contain,
 /// the identity of the signature (<c>PrototypeSignatures.Identity</c>, ISO §2023:13.18.60.4 GR25 /
@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// it was decoded from otherwise.</summary>
 internal sealed record RestrictedPrototype(bool Function, string ExternalizedName, CalleeSignature Signature, PrototypeOrigin? Origin = null);
 
-/// <summary>Where a decoded prototype comes from (DESIGN-external-repository §6.4 part 1): the repository record that
+/// <summary>Where a decoded prototype comes from: the repository record that
 /// describes it, so the encoder writes one <c>ReferencedPrototypes</c> row per prototype it meets and never folds two
-/// records' prototypes of one name — or a decoded prototype and the group's — into one row (<c>RepositoryCodec</c>).
-/// An identity only, compared by reference — the decoder makes one per referenced prototype of the record it decodes.</summary>
+/// records' prototypes of one name (or a decoded prototype and the group's) into one row (<c>RepositoryCodec</c>).
+/// An identity only, compared by reference: the decoder makes one per referenced prototype of the record it decodes.</summary>
 internal sealed class PrototypeOrigin;

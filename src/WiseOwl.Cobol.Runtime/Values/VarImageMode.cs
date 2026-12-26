@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// How a variable-length group's emitted <c>AsVarImage</c> reads its members, handed to the mapping of a dynamic-capacity table's occurrences as state so the mapping
-/// captures nothing: <see cref="Agree"/> is a STATEMENT's read, which asks a LINKAGE dynamic-length member to agree with its DYNAMIC LENGTH clause (ISO §2023:14.6.13.2 GR5),
+/// captures nothing: <see cref="Agree"/> is a statement's read, which asks a LINKAGE dynamic-length member to agree with its DYNAMIC LENGTH clause (ISO §2023:14.6.13.2 GR5),
 /// and <see cref="ByReference"/> a BY REFERENCE crossing's carrier, which states the element a table creates (<c>VarComponent.Created</c>).
 /// </summary>
 [GeneratedCodeCallable]

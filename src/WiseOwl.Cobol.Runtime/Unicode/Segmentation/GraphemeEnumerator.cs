@@ -5,7 +5,7 @@ using System.Collections;
 namespace WiseOwl.Cobol.Runtime.Unicode.Segmentation;
 
 /// <summary>
-/// The grapheme clusters of one text, in order — an <see cref="IEnumerable{T}"/> of <see cref="GraphemeCluster"/>
+/// The grapheme clusters of one text, in order: an <see cref="IEnumerable{T}"/> of <see cref="GraphemeCluster"/>
 /// whose <c>foreach</c> form allocates nothing (a struct enumerator over the source string; each cluster is a value
 /// naming a slice). <c>GraphemeBreaker.Enumerate(text)</c> creates one; <see cref="Count"/> and <see cref="ToArray"/>
 /// are the eager forms.

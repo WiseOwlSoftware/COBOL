@@ -7,8 +7,8 @@ using System.Runtime.InteropServices;
 namespace WiseOwl.Cobol.Backend.Cil.Model;
 
 /// <summary>
-/// BUILDS ONE METHOD BODY AND FINISHES IT, ONCE, BELOW THE WRITER SEAM (kb/Work PB6834; DESIGN-backend-abstraction
-/// section 3.5). The lowering emits instructions in their LONG forms with labels for targets; <see cref="Build"/> then
+/// Builds one method body and finishes it, once, below the writer seam.
+/// The lowering emits instructions in their long forms with labels for targets; <see cref="Build"/> then
 /// <list type="number">
 /// <item>chooses every final form: the shortest <c>ldloc</c>/<c>stloc</c>/<c>ldloca</c>/<c>ldarg</c>/<c>starg</c>/<c>ldarga</c>/<c>ldc.i4</c>
 /// by operand, and the shortest branch and <c>leave</c> by a grow-only sizing pass that starts every branch short and
@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Backend.Cil.Model;
 /// </summary>
 public sealed class IlBodyBuilder
 {
-    // The instructions emitted so far, in a buffer from the shared pool that Build returns: a module's bodies would otherwise grow and drop a buffer each (kb/Work PB7254).
+    // The instructions emitted so far, in a buffer from the shared pool that Build returns: a module's bodies would otherwise grow and drop a buffer each.
     private IlInstruction[] _code = ArrayPool<IlInstruction>.Shared.Rent(64);
     private int _count;
     private bool _built;
@@ -68,7 +68,7 @@ public sealed class IlBodyBuilder
     }
 
     /// <summary>No value of an unnamed local declared so far is read again: the next declarations of their types are given those locals. A type initializer runs an initializer per numeric
-    /// profile of the program, each through a temporary of its own, and a method holds at most 65,534 locals (kb/Work PB8298).</summary>
+    /// profile of the program, each through a temporary of its own, and a method holds at most 65,534 locals.</summary>
     public void ReleaseTemporaries()
     {
         _spare.Clear();
@@ -132,7 +132,8 @@ public sealed class IlBodyBuilder
     /// <summary>The point the next instruction carries, or null when none is marked at it.</summary>
     public IlSequencePoint? PendingPoint => _points.Count > 0 && _points[^1].Instruction == _count ? _points[^1] : null;
 
-    /// <summary>The next instruction carries <paramref name="point"/> again, a <see cref="PendingPoint"/> read at it, or none: what was marked since had no code.</summary>
+    /// <summary>Put back at the next instruction what <see cref="PendingPoint"/> returned for it earlier: <paramref name="point"/>, or no point when that
+    /// was null. This discards a point marked since then for text that emitted no instruction.</summary>
     public void RestorePendingPoint(IlSequencePoint? point)
     {
         if (PendingPoint is not null) _points.RemoveAt(_points.Count - 1);
@@ -374,7 +375,7 @@ public sealed class IlBodyBuilder
         // 5. Sequence points and scopes.
         foreach (IlSequencePoint point in _points)
             if (point.Instruction >= n) throw new IlModelException("a sequence point after the last instruction");
-        // A scope is written when it holds an instruction and names a local, as Roslyn writes a block's scope only when the block declares one (kb/Work PB7250): a scope
+        // A scope is written when it holds an instruction and names a local, as Roslyn writes a block's scope only when the block declares one: a scope
         // that names none is no row, and what it encloses is nested in its nearest written encloser. The root is written whenever any scope is, so every written scope
         // has a written encloser. A scope that holds no instruction (a block that declares a local and prints no code) is written nowhere: its locals are live at no
         // instruction, so no debugger stop can show them.
@@ -451,7 +452,7 @@ public sealed class IlBodyBuilder
         // Only a branch, leave or switch target and the first instruction of a handler or filter can be entered by more than one path; every other instruction is
         // entered once, by falling through from the one before it or by the scan of code no path reaches (which enters the first unwalked instruction, whose
         // predecessor, walked already, does not fall into it). Only a join therefore keeps the typed stack it was first entered with, to compare a later entry
-        // against: stateDepth[i] slots of states from stateStart[i], one buffer for the body (kb/Work PB7254).
+        // against: stateDepth[i] slots of states from stateStart[i], one buffer for the body.
         var joins = new bool[n];
         foreach (IlInstruction ins in code)
             switch (IlOpInfo.Of(ins.Op).Flow)
@@ -565,7 +566,7 @@ public sealed class IlBodyBuilder
         void Push(StackSlot slot) => stack.Add(slot);
         IlStackTypeException Bad(string what) => new($"instruction {i} ({ins.Op}): {what}");
         // A store pops its value and checks it against the location's type. The location is spelled only when the check fails: a store that
-        // names a parameter, local or field would otherwise format its message for every such instruction of every body (kb/Work PB7254).
+        // names a parameter, local or field would otherwise format its message for every such instruction of every body.
         bool Fits(StackSlot target, out StackSlot value)
         {
             value = Pop();

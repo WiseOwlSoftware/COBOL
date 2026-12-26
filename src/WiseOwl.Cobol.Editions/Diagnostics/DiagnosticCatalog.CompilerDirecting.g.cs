@@ -6,10 +6,7 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 
 public static partial class DiagnosticCatalog
 {
-    // Compiler-directing facility band (emitted by the frontend directive processors). Registered by the
-    // P13 plan-vs-spec remediation (review finding C1's recurrence guard): every emitted code must be a
-    // catalog descriptor so the next-free allocation scan and DIAGNOSTICS.md see it — these four were bare
-    // frontend literals, the same channel that shipped the COBOL1573 collision.
+    // Reported by the front end's TurnDirectiveProcessor.
     public static readonly DiagnosticDescriptor TurnDirectiveMalformed = new(
         "COBOL0718", "turn-directive-malformed", DiagnosticSeverity.Error,
         "A >>TURN directive is malformed: the format is '>>TURN {exception-name [file-name]…}… CHECKING "
@@ -40,8 +37,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8 / §2023:7.3.11 / §2023:7.3.13.3 / §2023:8.8.4.3.3 SR1",
         No1985Rule: No1985Directive);
 
-    // §2023:7.3.14 / §2023:7.3.15 migration-flagging directives — the warning channel (one code per directive; each emit
-    // carries the specific option's message + GR4/Annex-E citation). Warning: a flag NEVER fails a compile.
+    // §2023:7.3.14 / §2023:7.3.15 migration-flagging directives, the warning channel (one code per directive; each emit
+    // carries the specific option's message + GR4/Annex-E citation). It is a warning: a flag never fails a compile.
     public static readonly DiagnosticDescriptor Flag02Warning = new(
         "COBOL1620", "flag-02-incompatibility", DiagnosticSeverity.Warning,
         "A construct is flagged by an active >>FLAG-02 option — a 2002-to-2014 incompatibility potentially "
@@ -64,7 +61,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.14.2 / §2023:7.3.15.2 / §2002:7.2.11.1 / §2002:7.2.12.1",
         No1985Rule: No1985Directive);
 
-    // §2023:7.3.10 COBOL-WORDS directive — a malformed directive or a syntax-rule violation. Error: an ill-formed or
+    // §2023:7.3.10 COBOL-WORDS directive: a malformed directive or a syntax-rule violation. Error: an ill-formed or
     // rule-violating word-modification would silently mis-shape the reserved/context/function word tables.
     public static readonly DiagnosticDescriptor CobolWordsDirectiveInvalid = new(
         "COBOL1623", "cobol-words-directive-invalid", DiagnosticSeverity.Error,
@@ -95,16 +92,13 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.2.4.2 / §2023:7.2.4.3 SR7",
         Rule1985: "§1985:XII.3.2");
 
-    /// <summary>COBOL1911 — THE malformed compiler-directive operand, for the whole §2023:7.3 family.
+    /// <summary>COBOL1911: the malformed compiler-directive operand, for the whole §2023:7.3 family.
     /// ISO §2023:7.3.3 SR6 composes compiler-instruction "as specified in the syntax of each directive", and for the
     /// directives whose syntax is a closed word set that specification is the <c>directiveOperand</c> column of
     /// <c>constructs/</c>, checked once by <see cref="CompilerDirectiveCatalog.CheckOperand"/> at the point
-    /// the directive word is recognized. ONE descriptor, not one per directive: the rule had been written six
-    /// times with six codes (0883 PROPAGATE, 1650 LEAP-SECOND, 1576 REF-MOD-ZERO-LENGTH, 1622 FLAG-14,
-    /// 1623 COBOL-WORDS, 0718 TURN) and the seven directives nobody had written it for — SOURCE FORMAT, LISTING,
-    /// PUSH, POP, DISPLAY, CALL-CONVENTION — compiled malformed lines in silence. The three whose operand is a
-    /// closed word set now answer here; the structured ones (TURN's exception-name list, the FLAG option lists,
-    /// COBOL-WORDS' entries) keep their own codes because their operands are not word sets.</summary>
+    /// the directive word is recognized. One descriptor, not one per directive. Directives whose operand is
+    /// structured (TURN's exception-name list, the FLAG option lists, COBOL-WORDS' entries) keep their own codes
+    /// because their operands are not word sets.</summary>
     public static readonly DiagnosticDescriptor DirectiveMalformedOperand = new(
         "COBOL1911", "directive-malformed-operand", DiagnosticSeverity.Error,
         "A compiler directive's operand is not one the directive's own general format admits. ISO §2023:7.3.3 syntax "
@@ -115,11 +109,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.3 SR6 / §2023:7.3 (the general format and the syntax rules of each directive)",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL2297 — an UNSUCCESSFUL <c>&gt;&gt;POP directive-name</c>: the named directive's state was
+    /// <summary>COBOL2297: an unsuccessful <c>&gt;&gt;POP directive-name</c>: the named directive's state was
     /// never saved by a PUSH in this compilation group, or every saved state was already restored. ISO §2023:7.3.20.4
-    /// GR2 makes the warning an implementor OBLIGATION — "the POP directive is unsuccessful and the implementor
-    /// shall provide a warning mechanism that the POP directive was unsuccessful" — and Annex A.1 item 140 marks
-    /// it REQUIRED. A warning, not an error: the standard defines the unsuccessful POP as a processed directive
+    /// GR2 makes the warning an implementor obligation: "the POP directive is unsuccessful and the implementor
+    /// shall provide a warning mechanism that the POP directive was unsuccessful", and Annex A.1 item 140 marks
+    /// it required. A warning, not an error: the standard defines the unsuccessful POP as a processed directive
     /// that restores nothing, and the program means exactly that. GR2 speaks of directive-name
     /// only, so a <c>&gt;&gt;POP ALL</c> with nothing stored draws no warning.</summary>
     public static readonly DiagnosticDescriptor PopDirectiveUnsuccessful = new(
@@ -129,15 +123,15 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.20.4 GR2",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL2344 — a directive written where the standard admits it only BETWEEN clauses and statements
+    /// <summary>COBOL2344: a directive written where the standard admits it only between clauses and statements
     /// of a compilation unit: the ALL form of <c>&gt;&gt;PUSH</c> / <c>&gt;&gt;POP</c> (§2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3:
     /// "If ALL is specified, the POP directive shall be specified only in a compilation unit, between clauses in
     /// divisions other than the procedure division, and between statements in the procedure division"),
     /// <c>&gt;&gt;FLAG-02</c> (§2023:7.3.14.3 SR1) and <c>&gt;&gt;FLAG-14</c> (§2023:7.3.15.3 SR1), and a PUSH or POP that names
-    /// one of those (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). Two arms: OUTSIDE every compilation unit (before the first, or
-    /// after an END marker; ALL form only), and INSIDE a clause or statement rather than between two. A WARNING:
+    /// one of those (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). Two arms: outside every compilation unit (before the first, or
+    /// after an END marker; ALL form only), and inside a clause or statement rather than between two. A warning:
     /// §2023:4.2.2 requires "a warning mechanism … to indicate violations of the general formats and the explicit syntax
-    /// rules", and the directive is processed as written (the D20 disposition of the sibling SR4 bans,
+    /// rules", and the directive is processed as written (the same disposition as the sibling SR4 bans,
     /// COBOL2187).</summary>
     public static readonly DiagnosticDescriptor DirectiveBetweenClausesPlacement = new(
         "COBOL2344", "directive-between-clauses-placement", DiagnosticSeverity.Warning,
@@ -147,12 +141,10 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3 / §2023:7.3.14.3 SR1 / §2023:7.3.15.3 SR1 / §2023:7.3.20.3 SR2 / §2023:7.3.22.3 SR2",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL2449 — a COPY or REPLACE statement that does not follow its general format.
+    /// <summary>COBOL2449: a COPY or REPLACE statement that does not follow its general format.
     /// Both statements are parsed over §2023:7.2.2.5 text-words in general-format order (COPY: text-name-1/literal-1, the
     /// OF/IN phrase, SUPPRESS [PRINTING], REPLACING operands, the separator period); a word out of place, a missing BY,
-    /// an empty REPLACING phrase, an unterminated pseudo-text or a missing separator period is this error. Before, a
-    /// hand scan read the header positionally and skipped everything else to the next '.', so
-    /// <c>COPY t SUPPRESS REPLACING …</c> silently lost its REPLACING phrase and every malformed header compiled.</summary>
+    /// an empty REPLACING phrase, an unterminated pseudo-text or a missing separator period is this error.</summary>
     public static readonly DiagnosticDescriptor TextManipulationStatementSyntax = new(
         "COBOL2449", "text-manipulation-statement-syntax", DiagnosticSeverity.Error,
         "A COPY or REPLACE statement does not follow its general format: a word is out of place, a phrase is "
@@ -161,7 +153,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.2.3.2 / §2023:7.2.4.2 / §2023:7.2.4.3 SR2 / §2023:7.2.3.4 GR6",
         Rule1985: "§1985:XII.2.2 / §1985:XII.3.2 / §1985:XII.3.3 SR1");
 
-    /// <summary>COBOL2450 — COPY literal-1 / literal-2 that is not a plain alphanumeric literal:
+    /// <summary>COBOL2450: COPY literal-1 / literal-2 that is not a plain alphanumeric literal:
     /// a concatenation expression or figurative constant (§2023:7.2.3.3 SR4), or a national or boolean literal (SR5
     /// "Literal-1 and literal-2 shall be alphanumeric literals").</summary>
     public static readonly DiagnosticDescriptor CopyLiteralForm = new(
@@ -171,8 +163,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.2.3.3 SR4 / SR5",
         Rule1985: "§1985:XII.2.2 / §1985:IV.4.2.2.1.1 / §1985:IV.4.2.2.1 SR1a");
 
-    /// <summary>COBOL2451 — a COPY statement in a place §2023:7.2.3.3 forbids: within another COPY
-    /// statement (SR1 — in its header or its REPLACING operands, where it would otherwise have been spliced and
+    /// <summary>COBOL2451: a COPY statement in a place §2023:7.2.3.3 forbids: within another COPY
+    /// statement (SR1: in its header or its REPLACING operands, where it would otherwise be spliced and
     /// expanded), or not preceded by a space (SR2).</summary>
     public static readonly DiagnosticDescriptor CopyStatementPlacement = new(
         "COBOL2451", "copy-statement-placement", DiagnosticSeverity.Error,
@@ -180,13 +172,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.2.3.3 SR1 / SR2",
         Rule1985: "§1985:XII.2.3 SR2 / §1985:XII.2.3 SR7");
 
-    /// <summary>COBOL2572 — a COPY REPLACING or REPLACE operand whose CONTENT breaks the operand syntax rules.
-    /// The rules are written twice, word for word — §2023:7.2.3.3 SR6/SR9/SR10/SR11/SR12/SR13 (COPY) and
-    /// §2023:7.2.4.3 SR3/SR9/SR10/SR5/SR6/SR7 (REPLACE) — and checked by ONE screen (ReplacingOperandReader.ScreenOperandPair).
+    /// <summary>COBOL2572: a COPY REPLACING or REPLACE operand whose content breaks the operand syntax rules.
+    /// The rules are written twice, word for word (§2023:7.2.3.3 SR6/SR9/SR10/SR11/SR12/SR13 (COPY) and
+    /// §2023:7.2.4.3 SR3/SR9/SR10/SR5/SR6/SR7 (REPLACE)), and checked by one screen (ReplacingOperandReader.ScreenOperandPair).
     /// The identifier operands of COPY that COBOL-2002 and COBOL-2014 admit have §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9 besides
-    /// (OperandScreen.Identifier); COBOL-2023 has no such operand.
-    /// Before, an empty or comma-only pseudo-text-1 was silently dropped, a multi-word partial-word used only its first
-    /// word, and a literal partial-word, a directive line inside pseudo-text or an over-long text-word compiled.</summary>
+    /// (OperandScreen.Identifier); COBOL-2023 has no such operand.</summary>
     public static readonly DiagnosticDescriptor ReplacingOperandContent = new(
         "COBOL2572", "replacing-operand-content", DiagnosticSeverity.Error,
         "A REPLACING operand of a COPY or REPLACE statement breaks an operand syntax rule: pseudo-text-1 holds no "
@@ -198,12 +188,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.2.3.3 SR6 / SR9–SR13; §2023:7.2.4.3 SR3 / SR5–SR7 / SR9 / SR10; §2002:7.1.2.2 SR9; §2014:7.2.2.2 SR9",
         Rule1985: "§1985:XII.2.3 SR3 / §1985:XII.3.3 SR3 / §1985:XII.2.3 SR9 / §1985:XII.3.3 SR7 / §1985:III.2 / §1985:XII.2.3 SR8 / §1985:XII.3.3 SR6");
 
-    /// <summary>COBOL2574 — a replacing action that produces text its statement's rule forbids:
+    /// <summary>COBOL2574: a replacing action that produces text its statement's rule forbids:
     /// §2023:7.2.3.4 GR13 (COPY: a COPY statement, a SOURCE FORMAT directive, a comment or a blank line) and §2023:7.2.4.4 GR9
     /// (REPLACE: the same, and a REPLACE statement). Checked on the resultant text, where a replacement forms words
     /// with the text beside it, and reported once per operand pair (ReplacingResultScreen). A blank line cannot be
-    /// produced: logical conversion discarded every blank line before text manipulation (§2023:6.5 GR2). Before, such text
-    /// was spliced and processed (or silently lost downstream).</summary>
+    /// produced: logical conversion discards every blank line before text manipulation (§2023:6.5 GR2).</summary>
     public static readonly DiagnosticDescriptor ReplacingResultForbidden = new(
         "COBOL2574", "replacing-result-forbidden", DiagnosticSeverity.Error,
         "The replacing action of a COPY or REPLACE statement produces a COPY statement, a REPLACE statement (REPLACE "
@@ -211,7 +200,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9",
         Rule1985: "§1985:XII.2.4 GR12 / §1985:XII.3.4 GR5");
 
-    /// <summary>COBOL2649 — a conditional-compilation directive breaks the STRUCTURE its general format writes:
+    /// <summary>COBOL2649: a conditional-compilation directive breaks the structure its general format writes:
     /// an <c>&gt;&gt;ELSE</c> / <c>&gt;&gt;END-IF</c> / <c>&gt;&gt;WHEN</c> / <c>&gt;&gt;END-EVALUATE</c>
     /// with no open directive of its kind, a second <c>&gt;&gt;ELSE</c> or <c>&gt;&gt;WHEN OTHER</c>, a
     /// <c>&gt;&gt;WHEN</c> after <c>&gt;&gt;WHEN OTHER</c>, an <c>&gt;&gt;EVALUATE</c> with no <c>&gt;&gt;WHEN</c>,
@@ -228,7 +217,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.16.2 / §2023:7.3.16.3 SR7 / §2023:7.3.13.2 / §2023:7.3.13.3 SR9",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL2650 — a compilation-variable-name is a compiler-directive word: the name of a
+    /// <summary>COBOL2650: a compilation-variable-name is a compiler-directive word: the name of a
     /// DEFINE directive or of a defined condition. <c>CompilerDirectiveWords</c> is the one §2023:8.12 representation and
     /// <c>DefineDirective</c> and the defined-condition evaluation are its callers.</summary>
     public static readonly DiagnosticDescriptor DirectiveWordAsName = new(
@@ -241,7 +230,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.11.3 SR1 / §2023:7.3.8.4.3 SR1 / §2023:7.3.3 SR7, SR9 / §2023:8.12",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL2651 — a DEFINE directive does not match its general format: no
+    /// <summary>COBOL2651: a DEFINE directive does not match its general format: no
     /// compilation-variable-name, a name that is not a COBOL word or holds no letter (§2023:8.3.2.2), no operand, OVERRIDE attached to OFF, or words after
     /// OFF. <c>DefineDirective</c> is its only reporter.</summary>
     public static readonly DiagnosticDescriptor DefineDirectiveMalformed = new(
@@ -254,13 +243,13 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.11.2",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL2652 — a directive is written where its placement rule forbids it:
+    /// <summary>COBOL2652: a directive is written where its placement rule forbids it:
     /// LEAP-SECOND and PROPAGATE "shall not be specified within a compilation unit" (§2023:7.3.17.3 SR1, §2023:7.3.21.3 SR1),
     /// COBOL-WORDS "may be specified only before the first IDENTIFICATION DIVISION within a compilation group"
     /// (§2023:7.3.10.3 SR1), and a PUSH or POP that names one of them "shall not be specified where directive-name must not
-    /// be specified" (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). The rule lives as data on the directive's the construct catalogue row;
+    /// be specified" (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2). The rule lives as data on the directive's construct catalogue row;
     /// <c>DirectiveSiteProcessor</c> (the text rule) and <c>DirectivePlacementPass</c> (the parse-tree rule) are its
-    /// only reporters. An ERROR: a directive misplaced in a unit has no well-defined compilation-group state to
+    /// only reporters. An error: a directive misplaced in a unit has no well-defined compilation-group state to
     /// apply (the warning rules of COBOL2344 and COBOL2187 leave the directive's effect unambiguous).</summary>
     public static readonly DiagnosticDescriptor DirectivePlacementViolation = new(
         "COBOL2652", "directive-placement-violation", DiagnosticSeverity.Error,
@@ -271,9 +260,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.17.3 SR1 / §2023:7.3.21.3 SR1 / §2023:7.3.10.3 SR1 / §2023:7.3.20.3 SR2 / §2023:7.3.22.3 SR2",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL2691 — a compiler directive written after program text on its line.
-    /// §2023:7.3.3 SR2. Before, the line stayed program text and the parser rejected the <c>&gt;&gt;</c> as a stray
-    /// character (COBOL0001) without naming the directive or the rule.</summary>
+    /// <summary>COBOL2691: a compiler directive written after program text on its line.
+    /// §2023:7.3.3 SR2.</summary>
     public static readonly DiagnosticDescriptor DirectiveAfterProgramText = new(
         "COBOL2691", "directive-after-program-text", DiagnosticSeverity.Error,
         "A compiler directive is written after program text on its line. ISO §2023:7.3.3 SR2: \"A compiler directive "
@@ -283,10 +271,9 @@ public static partial class DiagnosticCatalog
         + "COPY, ENTER, REPLACE and USE (§1985:IV.6.4.2.2.1), and it states no rule about where a >> line may stand, so there "
         + "is no 1985 rule to cite; the directive facility begins in COBOL-2002.");
 
-    /// <summary>COBOL2696 — a compiler directive continued onto a following line. §2023:7.3.3 SR1: every
-    /// directive is specified on ONE line (the IF and EVALUATE directives' own lines too, §2023:7.3.16.3 SR1 / §2023:7.3.13.3 SR2),
-    /// so a fixed continuation line or a floating-continued literal that follows a directive line is not part of it.
-    /// Before, the §2023:6.5 join appended the line to the directive and its operand grew past what the author wrote.</summary>
+    /// <summary>COBOL2696: a compiler directive continued onto a following line. §2023:7.3.3 SR1: every
+    /// directive is specified on one line (the IF and EVALUATE directives' own lines too, §2023:7.3.16.3 SR1 / §2023:7.3.13.3 SR2),
+    /// so a fixed continuation line or a floating-continued literal that follows a directive line is not part of it.</summary>
     public static readonly DiagnosticDescriptor DirectiveContinued = new(
         "COBOL2696", "directive-continued", DiagnosticSeverity.Error,
         "A compiler directive is continued onto a following line. ISO §2023:7.3.3 SR1: \"A compiler directive shall be "
@@ -295,7 +282,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.3 SR1",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL2697 — a compiler directive written within a COPY or REPLACE statement.
+    /// <summary>COBOL2697: a compiler directive written within a COPY or REPLACE statement.
     /// §2023:7.3.3 SR8b. The merged text-manipulation driver ends its text block at every directive line, so the
     /// statement's later words would otherwise reach COPY resolution truncated (no text-name, or a missing period) or the REPLACE
     /// scan unseen; the directive itself would be accepted.</summary>
@@ -311,7 +298,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.3 SR8b; §2023:7.2.3.3 SR10; §2023:7.2.4.3 SR10",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL2698 — a DISPLAY directive's UPON phrase: a word that is no OUTPUT-capable
+    /// <summary>COBOL2698: a DISPLAY directive's UPON phrase: a word that is no OUTPUT-capable
     /// device-name of the implementor-name table and is not LISTING (§2023:7.3.12.4 GR5b, DOC-A.1-54), or an UPON phrase
     /// that writes LISTING twice or two separate runs of devices (§2023:7.3.12.2's braces carry §2023:5.2.6.4 choice indicators:
     /// each alternative at most once).</summary>
@@ -324,9 +311,9 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.12.2 / §2023:7.3.12.4 GR5",
         No1985Rule: No1985Directive);
 
-    // FUNCTION LENGTH after >>COBOL-WORDS UNDEFINE "LENGTH" was refused with COBOL1501's "is not an
-    // intrinsic function of ISO/IEC 1989" — the sentence a misspelling draws, and false of LENGTH (§2023:15.50). The cause is
-    // the user's own directive, so the refusal names it (CobolWordsMap.RemovedBy) and cites where it is written.
+    // An intrinsic function withdrawn by a >>COBOL-WORDS directive, for example FUNCTION LENGTH after UNDEFINE "LENGTH",
+    // is not COBOL1501's misspelled name: the cause is the user's own directive, so the refusal names it
+    // (CobolWordsMap.RemovedBy) and cites where it is written.
     public static readonly DiagnosticDescriptor IntrinsicRemovedByCobolWords = new(
         "COBOL5776", "intrinsic-removed-by-cobol-words", DiagnosticSeverity.Error,
         "A FUNCTION reference, or a REPOSITORY FUNCTION … INTRINSIC specifier, names an intrinsic function that a >>COBOL-WORDS "
@@ -340,9 +327,8 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.10.4 GR3; §2023:7.3.10.4 GR4",
         No1985Rule: No1985Directive);
 
-    // `>>COBOL-WORDS UNDEFINE "DISPLAY"` then `DISPLAY "X"` drew a bare COBOL0001 that never named the
-    // directive: the word is a user-defined word in this compilation group, so the statement is not one. The syntax error
-    // stands (the source is not a statement); this NOTE beside it names the user's own directive as the likely cause, as
+    // After `>>COBOL-WORDS UNDEFINE "DISPLAY"`, `DISPLAY "X"` is not a statement: the word is a user-defined word in this
+    // compilation group. The syntax error stands; this warning beside it names the user's own directive as the likely cause, as
     // COBOL5776 does for a withdrawn intrinsic function name. Emitted by the front end's CobolErrorListener.
     public static readonly DiagnosticDescriptor WordWithdrawnBeforeSyntaxError = new(
         "COBOL5926", "word-withdrawn-before-syntax-error", DiagnosticSeverity.Warning,
@@ -356,10 +342,10 @@ public static partial class DiagnosticCatalog
         No1985Rule: No1985Directive);
 
     // `>>COBOL-WORDS EQUATE "COPY" WITH "CPY"` then `CPY BOOK.` is no COPY statement, and the syntax error it
-    // drew said "A period may be missing" of a sentence that has its period. The error stands (the source is not legal);
-    // this NOTE beside it names the user's own directive and the rule. Emitted by the front end's CobolErrorListener, the
+    // draws can mislead ("A period may be missing" of a sentence that has its period). The error stands (the source is
+    // not legal); this note beside it names the user's own directive and the rule. Emitted by the front end's CobolErrorListener, the
     // twin of COBOL5926 for a synonym of a word that begins a compiler directing statement.
-    /// <summary>COBOL6085 — a syntax error stands at, or right after, a synonym of COPY or REPLACE.</summary>
+    /// <summary>COBOL6085: a syntax error stands at, or right after, a synonym of COPY or REPLACE.</summary>
     public static readonly DiagnosticDescriptor DirectingStatementSynonymBeforeSyntaxError = new(
         "COBOL6085", "directing-statement-synonym-before-syntax-error", DiagnosticSeverity.Warning,
         "A syntax error stands at, or right after, a word that a >>COBOL-WORDS directive of the compilation group made a "
@@ -370,7 +356,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.10.4 GR6; §2023:7.2.2.2; §2023:7.2.1",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL7006 — a word barred from word-1 or word-2 of a COPY statement's REPLACING phrase at an edition that
+    /// <summary>COBOL7006: a word barred from word-1 or word-2 of a COPY statement's REPLACING phrase at an edition that
     /// still admits the word operand forms: COPY (§1985:XII.2.3 SR6, §2002:7.1.2.2 SR10, §2014:7.2.2.2
     /// SR10), plus the compiler directive indicator and the comment indicator (2002, 2014) and the floating debug indicator
     /// (2002 only; §2014:7.2.2.2 SR10 does not list it). The comment indicator never reaches the check: the scanner reads it as
@@ -386,7 +372,7 @@ public static partial class DiagnosticCatalog
         + "compiler directive indicator, or the comment indicator.\"",
         "§1985:XII.2.3 SR6; §2002:7.1.2.2 SR10; §2014:7.2.2.2 SR10");
 
-    /// <summary>COBOL7390 — a construct is flagged by an active <c>&gt;&gt;FLAG-85</c> option (§2002:7.2.11.3 GR1: "The
+    /// <summary>COBOL7390: a construct is flagged by an active <c>&gt;&gt;FLAG-85</c> option (§2002:7.2.11.3 GR1: "The
     /// implementor shall provide a warning mechanism that flags the incompatibilities potentially affecting existing
     /// programs for the selected option"); a Warning, never a failure.</summary>
     public static readonly DiagnosticDescriptor Flag85Warning = new(
@@ -396,7 +382,7 @@ public static partial class DiagnosticCatalog
         "ISO §2002:7.2.11",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL7391 — an arithmetic operation uses native arithmetic while standard arithmetic is in effect and
+    /// <summary>COBOL7391: an arithmetic operation uses native arithmetic while standard arithmetic is in effect and
     /// <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> is ON (§2002:7.2.12.3 GR1, GR2; §2002:8.8.1.3); a Warning.</summary>
     public static readonly DiagnosticDescriptor FlagNativeArithmeticWarning = new(
         "COBOL7391", "flag-native-arithmetic-use", DiagnosticSeverity.Warning,
@@ -405,7 +391,7 @@ public static partial class DiagnosticCatalog
         "ISO §2002:7.2.12",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL8092 — at COBOL 2002 a compiler directive written on a debugging line. ISO/IEC 1989:2002
+    /// <summary>COBOL8092: at COBOL 2002 a compiler directive written on a debugging line. ISO/IEC 1989:2002
     /// clause 7.2.2 SR8 d): a compiler directive may be specified anywhere in a compilation group except on a debugging line. The
     /// 2014 and 2023 texts carry no such rule (they have no debugging line), so only the 2002 edition refuses it.</summary>
     public static readonly DiagnosticDescriptor DirectiveOnDebuggingLine = new(
@@ -416,7 +402,7 @@ public static partial class DiagnosticCatalog
         "ISO §2002:7.2.2 SR8 d)",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL9509 — the word after the compiler directive indicator names no compiler directive: a misspelled one, or IMP,
+    /// <summary>COBOL9509: the word after the compiler directive indicator names no compiler directive: a misspelled one, or IMP,
     /// which §2023:7.3.3 SR9 reserves for the implementor and WiseOwl COBOL defines no directive for (Annex A.1 item 30).
     /// <c>TextManipulationRun</c> is its only reporter, at an edition that has directives, and consumes the line: in every branch for a misspelled word or none
     /// (§2023:7.2.1), in a compiled branch for IMP.</summary>
@@ -428,7 +414,7 @@ public static partial class DiagnosticCatalog
         "ISO §2023:7.3.3 SR6, SR9",
         No1985Rule: No1985Directive);
 
-    /// <summary>COBOL9680 — partial-word-2 of a COPY REPLACING LEADING or TRAILING phrase written as a word, an identifier or a literal
+    /// <summary>COBOL9680: partial-word-2 of a COPY REPLACING LEADING or TRAILING phrase written as a word, an identifier or a literal
     /// (<c>ReplacingOperandReader</c>).</summary>
     public static readonly DiagnosticDescriptor CopyPartialWordNotPseudoText = new(
         "COBOL9680", "copy-partial-word-not-pseudo-text", DiagnosticSeverity.Error,

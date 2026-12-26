@@ -13,7 +13,7 @@
   "citation": "ISO §2023:13.18.53.2",
   "no1985Rule": "COBOL-85's SOURCE clause is `SOURCE IS identifier-1` (§1985:XIII.3.18.2), one identifier and no arithmetic expression, so a multi-operand SOURCE with an expression is refused first by the edition gates report-multi-source-2002 and report-source-expression-2002.",
   "doc": [
-    "COBOL2142 — a multi-operand SOURCE clause with at least one arithmetic-expression operand",
+    "COBOL2142: a multi-operand SOURCE clause with at least one arithmetic-expression operand",
     "whose operands are not each parenthesized (ISO §2023:13.18.53.3 SR7). The rule is what makes the operand LIST",
     "readable at all once an operand may itself contain operators, so it is enforced, never assumed from the",
     "grammar's shape."

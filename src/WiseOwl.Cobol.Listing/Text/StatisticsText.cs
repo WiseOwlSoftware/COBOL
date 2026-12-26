@@ -4,11 +4,11 @@ using System.Globalization;
 
 namespace WiseOwl.Cobol.Listing.Text;
 
-/// <summary>The statistics section of the text listing (DESIGN-listing.md section 6.8): the line counts, the programs,
+/// <summary>The statistics section of the text listing: the line counts, the programs,
 /// statements and diagnostics, and the verbs.</summary>
 public static class StatisticsText
 {
-    /// <summary>The statistics section's rows (DESIGN-listing.md section 6.8): the lines by kind, then each file's lines, then
+    /// <summary>The statistics section's rows: the lines by kind, then each file's lines, then
     /// the programs, statements and diagnostics by severity, then each verb with its count and its listing lines (IBM's
     /// VBREF). A count shows only the line kinds that have lines; the model holds every kind. After a parse that recovered from a
     /// syntax error (<paramref name="parseOutcome"/>) the statement count says it holds only the statements the recovery kept.</summary>

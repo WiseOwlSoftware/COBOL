@@ -48,8 +48,8 @@ internal enum NameSetClass
     All = (1 << 15) - 1,
 }
 
-/// <summary>⛔ THE NAME SET OF ONE SOURCE ELEMENT: §1985:X.1.3.8.2 GR1's set of names across every class, as ONE ordered list of rows
-/// (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 13). Each row is a
+/// <summary>The name set of one source element: §1985:X.1.3.8.2 GR1's set of names across every class, as one ordered list of rows.
+/// Each row is a
 /// <see cref="NameSetClass"/> flag and the arm that answers, from that class's table, the declarations of a spelling it holds, in
 /// both views (as declared, and as a reference in a scope can name it); <see cref="NearestInNameSet"/> walks the rows in their order,
 /// so the arm order and the tie rule are written once. The element's table composes it (<see cref="SymbolTable.NameSet"/>), and a
@@ -73,7 +73,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// <summary>One class of the set and the arm that answers it.</summary>
     private readonly record struct Row(NameSetClass Class, Arm Answer);
 
-    /// <summary>⛔ THE ONE ENUMERATION OF THE CLASSES, IN THE ARM ORDER (at a tie the first row keeps the
+    /// <summary>The one enumeration of the classes, in the arm order (at a tie the first row keeps the
     /// answer): data item, report entry, sum counter, constant-name, index-name, file-name, report-name, cd-name, condition-name,
     /// CAPACITY register, record-key-name (which one file-name may qualify), type-name, procedure-name (which one section-name may qualify), the element's own
     /// name, screen-name. A class that takes no qualifier (a file-name, report-name, constant-name, cd-name, type-name, the element's own name, sum counter or CAPACITY
@@ -117,7 +117,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
             if (referencedIn is { } scope)
             {
                 // The index-name lookup itself (§2023:8.4.2.2.2 Format 3), which has weighed a nearer declaration of every other class.
-                // One that the written qualifiers reach NONE of is still the declaration a refusal words ("declared, but not under the
+                // One that the written qualifiers reach none of is still the declaration a refusal words ("declared, but not under the
                 // given qualifiers"), but the reference does not name it: it ranks behind every other class (int.MaxValue), so a
                 // qualified `RELF OF X` that only a container's GLOBAL level-88 satisfies is not hidden by an own `INDEXED BY RELF`
                 // (§2023:8.4.6.2.1 GR1: qualification is applied over the whole set before GR3 ranks it).
@@ -215,14 +215,14 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     private ScreenScope Screens => screens;
     private InheritedGlobals Inherited => inherited;
 
-    /// <summary>⛔ THE ONE RESOLVER OF §1985:X.1.3.8.2 ACROSS NAME CLASSES (§2023:8.4.6.2.1 is its successor). GR1:
+    /// <summary>The one resolver of §1985:X.1.3.8.2 across name classes (§2023:8.4.6.2.1 is its successor). GR1:
     /// "The set of names to be used for determination of a referenced object consists of all names which are defined in program B
     /// and all global names which are defined in program A and in any programs which directly or indirectly contain program A. Using
     /// this set of names, the normal rules for qualification and any other rules for uniqueness of reference are applied until one or
     /// more objects is identified." GR3a: "If the name is declared in program B, the object in program B is the referenced object",
     /// whatever class it is declared as (§1985:X.1.3.8: a reference "even when it is a different type of user-defined word, is to the
     /// object which that program describes"). So the question every lookup asks of its own nearest tier, "is the spelling declared
-    /// NEARER, in another class?", is ONE question over the whole set: the nearest declaration of <paramref name="name"/> of the
+    /// nearer, in another class?", is one question over the whole set: the nearest declaration of <paramref name="name"/> of the
     /// <paramref name="classes"/> asked, that the written <paramref name="qualifiers"/> reach, as a fact (its kind, its depth, its
     /// entry's line, and for a constant whether its entry was refused), or null when the set holds none.
     /// <para>⛔ ONE ENUMERATION, TWO VIEWS OF IT. With <paramref name="referencedIn"/> null the answer ranks every
@@ -231,7 +231,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// condition-name tiers (<c>SymbolTable.NearestDeclaringData</c>, <c>SymbolTable.NearestDeclaringConditions</c>), the inherited names
     /// a nearer declaration hides (<see cref="SymbolTable.NearerNameHides"/>), and the refusals that say what hides a name
     /// (<see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>, <see cref="Declarations.ReportNameHiddenBy"/>). With a
-    /// scope, it ranks only what a reference written in that scope can still NAME, each class read through its own lookup there (the
+    /// scope, it ranks only what a reference written in that scope can still name, each class read through its own lookup there (the
     /// method tier of an index-name and a condition-name, §2023:11.7.4 GR5; a hidden GLOBAL file or report is no answer; an index-name
     /// its qualifiers reach none of ranks behind every other class): <see cref="Declarations.OtherThanData"/>'s question, asked of
     /// <see cref="ReferenceableOtherThanData"/> only. Each class is ONE row holding both views, so a class added here is ranked against
@@ -252,7 +252,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     }
 
     /// <summary>Is <paramref name="name"/> declared, in one of <paramref name="classes"/> and reached by the written
-    /// <paramref name="qualifiers"/>, in a source element NEARER than <paramref name="depth"/> (<see cref="NearestInNameSet"/>)? A tie
+    /// <paramref name="qualifiers"/>, in a source element nearer than <paramref name="depth"/> (<see cref="NearestInNameSet"/>)? A tie
     /// is not nearer: at one depth one element declares both, a conflict of its own (§2023:8.3.2.2). Free at depth 0, where nothing
     /// is nearer.</summary>
     internal bool DeclaredNearerInNameSet(string name, IReadOnlyList<string> qualifiers, int depth, NameSetClass classes) =>

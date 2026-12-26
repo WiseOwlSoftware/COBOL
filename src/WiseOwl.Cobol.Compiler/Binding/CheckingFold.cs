@@ -7,9 +7,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
-/// <summary>⛔ THE ONE PRODUCER of the checking slices (§2023:8.3 (1)): <see cref="UnitChecking"/> for every program unit and
+/// <summary>The one producer of the checking slices (§2023:8.3 (1)): <see cref="UnitChecking"/> for every program unit and
 /// every class half, <see cref="MethodChecking"/> for every method, each folded from the group's <see cref="GroupChecking"/>
-/// and its <c>&gt;&gt;PROPAGATE</c> <see cref="OnOffDirectiveState"/> at the element's own lines. <c>CompilationGroupBinder</c>'s unit loop runs it for EVERY unit (an
+/// and its <c>&gt;&gt;PROPAGATE</c> <see cref="OnOffDirectiveState"/> at the element's own lines. <c>CompilationGroupBinder</c>'s unit loop runs it for every unit (an
 /// outermost program included) and its class loop for both halves and every method.</summary>
 internal static class CheckingFold
 {
@@ -17,7 +17,7 @@ internal static class CheckingFold
     public static UnitChecking Unit(GroupChecking checking, OnOffDirectiveState propagate, Core.ProgramUnitContext unit)
     {
         var turn = checking.Directives;
-        // §2023:14.8.4.1: the ACTIVATED-element mask is the TurnState folded at the unit's first post-Identification division
+        // §2023:14.8.4.1: the activated-element mask is the TurnState folded at the unit's first post-Identification division
         // header line ("which for activated runtime elements shall be before the Environment division").
         int divLine = unit.environmentDivision()?.Start.Line
             ?? unit.dataDivision()?.Start.Line
@@ -25,24 +25,24 @@ internal static class CheckingFold
             ?? int.MaxValue;
         return new UnitChecking(
             ExternalCheckMask: ExternalMaskAt(turn, divLine),
-            // §2023:14.9.4.4 GR3d — folded at the unit's PROCEDURE DIVISION HEADER, never at divLine: the
-            // before-Environment-division point is §2023:14.8.4.1's rule for the EC-EXTERNAL conditions ALONE, and §2023:7.3.25.4
+            // §2023:14.9.4.4 GR3d: folded at the unit's procedure division header, never at divLine: the
+            // before-Environment-division point is §2023:14.8.4.1's rule for the EC-EXTERNAL conditions alone, and §2023:7.3.25.4
             // GR6 / GR8 scope a TURN to the "procedure division headers that follow".
             ArgMismatchChecking: turn.EnabledAtHeader("EC-PROGRAM-ARG-MISMATCH", unit.procedureDivision(), int.MaxValue),
             Reach: checking.Reach,
             // §2023:7.3.21.4 GR1/GR3, folded at the unit's first line (§2023:7.3.21.3 SR1: never inside a compilation unit, so a
             // contained program folds to its container's state). Its IDENTIFICATION DIVISION is the first line: a
-            // CONTAINED unit's context is the synthetic one SourceUnitForest.Reparent builds, whose own Start is null.
+            // contained unit's context is the synthetic one SourceUnitForest.Reparent builds, whose own Start is null.
             AutomaticPropagation: propagate.IsOnAt(unit.identificationDivision().Start.Line));
     }
 
     /// <summary>The checking slice of a class definition's OBJECT or FACTORY half: what the group can enable, and no more. The
-    /// activated-element mask, the argument-mismatch gate and automatic propagation are each a METHOD's
+    /// activated-element mask, the argument-mismatch gate and automatic propagation are each a method's
     /// (<see cref="Method"/>), since the half activates nothing of its own.</summary>
     public static UnitChecking ClassHalf(GroupChecking checking) => UnitChecking.None with { Reach = checking.Reach };
 
     /// <summary>The checking slice of the method <paramref name="method"/> of the class definition <paramref name="cls"/>.
-    /// A PROPERTY accessor SYNTHESIZED from a PROPERTY clause (§2023:13.18.42) has no METHOD-ID in source and so no method
+    /// A PROPERTY accessor synthesized from a PROPERTY clause (§2023:13.18.42) has no METHOD-ID in source and so no method
     /// context: its enclosing CLASS-ID line is the query point, since the accessor is part of that definition and has no
     /// source position of its own to disagree with. A written method with no procedure division answers at its METHOD-ID
     /// line (it has no header for a TURN to precede).</summary>

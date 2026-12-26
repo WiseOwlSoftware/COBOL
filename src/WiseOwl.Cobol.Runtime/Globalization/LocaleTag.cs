@@ -5,20 +5,20 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime.Globalization;
 
 /// <summary>
-/// A BCP 47 locale tag in its ONE canonical form: the spelling every locale cache of the runtime is
+/// A BCP 47 locale tag in its one canonical form: the spelling every locale cache of the runtime is
 /// keyed by and every locale consumer compares. The rules are written here and nowhere else:
 /// <list type="bullet">
 /// <item>surrounding white space is ignored, and <c>_</c> is accepted for <c>-</c> (the CLDR file spelling
 /// <c>de_AT</c> and the POSIX spelling <c>de_AT</c> are the tag <c>de-AT</c>);</item>
 /// <item>the root locale is <c>""</c>, <c>root</c> or <c>und</c> as the first subtag (BCP 47's "undetermined", CLDR's
-/// root) — its <see cref="Base"/> is <c>""</c>;</item>
+/// root), its <see cref="Base"/> is <c>""</c>;</item>
 /// <item>the base tag (before the Unicode locale extension) takes the BCP 47 case conventions: the language lower-case,
 /// a four-letter script title-case, a two-letter or three-digit region upper-case, anything else as written;</item>
 /// <item>the Unicode locale extension (<c>-u-</c> and what follows) is case-insensitive and is kept lower-case, its empty
 /// subtags dropped.</item>
 /// </list>
-/// What the tag MEANS is someone else's: an external identification's POSIX spelling (<c>.codeset</c>, <c>@modifier</c>,
-/// <c>C</c>) is <see cref="LocaleIdentification.Normalize"/>'s (DESIGN-locale-facility L1), the extension's collation keys
+/// What the tag means is someone else's: an external identification's POSIX spelling (<c>.codeset</c>, <c>@modifier</c>,
+/// <c>C</c>) is <see cref="LocaleIdentification.Normalize"/>'s (determination L1), the extension's collation keys
 /// are <see cref="Collation.Cldr.CldrLocaleTag"/>'s, and availability is the collation engine's
 /// (<see cref="Collation.Locale.LocaleCollationResolver.IsKnownLocale"/>). Immutable; <see cref="Parse"/> never throws.
 /// </summary>
@@ -48,7 +48,7 @@ public sealed class LocaleTag
     /// <summary>True for the root locale (an empty <see cref="Base"/>).</summary>
     public bool IsRoot => Base.Length == 0;
 
-    /// <summary>True when every subtag of <see cref="Base"/> is one to eight ASCII letters or digits — the shape RFC 5646
+    /// <summary>True when every subtag of <see cref="Base"/> is one to eight ASCII letters or digits: the shape RFC 5646
     /// §2.1 gives a subtag. A base that is not (a POSIX <c>@modifier</c> L1 does not translate, a <c>.codeset</c> in a
     /// name L1 never normalized, a space) names no locale, whatever its language subtag would find. The extension is
     /// not judged here: its collation keys are <see cref="Collation.Cldr.CldrLocaleTag"/>'s, which reports a key it
@@ -81,7 +81,7 @@ public sealed class LocaleTag
     }
 
     /// <summary>The predefined .NET culture of a base tag (never a synthesized one), or null when .NET's culture data does
-    /// not know it — the ONE culture probe of the runtime: whether a locale is a culture .NET recognizes
+    /// not know it, the one culture probe of the runtime: whether a locale is a culture .NET recognizes
     /// (<see cref="Collation.Locale.LocaleCollationResolver.IsKnownLocale"/>) and which culture a locale's LC_CTYPE / LC_MONETARY /
     /// LC_TIME facts come from (<see cref="LocaleFacts"/>) both ask it.</summary>
     public static CultureInfo? PredefinedCulture(string baseTag)

@@ -9,8 +9,8 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL4212 — a method prototype (an interface's METHOD-ID) carries the OVERRIDE phrase (§2023:11.7.3 SR2)",
-    "or the FINAL clause (§2023:11.7.3 SR8). Split off COBOL0840."
+    "COBOL4212: a method prototype (an interface's METHOD-ID) carries the OVERRIDE phrase (§2023:11.7.3 SR2)",
+    "or the FINAL clause (§2023:11.7.3 SR8)."
   ],
   "arms": [
     {

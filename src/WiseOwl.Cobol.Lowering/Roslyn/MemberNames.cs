@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE ONE SPELLING OF THE PROGRAM CLASS'S OWN FIELDS THAT OTHER UNITS' TREES REACH: the field that declares a member and every tree that reads it name it here, so the
+/// The one spelling of the program class's own fields that other units' trees reach: the field that declares a member and every tree that reads it name it here, so the
 /// declaration and the reads cannot drift apart (<see cref="LocalNames"/> is the same rule for a method's locals).
 /// </summary>
 internal static class MemberNames

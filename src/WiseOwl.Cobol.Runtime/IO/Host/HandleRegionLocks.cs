@@ -5,27 +5,28 @@ using Microsoft.Win32.SafeHandles;
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// ⛔ THE REGION LOCKS THAT ARE A PROPERTY OF THE CONNECTOR'S OWN OPEN HANDLE: the locks are taken
-/// through the handle that IS the connector's §2023:9.1.15 file lock (<c>KeyedConnector</c>'s store; the handle beneath a
+/// The region locks that are a property of the connector's own OPEN handle: the locks are taken
+/// through the handle that is the connector's §2023:9.1.15 file lock (<c>KeyedConnector</c>'s store; the handle beneath a
 /// <c>SequentialConnector</c>'s reader or writer), never through a second handle on the path: a second
 /// handle would have to be admitted by the connector's own share mode, and every other open of a host path is
-/// <c>HostFile</c>'s. Both expressions are owned by the HANDLE (the open file description on
+/// <c>HostFile</c>'s. Both expressions are owned by the handle (the open file description on
 /// Linux, the file handle on Windows), so two connectors of one run unit, and two run units in one process, conflict
 /// exactly as two processes do.
 /// <list type="bullet">
-/// <item><b>Linux (x86-64, arm64)</b> — <see cref="OfdRegionLocks"/>.</item>
-/// <item><b>Windows</b> — <see cref="WindowsByteRangeLocks"/> (<c>LockFileEx</c>/<c>UnlockFileEx</c>), per handle and
-/// MANDATORY for the bytes they cover, which is harmless here because every byte <see cref="HostRegionLocks"/> names
+/// <item><b>Linux (x86-64, arm64)</b>: <see cref="OfdRegionLocks"/>.</item>
+/// <item><b>Windows</b>: <see cref="WindowsByteRangeLocks"/> (<c>LockFileEx</c>/<c>UnlockFileEx</c>), per handle and
+/// mandatory for the bytes they cover, which is harmless here because every byte <see cref="HostRegionLocks"/> names
 /// lies at 2^62 or beyond.</item>
 /// </list>
-/// <para>⛔ EVERY BYTE IS GIVEN BACK EXPLICITLY, NEVER LEFT TO THE HANDLE'S CLOSE. The endpoint records
+/// <para>Every byte is given back explicitly, never left to the handle's CLOSE. The endpoint records
 /// every hold it took, and <see cref="Dispose"/> unlocks each one while the handle is still open; every owner of an
 /// endpoint disposes it before it closes the handle. Closing alone is no release a successor can rely on: a Linux
-/// open-file-description lock lives until EVERY descriptor on the description is closed, and a <c>fork</c> in another
+/// open-file-description lock lives until every descriptor on the description is closed, and a <c>fork</c> in another
 /// thread (a <c>CALL "SYSTEM"</c>, any child process the host program starts) holds a copy of every descriptor until its
 /// <c>exec</c> closes it (<see cref="OfdRegionLocks.Release"/>); Windows documents that the time it takes to unlock a
-/// closed handle's locks "depends upon available system resources". A transaction's liveness byte left to the close was
-/// read as a LIVE owner by the next writable OPEN, whose dead-owner step then left the abandoned transaction standing.</para>
+/// closed handle's locks "depends upon available system resources". A transaction's liveness byte left to the close could
+/// be read as a live owner by the next writable OPEN, whose dead-owner step would then leave the abandoned transaction
+/// standing.</para>
 /// On a host that has neither (macOS), <see cref="HostRegionLocks.HostOfThisProcess"/> is not this host, and a witness
 /// that forces it there meets <see cref="RegionLockResult.Unavailable"/> from every operation.
 /// </summary>
@@ -86,7 +87,7 @@ internal sealed class HandleRegionLocks(SafeFileHandle handle, bool writable) : 
         Unlock(offset);
     }
 
-    /// <summary>⛔ Unlock every byte this endpoint holds through the handle while it is still open (the class remarks: never
+    /// <summary>Unlock every byte this endpoint holds through the handle while it is still open (the class remarks: never
     /// left to the close). Idempotent; the handle is the connector's to close.</summary>
     public override void Dispose()
     {

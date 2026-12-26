@@ -14,8 +14,8 @@ using CecilTypeAttributes = Mono.Cecil.TypeAttributes;
 namespace WiseOwl.Cobol.Backend.Cil.Cecil;
 
 /// <summary>
-/// ONE <see cref="IlFinishedModule"/> AS A MONO.CECIL <see cref="ModuleDefinition"/> (kb/Work PB6834; DESIGN-backend-abstraction
-/// section 3.5). Every seam object maps to one Cecil object, cached by reference, so one seam reference is one Cecil
+/// One <see cref="IlFinishedModule"/> as a Mono.Cecil <see cref="ModuleDefinition"/>.
+/// Every seam object maps to one Cecil object, cached by reference, so one seam reference is one Cecil
 /// reference and one metadata row. References are built by hand (a <see cref="TypeReference"/> bound to its
 /// <see cref="AssemblyNameReference"/>); nothing is imported from a <see cref="System.Type"/> and nothing is resolved.
 /// Every instruction keeps the form the seam chose: no <c>OptimizeMacros</c>, no <c>SimplifyMacros</c>.
@@ -34,7 +34,7 @@ internal sealed class CecilModuleBuilder
     private readonly TypeReference _typeParameterOwner;
     private readonly MethodReference _methodParameterOwner;
 
-    /// <summary>The import scope every local scope names (<see cref="IlFinishedModule.ImportScope"/>, kb/Work PB7250): the innermost of the
+    /// <summary>The import scope every local scope names (<see cref="IlFinishedModule.ImportScope"/>): the innermost of the
     /// module's chain, each scope's parent its encloser's object, so Cecil writes the chain's rows root first as the System.Reflection.Metadata
     /// writer does (Cecil writes a scope's parent before it, and one row per distinct parent and imports). Made on first use.</summary>
     private ImportDebugInformation? _methodImport;
@@ -62,7 +62,7 @@ internal sealed class CecilModuleBuilder
         PinBuiltInTypes();
 
         // Owners for the positional generic parameters (!n, !!n) a signature names: never written, they exist only so
-        // each GenericParameter has a position (Cecil writes a VAR or MVAR and the position, nothing of the owner).
+        // each GenericParameter has a position (Cecil writes a var or MVAR and the position, nothing of the owner).
         _typeParameterOwner = new TypeReference("", "<generic parameters>", _module, null);
         _methodParameterOwner = new MethodReference("<generic parameters>", Primitive(IlPrimitive.Void));
     }
@@ -79,9 +79,9 @@ internal sealed class CecilModuleBuilder
     /// <summary>
     /// Cecil spells a built-in type in a signature by its element-type byte only through its <see cref="TypeSystem"/>,
     /// whose types carry that byte; and the type system, on first use, adds an <c>mscorlib</c> reference when the module
-    /// references no core library. A built-in type in a SIGNATURE writes no scope, so the scope is pinned to a stand-in
+    /// references no core library. A built-in type in a signature writes no scope, so the scope is pinned to a stand-in
     /// that is removed before anything is written: the type system never adds a row the seam did not state. A built-in
-    /// type named as a TOKEN is a TypeRef into <see cref="IlModule.CoreLibrary"/> (<see cref="PrimitiveToken"/>), never
+    /// type named as a token is a TypeRef into <see cref="IlModule.CoreLibrary"/> (<see cref="PrimitiveToken"/>), never
     /// one of these.
     /// </summary>
     private void PinBuiltInTypes()
@@ -186,10 +186,10 @@ internal sealed class CecilModuleBuilder
         return cecil;
     }
 
-    /// <summary>The type as a SIGNATURE spells it: a built-in type is its element-type byte.</summary>
+    /// <summary>The type as a signature spells it: a built-in type is its element-type byte.</summary>
     private TypeReference Type(IlType seam) => seam is IlPrimitiveType primitive ? Primitive(primitive.Kind) : Composite(seam);
 
-    /// <summary>The type as a TOKEN names it (an instruction's operand, a catch type, a base type, an interface, a
+    /// <summary>The type as a token names it (an instruction's operand, a catch type, a base type, an interface, a
     /// member's parent): a built-in type is a TypeRef into the core library (<see cref="IlModule.CoreLibrary"/>;
     /// ECMA-335 II.23.2.14 has no TypeSpec for one).</summary>
     private TypeReference TokenType(IlType seam) => seam is IlPrimitiveType primitive ? PrimitiveToken(primitive.Kind) : Composite(seam);
@@ -398,7 +398,7 @@ internal sealed class CecilModuleBuilder
 
     /// <summary>The body's local scopes as Cecil's tree. Cecil writes the tree in pre-order with children in the order
     /// added, which is the seam's list order (start ascending, then length descending): each scope's parent precedes it
-    /// (IlModuleValidator). EVERY scope, nested ones included, names the module's one import scope, as the System.Reflection.Metadata
+    /// (IlModuleValidator). Every scope, nested ones included, names the module's one import scope, as the System.Reflection.Metadata
     /// writer's LocalScope rows do and as Roslyn writes them.</summary>
     private static ScopeDebugInformation Scopes(IlBody body, Instruction[] instructions, VariableDefinition[] variables,
         ImportDebugInformation import)
@@ -464,7 +464,7 @@ internal sealed class CecilModuleBuilder
                 return method.HasThis && ins.Value == 0 ? method.Body.ThisParameter : method.Parameters[(int)ins.Value - (method.HasThis ? 1 : 0)];
             case OperandType.ShortInlineBrTarget:
             case OperandType.InlineBrTarget:
-                // Mono.Cecil truncates an over-long short displacement silently (D1 re-run section 2.4); IlModuleValidator
+                // Mono.Cecil truncates an over-long short displacement silently; IlModuleValidator
                 // has held every short branch to a displacement that fits.
                 return instructions[ins.Value];
             case OperandType.InlineSwitch:

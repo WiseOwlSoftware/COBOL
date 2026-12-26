@@ -9,7 +9,7 @@
     "subordinate to another OCCURS entry only \"if the DEPENDING ON phrase is not specified\"."
   ],
   "rule1985": "§1985:VI.5.8.3 SR1b",
-  "doc": "COBOL0854 — occurs depending table nested.",
+  "doc": "COBOL0854: occurs depending table nested.",
   "arms": [
     {
       "name": "TablesMayNestedOnlyWhenDepending",

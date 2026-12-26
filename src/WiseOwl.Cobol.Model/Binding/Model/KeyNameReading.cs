@@ -3,13 +3,13 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One declaration a word written where a general format prints <c>data-name-1</c> OR
-/// <c>record-key-name-1</c> can name — the READ and START KEY phrases (ISO §2023:14.9.30.2, §2023:14.9.41.2) and the key-level
+/// <c>record-key-name-1</c> can name: the READ and START KEY phrases (ISO §2023:14.9.30.2, §2023:14.9.41.2) and the key-level
 /// COLLATING SEQUENCE clause (§2023:12.4.5.7.2 Format 2). ISO §2023:8.3.2.2 lets one word be both a data-name and a
 /// record-key-name, and a record-key-name may be declared by more than one file; §2023:8.4.2.2.1 then requires
 /// qualification "unless … No other name has the identical spelling", and §2023:8.4.2.2.3 SR1 makes a reference that
-/// qualification leaves non-unique non-conforming. So every reading counts in ONE
+/// qualification leaves non-unique non-conforming. So every reading counts in one
 /// <see cref="NameCandidates{T}"/> set and meets the one ambiguity verdict
-/// (<c>ReferenceUniqueness.UniqueOrReportAmbiguous</c>) — never "the record-key-name first" (a first-candidate pick).</summary>
+/// (<c>ReferenceUniqueness.UniqueOrReportAmbiguous</c>), never "the record-key-name first" (a first-candidate pick).</summary>
 public closed record KeyNameReading
 {
     private KeyNameReading() { }

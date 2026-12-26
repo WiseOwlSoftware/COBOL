@@ -7,63 +7,51 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⭐ THE ONE FRAGMENT RE-PARSE. A place that must isolate a run of SOURCE TEXT re-parses it through an isolated
-/// fragment entry rule rather than growing a second expression compiler: today the compile-time directive expression
-/// (<see cref="DirectiveExpressionFragment"/>). (The D2 keyword-omitted argument list and the D18 subscript /
-/// reference-modifier segment are parse nodes of the main tree,
-/// bound where they are parsed, not fragments.) Each needs the SAME five steps — lex the text, prime the lexer
-/// for its region, normalize the token stream, parse at an edition, and return null on any syntax error — and
-/// each had its own copy. The first four are now the whole parse's own, <see cref="CobolTokenStream"/>.
+/// The one fragment re-parse. A place that must isolate a run of source text re-parses it through an isolated
+/// fragment entry rule rather than growing a second expression compiler: the compile-time directive expression
+/// (<see cref="DirectiveExpressionFragment"/>) does so. The text takes these steps: lex, prime the lexer for its
+/// region, normalize the token stream, parse at an edition, and return null on any syntax error. The first four are
+/// those of the whole parse, <see cref="CobolTokenStream"/>.
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⛔ THE COPIES DISAGREED, AND BOTH DISAGREEMENTS WERE DEFECTS. Exactly one of the
-/// three applied <see cref="ZeroTokenRewriter"/>, which is what turns a figurative <c>ZERO</c> adjacent to an
-/// arithmetic operator into the <c>ZERO_ARITH</c> token <c>arithmeticExpression</c> can match (§2023:8.8.1.1 admits
-/// "the figurative constant ZERO" as an arithmetic operand). The two that did not:
+/// <see cref="ZeroTokenRewriter"/> turns a figurative <c>ZERO</c> adjacent to an arithmetic operator into the
+/// <c>ZERO_ARITH</c> token <c>arithmeticExpression</c> can match (§2023:8.8.1.1 admits "the figurative constant ZERO"
+/// as an arithmetic operand). Without it, <c>ZERO + 1</c> does not parse, and in an argument list
+/// <c>MIN(ZERO + 5, 2)</c> would end one argument at <c>ZERO</c> and begin another at <c>+ 5</c>, a silent wrong
+/// answer (§2023:8.4.3.2.3 SR2 makes it the same reference as <c>FUNCTION MIN(ZERO + 5, 2)</c>).
 /// </para>
-/// <list type="bullet">
-/// <item><b>Subscript / ref-mod</b> — <c>E(ZERO + 1)</c> could not parse, so the D18 route returned null and the
-/// reference ABORTED AT RUN TIME on legal source. The queue entry blamed a missing arm in
-/// the subscript token renderer's switch; had already widened that switch's <c>default:</c> to route
-/// everything unrenderable here, so the arm was not the cause — this omission was.</item>
-/// <item><b>Keyword-omitted arguments</b> — <c>MIN(ZERO + 5, 2)</c> returned <b>0</b> while
-/// <c>FUNCTION MIN(ZERO + 5, 2)</c> returned 2, because the un-rewritten <c>ZERO</c> ended one argument and
-/// <c>+ 5</c> began another. A SILENT WRONG ANSWER, and §2023:8.4.3.2.3 SR2 makes the two spellings the same reference
-///.</item>
-/// </list>
 /// <para>
-/// ⚠ <paramref name="rewriteZero"/> IS AN EXPLICIT ARGUMENT, NOT A DEFAULT, so a new fragment has to answer the
-/// question rather than inherit an answer by omission — which is exactly how the two defects above arose. It is
-/// safe for an argument-list fragment despite §2023:8.4.3.2.3 SR6: the rewriter keys on adjacency to an arithmetic
-/// operator or a PLAIN paren, and a fragment's text is the content BETWEEN its delimiters, so a bare <c>ZERO</c>
-/// argument has no adjacent operator and keeps the figurative identity §2023:8.3.3.6.4 GR4 requires the BINDER to
-/// resolve by the function's §2023:15.3 argument type (the rule).
+/// <c>rewriteZero</c> is an explicit argument, not a default, so a new fragment has to answer the question rather than
+/// inherit an answer by omission. It is safe for an argument-list fragment despite §2023:8.4.3.2.3 SR6: the rewriter
+/// keys on adjacency to an arithmetic operator or a plain paren, and a fragment's text is the content between its
+/// delimiters, so a bare <c>ZERO</c> argument has no adjacent operator and keeps the figurative identity
+/// §2023:8.3.3.6.4 GR4 requires the binder to resolve by the function's §2023:15.3 argument type.
 /// </para>
 /// </remarks>
 public static class FragmentParse
 {
     /// <summary>Re-parse <paramref name="text"/> through <paramref name="rule"/>, or null on any syntax error
-    /// from either recognizer — a partial parse is never returned, so every caller keeps its own loud posture.</summary>
+    /// from either recognizer, a partial parse is never returned, so every caller keeps its own loud posture.</summary>
     /// <param name="prime">The lexer-region prime for this fragment (<c>PrimeDirectiveExpr</c>, or null for the
     /// DEFAULT mode, where no list region is open and a sign before digits is the arithmetic operator).</param>
-    /// <param name="rewriteZero">Apply <see cref="ZeroTokenRewriter"/> to the token stream — required wherever
-    /// the fragment's grammar can contain an ARITHMETIC EXPRESSION, since §2023:8.8.1.1 admits the figurative ZERO as
+    /// <param name="rewriteZero">Apply <see cref="ZeroTokenRewriter"/> to the token stream, required wherever
+    /// the fragment's grammar can contain an arithmetic expression, since §2023:8.8.1.1 admits the figurative ZERO as
     /// an operand and only the rewrite makes it matchable.</param>
     /// <param name="retypes">The post-lex token decisions of the tree this text came from
-    /// (<c>CompilationUnitContext.TokenRetypes</c>) — so the fragment reads every word exactly as the tree does: a
+    /// (<c>CompilationUnitContext.TokenRetypes</c>), so the fragment reads every word exactly as the tree does: a
     /// §2023:8.9 word the program declared where the edition frees it and a <c>&gt;&gt;COBOL-WORDS</c>
     /// synonym or de-reserved word (ISO §2023:7.3.10.4) are the same tokens here as there.</param>
     /// <param name="trailingSeparatorIsError">The fragment is a compiler-directive operand that ends its line:
     /// the lexer hides a ';' with no space after it (<c>SEMICOLON</c>, so SeparatorRule can see it), and nothing
-    /// in the grammar then notices one that ends the text, so <c>&gt;&gt;IF 1 = 1;</c> parsed while the comma twin
-    /// <c>&gt;&gt;IF 1 = 1,</c> was a syntax error. §2023:7.3.3 SR3 lets a compiler directive be followed only by space
+    /// in the grammar then notices one that ends the text, so without this flag <c>&gt;&gt;IF 1 = 1;</c> would parse
+    /// while the comma twin <c>&gt;&gt;IF 1 = 1,</c> is a syntax error. §2023:7.3.3 SR3 lets a compiler directive be followed only by space
     /// characters and an optional inline comment, and a semicolon is none: with this set a trailing one is a syntax error,
     /// as the comma is.</param>
     /// <param name="wordsFreeAt">The edition whose §2023:8.9 reservations decide the fragment's user-defined words, when the
     /// text is parsed at another (<paramref name="edition"/>) and names no declared word: a syntax error whose offending token
-    /// is a reservation-gated word this edition leaves free is that word's user-defined reading — the reservation gate's
-    /// second witness (<see cref="EditionWordPredicates.NoteGatedOffender"/>) — so the word is retyped to
+    /// is a reservation-gated word this edition leaves free is that word's user-defined reading, the reservation gate's
+    /// second witness (<see cref="EditionWordPredicates.NoteGatedOffender"/>), so the word is retyped to
     /// <c>IDENTIFIER</c> everywhere in the text and the text parsed again. Each round frees one more word of the text, so
     /// the rounds end.</param>
     public static T? Parse<T>(string text, EditionInfo edition, TokenRetypes retypes, System.Action<CobolLexer>? prime,
@@ -104,9 +92,9 @@ public static class FragmentParse
         return all.Count >= 2 && all[^2].Type == CobolLexer.SEMICOLON;
     }
 
-    /// <summary>Re-parse an already-LEXED token run through <paramref name="rule"/>, or null on any syntax error —
+    /// <summary>Re-parse an already-LEXED token run through <paramref name="rule"/>, or null on any syntax error,
     /// the entry for a fragment whose SOURCE is a parse-tree slice rather than text: the §2023:12.3.8.4 GR5/GR8
-    /// EXPANSION of a parameterized class or interface, which is the definition's own tokens with
+    /// expansion of a parameterized class or interface, which is the definition's own tokens with
     /// each formal parameter-name replaced by its actual. The tokens were lexed, zero-rewritten and
     /// <c>&gt;&gt;COBOL-WORDS</c>-retyped by the frontend's one pass, so none of those steps repeats here; the
     /// parser still takes <paramref name="words"/> because its TEXT predicates (<c>Word</c>) consult the map.
@@ -123,14 +111,14 @@ public static class FragmentParse
         return flag.HasError ? null : tree;
     }
 
-    /// <summary>⛔ Re-parse SOURCE TEXT that already went through text manipulation as a COMPILATION UNIT, under the words map and
-    /// the edition it was written under — the entry for a parameterized definition a skeleton published to the external repository
-    /// (DESIGN-external-repository §10.5). It is the whole-group parse of the frontend in miniature: the lexer is
+    /// <summary>Re-parse source text that already went through text manipulation as a compilation unit, under the words map and
+    /// the edition it was written under: the entry for a parameterized definition a skeleton published to the external repository.
+    /// It is the whole-group parse of the frontend in miniature: the lexer is
     /// primed with the <c>&gt;&gt;COBOL-WORDS</c> decisions, the figurative ZERO next to a sign is settled, and the §2023:8.9 reservation
     /// gate and the ZERO-sign round run to their fixpoint (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, whose every round is the
     /// group's own pass, <see cref="CobolTokenStream.ParseWithinLimits"/>: the same recovery, so the same offenders free the same words), after which the
-    /// text is lexed again if the declarations the parse found change which '(' open a subscript (<see cref="TokenRetypes.LexesDifferentlyFrom"/>)
-    /// — so the tokens are the ones the defining group's parse produced. Null on any lexical or syntax error: a recorded skeleton
+    /// text is lexed again if the declarations the parse found change which '(' open a subscript (<see cref="TokenRetypes.LexesDifferentlyFrom"/>),
+    /// so the tokens are the ones the defining group's parse produced. Null on any lexical or syntax error: a recorded skeleton
     /// parsed once, so a failure here is a damaged record, which the caller reports.</summary>
     /// <param name="text">The source text, in free form.</param>
     /// <param name="edition">The edition (both axes) the text was written under.</param>

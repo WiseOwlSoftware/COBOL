@@ -9,7 +9,7 @@
     "VALUE.\""
   ],
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL5978 — any length other clauses.",
+  "doc": "COBOL5978: an ANY LENGTH entry specifies a clause the combination does not allow (§2023:13.16.3 SR17).",
   "arms": [
     {
       "name": "AnyLengthClauseOnlyOtherClauses",

@@ -16,12 +16,11 @@
   "citation": "ISO §2023:13.8.6.2.3 / §2023:13.15.3 SR7",
   "rule1985": "§1985:XIII.3.9.3 SR5 / §1985:XIII.3.9.3 SR7 / §1985:XIII.3.9.3 SR10d",
   "doc": [
-    "A reference to a report group description entry's data-name from a procedure division statement or from",
-    "a clause of a data division section other than the report section. The name IS declared — in the",
-    "report section — so the refusal is for the position, not for the name: §2023:13.8.6.2.3 closes the list of ways a",
-    "report item is reached (a sum counter in the procedure division, a DETAIL group by GENERATE), and §2023:13.15.3 SR7",
-    "closes the list for the entry's data-name. Before this descriptor the reference was told \"not defined\"",
-    "(COBOL1639), which is false and names the wrong rule."
+    "COBOL5092: a reference to a report group description entry's data-name from a procedure division statement or from ",
+    "a clause of a data division section other than the report section. The name is declared, in the ",
+    "report section, so the refusal is for the position, not for the name: §2023:13.8.6.2.3 closes the list of ways a ",
+    "report item is reached (a sum counter in the procedure division, a DETAIL group by GENERATE), and §2023:13.15.3 SR7 ",
+    "closes the list for the entry's data-name."
   ],
   "arms": [
     {

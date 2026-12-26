@@ -9,7 +9,10 @@
     "SR9: \"Interface-name-1 shall be the name of an interface specified in the REPOSITORY paragraph.\""
   ],
   "no1985Reason": "No1985Exception",
-  "doc": "COBOL0858 — raising phrase name invalid.",
+  "doc": [
+    "COBOL0858: a name in a procedure division header's RAISING phrase is not one §2023:14.2.2 SR7, SR8 or SR9 allows: ",
+    "a level-3 EC-USER exception-name, or a class or interface of the REPOSITORY paragraph."
+  ],
   "arms": [
     {
       "name": "ExceptionNameHereLevel3Ec",

@@ -10,7 +10,7 @@
     "function.\""
   ],
   "doc": [
-    "COBOL6918 — at COBOL-85, a class condition (NUMERIC included) over an item whose usage is not DISPLAY, or a",
+    "COBOL6918: at COBOL-85, a class condition (NUMERIC included) over an item whose usage is not DISPLAY, or a",
     "function-identifier that is not alphanumeric. From 2002 the NUMERIC test also admits a numeric item of",
     "any usage (§2023:8.8.4.4.3 SR8). Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>."
   ],

@@ -13,7 +13,7 @@
   "citation": "§2002:14.8.46.3 GR9 / GR10",
   "no1985Reason": "No1985Validate",
   "doc": [
-    "COBOL9098 — a VALIDATE operand that contains or overlaps a data item a DESTINATION or DEFAULT clause of its elements names",
+    "COBOL9098: a VALIDATE operand that contains or overlaps a data item a DESTINATION or DEFAULT clause of its elements names",
     "(§2002:14.8.46.3 GR9, GR10): stage two would change the operand it is distributing, and stage one would read a default",
     "from storage the statement validates before that storage's own entry was processed."
   ],

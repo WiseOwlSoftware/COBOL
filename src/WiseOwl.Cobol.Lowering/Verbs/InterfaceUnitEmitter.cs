@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE C# INTERFACES A MODULE DECLARES: one of each INTERFACE-ID (ISO §2023:11.6), and the two of a class that other classes carry copies of. Each member is a prototype's signature
+/// The C# interfaces a module declares: one of each INTERFACE-ID (ISO §2023:11.6), and the two of a class that other classes carry copies of. Each member is a prototype's signature
 /// by the one method ABI (<see cref="OoSignatureNodes"/>).
 /// </summary>
 internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> ifaceData,
@@ -19,15 +19,15 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
 {
     private EmitContext Ctx => program.Current.Ctx;
 
-    /// <summary>Emit one INTERFACE-ID as an interface declaration (§2023:11.6; D-I1): members are the prototypes' signatures
-    /// (the SAME builder class methods use, <see cref="OoSignatureNodes"/>); the prototypes' numeric profiles and group struct types are interface STATICS (C# 8+) so
-    /// cross-unit CONTENT conversions can qualify them. Its repository record (ISO §2023:8.13; DESIGN-external-repository §6.2) is its attributes: its <c>[CobolUnit]</c> always,
+    /// <summary>Emit one INTERFACE-ID as an interface declaration (§2023:11.6): members are the prototypes' signatures
+    /// (the same builder class methods use, <see cref="OoSignatureNodes"/>); the prototypes' numeric profiles and group struct types are interface statics (C# 8+) so
+    /// cross-unit CONTENT conversions can qualify them. Its repository record (ISO §2023:8.13) is its attributes: its <c>[CobolUnit]</c> always,
     /// and with <c>--repository-update on</c> its facts, tables and properties here and each prototype's on its method.</summary>
     public TypeDecl EmitInterfaceUnit(OoInterfaceSymbol iface)
     {
         var data = ifaceData[iface];
-        // Interface units emit no statements, so the per-unit resolver is never consulted — and none can
-        // exist: interfaces emit FIRST, before any program/class unit begins.
+        // Interface units emit no statements, so the per-unit resolver is never consulted, and none can
+        // exist: interfaces emit first, before any program/class unit begins.
         program.BeginUnit(data, null!, container: null, ElementEmissionScope.None, selfType: iface.ClrName.Name);
         var b = Ctx.Tree!.Builder;
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
@@ -44,7 +44,7 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
         var inheritedMembers = iface.InheritedClosure(includeSelf: false).SelectMany(i => i.Prototypes).Select(p => p.ClrName).ToHashSet();
         for (int i = 0; i < iface.Prototypes.Count; i++)   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
             members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: inheritedMembers.Contains(iface.Prototypes[i].ClrName)));
-        // §2023:11.6.3 SR5: a name inherited from SEVERAL interfaces is ONE method of this interface (the prototype the
+        // §2023:11.6.3 SR5: a name inherited from several interfaces is one method of this interface (the prototype the
         // others conform to). C# sees two base-interface members and every call through this interface is ambiguous
         // (CS0121), so the presented prototype is declared here, hiding both; a class's one public method still
         // implements all three. The presented prototype is the inherited interface's method, which that interface's record states: it carries
@@ -55,10 +55,10 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
             members.ToImmutable(), attributes.ToImmutable()));
     }
 
-    /// <summary>⛔ THE CLASS INTERFACES OF A CARRIED CLASS: the type of every reference to the class that admits a
+    /// <summary>The class interfaces of a carried class: the type of every reference to the class that admits a
     /// subclass (<see cref="ObjectRefDescriptor.Class"/>), implemented by the class and by every copy of it, so an object of
     /// a class that carries it as a copy is an object of it (§2023:9.3.9). The instance interface declares every method of the
-    /// class's instance interface (§2023:9.3.8.2.1 — the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
+    /// class's instance interface (§2023:9.3.8.2.1, the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
     /// order), the factory interface every method of its factory interface, each with the signature the method's own type
     /// declares, except its return type, which is the C# return type of the method it overrides at the root of its override
     /// chain (<see cref="OoMethodSymbol.OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
@@ -67,7 +67,7 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
     /// (its IMPLEMENTS, and those of every class of its lineage that is not carried: §2023:11.8.4 GR2, the conformance closure), so a
     /// reference to the class converts to each as the class itself does, hiding a method they declare.
     /// The methods of the standard class BASE are among them (New and FactoryObject, §2023:16.2), typed as the runtime declares
-    /// them (<see cref="OoSignatureNodes.ReturnProjection"/>). Returns the two interfaces as one run of the module's top-level text.</summary>
+    /// them (<see cref="OoSignatureNodes.ReturnProjection"/>). Returns the two interfaces' type declarations.</summary>
     public static ImmutableArray<TypeDecl> EmitClassInterfaces(OoClassSymbol sym)
     {
         var b = new EmitBuilder();

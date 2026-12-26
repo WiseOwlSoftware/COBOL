@@ -3,16 +3,16 @@
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// ⛔ THE HOST MEDIUM A RUN UNIT'S SEQUENTIAL FILES AND THEIR TRANSACTION JOURNALS ARE WRITTEN THROUGH
-/// (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.12): the roles of <see cref="HostFile"/> that change a
-/// file or a name — the connector's own read and write handles, the bookkeeping handle, the journal's transient files, the
-/// lock directory, its holders and its entry mutex, the removal of a file and the sync of a directory — made instance-scoped
+/// The host medium a RUN unit's sequential files and their transaction journals are written through:
+/// the roles of <see cref="HostFile"/> that change a
+/// file or a name (the connector's own read and write handles, the bookkeeping handle, the journal's transient files, the
+/// lock directory, its holders and its entry mutex, the removal of a file and the sync of a directory) made instance-scoped
 /// on the run unit (<see cref="FileRegistry.Medium"/>), exactly as <c>Store.RunUnitPageMedium</c> is the production
 /// <c>Store.IPageMedium</c> of the keyed store.
-/// <para>WHY A SEAM. The journal's five write-ahead rules (2.2.2.5) are promises about what a process death, a refused write
-/// or sync, and a power loss leave on the medium, at EVERY operation. The executable model
+/// <para>Why a seam. The journal's five write-ahead rules are promises about what a process death, a refused write
+/// or sync, and a power loss leave on the medium, at every operation. The executable model
 /// (<c>scripts/models/sequential_journal_model.py</c>) holds the protocol; this seam lets the same rows run over real bytes,
-/// framings and checksums: the test medium logs every operation, REFUSES the n-th, DIES at it, or loses every write not
+/// framings and checksums: the test medium logs every operation, refuses the n-th, dies at it, or loses every write not
 /// synced, and the streams it hands out count their writes, syncs and truncations as operations
 /// (<see cref="FileStream.Flush(bool)"/> is the sync). The production medium is <see cref="HostMedium.Production"/>, which is
 /// <see cref="HostFile"/> and nothing else, so <c>SharedExtendOpenDriftTests</c>' ban on every other host-path open under

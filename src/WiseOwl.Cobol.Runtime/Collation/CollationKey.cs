@@ -4,19 +4,19 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
 /// The materialized sort key of one text under one <see cref="Collator"/> (UTS #10 S3 "form sort key"): the
-/// non-zero weights of each level in order — <see cref="Primary"/>, <see cref="Secondary"/>, the <see cref="CaseLevel"/>
+/// non-zero weights of each level in order, <see cref="Primary"/>, <see cref="Secondary"/>, the <see cref="CaseLevel"/>
 /// when the collator has one, <see cref="Tertiary"/> and, under <see cref="AlternateHandling.Shifted"/> (or on a table
-/// with tailored quaternary weights), <see cref="Quaternary"/> — compared level by level, a shorter level sorting before
+/// with tailored quaternary weights), <see cref="Quaternary"/>, compared level by level, a shorter level sorting before
 /// a longer one it prefixes. Two keys built by the same collator order exactly as
 /// <see cref="Collator.Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/> orders their texts; build keys once when a text is compared many
 /// times (a SORT of many records, an index).
 /// </summary>
 public sealed class CollationKey : IComparable<CollationKey>, IEquatable<CollationKey>
 {
-    // The levels in COMPARISON order, by level number: the four weight levels, the case level between 2 and 3.
+    // The levels in comparison order, by level number: the four weight levels, the case level between 2 and 3.
     private static readonly int[] s_order = [1, 2, Collator.CaseLevelNumber, 3, 4];
 
-    private readonly int[]?[] _byLevel;      // indexed by level number (1–4, Collator.CaseLevelNumber); null = not carried
+    private readonly int[]?[] _byLevel;      // indexed by level number (1-4, Collator.CaseLevelNumber); null = not carried
     private readonly string? _identical;
 
     internal CollationKey(int[]?[] byLevel, string? identical, Collator collator)
@@ -26,13 +26,13 @@ public sealed class CollationKey : IComparable<CollationKey>, IEquatable<Collati
         Collator = collator;
     }
 
-    /// <summary>The collator that built this key — keys are comparable only within one collator.</summary>
+    /// <summary>The collator that built this key: keys are comparable only within one collator.</summary>
     public Collator Collator { get; }
 
     /// <summary>Level-1 weights (base letters).</summary>
     public IReadOnlyList<int> Primary => Weights(1);
 
-    /// <summary>The weights of a level (1-based) — a small, allocation-free view.</summary>
+    /// <summary>The weights of a level (1-based): a small, allocation-free view.</summary>
     public ReadOnlySpan<int> Level(int level) => (uint)level < (uint)_byLevel.Length && _byLevel[level] is { } weights ? weights : [];
 
     private int[] Weights(int level) => _byLevel[level] ?? [];

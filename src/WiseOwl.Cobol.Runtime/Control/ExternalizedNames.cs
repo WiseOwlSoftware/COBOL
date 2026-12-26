@@ -3,27 +3,27 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// THE formation and mapping rules of a name externalized to the operating environment — ISO §2023:8.3.2.2 2): "The
+/// The formation and mapping rules of a name externalized to the operating environment, ISO §2023:8.3.2.2 2): "The
 /// implementor defines the formation and mapping rules of these names." Documented as DOC-A.1-68 in
-/// <c>docs/CONFORMANCE.md</c> §7, and written ONCE here so that the side that REGISTERS a name (a PROGRAM-ID /
+/// <c>docs/conformance</c> §7, and written once here so that the side that registers a name (a PROGRAM-ID /
 /// FUNCTION-ID / CLASS-ID / INTERFACE-ID / METHOD-ID / REPOSITORY / EXTERNAL <c>AS literal</c>, formed at bind
-/// time) and the side that LOOKS ONE UP (a CALL / CANCEL / program- or function-address target, an INVOKE method
+/// time) and the side that looks one up (a CALL / CANCEL / program- or function-address target, an INVOKE method
 /// name, an EXTERNAL item's shared key, formed at run time) can never disagree (an AS
 /// literal registered untrimmed while every CALL target is trimmed would leave <c>PROGRAM-ID. S AS "trail  "</c>
 /// unreachable even by <c>CALL "trail  "</c>).
 /// <list type="bullet">
 /// <item><b>Formation</b> (<see cref="Form"/>): the name is the literal's or the identifier's content with its
-/// LEADING AND TRAILING SPACES removed; spaces inside the name are kept. Only the space character is removed —
-/// the national space of this implementation's UTF-16 repertoire is the same U+0020 — never other white space,
+/// leading and trailing spaces removed; spaces inside the name are kept. Only the space character is removed,
+/// the national space of this implementation's UTF-16 repertoire is the same U+0020, never other white space,
 /// because a tab or a no-break space is a character of the name, not padding.</item>
 /// <item><b>Mapping</b> (<see cref="Same"/>, <see cref="Comparer"/>): two externalized names are the same name
-/// when they are the same COBOL word — equal under the ONE Annex C fold, <see cref="CobolNames"/> (§2023:8.1.3.2 GR3b)
-/// and GR4 b); DOC-A.1-219) — so <c>CALL "sub-p"</c> reaches <c>PROGRAM-ID. SUB-P</c> and
+/// when they are the same COBOL word, equal under the one Annex C fold, <see cref="CobolNames"/> (§2023:8.1.3.2 GR3b
+/// and GR4 b); DOC-A.1-219), so <c>CALL "sub-p"</c> reaches <c>PROGRAM-ID. SUB-P</c> and
 /// <c>CALL "prüf"</c> reaches <c>PROGRAM-ID. PRÜF</c>, by the same equality the compiler's name tables use.
 /// §2023:8.3.2.2 2) then makes every source element that names the same externalized name refer to the same
 /// instance. The comparer is 2023's at every edition, so a name below 2023 is first written in its edition's
-/// spelling (<see cref="FormInEdition"/>) — by the binder for a literal, by the emitted C# for a data item's value
-/// — and then meets the registered name by this one equality.</item>
+/// spelling (<see cref="FormInEdition"/>) (by the binder for a literal, by the emitted C# for a data item's value)
+/// and then meets the registered name by this one equality.</item>
 /// </list>
 /// </summary>
 [GeneratedCodeCallable]
@@ -34,10 +34,10 @@ public static class ExternalizedNames
     /// therefore names no program, function or method.</summary>
     public static string Form(string? written) => (written ?? "").Trim(' ');
 
-    /// <summary>Form an externalized name that NAMES A WORD, as the edition <paramref name="dialectLevel"/> compares
-    /// words: <see cref="Form"/>, then the EDITION's spelling (<see cref="CobolNames.EditionSpelling"/>). A name names what a word names — a PROGRAM-ID, a METHOD-ID — and the lexer wrote that word in the
+    /// <summary>Form an externalized name that names a word, as the edition <paramref name="dialectLevel"/> compares
+    /// words: <see cref="Form"/>, then the edition's spelling (<see cref="CobolNames.EditionSpelling"/>). A name names what a word names (a PROGRAM-ID, a METHOD-ID) and the lexer wrote that word in the
     /// edition's Annex C spelling, so below 2023 <c>CALL "X&lt;final sigma&gt;"</c> reaches
-    /// <c>PROGRAM-ID. X&lt;sigma&gt;</c> (Annex E.2 item 14 deleted the pair's mapping at 2023 only). The ONE function
+    /// <c>PROGRAM-ID. X&lt;sigma&gt;</c> (Annex E.2 item 14 deleted the pair's mapping at 2023 only). The one function
     /// for both ways the name arrives: a literal written in source text (the binder calls it) and an identifier's
     /// value held in a data item (the emitted C# calls it, with the compiled program's edition, because the run time
     /// compares every name by the 2023 mapping and carries no edition of its own).</summary>
@@ -63,7 +63,7 @@ public static class ExternalizedNames
         return word;
     }
 
-    /// <summary>True when <paramref name="written"/> is not already in its formed shape — the one question a
+    /// <summary>True when <paramref name="written"/> is not already in its formed shape: the one question a
     /// bind-time screen asks before warning that an AS literal's spaces are not part of the name.</summary>
     public static bool HasFormationSpaces(string written) =>
         written.Length > 0 && (written[0] == ' ' || written[^1] == ' ');

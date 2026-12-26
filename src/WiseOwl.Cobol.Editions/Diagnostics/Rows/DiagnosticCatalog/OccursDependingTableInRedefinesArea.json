@@ -8,7 +8,7 @@
     "the redefinition shall include an occurs-depending table.\""
   ],
   "rule1985": "§1985:VI.5.10.3 SR5",
-  "doc": "COBOL0855 — occurs depending table in redefines area.",
+  "doc": "COBOL0855: occurs depending table in redefines area.",
   "arms": [
     {
       "name": "NeitherOriginalNorRedefinitionMayInclude",

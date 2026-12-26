@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace WiseOwl.Cobol.Listing.Text;
 
-/// <summary>The diagnostic summary's table of flagged constructs by edition (DESIGN-listing.md section 6.11): each construct an
+/// <summary>The diagnostic summary's table of flagged constructs by edition: each construct an
 /// edition flag names (<see cref="ListingDocument.FlaggedConstructs"/>), with the edition and kind of its flag, its count and the
 /// listing lines of its diagnostics. The words are the text listing's and the HTML page's alike.</summary>
 public static class FlaggedConstructText

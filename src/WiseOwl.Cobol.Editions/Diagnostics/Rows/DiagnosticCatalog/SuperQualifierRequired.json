@@ -9,7 +9,7 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL8990 — an unqualified SUPER in a method of a class whose INHERITS clause names more than one class",
+    "COBOL8990: an unqualified SUPER in a method of a class whose INHERITS clause names more than one class",
     "(§2023:8.4.3.8.3 SR5; §2002:8.4.2.8.2 SR5: \"If the INHERITS clause of the containing class definition specifies more",
     "than one class-name, class-name-1 shall be specified\")."
   ],

@@ -21,7 +21,7 @@ internal enum ReportEntryClause
 }
 
 /// <summary>
-/// ⛔ §1985:XIII.3.9.3 SR11 TABLE 1 — "Permissible Clause Combinations in Format 3 Entries", ONE ROW SET AND ONE QUESTION.
+/// §1985:XIII.3.9.3 SR11 TABLE 1: "Permissible Clause Combinations in Format 3 Entries", one row set and one question.
 /// The table is read left to right along a row: an <c>M</c> cell is a clause the row requires, a <c>P</c> cell
 /// one it permits, and "a blank indicates that the clause is not permitted". An elementary entry of format 3 is legal at
 /// COBOL-85 exactly when some row's <c>M</c> cells are all written and every clause it writes sits in an <c>M</c> or
@@ -39,7 +39,7 @@ internal static class ReportEntryClauseTable
     /// → PIC SOURCE with BLANK WHEN ZERO → PIC COLUMN VALUE).</summary>
     private static readonly Row[] Rows =
     [
-        // PIC M · SUM M · SIGN P · LINE P — a sum counter that prints nowhere.
+        // PIC M · SUM M · SIGN P · LINE P: a sum counter that prints nowhere.
         new(ReportEntryClause.Picture | ReportEntryClause.Sum, Common),
         // PIC M · COLUMN M · SUM M · BLANK WHEN ZERO P · USAGE P · SIGN P · LINE P
         new(ReportEntryClause.Picture | ReportEntryClause.Column | ReportEntryClause.Sum,
@@ -57,7 +57,7 @@ internal static class ReportEntryClauseTable
 
     private const ReportEntryClause Alternatives = ReportEntryClause.Source | ReportEntryClause.Sum | ReportEntryClause.Value;
 
-    /// <summary>The SOURCE, SUM and VALUE clauses <paramref name="written"/> carries when it carries MORE THAN ONE of them (the brace of
+    /// <summary>The SOURCE, SUM and VALUE clauses <paramref name="written"/> carries when it carries more than one of them (the brace of
     /// §1985:XIII.3.9.2 and §2023:13.15.2 takes exactly one; §1985:XIII.3.22.4 GR1: "The VALUE clause must not conflict with other
     /// clauses in the data description of the item"), else <see cref="ReportEntryClause.None"/>.</summary>
     public static ReportEntryClause AlternativesWritten(ReportEntryClause written)

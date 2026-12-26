@@ -17,8 +17,7 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 public readonly record struct PlacedField(int Item, int Occurrence1, int Occurrence2, int Line, int Column, int VisibleLength,
     bool Participates, ScreenConditions Conditions);
 
-/// <summary>The conditions of one screen statement in the order detected: every one, and the first
-/// (docs/rearchitecture/DESIGN-screen-facility.md row U7).</summary>
+/// <summary>The conditions of one screen statement in the order detected: every one, and the first.</summary>
 public struct ScreenConditionLog
 {
     /// <summary>Every condition detected.</summary>
@@ -37,7 +36,7 @@ public struct ScreenConditionLog
 }
 
 /// <summary>
-/// The position rules of a screen record (docs/rearchitecture/DESIGN-screen-facility.md sections 2.4 and 2.6). Pure: it reads a layout,
+/// The position rules of a screen record. Pure: it reads a layout,
 /// the record's start, the values of the identifier operands and the terminal's size, and performs no input or output. The engine
 /// calls it at the start of each statement; the compiler calls it for a record whose positions are all constants, to warn of an
 /// overlap. It is public because the runtime grants the compiler no <c>InternalsVisibleTo</c>; it is the compiler's and the engine's
@@ -54,7 +53,8 @@ public struct ScreenConditionLog
 /// (§2023:13.18.14.4 GR15); no COLUMN clause is COLUMN 1 when the entry writes LINE (GR16) and COLUMN PLUS 1 when it does not
 /// (GR17 b).</para>
 /// <para>A group entry is placed by the same rule as an item of no character positions: its clauses move the running position
-/// once, where the group begins, and its first elementary item that writes neither clause starts there (row U1).</para>
+/// once, where the group begins, and its first elementary item that writes neither clause starts there (docs/conformance,
+/// D-SCREEN-GROUP-POSITION).</para>
 /// <para>An entry with OCCURS is placed once for each occurrence, with its clauses and its subordinate entries: "each occurrence
 /// behaves as though it had the same COLUMN clause specified", "the same subordinate entries with the same COLUMN clause", and the
 /// same for LINE (§2023:13.18.38.4 GR6 a to d).</para>
@@ -67,8 +67,9 @@ public static class ScreenPlacement
     /// <paramref name="line"/> and <paramref name="column"/> are the record's start, the values of the statement's AT phrase or 1
     /// (§2023:14.9.11.4 GR14 to GR16, §2023:14.9.1.4 GR15 to GR17); <paramref name="operand"/> answers the value of an identifier
     /// operand of a LINE or COLUMN clause, the same value each time it is asked in one statement (the engine reads each data item
-    /// once for a statement); <paramref name="size"/> is the terminal's size at the start of the statement (row I12). The conditions are added to <paramref name="log"/> in the order detected: by field, and within a field the line,
-    /// then the starting column, then the truncation.
+    /// once for a statement); <paramref name="size"/> is the terminal's size at the start of the statement. The conditions are
+    /// added to <paramref name="log"/> in the order detected: by field, and within a field the line, then the starting column,
+    /// then the truncation.
     /// </summary>
     public static PlacedField[] Place(ScreenFieldSpec[] layout, long line, long column, Func<int, long> operand, TerminalSize size,
         ref ScreenConditionLog log)

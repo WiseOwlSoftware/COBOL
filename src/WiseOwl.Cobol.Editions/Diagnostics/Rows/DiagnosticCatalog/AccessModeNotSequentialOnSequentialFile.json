@@ -16,8 +16,8 @@
   ],
   "rule1985": "§1985:VII.2.4.2",
   "doc": [
-    "COBOL1858 — §2023:12.4.5.5.2 SR2, the ACCESS MODE clause's own organization rule, checked on the",
-    "FILE CONTROL ENTRY. One descriptor, not one per phrase: DYNAMIC and RANDOM are two",
+    "COBOL1858: §2023:12.4.5.5.2 SR2, the ACCESS MODE clause's own organization rule, checked on the",
+    "file control entry. One descriptor, not one per phrase: DYNAMIC and RANDOM are two",
     "spellings of a single prohibition and the message names the one that was written."
   ],
   "arms": [

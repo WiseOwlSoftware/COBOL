@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// ANTLR4 error listener that feeds syntax errors into a <see cref="DiagnosticBag"/>: the errors the error strategy
-/// diagnosed arrive TYPED (<see cref="IParseErrorSink"/>), any other one as ANTLR's generic COBOL0001; the
+/// diagnosed arrive typed (<see cref="IParseErrorSink"/>), any other one as ANTLR's generic COBOL0001; the
 /// parse's errors are capped at <see cref="MaxErrors"/> to prevent cascading noise. The token screens report through its
 /// typed entry, <see cref="Report(ScreenViolation)"/>, located the same way. Before each error it reports, the causes an
 /// earlier stage may have given it are named beside it (<see cref="SyntaxErrorCauseNotes"/>: the margin-R cut,
@@ -28,16 +28,16 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     private int _errorCount;
 
     /// <summary>Start offsets of the offending tokens already reported as COBOL0901.
-    /// ANTLR can raise TWO syntax errors on one offending token — the prediction failure and
-    /// <c>CobolErrorStrategy</c>'s recovery message — and the strategy names the word's §2023:8.9 violation in both, so
-    /// without this the user is told twice that the word is reserved. ISO §2023:8.3.2.1 SR1 is violated ONCE by one
+    /// ANTLR can raise two syntax errors on one offending token (the prediction failure and
+    /// <c>CobolErrorStrategy</c>'s recovery message) and the strategy names the word's §2023:8.9 violation in both, so
+    /// without this the user is told twice that the word is reserved. ISO §2023:8.3.2.1 SR1 is violated once by one
     /// occurrence of the word, and that is how often it is reported; bounded by <see cref="MaxErrors"/>.</summary>
     private readonly HashSet<int> _reservedWordReported = [];
 
     /// <summary>The causes named beside each error, and the one location mapping of this listener's reports.</summary>
     private readonly SyntaxErrorCauseNotes _causes = new(diagnostics, sourcePath, lineMap, cuts, edition);
 
-    /// <summary>A syntax error the error strategy diagnosed. ⛔ THE CODE IS THE STRATEGY'S:
+    /// <summary>A syntax error the error strategy diagnosed. The code is the strategy's:
     /// <c>CobolErrorStrategy</c> hands its diagnosis typed, through <see cref="CobolParserCoreBase.NotifyParseError"/>, and
     /// its code is filed as it stands. The §2023:8.9 arm, a syntax error on a reserved reservation-gated word written where a
     /// user-defined word stands (COBOL0901), is decided where every other diagnosis of the token is ranked
@@ -51,7 +51,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
         if (_errorCount >= MaxErrors || MissingPeriodStream.IsVirtual(offending))
             return;
 
-        // Dropped BEFORE the error is counted, so a suppressed duplicate does not eat a slot of the MaxErrors budget.
+        // Dropped before the error is counted, so a suppressed duplicate does not eat a slot of the MaxErrors budget.
         if (error.Code == WiseOwl.Cobol.Editions.EditionCodes.ReservedWord && !_reservedWordReported.Add(offending.StartIndex))
             return;
 
@@ -76,7 +76,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
         Report(recognizer, offendingSymbol, line, charPositionInLine, Diagnostics.DiagnosticDescriptors.COBOL0001.Code, msg);
     }
 
-    /// <summary>⛔ ONE VIOLATION A TOKEN SCREEN FOUND, REPORTED AS AN ERROR AT ITS TOKEN: located, spanned
+    /// <summary>One violation a token screen found, reported as an error at its token: located, spanned
     /// and explained exactly as a syntax error is, its code taken from its descriptor. A screen's violations are each a
     /// rule of their own, not the cascade of one fault, so <see cref="MaxErrors"/> does not cap them.</summary>
     public void Report(ScreenViolation violation)
@@ -89,7 +89,7 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
         var location = _causes.Locate(line, charPositionInLine);
         var span = new TextSpan(offending?.StartIndex ?? 0,
             offending?.StopIndex ?? 0);
-        // ⛔ A CAUSE READS BEFORE ITS EFFECT: the cut precedes the error it may explain.
+        // A cause reads before its effect: the cut precedes the error it may explain.
         _causes.NoteCauses(recognizer, offending, location);
         diagnostics.ReportError(code, message, location, span);
     }

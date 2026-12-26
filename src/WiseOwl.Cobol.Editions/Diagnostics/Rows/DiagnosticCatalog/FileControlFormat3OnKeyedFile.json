@@ -12,11 +12,11 @@
   ],
   "rule1985": "§1985:IX.2.3.2 / §1985:VIII.2.3.2",
   "doc": [
-    "COBOL2912 — §2023:12.4.5.2 SR11's FIRST sentence, \"Format 3 shall be specified only for a",
+    "COBOL2912: §2023:12.4.5.2 SR11's first sentence, \"Format 3 shall be specified only for a",
     "sequential file or a report file\", broken by an entry that writes a clause of §2023:12.4.5.1's Format 3",
-    "alone — a RECORD DELIMITER clause — for an indexed or a relative file.",
-    "<para>SEPARATE FROM <see cref=\"FileControlFormatOnSortMerge\"/> because the subject is the file's",
-    "ORGANIZATION, not its kind of file description entry, and the remedy is a different edit (delete the",
+    "alone (a RECORD DELIMITER clause) for an indexed or a relative file.",
+    "<para>Separate from <see cref=\"FileControlFormatOnSortMerge\"/> because the subject is the file's",
+    "organization, not its kind of file description entry, and the remedy is a different edit (delete the",
     "clause, or change the organization). SR8 and SR9's first sentences, the mirror images over the key",
     "clauses, are COBOL0863's: they name a key clause, and this names none.</para>"
   ],

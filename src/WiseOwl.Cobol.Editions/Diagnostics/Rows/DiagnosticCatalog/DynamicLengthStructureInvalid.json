@@ -14,7 +14,7 @@
   "citation": "§2023:8.4.2.1",
   "no1985Reason": "No1985Dynamic",
   "doc": [
-    "COBOL2257 — a SPECIAL-NAMES DYNAMIC LENGTH STRUCTURE clause this implementation refuses: it names",
+    "COBOL2257: a SPECIAL-NAMES DYNAMIC LENGTH STRUCTURE clause this implementation refuses: it names",
     "a physical-structure-name, of which WiseOwl COBOL supports none (ISO §2023:12.3.7.3 SR32, determination D-DL3), or it",
     "re-declares a dynamic-length-structure-name the same paragraph already declares (§2023:8.4.2.1)."
   ],

@@ -11,18 +11,18 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>One member an interface declares, as the checker compares it with a declaration: a method (<c>Name(parameters)</c> returning <paramref name="Type"/>) or a get-only
 /// property (<paramref name="Parameters"/> empty).</summary>
-/// <param name="Interface">The interface that DECLARES the member (an explicit implementation names this one, never a derived interface).</param>
+/// <param name="Interface">The interface that declares the member (an explicit implementation names this one, never a derived interface).</param>
 /// <param name="Name">The member's name.</param>
 /// <param name="Parameters">The canonical shapes of the parameter types (<see cref="TypeTextParts.Shape"/>).</param>
 /// <param name="Type">The canonical shape of the return type, or of the property's type.</param>
 /// <param name="IsProperty">Whether this is a property.</param>
-/// <param name="IsAbstract">Whether an implementing type MUST implement it (C# CS0535): false for a member the interface gives a default body.</param>
+/// <param name="IsAbstract">Whether an implementing type must implement it (C# CS0535): false for a member the interface gives a default body.</param>
 /// <param name="HasSetter">For a property: whether the interface also declares a setter, which a get-only declaration cannot implement.</param>
-/// <param name="IsStaticAbstract">Whether this is a static abstract member (C# 11): the checker does not model what implements one, so a type that lists such an interface is refused (D17) rather than passed.</param>
+/// <param name="IsStaticAbstract">Whether this is a static abstract member (C# 11): the checker does not model what implements one, so a type that lists such an interface is refused rather than passed.</param>
 internal sealed record InterfaceMember(string Interface, string Name, ImmutableArray<string> Parameters, string Type, bool IsProperty, bool IsAbstract, bool HasSetter, bool IsStaticAbstract = false);
 
 /// <summary>
-/// ⛔ THE INTERFACE MEMBERS A DECLARATION IS HELD TO (kb/Work PB6879, rules D16 and D17; DESIGN-emit-tree.md section 6): read from the runtime's own metadata, by reflection over
+/// The interface members a declaration is held to: read from the runtime's own metadata, by reflection over
 /// the type a <see cref="RuntimeType"/> names, never from a hand list, so a member added to <c>ICobolProgram</c> is a member every program class must implement and a new default
 /// body releases one. The tree states a type by metadata identity and the checker needs the interface's members and bases, which are the runtime assembly's, not the tree's
 /// (the declaration checker's own premise about a runtime type).
@@ -45,12 +45,12 @@ internal static class RuntimeInterfaceMembers
         s_runtime.GetType(key, throwOnError: false)
         ?? Type.GetType(key, throwOnError: false);   // not a compilation input: the core library's own metadata, the same for every compilation of this compiler build
 
-    /// <summary>Whether <paramref name="type"/> is a runtime or core-library enum, by the same metadata (kb/Work PB6906: B-rule equality of an enum).</summary>
+    /// <summary>Whether <paramref name="type"/> is a runtime or core-library enum, by the same metadata (the checker admits <c>==</c> and <c>!=</c> of an enum).</summary>
     public static bool IsEnum(TypeRef type) => s_enums.GetOrAdd(Key(type), _ => Resolve(type) is { IsEnum: true });
 
     private static readonly ConcurrentDictionary<string, bool> s_enums = new(StringComparer.Ordinal);
 
-    /// <summary>Whether <paramref name="type"/> is a runtime or core-library VALUE type (a struct or an enum), by the same metadata: D11 refuses a nullability annotation on one.
+    /// <summary>Whether <paramref name="type"/> is a runtime or core-library value type (a struct or an enum), by the same metadata: D11 refuses a nullability annotation on one.
     /// False when neither declares the type.</summary>
     public static bool IsValueType(TypeRef type) => s_valueTypes.GetOrAdd(Key(type), _ => Resolve(type) is { IsValueType: true });
 
@@ -88,7 +88,7 @@ internal static class RuntimeInterfaceMembers
 
     private static readonly ConcurrentDictionary<string, FrozenSet<string>> s_defaults = new(StringComparer.Ordinal);
 
-    /// <summary>⛔ THE BASE MEMBERS AN INTERFACE GIVES A BODY: C# lets <c>interface IProg : ISel { int ISel.D(string s) =&gt; -1; }</c> implement a base member by default, so a
+    /// <summary>The base members an interface gives a body: C# lets <c>interface IProg : ISel { int ISel.D(string s) =&gt; -1; }</c> implement a base member by default, so a
     /// class that lists <c>IProg</c> needs no <c>D</c> (CS0535 asks for a most-specific implementation among the class's interfaces, default bodies included). Each is the interface's own
     /// private method named <c>Namespace.Base.Member</c> (a property's accessor <c>get_Member</c> names the property); the result holds <c>Base|Member(parameter shapes)</c> for each, so a default for one overload
     /// releases that overload alone.</summary>
@@ -142,7 +142,7 @@ internal static class RuntimeInterfaceMembers
             ? new ByRefType(TreeType(p.ParameterType.GetElementType()!, typeArguments), p.IsOut ? EmitRefKind.Out : p.IsIn ? EmitRefKind.In : EmitRefKind.Ref)
             : TreeType(p.ParameterType, typeArguments);
 
-    /// <summary>⛔ THE TREE TYPE A REFLECTED TYPE NAMES, so the runtime's metadata and the tree are compared and printed in one type system (<see cref="EmitTypeText"/>): a primitive
+    /// <summary>The tree type a reflected type names, so the runtime's metadata and the tree are compared and printed in one type system (<see cref="EmitTypeText"/>): a primitive
     /// as its <see cref="PrimitiveType"/>, an array, a by-reference type (<c>ref</c>), a generic instance, a type's generic parameter as the tree's type argument of
     /// <paramref name="typeArguments"/> when they are given (a delegate's <c>Func&lt;int, T&gt;</c> returns the tree's <c>T</c>) and as a <see cref="GenericParameter"/> otherwise,
     /// and any other type as a <see cref="RuntimeType"/>. A core-library type is named through <c>System.Runtime</c>, the reference assembly the tree names it by (the
@@ -174,14 +174,14 @@ internal static class RuntimeInterfaceMembers
         [typeof(double)] = Primitive.Double, [typeof(decimal)] = Primitive.Decimal, [typeof(string)] = Primitive.String, [typeof(object)] = Primitive.Object,
     }.ToFrozenDictionary();
 
-    /// <summary>⛔ THE EXCEPTION CLASS A CATCH NAMES (rule B6): the runtime's or the core library's class <paramref name="type"/> states (a generic instance by
-    /// its definition) when it is <c>System.Exception</c> or derives from it, by the same metadata; null for every other type (a module type, which the node set gives no base type; a
+    /// <summary>The exception class a catch names (rule B6): the runtime's or the core library's class <paramref name="type"/> states (a generic instance by
+    /// its definition) when it is <c>System.Exception</c> or derives from it, by the same metadata; null for every other type (a module type; a
     /// primitive, an interface, a struct, an array, a generic parameter, or a class outside the hierarchy), which C# refuses as a catch type (CS0155).</summary>
     public static Type? ExceptionClass(EmitType type) =>
         (type switch { RuntimeType r => Resolve(r.Type), GenericInstance { Definition: RuntimeType d } => Resolve(d.Type), _ => null }) is { IsClass: true } t
             && typeof(Exception).IsAssignableFrom(t) ? t : null;
 
-    /// <summary>⛔ A DELEGATE TYPE'S <c>Invoke</c> SIGNATURE (rules B4 and B5, kb/Work PB6882), as tree types: the parameters and the return type a lambda or a method group of
+    /// <summary>A delegate type's <c>Invoke</c> signature (rules B4 and B5), as tree types: the parameters and the return type a lambda or a method group of
     /// <paramref name="delegateType"/> must have, read from the runtime's or the core library's metadata with the delegate's generic parameters replaced by the tree's type arguments
     /// (<c>Func&lt;int, T&gt;</c> returns the tree's <c>T</c>), so every delegate, <c>Predicate&lt;T&gt;</c> and the runtime's own among them, answers by its own declaration. The
     /// one answer the checker holds a lambda to and the IL emitter declares a lambda's method by. Null when <paramref name="delegateType"/> names no runtime delegate of that

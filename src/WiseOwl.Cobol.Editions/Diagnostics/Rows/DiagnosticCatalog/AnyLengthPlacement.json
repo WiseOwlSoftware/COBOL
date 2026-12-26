@@ -9,7 +9,7 @@
     "property method\"; an outermost program is excluded."
   ],
   "no1985Reason": "No1985Dynamic",
-  "doc": "COBOL1542 — any length placement.",
+  "doc": "COBOL1542: an ANY LENGTH clause is written where it may not be (§2023:13.18.2.3 SR2).",
   "arms": [
     {
       "name": "AnyLengthClauseMaySpecifiedOnly",

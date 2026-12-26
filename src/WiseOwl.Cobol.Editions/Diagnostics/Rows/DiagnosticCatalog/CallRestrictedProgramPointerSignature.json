@@ -16,7 +16,7 @@
   "no1985Reason": "No1985Function",
   "comment": [
     "The CALL side of the restricted program-pointer (§2023:13.18.60.4 GR25). The pointer's own",
-    "restriction is declared and screened at its TYPEDEF (COBOL0881); this is the rule that CONSUMES it."
+    "restriction is declared and screened at its TYPEDEF (COBOL0881); this is the rule that uses it."
   ],
   "arms": [
     {

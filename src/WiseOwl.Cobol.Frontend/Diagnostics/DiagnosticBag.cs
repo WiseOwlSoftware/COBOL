@@ -20,7 +20,7 @@ public sealed class DiagnosticBag
     public bool HasErrors => _diagnostics.Exists(d => d.IsError);
 
     /// <summary>The edition the compilation targets, whose citations every diagnostic recorded here states
-    /// (<see cref="Editions.EditionInfo.CitingInForce"/>, kb/Work PB7540), or null for a speculative pass's bag, whose diagnostics
+    /// (<see cref="Editions.EditionInfo.CitingInForce"/>), or null for a speculative pass's bag, whose diagnostics
     /// reach the compilation's own bag through <see cref="Add"/> or <see cref="AddBeforeEffects"/> and are stated there.</summary>
     public Editions.EditionInfo? Edition { get; init; }
 
@@ -32,9 +32,9 @@ public sealed class DiagnosticBag
 
     private readonly List<CompileOutputLine> _compileOutput = [];
 
-    /// <summary>What the compilation itself TRANSFERS to its operator, in order: the lines the DISPLAY directive writes at
-    /// compile time (ISO §2023:7.3.12.4 GR1). Not a diagnostic — a diagnostic names a defect at a position,
-    /// and a transferred line is the program's own output — so it travels beside them on the sink every phase already
+    /// <summary>What the compilation itself transfers to its operator, in order: the lines the DISPLAY directive writes at
+    /// compile time (ISO §2023:7.3.12.4 GR1). Not a diagnostic (a diagnostic names a defect at a position,
+    /// and a transferred line is the program's own output) so it travels beside them on the sink every phase already
     /// holds, and the driver hands it to the CLI, which writes each line to the stream it names.</summary>
     public IReadOnlyList<CompileOutputLine> CompileOutput => _compileOutput;
 
@@ -46,7 +46,7 @@ public sealed class DiagnosticBag
     public void AddCompileOutput(IEnumerable<CompileOutputLine> lines) => _compileOutput.AddRange(lines);
 
     /// <summary>Record a diagnostic; <paramref name="flag"/> is the edition flag it is, when it is one (an obsolete or removed
-    /// construct's, from <see cref="Editions.ConstructRegistry.VerdictAt"/>; DESIGN-listing.md section 6.11).</summary>
+    /// construct's, from <see cref="Editions.ConstructRegistry.VerdictAt"/>).</summary>
     public void Report(string code, DiagnosticSeverity severity, string message,
         SourceLocation location, TextSpan span, Editions.EditionFlag? flag = null)
     {
@@ -75,10 +75,10 @@ public sealed class DiagnosticBag
     }
 
     /// <summary>
-    /// Add <paramref name="causes"/> so that each reads BEFORE the first effect it can explain: the first diagnostic that stood
+    /// Add <paramref name="causes"/> so that each reads before the first effect it can explain: the first diagnostic that stood
     /// at index <paramref name="from"/> or later when the call began and sits in the same file at or after the cause's own
     /// position. A cause with no such effect is appended. Reports are otherwise kept in the order they were made; this is the
-    /// one place a diagnosis found AFTER the stage whose failure it explains (a word-character screen that needs the partial
+    /// one place a diagnosis found after the stage whose failure it explains (a word-character screen that needs the partial
     /// parse tree to know which tokens are words) is put where a reader meets it first. A tie in position puts
     /// the cause first: the cause outranks its effect. Causes that share an effect keep the order given: a
     /// cause is never an effect of another cause of the same call, so its place is decided against the diagnostics the bag held

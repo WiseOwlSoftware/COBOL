@@ -10,19 +10,19 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>THE CONTROL CLAUSE (ISO §2023:13.18.16): the registration of each control level with the engine as delegates that read, restore and compare its data item, and the fields that hold
+/// <summary>The CONTROL clause (ISO §2023:13.18.16): the registration of each control level with the engine as delegates that read, restore and compare its data item, and the fields that hold
 /// a subscript each GENERATE and TERMINATE identifies.</summary>
 internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, BoundaryImages images, ReportClauseEmitter clauses) : ReportEmitter(ctx)
 {
     private static readonly EmitType WriteImage = new GenericInstance(RuntimeRefs.Types.Action_1, [Str]);
     private static readonly EmitType ImagesEqual = new GenericInstance(RuntimeRefs.Types.Func_3, [Str, Str, Bool]);
 
-    /// <summary>One CONTROL hierarchy level (§2023:13.18.16), major→minor: get/set image delegates over the typed storage — the activation boundary's one image pair
+    /// <summary>One CONTROL hierarchy level (§2023:13.18.16), major→minor: get/set image delegates over the typed storage, the activation boundary's one image pair
     /// (<c>BoundaryImages.BoundaryImage</c> / <c>BoundaryStore</c>), reused verbatim.</summary>
     public EmitStmt Control(ReportModel r, ReportControlModel ctl, ImmutableArray<EmitStmt>.Builder identification)
     {
         if (ctl.Held.Count == 0) return ControlDelegates(r, ctl);
-        // ⛔ A SUBSCRIPT READ AT RUN TIME IS HELD (ReportControlModel.Held): the engine's identification assigns each one to a field of the
+        // A subscript READ at run time is held (ReportControlModel.Held): the engine's identification assigns each one to a field of the
         // element, and the delegates read the field, so one GENERATE or TERMINATE saves, tests, swaps and restores one data item.
         var b = B;
         var self = Tree.Self;
@@ -70,25 +70,22 @@ internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num,
         if (ctl.IsFinal)
             return b.Commented(AddControl(true, clauses.Getter([], b.Constant(Str, ""), isStatic: true), Setter(_ => [], isStatic: true), null),
                 "FINAL (§2023:13.18.16.4 GR2 — never breaks)");
-        // ⛔ NOT "ISO §2023:13.18.16.3 SR3" — SR3 is
-        // "Data-name-1 shall not be subject to any OCCURS clauses" — a real clause answering a
-        // different question. The §2023:13.18.16.3 SHAPE rules (SR3/SR5/SR7) and the §2023:13.18.60.3 SR10 INDEX
-        // rule are REJECTED AT BIND TIME by ReportGroupRules.ControlOperandShapeViolation (an INDEX operand except at COBOL-85, below)
-        // never reaches this loop otherwise. What survives here is ONE implementation limit, labelled as one: an
-        // unresolved operand — the shapes ReferenceResolver returns null for, which today are the
-        // dynamic-capacity table entry and a leaf beneath one (both ALSO rejected at bind, by the IsTable
-        // arm), so this limb is a backstop for a resolver shape not yet enumerated.
-        // ⛔ A REFERENCE-MODIFIED OPERAND IS SAVED AND COMPARED AS ITS SLICE, NOT AS THE WHOLE ITEM.
+        // The §2023:13.18.16.3 shape rules (SR3/SR5/SR7) and the §2023:13.18.60.3 SR10 INDEX
+        // rule are rejected at bind time by ReportGroupRules.ControlOperandShapeViolation (except an INDEX operand at COBOL-85, below).
+        // The null-place arm is one implementation limit: an operand ReferenceResolver returns null for, which is a
+        // dynamic-capacity table entry or a leaf beneath one (both also rejected at bind, by the IsTable
+        // arm), so the arm is a backstop for a resolver shape not yet enumerated.
+        // A reference-modified operand is saved and compared as its slice, not as the whole item.
         // §2023:13.18.16.3 SR4 expressly permits the ref-mod and §2023:13.18.16.4 GR3 then defines
-        // the prior control as having "the same data description as the corresponding data item" — which
+        // the prior control as having "the same data description as the corresponding data item", which
         // for a reference-modified operand is the §2023:8.4.3.3.4 GR5 unique data item, the slice. The
-        // positions are integer literals (SR4), so the view needs no expression machinery: it is the ONE
+        // positions are integer literals (SR4), so the view needs no expression machinery: it is the one
         // ref-mod view builder, reached by item instead of by parse context.
         if (ctl.Place is not { } place)
             return EmitText.LoudStmt(b, $"report {r.Name}: CONTROL operand '{ctl.Display}' does not resolve to a place "
                 + "this backend can save and restore as the prior control value (ISO §2023:13.18.16.4 GR3)");
         var places = Tree.Places;
-        // ⛔ AN INDEX DATA ITEM CONTROL SAVES AND COMPARES ITS OCCURRENCE NUMBER. COBOL-85 provides for
+        // An INDEX data item CONTROL saves and compares its occurrence number. COBOL-85 provides for
         // it: "If the control data item is an index data item, the relation test is for the comparison of two index
         // data items" (§1985:XIII.3.7.4 GR3b), and the binder admits it only there (EditionInfo.ControlOperandMayBeIndexDataItem).
         // An index item has no digits, so the character-image channel below (FormatDisplay over a zero-digit profile)
@@ -99,21 +96,21 @@ internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num,
             var index = num.FieldNum(place).Node;
             if (index.Type is not PrimitiveType { Kind: Primitive.Int64 })
                 throw new InvalidOperationException($"report {r.Name}: the index data item CONTROL '{ctl.Display}' reads as a {EmitTypeText.Format(index.Type)}, not the long an occurrence number is");
-            // the invariant culture as the IFormatProvider it implements (an argument's interface conversion, written explicit, B2)
+            // the invariant culture as the IFormatProvider it implements (an argument's interface conversion, written explicit)
             EmitExpr Invariant() => b.Convert(b.Call(RuntimeRefs.CultureInfo.get_InvariantCulture, null), RuntimeRefs.Types.IFormatProvider, ConversionKind.Reference, isImplicit: false);
             return b.Commented(AddControl(false, clauses.Getter([], b.Call(RuntimeRefs.Int64.ToString_, index, Invariant())),
                 Setter(v => [Tree.Places.WriteCarrier(place, b.Call(RuntimeRefs.Int64.Parse, null, v, Invariant()))]), null),
                 "index data item CONTROL (§1985:XIII.3.7.4 GR3b)");
         }
-        // ⛔ A FLOATING-POINT CONTROL ITEM SAVES AND RESTORES ITS BIT PATTERN. No syntax
+        // A floating-point CONTROL item saves and restores its bit pattern. No syntax
         // rule of §2023:13.18.16.3 excludes a floating-point data-name-1, and GR3's prior control has "the same
         // data description as the corresponding data item", so GR4 a)'s store and restore are same-usage
         // copies. The character-image channel below has no float restore (a string→double assignment),
-        // and a DISPLAY image is a ROUNDED rendering besides, so the item was a run-time loud at program
-        // activation. The float arm reads the item on its OWN carrier (the same-usage MOVE read), keys it
+        // and a DISPLAY image is a rounded rendering besides, so that channel would fail loud at program
+        // activation. The float arm reads the item on its own carrier (the same-usage MOVE read), keys it
         // by its bits (CobolReport.FloatControlKey), writes it back through the item's own encoding, and
         // breaks on a VALUE change (CobolReport.FloatControlEqual). A reference-modified operand denotes a
-        // character slice, not the item (§2023:8.4.3.3.4 GR5/GR6 — Place.DescribedItem is null for it), and keeps
+        // character slice, not the item (§2023:8.4.3.3.4 GR5/GR6, Place.DescribedItem is null for it), and keeps
         // the character arm.
         if (place.DescribedItem is { Pic: { IsFloat: true } fpic })
         {
@@ -123,7 +120,7 @@ internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num,
                 Setter(v => [Tree.Places.WriteCarrier(place, b.Call(fpic.IsSingle ? RuntimeRefs.CobolReport.FloatControlSingle : RuntimeRefs.CobolReport.FloatControlDouble, null, v))]),
                 b.MethodGroup(RuntimeRefs.CobolReport.FloatControlEqual, ImagesEqual)), "floating-point CONTROL (§2023:13.18.16.4 GR3/GR4)");
         }
-        // The prior-control save/compare/restore key is the item's CHARACTER IMAGE (§2023:13.18.16.4 GR3 —
+        // The prior-control save/compare/restore key is the item's character image (§2023:13.18.16.4 GR3,
         // representation-faithful for every category): read via the one boundary image read; the
         // restore decodes through StoreDisplay for a native numeric leaf (the NumericImagePlace shape),
         // or splices the image for string-carried storage. A reference-modified operand is a slice whatever carries its item (GR3,
@@ -135,17 +132,17 @@ internal sealed class ReportControlEmitter(EmitContext ctx, NumericRenderer num,
                 var current = places.Read(place);
                 return [places.Write(place, NumValue.CarrierOfDisplay(b, v, places.Profile(place.Item), current))];
             };
-        // ⛔ THE BREAK TEST IS THE PROGRAM'S COMPARISON. §2023:12.3.6.4 GR11c: the program
+        // The break test is the program's comparison. §2023:12.3.6.4 GR11c: the program
         // collating sequences "are used to determine the truth value of any alphanumeric comparisons and
         // national comparisons … Implicitly specified by the presence of a CONTROL clause", and §2023:13.18.16.4
-        // GR3's test is one "for equality with the corresponding prior control" — an operand of the SAME
-        // data description, so the comparison class is the item's own against itself, asked of the ONE
-        // class rule a relation condition asks (ConditionRenderer.WeightsFor over the operand's category — a reference-
+        // GR3's test is one "for equality with the corresponding prior control", an operand of the same
+        // data description, so the comparison class is the item's own against itself, asked of the one
+        // class rule a relation condition asks (ConditionRenderer.WeightsFor over the operand's category, a reference-
         // modified operand answers the slice's category, §2023:8.4.3.3.4 GR6c). No sequence ⇒ no argument:
-        // the engine's code-unit compare of two equal-length images IS that comparison.
+        // the engine's code-unit compare of two equal-length images is that comparison.
         var cat = CollatingSelection.OperandCategory(new BoundFieldOperand(place));
         var collation = cond.WeightsFor(cat, cat).Collation;
-        // ⛔ A NUMERIC CONTROL IS COMPARED AS TWO NUMERIC OPERANDS. §1985:XIII.3.7.4 GR3a: "If
+        // A numeric CONTROL is compared as two numeric operands. §1985:XIII.3.7.4 GR3a: "If
         // the control data item is a numeric data item, the relation test is for the comparison of two numeric
         // operands", and zero is "a unique value regardless of the sign" (§1985:VI.6.3.1.1.1; §2023:8.8.4.2.4).
         // An image-carried numeric item (zoned, packed or a REDEFINES view) can hold -0 and +0 as two different

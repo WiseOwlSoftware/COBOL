@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-/// <summary>THE VARYING CLAUSE (ISO §2023:13.18.64): the counters in scope at one occurrence of an entry, declared as compose-locals (<see cref="VaryingCounters"/>) for a line's
+/// <summary>The VARYING clause (ISO §2023:13.18.64): the counters in scope at one occurrence of an entry, declared as compose-locals (<see cref="VaryingCounters"/>) for a line's
 /// placement, a PRESENT WHEN condition and a SUM addend alike, and which of them have a value there (<see cref="CounterValues"/>).</summary>
 internal sealed class ReportVaryingEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ReportClauseEmitter clauses) : ReportEmitter(ctx)
 {
@@ -20,22 +20,22 @@ internal sealed class ReportVaryingEmitter(EmitContext ctx, NumericRenderer num,
 
     /// <summary>Declare the VARYING counters in scope at placement <paramref name="rep"/> (ISO §2023:13.18.64.4 GR3): "For the first occurrence, the value of
     /// arithmetic-expression-1 is moved to data-name-1 … For the second and subsequent occurrences, the value of arithmetic-expression-2 is added to data-name-1." Occurrence
-    /// <c>n</c> (zero-based) of the DECLARING entry therefore holds FROM + n × BY — written as that CLOSED FORM, not as
-    /// an accumulator, because an entry made repeating by an OCCURS clause (§2023:13.18.38 Format 3) is REPLAYED into one
+    /// <c>n</c> (zero-based) of the declaring entry therefore holds FROM + n × BY, written as that closed form, not as
+    /// an accumulator, because an entry made repeating by an OCCURS clause (§2023:13.18.38 Format 3) is replayed into one
     /// field per repetition and an accumulator local to a field could not span them. The two forms are equal, not
-    /// approximately: GR3 adds arithmetic-expression-2 itself, and both operands are landed as integers ONCE
-    /// (<see cref="VaryValue"/> — a noninteger value is GR5's EC-REPORT-VARYING).
-    /// <para>The one case the closed form is NOT the recurrence is §2023:13.18.64.3 SR3's "may be referenced in
+    /// approximately: GR3 adds arithmetic-expression-2 itself, and both operands are landed as integers once
+    /// (<see cref="VaryValue"/>, a noninteger value is GR5's EC-REPORT-VARYING).
+    /// <para>The one case the closed form is not the recurrence is §2023:13.18.64.3 SR3's "may be referenced in
     /// arithmetic-expression-2 of the same VARYING clause": a BY that names a counter of its own entry adds a value that
     /// changes with each step. That entry's counters are then advanced <c>n</c> times, in clause order, each step adding
     /// BY evaluated against the counters as the previous step left them.</para>
-    /// <para>⛔ THE COUNTER IS AN Int128. GR1: "an independent temporary integer data item that shall
-    /// be large enough to contain the maximum expected value" — the expression's own range, which the numeric
+    /// <para>the counter is an Int128. GR1: "an independent temporary integer data item that shall
+    /// be large enough to contain the maximum expected value": the expression's own range, which the numeric
     /// renderer widens to Int128 for any operator.</para>
-    /// <para>Counters are declared one DECLARING ENTRY at a time, outermost first, because a counter's FROM and BY may
+    /// <para>Counters are declared one declaring entry at a time, outermost first, because a counter's FROM and BY may
     /// name the counters of the entries above it (§2023:13.18.64.3 SR3). Each counter is a local of the tree, declared to the place builder
     /// (<see cref="PlaceTree.Declare"/>) after its FROM is built, so every later read of it (a SOURCE, a subscript, a later FROM or BY) is that local.</para>
-    /// <para>⛔ A COUNTER WITHOUT A VALUE (<see cref="ReportClauseEmitter.WithoutValue"/>). With <paramref name="valued"/>, each counter is evaluated in a window of its own, and one whose evaluation can
+    /// <para>A counter without a VALUE (<see cref="ReportClauseEmitter.WithoutValue"/>). With <paramref name="valued"/>, each counter is evaluated in a window of its own, and one whose evaluation can
     /// be left gets an answer there, which is false where it has no value or a counter its expressions name has none; the reader asks the answers of the counters it names. Without
     /// it (a printable item, which is not placed when its VARYING clause has no value) nothing is caught here, and the condition leaves the placement.</para></summary>
     public List<EmitStmt> VaryingCounters(ReportModel r, IReadOnlyList<ReportVaryingUse> varyings, int rep, CounterValues? valued = null)
@@ -81,7 +81,7 @@ internal sealed class ReportVaryingEmitter(EmitContext ctx, NumericRenderer num,
             int n = uses[0].Ordinal + (uses[0].PerPlacement ? rep : 0);
             // A BY carrying operand-evaluation steps is stepped too: GR3b adds "the value of
             // arithmetic-expression-2" at each occurrence, and a function's value "is determined when the function is
-            // referenced at runtime" (§2023:8.4.3.2.4 GR1), so the closed form's ONE evaluation of BY is not the recurrence.
+            // referenced at runtime" (§2023:8.4.3.2.4 GR1), so the closed form's one evaluation of BY is not the recurrence.
             if (uses.Any(u => u.Counter.Recurrent || ReportClauseEmitter.StepsOf(u.Counter.By) is not null))
             {
                 foreach (var counter in uses.Select(u => u.Counter))
@@ -128,7 +128,7 @@ internal sealed class ReportVaryingEmitter(EmitContext ctx, NumericRenderer num,
         return statements;
     }
 
-    /// <summary>⛔ WHICH VARYING COUNTERS HAVE A VALUE, for the readers of one declaration of them (<see cref="VaryingCounters"/>): an answer for each counter whose evaluation a
+    /// <summary>Which VARYING counters have a value, for the readers of one declaration of them (<see cref="VaryingCounters"/>): an answer for each counter whose evaluation a
     /// condition in an argument can leave, true until it has. A counter with no answer always has a value.</summary>
     internal sealed class CounterValues
     {
@@ -161,8 +161,8 @@ internal sealed class ReportVaryingEmitter(EmitContext ctx, NumericRenderer num,
         return [b.If(test, b.Block([.. evaluation]), otherwise.IsEmpty ? null : b.Block(otherwise))];
     }
 
-    /// <summary>A VARYING FROM/BY value as an <see cref="Int128"/> integer (ISO §2023:13.18.64.4 GR3a/GR3b; absent ⇒ 1). The value lands in its OWN lane — fixed point
-    /// unscaled at its scale, binary64, or a standard-decimal intermediate — through <c>CobolReport.VaryingInteger</c>, which applies GR5: "If the
+    /// <summary>A VARYING FROM/BY value as an <see cref="Int128"/> integer (ISO §2023:13.18.64.4 GR3a/GR3b; absent ⇒ 1). The value lands in its own lane (fixed point
+    /// unscaled at its scale, binary64, or a standard-decimal intermediate) through <c>CobolReport.VaryingInteger</c>, which applies GR5: "If the
     /// evaluation of arithmetic-expression-1 or arithmetic-expression-2 produces a noninteger value and the VARYING
     /// clause was specified in a report description entry, the EC-REPORT-VARYING exception condition is set to
     /// exist". A scale-0 fixed-point value is an integer by construction and needs no test. The expression is evaluated

@@ -21,10 +21,10 @@ internal enum EditorAnswer
 internal sealed class EditorField
 {
     /// <summary>A field at a line and column. <paramref name="content"/> holds the characters of the positions the screen shows;
-    /// <paramref name="tail"/> holds the positions beyond the end of the line, which no key reaches
-    /// (docs/rearchitecture/DESIGN-screen-facility.md row U8). <paramref name="fullDigits"/> is the layout's
+    /// <paramref name="tail"/> holds the positions beyond the end of the line, which no key reaches.
+    /// <paramref name="fullDigits"/> is the layout's
     /// <see cref="ScreenFieldSpec.FullDigits"/>. <paramref name="unchanged"/> is what the field transfers while the operator has not
-    /// changed it (row I4): the whole device form of its value, which the field's positions may be too few to show; without it,
+    /// changed it: the whole device form of its value, which the field's positions may be too few to show; without it,
     /// the field's own characters.</summary>
     public EditorField(int line, int column, ScreenFieldCategory category, ScreenBehavior behavior, string content, string tail = "",
         int fullDigits = 0, string? unchanged = null)
@@ -83,7 +83,7 @@ internal sealed class EditorField
     public string Text => string.Concat(Content, Tail);
 
     /// <summary>What the field transfers to its receiving item (§2023:14.9.1.4 GR22): its characters once the operator changed
-    /// it, else the whole device form of the value it was given (row I4).</summary>
+    /// it, else the whole device form of the value it was given.</summary>
     public string Transfer => Changed ? Text : _unchanged;
 
     /// <summary>The character that enters at the right when a character is removed: a boolean field holds only <c>0</c> and
@@ -91,7 +91,7 @@ internal sealed class EditorField
     public char Fill => Category == ScreenFieldCategory.Boolean ? '0' : ' ';
 
     /// <summary>The number of character positions the character at <paramref name="offset"/> takes: two for a surrogate pair, whose
-    /// halves have one character position each (row I11), else one.</summary>
+    /// halves have one character position each, else one.</summary>
     public int UnitAt(int offset) =>
         offset + 1 < Content.Length && char.IsHighSurrogate(Content[offset]) && char.IsLowSurrogate(Content[offset + 1]) ? 2 : 1;
 
@@ -104,14 +104,14 @@ internal sealed class EditorField
     public int LastStop => Content.Length == 0 ? 0 : StartOf(Content.Length - 1);
 
     /// <summary>The field's value is zero: what it transfers holds no digit other than zero. It is asked of the transferred form,
-    /// so a value the field's positions cannot show (asterisks, row I4) is not taken for zero.</summary>
+    /// so a value the field's positions cannot show (asterisks) is not taken for zero.</summary>
     private bool IsZero => !Transfer.AsSpan().ContainsAnyInRange('1', '9');
 
     /// <summary>The FULL clause is satisfied (§2023:13.18.26.3 GR3). An alphabetic field is tested as an alphanumeric one. For a
     /// number, GR3 c: "either the value shall be zero, or there shall be no digit position in which zero suppression has taken
     /// effect". A digit position in which it has taken effect shows no digit, so a number is full when it shows as many digits
     /// as its PICTURE has places for them (<see cref="FullDigits"/>): a space in a sign position, or of a <c>B</c> or a
-    /// <c>CR</c>, is not a digit position. A numeric field holds free text (row I4), in which the decimal separator and the
+    /// <c>CR</c>, is not a digit position. A numeric field holds free text, in which the decimal separator and the
     /// minus sign take positions the PICTURE does not have: it is full as well when no position is left blank, because it has
     /// no place for another digit.</summary>
     public bool FullSatisfied
@@ -149,9 +149,9 @@ internal sealed class EditorField
 }
 
 /// <summary>
-/// The state machine of an ACCEPT screen statement (docs/rearchitecture/DESIGN-screen-facility.md section 4.4): it takes one key at a
+/// The state machine of an ACCEPT screen statement: it takes one key at a
 /// time and changes the contents of the input fields and the cursor, or answers that the statement ends. It performs no input or
-/// output. It works on characters alone: a numeric field holds its device form (row I4), which the operator edits as text, and
+/// output. It works on characters alone: a numeric field holds its device form, which the operator edits as text, and
 /// <c>consistent</c> (the field's number, its characters) is the argument rule of NUMVAL or NUMVAL-C that the transfer applies
 /// (§2023:14.9.1.4 GR20), so the editor and the transfer cannot disagree.
 /// </summary>
@@ -224,7 +224,7 @@ internal sealed class FieldEditor
         switch (key.Kind)
         {
             // Left, Right, Backspace and Delete take a surrogate pair as the one character it is: the cursor never stands between
-            // its halves, and a field never keeps one of them (row I11: the pair has two character positions).
+            // its halves, and a field never keeps one of them (the pair has two character positions).
             case TerminalKeyKind.Left:
                 if (Offset > 0) { Offset = field.StartOf(Offset - 1); return EditorAnswer.Applied; }
                 return Current > 0 ? Leave(Current - 1, atEnd: true) : EditorAnswer.Refused;
@@ -263,7 +263,7 @@ internal sealed class FieldEditor
         }
     }
 
-    /// <summary>The input ended before a terminator (rows I3 and I7): CRT status 8001 when a field holds inconsistent data, which
+    /// <summary>The input ended before a terminator: CRT status 8001 when a field holds inconsistent data, which
     /// then remains (§2023:14.9.1.4 GR21), else 9001.</summary>
     public void EndOfInput() => CrtStatus = AllConsistent() ? "9001" : "8001";
 
@@ -309,7 +309,7 @@ internal sealed class FieldEditor
         character.CopyTo(content.AsSpan(Offset));
         field.Changed = true;
         if (Offset + width < content.Length) { Offset += width; return EditorAnswer.Applied; }
-        // Data entered the last character position. Without AUTO no rule moves the cursor (row U9).
+        // Data entered the last character position. Without AUTO no rule moves the cursor (docs/conformance, D-SCREEN-LAST-POSITION).
         if ((field.Behavior & ScreenBehavior.Auto) == 0) return EditorAnswer.Applied;
         // §2023:13.18.3.3 GR4: the cursor moves to the next input field; GR5: with "no logical next field" the statement ends
         // with normal termination. The character stays where it was keyed when the movement is refused.
@@ -350,7 +350,7 @@ internal sealed class FieldEditor
 
     /// <summary>Move the cursor to another field. REQUIRED rejects "any other cursor-moving keystrokes that would cause the cursor to
     /// move to another screen item unless the required termination condition is satisfied" (§2023:13.18.47.3 GR3), and the entered
-    /// data is verified when the cursor is about to leave its field (row I2).</summary>
+    /// data is verified when the cursor is about to leave its field.</summary>
     private EditorAnswer Leave(int target, bool atEnd)
     {
         if (target == Current)
@@ -374,7 +374,7 @@ internal sealed class FieldEditor
 
     /// <summary>End the statement. The normal termination key is rejected unless FULL and REQUIRED are satisfied for every field
     /// the cursor entered (§2023:13.18.26.3 GR2 and GR3, §2023:13.18.47.3 GR2 and GR3); a function key tests neither (GR5 of
-    /// each). Both are refused while entered data is inconsistent (row I3).</summary>
+    /// each). Both kinds of key are refused while entered data is inconsistent.</summary>
     private EditorAnswer Terminate(string crtStatus, bool normal)
     {
         if (normal)

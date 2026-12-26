@@ -14,7 +14,7 @@
   "citation": "ISO §2023:13.18.38.3 SR30",
   "no1985Reason": "No1985Dynamic",
   "doc": [
-    "COBOL2127 — §2023:13.18.38.3 SR30 with §2023:8.4.2.2.3 SR4: the OF/IN qualifiers written on a CAPACITY",
+    "COBOL2127: §2023:13.18.38.3 SR30 with §2023:8.4.2.2.3 SR4: the OF/IN qualifiers written on a CAPACITY",
     "register reference do not name successively more inclusive context of its implied position."
   ],
   "arms": [

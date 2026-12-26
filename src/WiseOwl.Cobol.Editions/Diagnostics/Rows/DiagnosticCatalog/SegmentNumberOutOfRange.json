@@ -12,7 +12,7 @@
   ],
   "citation": "X3.23-1985 Segmentation module syntax rules (§1985:XVI.2.3.3 SR1; §1985:XVI.3.2.3 SR1, SR3; §1985:III.2)",
   "doc": [
-    "COBOL6819 — an X3.23-1985 segment-number outside the range the Segmentation module gives it:",
+    "COBOL6819: an X3.23-1985 segment-number outside the range the Segmentation module gives it:",
     "SEGMENT-LIMIT 1 through 49, a section 0 through 99, a declarative section less than 50. Emitted by",
     "SegmentNumberScreen.Check where the module's constructs exist (COBOL-85; from 2002 they are",
     "COBOL0902, removed), and for a section's number also where --permissive keeps its COBOL-85 meaning at a later edition",

@@ -49,12 +49,12 @@ internal sealed class EntryLevelRules(DataBinder host) : DataDescriptionPart(hos
     private static string WrittenNameOf(Core.DataDescriptionEntryContext entry) =>
         entry.Name() is { } name && !CobolNames.Same(name, "FILLER") ? CobolWordRule.WrittenSpelling(entry.dataName(), name) : "FILLER";
 
-    /// <summary>⛔ ISO §2023:8.5.1.3.2's EQUAL-SIBLING RULE, stated once for both walks that build a level-number hierarchy:
+    /// <summary>ISO §2023:8.5.1.3.2's equal-sibling rule, stated once for both walks that build a level-number hierarchy:
     /// "All items that are immediately subordinate to a given group item shall be described using numerically equal
-    /// level-numbers greater than the level-number used to describe that group item." <see cref="DataEntryBinder.BindEntries"/> asks
+    /// level-numbers greater than the level-number used to describe that group item." <see cref="EntryRunWalk"/> asks
     /// it of a data description entry and <c>ScreenReportLevelNumbers</c> of a report group
     /// description entry (§2023:13.18.33.1 gives level-numbers 1 through 49 the same meaning in both).
-    /// <paramref name="memberLevel"/> is the level-number of the group's FIRST immediate member, or null when
+    /// <paramref name="memberLevel"/> is the level-number of the group's first immediate member, or null when
     /// <paramref name="level"/> belongs to the first; <paramref name="subject"/> and <paramref name="group"/> name the
     /// entry and its group for the message.</summary>
     internal void ScreenImmediateMemberLevel(int? memberLevel, int level, string subject, string group)

@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ THE ONE TRANSLATION BETWEEN THE COMPILER'S MODEL ENUMS AND THE REPOSITORY'S PERSISTED VOCABULARY
-/// (docs/rearchitecture/DESIGN-external-repository.md §6.2 "Encoding" rule 1). The compiler's enums
+/// The one translation between the compiler's model enums and the repository's persisted vocabulary.
+/// The compiler's enums
 /// (<see cref="PicCategory"/>, <see cref="Usage"/>, <see cref="GroupUsage"/>, <see cref="DynamicLengthPrefix"/>,
 /// <see cref="LiteralClass"/>, <see cref="NumericDisplayForm"/>, <see cref="SynchronizedPhrase"/>,
 /// <see cref="RaisingTargetKind"/>, <see cref="ObjectRefKind"/>) may be reordered by any refactoring; the runtime's

@@ -11,7 +11,7 @@
   "citation": "§2023:13.18.17.3 / §2023:13.18.31.3 / §2023:5.2.6.4 / §2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3",
   "no1985Reason": "No1985Validate",
   "doc": [
-    "COBOL9097 — a syntax rule of the DEFAULT or DESTINATION clause that the MOVE statement's rules do not already ask",
+    "COBOL9097: a syntax rule of the DEFAULT or DESTINATION clause that the MOVE statement's rules do not already ask",
     "(the MOVE validity of §2002:13.16.16.2 SR2 and §2002:13.16.17.2 SR1 is the MOVE statement's own diagnostic, framed as the",
     "clause's implicit move): DEFAULT SR1, the subject of class index, object or pointer; and DESTINATION SR3, a global subject whose",
     "identifier-1 names, as its item, in a subscript or in a reference modifier, a data item that is not a global name. A clause written",

@@ -13,19 +13,19 @@ using CobolPassMode = WiseOwl.Cobol.Runtime.CobolPassMode;
 /// it conforms (ISO §2023:14.8.2) and whether and how it matches (§2023:9.3.6), there and in a method of another signature.</summary>
 internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>⛔ THE TYPED LANE'S VERDICT ON ONE BY REFERENCE ARGUMENT — the universal switch's relations over the
-    /// SAME descriptions (OO_DESIGN D6 item 6), read at compile time because a typed receiver's descriptions are
+    /// <summary>The typed lane's verdict on one by reference argument: the universal switch's relations over the
+    /// same descriptions, read at compile time because a typed receiver's descriptions are
     /// all static. Two answers, under two different rules:
     /// <list type="bullet">
     /// <item><b>Legality</b> (<see cref="ArgumentVerdict.Refusal"/>): §2023:14.9.23.3 SR5c with §2023:14.8.1 asks §2023:14.8.2's
     /// CONFORMANCE of a typed receiver's argument at compile time, and that syntax rule alone decides whether the source is legal.
-    /// When the pair MATCHES, the residue §2023:9.3.6 rule 3 did not already prove (<see cref="ArgumentConformance.ParameterViolation"/>,
+    /// When the pair matches, the residue §2023:9.3.6 rule 3 did not already prove (<see cref="ArgumentConformance.ParameterViolation"/>,
     /// without GR7 c)'s universal-only ANY LENGTH ban); when it does not, <see cref="ArgumentConformance.NonMatchingParameterViolation"/>:
     /// an elementary pair's rules are the match's identities, a pair with a group on either side takes §2023:14.8.2.2.</item>
     /// <item><b>Resolution</b> (<see cref="ArgumentVerdict.NoMatch"/>): §2023:14.9.23.4 GR7b locates the method for every INVOKE
-    /// by §2023:9.3.6 at run time (<see cref="ActivationMatch.MatchViolation"/>). A CONFORMING argument that does not match — an
+    /// by §2023:9.3.6 at run time (<see cref="ActivationMatch.MatchViolation"/>). A conforming argument that does not match, an
     /// alphanumeric group opposite an elementary alphanumeric formal, which §2023:14.8.2.2 rule 1 admits and match rule 3 e)'s
-    /// clause identity does not (kb/Work PB7491) — is legal source whose execution raises EC-OO-METHOD (§2023:9.3.6 6)) when
+    /// clause identity does not, is legal source whose execution raises EC-OO-METHOD (§2023:9.3.6 6)) when
     /// no other method of the name that the search inspects matches (<see cref="MethodSearchBinder.OoBindSearchedInvoke"/>), as the universal
     /// switch answers the same pair at run time.</item>
     /// </list>
@@ -41,7 +41,7 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
             return ArgumentVerdict.Refused(ItemDescriptions.NoDescriptionReason(argument.Item, "argument"));
         if (ActivationDescriptions.OfFormal(formal, classes) is not { } f)
             return ArgumentVerdict.Refused(ItemDescriptions.NoDescriptionReason(formal.Item, "formal parameter"));
-        // ⛔ COBOL-2002 binds the method by its name alone (§2002:9.3.5), so there is no MATCH to ask: the typed lane's whole
+        // COBOL-2002 binds the method by its name alone (§2002:9.3.5), so there is no match to ask: the typed lane's whole
         // question is §2002:14.7 conformance (§2002:14.8.22.2 SR5c), the one relation the universal switch asks at run time
         // (DialectBehavior.MethodResolutionBySignatureMatch).
         if (!WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, edition.Year))
@@ -67,15 +67,15 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
         return ArgumentVerdict.Refused(WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(a, f, clauses));
     }
 
-    /// <summary>⛔ THE TYPED LANE'S VERDICT ON ONE ARGUMENT PASSED BY CONTENT OR BY VALUE — the two rules
+    /// <summary>The typed lane's verdict on one argument passed by content or by value: the two rules
     /// <see cref="ByReferenceArgumentVerdict"/> separates, for §2023:9.3.6 match rules 4 and 5. <b>Legality</b>: §2023:14.8.2.3.3 through
     /// the one activation entry the CALL and function lanes ask (<see cref="ParameterConformance.ContentConformanceReason"/>, which
     /// §2023:4.2.2's suboption governs). <b>Resolution</b>: rules 4 / 5 c) and d), the SET or MOVE validity
     /// (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.ContentMatchViolation"/>), asked whatever the suboption says. The two differ:
     /// §2023:14.8.2.3.3 rule 2 a) reads a numeric formal as a COMPUTE receiver, rule 4 d) as a MOVE receiver, so a pair can conform and
     /// not match. COBOL-2002 binds by name (§2002:9.3.5) and asks no match.
-    /// <para>⛔ AN ACTIVE-CLASS FORMAL'S SET IS THE ONE THE CONFORMANCE RULE STATES (docs/conformance/3/D-ACTIVE-CLASS-MATCH.md, kb/Work PB7819). The class such a
-    /// formal means is the invocation's, which the SET rules, read against the formal alone, do not know: they admit no ONLY sender (§2023:14.9.39.3 SR14).
+    /// <para>An ACTIVE-CLASS formal's SET is the one the CONFORMANCE rule states (docs/conformance/3/D-ACTIVE-CLASS-MATCH.md). The class such a
+    /// formal means is the invocation's, which the SET rules, read against the formal alone, do not know: they admit no only sender (§2023:14.9.39.3 SR14).
     /// §2023:14.8.2.3.3 names the receiving operand of the activating unit, "an object reference described with that object-class-name and the ONLY phrase" for a method
     /// invoked with one, so the match asks <see cref="OoConformance.ActiveClassFormalMismatch"/>, the relation the conformance asked. A pair it admits is an exact match (2 d) and e):
     /// the argument evaluates to an object of the class the method is invoked with, or to its factory object).</para>
@@ -117,7 +117,7 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
             : new(description, literal ? ActivationDescriptions.OfLiteral(argument, ctx.Edition) : description, literal ? LiteralTruncation.ShapeOf(argument) : null, argument,
                 byValue ? CobolPassMode.Value : CobolPassMode.Content);
 
-    /// <summary>Whether an argument passed by content or by value is an EXACT match of its formal (§2023:9.3.6, the three criteria after match
+    /// <summary>Whether an argument passed by content or by value is an exact match of its formal (§2023:9.3.6, the three criteria after match
     /// rule 7): the same class and category, the same object reference description, or the same clauses (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.DescribedAlike"/>).</summary>
     internal bool SameDescription(OoFormal formal, BoundCallArg argument) =>
         ActivationDescriptions.OfCallArgument(argument, prototypeRestriction: null, host.OoClasses) is { } a
@@ -130,7 +130,7 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
     /// suboption may suppress; and <paramref name="NoMatch"/>, the reason the argument does not match its formal under §2023:9.3.6
     /// match rule 3, 4 or 5, so no method is located and the statement raises EC-OO-METHOD when it runs (null when it matches;
     /// null at COBOL-2002, which binds by name). Method resolution is a general rule of the run time, which no compile option
-    /// turns off (kb/Work PB7520); an elementary BY REFERENCE pair that does not match also fails its conformance, so both are
+    /// turns off; an elementary BY REFERENCE pair that does not match also fails its conformance, so both are
     /// set. <paramref name="Exact"/> is whether an argument passed by content or by value that matches is an exact match
     /// (<see cref="SameDescription"/>); one passed by reference always is (§2023:9.3.6). <paramref name="OfOtherKind"/> is how the argument meets
     /// the parameter of a method of the name whose parameter is of the other kind (<see cref="ItemDescriptions.OfOtherKind"/>), asked when the class of the object makes the search.</summary>

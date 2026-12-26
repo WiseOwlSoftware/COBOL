@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ⛔ WHERE ONE DATA ITEM OF AN APPLY COMMIT CLAUSE IS (ISO §2023:12.4.6.3), as its element's emitted <c>__CommitItems</c> answers it: the storage the
+/// Where one data item of an apply COMMIT clause is (ISO §2023:12.4.6.3), as its element's emitted <c>__CommitItems</c> answers it: the storage the
 /// item occupies at the moment of the question, never a copy of its content. <see cref="SavedDataItems{TClause}"/> saves and restores that storage.
 /// <para>An item the clause names is described by the working-storage, local-storage or linkage section (§2023:12.4.6.3.3 SR3), and SR9's RECORD
 /// item perhaps by the file section. The compiler puts every one on a <see cref="StorageCell"/> (<c>PtrBindBasedAndAddressablesPass</c>), which holds

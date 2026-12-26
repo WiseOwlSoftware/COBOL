@@ -16,7 +16,7 @@ public sealed partial record ListingCitation(int Edition, string Locator, string
     public override string ToString() => $"§{Edition}:{Locator}" + (Rule is null ? "" : " " + Rule);
 
     /// <summary>
-    /// ⛔ THE ONE C# READER OF THE CITATION FORMAT (DESIGN-listing.md section 7.3): every well-formed citation of a standard in
+    /// The one C# reader of the citation format: every well-formed citation of a standard in
     /// <paramref name="text"/>, left to right. It is <c>scripts/spec/citation.py</c>'s <c>scan</c> (the format's specification and
     /// its one Python parser), and the two read the same text alike: the shared vectors
     /// (<c>tests/WiseOwl.Cobol.Tests.Unit/Listing/citation-vectors.json</c>) are the expected answers of both, held by

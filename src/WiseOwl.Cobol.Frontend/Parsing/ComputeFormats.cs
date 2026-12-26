@@ -7,21 +7,21 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// ⛔ THE ONE READING OF A COMPUTE RIGHT SIDE THAT BOTH GENERAL FORMATS PRINT (kb/Work PB3830).
+/// The one reading of a COMPUTE right side that both general formats print.
 ///
 /// <para><c>computeStatement</c> parses Format 1's <c>arithmeticExpression</c> first and falls to Format 2's
 /// <c>booleanExpression</c> only when that fails (ISO §2023:14.9.8.2). A bare figurative <c>ZERO</c> (<c>ZEROS</c>,
 /// <c>ZEROES</c>) is the one right side that fails the arithmetic alternative although §2023:8.8.1.1 makes it an arithmetic
 /// expression ("An arithmetic expression may be … the figurative constant ZERO (ZEROS, ZEROES)"):
 /// <c>ZeroTokenRewriter</c> leaves a ZERO that no operator or parenthesis touches figurative, and only the boolean
-/// operand admits the figurative. So the <c>booleanExpression</c> alternative does NOT by itself select Format 2: a
-/// sole figurative ZERO is written in BOTH formats, and the receiver's class decides which one the statement is.</para>
+/// operand admits the figurative. So the <c>booleanExpression</c> alternative does not by itself select Format 2: a
+/// sole figurative ZERO is written in both formats, and the receiver's class decides which one the statement is.</para>
 ///
 /// <para>Two readers ask this, and must agree: the binder's Format 2 → Format 1 re-route
 /// (<c>ArithmeticBinder.BindComputeBoolean</c>) and §2023:14.5.3.3's phrase association
 /// (<see cref="ConditionalPhraseAssociation"/>'s COMPUTE selector), which lets the SIZE ERROR pair associate with a
-/// COMPUTE whose right side may be Format 1. When they disagreed, the parse refused <c>COMPUTE X = ZERO ON SIZE ERROR
-/// …</c> (COBOL2269) and moved a nested COMPUTE's NOT ON SIZE ERROR to the enclosing statement.</para>
+/// COMPUTE whose right side may be Format 1. If they disagreed, the parse would refuse <c>COMPUTE X = ZERO ON SIZE ERROR
+/// …</c> (COBOL2269) and move a nested COMPUTE's NOT ON SIZE ERROR to the enclosing statement.</para>
 /// </summary>
 public static class ComputeFormats
 {
@@ -36,14 +36,14 @@ public static class ComputeFormats
     }
 
     /// <summary>Whether the edition prints COMPUTE Format 2 (boolean-compute): COBOL-2002 introduced boolean data and
-    /// expressions (§2002:14.8.7 p1: the COMPUTE statement assigns the value of "an arithmetic or boolean expression"; §2002:14.8.7.1 Format 2), so below it a boolean-expression alternative is never Format 2
-    ///.</summary>
+    /// expressions (§2002:14.8.7 p1: the COMPUTE statement assigns the value of "an arithmetic or boolean expression";
+    /// §2002:14.8.7.1 Format 2), so below it a boolean-expression alternative is never Format 2.</summary>
     [EditionDerived]
     public static bool PrintsBooleanFormat(EditionInfo edition) => ConstructRegistry.IsAvailable(edition, Constructs.BooleanData2002);
 
     /// <summary>The nonnumeric literal a parsed boolean right side consists of alone AND that is a Format 1 operand at
     /// <paramref name="edition"/>: a sole figurative ZERO at every edition, any sole nonnumeric literal below the editions
-    /// that print Format 2 (refused later as a non-numeric arithmetic operand, §1985:VI.6.2.1 p2). The ONE reading both
+    /// that print Format 2 (refused later as a non-numeric arithmetic operand, §1985:VI.6.2.1 p2). The one reading both
     /// the conditional-phrase selector (through <see cref="IsFormat1"/>) and the binder's re-route ask.
     /// </summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleFormat1Literal(CobolParserCore.BooleanExpressionContext? b,

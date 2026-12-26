@@ -12,8 +12,8 @@
   ],
   "no1985Reason": "No1985Float",
   "doc": [
-    "COBOL2215 — a FLOAT-INFINITY / FLOAT-NOT-A-NUMBER[-QUIET|-SIGNALING] class condition over an",
-    "operand that is not described with a STANDARD floating-point usage (ISO §2023:8.8.4.4.3 SR7). The",
+    "COBOL2215: a FLOAT-INFINITY / FLOAT-NOT-A-NUMBER[-QUIET|-SIGNALING] class condition over an",
+    "operand that is not described with a standard floating-point usage (ISO §2023:8.8.4.4.3 SR7). The",
     "SET Format 15 twin of the same restriction is COBOL1940 (§2023:14.9.39.3 SR32)."
   ],
   "arms": [

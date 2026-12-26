@@ -19,19 +19,15 @@
     ")."
   ],
   "doc": [
-    "COBOL2176 — §2023:13.18.63.3 SR31's \"only when\": the VALUE clause writes",
+    "COBOL2176: §2023:13.18.63.3 SR31's \"only when\": the VALUE clause writes",
     "<c>IN alphabet-name-1</c> but no THROUGH phrase, so there are no THROUGH literals for the permission to",
     "apply to."
   ],
   "comment": [
-    "⛔ COBOL2176 / COBOL2177 — THE VALUE CLAUSE'S FORMAT-3 SCREEN AND ITS PRINTED CONNECTIVE.",
-    "Both are the same failure shape: an operand or a word the general format",
-    "constrains, accepted because nothing asked the format about it. Neither is a wrong answer on its own",
-    "— one leaves a phrase that governs nothing, the other a spelling no figure prints — which is exactly",
-    "why they were invisible. §2023:13.18.63.3 SR26 (an ASCENDING THROUGH pair) is the third",
-    "member of the family, COBOL2961 (declared with the later codes); its b) arm turns on the runtime",
-    "collating sequence being KNOWN, the one determination it shares with SR27 b) (docs/CONFORMANCE.md §3,",
-    "D-RANGE-KNOWN: every non-LOCALE sequence is known at compile time)."
+    "COBOL2176 and COBOL2177 are the VALUE clause's condition-name format screen and its printed connective. §2023:13.18.63.3",
+    "SR26 (an ascending THROUGH pair) is the third member of the family, COBOL2961; its b) arm depends on the runtime",
+    "collating sequence being known, the one determination it shares with SR27 b) (docs/conformance/3, D-RANGE-KNOWN:",
+    "every non-LOCALE sequence is known at compile time)."
   ],
   "arms": [
     {

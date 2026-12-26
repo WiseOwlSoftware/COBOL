@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// slice of <c>DataBindState</c> with two producers, each in its own phase and neither reading the other's output
 /// before it is done: <c>PtrBindBasedAndAddressablesPass</c> (the BASED bridges, the ADDRESS-OF cell claims) and
 /// <c>RouteStaticUnitStoragePass</c> (the static channels, which read the claims so a claimed class is routed once).
-/// Its one LATE writer is <see cref="ClaimTemporaryCell"/>: the cell of a user-defined function's result temporary, minted by
+/// Its one late writer is <see cref="ClaimTemporaryCell"/>: the cell of a user-defined function's result temporary, minted by
 /// the PROCEDURE binders, so the slice is frozen only when they are done.
 /// </summary>
 public sealed class StorageTierSlice
@@ -52,7 +52,7 @@ public sealed class StorageTierSlice
     /// <see cref="StaticIndexCells"/>): ONE copy in a run unit (§2023:8.6.4, §2023:13.5.4 GR1), reached through the storage object the unit's
     /// instance holds. A member computed from one (a BASED item's dereferencing cell) is the instance's. A contained program's reference to a container's member asks it, through
     /// <see cref="AnchorOf"/>, so a container with static working-storage composes with its containees' GLOBAL bridges.
-    /// A new static channel joins THIS predicate and nothing else.</summary>
+    /// A new static channel joins this predicate and nothing else.</summary>
     public bool IsStaticMember(string csMember) =>
         _staticRootFields.Contains(csMember) || _staticBasedBridgeAddrs.Contains(csMember)
         || _staticAddressableCells.Contains(csMember) || _staticIndexCells.Contains(csMember);
@@ -73,8 +73,8 @@ public sealed class StorageTierSlice
 
     /// <summary>The per-instance cells the emitter renders for ADDRESS-OF-taken records:
     /// <c>private readonly StorageCell {CellField} = «ImageInitializer.NewCell(Canonical, Width)»;</c>. The seed honors the record's VALUE clauses exactly like
-    /// the Tier-B stored-backing initializer (the emitter composes both through the ONE <c>ImageInitializer.AreaImage</c> — the
-    /// based_pointer first-run lesson: a default image loses VALUE).</summary>
+    /// the Tier-B stored-backing initializer (the emitter composes both through the one <c>ImageInitializer.AreaImage</c>:
+    /// a default image would lose VALUE).</summary>
     public IReadOnlyList<(string CellField, DataItem Canonical, int Width)> AddressableBackings => _addressableBackings;
 
     /// <summary>The BASED bridges the emitter renders: the implicit data-address pointer field
@@ -83,7 +83,7 @@ public sealed class StorageTierSlice
     /// reference), with the positions of storage the address must have for the description to stand there.</summary>
     public IReadOnlyList<(string CellProp, string AddrField, int Positions)> BasedBridges => _basedBridges;
 
-    /// <summary>ADDRESS-OF-forced classes → their cell FIELD name (the emitter's <c>ManagedPointer.At({cell}, {offset})</c>
+    /// <summary>ADDRESS-OF-forced classes → their cell field name (the emitter's <c>ManagedPointer.At({cell}, {offset})</c>
     /// source; bind-time validation checks membership).</summary>
     public IReadOnlyDictionary<RedefinesClass, string> AddressableCellOf => _addressableCellOf;
 
@@ -98,12 +98,12 @@ public sealed class StorageTierSlice
     internal void AddBasedBridge(RedefinesClass cls, string addrField) =>
         _basedBridges.Add((cls.BackingCellClrName, addrField, cls.Members.Any(RecordLayout.IsVariableLengthRecord) ? cls.Width : Math.Min(cls.Width, 1)));
 
-    /// <summary>Record a forced class's per-instance cell. ⛔ THE CLASS NAMES ITS OWN CELL: the field is
-    /// <see cref="RedefinesClass.BackingCellClrName"/>, the ONE name every cell surface uses and
-    /// <c>PlaceBuilder.BuildCellPath</c> resolves, so a place builder reaches the cell to address the area's MANAGED SLOTS.</summary>
+    /// <summary>Record a forced class's per-instance cell. The class names its own cell: the field is
+    /// <see cref="RedefinesClass.BackingCellClrName"/>, the one name every cell surface uses and
+    /// <c>PlaceBuilder.BuildCellPath</c> resolves, so a place builder reaches the cell to address the area's managed slots.</summary>
     internal void ClaimAddressableCell(RedefinesClass cls) => Claim(cls);
 
-    /// <summary>⛔ THE LATE DOOR: record the cell of a compiler temporary a PROCEDURE binder minted
+    /// <summary>The late door: record the cell of a compiler temporary a PROCEDURE binder minted
     /// (<c>DataBinder.ClaimTemporarySlotCarriedCell</c>) after the claims of
     /// <c>PtrBindBasedAndAddressablesPass</c> were made and <c>RouteStaticUnitStoragePass</c> routed the static
     /// channels. A temporary is per-activation and never static, so it joins <see cref="AddressableBackings"/> and

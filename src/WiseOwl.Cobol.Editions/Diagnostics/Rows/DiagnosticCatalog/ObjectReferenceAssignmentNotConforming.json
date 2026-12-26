@@ -10,7 +10,7 @@
   ],
   "citation": "§2023:8.5.2.2",
   "no1985Reason": "No1985Oo",
-  "doc": "COBOL0867 — object reference assignment not conforming.",
+  "doc": "COBOL0867: object reference assignment not conforming.",
   "arms": [
     {
       "name": "SuperNotSendingOperandObjectReference",

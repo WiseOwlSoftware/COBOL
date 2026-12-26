@@ -12,7 +12,7 @@
   ],
   "citation": "§1985:IV.4.3.8.1 / §1985:X.4.6.3 SR2",
   "doc": [
-    "COBOL6862 — a data-name names an item possessing the global attribute and another data item described in the same",
+    "COBOL6862: a data-name names an item possessing the global attribute and another data item described in the same",
     "source element. §2023:8.4.2.1: \"The same name shall not be used both as the name of an item possessing",
     "the global attribute and as the name of any other data item described in the source element that describes that global",
     "data item.\" (§1985:IV.4.3.8.1 says it of the same data-name; §1985:X.4.6.3 SR2 says it of two items both written GLOBAL.)"

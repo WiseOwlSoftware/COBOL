@@ -15,7 +15,7 @@
     "§1985:VI.6.2.1 / §1985:VI.6.6.3 SR1 / §1985:VI.6.6.3 SR2 / §1985:VI.6.11.3 SR1 / §1985:VI.6.11.3 SR2 / ",
     "§1985:VI.6.20.3 SR1 / §1985:VI.6.20.3 SR2 / §1985:VI.6.26.3 SR1 / §1985:VI.6.26.3 SR2"
   ],
-  "doc": "COBOL0844 — arithmetic operand not numeric.",
+  "doc": "COBOL0844: an operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric (§2023:8.8.1.1).",
   "arms": [
     {
       "name": "NotNumericOperandAcceptedUnderPermissive",

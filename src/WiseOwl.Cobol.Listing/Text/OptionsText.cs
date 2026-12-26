@@ -3,11 +3,11 @@
 
 namespace WiseOwl.Cobol.Listing.Text;
 
-/// <summary>The options section of the text listing (DESIGN-listing.md section 6.4): one row per option, its name, where its
+/// <summary>The options section of the text listing: one row per option, its name, where its
 /// value comes from and its value.</summary>
 public static class OptionsText
 {
-    /// <summary>The options section's rows (DESIGN-listing.md section 6.4): each option's name, where its value comes from
+    /// <summary>The options section's rows: each option's name, where its value comes from
     /// (<c>default</c>, <c>specified</c>, or <c>host</c> for a fact of the compiler or the host) and its value, a long value
     /// wrapped under itself.</summary>
     public static IEnumerable<string> Rows(IReadOnlyList<ListingOption> options, int width)

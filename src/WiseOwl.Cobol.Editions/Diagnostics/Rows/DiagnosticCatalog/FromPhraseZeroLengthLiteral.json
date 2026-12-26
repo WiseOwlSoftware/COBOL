@@ -13,7 +13,7 @@
   "citation": "ISO §2023:14.9.32.3 SR4",
   "no1985Rule": "1985 RELEASE takes no literal operand (its general format §1985:XI.4.2.2 prints 'RELEASE record-name-1 [ FROM identifier-1 ]'), and a FROM literal and a zero-length literal are later constructs (rows from-literal-2002 and zero-length-literal-2014), so the gate refuses the source before this rule is asked.",
   "doc": [
-    "COBOL1915 — ISO §2023:14.9.32.3 SR4, RELEASE's own zero-length-literal rule. It is",
+    "COBOL1915: ISO §2023:14.9.32.3 SR4, RELEASE's own zero-length-literal rule. It is",
     "RELEASE's alone: neither §2023:14.9.51.3 nor §2023:14.9.35.3 states it for the FROM phrase, so it rides the verb's",
     "rules row rather than every FROM phrase."
   ],

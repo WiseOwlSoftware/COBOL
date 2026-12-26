@@ -11,7 +11,7 @@
   ],
   "no1985Reason": "No1985Dynamic",
   "doc": [
-    "COBOL2647 — an OCCURS DYNAMIC FROM / TO value exceeds the implementor's maximum.",
+    "COBOL2647: an OCCURS DYNAMIC FROM / TO value exceeds the implementor's maximum.",
     "<c>DataBinder.DynamicBoundWithinMaximum</c> is its only reporter."
   ],
   "arms": [

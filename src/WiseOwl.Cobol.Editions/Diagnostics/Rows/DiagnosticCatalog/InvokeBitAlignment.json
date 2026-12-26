@@ -12,7 +12,7 @@
   "citation": "ISO §2023:14.9.23.3 SR12 / §2023:8.5.1.6.3",
   "no1985Reason": "No1985Boolean",
   "doc": [
-    "COBOL2453 — a misaligned bit data item as an INVOKE BY REFERENCE argument or RETURNING item",
+    "COBOL2453: a misaligned bit data item as an INVOKE BY REFERENCE argument or RETURNING item",
     "(the INVOKE twin of COBOL1683)."
   ]
 }

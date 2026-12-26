@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime;
 
-/// <summary>⛔ THE RULES A CALL'S FAILED ACTIVATION CITES, AT THE EDITION THE CALL WAS COMPILED UNDER (PB4950's
-/// decision: a message issued for a program compiled at <c>--std 85</c> cites the 1985 rule). The activation boundary
-/// (<see cref="ProgramTable.CallProgram"/>) has no edition of its own to choose a citation by, so the CALL site hands it the three it
-/// can fail with, each chosen by the compiler's <c>EditionInfo.CiteRule</c> where the CALL is emitted (<c>CallEmitter.SiteRulesText</c>):
-/// the program not located, the resources it needs not available, and the program already active without the RECURSIVE attribute,
-/// and, for a call through a program-pointer, the pointer holding NULL.
+/// <summary>The rules a CALL's failed activation cites, at the edition the CALL was compiled under: a message issued for a
+/// program compiled at <c>--std 85</c> cites the 1985 rule. The activation boundary
+/// (<see cref="ProgramTable.CallProgram"/>) has no edition of its own to choose a citation by, so the CALL site hands it the
+/// citations for the failures it can meet, each chosen by the compiler's <c>EditionInfo.CiteRule</c> where the CALL is emitted
+/// (<c>CallSiteEmitter</c>): the program not located, the resources it needs not available, the program already active without
+/// the RECURSIVE attribute, and, for a call through a program-pointer, the pointer holding NULL.
 /// A site that hands none (a COBOL-2023 CALL, a .NET host) is answered by COBOL-2023's rules, which are the
 /// defaults below. At COBOL-85 the first two are one rule, §1985:X.5.2.4 GR3 ("the program specified by the CALL statement cannot be
 /// made available for execution at that time"), and the third is §1985:X.5.2.4 GR15 ("a called program must not execute a CALL

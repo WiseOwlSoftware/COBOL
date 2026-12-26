@@ -5,12 +5,12 @@ using Antlr4.Runtime.Tree;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE ONE "is this a comment-entry paragraph" question: the six identification paragraphs whose
+/// <summary>The one "is this a comment-entry paragraph" question: the six identification paragraphs whose
 /// body is a comment-entry (<c>AUTHOR</c>, <c>INSTALLATION</c>, <c>DATE-WRITTEN</c>, <c>DATE-COMPILED</c>, <c>SECURITY</c>,
 /// and the removed <c>REMARKS</c>), each the grammar shape <c>KEYWORD DOT commentEntry? DOT</c> (§1985:VI.3.2.1.2 SR1:
 /// "The comment-entry may be any combination of the characters from the computer's character set"). The reference-format
 /// conversion discards the entry and writes the paragraph's terminating period itself (<c>AUTHOR. .</c>), so a reader of the
-/// paragraph AS WRITTEN (<see cref="WrittenSource"/>) and a reader of where the entries stand (<c>SourceUnitFacts</c>) both ask
+/// paragraph as written (<see cref="WrittenSource"/>) and a reader of where the entries stand (<c>SourceUnitFacts</c>) both ask
 /// here, and a seventh such paragraph is one arm.</summary>
 public static class CommentEntryParagraph
 {

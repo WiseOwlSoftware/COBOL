@@ -9,17 +9,17 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 namespace WiseOwl.Cobol.Runtime.Communication;
 
 /// <summary>
-/// ⛔ THE MCS'S PAGED STORE, one per run unit's session (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store" and "The transaction"): the file
-/// <c>mcs.store</c> of the MCS directory on the paged store engine's one statement entry (DESIGN-runtime-library.md §2.2.1, §8 of the design). The session holds
+/// The MCS's paged store, one per run unit's session: the file
+/// <c>mcs.store</c> of the MCS directory on the paged store engine's one statement entry. The session holds
 /// the store's handle, the region-lock endpoint on it and the engine's <see cref="PagedFile"/> from its first statement to <see cref="Dispose"/> (the end of the run unit,
 /// <c>RunUnit.Terminate</c>), and the byte <see cref="HostRegionLocks.McsPresenceByte"/> shared for that whole time.
 /// <para>Each <see cref="Statement"/> is one statement of the engine, under the store mutex (<see cref="HostRegionLocks.StoreMutexByte"/>, exclusively, waiting for another run
 /// unit's statement): enter the store coherently, act, transmit to the devices, land the edited tree as one page statement (<see cref="StatementLanding.Complete"/>, page 2
 /// last), release. A host whose locks answer <see cref="RegionLockResult.Unavailable"/> is refused with status 92 before the statement reads anything, and the MCS never runs
 /// unlocked: it never relies on a share-none open, which .NET expresses on Unix as an advisory <c>flock</c> that a file system may silently decline.</para>
-/// <para>⛔ STATUS 92 TAKES NO ACTION, BY CONSTRUCTION. For a refusal the engine reports, <see cref="Refused"/> decides whether the statement landed before it answers
-/// (the order is the design's §6 "Status 92 takes no action"): the session discards its <see cref="PagedFile"/> and, still inside the one mutex hold, opens a new READ-ONLY
-/// one over the same handle, which runs the adoption rule (2.2.1.6 R6) in memory and writes nothing; the statement landed exactly when the adopted page 2 carries the
+/// <para>Status 92 takes no action, by construction. For a refusal the engine reports, <see cref="Refused"/> decides whether the statement landed before it
+/// answers: the session discards its <see cref="PagedFile"/> and, still inside the one mutex hold, opens a new read-only
+/// one over the same handle, which runs the adoption rule in memory and writes nothing; the statement landed exactly when the adopted page 2 carries the
 /// generation the statement stamped and names a tree other than the one the statement began on. A refused reopen is status 93, whose outcome is not known.</para>
 /// </summary>
 internal sealed class McsStore : IDisposable
@@ -52,10 +52,10 @@ internal sealed class McsStore : IDisposable
     /// but not list answers every non-waiting hold Held, <c>SidecarRegionLocks</c>' <c>Conflict.Unobservable</c>). The bound keeps the draw finite there.</summary>
     private const int MaxRunUnitDraws = 4;
 
-    /// <summary>⛔ A run unit id nobody else holds the liveness byte of, taken exclusively without waiting: random over 60 bits, a Held id (a collision) redrawn, at most
+    /// <summary>A run unit id nobody else holds the liveness byte of, taken exclusively without waiting: random over 60 bits, a Held id (a collision) redrawn, at most
     /// <see cref="MaxRunUnitDraws"/> times. 0 when no liveness byte can be taken: the host answers <see cref="RegionLockResult.Unavailable"/>, or Held for every draw. A session
     /// with no id refuses every statement with 92 before it reads anything (<see cref="Statement"/>): it cannot own a partly received message, since without its byte every
-    /// other run unit reads the owner as dead and drops the row (DESIGN-communication-facility.md §6 "A host whose locks answer Unavailable").</summary>
+    /// other run unit reads the owner as dead and drops the row.</summary>
     private static ulong DrawRunUnit(RegionLocks regions)
     {
         for (int draw = 0; draw < MaxRunUnitDraws; draw++)
@@ -140,8 +140,8 @@ internal sealed class McsStore : IDisposable
     /// <summary>A device a statement wrote to: its file, how long it was (the committed end) and whether it existed.</summary>
     private readonly record struct Written(string Device, long End, bool Existed);
 
-    /// <summary>The statement's entry (§6 "The transaction", step 2): the run unit's first statement opens the store, creating it when <c>mcs.store</c> holds no bytes and otherwise
-    /// running the adoption rule (2.2.1.6 R6); a later one reads page 2 once and drops the page cache when another run unit changed it (<see cref="PagedFile.Enter"/>).
+    /// <summary>The statement's entry into the store: the run unit's first statement opens the store, creating it when <c>mcs.store</c> holds no bytes and otherwise
+    /// running the adoption rule; a later one reads page 2 once and drops the page cache when another run unit changed it (<see cref="PagedFile.Enter"/>).
     /// False when the store refuses its entry, which discards the session's <see cref="PagedFile"/>: the next statement opens it again.</summary>
     private bool Enter()
     {
@@ -171,10 +171,10 @@ internal sealed class McsStore : IDisposable
         catch (UnauthorizedAccessException) { }
     }
 
-    /// <summary>The run unit's first statement, before its action (§6 "Seeding", "Devices"). A store that is new or whose definitions changed is seeded and the seeding LANDS
-    /// ON ITS OWN, before the action runs and before any device is written: every device the definitions name without a <c>DeviceEnds</c> row takes the length its file has
+    /// <summary>The run unit's first statement, before its action: seeding and the devices. A store that is new or whose definitions changed is seeded and the seeding lands
+    /// on its own, before the action runs and before any device is written: every device the definitions name without a <c>DeviceEnds</c> row takes the length its file has
     /// as its committed end (it is output already delivered, which a new store or a new definition must not destroy, and a dead statement's tail can then never be taken for
-    /// it, because the row is durable before the statement writes: the seeding is PROMOTED, which syncs it to the medium, so a power loss returns the store to a state with the row or to one in which no device was written yet).
+    /// it, because the row is durable before the statement writes: the seeding is promoted, which syncs it to the medium, so a power loss returns the store to a state with the row or to one in which no device was written yet).
     /// A row of a device the definitions do not name is retired, so the store stops claiming its file: a device renamed only by case is one file on a case-insensitive host, and its old row would
     /// cut the delivered output of the new name. Then every device the definitions name that is longer than its committed end is cut, so a reader of
     /// a device file sees a dead statement's tail only until then. A file at or below its committed end is never opened for write. The cut is best effort like <see cref="CutBack"/>:
@@ -225,17 +225,17 @@ internal sealed class McsStore : IDisposable
 
     private string DeviceFile(string device) => Path.Combine(_root, device + ".out");
 
-    /// <summary>⛔ A DEVICE, §6 "Devices": the file <c>&lt;device&gt;.out</c>, oriented to variable-length messages (A.2.6.3 GR2), so vertical positioning "is not applicable" and the
+    /// <summary>A device is the file <c>&lt;device&gt;.out</c>, oriented to variable-length messages (A.2.6.3 GR2), so vertical positioning "is not applicable" and the
     /// MCS ignores it (GR12). Each device's messages are written positionally at its committed end, <c>DeviceEnds</c>, and the file's length is set to the end of what was
     /// written, so any tail a dead or refused statement left past the committed end is overwritten or cut; the write is durable when it returns, which orders it before page 2;
     /// and the committed end moves in the same store statement.
-    /// <para>⛔ THE BARRIER IS A WRITE-THROUGH WRITE, NOT A FLUSH PER STATEMENT: the device is opened <see cref="FileOptions.WriteThrough"/>
-    /// (<c>FILE_FLAG_WRITE_THROUGH</c> on Windows, <c>O_SYNC</c> elsewhere), so the write returns once its bytes AND the size change it makes are on the medium
+    /// <para>The barrier is a write-through write, not a flush per statement: the device is opened <see cref="FileOptions.WriteThrough"/>
+    /// (<c>FILE_FLAG_WRITE_THROUGH</c> on Windows, <c>O_SYNC</c> elsewhere), so the write returns once its bytes and the size change it makes are on the medium
     /// ("A write-through request via FILE_FLAG_WRITE_THROUGH also causes NTFS to flush any metadata changes ... that result from processing the request", CreateFile,
-    /// "Caching Behavior"). A <c>FlushFileBuffers</c> after each write, the barrier this replaced, asks the volume to flush its whole write cache: on GitHub's Windows
-    /// runners its median ran from 4 ms to 830 ms a call from one merge group to the next, and CM102M's 544 sends paid it 544 times. The cut that <see cref="RandomAccess.SetLength"/> makes when a dead tail was longer is not
+    /// "Caching Behavior"). A <c>FlushFileBuffers</c> after each write would instead ask the volume to flush its whole write cache, which can cost from a few
+    /// to hundreds of milliseconds a call, paid on every send (hundreds of sends in a program such as CM102M). The cut that <see cref="RandomAccess.SetLength"/> makes when a dead tail was longer is not
     /// written through and needs not be: a tail a power loss keeps lies past the committed end, which the next run unit's first statement cuts. A device the statement
-    /// CREATES is also flushed and its directory synced once (<see cref="HostFile.SyncDirectory"/>): the creation of an empty file's name is metadata a write-through
+    /// creates is also flushed and its directory synced once (<see cref="HostFile.SyncDirectory"/>): the creation of an empty file's name is metadata a write-through
     /// write is not documented to carry, and the committed end must never name bytes of a file a power loss can take away.</para></summary>
     private void Transmit(McsTables tables, IReadOnlyList<(string Device, StoredMessage Message)> transmissions, List<Written> written)
     {
@@ -298,7 +298,7 @@ internal sealed class McsStore : IDisposable
     }
 
     /// <summary>A statement the engine or the host refused: decide whether it landed, inside the mutex hold. Nothing was stamped when the generation claimed is the one the
-    /// statement began with, and nothing landed. Otherwise the session's <see cref="PagedFile"/> is discarded and a READ-ONLY one adopts page 2 in memory (a writable open
+    /// statement began with, and nothing landed. Otherwise the session's <see cref="PagedFile"/> is discarded and a read-only one adopts page 2 in memory (a writable open
     /// promotes at a fence above the stamp, so its generation is never the stamp). The statement landed when the adopted page 2 carries the stamped generation and names
     /// another prime tree than the one the statement began on; its <paramref name="status"/> is then its answer. A reopen that is refused too is 93.</summary>
     private string Refused(PagedFile file, ulong claimedBefore, PagePointer rootBefore, string? status)

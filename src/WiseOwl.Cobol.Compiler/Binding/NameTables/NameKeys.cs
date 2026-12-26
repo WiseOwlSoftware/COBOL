@@ -7,11 +7,9 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>
-/// THE ONE MAKER OF A <see cref="CobolName"/> FROM TEXT, and the position of a written word, for every type of the store's
-/// namespace (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10), "The keys"). C# has
-/// no namespace-private access, so the design keeps <see cref="Key"/> and every other call that takes a <c>string</c> and gives a
-/// <c>CobolName</c> inside <c>WiseOwl.Cobol.Compiler.Binding.NameTables</c>:
-/// code outside it names a word only through what the parser wrote (<see cref="WordOf"/>, a context).
+/// The one maker of a <see cref="CobolName"/> from text (<see cref="Key"/>), and the position of a written word. A caller that
+/// holds what the parser wrote uses <see cref="WordOf"/> (a context); a caller that holds a name as a string uses
+/// <see cref="Key"/>.
 /// </summary>
 internal static class NameKeys
 {

@@ -13,7 +13,7 @@
   "citation": "ISO §2023:13.18.60.3 SR10",
   "rule1985": "§1985:VI.5.14.3 SR5",
   "doc": [
-    "COBOL6979 — an index data item referenced explicitly in an operand position its edition's list of",
+    "COBOL6979: an index data item referenced explicitly in an operand position its edition's list of",
     "contexts does not name. §1985:VI.5.14.3 SR5: \"An index data item can be referenced explicitly",
     "only in a SEARCH or SET statement, a relation condition, the USING phrase of a Procedure Division header, or the",
     "USING phrase of a CALL statement.\" COBOL-2002 adds \"an intrinsic function argument\" and an inline method",

@@ -17,10 +17,8 @@
   "citation": "§2023:8.4.3.4.3 SR1 (with §2023:14.9.22.4 GR1/GR7/GR20 for INSPECT's per-format split)",
   "rule1985": "§1985:IV.4.3.8.3.3 SR3a",
   "comment": [
-    "The INSPECT half. Deliberately NOT an INSPECT-specific code: §2023:8.4.3.2.3 SR1 is ONE rule about",
-    "function-identifiers in RECEIVING positions, and the remaining positions want the same",
-    "verdict. Naming it after the rule rather than the statement is what stops the next site minting a second",
-    "code for the same sentence (feedback_one_rule_one_place)."
+    "The code is named for the rule and not for a statement: §2023:8.4.3.2.3 SR1 is one rule about",
+    "function-identifiers in receiving positions, INSPECT's among them, and every such position draws this code."
   ],
   "arms": [
     {

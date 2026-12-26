@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
 /// <summary>
-/// ⛔ THE VOCABULARY OF THE MEMBERS A RECORD STRUCT DECLARES (kb/Work PB7251): the one builder, the struct's type, its fields, its <c>this</c>, its parameters and the shapes every codec method
+/// The vocabulary of the members a record struct declares: the one builder, the struct's type, its fields, its <c>this</c>, its parameters and the shapes every codec method
 /// shares (a loop over a table's occurrences, a call of a nested struct's member, an array converted by a lambda), so <see cref="GroupImageCodec"/> and <see cref="BitImageCodec"/> state what a member
 /// holds and no more. A scope is made inside the family scope its caller opened (<c>EmitBuilder.Family</c>), which stamps every node.
 /// </summary>
@@ -38,7 +38,7 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     /// <summary>A string constant.</summary>
     public Constant S(string value) => b.Constant(Str, value);
 
-    /// <summary>The type a field is declared with: an object reference's annotation stands on the declaration, so a reference to the field is of its class (rule D10).</summary>
+    /// <summary>The type a field is declared with: an object reference's annotation stands on the declaration, so a reference to the field is of its class.</summary>
     public static EmitType Declared(EmitType type) => type is NullableType { Inner: var reference } ? reference : type;
 
     /// <summary>The element type of the table field <paramref name="f"/>: its fixed array's element, or its dynamic-capacity table's type argument.</summary>
@@ -67,7 +67,7 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
 
     private static bool IsArea(EmitPlace place) => place.Type.Equals(RuntimeRefs.Types.CharacterArea);
 
-    /// <summary>The first parameter of the method being built: a string, <c>__s</c> or <c>__b</c>.</summary>
+    /// <summary>The parameter at position <paramref name="index"/> of the method being built, as a place (for example the first one, a string <c>__s</c> or <c>__b</c>).</summary>
     public ParamPlace Parameter(int index, string name, EmitType type) => b.ParamAt(index, name, type);
 
     /// <summary>The string concatenation of <paramref name="parts"/>: the empty string for none, the part itself for one.</summary>
@@ -137,7 +137,7 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     /// <summary>A parameter of type <paramref name="type"/>.</summary>
     public ParameterDecl Param(string name, EmitType type) => b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, null));
 
-    /// <summary>The parameter of a lambda over a table's element: an object reference held as possibly null is a nullable annotation on the parameter, never on its type (rule D10); every other element is
+    /// <summary>The parameter of a lambda over a table's element: an object reference held as possibly null is a nullable annotation on the parameter, never on its type; every other element is
     /// its own type.</summary>
     public ParameterDecl ElementParam(string name, EmitType element) =>
         b.Stamp(new ParameterDecl(name, Declared(element), element is NullableType ? Nullability.Nullable : Nullability.Oblivious, null));

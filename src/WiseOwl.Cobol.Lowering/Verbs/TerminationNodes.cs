@@ -9,11 +9,11 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE TERMINATION STATEMENTS AS EMIT-TREE NODES (kb/Work PB6893; DESIGN-emit-tree.md section 4): STOP RUN, STOP literal, GOBACK, EXIT PROGRAM, EXIT METHOD and a method's GOBACK,
+/// The termination statements as emit-tree nodes: STOP RUN, STOP literal, GOBACK, EXIT PROGRAM, EXIT METHOD and a method's GOBACK,
 /// with the return to the activator they share (<see cref="DispatchState.ReturnToActivatorNodes"/>), built from <c>RuntimeRefs</c> for every runtime member and from the program shell's
 /// own fields and parameter.
-/// <para>STOP RUN with its status phrase (§2023:14.9.42.4 GR2, GR3, GR5: the status passed by <c>RunUnit.SetExitStatus</c> before <c>throw new StopRun()</c>, a value's integer
-/// <see cref="NumericRenderer.ExitStatusNode"/>'s); STOP literal (the X3.23-1985 operator message, a line on the standard error stream, and execution continues); GOBACK
+/// <para>STOP RUN with its status phrase (§2023:14.9.42.4 GR2, GR3, GR5: the status is passed by <c>RunUnit.SetExitStatus</c> before <c>throw new StopRun()</c>, and
+/// <see cref="NumericRenderer.ExitStatusNode"/> builds a status value's integer); STOP literal (the X3.23-1985 operator message, a line on the standard error stream, and execution continues); GOBACK
 /// (§2023:14.9.18.4: GR6's EC-FLOW-GLOBAL-GOBACK raise, the EC-FLOW-GLOBAL-EXIT raise of §2002:14.8.17.3 GR1 and GR3, the RAISING phrase staged for the activator under
 /// <c>__asCalled</c> (GR1b, GR3; <see cref="RaisingStage"/>), the main program's status (GR3, GR10) and the return); EXIT PROGRAM (§2023:14.9.14.4 GR2 and GR3: under
 /// <c>__asCalled</c> the owed after-statement debugging sections, the staging and the return, CONTINUE otherwise). The RETURNING move of a GOBACK is the MOVE family's and is
@@ -73,7 +73,7 @@ internal static class TerminationNodes
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Termination);
         var head = ImmutableArray.CreateBuilder<EmitStmt>();
-        // §2023:14.9.18.4 GR6 — "If a GOBACK statement is executed within the range of a declarative procedure whose USE statement contains the GLOBAL phrase and that USE
+        // §2023:14.9.18.4 GR6: "If a GOBACK statement is executed within the range of a declarative procedure whose USE statement contains the GLOBAL phrase and that USE
         // statement is specified in the same program as the GOBACK statement, the EC-FLOW-GLOBAL-GOBACK exception condition is set to exist." The run-time half of the rule pair
         // whose syntax half (§2023:14.9.18.3 SR1) the binder refuses: the condition exists when the statement executes, before the return, and it is raised only where the name
         // is enabled at this statement (§2023:14.6.13.1.1).
@@ -114,7 +114,7 @@ internal static class TerminationNodes
     }
 
     /// <summary>EXIT METHOD [RAISING], and a method's GOBACK [RAISING], which operates as one (§2002:14.8.17.3 GR4, §2014:14.9.17.3 GR4): the EXIT raise of §2002:14.8.13.3 GR2, then the
-    /// RAISING phrase staged BEFORE the return, so that the activating statement's pickup sees the exception only after the result the method's entry delivers
+    /// RAISING phrase staged before the return, so that the activating statement's pickup sees the exception only after the result the method's entry delivers
     /// (§2023:14.9.18.4 GR1b), then the return to the method's entry.</summary>
     public static ImmutableArray<EmitStmt> MethodReturn(EmitContext ctx, DispatchState dispatch, EcState ecState, ConditionRaiseEmitter raises, BoundMethodReturn n)
     {
@@ -128,13 +128,13 @@ internal static class TerminationNodes
         return list.ToImmutable();
     }
 
-    /// <summary>⛔ THE RAISING PHRASE OF A GOBACK, AN EXIT PROGRAM OR A METHOD'S GOBACK STAGED FOR THE ACTIVATOR (§2023:14.9.18.4 GR1b; §2023:14.9.14.4 GR3): consumed by the
+    /// <summary>The RAISING phrase of a GOBACK, an EXIT PROGRAM, an EXIT METHOD or a method's GOBACK, staged for the activator (§2023:14.9.18.4 GR1b; §2023:14.9.14.4 GR3): consumed by the
     /// activating statement's pickup, so staging raises nothing here. It does not branch on this element's own checking state: GR1 b) raises the condition "in the activating
     /// runtime element if checking for that exception condition is enabled in the activating runtime element", which only the activator knows.
     /// <para>An exception OBJECT (GR1b.2) is staged as the <c>CobolObject</c> it is (objects are not TURN-gated, §2023:7.3.25). RAISING LAST EXCEPTION (GR1b.3) stages the
     /// run-unit last exception status with the procedure division header's RAISING names, which GR1b3a substitutes EC-RAISING-NOT-SPECIFIED against at run time, and admits an
     /// object status only when the header names its class or an interface it implements (§2023:14.6.13.1.5 item 1, <see cref="ConditionRaiseEmitter.ObjectApplicable"/>). A named condition
-    /// carries the §2023:15.32.3 RV2 statement and location when its TURN said WITH LOCATION (§2023:7.3.25.4 GR7; kb/Work R07).</para></summary>
+    /// carries the §2023:15.32.3 RV2 statement and location when its TURN said WITH LOCATION (§2023:7.3.25.4 GR7).</para></summary>
     public static EmitStmt RaisingStage(EmitContext ctx, ConditionRaiseEmitter raises, BoundRaising r)
     {
         var tree = TreeOf(ctx);
@@ -175,11 +175,11 @@ internal static class TerminationNodes
 
     /// <summary>"Is one of this element's GLOBAL declarative procedures activated and not yet returned" (§2023:14.9.18.4 GR6): the OR of the procedures' USE re-entrancy guards
     /// (<see cref="DispatchState.UseGuards"/>), or null when the element declares none and the answer is never true.
-    /// <para>⛔ IT IS THE ARRAY §2023:14.9.49.4 GR2's re-entrancy guard uses, and that is the point: "within the range of a declarative procedure" is a DYNAMIC relation (a declarative may
+    /// <para>It is the array §2023:14.9.49.4 GR2's re-entrancy guard uses, for a reason: "within the range of a declarative procedure" is a run-time relation (a declarative may
     /// PERFORM other procedures), so no bind-time question of where the statement stands answers it, and <c>__RunUse</c> already keeps the activated-and-not-yet-returned flag the rule asks
     /// for. "Specified in the same program", or "in the same function, method, or program" (§2002:14.8.13.3 GR2), comes free: the array is the program instance's or the method
-    /// activation's, and a container's GLOBAL declarative selected on behalf of a contained program (§2023:14.9.49.4 GR4 b)) runs in the CONTAINER's instance.</para>
-    /// <para>The ONE test for every rule that asks it: EC-FLOW-GLOBAL-GOBACK (§2023:14.9.18.4 GR6), EC-FLOW-GLOBAL-EXIT, and the RESUME that is a CONTINUE
+    /// activation's, and a container's GLOBAL declarative selected on behalf of a contained program (§2023:14.9.49.4 GR4 b)) runs in the container's instance.</para>
+    /// <para>The one test for every rule that asks it: EC-FLOW-GLOBAL-GOBACK (§2023:14.9.18.4 GR6), EC-FLOW-GLOBAL-EXIT, and the RESUME that is a CONTINUE
     /// (§2023:14.9.33.4 GR1; <c>RaiseStatementEmitter.EmitResume</c>).</para></summary>
     internal static EmitExpr? InGlobalDeclarativeRange(EmitBuilder b, TreeEmission tree, DispatchState dispatch, ElementEmissionScope element)
     {

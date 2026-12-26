@@ -9,7 +9,7 @@
   ],
   "no1985Reason": "No1985Oo",
   "doc": [
-    "COBOL0839 — a method overrides a superclass method defined with the FINAL clause (§2023:11.7.3 SR3,",
+    "COBOL0839: a method overrides a superclass method defined with the FINAL clause (§2023:11.7.3 SR3,",
     "second sentence; §2023:11.7.4 GR3). A FINAL superclass is §2023:11.3.3 SR5, <see cref=\"InheritsClauseRule\"/>."
   ],
   "arms": [

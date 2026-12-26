@@ -9,7 +9,7 @@
     "description entries that are subordinate to it.\""
   ],
   "rule1985": "§1985:VI.5.8.3 SR10",
-  "doc": "COBOL0856 — occurs depending table not last.",
+  "doc": "COBOL0856: occurs depending table not last.",
   "arms": [
     {
       "name": "SubjectOccursDependingEntryMayFollowed",

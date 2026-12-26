@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>⛔ THE LEAVES OF A GROUP VALUE THAT A NATIVE FIELD CANNOT HOLD. ISO §2023:13.18.63.4 GR5: "the group area is initialized
+/// <summary>The leaves of a group VALUE that a native field cannot hold. ISO §2023:13.18.63.4 GR5: "the group area is initialized
 /// without consideration for the individual elementary or group items contained within this group" (the same sentence in
 /// §2014:13.18.63.3 GR5, §2002:13.16.61.3 GR5 and §1985:VI.5.15.6), so a numeric item under the group starts at the characters the
 /// literal puts in its positions, numeric or not: <c>01 G VALUE "A4". 05 N PIC 9(2).</c> starts N at <c>A4</c>. A native carrier holds

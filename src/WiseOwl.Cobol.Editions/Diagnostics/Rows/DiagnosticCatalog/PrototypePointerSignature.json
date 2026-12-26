@@ -10,10 +10,10 @@
   "citation": "ISO §2023:14.9.39.3 SR20 / SR22",
   "no1985Reason": "No1985Function",
   "doc": [
-    "COBOL1959 — ISO §2023:14.9.39.3 SR20 and SR22, which are ONE rule over two carriers: \"The",
+    "COBOL1959: ISO §2023:14.9.39.3 SR20 and SR22, which are one rule over two carriers: \"The",
     "function-prototypes associated with identifier-12 and identifier-13 shall have the same signature\" and",
     "\"the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature\".",
-    "ONE code, because <c>PrototypeSignatures.Same</c> is one test."
+    "One code, because <c>PrototypeSignatures.Same</c> is one test."
   ],
   "arms": [
     {

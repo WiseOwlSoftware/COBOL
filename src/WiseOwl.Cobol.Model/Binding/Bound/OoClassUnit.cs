@@ -8,9 +8,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>One CLASS-ID unit of the compilation group (the ClassUnit counterpart of <see cref="BoundUnit"/>):
 /// its pass-1 symbol, its OBJECT-paragraph data model, and its bound method bodies.
-/// <para>Relocated from the emitter (rearch PHASE-06 Step 2) — the DATA TYPE lives with the bound model; the OO
-/// bind LOGIC lives on <c>OoDriver</c> (P9 Step 4; emission on <c>Verbs/OoEmitter</c>) — the OO
-/// subsystem.</para></summary>
+/// <para>This data type lives with the bound model; the OO bind logic is in <c>OoDriver</c> and the emission in the
+/// lowering's <c>ClassUnitEmitter</c>.</para></summary>
 internal sealed class OoClassUnit
 {
     public required OoClassSymbol Symbol;
@@ -21,14 +20,14 @@ internal sealed class OoClassUnit
     /// <summary>The Places of the OBJECT data items, built once binding is done (<c>PlaceTablePass</c>).</summary>
     public PlaceTable Places = null!;
     public BoundProgram Bound = null!;
-    // The FACTORY half (§2023:11.4; brief D11 — a sibling singleton class): its OWN data forest (factory and
-    // instance data are separate source elements, §2023:10.6 :12752-12770 — name separation is structural).
+    // The FACTORY half (§2023:11.4; a sibling singleton class): its own data forest (factory and
+    // instance data are separate source elements, §2023:10.6, so name separation is structural).
     /// <summary>What the FACTORY half's data binding hands a backend.</summary>
     public DataBindResult FactoryData = null!;
     /// <summary>The Places of the FACTORY data items, built once binding is done (<c>PlaceTablePass</c>).</summary>
     public PlaceTable FactoryPlaces = null!;
     public BoundProgram FactoryBound = null!;
-    /// <summary>The class's external-repository record (ISO §2023:8.13; DESIGN-external-repository §6.1): its facts, both method
+    /// <summary>The class's external-repository record (ISO §2023:8.13): its facts, both method
     /// rosters and their tables, written by the binder at the end of the bind for a class this module emits when the
     /// compilation updates the repository (<see cref="BoundCompilation.PublishesSignatures"/>); null otherwise.</summary>
     public RepositoryRecord? Record;

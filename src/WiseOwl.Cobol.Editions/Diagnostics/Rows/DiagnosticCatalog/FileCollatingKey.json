@@ -20,9 +20,9 @@
   ],
   "comment": [
     "§2023:12.4.5.7 file-control COLLATING SEQUENCE (INDEXED record-key collating).",
-    "⛔ THE NON-INDEXED ARM IS §2023:12.4.5.2 SR8, NOT §2023:12.4.5.7.1. §2023:12.4.5.1 prints the collating-sequence-clause",
-    "in Format 1 (indexed) and in no other format, so writing it SPECIFIES Format 1 and SR8 — \"Format 1 shall",
-    "be specified only for an indexed file\" — is the sentence that forbids it elsewhere.",
+    "The arm for a non-indexed file cites §2023:12.4.5.2 SR8, not §2023:12.4.5.7.1. §2023:12.4.5.1 prints the collating-sequence-clause",
+    "in Format 1 (indexed) and in no other format, so writing it specifies Format 1, and SR8 (\"Format 1 shall",
+    "be specified only for an indexed file\") is the sentence that forbids it elsewhere.",
     "The clause's descriptive General paragraph, §2023:12.4.5.7.1, states no obligation, so it is not the citation;",
     "SR8's key-clause operands are rows of FileControlKeyRules."
   ],

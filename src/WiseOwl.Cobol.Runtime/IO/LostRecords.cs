@@ -55,7 +55,7 @@ internal static class LostRecords
         RunUnitReport.Write($"WiseOwl COBOL: the file '{hostPath}' could not be written at the end of the process: records the program wrote may be missing from it");
 
     /// <summary>The OPEN of the relative or indexed file at <paramref name="hostPath"/> found that the pages of its last statements are not all on the medium, and
-    /// adopted the state of the last sync point (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.2, 2.2.1.6 R6).</summary>
+    /// adopted the state of the last sync point.</summary>
     public static void ReportOlderState(string hostPath) =>
         RunUnitReport.Write($"WiseOwl COBOL notice: the file '{hostPath}' was not closed by the program that last changed it, and what its last statements wrote is "
             + "not whole on the disk (a power failure, or damage): it is opened as it was at its last COMMIT, CLOSE or checkpoint, and later changes are lost");

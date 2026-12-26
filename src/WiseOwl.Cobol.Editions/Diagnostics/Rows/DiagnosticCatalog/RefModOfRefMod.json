@@ -15,12 +15,9 @@
   "citation": "§2023:8.4.3.3.4 GR5",
   "rule1985": "§1985:IV.4.3.8.4.2",
   "comment": [
-    "1630 — reference-modifying a reference modification (ISO §2023:8.4.3.3.3 SR3). Found by the PB8 sibling sweep",
-    "(CLAUDE.md rule 4), NOT by PB8's own repro: the grammar's `dataReferenceSuffix*` admits unlimited",
-    "refModParts, and ReferenceResolver kept only the FIRST of each carrier via `??=` while the DEFAULT-mode",
-    "form outranked the SUBSCRIPT-mode one — so `MOVE A (3:4)(2:2)` compiled clean and silently returned",
-    "A(2:2), neither the composition nor the rejection the standard requires. Closes the traceability row",
-    "SR-8.4.3.3.3-3, which stood at state GAP with an empty code-location."
+    "1630: reference-modifying a reference modification (ISO §2023:8.4.3.3.3 SR3). The grammar's ",
+    "`dataReferenceSuffix*` admits any number of refModParts, so a second one, as in `MOVE A (3:4)(2:2)`, is refused here ",
+    "rather than dropped."
   ],
   "arms": [
     {

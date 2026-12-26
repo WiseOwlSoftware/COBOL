@@ -11,7 +11,7 @@
   ],
   "citation": "ISO §2023:15.12.3 rules 1 and 2",
   "no1985Reason": "No1985LaterIntrinsic",
-  "doc": "COBOL1642 — base convert argument rule.",
+  "doc": "COBOL1642: an argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1 or 2.",
   "arms": [
     {
       "name": "Argument1UsageDisplayNationalData",

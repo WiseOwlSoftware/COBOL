@@ -6,27 +6,26 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The ACCEPT system sources (ISO/IEC 1989:2023 §2023:14.9.1): the Format 1 hardware-device read (an 80-character
-/// card-image transfer from standard input, GR1–GR5) and the Format 2 temporal readings (DATE / DAY /
-/// DAY-OF-WEEK / TIME as the conceptual unsigned-integer values of GR7–GR12). The COMPILED program calls these;
+/// card-image transfer from standard input, GR1-GR5) and the Format 2 temporal readings (DATE / DAY /
+/// DAY-OF-WEEK / TIME as the conceptual unsigned-integer values of GR7-GR12). The compiled program calls these;
 /// the emitter then stores the result per the statement's rules (device = aligned-left by size, GR3/GR4;
 /// temporal = the MOVE rules, GR6).
 /// </summary>
 [GeneratedCodeCallable]
 public static class AcceptSource
 {
-    /// <summary>The Format 1 transfer size (ISO §2023:14.9.1.4 GR2 — implementor-defined per device): one
+    /// <summary>The Format 1 transfer size (ISO §2023:14.9.1.4 GR2, implementor-defined per device): one
     /// 80-character card-image record, the NIST-proven convention.</summary>
     public const int RecordSize = 80;
 
-    /// <summary>The ONE clock read every temporal source makes (once per ACCEPT statement): the run unit's
-    /// injectable <see cref="IClock"/> (DESIGN-runtime-library §2.7 — the former process-global mutable
-    /// <c>Func&lt;DateTime&gt; Now</c> seam is deleted). The default <see cref="SystemClock"/> consults the
-    /// <c>WISEOWL_COBOL_CLOCK</c> environment variable so a test run can pin the clock ACROSS PROCESSES — the
-    /// deterministic-clock path — falling back to the local system clock (§2023:14.9.1.4 GR7: "the hardware clock
+    /// <summary>The one clock read every temporal source makes (once per ACCEPT statement): the run unit's
+    /// injectable <see cref="IClock"/>. The default <see cref="SystemClock"/> consults the
+    /// <c>WISEOWL_COBOL_CLOCK</c> environment variable so a test run can pin the clock across processes (the
+    /// deterministic-clock path), falling back to the local system clock (§2023:14.9.1.4 GR7: "the hardware clock
     /// provides the current date and time"). An in-process test sets <c>RunUnit.Current.Clock</c> instead.</summary>
     private static DateTime Now() => RunUnit.Current.Clock.Now().DateTime;
 
-    /// <summary>DATE — the conceptual 6-digit unsigned integer YYMMDD (ISO §2023:14.9.1.4 GR7).</summary>
+    /// <summary>DATE: the conceptual 6-digit unsigned integer YYMMDD (ISO §2023:14.9.1.4 GR7).</summary>
     [GeneratedCodeCallable]
     public static long Date()
     {
@@ -34,7 +33,7 @@ public static class AcceptSource
         return n.Year % 100 * 10000L + n.Month * 100L + n.Day;
     }
 
-    /// <summary>DATE YYYYMMDD — the conceptual 8-digit unsigned integer with a four-digit year
+    /// <summary>DATE YYYYMMDD: the conceptual 8-digit unsigned integer with a four-digit year
     /// (ISO §2023:14.9.1.4 GR8; COBOL-2002+, edition-gated at bind time).</summary>
     [GeneratedCodeCallable]
     public static long DateYYYYMMDD()
@@ -43,8 +42,8 @@ public static class AcceptSource
         return n.Year * 10000L + n.Month * 100L + n.Day;
     }
 
-    /// <summary>DAY — the conceptual 5-digit unsigned integer YYDDD, DDD the day of year 001–366
-    /// (ISO §2023:14.9.1.4 GR9 — the Julian-style date).</summary>
+    /// <summary>DAY, the conceptual 5-digit unsigned integer YYDDD, DDD the day of year 001-366
+    /// (ISO §2023:14.9.1.4 GR9, the Julian-style date).</summary>
     [GeneratedCodeCallable]
     public static long Day()
     {
@@ -52,7 +51,7 @@ public static class AcceptSource
         return n.Year % 100 * 1000L + n.DayOfYear;
     }
 
-    /// <summary>DAY YYYYDDD — the conceptual 7-digit unsigned integer with a four-digit year
+    /// <summary>DAY YYYYDDD: the conceptual 7-digit unsigned integer with a four-digit year
     /// (ISO §2023:14.9.1.4 GR10; COBOL-2002+, edition-gated at bind time).</summary>
     [GeneratedCodeCallable]
     public static long DayYYYYDDD()
@@ -61,8 +60,8 @@ public static class AcceptSource
         return n.Year * 1000L + n.DayOfYear;
     }
 
-    /// <summary>TIME — the conceptual 8-digit unsigned integer HHMMSScc on the 24-hour clock: hours 00–23,
-    /// minutes, seconds, and HUNDREDTHS of a second (ISO §2023:14.9.1.4 GR11 — a system unable to provide fractional
+    /// <summary>TIME, the conceptual 8-digit unsigned integer HHMMSScc on the 24-hour clock: hours 00-23,
+    /// minutes, seconds, and hundredths of a second (ISO §2023:14.9.1.4 GR11, a system unable to provide fractional
     /// seconds would supply 00; this one derives them from the millisecond reading).</summary>
     [GeneratedCodeCallable]
     public static long Time()
@@ -71,23 +70,23 @@ public static class AcceptSource
         return n.Hour * 1000000L + n.Minute * 10000L + n.Second * 100L + n.Millisecond / 10;
     }
 
-    /// <summary>DAY-OF-WEEK — the conceptual 1-digit unsigned integer where 1 IS MONDAY … 7 is Sunday
+    /// <summary>DAY-OF-WEEK: the conceptual 1-digit unsigned integer where 1 is Monday … 7 is Sunday
     /// (ISO §2023:14.9.1.4 GR12); .NET's <c>DayOfWeek</c> starts at Sunday=0, hence the +6 mod 7 remap.</summary>
     [GeneratedCodeCallable]
     public static long DayOfWeek() => ((int)Now().DayOfWeek + 6) % 7 + 1;
 
     /// <summary>
-    /// The Format 1 device transfer (ISO §2023:14.9.1.4 GR1–GR5): one transfer is one LINE of standard input, its size
-    /// a whole number of 80-character card-image records (GR2, CONFORMANCE.md §7 DOC-A.1-5): a line of up to 80
+    /// The Format 1 device transfer (ISO §2023:14.9.1.4 GR1-GR5): one transfer is one line of standard input, its size
+    /// a whole number of 80-character card-image records (GR2, docs/conformance/7 DOC-A.1-5): a line of up to 80
     /// characters is one space-padded record, a longer line consecutive records, each padded. Transfers are read until
-    /// <paramref name="width"/> characters are available, and EXACTLY <paramref name="width"/> characters return. A
+    /// <paramref name="width"/> characters are available, and exactly <paramref name="width"/> characters return. A
     /// receiver smaller than a transfer keeps its leftmost characters and the rest of that transfer, the line's later
     /// records included, is ignored (GR4b), so the next ACCEPT begins at a new line; a larger receiver stores the
     /// transfer aligned left and requests the next line for its unoccupied positions (GR4a); end-of-input leaves the
-    /// unfilled remainder as spaces. A zero-length receiver still consumes one line and ignores ALL of its
+    /// unfilled remainder as spaces. A zero-length receiver still consumes one line and ignores all of its
     /// characters (GR4b's closing sentence).
-    /// The standard input IS the device for both the FROM-omitted default (GR5) and the CONSOLE / SYSIN
-    /// mnemonics (§2023:12.3.7 — the implementor's device set; stdin redirection is the process-level seam).
+    /// The standard input is the device for both the FROM-omitted default (GR5) and the CONSOLE / SYSIN
+    /// mnemonics (§2023:12.3.7, the implementor's device set; stdin redirection is the process-level seam).
     /// </summary>
     [GeneratedCodeCallable]
     public static string Device(int width)
@@ -95,9 +94,9 @@ public static class AcceptSource
         if (width <= 0)
         {
             // GR4b's closing sentence: "If identifier-1 references a zero-length item, all the characters of
-            // the transferred data are ignored" — the transfer HAPPENS (one record is consumed) and every
-            // character of it is ignored. The old early-return never read, leaving the record for the next
-            // ACCEPT — a wrong answer one statement later.
+            // the transferred data are ignored": the transfer happens (one record is consumed) and every
+            // character of it is ignored. Returning without reading would leave the record for the next
+            // ACCEPT.
             NextLine();
             return "";
         }
@@ -120,7 +119,7 @@ public static class AcceptSource
     }
 
     /// <summary>
-    /// ONE Format 1 device transfer to a receiver of fixed size (ISO §2023:14.9.1.4 GR2, docs/conformance DOC-A.1-5): the next line of standard
+    /// One Format 1 device transfer to a receiver of fixed size (ISO §2023:14.9.1.4 GR2, docs/conformance DOC-A.1-5): the next line of standard
     /// input, padded with spaces to a whole number of 80-character card-image records, at least one; the empty string at the end of the input,
     /// where nothing is transferred. <see cref="Device"/> repeats it until the receiver is full (GR4a).
     /// </summary>
@@ -147,33 +146,32 @@ public static class AcceptSource
         return line.Length > maximum && length == 0 ? "" : line;
     }
 
-    /// <summary>The Format 1 device transfer into a FIXED-POINT numeric receiver under the DECIMAL device form
+    /// <summary>The Format 1 device transfer into a FIXED-POINT numeric receiver under the decimal device form
     /// (<c>--numeric-display decimal</c>, the default): ISO §2023:14.9.1.4 GR1's implementor-defined conversion
     /// is <see cref="DeviceNumber.ParseDeviceDecimal"/>, the inverse of DISPLAY's. The transfer is the receiver's own
-    /// <paramref name="size"/> characters whatever its usage (GR3 / GR4b — the leftmost <paramref name="size"/>
+    /// <paramref name="size"/> characters whatever its usage (GR3 / GR4b, the leftmost <paramref name="size"/>
     /// characters of a longer record are converted and the rest ignored; the size is the characters in standard data
     /// format, §1985:IV.4.3.4: the digit positions plus a SIGN SEPARATE position, a binary or packed item's included).
-    /// GR1 leaves the CONVERSION to the implementor, never which characters are converted (the old
-    /// whole-record read of a binary or packed item let ignored characters decide the value). Returns the item's unscaled value.</summary>
+    /// GR1 leaves the conversion to the implementor, never which characters are converted. Returns the item's unscaled value.</summary>
     [GeneratedCodeCallable]
     public static Int128 DeviceNumeric(in NumProfile receiver, int size, bool commaMode) =>
         DeviceNumber.ParseDeviceDecimal(Device(size), receiver, commaMode);
 
-    /// <summary>The Format 1 device transfer into a FLOATING-POINT receiver (COMP-1 / COMP-2 / FLOAT-*) — the
+    /// <summary>The Format 1 device transfer into a floating-point receiver (COMP-1 / COMP-2 / float-*): the
     /// ISO §2023:14.9.1.4 GR1 conversion ("Any conversion of data required between the device and the data item
-    /// referenced by identifier-1 is defined by the implementor"), documented as CONFORMANCE.md §7 DOC-A.1-1.
-    /// A float item has no character positions to size a window by (§2023:13.16.3 SR8 — the PICTURE clause
-    /// shall not be specified for a float-short / float-long / float-extended item), so the transfer is EXACTLY ONE record (GR2 — DOC-A.1-5, <see cref="RecordSize"/>), and its
-    /// characters are read as the INVERSE of the DISPLAY conversion (DOC-A.1-56 — the invariant-culture
+    /// referenced by identifier-1 is defined by the implementor"), documented as docs/conformance/7 DOC-A.1-1.
+    /// A float item has no character positions to size a window by (§2023:13.16.3 SR8, the PICTURE clause
+    /// shall not be specified for a float-short / float-long / float-extended item), so the transfer is exactly one record (GR2, DOC-A.1-5, <see cref="RecordSize"/>), and its
+    /// characters are read as the inverse of the DISPLAY conversion (DOC-A.1-56, the invariant-culture
     /// shortest-round-trip image), which is the NUMVAL-F argument format of the edition in effect: optional sign, digits with an
     /// optional period decimal point, an optional <c>E</c>±exponent, leading/trailing spaces ignored. The edition's rules are
     /// <paramref name="exponentDigits"/> and <paramref name="embeddedSpacesIgnored"/>, the same arguments the compiled
     /// FUNCTION NUMVAL-F and TEST-NUMVAL-F pass (§2002:15.56.2 AR1 at 2002: one to three exponent digits and no embedded
     /// space; §2014:15.64.2 AR1 and AR5 from 2014: one to four, and a space inside the exponent or before the first digit
     /// ignored). A record
-    /// that does not conform (TEST-NUMVAL-F non-zero — an all-space record included) converts to ZERO and sets
+    /// that does not conform (TEST-NUMVAL-F non-zero, an all-space record included) converts to zero and sets
     /// no exception condition, the float twin of the fixed-point arm's "a non-digit contributes no digit". The
-    /// value is converted ONCE into the receiver's own format (ISO §2023:14.6.8.3 GR2): the correctly
+    /// value is converted once into the receiver's own format (ISO §2023:14.6.8.3 GR2): the correctly
     /// rounded binary64 <see cref="NumvalFunctions.NumvalFDouble"/> returns, or for a binary32 receiver
     /// (<paramref name="single"/>) the correctly rounded binary32 <see cref="NumvalFunctions.NumvalFSingle"/> returns,
     /// widened exactly so the emitter's <c>(float)</c> cast is not a second rounding.</summary>
@@ -187,12 +185,12 @@ public static class AcceptSource
             : NumvalFunctions.NumvalFDouble(record, exponentDigits: exponentDigits, embeddedSpacesIgnored: embeddedSpacesIgnored);
     }
 
-    /// <summary>The Format 1 device transfer into a BOOLEAN receiver (ISO §2023:14.9.1.4 GR1 — conversion between
+    /// <summary>The Format 1 device transfer into a BOOLEAN receiver (ISO §2023:14.9.1.4 GR1, conversion between
     /// the device and the data item is implementor-defined): each transferred character <c>'1'</c> converts to
-    /// boolean one and EVERY other character (a <c>'0'</c>, a pad space, any other device character) to
+    /// boolean one and every other character (a <c>'0'</c>, a pad space, any other device character) to
     /// boolean zero, so the receiver's §2023:13.18.40.4 GR14 <c>'0'</c>/<c>'1'</c> representation invariant holds
     /// for any input. SR1 does not exclude a boolean receiver, so this path is conforming source. The conversion is
-    /// the ONE rule of <see cref="CobolBool.FromCharacters"/> (D-B5), the one every other store into a boolean item applies.</summary>
+    /// the one rule of <see cref="CobolBool.FromCharacters"/> (D-B5), the one every other store into a boolean item applies.</summary>
     [GeneratedCodeCallable]
     public static string DeviceBoolean(int width) => CobolBool.FromCharacters(Device(width));
 }

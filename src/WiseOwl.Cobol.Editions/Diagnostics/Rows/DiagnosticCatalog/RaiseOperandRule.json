@@ -10,7 +10,10 @@
   ],
   "citation": "ISO §2023:14.9.29.2; §2023:14.9.29.3 SR2",
   "no1985Reason": "No1985Exception",
-  "doc": "COBOL0848 — the operand of a RAISE statement.",
+  "doc": [
+    "COBOL0848: the operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER ",
+    "(§2023:14.9.29.3 SR2)."
+  ],
   "arms": [
     {
       "name": "NullSuperNotSpecifiedRaisedObject",

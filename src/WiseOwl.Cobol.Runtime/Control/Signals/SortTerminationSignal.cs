@@ -6,9 +6,9 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// The format 1 SORT termination signal (ISO/IEC 1989:2023 §2023:14.9.40.4 GR17): "If a USE procedure
 /// invoked while a format 1 SORT statement is active does not complete normally, the SORT statement is terminated."
 /// A USE procedure invoked by a statement of the SORT's INPUT or OUTPUT PROCEDURE runs in the procedure's bounded
-/// dispatch, which the SORT statement entered through a nested <c>__Dispatch</c> call — or in an element the range
-/// CALLed or INVOKEd — so no raise site there can jump to the statement's end. The generated <c>__RunUse</c> throws
-/// this signal instead, through <see cref="IO.CobolSort.AfterUseProcedure"/>, once the declarative has finished — for
+/// dispatch, which the SORT statement entered through a nested <c>__Dispatch</c> call (or in an element the range
+/// CALLed or INVOKEd) so no raise site there can jump to the statement's end. The generated <c>__RunUse</c> throws
+/// this signal instead, through <see cref="IO.CobolSort.AfterUseProcedure"/>, once the declarative has finished, for
 /// every USE procedure invoked while the SORT is active, whichever element declares it, so the rule has one mechanism;
 /// the SORT statement's emitted <c>catch</c> lands it: the statement ends there (its <c>finally</c> releases the sort
 /// store) and a RESUME AT procedure-name action of the statement's own declarative then transfers as a GO TO
@@ -20,20 +20,20 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 [GeneratedCodeCallable]
 public sealed class SortTerminationSignal(string file, int action) : Exception
 {
-    /// <summary>The sort file key of the terminated SORT statement — the statement's <c>catch</c> lands only its own.</summary>
+    /// <summary>The sort file key of the terminated SORT statement: the statement's <c>catch</c> lands only its own.</summary>
     [GeneratedCodeCallable]
     public string File { get; } = file;
 
     /// <summary>The action the landing takes (<see cref="DispatchResult"/>): the statement's own declarative's RESUME AT
     /// procedure-name pc, which it transfers to (§2023:14.9.33.4 GR3), or <see cref="DispatchResult.ResumeNext"/> /
-    /// <see cref="DispatchResult.NotNormal"/>, which end at the SORT statement's end — the latter also for every other
+    /// <see cref="DispatchResult.NotNormal"/>, which end at the SORT statement's end, the latter also for every other
     /// element's USE procedure, whatever its own action was.</summary>
     [GeneratedCodeCallable]
     public int Action { get; } = action;
 
-    /// <summary>The declining exception FILTER an activation boundary notes this signal with (never a catch-and-rethrow): sets <paramref name="ended"/> and returns false, so the signal passes through untouched while the
+    /// <summary>The declining exception filter an activation boundary notes this signal with (never a catch-and-rethrow): sets <paramref name="ended"/> and returns false, so the signal passes through untouched while the
     /// boundary's <c>finally</c> knows the activation ended with the terminated SORT's range rather than by a condition
-    /// that terminates the run unit — and so still owes what an activation's end owes: the BY REFERENCE copy-out
+    /// that terminates the run unit, and so still owes what an activation's end owes: the BY REFERENCE copy-out
     /// (§2023:14.2.3 GR8) and an INITIAL program's implicit CANCEL (§2023:14.9.18.4 GR2).</summary>
     [GeneratedCodeCallable]
     public static bool EndsActivation(ref bool ended)

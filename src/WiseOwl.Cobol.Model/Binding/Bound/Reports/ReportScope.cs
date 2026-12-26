@@ -3,26 +3,25 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 
 /// <summary>
-/// The report description entries ONE source element can name, and what a reference to them asks (docs/rearchitecture/
-/// DESIGN-architecture-review.md §8.3 (1), step 7 of the <c>DataBinder</c> extract): the facts
-/// <c>ReportSectionBinder</c> produces, read by every later phase — the post-build resolvers, the procedure
+/// The report description entries one source element can name, and what a reference to them asks: the facts
+/// <c>ReportSectionBinder</c> produces, read by every later phase, the post-build resolvers, the procedure
 /// division's name resolution, the storage passes and the emitters. <c>ReportSectionBinder</c> is the only writer
 /// (through <c>SymbolTable</c>, which keys the report-names, the sum counters and the report entries: every lookup of a
-/// written name among them is the table's, docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 5"); a reader holds
+/// written name among them is the table's); a reader holds
 /// this and cannot reach the binder's screens.
 /// </summary>
 public sealed class ReportScope
 {
     /// <summary>The program unit's report description entries, in source order (ISO §2023:13.8 REPORT SECTION).
-    /// (READ-ONLY view — P6 Step 5.)</summary>
+    /// (Read-only view)</summary>
     public IReadOnlyList<ReportModel> Declared => _declared;
     private readonly List<ReportModel> _declared = [];
 
-    /// <summary>⛔ THE REPORTS A PROCEDURE DIVISION REFERENCE CAN NAME — this unit's own report description
+    /// <summary>The reports a procedure division reference can NAME: this unit's own report description
     /// entries, then the GLOBAL ones of its containers, nearest container first (ISO §2023:13.18.27.4 GR1/GR2).
     /// Every NAME resolution (a report-name, a report group, a sum counter, a LINE-/PAGE-COUNTER
-    /// qualifier, a USE BEFORE REPORTING operand) reads THIS set of reports, through the symbol table; <see cref="Declared"/> stays the list of reports
-    /// this unit DECLARES — the ones it constructs, owns the storage of, and validates. A container's report is
+    /// qualifier, a USE BEFORE REPORTING operand) reads this set of reports, through the symbol table; <see cref="Declared"/> stays the list of reports
+    /// this unit declares: the ones it constructs, owns the storage of, and validates. A container's report is
     /// never re-declared here: the entry is the container's own <see cref="ReportModel"/>, reached at run time
     /// through the <c>__outer</c> chain <see cref="Depth"/> measures.</summary>
     public IReadOnlyList<ReportModel> Visible => _inherited.Count == 0 ? _declared : _visible;
@@ -35,12 +34,12 @@ public sealed class ReportScope
     /// chain a reference renders through).</summary>
     public int Depth(ReportModel report) => _inherited.TryGetValue(report, out int depth) ? depth : 0;
 
-    /// <summary>ISO §2023:8.4.6.2.1 GR3 — when a name is declared both in this source element and as a global name
+    /// <summary>ISO §2023:8.4.6.2.1 GR3: when a name is declared both in this source element and as a global name
     /// of a container (or in two containers), "the item in source element B is the referenced item", else the one
     /// in the nearest containing element: of <paramref name="candidates"/> keep those whose report lives at the
-    /// smallest <see cref="Depth"/>. The ONE application of the rule to a report-scoped name — a report
+    /// smallest <see cref="Depth"/>. The one application of the rule to a report-scoped name, a report
     /// group (<c>ReportGroupResolution.Resolve</c>), a sum counter (<c>CounterResolver.SumCounterFor</c>) and an
-    /// unqualified LINE-/PAGE-COUNTER (<c>ReportWriterBinder.CounterReportOf</c>) — so ambiguity (§2023:8.4.2.2.3 SR1)
+    /// unqualified LINE-/PAGE-COUNTER (<c>CounterResolver.ReportOf</c>), so ambiguity (§2023:8.4.2.2.3 SR1)
     /// is asked only among candidates of one source element.</summary>
     internal List<T> NearestInScope<T>(IEnumerable<T> candidates, Func<T, ReportModel> reportOf)
     {

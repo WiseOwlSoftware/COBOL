@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Editions.Diagnostics;
 /// </remarks>
 public static partial class DiagnosticCatalog
 {
-    /// <summary>The shared emitted code for the "recognized but not implemented" bucket (kept byte-stable).</summary>
+    /// <summary>The code shared by the "recognized but not implemented" diagnostics.</summary>
     private const string NotImplemented =
         "COBOL0899";
 
@@ -23,14 +23,14 @@ public static partial class DiagnosticCatalog
     private const string StrongType =
         "COBOL1533";
 
-    /// <summary>The <c>--suppress</c> family grouping every LEGAL-but-deferred-feature diagnostic (the honest
-    /// half of the old 0899 catch-all) so it can be muted as a group during development.</summary>
+    /// <summary>The <c>--suppress</c> family grouping every diagnostic of a legal but not yet implemented feature,
+    /// so they can be muted as a group.</summary>
     public const string RecognizedNotImplemented =
         "recognized-not-implemented";
 
-    /// <summary>The <c>--suppress</c> family grouping every refusal of an Annex A.4 OPTIONAL element whose
+    /// <summary>The <c>--suppress</c> family grouping every refusal of an Annex A.4 optional element whose
     /// support this implementation does not claim (§2023:4.2.7 / A.4.1). One key, because a migrating program that
-    /// wants to see past ONE declined module almost always wants to see past all of them; the per-module
+    /// wants to see past one declined module almost always wants to see past all of them; the per-module
     /// identity stays in the message, which names the module and its A.4 item.</summary>
     public const string DeclinedOptionalElement =
         "declined-optional-element";
@@ -39,7 +39,7 @@ public static partial class DiagnosticCatalog
     public const string UnimplementedStatement =
         "statement-not-implemented";
 
-    /// <summary>The PICTURE-less usages' rule, shared by the three picture-less usage families below.</summary>
+    /// <summary>The PICTURE-less usages' rule, shared by the three diagnostics of a PICTURE clause on such a usage.</summary>
     private const string PicturelessUsageQuotation =
         "The PICTURE clause shall not be specified for the subject of a RENAMES "
         + "clause or for an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, "

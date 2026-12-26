@@ -9,28 +9,27 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// ⛔ THE EXTERNAL REPOSITORY'S PROVIDER (ISO §2023:12.3.8.4 GR10c / GR11 c), §2023:8.13; DESIGN-external-repository §8.0, §8.2 step
-/// 3, §2023:8.3, §2023:8.6): what the compiled assemblies of the search space publish, read through the runtime's
-/// <see cref="RepositoryLocator"/> (which file publishes a unit) and the compiler's <see cref="RepositoryReader"/> (its record),
+/// The external REPOSITORY's provider (ISO §2023:12.3.8.4 GR10c / GR11 c), §2023:8.13): what the compiled assemblies of the search
+/// space publish, read through the runtime's <see cref="RepositoryLocator"/> (which file publishes a unit) and the compiler's <see cref="RepositoryReader"/> (its record),
 /// and bound into the throw-away forest by <see cref="RepositoryCodec.Decode"/>, which gives each decoded restricted pointer
-/// the identity of its prototype's signature (§2023:6.4). Nothing is loaded: the reads are prefetched metadata (§2023:15.1).
+/// the identity of its prototype's signature. Nothing is loaded: the reads are prefetched metadata.
 /// <list type="bullet">
-/// <item><b>Search order (§2023:8.6).</b> Every location in order; in a location the definition before the prototype of the name.
-/// The FIRST entry wins. A later entry from another build (another module version id) whose signature differs is REPO-2;
+/// <item><b>Search order.</b> Every location in order; in a location the definition before the prototype of the name.
+/// The first entry wins. A later entry from another build (another module version id) whose signature differs is REPO-2;
 /// the same build in two places is one entry.</item>
-/// <item><b>Every reader outcome is reported (§14).</b> An unreadable file the search names for the unit is REPO-3, a malformed
+/// <item><b>Every reader outcome is reported.</b> An unreadable file the search names for the unit is REPO-3, a malformed
 /// or oversized record REPO-4, a description the codec cannot rebuild REPO-5, another schema, runtime major or call ABI REPO-7,
 /// an entry built with <c>--repository-update off</c> REPO-8, an object reference to a class or interface identity no class of
-/// the group has REPO-11, and a named location that does not exist REPO-10. A query that drew one of them answers nothing and
-/// <see cref="Refused"/> says so, so the resolver does not add REPO-1. Each finding is reported once, at the specifier that
+/// the group has REPO-11, and a named location that does not exist REPO-10 (reported when the search space is set up). A query that drew
+/// one of the others answers nothing and <see cref="Refused"/> says so, so the resolver does not add REPO-1. Each finding is reported once, at the specifier that
 /// first asked (every answer is cached).</item>
-/// <item><b>Zero cost when unused (§16).</b> Nothing is listed or opened until the first question; a group whose specifiers the
+/// <item><b>Zero cost when unused.</b> Nothing is listed or opened until the first question; a group whose specifiers the
 /// group answers asks none, except for the units that declare its word (D-R3 steps 2 and 3), which reads the indexes, opens no
 /// record and reports nothing. A question marks the compilation's input record
 /// (<see cref="Frontend.Common.CompilationInputs.ReadsRepository"/>); a quiet look at the output directory, which stands in when no
 /// place is named, marks it only when an entry there answers (<see cref="Declaring"/>, <see cref="Publishing"/>).</item>
 /// </list>
-/// The repository has no source order, so <c>position</c> is ignored (§8.0).
+/// The repository has no source order, so <c>position</c> is ignored.
 /// <para>This type is the search and its caches: the locations, the by-name and answer caches, the load with its re-locate
 /// and the reports of a file's fault. Two readers sit over it: the class and interface import (<see cref="ImportedOoSymbols"/>, the
 /// group's <see cref="IOoImporter"/>) and the output directory's expansion files (<see cref="ExpansionFileInspector"/>).</para>
@@ -60,8 +59,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         // REPO-10 is a fault of the command line, stated before any source position: an existence probe per named place (no
         // listing, so the zero-cost rule holds), recorded as an input of the compilation. The output directory, which stands
         // in when no --repository is written, is not probed: a missing one is an empty repository (the locator lists nothing
-        // there), nothing is read from it before a question, and a question marks the record (§16) — so whether it exists
-        // decides nothing a compilation that asks no question produces, and the compilation itself creates it.
+        // there), nothing is read from it before a question, and a question marks the record, so whether it exists
+        // decides nothing that a compilation asking no question produces, and the compilation itself creates it.
         foreach (var directory in space.Directories)
         {
             string full = Path.GetFullPath(directory);
@@ -78,7 +77,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         }
     }
 
-    /// <summary>One place of the search space: a directory (§7.4's named file, then its index) or one assembly file.</summary>
+    /// <summary>One place of the search space: a directory (the file named for the unit, then the directory's index) or one assembly file.</summary>
     internal sealed record Location(string Path, bool IsDirectory)
     {
         public RepositoryFind Find(RepositoryUnitKind kind, string name, string? excluding) =>
@@ -102,9 +101,9 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     private sealed record Loaded(RepositoryEntry Entry, IReadOnlyDictionary<(RepositoryUnitKind Kind, string Name), RepositoryRecord> Records);
 
     /// <summary>A unit an entry publishes: its record, where it was found (<paramref name="Origin"/>, <paramref name="Registrar"/>
-    /// the entry's registrar type, which names the module's namespace) and — for a program or a function, whose record is
-    /// decoded as soon as it is found — the <paramref name="Decoded"/> signature. A class's or an interface's record is decoded when
-    /// it is IMPORTED (<see cref="ImportedOoSymbols.Class"/>), because decoding names other classes, which must be able to name this one.</summary>
+    /// the entry's registrar type, which names the module's namespace) and (for a program or a function, whose record is
+    /// decoded as soon as it is found) the <paramref name="Decoded"/> signature. A class's or an interface's record is decoded when
+    /// it is imported (<see cref="ImportedOoSymbols.Class"/>), because decoding names other classes, which must be able to name this one.</summary>
     internal sealed record Hit(RepositoryRecord Record, DecodedRecord? Decoded, RepositoryEntryOrigin Origin, string? Registrar)
     {
         /// <summary>The decoded signature of a program or a function.</summary>
@@ -125,7 +124,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     /// <summary>The full path of the assembly this compilation produces, never consulted for resolution; null when it has none.</summary>
     internal string? Output => _output;
 
-    /// <summary>The places of the search space, in search order (§2023:8.6).</summary>
+    /// <summary>The places of the search space, in search order.</summary>
     internal IReadOnlyList<Location> Locations => _locations;
 
     /// <summary>Remember that the by-name question for <paramref name="name"/> drew a finding of its own (<see cref="Refused"/>).</summary>
@@ -139,12 +138,12 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     public FunctionAnswer? Function(string externalizedName, int position) =>
         ByName(RepositoryFamily.Function, externalizedName) is { } hit ? FunctionAnswerOf(hit) : null;
 
-    /// <summary>True when the question for the unit externalized <paramref name="externalizedName"/> drew a finding of its own (REPO-3, -4, -5, -7,
-    /// -8, -10, -11), so the resolver reports no REPO-1 beside it.</summary>
+    /// <summary>True when the question for the unit externalized <paramref name="externalizedName"/> drew a finding of its own (REPO-3, -4, -5, -6, -7,
+    /// -8, -11), so the resolver reports no REPO-1 beside it.</summary>
     public bool Refused(RepositoryFamily family, string externalizedName) => _refused.Contains(Key(family, externalizedName));
 
     /// <summary>What REPO-1 says was searched for <paramref name="externalizedName"/>: every location in order, why a file named
-    /// after the unit was no answer, and the files the directory index skipped for their size (§2023:15.2).</summary>
+    /// after the unit was no answer, and the files the directory index skipped for their size.</summary>
     public string Searched(RepositoryFamily family, string externalizedName)
     {
         if (_locations.Count == 0) return "no external repository is named (no --repository directory or --reference file, and no output directory)";
@@ -156,13 +155,13 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         return string.Join("; ", parts);
     }
 
-    /// <summary>The record of every entry of the search space that publishes a unit <paramref name="wanted"/> accepts, in search order
-    /// (DESIGN-external-repository §8.6), the build this compilation replaces excluded: what <c>--repository-check</c> compares the group's
-    /// units against beside that previous build (DESIGN-external-repository §9.2 (b)). A quiet look: an entry that cannot be read or carries
+    /// <summary>The record of every entry of the search space that publishes a unit <paramref name="wanted"/> accepts, in search order,
+    /// the build this compilation replaces excluded: what <c>--repository-check</c> compares the group's
+    /// units against beside that previous build. A quiet look: an entry that cannot be read or carries
     /// no signatures is no fault of a compilation that does not use it, and the same build in two places is one entry.
     /// <para>A named place (<c>--repository</c>, <c>--reference</c>) is a repository read whatever it holds. The output directory,
     /// which stands in when none is named, is one only when an entry there answers, so a compilation that finds none keeps an input
-    /// record that says it read no repository (DESIGN-external-repository §9.2, "Recorded inputs").</para></summary>
+    /// record that says it read no repository.</para></summary>
     public IReadOnlyList<(string Path, RepositoryRecord Record)> Publishing(Func<RepositoryUnitRow, bool> wanted)
     {
         var records = new List<(string, RepositoryRecord)>();
@@ -229,7 +228,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         _space.Inputs.RecordRepositoryRead();
     }
 
-    /// <summary>GR10 c) / GR11 c): the first entry of the search space publishing the name (§2023:8.6), decoded; REPO-2 for a later
+    /// <summary>ISO §2023:12.3.8.4 GR10 c) / GR11 c): the first entry of the search space publishing the name, decoded; REPO-2 for a later
     /// different entry whose signature differs.</summary>
     internal Hit? ByName(RepositoryFamily family, string externalizedName)
     {
@@ -260,7 +259,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         if (entries.Count > 0)
         {
             hit = Answer(entries[0], report: true);
-            // An expansion is a class or an interface by what its record holds: a factory type makes it a class (§2023:6.1 ClassRecord).
+            // An expansion is a class or an interface by what its record holds: a factory type makes it a class (ClassRecord).
             if (hit?.Record is { Kind: RepositoryUnitKind.Expansion, Class: { } expanded }
                 && (expanded.FactoryType is null) != (family == RepositoryFamily.Interface))
                 return _byName[key] = null;
@@ -282,7 +281,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
 
         static void Add(List<RepositoryEntry> entries, RepositoryEntry entry)
         {
-            if (!entries.Exists(e => e.Mvid == entry.Mvid)) entries.Add(entry);   // one build in two places is one entry (§2023:8.6)
+            if (!entries.Exists(e => e.Mvid == entry.Mvid)) entries.Add(entry);   // one build in two places is one entry
         }
     }
 
@@ -291,8 +290,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     private IReadOnlyList<RepositoryEntry> Listed(Location location) =>
         _listed.TryGetValue(location, out var entries) ? entries : _listed[location] = location.Entries(_output);
 
-    /// <summary>D-R3's repository arm (DESIGN-external-repository §8.3): every unit of <paramref name="family"/> whose recorded
-    /// WORD, the one its identification division declares, is <paramref name="word"/>, in search order: place by place, a
+    /// <summary>D-R3's repository arm: every unit of <paramref name="family"/> whose recorded
+    /// word, the one its identification division declares, is <paramref name="word"/>, in search order: place by place, a
     /// definition before a prototype, as the search by name has it. An expansion has none: its word belongs to the REPOSITORY
     /// paragraph that made it (§2023:9.3.12), so another paragraph reaches it by its externalized name alone. The index of an entry
     /// says its word and its externalized name, so no record is opened and nothing is reported.</summary>
@@ -356,8 +355,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     }
 
     /// <summary>The entry's records, or null (the finding reported when <paramref name="report"/>): another runtime major or
-    /// call ABI, another schema, no signatures, an unreadable or malformed record (§14, §2023:15.4).
-    /// <para>⛔ THE RECORDS ARE THE LOCATED BUILD'S, OR THE ENTRY IS LOCATED AGAIN (DESIGN-external-repository §7.5). The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
+    /// call ABI, another schema, no signatures, an unreadable or malformed record.
+    /// <para>The records are the located build's, or the entry is located again. The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
     /// signatures: a build that replaced the file between the two reads is another build (another module version id), whose
     /// compatibility, collisions and signatures the locator never judged. So a reopened index of another module version id is
     /// never read as the located entry: the file is located again (<see cref="RepositoryLocator.FindInFile"/>, told the located build is
@@ -453,14 +452,14 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
             ? PrototypeSignatures.FirstDifference(chosen.Signature, shadowed.Signature)
             : chosen.Record != shadowed.Record ? "its record" : null;
 
-    /// <summary>Tell the provider the class table the identities of the records it decodes resolve in (§2023:8.7): the group's, the
+    /// <summary>Tell the provider the class table the identities of the records it decodes resolve in: the group's, the
     /// one the class importer is asked through. Idempotent, and set before any record that names an object reference is decoded.</summary>
     public void UseClassTable(OoClassTable table) => _table ??= table;
 
     internal OoClassTable Table => _table ?? throw new InvalidOperationException(
         "the repository provider decoded a record before it was given the group's class table (RepositoryIndexCache.UseClassTable)");
 
-    /// <summary>The record bound into its throw-away forest (§2023:6.3), every class and interface identity it names decoded to the
+    /// <summary>The record bound into its throw-away forest, every class and interface identity it names decoded to the
     /// importing group's name for it (<see cref="RepositoryCodec.Names"/>, which imports a class the repository publishes), or null
     /// with REPO-11 (an identity nothing answers) or REPO-5 (a description the codec cannot rebuild) reported when
     /// <paramref name="report"/>.</summary>

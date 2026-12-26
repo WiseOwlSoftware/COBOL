@@ -54,18 +54,18 @@ public sealed partial class DataBinder
     /// made with it.</summary>
     internal ApplyCommitBinder ApplyCommit => field ??= new(this, Edition);
 
-    /// <summary>The literal environment of a position OUTSIDE the SPECIAL-NAMES paragraph.</summary>
+    /// <summary>The literal environment of a position outside the SPECIAL-NAMES paragraph.</summary>
     internal LiteralEnvironment LiteralEnv => LiteralEnvironment.Program(this);
 
-    /// <summary>⛔ THE CONSTANT A BARE REFERENCE NAMES WHERE THE FORMAT ADMITS A DATA-NAME TOO: an operand
+    /// <summary>The constant a bare reference names where the format admits a data-name too: an operand
     /// position that takes "identifier or literal", which a constant-name may stand in (§2023:13.10.3 SR2). A constant-name and a
-    /// data-name may have one spelling in a source element — "the same name may be used as any of the following types of
+    /// data-name may have one spelling in a source element, "the same name may be used as any of the following types of
     /// user-defined words: constant-name, data-name, property-name, record-key-name, record-name" (§2023:8.3.2.2 exception 3;
-    /// §2002:8.3.1.1.1) — and the name is then not unique: §2023:8.4.2.2.1 SR1 lets it be written unqualified only when "No other
+    /// §2002:8.3.1.1.1), and the name is then not unique: §2023:8.4.2.2.1 SR1 lets it be written unqualified only when "No other
     /// name has the identical spelling", a constant-name takes no qualifier, and §2023:8.4.2.2.3 SR1 refuses the reference
-    /// that does not uniquely identify its item. So the constant is ONE CANDIDATE AMONG THE DATA ITEMS OF ITS SPELLING, counted
+    /// that does not uniquely identify its item. So the constant is one candidate among the data items of its spelling, counted
     /// with them as <c>CounterResolver</c> counts a sum counter: COBOL1639 at the reference, once per node,
-    /// and under <c>--permissive</c> a warning and the constant (the reading this lookup always took). A program that never
+    /// and under <c>--permissive</c> a warning and the constant. A program that never
     /// references the name stays legal. The data items are the ones the active scope sees (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>,
     /// the set every ordinary lookup reads), so a position that cannot be reached by an identifier asks <see cref="ConstantEntryBinder.ConstantOf"/>
     /// instead, as do the silent probes.</summary>
@@ -75,8 +75,8 @@ public sealed partial class DataBinder
         // The constant-name is the reference's one word (ConstantOf answers only a bare reference).
         var written = reference.Name;
         string name = written.Name;
-        // §2023:8.4.6.2.1 GR3: among items of one spelling declared at different tiers the NEAREST declaration is the referenced
-        // item — a constant THIS source element declares is "the item in source element B is the referenced item" (GR3a), a
+        // §2023:8.4.6.2.1 GR3: among items of one spelling declared at different tiers the nearest declaration is the referenced
+        // item, a constant this source element declares is "the item in source element B is the referenced item" (GR3a), a
         // GLOBAL constant of the n-th container is "The item in source element A if the name is declared in source element A"
         // (GR3b.1, applied outward). So only a data item declared AT THE CONSTANT'S OWN TIER competes with it: one farther out is
         // hidden by the constant, and one nearer hides an inherited constant (SymbolTable.NearerNameHides). The tier is
@@ -96,13 +96,13 @@ public sealed partial class DataBinder
         return constant;
     }
 
-    /// <summary>The references <see cref="ConstantOfIdentifierPosition"/> has already reported — one report per source node
+    /// <summary>The references <see cref="ConstantOfIdentifierPosition"/> has already reported: one report per source node
     /// however many binders resolve the node.</summary>
     private readonly HashSet<Antlr4.Runtime.ParserRuleContext> _sharedSpellingReported = [];
 
-    /// <summary>⛔ THE ONE CONSTANT-NAME READING OF A WORD AT A SPECIAL-NAMES LITERAL POSITION: literal-1
-    /// … literal-9 of §2023:12.3.7.2. ISO §2023:13.10.3 SR2 — "Except in a compiler directive, constant-name-1 may be used anywhere
-    /// that a format specifies a literal of the class and category of constant-name-1" — and §2023:13.10.4 GR1 — "the
+    /// <summary>The one constant-name reading of a word at a SPECIAL-NAMES literal position: literal-1
+    /// … literal-9 of §2023:12.3.7.2. ISO §2023:13.10.3 SR2, "Except in a compiler directive, constant-name-1 may be used anywhere
+    /// that a format specifies a literal of the class and category of constant-name-1", and §2023:13.10.4 GR1, "the
     /// effect of specifying constant-name-1 in other than this entry is as if literal-1 … were written where
     /// constant-name-1 is written". The constant entry stands later, in the DATA DIVISION; it was declared before this
     /// paragraph binds (DeclareDataEntries), so <c>SymbolTable.Identify</c> binds it now, on demand. The caller holds the
@@ -121,7 +121,7 @@ public sealed partial class DataBinder
         return null;
     }
 
-    /// <summary>What the word <paramref name="written"/> stands for at a literal position INSIDE the data bind: the AS phrase of a REPOSITORY specifier or of an EXTERNAL clause, read by <see cref="ExternalizedName.Screen"/>,
+    /// <summary>What the word <paramref name="written"/> stands for at a literal position inside the data bind: the AS phrase of a REPOSITORY specifier or of an EXTERNAL clause, read by <see cref="ExternalizedName.Screen"/>,
     /// ASSIGN's operand and the PADDING CHARACTER clause's. The same lookup as <see cref="SpecialNamesConstant"/>
     /// (<c>SymbolTable.Identify</c> binds the entry on demand and sees a container's GLOBAL constant), answered as a
     /// <see cref="ConstantReading"/>, the shape the pre-bind reader (<c>PreBindConstants.Identify</c>) gives the

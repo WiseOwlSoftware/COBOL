@@ -10,10 +10,5 @@
   ],
   "citation": "ISO §2023:7.3.25.2 / §2023:7.3.25.3 SR1/SR3",
   "no1985Reason": "No1985Exception",
-  "comment": [
-    "Compiler-directing facility band (emitted by the frontend directive processors). Registered by the",
-    "P13 plan-vs-spec remediation (review finding C1's recurrence guard): every emitted code must be a",
-    "catalog descriptor so the next-free allocation scan and DIAGNOSTICS.md see it — these four were bare",
-    "frontend literals, the same channel that shipped the COBOL1573 collision."
-  ]
+  "comment": "Reported by the front end's TurnDirectiveProcessor."
 }

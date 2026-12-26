@@ -11,7 +11,7 @@
   ],
   "rule1985": "§1985:VI.1.3.4",
   "doc": [
-    "COBOL2646 — a table is nested under seven others, so a reference to it would need eight",
+    "COBOL2646: a table is nested under seven others, so a reference to it would need eight",
     "subscripts. <c>OdoResolvePass</c> is its only reporter."
   ],
   "arms": [

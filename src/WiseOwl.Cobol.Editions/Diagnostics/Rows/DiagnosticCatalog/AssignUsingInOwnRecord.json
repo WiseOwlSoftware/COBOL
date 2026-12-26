@@ -12,7 +12,7 @@
   "citation": "ISO §2023:12.4.5.2 SR7",
   "no1985Reason": "No1985AssignUsing",
   "doc": [
-    "COBOL1811 — the SUBORDINATION half of §2023:12.4.5.2 SR7. The dangerous half: an operand inside the",
+    "COBOL1811: the subordination half of §2023:12.4.5.2 SR7. The dangerous half: an operand inside the",
     "file's own record area is overwritten by every READ of that file, so the name the next OPEN would read is",
     "file data."
   ],

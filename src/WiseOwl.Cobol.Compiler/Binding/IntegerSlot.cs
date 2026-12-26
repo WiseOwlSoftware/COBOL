@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>What one <c>integer-n</c> operand position of a general format admits.</summary>
 internal enum IntegerSlotKind
 {
-    /// <summary>§2023:5.5 SR1's default — "unsigned and nonzero". The unsigned half is the grammar's own shape
-    /// (<c>integerLiteral : INTEGERLIT</c>); the nonzero half is this pass.</summary>
+    /// <summary>§2023:5.5 SR1's default: "unsigned and nonzero". The unsigned half is the grammar's own shape
+    /// (<c>integerLiteral : INTEGERLIT</c>); the nonzero half is checked by <c>IntegerOperandPass</c>.</summary>
     NonZero,
 
     /// <summary>An associated rule "otherwise specifies": zero is permitted, and <see cref="IntegerSlot.Basis"/>
@@ -16,7 +16,7 @@ internal enum IntegerSlotKind
     ZeroPermitted,
 
     /// <summary>The grammar spells the operand with <c>integerLiteral</c>, but the standard does not print it as
-    /// an <c>integer-n</c> of an ISO general format this pass governs — its range is its own rule, owned elsewhere
+    /// an <c>integer-n</c> of an ISO general format this pass governs: its range is its own rule, owned elsewhere
     /// (<see cref="IntegerSlot.Basis"/> says which and where).</summary>
     NotGoverned,
 }
@@ -25,7 +25,7 @@ internal enum IntegerSlotKind
 /// <param name="Since">For a <see cref="IntegerSlotKind.ZeroPermitted"/> slot, the first edition (a year,
 /// <see cref="EditionContext.DialectLevel"/>) whose text carries the rule that permits zero; below it the slot is the
 /// default, nonzero (§1985:III.2: an integer is "neither signed nor zero unless explicitly allowed by the rules for that
-/// format"). Zero for every other kind.</param>
+/// format"). A value of 0 means every edition; it is 0 for every other kind.</param>
 internal readonly record struct IntegerSlot(IntegerSlotKind Kind, string Basis, int Since = 0)
 {
     internal static readonly IntegerSlot Default = new(IntegerSlotKind.NonZero, "ISO §2023:5.5 1)");

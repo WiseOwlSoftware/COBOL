@@ -22,7 +22,7 @@ using Core = CobolParserCore;
 internal readonly record struct LiteralExpression(LiteralOperands Operands, bool? IsPositiveInteger, long? Integer, bool EveryModeAgrees,
     IReadOnlyList<Core.DataReferenceContext> ConstantNames);
 
-/// <summary>⛔ THE READER OF A SUBSCRIPT OR REFERENCE MODIFIER WRITTEN WITH NUMERIC LITERALS ALONE. The rules that place a bit data item
+/// <summary>The reader of a subscript or reference modifier written with numeric literals alone. The rules that place a bit data item
 /// on a byte boundary admit in those positions "only fixed-point numeric literals or arithmetic expressions in which all operands are
 /// fixed-point numeric literals and the exponentiation operator is not specified" (§2014:14.9.4.2 SR6), whatever the operators,
 /// a division and a decimal literal included, and COBOL-2023 asks in four statements for a result that is a positive integer

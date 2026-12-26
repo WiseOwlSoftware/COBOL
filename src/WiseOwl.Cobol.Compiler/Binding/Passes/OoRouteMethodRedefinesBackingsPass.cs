@@ -3,11 +3,10 @@
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
-/// The OoRouteMethodRedefinesBackings pass: row 16 of the per-unit resolve pipeline (RedefinesClassified to
+/// The OoRouteMethodRedefinesBackings pass of the per-unit resolve pipeline (RedefinesClassified to
 /// StrongTypeChecked), which routes the character area of a METHOD's Tier-B REDEFINES class to the class's field channel.
 /// <para>The rule code lives with the concern it belongs to, not with the pass: the OO data rules are
-/// <see cref="OoDataBinder.RouteMethodRedefinesBackings"/> and its neighbours (the <c>OoDataBinder</c> concern of
-/// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)), so this row only schedules it.</para>
+/// <see cref="OoDataBinder.RouteMethodRedefinesBackings"/> and its neighbours, so this pass only schedules it.</para>
 /// </summary>
 internal sealed class OoRouteMethodRedefinesBackingsPass : IBindPass
 {

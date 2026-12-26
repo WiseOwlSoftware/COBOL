@@ -20,7 +20,7 @@ internal sealed class ValidationClauseScope(BinderContext ctx, StatementBindCont
     /// <summary>The entries whose VARYING clause <see cref="DeclareCounters"/> refused, for the copies of the clause (<see cref="SourceRefused"/>).</summary>
     private readonly HashSet<DataItem> _refusedCounters = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Every entry of this element that validation clauses describe, a TYPE DECLARATION's first and then each data item's, with the entry a
+    /// <summary>Every entry of this element that validation clauses describe, a TYPE declaration's first and then each data item's, with the entry a
     /// TYPE or SAME AS clause copied before its copy (SAME AS may name a later entry): the order in which a fault of the clauses as written is
     /// reported where they are written, and not again at each copy (<see cref="SourceRefused"/>).</summary>
     public List<ValidationClauses> EntriesSourceFirst()
@@ -55,7 +55,7 @@ internal sealed class ValidationClauseScope(BinderContext ctx, StatementBindCont
             ? $" (in the description '{site.DisplayName}' copies through its TYPE or SAME AS clause)"
             : ctx.Data.ClauseSyntax.ValidationOf(item) is { CopiedFrom: not null } ? " (whose TYPE or SAME AS clause copies the description)" : "");
 
-    /// <summary>Whether <paramref name="item"/>'s entry decides what <paramref name="operand"/> names. A data item's always does. A TYPE DECLARATION's
+    /// <summary>Whether <paramref name="item"/>'s entry decides what <paramref name="operand"/> names. A data item's always does. A TYPE declaration's
     /// does when every name written in it is a member of the declaration or a counter of its VARYING clauses; any other name is one the entry that
     /// references the type supplies, the description being "coded in place" there (§2023:13.18.57.4 GR1), so each such entry is asked, and the
     /// declaration, which describes no storage (§2023:13.18.58.4 GR2), is not. Asked with the entry entered
@@ -80,7 +80,7 @@ internal sealed class ValidationClauseScope(BinderContext ctx, StatementBindCont
     /// edition (COBOL0900; the binder reads that gate's verdict, never asks one), and no syntax rule of a clause is asked beside that refusal.</summary>
     public bool ClausesAreSyntax => !ctx.Edition.GateRefuses(Constructs.ValidationClauses2002);
 
-    /// <summary>⛔ THE ONE DECLARATION OF A DATA DESCRIPTION ENTRY'S VARYING COUNTERS (§2002:13.16.62; §2023:13.18.64), one
+    /// <summary>The one declaration of a data description entry's VARYING counters (§2002:13.16.62; §2023:13.18.64), one
     /// <see cref="ValidateVaryingModel"/> per data-name-1, in definition order, so an entry's enclosing counters are declared before its own. Each is
     /// entered as the declaration of its word, and the clause's syntax rules are asked once per entry, COBOL9097: SR1 (the entry contains an OCCURS
     /// clause), SR2 (data-name-1 "shall not be defined elsewhere in the source element, except as data-name-1 in another VARYING clause of an entry not

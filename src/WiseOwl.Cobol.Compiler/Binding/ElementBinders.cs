@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal sealed record ElementBinding(DataBinder Data, ReferenceResolver Refs);
 
 /// <summary>
-/// ⛔ THE BINDERS OF THE GROUP'S SOURCE ELEMENTS, KEPT ON THE BINDER'S SIDE OF THE SEAM
-/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 11). A <see cref="BoundUnit"/> and an <see cref="OoClassUnit"/> are the bound model a backend
+/// The binders of the group's source elements, kept on the binder's side of the seam.
+/// A <see cref="BoundUnit"/> and an <see cref="OoClassUnit"/> are the bound model a backend
 /// reads, so they carry the frozen <see cref="DataBindResult"/> and never a binder; the binding phases, which need each element's
 /// <see cref="DataBinder"/> and <see cref="ReferenceResolver"/> (a container's GLOBAL names, the repository's signatures, the
 /// statement walk, the group tail), ask this table, which <see cref="BindSession.Binders"/> holds for the length of one bind.
@@ -83,9 +83,9 @@ internal sealed class ElementBinders
             : throw new InvalidOperationException($"ElementBinders: class '{cls.Name}' was read before its FACTORY data bound");
 
     /// <summary>Freeze the data binding of the group's <paramref name="units"/> and <paramref name="classes"/> into the bound
-    /// model: each unit's and each class half's <see cref="DataBindResult"/> (<see cref="DataBinder.Result"/>). ⛔ A binder the
+    /// model: each unit's and each class half's <see cref="DataBindResult"/> (<see cref="DataBinder.Result"/>). A binder the
     /// group tail has not finished is refused, never frozen: the watermark of each must be the tail's terminal phase
-    /// (<see cref="PassPhase.EditionConformanceChecked"/>, the P6 Step-6 gate), so a result is never made over a forest a
+    /// (<see cref="PassPhase.EditionConformanceChecked"/>), so a result is never made over a forest a
     /// pass still writes. The unexpanded parameterized classes bind for their own rules and are never emitted, so they are not
     /// frozen. Returns each interface's result (<see cref="BoundCompilation.InterfaceData"/>): an interface binds only its
     /// prototypes' formals in the data phases (ISO §2023:10.6.2 SR4) and no group-tail pass runs over it, so its binder is complete

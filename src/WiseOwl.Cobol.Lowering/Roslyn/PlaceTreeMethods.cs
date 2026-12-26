@@ -6,9 +6,9 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE STORAGE AN OBJECT-ORIENTED METHOD ACTIVATION HOLDS OF ITS OWN (kb/Work PB7251 wave D6; ISO §2023:8.6.4): the places of a method's body that name what the method
-/// declares rather than the class — a formal's presence parameter (<see cref="DeclareParameters"/>) and the occurrence cell of an index-name its LOCAL-STORAGE or LINKAGE table
-/// declares (§2023:3.5, an index IS its occurrence number), which is a local of the activation, re-initialized each time, and never a member of the class: the method declares
+/// The storage an object-oriented method activation holds of its own (ISO §2023:8.6.4): the places of a method's body that name what the method
+/// declares rather than the class, a formal's presence parameter (<see cref="DeclareParameters"/>) and the occurrence cell of an index-name its LOCAL-STORAGE or LINKAGE table
+/// declares (§2023:3.5, an index is its occurrence number), which is a local of the activation, re-initialized each time, and never a member of the class: the method declares
 /// it as the local of its <see cref="IndexCellLocal"/> (<see cref="Declare"/>), as it declares its roots' locals.
 /// </summary>
 internal sealed partial class PlaceTree

@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE ONE NODE FORM OF AN <see cref="ActivationDescription"/> AND OF A GROUP'S §2023:8.5.1.12 ATOMS (kb/Work PB6882): an object initializer naming every member that differs from its default, so the
+/// The one node form of an <see cref="ActivationDescription"/> and of a group's §2023:8.5.1.12 atoms: an object initializer naming every member that differs from its default, so the
 /// generated code rebuilds exactly the description the compiler's <c>ActivationDescriptions</c> built. Every member is read by reflection over the init properties and a member the runtime adds is looked up in
 /// <c>RuntimeRefs.ActivationDescription</c> by name, which fails loudly when there is none (a member added to the description cannot be dropped on its way to the run-time relations).
 /// <see cref="GroupAtomTable"/> keys its fields on the atoms' node (<see cref="EmitTreeDump"/>), never on printed C#.
@@ -32,7 +32,7 @@ internal static class ActivationDescriptionTree
         return b.ObjectInit(b.New(RuntimeRefs.ActivationDescription.New), inits.ToImmutable());
     }
 
-    /// <summary>The array of <paramref name="atoms"/> as a node, an element atom's own array included — the ONE construction of the layout the run-time compatibility walk and carrier reshaping read.</summary>
+    /// <summary>The array of <paramref name="atoms"/> as a node, an element atom's own array included: the one construction of the layout the run-time compatibility walk and carrier reshaping read.</summary>
     public static EmitExpr Atoms(EmitBuilder b, GroupAtom[] atoms) =>
         b.ArrayInit(RuntimeRefs.Types.GroupAtom, [.. atoms.Select(a => Atom(b, a))]);
 

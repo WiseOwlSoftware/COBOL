@@ -10,9 +10,9 @@
   ],
   "citation": "§1985:XIII.3.19.3 SR4",
   "doc": [
-    "COBOL6824 — a SUM clause's RESET operand is at the wrong control level for the control footing that holds it.",
+    "COBOL6824: a SUM clause's RESET operand is at the wrong control level for the control footing that holds it.",
     "§2023:13.18.54.3 SR8: \"If the current report group is a control footing, its level of control shall be",
-    "a lower level than that of data-name-3.\" The 1985 text allows the footing's own level too — §1985:XIII.3.19.3 SR4:",
+    "a lower level than that of data-name-3.\" The 1985 text allows the footing's own level too: §1985:XIII.3.19.3 SR4:",
     "\"Data-name-2 must not be a lower level control than the associated control for the report group in which the RESET",
     "phrase appears.\""
   ],

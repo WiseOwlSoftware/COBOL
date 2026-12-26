@@ -15,7 +15,7 @@
     "whose COMPUTE and conditions are arithmetic and relational only, so there is no 1985 rule to cite (the ",
     "facility begins in COBOL-2002)."
   ],
-  "doc": "COBOL1511 — boolean expression rule.",
+  "doc": "COBOL1511: a boolean expression, boolean COMPUTE or boolean relation breaks a rule of §2023:8.8.2, 14.9.8 or 8.8.4.3.3.",
   "arms": [
     {
       "name": "BooleanComputeReceiverTakesBooleanExpression",

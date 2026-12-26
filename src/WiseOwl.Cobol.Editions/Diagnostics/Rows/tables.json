@@ -30,7 +30,8 @@
         "<summary>",
         "The front end's own diagnostic descriptors: the generic parse error (COBOL0001), the parser's syntax hints (COBOL0100 to COBOL0313, chosen in",
         "<c>CobolErrorStrategy</c>), the parse-layer twins of <c>DiagnosticCatalog</c> descriptors (each takes its code from the catalog's, so the two",
-        "cannot drift) and the errors of COPY (COBOL3620 to COBOL3622). Every other diagnostic is a <c>DiagnosticCatalog</c> descriptor.",
+        "cannot drift), the errors of COPY (COBOL3620 to COBOL3622) and the compiler-limit error (COBOL9743). Every other diagnostic is a",
+        "<c>DiagnosticCatalog</c> descriptor.",
         "</summary>"
       ]
     },
@@ -43,7 +44,7 @@
     {
       "name": "NotImplemented",
       "code": "COBOL0899",
-      "doc": "The shared emitted code for the \"recognized but not implemented\" bucket (kept byte-stable)."
+      "doc": "The code shared by the \"recognized but not implemented\" diagnostics."
     },
     {
       "name": "StrongType",
@@ -56,17 +57,17 @@
       "name": "RecognizedNotImplemented",
       "key": "recognized-not-implemented",
       "doc": [
-        "The <c>--suppress</c> family grouping every LEGAL-but-deferred-feature diagnostic (the honest",
-        "half of the old 0899 catch-all) so it can be muted as a group during development."
+        "The <c>--suppress</c> family grouping every diagnostic of a legal but not yet implemented feature,",
+        "so they can be muted as a group."
       ]
     },
     {
       "name": "DeclinedOptionalElement",
       "key": "declined-optional-element",
       "doc": [
-        "The <c>--suppress</c> family grouping every refusal of an Annex A.4 OPTIONAL element whose",
+        "The <c>--suppress</c> family grouping every refusal of an Annex A.4 optional element whose",
         "support this implementation does not claim (§2023:4.2.7 / A.4.1). One key, because a migrating program that",
-        "wants to see past ONE declined module almost always wants to see past all of them; the per-module",
+        "wants to see past one declined module almost always wants to see past all of them; the per-module",
         "identity stays in the message, which names the module and its A.4 item."
       ]
     },
@@ -261,7 +262,7 @@
         "clause or for an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, ",
         "float-long, float-extended, index, message-tag, object reference, pointer, function-pointer, or program-pointer."
       ],
-      "doc": "The PICTURE-less usages' rule, shared by the three picture-less usage families below."
+      "doc": "The PICTURE-less usages' rule, shared by the three diagnostics of a PICTURE clause on such a usage."
     }
   ],
   "retired": [
@@ -272,7 +273,7 @@
         "It refused a CLASS-ID INHERITS clause",
         "naming more than one class as the declined Annex A.4.10 item 1; COBOL 2002 has no such licence (§2002:3.1: the only",
         "optional element is the Communications facility) and multiple class inheritance is implemented at every edition",
-        "(the copy model, docs/OO_DESIGN.md \"multiple inheritance\")."
+        "(the copy model)."
       ]
     },
     {
@@ -307,7 +308,7 @@
         "It refused a USE FOR DEBUGGING operand that",
         "ordinary reference resolution resolved and no arm of the resolver classified; the one source that reached it, the DEBUG-ITEM",
         "special register, is a legal operand (DebugDeclarativeResolver.NamesDebugRegister), and an operand no arm classifies is now",
-        "the internal-error net COBOL2362 (kb/Work PB7367)."
+        "the internal-error net COBOL2362."
       ]
     },
     {
@@ -317,10 +318,7 @@
         "It was",
         ">>REF-MOD-ZERO-LENGTH's own copy of \"a directive's operand shall be one its general format admits\"",
         "(ISO §2023:7.3.3 SR6), one of six such codes; the rule is DATA on the directive's",
-        "construct catalogue row and gives the whole family ONE producer, COBOL1911. (It had itself been",
-        "renumbered from a bare-literal \"COBOL1573\" that collided with ExternalFileStatusConsistency above —",
-        "the P13 plan-vs-spec review finding C1, DEVLOG 907 — because the frontend emit bypassed this catalog;",
-        "the central producer ends that class of collision for every directive at once.) The COBOL0875 and",
+        "construct catalogue row and gives the whole family one producer, COBOL1911. The COBOL0875 and",
         "COBOL1518 precedents apply: a retired code stays retired."
       ]
     },
@@ -329,7 +327,7 @@
       "id": "mcs-facility-unsupported",
       "reason": [
         "It named SEND and RECEIVE accepted inert while the asynchronous messaging facility",
-        "(Annex A.3 item 4) was declined; the exchange is built (DESIGN-message-control.md), so the statements run and the EC-MCS names are raised."
+        "(Annex A.3 item 4) was declined; the exchange is built, so the statements run and the EC-MCS names are raised."
       ]
     },
     {
@@ -345,7 +343,7 @@
       "id": "validate-facility-unsupported",
       "reason": [
         "It named the VALIDATE statement accepted inert while the",
-        "facility was declined; the facility is implemented (docs/rearchitecture/DESIGN-validate-facility.md), so the statement runs."
+        "facility was declined; the facility is implemented, so the statement runs."
       ]
     },
     {
@@ -354,7 +352,7 @@
       "reason": [
         "It refused a national collating",
         "sequence defined by literals or by LOCALE on a national record key (Annex A.3 item 41); the indexed organization",
-        "orders a national key by it at every edition that has the clause (docs/FILES_DESIGN.md)."
+        "orders a national key by it at every edition that has the clause."
       ]
     },
     {
@@ -394,10 +392,10 @@
       "reason": [
         "It refused by name the clauses of the",
         "§2023:13.16.2 validation-clauses group while the VALIDATE facility was declined; every clause of the group, and the format-5",
-        "content-validation entry, is built (docs/rearchitecture/DESIGN-validate-facility.md), so the facility is claimed and none is refused.",
+        "content-validation entry, is built, so the facility is claimed and none is refused.",
         "COBOL1709 (apply-commit-clause-unsupported) refused a SEQUENTIAL or LINE SEQUENTIAL operand of the APPLY COMMIT",
         "clause by name while commit and rollback covered the keyed organizations only; the transaction journal",
-        "(docs/rearchitecture/DESIGN-runtime-library.md 2.2.2) covers the sequential ones, so the operand is accepted and the",
+        "covers the sequential ones, so the operand is accepted and the",
         "code is deleted. The id is retired, never reallocated."
       ]
     },
@@ -406,7 +404,7 @@
       "id": "apply-commit-clause-unsupported",
       "reason": [
         "It refused a SEQUENTIAL or LINE SEQUENTIAL operand of the APPLY COMMIT clause while commit and rollback covered the keyed",
-        "organizations only; the transaction journal (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2) covers the sequential ones, so",
+        "organizations only; the transaction journal covers the sequential ones, so",
         "the operand is accepted."
       ]
     },
@@ -424,7 +422,7 @@
       "id": "message-tag-usage-unsupported",
       "reason": [
         "USAGE MESSAGE-TAG is a bound",
-        "category (the asynchronous messaging facility, DESIGN-message-control.md S1)."
+        "category (the asynchronous messaging facility)."
       ]
     },
     {
@@ -433,8 +431,7 @@
       "reason": [
         "It refused the",
         "SOURCE phrase of the RECORD KEY / ALTERNATE RECORD KEY clause (Annex A.3 item 40) at every edition while a",
-        "record key was one contiguous byte window. kb/Work PB1099 Q1 (owner rule R65: a processor-dependent",
-        "element is declined only where the processor truly lacks the capability) PROVIDES it: a record key is a",
+        "record key was one contiguous byte window. The phrase is implemented: a record key is a",
         "list of byte windows end to end (FileModel's RecordKey, the runtime KeySegment), §2023:12.4.5.12.4 GR2 /",
         "§2023:12.4.5.6.4 GR2's concatenation. The COBOL1518 precedent applies: a retired code stays retired."
       ]
@@ -454,7 +451,7 @@
         "It refused a class of several superclasses",
         "whose lineage no one class could serve as the emitted base of, because a class the compilation had no source for (an",
         "imported class) would have had to be copied. An imported class is copied from the definition its module carries",
-        "(docs/OO_DESIGN.md, \"A copy of an imported class\"); what remains is refused as COBOL9467 (published without its",
+        "; what remains is refused as COBOL9467 (published without its",
         "definition) and COBOL9468 (the definition does not bind in the importing compilation as it was compiled)."
       ]
     },
@@ -466,7 +463,7 @@
         "superclasses whose selected method the derivation did not reach and whose body this compilation did not render (the",
         "standard class BASE, an imported class), and an unqualified SUPER whose answer the runtime class changed. The SUPER",
         "contract builds both: every published class and BASE render each method's non-virtual SUPER target, and",
-        "an unqualified SUPER dispatches on the runtime class through its containing class's SUPER entry (docs/OO_DESIGN.md)."
+        "an unqualified SUPER dispatches on the runtime class through its containing class's SUPER entry."
       ]
     }
   ]

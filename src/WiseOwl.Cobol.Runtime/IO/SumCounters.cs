@@ -9,29 +9,29 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// (GR7 c)), the rolled totals a group's processing performs (GR7 a)/b)), the additions a GENERATE of another report's
 /// detail triggers, the size error indicator (GR1, GR3, GR4), the resets (GR2; §2023:14.9.21.4 GR1a) and the
 /// procedure-division reads and stores of a counter's image (GR12). An owned collaborator of <see cref="CobolReport"/>,
-/// which keeps the entries the emitted code calls (DESIGN-architecture-review §8.3).
+/// which keeps the entries the emitted code calls.
 /// </summary>
 internal sealed class SumCounters(CobolReport report)
 {
     /// <summary>The report the counters belong to: its name for a message, its edition for a dialect question.</summary>
     private readonly CobolReport _report = report;
 
-    /// <summary>ONE <c>SUM … [UPON …]</c> GROUP of a SUM clause (ISO §2023:13.18.54.3 SR1 — the SUM keyword may appear
-    /// more than once, and §2023:13.18.54.4 GR1 still gives the ENTRY one counter): the group's ONE ADDITION as the
-    /// counter's new content — <paramref name="Apply"/> takes the counter's current content (unscaled, at its own
+    /// <summary>One <c>SUM … [UPON …]</c> group of a SUM clause (ISO §2023:13.18.54.3 SR1, the SUM keyword may appear
+    /// more than once, and §2023:13.18.54.4 GR1 still gives the entry one counter): the group's one addition as the
+    /// counter's new content, <paramref name="Apply"/> takes the counter's current content (unscaled, at its own
     /// scale) and returns its content after adding the group's addends "consistent with the general rules of the
-    /// ADD statement" (GR3; GR9 sums a group's addends together), evaluated by the SAME arithmetic renderer and
-    /// store funnel an ADD statement uses — and the group's OWN UPON filter — GR7 c) 2)
+    /// ADD statement" (GR3; GR9 sums a group's addends together), evaluated by the same arithmetic renderer and
+    /// store funnel an ADD statement uses, and the group's own UPON filter, GR7 c) 2)
     /// accumulates "whenever any GENERATE statement is executed for a detail referenced by the UPON phrase", and
-    /// the phrase belongs to its group. Null = no UPON phrase (GR7 c) 1) — every GENERATE for this report).</summary>
+    /// the phrase belongs to its group. Null = no UPON phrase (GR7 c) 1): every GENERATE for this report).</summary>
     private readonly record struct SumTerm(Func<Int128, Int128> Apply, string[]? UponDetails)
     {
-        /// <summary>HOW MANY TIMES this term accumulates on a GENERATE of <paramref name="detailName"/> (GR7 c)):
-        /// once with no UPON phrase (GR7 c) 1.), else once per appearance of the detail in the phrase — GR7: "It is
+        /// <summary>How many times this term accumulates on a GENERATE of <paramref name="detailName"/> (GR7 c)):
+        /// once with no UPON phrase (GR7 c) 1.), else once per appearance of the detail in the phrase, GR7: "It is
         /// permissible for the UPON phrase to contain two or more instances of data-name-2 that specify the same
         /// detail. When a GENERATE statement for such a detail is executed, the adding takes place as many times as
-        /// data-name-2 appears in the UPON phrase". A membership test answered `UPON DET DET` with
-        /// one addition.</summary>
+        /// data-name-2 appears in the UPON phrase". The count is therefore of appearances, not a membership test:
+        /// `UPON DET DET` adds twice.</summary>
         public int Fires(string? detailName)
         {
             if (UponDetails is null) return 1;
@@ -43,23 +43,23 @@ internal sealed class SumCounters(CobolReport report)
         }
     }
 
-    /// <summary>One SUM counter (ISO §2023:13.18.54): an unscaled integer accumulation at the counter's scale (GR1 —
-    /// digits derived from the entry's PICTURE), its SIZE ERROR INDICATOR, the clause's <see cref="Terms"/> over
+    /// <summary>One SUM counter (ISO §2023:13.18.54): an unscaled integer accumulation at the counter's scale (GR1,
+    /// digits derived from the entry's PICTURE), its size error indicator, the clause's <see cref="Terms"/> over
     /// the program's typed storage, the RESET control level (GR2; −1 = reset where printed), and the group it
     /// prints in.</summary>
     private sealed class SumEntry(int resetLevel, ReportGroup printedIn, int presentSlot)
     {
-        /// <summary>The counter's content, unscaled at its own scale. ⛔ THE CARRIER IS <see cref="Int128"/>, THE
-        /// WIDEST NATIVE FIXED-POINT CARRIER THE COMPILER USES (the 19–38-digit tier of <c>PicInfo.Carrier</c>),
-        /// NOT A <c>long</c>. GR1 derives the counter's digit count from the
+        /// <summary>The counter's content, unscaled at its own scale. The carrier is <see cref="Int128"/>, the
+        /// widest native fixed-point carrier the compiler uses (the 19-38-digit tier of <c>PicInfo.Carrier</c>),
+        /// not a <c>long</c>. GR1 derives the counter's digit count from the
         /// entry's PICTURE, and a numeric PICTURE may describe up to 31 digit positions (§2023:13.18.40.3 SR14), so
-        /// a <c>long</c> — 18 digits — would wrap a 20-digit total modulo 2^64 or report a false size error.</summary>
+        /// a <c>long</c> (18 digits) would wrap a 20-digit total modulo 2^64 or report a false size error.</summary>
         public Int128 Value;
 
-        /// <summary>⛔ THE COUNTER'S CHARACTER CELL, held only while it is not its value's own image.
-        /// The counter is a signed USAGE DISPLAY item (docs/CONFORMANCE.md A.4.11), so a procedure-division store of
-        /// characters — through a reference modifier (§2023:8.4.3.3.4 GR5: "a subset of the data item referenced by
-        /// identifier-1"), or a pre-2023 figurative fill — puts THOSE characters in it, a non-digit included, exactly
+        /// <summary>The counter's character cell, held only while it is not its value's own image.
+        /// The counter is a signed USAGE DISPLAY item (docs/conformance A.4.11), so a procedure-division store of
+        /// characters, through a reference modifier (§2023:8.4.3.3.4 GR5: "a subset of the data item referenced by
+        /// identifier-1"), or a pre-2023 figurative fill, puts those characters in it, a non-digit included, exactly
         /// as it would in a stored item. <see cref="Value"/> alone cannot hold them, so they are kept here, with
         /// <see cref="Value"/> the image's lenient decode, until a numeric store replaces the content. A reference to
         /// the content while they are not a valid numeric image is §2023:14.6.13.2 GR2's incompatible data (<see cref="Current"/>).</summary>
@@ -68,20 +68,20 @@ internal sealed class SumCounters(CobolReport report)
         /// <summary>The counter's GR1 profile <see cref="Image"/> was stored under (the decode it is read back with).</summary>
         public NumProfile ImageProfile;
 
-        /// <summary>⛔ ISO §2023:13.18.54.4 GR1 — "Each entry containing a SUM clause establishes an independent sum
+        /// <summary>ISO §2023:13.18.54.4 GR1: "Each entry containing a SUM clause establishes an independent sum
         /// counter AND SIZE ERROR INDICATOR". Set by an addition that is a size error (GR3);
-        /// unset with the counter's reset — at INITIATE (§2023:14.9.21.4 GR1a) and at the end of the group that
+        /// unset with the counter's reset, at INITIATE (§2023:14.9.21.4 GR1a) and at the end of the group that
         /// prints it or of its RESET level's control footing (GR2). While it is set the printable item is filled
         /// with spaces (GR4).</summary>
         public bool SizeError;
 
-        /// <summary>ISO §2023:13.18.54.4 GR3 — one addition "consistent with the general rules of the ADD statement with
+        /// <summary>ISO §2023:13.18.54.4 GR3, one addition "consistent with the general rules of the ADD statement with
         /// the ON SIZE ERROR phrase": <paramref name="apply"/> is the compiler's own ADD evaluation of the group's
-        /// addends into THIS counter (the counter's content, then the addends, summed at the wider of their scales
-        /// and stored ONCE at the counter's scale with its ROUNDED mode and its GR1 capacity — the digit count of
+        /// addends into this counter (the counter's content, then the addends, summed at the wider of their scales
+        /// and stored once at the counter's scale with its ROUNDED mode and its GR1 capacity, the digit count of
         /// the entry's PICTURE, enforced by the store through the counter's profile). When
-        /// that evaluation or store is a size error — a sum past the capacity, an intermediate past the Int128
-        /// carrier, a PROHIBITED-inexact transfer — the counter is left unchanged (§2023:14.7.5 GRL2.1 — with the phrase,
+        /// that evaluation or store is a size error, a sum past the capacity, an intermediate past the Int128
+        /// carrier, a PROHIBITED-inexact transfer, the counter is left unchanged (§2023:14.7.5 GRL2.1, with the phrase,
         /// "the values of all of the resultant data items remain unchanged from the values they had at the start
         /// of the execution of the arithmetic statement") and the size error indicator is set. Returns false on a
         /// size error.</summary>
@@ -101,8 +101,8 @@ internal sealed class SumCounters(CobolReport report)
         }
 
         /// <summary>The counter's content as the addition's first operand (GR3: "consistent with the general rules of
-        /// the ADD statement"): its value, or — when a store left characters that are not a numeric image — their
-        /// decode through the ONE checked sending read, which sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR2: "the
+        /// the ADD statement"): its value, or (when a store left characters that are not a numeric image) their
+        /// decode through the one checked sending read, which sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR2: "the
         /// content of a numeric sending item … would evaluate to false in a numeric class condition").</summary>
         private Int128 Current() => Image is null ? Value : NumericImage.ParseImageSending(Image, ImageProfile);
 
@@ -111,9 +111,9 @@ internal sealed class SumCounters(CobolReport report)
         public string ImageOf(in NumProfile profile) => Image ?? NumericImage.FormatImage(Value, profile);
 
         /// <summary>A procedure-division store of the counter's character image (GR12): a valid numeric image becomes the
-        /// counter's value; the characters are kept as they were stored (<see cref="Image"/>) unless they ARE the value's
+        /// counter's value; the characters are kept as they were stored (<see cref="Image"/>) unless they are the value's
         /// own image, so a valid but non-canonical image (a plain digit in the sign position, a negative zero) reads
-        /// back character for character (§2023:8.4.3.3.4 GR5; train 1045 review).</summary>
+        /// back character for character (§2023:8.4.3.3.4 GR5).</summary>
         public void Store(string image, in NumProfile profile)
         {
             Value = NumericImage.ParseImage(image, profile);
@@ -121,7 +121,7 @@ internal sealed class SumCounters(CobolReport report)
             ImageProfile = profile;
         }
 
-        /// <summary>GR2 / §2023:14.9.21.4 GR1a — the counter set to zero and its size error indicator unset.</summary>
+        /// <summary>GR2 / §2023:14.9.21.4 GR1a: the counter set to zero and its size error indicator unset.</summary>
         public void Reset()
         {
             Value = 0;
@@ -134,24 +134,22 @@ internal sealed class SumCounters(CobolReport report)
         public int ResetLevel { get; } = resetLevel;
         public ReportGroup PrintedIn { get; } = printedIn;
 
-        /// <summary>The SUM entry's slot in <see cref="PrintedIn"/>'s presence snapshot — its full PRESENT WHEN
+        /// <summary>The SUM entry's slot in <see cref="PrintedIn"/>'s presence snapshot: its full PRESENT WHEN
         /// chain (ISO §2023:13.18.41.4 GR3g / §2023:13.18.54.4 GR10); −1 = unconditional. The printable face reads its own
-        /// slot of the SAME snapshot, so the entry is printed exactly when it is reset.</summary>
+        /// slot of the same snapshot, so the entry is printed exactly when it is reset.</summary>
         public int PresentSlot { get; } = presentSlot;
     }
 
-    /// <summary>⛔ THE SUM COUNTERS, KEYED BY THE ENTRY — NEVER BY A SPELLING. ISO §2023:13.18.54.4
+    /// <summary>The SUM counters, keyed by the entry, never by a spelling. ISO §2023:13.18.54.4
     /// GR1: "Each entry containing a SUM clause establishes an independent sum counter and size error
-    /// indicator." The identity is therefore the ENTRY, and the compiler hands it over as that entry's ORDINAL
-    /// within its report description. It was a <c>Dictionary&lt;string, SumEntry&gt;</c> keyed by
-    /// <c>ReportSumModel.Id</c> = the entry's data-name, so two entries that legally share a data-name — GR5
-    /// names the COUNTER, and an unreferenced declaration engages no §2023:8.4.2.2.1 uniqueness requirement — shared
-    /// one counter and the second registration DESTROYED the first: `0022  0022` printed where the standard owes
-    /// `0011  0022`. A list indexed by the ordinal makes that collision structurally impossible, and drops a
-    /// case-insensitive string hash off the per-presentation compose path.</summary>
+    /// indicator." The identity is therefore the entry, and the compiler hands it over as that entry's ordinal
+    /// within its report description. A data-name cannot be the key: two entries may legally share one (GR5
+    /// names the counter, and an unreferenced declaration engages no §2023:8.4.2.2.1 uniqueness requirement), and each
+    /// still has its own counter. A list indexed by the ordinal also avoids a case-insensitive string hash on the
+    /// per-presentation compose path.</summary>
     private readonly List<SumEntry> _sums = [];
 
-    /// <summary>The additions a GENERATE of one of THIS report's details performs into ANOTHER report's counters
+    /// <summary>The additions a GENERATE of one of this report's details performs into another report's counters
     /// (<see cref="CobolReport.AddGenerateTrigger"/>).</summary>
     private readonly List<(string Detail, SumCounters Target, int SumId, Func<Int128, Int128> Apply)> _generateTriggers = [];
 
@@ -177,7 +175,7 @@ internal sealed class SumCounters(CobolReport report)
 
     /// <summary>The SUM accumulation of one GENERATE for the report (§2023:13.18.54.4 GR7c): every term without UPON (GR7c1)
     /// and every term whose UPON names <paramref name="detailName"/> (GR7c2), then the additions this GENERATE triggers
-    /// in another report's counters. The caller runs it AFTER the control-break processing, so a control footing
+    /// in another report's counters. The caller runs it after the control-break processing, so a control footing
     /// printed by that processing showed the ended group's total (its reset happened at the end of its printing, GR2).</summary>
     internal void AccumulateOnGenerate(string? detailName)
     {
@@ -189,23 +187,24 @@ internal sealed class SumCounters(CobolReport report)
             {
                 int times = t.Fires(detailName);
                 if (times == 0) continue;
-                // Each addition is its OWN ADD (GR3 — "Each addition is tested for size error"): the term's
+                // Each addition is its own ADD (GR3, "Each addition is tested for size error"): the term's
                 // addends are evaluated afresh against the counter's current content, summed at the wider of
                 // their scales and stored once at the counter's scale, so an addend finer than the counter loses
-                // its extra digits only when the SUM is stored — never one addend at a time. A
+                // its extra digits only when the SUM is stored, never one addend at a time. A
                 // size error anywhere in that evaluation leaves the counter unchanged (§2023:14.7.5 GRL2.1).
                 for (int n = 0; n < times; n++)
                     Accumulate(k, t.Apply);
             }
-        // …and for a SUM group whose UPON names THIS report's detail while its counter belongs to ANOTHER report
-        // (§2023:13.18.54.4 GR7c.2, SR4 g)'s twin for UPON): the event is this GENERATE, the counter the target's.
+        // …and for a SUM group whose UPON names this report's detail while its counter belongs to another report
+        // (§2023:13.18.54.4 GR7c.2; SR4 g) is the matching cross-report case for rolled totals): the event is this
+        // GENERATE, the counter the target's.
         if (detailName is not null)
             foreach (var (triggerDetail, target, sumId, apply) in _generateTriggers)
                 if (CobolNames.Same(triggerDetail, detailName))
                     target.Accumulate(sumId, apply);
     }
 
-    /// <summary>The ONE ADDITION INTO A SUM COUNTER (§2023:13.18.54.4 GR3 — "Each addition is tested for size error; if a
+    /// <summary>The one addition into a SUM counter (§2023:13.18.54.4 GR3, "Each addition is tested for size error; if a
     /// size error occurs, the EC-REPORT-SUM-SIZE exception condition is set to exist"): the GENERATE accumulation, a
     /// rolled addition and a GENERATE-driven one from another report all reach <see cref="SumEntry.Add"/> through it, so
     /// they fail identically.</summary>
@@ -219,12 +218,12 @@ internal sealed class SumCounters(CobolReport report)
                 + "error (ISO §2023:13.18.54.4 GR3)");
     }
 
-    /// <summary>Perform the additions <paramref name="group"/> owes when it is processed — its rolled totals — in the
-    /// order they were registered, which is the edition's (the emitter's <c>RegisterCrossEngineAdditions</c>): from 2002 a
+    /// <summary>Perform the additions <paramref name="group"/> owes when it is processed (its rolled totals) in the
+    /// order they were registered, which is the edition's (the emitter's <c>ReportSumEmitter.CrossEngineAdditions</c>): from 2002 a
     /// chain of rolled totals is ordered so a counter's own additions precede its being read, §2023:13.18.54.4 GR6: "The
     /// additions necessary to compute its value are completed before the adding of the operand into the current sum
     /// counter"; at 1985 a group crossfoots counter by counter in the order the counters are defined, then rolls forward
-    /// (§1985:XIII.3.19.4 GR9a, §1985:XIII.3.20.4 GR10). An entry absent in THIS presentation adds nothing (§2023:13.18.54.4 GR11);
+    /// (§1985:XIII.3.19.4 GR9a, §1985:XIII.3.20.4 GR10). An entry absent in this presentation adds nothing (§2023:13.18.54.4 GR11);
     /// <paramref name="indicated"/> is the presentation's GROUP INDICATE condition (§2023:13.18.28.4 GR1).</summary>
     internal static void ApplyRolled(ReportGroup group, bool crossFoot, bool indicated)
     {
@@ -233,14 +232,14 @@ internal sealed class SumCounters(CobolReport report)
                 r.Target.Accumulate(r.SumId, r.Apply);
     }
 
-    /// <summary>⛔ A REPEATING ENTRY'S SUM COUNTER IS A TABLE. ISO §2023:13.18.54.4 GR8a adds each
+    /// <summary>A repeating entry's SUM counter is a table. ISO §2023:13.18.54.4 GR8a adds each
     /// occurrence of a repeating addend "into the corresponding occurrence of the sum counter", so an entry that is
     /// subject to an OCCURS clause, a multiple LINE clause or a multiple COLUMN clause (§2023:13.18.38 Format 3;
     /// §2023:13.18.35.4 GR9 and §2023:13.18.14.4 GR12 make the latter two simple OCCURS levels) has one counter per
     /// occurrence. The compiler registers a family's counters as one contiguous block, row-major over
     /// <paramref name="extents"/> (outermost level first), starting at <paramref name="baseId"/>; this answers the
     /// id of the occurrence the one-based <paramref name="subscripts"/> select, or −1 after raising
-    /// EC-BOUND-SUBSCRIPT for a subscript outside 1..its level's extent (§2023:8.4.2.3.4 GR2 — "If the value of the
+    /// EC-BOUND-SUBSCRIPT for a subscript outside 1..its level's extent (§2023:8.4.2.3.4 GR2, "If the value of the
     /// subscript is not a positive integer or is less than one or is greater than the highest permissible
     /// occurrence number, the EC-BOUND-SUBSCRIPT exception condition is set to exist"). Each level is tested on its
     /// own: an out-of-range inner subscript must not wrap into the next outer occurrence.</summary>
@@ -282,13 +281,13 @@ internal sealed class SumCounters(CobolReport report)
         if (SumOccurrence(baseId, extents, subscripts) is int id and >= 0) _sums[id].Store(image, profile);
     }
 
-    /// <summary>§2023:14.9.21.4 GR1a — "All sum counters and all size error indicators are set to zero" by an INITIATE.</summary>
+    /// <summary>§2023:14.9.21.4 GR1a: "All sum counters and all size error indicators are set to zero" by an INITIATE.</summary>
     internal void ResetAll()
     {
         foreach (var s in _sums) s.Reset();
     }
 
-    /// <summary>§2023:13.18.54.4 GR2 — the end of the processing of control level <paramref name="level"/>'s control
+    /// <summary>§2023:13.18.54.4 GR2: the end of the processing of control level <paramref name="level"/>'s control
     /// footing, declared or assumed, resets every counter whose RESET phrase names that level.</summary>
     internal void ResetLevel(int level)
     {
@@ -296,11 +295,11 @@ internal sealed class SumCounters(CobolReport report)
             if (s.ResetLevel == level) s.Reset();
     }
 
-    /// <summary>ISO §2023:13.18.54.4 GR4 — may sum counter <paramref name="id"/> be moved to its printable item? True
+    /// <summary>ISO §2023:13.18.54.4 GR4: may sum counter <paramref name="id"/> be moved to its printable item? True
     /// while its size error indicator is unset ("the content of the sum counter is moved, according to the general
-    /// rules of the MOVE statement, to the printable item"). When it IS set, "an EC-REPORT-SUM-SIZE exception
+    /// rules of the MOVE statement, to the printable item"). When it is set, "an EC-REPORT-SUM-SIZE exception
     /// condition is set to exist and the printable item is filled with spaces": the raise happens here (>>TURN-
-    /// gated, fatal), and the false answer makes the generated compose place spaces instead of the counter — an
+    /// gated, fatal), and the false answer makes the generated compose place spaces instead of the counter, an
     /// outcome GR4 states unconditionally, checking or not.</summary>
     internal bool Presentable(int id)
     {
@@ -314,9 +313,9 @@ internal sealed class SumCounters(CobolReport report)
     }
 
     /// <summary>Reset the SUM counters with no RESET phrase that <paramref name="group"/> prints: ISO §2023:13.18.54.4
-    /// GR2 — "reset to zero and the size error indicator is unset at the end of the processing of the report group
-    /// in which it is printed". A RESET ON counter resets with its LEVEL instead (<see cref="ResetLevel"/>).
-    /// An entry absent in THIS presentation's snapshot is neither printed nor reset (§2023:13.18.41.4 GR3g) /
+    /// GR2, "reset to zero and the size error indicator is unset at the end of the processing of the report group
+    /// in which it is printed". A RESET ON counter resets with its level instead (<see cref="ResetLevel"/>).
+    /// An entry absent in this presentation's snapshot is neither printed nor reset (§2023:13.18.41.4 GR3g /
     /// §2023:13.18.54.4 GR10): the compose reads the entry's printable face from the same snapshot, so the two halves
     /// cannot disagree.</summary>
     internal void EndOfGroupSumReset(ReportGroup group)

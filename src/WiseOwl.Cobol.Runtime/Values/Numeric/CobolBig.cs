@@ -5,10 +5,10 @@ using System.Numerics;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE THIRD FORM OF AN EXACT NATIVE VALUE: AN ARBITRARY-PRECISION INTEGER AT A SCALE, USED ONLY WHERE THE 256-BIT FORM FAILS
-/// (owner decision "Exact, lift the ban"; docs/DESIGN.md §1.2 invariant 2; docs/CONFORMANCE.md DOC-A.1-123).
+/// The third form of an exact native value: an arbitrary-precision integer at a scale, used only where the 256-bit form fails
+/// (docs/conformance DOC-A.1-123).
 /// An exact native intermediate is a scaled <see cref="Int128"/>, an expression of 39 to 77 digits on <see cref="CobolWide"/>, or an
-/// SDIDI significand at its exponent (<see cref="CobolExact"/>); the value a step of the work leaves those forms is THIS: its exact
+/// SDIDI significand at its exponent (<see cref="CobolExact"/>); the value a step of the work leaves those forms is this: its exact
 /// integer and the scale it is written at, nothing rounded. GnuCOBOL 3.2's <c>cob_decimal</c> sum, difference, product, truncated
 /// quotient and integer power are exact over an arbitrary-precision integer at any size (CLAUDE.md rule 1 sends the latitude of
 /// ISO §2023:8.8.1.3 and §2023:11.9.11.2 GR1 to it), and so is this form: <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c> of a 39-digit P is 0, where the 34-digit
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// nonzero and no receiver, whose finest place is far above it, tells it from the value.</para>
 /// <para>NOTHING CHANGES ON THE FAST PATH: <see cref="CobolExact"/> reaches this form only where the <see cref="CobolWide"/> operation
 /// it tries first fails, and normalizes a result that fits the 256-bit form back onto it, so a lane within 77 digits keeps its code.
-/// This file is the ONE file of the runtime's value model that holds an arbitrary-precision integer for the exact path
+/// This file is the one file of the runtime's value model that holds an arbitrary-precision integer for the exact path
 /// (<c>scripts/semgrep/invariants.yml</c>, rule <c>wiseowl-cobol-no-biginteger</c>); every consumer reads it through <see cref="CobolExact"/>.</para>
 /// </summary>
 internal readonly struct CobolBig
@@ -126,7 +126,7 @@ internal readonly struct CobolBig
     internal static CobolBig FromBits(string bits) => Of(BigInteger.Parse("0" + bits, System.Globalization.NumberStyles.AllowBinarySpecifier,
         System.Globalization.CultureInfo.InvariantCulture), 0);
 
-    /// <summary>The magnitude of an INTEGER value as little-endian bytes; digits past the point, which an integer position's intake has
+    /// <summary>The magnitude of an integer value as little-endian bytes; digits past the point, which an integer position's intake has
     /// already removed, are truncated.</summary>
     internal byte[] IntegerMagnitudeBytes() => BigInteger.Abs(IntegerPart(floor: false, out _).Value).ToByteArray(isUnsigned: true);
 
@@ -143,7 +143,7 @@ internal readonly struct CobolBig
     /// <summary>An SDIDI value exactly, at its own exponent.</summary>
     internal static CobolBig FromDec(CobolDec value) => new(value.Sig, -value.Exp);
 
-    /// <summary>⛔ A BINARY64'S EXACT VALUE: <c>m × 2^e</c> with <c>m</c> odd, as <c>m × 5^k</c> at scale <c>k</c> for a
+    /// <summary>A binary64's exact value: <c>m × 2^e</c> with <c>m</c> odd, as <c>m × 5^k</c> at scale <c>k</c> for a
     /// negative <c>e = -k</c> (0.1 is 3602879701896397 × 5^55 at scale 55, every digit of its 55-place expansion), else the integer
     /// <c>m × 2^e</c>. Finite only: the caller screens a NaN or an infinity.</summary>
     internal static CobolBig FromBinary64(double d)
@@ -157,7 +157,7 @@ internal readonly struct CobolBig
         return new(negative ? -magnitude : magnitude, k);
     }
 
-    /// <summary>A finite binary64 as <c>(-1)^negative × mantissa × 2^exponent</c> with the mantissa ODD (a zero has mantissa 0): the one
+    /// <summary>A finite binary64 as <c>(-1)^negative × mantissa × 2^exponent</c> with the mantissa odd (a zero has mantissa 0): the one
     /// decomposition both exact forms write a float item's content from (<see cref="FromBinary64"/>, <c>CobolExact.FromBinary64</c>'s wide arm).</summary>
     internal static (bool Negative, long Mantissa, int Exponent) SplitBinary64(double d)
     {
@@ -172,13 +172,13 @@ internal readonly struct CobolBig
         return (negative, mantissa >> trailing, exponent + trailing);
     }
 
-    /// <summary>⛔ THE EXACT VALUE OF A FINITE BINARY64 AT A DECIMAL SCALE, as a signed numerator over a
-    /// POSITIVE denominator: <c>v·10^scale = ±mantissa·5^scale·2^(exponent+scale)</c> from <see cref="SplitBinary64"/>, with a
+    /// <summary>The exact value of a finite binary64 at a decimal scale, rounded to an integer: the value is formed as a signed
+    /// numerator over a positive denominator, <c>v·10^scale = ±mantissa·5^scale·2^(exponent+scale)</c> from <see cref="SplitBinary64"/>, with a
     /// negative scale's 5^|scale| and a negative exponent+scale's 2^|exponent+scale| joining the denominator. The mantissa is odd,
     /// so the ratio is in lowest terms as to 2 and "the denominator is 1" is exactly "the value has no digits past this scale".
     /// The binary64 lane's landing rounds this ratio (<see cref="TryLandBinary64"/>) and keeps its low-order digits
-    /// (<see cref="LowOrderDigitsOfBinary64"/>); the one decomposition lives here, so <c>CobolFloat</c> keeps none of its own and this arithmetic
-    /// outside the one file the value model's BigInteger ban exempts.</summary>
+    /// (<see cref="LowOrderDigitsOfBinary64"/>); the one decomposition lives here, so <c>CobolFloat</c> keeps none of its own and does no such
+    /// arithmetic outside the one file the value model's BigInteger ban exempts.</summary>
     private static BigInteger Binary64AtScale(double v, int scale, CobolRounding mode)
     {
         var (negative, mantissa, exponent) = SplitBinary64(v);
@@ -186,7 +186,7 @@ internal readonly struct CobolBig
         if (scale >= 0) num *= BigInteger.Pow(5, scale); else den = BigInteger.Pow(5, -scale);
         int e2 = exponent + scale;
         if (e2 >= 0) num <<= e2; else den <<= -e2;
-        // The quotient rounds through the ONE CobolNum.RoundDiv kernel (its divisor is positive by construction).
+        // The quotient rounds through the one CobolNum.RoundDiv kernel (its divisor is positive by construction).
         return den.IsOne ? num : CobolNum.RoundDiv(num, den, mode);
     }
 
@@ -203,15 +203,15 @@ internal readonly struct CobolBig
         return fits;
     }
 
-    /// <summary>The 38 LOW-ORDER digits, sign kept, of a finite binary64's EXACT value at <paramref name="scale"/> fraction digits,
-    /// rounded per <paramref name="mode"/> — the digits a truncating landing keeps of a value the Int128 carrier
-    /// cannot hold (the receiver's own store then keeps ITS low-order digits of these, so the composition is exact whenever the
-    /// receiver's digit positions fit under 38 minus the landing's excess scale — which <c>ReceiverContext.WorkingScale</c>'s cap
+    /// <summary>The 38 low-order digits, sign kept, of a finite binary64's exact value at <paramref name="scale"/> fraction digits,
+    /// rounded per <paramref name="mode"/>, the digits a truncating landing keeps of a value the Int128 carrier
+    /// cannot hold (the receiver's own store then keeps its low-order digits of these, so the composition is exact whenever the
+    /// receiver's digit positions fit under 38 minus the landing's excess scale, which <c>ReceiverContext.WorkingScale</c>'s cap
     /// guarantees). It is <see cref="Binary64AtScale"/>, the same exact expansion the in-carrier landing uses, taken modulo
-    /// 10^38, so "past the carrier" changes only WHICH digits survive, never WHAT the value is. Its callers guard non-finite
+    /// 10^38, so "past the carrier" changes only which digits survive, never what the value is. Its callers guard non-finite
     /// before calling.</summary>
     internal static Int128 LowOrderDigitsOfBinary64(double v, int scale, CobolRounding mode) =>
-        (Int128)(Binary64AtScale(v, scale, mode) % Pow10(38));        // sign-preserving remainder — the low-order digits
+        (Int128)(Binary64AtScale(v, scale, mode) % Pow10(38));        // sign-preserving remainder: the low-order digits
 
     /// <summary>The value on the 256-bit form at its own scale when its integer fits, else false (the form this struct exists for).</summary>
     internal bool TryToWide(out CobolWide wide)
@@ -436,9 +436,9 @@ internal readonly struct CobolBig
         return Of(BigInteger.Divide(numerator, denominator), scale);
     }
 
-    /// <summary>⛔ THE EXACT QUOTIENT OF TWO VALUES REDUCED TO THE SDIDI'S 34 DIGITS ONCE (<see cref="CobolWide.QuotientDec(int, CobolWide, int, CobolRounding, bool)"/>'s
+    /// <summary>The exact quotient of two values reduced to the SDIDI's 34 digits once (<see cref="CobolWide.QuotientDec(int, CobolWide, int, CobolRounding, bool)"/>'s
     /// rule over this form): the dividend scaled until the integer quotient has 36 to 37 digits, the true remainder the sticky bit, and
-    /// <see cref="CobolDec.Round34Wide"/> the one rounding — ROUND-TO-ODD with <paramref name="jam"/> (a native final-transfer quotient),
+    /// <see cref="CobolDec.Round34Wide"/> the one rounding, round-to-odd with <paramref name="jam"/> (a native final-transfer quotient),
     /// else in <paramref name="mode"/> (MEAN's and MEDIAN's single division). An exact quotient keeps the preferred exponent, the dividend's less
     /// the divisor's (ISO/IEC 60559 5.4.1). A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/>.</summary>
     internal static CobolDec QuotientDec(CobolBig a, CobolBig b, CobolRounding mode, bool jam)
@@ -453,10 +453,10 @@ internal readonly struct CobolBig
         return CobolDec.Round34Wide(0, low, (a.Value.Sign < 0) != (b.Value.Sign < 0), exp, mode, extraSticky: inexact, jam: jam);
     }
 
-    /// <summary>⛔ THE EXACT QUOTIENT OF TWO DECIMAL VALUES REDUCED BY ROUND-TO-ODD TO <paramref name="digits"/> SIGNIFICANT DIGITS (DOC-A.1-123):
+    /// <summary>The exact quotient of two decimal values reduced by round-to-odd to <paramref name="digits"/> significant digits (DOC-A.1-123):
     /// numerator × 10^<paramref name="numeratorExp"/> over denominator × 10^<paramref name="denominatorExp"/>, the
     /// dividend scaled until the integer quotient holds more than <paramref name="digits"/> digits, the true remainder and any dropped
-    /// digit the sticky bit, and an inexact quotient keeps an ODD last digit. A receiver at least two digits coarser than
+    /// digit the sticky bit, and an inexact quotient keeps an odd last digit. A receiver at least two digits coarser than
     /// <paramref name="digits"/> then rounds this value, in any §2023:14.7.4.3 mode, exactly as it would round the exact quotient.
     /// <see cref="QuotientDec"/> is the 34-digit form for an SDIDI result; this one serves a floating-point edited receiver whose significand
     /// holds 33 to 36 digits (§2023:13.18.40.3 SR15), which an SDIDI cannot round once. <paramref name="digits"/> is at most 38, so the
@@ -478,12 +478,12 @@ internal readonly struct CobolBig
         int exp = (int)Math.Clamp(preferred - steps, int.MinValue, int.MaxValue);
         if (inexact && quotient.IsEven) quotient += 1;                       // round to odd: an inexact quotient keeps an odd digit
         UInt128 low = (UInt128)quotient;
-        // An exact quotient is held at the preferred exponent: the ONE reduction every SDIDI quotient takes (CobolDec.Div's).
+        // An exact quotient is held at the preferred exponent: the one reduction every SDIDI quotient takes (CobolDec.Div's).
         if (!inexact) low = DecUnscaled.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
         return (low, exp);
     }
 
-    /// <summary>⛔ THE DIGIT PHASE OF EVERY EXACT SDIDI QUOTIENT, ONCE: <paramref name="magnitude"/> pre-scaled so
+    /// <summary>The digit phase of every exact SDIDI quotient, once: <paramref name="magnitude"/> pre-scaled so
     /// that its truncated quotient by <paramref name="divisor"/> carries <paramref name="headroom"/> or one more significant digits,
     /// then trimmed to at most <paramref name="cap"/>, every digit the division or the trim leaves behind folded into
     /// <c>Inexact</c>; <c>Steps</c> is the net power of ten applied, which the caller subtracts from the preferred exponent.
@@ -505,9 +505,9 @@ internal readonly struct CobolBig
         return (quotient, steps, inexact);
     }
 
-    /// <summary>⛔ THE EXACT QUOTIENT LANDED ONCE AT <paramref name="toScale"/>: the final transfer of a native
-    /// <c>COMPUTE R = a / b</c> over exact operands, rounded ONCE in the receiver's <paramref name="mode"/> from the true remainder and
-    /// landed as <see cref="ToUnscaled"/> lands a value — a quotient the receiver cannot hold keeps the exact quotient's own low-order
+    /// <summary>The exact quotient landed once at <paramref name="toScale"/>: the final transfer of a native
+    /// <c>COMPUTE R = a / b</c> over exact operands, rounded once in the receiver's <paramref name="mode"/> from the true remainder and
+    /// landed as <see cref="ToUnscaled"/> lands a value, a quotient the receiver cannot hold keeps the exact quotient's own low-order
     /// digits (GnuCOBOL's <c>cob_decimal_div</c> then <c>cob_decimal_get_field</c>), not the low-order digits of a 34-digit image.</summary>
     internal static Int128 QuotientAtScale(CobolBig a, CobolBig b, int toScale, CobolRounding mode, bool checkedTransfer)
         => Land(RoundedQuotient(a, b, toScale, mode), mode, checkedTransfer);
@@ -593,7 +593,7 @@ internal readonly struct CobolBig
     /// <summary>The magnitude of this value, for <see cref="FloatResultant"/>'s binary64 rounding.</summary>
     internal Binary64Magnitude Magnitude() => new(BigInteger.Abs(Value), Scale);
 
-    /// <summary>⛔ THE EXACT MAGNITUDE <c>Mag × 10^-Scale</c> AND THE FOUR QUESTIONS THE BINARY64 ROUNDING ASKS OF IT, answered in integer
+    /// <summary>The exact magnitude <c>Mag × 10^-Scale</c> and the four questions the BINARY64 rounding asks of it, answered in integer
     /// arithmetic (<see cref="IBinary64Magnitude"/>; the 128-bit carrier's twin is <c>FloatResultant.ExactMagnitude</c>): every comparison is
     /// <c>m × 2^e</c> against the value with both sides cleared of their negative powers, so no step rounds.</summary>
     internal readonly struct Binary64Magnitude(BigInteger magnitude, int scale) : IBinary64Magnitude
@@ -654,7 +654,7 @@ internal readonly struct CobolBig
 
     // ── settling ────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The value reduced to the SDIDI's 34 significant digits once: ROUND-TO-ODD with <paramref name="jam"/> (the lowering a
+    /// <summary>The value reduced to the SDIDI's 34 significant digits once: round-to-odd with <paramref name="jam"/> (the lowering a
     /// consumer with no exact form takes, <see cref="CobolWide.ToDec"/>'s rule), else in <paramref name="mode"/>.</summary>
     internal CobolDec ToDec(CobolRounding mode, bool jam)
     {
@@ -663,7 +663,7 @@ internal readonly struct CobolBig
         int digits = Digits(magnitude);
         bool sticky = false;
         long exp = -(long)Scale;
-        // 35 digits are kept — the 34 of the image and the ROUND DIGIT — because CobolDec.Round34Wide reads the round digit from the one
+        // 35 digits are kept (the 34 of the image and the round digit) because CobolDec.Round34Wide reads the round digit from the one
         // digit it drops itself: cut to exactly 34 here, the digit is gone and a nearest mode never rounds up.
         if (digits > 35)
         {
@@ -674,8 +674,8 @@ internal readonly struct CobolBig
         return CobolDec.Round34Wide(0, (UInt128)magnitude, Value.Sign < 0, (int)Math.Clamp(exp, int.MinValue, int.MaxValue), mode, sticky, jam);
     }
 
-    /// <summary>⛔ THE FINAL TRANSFER (<see cref="CobolWide.ToUnscaled"/>'s rule over this form): moved to <paramref name="toScale"/> and
-    /// rounded ONCE in the receiver's <paramref name="mode"/> (PROHIBITED raises on an inexact value), then landed as <see cref="Land"/>.</summary>
+    /// <summary>The final transfer (<see cref="CobolWide.ToUnscaled"/>'s rule over this form): moved to <paramref name="toScale"/> and
+    /// rounded once in the receiver's <paramref name="mode"/> (PROHIBITED raises on an inexact value), then landed as <see cref="Land"/>.</summary>
     internal Int128 ToUnscaled(int toScale, CobolRounding mode, bool checkedTransfer) => Land(RoundedAt(toScale, mode), mode, checkedTransfer);
 
     /// <summary><see cref="ToUnscaled"/> for an unchecked transfer into a native binary container of <paramref name="bits"/> bits

@@ -13,11 +13,11 @@ using Core = CobolParserCore;
 /// <summary>MODULE-NAME (§2023:15.65.2): the keyword that selects a runtime element.</summary>
 internal sealed class ModuleNameBinder(BinderContext ctx, StatementBindContext host, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
 {
-    /// <summary>MODULE-NAME (§2023:15.65) — one mandatory phrase keyword selecting a runtime element of the running
+    /// <summary>MODULE-NAME (§2023:15.65): one mandatory phrase keyword selecting a runtime element of the running
     /// COBOL hierarchy (§2023:15.65.2: ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL; <c>TOP-LEVEL</c> is one hyphenated
     /// word). The selector rides on <see cref="BoundIntrinsicCall.ModuleNameKeyword"/>; the value resolves at
     /// runtime from the module call-name stack (<c>CobolModule</c>). NESTED requires a contained program
-    /// (§2023:15.65.3 argument rule 1) — a compile-time conformance check.</summary>
+    /// (§2023:15.65.3 argument rule 1): a compile-time conformance check.</summary>
     internal BoundExpr BindModuleName(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         ModuleNameKeyword? kind = null;
@@ -48,7 +48,7 @@ internal sealed class ModuleNameBinder(BinderContext ctx, StatementBindContext h
                 IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.2"));
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION MODULE-NAME");
         }
-        // §2023:15.65.3 argument rule 1 — NESTED only within a nested (contained) program.
+        // §2023:15.65.3 argument rule 1: NESTED only within a nested (contained) program.
         using var written = ctx.Edition.At(argCtxs[0]);
         if (keyword == ModuleNameKeyword.Nested && !host.InNestedProgram)
             ctx.Edition.Error(DiagnosticArms.ModuleNameNestedOutsideNestedProgram.FunctionModuleNameNestedSpecifiedOnly,

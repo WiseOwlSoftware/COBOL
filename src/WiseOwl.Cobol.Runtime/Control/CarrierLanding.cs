@@ -3,15 +3,15 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE FORMAL, AS THE RUN TIME NEEDS IT TO FILL THE RECORD AN ARGUMENT CROSSES INTO. ISO §2023:14.2.3
+/// The formal, as the run time needs it to fill the record an argument crosses into. ISO §2023:14.2.3
 /// GR9 allocates, for "a program for which there is a program-specifier in the REPOSITORY paragraph of the activating
 /// runtime element", "a data item with the same description and the same number of bytes as the formal parameter" and
 /// fills it by "a COMPUTE statement without the ROUNDED phrase" if the formal is numeric and by "otherwise, a MOVE
 /// statement"; GR10 does the COMPUTE for BY VALUE on every lane. When the activating element holds no signature of the
 /// activated program (a CALL by data-name, a CALL through a program-pointer, a program-prototype whose details §2023:12.3.8.4
-/// GR10 c) takes from the external repository — which includes a program defined LATER in the same compilation group) only
+/// GR10 c) takes from the external repository, which includes a program defined later in the same compilation group) only
 /// the activated unit knows the formal, so it registers one of these for each formal the crossing converts into, and the
-/// activation boundary fills the record through it — the fill the activating element performs at compile time when it
+/// activation boundary fills the record through it, the fill the activating element performs at compile time when it
 /// knows the formal: <see cref="CarrierLanding{T}"/> for a numeric formal and <see cref="MoveLanding"/> for a non-numeric
 /// elementary one. Each is stateless or holds only compiled code, so registering it allocates nothing per activation.
 /// </summary>
@@ -46,8 +46,8 @@ public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.
 
     /// <inheritdoc/>
     /// <remarks>The formal's scale is its profile's <see cref="NumProfile.FractionScale"/>: the compiler emits the profile
-    /// from the formal's <c>PicInfo</c>, whose <c>FractionDigits</c> IS its <c>Scale</c> (the remark on the compile-time
-    /// lane's <c>CobolArgAdapt.Land</c>), so the rescale target and the capacity discipline cannot disagree. A formal that
+    /// from the formal's <c>PicInfo</c>, whose <c>FractionDigits</c> is its <c>Scale</c> (the remark on
+    /// <c>NumericLanding.Land</c>), so the rescale target and the capacity discipline cannot disagree. A formal that
     /// states no profile has no COMPUTE to perform.</remarks>
     public override CobolArg Land(in CobolArg arg, NumProfile? formal, bool checking) =>
         formal is { } f ? NumericLanding.LandForFormal<T>(arg, f, f.FractionScale, checking, underflowIsSizeError) : arg;

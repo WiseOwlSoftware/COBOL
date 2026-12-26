@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// The shape of the record a host entry publishes for a group (DESIGN-external-repository §4.3), read off the group's DESCRIPTION:
+/// The shape of the record a host entry publishes for a group, read off the group's description:
 /// whether a record is published (<see cref="Renders"/>), which form carries it across the boundary (its image; the variable-length
 /// carrier when it <see cref="HoldsComponents"/>; the cell area when it <see cref="HoldsSlots"/>), its members with their component
 /// ordinals and bit positions, the DEPENDING ON item a table counts by, and a member's host tree type. The record's emitter
@@ -15,41 +15,41 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 internal static class PublishedRecordShape
 {
-    /// <summary>Whether a host entry publishes a record for <paramref name="group"/>. A fixed group always: an OCCURS
+    /// <summary>Whether a host entry publishes a record for <paramref name="group"/>. No group with an ANY LENGTH member; otherwise a fixed group always: an OCCURS
     /// DEPENDING ON table is held (its storage is the maximum allocation, ISO §2023:8.5.1.8, the image the CALL lane's text
     /// crossing carries), and so is a pointer or object reference (its managed slot, <see cref="HoldsSlots"/>). A
-    /// VARIABLE-LENGTH group (<see cref="HoldsComponents"/>) whenever the CALL lane carries it — its current extent
+    /// VARIABLE-LENGTH group (<see cref="HoldsComponents"/>) whenever the CALL lane carries it, its current extent
     /// composes (<see cref="ImageCapability.extension(DataItem).CurrentExtentTransferImageCapable"/>: the current-extent member law with a reference
     /// leaf a fixed placeholder; for a group holding no reference it is the §2023:8.5.1.12 carrier's own
-    /// <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>) — as the CALL lane's variable-length carrier (<c>CobolVarGroup</c>, <see cref="PublishedRecordMethods.Var"/>)
+    /// <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>), as the CALL lane's variable-length carrier (<c>CobolVarGroup</c>, <see cref="PublishedRecordMethods.Var"/>)
     /// or, when it also holds a pointer or object reference, as the CALL lane's cell AREA holding the references and the
     /// components together (<see cref="PublishedRecordMethods.Area"/>).
-    /// <para>⛔ <b>THERE IS NO GR13 RESTRICTION</b> (ISO §2023:14.2.3 GR13) obliges the implementor to STATE
-    /// restrictions, not to have one): a group holding BOTH a variable-length component and a pointer or object-reference
+    /// <para><b>There is no restriction under ISO §2023:14.2.3 GR13</b> (which obliges the implementor to state
+    /// any restrictions, not to have one): a group holding both a variable-length component and a pointer or object-reference
     /// member publishes an entry: the COBOL boundary has a crossing form for it
     /// (<c>ActivationCrossing.LeafCarried</c>, <c>StorageCell.CopyArea</c>) and the record emitter composes the area. The record
-    /// builds the area itself — the description's own fresh cell (<c>DataEmitter.FreshArea</c>, so the tables it holds are
+    /// builds the area itself, the description's own fresh cell (<c>DataEmitter.FreshArea</c>, so the tables it holds are
     /// the description's), the variable-length carrier distributed into it (<c>StorageCell.StoreVarGroupAt</c>), each
-    /// reference in its managed slot (<c>__PutSlots</c>, a dynamic-capacity table's element cells included) — and reads it
+    /// reference in its managed slot (<c>__PutSlots</c>, a dynamic-capacity table's element cells included), and reads it
     /// back by the same walk (<c>__TryGetArea</c>). <c>HostEntryShapeDriftTests</c> pins the entry.</para></summary>
     internal static bool Renders(DataItem group) =>
         group.IsGroup && RecordTree.DescendantsOf(group).Where(Occupies).All(d => !d.IsAnyLength)
         && (!HoldsComponents(group) || group.CurrentExtentTransferImageCapable);
 
-    /// <summary>Whether <paramref name="item"/> is or holds a §2023:8.5.1.12 VARIABLE-LENGTH COMPONENT — a dynamic-length
+    /// <summary>Whether <paramref name="item"/> is or holds a §2023:8.5.1.12 VARIABLE-LENGTH component, a dynamic-length
     /// elementary item or a dynamic-capacity table (<see cref="CellComponents"/>, the data model's one enumeration of
-    /// them) — so a group of it crosses as the CALL lane's variable-length carrier, never as its image alone.</summary>
+    /// them), so a group of it crosses as the CALL lane's variable-length carrier, never as its image alone.</summary>
     internal static bool HoldsComponents(DataItem item) => CellComponents.PerOccurrence(item) > 0;
 
     /// <summary>The components of one occurrence of the record of <paramref name="group"/>, in ordinal order: the
-    /// carrier's <c>Components</c> of a SCOPE (the published record, or one element of a dynamic-capacity table,
+    /// carrier's <c>Components</c> of a scope (the published record, or one element of a dynamic-capacity table,
     /// whose element is a scope of its own), placed by the description's layout (<see cref="CellComponents.InLayout"/>:
     /// a RETURNING item has no storage class whose offsets <see cref="CellComponents.Of"/> could read).</summary>
     internal static List<(DataItem Item, int At)> ComponentsOf(DataItem group) =>
         CellComponents.InLayout(group).Select(p => (p.Item, p.At)).ToList();
 
     /// <summary>The ordinal of <paramref name="member"/>'s first component within its group <paramref name="group"/>'s
-    /// components: those of the storage children before it, each times its occurrences — the order
+    /// components: those of the storage children before it, each times its occurrences, the order
     /// <see cref="CellComponents.Of"/> numbers them in.</summary>
     internal static int OrdinalWithin(DataItem group, DataItem member) =>
         RecordLayout.ItemSize(group.StorageChildren.TakeWhile(c => !ReferenceEquals(c, member))
@@ -60,14 +60,14 @@ internal static class PublishedRecordShape
     internal static int MinimumCapacity(DataItem table) => table.OccursSpec?.InitialCap ?? 0;
 
     /// <summary>Whether <paramref name="item"/> is or holds a member whose value rides a managed slot of its area rather
-    /// than its bytes — a pointer or object reference (<see cref="SlotWindow.CarriedBySlot"/>, the data model's one
-    /// test) — so a group of it crosses as the CALL lane's cell area (<c>__Area</c>), never as its image alone.</summary>
+    /// than its bytes, a pointer or object reference (<see cref="SlotWindow.CarriedBySlot"/>, the data model's one
+    /// test), so a group of it crosses as the CALL lane's cell area (<c>__Area</c>), never as its image alone.</summary>
     internal static bool HoldsSlots(DataItem item) =>
         SlotWindow.CarriedBySlot(item) || RecordTree.DescendantsOf(item).Any(SlotWindow.CarriedBySlot);
 
     /// <summary>The DEPENDING ON item of an OCCURS DEPENDING ON member <paramref name="table"/> whose count the record
-    /// <paramref name="root"/> itself holds — data-name-1 inside the record, which §2023:13.18.38.3 SR20 places before the
-    /// table — or null: a fixed table, or one whose data-name-1 is outside the record, whose property then holds the
+    /// <paramref name="root"/> itself holds (data-name-1 inside the record, which §2023:13.18.38.3 SR20 places before the
+    /// table) or null: a fixed table, or one whose data-name-1 is outside the record, whose property then holds the
     /// table's whole area, every occurrence the storage has (§2023:8.5.1.8; the image the boundary carries). A COBOL-2002
     /// data-name-1 written with subscripts (<see cref="OccursSpec.DependingOccurrence"/>) is an occurrence of a table, which the
     /// record's member properties do not hold as one item, so its table takes that whole-area form too.</summary>
@@ -104,7 +104,7 @@ internal static class PublishedRecordShape
     internal static int Width(DataItem group) => group.ByteWidth;
 
     /// <summary>The tree type a host value of <paramref name="type"/> has, and whether it is a reference annotated possibly null (an object reference, whose NULL is its
-    /// initial state, §2023:13.18.63.4 GR4): the host-type table of DESIGN-external-repository §4.3, by the binder's <see cref="HostSurface"/>. A group's is its published record's,
+    /// initial state, §2023:13.18.63.4 GR4): the host types of the binder's <see cref="HostSurface"/>. A group's is its published record's,
     /// which its caller names.</summary>
     internal static (EmitType Type, bool NullableReference) HostTreeType(HostType type, DataItem description) => type.Kind switch
     {

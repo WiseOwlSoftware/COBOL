@@ -20,10 +20,10 @@
   "citation": "ISO §2023:14.9.30.3 SR1 / §2023:14.9.34.3 SR2",
   "rule1985": "§1985:VII.4.4.4 GR7 / §1985:VIII.4.5.4 GR7 / §1985:IX.4.5.4 GR7 / §1985:XI.4.3.4 GR5",
   "doc": [
-    "COBOL1994 — the INTO phrase written where its verb's ADMISSIBILITY rule does not admit it:",
-    "ISO §2023:14.9.30.3 syntax rule 1 for READ, §2023:14.9.34.3 syntax rule 2 for RETURN. ONE descriptor",
-    "because it is one rule stated twice with one difference — the FD arm admits a record-less description",
-    "entry and the SD arm does not — and the site quotes the verb's own sentence."
+    "COBOL1994: the INTO phrase written where its verb's admissibility rule does not admit it:",
+    "ISO §2023:14.9.30.3 syntax rule 1 for READ, §2023:14.9.34.3 syntax rule 2 for RETURN. It is one descriptor",
+    "because it is one rule stated twice with one difference (the FD arm admits a record-less description",
+    "entry and the SD arm does not), and the site quotes the verb's own sentence."
   ],
   "arms": [
     {

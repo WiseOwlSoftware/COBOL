@@ -3,39 +3,34 @@
 using WiseOwl.Cobol.Compiler.Binding;                // DiagnosticCursorAt (the ParserRuleContext At overload)
 using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
-using WiseOwl.Cobol.Frontend.Expressions;   // ArithmeticFormationRules — the SHARED rule
+using WiseOwl.Cobol.Frontend.Expressions;   // ArithmeticFormationRules: the shared rule
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
-using WiseOwl.Cobol.Compiler.Binding.Passes;          // GroupBindContext — the texts the pass screens
+using WiseOwl.Cobol.Compiler.Binding.Passes;          // GroupBindContext: the texts the pass screens
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// The EXPRESSION FORMATION pass — ISO §2023:8.8.1.2 Table 3 and §2023:8.8.2 Table 4, the two tables that state which
-/// ordered pairs of adjacent symbols an expression may contain — and the formation ORDER of an expression's
+/// The expression formation pass (ISO §2023:8.8.1.2 Table 3 and §2023:8.8.2 Table 4, the two tables that state which
+/// ordered pairs of adjacent symbols an expression may contain) and the formation ORDER of an expression's
 /// operand, the identifier (§2023:8.4.2.3.2: qualifiers, then subscripts; §2023:8.4.3.1.2 Format 3: then the reference
-/// modifier). A SIBLING to <see cref="VersionConformancePass"/> and <c>FlagConformancePass</c>, run
-/// right after them in <c>CompilationGroupBinder</c>.
+/// modifier). A sibling to <see cref="VersionConformancePass"/> and <c>FlagConformancePass</c>, run
+/// after them by <see cref="ValidationSchedule.Run"/>.
 ///
-/// <para><b>Why a separate pass.</b> This is an orthogonal axis to both existing passes, on the
-/// <c>FlagConformancePass</c> precedent ("a SEPARATE pass, not a bolt-on, because flagging is an orthogonal axis
-/// to edition gating"). It is not EDITION gating: Tables 3 and 4 are formation rules with no <c>introducedIn</c>
-/// — the (unary, unary) pair is invalid in 1985, 2002, 2014 and 2023 alike — so folding it into
-/// <see cref="VersionConformancePass"/> would silently widen that pass's stated charter, under which "the two arms
-/// are disjoint: a Check for any one construct fires from EXACTLY one arm" describes construct EDITION checks. Nor
-/// is it directive-state flagging, and unlike a flag it is an ERROR. Giving non-edition syntax-rule conformance
-/// its own home is also what makes the NEXT such rule automatic instead of adding a fourth place to remember.</para>
+/// <para><b>Why a separate pass.</b> This is an orthogonal axis to both of those passes. It is not edition gating:
+/// Tables 3 and 4 are formation rules with no <c>introducedIn</c>, the (unary, unary) pair is invalid in 1985, 2002,
+/// 2014 and 2023 alike, so folding it into <see cref="VersionConformancePass"/> would widen that pass's charter,
+/// which is construct edition checks. Nor is it directive-state flagging, and unlike a flag it is an error. Giving
+/// non-edition syntax-rule conformance its own home also gives the next such rule a place to go.</para>
 ///
-/// <para><b>Why it is not dialect-gated.</b> The two-axes model gates LENIENCIES, and <c>--permissive</c> softens
-/// exactly one verdict — <c>ConstructAvailability.Removed</c> → Warning (<c>EditionSeverityPolicy</c>), the
-/// migration mode for constructs an edition REMOVED. An invalid symbol pair was never legal at any edition, so it
-/// is not a removed construct and there is no permissive arm to write. Measured against
-/// <c>EditionSeverityPolicy.For</c> before choosing this shape; the contrary assumption would have
-/// produced a dialect flag nothing could ever set.</para>
+/// <para><b>Why it is not dialect-gated.</b> <c>--permissive</c> softens exactly one verdict:
+/// <c>ConstructAvailability.Removed</c> → Warning (<c>EditionSeverityPolicy</c>), the migration mode for constructs
+/// an edition removed. An invalid symbol pair was never legal at any edition, so it is not a removed construct and
+/// there is no permissive arm.</para>
 ///
-/// <para>The RULE itself lives in the frontend (<see cref="ArithmeticFormationRules"/>) because the compile-time
+/// <para>The rule itself lives in the frontend (<see cref="ArithmeticFormationRules"/>) because the compile-time
 /// expression evaluator needs it during compiler-directive processing, before any compiler pass exists. This pass
-/// is only the compiler's INVOCATION of it — ONCE per parse tree, never once per binding site.
-/// <c>ArithmeticExpressionBinder</c> has some eight public entry points and a call at each would be a hand-maintained list
+/// is only the compiler's invocation of it: once per parse tree, never once per binding site.
+/// <c>ArithmeticExpressionBinder</c> has several entry points and a call at each would be a hand-maintained list
 /// where a single traversal belongs. Riding <see cref="CursorFollowingVisitor"/> means the diagnostic cursor
 /// follows the walk, so the position comes from the same mechanism every other pass uses.</para>
 /// </summary>
@@ -68,8 +63,8 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     }
 
     /// <summary>§2023:8.8.2 Table 4, row "B-NOT" × column "B-NOT" = '—'. The tiers of
-    /// <c>booleanExpression</c> enforce the formation rules 1–3 + Table 4 adjacency
-    /// STRUCTURALLY in every cell but this one, which this pass asks.</summary>
+    /// <c>booleanExpression</c> enforce the formation rules 1-3 + Table 4 adjacency
+    /// structurally in every cell but this one, which this pass asks.</summary>
     private bool OnBooleanFactor(CobolParserCore.BooleanFactorContext ctx)
     {
         if (ArithmeticFormationRules.StackedNot(ctx) is { } not)
@@ -80,7 +75,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         return true;
     }
 
-    /// <summary>§2023:8.8.2 Table 4, row "B-SHIFT-L … B-SHIFT-RC": only "Identifier or literal" is permissible next —
+    /// <summary>§2023:8.8.2 Table 4, row "B-SHIFT-L … B-SHIFT-RC": only "Identifier or literal" is permissible next,
     /// rule 5's integer operand.</summary>
     private bool OnBooleanShiftSuffix(CobolParserCore.BooleanShiftSuffixContext ctx)
     {
@@ -92,12 +87,12 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         return true;
     }
 
-    /// <summary>The IDENTIFIER's formation order: every qualifier precedes the subscripts —
-    /// §2023:8.4.2.3.2 Format 1 `qualified-data-name-1 [ ( subscript … ) ]` (Format 2 the condition-name twin) — and a
+    /// <summary>The identifier's formation order: every qualifier precedes the subscripts,
+    /// §2023:8.4.2.3.2 Format 1 `qualified-data-name-1 [ ( subscript … ) ]` (Format 2 the condition-name twin), and a
     /// reference modifier follows the whole identifier (§2023:8.4.3.1.2 Format 3 `identifier-1 reference-modifier-1`). The
     /// grammar's <c>dataReferenceSuffix*</c> loop and <c>qualification</c>'s own <c>(subscriptPart | refModPart)*</c>
     /// tail admit them in any order, and every binder that reads a reference flattens the suffixes, so
-    /// `E (1) OF T` would resolve as if written `E OF T (1)` — silently, at every edition. So it is refused HERE, once per
+    /// `E (1) OF T` would resolve as if written `E OF T (1)`: silently, at every edition. So it is refused here, once per
     /// parse tree, for the reason this pass exists: a check at each consumer of <c>dataReference</c> would be a
     /// hand-maintained list of some thirty sites. No edition prints the interleaving, so there is no permissive arm.
     /// Nested references (a subscript's own identifier, a reference modifier's expression) are reached by the walk.</summary>
@@ -125,7 +120,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
         "an identifier", DiagnosticCatalog.SuffixBeforeQualifier.IsoSection));
 
     /// <summary>The first qualifier written after a subscript or reference modifier of the same reference, or null.
-    /// A qualification's OWN suffix tail counts: in `E OF T (1) OF G` the `(1)` hangs off `OF T`. A non-word property
+    /// A qualification's own suffix tail counts: in `E OF T (1) OF G` the `(1)` hangs off `OF T`. A non-word property
     /// object (`P (2) OF SELF`, §2023:8.4.3.1.2 Format 7) is an `OF` too: what precedes it is the property-name, which takes
     /// neither a subscript nor a reference modifier there. A last word that is a range's phrase IN alphabet-name-1
     /// (<see cref="EndsInAlphabetPhrase"/>) is no qualifier.</summary>

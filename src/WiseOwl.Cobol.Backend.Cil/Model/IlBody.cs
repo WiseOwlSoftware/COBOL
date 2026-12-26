@@ -32,7 +32,7 @@ public enum IlRegionKind : byte
     Finally,
 }
 
-/// <summary>One exception-handling clause, its bounds as INSTRUCTION INDEXES with exclusive ends (an end may equal the
+/// <summary>One exception-handling clause, its bounds as instruction indexes with exclusive ends (an end may equal the
 /// instruction count); <see cref="IlBody.OffsetOf"/> gives a bound's byte offset. A body lists its clauses in the order
 /// the image must hold them (an inner clause before the one that encloses it).</summary>
 /// <param name="Kind">The clause kind.</param>
@@ -45,7 +45,7 @@ public enum IlRegionKind : byte
 public sealed record IlExceptionRegion(IlRegionKind Kind, int TryStart, int TryEnd, int HandlerStart, int HandlerEnd,
     int FilterStart, IlType? CatchType);
 
-/// <summary>A sequence point: the source text the instruction at <paramref name="Instruction"/> begins, or a HIDDEN point
+/// <summary>A sequence point: the source text the instruction at <paramref name="Instruction"/> begins, or a hidden point
 /// (<paramref name="Document"/> null: code a debugger steps through without stopping). Lines and columns are 1-based,
 /// the end column exclusive, as the portable PDB records them.</summary>
 /// <param name="Instruction">The instruction's index.</param>
@@ -74,7 +74,7 @@ public readonly record struct IlSequencePoint(int Instruction, IlDocument Docume
 public sealed record IlLocalScope(int Start, int End, int Parent, ImmutableArray<IlLocal> Locals);
 
 /// <summary>
-/// A FINISHED METHOD BODY (kb/Work PB6834; DESIGN-backend-abstraction section 3.5). Only <see cref="IlBodyBuilder.Build"/>
+/// A finished method body. Only <see cref="IlBodyBuilder.Build"/>
 /// makes one, so every body a writer sees has its instruction forms chosen, its offsets and max stack computed, its
 /// clauses and scopes ordered, and has passed the builder's checks.
 /// </summary>
@@ -102,8 +102,8 @@ public sealed class IlBody
     public int CodeSize => _offsets[^1];
 
     /// <summary>The evaluation stack's greatest depth. A writer states this value. Mono.Cecil computes its own and
-    /// miscounts, so the Cecil writer overwrites the written fat header with this value; the differential
-    /// checks that both images state it.</summary>
+    /// miscounts, so the Cecil writer overwrites the written fat header with this value; the writer differential
+    /// tests check that both images state it.</summary>
     public int MaxStack { get; }
 
     /// <summary>The body's header is TINY (ECMA-335 II.25.4.2: one byte, no flags, a max stack of 8 implied) exactly when

@@ -13,10 +13,10 @@
   "citation": "ISO/IEC 1989:2002 §13.16.61.2 SR9 / ISO/IEC 1989:2014 §13.18.63.2 SR10",
   "no1985Reason": "No1985TableValue",
   "doc": [
-    "COBOL7987 — a level-88 condition-name entry whose VALUE clause is written in the table format (Format 2,",
+    "COBOL7987: a level-88 condition-name entry whose VALUE clause is written in the table format (Format 2,",
     "<c>literal FROM (subscripts) [TO (subscripts)]</c>), the converse of <see cref=\"ValueFormatRequiresLevel88\"/>.",
-    "The grammar admits every VALUE format through one rule, so the entry bound a condition with no value and",
-    "<c>SET C TO TRUE</c> crashed the emitter (ArgumentOutOfRangeException in SetEmitter.EmitSet)."
+    "The grammar admits every VALUE format through one rule, so the binder refuses it: the entry would be a condition",
+    "with no value for <c>SET C TO TRUE</c> to store."
   ],
   "arms": [
     {

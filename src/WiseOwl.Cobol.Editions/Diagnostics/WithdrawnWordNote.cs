@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Editions.Diagnostics;
 
-/// <summary>⛔ THE ONE WORDING of a word a <c>&gt;&gt;COBOL-WORDS</c> UNDEFINE or SUBSTITUTE withdrew
+/// <summary>The one wording of a word a <c>&gt;&gt;COBOL-WORDS</c> UNDEFINE or SUBSTITUTE withdrew
 /// (<see cref="CobolWordsMap.RemovedBy"/>). Every diagnostic that names a withdrawn word (the
-/// syntax-error note of <c>CobolErrorListener</c>, the DECIMAL-POINT and CURRENCY SIGN binders) composes its cause here, so
+/// syntax-error note of <c>SyntaxErrorCauseNotes</c>,the DECIMAL-POINT and CURRENCY SIGN binders) composes its cause here, so
 /// the cause reads alike; the operation (<see cref="CobolWordsOp"/>) stays a data carrier and holds no message prose.
-/// It lives beside <see cref="DiagnosticCatalog"/> and not in it: the catalog is the descriptor rows
-/// (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (2)), and this is the one sentence builder those rows' messages
+/// It lives beside <see cref="DiagnosticCatalog"/> and not in it: the catalog is the descriptor rows,
+/// and this is the one sentence builder those rows' messages
 /// embed.</summary>
 public static class WithdrawnWordNote
 {

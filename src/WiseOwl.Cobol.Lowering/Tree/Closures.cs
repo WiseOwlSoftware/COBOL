@@ -6,10 +6,10 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>
-/// ⛔ THE CLOSURE CONVERSION: every variable a lambda names and does not declare is a captured variable of a closure environment, for every back end (kb/Work PB8590). A lambda that names a local or a
+/// The closure conversion: every variable a lambda names and does not declare is a captured variable of a closure environment, for every back end. A lambda that names a local or a
 /// parameter of a function around it names that variable itself, not a copy (ECMA-334 §12.21.6.2, captured outer variables). An emitter states such a use as the ordinary place the variable is, wherever
 /// it stands, and never asks whether a lambda captures: <see cref="Convert(EmitModule)"/> is the one pass over the finished module (<see cref="Lowerer"/>) that finds each such variable, makes it a
-/// captured variable, read and stored through a <see cref="CapturedPlace"/> wherever it is named, and states the environment of each lambda (DESIGN-emit-tree.md, closures). A variable of another method
+/// captured variable, read and stored through a <see cref="CapturedPlace"/> wherever it is named, and states the environment of each lambda (closures). A variable of another method
 /// left as it is in a lambda would print as C# that captures it and as IL that gives the lambda a variable nothing stores, so the conversion is of the module, not of the statements that expect a lambda.
 /// <para>The environments are C#'s scopes. The captured locals a block declares are the variables of one environment over the block (<see cref="DisplayClassDecl"/>), a declaration's value a store of the
 /// captured variable. The variables of a <see cref="For"/> are one variable for the whole loop (ECMA-334 §13.9.4), captured in an environment of the for's own, opened at its entry

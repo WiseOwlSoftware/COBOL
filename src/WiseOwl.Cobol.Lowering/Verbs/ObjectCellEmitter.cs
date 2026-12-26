@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
-/// ⛔ THE STORAGE CELLS OF A DATA FOREST'S CELL-BACKED RECORDS AS MEMBERS OF THE TYPE THAT DECLARES THEM: an EXTERNAL record area's run-unit cell (ISO §2023:13.18.22.4 GR4b), an
+/// The storage cells of a DATA forest's cell-backed records as members of the type that declares them: an EXTERNAL record area's run-unit cell (ISO §2023:13.18.22.4 GR4b), an
 /// ADDRESS-OF-taken record's cell (§2023:8.4.3.11), a BASED item's implicit data-address pointer and its dereferencing cell (§2023:13.18.5), and the values an activation starts
 /// the per-activation ones from (§2023:8.6.4). One renderer for a program class, an object and a factory: what each declares is the same, so what reads a cell never asks which
 /// kind of type holds it.
@@ -23,7 +23,7 @@ internal static class ObjectCellEmitter
 
     /// <summary>The EXTERNAL record-area backings of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.22.4 GR4b / §2023:8.6.7):
     /// each <c>FD … IS EXTERNAL</c> record 01 re-bases onto a run-unit <c>ExternalStore</c> cell keyed by the FD name, so every describer (a program AND an
-    /// object/factory) sees ONE shared record area. Shared by the program class (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half (M2-OO-1i inc 5): a class
+    /// object/factory) sees one shared record area. Shared by the program class (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half: a class
     /// EXTERNAL FD needs the same backing property, and <c>LinkageBinder.CallBindExternalAndGlobal</c> populates <c>Linkage.ExternalBackings</c> on the class binder too (it runs
     /// in <c>BindResolve</c>).</summary>
     public static ImmutableArray<EmitMember> ExternalBackings(EmitContext ctx, EmitBuilder b, DataBindResult data, ModuleType self)
@@ -32,14 +32,14 @@ internal static class ObjectCellEmitter
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var ext in data.Linkage.ExternalBackings)
         {
-            // §2023:13.18.63.4 GR4a: a PLAIN external item's VALUE takes effect only during INITIALIZE, so its cell seeds
-            // with the category-DEFAULT initial image. §2023:11.9.10.4 GR7: a CONSTANT RECORD is the ONE external item
-            // initialized at initial state, so its cell seeds with the VALUE-composed image. ⛔ ONE SEEDER, ONE FLAG
+            // §2023:13.18.63.4 GR4a: a plain external item's VALUE takes effect only during INITIALIZE, so its cell seeds
+            // with the category-DEFAULT initial image. §2023:11.9.10.4 GR7: a CONSTANT RECORD is the one external item
+            // initialized at initial state, so its cell seeds with the VALUE-composed image. One seeder, one flag
             // (ImageInitializer.ImageInitOf, what RecordStructEmitter uses for every other character area): two seeders
-            // composing different bytes for one cell is how a COMP-5, float or INDEX leaf once seeded with ASCII '0'
-            // characters where its own codec writes the zero ENCODING. ISO mandates no initial value for a plain EXTERNAL
-            // item (§2023:14.6.2.3.3 leaves it undefined), so this is consistency, not a corrected answer.
-            // The byte image and the area's MANAGED SLOTS are two halves of ONE StorageCell, which every view of the area reads and stores through.
+            // could compose different bytes for one cell, such as ASCII '0' characters for a COMP-5, float or INDEX leaf where
+            // its own codec writes the zero encoding. ISO mandates no initial value for a plain EXTERNAL item
+            // (§2023:14.6.2.3.3 leaves it undefined), so the shared seeder is a matter of consistency.
+            // The byte image and the area's managed slots are two halves of one StorageCell, which every view of the area reads and stores through.
             members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
                 b.Block(b.Return(b.Call(RuntimeRefs.ExternalStore.Cell, null, b.Constant(Str, ext.ExternalName),
                     b.Constant(new PrimitiveType(Primitive.Int32), ext.Width), new DataEmitter(ctx).ExternalCellFactory(ext)))))) with
@@ -61,7 +61,7 @@ internal static class ObjectCellEmitter
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var (cellField, canonical, cellWidth) in data.StorageTier.AddressableBackings)
         {
-            // The storage duration (§2023:8.6.4) is classified ONCE, when the result is made (DataBindResult.LifetimeOfCell): the same answer decides who ENDS the
+            // The storage duration (§2023:8.6.4) is classified once, when the result is made (DataBindResult.LifetimeOfCell): the same answer decides who ends the
             // cell's life. A method's LOCAL-STORAGE / LINKAGE cell and a program's LOCAL-STORAGE cell are re-seeded at each activation
             // (ActivationPointerSeeds), so neither is readonly.
             var lifetime = data.LifetimeOfCell(cellField);
@@ -120,18 +120,18 @@ internal static class ObjectCellEmitter
     public static IReadOnlySet<string> PointerFields(DataBindResult data) =>
         data.StorageTier.BasedBridges.Select(static bridge => bridge.AddrField).ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>⛔ THE MEMBER FORM THE TWO BACKING RENDERERS DECLARE A CELL IN: whether the cell of the cell-backed class <paramref name="cls"/> of a program whose data is <paramref name="data"/> is a PROPERTY. An
+    /// <summary>The member form the two backing renderers declare a cell in: whether the cell of the cell-backed class <paramref name="cls"/> of a program whose data is <paramref name="data"/> is a PROPERTY. An
     /// ADDRESS-OF-taken record's cell is a field that holds its storage (<see cref="StorageTierSlice.AddressableCellOf"/>); an EXTERNAL record's cell and a BASED root's deref
     /// cell are computed on every read.</summary>
     public static bool CellIsProperty(DataBindResult data, RedefinesClass cls) => !data.StorageTier.AddressableCellOf.ContainsKey(cls);
 
-    /// <summary>⛔ THE PER-ACTIVATION DATA-POINTER SEEDS — ONE function for the method arm AND the
+    /// <summary>The per-activation data-pointer seeds, one function for the method arm and the
     /// cached-singleton program arm (<c>ActivatedFormalEmitter.EmitCallMethod</c>): for each cell-backed root of
-    /// <paramref name="roots"/> — the activation's LOCAL-STORAGE roots, its non-formal LINKAGE roots and the temporaries of its statements — the member and
+    /// <paramref name="roots"/>, the activation's LOCAL-STORAGE roots, its non-formal LINKAGE roots and the temporaries of its statements, the member and
     /// the fresh value an activation starts from. A BASED root's implicit pointer starts NULL (§2023:13.18.5.4 GR2 "The implicit
     /// data-address pointer has an initial value of NULL"; §2023:14.6.2.3.2 action 5 for local storage, and §2023:8.6.5 ends a
     /// linkage-section association "at the end of the execution of the runtime element"); an ADDRESS-OF-taken record
-    /// starts a fresh cell holding its initial image (§2023:8.6.4 — local storage is "allocated and set to initial state each
+    /// starts a fresh cell holding its initial image (§2023:8.6.4, local storage is "allocated and set to initial state each
     /// time the runtime element containing them is activated"). These are exactly the storage channels the root-field
     /// re-initialization loops skip (a cell-backed root has no root field), so every loop that re-initializes automatic
     /// data for an activation also emits these. Each is the member of the type <paramref name="self"/> (a root of an activation has no static storage), the

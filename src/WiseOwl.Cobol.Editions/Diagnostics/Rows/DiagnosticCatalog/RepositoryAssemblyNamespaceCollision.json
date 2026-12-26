@@ -17,8 +17,8 @@
   "citation": "ISO §2023:12.3.8.4 GR6",
   "no1985Reason": "No1985Repository",
   "doc": [
-    "COBOL5976 — REPO-6: two assemblies the compilation needs hold types in one module namespace, or an imported",
-    "module's namespace is this compilation's own (DESIGN-external-repository §4.5, §8.6, §10.2)."
+    "COBOL5976: two assemblies the compilation needs hold types in one module namespace, or an imported",
+    "module's namespace is this compilation's own."
   ],
   "arms": [
     {

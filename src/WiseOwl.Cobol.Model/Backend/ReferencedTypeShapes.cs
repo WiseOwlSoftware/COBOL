@@ -9,7 +9,7 @@ using System.Reflection.PortableExecutable;
 namespace WiseOwl.Cobol.Compiler.Backend;
 
 /// <summary>
-/// ⛔ WHAT A REFERENCED TYPE STATES THAT THE TYPE LOADER READS (kb/Work PB7483; ECMA-335 II.10.3, II.12.2, II.22.27): whether it is an interface or abstract, the
+/// What a referenced type states that the type loader reads (ECMA-335 II.10.3, II.12.2, II.22.27): whether it is an interface or abstract, the
 /// class it extends, the interfaces it implements, its methods' names, flags and signatures, and its MethodImpl rows. The IL module validator reads it for every
 /// class and interface a module's own types extend and implement, so a type the runtime would refuse to load is refused when the module is finished, on both CIL
 /// writers, as Roslyn refuses it in the C# back end. Every type and signature is the catalogue's canonical text without value-type marks

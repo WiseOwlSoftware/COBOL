@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// ⛔ THE LEAF VECTOR OF A STRONGLY-TYPED GROUP, AS NODES (kb/Work PB7251; DESIGN-emit-tree.md section 4). §2023:14.8.2.2 makes the two sides of an activation crossing and of a
+/// The leaf vector of a strongly-typed group, as nodes. §2023:14.8.2.2 makes the two sides of an activation crossing and of a
 /// same-type MOVE "of the same type", and the vector (<c>object?[]</c>, one entry a member) is the neutral carrier between their storage forms. A record struct answers it through its
 /// generated <c>AsLeaves()</c> and takes it back through <c>WithLeaves</c> (<see cref="RecordStructMembers"/>). A group in a storage cell (a parameter that "operates as if the
 /// formal parameter occupies the same storage area as the argument", §2023:14.6.4) is a class whose members are windows over the cell's image and its managed slots, so its vector is
@@ -62,12 +62,12 @@ internal sealed partial class PlaceTree
         var parts = new List<EmitExpr>();
         foreach (var c in LeafFieldsOf(cur.Item))
         {
-            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}' (kb/Work PB2087)");
+            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}'");
             string k = $"__lk{depth}";
             if (c.IsDynamicTable)
             {
-                // a dynamic-capacity table: its CURRENT occurrences, each in its element's form
-                var element = at.DynamicElement(CSharpLocal.Position(k)) ?? throw new InvalidOperationException($"no element cursor reaches '{c.CobolName}' (kb/Work PB3139)");
+                // a dynamic-capacity table: its current occurrences, each in its element's form
+                var element = at.DynamicElement(CSharpLocal.Position(k)) ?? throw new InvalidOperationException($"no element cursor reaches '{c.CobolName}'");
                 var table = CellTable(at);
                 var count = _b.Convert(_b.Call(Instance(DynTableCapacity, (GenericInstance)table.Type), table), Int, ConversionKind.NumericNarrowUnchecked);
                 parts.Add(Occurrences(k, count, NullableObject,
@@ -121,7 +121,7 @@ internal sealed partial class PlaceTree
         EmitExpr Slot(int index) => _b.Load(_b.ElementAt(_b.Load(_b.LocalAt(vector)), _b.Constant(Int, index)));
         foreach (var c in LeafFieldsOf(cur.Item))
         {
-            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}' (kb/Work PB2087)");
+            var at = cur.Child(c) ?? throw new InvalidOperationException($"no cursor reaches '{c.CobolName}'");
             var slot = Slot(i++);
             if (c.IsDynamicTable)
             {
@@ -168,7 +168,7 @@ internal sealed partial class PlaceTree
         var table = CellTable(at);
         var tableType = (GenericInstance)table.Type;
         var cellType = tableType.Args[0];
-        // the part is an object? of the delegate; its parameter states the object (a nullable annotation is the parameter's, never its type's, D10)
+        // the part is an object? of the delegate; its parameter states the object (a nullable annotation is the parameter's, never its type's)
         var cell = _b.NewLocal($"__le{depth}", cellType);
         var part = _b.NewLocal($"__lp{depth}", new PrimitiveType(Primitive.Object));
         var partValue = _b.Load(_b.LocalAt(part));
@@ -191,12 +191,12 @@ internal sealed partial class PlaceTree
     private static PlaceCursor FillerGap(PlaceCursor cur, WindowFiller filler, Position? gap)
     {
         var at = gap is null ? cur : cur.Child(filler.Subject)?.Indexed(gap);
-        return at?.Child(filler.Item) ?? throw new InvalidOperationException($"no cursor reaches the implicit filler of '{cur.Item.CobolName}' (kb/Work PB3598)");
+        return at?.Child(filler.Item) ?? throw new InvalidOperationException($"no cursor reaches the implicit filler of '{cur.Item.CobolName}'");
     }
 
     /// <summary>The <c>CobolDynTable</c> of the cell-backed dynamic-capacity table member at <paramref name="at"/> (its <see cref="PlaceCursor.StoragePath"/>).</summary>
     private EmitExpr CellTable(PlaceCursor at) =>
-        Value(Walk(at.StoragePath ?? throw new InvalidOperationException($"no table path reaches '{at.Item.CobolName}' (kb/Work PB3139)"), AccessDir.Sending));
+        Value(Walk(at.StoragePath ?? throw new InvalidOperationException($"no table path reaches '{at.Item.CobolName}'"), AccessDir.Sending));
 
     /// <summary>The characters <paramref name="leaf"/> of the item at <paramref name="p"/> at the item's own number of positions, which a window has unless a subscript can select no
     /// occurrence: the twin of the record struct's own leaf (<c>RecordStructEmitter.WholeLeaf</c>), a number and a boolean item being whole as <see cref="Read"/> gives them.</summary>
@@ -207,7 +207,7 @@ internal sealed partial class PlaceTree
                 _b.Constant(new PrimitiveType(Primitive.Char), ' '))
             : leaf;
 
-    /// <summary><paramref name="value"/> as <paramref name="type"/>, the cast the text writes before boxing a leaf: itself when it is of that type, an implicit reference conversion
+    /// <summary><paramref name="value"/> as <paramref name="type"/>, the cast the printed C# shows before boxing a leaf: itself when it is of that type, an implicit reference conversion
     /// to the nullable form of a reference type; any other pair is a defect of the leaf's read.</summary>
     private EmitExpr As(EmitExpr value, EmitType type) => value.Type == type ? value
         : type is NullableType { Inner: var inner } && inner == value.Type ? _b.Convert(value, type, ConversionKind.Reference, isImplicit: true)

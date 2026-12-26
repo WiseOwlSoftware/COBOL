@@ -13,13 +13,11 @@
   "citation": "§2023:13.18.63.2",
   "rule1985": "§1985:VI.5.15.5 GR2",
   "doc": [
-    "COBOL2167 — a VALUE clause that carries a FORMAT-3 or FORMAT-5 phrase on an entry whose",
+    "COBOL2167: a VALUE clause that carries a FORMAT-3 or FORMAT-5 phrase on an entry whose",
     "level-number is not 88 (ISO §2023:13.18.63.3 SR33). The grammar admits every VALUE format through one rule on",
-    "purpose — formats 3 and 5 share their literal / THROUGH list — so the format-vs-level rule is the",
-    "binder's, and nothing screened it: `01 X PIC 9 VALUE 1 THRU 5.` reached the emitter as the glued text",
-    "`1THRU5` and failed the Roslyn compilation (CS1002), while `05 X PIC XXX VALUE \"A\" THRU \"C\".` compiled",
-    "clean and stored the three characters `\"A`. A syntax-rule violation is a compile-time reject, never a",
-    "backend failure and never a silently stored value."
+    "purpose (formats 3 and 5 share their literal / THROUGH list), so the format-versus-level rule is the",
+    "binder's: it refuses `01 X PIC 9 VALUE 1 THRU 5.` and `05 X PIC XXX VALUE \"A\" THRU \"C\".`. A syntax-rule violation",
+    "is a compile-time reject, never a backend failure and never a silently stored value."
   ],
   "arms": [
     {

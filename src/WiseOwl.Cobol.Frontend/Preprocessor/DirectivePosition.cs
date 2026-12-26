@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// Where a compiler directive and the words of its operand stand in the source. A report about the directive as a whole stands at its
 /// indicator (<see cref="At"/>); a report about a word of the operand stands at that word, named by its place in the operand
 /// (<see cref="OperandWord"/>) or, by a stage that holds the word and not its place, by its spelling (<see cref="Word"/>). It is the
-/// directive stages' half of the rule every report follows: it takes its position from the operand it is about (kb/Work PB9225).
+/// directive stages' half of the rule every report follows: it takes its position from the operand it is about.
 /// </summary>
 /// <param name="at">Where the directive's indicator stands.</param>
 /// <param name="directive">The parsed directive line.</param>

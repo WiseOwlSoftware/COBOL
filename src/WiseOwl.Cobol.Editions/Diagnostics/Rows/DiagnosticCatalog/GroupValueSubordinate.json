@@ -13,20 +13,13 @@
   ],
   "rule1985": "§1985:VI.5.15.6 GR3 / §1985:VI.5.15.6 GR4",
   "comment": [
-    "⛔ THE GROUP-LEVEL VALUE SUBORDINATE SCREEN. §2023:13.18.63.3 SR13/SR14 restrict what may sit",
-    "UNDER an entry that carries a group-level VALUE, and NONE of the three restrictions existed: measured on",
-    "99bc08c8, `01 GV VALUE \"40537\". 05 GB PIC 9 COMP-5 OCCURS 5.` compiled CLEAN and left every occurrence",
-    "ZERO; so did a JUSTIFIED / SYNCHRONIZED subordinate and a subordinate carrying its own VALUE.",
-    "⚠ The gap was registered as a §2023:13.18.63.4 GR5 DISTRIBUTION gap — \"the group area is initialized without",
-    "consideration for the individual elementary or group items contained within this group\", so the byte-form",
-    "leaves should take their slice of the literal's BYTES. That premise is refuted by SR14: a COMP-5 leaf",
-    "under an alphanumeric group item carrying a VALUE is not usage DISPLAY, so the program is NOT CONFORMING",
-    "and there is no area to distribute. GR5 is already implemented for the population SR14 admits (every",
-    "subordinate usage DISPLAY, where the character image IS the byte image). The missing half was the",
-    "DIAGNOSTIC on the complement, never a widening of the distributor — the",
-    "[[validate_the_premise_not_only_the_rule]] shape.",
-    "SR14 is TWO conjuncts in one sentence and SR13's second sentence is the third restriction on the same",
-    "subject; all three live here so a future case is automatic rather than a fourth unscreened arm."
+    "The group-level VALUE subordinate screen. §2023:13.18.63.3 SR13/SR14 restrict what may sit",
+    "under an entry that carries a group-level VALUE. §2023:13.18.63.4 GR5 (\"the group area is initialized without",
+    "consideration for the individual elementary or group items contained within this group\") is implemented for",
+    "what SR14 admits: under an alphanumeric group item every subordinate is usage DISPLAY, where the character",
+    "image is the byte image. A subordinate of another usage makes the program non-conforming, so it is refused here.",
+    "SR14 states two restrictions in one sentence and SR13's second sentence a third, on the same subject;",
+    "all three are screened here."
   ],
   "arms": [
     {

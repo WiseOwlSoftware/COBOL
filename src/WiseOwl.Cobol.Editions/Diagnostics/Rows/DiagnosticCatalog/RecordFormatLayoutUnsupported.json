@@ -13,7 +13,7 @@
   "citation": "ISO §2023:13.18.24.4 GR3, GR2 c; ISO/IEC 1989:2002 §13.16.22.3",
   "no1985Reason": "No1985RecordFormat",
   "doc": [
-    "COBOL7344 — a FORMAT clause or the SELECT WHEN clauses of a CODE-SET file over a record description this implementation",
+    "COBOL7344: a FORMAT clause or the SELECT WHEN clauses of a CODE-SET file over a record description this implementation",
     "has no layout for: a record description entry holding a dynamic-length item or a dynamic-capacity table, or an OCCURS DEPENDING ON table",
     "(§2023:13.18.38) whose data item the translation cannot read, or a file description entry with no record description entry, whose formatting",
     "would be that of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c)."
