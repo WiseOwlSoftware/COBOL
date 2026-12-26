@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// routing that reads them are separate phases).
 /// The phases up to <see cref="FileRecordImageLeavesMarked"/> are per-UNIT resolve passes (<c>DataBinder.BindResolve</c> over
 /// <c>BindPipeline.Build</c>); <see cref="ProcedureBound"/> and later are GROUP passes over the whole compilation,
-/// driven by <c>BinderDriver.Bind</c> through <c>BindPipeline.GroupTail</c> (P6 Step 3 — they need every unit's
+/// driven by <c>CompilationGroupBinder.Bind</c> through <c>BindPipeline.GroupTail</c> (P6 Step 3 — they need every unit's
 /// BOUND tree). ONE <c>ValidateFullChainOnce</c> covers both sections as a single declared chain.</para>
 /// </summary>
 public enum PassPhase

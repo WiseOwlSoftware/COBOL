@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.4.5.2-p1",
  "rule-digest": "e42f2061809e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.CheckDefinitionNameUniqueness",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CompilationGroupRules.cs#CompilationGroupRules.CheckDefinitionNameUniqueness",
  "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_2-p1; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_2-p1-legal",
  "notes": "§2002:8.4.5.2 p1: names of programs contained within one outermost program shall be unique. Refusal case (sidecar refuse-at 2002, COBOL2214) refused at --std 2002 for two contained INNERA programs; the legal control (distinct INNERA, INNERB, CALL and CANCEL) ran and matched. The limit of program-name use to CALL, CANCEL, program-address-identifier and end marker is a grammar property with no other admitting format; scope arms are in SR1-SR3."
 }

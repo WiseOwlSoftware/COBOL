@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -21,7 +22,7 @@ public sealed class EntryConventionGateTests
         "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB4611W.\n       OPTIONS.\n"
         + $"           ENTRY-CONVENTION IS {convention}.\n       PROCEDURE DIVISION.\n           STOP RUN.\n";
 
-    private static List<string> ErrorsOf(string convention, int dialect)
+    private static List<Diagnostic> ErrorsOf(string convention, int dialect)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB4611W_");
         try
@@ -30,7 +31,7 @@ public sealed class EntryConventionGateTests
             File.WriteAllText(src, Source(convention));
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(dialect), Path.Combine(dir, "pb4611w.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return [.. r.Errors];
+            return [.. r.Diagnostics.Errors()];
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -42,8 +43,8 @@ public sealed class EntryConventionGateTests
     public void ANamedConvention_DrawsTheNoConventionRefusalAlone_FromTheEditionTheClauseIsIn(int dialect)
     {
         var errors = ErrorsOf("STDCALL", dialect);
-        Assert.Single(errors, e => e.Contains("COBOL2385"));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL0900"));
+        Assert.Single(errors, e => e.Code == "COBOL2385");
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL0900");
     }
 
     [Theory]

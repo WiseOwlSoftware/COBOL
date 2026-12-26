@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -29,7 +30,7 @@ public sealed class ScreenModelTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }).Parse(path, diagnostics).Tree;
             Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
             var edition = new EditionContext(2023);
-            var bound = new BinderDriver().Bind(tree!, edition);
+            var bound = new CompilationGroupBinder().Bind(tree!, edition);
             Assert.True(warnings ? !edition.HasErrors : edition.Diagnostics.Count == 0, string.Join("\n", edition.Diagnostics));
             return ([.. bound.Units], edition);
         }

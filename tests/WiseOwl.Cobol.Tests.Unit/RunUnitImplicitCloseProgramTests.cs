@@ -4,6 +4,7 @@ using System.Reflection;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
@@ -101,7 +102,7 @@ public sealed class RunUnitImplicitCloseProgramTests
             File.WriteAllText(source, Program(id));
             CompilerDriver.Result result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Of(2014), dll,
                 SourceFormat: InitialReferenceFormat.Fixed), CilWitness.Create(CilWitness.All.Single(b => BackendNames.Of(b) == backend)));
-            Assert.True(result.Success, $"{backend}: {result.Status}: {string.Join(" | ", result.Errors)}");
+            Assert.True(result.Success, $"{backend}: {result.Status}: {string.Join(" | ", result.Diagnostics.Errors())}");
             Entry entry = ScratchDirectory.LoadAssembly(dll).GetTypes()
                 .Single(t => t.IsPublic && t.Name == id && t.GetMethod("Call") is not null).GetMethod("Call")!.CreateDelegate<Entry>();
 

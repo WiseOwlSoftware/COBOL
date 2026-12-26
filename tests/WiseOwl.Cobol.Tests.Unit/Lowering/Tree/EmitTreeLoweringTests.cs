@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -33,7 +34,7 @@ public sealed class EmitTreeLoweringTests
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(dialect);
-            var bound = new BinderDriver().Bind(tree!, edition, parsed.Directives);
+            var bound = new CompilationGroupBinder().Bind(tree!, edition, parsed.Directives);
             Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
             return Lowerer.Lower(bound, "TREEPROBE");
         }

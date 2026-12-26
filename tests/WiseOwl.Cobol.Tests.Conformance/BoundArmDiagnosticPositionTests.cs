@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -72,7 +73,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
     /// <summary>Compile a program whose procedure PR holds <paramref name="inner"/>; <paramref name="nestInIf"/>
     /// puts it under an IF, so the position is the nested statement's, not the IF's. Returns the statement's
     /// 1-based line, the success flag, and every error and warning line.</summary>
-    private (int InnerLine, bool Ok, List<string> Lines) Build(string outer, string inner, int edition, bool nestInIf = false,
+    private (int InnerLine, bool Ok, List<Diagnostic> Lines) Build(string outer, string inner, int edition, bool nestInIf = false,
         bool permissive = false)
     {
         string bare = inner.TrimEnd('.');   // under an IF the sentence's period closes the IF, not the statement
@@ -86,14 +87,14 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
             Path.Combine(_dir, name), EditionInfo.Of(edition, permissive), Path.Combine(_dir, "out.dll"), CheckOnly: true,
             CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed));
-        return (line, r.Success, [.. r.Errors, .. r.Warnings]);
+        return (line, r.Success, [.. r.Diagnostics]);
     }
 
-    private static void AssertAt(IEnumerable<string> lines, int line, int column, string severity, string code)
+    private static void AssertAt(IEnumerable<Diagnostic> lines, int line, int column, string severity, string code)
     {
         var all = lines.ToList();
-        Assert.True(all.Any(d => d.Contains($"({line},{column}): {severity} {code}")),
-            $"expected '({line},{column}): {severity} {code}'; got:\n" + string.Join("\n", all.DefaultIfEmpty("(none)")));
+        Assert.True(all.Any(d => d.ToString().Contains($"({line},{column}): {severity} {code}")),
+            $"expected '({line},{column}): {severity} {code}'; got:\n" + string.Join("\n", all.Select(d => d.ToString()).DefaultIfEmpty("(none)")));
     }
 
     // ── §2023:14.9.40.3 SR3 — a file SORT may not appear in an input or output procedure, from COBOL-2023 ──────────────────
@@ -122,7 +123,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
     {
         var (_, ok, lines) = Build(outer, Sort, edition);
         Assert.True(ok, string.Join("\n", lines));
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL2700"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL2700");
     }
 
     [Fact] // the statement nested under an IF is positioned at ITS line, not the IF's
@@ -140,7 +141,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
     {
         var (_, ok, lines) = Build("none", Sort, edition);
         Assert.True(ok, string.Join("\n", lines));
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL2700"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL2700");
     }
 
     // ── §2023:14.9.24.3 SR1 — a MERGE there is a COBOL-2023 removal (Annex E.2 item 20) ───────────────────────────────────
@@ -190,7 +191,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
     public void MergeInASortProcedure_BelowTheRemoval_IsAccepted(int edition)
     {
         var (_, ok, lines) = Build("sort-input", Merge, edition);
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL1572"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL1572");
         Assert.True(ok, string.Join("\n", lines));
     }
 
@@ -214,12 +215,12 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
     public void CommitOutsideASortOrMergeProcedure_DrawsNoPlacementDiagnostic()
     {
         var (_, _, lines) = Build("none", Commit, 2023);
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL1690"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL1690");
     }
 
     // ── the sibling arms of the same pass: SET / MOVE statement gates and the USAGE data gate ──────────────────────
 
-    private (bool Ok, List<string> Lines) CompileProgram(string procedureBody, string dataEntries, int edition)
+    private (bool Ok, List<Diagnostic> Lines) CompileProgram(string procedureBody, string dataEntries, int edition)
     {
         string text =
             "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB1925S.\n       DATA DIVISION.\n"
@@ -230,7 +231,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
             Path.Combine(_dir, name), EditionInfo.Of(edition), Path.Combine(_dir, "out.dll"), CheckOnly: true,
             CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed));
-        return (r.Success, [.. r.Errors, .. r.Warnings]);
+        return (r.Success, [.. r.Diagnostics]);
     }
 
     [Fact] // SET pointer UP BY is a 2002 introduction; the gate is a bound-node gate (§2023:14.9.39 Format 10)
@@ -265,7 +266,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
             Path.Combine(_dir, name), EditionInfo.Of(2023), Path.Combine(_dir, "out.dll"), CheckOnly: true,
             CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed));
         Assert.False(r.Success);
-        AssertAt([.. r.Errors, .. r.Warnings], 1, 8, "error", code);
+        AssertAt(r.Diagnostics, 1, 8, "error", code);
     }
 
     [Fact] // the USAGE gate is positioned at the data entry that declares the item
@@ -301,9 +302,9 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
             Path.Combine(_dir, name), EditionInfo.Of(85), Path.Combine(_dir, "out.dll"), CheckOnly: true,
             CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed));
         Assert.False(r.Success);
-        var gates = r.Errors.Where(d => d.Contains("COBOL0900")).ToList();
-        Assert.True(gates.Count >= expectedGates, "expected the PICTURE gate(s); got:\n" + string.Join("\n", r.Errors));
+        var gates = r.Diagnostics.Errors().Where(d => d.Code == "COBOL0900").ToList();
+        Assert.True(gates.Count >= expectedGates, "expected the PICTURE gate(s); got:\n" + string.Join("\n", r.Diagnostics.Errors()));
         int sumLine = text[..text.IndexOf(sumEntry, StringComparison.Ordinal)].Count(c => c == '\n') + 1;   // the line the entry is written on
-        Assert.All(gates, d => Assert.Contains($"({sumLine},12): error COBOL0900", d));
+        Assert.All(gates, d => Assert.Contains($"({sumLine},12): error COBOL0900", d.ToString()));
     }
 }

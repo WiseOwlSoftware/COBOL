@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -99,7 +100,7 @@ public sealed class ProcedureHeaderNameDriftTests
     public void AQualifiedHeaderIsRefusedOncePerHeader(string source, int expected, int edition)
     {
         var errors = Compile(source, edition);
-        Assert.Equal(expected, errors.Count(e => e.Contains("COBOL5716", StringComparison.Ordinal)));
+        Assert.Equal(expected, errors.Count(e => e.Code == "COBOL5716"));
     }
 
     [Theory]
@@ -108,7 +109,7 @@ public sealed class ProcedureHeaderNameDriftTests
     public void BareHeadersWithQualifiedReferencesStayLegal(int edition) =>
         Assert.Empty(Compile(BareHeadersQualifiedReferences, edition));
 
-    private static List<string> Compile(string source, int edition)
+    private static List<Diagnostic> Compile(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB4238_");
         try
@@ -116,7 +117,7 @@ public sealed class ProcedureHeaderNameDriftTests
             string src = Path.Combine(dir, $"hdr_{edition}.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return [.. r.Errors];
+            return [.. r.Diagnostics.Errors()];
         }
         finally { ScratchDirectory.Remove(dir); }
     }

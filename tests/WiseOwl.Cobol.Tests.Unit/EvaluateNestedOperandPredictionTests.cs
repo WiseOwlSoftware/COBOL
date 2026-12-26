@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -53,7 +54,7 @@ public sealed class EvaluateNestedOperandPredictionTests
         long before = GC.GetAllocatedBytesForCurrentThread();
         var result = Check("EVALUATE {0} WHEN 1 CONTINUE END-EVALUATE", depth);
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-        Assert.True(result.Success, $"depth {depth}: {string.Join("; ", result.Errors)}");
+        Assert.True(result.Success, $"depth {depth}: {string.Join("; ", result.Diagnostics.Errors())}");
         return allocated;
     }
 

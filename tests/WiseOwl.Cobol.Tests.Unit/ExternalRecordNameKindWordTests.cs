@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -59,7 +60,7 @@ public sealed class ExternalRecordNameKindWordTests
                END PROGRAM OTH5557.
         """;
 
-    private static string Report(string name, string source)
+    private static Diagnostic Report(string name, string source)
     {
         string dir = ScratchDirectory.Create("extkind");
         try
@@ -68,16 +69,16 @@ public sealed class ExternalRecordNameKindWordTests
             File.WriteAllText(path, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), CheckOnly: true,
                 SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
-            return Assert.Single(r.Errors, e => e.Contains("COBOL7282"));
+            return Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL7282");
         }
         finally { ScratchDirectory.Remove(dir); }
     }
 
     [Fact]
     public void A_function_that_describes_the_record_is_named_a_function() =>
-        Assert.Contains("described in function 'FEXT5557'", Report("FUNCOWN", FunctionOwner));
+        Assert.Contains("described in function 'FEXT5557'", Report("FUNCOWN", FunctionOwner).Message);
 
     [Fact]
     public void A_program_that_describes_the_record_is_named_a_program() =>
-        Assert.Contains("described in program 'OWN5557'", Report("PROGOWN", ProgramOwner));
+        Assert.Contains("described in program 'OWN5557'", Report("PROGOWN", ProgramOwner).Message);
 }

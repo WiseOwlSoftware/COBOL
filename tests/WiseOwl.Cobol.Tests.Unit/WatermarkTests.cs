@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -91,7 +92,7 @@ public sealed class WatermarkTests
             var diags = new DiagnosticBag();
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var comp = new BinderDriver().Bind(tree!, new EditionContext(2023));
+            var comp = new CompilationGroupBinder().Bind(tree!, new EditionContext(2023));
             Assert.All(comp.Units, u => Assert.NotNull(u.Data));
         }
         finally { FileHarness.TryDelete(path); }

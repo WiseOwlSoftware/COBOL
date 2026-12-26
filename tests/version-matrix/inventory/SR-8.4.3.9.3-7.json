@@ -2,7 +2,7 @@
  "rule-id": "SR-8.4.3.9.3-7",
  "rule-digest": "dfc66c64dd59",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidatePropertyAccessorPairs; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ValidatePropertyAccessorPairs; src/WiseOwl.Cobol.Compiler/CompilationGroupBinder.cs",
  "test-ref": "conformance:cases/8.4.3.9-Object-property/pb1450-property-accessor-descriptions-differ; conformance:cases/8.4.3.9-Object-property/pb1450-property-accessors-split-across-inheritance; conformance:cases/8.4.3.9-Object-property/oo_property_explicit_ref; conformance:cases/8.4.3.9-Object-property/SR-8_4_3_9_3-7; conformance:cases/8.4.3.9-Object-property/pb7803-accessor-synchronized-differs; conformance:cases/8.4.3.9-Object-property/pb7803-accessor-group-entries-differ; conformance:cases/8.4.3.9-Object-property/pb7803_accessor_same_descriptions",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.4.3.9.3 SR7 lists no clauses, so the whole data description of the get RETURNING item and the set USING parameter is compared (OoConformance.DescriptionDifference): the clauses of the pair-mode relation, SYNCHRONIZED in its three forms, and a group's elementary items by position, length and clauses. pb1450-property-accessor-descriptions-differ (9(5) against X(3)), pb1450-property-accessors-split-across-inheritance, pb7803-accessor-synchronized-differs and pb7803-accessor-group-entries-differ are refused with COBOL2727; pb7803_accessor_same_descriptions (the same descriptions under other names) compiles and runs. kb/Work PB7803.",

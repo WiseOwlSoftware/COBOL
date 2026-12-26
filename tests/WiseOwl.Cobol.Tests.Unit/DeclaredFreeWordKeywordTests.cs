@@ -5,6 +5,7 @@ using Antlr4.Runtime.Atn;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -165,7 +166,7 @@ public sealed class DeclaredFreeWordKeywordTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true,
                 SourceFormat: InitialReferenceFormat.Fixed), new RoslynBackend());
-            return new SortedSet<string>(r.Errors.SelectMany(e => Regex.Matches(e, @"COBOL\d{4}").Select(m => m.Value)),
+            return new SortedSet<string>(r.Diagnostics.Errors().SelectMany(e => Regex.Matches(e.ToString(), @"COBOL\d{4}").Select(m => m.Value)),
                 StringComparer.Ordinal);
         }
         finally { ScratchDirectory.Remove(dir); }

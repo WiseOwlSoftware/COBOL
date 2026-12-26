@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -64,6 +64,6 @@ public sealed class PropertyObjectReportTests
     {
         var (ok, diagnostics) = EditionHarness.Compile(string.Format(Source, statement), 2023);
         Assert.False(ok);
-        Assert.Equal(codes.Order(), diagnostics.SelectMany(static d => Regex.Matches(d, @"error (COBOL\d{4})").Select(static m => m.Groups[1].Value)).Order());
+        Assert.Equal(codes.Order(), diagnostics.Errors().Select(static d => d.Code!).Order());
     }
 }

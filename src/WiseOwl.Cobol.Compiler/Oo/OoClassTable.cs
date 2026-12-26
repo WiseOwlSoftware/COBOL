@@ -189,7 +189,7 @@ public sealed class OoClassTable
     /// answers it from then on, and the IMPLEMENTS check, INVOKE binding, <c>StorageFormPass</c> and the emitter's
     /// <see cref="OoInterfaceSymbol.PresentedInherited"/> read it. A name with no such prototype is recorded in
     /// <see cref="InheritedPrototypeConflicts"/>, which <see cref="OoConformance.ValidateInterfaceInheritance"/> reports. Asked once, by
-    /// <c>BinderDriver.Bind</c>, after the pointer restrictions resolve (every signature comparison reads them) and before
+    /// <c>CompilationGroupBinder.Bind</c>, after the pointer restrictions resolve (every signature comparison reads them) and before
     /// any reader; the reporter refuses to run before it. An imported interface presents what its own module's compilation chose, by the
     /// same question over its records (<see cref="DescribeImports"/>); a conflict was that compilation's to report.</summary>
     internal void ResolveInheritedPrototypes(Editions.EditionInfo edition) =>
@@ -197,7 +197,7 @@ public sealed class OoClassTable
 
     /// <summary>⛔ WHAT AN IMPORTED CLASS OR INTERFACE IS TOLD BY, BESIDE ITS RECORD: the resolution signature of each of its methods
     /// (<see cref="OverrideResolver.DescribeSignatures(IEnumerable{OoMethodSymbol}, Binding.EditionContext)"/>), without which every method of one name is the first
-    /// superclass's, and the prototype an interface presents of several it inherits (<see cref="ResolveInheritedPrototypes"/>). Asked by <c>BinderDriver.Bind</c>
+    /// superclass's, and the prototype an interface presents of several it inherits (<see cref="ResolveInheritedPrototypes"/>). Asked by <c>CompilationGroupBinder.Bind</c>
     /// where it describes the group's own, whatever the group defines, and by the name tier at the end of an import that comes later (a class a
     /// procedure division's records name first), so no reader meets an imported type that is not described.</summary>
     internal void DescribeImports(Binding.EditionContext edition)
@@ -259,7 +259,7 @@ public sealed class OoClassTable
         _inheritedPrototypeConflicts ?? throw new InvalidOperationException("the §2023:11.6.3 SR5 choice is read before OoClassTable.ResolveInheritedPrototypes ran");
 
     /// <summary>⛔ THE ONE WRITER OF HOW A SUPER CALL REACHES ITS METHOD: every SUPER reaches the method it selected, and an unqualified
-    /// SUPER the runtime class's. Asked once, by <c>BinderDriver.Bind</c>, after every method body has bound (the
+    /// SUPER the runtime class's. Asked once, by <c>CompilationGroupBinder.Bind</c>, after every method body has bound (the
     /// selections are recorded as the bodies bind), of each class of the compilation as the runtime class:
     /// <list type="bullet">
     /// <item>Each SUPER selection made in a definition its emitted types carry (<see cref="OoClassSymbol.SuperSelections"/>: its

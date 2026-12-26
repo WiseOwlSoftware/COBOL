@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.58.3-3",
  "rule-digest": "b75b5aa16b4a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#Seed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#TypeDeclarationNamed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#InheritTypeDeclarations",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UnitDataBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#Seed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#TypeDeclarationNamed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#InheritTypeDeclarations",
  "test-ref": "conformance:cases/13.18.58-TYPEDEF/pb1303_global_typedef_inherited; conformance:cases/13.18.58-TYPEDEF/pb1303-local-typedef-not-inherited; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-global-not-carried; conformance:cases/13.16.56@2002-TYPEDEF-CLAUSE/2002-GR-13_16_56_3-3",
  "notes": "GLOBAL makes the type-name visible below and is not carried to items of the type; either error flips one of these cases."
 }

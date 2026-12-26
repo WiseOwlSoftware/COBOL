@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
@@ -215,8 +216,8 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
         {
             CompilationInputs.CompileClock = () => at;
             var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(edition), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(result.Success, string.Join("\n", result.Errors));
-            generated = File.ReadAllText(result.GeneratedCsPath!);
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
+            generated = File.ReadAllText(result.GeneratedSourcePath!);
         }
         finally { CompilationInputs.CompileClock = priorCompile; }
 

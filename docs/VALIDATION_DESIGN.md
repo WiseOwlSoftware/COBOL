@@ -25,10 +25,10 @@ semantics).
 - **Channels** (`Binding/EditionContext.cs`): `Diagnostics` is ERRORS-ONLY (any entry fails the
   compile); `Warnings` never fails; **`Removed(code,msg)` is THE severity seam** — error strict / warning
   permissive; one policy, every emit site. Carriers: `CompilerDriver.Options.Edition` (its `EditionInfo.Permissive`),
-  `Result.Warnings` (every outcome), CLI `--permissive`, warnings always printed to stderr.
+  the warnings of `Result.Diagnostics` (every outcome), CLI `--permissive`, warnings always printed to stderr.
 - **The pass** (`Validation/VersionConformancePass.cs`): THE single post-bind edition-conformance pass — a
-  TWO-ARM pass over the bound run unit, run as the manifest's NAMED TERMINAL pass (`BindPipeline.GroupTail`;
-  Requires `StorageComputed`, Produces `EditionConformanceChecked`) INSIDE `BinderDriver.Bind`, so the Bind
+  TWO-ARM pass over the bound run unit, run as the manifest's NAMED TERMINAL pass (`CompilationGroupBinder.GroupTail`;
+  Requires `StorageComputed`, Produces `EditionConformanceChecked`) INSIDE `CompilationGroupBinder.Bind`, so the Bind
   result already carries every edition diagnostic and the driver HALTs before emit if errors are present (no
   codegen on an errored tree). The **parse-tree arm** (`ParseArm`, a visitor over the generated
   `CobolParserCoreBaseVisitor<object?>` — no listener is generated) fires every SYNTACTIC introduction/removal/

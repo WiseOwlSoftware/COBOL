@@ -74,6 +74,6 @@ public sealed class ConcatOperandTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program("PB1406R" + id, data, proc, special, idAs), 2023);
         Assert.False(ok, $"[{what}] shall be rejected with {code}");
-        Assert.Single(errors, e => e.Contains(code));
+        Assert.Single(errors, e => e.Code == code);
     }
 }

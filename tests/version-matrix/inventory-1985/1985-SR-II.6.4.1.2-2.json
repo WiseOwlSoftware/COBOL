@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-II.6.4.1.2-2",
  "rule-digest": "2f045dcf51ae",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ResolveVisible; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Runtime/Control/ProgramNameScope.cs#CommonProgramReferable; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#NestedCallablesOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ResolveVisible; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind; src/WiseOwl.Cobol.Runtime/Control/ProgramNameScope.cs#CommonProgramReferable; src/WiseOwl.Cobol.Compiler/Binding/ProgramNameVisibility.cs#NestedCallablesOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
  "test-ref": "conformance:cases/II.6.4.1@1985-Transfer-of-Control/g85_f02_01",
  "notes": "§1985:II.6.4.1.2 SR2: \"A calling program may call any program which is directly contained within the calling program.\" Observed at --std 85: directly contained programs were called at each level. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.6.3-1, SR-8.4.6.3-2).",
  "next": {

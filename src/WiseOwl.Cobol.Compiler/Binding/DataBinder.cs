@@ -63,14 +63,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private UserWordDeclarations? _words;
 
     /// <summary>True when this binder binds a CONTAINED program unit (ISO §2023:13.18.2.3 SR2/SR3 — the ANY LENGTH
-    /// placement rules differ per unit kind). Set by <c>BinderDriver.BindUnitData</c> from the unit's Parent.</summary>
+    /// placement rules differ per unit kind). Set by <c>UnitDataBinder.Bind</c> from the unit's Parent.</summary>
     public bool UnitIsContained { get; init; }
 
     /// <summary>The unit is a program definition that contains program definitions (ISO §2023:12.3.7.3 SR4).</summary>
     public bool UnitContainsPrograms { get; init; }
 
     /// <summary>True when this binder binds a FUNCTION-ID unit (ISO §2023:13.18.2.3 SR2/SR4). Set by
-    /// <c>BinderDriver.BindUnitData</c> from <c>BoundUnit.IsFunction</c>.</summary>
+    /// <c>UnitDataBinder.Bind</c> from <c>BoundUnit.IsFunction</c>.</summary>
     public bool UnitIsFunction { get; init; }
 
     /// <summary>The targeted-edition context (digit caps, bind-time rejection diagnostics). Defaults to the
@@ -106,7 +106,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>True when this binder binds a RECURSIVE-and-not-INITIAL PROGRAM unit or a FUNCTION unit
     /// (functions "are always recursive", ISO §2023:8.6.6 :8821 / §2023:9.4 :12529), contained programs or not — the
-    /// unit whose WORKING-STORAGE and FILE SECTION emit STATIC (set once by <c>BinderDriver.BindUnitData</c>,
+    /// unit whose WORKING-STORAGE and FILE SECTION emit STATIC (set once by <c>UnitDataBinder.Bind</c>,
     /// init-only). The same flag scopes the unit's internal FILE CONNECTORS to the run unit: ONE registration,
     /// LAST-USED across activations (§2023:14.6.2.3.2 action 3 returns them to no open mode only on the initial-state
     /// cases 1–3; §2023:14.6.2.3.3 keeps them last-used otherwise) — a per-INSTANCE flag would re-run registration on every
@@ -135,7 +135,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     public bool UnitIsRecursive { get; init; }
 
     /// <summary>⛔ THE ONE PRODUCER OF WHAT THIS ELEMENT'S DATA BINDING HANDS A BACKEND (<see cref="DataBindResult"/>;
-    /// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 11): called by <c>BinderDriver.Bind</c>
+    /// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), step 11): called by <c>CompilationGroupBinder.Bind</c>
     /// once the group tail has run, when every slice is frozen — the two late doors of the procedure binders
     /// (<see cref="ForestSlice.AddTemporaryRoot"/>, <see cref="StorageTierSlice.ClaimTemporaryCell"/>) included — and every
     /// fact set complete. A fact a backend needs is copied or answered here, never read back from the binder.
@@ -595,7 +595,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// which structurally kills the implicit-pass-ordering smell with ZERO reorder / ZERO behavior change.
     /// <see cref="BindPipeline.Build"/> IS the per-unit resolve prefix; the whole-group middle-end tail (procedure
     /// binding → UsageCollection → StorageForm) is <see cref="BindPipeline.GroupTail"/>, run by
-    /// <see cref="BinderDriver.Bind"/> once per compilation, and the two are validated as ONE chain.
+    /// <see cref="CompilationGroupBinder.Bind"/> once per compilation, and the two are validated as ONE chain.
     /// <para>Post-build the forest is complete: fix up USAGE INDEX entries (children weren't known at entry bind);
     /// apply group-level SIGN clauses (must precede the REDEFINES classification — a SEPARATE sign adds a character
     /// position to the item's image width, which feeds the class-max width); then resolve REDEFINES/RENAMES targets,
@@ -702,7 +702,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// prototype's SIGNATURE. The prototype tables exist only once the
     /// group's REPOSITORY has resolved (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/> / <see cref="RepositoryPrototypeBinder.ResolveFunctions"/>, after
     /// every unit's DATA has bound), so this is the prototype twin of <see cref="ExpandTypesPass.ResolveRestrictedTypes"/> run at the point
-    /// those tables are built — <c>BinderDriver.ResolvePointerRestrictions</c>, over every forest that declares pointers
+    /// those tables are built — <c>PointerRestrictionResolver.Resolve</c>, over every forest that declares pointers
     /// (a method's LINKAGE roots are on its class's). A name the table does not hold resolves to nothing, and the pointer
     /// keeps its own name as its identity (<see cref="PrototypeSignatures.SignatureRestriction"/>). The first of two
     /// passes: <see cref="PrototypeSignatures.StampContentRestrictions"/> runs only once EVERY forest has been through this
@@ -723,7 +723,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     }
 
     /// <summary>⛔ Every restricted PROGRAM- or FUNCTION-pointer this forest declares whose prototype resolved, for the
-    /// second pass of <c>BinderDriver.ResolvePointerRestrictions</c> after <see cref="ResolveRestrictedPrototypes"/> has
+    /// second pass of <c>PointerRestrictionResolver.Resolve</c> after <see cref="ResolveRestrictedPrototypes"/> has
     /// run over every forest: <see cref="PrototypeSignatures.StampContentRestrictions"/> gives each pointer what it may
     /// contain, the identity of its prototype's signature (<see cref="DataItem.PointerRestrictionIdentity"/>).</summary>
     internal IEnumerable<DataItem> RestrictedPrototypePointers()

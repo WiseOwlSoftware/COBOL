@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -96,7 +97,7 @@ public sealed class ReferenceModifiedArgumentAcrossAssembliesTests
         try
         {
             var library = Compile(dir, "N9146LIB", Library, edition);
-            Assert.True(library.Success, string.Join("\n", library.Errors));
+            Assert.True(library.Success, string.Join("\n", library.Diagnostics.Errors()));
             body(dir);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -119,7 +120,7 @@ public sealed class ReferenceModifiedArgumentAcrossAssembliesTests
                 INVOKE C9146L "M" USING X (2:N) Z (2:2)
                 DISPLAY X " " Z
             """), edition);
-        Assert.True(r.Success, string.Join("\n", r.Errors));
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
         var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "N9146LC.dll"), dir);
         Assert.True(exit == 0, stderr);
         Assert.Equal("F:de,cd|\n0002\nP:cd|\nabPQrst\nM:bP,wx|\nazzQrst vZQyz", stdout.ReplaceLineEndings("\n"));
@@ -134,8 +135,8 @@ public sealed class ReferenceModifiedArgumentAcrossAssembliesTests
     {
         var r = Compile(dir, "N9146LC", Client(statement), 2023);
         Assert.False(r.Success);
-        string error = Assert.Single(r.Errors);
-        Assert.Contains(code, error);
-        Assert.Contains(reason, error);
+        var error = Assert.Single(r.Diagnostics.Errors());
+        Assert.Equal(code, error.Code);
+        Assert.Contains(reason, error.ToString());
     });
 }

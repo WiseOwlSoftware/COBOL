@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -59,7 +60,7 @@ public sealed class RecordNameExplicitReferenceTests : IDisposable
     {
         var r = Compile($"       01 PR USAGE {usage}.\n", statement);
         Assert.False(r.Success);
-        Assert.Contains(r.Errors, d => d.Contains("may be referenced explicitly only", StringComparison.Ordinal));
+        Assert.Contains(r.Diagnostics.Errors(), d => d.Message.Contains("may be referenced explicitly only", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -69,6 +70,6 @@ public sealed class RecordNameExplicitReferenceTests : IDisposable
     public void GroupRecordThatHoldsAnIndexItem_IsNamed(string statement)
     {
         var r = Compile("       01 PR.\n          05 IX USAGE INDEX.\n", statement);
-        Assert.DoesNotContain(r.Errors, d => d.Contains("may be referenced explicitly only", StringComparison.Ordinal));
+        Assert.DoesNotContain(r.Diagnostics.Errors(), d => d.Message.Contains("may be referenced explicitly only", StringComparison.Ordinal));
     }
 }

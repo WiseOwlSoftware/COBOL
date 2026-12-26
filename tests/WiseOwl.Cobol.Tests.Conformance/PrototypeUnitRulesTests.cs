@@ -187,7 +187,7 @@ public sealed class PrototypeUnitRulesTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(MethodPrototype(name, environment, data), 2023);
         Assert.False(ok);
-        Assert.True(errors.Count == 1 && errors[0].Contains(code, StringComparison.Ordinal),
+        Assert.True(errors.Count == 1 && errors[0].Code == code,
             $"expected exactly one error, {code}; got {errors.Count}:\n" + string.Join("\n", errors));
     }
 }

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -26,9 +27,9 @@ public sealed class ExpressionFormationPositionTests
     private static (int Line, int Col) LineCol(string source, int at) =>
         (source.Take(at).Count(c => c == '\n') + 1, at - (source.LastIndexOf('\n', at) + 1) + 1);
 
-    private static List<(int Line, int Col)> Positions1719(IEnumerable<string> diagnostics) =>
-        diagnostics.Where(d => d.Contains("error COBOL1719:", StringComparison.Ordinal))
-            .Select(d => Regex.Match(d, @"\((\d+),(\d+)\): error"))
+    private static List<(int Line, int Col)> Positions1719(IEnumerable<Diagnostic> diagnostics) =>
+        diagnostics.Where(d => d.IsError && d.Code == "COBOL1719")
+            .Select(d => Regex.Match(d.ToString(), @"\((\d+),(\d+)\): error"))
             .Where(m => m.Success)
             .Select(m => (int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value))).ToList();
 

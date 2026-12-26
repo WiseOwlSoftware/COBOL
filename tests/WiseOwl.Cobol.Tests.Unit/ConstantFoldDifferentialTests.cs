@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -311,9 +312,9 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
         CompilerDriver.Result result;
         using (fold ? null : ConstantFold.Disabled())
             result = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), dll, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        if (!result.Success) return new Outcome(false, false, "", "", -1, $"{result.Status}: {string.Join("\n", result.Errors)}", "");
+        if (!result.Success) return new Outcome(false, false, "", "", -1, $"{result.Status}: {string.Join("\n", result.Diagnostics.Errors())}", "");
         var psi = new System.Diagnostics.ProcessStartInfo("dotnet", $"\"{dll}\"") { WorkingDirectory = dir };
         var obs = ProcessObserver.ObserveOrThrow(psi, runDirectory: dir);
-        return new Outcome(true, obs.ExitCode == 0, obs.Stdout.Replace("\r\n", "\n"), obs.Stderr, obs.ExitCode, obs.Stderr.Trim(), result.GeneratedCsPath ?? "");
+        return new Outcome(true, obs.ExitCode == 0, obs.Stdout.Replace("\r\n", "\n"), obs.Stderr, obs.ExitCode, obs.Stderr.Trim(), result.GeneratedSourcePath ?? "");
     }
 }

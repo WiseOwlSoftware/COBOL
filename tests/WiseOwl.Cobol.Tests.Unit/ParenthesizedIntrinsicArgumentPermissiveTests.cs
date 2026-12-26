@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -45,7 +46,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
-        Assert.True(compiled.Success, $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Errors)}");
+        Assert.True(compiled.Success, $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Diagnostics.Errors())}");
 
         var (ran, stdout, detail) = RunAssembly(dllPath);
         Assert.True(ran, detail);
@@ -88,7 +89,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(2023, true), Path.Combine(TempDir, "pb4635shape.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.False(compiled.Success, $"{call} compiled under --permissive");
-        Assert.Contains("COBOL1627", string.Join("\n", compiled.Errors));
+        Assert.Contains("COBOL1627", string.Join("\n", compiled.Diagnostics.Errors()));
     }
     /// <summary>
     /// ⛔ A COMPOUND ARITHMETIC EXPRESSION AT A CHARACTER POSITION RUNS UNDER <c>--permissive</c> AS ITS VALUE'S TEXT.
@@ -118,7 +119,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
         File.WriteAllText(srcPath, source);
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
-        Assert.True(compiled.Success, $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Errors)}");
+        Assert.True(compiled.Success, $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Diagnostics.Errors())}");
 
         var (ran, stdout, detail) = RunAssembly(dllPath);
         Assert.True(ran, detail);

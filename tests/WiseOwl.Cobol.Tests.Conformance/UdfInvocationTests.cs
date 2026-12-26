@@ -66,10 +66,10 @@ public sealed class UdfInvocationTests
         var (ok, errors, _) = EditionHarness.CompileFull(src, 2002);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1501");
-        Assert.Contains(errors, e => e.Contains("REPOSITORY", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Message.Contains("REPOSITORY", StringComparison.Ordinal));
         // The hint cites the rule where it is, in the edition compiled: at 2002 §2002:12.2.7.3 GR12
         // (§2023:12.3.8.4 GR12), never the general format.
-        Assert.Contains(errors, e => e.Contains("§2002:12.2.7.3 GR12", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Message.Contains("§2002:12.2.7.3 GR12", StringComparison.Ordinal));
     }
 
     /// <summary>A REPOSITORY-declared function with NO in-group FUNCTION-ID definition and no prototype satisfies
@@ -123,8 +123,8 @@ public sealed class UdfInvocationTests
         var (ok, errors, _) = EditionHarness.CompileFull(Group("UDFT4R", body), 2002);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, own);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1506", StringComparison.Ordinal));
-        Assert.DoesNotContain(errors, e => e.Contains("not yet supported", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1506");
+        Assert.DoesNotContain(errors, e => e.Message.Contains("not yet supported", StringComparison.Ordinal));
     }
 
     /// <summary>§2023:14.2 procedure-division header (:23666): "The RETURNING phrase shall be specified in a
@@ -192,7 +192,7 @@ public sealed class UdfInvocationTests
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Group(pid, body), 2002);
         Assert.True(ok, "a per-evaluation OPERAND window must bind: " + string.Join("\n", errors));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1509", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1509");
     }
 
     /// <summary>A user-function EVALUATE selection SUBJECT compiles, and carries NO 1509 stage: ISO §2023:14.9.13.4
@@ -208,7 +208,7 @@ public sealed class UdfInvocationTests
         const string body = "    EVALUATE FUNCTION UDFDBL(2)\n        WHEN 4 DISPLAY \"E\"\n    END-EVALUATE.";
         var (ok, errors, _) = EditionHarness.CompileFull(Group("UDFT6H", body), 2002);
         Assert.True(ok, "a user-function EVALUATE subject must bind: " + string.Join("\n", errors));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1509", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1509");
     }
 
     /// <summary>The SEARCH WHEN window binds per-evaluation too (per scan pass — §2023:14.9.37.4 GR1, "Any subscripting specified in a WHEN phrase is evaluated each time the conditions in that WHEN phrase are evaluated", over GR4's "The process is then repeated using the new index setting") — the

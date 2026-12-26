@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -56,7 +57,7 @@ public sealed class DebugSwitchTests
             """);
         string dll = Path.Combine(dir, ProgramId + ".dll");
         var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(85), dll, SourceFormat: TestSourceFormat.Inline));
-        Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
+        Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics.Errors()));
         return dll;
     }
 

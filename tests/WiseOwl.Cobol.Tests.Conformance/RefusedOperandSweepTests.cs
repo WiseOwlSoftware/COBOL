@@ -574,11 +574,11 @@ public sealed class RefusedOperandSweepTests
         int first = head.Count(c => c == '\n') + 1;
         string source = head + string.Concat(statements.Select(s => s + ".\n")) + "M9. STOP RUN.\nEND PROGRAM SWEEP.\n";
         var byStatement = new Dictionary<int, List<string>>();
-        foreach (string message in EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Free).Diagnostics)
+        foreach (var refusal in EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Free).Diagnostics)
         {
-            int line = int.Parse(Regex.Match(message, @"\((\d+),\d+\): error").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+            int line = int.Parse(Regex.Match(refusal.ToString(), @"\((\d+),\d+\): error").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
             if (!byStatement.TryGetValue(line - first, out var list)) byStatement[line - first] = list = [];
-            list.Add(message[message.IndexOf("COBOL", message.IndexOf("): error", StringComparison.Ordinal), StringComparison.Ordinal)..]);
+            list.Add($"{refusal.Code}: {refusal.Message}");
         }
         return byStatement;
     }
@@ -727,7 +727,7 @@ public sealed class RefusedOperandSweepTests
             END DECLARATIVES.
             M SECTION.
             M0. STOP RUN.
-            """, 85, format: InitialReferenceFormat.Free).Diagnostics).Split("error ")[1]);
+            """, 85, format: InitialReferenceFormat.Free).Diagnostics).ToString().Split("error ")[1]);
 
     /// <summary>⛔ THE SWEEP'S COMPLETENESS, READ FROM THE GRAMMAR. An operand position is an edge of the grammar: a rule and the rule it calls, on a
     /// way from <c>statement</c> to <c>dataReference</c>. Each edge is on the way to the refused item of some form, or is listed in

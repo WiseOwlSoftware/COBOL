@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -86,7 +87,7 @@ public sealed class DataItemSizeLimitTests
         foreach (var (name, entries) in new[] { ("ATLIMIT", AtLimit), ("ATLIMIT2", AtLimitWideElements) })
         {
             var r = Check(name, entries, edition);
-            Assert.True(r.Success, $"{name} at {edition}: " + string.Join("\n", r.Errors));
+            Assert.True(r.Success, $"{name} at {edition}: " + string.Join("\n", r.Diagnostics.Errors()));
         }
     }
 
@@ -106,9 +107,9 @@ public sealed class DataItemSizeLimitTests
         {
             var r = Check(name, entries, edition);
             Assert.False(r.Success, $"{name} at {edition} compiled");
-            var report = Assert.Single(r.Errors, e => e.Contains("COBOL7641"));
-            Assert.Contains($"'T': its size, {size} character positions", report);
-            Assert.Contains("134,217,728", report);
+            var report = Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL7641");
+            Assert.Contains($"'T': its size, {size} character positions", report.Message);
+            Assert.Contains("134,217,728", report.Message);
             // The rule that admits the limits of an implementation, in the edition in force.
             Assert.Contains(edition switch
             {
@@ -116,7 +117,7 @@ public sealed class DataItemSizeLimitTests
                 2002 => "ISO §2002:3.4: \"Translation may be unsuccessful",
                 2014 => "ISO §2014:3.5: \"Translation may be unsuccessful",
                 _ => "ISO §2023:4.5: \"Translation may be unsuccessful",
-            }, report);
+            }, report.Message);
         }
     }
 
@@ -155,11 +156,11 @@ public sealed class DataItemSizeLimitTests
     {
         var redefined = Check("REDEFOVER", RedefinedOverLimit, edition);
         Assert.Equal(CompilerDriver.Outcome.BindError, redefined.Status);
-        Assert.Contains("'T': its size, 4,000,000,000 character positions", Assert.Single(redefined.Errors));
+        Assert.Contains("'T': its size, 4,000,000,000 character positions", Assert.Single(redefined.Diagnostics.Errors()).Message);
 
         var overlays = Check("OVERLAYS", OverlaysPastTheStorageLimit, edition);
         Assert.Equal(CompilerDriver.Outcome.BindError, overlays.Status);
-        Assert.Contains("'G': its storage, 300,000,000 bytes", Assert.Single(overlays.Errors));
+        Assert.Contains("'G': its storage, 300,000,000 bytes", Assert.Single(overlays.Diagnostics.Errors()).Message);
     }
 
     // COBOL-2023: a table of 200,000,000 dynamic-length items occupies no fixed positions, but each occurrence is a string the
@@ -173,12 +174,12 @@ public sealed class DataItemSizeLimitTests
                       05 G OCCURS 200000000.
                          10 D PIC X DYNAMIC LENGTH.
             """, 2023);
-        Assert.Contains("'T': it holds 200,000,000 elementary items", Assert.Single(dynamic.Errors));
+        Assert.Contains("'T': it holds 200,000,000 elementary items", Assert.Single(dynamic.Diagnostics.Errors()).Message);
 
         var national = Check("NATIONAL", """
                    01 T GROUP-USAGE NATIONAL.
                       05 E PIC N(1000) OCCURS 67109.
             """, 2023);
-        Assert.Contains("'T': its storage, 134,218,000 bytes", Assert.Single(national.Errors));
+        Assert.Contains("'T': its storage, 134,218,000 bytes", Assert.Single(national.Diagnostics.Errors()).Message);
     }
 }

@@ -94,7 +94,7 @@ public sealed class FileCollatingSequenceSpecTests
             "COLLATING SEQUENCE OF IX-KEY IS REV",
             "COLLATING SEQUENCE OF IX-KEY IX-KEY IS DREV"), edition);
         Assert.False(ok, $"[--std {edition}] two clauses naming IX-KEY violate SR8");
-        Assert.Equal(1, diagnostics.Count(d => d.Contains(Sr8Text, StringComparison.Ordinal)));
+        Assert.Equal(1, diagnostics.Count(d => d.ToString().Contains(Sr8Text, StringComparison.Ordinal)));
     }
 
     [Theory]   // The complement of the register's scope: DIFFERENT keys in different clauses is the very thing

@@ -26,7 +26,7 @@ using Core = CobolParserCore;
 /// EXTEND), for the file may be in any mode it can be opened in when a statement executes, one the statement does not suit included (a READ
 /// of a file open OUTPUT raises status 47, which a USE ON OUTPUT procedure takes; CCVS-85's SQ148A is that program).
 /// A declarative of a containing program counts when it is written with the GLOBAL phrase, the only kind a contained
-/// program's statement selects outside its own program (§1985:X.5.5.4 GR1 b and c; <c>BinderDriver.ContainerUsesOf</c>
+/// program's statement selects outside its own program (§1985:X.5.5.4 GR1 b and c; <c>ProcedureBindPass.ContainerUsesOf</c>
 /// yields exactly those). The test is the most permissive reading of "applicable" that is still static, because
 /// the rule refuses the statement and a program that might be covered is not refused.</para>
 /// <para>One instance per bound unit (<see cref="BinderContext.ExceptionPhrases"/>); every verb binder of the keyed and

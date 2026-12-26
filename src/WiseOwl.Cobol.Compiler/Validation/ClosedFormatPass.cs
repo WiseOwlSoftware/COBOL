@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// THE ONE PLACE A CLOSED GENERAL FORMAT'S RESIDUE IS REFUSED BY NAME — a post-bind parse-tree rule set run from
-/// <c>BinderDriver</c>'s fused walk, beside <see cref="ExpressionFormationPass"/>.
+/// <c>CompilationGroupBinder</c>'s fused walk, beside <see cref="ExpressionFormationPass"/>.
 ///
 /// <para>WHAT IT CLOSES. A catch-all word run that matches ANY run of words is,
 /// wherever it sits in an alternative list, a TOTAL SINK for everything the named alternatives miss. It is

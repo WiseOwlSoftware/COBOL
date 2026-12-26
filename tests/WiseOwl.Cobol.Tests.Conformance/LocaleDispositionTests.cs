@@ -76,7 +76,7 @@ public sealed class LocaleDispositionTests
         var (ok, errors, _) = EditionHarness.CompileFull(Move(funcCall, "01 WS-R PIC X(10).", "WS-R"), 2023);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1627");
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1518");
     }
 
     /// <summary>
@@ -115,7 +115,7 @@ public sealed class LocaleDispositionTests
             var (ok, errors, _) = EditionHarness.CompileFull(program, 2023);
             Assert.True(ok, $"FUNCTION STANDARD-COMPARE must compile (A.3 item 25 support IS claimed): "
                 + string.Join("; ", errors));
-            Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));
+            Assert.DoesNotContain(errors, e => e.Code == "COBOL1518");
         }
     }
 
@@ -150,7 +150,7 @@ public sealed class LocaleDispositionTests
         var (ok2, errors2, _) = EditionHarness.CompileFull(Move($"FUNCTION {fn}(WS-X LOCALE LOC1)", "01 WS-X PIC X(3) VALUE \"AbC\".\n01 WS-R PIC X(3).", "WS-R"), 2023);
         Assert.False(ok2);
         EditionHarness.AssertHasDiagnostic(errors2, "COBOL1664");
-        Assert.DoesNotContain(errors2, e => e.Contains("COBOL1518"));
+        Assert.DoesNotContain(errors2, e => e.Code == "COBOL1518");
     }
     // The LOCALE keyword of NUMVAL-C / TEST-NUMVAL-C is LIVE (item 12; §2023:15.94.3 AR1 imports
     // §2023:15.68.3 whole): a DECLARED locale-name binds and compiles clean; an UNDECLARED one is the ONE
@@ -177,12 +177,12 @@ public sealed class LocaleDispositionTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(src, 2023);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1518");
         var (ok2, errors2, _) = EditionHarness.CompileFull(
             Move($"FUNCTION {fn}({arg} LOCALE LOC1)", receiver, "WS-R"), 2023);
         Assert.False(ok2);
         EditionHarness.AssertHasDiagnostic(errors2, "COBOL1664");
-        Assert.DoesNotContain(errors2, e => e.Contains("COBOL1518"));
+        Assert.DoesNotContain(errors2, e => e.Code == "COBOL1518");
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public sealed class LocaleDispositionTests
         var (ok, errors, _) = EditionHarness.CompileFull(
             Move("FUNCTION NUMVAL-C(\"12.34\" LOCALE)", "01 WS-R PIC 9(4)V99.", "WS-R"), 2023);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1518");
     }
 
     [Fact]

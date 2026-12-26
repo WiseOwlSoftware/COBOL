@@ -49,7 +49,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         {
             // §2023:13.18.27.3 SR1e) — the report-name is a global name. The containment half (visibility in contained
             // programs, §2023:13.18.27.4 GR1/GR2, and the declarative a contained GENERATE selects, §2023:14.9.49.4 GR4) is
-            // BinderDriver's inheritance walk and the emitter's GR4 selector.
+            // CompilationGroupBinder's inheritance walk and the emitter's GR4 selector.
             if (clause.globalClause() is not null)
                 model.IsGlobal = true;
             else if (clause.reportCodeClause() is { } code)

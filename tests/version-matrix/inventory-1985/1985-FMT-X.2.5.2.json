@@ -2,7 +2,7 @@
  "rule-id": "1985-FMT-X.2.5.2",
  "rule-digest": "6ab38046adab",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#endProgramHeader; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition; src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#commonProgramAttribute",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#endProgramHeader; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition; src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#commonProgramAttribute",
  "test-ref": "conformance:cases/10.7-End-markers/pb988-function-definition-85; conformance:cases/10.6-COBOL-compilation-group/pb1507-end-function-closes-program; conformance:cases/X.2.5@1985-END-PROGRAM-HEADER/g85_f05_02",
  "notes": "§1985:X.2.5.2 (general format). Observed at --std 85: header accepted (name equal but for case); without its period and with a literal name it is refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (FMT-10.7.2, FMT-10.6.1).",
  "next": {

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -138,10 +139,10 @@ public sealed class ScreenSectionBinderTests
         {
             var result = Check(edition, Data, screen);
             Assert.False(result.Success, $"{edition}: accepted\n{screen}");
-            Assert.True(result.Errors.Any(e => e.Contains(code, StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
-                $"{edition}: no {code} citing {rule}\n{string.Join("\n", result.Errors)}");
+            Assert.True(result.Diagnostics.Errors().Any(e => e.Code == code && e.ToString().Contains(rule, StringComparison.Ordinal)),
+                $"{edition}: no {code} citing {rule}\n{string.Join("\n", result.Diagnostics.Errors())}");
             // One violation, one diagnostic.
-            Assert.True(result.Errors.Count == 1, $"{edition}: {result.Errors.Count} diagnostics\n{string.Join("\n", result.Errors)}");
+            Assert.True(result.Diagnostics.Errors().Count == 1, $"{edition}: {result.Diagnostics.Errors().Count} diagnostics\n{string.Join("\n", result.Diagnostics.Errors())}");
         }
     }
 
@@ -151,9 +152,9 @@ public sealed class ScreenSectionBinderTests
     public void ARefusedOccursClauseStillHasItsDimension()
     {
         var result = Check(2023, Data, "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(5) OCCURS 3 TIMES INDEXED BY SX FROM WS-A.");
-        Assert.Equal(2, result.Errors.Count);
-        Assert.Single(result.Errors, e => e.Contains("COBOL9789", StringComparison.Ordinal));
-        Assert.Contains("in a table of one dimension, and 'WS-A'", Assert.Single(result.Errors, e => e.Contains("COBOL9791", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.Equal(2, result.Diagnostics.Errors().Count);
+        Assert.Single(result.Diagnostics.Errors(), e => e.Code == "COBOL9789");
+        Assert.Contains("in a table of one dimension, and 'WS-A'", Assert.Single(result.Diagnostics.Errors(), e => e.Code == "COBOL9791").Message, StringComparison.Ordinal);
     }
 
     /// <summary>A record with a refused entry has no positions the program wrote, so a DISPLAY of it draws no overlap warning
@@ -167,8 +168,8 @@ public sealed class ScreenSectionBinderTests
     public void ARecordWithARefusedEntryDrawsNoOverlapWarning(string code, string entries)
     {
         var result = Check(2023, Data, "01 S1.\n  " + entries, "DISPLAY S1");
-        Assert.Contains(code, Assert.Single(result.Errors), StringComparison.Ordinal);
-        Assert.DoesNotContain(result.Warnings, w => w.Contains("COBOL9795", StringComparison.Ordinal));
+        Assert.Equal(code, Assert.Single(result.Diagnostics.Errors()).Code);
+        Assert.DoesNotContain(result.Diagnostics.Warnings(), w => w.Code == "COBOL9795");
     }
 
     /// <summary>COBOL-85 has no screen section: the section's gate is the one report, and no rule of a later edition is asked of
@@ -179,8 +180,8 @@ public sealed class ScreenSectionBinderTests
     {
         _ = (y2002, y2014);
         var result = Check(85, Data, screen);
-        Assert.Contains(result.Errors, e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains("the SCREEN SECTION", StringComparison.Ordinal));
-        Assert.DoesNotContain(result.Errors, e => e.Contains(code, StringComparison.Ordinal) || e.Contains(y2023, StringComparison.Ordinal));
+        Assert.Contains(result.Diagnostics.Errors(), e => e.Code == "COBOL0900" && e.Message.Contains("the SCREEN SECTION", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Diagnostics.Errors(), e => e.Code == code || e.ToString().Contains(y2023, StringComparison.Ordinal));
     }
 
     /// <summary>§2023:13.18.33.3 SR6: "Screen description entries shall have level-numbers 1 through 49." The rule of the
@@ -192,9 +193,9 @@ public sealed class ScreenSectionBinderTests
     public void ALevelNumberAbove49IsRefusedOnce(int edition, string rule)
     {
         var result = Check(edition, Data, "01 S1.\n  50 F1 PIC X(5) FROM WS-A.");
-        var only = Assert.Single(result.Errors);
-        Assert.Contains("COBOL1746", only, StringComparison.Ordinal);
-        Assert.Contains(rule, only, StringComparison.Ordinal);
+        var only = Assert.Single(result.Diagnostics.Errors());
+        Assert.Equal("COBOL1746", only.Code);
+        Assert.Contains(rule, only.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>The same rule refuses level 66, 77 and 88 in the screen section, and it is the one report: the entry has no
@@ -210,8 +211,8 @@ public sealed class ScreenSectionBinderTests
         foreach (var (edition, rule) in new[] { (2002, "§2002:13.16.31.2 SR6"), (2014, "§2014:13.18.33.2 SR6"), (2023, "§2023:13.18.33.3 SR6") })
         {
             var result = Check(edition, Data, screen);
-            Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL1746", StringComparison.Ordinal)
-                && result.Errors[0].Contains(rule, StringComparison.Ordinal), $"{edition}:\n" + string.Join("\n", result.Errors));
+            Assert.True(result.Diagnostics.Errors().Count == 1 && result.Diagnostics.Errors()[0].Code == "COBOL1746"
+                && result.Diagnostics.Errors()[0].ToString().Contains(rule, StringComparison.Ordinal), $"{edition}:\n" + string.Join("\n", result.Diagnostics.Errors()));
         }
     }
 
@@ -229,8 +230,8 @@ public sealed class ScreenSectionBinderTests
                 "SCREEN SECTION.", "01 S1.", "  05 F1 LINE 1 COLUMN 1 PIC X(2) USING WS-P.", refused,
                 "PROCEDURE DIVISION.", "    DISPLAY F1", "    " + statements, "    STOP RUN.") + "\n";
             var result = CheckSource(edition, source);
-            Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL1746", StringComparison.Ordinal),
-                $"{edition}:\n" + string.Join("\n", result.Errors));
+            Assert.True(result.Diagnostics.Errors().Count == 1 && result.Diagnostics.Errors()[0].Code == "COBOL1746",
+                $"{edition}:\n" + string.Join("\n", result.Diagnostics.Errors()));
         }
     }
 
@@ -249,8 +250,8 @@ public sealed class ScreenSectionBinderTests
             "  05 MF LINE 1 COLUMN 1 VALUE \"IN METHOD\".", "PROCEDURE DIVISION.", "    DISPLAY MS", "    DISPLAY MF AT LINE 2",
             "    SET MF ATTRIBUTE BELL ON", "    GOBACK.", "END METHOD SHOW.", "END OBJECT.", "END CLASS SCRC.") + "\n";
         var result = CheckSource(edition, source);
-        Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL1519", StringComparison.Ordinal),
-            string.Join("\n", result.Errors));
+        Assert.True(result.Diagnostics.Errors().Count == 1 && result.Diagnostics.Errors()[0].Code == "COBOL1519",
+            string.Join("\n", result.Diagnostics.Errors()));
     }
 
     /// <summary>§2023:13.18.63.3 SR15: "In the screen section, literal-1 shall be an alphanumeric literal if usage display is
@@ -278,7 +279,7 @@ public sealed class ScreenSectionBinderTests
         foreach (var edition in new[] { 2002, 2014, 2023 })
         {
             var result = Check(edition, Data, "01 S1.\n  " + entry);
-            Assert.True(result.Errors.Count == 0, $"{edition}:\n" + string.Join("\n", result.Errors));
+            Assert.True(result.Diagnostics.Errors().Count == 0, $"{edition}:\n" + string.Join("\n", result.Diagnostics.Errors()));
         }
     }
 
@@ -293,9 +294,9 @@ public sealed class ScreenSectionBinderTests
     public void ANumericLiteralOfANumericEditedItemIsAcceptedFrom2023(string clauses)
     {
         string screen = $"01 S1.\n  02 F1 LINE 1 COLUMN 1 {clauses}.";
-        Assert.Empty(Check(2023, Data, screen).Errors);
+        Assert.Empty(Check(2023, Data, screen).Diagnostics.Errors());
         foreach (var edition in new[] { 2002, 2014 })
-            Assert.Contains("COBOL0900", Assert.Single(Check(edition, Data, screen).Errors), StringComparison.Ordinal);
+            Assert.Equal("COBOL0900", Assert.Single(Check(edition, Data, screen).Diagnostics.Errors()).Code);
     }
 
     /// <summary>§2023:13.17.3 SR10 and §2014:13.17.2 SR10: a zero-length literal implies no PICTURE clause. COBOL-2002 has no zero-length
@@ -307,7 +308,7 @@ public sealed class ScreenSectionBinderTests
     public void AZeroLengthLiteralImpliesNoPicture(int edition, string code)
     {
         foreach (string clauses in new[] { "VALUE \"\"", "BELL VALUE \"\"" })
-            Assert.Contains(code, Assert.Single(Check(edition, Data, $"01 S1.\n  02 F1 {clauses}.").Errors), StringComparison.Ordinal);
+            Assert.Equal(code, Assert.Single(Check(edition, Data, $"01 S1.\n  02 F1 {clauses}.").Diagnostics.Errors()).Code);
     }
 
     /// <summary>§2023:13.18.52.3 SR1: "The SIGN clause may be specified only for: a numeric data or screen description entry whose
@@ -322,9 +323,9 @@ public sealed class ScreenSectionBinderTests
         foreach (var (edition, rule) in new[] { (2002, "§2002:13.16.50.2 SR1"), (2014, "§2014:13.18.52.2 SR1"), (2023, "§2023:13.18.52.3 SR1") })
         {
             var result = Check(edition, Data, $"01 S1.\n  02 F1 {clauses}.");
-            var only = Assert.Single(result.Errors);
-            Assert.Contains("COBOL2422", only, StringComparison.Ordinal);
-            Assert.Contains(rule, only, StringComparison.Ordinal);
+            var only = Assert.Single(result.Diagnostics.Errors());
+            Assert.Equal("COBOL2422", only.Code);
+            Assert.Contains(rule, only.ToString(), StringComparison.Ordinal);
         }
     }
 
@@ -337,8 +338,8 @@ public sealed class ScreenSectionBinderTests
     {
         var result = Check(edition, Data,
             "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 G1 LINE PLUS 1 OCCURS 2 TIMES.\n    03 G2 LINE PLUS 1 OCCURS 2 TIMES.\n      04 F1 COLUMN PLUS 1 PIC X OCCURS 2 TIMES VALUE \"A\".");
-        Assert.True(result.Errors.Any(e => e.Contains("COBOL9790", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
-            string.Join("\n", result.Errors));
+        Assert.True(result.Diagnostics.Errors().Any(e => e.Code == "COBOL9790" && e.ToString().Contains(rule, StringComparison.Ordinal)),
+            string.Join("\n", result.Diagnostics.Errors()));
     }
 
     /// <summary>"Literal-1 shall not be a zero-length literal" (§2014:13.18.25.2 SR5) begins with COBOL-2014; §2002:13.16.23.2 has
@@ -349,8 +350,8 @@ public sealed class ScreenSectionBinderTests
     public void AZeroLengthLiteralInFromIsRefusedFrom2014(int edition, string rule)
     {
         var result = Check(edition, Data, "01 S1.\n  02 F1 PIC X(5) FROM \"\".");
-        Assert.True(result.Errors.Any(e => e.Contains("COBOL9788", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
-            string.Join("\n", result.Errors));
+        Assert.True(result.Diagnostics.Errors().Any(e => e.Code == "COBOL9788" && e.ToString().Contains(rule, StringComparison.Ordinal)),
+            string.Join("\n", result.Diagnostics.Errors()));
     }
 
     /// <summary>"Identifier-1 shall not be a variable-length group" (§2014:13.18.25.2 SR4, §2014:13.18.56.2 SR2, §2014:13.18.61.2
@@ -367,8 +368,8 @@ public sealed class ScreenSectionBinderTests
     {
         var result = Check(edition, Data + "\n01 WS-V.\n  02 WS-C PIC 9.\n  02 WS-D PIC X DYNAMIC LENGTH LIMIT 10.",
             $"01 S1.\n  02 F1 PIC X(6) {clause} WS-V.");
-        Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL9787", StringComparison.Ordinal)
-            && result.Errors[0].Contains(rule, StringComparison.Ordinal), string.Join("\n", result.Errors));
+        Assert.True(result.Diagnostics.Errors().Count == 1 && result.Diagnostics.Errors()[0].Code == "COBOL9787"
+            && result.Diagnostics.Errors()[0].ToString().Contains(rule, StringComparison.Ordinal), string.Join("\n", result.Diagnostics.Errors()));
     }
 
     /// <summary>"Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage section" (§2023:13.18.25.3
@@ -390,8 +391,8 @@ public sealed class ScreenSectionBinderTests
         foreach (var (edition, rule) in new[] { (2002, y2002), (2014, y2014), (2023, y2023) })
         {
             var result = Check(edition, Data, $"01 S1.\n  02 F0 LINE 1 PIC 9(2) FROM WS-N.\n  02 F1 {clauses}.");
-            Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains(code, StringComparison.Ordinal)
-                && result.Errors[0].Contains(rule, StringComparison.Ordinal), $"{edition}:\n" + string.Join("\n", result.Errors));
+            Assert.True(result.Diagnostics.Errors().Count == 1 && result.Diagnostics.Errors()[0].Code == code
+                && result.Diagnostics.Errors()[0].ToString().Contains(rule, StringComparison.Ordinal), $"{edition}:\n" + string.Join("\n", result.Diagnostics.Errors()));
         }
     }
 
@@ -417,8 +418,8 @@ public sealed class ScreenSectionBinderTests
                 "SCREEN SECTION.", "01 S1.", $"  05 LINE 2 COLUMN 1 PIC 9(3) {clause} {operand}.",
                 "PROCEDURE DIVISION.", "    STOP RUN.") + "\n";
             var result = CheckSource(edition, source);
-            Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL9787", StringComparison.Ordinal)
-                && result.Errors[0].Contains(rule, StringComparison.Ordinal), $"{edition}:\n" + string.Join("\n", result.Errors));
+            Assert.True(result.Diagnostics.Errors().Count == 1 && result.Diagnostics.Errors()[0].Code == "COBOL9787"
+                && result.Diagnostics.Errors()[0].ToString().Contains(rule, StringComparison.Ordinal), $"{edition}:\n" + string.Join("\n", result.Diagnostics.Errors()));
         }
     }
 
@@ -433,8 +434,8 @@ public sealed class ScreenSectionBinderTests
             "01 CD-R.", "  05 CD-X PIC X(3).", "  05 FILLER PIC X(20).", "SCREEN SECTION.", "01 S1.",
             $"  05 LINE 2 COLUMN 1 PIC X(3) {clause} CD-X.", "PROCEDURE DIVISION.", "    STOP RUN.") + "\n";
         var result = CheckSource(2002, source);
-        Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains("COBOL9787", StringComparison.Ordinal)
-            && result.Errors[0].Contains(rule, StringComparison.Ordinal), string.Join("\n", result.Errors));
+        Assert.True(result.Diagnostics.Errors().Count == 1 && result.Diagnostics.Errors()[0].Code == "COBOL9787"
+            && result.Diagnostics.Errors()[0].ToString().Contains(rule, StringComparison.Ordinal), string.Join("\n", result.Diagnostics.Errors()));
     }
 
     private const string Constants = "\n01 ROWN CONSTANT AS 5.\n01 CLR CONSTANT AS 3.\n01 TITLE-K CONSTANT AS \"HELLO\".\n01 NUM-K CONSTANT AS 42."
@@ -454,7 +455,7 @@ public sealed class ScreenSectionBinderTests
             + "  02 LINE ROWN COLUMN ROWN FOREGROUND-COLOR CLR BACKGROUND-COLOR ZERO-K VALUE TITLE-K.\n"
             + "  02 LINE PLUS ROWN COL MINUS CLR PIC 99 VALUE NUM-K.\n"
             + "  02 LINE NUMBER IS 9 COLUMN NUMBER IS ROWN PIC X(5) FROM TITLE-K.");
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
     }
 
     /// <summary>The constant stands for the literal, so it meets the literal's rules (§2023:13.10.4 GR1, "as if literal-1 … were
@@ -475,8 +476,8 @@ public sealed class ScreenSectionBinderTests
         foreach (int edition in new[] { 2002, 2014, 2023 })
         {
             var result = Check(edition, Data + Constants, $"01 S1.\n  02 F1 {clauses}.");
-            Assert.True(result.Errors.Count == 1 && result.Errors[0].Contains(code, StringComparison.Ordinal),
-                $"{edition}:\n" + string.Join("\n", result.Errors));
+            Assert.True(result.Diagnostics.Errors().Count == 1 && result.Diagnostics.Errors()[0].Code == code,
+                $"{edition}:\n" + string.Join("\n", result.Diagnostics.Errors()));
         }
     }
 
@@ -497,7 +498,7 @@ public sealed class ScreenSectionBinderTests
             "  02 LINE 3 FOREGROUND-COLOR LS-N BACKGROUND-COLOR LK-N PIC X(5) USING LS-A.", "  02 LINE 4 PIC X(5) USING LK-A.",
             "PROCEDURE DIVISION USING LK-A LK-N.", "    STOP RUN.") + "\n";
         var result = CheckSource(edition, source);
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
     }
 
     /// <summary>A record that follows every rule binds with no diagnostic at the three editions: groups, FILLER, the four sources,
@@ -517,8 +518,8 @@ public sealed class ScreenSectionBinderTests
             + "    03 F3 COLUMN PLUS 2 PIC Z,ZZ9.99 FROM WS-AMT.\n"
             + "  02 F4 LINE PLUS 1 COLUMN 3 PIC X(4) OCCURS 3 TIMES USING WS-E.\n"
             + "  02 F5 LINE PLUS 1 PIC X(2) FROM WS-P ERASE EOL BELL.");
-        Assert.True(result.Success, string.Join("\n", result.Errors));
-        Assert.Empty(result.Warnings);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
+        Assert.Empty(result.Diagnostics.Warnings());
     }
 
     /// <summary>"The remaining clauses may be specified in any order" (§2023:13.17.3 SR1; §2002:13.15.2 SR1, §2014:13.17.2 SR1), so
@@ -538,7 +539,7 @@ public sealed class ScreenSectionBinderTests
         foreach (int edition in new[] { 2002, 2014, 2023 })
         {
             var result = Check(edition, Data + "\n01 WS-LINE PIC 99.", "01 S1.\n  " + entries);
-            Assert.True(result.Success, $"{edition}:\n{string.Join("\n", result.Errors)}");
+            Assert.True(result.Success, $"{edition}:\n{string.Join("\n", result.Diagnostics.Errors())}");
         }
     }
 
@@ -550,7 +551,7 @@ public sealed class ScreenSectionBinderTests
     public void ANumericItemWhoseFieldCannotShowEveryValueDrawsAWarning(string clauses)
     {
         var result = Check(2023, Data, $"01 S1.\n  02 F1 {clauses}.");
-        Assert.True(result.Success, string.Join("\n", result.Errors));
-        Assert.Contains(result.Warnings, w => w.Contains("COBOL9796", StringComparison.Ordinal));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
+        Assert.Contains(result.Diagnostics.Warnings(), w => w.Code == "COBOL9796");
     }
 }

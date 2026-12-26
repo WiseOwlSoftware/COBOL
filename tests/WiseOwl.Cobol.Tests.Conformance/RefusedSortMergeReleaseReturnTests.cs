@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -48,7 +49,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
         "       PROCEDURE DIVISION.\n" +
         "       MAIN-PARA.\n";
 
-    private List<string> Compile(string body)
+    private List<Diagnostic> Compile(string body)
     {
         string path = Path.Combine(_dir, "t" + Guid.NewGuid().ToString("N")[..6] + ".cob");
         File.WriteAllText(path, Prologue + body);
@@ -56,7 +57,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
             path, EditionInfo.Of(85), Path.Combine(_dir, "out.dll"), CheckOnly: true,
             CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed));
         Assert.False(r.Success);
-        return [.. r.Errors, .. r.Warnings];
+        return [.. r.Diagnostics];
     }
 
     [Fact] // MERGE USING F1 F1: SR7 (a file repeated) refuses the statement; the RETURN in its output procedure is legal
@@ -67,8 +68,8 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
             "           STOP RUN.\n" +
             "       OP.\n" +
             "           RETURN SW AT END DISPLAY \"E\".\n");
-        Assert.Contains(lines, d => d.Contains("is repeated"));
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL7081"));
+        Assert.Contains(lines, d => d.Message.Contains("is repeated"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL7081");
     }
 
     [Fact] // SORT ... INPUT PROCEDURE IS IP GIVING SW2 (an SD cannot be a GIVING file): the same for the RELEASE of the refused SORT's input procedure
@@ -79,7 +80,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
             "           STOP RUN.\n" +
             "       IP.\n" +
             "           RELEASE SR.\n");
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL7081"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL7081");
         Assert.NotEmpty(lines);
     }
 
@@ -93,8 +94,8 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
             "           RETURN SW AT END DISPLAY \"E\".\n" +
             "       STRAY.\n" +
             "           RETURN SW2 AT END DISPLAY \"E\".\n");
-        Assert.Single(lines, d => d.Contains("COBOL7081"));
-        Assert.Contains(lines, d => d.Contains("'SW2'") && d.Contains("COBOL7081"));
+        Assert.Single(lines, d => d.Code == "COBOL7081");
+        Assert.Contains(lines, d => d.Message.Contains("'SW2'") && d.Code == "COBOL7081");
     }
 
     [Fact] // The guard is per statement, not per file - a RELEASE of the refused SORT's own file written in a plain paragraph is still COBOL7081
@@ -107,7 +108,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
             "           RELEASE SR.\n" +
             "       STRAY.\n" +
             "           RELEASE SR.\n");
-        Assert.Single(lines, d => d.Contains("COBOL7081"));
+        Assert.Single(lines, d => d.Code == "COBOL7081");
     }
 
     [Fact] // A refused MERGE whose output procedure range holds the RETURN, with a second RETURN of the same file elsewhere
@@ -120,7 +121,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
             "           RETURN SW AT END DISPLAY \"E\".\n" +
             "       STRAY.\n" +
             "           RETURN SW AT END DISPLAY \"E\".\n");
-        Assert.Single(lines, d => d.Contains("COBOL7081"));
+        Assert.Single(lines, d => d.Code == "COBOL7081");
     }
 
     [Fact] // A SORT refused before its procedure names are read (no KEY phrase) still has its range, so the legal RELEASE stays quiet
@@ -131,7 +132,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
             "           STOP RUN.\n" +
             "       IP.\n" +
             "           RELEASE SR.\n");
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL7081"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL7081");
         Assert.NotEmpty(lines);
     }
 
@@ -143,7 +144,7 @@ public sealed class RefusedSortMergeReleaseReturnTests : IDisposable
             "           STOP RUN.\n" +
             "       STRAY.\n" +
             "           RELEASE SR.\n");
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL7081"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL7081");
         Assert.NotEmpty(lines);
     }
 }

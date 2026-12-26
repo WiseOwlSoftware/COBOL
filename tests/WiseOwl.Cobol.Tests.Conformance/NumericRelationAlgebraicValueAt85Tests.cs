@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -50,7 +51,7 @@ public sealed class NumericRelationAlgebraicValueAt85Tests
                 """);
             string dll = Path.Combine(dir, "PB5835REL.dll");
             var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(85), dll, SourceFormat: TestSourceFormat.Inline));
-            Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
+            Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics.Errors()));
             var (ok, stdout, detail) = CutRunner.Run(dll, dir, null);
             Assert.True(ok, detail);
             Assert.Equal("A1 LT\nS1 LT\nS2 NOT EQ", stdout.Replace("\r\n", "\n").TrimEnd('\n'));

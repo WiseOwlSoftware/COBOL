@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -21,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class NationalStorageFormTests
 {
-    /// <summary>Bind a WORKING-STORAGE fragment through the FULL pipeline (frontend → BinderDriver.Bind runs
+    /// <summary>Bind a WORKING-STORAGE fragment through the FULL pipeline (frontend → CompilationGroupBinder.Bind runs
     /// the StorageFormPass group tail) and return the unit's populated <see cref="DataBindResult"/>.</summary>
     private static DataBindResult BindWs(string ws)
     {
@@ -46,7 +47,7 @@ public sealed class NationalStorageFormTests
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var edition = new EditionContext(2002, permissive: false);
-            var bound = new BinderDriver().Bind(tree!, edition, parsed.Directives);
+            var bound = new CompilationGroupBinder().Bind(tree!, edition, parsed.Directives);
             return bound.Units.Single().Data;
         }
         finally { FileHarness.TryDelete(path); }

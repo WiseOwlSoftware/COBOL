@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -65,7 +66,7 @@ public sealed class MoveEditionDifferentialTests
             src = CompiledProgramCache.StageSource(src, source);
             var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition, permissive), dll, SourceFormat: TestSourceFormat.Inline));
             if (!result.Success)
-                return (false, "", $"[compile] {result.Status}: {string.Join("\n", result.Errors)}");
+                return (false, "", $"[compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
             return CutRunner.Run(dll, dir);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -513,7 +514,7 @@ public sealed class MoveEditionDifferentialTests
             "    MOVE SPACE TO IXI.\n    MOVE 5 TO IXI.\n    MOVE IXI TO W.");
         var (ok, errors) = EditionHarness.Compile(source, edition);
         Assert.False(ok);
-        Assert.Equal(3, errors.Count(e => e.Contains("COBOL0809")));
+        Assert.Equal(3, errors.Count(e => e.Code == "COBOL0809"));
         EditionHarness.AssertNoDiagnostic(errors, "COBOL0902");   // never the edition row
     }
 

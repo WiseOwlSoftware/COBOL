@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Tests.Shared;                             // ProcessObserver
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -31,7 +32,7 @@ public sealed class AcceptDifferentialTests
             src = CompiledProgramCache.StageSource(src, source);
             var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), dll, SourceFormat: TestSourceFormat.Inline, NumericDisplay: numericDisplay));
             if (!result.Success)
-                return (false, "", $"[compile] {result.Status}: {string.Join("\n", result.Errors)}");
+                return (false, "", $"[compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
 
             // The ONE child-process observer (tests/_shared/ProcessObserver.cs). A private copy of a
             // 30s-timeout-returns-empty-output shape would surface a timeout as an

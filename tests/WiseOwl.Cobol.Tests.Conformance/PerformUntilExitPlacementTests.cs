@@ -53,7 +53,7 @@ public sealed class PerformUntilExitPlacementTests
     {
         var (ok, diagnostics) = EditionHarness.Compile(Program(pid, body, paragraphs), 2023);
         Assert.False(ok, $"{pid}: §2023:14.9.28.3 SR8 refuses this program, and it compiled");
-        Assert.True(diagnostics.Count(d => d.Contains(Sr8, StringComparison.Ordinal)) == 1,
+        Assert.True(diagnostics.Count(d => d.ToString().Contains(Sr8, StringComparison.Ordinal)) == 1,
             $"{pid}: expected exactly one {Sr8}; got:\n{string.Join("\n", diagnostics)}");
     }
 
@@ -94,7 +94,7 @@ public sealed class PerformUntilExitPlacementTests
             """;
         var (ok, diagnostics) = EditionHarness.Compile(source, 2023);
         Assert.False(ok, "PBUX13: §2023:14.9.28.3 SR8 refuses this program, and it compiled");
-        Assert.True(diagnostics.Count(d => d.Contains(Sr8, StringComparison.Ordinal)) == 1,
+        Assert.True(diagnostics.Count(d => d.ToString().Contains(Sr8, StringComparison.Ordinal)) == 1,
             $"PBUX13: expected exactly one {Sr8}; got:\n{string.Join("\n", diagnostics)}");
     }
 

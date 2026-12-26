@@ -246,7 +246,7 @@ public sealed class ArithmeticOperandClassTests
             + "       01 T.\n          05 E PIC X OCCURS 3 TIMES.";
         var (ok, errors, warnings) = EditionHarness.CompileFull(
             Program(ws, "           MOVE \"ABC\" TO T.\n           MOVE E(XE ** 2) TO R."), 2023, permissive);
-        int hits = errors.Concat(warnings).Count(d => d.Contains("COBOL0844", StringComparison.Ordinal));
+        int hits = errors.Concat(warnings).Count(d => d.Code == "COBOL0844");
         Assert.True(hits == 1,
             $"[permissive={permissive}] one non-numeric subscript name must draw ONE COBOL0844, not {hits} — "
             + "the fast-path screen and the D18 route are two readings of ONE rule, and the reader must not be "
@@ -297,11 +297,11 @@ public sealed class ArithmeticOperandClassTests
         const string body = "           SET IX TO 2.\n           MOVE W(IX:2) TO R2.\n           DISPLAY \"RM=\" R2.";
         var (ok, errors, _) = EditionHarness.CompileFull(Program(ws, body), edition, permissive: false);
         Assert.False(ok);
-        string message = Assert.Single(errors, e => e.Contains("COBOL1637", StringComparison.Ordinal));
-        Assert.Contains(cited, message, StringComparison.Ordinal);
-        Assert.DoesNotContain("§1985:VI.5.8.3 SR13 makes both bounds", message, StringComparison.Ordinal);
-        if (edition == 85) Assert.DoesNotContain(contexts, message, StringComparison.Ordinal);
-        else Assert.Contains(contexts, message, StringComparison.Ordinal);
+        var message = Assert.Single(errors, e => e.Code == "COBOL1637");
+        Assert.Contains(cited, message.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("§1985:VI.5.8.3 SR13 makes both bounds", message.Message, StringComparison.Ordinal);
+        if (edition == 85) Assert.DoesNotContain(contexts, message.ToString(), StringComparison.Ordinal);
+        else Assert.Contains(contexts, message.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>⛔ NO COBOL1637 MESSAGE AT 85 ATTRIBUTES A CLOSED LIST OF CONTEXTS TO §1985:VI.5.8.3 SR13.
@@ -321,10 +321,10 @@ public sealed class ArithmeticOperandClassTests
         string body = "           SET IX TO 2.\n           " + statement;
         var (ok, errors, _) = EditionHarness.CompileFull(Program(ws, body), edition, permissive: false);
         Assert.False(ok);
-        string message = Assert.Single(errors, e => e.Contains("COBOL1637", StringComparison.Ordinal));
-        Assert.DoesNotContain("§1985:VI.5.8.3 SR13 admits", message, StringComparison.Ordinal);
-        if (edition == 85) Assert.Contains("the formats of the 1985 standard", message, StringComparison.Ordinal);
-        else Assert.Contains("§2023:13.18.38.3 SR7", message, StringComparison.Ordinal);
+        var message = Assert.Single(errors, e => e.Code == "COBOL1637");
+        Assert.DoesNotContain("§1985:VI.5.8.3 SR13 admits", message.Message, StringComparison.Ordinal);
+        if (edition == 85) Assert.Contains("the formats of the 1985 standard", message.Message, StringComparison.Ordinal);
+        else Assert.Contains("§2023:13.18.38.3 SR7", message.Message, StringComparison.Ordinal);
     }
 
     /// <summary>⛔ A PROBE'S PLACE IS NOT A BOUND PLACE. <c>Refs.Probe</c> is a

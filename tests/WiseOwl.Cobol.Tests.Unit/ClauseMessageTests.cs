@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -16,7 +17,7 @@ public sealed class ClauseMessageTests
     [Fact]
     public void AnOperandThatIsNoCondition_InPresentWhen_IsReportedAtTheOperand()
     {
-        string error = Assert.Single(Errors("""
+        var error = Assert.Single(Errors("""
                    IDENTIFICATION DIVISION.
                    PROGRAM-ID. PRESK.
                    ENVIRONMENT DIVISION.
@@ -37,19 +38,19 @@ public sealed class ClauseMessageTests
                    PROCEDURE DIVISION.
                        STOP RUN.
             """));
-        Assert.Contains("COBOL2318", error);
-        Assert.Contains("(17,", error);
+        Assert.Equal("COBOL2318", error.Code);
+        Assert.Contains("(17,", error.ToString());
     }
 
     /// <summary>An entry without a data-name is named by the word FILLER.</summary>
     [Fact]
     public void AnEntryWithoutADataName_IsNamedFiller()
     {
-        string error = Assert.Single(Errors(Program(
+        var error = Assert.Single(Errors(Program(
             "01 P PIC X.", "01 FILLER REDEFINES P.", "   05 V PIC X OCCURS DYNAMIC TO 5.")));
-        Assert.Contains("COBOL1698", error);
-        Assert.Contains("'FILLER'", error);
-        Assert.DoesNotContain("_filler", error);
+        Assert.Equal("COBOL1698", error.Code);
+        Assert.Contains("'FILLER'", error.Message);
+        Assert.DoesNotContain("_filler", error.Message);
     }
 
     /// <summary>A sign that is the only one of a significand and stands at its right end is not called a second one: the message
@@ -57,25 +58,25 @@ public sealed class ClauseMessageTests
     [Fact]
     public void ASignAtTheRightOfASignificand_IsNamedByItsPosition()
     {
-        string error = Assert.Single(Errors(Program("01 A PIC 9.9-E+99.")));
-        Assert.Contains("COBOL1658", error);
-        Assert.Contains("'-' at symbol position 4", error);
+        var error = Assert.Single(Errors(Program("01 A PIC 9.9-E+99.")));
+        Assert.Equal("COBOL1658", error.Code);
+        Assert.Contains("'-' at symbol position 4", error.Message);
     }
 
     /// <summary>A capacity beyond the limit of every integer operand is one fault with one message.</summary>
     [Fact]
     public void ACapacityBeyondEveryIntegerOperand_IsReportedOnce()
     {
-        string error = Assert.Single(Errors(Program("01 T.", "   02 E PIC X OCCURS DYNAMIC TO 99999999999.")));
-        Assert.Contains("COBOL2427", error);
-        Assert.Contains("99999999999", error);
+        var error = Assert.Single(Errors(Program("01 T.", "   02 E PIC X OCCURS DYNAMIC TO 99999999999.")));
+        Assert.Equal("COBOL2427", error.Code);
+        Assert.Contains("99999999999", error.Message);
     }
 
     private static string Program(params string[] entries) => string.Join("\n",
         [.. new[] { "IDENTIFICATION DIVISION.", "PROGRAM-ID. CLMSG.", "DATA DIVISION.", "WORKING-STORAGE SECTION." }
             .Concat(entries).Concat(["PROCEDURE DIVISION.", "    STOP RUN."]).Select(line => "       " + line)]);
 
-    private static IReadOnlyList<string> Errors(string program)
+    private static IReadOnlyList<Diagnostic> Errors(string program)
     {
         string dir = ScratchDirectory.Create("clausemsg");
         try
@@ -85,7 +86,7 @@ public sealed class ClauseMessageTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success);
-            return [.. r.Errors];
+            return [.. r.Diagnostics.Errors()];
         }
         finally { ScratchDirectory.Remove(dir); }
     }

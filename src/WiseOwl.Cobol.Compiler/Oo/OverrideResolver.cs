@@ -11,13 +11,13 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// The override resolution of a compilation group's BUILT class table (DESIGN-architecture-review
 /// §8.3 (13)): the OVERRIDE / FINAL marking of each class half over the superclass's matching roster (§2023:11.7.3), the
 /// §2023:13.18.42.3 SR4 property-name screen, and the naming of each C# method slot. One job, run once by
-/// <c>BinderDriver.Bind</c> after every class's data has bound and before any body binds; it holds no state, and
+/// <c>CompilationGroupBinder.Bind</c> after every class's data has bound and before any body binds; it holds no state, and
 /// <see cref="OoClassTable"/> keeps the lists it reads.
 /// </summary>
 internal static class OverrideResolver
 {
     /// <summary>
-    /// OVERRIDE marking and the method-attribute rules, over rosters that are COMPLETE — run by <c>BinderDriver</c>
+    /// OVERRIDE marking and the method-attribute rules, over rosters that are COMPLETE — run by <c>CompilationGroupBinder</c>
     /// once every class's data has bound (and so once every PROPERTY clause has defined its accessors), before any
     /// signature is compared. A PROPERTY clause "causes a method to be defined for the containing object" (ISO
     /// §2023:13.18.42.4 GR1/GR2), and §2023:8.4.3.9.1 calls it "a method implicitly generated for a data item described with the
@@ -134,7 +134,7 @@ internal static class OverrideResolver
         DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, edition.DialectLevel);
 
     /// <summary>Write the resolution signature of every method of the table's classes and every prototype of its interfaces (<see cref="OoMethodSymbol.ResolutionSignature"/>): run by
-    /// <c>BinderDriver</c> once every restricted pointer names its prototype (a USAGE clause's TO phrase is part of the signature) and
+    /// <c>CompilationGroupBinder</c> once every restricted pointer names its prototype (a USAGE clause's TO phrase is part of the signature) and
     /// before any signature is compared or any body binds. COBOL-2002 has none (§2002:9.3.5 asks the name alone).</summary>
     public static void DescribeSignatures(OoClassTable table, EditionContext edition) =>
         DescribeSignatures(table.ClassDefinitions.Concat(table.CopySources).Append(table.StandardBase).SelectMany(MethodsOf)

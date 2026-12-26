@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Tests.Shared;
@@ -93,9 +94,9 @@ public sealed class ExpansionCompilationVariablesTests
         try
         {
             var lib = Compile(dir, "LIBX", Box + Hold(defineInside));
-            Assert.True(lib.Success, string.Join("\n", lib.Errors));
+            Assert.True(lib.Success, string.Join("\n", lib.Diagnostics.Errors()));
             var r = Compile(dir, "CLIENT", Client("CLIENT", clientDirectives));
-            Assert.True(r.Success, string.Join("\n", r.Errors.Concat(r.Warnings)));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics));
             var run = ProcessObserver.ObserveOrThrow(new ProcessStartInfo("dotnet", $"\"{Path.Combine(dir, "CLIENT.dll")}\"") { WorkingDirectory = dir },
                 null, runDirectory: dir);
             Assert.True(run.ExitCode == 0, run.Stderr);
@@ -158,9 +159,9 @@ public sealed class ExpansionCompilationVariablesTests
         try
         {
             var lib = Compile(dir, "LIBX", Box + Positional(head, inside, kb, kc));
-            Assert.True(lib.Success, string.Join("\n", lib.Errors));
+            Assert.True(lib.Success, string.Join("\n", lib.Diagnostics.Errors()));
             var r = Compile(dir, "CLIENT", Client("CLIENT", ""));
-            Assert.True(r.Success, string.Join("\n", r.Errors.Concat(r.Warnings)));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics));
             Assert.Equal(expected, Run(dir, "CLIENT"));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -174,7 +175,7 @@ public sealed class ExpansionCompilationVariablesTests
         try
         {
             var r = Compile(dir, "INGROUP", Box + Positional(head, inside, kb, kc) + "\n" + Client("INGROUP", ""));
-            Assert.True(r.Success, string.Join("\n", r.Errors.Concat(r.Warnings)));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics));
             Assert.Equal(expected, Run(dir, "INGROUP"));
         }
         finally { ScratchDirectory.Remove(dir); }

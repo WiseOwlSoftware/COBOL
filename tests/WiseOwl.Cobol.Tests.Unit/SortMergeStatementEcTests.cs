@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -330,7 +331,7 @@ public sealed class SortMergeStatementEcTests
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            cs = RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(dialectLevel), parsed.Directives), "DRIFTPROBE");
+            cs = RoslynBackend.Render(new CompilationGroupBinder().Bind(tree!, new EditionContext(dialectLevel), parsed.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
         int boundary = cs.IndexOf("== \"24\"", StringComparison.Ordinal);

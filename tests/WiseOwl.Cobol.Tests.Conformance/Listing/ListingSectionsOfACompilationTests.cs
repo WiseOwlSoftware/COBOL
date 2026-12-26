@@ -3,6 +3,7 @@
 using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Text;
 using WiseOwl.Cobol.Tests.Shared;
@@ -81,7 +82,7 @@ public sealed class ListingSectionsOfACompilationTests : IDisposable
     public void TheProgramMap_NamesEachProgram_ItsNesting_AndItsLines()
     {
         var result = Compile(new ListingRequest());
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var listing = result.Listing!;
         int last = ListingOf(Main.Length);
         Assert.Equal(
@@ -101,7 +102,7 @@ public sealed class ListingSectionsOfACompilationTests : IDisposable
     public void TheStatistics_CountTheVerbsAsWritten_AndTheLinesByKindAndFile()
     {
         var result = Compile(new ListingRequest());
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var statistics = result.Listing!.Statistics!;
         var parse = statistics.Parse!;
         Assert.Equal(

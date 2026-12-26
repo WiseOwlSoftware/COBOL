@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -383,12 +384,12 @@ public sealed class EditionMessageTextTests
     [MemberData(nameof(Rows))]
     public void TheMessage_SpeaksTheEditionInForce(string program, int edition, string code, string carries, string lacks)
     {
-        var drawn = Compile(Sources[program], edition).Where(d => d.Contains($" {code}:", StringComparison.Ordinal)).ToList();
+        var drawn = Compile(Sources[program], edition).Where(d => d.Code == code).ToList();
         Assert.True(drawn.Count > 0, $"{program} at --std {edition} did not draw {code}");
         foreach (var message in drawn)
         {
-            Assert.Contains(carries, message, StringComparison.Ordinal);
-            Assert.DoesNotContain(lacks, message, StringComparison.Ordinal);
+            Assert.Contains(carries, message.ToString(), StringComparison.Ordinal);
+            Assert.DoesNotContain(lacks, message.ToString(), StringComparison.Ordinal);
         }
     }
 
@@ -429,11 +430,11 @@ public sealed class EditionMessageTextTests
         };
         var errors = Compile(source, edition);
         Assert.True(errors.Count == 1, $"[{name}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains($" {code}:", errors[0], StringComparison.Ordinal);
-        Assert.Contains(expected, errors[0], StringComparison.Ordinal);
+        Assert.Equal(code, errors[0].Code);
+        Assert.Contains(expected, errors[0].ToString(), StringComparison.Ordinal);
     }
 
-    private static IReadOnlyList<string> Compile(string source, int edition)
+    private static IReadOnlyList<Diagnostic> Compile(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_EditionText_");
         try
@@ -442,7 +443,7 @@ public sealed class EditionMessageTextTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true), new RoslynBackend());
-            return [.. r.Errors, .. r.Warnings];
+            return r.Diagnostics;
         }
         finally { ScratchDirectory.Remove(dir); }
     }

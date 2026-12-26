@@ -9,7 +9,7 @@ using Core = CobolParserCore;
 
 /// <summary>⛔ THE ONE PRODUCER of the checking slices (§2023:8.3 (1)): <see cref="UnitChecking"/> for every program unit and
 /// every class half, <see cref="MethodChecking"/> for every method, each folded from the group's <see cref="GroupChecking"/>
-/// and its <c>&gt;&gt;PROPAGATE</c> <see cref="OnOffDirectiveState"/> at the element's own lines. <c>BinderDriver</c>'s unit loop runs it for EVERY unit (an
+/// and its <c>&gt;&gt;PROPAGATE</c> <see cref="OnOffDirectiveState"/> at the element's own lines. <c>CompilationGroupBinder</c>'s unit loop runs it for EVERY unit (an
 /// outermost program included) and its class loop for both halves and every method.</summary>
 internal static class CheckingFold
 {
@@ -32,7 +32,7 @@ internal static class CheckingFold
             Reach: checking.Reach,
             // §2023:7.3.21.4 GR1/GR3, folded at the unit's first line (§2023:7.3.21.3 SR1: never inside a compilation unit, so a
             // contained program folds to its container's state). Its IDENTIFICATION DIVISION is the first line: a
-            // CONTAINED unit's context is the synthetic one BinderDriver.Reparent builds, whose own Start is null.
+            // CONTAINED unit's context is the synthetic one SourceUnitForest.Reparent builds, whose own Start is null.
             AutomaticPropagation: propagate.IsOnAt(unit.identificationDivision().Start.Line));
     }
 

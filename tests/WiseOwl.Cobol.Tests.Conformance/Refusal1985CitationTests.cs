@@ -137,11 +137,11 @@ public sealed class Refusal1985CitationTests
     [InlineData("A ROUNDED = X B-AND \"1\"", " ON SIZE ERROR DISPLAY \"SE\"")]
     public void ComputeWithABooleanOperator_At85_IsRefusedOnlyForTheOperator(string compute, string phrases)
     {
-        string[] d = EditionHarness.GetDiagnostics(
-            Program("       01 A PIC 9(4).\n       01 X PIC 9(4).", $"           COMPUTE {compute}\n              {phrases}."), 85).ToArray();
-        Assert.Single(d, l => l.Contains("COBOL0900"));
-        Assert.Contains(d, l => l.Contains("the boolean operators (B-AND/B-OR/B-XOR/B-NOT)"));
-        Assert.DoesNotContain(d, l => l.Contains("COBOL1511") || l.Contains("Format 2"));
+        var d = EditionHarness.GetDiagnostics(
+            Program("       01 A PIC 9(4).\n       01 X PIC 9(4).", $"           COMPUTE {compute}\n              {phrases}."), 85);
+        Assert.Single(d, l => l.Code == "COBOL0900");
+        Assert.Contains(d, l => l.Message.Contains("the boolean operators (B-AND/B-OR/B-XOR/B-NOT)"));
+        Assert.DoesNotContain(d, l => l.Code == "COBOL1511" || l.Message.Contains("Format 2"));
     }
 
     /// <summary>A boolean literal operand beside a boolean operator at 85: COBOL0900 for the operator and for the literal
@@ -189,7 +189,7 @@ public sealed class Refusal1985CitationTests
         var diags = EditionHarness.GetDiagnostics(Program(ws, $"           COMPUTE {compute}."), 85);
         string d = string.Join("\n", diags);
         if (cite.Length == 0)
-            Assert.All(diags, x => Assert.Contains("COBOL0900", x));
+            Assert.All(diags, x => Assert.Equal("COBOL0900", x.Code));
         else
             Assert.Contains(cite, d);
         Assert.NotEmpty(diags);

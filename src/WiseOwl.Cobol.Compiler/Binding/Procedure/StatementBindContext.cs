@@ -187,19 +187,19 @@ internal sealed class StatementBindContext(DataBinder data)
 
     /// <summary>The programs an AS NESTED call in THIS unit may name (§2023:14.9.4.3 SR15: directly contained in
     /// the caller, or a visible COMMON program), each with its bound PD-header formals — built per unit in
-    /// BinderDriver.BindUnitProcedure, after every unit's DATA has bound (as the symbol table's prototypes are), so
+    /// ProcedureBindPass.BindUnitProcedure, after every unit's DATA has bound (as the symbol table's prototypes are), so
     /// GR9's the-formal-decides mode derivation is a bind-time lookup. The key is the callee's externalized
     /// program-name (<see cref="ExternalizedProgramName"/>), which a CALL's literal-1 names.</summary>
     internal IReadOnlyDictionary<ExternalizedProgramName, CalleeSignature>? NestedCallables { get; init; }
 
     /// <summary>The program of the compilation group a CALL or CANCEL literal-1 of THIS source element reaches by an externalized name, or
     /// null when the name is of a program compiled elsewhere: the run-time resolver's four scope arms asked at bind time
-    /// (<c>BinderDriver.ProgramVisibleFrom</c>). A CALL that writes a literal beside a program-prototype-name asks it whether the
+    /// (<c>ProgramNameVisibility.ReachedFrom</c>). A CALL that writes a literal beside a program-prototype-name asks it whether the
     /// literal reaches the prototype's program, and the cross-reference's CALL graph reads it (DESIGN-listing.md section 6.7.1, "The
     /// program-name literal"). Set by every maker of a statement binder that binds a procedure division, a class body's included.</summary>
     internal Func<ExternalizedProgramName, BoundUnit?>? ProgramReached { get; init; }
 
-    /// <summary>The unit's RECURSIVE attribute — explicit, or inherited per §2023:11.10.4 GR4 (§2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by BinderDriver.</summary>
+    /// <summary>The unit's RECURSIVE attribute — explicit, or inherited per §2023:11.10.4 GR4 (§2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by CompilationGroupBinder.</summary>
     internal bool UnitRecursive { get; init; }
 
     /// <summary>True when the unit being bound is a nested (contained) program — set from <c>BoundUnit.Parent</c>

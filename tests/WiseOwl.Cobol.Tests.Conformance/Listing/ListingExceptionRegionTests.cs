@@ -5,6 +5,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -141,7 +142,7 @@ public sealed class ListingExceptionRegionTests : IDisposable
         var result = CompiledProgramCache.CompileCold(new CompilerDriver.Options(path, EditionInfo.Latest, Path.Combine(_dir, "regions.dll"),
             Listing: new ListingRequest(Formats: ListingFormats.Text | ListingFormats.Json | ListingFormats.Html)
             { Sections = ListingSectionSet.Of(ListingSection.Source, ListingSection.ObjectCode) }));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var listing = result.Listing!;
         ListingJsonContract.AssertHolds(listing);
         var map = Assert.IsType<ListingObjectCodeMap>(listing.ObjectCode);
