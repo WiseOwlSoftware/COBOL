@@ -304,17 +304,75 @@ internal readonly struct CobolBig
     private static (BigInteger Value, long Scale) Power(CobolBig b, BigInteger n)
     {
         if (b.Value.IsZero) return (BigInteger.Zero, Saturated(b.Scale * n));
-        BigInteger magnitude = BigInteger.Abs(b.Value);
-        long scale = b.Scale;
+        var (magnitude, scale) = Stripped(b);
+        var (power, powerScale) = magnitude.IsOne ? (BigInteger.One, Saturated(scale * n))
+            : magnitude.GetBitLength() * n <= MaxBits ? (BigInteger.Pow(magnitude, (int)n), scale * (long)n)
+            : HeldPower(magnitude, scale, n);
+        return (b.Value.Sign < 0 && !n.IsEven ? -power : power, powerScale);
+    }
+
+    /// <summary>The magnitude of a nonzero value as an integer that is no multiple of 10, and its scale.</summary>
+    private static (BigInteger Magnitude, long Scale) Stripped(CobolBig v)
+    {
+        BigInteger magnitude = BigInteger.Abs(v.Value);
+        long scale = v.Scale;
         while (magnitude.IsEven && (magnitude % 10).IsZero)
         {
             magnitude /= 10;
             scale--;
         }
-        var (power, powerScale) = magnitude.IsOne ? (BigInteger.One, Saturated(scale * n))
-            : magnitude.GetBitLength() * n <= MaxBits ? (BigInteger.Pow(magnitude, (int)n), scale * (long)n)
-            : HeldPower(magnitude, scale, n);
-        return (b.Value.Sign < 0 && !n.IsEven ? -power : power, powerScale);
+        return (magnitude, scale);
+    }
+
+    /// <summary>⛔ IS <c>b ** e</c> A RATIONAL NUMBER, AND OF WHICH ROOT IS IT A POWER: with e = p/q in lowest terms, <c>b ** e</c> is
+    /// <c>root ** p</c> for the decimal number <paramref name="root"/> = b ** (1/q), when there is one. An integer e has b itself for its root. For any other,
+    /// b is written u × 10^k with u no multiple of 10; the root is g × 10^j, g no multiple of 10 either, and g ** q is none, so u = g ** q
+    /// and k = j × q, each asked by itself. (A rational root of a decimal number is a decimal number: its denominator's q-th power divides a power
+    /// of 10.)</summary>
+    internal static bool TryRoot(CobolBig b, CobolBig e, out CobolBig root, out CobolBig power)
+    {
+        (root, power) = (b, e);
+        if (e.Value.IsZero || b.Value.IsZero) return false;
+        var (p, places) = Stripped(e);
+        // p is no multiple of 10, so q has the whole of 2^places or of 5^places; no q past the base's bits, or its scale for a power of ten, has a root.
+        if (places > 17) return false;
+        if (places > 0)
+        {
+            BigInteger ten = Pow10((int)places), common = BigInteger.GreatestCommonDivisor(p, ten);
+            long q = (long)(ten / common);
+            p /= common;
+            var (magnitude, scale) = Stripped(b);
+            if (b.Value.Sign < 0 || scale % q != 0 || !TryIntegerRoot(magnitude, q, out BigInteger g)) return false;
+            root = new(g, (int)(scale / q));
+        }
+        else if (places < 0) p *= Pow10(Guard(-places));
+        power = new(e.Value.Sign < 0 ? -p : p, 0);
+        return true;
+    }
+
+    /// <summary>The integer whose <paramref name="q"/>-th power (q ≥ 2) <paramref name="u"/> ≥ 1 is, if there is one: Newton's iteration from the binary64
+    /// estimate, whose fixed point the root is, and the exact power decides.</summary>
+    private static bool TryIntegerRoot(BigInteger u, long q, out BigInteger root)
+    {
+        root = u;
+        if (u.IsOne) return true;
+        double estimate = Math.Exp(BigInteger.Log(u) / q);
+        if (q >= u.GetBitLength() || double.IsInfinity(estimate)) return false;   // the root would be below 2, or is past every binary64 result
+        root = new BigInteger(Math.Round(estimate));
+        // An estimate below 2^40 is within a half of the root; a longer one is refined.
+        while (root > 1L << 40)
+        {
+            BigInteger step = (u / BigInteger.Pow(root, (int)q - 1) - root) / q;
+            root += step;
+            if (step.IsZero) break;
+        }
+        for (BigInteger near = root - 1; near <= root + 1; near++)
+            if (near > BigInteger.One && BigInteger.Pow(near, (int)q) == u)
+            {
+                root = near;
+                return true;
+            }
+        return false;
     }
 
     private static long Saturated(BigInteger scale) => (long)BigInteger.Clamp(scale, -FarOrder, FarOrder);

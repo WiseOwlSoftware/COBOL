@@ -755,10 +755,14 @@ restricts only to class numeric; SIN(3.14159265358979323) answered 1.22·10^−1
 value is 8.46·10^−18; TAN(1.570796326794896619231321691639) answered 1.6·10^16 for 1.33·10^30; LOG(1 + 10^−26)
 answered 0; ACOS(1 − 10^−26) answered 0 for 1.414·10^−13; EXP(700.1234567890123456789) was 150 ulps off.
 
-The binary64 body of a function's recipe states how its arguments enter it (`Binary64Intake`): `Sqrt` takes an SDIDI exactly
-(`SdidiLead` — its condition number is ½, so only past binary64's RANGE is the substitute wrong); `Sin`, `Cos`, `Tan`, `Log`, `Log10`, `Acos`,
-`Asin`, `Exp`, `Exp10` take every exact operand (`WideLead` — ill-conditioned somewhere, so a scaled operand is lifted exactly by `CobolDec.From`
-too, and the exact wide intermediate is taken as it is, below). For such an operand `FloatBody`'s default arm (`LeadArg` → `ExactArg`) passes the `CobolDec`
+The binary64 body of a function's recipe states how its arguments enter it (`Binary64Intake`): `Sqrt`, `Sin`, `Cos`, `Tan`, `Log`, `Log10`, `Acos`,
+`Asin`, `Exp`, `Exp10` take every exact operand exactly (`WideLead` — a scaled operand is lifted by `CobolDec.From`, and the exact wide intermediate is
+taken as it is, below), and `Annuity` its rate and its count (`ExactThenDec`). Two reasons make a binary64 of the argument the wrong substitute: the
+body is ill-conditioned somewhere, or the function's value is a decimal number that the substitute's is not. The second is the rule of
+docs/conformance DOC-A.1-92b for `Sqrt`, `Annuity`, `Exp10` of an integer and the native `**`: the binary64 nearest the value, because a truncating
+store of the binary64 below 1.1 shows 1.0. `Sqrt` corrects the root of the binary64 by one Newton step on the argument's own value
+(`NumericFunctions.RootNear`), and `CobolPower.Binary64` of two exact operands asks whether the base is the power of a decimal number the exponent's
+denominator names (`CobolBig.TryRoot`). For such an operand `FloatBody`'s default arm (`LeadArg` → `ExactArg`) passes the `CobolDec`
 itself to the runtime's `CobolDec` overload, which forms ON THE EXACT CARRIER the quantity the function is well
 conditioned in and narrows only that:
 
@@ -777,13 +781,14 @@ conditioned in and narrows only that:
   constants as double-doubles).
 - **EXP / EXP10** — e^i · e^f over the integer part i and the exact fraction f = x − i, for 1 ≤ |x| ≤ 1000 (400 for
   EXP10; beyond, the result is outside binary64 whatever the digits — the size error condition, below).
-- **SQRT** — the root on the exact carrier (`CobolDec.Sqrt`) off the normal binary64 range.
+- **SQRT** — the root of the binary64 corrected by what the exact argument has beyond its square (`RootNear`); the root on the exact
+  carrier (`CobolDec.Sqrt`) off the normal binary64 range.
 
 ⛔ **One argument value has one result, whatever carries it** (`NumericArguments.IsBinary64`, `OfExact`). The exact-intake body and the
 binary64 body can differ in the last bit, so an exact argument that IS a binary64 (`IsBinary64`: 17.25 in a PICTURE item or written
 as a literal) takes the binary64 body, on the SDIDI and the wide form alike: narrowing it loses nothing. An argument whose form only
 the run time knows (`ExactCarrier`, the value MAX, MIN or MEDIAN selects among fixed-point and floating-point arguments) reaches the body
-as the `CobolExact` it is, and `OfExact` gives it the body its value has on its own carrier: a FLOAT-LONG item's content the
+as the `CobolExact` it is, and `OfExact` (for SQRT, whose bodies agree, its own overload) gives it the body its value has on its own carrier: a FLOAT-LONG item's content the
 binary64 body (the 34-digit image of 1.0E300 is another angle to SIN), a 39-to-77-digit value the `…Wide` body, and a longer one that is a binary64 the binary64 body. Its domain screen is
 `DomainExactAdmitted`, the same predicate. The rule holds under `ARITHMETIC IS STANDARD-DECIMAL` and `STANDARD-BINARY` as well, where the
 standard states it (§2023:15.4.1: "the returned value is the same for all instances of a given function"): SIN, COS, TAN, LOG, LOG10,
@@ -791,18 +796,18 @@ ACOS, ASIN and ATAN have no equivalent arithmetic expression, so these bodies gi
 the result is converted to the mode's intermediate form.
 
 ⛔ **A wide argument (`Binary64Intake.WideLead`).** An argument expression of 39 to 77 digits (`WideCarrier`, the exact
-256-bit intermediate of the exact family) reaches `Sin`, `Cos`, `Tan`, `Log`, `Log10`, `Acos`, `Asin`, `Exp` and `Exp10` as the
+256-bit intermediate of the exact family) reaches `Sin`, `Cos`, `Tan`, `Log`, `Log10`, `Acos`, `Asin`, `Sqrt`, `Exp` and `Exp10` as the
 `CobolWide` itself: `FloatBody` names the `…Wide` overload (`WideLeadArg`), with the value and its
 scale and, for a domain row, through `NumericArguments.DomainWideAdmitted` (`Admits`, the SDIDI screen's one predicate). SIN / COS /
 TAN reduce the wide magnitude's five limbs by the same fixed-point reduction (`ReduceQuarterTurns(CobolWide, int)`), where the
 34-digit image of a 39-digit angle stands hundreds of radians away (`FUNCTION SIN (BIG * BIG * K3)`); LOG / LOG10 form x − 1 and
 ACOS / ASIN form 1 − |x| on the exact wide value, where a wide argument 10^−34 from ±1 has an image that is the whole answer.
 EXP / EXP10 take the wide value to ask whether it is a binary64, and evaluate the image of any other: their condition number
-(709) keeps a 10^−34 relative error below the last bit. `Sqrt` (½) takes the image, narrowed to the binary64 nearest the argument.
+(709) keeps a 10^−34 relative error below the last bit. `Sqrt` (½) takes the root of the image.
 Every wide-intake body has its wide overload, and no other member does.
 
 Not members, each because its condition number is bounded by a constant on the whole domain, so the substitute's
-result IS the approximation: ATAN (≤ 1), and SQRT for a scaled operand. ⛔ The domain members (LOG, LOG10, SQRT,
+result IS the approximation: ATAN (≤ 1). ⛔ The domain members (LOG, LOG10, SQRT,
 ACOS, ASIN) are still screened by the ONE §2023:15.3 AR14 screen: their operand is
 `NumericArguments.DomainDecAdmitted`, `DomainDec`'s own predicate (`AdmitsDec`) returning the admitted carrier —
 `null` for a rejected argument, which the body turns into the NaN every rejected argument becomes — so no body
@@ -1276,7 +1281,7 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   evaluated on the SDIDI images, DOC-A.1-123's determination past 77 digits; the ordering never needs that. Under a standard mode
   the Dec bodies stay (§2023:8.8.1.5.2 GR1). The SDIDI is the returned-value carrier of such a call, so a value of more than 34 digits
   (`SUM (P, 1, NUMVAL ("2"))`) is rounded there once, where GnuCOBOL keeps every digit.
-- **What still takes the image.** `Sqrt` (a condition number of ½ cannot carry a 10^−34 relative error to
+- **What still takes the image.** `Sqrt` of a wide argument (a condition number of ½ cannot carry a 10^−34 relative error to
   binary64's last bit), the bounded integer positions, and every STANDARD-DECIMAL body. SUM, RANGE, MEAN, MEDIAN, MIDRANGE, MOD, REM, VARIANCE,
   STANDARD-DEVIATION and PRESENT-VALUE past the wide form are exact on the
   arbitrary-precision form (`CobolBig`), and MAX, MIN and an odd MEDIAN return the selected argument's content

@@ -21,7 +21,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// floating-point arguments) takes the body its value has on its own carrier (<see cref="OfExact"/>): a floating-point item's
 /// content the binary64 body, never its 34-digit image, which for 1.0E300 is another angle.</item>
 /// </list>
-/// ATAN and SQRT need neither: they narrow every argument to the one binary64 nearest it. LOG and LOG10 need the second only:
+/// ATAN needs neither: it narrows every argument to the one binary64 nearest it. SQRT needs neither: every body returns the binary64 nearest
+/// the root of its argument. LOG and LOG10 need the second only:
 /// about an exact x − 1 that is a binary64 their formulation is the binary64 body's.</para>
 /// </remarks>
 [GeneratedCodeCallable]

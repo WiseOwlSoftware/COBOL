@@ -606,7 +606,7 @@ public readonly struct CobolExact
     /// range conditions whose checking is enabled (<see cref="CobolPower.Binary64Checked(double, double, SizeChecks)"/>).
     /// <paramref name="negativeBaseRealRoots"/> is the COBOL-85 form of the negative-base rule (
     /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>): the exponent's EXACT value decides whether a real result exists
-    /// (<see cref="CobolPower.Binary64(double, CobolExact)"/>).</summary>
+    /// (<see cref="CobolPower.Binary64(CobolExact, CobolExact, SizeChecks, bool)"/>).</summary>
     [GeneratedCodeCallable]
     public static CobolExact PowReal(CobolExact b, CobolExact e, SizeChecks taken = SizeChecks.None, bool negativeBaseRealRoots = false)
     {
@@ -615,7 +615,19 @@ public readonly struct CobolExact
         if (!(b._isFloatContent || b._isApproximation || e._isFloatContent || e._isApproximation) && e.AsBig().TryInteger(out CobolBig n))
             return PowInteger(b, n);
         bool floatItem = b._isFloatContent || e._isFloatContent;
-        return OfBinary64Result(negativeBaseRealRoots ? CobolPower.Binary64(b, e, taken) : CobolPower.Binary64(b, e.AsBinary64(), taken), floatItem);
+        return OfBinary64Result(CobolPower.Binary64(b, e, taken, negativeBaseRealRoots), floatItem);
+    }
+
+    /// <summary>The binary64 nearest <c>b ** e</c> where both operands are exact values and the power is a rational number: an integer exponent, or an exponent
+    /// p/q over a base that is the q-th power of a decimal number (<see cref="CobolBig.TryRoot"/>). The power is then that root's exact power,
+    /// rounded once. The caller has screened rule 6 and knows the power to lie inside binary64's normal range.</summary>
+    internal static bool TryRationalPower(CobolExact b, CobolExact e, out double power)
+    {
+        power = 0;
+        if (b._isFloatContent || b._isApproximation || e._isFloatContent || e._isApproximation
+            || !CobolBig.TryRoot(b.AsBig(), e.AsBig(), out CobolBig root, out CobolBig n)) return false;
+        power = PowInteger(Of(root, root.Scale), n).AsBinary64();
+        return true;
     }
 
     /// <summary>⛔ IS THIS VALUE p/q IN LOWEST TERMS WITH q ODD, AND IS p ODD: the one question §1985:VI.6.2.3 GR5c
