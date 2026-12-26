@@ -135,7 +135,7 @@ public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
     /// exception condition is set to exist and is propagated back to the runtime element that invoked the New
     /// method". An allocation failure is the one resource a managed object's creation can lack; the condition
     /// raises through the ordinary fatal path when checking for it is enabled (<see
-    /// cref="ExceptionState.OoResourceError"/>), and otherwise NULL is returned. Every New form reaches it (the
+    /// cref="CheckedCondition.OoResource"/>), and otherwise NULL is returned. Every New form reaches it (the
     /// class-name, FACTORY OF, SELF/SUPER and universal forms), and the emitted delivery narrows the result to the
     /// receiving item's type — a cast the binder's §2023:14.8.3.3 conformance check has already proved safe.
     /// <para>VIRTUAL, because §2023:16.2 does not declare New FINAL: a BASE subclass may write <c>METHOD-ID. NEW
@@ -160,7 +160,7 @@ public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
         }
         catch (OutOfMemoryException)
         {
-            ExceptionState.OoResourceError(
+            ExceptionState.RaiseIfEnabled(CheckedCondition.OoResource,
                 $"New: the resources needed to create an object by {ClassOf(this)} are not "
                 + "available (ISO §2023:16.2.1.2 GR2)");
             return null;

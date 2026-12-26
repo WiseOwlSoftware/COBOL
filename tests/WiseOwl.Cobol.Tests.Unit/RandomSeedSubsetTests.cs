@@ -60,8 +60,8 @@ public sealed class RandomSeedSubsetTests
     {
         Int128 big19 = Int128.Parse("9999999999999999999");                    // > long.MaxValue
         Int128 b31 = Int128.Parse("1234567890123456789012345678901");          // §2023:13.18.40.3 SR14's widest numeric item
-        bool saved = ExceptionState.ArgumentFunctionChecking;
-        ExceptionState.ArgumentFunctionChecking = true;
+        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
+        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
         try
         {
             foreach (Int128 seed in new[] { big19, b31, Int128.MaxValue })
@@ -73,7 +73,7 @@ public sealed class RandomSeedSubsetTests
                 Assert.Equal(FirstThree(seed & 0x7FFFFFFF), FirstThree(seed));
             }
         }
-        finally { ExceptionState.ArgumentFunctionChecking = saved; }
+        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     /// <summary>⛔ THE COMPLEMENT: widening the intake must not widen the one rule that DOES constrain this
@@ -82,8 +82,8 @@ public sealed class RandomSeedSubsetTests
     [Fact]
     public void ANegativeSeed_StillRaises_AtEveryWidth()
     {
-        bool saved = ExceptionState.ArgumentFunctionChecking;
-        ExceptionState.ArgumentFunctionChecking = true;
+        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
+        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
         try
         {
             foreach (Int128 seed in new[] { (Int128)(-5), Int128.Parse("-9999999999999999999"), Int128.MinValue })
@@ -93,6 +93,6 @@ public sealed class RandomSeedSubsetTests
                 Assert.Contains("15.75.3 AR2", e.Message);
             }
         }
-        finally { ExceptionState.ArgumentFunctionChecking = saved; }
+        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 }

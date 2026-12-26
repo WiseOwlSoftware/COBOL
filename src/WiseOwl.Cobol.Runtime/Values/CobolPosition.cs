@@ -29,7 +29,7 @@ public static class PositionUse
     {
         /// <inheritdoc/>
         public static void NotAnInteger(string shown) =>
-            ExceptionState.SubscriptError($"subscript value {shown} is not an integer (ISO §2023:8.4.2.3.4 GR1b)");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript, $"subscript value {shown} is not an integer (ISO §2023:8.4.2.3.4 GR1b)");
     }
 
     /// <summary>A reference-modifier leftmost-position or length (§2023:8.4.3.3.4 GR5, EC-BOUND-REF-MOD). A fractional

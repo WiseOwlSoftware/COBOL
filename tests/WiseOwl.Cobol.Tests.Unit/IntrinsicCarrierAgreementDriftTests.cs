@@ -27,10 +27,10 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     /// the flag is process-global ambient state, so a leak would silently arm every later test in the class.</summary>
     private static void UnderChecking(Action body)
     {
-        bool saved = ExceptionState.ArgumentFunctionChecking;
-        ExceptionState.ArgumentFunctionChecking = true;
+        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
+        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
         try { body(); }
-        finally { ExceptionState.ArgumentFunctionChecking = saved; }
+        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     /// <summary>
@@ -85,8 +85,8 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     [Fact]
     public void ZeroDivisor_UncheckedDefault_AgreesAcrossCarriers()
     {
-        bool saved = ExceptionState.ArgumentFunctionChecking;
-        ExceptionState.ArgumentFunctionChecking = false;
+        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
+        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false);
         try
         {
             Assert.Equal(0, (double)CobolIntrinsics.ModScaled(11, 0));
@@ -96,7 +96,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             Assert.Equal(0, (double)CobolIntrinsics.RemScaled(11, 0));
             Assert.Equal(0, CobolIntrinsics.RemReal(11d, 0d));
         }
-        finally { ExceptionState.ArgumentFunctionChecking = saved; }
+        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     /// <summary>

@@ -225,7 +225,7 @@ public static partial class CobolNum
     /// than permitted for the associated resultant data item, the EC-SIZE-TRUNCATION exception condition is set
     /// to exist" — with the disposition of §2023:14.6.13.1.3, which for this implementation is a
     /// <see cref="CobolSizeError"/> the enclosing statement's fatal-ambient guard dispatches
-    /// (<c>EcEmitter.FatalAmbientGates</c>).
+    /// (<c>EcEmitter.Gates</c>).
     /// <para>Its live callers are the ACTIVATING element's §2023:14.2.3 GR9/GR10 argument crossings — "if the formal
     /// parameter is numeric, a COMPUTE statement without the ROUNDED phrase" — on the CALL lane (through
     /// <c>CobolArgAdapt.LandForFormal</c>) and the INVOKE lane (<c>OoEmitter</c>'s BY CONTENT arms), which have
@@ -1205,8 +1205,8 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 FromAlphanumericSending(string image)
     {
-        if (ExceptionState.DataIncompatibleChecking && !CobolClass.IsNumeric(image))
-            ExceptionState.DataIncompatibleError(
+        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !CobolClass.IsNumeric(image))
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of an alphanumeric or national sending operand is not numeric "
                 + "(ISO §2023:14.9.25.4 GR6 d) 1 — it would result in a false value in a numeric class condition)");
         return FromAlphanumeric(image);

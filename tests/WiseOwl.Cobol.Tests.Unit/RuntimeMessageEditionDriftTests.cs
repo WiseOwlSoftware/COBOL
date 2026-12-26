@@ -33,7 +33,7 @@ public sealed class RuntimeMessageEditionDriftTests
         Assert.Equal("ISO §2023:15.84.3 AR2", later.EditionRule("§1989:A.2.40.3 AR2", "ISO §2023:15.84.3 AR2"));
         // Checking off: the stop names the condition in its text only, and raises none.
         Assert.Contains("EC-BOUND-REF-MOD", Assert.Throws<CobolImplementorFatalException>(() => later.RefModViolation("x")).Message);
-        later.BoundRefModChecking = true;
+        later.SetChecking(CheckedCondition.BoundRefMod, true);
         Assert.Equal("EC-BOUND-REF-MOD", Assert.Throws<CobolFatalException>(() => later.RefModViolation("x")).EcName);
     }
 }

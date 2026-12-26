@@ -3,6 +3,7 @@
 using System.Globalization;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -53,8 +54,8 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr Checks(SizeChecks checks) => b.Constant(RuntimeRefs.Types.SizeChecks, (int)checks);
     /// <summary>The checks the run time enables (<c>ExceptionState.SizeChecksEnabled</c>), read where the statement runs.</summary>
     public EmitExpr RuntimeChecks() => b.Call(RuntimeRefs.ExceptionState.get_SizeChecksEnabled, null);
-    /// <summary>Whether size-truncation checking is enabled at run time (<c>ExceptionState.SizeTruncationChecking</c>).</summary>
-    public EmitExpr RuntimeTruncationChecking() => b.Call(RuntimeRefs.ExceptionState.get_SizeTruncationChecking, null);
+    /// <summary>Whether size-truncation checking is enabled at run time (<c>ExceptionState.IsChecked(CheckedCondition.SizeTruncation)</c>).</summary>
+    public EmitExpr RuntimeTruncationChecking() => b.Call(RuntimeRefs.ExceptionState.IsChecked, null, EcEmitter.Condition(b, CheckedCondition.SizeTruncation));
 
     /// <summary>The unscaled integer <paramref name="signedDigits"/> as <see cref="EmitText.IntLiteralCore"/> carries it: a <c>long</c> constant up to 18 digits, <c>Int128.Parse</c> of
     /// its digits past them, <c>UInt128.Parse</c> past <c>Int128</c> (the unsigned-wide lane, <paramref name="unsigned"/>).</summary>
