@@ -98,11 +98,12 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
     /// (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). When every LINE and COLUMN operand of the record is an integer the positions
     /// are the same at every execution, so the statement that names an entry holding two such items sets the condition each
     /// time it runs; a record whose overlapping items are shown by statements of their own draws no warning. The positions are
-    /// the runtime's own (<see cref="ScreenPlacement"/>), on a screen without an edge; the AT phrase moves every item alike.</summary>
+    /// the runtime's own (<see cref="ScreenPlacement"/>), on a screen without an edge; the AT phrase moves every item alike. A record
+    /// with a refused entry (the refusal ledger, <see cref="ScreenSectionBinder"/>) has no layout to judge.</summary>
     private void OverlapWarning(ScreenItemModel item, ScreenBehavior kind, string statement, ParserRuleContext operand, string rule)
     {
         var layout = item.Record.Items.Select(entry => entry.Spec).ToArray();
-        if (!ScreenPlacement.HasConstantPositions(layout)) return;
+        if (ctx.Edition.IsEntryRefusalReported(item.Record) || !ScreenPlacement.HasConstantPositions(layout)) return;
         var log = new ScreenConditionLog();
         var fields = ScreenPlacement.Place(layout, 1, 1, _ => 0, new TerminalSize(int.MaxValue, int.MaxValue), ref log);
         var (earlier, later) = ScreenPlacement.FindOverlap(layout, fields, item.Index, kind);

@@ -18,6 +18,9 @@ public sealed record WrittenUsageClause(Usage Usage, DiagnosticCursor At) : Writ
 /// referenced in any TYPE clause" does not depend on when that happened.</summary>
 public sealed record WrittenTypeClause(string TypeName, DiagnosticCursor At) : WrittenClause(DataClauseKind.Type, At);
 
+/// <summary>The REDEFINES clause (ISO §2023:13.18.44), with the position of its data-name-2, where a rule about the redefined item stands.</summary>
+public sealed record WrittenRedefinesClause(DiagnosticCursor DataName2At, DiagnosticCursor At) : WrittenClause(DataClauseKind.Redefines, At);
+
 /// <summary>The SAME AS clause (ISO §2023:13.18.49), its data-name-1 as written: the subscripts COBOL-2002 lets it write are screened once
 /// data-name-1 resolves (<see cref="SubscriptedClauseOperand.DescribesOnly"/>).</summary>
 public sealed record WrittenSameAsClause(CobolParserCore.DataReferenceContext DataName1, DiagnosticCursor At)
@@ -41,6 +44,14 @@ public sealed class WrittenEntry(ImmutableArray<WrittenClause> clauses)
 
     /// <summary>Whether the entry writes a clause of <paramref name="kind"/>, or of any kind in it.</summary>
     public bool Writes(DataClauseKind kind) => (Kinds & kind) != DataClauseKind.None;
+
+    /// <summary>The position of the entry's first clause of <paramref name="kind"/>; unset when it writes none.</summary>
+    public DiagnosticCursor At(DataClauseKind kind)
+    {
+        foreach (var clause in Clauses)
+            if ((clause.Kind & kind) != DataClauseKind.None) return clause.At;
+        return default;
+    }
 
     /// <summary>The entry's clause of type <typeparamref name="T"/>, or null when it writes none.</summary>
     public T? Get<T>() where T : WrittenClause

@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -76,7 +76,7 @@ public sealed partial class DataBinder
         if (DialectBehaviors.IsActive(DialectBehavior.IndexNameQualification, Edition.DialectLevel)) return;
         foreach (var decl in IndexNames.RepeatedIndexNames(State.Forest.OwnIndexes))
         {
-            using var _ = Edition.At(decl.Table.DeclaredAt);
+            using var _ = Edition.At(decl.Table, DataClauseKind.Occurs);
             Edition.Error(DiagnosticCatalog.IndexNameNotUniqueInProgram, $"index-name '{decl.DisplayName}' of the OCCURS clause of "
                 + $"'{decl.Table.DisplayName}' is already declared by an INDEXED BY phrase of this program; "
                 + "index-name-1 must be a unique word within the program (§1985:VI.5.8.3 SR14)");

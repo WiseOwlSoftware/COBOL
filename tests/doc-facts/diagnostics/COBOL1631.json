@@ -6,7 +6,7 @@
       "id": "date-time-format-kind",
       "severity": "error",
       "title": "A date/time FORMAT argument is not a format the standard defines, or is the wrong KIND for the function. ISO §2023:15.3.1.1 fixes SIX date formats (basic and extended, for calendar, ordinal and week dates), §2023:15.3.2 twelve time formats (four common-time shapes × local / UTC / offset), and §2023:15.3.3.7 makes a combined format a date format, an uppercase T, and a time format. §2023:15.39.3 r2 requires a DATE format, §2023:15.41.3 r2 a TIME format and §2023:15.40.3 r2 a COMBINED one. BASIC AND EXTENDED NEVER MIX: `YYYY-MMDD` and `YYYY-MM-DDThhmmss` are built entirely from legal subfields and are still not formats, which is why membership is tested rather than each field in isolation.",
-      "rule": "ISO §2023:15.3.1.1 / §2023:15.3.2 / §2023:15.3.3.7 / §2023:15.39.3 r2 / §2023:15.40.3 r2 / §2023:15.41.3 r2",
+      "rule": "ISO §2023:15.3.1.1 / §2023:15.3.2 / §2023:15.3.3.7 / §2023:15.39.3 r2 / §2023:15.40.3 r2 / §2023:15.41.3 r2 / §2023:15.48.3 / §2023:15.79.3",
       "no1985Rule": "The intrinsic function this rule governs is not in ANSI X3.23-1985 or its 1989 amendment, so their text has no rule of it; at --std 85 the intrinsic edition gate refuses it."
     }
   ]

@@ -19,8 +19,8 @@
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 2.
        01  R1.
-<<         05  T1 OCCURS 1 TO 3 DEPENDING N. 10  E1 PIC X
-                       OCCURS 1 TO 3 DEPENDING N.
+           05  T1 OCCURS 1 TO 3 DEPENDING N. 10  E1 PIC X
+<<                     OCCURS 1 TO 3 DEPENDING N.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

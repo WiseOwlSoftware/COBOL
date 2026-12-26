@@ -101,8 +101,13 @@ internal sealed partial class CallEmitter
         // ⛔ AN ADDRESS-IDENTIFIER CROSSES AS A DETACHED POINTER VALUE IN EVERY MODE: §2023:14.9.4.3 SR4 makes it a SENDING operand even BY REFERENCE and SR5 withholds the
         // receiving role, so the carrier is a cell holding "the unique data item of class pointer" §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create (Annex D.6.5.6.4: "it will
         // never be updated even when passed by reference"). The mode still rides the wire for the activated element's adapters.
-        if (a.DataAddress is { } da) return NewArg(a.Mode, Cell(Pointer, AsPointer(ptr.AddressOf(da))));
-        if (a.ProgramAddress is { } pa) return NewArg(a.Mode, Cell(RuntimeRefs.Types.ProgramPointer, ptr.ProgramAddress(pa, callArgument: true)));
+        if (a.Address is { Data: { } da }) return NewArg(a.Mode, Cell(Pointer, AsPointer(ptr.AddressOf(da))));
+        if (a.Address is { Program: { } pa }) return NewArg(a.Mode, Cell(RuntimeRefs.Types.ProgramPointer, ptr.ProgramAddress(pa, callArgument: true)));
+        if (a.Address is { Function: { } fa })
+        {
+            var located = ptr.FunctionAddress(fa, callArgument: true);
+            return NewArg(a.Mode, Cell(RuntimeRefs.Types.FunctionPointer, a.IsSetFunctionPointer ? ptr.SentFunctionPointer(fa.Restriction, a.Formal, located) : located));
+        }
         if (a.Place is { } p) return PlaceArg(a, p);
         return ValueArg(a, ref approximateReal);
     }
@@ -161,7 +166,7 @@ internal sealed partial class CallEmitter
                 CallCrossing.Text => Cell(Text, WholeContent(p, ContentImage(p))),
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier — GR9/GR10's allocated record, whose filling is "a COMPUTE
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
-                _ => Cell(p.Item.ElementTreeType(), a.IsSetFunctionPointer ? ptr.SentFunctionPointer(p, a.Formal, CarrierRead(p)) : CarrierRead(p)),
+                _ => Cell(p.Item.ElementTreeType(), a.IsSetFunctionPointer ? ptr.SentFunctionPointer(p.Item.RestrictedPrototype, a.Formal, CarrierRead(p)) : CarrierRead(p)),
             };
         var argument = NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
         // an OCCURS DEPENDING group's length by content is its current one (§2023:14.8.2.2), which the image of packed occurrences does not tell

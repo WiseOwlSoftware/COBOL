@@ -62,7 +62,7 @@ public static class FileCharacterSet
         "iso-8859-1", EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
 }
 
-/// <summary>⛔ THE ENCODING OF A FILE'S RECORD DATA ON ITS MEDIUM — the three cases a connector's
+/// <summary>⛔ THE ENCODING OF A FILE'S RECORD DATA ON ITS MEDIUM — the four cases a connector's
 /// <c>FileConnector.MediumEncoding</c> answers (owner decision kb/Work R51 item 3; design D29). Each maps the native record
 /// image to the byte CHANNEL (one char per medium byte) and back, so the framing above it never depends on it.</summary>
 public enum MediumEncoding
@@ -77,4 +77,8 @@ public enum MediumEncoding
     /// <summary>UTF-8 text (<see cref="LineSequentialEncoding"/>): a LINE SEQUENTIAL file with no CODE-SET clause
     /// (DOC-A.1-115).</summary>
     Utf8,
+
+    /// <summary>The coded character set of a CODE-SET clause's national alphabet (UCS-4 or UTF-8, <see cref="NationalMediumCode"/>), in which a
+    /// record is longer than it is in the record area.</summary>
+    NationalCodeSet,
 }

@@ -77,6 +77,9 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
 
     private void BindRecord(ReadOnlySpan<Core.ScreenDescriptionEntryContext> entries, int ordinal)
     {
+        // The errors of the record's entries, counted from here; an entry that is not bound is refused by its level-number.
+        int errorsBefore = Edition.ErrorsRecorded;
+        bool refused = false;
         // The entry tree: an entry is subordinate to the nearest earlier entry of a lower level-number, and is a group when
         // the next entry is subordinate to it (§2023:13.17.3 SR4, SR6).
         var written = new List<Written>(entries.Length);
@@ -86,6 +89,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             // the group its subordinate would make it.
             if (BoundLevelOf(syntax) is not { } level)
             {
+                refused = true;
                 if (written.Count > 0 && !ElementaryOnly.Any(written[^1].Has)) written[^1].IsGroup = true;
                 continue;
             }
@@ -111,6 +115,10 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             record.Items.Add(entry.Model);
             scope.Register(entry);
         }
+        // A record with a refused entry has no layout the program wrote: what it lacks or recovers with (one occurrence for a refused
+        // OCCURS clause, no size for a refused PICTURE) decides its positions, so a statement on it is asked nothing about them. An integer that
+        // IntegerOperandPass refused before the bind notes the record where it is read (Finish, Operand).
+        if (refused || Edition.ErrorsRecorded != errorsBefore) Edition.NoteEntryRefusalReported(record);
         scope.Add(record);
     }
 
@@ -227,7 +235,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
     {
         if (w.Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is not { } occurs) return;
         using var at = Edition.At(occurs);
-        if (OccursInteger(occurs) is null)
+        if (!IsOccursFormat1(occurs))
             Edition.Error(DiagnosticCatalog.ScreenOccursFormat, $"{where}: the OCCURS clause of a screen description entry is "
                 + $"'OCCURS integer TIMES' alone, format 1 without any optional phrase ("
                 + Rule("§2002:13.16.36.2 SR10", "§2014:13.18.38.2 SR11", "§2023:13.18.38.3 SR11") + ")");
@@ -244,15 +252,19 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                 + Rule("§2002:13.16.36.2 SR14", "§2014:13.18.38.2 SR15", "§2023:13.18.38.3 SR15") + ")");
     }
 
-    /// <summary>The integer of an OCCURS clause that is format 1 without any optional phrase; null for any other form. The integer
-    /// is read once for each clause by the binder's one integer reader (<c>IntegerOperandValue</c>): the literal, or the value
+    /// <summary>Whether an OCCURS clause is format 1 without any optional phrase, <c>OCCURS integer TIMES</c>.</summary>
+    private static bool IsOccursFormat1(Core.OccursClauseContext occurs) =>
+        occurs.DYNAMIC() is null && occurs.TO() is null && occurs.DEPENDING() is null && occurs.occursStepPhrase() is null
+        && occurs.occursKeyClause().Length == 0 && occurs.INDEXED() is null && occurs.integerOperand(0) is not null;
+
+    /// <summary>The integer of an OCCURS clause that is format 1 without any optional phrase; null for any other form, and for an
+    /// integer that is refused where it is written: the entry's number of occurrences is then not known. The integer is read once for each clause by the binder's one integer reader (<c>IntegerOperandValue</c>): the literal, or the value
     /// of an integer constant-name.</summary>
     private int? OccursInteger(Core.OccursClauseContext occurs)
     {
         if (_occursIntegers.TryGetValue(occurs, out int? known)) return known;
-        int? integer = occurs.DYNAMIC() is null && occurs.TO() is null && occurs.DEPENDING() is null && occurs.occursStepPhrase() is null
-            && occurs.occursKeyClause().Length == 0 && occurs.INDEXED() is null && occurs.integerOperand(0) is { } operand
-            ? host.IntegerOperands.IntegerOperandValue(operand, "the OCCURS clause of a screen description entry") : null;
+        int? integer = IsOccursFormat1(occurs)
+            ? host.IntegerOperands.IntegerOperandValue(occurs.integerOperand(0), "the OCCURS clause of a screen description entry") : null;
         return _occursIntegers[occurs] = integer is > 0 ? integer : null;
     }
 
@@ -482,14 +494,14 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         return behavior;
     }
 
-    /// <summary>The OCCURS integers of the entry's hierarchy, outermost first; more than two is §2023:13.18.38.3 SR12 (2002: SR11),
+    /// <summary>The OCCURS integers of the entry's hierarchy, outermost first, null for one whose clause is refused; more than two is §2023:13.18.38.3 SR12 (2002: SR11),
     /// reported at the entry that adds the third.</summary>
-    private List<int> DimensionsOf(List<Written> written, int index, string where)
+    private List<int?> DimensionsOf(List<Written> written, int index, string where)
     {
-        List<int> dimensions = [];
+        List<int?> dimensions = [];
         for (int p = index; p >= 0; p = written[p].Parent)
             if (written[p].Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } occurs)
-                dimensions.Insert(0, OccursInteger(occurs) ?? 1);
+                dimensions.Insert(0, OccursInteger(occurs));
         if (dimensions.Count > 2 && written[index].Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } own)
         {
             using var at = Edition.At(own);
@@ -516,7 +528,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         clause.GetText().Contains("NATIONAL", StringComparison.OrdinalIgnoreCase) ? Usage.National : Usage.Display;
 
     private ScreenEntry NewEntry(ScreenModel record, List<Written> written, int index, PicInfo? picture, bool justified, bool blankWhenZero,
-        Core.ValueClauseOperandContext? value, List<int> dimensions, out List<(Core.DataReferenceContext, ParserRuleContext)> operands)
+        Core.ValueClauseOperandContext? value, List<int?> dimensions, out List<(Core.DataReferenceContext, ParserRuleContext)> operands)
     {
         operands = [];
         _pending = (record, written[index], operands);
@@ -557,7 +569,12 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         var background = Operand(backgroundClause, backgroundClause?.dataReference(), backgroundClause?.integerLiteral(),
             backgroundClause is null ? ScreenPositionKind.Absent : ScreenPositionKind.Absolute, where, color: true);
 
-        int occurs = w.Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } oc ? OccursInteger(oc) ?? 1 : 0;
+        int occurs = 0;
+        if (w.Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } occursClause)
+        {
+            occurs = OccursInteger(occursClause) ?? 1;
+            if (OccursInteger(occursClause) is null) Edition.NoteEntryRefusalReported(record);
+        }
         var spec = new ScreenFieldSpec(w.Parent, w.IsGroup, size, category, attributes, behavior, line, column, foreground, background, occurs, fullDigits);
         var model = new ScreenItemModel { Record = record, Index = index, Name = w.Name, Spec = spec };
         var finished = new ScreenEntry
@@ -586,6 +603,8 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             _pending.Operands.Add((reference, clause));
             return new ScreenOperand(kind, 0, index);
         }
+        if (integer is not null && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ValueRefused(integer, Edition.DialectLevel))
+            Edition.NoteEntryRefusalReported(_pending.Record);
         long value = constant ? host.IntegerOperands.ConstantOperandValue(reference!, where) ?? (color ? 0 : IntegerOperandConstants.RecoveredIntegerOperand)
             : integer is null ? 0 : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(integer);
         if (color && value is < 0 or > 7)

@@ -17,10 +17,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// </summary>
 public sealed class ScreenSectionBinderTests
 {
-    private static CompilerDriver.Result Check(int edition, string data, string screen) =>
+    private static CompilerDriver.Result Check(int edition, string data, string screen, string statement = "CONTINUE") =>
         CheckSource(edition, string.Join("\n",
             "IDENTIFICATION DIVISION.", "PROGRAM-ID. SCRBIND.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", data,
-            "SCREEN SECTION.", screen, "PROCEDURE DIVISION.", "    STOP RUN.") + "\n");
+            "SCREEN SECTION.", screen, "PROCEDURE DIVISION.", $"    {statement}", "    STOP RUN.") + "\n");
 
     private static CompilerDriver.Result CheckSource(int edition, string source)
     {
@@ -118,6 +118,10 @@ public sealed class ScreenSectionBinderTests
         { "COBOL9786", "01 S1.\n  02 F1 PIC A(3) TO WS-N.", "§2002:13.16.54.2 SR1", "§2014:13.18.56.2 SR1", "§2023:13.18.56.3 SR1" },
         // §2023:13.18.38.3 SR11 (2002: SR10).
         { "COBOL9789", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(4) OCCURS 1 TO 3 TIMES VALUE \"ABCD\".", "§2002:13.16.36.2 SR10", "§2014:13.18.38.2 SR11", "§2023:13.18.38.3 SR11" },
+        // The refused clause leaves the number of occurrences unknown, so SR13 is not asked of the operand's (kb/Work PB9846), of the
+        // entry's own clause and of a group's.
+        { "COBOL9789", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(4) OCCURS 3 TIMES INDEXED BY SX FROM WS-E.", "§2002:13.16.36.2 SR10", "§2014:13.18.38.2 SR11", "§2023:13.18.38.3 SR11" },
+        { "COBOL9789", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 G1 LINE PLUS 1 OCCURS 3 TIMES INDEXED BY SX.\n    03 F1 PIC X(4) USING WS-E.", "§2002:13.16.36.2 SR10", "§2014:13.18.38.2 SR11", "§2023:13.18.38.3 SR11" },
         // §2023:13.18.38.3 SR13 (2002: SR12): the operand's table has the screen item's dimensions.
         { "COBOL9791", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(4) OCCURS 2 TIMES FROM WS-E.", "§2002:13.16.36.2 SR12", "§2014:13.18.38.2 SR13", "§2023:13.18.38.3 SR13" },
         { "COBOL9791", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(5) OCCURS 3 TIMES FROM WS-A.", "§2002:13.16.36.2 SR12", "§2014:13.18.38.2 SR13", "§2023:13.18.38.3 SR13" },
@@ -139,6 +143,32 @@ public sealed class ScreenSectionBinderTests
             // One violation, one diagnostic.
             Assert.True(result.Errors.Count == 1, $"{edition}: {result.Errors.Count} diagnostics\n{string.Join("\n", result.Errors)}");
         }
+    }
+
+    /// <summary>The number of dimensions of a screen table with a refused OCCURS clause is known, so an operand of another number of
+    /// dimensions is still refused by §2023:13.18.38.3 SR13, and the message states no number of occurrences.</summary>
+    [Fact]
+    public void ARefusedOccursClauseStillHasItsDimension()
+    {
+        var result = Check(2023, Data, "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(5) OCCURS 3 TIMES INDEXED BY SX FROM WS-A.");
+        Assert.Equal(2, result.Errors.Count);
+        Assert.Single(result.Errors, e => e.Contains("COBOL9789", StringComparison.Ordinal));
+        Assert.Contains("in a table of one dimension, and 'WS-A'", Assert.Single(result.Errors, e => e.Contains("COBOL9791", StringComparison.Ordinal)), StringComparison.Ordinal);
+    }
+
+    /// <summary>A record with a refused entry has no positions the program wrote, so a DISPLAY of it draws no overlap warning
+    /// (COBOL9795; kb/Work PB9846): an OCCURS clause whose occurrences stay on one position (§2023:13.18.38.3 SR15), an integer of zero
+    /// (§2023:5.5 SR1) in the COLUMN clause and in the OCCURS clause, which stays format 1 (SR11), and an entry that has no place in the record (§2023:13.18.33.3 SR6).</summary>
+    [Theory]
+    [InlineData("COBOL9792", "02 F1 LINE 2 PIC X(4) OCCURS 3 TIMES FROM WS-E.")]
+    [InlineData("COBOL2386", "02 F1 LINE 2 COLUMN 1 PIC X(4) FROM WS-P.\n  02 F2 COLUMN PLUS 0 PIC X(4) FROM WS-P.")]
+    [InlineData("COBOL2386", "02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE PLUS 1 PIC X(4) OCCURS 0 TIMES FROM WS-E.")]
+    [InlineData("COBOL1746", "02 F1 LINE 2 COLUMN 1 PIC X(5) FROM WS-A.\n  77 F2 LINE 3.\n  02 F3 LINE 2 COLUMN 1 PIC X(5) FROM WS-A.")]
+    public void ARecordWithARefusedEntryDrawsNoOverlapWarning(string code, string entries)
+    {
+        var result = Check(2023, Data, "01 S1.\n  " + entries, "DISPLAY S1");
+        Assert.Contains(code, Assert.Single(result.Errors), StringComparison.Ordinal);
+        Assert.DoesNotContain(result.Warnings, w => w.Contains("COBOL9795", StringComparison.Ordinal));
     }
 
     /// <summary>COBOL-85 has no screen section: the section's gate is the one report, and no rule of a later edition is asked of

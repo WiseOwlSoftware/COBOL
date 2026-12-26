@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "COBOL2363"}
+{"refuse-at": ["85"], "expect": "may not be used when condition-name-1 is specified"}

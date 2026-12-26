@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `directive-malformed-operand`
-- **Rule:** ISO [§2023:7.3.3 SR6](../../../standard/2023/clause-7/#7-3-3-sr6) / each directive's general format
+- **Rule:** ISO [§2023:7.3.3 SR6](../../../standard/2023/clause-7/#7-3-3-sr6) / [§2023:7.3](../../../standard/2023/clause-7/#7-3) (the general format and the syntax rules of each directive)
 - **At `--std 85`:** ANSI X3.23-1985 has no compiler directive written with the &gt;&gt; indicator (&gt;&gt;DEFINE, &gt;&gt;IF, &gt;&gt;TURN, &gt;&gt;FLAG-..., &gt;&gt;COBOL-WORDS, &gt;&gt;DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs.
 
 A compiler directive's operand is not one the directive's own general format admits. ISO [§2023:7.3.3](../../../standard/2023/clause-7/#7-3-3) syntax rule 6: "Compiler-instruction is composed of compiler-directive words, system-names, and user-defined words as specified in the syntax of each directive." The message names the directive, what was written, and the admissible set — which is read from the directive's the construct catalogue row, so every directive whose operand is a closed word set is checked by construction rather than by remembering.

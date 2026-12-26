@@ -2230,9 +2230,9 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     the whole native set in the code set); the national sets ⇒ well-formed UTF-16 (an unpaired surrogate is not a
     character of UCS-4 / UTF-8 / UTF-16). (d) `CODE-SET` (`FILES_DESIGN.md`): the 2002 format
     (`IS alphabet-name-1 [alphabet-name-2] | {FOR ALPHANUMERIC IS … | FOR NATIONAL IS …}…`), SR1/SR2 through the ONE
-    refusal, and the set's `Encoding` threaded into the connector as §8.1's one codec parameter (STANDARD-1/2 = ASCII
-    with '?' for an unmappable character; NATIVE = the Latin-1 boundary codepage of item 13; UTF-8 / UTF-16 / UCS-4 =
-    their .NET encodings, no BOM, little-endian; a literal phrase = one byte per character, the ordinal − 1).
+    refusal, and the set's conversion registered on the connector: `CodeSetConversion` for a set of one byte a character,
+    `NationalCodeSetConversion` for UCS-4 and UTF-8 (big-endian, no BOM), nothing for NATIVE and UTF-16, whose
+    correspondence is the identity; a literal phrase is refused (DOC-A.3-27).
 15. **Reference modification out of range.** Throw (`EC-BOUND-REF-MOD` → `CobolRuntimeException`) by default; a
     lenient clamping dialect is a later option.
 16. **Exception model default.** EC checking OFF by default (NIST-faithful, fast — §2023:7.3.25.4 GR1), enabled only by

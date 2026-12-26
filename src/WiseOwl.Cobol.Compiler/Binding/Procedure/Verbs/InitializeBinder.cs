@@ -227,6 +227,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // A null return is already diagnosed there (an undefined name by the resolver, a resolved-but-unsupported
         // receiver shape as COBOL0899), so no run-time InitializeErrorAction staging exists —
         // §2023:4.2.2 puts a syntax-rule violation in the compile-time mechanism.
+        using var atReceiver = ctx.Edition.At(dref);
         if (host.Expr.ResolveReceiving(dref) is not { } place) return;
         written = place;
         // ISO §2023:14.9.20.3 SR5: "The data description entry for the data item referenced by identifier-1 shall not

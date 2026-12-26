@@ -37,7 +37,7 @@
        MAIN-PARA.
            OPEN OUTPUT F1 F2.
            CLOSE F1 F2.
-<<         MERGE SW ASCENDING KEY SK
-               USING F1 F2 GIVING G1 G1.
+           MERGE SW ASCENDING KEY SK
+<<             USING F1 F2 GIVING G1 G1.
            DISPLAY "DONE".
            STOP RUN.

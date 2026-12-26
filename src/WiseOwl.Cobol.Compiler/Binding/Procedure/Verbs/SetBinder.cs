@@ -160,6 +160,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         // nothing declared, the §2023:8.4.2.1 undefined reference every other NULL position draws there
         // (ExpressionBinder.NullAdmittingOperand, PredefinedNullRule.Report) — never the object-reference SET's SR8
         // of a facility the edition does not have.
+        using var atNull = ctx.Edition.At(toNull);
         if (UnreservedKeywordReference.IsFreeAt("NULL", ctx.Edition))
         {
             UnreservedKeywordReference.Report(ctx.Edition, "NULL");

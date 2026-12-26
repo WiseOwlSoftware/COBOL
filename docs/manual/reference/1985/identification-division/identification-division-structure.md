@@ -139,6 +139,7 @@ PAYROLL RUNS
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL0902](../../../../reference/diagnostics/cobol0902/) (error): A construct removed by the targeted edition is used (error strict / warning permissive).
 - [COBOL1971](../../../../reference/diagnostics/cobol1971/) (error): A paragraph header here is not one of the paragraphs the enclosing ISO general format lists, and that list is CLOSED.
 - [COBOL7165](../../../../reference/diagnostics/cobol7165/) (error): §1985:VI.3.2.1.2 SR1: "The continuation of the comment-entry by the use of the hyphen in the indicator area is not…
 <!-- /generated:diagnostics -->

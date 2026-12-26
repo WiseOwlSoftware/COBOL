@@ -208,6 +208,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         }
         if (dref.counterQualifier()?.cobolWord() is { } q)   // qualified: LINAGE-COUNTER OF/IN file-name
         {
+            using var atQualifier = data.Edition.At(q);
             // Two causes, two messages: a qualifier this program cannot see is a question of the name's
             // scope, never of a LINAGE clause the file may well have.
             // The file-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
@@ -304,6 +305,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         string reg = dref.PAGE_COUNTER() is not null ? "PAGE-COUNTER" : "LINE-COUNTER";
         if (dref.counterQualifier()?.cobolWord() is { } q)   // qualified: COUNTER OF/IN report-name
         {
+            using var atQualifier = data.Edition.At(q);
             // The report-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
             if (data.Symbols.IdentifyReport(q, report: true, NameReach.Qualifier) is { } named) return named;
             // A visible name of ANOTHER KIND (a file-name, a data-name, a condition-name, an index-name, a paragraph-name) cannot qualify a

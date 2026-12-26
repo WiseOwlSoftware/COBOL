@@ -1329,10 +1329,23 @@ public closed class CobolParserCoreBase : Parser
     /// and handed to no listener, so the fault is reported once.</summary>
     internal void CountUnreportedParseError() => _diagnosedErrors++;
 
+    /// <summary><see cref="CountUnreportedParseError()"/>, keeping the first such error as the parse would have worded it
+    /// (<see cref="UnreportedParseError"/>).</summary>
+    internal void CountUnreportedParseError(IToken offending, ParseError error)
+    {
+        CountUnreportedParseError();
+        UnreportedParseError ??= (offending, error);
+    }
+
+    /// <summary>⛔ A REFUSAL ALWAYS SAYS WHY: the first syntax error left to another stage since the last <see cref="Reset"/>.
+    /// The pipeline reports it when that stage, once run, reported no error.</summary>
+    internal (IToken At, ParseError Error)? UnreportedParseError { get; private set; }
+
     public override void Reset()
     {
         base.Reset();
         _diagnosedErrors = 0;
+        UnreportedParseError = null;
         _limits?.Reset();   // ANTLR's constructor resets the parser before this class is initialized
         RestoreWordsReadAsNames();   // a new pass reads the source as written
         _freeGatedDeclarations = null;

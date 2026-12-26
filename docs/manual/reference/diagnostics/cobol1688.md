@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `call-argument-conformance`
-- **Rule:** ISO [§2023:14.8.2.2](../../../standard/2023/clause-14-8/#14-8-2-2) / [§2023:14.8.2.3.2](../../../standard/2023/clause-14-8/#14-8-2-3-2)
+- **Rule:** ISO [§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2) / [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) / [§2023:14.9.39.3](../../../standard/2023/clause-14-9-39/#14-9-39-3)
 - **At `--std 85`:** The check is made only when the callee's formal parameters are known at compile time, for AS NESTED or a program prototype (2002 constructs refused at --std 85); the 1985 CALL statement has no compile-time callee signature, and its storage-description rules are general rules of execution, [§1985:X.5.2.4 GR13](../../../standard/1985/section-x/#x-5-2-4-gr13)/GR14, not a syntax rule of the CALL general format ([§1985:X.5.2.2](../../../standard/1985/section-x/#x-5-2-2)).
 
 A BY REFERENCE argument does not conform to its corresponding formal parameter. ISO [§2023:14.8.2.3.2](../../../standard/2023/clause-14-8/#14-8-2-3-2) (elementary, the NESTED-call regime): the definitions "shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses"; [§2023:14.8.2.2](../../../standard/2023/clause-14-8/#14-8-2-2) (groups): an alphanumeric group or elementary alphanumeric formal of the same or smaller byte count, strongly-typed pairs of the same type. The violation is EC-PROGRAM-ARG-MISMATCH at run time; with AS NESTED it is a diagnostic at compile time.

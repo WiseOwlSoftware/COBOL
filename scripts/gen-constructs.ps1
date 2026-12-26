@@ -9,7 +9,7 @@
 #
 # Input:
 #   tests/version-matrix/constructs/<id>.json — the canonical rows: id / display / introducedIn / removedIn / obsoleteIn / archaicIn /
-#                                           diagnosticCode / citation / citation2002 / citation2014 / rule1985 / directiveWords (+ description / vcr / source /
+#                                           diagnosticCode / citation / citation2002 / citation2014 / rule1985 / rule2002 / rule2014 / directiveWords (+ description / vcr / source /
 #                                           status / expectDiagnostic used by the version-matrix tests, not the
 #                                           registry). directiveWords lists the ISO §2023:7.3 compiler-
 #                                           directive words the row gates; CompilerDirectiveCatalog inverts them into
@@ -111,8 +111,10 @@ foreach ($r in $rows) {
         (Esc $r.diagnosticCode), (Esc $r.citation)
     # The object initializer carries only the fields a row has, so the 200-odd plain rows keep their one-line rendering.
     $inits = [System.Collections.Generic.List[string]]::new()
-    # The COBOL-85 rule a relaxation row's 85 program breaks: the edition gate cites it at --std 85.
+    # The rule a relaxation row's program breaks at each edition below it: the edition gate cites it at that --std.
     if (-not [string]::IsNullOrEmpty($r.rule1985)) { $inits.Add('Rule1985 = "{0}"' -f (Esc $r.rule1985)) }
+    if (-not [string]::IsNullOrEmpty($r.rule2002)) { $inits.Add('Rule2002 = "{0}"' -f (Esc $r.rule2002)) }
+    if (-not [string]::IsNullOrEmpty($r.rule2014)) { $inits.Add('Rule2014 = "{0}"' -f (Esc $r.rule2014)) }
     # The row's citation as COBOL-2002 and COBOL-2014 read it, for a flagged element whose citation names a later rule.
     if (-not [string]::IsNullOrEmpty($r.citation2002)) { $inits.Add('Citation2002 = "{0}"' -f (Esc $r.citation2002)) }
     if (-not [string]::IsNullOrEmpty($r.citation2014)) { $inits.Add('Citation2014 = "{0}"' -f (Esc $r.citation2014)) }

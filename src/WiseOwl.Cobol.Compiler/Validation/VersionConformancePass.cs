@@ -250,9 +250,9 @@ internal sealed class VersionConformancePass
             // BOUND arm for the SetObjectReference2002 reason: the PLAIN form has no grammar rule of its own.
             // `SET fp1 TO fp2` and `SET fp TO NULL` parse as setToStatement, the shape every SET … TO format shares,
             // and only the operands' RESOLVED PicCategory.FunctionPointer re-routes either one here — so a
-            // recognition gate would have to gate every SET of an index. The ADDRESS OF FUNCTION sender's own
-            // rule binds to the second node, and both take the SAME id from this one arm.
-            case BoundSetFunctionPointer or BoundSetFunctionAddress:
+            // recognition gate would have to gate every SET of an index. The ADDRESS OF FUNCTION sender has an identifier format
+            // of its own, which its binder gates (AddressIdentifierBinder.RefusedByEdition).
+            case BoundSetFunctionPointer:
                 Check(Constructs.SetFunctionPointer2014, "the SET … TO function-pointer statement (Format 8)"); break;
             // SET Format 9 (program-pointer-assignment, §2023:14.9.39.2) — a 2002 introduction, the
             // Format-8 arm's twin and gated for the same reason: the PLAIN form has no grammar rule of its own
@@ -2470,7 +2470,8 @@ internal sealed class VersionConformancePass
         /// surfaces that take the identifier as an ordinary operand — today the CALL argument (§2023:14.9.4.3 SR3/SR4)
         /// — and for every future surface that spells it through the same rule.</summary>
         public override object? VisitAddressIdentifier(CobolParserCore.AddressIdentifierContext ctx)
-        { Check(Constructs.AddressIdentifier2002, $"an address-identifier operand ({_p._edition.CiteRuleFrom2002("§2002:8.4.2.1.1 Format 9", "§2023:8.4.3.1.2 Format 9", y2014: "§2014:8.4.2.1.1 Format 9")})"); return base.VisitChildren(ctx); }
+        { if (ctx.functionAddressIdentifier() is null)   // that arm's introduction is AddressIdentifierBinder.RefusedByEdition's
+            Check(Constructs.AddressIdentifier2002, $"an address-identifier operand ({_p._edition.CiteRuleFrom2002("§2002:8.4.2.1.1 Format 9", "§2023:8.4.3.1.2 Format 9", y2014: "§2014:8.4.2.1.1 Format 9")})"); return base.VisitChildren(ctx); }
 
         /// <summary>ALLOCATE (ISO §2023:14.9.3) — a COBOL-2002 introduction. Recognition-based so a below-2002 ALLOCATE
         /// names its edition even when its RETURNING fails to resolve (SR3/0869; the bind-time gate that formerly

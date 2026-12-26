@@ -37,8 +37,8 @@
            MOVE "0202" TO XR
            WRITE XR
            CLOSE X
-<<         SORT SW ON DESCENDING KEY SR
-               USING X
+           SORT SW ON DESCENDING KEY SR
+<<             USING X
                OUTPUT PROCEDURE IS SHOW
            STOP RUN.
        SHOW.

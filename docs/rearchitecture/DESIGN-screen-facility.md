@@ -317,6 +317,7 @@ These are new diagnostics of the facility, each a warning because the program is
   legal and common, so the record alone draws no warning. When every LINE and COLUMN operand of a screen record is an integer the layout
   is constant, and a DISPLAY that names an entry holding two overlapping output items, or an ACCEPT that names one holding two
   overlapping input items, sets the condition each time it runs: the warning (COBOL9795) is given at that statement.
+  A record with a refused entry draws none, since the refusal leaves positions the program did not write.
 - **A numeric item whose field cannot show all its values.** The device form of a numeric item (row I4) writes the decimal separator and a
   minus sign, and the field has only the character positions of the PICTURE. An item whose PICTURE has decimal places after an assumed
   point, a `P`, or a sign without `SIGN … SEPARATE` therefore has values the field shows as asterisks. No value is lost (section 2.8); the

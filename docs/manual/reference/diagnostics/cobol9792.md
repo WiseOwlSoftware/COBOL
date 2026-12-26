@@ -37,10 +37,9 @@ columns.
 ## Example
 
 <!-- hand:example -->
-Both positions of this repeated item are absolute. The occurrences then fall on one spot, so the DISPLAY statement also
-draws the overlap warning COBOL9795:
+Both positions of this repeated item are absolute, so its occurrences would fall on one spot:
 
-```cobol edition=2002 format=fixed expect=COBOL9792,COBOL9795
+```cobol edition=2002 format=fixed expect=COBOL9792
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OCCPOS.
        DATA DIVISION.

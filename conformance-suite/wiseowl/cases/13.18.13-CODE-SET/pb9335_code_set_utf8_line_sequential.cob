@@ -1,0 +1,41 @@
+*>--- conformance-case
+*> id: pb9335_code_set_utf8_line_sequential
+*> rules: [DOC-A.3-27, DOC-A.1-115, GR-13.18.13.4-6]
+*> accept: {from: 2023}
+*> requires: [A.3-27]
+*> source-format: free
+*>---
+*> docs/conformance/2/DOC-A.3-27.md: a line of a line sequential file is UTF-8 text without a CODE-SET clause, and with one that names UTF-8
+*> it is the same text: the characters, less the trailing spaces, and the line's end.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB9335LS.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    ALPHABET NAT-SET FOR NATIONAL IS UTF-8.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F1 ASSIGN TO "pb9335ls.dat" ORGANIZATION IS LINE SEQUENTIAL.
+    SELECT B1 ASSIGN TO "pb9335ls.dat" ORGANIZATION IS SEQUENTIAL.
+DATA DIVISION.
+FILE SECTION.
+FD F1 CODE-SET FOR NATIONAL IS NAT-SET.
+01 F1-REC PIC N(5).
+FD B1.
+01 B1-REC PIC X(6).
+PROCEDURE DIVISION.
+MAIN-PARA.
+    OPEN OUTPUT F1.
+    MOVE NX"004100E920AC" TO F1-REC.
+    WRITE F1-REC.
+    CLOSE F1.
+    OPEN INPUT B1.
+    READ B1.
+    IF B1-REC = X"41C3A9E282AC" DISPLAY "MEDIUM OK" ELSE DISPLAY "MEDIUM DIFFERS" END-IF.
+    CLOSE B1.
+    OPEN INPUT F1.
+    MOVE N"zzzzz" TO F1-REC.
+    READ F1.
+    IF F1-REC = NX"004100E920AC00200020" DISPLAY "READ OK" ELSE DISPLAY "READ DIFFERS" END-IF.
+    CLOSE F1.
+    STOP RUN.

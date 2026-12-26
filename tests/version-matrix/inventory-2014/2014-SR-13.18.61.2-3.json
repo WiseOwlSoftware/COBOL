@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.61.2-3",
  "rule-digest": "c3ee54252fa4",
- "verdict": "DIVERGES",
+ "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#Identifier; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#ScreenOperandItem",
- "test-ref": "conformance:cases/13.16.59@2002-USING-clause/scr-sr-using-a-screen-item; conformance:cases/13.18.61-USING/scr-sr-using-a-variable-length-group",
- "notes": "The USING clause of a screen description entry accepts LINE-COUNTER and PAGE-COUNTER, which belong to a report of the report section, with no diagnostic (kb/Work PB9834). The programs scr-sr-using-a-screen-item and scr-sr-using-a-variable-length-group, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.61-USING/a42-screen-using (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
+ "test-ref": "conformance:cases/13.16.59@2002-USING-clause/scr-sr-using-a-screen-item; conformance:cases/13.18.61-USING/scr-sr-using-a-variable-length-group; conformance:cases/13.16.59@2002-USING-clause/scr-sr-using-a-report-counter; conformance:cases/13.16.59@2002-USING-clause/scr-sr-using-linage-counter; conformance:cases/13.16.59@2002-USING-clause/scr-sr-using-line-counter; conformance:cases/13.16.59@2002-USING-clause/scr-legal-using-item-of-each-section",
+ "notes": "An item of each of the four sections is accepted (scr-legal-using-item-of-each-section). A counter, which none of them defines, is refused with COBOL9787 (scr-sr-using-a-report-counter, scr-sr-using-linage-counter, scr-sr-using-line-counter; kb/Work PB9834). The programs scr-sr-using-a-screen-item and scr-sr-using-a-variable-length-group, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.61-USING/a42-screen-using (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

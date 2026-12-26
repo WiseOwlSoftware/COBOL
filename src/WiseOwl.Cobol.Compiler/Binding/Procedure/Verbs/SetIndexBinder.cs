@@ -29,6 +29,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
         BoundStatement? unresolved = null;
         foreach (var dref in recvs)
         {
+            using var atReceiver = ctx.Edition.At(dref);
             if (host.Expr.SetTargetOf(dref) is not { } t)
             {
                 unresolved ??= new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");   // the other receivers and the sender report their own faults
@@ -116,6 +117,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
             return sender.IdentifierClass is CobolClass.Index
                 ? IndexAssignmentSender.IndexDataItem : IndexAssignmentSender.ArithmeticExpression;
         string senderText = sender.Text;
+        using var atSender = ctx.Edition.At(sender.Written);
         switch (fmt.KindOf(senderDref))
         {
             case SetOperandKind.IndexName: return IndexAssignmentSender.IndexName;

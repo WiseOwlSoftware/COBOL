@@ -99,8 +99,37 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
             // file description entry" (§2023:13.18.52.3 SR3), SELECT WHEN clauses or none.
             else foreach (var rec in file.WrittenRecords) CheckSelectedRecordSigns(binder, rec);
             if (binder.Edition.Edition.CodeSetReachesReportItems) CheckCodeSetReportItems(binder, file, wantNational);
+            if (file.CodeSetNationalMedium is { } code) CheckNationalMedium(binder, file, code);
         }
     }
+
+    /// <summary>⛔ WHERE A UCS-4 OR UTF-8 MEDIUM IS PROVIDED (docs/conformance/2/DOC-A.3-27.md; §2023:A.3 item 27 leaves it to the implementor).
+    /// A national item has another size on such a medium than in the record area, so the conversion takes a record whose items are all national and
+    /// converts it whole. A record that also holds items of other usages (SELECT WHEN clauses, a file with no record description entry, a report file)
+    /// would have its other items at places on the medium that depend on the entry, the one that is to be found by reading one of them, so it is refused. A
+    /// line sequential file's lines are UTF-8 text already, and a UCS-4 character may contain the byte that ends a line.</summary>
+    private static void CheckNationalMedium(DataBinder binder, FileModel file, WiseOwl.Cobol.Runtime.IO.NationalMediumCode code)
+    {
+        bool ucs4 = code is WiseOwl.Cobol.Runtime.IO.NationalMediumCode.Ucs4;
+        string? reason =
+            !file.WrittenRecords.Any() ? "the file has no record description entry"
+            : file.HasSelectWhen && !file.WrittenRecords.All(HoldsNationalItemsOnly) ? "a record of the file has an item that is not of usage national"
+            : file.Organization is FileOrganization.LineSequential && ucs4 ? "the file is line sequential, and the byte that ends a line can be part of a UCS-4 character"
+            : null;
+        if (reason is not null)
+        {
+            using var at = binder.Edition.At(file.FdClauses[FdClause.CodeSet].At);
+            binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET: WiseOwl COBOL provides the {(ucs4 ? "UCS-4" : "UTF-8")} coded character set "
+                + "for a file whose records hold national items only" + (ucs4 ? " and that is not line sequential" : "") + $"; {reason} ("
+                + binder.Edition.Edition.CiteRuleFrom2002("Annex B §2002:B.3 item 11", "Annex A §2023:A.3 item 27", y2014: "Annex A §2014:A.3 item 21")
+                + ": the clause \"is dependent upon a device capable of supporting the specified code\"; the conformance statement, DOC-A.3-27)");
+        }
+        if (reason is not null || file.Organization is FileOrganization.LineSequential) file.CodeSetNationalMedium = null;
+    }
+
+    /// <summary>Whether every elementary item of the entry is of usage national.</summary>
+    private static bool HoldsNationalItemsOnly(DataItem it) =>
+        it.Children.Count > 0 ? it.Children.All(HoldsNationalItemsOnly) : it.Pic is { Usage: Usage.National };
 
     /// <summary>⛔ A REPORT FILE'S DATA IS THE FILE'S DATA AT COBOL-85. §1985:VII.3.4.3 SR1 — "If the CODE-SET clause
     /// is specified for a file, all data in that file must be described as USAGE IS DISPLAY and any signed numeric data must be

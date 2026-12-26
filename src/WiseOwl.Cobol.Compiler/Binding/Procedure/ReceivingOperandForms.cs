@@ -117,7 +117,8 @@ internal static class ReceivingOperandForms
     /// computed formats (see <see cref="NonReceivableForm"/>).</summary>
     internal static NonReceivableForm? FormOf(Core.SendingIdentifierContext s) =>
         s.addressIdentifier() is { } address
-            ? address.programAddressIdentifier() is not null ? NonReceivableForm.ProgramAddress : NonReceivableForm.DataAddress
+            ? address.programAddressIdentifier() is not null ? NonReceivableForm.ProgramAddress
+                : address.functionAddressIdentifier() is not null ? NonReceivableForm.FunctionAddress : NonReceivableForm.DataAddress
             : FormOfOoIdentifier(s.objectView() ?? (Antlr4.Runtime.ParserRuleContext?)s.selfAndSuper());
 
     /// <summary>The form of an OO identifier written as the sole primary of an expression (<c>SoleOperand.OoIdentifier</c>)

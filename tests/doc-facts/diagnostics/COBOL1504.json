@@ -6,7 +6,7 @@
       "id": "intrinsic-function-form-invalid",
       "severity": "error",
       "title": "The arguments of an intrinsic function do not follow its general format: the count is outside the format's range, or the keyword phrases (LEADING, TRAILING, ANYCASE, LOCALE, PHYSICAL, START AFTER, FIRST, LAST, the CONVERT, MODULE-NAME and SUBSTITUTE keywords) are repeated, misplaced or exclusive of each other. Each function's general format is the .2 subclause of its own clause of §15.",
-      "rule": "ISO §2023:15.14.2; §2023:15.19.2; §2023:15.37.2; §2023:15.50.2; §2023:15.65.2; §2023:15.87.2; §2023:15.96.2",
+      "rule": "ISO §2023:8.4.3.2.3; §2023:15 (the general format of each function)",
       "rule1985": "§1985:IV.4.3.8.3.3 SR1 / §1989:A.2.19.1 / §1989:A.2.30.2"
     }
   ]

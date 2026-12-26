@@ -348,17 +348,16 @@ public static class ActivationDescriptions
     /// what §2023:14.9.4.4 GR3d compares with the activated program's registered formal
     /// (<c>ArgumentConformance.CallArgumentViolation</c>). An identifier is described as the place it is
     /// (<see cref="OfPlace"/>), an address-identifier as the unique pointer item it creates (<see cref="OfAddress"/>;
-    /// <paramref name="programRestriction"/> is a program-address-identifier's prototype's two restrictions), and a BY
+    /// <paramref name="prototypeRestriction"/> is a program- or function-address-identifier's prototype's two restrictions), and a BY
     /// CONTENT / BY VALUE argument that has no storage as the sending VALUE §2023:14.8.2.3.3 rule 2 names
     /// (<see cref="OfValue"/>). Null for an omitted argument (§2023:14.9.4.4 GR11), which has nothing to describe.</summary>
-    internal static ActivationDescription? OfCallArgument(BoundCallArg a, PrototypeSignatures.PrototypeRestriction? programRestriction,
+    internal static ActivationDescription? OfCallArgument(BoundCallArg a, PrototypeSignatures.PrototypeRestriction? prototypeRestriction,
         OoClassTable? classes)
     {
         if (a.Omitted) return null;
         // §2023:14.9.4.2 Format 2's boolean-expression-1: a boolean value (§2023:8.8.2), with the character image of its bits.
         if (a.ContentBool is not null) return Value(ActivationShape.Literal, ActivationCategory.Boolean, Table16Category.Boolean);
-        if (a.DataAddress is { } data) return OfAddress(new BoundAddressOperand(data, null), null);
-        if (a.ProgramAddress is { } program) return OfAddress(new BoundAddressOperand(null, program), programRestriction);
+        if (a.Address is { } address) return OfAddress(address, prototypeRestriction);
         if (a.Place is { } p) return OfPlace(p, classes);
         return a.Value is { } v ? OfValue(v) : null;
     }
@@ -458,14 +457,14 @@ public static class ActivationDescriptions
     /// <summary>The description of an ADDRESS-IDENTIFIER argument: §2023:8.4.3.11.4 GR1 — "a unique data
     /// item of class pointer and category data-pointer", restricted to its operand's type when that is a
     /// strongly-typed group or a restricted data-pointer (GR2, <see cref="StrongTypeModel.AddressOfRestriction"/>) —
-    /// and §2023:8.4.3.13.4 GR1 a program-address-identifier one of category program-pointer, restricted by its prototype
-    /// (GR3). Described exactly as <see cref="Of"/> describes a pointer ITEM of the same restriction.
-    /// <paramref name="programRestriction"/> is the program-address-identifier's prototype's two restrictions — the TO
+    /// §2023:8.4.3.13.4 GR1 a program-address-identifier one of category program-pointer and §2023:8.4.3.12.4 GR1 a
+    /// function-address-identifier one of category function-pointer, each restricted by its prototype (GR3). Described exactly as <see cref="Of"/> describes a pointer ITEM of the same restriction.
+    /// <paramref name="prototypeRestriction"/> is that prototype's two restrictions — the TO
     /// phrase's name and the identity of the prototype's signature (<see cref="PrototypeSignatures.Identity(RestrictedPrototype)"/>), resolved by the invoking unit's
     /// prototype table — null when it names none. The unique item has no TYPE clause, so it carries no
     /// <see cref="ActivationDescription.PointerType"/>: passed BY REFERENCE (an INVOKE argument, §2023:14.9.23.3 SR9) it is
     /// of the type its USAGE clause states (docs/CONFORMANCE.md D-RP1).</summary>
-    internal static ActivationDescription OfAddress(BoundAddressOperand address, PrototypeSignatures.PrototypeRestriction? programRestriction)
+    internal static ActivationDescription OfAddress(BoundAddressOperand address, PrototypeSignatures.PrototypeRestriction? prototypeRestriction)
     {
         if (address.Data is { } data)
         {
@@ -476,10 +475,11 @@ public static class ActivationDescriptions
         // The restrictions are IDENTITIES (the prototype's folded name, its signature class's); the
         // phrase a reader sees names the prototype the identifier wrote (§2023:8.4.3.13.4 GR3: "a program-pointer restricted to
         // program-prototype-name-1").
-        return Pointer(ActivationCategory.ProgramPointer, programRestriction?.Named ?? ActivationDescription.Unrestricted,
-            programRestriction?.Content ?? ActivationDescription.Unrestricted,
-            PointerPhrase(Usage.ProgramPointer,
-                programRestriction is not null && address.Program?.Prototype is { } prototype ? "TO " + prototype : null));
+        return Pointer(address.Function is null ? ActivationCategory.ProgramPointer : ActivationCategory.FunctionPointer,
+            prototypeRestriction?.Named ?? ActivationDescription.Unrestricted,
+            prototypeRestriction?.Content ?? ActivationDescription.Unrestricted,
+            PointerPhrase(address.Usage,
+                prototypeRestriction is not null && (address.Program?.Prototype ?? address.Function?.Prototype) is { } prototype ? "TO " + prototype : null));
     }
 
     private static ActivationDescription Pointer(string category, string clauses, string content, string phrase) => new()

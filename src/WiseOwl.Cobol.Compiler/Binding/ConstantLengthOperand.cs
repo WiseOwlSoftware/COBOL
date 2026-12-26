@@ -48,6 +48,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         string name, bool isGlobal, string spec, Core.DataReferenceContext dref, string where, bool bytes,
         bool demanded, out bool waits)
     {
+        using var atOperand = owner.Edition.At(dref);
         waits = false;
         string? baseName = dref.cobolWord()?.GetText();
         if (baseName is null) return null;

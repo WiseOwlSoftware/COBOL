@@ -6,6 +6,7 @@
  "citation": "§1985:VI.5.9.3 SR4; §2002:13.16.38.2 SR4; §2002:F.2 item 94; §2014:13.18.40.2 SR4; §2014:E.3 item 19; §2023:13.18.40.3 SR4",
  "citation2014": "§2014:13.18.40.2 SR4; §2014:E.3 item 19",
  "rule1985": "§1985:VI.5.9.3 SR4 (at most 30 characters in the PICTURE character-string)",
+ "rule2002": "§2002:13.16.38.2 SR4 (at most 50 characters in the PICTURE character-string)",
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL2146",

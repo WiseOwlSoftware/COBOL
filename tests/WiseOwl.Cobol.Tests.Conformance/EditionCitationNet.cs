@@ -66,6 +66,26 @@ public static class EditionCitationNet
         [.. diagnostics.Where(d => Cobol85Citation.IsMatch(d) && CodeOf(d) is { } code
             && Rules1985.TryGetValue(code, out var rules) && !rules.Any(r => d.Contains(r, StringComparison.Ordinal)))];
 
+    /// <summary>A clause of the 2023 standard, cited or recorded in the edition form.</summary>
+    private static readonly Regex Clause2023 = new(@"§2023:((?:\d+|[A-H])(?:\.\d+)*)", RegexOptions.Compiled);
+
+    /// <summary>The 2023 clauses that the descriptors of each code name, in the title and in the rule field
+    /// (<see cref="DiagnosticDescriptor.IsoSection"/>): what the page of the code prints.</summary>
+    public static IReadOnlyDictionary<string, string[]> Clauses2023 { get; } = DiagnosticCatalog.All
+        .GroupBy(d => d.Code, StringComparer.Ordinal)
+        .ToDictionary(g => g.Key, g => g.SelectMany(d => ClausesOf($"{d.Title} {d.IsoSection}")).Distinct(StringComparer.Ordinal).ToArray(),
+            StringComparer.Ordinal);
+
+    private static IEnumerable<string> ClausesOf(string text) => Clause2023.Matches(text).Select(m => m.Groups[1].Value);
+
+    /// <summary>The 2023 twin of <see cref="MisRecorded"/> (kb/Work PB9337): the lines that cite 2023 clauses, none of which the code's
+    /// descriptors name, so the page of the code and the message name different rules. A clause stands for its subdivisions, on either side: a
+    /// family whose rules are one for each function records §2023:15. A code that no rule stands behind (<see cref="NoRule"/>) is not asked.</summary>
+    public static IReadOnlyList<string> MisRecordedAt2023(IEnumerable<string> diagnostics) =>
+        [.. diagnostics.Where(d => ClausesOf(d).ToList() is { Count: > 0 } cited && CodeOf(d) is { } code && !NoRule.ContainsKey(code)
+            && Clauses2023.TryGetValue(code, out var recorded)
+            && !cited.Exists(c => recorded.Any(r => $"{c}.".StartsWith($"{r}.", StringComparison.Ordinal) || $"{r}.".StartsWith($"{c}.", StringComparison.Ordinal))))];
+
     /// <summary>The lines whose code's every descriptor records that 1985 has no such rule (<see cref="Exempt"/>) and that cite a
     /// 1985 rule all the same: the catalog says one thing and the message another (e.g. COBOL2159 at
     /// 85 citing §1985:X.4.5.3 SR2 under a descriptor that says the 1985 text has no rule of it). The fix is the descriptor's
@@ -165,7 +185,7 @@ public static class EditionCitationNet
     }
 
     /// <summary>The MEASURE of the open sweep: with this variable naming a directory, the net writes each line
-    /// that cites a later edition at 2002 or 2014 under a code with no recorded reason, and each that cites no rule of the edition in force, to <c>&lt;directory&gt;/&lt;edition&gt;.txt</c> (the refusal, a tab,
+    /// that cites a later edition at 2002 or 2014 under a code with no recorded reason, each that cites no rule of the edition in force, and each at 2023 whose clause its descriptor does not name, to <c>&lt;directory&gt;/&lt;edition&gt;.txt</c> (the refusal, a tab,
     /// the line) and asserts nothing, so one run of the manifest's refusals lists every site the sweep has left. Never set in
     /// a gate.</summary>
     public const string RecordVariable = "WISEOWL_COBOL_RECORD_CITATION_SWEEP";
@@ -195,7 +215,8 @@ public static class EditionCitationNet
         if (Environment.GetEnvironmentVariable(RecordVariable) is { Length: > 0 } dir)
         {
             // The measure lists every remaining site, the open sweep's codes included: it is how the sweep shrinks.
-            var all = uncited.Union(edition is "2002" or "2014" ? Unreasoned(diagnostics, edition) : [], StringComparer.Ordinal).ToList();
+            var all = uncited.Union(edition is "2002" or "2014" ? Unreasoned(diagnostics, edition)
+                : edition == "2023" ? MisRecordedAt2023(diagnostics) : [], StringComparer.Ordinal).ToList();
             if (all.Count > 0)
                 lock (RecordLock) File.AppendAllLines(Path.Combine(dir, $"{edition}.txt"), all.Select(l => $"{subject}\t{l}"));
             return;
@@ -212,6 +233,13 @@ public static class EditionCitationNet
                 + $"{edition} rule through EditionInfo.Cite's y{edition} argument, or record in "
                 + "edition-citation-sweep.json why the later citation is right:\n  " + string.Join("\n  ", later));
             return;
+        }
+        if (edition == "2023")
+        {
+            var unnamed = MisRecordedAt2023(diagnostics);
+            Assert.True(unnamed.Count == 0,
+                $"{subject}: a diagnostic at --std 2023 cites a clause that its descriptor's IsoSection does not name (kb/Work PB9337): add "
+                + "the clause the message cites to the descriptor's rule field:\n  " + string.Join("\n  ", unnamed));
         }
         if (edition != "85") return;
         var offences = Offences(diagnostics);
