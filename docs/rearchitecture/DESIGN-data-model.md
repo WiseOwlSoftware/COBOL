@@ -471,7 +471,7 @@ build; there was a predicate that stopped short.
      was the right instruction and it was still not enough — widening `ComputeTier` to USAGE BIT
      leaves while the cell gate stayed narrow was the NINTH instance of the same shape on the same pair. The
      structural answer replaced both hand-written lists with ONE allow-list predicate,
-     `DataBinder.ByteWindowResidueOf` (data-model design **D-BW1**), which each caller wraps in its own
+     `RedefinesClassLayout.ByteWindowResidueOf` (data-model design **D-BW1**), which each caller wraps in its own
      surface phrasing: the four surfaces — REDEFINES, EXTERNAL,
      BASED+ALLOCATE, ADDRESS OF — give one verdict per leaf. A future widening is one edit by construction,
      which is the point: prefer the shape that makes the NEXT case automatic.
@@ -823,7 +823,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   **The rules that compare two declarations stand down for a refused side.** Parameter, returning-item and override conformance ask `ActivationDescriptions` whether a side is refused
   (kb/Work PB9121), and RELATIVE KEY and RECORD DEPENDING ON ask the item (kb/Work PB9123). A SEARCH ALL reads no keys from a refused KEY phrase (kb/Work PB9126).
   **An entry with a refused level-number keeps a place in its record** (kb/Work PB9120, PB9221). `LevelNumberCst` holds the numbers §2023:13.18.33.3 admits. The entry's name is defined and its
-  own clauses are judged (`DataItem.LevelRefused`), and `DataBinder.BindEntries` places it by what it is:
+  own clauses are judged (`DataItem.LevelRefused`), and `DataEntryBinder.BindEntries` places it by what it is:
   - An entry that describes an elementary item, or that has no entry below it, stands beside its neighbours: it opens no level and closes none, so the entry before it gains no subordinate.
   - The header of subordinate entries stands where the entry written after it can be subordinate to it (`HeaderLevel`), so its subordinates keep their group, their table and their record.
   - A record whose first entry is not at level 1 or 77 is reported once, at that entry (COBOL2771), and is read as a record.
@@ -933,7 +933,7 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
    transform records it rather than applying it (one adjudication, in this pass, not two). Only the
    GENERAL-FORMAT half stays at entry bind: which usage WORD the phrase may be written on (`COBOL1565`),
    which is a fact about the written clause and needs no forest, decided with the clause's other optional phrases
-   by the one table `UsagePhraseRules` through `DataBinder.ScreenUsagePhrases`. The phrase is not a
+   by the one table `UsagePhraseRules` through `UsageClauseRules.ScreenUsagePhrases`. The phrase is not a
    BindEntry local adjudicated against the entry's own PICTURE — which a group header has not got — because
    `01 GRP USAGE PACKED-DECIMAL WITH NO SIGN. 05 EG PIC 9(4).` would keep the 3-byte SIGNED layout and a subordinate
    `PIC S9(4)` would draw no diagnostic at all, at every nesting depth.
@@ -952,7 +952,7 @@ the `CheckPictureRequired` closing guard; its SR9 VALUE-implied exception is §2
 **Every written tree — the TYPE declarations too — and a copy answers for its declaration.** A TYPEDEF
 template is off `Roots` but its clauses are source (§2023:4.3), and §2023:13.18.57.4 GR1 makes a TYPE subject "as though the data
 description identified by type-name-1 had been coded in place", so the rules above hold of a declaration whether or not
-anything references it. `UsageInheritancePass` therefore walks the roots and then every `DataBinder.AllTypeDecls()`
+anything references it. `UsageInheritancePass` therefore walks the roots and then every `DataForests.AllTypeDecls()`
 template; before this a `TYPEDEF GROUP-USAGE NATIONAL` over a `GROUP-USAGE BIT` subgroup (§2023:13.18.29.3 SR3), a group usage
 its member contradicts (§2023:13.18.60.3 SR2) or cannot describe (SR3), a `WITH NO SIGN` over a signed picture, a VALUE on an
 INDEX member compiled clean unreferenced, and a *valid* template with a picture-less group usage (`01 TG TYPEDEF USAGE

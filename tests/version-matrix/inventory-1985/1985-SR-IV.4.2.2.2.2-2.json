@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-IV.4.2.2.2.2-2",
  "rule-digest": "63dd359f8108",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#SignAbuts; src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#SignedLiteralViolation; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#IsLiteralValueOperand; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#NumericLiteral; src/WiseOwl.Cobol.Compiler/Binding/SignedIntegerLiteral.cs#Read; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#ScreenSign",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#SignAbuts; src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#SignedLiteralViolation; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ValueOperandReader.cs#IsLiteralValueOperand; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#NumericLiteral; src/WiseOwl.Cobol.Compiler/Binding/SignedIntegerLiteral.cs#Read; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#ScreenSign",
  "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445_signed_literal_forms; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445_signed_literal_leftmost_sign; conformance:cases/8.3.3.6-Figurative-constant-values/pb3962_figurative_zero_before_a_signed_literal",
  "notes": "§1985:IV.4.2.2.2.2 SR2: \"A literal must not contain more than one sign character. If a sign is used, it must appear as the leftmost character of the literal. If the ...\" Observed at --std 85: leading + and - accepted, +-1 and 1- refused. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-8.3.3.3.2-2).",
  "next": {

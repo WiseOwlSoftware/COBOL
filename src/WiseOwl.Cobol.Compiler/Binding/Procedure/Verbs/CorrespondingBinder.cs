@@ -122,7 +122,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // mechanism: a BoundUnsupported would let `ADD CORR ELEM TO GRP` compile clean and throw
         // NotImplementedCobolFeatureException only if the statement was reached.
         // ⛔ A LEVEL-66 ENTRY IS NOT A GROUP HERE. A RENAMES entry does not "already fail the resolves above":
-        // DataBinder.BindRenames builds it with Pic null and
+        // RenamesEntryBinder.BindRenames builds it with Pic null and
         // no Children into `_lastRoot.Renames66`, so DataItem.IsGroup is false for it and it lands in the
         // elementary-operand arm — which would reject it for a reason the rule does not give. SR6 excludes it BY NAME, and
         // StatementValidation says so. MOVE's SR12 names no level number, and a THROUGH alias IS an

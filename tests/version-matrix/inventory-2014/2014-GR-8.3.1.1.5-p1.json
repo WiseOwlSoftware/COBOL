@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.3.1.1.5-p1",
  "rule-digest": "76e7c66d4bc9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Configuration.cs#ScreenIntrinsicFunctionName; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicAvailability.cs#IntrinsicAvailability",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder; src/WiseOwl.Cobol.Compiler/Binding/RepositorySpecifierBinder.cs#ScreenIntrinsicFunctionName; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicAvailability.cs#IntrinsicAvailability",
  "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_5-p1; conformance:cases/12.3.8-REPOSITORY/pb7658_repository_intrinsic_2014_name; conformance:cases/12.3.8-REPOSITORY/pb7658-repository-intrinsic-name-of-no-function; conformance:cases/_unassigned/smallest_algebraic_below_2023",
  "notes": "§2014:8.3.1.1.5 p1. Arms: a listed name identifies its function; TRIM, on the 2014 list and not the 2002 one, output [ab] is lost under the 2002 list; a name on no list is refused COBOL1501; SMALLEST-ALGEBRAIC, a name only a later list holds, is refused COBOL1502."
 }

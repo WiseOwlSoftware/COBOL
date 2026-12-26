@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 
@@ -270,7 +271,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // one suffix this operand MUST carry (SR8), so the shared data-name-n screen's reference-modifier arm is
         // asked on its own: `WHEN TK(IX)(1:2) = "AB"` otherwise resolved to the base item TK and ran a search on
         // the whole key. It does not disturb the SR11 accounting above (referenced[pos]).
-        bool ok = DataBinder.ScreenReferenceModifier(dref, $"SEARCH ALL '{table.DisplayName}' WHEN key operand",
+        bool ok = DataNameOperands.ScreenReferenceModifier(dref, $"SEARCH ALL '{table.DisplayName}' WHEN key operand",
                                                      data.Edition);
         ok &= CheckKeySubscript(dref, item!, table, firstIndex, "SR8");
         // SR12 — "Data-name-1, data-name-2, identifier-3, or identifier-4 shall not specify a variable-length
@@ -465,7 +466,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     /// phrase has a data-name that identifies no item, reported at the OCCURS clause (COBOL2353), so which items are its keys is not known and
     /// "not referenced in the KEY phrase" is that error's consequence (kb/Work PB9126).</summary>
     private static bool MayBeRefusedKey(DataItem? item, DataItem table, IReadOnlyList<DataItem?> keyItems) =>
-        item is not null && keyItems.Contains(null) && DataBinder.IsWithinRegion(item, table);
+        item is not null && keyItems.Contains(null) && DataForests.IsWithinRegion(item, table);
 
     // ── Shared predicates over the model ─────────────────────────────────────────────────────────────────────
 

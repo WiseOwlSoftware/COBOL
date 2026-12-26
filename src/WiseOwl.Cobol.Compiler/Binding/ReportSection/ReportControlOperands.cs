@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -32,8 +33,8 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
     internal ReportControlRef ControlOperandRef(
         Core.DataReferenceContext dref, DiagnosticDescriptor code, string where, EditionRule rule)
     {
-        var operand = DataBinder.KeyReference(dref);
-        var sfx = _d.ReadOperandSuffixes(dref);
+        var operand = DataNameOperands.KeyReference(dref);
+        var sfx = _d.DataNameOperands.ReadOperandSuffixes(dref);
         string subscript = "";
         if (sfx.Subscripts > 0)
         {

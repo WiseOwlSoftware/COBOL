@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.14.4-1",
  "rule-digest": "19d4149cbd77",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntries",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntries",
  "test-ref": "conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal; conformance:cases/13.15-Report-group-description/l1c27_report_group_level1_extent",
  "notes": "§1985:XIII.3.14.4 GR1 \"The level-number 01 identifies the first entry in a report group. ...\". Observed at 85: the independent whole-report model rw.py (560 random 1985 reports, printed lines, counters after each GENERATE and USE trace compared) agrees with the program: each 01 starts its own report group. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.33.4-1, GR-13.15.4-1).",
  "next": {

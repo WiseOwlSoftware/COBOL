@@ -66,7 +66,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     /// written-clause twin in BOTH directions, which is exactly what the inheritance pass's invariant forbids
     /// ("same syntax-rule verdicts, same diagnostics").</para>
     /// <para>⛔ ONE VERDICT PER WRITTEN LITERAL, AT THE ENTRY THAT WROTE IT. It walks
-    /// <see cref="DataBinder.DeclaredForest"/>, the roots AND the TYPEDEF templates — ISO §2023:13.18.58.4 GR1 makes the
+    /// <see cref="DataForests.DeclaredForest"/>, the roots AND the TYPEDEF templates — ISO §2023:13.18.58.4 GR1 makes the
     /// entries subordinate to a type declaration and its condition-names part of the declaration, and a declaration
     /// no item references still has to be a conforming one — and skips what a copy carried: an item whose VALUE was
     /// copied from a template or a SAME AS target (<see cref="DataItem.ValueCopiedFrom"/>) and a condition-name a
@@ -74,7 +74,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     /// copy, so it is asked at the reference site against the composed description.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.DeclaredForest())
+        foreach (var item in binder.Forests.DeclaredForest())
         {
             // The subject of both screens is the entry that WROTE the VALUE: a TYPE / SAME AS copy
             // carries the template's or target's literal (ValueCopiedFrom) and a cloned condition-name its source's

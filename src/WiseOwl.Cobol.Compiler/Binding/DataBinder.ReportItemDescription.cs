@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -73,16 +74,16 @@ public sealed partial class DataBinder
                 // repetition in a picture character-string: expanded before the analyzer reads it, exactly as BindEntry
                 // does for a data description entry.
                 if (Symbols.Constants.UnitHasConstants) picText = IntegerOperands.ExpandPicConstants(pic.Symbol, where);
-                editing = BuildEditingSpecs(pc, $"report group entry '{entryName ?? "FILLER"}'");
+                editing = PictureClauses.BuildEditingSpecs(pc, $"report group entry '{entryName ?? "FILLER"}'");
                 // PICTURE format 2 in a REPORT GROUP entry (§2023:13.15.4 GR2 imports the PICTURE clause's own rules, so
                 // format 2 is LEGAL here — an arm that ignores the phrase and analyzes the picture as
                 // format 1: a silent wrong answer). ⛔ Do NOT pair it with a SIGN check: §2023:13.15.3 carries no twin of
                 // §2023:13.16.3 SR19 — the pair is legal here.
-                locale = PictureLocaleOf(pc, where);
+                locale = PictureClauses.PictureLocaleOf(pc, where);
             }
             else if (clause.usageClause() is { } usage)
             {
-                usageText = UsageKeyword(usage);
+                usageText = UsageClauseRules.UsageKeyword(usage);
                 // ⛔ §2023:13.18.60.3 SR7 IS ABOUT THE CLAUSE, NOT ABOUT THE PRINTABLE LEAF: "Only the DISPLAY
                 // or NATIONAL phrase may be specified in any USAGE clause associated with a report group item." A USAGE
                 // clause on a GROUP entry is associated with the report group items under it (GR1), so it is screened
@@ -95,10 +96,10 @@ public sealed partial class DataBinder
                 // so its optional phrases are screened by the ONE reader against the same §2023:13.18.60.2 table (else `USAGE DISPLAY UNSIGNED` / `WITH NO SIGN` here would compile clean, the
                 // phrase ignored). Nothing is carried: SR7 above admits only DISPLAY and NATIONAL, whose lines print
                 // none of the four phrases, so an admitted phrase can only follow a usage SR7 has already refused.
-                ScreenUsagePhrases(usage, resolved, usageText, where);
+                UsageClauses.ScreenUsagePhrases(usage, resolved, usageText, where);
             }
             else if (clause.signClause() is { } sign)
-                ownSign = SignSpecOf(sign);
+                ownSign = EntryClauseReader.SignSpecOf(sign);
             else if (clause.justifiedClause() is not null)
                 justified = true;
             else if (clause.blankWhenZeroClause() is not null)
@@ -107,7 +108,7 @@ public sealed partial class DataBinder
             // reader as Format 1 per operand, so a non-literal operand is reported here too (an undefined
             // word is never written into the report as its own spelling) and the operands are never glued.
             //
-            else if (clause.valueClause() is { } value && ExtractValueOperandList(value, where) is { } raws)
+            else if (clause.valueClause() is { } value && ValueClauses.ExtractValueOperandList(value, where) is { } raws)
                 valueRaws.AddRange(raws);
         }
         var enclosing = EnclosingReportItem(at);

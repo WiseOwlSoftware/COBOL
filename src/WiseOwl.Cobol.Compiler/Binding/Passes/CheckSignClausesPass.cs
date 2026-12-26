@@ -42,7 +42,7 @@ internal sealed class CheckSignClausesPass : IBindPass
     /// (the <c>CheckAlignedClauses</c> discipline).</summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.ConformanceForest())
+        foreach (var item in binder.Forests.ConformanceForest())
         {
             if (!item.Writes(DataClauseKind.Sign) || item is { IsGroup: false, IsUndescribed: true }) continue;
             string? defect = item.IsGroup

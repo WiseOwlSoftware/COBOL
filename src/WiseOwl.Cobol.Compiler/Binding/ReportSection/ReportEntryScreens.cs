@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -49,8 +50,8 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     /// items that are immediately subordinate to a given group item shall be described using numerically equal
     /// level-numbers greater than the level-number used to describe that group item." §2023:13.18.33.1 gives level-numbers
     /// 1 through 49 one meaning in a data description entry and a report group description entry, so the rule the
-    /// data arm asks in <see cref="DataBinder.BindEntries"/> is asked here too, through the same
-    /// <see cref="DataBinder.ScreenImmediateMemberLevel"/>. Screened ONCE per WRITTEN entry over one run of the flat entry array
+    /// data arm asks in <see cref="DataEntryBinder.BindEntries"/> is asked here too, through the same
+    /// <see cref="EntryLevelRules.ScreenImmediateMemberLevel"/>. Screened ONCE per WRITTEN entry over one run of the flat entry array
     /// (the <see cref="ScreenReportLineNesting"/> shape): a §2023:13.18.38 Format 3 subtree replay in
     /// <c>BindReportEntry</c> would report it once per repetition. A first entry that is not
     /// level 1 is <see cref="DiagnosticCatalog.ReportGroupBefore01"/>'s, reported by the walk. An entry whose
@@ -68,7 +69,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
                 var group = open[^1];
                 if (group.MemberLevel is null) open[^1] = group with { MemberLevel = level };
                 using var _ = Edition.At(ge);
-                _d.ScreenImmediateMemberLevel(group.MemberLevel, level, $"RD '{model.DisplayName}' entry '{name}'",
+                _d.EntryLevels.ScreenImmediateMemberLevel(group.MemberLevel, level, $"RD '{model.DisplayName}' entry '{name}'",
                     $"the report group entry '{group.Name}'");
             }
             open.Add((level, name, null));

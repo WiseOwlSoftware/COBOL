@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.6.23.4-1",
  "rule-digest": "bb7b0f65fc2d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance:cases/VI.6.23@1985-SET-STATEMENT/g85_bf11_03",
  "notes": "§1985:VI.6.23.4 GR1: Each index-name works with the table whose INDEXED BY names it.",
  "next": {

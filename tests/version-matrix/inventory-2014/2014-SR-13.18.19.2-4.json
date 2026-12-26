@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.19.2-4",
  "rule-digest": "2ef00814c317",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/DynamicLengthStructure.cs#MaximumLength",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/DynamicLengthStructure.cs#MaximumLength",
  "test-ref": "conformance:cases/13.18.19-DYNAMIC-LENGTH/pb829-dynamic-length-structure-limit; conformance:cases/13.18.19-DYNAMIC-LENGTH/SR-13_18_19_3-4; conformance-test:DynamicLengthTests.StructureName_LimitAboveTheLengthField_Rejected2258",
  "notes": "§2014:13.18.19.2 SR4. Arms: LIMIT above the structure's maximum refused (pb829 case, COBOL2258 citing this rule; unit test 65536 at 2014); at and below the maximum accepted (unit test 65535; SR-13_18_19_3-4)."
 }

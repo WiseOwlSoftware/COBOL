@@ -287,7 +287,7 @@ internal static class LevelNumberRules
 /// axis is decided from the entry BODY and never from the level-number — see <see cref="EntryBodyForm"/>.</para>
 ///
 /// <para><b>Why a pass and not a check in <c>DataBinder</c>.</b> Several grammar rules spell a <c>levelNumber</c>
-/// and they reach different binders: <c>dataDescriptionEntry</c> → <c>DataBinder.BindEntries</c>,
+/// and they reach different binders: <c>dataDescriptionEntry</c> → <c>DataEntryBinder.BindEntries</c>,
 /// <c>reportGroupEntry</c> → <c>ReportSectionBinder.BindReportGroups</c>, <c>screenDescriptionEntry</c> →
 /// <c>ScreenSectionBinder</c>. A further rule that reaches NO binder at all
 /// would silently lose its entries. Writing the test at each site would be one
@@ -429,7 +429,7 @@ internal sealed class LevelNumberPass(IDiagnosticSink sink, EditionInfo edition)
             // `validateValidPhrase`). So a nameless 88 whose VALUE clause carries no VALID/INVALID phrase is
             // neither format, and §2023:13.16.3 SR24 — "Format 3 or 4 is used for each condition-name" — leaves no
             // third possibility.
-            // Left unscreened it is accepted at every edition and the entry EVAPORATES: DataBinder.BindCondition's first
+            // Left unscreened it is accepted at every edition and the entry EVAPORATES: ConditionNameEntryBinder.BindCondition's first
             // statement returns on a missing data-name, so `88 VALUE 1.` parses (VALUE opens the value clause,
             // not the name slot), binds nothing, produces no diagnostic and compiles to a .dll — whatever the
             // programmer meant by it silently gone.

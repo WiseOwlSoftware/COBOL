@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para><b>Why a post-forest pass and not the entry binder.</b> Every one of these rules is written against
 /// "each OCCURS clause for the subject of the entry <b>or superordinate to that entry</b>" (SR20/SR21) or against
 /// an entry "<b>subordinate to</b> a data description entry that contains an OCCURS clause" (SR18) — properties of
-/// the entry's ANCESTORS. <c>DataBinder.BindEntry</c> runs before <see cref="DataItem.Parent"/> is assigned
+/// the entry's ANCESTORS. <c>DataEntryBinder.BindEntry</c> runs before <see cref="DataItem.Parent"/> is assigned
 /// (<c>BindEntries</c> links the item into its parent AFTER the entry is built), so an entry-bind screen can ask
 /// only about the entry itself. A screen at entry bind cannot decide the six rules, and refusing every shape whose subscript tuple is not exactly one long,
 /// or whose VALUE is not on the OCCURS entry itself, as "not yet implemented" would reject the shapes SR18 expressly PERMITS
@@ -56,7 +56,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
     /// <summary>The §2023:13.18.63.3 SR18–SR23 screen plus the §2023:13.18.63.4 GR12–GR16 resolution, once per COMPOSED
     /// entry carrying a Format-2 (table) VALUE.
     ///
-    /// <para>⛔ Runs over <see cref="DataBinder.CompositionForest"/> MINUS the TYPE DECLARATIONS, and the exclusion is the
+    /// <para>⛔ Runs over <see cref="DataForests.CompositionForest"/> MINUS the TYPE DECLARATIONS, and the exclusion is the
     /// rules' own doing: every dimension count these rules test is a property of where the entry ENDS UP, and a
     /// template has no such place. `01 TT TYPEDEF. 05 X PIC X(2) VALUE "AB" FROM (1).` is an SR18 violation when
     /// read alone and CONFORMING the moment it is referenced from inside an OCCURS entry — §2023:13.18.57.4 GR1 copies
@@ -65,7 +65,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
     /// reads the composition forest.</para></summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
         {
             if (item.TableValues is not { Count: > 0 } specs) continue;
             if (IsInsideTypeDeclaration(item)) continue;

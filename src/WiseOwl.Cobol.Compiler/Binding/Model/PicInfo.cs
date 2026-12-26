@@ -259,7 +259,7 @@ public static class UsageFamilies
     /// violation and the usage alone fixes the representation; false ⇒ a PICTURE is REQUIRED (SR9's
     /// VALUE-implied picture aside), and an elementary item without one is nonconforming, not a zero-length cell.
     ///
-    /// <para>⛔ ONE table, THREE readers — <c>DataBinder.BindEntry</c> screens an entry's OWN clause against it,
+    /// <para>⛔ ONE table, THREE readers — <c>DataEntryBinder.BindEntry</c> screens an entry's OWN clause against it,
     /// <c>UsageInheritancePass</c> screens the usage an elementary item acquires by §2023:13.18.60.4 GR1
     /// group inheritance, and the drift test <c>UsageInheritanceTests</c> enumerates <see cref="Usage"/> against
     /// it. The same fact written down twice as two hand-lists (the shed list

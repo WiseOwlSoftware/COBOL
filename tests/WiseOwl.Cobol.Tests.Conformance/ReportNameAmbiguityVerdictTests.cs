@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>A report-section name meets the ONE §2023:8.4.2.2.3 SR1 verdict ("For each non unique user-defined name
 /// that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers that precludes any ambiguity of
-/// reference"), <c>DataBinder.UniqueOrReportAmbiguous</c>, as a data-name does: its disposition and its rule are the verdict's. The
+/// reference"), <c>ReferenceUniqueness.UniqueOrReportAmbiguous</c>, as a data-name does: its disposition and its rule are the verdict's. The
 /// strict refusals keep each class's own code (COBOL1920 for a report group, COBOL2145 for a sum counter, COBOL2730 for a SUM
 /// clause's data-name-1) and are pinned by the goldens <c>pb365-report-group-ambiguous</c>, <c>pb882-sum-counter-ambiguous</c> and
 /// <c>pb3232-sum-counter-beside-data-item</c>; this class pins what the goldens cannot state, the <c>--permissive</c> disposition

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.19.3-2",
  "rule-digest": "a3361b728fea",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#MaxSizeOf; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#MaxSizeOf; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.18.19@2014-DYNAMIC-LENGTH-clause/2014-GR-13_18_19_3-2; conformance:cases/13.18.19-DYNAMIC-LENGTH/GR-13_18_19_4-2; conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit; conformance:cases/14.9.43-STRING/pb1179_string_receiver_arms; conformance:cases/13.18.19-DYNAMIC-LENGTH/pb4545_dynamic_length_item",
  "notes": "§2014:13.18.19.3 GR2. integer-1 is the maximum of an alphanumeric item (GR-13_18_19_4-2) and a national item is cut at integer-1 characters (the placed program); it counts characters (pb1179_string_receiver_arms); without LIMIT the maximum is implementor-defined (dynamic_length_limit; docs/conformance/12/2014-DOC-A.1-54.md)."
 }

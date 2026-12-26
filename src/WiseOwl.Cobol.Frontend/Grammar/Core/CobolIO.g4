@@ -109,7 +109,7 @@ fileControlClauses
 // that takes qualification wherever a name is not unique (§2023:8.4.2.2.1: "uniqueness shall be established through
 // qualification for each user-defined name explicitly referenced"), so `OF IX-KEY IN IX-REC IS REV` is legal
 // source — the bare-word shape was a parse error on it. The binder captures each operand through the ONE
-// data-name-n capture (DataBinder.ClauseDataName), which refuses SR6's subscript by name, and resolves it to the
+// data-name-n capture (DataNameOperands.ClauseDataName), which refuses SR6's subscript by name, and resolves it to the
 // key ITEM, so two files' same-named keys cannot be confused. The Format 1 FOR phrases stay a `+` superset; their
 // "each alternative at most once" half (§2023:5.2.6.4) is ChoiceIndicators.ForPhrasePair's, shared with the other four
 // clauses that print the same pair (ForPhrasePairDriftTests).
@@ -294,7 +294,7 @@ recordKeyName
 // §2023:13.10.3 SR2 lets a constant-name stand "anywhere that a format specifies a literal", and §2023:12.4.5.6.3 SR7 admits
 // every figurative constant, the Format-7 symbolic-character among them — both are spelled as ordinary WORDS, which
 // `literal` refused at parse time (COBOL0309). `valueClauseOperand` is the deliberate superset the data division's
-// ONE literal-position chokepoint (DataBinder.RawValueOperandText) screens by the symbol tables, exactly as it does
+// ONE literal-position chokepoint (ValueOperandReader.RawValueOperandText) screens by the symbol tables, exactly as it does
 // for the VALUE clause and the PICTURE EDITING phrase (kb/Work PB778).
 alternateKeySuppressWhen
     : SUPPRESS WHEN? valueClauseOperand

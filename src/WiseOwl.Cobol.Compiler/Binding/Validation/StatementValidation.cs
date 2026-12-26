@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Frontend.Common;
 using System.Diagnostics.CodeAnalysis;
 using Antlr4.Runtime.Tree;
@@ -303,13 +304,13 @@ internal sealed class StatementValidation(DataBinder data)
     /// statement identifies the operand (§2002:14.5.4; a LINAGE operand at the page the WRITE reaches, §2002:13.16.32.3 GR6b), so a subscript that
     /// runs steps (<see cref="PositionEvaluated"/>: a function activation, the §2023:15.4 temporary's store) runs them as operand evaluations of
     /// this statement, which then takes the activation site a RESUME from a condition they raise lands after (§2023:14.9.33.4 GR2 a)). A record
-    /// of the file under such an occurs-depending table is read the same way (<see cref="DataBinder.EvaluatedOdoItems"/>).
+    /// of the file under such an occurs-depending table is read the same way (<see cref="DataNameOccurrences.EvaluatedOdoItems"/>).
     /// <para>The steps are a member of the program class that declares the file (<c>Lowering.Emit.ClauseSubscriptMembers</c>), which a statement of
     /// a contained program calls for a GLOBAL file.</para></summary>
     private void ScreenEvaluatedClauseOccurrences(FileModel file)
     {
         if (file.ClauseOccurrences.Any(o => o.Evaluates)
-            || file.Records.Any(r => data.EvaluatedOdoItems.Contains(r) || data.IsUnderContainerTableEvaluatedAtReference(r)))
+            || file.Records.Any(r => data.DataNameOccurrences.EvaluatedOdoItems.Contains(r) || data.DataNameOccurrences.IsUnderContainerTableEvaluatedAtReference(r)))
             data.Procedure.OperandEvaluations.Advance(data.Procedure.OperandEvaluations.Current.PlusClause());
     }
 
@@ -771,7 +772,7 @@ internal sealed class StatementValidation(DataBinder data)
                     y2014: "Condition-name-1 shall be associated with a conditional variable") + "\" (" + SetConditionRule(data.Edition.Edition) + "), "
                 + "so this operand is not admitted in Format 4. Set the switch through Format 3 — "
                 + "SET <mnemonic-name> TO ON or OFF (SR5).");
-        else if (data.Edition.NoteCauseReportedAtEntry(data.UnplacedEntryNamed(name)))
+        else if (data.Edition.NoteCauseReportedAtEntry(data.Forests.UnplacedEntryNamed(name)))
             return false;   // the entry may be the condition-name entry the statement needs: its level-number was refused
         else if (name is not null && WrongCategoryOf(name, qualifiers, declared, isProcedureName) is { } category)
             // ⛔ THE NAME IDENTIFIES A RESOURCE, AND IT IS NOT ONE THIS FORMAT TAKES. §1985:IV.4.3.8 asks that a reference

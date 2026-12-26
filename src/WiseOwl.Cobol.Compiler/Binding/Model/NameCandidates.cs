@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// USING operands — so an ambiguous reference compiled clean and ran on whichever item was declared first. This type
 /// is the cure, as <see cref="ReferenceResolver.ProbeResult"/> is: the set can be COUNTED and NARROWED,
 /// and its one member read only when there is exactly one (<see cref="Single"/>). The first-declared member is
-/// reachable only through <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, the ONE ambiguity verdict, which
+/// reachable only through <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>, the ONE ambiguity verdict, which
 /// grants it solely under <c>--permissive</c> (the procedure division's disposition, kb/Work R33).
 /// <para>⛔ ONE TYPE FOR EVERY NAME CLASS SR1 COVERS, NOT ONE PER CLASS. SR1 is written about "each non unique
 /// user-defined name", so the data-name (<see cref="DataItem"/>) and index-name (<see cref="IndexDeclaration"/>)
@@ -139,7 +139,7 @@ public readonly struct NameCandidates<T> where T : class
     internal NameCandidates<TOut> Select<TOut>(Func<T, TOut> map) where TOut : class =>
         new(_items is null ? [] : _items.ConvertAll(i => map(i)), _reportEntries, _conditionNames, _dataItems);
 
-    /// <summary>The first-declared survivor — read ONLY by <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>'s
+    /// <summary>The first-declared survivor — read ONLY by <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>'s
     /// <c>--permissive</c> arm.</summary>
     internal T FirstDeclaredForPermissive => _items![0];
 }

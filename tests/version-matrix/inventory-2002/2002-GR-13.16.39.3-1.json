@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.39.3-1",
  "rule-digest": "abdcae19628e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Expand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Expand",
  "test-ref": "conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-1; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-5",
  "notes": "§2002:13.16.39.3 GR1: in a report group entry the format 1 rules apply, \"otherwise, the general rules for format 2 apply\". Format 1 arm: 2002-GR-13_16_39_3-1 MATCH at 2002 (an absent level-01 DETAIL leaves LINE-COUNTER unchanged: PRESENTED/ABSENT alternate; all PRESENTED if the clause were ignored). Format 2 arm: 2002-GR-13_16_39_3-5 MATCH (the DESTINATION of an entry whose condition is false is not stored). The dispatch is by grammar context: report entries bind through ReportEntryBinder, other entries through DataBinder.BindEntry to ValidateBinder.Expand's ValidatePresent. The read's format-2 defect (COBOL1708) no longer reproduces."
 }

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// EXACT-COUNT witnesses for the Step-14g.2 data-description-clause introduction gates (BASED / TYPE / PROPERTY /
-/// TYPEDEF) — relocated from the bind-time <c>DataBinder.BindEntry</c> clause-loop Checks to the post-bind
+/// TYPEDEF) — relocated from the bind-time <c>DataEntryBinder.BindEntry</c> clause-loop Checks to the post-bind
 /// <c>VersionConformancePass</c>. ALL FOUR go to the PARSE-arm on recognition: none needs a resolved fact, and a
 /// bound-arm home would drop the 0900 on a declaration-error path (the DEVLOG-724 flaw) — the bound carriers of
 /// BASED/TYPE/PROPERTY are cleared or nulled during bind, and (the DEVLOG-734 review correction) even the init-only

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ A SUBSCRIPTED data-name-n OPERAND IS REFUSED BY ITS OWN CLAUSE'S RULE, IN THE EDITION IN FORCE. The one
-/// data-name-n screen (<c>DataBinder.ScreenDataNameShape</c>, COBOL2024) does not close every clause operand's refusal with one
+/// data-name-n screen (<c>DataNameOperands.ScreenDataNameShape</c>, COBOL2024) does not close every clause operand's refusal with one
 /// fixed sentence, "the operand shall not be subject to any OCCURS clauses", which is false for an OCCURS KEY data-name-2 (it
 /// lies under the table's OCCURS by definition) and is not the rule OCCURS DEPENDING, CAPACITY or RENAMES state; and at
 /// COBOL-85 it does not quote the Identifier definition Amendment 1 replaced. Each caller passes its clause's rule: at 85 the

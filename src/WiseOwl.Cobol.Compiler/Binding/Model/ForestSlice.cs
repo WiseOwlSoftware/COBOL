@@ -54,7 +54,7 @@ public sealed class ForestSlice
 
     /// <summary>THIS source element's own TYPEDEF type declarations, in source order (ISO §2023:13.18.58; data-model D17): each the
     /// template root <see cref="DataItem"/>. A METHOD's declarations are its own source element's
-    /// (<see cref="OoMethodDataScope.TypeDeclarations"/>), and <c>DataBinder.AllTypeDecls</c> walks both. Their
+    /// (<see cref="OoMethodDataScope.TypeDeclarations"/>), and <c>DataForests.AllTypeDecls</c> walks both. Their
     /// type-names are the symbol table's (<c>TypeNames.DeclareType</c>, which adds each here; docs/rearchitecture/DESIGN-listing.md
     /// section 6.7.1). The template is built by <c>BindEntries</c> but kept OFF <see cref="Roots"/> and the symbol table's data-names (it
     /// allocates no storage; its subordinate names are not globally referenceable, GR1/GR2). A <c>TYPE IS type-name</c> reference

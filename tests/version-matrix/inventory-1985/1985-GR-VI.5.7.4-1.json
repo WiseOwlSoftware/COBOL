@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VI.5.7.4-1",
  "rule-digest": "138dfbc21ac7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
  "test-ref": "conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal; conformance:cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms",
  "notes": "§1985:VI.5.7.4 GR1: \"The level-number 01 identifies the first entry in each record description.\" Observed at --std 85: 1 and 01 open records; 05 opening one, alone or after a 77, refused. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (GR-13.18.33.4-1, SR-13.18.33.3-3).",
  "next": {

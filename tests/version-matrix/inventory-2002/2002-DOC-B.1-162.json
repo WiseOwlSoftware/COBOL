@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-162",
  "rule-digest": "9819231f95cc",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-162; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#syncClause; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Synchronized",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-162; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClauseReader.cs#syncClause; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Synchronized",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
  "notes": "§2002:13.16.53.3 GR2: the positioning with neither RIGHT nor LEFT is the implementor's. Run at 2002: PIC X then a bare SYNCHRONIZED COMP item gives a group of 3 bytes, so the item sits where it would without the clause, as the entry says."
 }

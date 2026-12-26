@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.2-29",
  "rule-digest": "5db2dc1976d5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConstantRecordSubtreesPass.cs#CheckConstantRecordSubtreesPass",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConstantRecordSubtreesPass.cs#CheckConstantRecordSubtreesPass",
  "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-29; conformance:cases/13.18.40-PICTURE/pb64t6-picture-locale-constant-record; conformance:cases/13.18.40-PICTURE/pb7866-constant-record-type-locale-picture; conformance:cases/13.18.40-PICTURE/pb7866-constant-record-same-as-locale-picture; conformance:cases/13.16-Data-description/pb7866_constant_record_from_type_or_same_as",
  "notes": "§2014:13.18.40.2 SR29. Arms: a subordinate of a CONSTANT RECORD refused (pb64t6, COBOL1673); the item itself, written (the placed case) or brought by TYPE and SAME AS (pb7866); a CONSTANT RECORD from TYPE or SAME AS without the clause accepted."
 }

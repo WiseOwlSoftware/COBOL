@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-13.16.39.1",
  "rule-digest": "f86238092201",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
  "test-ref": "conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-FMT-13_16_39_1; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-5",
  "notes": "§2002:13.16.39.1 gives both formats. Format 1: 2002-FMT-13_16_39_1 (PRESENT WHEN on a report COLUMN entry) translates and runs at --std 2002, MATCH. Format 2: 2002-GR-13_16_39_3-5 (PRESENT WHEN on WS entries selected by VALIDATE) MATCH at 2002; its output depends on the clause being bound. The read's defect (COBOL1708 refusing format 2 at 2002) no longer reproduces on the pinned build: all four format-2 citing cases compile and run. The grammar splits reportPresentWhenClause (report entries, ReportEntryBinder) from validatePresentWhenClause (DataBinder.BindEntry), matching the two formats."
 }

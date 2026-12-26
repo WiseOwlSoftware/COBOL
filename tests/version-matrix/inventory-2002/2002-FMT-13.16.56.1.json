@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-13.16.56.1",
  "rule-digest": "191a06b24f40",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.16.56@2002-TYPEDEF-CLAUSE/2002-FMT-13_16_56_1; conformance:cases/13.18.58-TYPEDEF/l1c34_typedef_format_spellings; conformance:cases/13.16.56@2002-TYPEDEF-CLAUSE/g2002-cd-typedef-no-storage",
  "notes": "§2002:13.16.56.1: IS TYPEDEF [STRONG]. All four spellings (with and without IS and STRONG) declare a type that TYPE uses, including a type declared under a CD, which takes no storage."
 }

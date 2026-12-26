@@ -106,7 +106,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     public void Run(DataBinder binder)
     {
         var byAnchor = new Dictionary<DataItem, RedefinesClass>();
-        foreach (var item in binder.AllItems())
+        foreach (var item in binder.Forests.AllItems())
         {
             if (item.RedefinesTarget is null) continue;
             using var _ = binder.Edition.At(item);
@@ -137,7 +137,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         }
         // A TYPEDEF template member's REDEFINES clause answers the same clause rules and builds NO
         // class: a type declaration has no storage associated with it (ISO §2023:13.18.58.4 GR2).
-        foreach (var item in binder.TemplateItems())
+        foreach (var item in binder.Forests.TemplateItems())
             if (item.RedefinesKind is RedefinitionKind.Clause && item.RedefinesTarget is { } target)
             {
                 using var _ = binder.Edition.At(item);
@@ -290,7 +290,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // position, SR10); a subordinate accumulates its window offset within the member. Subordinates of any
             // member are themselves views (suppressed field, SR9).
             foreach (var member in cls.Members)
-                DataBinder.AssignClassOffsets(member, 0, cls);
+                RedefinesClassLayout.AssignClassOffsets(member, 0, cls);
             // A Tier-B (string-canonical) numeric-DISPLAY view reads/writes its window through the character pipeline
             // (CobolNum.ParseDisplay / FormatDisplay) — the same image path used for whole-group numeric leaves.
             if (cls.Tier == RedefinesTier.StringCanonical)
@@ -436,7 +436,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         string where = cls.Members.Any(m => m.RedefinesImplicitly)
             ? $"in the shared record area of '{cls.Canonical.DisplayName}'"
             : $"under REDEFINES of '{cls.Canonical.DisplayName}'";
-        if (leaves.Select(DataBinder.ByteWindowResidueOf).FirstOrDefault(r => r is not null) is { } residue)
+        if (leaves.Select(RedefinesClassLayout.ByteWindowResidueOf).FirstOrDefault(r => r is not null) is { } residue)
         {
             reject = $"{residue} {where} — not yet implemented";
             return RedefinesTier.Rejected;

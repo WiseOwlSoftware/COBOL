@@ -51,7 +51,7 @@ public sealed partial class FileControlBinder
         foreach (var entry in clause.valueOfEntry())
             if (entry.dataReference() is { } dref)
             {
-                var operand = _host.ClauseDataName(dref, "VALUE OF", _host.OperandSubscriptRule("data-name-1 \"should be qualified when necessary, but cannot be subscripted\" (§1985:VII.3.9.3 SR1)", "", "", ""));
+                var operand = _host.DataNameOperands.ClauseDataName(dref, "VALUE OF", _host.DataNameOperands.OperandSubscriptRule("data-name-1 \"should be qualified when necessary, but cannot be subscripted\" (§1985:VII.3.9.3 SR1)", "", "", ""));
                 using var _ = Edition.At(dref);
                 _valueOfDataNames.Add((operand, Edition.Cursor));
             }
@@ -128,7 +128,7 @@ public sealed partial class FileControlBinder
     {
         foreach (var (operand, at) in _valueOfDataNames)
         {
-            if (_host.ResolveClauseOperand(operand, "VALUE OF", at, out bool _) is not { } item) continue;
+            if (_host.DataNameOperands.ResolveClauseOperand(operand, "VALUE OF", at, out bool _) is not { } item) continue;
             string? fault = item.Pic is { Usage: Usage.Index } || item.OwnUsage is Usage.Index
                 ? "is described with the USAGE IS INDEX clause (§1985:VII.3.9.3 SR1: \"nor can data-name-1 be an item "
                   + "described with the USAGE IS INDEX clause\")"

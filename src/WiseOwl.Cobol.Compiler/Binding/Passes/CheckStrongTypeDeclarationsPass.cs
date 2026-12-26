@@ -56,7 +56,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
         // area. The sharing is SYMMETRIC — it does not matter which record the binder anchors the area on — so
         // both sides of each implicit pair are tested, and each strong item is reported once.
         var implicitlyRedefined = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
-        foreach (var item in binder.AllItems())
+        foreach (var item in binder.Forests.AllItems())
             if (item.RedefinesImplicitly && item.RedefinesTarget is { } area)
                 foreach (var (record, other) in new[] { (area, item), (item, area) })
                     if (FirstStrongItemIn(record) is { } strong && implicitlyRedefined.Add(strong))
@@ -74,7 +74,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
         // A REDEFINES written in a TYPEDEF template is asked too: `05 G TYPE T2. 05 H REDEFINES G.`
         // in an unused template redefines the strongly-typed G from outside its strong subtree exactly as it would in
         // a record.
-        foreach (var item in binder.ClauseResolutionForest())
+        foreach (var item in binder.Forests.ClauseResolutionForest())
             if (item.RedefinesKind is RedefinitionKind.Clause && item.RedefinesTarget is { } tgt
                 && StrongTypeModel.IsStronglyTyped(tgt)
                 && !ReferenceEquals(StrongTypeModel.StrongRoot(item), StrongTypeModel.StrongRoot(tgt)))
@@ -85,7 +85,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
                     + $"part ({StrongRedefinitionRule(binder.Edition.Edition)})");
             }
 
-        foreach (var owner in binder.RenamesOwners())
+        foreach (var owner in binder.Forests.RenamesOwners())
             foreach (var ren66 in owner.Renames66)
                 if (ren66.Renames is { } ri
                     && ((ri.From is { } f && StrongTypeModel.IsStronglyTyped(f))

@@ -347,7 +347,7 @@ internal sealed class BinderDriver
         // no error and still holds one would compile a placeholder as if the program had declared it, so the compile fails under the
         // internal-error net COBOL2362 instead, as a refusal node bound with no report does (EditionContext.NoteRefusal).
         if (!edition.HasErrors
-            && ctx.AllBinders().SelectMany(static d => d.ClauseResolutionForest()).FirstOrDefault(static i => i.Pic is { IsRecovery: true }) is { } unreported)
+            && ctx.AllBinders().SelectMany(static d => d.Forests.ClauseResolutionForest()).FirstOrDefault(static i => i.Pic is { IsRecovery: true }) is { } unreported)
             edition.Error(DiagnosticCatalog.UnreportedRefusal, EditionContext.UnreportedRefusalMessage($"the data description of '{unreported.DisplayName}'"));
         if (!edition.HasErrors && edition.RestsOnRefusedClause)
             edition.Error(DiagnosticCatalog.UnreportedRefusal, EditionContext.UnreportedRefusalMessage("a statement over a refused clause"));

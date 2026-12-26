@@ -55,8 +55,8 @@ internal sealed class FacilityPresence
     private void ScanItems(DataBinder binder)
     {
         _scanned = true;
-        foreach (var item in binder.ClauseResolutionForest()) _items |= Of(item);
-        foreach (var item in binder.CompositionForest()) _items |= Of(item);
+        foreach (var item in binder.Forests.ClauseResolutionForest()) _items |= Of(item);
+        foreach (var item in binder.Forests.CompositionForest()) _items |= Of(item);
     }
 
     private static PassFacility Of(DataItem item)

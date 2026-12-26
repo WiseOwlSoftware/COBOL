@@ -799,7 +799,7 @@ or any binder type. Each attribute is written into the entry by the binder at th
 
 | Column | Written into the entry by |
 |---|---|
-| level, name, definition position | the data division binder when it declares the item (`DataBinder.BindEntry`, from `DataItem.Level`, `CobolName`, `DeclaredAt`) |
+| level, name, definition position | the data division binder when it declares the item (`DataEntryBinder.BindEntry`, from `DataItem.Level`, `CobolName`, `DeclaredAt`) |
 | section | the same (`DataItem.Section`, `EntrySection`) |
 | usage, picture, category | the same, once the picture is settled (`PicInfo`, `DataItem.PictureText`) |
 | OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id. A table of dynamic capacity (Format 4) carries no minimum or maximum: `DataAttributes.DynamicCapacity` (`FROM`, `TO`, `INITIALIZED` as written, from `OccursSpec.InitialCap`, `ExpectedMax`, `Initialized`) is the fact, and the row prints `OCCURS DYNAMIC [CAPACITY IN #id] [FROM n] [TO m] [INITIALIZED]` (§2023:13.18.38.4 GR16, GR17); the table links to the implicit register its CAPACITY IN phrase names (`DynamicCapacity.CapacityRegister`, §2023:13.18.38.3 SR30) and the register back (`CapacityOf`, printed `CAPACITY OF #id`), as a DEPENDING ON object is linked by entry id |
@@ -1568,7 +1568,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       a parser type, and a published entry decoded from a repository (`RepositoryCodec`) has no tokens at all. So the model keeps the
       operand as a `Binding.Model.WrittenDataName(Name, Qualifiers)`, the written words of data-name-n innermost qualifier first, one
       value where every clause kept a `(name, qualifiers)` pair; it is made by the one capture of a data-name-n operand
-      (`DataBinder.ClauseDataName`, `ClauseDataNameSubscripted`, which now answer it) and by the codec, and only the table resolves it:
+      (`DataNameOperands.ClauseDataName`, `ClauseDataNameSubscripted`, which now answer it) and by the codec, and only the table resolves it:
       `SymbolTable.IdentifyDataName(WrittenDataName, Scope)` beside the procedure division's `IdentifyDataName(WrittenQualifiedName,
       report)`. The clause's own position is the model's cursor beside the operand (`FileStatusAt`, `DependingAt`, ...), where step
       7b records the occurrence. `WrittenDataName` carries no symbol (like `SymbolId`), so a member that takes or makes one is no
@@ -1576,7 +1576,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *What moved.* FILE STATUS, RELATIVE KEY, RECORD KEY and ALTERNATE RECORD KEY (data-name-1 and each SOURCE data-name-2), the
       key-level COLLATING SEQUENCE operands, ASSIGN USING, PADDING CHARACTER, each LINAGE operand, RECORD VARYING DEPENDING ON, APPLY
       COMMIT identifier-1, VALUE OF, and OCCURS DEPENDING ON (the data division's `OccursSpec` and the report section's
-      `ReportOccursSpec`) keep a `WrittenDataName`; `DataBinder.ResolveClauseOperand`, `ReportItemReferences.ReportItemOperandRefused`
+      `ReportOccursSpec`) keep a `WrittenDataName`; `DataNameOperands.ResolveClauseOperand`, `ReportItemReferences.ReportItemOperandRefused`
       and `ReportNames.SumCounterOperand85` (worded by `ReportItemReferences.SumCounterOperand85`) take it (each keeps the diagnostic's words as a string, no COBOL
       name). The record-key-names (§2023:8.3.2.2.24, scoped by the file control entry,
       §2023:8.4.6.2.4) are read off the file that declares them: `FileNames.RecordKeyNamesOf(FileModel, WrittenDataName)` and
@@ -1617,7 +1617,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *The data-entry and report clause operands keep a `WrittenDataName` (as remainder slice 2's file operands do).* OCCURS KEY
       (`OccursKey.Operand`), RENAMES (`RenamesInfo.FromOperand`, `ThruOperand`), SAME AS (`DataItem.SameAs`), the report section's
       CONTROL operand (`ReportControlRef.Operand`), SUM addend (`ReportSumAddend.Operand`), CODE identifier and SOURCE screen;
-      `DataBinder.KeyReference`, the one capture of a written data-name-n, answers it.
+      `DataNameOperands.KeyReference`, the one capture of a written data-name-n, answers it.
     - *A name a carrier holds is resolved from the carrier.* A REDEFINES clause's data-name-2 is the redefiner's own
       (`DataItem.RedefinesTargetName`), so `SymbolTable.RedefinitionCandidatesOf(redefiner, scope)` answers the preceding entries so
       named (an entry of the subject's level-number that the subject follows, §2023:13.18.44.3 SR2 and SR10; "Data-name-2
@@ -1893,7 +1893,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     `IdentifyConditionName`, `IdentifyWithin`, `IdentifyEntryClauseOperand`, `IdentifyRegionOperand`, `ObjectClassNames.Lookup`, and
     the two static funnels of step 6b's remainder slice 4, `IdentifyHeaderOperand` and `IdentifyDataRecord`, made instance members
     so they record. (Correction:) a data division clause operand is resolved from the model, which holds no token, so
-    `WrittenDataName` carries where it is written (`Line`, `Column`, `Length`, set by its one capture `DataBinder.KeyReference`;
+    `WrittenDataName` carries where it is written (`Line`, `Column`, `Length`, set by its one capture `DataNameOperands.KeyReference`;
     none for an operand no source wrote). The occurrence check found three references no funnel reached, each now recorded where its entry
     is known: a REDEFINES clause's data-name-2 when `LinkRedefinitionsPass` links it (`SymbolTable.NoteRedefinesWritten`,
     `RecordRedefinition`: the clause is resolved by its placement, after the forest is composed), and an END PROGRAM or END

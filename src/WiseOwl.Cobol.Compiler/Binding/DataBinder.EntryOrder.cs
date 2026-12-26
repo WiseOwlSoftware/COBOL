@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -18,7 +19,7 @@ public sealed partial class DataBinder
 {
     /// <summary>Record where every data description entry under <paramref name="scope"/> stands, BEFORE any of it binds:
     /// the section runs exactly as <see cref="FileControlBinder.BindFileSection"/>, the WORKING-STORAGE / LOCAL-STORAGE walks and
-    /// <see cref="LinkageBinder.CallBindLinkage"/> hand them to <see cref="BindEntries"/>. (An FD or SD with no file-name binds no
+    /// <see cref="LinkageBinder.CallBindLinkage"/> hand them to <see cref="DataEntryBinder.BindEntries"/>. (An FD or SD with no file-name binds no
     /// records, so it contributes none.)</summary>
     internal void DeclareDataEntryRuns(Core.DataDivisionContext scope)
     {
@@ -111,31 +112,6 @@ public sealed partial class DataBinder
 
     internal static int ReportEntryLevel(Core.ReportGroupEntryContext e) =>
         e.levelNumber().Value() ?? -1;
-
-    /// <summary>⛔ AN ENTRY'S TABLE BOUNDS BIND AFTER ITS ITEM EXISTS. <c>05 A3 OCCURS K3. 10 W3 PIC
-    /// X(4).</c> with <c>01 K3 CONSTANT AS LENGTH OF W3 (1).</c>: A3's OCCURS bound demands K3, and K3 measures W3, an
-    /// entry subordinate to A3. §2023:13.10.3 SR4 ("The length of data-name-1 or data-name-2 shall not be dependent,
-    /// directly or indirectly, upon the value of constant-name-1") is not violated — an element's length does not
-    /// depend on the occurrence count — so W3 binds ahead of the walk (<see cref="BindLaterEntriesOfOpenRecord"/>)
-    /// under A3's item, which therefore exists, linked into its record and known as a table
-    /// (<see cref="DataItem.TableBoundsPending"/>), before the bounds are evaluated. A3's description stays open
-    /// meanwhile (<see cref="IsDescriptionOpen"/>): a constant that measures A3 or an ancestor is the SR4 cycle.
-    /// <para>Each bound is an integer literal or an integer constant-name (§2023:13.10.3 SR2), read by
-    /// <see cref="IntegerOperandConstants.IntegerOperandValue"/>. The table is allocated at its MAXIMUM occurrence count — the last fixed
-    /// bound (integer-2 of a Format 2 table, the sole bound of a fixed one) — per §2023:8.5.1.8; the minimum, DEPENDING,
-    /// KEY and dynamic-capacity surface is the <see cref="OccursSpec"/>.</para></summary>
-    private void BindTableBounds(DataItem item, DescriptionDemand.OpenDescription description)
-    {
-        if (!Demand.TakePendingTableBounds(item, out var occ)) return;
-        description.Item = item;
-        string where = $"data item '{item.DisplayName}'";
-        int? occurs = occ.integerOperand() is { Length: > 0 } bounds && IntegerOperands.IntegerOperandValue(bounds[^1], where) is { } n
-            ? n : null;
-        var spec = OdoBindOccursSpec(occ, where, occurs);
-        // A table whose placement is refused, or whose number of occurrences is none, is no table, and a reference to it is judged by neither count.
-        if (occurs is null && occ.integerOperand() is { Length: > 0 } && spec is not { IsDynamic: true } || item.OccursRefused) item.RefuseTable();
-        else item.BindTableBounds(occurs, spec);
-    }
 
     /// <summary>A CLAUSE copy (TYPE, SAME AS) of <paramref name="from"/>'s entry: <see cref="DescriptionCopier.Copy"/>, with
     /// the PICTURE profile as WRITTEN when a constant's length phrase completed <paramref name="from"/> ahead. The
