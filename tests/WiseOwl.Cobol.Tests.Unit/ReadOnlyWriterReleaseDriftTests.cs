@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -18,11 +19,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// whole of it.</para>
 ///
 /// <para><b>The failure it guards against.</b> A <c>SequentialConnector.ReleaseRecord</c> that flushed the writer only
-/// when the posture admitted another WRITER (<see cref="FileLockPosture.AdmitsAnotherWriter"/>, <c>SHARING WITH ALL
+/// when the posture admitted another WRITER (<see cref="HostFile.AdmitsAnotherWriter"/>, <c>SHARING WITH ALL
 /// OTHER</c>) would leave a <c>READ ONLY</c> writer's records in its 4,096-byte input-output area, and the reader would
 /// meet AT END ('10') on a file whose writer had answered '00' for each of them, while the RELATIVE organization, which
 /// writes at every statement, answered the same program the other way: two arms of one rule. The flush follows
-/// <see cref="FileLockPosture.AdmitsAnotherRunUnit"/> — every mode but <c>NO OTHER</c>.</para>
+/// <see cref="HostFile.AdmitsAnotherRunUnit"/> — every mode but <c>NO OTHER</c>.</para>
 ///
 /// <para><b>The exception paths.</b> An empty file is the at end condition ('10', §2023:14.9.30.4 GR21) and a READ after
 /// an unsuccessful READ is '46'; the reader Table 19 refuses beside the writer is '61' and leaves the writer as it

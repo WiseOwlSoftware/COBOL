@@ -1,13 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using Microsoft.Win32.SafeHandles;
-
-namespace WiseOwl.Cobol.Runtime.IO;
-
-/// <summary>A write the host refused: the file and the offset its last byte would have ended at.</summary>
-/// <param name="File">The open file.</param>
-/// <param name="End">The offset past the last byte.</param>
-internal readonly record struct RefusedWrite(SafeFileHandle File, long End);
+namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
 /// ⛔ THE ONE PLACE A HOST FAILURE IS CLASSIFIED (the errno and HRESULT tables): whether an
@@ -113,27 +106,4 @@ public static class HostFaultClassifier
 
     /// <summary><c>EDQUOT</c> on this Unix host — 122 on Linux, 69 on the BSD family.</summary>
     private static readonly int UnixQuotaExceeded = OperatingSystem.IsLinux() || OperatingSystem.IsAndroid() ? 122 : 69;
-
-    /// <summary>Classify a DELETE FILE IOException (ISO §2023:14.9.10.4 GR17 vs §2023:9.1.13.6 GR1): a storage medium
-    /// that does not allow deletion — a write-protected volume (Windows ERROR_WRITE_PROTECT, HResult
-    /// 0x80070013) or a read-only mount (Unix EROFS = errno 30, which .NET surfaces as the IOException's
-    /// HResult) — is the '37' GR17 states; anything else is the generic permanent error '30'. Annex E.3.3
-    /// item 35 lists '37' (never '30' from a medium refusal) among the statuses DELETE FILE sets. Public so
-    /// the mapping is directly unit-testable.</summary>
-    public static string DeleteFileStatus(IOException ex) =>
-        ex.HResult is unchecked((int)0x80070013) or 30 ? FileStatusCode.PermissionDenied
-        // §2023:9.1.13.9 GR2 — "a DELETE FILE statement is attempted on a physical file and that physical file is
-        // currently open by another file connector": the host's sharing refusal, when the other connector is
-        // not this run unit's.
-        : IsSharingRefusal(ex) ? FileStatusCode.DeleteFileSharing
-        : FileStatusCode.PermanentError;
-
-    /// <summary>The I-O status of a WRITE or REWRITE whose bytes the host refused to store: the
-    /// medium's boundary ('34', §2023:9.1.13.6 GR3 — <see cref="IsMediumBoundary"/>) or, for any other
-    /// host failure, §2023:9.1.13.6 GR1's '30' — never an escaping .NET exception.</summary>
-    public static string WriteStatus(IOException ex) => WriteStatus(ex, null);
-
-    /// <summary><see cref="WriteStatus(IOException)"/> of a refusal whose <paramref name="write"/> is known.</summary>
-    internal static string WriteStatus(IOException ex, RefusedWrite? write) =>
-        IsMediumBoundary(ex, write) ? FileStatusCode.PermanentBoundary : FileStatusCode.PermanentError;
 }

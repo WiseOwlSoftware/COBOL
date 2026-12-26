@@ -37,7 +37,7 @@ public sealed class Table20WriteOpenModeTests
         reg.RegisterRelative("F", host, 8, false, access, 4, -1, -1);
         reg.OpenStatic("F", FileOpenMode.Output);
         reg.SetRelativeKey("F", 1);
-        Assert.Equal(FileStatusCode.Success, reg.WriteKeyed("F", "AAAAAAAA", -1));
+        Assert.Equal(FileStatusCode.Success, reg.WriteShared("F", "AAAAAAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         reg.Close("F");
         return (reg, host);
     }
@@ -49,7 +49,7 @@ public sealed class Table20WriteOpenModeTests
         string host = FileHarness.Tmp("idx");
         reg.RegisterIndexed("F", host, 8, false, access, [new(0, 4)], -1, -1);
         reg.OpenStatic("F", FileOpenMode.Output);
-        Assert.Equal(FileStatusCode.Success, reg.WriteKeyed("F", "K001AAAA", -1));
+        Assert.Equal(FileStatusCode.Success, reg.WriteShared("F", "K001AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         reg.Close("F");
         return (reg, host);
     }
@@ -61,7 +61,7 @@ public sealed class Table20WriteOpenModeTests
         reg.RegisterRelative("C", host, 8, false, SeqAccess, 4, -1, -1);
         reg.OpenStatic("C", FileOpenMode.Input);
         int n = 0;
-        while (reg.ReadKeyedNext("C", out _) == FileStatusCode.Success) n++;
+        while (reg.ReadShared("C", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _) == FileStatusCode.Success) n++;
         reg.Close("C");
         return n;
     }
@@ -72,7 +72,7 @@ public sealed class Table20WriteOpenModeTests
         reg.RegisterIndexed("C", host, 8, false, SeqAccess, [new(0, 4)], -1, -1);
         reg.OpenStatic("C", FileOpenMode.Input);
         int n = 0;
-        while (reg.ReadKeyedNext("C", out _) == FileStatusCode.Success) n++;
+        while (reg.ReadShared("C", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _) == FileStatusCode.Success) n++;
         reg.Close("C");
         return n;
     }
@@ -90,7 +90,7 @@ public sealed class Table20WriteOpenModeTests
             reg.OpenStatic("F", FileOpenMode.Extend);
             Assert.Equal(FileStatusCode.Success, reg.Status("F"));   // the OPEN itself is not what item 8 screens
             reg.SetRelativeKey("F", 9);
-            Assert.Equal(FileStatusCode.WriteNotOpenForOutput, reg.WriteKeyed("F", "BBBBBBBB", -1));
+            Assert.Equal(FileStatusCode.WriteNotOpenForOutput, reg.WriteShared("F", "BBBBBBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.Close("F");
             Assert.Equal(1, CountRelative(host));
         }
@@ -107,7 +107,7 @@ public sealed class Table20WriteOpenModeTests
         {
             reg.OpenStatic("F", FileOpenMode.Extend);
             Assert.Equal(FileStatusCode.Success, reg.Status("F"));
-            Assert.Equal(FileStatusCode.WriteNotOpenForOutput, reg.WriteKeyed("F", "K009BBBB", -1));
+            Assert.Equal(FileStatusCode.WriteNotOpenForOutput, reg.WriteShared("F", "K009BBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.Close("F");
             Assert.Equal(1, CountIndexed(host));
         }
@@ -123,7 +123,7 @@ public sealed class Table20WriteOpenModeTests
         try
         {
             reg.OpenStatic("F", FileOpenMode.Extend);
-            Assert.Equal(FileStatusCode.Success, reg.WriteKeyed("F", "BBBBBBBB", -1));
+            Assert.Equal(FileStatusCode.Success, reg.WriteShared("F", "BBBBBBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.Close("F");
             Assert.Equal(2, CountRelative(host));
         }
@@ -137,7 +137,7 @@ public sealed class Table20WriteOpenModeTests
         try
         {
             reg.OpenStatic("F", FileOpenMode.Extend);
-            Assert.Equal(FileStatusCode.Success, reg.WriteKeyed("F", "K009BBBB", -1));
+            Assert.Equal(FileStatusCode.Success, reg.WriteShared("F", "K009BBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.Close("F");
             Assert.Equal(2, CountIndexed(host));
         }
@@ -156,7 +156,7 @@ public sealed class Table20WriteOpenModeTests
         {
             reg.OpenStatic("F", FileOpenMode.IO);
             reg.SetRelativeKey("F", 9);
-            Assert.Equal(FileStatusCode.Success, reg.WriteKeyed("F", "BBBBBBBB", -1));
+            Assert.Equal(FileStatusCode.Success, reg.WriteShared("F", "BBBBBBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.Close("F");
             Assert.Equal(2, CountRelative(host));
         }
@@ -172,7 +172,7 @@ public sealed class Table20WriteOpenModeTests
         try
         {
             reg.OpenStatic("F", FileOpenMode.IO);
-            Assert.Equal(FileStatusCode.Success, reg.WriteKeyed("F", "K009BBBB", -1));
+            Assert.Equal(FileStatusCode.Success, reg.WriteShared("F", "K009BBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.Close("F");
             Assert.Equal(2, CountIndexed(host));
         }
@@ -189,7 +189,7 @@ public sealed class Table20WriteOpenModeTests
         try
         {
             reg.OpenStatic("F", FileOpenMode.IO);
-            Assert.Equal(FileStatusCode.WriteNotOpenForOutput, reg.WriteKeyed("F", "BBBBBBBB", -1));
+            Assert.Equal(FileStatusCode.WriteNotOpenForOutput, reg.WriteShared("F", "BBBBBBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.Close("F");
             Assert.Equal(1, CountRelative(host));
         }
@@ -203,7 +203,7 @@ public sealed class Table20WriteOpenModeTests
         try
         {
             reg.OpenStatic("F", FileOpenMode.IO);
-            Assert.Equal(FileStatusCode.WriteNotOpenForOutput, reg.WriteKeyed("F", "K009BBBB", -1));
+            Assert.Equal(FileStatusCode.WriteNotOpenForOutput, reg.WriteShared("F", "K009BBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.Close("F");
             Assert.Equal(1, CountIndexed(host));
         }

@@ -119,17 +119,17 @@ public sealed class PermanentErrorInEffectTests
         {
             reg.OpenStatic("F", FileOpenMode.Output);
             reg.SetRelativeKey("F", 1);
-            Assert.Equal("00", reg.WriteKeyed("F", "AAAA", -1));
+            Assert.Equal("00", reg.WriteShared("F", "AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.Close("F");
             reg.OpenStatic("F", FileOpenMode.IO);
 
             reg.SetRelativeKey("F", 0);
-            Assert.Equal("34", reg.WriteKeyed("F", "BBBB", -1));   // §2023:14.9.51.4 GR29b — the real producer
+            Assert.Equal("34", reg.WriteShared("F", "BBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));   // §2023:14.9.51.4 GR29b — the real producer
             reg.SetRelativeKey("F", 2);
-            Assert.Equal("34", reg.WriteKeyed("F", "CCCC", -1));   // would be '00': the condition is in effect
-            Assert.Equal("34", reg.ReadKeyedNext("F", out _));
-            Assert.Equal("34", reg.RewriteKeyed("F", "DDDD", -1));
-            Assert.Equal("34", reg.DeleteRecord("F", ""));
+            Assert.Equal("34", reg.WriteShared("F", "CCCC", -1, FileRecordLock.None, FileRetryKind.None, 0, null));   // would be '00': the condition is in effect
+            Assert.Equal("34", reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
+            Assert.Equal("34", reg.RewriteShared("F", "DDDD", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("34", reg.DeleteShared("F", "", FileRetryKind.None, 0));
             Assert.Equal("34", reg.StartRelative("F", "==", 1));
             Assert.Equal("34", reg.StartFirstLast("F", last: false));
             reg.Unlock("F", records: false);
@@ -141,10 +141,10 @@ public sealed class PermanentErrorInEffectTests
             Assert.Equal("00", reg.Status("F"));
             reg.OpenStatic("F", FileOpenMode.IO);
             reg.SetRelativeKey("F", 1);
-            Assert.Equal("00", reg.ReadKeyed("F", -1, "", out string one));
+            Assert.Equal("00", reg.ReadKeyedShared("F", -1, "", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string one));
             Assert.Equal("AAAA", one);
             reg.SetRelativeKey("F", 2);
-            Assert.Equal("23", reg.ReadKeyed("F", -1, "", out _));
+            Assert.Equal("23", reg.ReadKeyedShared("F", -1, "", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out _));
             reg.Close("F");
         }
         finally { FileHarness.TryDelete(host); }

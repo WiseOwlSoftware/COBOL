@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.Communication;
-using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Tests.Unit.Store;

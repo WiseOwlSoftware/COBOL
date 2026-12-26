@@ -4,7 +4,7 @@ using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.Interop;
 
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
 /// The largest file of a Windows file system (kb/Work PB9190). NTFS and ReFS refuse a write whose last byte would lie past it with <c>ERROR_INVALID_PARAMETER</c> (87), the word they also have for

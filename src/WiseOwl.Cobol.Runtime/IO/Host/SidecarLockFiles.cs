@@ -3,7 +3,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
 /// ⛔ THE LOCK-FILE PRIMITIVE OF EVERY HOST THAT HAS NO OPEN-FILE-DESCRIPTION LOCKS — macOS above all:

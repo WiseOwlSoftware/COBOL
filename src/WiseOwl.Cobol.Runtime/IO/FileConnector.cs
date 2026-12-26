@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Store;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
@@ -199,7 +202,7 @@ public abstract class FileConnector
 
     /// <summary>⛔ THE LAST CHECK OF A WRITE OR REWRITE, ASKED BY THE ORGANIZATION ITSELF. The
     /// registry sets it for the statement when the statement requests a NEW record lock
-    /// (<c>FileRegistry.WriteSharedInStatement</c> / <c>RewriteSharedInStatement</c>); it answers the failing status —
+    /// (<c>GovernedStatement.Write</c> / <c>RewriteSharedInStatement</c>); it answers the failing status —
     /// §2023:12.4.5.9.4 GR7's '54' / '53', <i>"Any I-O statement that attempts to obtain a record lock that would exceed
     /// either limit is unsuccessful"</i> — or null. The lock is the statement's effect on success (§2023:14.9.51.4 GR11, the
     /// WRITE's: the record lock <i>"is set when the execution of the WRITE statement is successful"</i>; §2023:14.9.35.4 GR12
@@ -344,13 +347,13 @@ public abstract class FileConnector
 
     /// <summary>⛔ MUST THIS CONNECTOR'S RELEASES AND READS ACCOUNT FOR ANOTHER FILE CONNECTOR?
     /// Where the file sharing facility is in effect, the sharing mode's file lock is the answer and it is
-    /// fixed at OPEN (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>: every mode but <c>NO OTHER</c> may meet a
+    /// fixed at OPEN (<see cref="HostFile.AdmitsAnotherRunUnit"/>: every mode but <c>NO OTHER</c> may meet a
     /// sibling at any moment, in this run unit or another, so every WRITE is released to the medium). At COBOL-85 no other
     /// connector of the run unit can be open on the physical file while this one is (an OPEN of an open physical file answers
     /// '41', §1985:VII.1.3.5), and no run unit is promised another's records (§2023:A.4.1: the facility's rules are optional
     /// with it), so a lone writer buffers its OUTPUT until the area fills or the file closes, as the 2002 program with no
     /// sharing clause does.</summary>
-    internal bool OtherConnectorsMayShare => SharingFacilityInEffect && FileLockPosture.AdmitsAnotherRunUnit(HostShare);
+    internal bool OtherConnectorsMayShare => SharingFacilityInEffect && HostFile.AdmitsAnotherRunUnit(HostShare);
 
     /// <summary>The registry's per-physical-file record-store table (§2023:14.9.10.4 GR5's "removed
     /// from the physical file"): the keyed connectors attach their record images through it so every connector
@@ -370,7 +373,7 @@ public abstract class FileConnector
 
     /// <summary>The §2023:9.1.16 RECORD-LOCKING view of <see cref="Physical"/> — non-null only for a connector whose
     /// current OPEN can SET record locks: a LOCK MODE clause under a sharing mode other than NO OTHER
-    /// (<c>FileRegistry.RecordLocksSetUnder</c>, §2023:12.4.5.9.4 GR1 and GR3). A SHARING clause alone, a SHARING or RETRY
+    /// (<c>ConnectorShare.RecordLocksSetUnder</c>, §2023:12.4.5.9.4 GR1 and GR3). A SHARING clause alone, a SHARING or RETRY
     /// phrase on the OPEN and the NO OTHER mode confer none. It is
     /// what the release-ordinal mint a shared <c>OPEN EXTEND</c> numbers its appended records from reads,
     /// and the gate is the record-locking one because the ordinal IS the lock identity:
@@ -392,7 +395,7 @@ public abstract class FileConnector
     /// answer).</summary>
     /// <param name="physical">The physical file's shared state — every connector gets it.</param>
     /// <param name="lockOwner">The connector's registry name, which the physical file's record-lock table holds its locks under (<see cref="LockOwner"/>).</param>
-    /// <param name="locksRecords">Whether this open's connector SETS record locks (<c>FileRegistry.RecordLocksSetUnder</c>: a LOCK MODE clause under a mode other than NO OTHER). A registered SHARING posture alone is NOT participation.</param>
+    /// <param name="locksRecords">Whether this open's connector SETS record locks (<c>ConnectorShare.RecordLocksSetUnder</c>: a LOCK MODE clause under a mode other than NO OTHER). A registered SHARING posture alone is NOT participation.</param>
     internal void AssociatePhysical(PhysicalFileTable.State physical, string lockOwner, bool locksRecords)
     {
         Physical = physical;
@@ -580,7 +583,7 @@ public abstract class FileConnector
     /// <summary>Whether this (closed) connector still holds a kept handle (<see cref="HoldsKeptHandle"/>) whose share mode
     /// refuses every other open of the file (<see cref="FileShare.None"/>: a CLOSE under SHARING WITH NO OTHER), so that no
     /// other run unit can hold the file while it stands (<see cref="TakeRunUnitFileLock"/>).</summary>
-    private bool KeptHandleExcludesEveryOpen => KeptHandleShare is { } share && !FileLockPosture.AdmitsAnotherRunUnit(share);
+    private bool KeptHandleExcludesEveryOpen => KeptHandleShare is { } share && !HostFile.AdmitsAnotherRunUnit(share);
 
     /// <summary>⛔ DOES THE HANDLE THIS OPEN IN <paramref name="mode"/> HOLDS STAND OPEN FOR WRITING THOUGH THE MODE IS INPUT
     ///? That is an INPUT opener that still owes its transaction's writes (2.2.1.10 in
@@ -835,6 +838,44 @@ public abstract class FileConnector
     /// governed read would otherwise report for a record the failing READ was never going to touch. Each
     /// organization ANDs its own remaining precondition (a live stream; a valid file position indicator).</summary>
     protected bool SequentialReadReachesRetrieval => SequentialReadGuard() is null;
+
+    // ── The record verbs, dispatched once on the organization ─────────────────────────────────────────────────────
+    //
+    // ⛔ EACH RECORD VERB REACHES ITS ORGANIZATION THROUGH ONE MEMBER HERE, NEVER A TYPE SWITCH IN THE REGISTRY. The
+    // governed statements (FileRegistry.WriteShared, RewriteShared, ReadShared, ReadKeyedShared, DeleteShared) own the
+    // §2023:9.1.16 lock protocol and call the organization's operation once, inside the statement BeginStatement opened; a
+    // fourth organization or a new verb argument is one override per organization.
+
+    /// <summary>The organization's WRITE (§2023:14.9.51): the operation half of the governed WRITE. <paramref name="page"/>
+    /// and <paramref name="advance"/> reach the sequential organization alone (§2023:14.9.51.3 SR2/SR3 put the ADVANCING phrase
+    /// in Format 1, which SR3 restricts to a sequential file, and the binder screens a keyed WRITE that carries one);
+    /// <paramref name="nationalRecord"/>, the category of record-name-1 (§2023:14.9.51.4 GR21/GR22), likewise.
+    /// <paramref name="extents"/> is the record's EXTENT TABLE (D-FRA (v)). Returns the I-O status.</summary>
+    internal abstract string WriteOperation(string image, int length, Func<LinagePage>? page, WriteAdvance advance,
+        RecordExtents? extents, bool nationalRecord);
+
+    /// <summary>The organization's REWRITE (§2023:14.9.35): the operation half of the governed REWRITE. Returns the I-O status.</summary>
+    internal abstract string RewriteOperation(string image, int length, RecordExtents? extents, bool nationalRecord);
+
+    /// <summary>ONE physical Format-1 (sequential-access) retrieval step (§2023:14.9.30 Format 1): the step §2023:14.9.30.4 GR22's
+    /// skip-scan repeats, and the commit half of the peek-then-commit split <see cref="PeekSequentialRecordId"/> is the other
+    /// half of. <paramref name="previous"/> is Format 1's direction phrase on every organization. Returns the I-O status.</summary>
+    internal abstract string ReadStep(bool previous, out string image);
+
+    /// <summary>The organization's Format-2 random READ (§2023:14.9.30 Format 2), the operation half of the governed
+    /// <see cref="FileRegistry.ReadKeyedShared"/>: an indexed file slices the key of reference from
+    /// <paramref name="keyedRecordImage"/> (§2023:14.9.30.4 GR30–GR32), a relative file uses its staged relative key (GR29), and
+    /// a sequential file has none. Returns the I-O status.</summary>
+    internal abstract string ReadRandomOperation(int keyIndex, string keyedRecordImage, out string image,
+        RecordExtents? areaExtents);
+
+    /// <summary>The organization's DELETE RECORD (§2023:14.9.10 Format 1): an indexed file slices the prime key from
+    /// <paramref name="keyedRecordImage"/> (GR3), a relative file uses its staged relative key (GR4). Returns the I-O status.</summary>
+    internal abstract string DeleteOperation(string keyedRecordImage, RecordExtents? areaExtents);
+
+    /// <summary>START FIRST/LAST (COBOL-2002+) on this organization: §2023:14.9.41.4 GR11/GR12 (relative), GR18/GR19 (indexed),
+    /// GR20/GR21 (sequential, where §2023:14.9.41.3 SR2 makes FIRST or LAST the required phrase).</summary>
+    public abstract string StartFirstLast(bool last);
 
     // ── The pre-read record identity (ISO §2023:14.9.30.4 GR9/GR10 a)) ───────────────────────────────────────────
     //

@@ -60,9 +60,9 @@ public sealed class KeyedStoreReloadFailureDriftTests
                     ? reg.StartRelative("A", ">=", 2)
                     : reg.StartIndexed("A", keyIndex: -1, ">=", Rec(2, "    "), StartKeyLength.OfWidth(4));
             case Verb.PlainReadNext:
-                return reg.ReadKeyedNext("A", out image);
+                return reg.ReadShared("A", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out image);
             case Verb.PlainWrite:
-                return reg.WriteKeyed("A", Rec(9, "ZZZZ"), -1);
+                return reg.WriteShared("A", Rec(9, "ZZZZ"), -1, FileRecordLock.None, FileRetryKind.None, 0, null);
             default:
                 throw new ArgumentOutOfRangeException(nameof(verb));
         }

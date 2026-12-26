@@ -80,7 +80,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         RegisterRelative(reg, host);
         OpenSharedOutput(reg, "RV");
         reg.SetRelativeKey("RV", 4);
-        Assert.Equal("00", reg.WriteKeyed("RV", "0004DDDD", 8));
+        Assert.Equal("00", reg.WriteShared("RV", "0004DDDD", 8, FileRecordLock.None, FileRetryKind.None, 0, null));
         byte[] unclosed = CompilationInputs.ReadShared(host);
         reg.Close("RV");
         File.WriteAllBytes(host, Recorded(unclosed, headroom));

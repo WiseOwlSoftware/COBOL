@@ -34,7 +34,7 @@ public sealed class SharedRecordStoreTests
         for (int i = 0; i < records.Length; i++)
         {
             reg.SetRelativeKey("A", i + 1);
-            reg.WriteKeyed("A", records[i].PadRight(8), -1);
+            reg.WriteShared("A", records[i].PadRight(8), -1, FileRecordLock.None, FileRetryKind.None, 0, null);
         }
         reg.Close("A");
         reg.OpenStatic("A", FileOpenMode.IO);
@@ -50,11 +50,11 @@ public sealed class SharedRecordStoreTests
         try
         {
             reg.SetRelativeKey("A", 1);
-            Assert.Equal("00", reg.DeleteRecord("A", ""));
+            Assert.Equal("00", reg.DeleteShared("A", "", FileRetryKind.None, 0));
             reg.SetRelativeKey("B", 1);
-            Assert.Equal(FileStatusCode.RecordNotFound, reg.ReadKeyed("B", 0, "", out _));
+            Assert.Equal(FileStatusCode.RecordNotFound, reg.ReadKeyedShared("B", 0, "", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out _));
             reg.SetRelativeKey("B", 2);
-            Assert.Equal("00", reg.ReadKeyed("B", 0, "", out string img));   // the survivor is intact
+            Assert.Equal("00", reg.ReadKeyedShared("B", 0, "", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string img));   // the survivor is intact
             Assert.Equal("BETA    ", img);
         }
         finally { reg.Close("A"); reg.Close("B"); FileHarness.TryDelete(host); }
@@ -68,9 +68,9 @@ public sealed class SharedRecordStoreTests
         try
         {
             reg.SetRelativeKey("A", 5);
-            Assert.Equal("00", reg.WriteKeyed("A", "GAMMA".PadRight(8), -1));
+            Assert.Equal("00", reg.WriteShared("A", "GAMMA".PadRight(8), -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             reg.SetRelativeKey("B", 5);
-            Assert.Equal("00", reg.ReadKeyed("B", 0, "", out string img));
+            Assert.Equal("00", reg.ReadKeyedShared("B", 0, "", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string img));
             Assert.Equal("GAMMA   ", img);
         }
         finally { reg.Close("A"); reg.Close("B"); FileHarness.TryDelete(host); }
@@ -85,16 +85,16 @@ public sealed class SharedRecordStoreTests
         try
         {
             reg.SetRelativeKey("B", 1);
-            Assert.Equal("00", reg.DeleteRecord("B", ""));       // B deletes slot 1
+            Assert.Equal("00", reg.DeleteShared("B", "", FileRetryKind.None, 0));       // B deletes slot 1
             reg.SetRelativeKey("A", 3);
-            Assert.Equal("00", reg.WriteKeyed("A", "GAMMA".PadRight(8), -1));   // A writes slot 3
+            Assert.Equal("00", reg.WriteShared("A", "GAMMA".PadRight(8), -1, FileRecordLock.None, FileRetryKind.None, 0, null));   // A writes slot 3
             reg.Close("A");                                       // the order that would resurrect slot 1 under private snapshots
             reg.Close("B");
             reg.OpenStatic("A", FileOpenMode.Input);                    // last detach dropped the store — reloads disk
             reg.SetRelativeKey("A", 1);
-            Assert.Equal(FileStatusCode.RecordNotFound, reg.ReadKeyed("A", 0, "", out _));
+            Assert.Equal(FileStatusCode.RecordNotFound, reg.ReadKeyedShared("A", 0, "", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out _));
             reg.SetRelativeKey("A", 3);
-            Assert.Equal("00", reg.ReadKeyed("A", 0, "", out string img));
+            Assert.Equal("00", reg.ReadKeyedShared("A", 0, "", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string img));
             Assert.Equal("GAMMA   ", img);
             reg.Close("A");
         }
@@ -118,16 +118,16 @@ public sealed class SharedRecordStoreTests
             reg.Close("A");
             reg.OpenStatic("A", FileOpenMode.IO);
             reg.OpenStatic("B", FileOpenMode.IO);
-            Assert.Equal("00", reg.WriteKeyed("A", "K1AAAAAA", -1));
-            Assert.Equal("00", reg.WriteKeyed("B", "K2BBBBBB", -1));
+            Assert.Equal("00", reg.WriteShared("A", "K1AAAAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
+            Assert.Equal("00", reg.WriteShared("B", "K2BBBBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
             // A sees B's record at once (no reopen).
-            Assert.Equal("00", reg.ReadKeyed("A", -1, "K2".PadRight(8), out string img));
+            Assert.Equal("00", reg.ReadKeyedShared("A", -1, "K2".PadRight(8), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string img));
             Assert.Equal("K2BBBBBB", img);
             reg.Close("A");
             reg.Close("B");
             reg.OpenStatic("B", FileOpenMode.Input);
-            Assert.Equal("00", reg.ReadKeyed("B", -1, "K1".PadRight(8), out _));
-            Assert.Equal("00", reg.ReadKeyed("B", -1, "K2".PadRight(8), out _));
+            Assert.Equal("00", reg.ReadKeyedShared("B", -1, "K1".PadRight(8), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out _));
+            Assert.Equal("00", reg.ReadKeyedShared("B", -1, "K2".PadRight(8), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out _));
             reg.Close("B");
         }
         finally { FileHarness.TryDelete(host); }

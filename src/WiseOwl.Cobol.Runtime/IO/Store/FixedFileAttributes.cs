@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>
 /// A physical file's §2023:9.1.6 FIXED FILE ATTRIBUTES as a value, and the §2023:14.9.27.4 GR10 comparison over them.
