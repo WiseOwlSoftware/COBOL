@@ -62,26 +62,28 @@ public sealed class ReferenceResolver
     /// <summary>A resolver over <paramref name="data"/> for the statement binder <paramref name="site"/>, or — when
     /// <paramref name="site"/> is null — a DATA-division resolver, which no statement owns (a VALUE operand, a clause
     /// operand, the place table of a bound unit). Its <see cref="Prober"/> is constructed with it.</summary>
-    internal ReferenceResolver(DataBinder data, IStatementSite? site) : this(data, site, new ReferenceReports(), default, null) { }
+    internal ReferenceResolver(DataBinder data, IStatementSite? site) : this(data, site, new ReferenceReports(), new PlaceBuilder(data), default, null) { }
 
-    private ReferenceResolver(DataBinder data, IStatementSite? site, ReferenceReports reports, ReportSite reportSite,
+    private ReferenceResolver(DataBinder data, IStatementSite? site, ReferenceReports reports, PlaceBuilder places, ReportSite reportSite,
         EnclosingOccurrenceReading? searchedTable)
     {
         _data = data;
         Site = site;
         Reports = reports;
+        Places = places;
         ReportSite = reportSite;
         SearchedTable = searchedTable;
         _committer = this;
         Prober = new ReferenceResolver(this);
     }
 
-    /// <summary>The PROBING twin of <paramref name="committer"/>: the same binder, sites and report ledger, its own parts.</summary>
+    /// <summary>The PROBING twin of <paramref name="committer"/>: the same binder, sites, report ledger and place builder, its other parts its own.</summary>
     private ReferenceResolver(ReferenceResolver committer)
     {
         _data = committer._data;
         Site = committer.Site;
         Reports = committer.Reports;
+        Places = committer.Places;
         ReportSite = committer.ReportSite;
         SearchedTable = committer.SearchedTable;
         _committer = committer;
@@ -205,12 +207,14 @@ public sealed class ReferenceResolver
     internal bool ReportOnce(WrittenReference written, ReferenceReportRule rule = ReferenceReportRule.Reference) =>
         !Probing && Reports.First(rule, written.Node);
 
-    /// <summary>The resolver of the references written at <paramref name="reportSite"/>: the same binder, statement site and report ledger.</summary>
-    internal ReferenceResolver At(ReportSite reportSite) => new(_data, Site, Reports, reportSite, SearchedTable);
+    /// <summary>The resolver of the references written at <paramref name="reportSite"/>: the same binder, statement site,
+    /// report ledger and place builder.</summary>
+    internal ReferenceResolver At(ReportSite reportSite) => new(_data, Site, Reports, Places, reportSite, SearchedTable);
 
     /// <summary>The resolver of the references of one WHEN phrase of a SEARCH, whose first reference to the table
-    /// <paramref name="searched"/> asks about names the enclosing occurrence: the same binder, sites and report ledger.</summary>
-    internal ReferenceResolver Naming(EnclosingOccurrenceReading searched) => new(_data, Site, Reports, ReportSite, searched);
+    /// <paramref name="searched"/> asks about names the enclosing occurrence: the same binder, sites, report ledger and
+    /// place builder.</summary>
+    internal ReferenceResolver Naming(EnclosingOccurrenceReading searched) => new(_data, Site, Reports, Places, ReportSite, searched);
 
     /// <summary>Where a report-section name being bound is written (<see cref="NameTables.ReportSite"/>): the report whose REPORT SECTION
     /// clause operands are being bound, and the VARYING counters in scope, both null in the procedure division and everywhere else. A
@@ -247,11 +251,11 @@ public sealed class ReferenceResolver
     /// <summary>REFERENCE MODIFICATION: the SR screens and the GR5 view (<see cref="RefModBinder"/>, ISO §2023:8.4.3.3).</summary>
     internal RefModBinder RefMods => _refMods ??= new(this, _data);
 
-    private PlaceBuilder? _places;
-
     /// <summary>THE ONE ITEM-TO-PLACE BUILDER (<see cref="PlaceBuilder"/>, a model-layer type), over the facts of this
-    /// binding as they stand at the moment of each resolution.</summary>
-    internal PlaceBuilder Places => _places ??= new(_data);
+    /// binding as they stand at the moment of each resolution. One object for the unit's resolver and every resolver made of it for a clause or a
+    /// phrase, because a statement that fixes a table's number of occurrences (<see cref="PlaceBuilder.HoldingCounts"/>) fixes it for every
+    /// reference it holds, whichever clause that is written in.</summary>
+    internal PlaceBuilder Places { get; }
 
     private SubscriptBinder? _subscripts;
 
