@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// the operand's character TEXT: the record-area channel is <see cref="RecordAreaImage"/>'s, the storage-representation codec <see cref="PlaceTree.StorageImage"/>'s, and
 /// DISPLAY's GR1 device form asks <see cref="DeviceImage"/>. Every place is read through <see cref="PlaceTree"/> and every runtime member named through <c>RuntimeRefs</c>.
 /// <list type="bullet">
-/// <item>A numeric field's image is its sign-carrying DISPLAY image (<c>CobolNum.FormatDisplay</c>), or with <c>deSign</c> its unsigned magnitude digits: §2023:14.9.25.4 GR6a, "If
+/// <item>A numeric field's image is its sign-carrying DISPLAY image (<c>ZonedImage.FormatDisplay</c>), or with <c>deSign</c> its unsigned magnitude digits: §2023:14.9.25.4 GR6a, "If
 /// the sending operand is described as being signed numeric, the operational sign is not moved"; a P scaling position is a zero counted in the sending size (§2023:13.18.40.4
 /// GR14, symbol P).</item>
 /// <item>An item whose stored image IS its value (a REDEFINES view, an item stored as its image) passes its window on verbatim, checked by §2023:14.6.13.2 for its category; a
@@ -165,7 +165,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
 
     /// <summary>⛔ DISPLAY'S GR1 DEVICE FORM of one operand (§2023:14.9.11.4 GR1 — "Any conversion of data required between literal-1 or the data item referenced by identifier-1 and
     /// the device is defined by the implementor"; DOC-A.1-56): under <see cref="NumericDisplayForm.Decimal"/> a fixed-point elementary item shows its value with the decimal point
-    /// at its scale and a signed item's leading sign (<c>CobolNum.DisplayDecimal</c>, in the program's decimal separator), and a numeric function's returned value the temporary its
+    /// at its scale and a signed item's leading sign (<c>DeviceNumber.DisplayDecimal</c>, in the program's decimal separator), and a numeric function's returned value the temporary its
     /// function describes (<see cref="FunctionDeviceText"/>, DOC-A.1-92). Every other operand, and every operand under <see cref="NumericDisplayForm.Digits"/>, is
     /// <see cref="AsTransferString"/>'s. DISPLAY is the one statement that asks.</summary>
     public EmitExpr DeviceImage(BoundOperand op, NumericDisplayForm form, string context)
@@ -191,9 +191,9 @@ internal sealed class OperandCharacters(NumericRenderer num)
         var comma = b.Constant(Bool, num.UnitDecimalPointIsComma);
         if (x.Real) return K.FloatDisplay(x.Node);
         if (x.Dec) return b.Call(RuntimeRefs.CobolDec.ToFunctionText, x.Node, sign, comma);
-        if (x.Wide) return b.Call(RuntimeRefs.CobolNum.FormatWideFunctionText, null, x.Node, b.Constant(Int, x.Scale), sign, comma);
-        if (x.Exact) return b.Call(RuntimeRefs.CobolNum.FormatExactFunctionText, null, x.Node, sign, comma);
-        return b.Call(RuntimeRefs.CobolNum.FormatFunctionText, null, K.W(x.Node), b.Constant(Int, x.Scale), sign, comma);
+        if (x.Wide) return b.Call(RuntimeRefs.NumericText.FormatWideFunctionText, null, x.Node, b.Constant(Int, x.Scale), sign, comma);
+        if (x.Exact) return b.Call(RuntimeRefs.NumericText.FormatExactFunctionText, null, x.Node, sign, comma);
+        return b.Call(RuntimeRefs.NumericText.FormatFunctionText, null, K.W(x.Node), b.Constant(Int, x.Scale), sign, comma);
     }
 
     /// <summary>THE CURRENT RECORD's character image — the sending operand of a <c>READ … INTO</c> /

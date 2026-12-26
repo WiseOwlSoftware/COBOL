@@ -643,8 +643,8 @@ public sealed class DataItem
     /// of zoned digits) rather than a native <see cref="long"/> — a numeric-DISPLAY leaf under a group used as a
     /// whole operand (ISO/IEC 1989:2023 §2023:14.9.25.4 MOVE GR4 fills such a group "without consideration for the individual
     /// elementary items", so the leaf may receive non-numeric characters a native <c>long</c> cannot represent), a
-    /// Tier-B REDEFINES window, a figurative-fill / ref-mod-store receiver, or a FILE-record or report print face. Numeric <i>use</i> then goes through <c>CobolNum.ParseDisplay</c> (read) /
-    /// <c>CobolNum.FormatDisplay</c> (write); the common case stays a native <c>long</c> (locked invariant #2).
+    /// Tier-B REDEFINES window, a figurative-fill / ref-mod-store receiver, or a FILE-record or report print face. Numeric <i>use</i> then goes through <c>ZonedImage.ParseDisplay</c> (read) /
+    /// <c>ZonedImage.FormatDisplay</c> (write); the common case stays a native <c>long</c> (locked invariant #2).
     /// <para>P5.7: a READ-ONLY projection of <see cref="Storage"/> — the mutable flag and its 9 cross-layer write
     /// sites are deleted; <c>StorageFormPass</c> computes the decision ONCE from the collected facts. NULL-Storage
     /// (i.e. pre-group-tail) reads answer <c>false</c>, exactly the flag's early value for every legal read (the

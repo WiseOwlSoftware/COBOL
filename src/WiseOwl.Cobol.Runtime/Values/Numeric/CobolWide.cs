@@ -111,7 +111,7 @@ public readonly struct CobolWide
     }
 
     /// <summary>The decimal digits of the magnitude, unpadded ("0" for zero) — the digit string the returned value's temporary is
-    /// described by (<c>CobolNum.ReturnedValueProfile</c>). Long division of the four 64-bit limbs by 10^19: each partial
+    /// described by (<c>DeviceNumber.ReturnedValueProfile</c>). Long division of the four 64-bit limbs by 10^19: each partial
     /// remainder is below 10^19 &lt; 2^64, so <c>(remainder &lt;&lt; 64) | limb</c> fits one <see cref="UInt128"/>.</summary>
     internal string MagnitudeDigits()
     {

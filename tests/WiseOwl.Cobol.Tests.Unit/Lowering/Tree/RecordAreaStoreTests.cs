@@ -108,7 +108,7 @@ public sealed class RecordAreaStoreTests
     public void ANativeNumericRecord_DecodesItsCarrier_AsANode()
     {
         var (_, printed) = Lower();
-        Assert.Contains("RC = CobolNum.StoreImage(CobolString.Store(", printed, StringComparison.Ordinal);
+        Assert.Contains("RC = NumericImage.StoreImage(CobolString.Store(", printed, StringComparison.Ordinal);
     }
 
     private const string WriteSource = """
@@ -165,7 +165,7 @@ public sealed class RecordAreaStoreTests
             "WriteShared(\"RASEND::FA\", RA,",
             "WriteShared(\"RASEND::FN\", NationalImage.Bytes(RN),",
             "WriteShared(\"RASEND::FB\", CobolBits.Pack(RB, 8),",
-            "WriteShared(\"RASEND::FC\", CobolNum.FormatImage((Int128)(RC),",
+            "WriteShared(\"RASEND::FC\", NumericImage.FormatImage((Int128)(RC),",
         ];
         foreach (string text in expected)
             Assert.Contains(text, printed, StringComparison.Ordinal);

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 // The arithmetic verbs, each a small explicit node: the source operands are bound numeric expressions, the
 // receivers are resolved Places paired with a rounding mode (the ROUNDED phrase, ISO §2023:14.7.4). The in-place forms
 // (TO/FROM/BY/INTO) read+write each target; the GIVING forms only write. The backend renders the value at the
-// target's scale and stores via CobolNum, rounding per the receiver's mode.
+// target's scale and stores via FixedPointStore, rounding per the receiver's mode.
 
 /// <summary>An arithmetic resultant identifier: the receiving <see cref="Place"/> and the rounding mode its ROUNDED
 /// phrase selects (ISO §2023:14.7.4 — no phrase → <see cref="CobolRounding.Truncation"/>; bare <c>ROUNDED</c> →

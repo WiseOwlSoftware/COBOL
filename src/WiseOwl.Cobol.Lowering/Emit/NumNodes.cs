@@ -409,9 +409,9 @@ internal readonly struct NumNodes(EmitBuilder b)
 
     // ── reads the numeric renderer owns ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary><c>CobolNum.FromAlphanumeric</c> / <c>FromAlphanumericSending</c>: the characters of an alphanumeric or national operand as an unsigned integer (§2023:14.9.25.4 GR6d.3).</summary>
+    /// <summary><c>NumericText.FromAlphanumeric</c> / <c>FromAlphanumericSending</c>: the characters of an alphanumeric or national operand as an unsigned integer (§2023:14.9.25.4 GR6d.3).</summary>
     public EmitExpr FromAlphanumeric(EmitExpr image, bool sending) =>
-        b.Call(sending ? RuntimeRefs.CobolNum.FromAlphanumericSending : RuntimeRefs.CobolNum.FromAlphanumeric, null, image);
+        b.Call(sending ? RuntimeRefs.NumericText.FromAlphanumericSending : RuntimeRefs.NumericText.FromAlphanumeric, null, image);
     /// <summary><c>CobolFile.LinageCounter(key)</c>: the LINAGE-COUNTER register (§2023:8.4.3.14.4 GR1).</summary>
     public EmitExpr LinageCounter(EmitExpr fileKey) => b.Call(RuntimeRefs.CobolFile.LinageCounter, null, fileKey);
     /// <summary><c>CobolTable.OdoExtentTrimmed</c>.</summary>
@@ -420,9 +420,9 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>CobolTable.OdoExtentChars</c>.</summary>
     public EmitExpr OdoExtentChars(EmitExpr count, int min, int max, int fixedWidth, int elemWidth, int trailingWidth, int positionsPerChar) =>
         b.Call(RuntimeRefs.CobolTable.OdoExtentChars, null, count, I(min), I(max), I(fixedWidth), I(elemWidth), I(trailingWidth), I(positionsPerChar));
-    /// <summary><c>CobolNum.ParseImageSingle</c> / <c>ParseImageFloat</c>: a float item's window decoded onto its carrier.</summary>
+    /// <summary><c>NumericImage.ParseImageSingle</c> / <c>ParseImageFloat</c>: a float item's window decoded onto its carrier.</summary>
     public EmitExpr ParseImageFloat(EmitExpr image, EmitExpr profile, bool binary32Carrier) =>
-        b.Call(binary32Carrier ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, profile);
+        b.Call(binary32Carrier ? RuntimeRefs.NumericImage.ParseImageSingle : RuntimeRefs.NumericImage.ParseImageFloat, null, image, profile);
 
     // ── conversions, negation and the stores ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -445,15 +445,15 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr FromDouble(EmitExpr real, int scale, CobolRounding mode, EmitExpr checkedLanding) =>
         b.Call(RuntimeRefs.CobolIntrinsics.FromDouble, null, real, I(scale), Mode(mode), checkedLanding);
 
-    /// <summary><c>CobolNum.Store</c> / <c>StoreOrRaise</c> of a scaled value into the receiver the profile describes, its low-order digits where it does not fit (§2023:14.6.8.2 GR4) or the size error (§2023:14.7.5).</summary>
+    /// <summary><c>FixedPointStore.Store</c> / <c>StoreOrRaise</c> of a scaled value into the receiver the profile describes, its low-order digits where it does not fit (§2023:14.6.8.2 GR4) or the size error (§2023:14.7.5).</summary>
     public EmitExpr StoreScaled(EmitExpr value, int scale, EmitExpr profile, CobolRounding mode, bool raise) =>
-        b.Call(raise ? RuntimeRefs.CobolNum.StoreOrRaise_Int128_Int32_RefNumProfile_CobolRounding : RuntimeRefs.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding,
+        b.Call(raise ? RuntimeRefs.FixedPointStore.StoreOrRaise_Int128_Int32_RefNumProfile_CobolRounding : RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding,
             null, W(value), I(scale), profile, Mode(mode));
-    /// <summary>The unsigned-wide twin (<c>CobolNum.StoreU</c> / <c>StoreUOrRaise</c>).</summary>
+    /// <summary>The unsigned-wide twin (<c>FixedPointStore.StoreU</c> / <c>StoreUOrRaise</c>).</summary>
     public EmitExpr StoreUnsigned(EmitExpr value, int scale, EmitExpr profile, CobolRounding mode, bool raise) =>
-        b.Call(raise ? RuntimeRefs.CobolNum.StoreUOrRaise : RuntimeRefs.CobolNum.StoreU, null, value, I(scale), profile, Mode(mode));
-    /// <summary>The standard decimal's store (<c>CobolNum.Store(CobolDec, profile, mode)</c> / <c>StoreOrRaise</c>).</summary>
+        b.Call(raise ? RuntimeRefs.FixedPointStore.StoreUOrRaise : RuntimeRefs.FixedPointStore.StoreU, null, value, I(scale), profile, Mode(mode));
+    /// <summary>The standard decimal's store (<c>FixedPointStore.Store(CobolDec, profile, mode)</c> / <c>StoreOrRaise</c>).</summary>
     public EmitExpr StoreDecimal(EmitExpr dec, EmitExpr profile, CobolRounding mode, bool raise) =>
-        b.Call(raise ? RuntimeRefs.CobolNum.StoreOrRaise_CobolDec_RefNumProfile_CobolRounding : RuntimeRefs.CobolNum.Store_CobolDec_RefNumProfile_CobolRounding,
+        b.Call(raise ? RuntimeRefs.FixedPointStore.StoreOrRaise_CobolDec_RefNumProfile_CobolRounding : RuntimeRefs.FixedPointStore.Store_CobolDec_RefNumProfile_CobolRounding,
             null, dec, profile, Mode(mode));
 }

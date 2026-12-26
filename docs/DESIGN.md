@@ -617,7 +617,7 @@ REDEFINES class + to all subordinates; monotone; terminating), re-verdicted to t
   though its stored VALUE field is suppressed — because `EmitArithAssign` references `_P_<ClrName>`, so a numeric view
   used as an arithmetic target must compile. (Advisor correction baked in.)
 - **RENAMES THRU over a heterogeneous span** composes via each leaf's EXISTING read/write: get = concat each leaf's
-  DISPLAY image (`CobolNum.FormatDisplay` for a numeric leaf); set = distribute the value left-to-right by width via
+  DISPLAY image (`ZonedImage.FormatDisplay` for a numeric leaf); set = distribute the value left-to-right by width via
   each leaf's MOVE-into path. Not raw `+` on a long.
 - **Cross-type-read guard:** emit a LOUD diagnostic when a write to one view is followed (conservatively: any program
   that both writes and reads two different-typed views of one region) so nothing silently corrupts.
@@ -818,13 +818,13 @@ fixed-point numeric item is ISO §2023:14.9.11.4 GR1's implementor-defined conve
 `--sign-encoding` selects the overpunch. `decimal` is GnuCOBOL 3.2.0's default form — `PIC 9(5)V99` holding 12.5 shows
 `00012.50`, `PIC S9(5)V99` holding −12.5 `-00012.50`, a P scaling's zeros written, the program's decimal separator, a
 BINARY-CAPACITY item's container digits — and `digits` is the image of this section. ONE composition
-(`CobolNum.DisplayDecimal`, `CobolNum.DeviceDecimal.cs`) serves the native carriers and the character image;
+(`DeviceNumber.DisplayDecimal`, `DeviceNumber.cs`) serves the native carriers and the character image;
 `OperandCharacters.DeviceImage` is the one entry the DISPLAY emitter asks (every other character use of a numeric item,
 MOVE's included, keeps the digit image, §2023:14.9.25.4 GR6). ACCEPT of a
-numeric item reads the same form back (`CobolNum.ParseDeviceDecimal`, through `AcceptSource.DeviceNumeric`;
+numeric item reads the same form back (`DeviceNumber.ParseDeviceDecimal`, through `AcceptSource.DeviceNumeric`;
 docs/CONFORMANCE.md DOC-A.1-1): under `digits` it keeps the digit window of this section. The
 survey table and the divergences are `docs/CONFORMANCE.md` item 56.
-**`CobolNum.FormatDisplaySigned`/`ParseDisplay` (encode+decode incl. overpunch + separate sign) must land before §4
+**`ZonedImage.FormatDisplaySigned`/`ParseDisplay` (encode+decode incl. overpunch + separate sign) must land before §4
 Tier-B/C numeric-view accessors are exact** — the current `FormatDisplay` returns magnitude.
 
 ### 6.5 Numeric-edited formatting
@@ -882,7 +882,7 @@ banned substrate.)* See §14.8 for the `CobolString` vs `CobolStrings` roster sp
   (`CobolStringOps.StringAccepts`, GR8); its identification stays at the start of the statement (§2023:14.6.4 GR7).
 - **UNSTRING** uses a per-INTO `UnstringExtract` (earliest delimiter wins, tie→first-listed, one occurrence consumed,
   the matched delimiter's list position returned; two contiguous delimiters → empty extract → space/zero fill via
-  `CobolString.Store`/`CobolNum.Store`) and, for an ALL delimiter, a `UnstringSkipRun` after that INTO store that
+  `CobolString.Store`/`FixedPointStore.Store`) and, for an ALL delimiter, a `UnstringSkipRun` after that INTO store that
   consumes the contiguous repeats (GR7) over the delimiter and sender as the store left them.
   Overlapping operands (§2023:14.9.48.4 GR18, Annex A.2 item 61) run IN PLACE, as libcob does (CONFORMANCE.md D-UNS1 to
   D-UNS4): `StringEmitter` re-reads the sender and each identifier delimiter before every receiving area after the
@@ -1475,7 +1475,12 @@ The generated C# calls a small set of runtime classes (the roster is settled in 
 | Class | Responsibility |
 |---|---|
 | `CobolInt` (record struct) | the Int128-monomorphic arithmetic carrier (Align/Add/Sub/Mul/Div) |
-| `CobolNum` | numeric store/format: `TryStore`, `Rescale`, `FormatDisplay`/`FormatDisplaySigned`/`ParseDisplay`, `IsNumericClass` |
+| `CobolNum` | the Int128 carrier arithmetic: `Rescale`, `Divide`, `Compare`, `Position` |
+| `FixedPointStore` | the store in a receiver: `Store`, `TryStore`, `StoreOrRaise` |
+| `NumericImage` | the bytes of an item: `FormatImage`, `ParseImage`, `IsNumericImage` |
+| `ZonedImage` | the DISPLAY image: `FormatDisplay`, `ParseDisplay`, `RetainSign` |
+| `NumericText` | the text of a value no item describes: `FormatFunctionText`, `GroupDigits`, `FromAlphanumeric` |
+| `DeviceNumber` | the form a device shows: `DisplayDecimal`, `ParseDeviceDecimal`, `DeviceFunctionText` |
 | `CobolEdit` | numeric-edited formatting (`Format(CobolInt, EditPattern, env)`) |
 | `CobolString` | single-string ops: `Store`, `Compare`, `RefMod`, `SpliceInto` |
 | `CobolStrings` | multi-operand INSPECT/STRING/UNSTRING (`InspectTally`/`InspectReplace`/`InspectConvert`/`StringInto`/`UnstringExtract`) |
@@ -1502,7 +1507,7 @@ named**.
 ### 14.1 ONE lvalue model: `Place` (used identically by every consumer)
 
 `Place` (§3.3) is the universal typed-lvalue. `Place.Read()` / `Place.Write(rhs)` are consumed identically by:
-**MOVE** (`dst.Write(srcImage)`), **arithmetic** (`receiver.Write(CobolNum.TryStore(...))`), **INSPECT/STRING/
+**MOVE** (`dst.Write(srcImage)`), **arithmetic** (`receiver.Write(FixedPointStore.TryStore(...))`), **INSPECT/STRING/
 UNSTRING** (`field.Write(CobolStrings.…(field.Read(), …))`), **files** (`READ INTO` = `Read()` + a typed group MOVE;
 `WRITE FROM` = a MOVE + `Write()`), and **CALL/INVOKE BY REFERENCE** (`ManagedRef.OverField(place.Read, place.Write)`).
 **Named losers:** string-ops' `StringLvalue` and the idea of a separate per-verb lvalue are SUPERSEDED — `StringLvalue`
@@ -1529,7 +1534,7 @@ the same class — Tier A/B accessors share the canonical; Tier C shares the cla
 > **ONE BYTE REPRESENTATION AT EVERY BYTE BOUNDARY.** A fixed-point
 > BINARY or PACKED leaf occupies its TRUE BYTES in the image — radix-2 two's complement (big-endian) or BCD, of
 > exactly `PicInfo.StorageWidth` — everywhere the image is consumed: the whole-group codec, file records, SORT/MERGE
-> key windows and the Tier-B REDEFINES backing. `CobolNum.FormatImage`/`ParseImage` (`CobolNum.Image.cs`) is the ONE
+> key windows and the Tier-B REDEFINES backing. `NumericImage.FormatImage`/`ParseImage` (`NumericImage.cs`) is the ONE
 > codec; `DataItem.ImageWidth` and `DataItem.ByteWidth` are two views of one fact, asserted by
 > `ImageWidthIsStorageWidthTests`. The zoned digit image described below is ONLY USAGE DISPLAY's own byte
 > form, and the image carries no sign convention of its own — a binary leaf's sign lives in its bytes, so the
@@ -1564,11 +1569,11 @@ radix-2 two's complement (big-endian) for BINARY, BCD with a `0xC`/`0xD`/`0xF` s
 `PicInfo.StorageWidth` (`NumericByteForm`, §6.3). The generated `AsImage()`/`FromImage()` (gated on
 `DataItem.IsImageCapable`) implements it for every consumer — whole-group MOVE/compare senders, WRITE/RELEASE,
 READ/RETURN distribution, SORT/MERGE key decode, the Tier-B REDEFINES backing — through the ONE codec
-`CobolNum.FormatImage`/`ParseImage` with the leaf's OWN `_P_` profile. There is no image-specific sign convention:
+`NumericImage.FormatImage`/`ParseImage` with the leaf's OWN `_P_` profile. There is no image-specific sign convention:
 a binary leaf's sign is in its bytes, so `SignKind` (a DISPLAY concern) is not consulted. **THE SORT/MERGE KEY
 CONSEQUENCE (the one statement; §8.2 and FILES D7 point here):** a numeric key's compile-time descriptor carries the key
 LEAF (`BoundSortMergeKey.Item`, bound in `SortBinder`) and the runtime decodes the key's BYTE window through that
-leaf's own profile (`CobolSort.Key.Profile` → `CobolNum.ParseImage`, in `SortKeyColumns`), after the window's bytes are read as the
+leaf's own profile (`CobolSort.Key.Profile` → `NumericImage.ParseImage`, in `SortKeyColumns`), after the window's bytes are read as the
 characters of the key's USAGE (`CobolSort.Key.Unit`, `NationalImage.Characters`: a profile describes characters, and a
 national one is two bytes whatever the key's class), so a signed COMP / COMP-3 key
 orders ALGEBRAICALLY — §2023:14.9.40.4 GR8 and §2023:14.9.24.4 GR3 a)/b), both through §2023:8.8.4.2.4 — and the MERGE sequence check
@@ -1661,7 +1666,7 @@ boundary) and C# forbids `goto` into another switch section. ALTER/computed-GO-T
 
 The numeric design's `TryStore(CobolInt, NumProfile, mode, out stored) → bool` and the conditions design's
 `StoreChecked(value, scale, profile, out sizeErr)` are the SAME operation (store + capacity/inexact check, receiver
-unchanged on overflow). **Settle on `CobolNum.TryStore`** (returns `bool`, `false` = ON SIZE ERROR). The conditions
+unchanged on overflow). **Settle on `FixedPointStore.TryStore`** (returns `bool`, `false` = ON SIZE ERROR). The conditions
 emitter calls it; there is no second checked-store.
 
 ### 14.8 Runtime class roster (settled — §13)
@@ -1669,7 +1674,7 @@ emitter calls it; there is no second checked-store.
 `CobolString` = single-string (Store/Compare/RefMod/SpliceInto); `CobolStrings` = multi-operand INSPECT/STRING/
 UNSTRING. **Named loser:** the data-model design's `CobolString.RefMod/SpliceInto` and the string-ops design's
 `CobolStrings.RefMod` — RefMod/SpliceInto live on `CobolString` (single-string); the multi-operand verbs live on
-`CobolStrings`. Numeric store/format on `CobolNum`; edited formatting on `CobolEdit`; class predicates on `CobolClass`;
+`CobolStrings`. Numeric store on `FixedPointStore`, numeric images on `NumericImage` and `ZonedImage`; edited formatting on `CobolEdit`; class predicates on `CobolClass`;
 88-membership on `CobolCond`.
 
 ### 14.9 Figurative HIGH-VALUE/LOW-VALUE + the byte↔char codepage (settled)
@@ -1756,7 +1761,7 @@ everywhere (§11.1); conditional phrases are always active. The differential har
    IF), or can `Int128` wait until a later wave? (Resolved in the §16 sequence as a checkpoint, not a floating TODO.)
 
 10. **COMP-5 binary-wrap semantics.** Confirm true two's-complement binary-WRAP by width (`PIC S9(4) COMP-5` wraps at
-    ±32768) vs digit-count truncation. §6.3 specifies binary-wrap; the current `CobolNum.Store` has a digit-truncation
+    ±32768) vs digit-count truncation. §6.3 specifies binary-wrap; the current `FixedPointStore.Store` has a digit-truncation
     TODO.
 
 11. **Whole-group `AsImage` permanence.** Is the generated `string AsImage()` (clean, readable) acceptable as the
@@ -1814,7 +1819,7 @@ HELLO end-to-end (preprocess→parse→emit C#→Roslyn→run); DISPLAY of liter
 **Checkpoint:** a program with groups/tables/signed-DISPLAY/88s binds and DISPLAYs its data byte-identically to the
 legacy (a slice of NC).
 
-### G3 — Core verbs on typed values (everything routes through `Place` + `CobolNum.TryStore`)
+### G3 — Core verbs on typed values (everything routes through `Place` + `FixedPointStore.TryStore`)
 - MOVE (incl. JUSTIFIED, numeric↔alphanumeric image), arithmetic (the `CobolInt` engine + `TryStore`, ROUNDED, ON
   SIZE ERROR two-phase §6.6), IF/EVALUATE (pure conditions §11, fully-parenthesized short-circuit), DISPLAY/ACCEPT
   (system sources §12.3 with the injectable clock), inline PERFORM (real loops §5).
@@ -1966,7 +1971,7 @@ src/WiseOwl.Cobol.Cli/
 src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime-library §2; namespaces stay
   WiseOwl.Cobol.Runtime.csproj             WiseOwl.Cobol.Runtime[.IO|.Exceptions] until the G8 flip)
   Values/
-    Numeric/   CobolNum.cs, CobolDec.cs, CobolFloat.cs, CobolEdit.cs, CobolRounding.cs, CobolSizeError.cs,
+    Numeric/   CobolNum.cs, FixedPointStore.cs, NumericImage.cs, ZonedImage.cs, NumericText.cs, DeviceNumber.cs, CobolDec.cs, CobolFloat.cs, CobolEdit.cs, CobolRounding.cs, CobolSizeError.cs,
                NumProfile.cs, Pow10.cs (the ONE power-of-ten table)
     Text/      CobolString.cs, CobolBool.cs, CobolClass.cs
     Tables/    CobolTable.cs, CobolDynTable.cs
@@ -2050,7 +2055,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
 4. **Int128 timing.** Build the `Int128`/`CobolInt` overloads + `PicInfo.WidePrecision` in the wave that first needs
    a >18-digit picture (not the early NC/SM/IC/IF waves) — not earlier.
 5. **COMP-5 / BINARY-\*.** True binary-width two's-complement **wrap** (`PIC S9(4) COMP-5` wraps at ±32768) — the
-   locked semantics; replace `CobolNum.Store`'s digit-truncation TODO before COMP-5 tests are in scope.
+   locked semantics; replace `FixedPointStore.Store`'s digit-truncation TODO before COMP-5 tests are in scope.
 6. **Diagnostics.** One **`COBOL####`** code scheme in one number space (§14.10, kb/Work PB3575); the deleted legacy
    engine's codes are not reused.
 7. **Conformance harness.** The harness compares against the committed goldens and the `.txt` oracles, which remain the
@@ -2261,7 +2266,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     codec (#1). **Numeric-DISPLAY leaves are INCLUDED in the AsImage path (spec-grounded):** ISO §14.9
     MOVE GR4 fills a group with no conversion (a numeric-DISPLAY subordinate may legitimately hold spaces — using it
     numerically is then incompatible data, §2023:14.6.13.2), so a numeric-DISPLAY leaf *under a whole-referenced group* is
-    stored as its character image (`DataItem.StoreAsImage`; numeric use via `CobolNum.ParseDisplay`/`FormatDisplay`) —
+    stored as its character image (`DataItem.StoreAsImage`; numeric use via `ZonedImage.ParseDisplay`/`FormatDisplay`) —
     byte-faithful with NO byte[]. A numeric-DISPLAY leaf never referenced as part of a whole group stays a native
     `long` (invariant #2).
 22. **Doc reconciliation.** `ARCHITECTURE.md` §3's `decimal` rows are corrected to native

@@ -125,7 +125,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// rules and not a second copy of them. The <see cref="BoundMove"/> was BUILT BY THE BINDER;
     /// this only renders it.</item>
     /// <item>GR33/GR34/GR35 (FLOAT-INFINITY / FLOAT-NOT-A-NUMBER[-SIGNALING]): a bit-exact write of the carrier.
-    /// No numeric store path can carry an infinity or a NaN — CobolNum's store rules are stated over algebraic
+    /// No numeric store path can carry an infinity or a NaN — FixedPointStore's rules are stated over algebraic
     /// values — and §2023:14.9.39.3 SR32 has already confined the receiver to a STANDARD floating-point usage, so the
     /// carrier IS the ISO/IEC 60559:2020 basic interchange format GR33-GR35 name. A WINDOWED receiver (Tier-B /
     /// image-stored) takes its IEEE window bytes, the same shape MoveEmitter's and InitializeEmitter's

@@ -392,7 +392,7 @@ public sealed class CobolReport
     /// the item's profile and compared by value, so a signed zero equals zero.</summary>
     [GeneratedCodeCallable]
     public static bool NumericControlEqual(string a, string b, in NumProfile item) =>
-        CobolNum.ParseImage(a, item) == CobolNum.ParseImage(b, item);
+        NumericImage.ParseImage(a, item) == NumericImage.ParseImage(b, item);
 
     /// <summary>§2023:13.18.16.4 GR3's "equality with the corresponding prior control" for two keys of ONE floating-
     /// point control item (both from the same <c>FloatControlKey</c> overload, so of one width): equal bit

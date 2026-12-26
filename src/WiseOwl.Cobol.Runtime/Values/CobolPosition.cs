@@ -58,11 +58,11 @@ public static class CobolPosition
     [GeneratedCodeCallable]
     public static long Digits(long value) => value;
 
-    /// <summary>The digit decode of a non-numeric item's characters — <see cref="CobolNum.DigitMagnitude"/>, the
+    /// <summary>The digit decode of a non-numeric item's characters — <see cref="NumericText.DigitMagnitude"/>, the
     /// extension COBOL0844's <c>--permissive</c> message promises. Not a rule 2 read: the operand is
     /// not a numeric sending item, so there is no numeric class condition for its content to fail.</summary>
     [GeneratedCodeCallable]
-    public static Occurrence Digits(string image) => Occurrence.Of(CobolNum.DigitMagnitude(image), 0);
+    public static Occurrence Digits(string image) => Occurrence.Of(NumericText.DigitMagnitude(image), 0);
 }
 
 /// <summary>
@@ -77,7 +77,7 @@ public static class CobolPosition
 /// GR12) at backend-compile time's carrier set, which <c>PositionCarrierOverloadDriftTests</c> holds
 /// to the compiler's list. The profile carries both rules the read owes. (1) §2023:14.6.13.2 GR2: a position operand
 /// is item identification, which rule 1 names as checked even inside a class condition, so the
-/// character-image arm is <see cref="CobolNum.ParseImageSending"/>, THE checked fixed-point sending read; the native
+/// character-image arm is <see cref="NumericImage.ParseImageSending"/>, THE checked fixed-point sending read; the native
 /// arms cannot hold invalid content and pay nothing. (2) The integrality of §2023:8.4.2.3.4 GR1b and §2023:8.4.3.3.4
 /// GR5: the item's scale is <see cref="NumProfile.FractionDigits"/>, so a scaled item needs no second arity, and its
 /// VALUE, never its unscaled storage, is the ordinal.</para>
@@ -108,8 +108,8 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     /// <inheritdoc cref="Read(long, in NumProfile)"/>
     [GeneratedCodeCallable]
     public static Occurrence Read(string image, in NumProfile item) => item.ImageExceedsInt128
-        ? Read(CobolNum.ParseImageU128Sending(image, item), item)
-        : Scaled(CobolNum.ParseImageSending(image, item), item.FractionDigits);
+        ? Read(NumericImage.ParseImageU128Sending(image, item), item)
+        : Scaled(NumericImage.ParseImageSending(image, item), item.FractionDigits);
 
     /// <inheritdoc cref="Read(long, in NumProfile)"/>
     [GeneratedCodeCallable]
@@ -123,14 +123,14 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     public static Occurrence Read(UInt128 unscaled, in NumProfile item)
     {
         if (CobolNum.HasFraction(unscaled, item.FractionDigits))
-            TUse.NotAnInteger(CobolNum.PlainValue(unscaled, item.FractionDigits));
+            TUse.NotAnInteger(NumericText.PlainValue(unscaled, item.FractionDigits));
         return Occurrence.Of(unscaled, item.FractionDigits);
     }
 
     private static Occurrence Scaled(Int128 unscaled, int scale)
     {
         if (CobolNum.HasFraction(unscaled, scale))
-            TUse.NotAnInteger(CobolNum.PlainValue(unscaled, scale));
+            TUse.NotAnInteger(NumericText.PlainValue(unscaled, scale));
         return Occurrence.Of(unscaled, scale);
     }
 
@@ -139,7 +139,7 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     public static Int128 Value(Int128 unscaled, int scale)
     {
         if (CobolNum.HasFraction(unscaled, scale))
-            TUse.NotAnInteger(CobolNum.PlainValue(unscaled, scale));
+            TUse.NotAnInteger(NumericText.PlainValue(unscaled, scale));
         return CobolNum.PositionOfWide(unscaled, scale);
     }
 

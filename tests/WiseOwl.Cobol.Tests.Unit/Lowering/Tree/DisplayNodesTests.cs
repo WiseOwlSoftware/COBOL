@@ -102,11 +102,11 @@ public sealed class DisplayNodesTests
         var (_, printed) = Lower();
         string[] expected =
         [
-            "global::System.Console.WriteLine(\"A=\" + CobolNum.DisplayDecimal((Int128)(A), _P_",
-            "global::System.Console.Write(CobolNum.DisplayDecimal((Int128)(S), _P_",
+            "global::System.Console.WriteLine(\"A=\" + DeviceNumber.DisplayDecimal((Int128)(A), _P_",
+            "global::System.Console.Write(DeviceNumber.DisplayDecimal((Int128)(S), _P_",
             "global::System.Console.Error.WriteLine(X + E + CobolBool.Sending(B) + CobolFloat.Display(F));",
             "global::System.Console.WriteLine(new string(' ', 1) + \"*42\");",   // the adjacent literals folded once (EmitBuilder.Concat, kb/Work PB6864)
-            "global::System.Console.WriteLine(\"000000999\");",   // CobolNum.DeviceFunctionText(999, 0, false), evaluated at compile time (ConstantFold)
+            "global::System.Console.WriteLine(\"000000999\");",   // DeviceNumber.DeviceFunctionText(999, 0, false), evaluated at compile time (ConstantFold)
             "global::System.Console.WriteLine(G.AsImage());",
             "global::System.Console.WriteLine(NG.AsNat());",
             "global::System.Console.WriteLine(OG.AsImage().Substring(0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(OG.OC, _P_",
@@ -120,7 +120,7 @@ public sealed class DisplayNodesTests
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
-        Assert.Contains("CobolNum.DisplayDecimal(W, _P_", printed, StringComparison.Ordinal);
+        Assert.Contains("DeviceNumber.DisplayDecimal(W, _P_", printed, StringComparison.Ordinal);
         // the record structs declare the members the nodes call (RecordStructMembers.AsNatName, CurrentImageName)
         Assert.Contains("public readonly string AsNat()", printed, StringComparison.Ordinal);
         Assert.Contains("public readonly string CurrentImage()", printed, StringComparison.Ordinal);
@@ -164,7 +164,7 @@ public sealed class DisplayNodesTests
         var module = EmitTreeLoweringTests.Lowered(CounterSource, dialect: 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         var display = Assert.Single(recorded, o => o.Origin == EmitFamily.Display);
-        Assert.Contains("global::System.Console.WriteLine(\"LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(global::WiseOwl.Cobol.Runtime.IO.CobolFile.LinageCounter(\"DCOUNT::PRTF\")), 2));",
+        Assert.Contains("global::System.Console.WriteLine(\"LC=\" + ZonedImage.FormatUnsignedDisplay((Int128)(global::WiseOwl.Cobol.Runtime.IO.CobolFile.LinageCounter(\"DCOUNT::PRTF\")), 2));",
             CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 
@@ -203,7 +203,7 @@ public sealed class DisplayNodesTests
         var module = EmitTreeLoweringTests.Lowered(ReportCounterSource, dialect: 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         var display = Assert.Single(recorded, o => o.Origin == EmitFamily.Display);
-        Assert.Contains("global::System.Console.WriteLine(\"PC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__RPT_0.PageCounter), 10) + \" LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__RPT_0.LineCounter), 10));",
+        Assert.Contains("global::System.Console.WriteLine(\"PC=\" + ZonedImage.FormatUnsignedDisplay((Int128)(__RPT_0.PageCounter), 10) + \" LC=\" + ZonedImage.FormatUnsignedDisplay((Int128)(__RPT_0.LineCounter), 10));",
             CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 
@@ -256,7 +256,7 @@ public sealed class DisplayNodesTests
         var module = EmitTreeLoweringTests.Lowered(GlobalReportCounterSource, dialect: 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         var display = Assert.Single(recorded, o => o.Origin == EmitFamily.Display);
-        Assert.Contains("global::System.Console.WriteLine(\"PC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__outer.__outer.__RPT_0.PageCounter), 10) + \" LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__outer.__outer.__RPT_0.LineCounter), 10));",
+        Assert.Contains("global::System.Console.WriteLine(\"PC=\" + ZonedImage.FormatUnsignedDisplay((Int128)(__outer.__outer.__RPT_0.PageCounter), 10) + \" LC=\" + ZonedImage.FormatUnsignedDisplay((Int128)(__outer.__outer.__RPT_0.LineCounter), 10));",
             CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 }

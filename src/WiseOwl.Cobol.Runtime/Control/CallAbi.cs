@@ -312,7 +312,7 @@ public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLandi
 /// <param name="StorageImage">⛔ THE SECOND ALPHABET: the sender's REPRESENTATION - the UTF-16BE pairs of a USAGE
 /// NATIONAL item or value, the packed bits of a USAGE BIT one - when that is not its <paramref name="Characters"/> (one
 /// character a position) - or, for a NUMERIC function's value, which states none (§2023:15.2 4)-5), its DIGITS
-/// (<see cref="CobolNum.GroupDigits"/>). An elementary formal reads the characters; a PLAIN-GROUP formal's record is filled by §2023:14.9.25.4
+/// (<see cref="NumericText.GroupDigits"/>). An elementary formal reads the characters; a PLAIN-GROUP formal's record is filled by §2023:14.9.25.4
 /// GR4's move, "no conversion of data from one form of internal representation to another", so it reads this image
 /// (<see cref="CobolArgAdapt.Text"/>). The activating element cannot choose between them - it does not see the formal - and
 /// the activated unit can. Null when the characters ARE the representation.</param>
@@ -669,26 +669,26 @@ public static class CobolArgAdapt
     /// complement of an intermediate, which is not any rule. <c>BY CONTENT 1000000000000000000000000000000</c>
     /// into a <c>PIC S9(9)V9(9)</c> formal would arrive as 873995514.006732800 were the unchecked
     /// <c>Rescale</c> to form 10^39 and wrap. (2) The digit-capacity conformance
-    /// (<see cref="CobolNum.Store"/>) then reduces to the formal's picture — WITHOUT it the
+    /// (<see cref="FixedPointStore.Store"/>) then reduces to the formal's picture — WITHOUT it the
     /// <c>T.CreateTruncating</c> below is itself a BINARY truncation to the carrier, so an 18-digit argument
     /// viewed through a <c>PIC S9(4)V99</c> formal would arrive as −9838.16 where the low-order digits are 5678.00.
-    /// The float lane's <see cref="CobolNum.Store"/> composition was already right in <see cref="NumValue"/>
+    /// The float lane's <see cref="FixedPointStore.Store"/> composition was already right in <see cref="NumValue"/>
     /// and missing in <see cref="Num"/> — the two-arm shape this helper exists to make unrepeatable.</para></summary>
     /// <remarks><paramref name="toScale"/> is the emitted formal's <c>PicInfo.Scale</c> and
     /// <paramref name="receiver"/> is the profile emitted from the SAME <c>PicInfo</c>, whose
     /// <c>FractionDigits</c> is that same <c>Scale</c> (<c>PicInfo.ProfileValues</c>) — so
-    /// <see cref="CobolNum.Store"/>'s own internal rescale is the identity here and cannot re-introduce an
+    /// <see cref="FixedPointStore.Store"/>'s own internal rescale is the identity here and cannot re-introduce an
     /// unchecked widening behind this one. Keep them emitted from one <c>PicInfo</c>.</remarks>
     private static Int128 Land(Int128 unscaled, int fromScale, int toScale, in NumProfile receiver) =>
-        CobolNum.Store(CobolNum.RescaleStoreCap(unscaled, fromScale, toScale, CobolRounding.Truncation),
+        FixedPointStore.Store(CobolNum.RescaleStoreCap(unscaled, fromScale, toScale, CobolRounding.Truncation),
                        toScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The binary64 lane of <see cref="Land(Int128, int, int, in NumProfile)"/>: the quantization to
     /// the receiving description's scale happens HERE, and past the <c>Int128</c> carrier
     /// <see cref="CobolFloat.ToScaledUnchecked"/> keeps supplying the exact expansion's low-order digits
-    /// for the same <see cref="CobolNum.Store"/> to reduce to the picture.</summary>
+    /// for the same <see cref="FixedPointStore.Store"/> to reduce to the picture.</summary>
     private static Int128 Land(double value, int toScale, in NumProfile receiver) =>
-        CobolNum.Store(CobolFloat.ToScaledUnchecked(value, toScale, CobolRounding.Truncation),
+        FixedPointStore.Store(CobolFloat.ToScaledUnchecked(value, toScale, CobolRounding.Truncation),
                        toScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The EC-SIZE-CHECKED twin of <see cref="Land(Int128, int, int, in NumProfile)"/> — the SAME
@@ -699,10 +699,10 @@ public static class CobolArgAdapt
     /// checking state that decides between the two dispositions is the ACTIVATING element's, and so are the
     /// declaratives that see the raise. <c>toScale</c> is not a parameter here because it can only ever be
     /// <c>receiver.FractionScale</c> (the remark on the unchecked overload), and
-    /// <see cref="CobolNum.StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/> reads it from the
+    /// <see cref="FixedPointStore.StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/> reads it from the
     /// profile — so the checked landing cannot be handed a scale the capacity check disagrees with.</summary>
     private static Int128 LandChecked(Int128 unscaled, int fromScale, in NumProfile receiver) =>
-        CobolNum.StoreOrRaise(unscaled, fromScale, receiver, CobolRounding.Truncation);
+        FixedPointStore.StoreOrRaise(unscaled, fromScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The binary64 lane of <see cref="LandChecked(Int128, int, in NumProfile)"/>. The quantizer is
     /// <see cref="CobolFloat.ToScaled"/>, NOT the unchecked twin: past the <c>Int128</c> carrier
@@ -711,7 +711,7 @@ public static class CobolArgAdapt
     /// about the ALGEBRAIC result, so the checked lane takes the landing that RAISES past the carrier
     /// (never a saturated sentinel, which a 16-byte COMP-5 formal would accept).</summary>
     private static Int128 LandChecked(double value, int toScale, in NumProfile receiver) =>
-        CobolNum.StoreOrRaise(CobolFloat.ToScaled(value, toScale, CobolRounding.Truncation),
+        FixedPointStore.StoreOrRaise(CobolFloat.ToScaled(value, toScale, CobolRounding.Truncation),
                               toScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The value of one argument landed into a record of the FORMAL's description (ISO §2023:14.2.3
@@ -738,18 +738,18 @@ public static class CobolArgAdapt
             // carrier is the item's STORAGE image (`CallArgumentNodes.BoundaryImage`), so the decode is
             // THE record-image codec's, of every byte form — a float one on its own lane.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
-                checking ? LandChecked(CobolNum.ParseImageFloat(sp.Value, fd), formalScale, formal)
-                         : Land(CobolNum.ParseImageFloat(sp.Value, fd), formalScale, formal),
+                checking ? LandChecked(NumericImage.ParseImageFloat(sp.Value, fd), formalScale, formal)
+                         : Land(NumericImage.ParseImageFloat(sp.Value, fd), formalScale, formal),
             ManagedPointer<string> sp when a.Num is { ByteForm: not NumericByteForm.None } d =>
-                checking ? LandChecked(CobolNum.ParseImage(sp.Value, d), d.FractionScale, formal)
-                         : Land(CobolNum.ParseImage(sp.Value, d), d.FractionScale, formalScale, formal),
+                checking ? LandChecked(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formal)
+                         : Land(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formalScale, formal),
             // A CHARACTER argument has no numeric description of its own: its storage decodes through the
             // formal's (the record-image codec — for a zoned formal the DISPLAY decode, the same
             // reading Num's GR8 view takes); the rescale is then the identity and only the capacity conformance
             // remains.
             ManagedPointer<string> sp =>
-                checking ? LandChecked(CobolNum.ParseImage(sp.Value, formal), formalScale, formal)
-                         : Land(CobolNum.ParseImage(sp.Value, formal), formalScale, formalScale, formal),
+                checking ? LandChecked(NumericImage.ParseImage(sp.Value, formal), formalScale, formal)
+                         : Land(NumericImage.ParseImage(sp.Value, formal), formalScale, formalScale, formal),
             _ => null,
         };
 
@@ -761,9 +761,9 @@ public static class CobolArgAdapt
     private static string? CellImage(ManagedPointer cell, in NumProfile d) => d.ByteForm switch
     {
         NumericByteForm.Ieee32 or NumericByteForm.Ieee64 =>
-            ReadRealCell(cell) is { } r ? CobolNum.FormatImageFloat(r, d) : null,
+            ReadRealCell(cell) is { } r ? NumericImage.FormatImageFloat(r, d) : null,
         NumericByteForm.None => null,
-        _ => ReadNumericCell(cell) is { } n ? CobolNum.FormatImage(n, d) : null,
+        _ => ReadNumericCell(cell) is { } n ? NumericImage.FormatImage(n, d) : null,
     };
 
     /// <summary>The write half of <see cref="CellImage"/>: decode <paramref name="image"/> through the SAME
@@ -771,9 +771,9 @@ public static class CobolArgAdapt
     private static void WriteCellImage(ManagedPointer cell, string image, in NumProfile d)
     {
         if (d.ByteForm is NumericByteForm.Ieee32 or NumericByteForm.Ieee64)
-            WriteRealCell(cell, CobolNum.ParseImageFloat(image, d));
+            WriteRealCell(cell, NumericImage.ParseImageFloat(image, d));
         else
-            WriteNumericCell(cell, CobolNum.ParseImage(image, d));
+            WriteNumericCell(cell, NumericImage.ParseImage(image, d));
     }
 
     /// <summary>True when <paramref name="formal"/> describes a FLOATING-POINT item — the test that sends a crossing
@@ -810,11 +810,11 @@ public static class CobolArgAdapt
             // An image-carried argument's carrier is its STORAGE image — the float lane's IEEE bytes
             // or a fixed-point record image, each through THE record-image codec under its own description.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
-                Real(CobolNum.ParseImageFloat(sp.Value, fd)),
+                Real(NumericImage.ParseImageFloat(sp.Value, fd)),
             ManagedPointer<string> sp when a.Num is { ByteForm: not NumericByteForm.None } d =>
-                Scaled(CobolNum.ParseImage(sp.Value, d), d.FractionScale),
+                Scaled(NumericImage.ParseImage(sp.Value, d), d.FractionScale),
             // A CHARACTER argument has no numeric description of its own: its storage reads as the formal's.
-            ManagedPointer<string> sp => Real(CobolNum.ParseImageFloat(sp.Value, formal)),
+            ManagedPointer<string> sp => Real(NumericImage.ParseImageFloat(sp.Value, formal)),
             _ => null,
         };
     }
@@ -883,7 +883,7 @@ public static class CobolArgAdapt
     /// <summary>⛔ AN EVALUATED ARGUMENT AS GR9's MOVE SENDS IT: <paramref name="arg"/> — the cell an
     /// arithmetic expression or a function-identifier was evaluated into ONCE, at call initiation (§2023:14.9.4.4 GR3a) — with
     /// its <see cref="CobolArg.Sending"/> read back from that cell, so the expression is never evaluated a second time. A
-    /// fixed-point value sends the characters a MOVE of an intrinsic function's value sends (<see cref="CobolNum.FormatFunctionText"/>
+    /// fixed-point value sends the characters a MOVE of an intrinsic function's value sends (<see cref="NumericText.FormatFunctionText"/>
     /// without its sign, §2023:14.9.25.4 GR6a) and its algebraic value; a binary64 one its display form
     /// (<see cref="CobolFloat.Display"/>) and its value; a character value its characters, and - when the value is of usage
     /// national or bit - its representation too, by <paramref name="storageImage"/> (<see cref="MoveSending.StorageImage"/>).
@@ -900,20 +900,20 @@ public static class CobolArgAdapt
             ManagedPointer<string> s => new MoveSending(s.Value ?? "", StorageImage: storageImage?.Invoke(s.Value ?? "")),
             // ⛔ A NUMERIC VALUE STATES ITS DIGITS AS ITS GROUP-MOVE IMAGE: a numeric or integer function's value has
             // no representation for §2023:14.9.25.4 GR4 to preserve (§2023:15.2 4)-5), §2023:15.4.1), so a plain-group formal reads the digits of
-            // the value, as a numeric literal and a MOVE of the function to a group send them (CobolNum.GroupDigits; D-B4).
+            // the value, as a numeric literal and a MOVE of the function to a group send them (NumericText.GroupDigits; D-B4).
             ManagedPointer<double> d => new MoveSending(CobolFloat.Display(d.Value), Numeric: true, Real: d.Value, Approximate: approximate,
-                StorageImage: CobolNum.GroupDigits(CobolFloat.Display(d.Value)), Computed: true),
+                StorageImage: NumericText.GroupDigits(CobolFloat.Display(d.Value)), Computed: true),
             var c when ReadNumericCell(c) is { } v => NumericSending(v, arg.Scale),
             _ => null,
         },
     };
 
     /// <summary>The sending operand of an evaluated fixed-point value (<see cref="WithValueSending"/>): its characters and
-    /// algebraic value, and its digits as the group-move image (<see cref="CobolNum.GroupDigits"/>).</summary>
+    /// algebraic value, and its digits as the group-move image (<see cref="NumericText.GroupDigits"/>).</summary>
     private static MoveSending NumericSending(Int128 unscaled, int scale, string? characters = null)
     {
-        characters ??= CobolNum.FormatFunctionText(unscaled, scale, deSign: true);
-        return new MoveSending(characters, Numeric: true, Unscaled: unscaled, Scale: scale, StorageImage: CobolNum.GroupDigits(characters),
+        characters ??= NumericText.FormatFunctionText(unscaled, scale, deSign: true);
+        return new MoveSending(characters, Numeric: true, Unscaled: unscaled, Scale: scale, StorageImage: NumericText.GroupDigits(characters),
             Computed: true);
     }
 
@@ -1065,7 +1065,7 @@ public static class CobolArgAdapt
     {
         if (!Present(args, i)) return Omitted<T>();
         if (IsPointerContent(args[i]))
-            args = WithPointerContent(args, i, formal.StorageLength > 0 ? formal.StorageLength : CobolNum.FormatImage(Int128.Zero, formal).Length);
+            args = WithPointerContent(args, i, formal.StorageLength > 0 ? formal.StorageLength : NumericImage.FormatImage(Int128.Zero, formal).Length);
         switch (args[i].Carrier)
         {
             case ManagedPointer<T> tp when args[i].Scale == formalScale:
@@ -1076,8 +1076,8 @@ public static class CobolArgAdapt
                 // written as the formal's own usage. The fixed-point decode below throws on this profile (and
                 // would read the bytes as DISPLAY digits).
                 return ManagedPointer<T>.OverField(
-                    () => T.CreateTruncating(CobolNum.ParseImageFloat(sp.Value, formal)),
-                    v => sp.Value = CobolNum.FormatImageFloat(double.CreateTruncating(v), formal));
+                    () => T.CreateTruncating(NumericImage.ParseImageFloat(sp.Value, formal)),
+                    v => sp.Value = NumericImage.FormatImageFloat(double.CreateTruncating(v), formal));
             case ManagedPointer<string> sp:
                 // The D5 boundary: the caller's CHARACTER storage viewed as the callee's numeric — decode and
                 // re-encode through the callee's profile on each access (same storage area, §2023:14.2.3 GR8). The
@@ -1094,9 +1094,9 @@ public static class CobolArgAdapt
                     // value to zero. Reached once an index data item passed BY REFERENCE lives in a cell
                     // (NIST IC207A/IC106A's SET IN1 TO INDEX-1 would read 0).
                     () => T.CreateTruncating(formal.Digits == 0
-                        ? CobolNum.ParseImage(sp.Value, formal)
-                        : Land(CobolNum.ParseImage(sp.Value, formal), formalScale, formalScale, formal)),
-                    v => sp.Value = CobolNum.FormatImage(Int128.CreateTruncating(v), formal));
+                        ? NumericImage.ParseImage(sp.Value, formal)
+                        : Land(NumericImage.ParseImage(sp.Value, formal), formalScale, formalScale, formal)),
+                    v => sp.Value = NumericImage.FormatImage(Int128.CreateTruncating(v), formal));
             case { } fc when IsFloatFormal(formal) && (ReadRealCell(fc) is not null || ReadNumericCell(fc) is not null
                                                         || fc is ManagedPointer<UInt128>):
             {
@@ -1227,8 +1227,8 @@ public static class CobolArgAdapt
                     Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned,
                 };
                 return ManagedPointer<string>.OverField(
-                    () => CobolNum.FormatDisplay(ReadNumericCell(np)!.Value, prof),
-                    v => WriteNumericCell(np, CobolNum.ParseDisplay(v, prof)));
+                    () => ZonedImage.FormatDisplay(ReadNumericCell(np)!.Value, prof),
+                    v => WriteNumericCell(np, ZonedImage.ParseDisplay(v, prof)));
             }
             default:
                 return Unreadable<string>(args, i, $"a character formal of {width} position(s)");
@@ -1240,7 +1240,7 @@ public static class CobolArgAdapt
     /// data item OF THE FORMAL'S OWN DESCRIPTION that does NOT alias the argument, filled as if by "a COMPUTE
     /// statement without the ROUNDED phrase" with the argument as the sending operand. Realized as a DETACHED
     /// cell: the argument's value is rescaled to the formal's scale (truncation — the un-ROUNDED COMPUTE) and
-    /// conformed to the formal's digit capacity via <see cref="CobolNum.Store"/>; the callee's stores reach only
+    /// conformed to the formal's digit capacity via <see cref="FixedPointStore.Store"/>; the callee's stores reach only
     /// the cell, never the caller's storage (contrast <see cref="Num"/>, the §2023:14.2.3 GR8 aliasing view).</summary>
     /// <remarks>⛔ THE RESIDUAL LANDING, NOT THE ONLY ONE. When the activating element could
     /// know the formal's description it has ALREADY performed this COMPUTE — <see cref="LandForFormal"/>, which
@@ -1285,8 +1285,8 @@ public static class CobolArgAdapt
         if (formal is { } f)
         {
             string? image = IsFloatFormal(f)
-                ? LandFloat(args[i], f, checking: false) is { } dv ? CobolNum.FormatImageFloat(dv, f) : null
-                : LandScalar(args[i], f, formalScale, checking: false) is { } v ? CobolNum.FormatImage(v, f) : null;
+                ? LandFloat(args[i], f, checking: false) is { } dv ? NumericImage.FormatImageFloat(dv, f) : null
+                : LandScalar(args[i], f, formalScale, checking: false) is { } v ? NumericImage.FormatImage(v, f) : null;
             return image is null
                 ? Unreadable<string>(args, i, "a BY VALUE numeric formal")
                 : ManagedPointer<string>.Cell(CobolString.Store(image, width));
@@ -1550,7 +1550,7 @@ public static class CobolArgAdapt
     /// description, never the value's C# text (<c>Int128.ToString</c> dropped the sign's representation and the
     /// digit count — a <c>-12.5</c> in <c>PIC S9(3)V9</c> arrived in an image-carried receiver as <c>+12.5</c>).
     /// An image-carried receiver's string carrier speaks the item's STORAGE image (its write half stores it as
-    /// it stands), which is <see cref="CobolNum.FormatImage(Int128, in NumProfile)"/>.</summary>
+    /// it stands), which is <see cref="NumericImage.FormatImage(Int128, in NumProfile)"/>.</summary>
     [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, Int128 value, NumProfile sent)
     {
@@ -1567,7 +1567,7 @@ public static class CobolArgAdapt
         // character representation is its own digits (the bits lane would read negative).
         if (ret is { Carrier: ManagedPointer<string> sp } r && value > (UInt128)Int128.MaxValue)
         {
-            sp.Value = FitToReceiver(CobolNum.FormatImage(value, sent), r);
+            sp.Value = FitToReceiver(NumericImage.FormatImage(value, sent), r);
             return;
         }
         StoreReturnNum(ret, unchecked((Int128)value), sent);
@@ -1587,7 +1587,7 @@ public static class CobolArgAdapt
         if (WriteRealCell(c, value)) return;
         if (c is ManagedPointer<string> sp && r.Num is { } described && IsFloatFormal(described))
         {
-            sp.Value = CobolNum.FormatImageFloat(value, described);
+            sp.Value = NumericImage.FormatImageFloat(value, described);
             return;
         }
         Undeliverable(c, $"the floating-point result {value}");
@@ -1605,7 +1605,7 @@ public static class CobolArgAdapt
             // so the two are one. A non-conforming pair under unchecked GR3 d) is stored under the RECEIVER's own
             // description (the value a native-cell receiver would take), never the sender's, so the item's image
             // keeps its own width.
-            sp.Value = (r.Num ?? sent) is { } s ? CobolNum.FormatImage(value, s) : FitToReceiver(value.ToString(CultureInfo.InvariantCulture), r);
+            sp.Value = (r.Num ?? sent) is { } s ? NumericImage.FormatImage(value, s) : FitToReceiver(value.ToString(CultureInfo.InvariantCulture), r);
             return;
         }
         Undeliverable(c, $"the numeric result {value}");
@@ -1616,8 +1616,8 @@ public static class CobolArgAdapt
     /// description. This is a CONTENT transfer, not a value conversion: §2023:14.6.5 places "the content of the data
     /// item" into the receiver, and §2023:14.8.3.3 gives a conforming receiver the same PICTURE and USAGE. So an
     /// image-carried receiver takes the text as it stands, and a native cell takes it decoded under the ONE
-    /// description both items share — THE record-image codec (<see cref="CobolNum.ParseImage"/>, whose zoned arm
-    /// is <see cref="CobolNum.ParseDisplay"/> and answers for ANY content). This pair does not ride the
+    /// description both items share — THE record-image codec (<see cref="NumericImage.ParseImage"/>, whose zoned arm
+    /// is <see cref="ZonedImage.ParseDisplay"/> and answers for ANY content). This pair does not ride the
     /// description-free leg below, which would re-parse the text as a C# number and ABORT the run unit with
     /// EC-PROGRAM-ARG-MISMATCH whenever the content is not a digit run (spaces after a zero-length MOVE) —
     /// citing §2023:14.8.3.3 against a pair §2023:14.8.3.3 admits.
@@ -1635,10 +1635,10 @@ public static class CobolArgAdapt
         // under its own description — the float lane on its own decode.
         if (sent.ByteForm is NumericByteForm.Ieee32 or NumericByteForm.Ieee64)
         {
-            StoreReturn(ret, CobolNum.ParseImageFloat(text, sent));
+            StoreReturn(ret, NumericImage.ParseImageFloat(text, sent));
             return;
         }
-        Int128 v = CobolNum.ParseImage(text, sent);
+        Int128 v = NumericImage.ParseImage(text, sent);
         if (WriteNumericCell(c, v)) return;
         if (WriteRealCell(c, CobolFloat.ScaledToDouble(v, sent.FractionScale))) return;
         Undeliverable(c, $"the numeric result \"{text}\"");
@@ -1674,7 +1674,7 @@ public static class CobolArgAdapt
         if (Int128.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out Int128 v))
         {
             if (WriteNumericCell(c, v)) return;
-            if (c is ManagedPointer<string> ns && r.Num is { } rn) { ns.Value = CobolNum.FormatImage(v, rn); return; }
+            if (c is ManagedPointer<string> ns && r.Num is { } rn) { ns.Value = NumericImage.FormatImage(v, rn); return; }
         }
         if (double.TryParse(t, NumberStyles.Float,
                 CultureInfo.InvariantCulture, out double d) && WriteRealCell(c, d)) return;
@@ -1761,7 +1761,7 @@ public static class CobolArgAdapt
     private static string ImageForReceiver(string text, in NumProfile sent, in CobolArg receiver) =>
         receiver.Length == CobolArg.Unstated || text.Length == receiver.Length ? text
         : receiver.Num is { } rn && sent.ByteForm is not (NumericByteForm.Ieee32 or NumericByteForm.Ieee64)
-            ? CobolNum.FormatImage(CobolNum.ParseImage(text, sent), rn)
+            ? NumericImage.FormatImage(NumericImage.ParseImage(text, sent), rn)
             : CobolString.Store(text, receiver.Length);
 
     /// <summary>The RETURNING delivery has no leg for this (result shape, carrier) pair — §2023:14.9.4.4 GR4's

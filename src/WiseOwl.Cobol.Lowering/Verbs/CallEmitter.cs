@@ -692,7 +692,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// <para>⛔ AND THE FLOAT LEAF JOINED THEM. R12's argument was about the four FIXED-POINT
     /// carriers and left <c>p.Item.Pic is { IsFloat: true }</c> on the character route, where a binary64 value
     /// decoded through the RECEIVER's zoned profile (<c>CobolArgAdapt.NumValue</c>'s string arm calls
-    /// <c>CobolNum.ParseDisplay</c>) — a numeric item read as digit characters it was never written as. The
+    /// <c>ZonedImage.ParseDisplay</c>) — a numeric item read as digit characters it was never written as. The
     /// float lane's own carrier is <c>double</c>/<c>float</c>, <c>CallCellCarrier</c> already answers with it
     /// (<c>DataItem.Carrier</c>), and <c>CobolArgAdapt.ReadRealCell</c> is the callee half — so the same
     /// R12 sentence now covers all six carriers rather than four. A float reaching a CHARACTER formal has no

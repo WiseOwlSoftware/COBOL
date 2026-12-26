@@ -30,7 +30,7 @@ public static class CobolBool
 
     /// <summary>The positions a subscripted reference to a boolean item of <paramref name="count"/> reads: <paramref name="bits"/>, or zeros
     /// when the reference selected no occurrence, whose read has no position (<see cref="CobolString.Window"/>). It is
-    /// <see cref="CobolNum.SelectedImage"/> for a boolean item (docs/conformance D-FATAL-UNCHECKED).</summary>
+    /// <see cref="NumericImage.SelectedImage"/> for a boolean item (docs/conformance D-FATAL-UNCHECKED).</summary>
     [GeneratedCodeCallable]
     public static string Selected(string bits, int count) => bits.Length != 0 ? bits : new string('0', count);
 
@@ -39,7 +39,7 @@ public static class CobolBool
     /// operand would evaluate to false in a boolean class condition, the result of the reference is undefined and
     /// an EC-DATA-INCOMPATIBLE exception condition is set to exist" — with the same TWO exemptions rule 2 has
     /// (a class condition, and VALIDATE), realized as a raw read at those sites via the compiler's
-    /// <c>SendingRef</c>. The fixed-point twin is <see cref="CobolNum.ParseImageSending"/> and the float sibling
+    /// <c>SendingRef</c>. The fixed-point twin is <see cref="NumericImage.ParseImageSending"/> and the float sibling
     /// (rule 3, EC-DATA-NOT-FINITE) is <see cref="CobolFloat.Sending(double)"/>; all three are always-emitted at
     /// their chokepoint, so a directive-free run pays one bool read and is byte-behaviour-identical.
     /// <para>A ZERO-LENGTH operand is NOT incompatible even though its class condition is false (§2023:8.8.4.4.4 GR1):
@@ -159,7 +159,7 @@ public static class CobolBool
     /// <summary>The characters a COBOL-2002 MOVE sends to a boolean item, checked: "If the content of the sending operand would result
     /// in a false value in a boolean class condition, the EC-DATA-INCOMPATIBLE exception condition is set to exist"
     /// (§2002:14.8.24.3 GR4d; <c>DialectBehavior.MoveToBooleanContentUnchecked</c>). The boolean twin of
-    /// <see cref="CobolNum.FromAlphanumericSending"/>. A zero-length sender has no content to call invalid, as in <see cref="Sending"/>.</summary>
+    /// <see cref="NumericText.FromAlphanumericSending"/>. A zero-length sender has no content to call invalid, as in <see cref="Sending"/>.</summary>
     [GeneratedCodeCallable]
     public static string MoveSending(string? v)
     {

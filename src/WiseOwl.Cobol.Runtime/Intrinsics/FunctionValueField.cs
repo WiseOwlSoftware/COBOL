@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// identifier-1 and the device is defined by the implementor"; docs/CONFORMANCE.md DOC-A.1-92).
 /// <para>WHAT THE FIELD IS. A function's temporary has a DESCRIPTION - digit positions, fraction digits, a sign - and
 /// DISPLAY shows it exactly as it shows any other numeric item of that description
-/// (<see cref="CobolNum.DisplayDecimal(Int128, in NumProfile, bool)"/>): the decimal point at the scale, a signed
+/// (<see cref="DeviceNumber.DisplayDecimal(Int128, in NumProfile, bool)"/>): the decimal point at the scale, a signed
 /// item's leading <c>+</c> or <c>-</c>. WiseOwl COBOL's determination, GnuCOBOL 3.2.0's by the precedence of CLAUDE.md
 /// rule 1 because the standard leaves the description to the implementor, is the description GnuCOBOL gives each
 /// function's temporary, and it is one of THREE shapes:</para>
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime;
 ///         the sign made positive.</item>
 ///   <item><b>The description of the value</b> (<see cref="OfValue"/>): every other exact function, and an arithmetic
 ///         expression used as an argument, returns a value whose description is derived from the value alone -
-///         <see cref="CobolNum.DeviceFunctionText(CobolDec, bool)"/> owns the rule. A value of more than 38 digits on the exact
+///         <see cref="DeviceNumber.DeviceFunctionText(CobolDec, bool)"/> owns the rule. A value of more than 38 digits on the exact
 ///         wide intermediate keeps every digit under the same rule (<see cref="OfWide"/>).</item>
 ///   <item><b>The binary64 image</b> (<see cref="OfFloat"/>): a floating-point value keeps the shortest round-trip image a
 ///         floating-point item has (GnuCOBOL's 100-digit float image is not copied).</item>
@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>ONE struct carries all three so that a function nested in another function's argument list (<c>ABS(INTEGER(X))</c>,
 /// <c>MAX(ABS(X) 3)</c>) hands its CALLER its description and not only its value - the selection picks a description
 /// as well as a value. The compiler builds it only for the functions that select or copy
-/// (<c>FunctionDeviceText</c>); every other function's text is <see cref="CobolNum.DeviceFunctionText"/> of its value.</para>
+/// (<c>FunctionDeviceText</c>); every other function's text is <see cref="DeviceNumber.DeviceFunctionText"/> of its value.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public readonly struct FunctionValueField
@@ -86,7 +86,7 @@ public readonly struct FunctionValueField
     /// item"; docs/CONFORMANCE.md DOC-A.1-92). <c>FUNCTION LENGTH</c> reads <see cref="Length"/>, which is the same
     /// number for every temporary but the copy of a USAGE NATIONAL argument. It is the SAME item DISPLAY shows (<see cref="DeviceText"/>), so the two cannot
     /// disagree: a copy of an argument is the bytes of that argument's item (a packed argument's, a binary one's), an item the value
-    /// describes is the 4-byte or 8-byte binary item or the DISPLAY item of its digits (<see cref="CobolNum.ReturnedValueProfile"/>), and a
+    /// describes is the 4-byte or 8-byte binary item or the DISPLAY item of its digits (<see cref="DeviceNumber.ReturnedValueProfile"/>), and a
     /// binary64 result is the 8-byte floating-point item (the 100-digit image GnuCOBOL gives it is not copied).</summary>
     [GeneratedCodeCallable]
     public long ByteLength => _bytes;
@@ -136,7 +136,7 @@ public readonly struct FunctionValueField
         return OfLiteral(value, Math.Max(digits, written), 0, signed: false);
     }
 
-    /// <summary>The temporary is described by its value (<see cref="CobolNum.DeviceFunctionText"/>).</summary>
+    /// <summary>The temporary is described by its value (<see cref="DeviceNumber.DeviceFunctionText"/>).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfValue(CobolDec value)
     {
@@ -149,7 +149,7 @@ public readonly struct FunctionValueField
         // than 38 digits that is EXACT (an argument expression past the Int128 carrier) is OfWide's, which keeps every digit;
         // this member holds the value it is given. The temporary's size (ByteLength, Length) is the storage of the item that
         // description names.
-        NumProfile described = CobolNum.ReturnedValueProfile(value, out string digits, out int bytes);
+        NumProfile described = DeviceNumber.ReturnedValueProfile(value, out string digits, out int bytes);
         return new(digits.Length <= 38 ? Shape.Item : Shape.Value, value, described, bytes);
     }
 
@@ -158,7 +158,7 @@ public readonly struct FunctionValueField
     /// <see cref="Int128"/> carrier, or an exact function's value over one. GnuCOBOL's temporary is arbitrary-precision, so it holds
     /// every digit: <c>FUNCTION ABS (BIG * BIG * K3)</c> shows the 39-digit product, and MAX, MIN and MEDIAN order such values exactly.
     /// A value that fits <see cref="Int128"/> is exactly an SDIDI of at most 39 digits and is <see cref="OfValue"/>'s; a wider one keeps
-    /// the description the same rule derives from its digits (<see cref="CobolNum.ReturnedValueProfile(CobolWide, int, out string, out int)"/>).</summary>
+    /// the description the same rule derives from its digits (<see cref="DeviceNumber.ReturnedValueProfile(CobolWide, int, out string, out int)"/>).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfWide(CobolWide value, int scale)
     {
@@ -190,7 +190,7 @@ public readonly struct FunctionValueField
     /// <summary>The temporary of a value of more than 38 digits held exactly, described by its own digits.</summary>
     private static FunctionValueField OfExactForm(CobolExact value)
     {
-        NumProfile described = CobolNum.ReturnedValueProfile(value, out _, out int bytes);
+        NumProfile described = DeviceNumber.ReturnedValueProfile(value, out _, out int bytes);
         return new(value, described, bytes);
     }
 
@@ -332,10 +332,10 @@ public readonly struct FunctionValueField
     {
         Shape.Float => _image!,
         // The magnitude is a UInt128: an unsigned 16-byte item holds up to 2^128 - 1, past the Int128 whose digits DISPLAY would cut.
-        Shape.Item => CobolNum.DisplayDecimal(_value.Sig < 0, _value.ToUnscaledMagnitude(_item.FractionDigits, CobolRounding.Truncation, checkedTransfer: false), _item, commaMode),
-        Shape.ExactItem => CobolNum.DisplayDecimal(_exact.Sign < 0, _exact.MagnitudeDigits(), _item, commaMode),
-        Shape.Exact => CobolNum.DeviceFunctionText(_exact, _item.Signed, commaMode),
-        _ => CobolNum.DeviceFunctionText(_value, _item.Signed, commaMode),
+        Shape.Item => DeviceNumber.DisplayDecimal(_value.Sig < 0, _value.ToUnscaledMagnitude(_item.FractionDigits, CobolRounding.Truncation, checkedTransfer: false), _item, commaMode),
+        Shape.ExactItem => DeviceNumber.DisplayDecimal(_exact.Sign < 0, _exact.MagnitudeDigits(), _item, commaMode),
+        Shape.Exact => DeviceNumber.DeviceFunctionText(_exact, _item.Signed, commaMode),
+        _ => DeviceNumber.DeviceFunctionText(_value, _item.Signed, commaMode),
     };
 
     private static NumProfile Described(int digits, int scale, bool signed) => new()

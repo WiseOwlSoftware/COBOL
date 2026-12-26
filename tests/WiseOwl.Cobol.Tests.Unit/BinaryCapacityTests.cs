@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The BinaryCapacity truncation discipline (§2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5): a store
 /// bounds the value by the NATIVE two's-complement range of the item's byte width, not its digit count. Phase 4
-/// M2-DATA-1 implemented the previously-stubbed path in <see cref="CobolNum"/>. <c>Store</c> WRAPS an
+/// M2-DATA-1 implemented the previously-stubbed path in <see cref="FixedPointStore"/>. <c>Store</c> WRAPS an
 /// out-of-range value — the deterministic no-ON-SIZE-ERROR truncation, the width analog of high-order digit
 /// truncation; <c>TryStore</c> (the ON SIZE ERROR path) reports a SIZE ERROR (returns <c>false</c>) when the
 /// value leaves the range. Signed and unsigned differ by range (§2023:14.9.25.4 GR6d.2.b) — an unsigned receiver stores the
@@ -39,7 +39,7 @@ public sealed class BinaryCapacityTests
     [InlineData(2, 40000, -25536)]         // 40000 - 65536
     [InlineData(4, 2147483647, 2147483647)]
     public void Store_Signed_WrapsTwosComplement(int bytes, long value, long expected)
-        => Assert.Equal((Int128)expected, CobolNum.Store(value, 0, Bin(bytes, signed: true)));
+        => Assert.Equal((Int128)expected, FixedPointStore.Store(value, 0, Bin(bytes, signed: true)));
 
     /// <summary>An UNSIGNED receiver stores the MAGNITUDE (ISO §2023:14.9.25.4 GR6d.2.b) reduced modulo 2^bits.</summary>
     [Theory]
@@ -49,7 +49,7 @@ public sealed class BinaryCapacityTests
     [InlineData(1, -5, 5)]                 // magnitude, not two's-complement 251
     [InlineData(2, 65535, 65535)]
     public void Store_Unsigned_MagnitudeModWidth(int bytes, long value, long expected)
-        => Assert.Equal((Int128)expected, CobolNum.Store(value, 0, Bin(bytes, signed: false)));
+        => Assert.Equal((Int128)expected, FixedPointStore.Store(value, 0, Bin(bytes, signed: false)));
 
     /// <summary>TryStore (ON SIZE ERROR) reports SIZE ERROR (<c>false</c>) exactly when the value leaves the
     /// native range; an in-range value stores unchanged.</summary>
@@ -64,7 +64,7 @@ public sealed class BinaryCapacityTests
     [InlineData(2, true, 32768, false, 0)]
     public void TryStore_SizeErrorOnOverflow(int bytes, bool signed, long value, bool fits, long expected)
     {
-        bool ok = CobolNum.TryStore(value, 0, Bin(bytes, signed), CobolRounding.Truncation, out Int128 stored);
+        bool ok = FixedPointStore.TryStore(value, 0, Bin(bytes, signed), CobolRounding.Truncation, out Int128 stored);
         Assert.Equal(fits, ok);
         if (fits) Assert.Equal((Int128)expected, stored);
     }
@@ -74,7 +74,7 @@ public sealed class BinaryCapacityTests
     /// −300 stays −300; the SignedDisplayDifferentialTests golden).</summary>
     [Fact]
     public void Store_InRange_IsIdentity()
-        => Assert.Equal((Int128)(-300), CobolNum.Store(-300, 0, Bin(2, signed: true)));
+        => Assert.Equal((Int128)(-300), FixedPointStore.Store(-300, 0, Bin(2, signed: true)));
 
     /// <summary>The 8-byte UNSIGNED range reaches above <see cref="long"/> (2^64−1) — the Int128 substrate
     /// carries it (ISO §2023:13.18.60.4 GR12: BINARY-DOUBLE UNSIGNED 0..2^64−1).</summary>
@@ -82,6 +82,6 @@ public sealed class BinaryCapacityTests
     public void Store_UnsignedDouble_HoldsAboveLongMax()
     {
         Int128 twoPow63 = (Int128)1 << 63;            // long.MaxValue + 1 — out of signed long, in 8-byte unsigned
-        Assert.Equal(twoPow63, CobolNum.Store(twoPow63, 0, Bin(8, signed: false)));
+        Assert.Equal(twoPow63, FixedPointStore.Store(twoPow63, 0, Bin(8, signed: false)));
     }
 }

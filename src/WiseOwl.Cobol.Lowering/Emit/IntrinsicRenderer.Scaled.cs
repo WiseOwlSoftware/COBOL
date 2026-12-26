@@ -19,7 +19,7 @@ internal sealed partial class IntrinsicRenderer
     // `NumX.U` operand (a 16-byte unsigned COMP-5 item above Int128.MaxValue) through unlanded, and these arms
     // handed its UInt128 expression to Int128 parameters — Roslyn CS1503 on conforming source for ABS, SIGN,
     // INTEGER, INTEGER-PART and FRACTION-PART alike. Each now has a U-named runtime twin (named, never
-    // overloaded: an int literal converts to both Int128 and UInt128, CS0121 — see CobolNum.FormatDisplayU)
+    // overloaded: an int literal converts to both Int128 and UInt128, CS0121 — see ZonedImage.FormatDisplayU)
     // whose result is correct WITHOUT narrowing (ABS of an unsigned operand is the operand itself), so the
     // five agree on the one carrier question.
 

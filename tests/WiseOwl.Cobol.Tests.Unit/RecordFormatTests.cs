@@ -40,7 +40,7 @@ public sealed class RecordFormatTests
         ByteForm = NumericByteForm.Ieee64, StorageLength = 8,
     };
 
-    private static string Image(Int128 value, NumProfile p) => CobolNum.FormatImage(value, p);
+    private static string Image(Int128 value, NumProfile p) => NumericImage.FormatImage(value, p);
 
     [Fact]
     public void CharacterAndNumeric_FormatEveryNumericItemAsASignAndItsDigits()
@@ -98,7 +98,7 @@ public sealed class RecordFormatTests
     {
         var p = Float64();
         var plan = new RecordPlan(8, new RecordStep(RecordStepKind.Float, 0, 8, p));
-        string image = CobolNum.FormatImageFloat(-0.1, p);
+        string image = NumericImage.FormatImageFloat(-0.1, p);
         var format = new RecordFormat(RecordFormatKinds.Numeric, [plan], -1);
 
         Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));

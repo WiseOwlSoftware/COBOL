@@ -26,7 +26,7 @@ public sealed class GroupDigitsTests
     [InlineData("", "")]
     [InlineData("NaN", "")]               // no digits, nothing to send
     public void SendsTheDigitsOfTheSignificandOnly(string text, string expected) =>
-        Assert.Equal(expected, CobolNum.GroupDigits(text));
+        Assert.Equal(expected, NumericText.GroupDigits(text));
 
     /// <summary>The digits of a returned value, through the same text image a DISPLAY of it shows.</summary>
     [Theory]
@@ -35,7 +35,7 @@ public sealed class GroupDigitsTests
     [InlineData(-5, 2, "005")]            // -0.05
     [InlineData(325, 2, "325")]           // 3.25
     public void AFunctionValueSendsTheDigitsOfItsText(long unscaled, int scale, string expected) =>
-        Assert.Equal(expected, CobolNum.GroupDigits(CobolNum.FormatFunctionText(unscaled, scale)));
+        Assert.Equal(expected, NumericText.GroupDigits(NumericText.FormatFunctionText(unscaled, scale)));
 
     /// <summary>The characters of a literal or a function's value at its own length, which an ANY LENGTH formal takes (§2023:14.2.3 GR9; docs/CONFORMANCE.md DOC-A.1-92): a negative value is a
     /// signed DISPLAY item, whose last digit carries the sign (§2023:13.18.52.4 GR4), and every other one its digits.</summary>
@@ -47,5 +47,5 @@ public sealed class GroupDigitsTests
     [InlineData("-7", SignEncoding.Ascii, "w")]
     [InlineData("-0", SignEncoding.Ibm, "{")]   // the value zero is positive
     public void ANegativeValueKeepsItsSignOnItsLastDigit(string text, SignEncoding encoding, string expected) =>
-        Assert.Equal(expected, CobolNum.SignedDigits(text, encoding));
+        Assert.Equal(expected, NumericText.SignedDigits(text, encoding));
 }

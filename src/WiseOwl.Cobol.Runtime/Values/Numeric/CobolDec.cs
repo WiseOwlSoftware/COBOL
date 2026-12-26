@@ -777,7 +777,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// raises <see cref="CobolSizeError"/> EC-SIZE-TRUNCATION (§2023:14.7.5 case 3: "the result of an arithmetic
     /// statement is further from zero than permitted for the associated resultant data item"; no-phrase rule 4
     /// names the condition) instead of returning the low-order digits. ⛔ The unchecked arm's "keep only the
-    /// digits a store could use" returned 0 for 10¹⁰⁰, and <c>CobolNum.TryStore(CobolDec, …)</c> then
+    /// digits a store could use" returned 0 for 10¹⁰⁰, and <c>FixedPointStore.TryStore(CobolDec, …)</c> then
     /// capacity-checked THAT 0 and stored it — under STANDARD-DECIMAL <c>COMPUTE X5 = 10 ** 100 ON SIZE ERROR</c>
     /// ran NOT ON SIZE ERROR and overwrote the receiver, where storing rule 1 requires it unchanged.
     /// <c>TryStore(CobolDec)</c> and the emitter's checked numeric-edited transfer ride this one.</summary>
@@ -886,11 +886,11 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
 
     /// <summary>The text image of an SDIDI intermediate used as an intrinsic function's returned value in a
     /// string context (DA2). An SDIDI carries its own exponent, so the fixed-point scale is <c>-Exp</c>; routing
-    /// through <see cref="CobolNum.FormatFunctionText"/> rather than formatting here keeps ONE rendering rule for
+    /// through <see cref="NumericText.FormatFunctionText"/> rather than formatting here keeps ONE rendering rule for
     /// a function result, whichever arithmetic mode produced it (§2023:8.8.1.5 vs native, ISO §2023:15.4.1).</summary>
     [GeneratedCodeCallable]
     public string ToFunctionText(bool deSign = false, bool commaMode = false) =>
-        IsNonFinite ? CobolFloat.Display(ToDouble()) : CobolNum.FormatFunctionText(Sig, -Exp, deSign, commaMode);
+        IsNonFinite ? CobolFloat.Display(ToDouble()) : NumericText.FormatFunctionText(Sig, -Exp, deSign, commaMode);
 
     // ── 34-digit rounding core ───────────────────────────────────────────────────────────────────────────────
 

@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// SILENT zero (MEASURED: a <c>ThrowsAny</c> boundary assertion is red against it). It
 /// fails the activation with EC-PROGRAM-ARG-MISMATCH (GR3d), which is what that assertion pins. The hole
 /// of a float leaf is of the same shape — <c>double</c> is on neither side, so a float leaf is routed onto the
-/// CHARACTER image and decoded with <c>CobolNum.ParseDisplay</c> through the receiver's zoned profile instead.
+/// CHARACTER image and decoded with <c>ZonedImage.ParseDisplay</c> through the receiver's zoned profile instead.
 /// </para>
 /// <para>
 /// ⚠ This is the drift guard the fix is paired with, not a restatement of it. The SIX carriers below are the
@@ -122,7 +122,7 @@ public sealed class CallAbiNumericCarrierDriftTests
     /// <see cref="CobolArgAdapt.NumValue"/>'s GR10 detached copy owe the IDENTICAL value for the identical
     /// argument. They did not: <c>Num</c> rescaled with the unchecked <c>CobolNum.Rescale</c> straight into
     /// <c>T.CreateTruncating</c> — two binary wraps in series, no digit-capacity landing — while <c>NumValue</c>
-    /// composed with <c>CobolNum.Store</c>. 10^30 crossing to a <c>PIC S9(9)V9(9)</c> formal arrived as
+    /// composed with <c>FixedPointStore.Store</c>. 10^30 crossing to a <c>PIC S9(9)V9(9)</c> formal arrived as
     /// 873995514006732800 through one arm and −123822295304634368 through the other; the §2023:14.7.5 case-3
     /// no-phrase disposition (CONFORMANCE.md DOC-A.1-70) is the result's LOW-ORDER digits, 0.
     /// <para>PROVEN TO FAIL: reverting either <c>CobolArgAdapt.Land</c> call site to the bare

@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// JIT folds an inline reinterpretation of a constant into a floating constant, which it carries as a
 /// <c>double</c> (the binary32 SNaN comes out <c>0x7FC00001</c> in an optimized build), and a binary32 image
 /// lane would widen the value through <c>double</c> on its way to the item's bytes. The value reaches the item
-/// through <c>CobolFloat.FromBinary32Bits</c> (opaque to the JIT) and <c>CobolNum.FormatImageSingle</c> (no
+/// through <c>CobolFloat.FromBinary32Bits</c> (opaque to the JIT) and <c>NumericImage.FormatImageSingle</c> (no
 /// binary64), and <c>IeeeSpecialsTests</c> asserts the STORED image, not the expression.</para></summary>
 internal static class IeeeSpecials
 {

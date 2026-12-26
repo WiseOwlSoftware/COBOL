@@ -79,8 +79,8 @@ internal static readonly NumProfile _P_0 = new NumProfile { Digits = 7, Fraction
     SignKind = NumericSign.BinaryMinus, Truncation = NumericTruncation.PackedDecimal, StorageLength = 4 };
 private long WS_PACKED = -12345L;                        // ← packed item IS a native long
 …
-WS_PACKED = (long)(CobolNum.Store(((Int128)(WS_PACKED) + (155L)), 2, _P_0, CobolRounding.Truncation));
-System.Console.WriteLine("PACKED=" + CobolNum.FormatDisplay(WS_PACKED, _P_0));
+WS_PACKED = (long)(FixedPointStore.Store(((Int128)(WS_PACKED) + (155L)), 2, _P_0, CobolRounding.Truncation));
+System.Console.WriteLine("PACKED=" + ZonedImage.FormatDisplay(WS_PACKED, _P_0));
 ```
 
 Run output: `PACKED=-0012190` (BinaryMinus display), `DISP=001219}` (the DISPLAY twin's trailing-overpunch of the
@@ -117,13 +117,13 @@ Source (`trace2_redef.cob`):
    `(offset,width)` window over `_redef_WS_GRP` (`Place.cs:82–102`). Subscripted access adds
    `(idx−1)·stride` to the class offset (`:271–273`).
 5. **`OperandText` / `NumericRenderer`** read a Tier-B view's `Read()` directly (it is already a string window,
-   `OperandText.cs:68`); numeric use decodes via `CobolNum.ParseDisplay` (`NumericRenderer.cs:98`).
+   `OperandText.cs:68`); numeric use decodes via `ZonedImage.ParseDisplay` (`NumericRenderer.cs:98`).
 
 **Confirmed generated C# (`trace2.g.cs`):**
 
 ```csharp
 private string _redef_WS_GRP = CobolString.Store(
-    (CobolString.Repeat((new string(' ', 2) + CobolNum.FormatDisplay(0L, _P_3)), 3)), 15);   // ONE backing string
+    (CobolString.Repeat((new string(' ', 2) + ZonedImage.FormatDisplay(0L, _P_3)), 3)), 15);   // ONE backing string
 …
 _redef_WS_GRP = CobolString.SpliceInto(_redef_WS_GRP, (int)(0 + 1), 15, CobolString.Store("AB123CD456EF789", 15));
 "ROW2-A=" + CobolString.RefMod(_redef_WS_GRP, (int)(0 + (2 - 1) * 5 + 1), 2)   // WS-A(2) window
@@ -171,7 +171,7 @@ private record struct _T_0 {
     public readonly string AsImage() => WS_SN + WS_SX;
     public void FromImage(string __s) { __s = CobolString.Store(__s, 7); WS_SN = __s.Substring(0,3); WS_SX = __s.Substring(3,4); }
 }
-private _T_0 WS_SRC = new _T_0 { WS_SN = CobolNum.FormatDisplay(42L, _P_1), WS_SX = CobolString.Store("WXYZ", 4) };
+private _T_0 WS_SRC = new _T_0 { WS_SN = ZonedImage.FormatDisplay(42L, _P_1), WS_SX = CobolString.Store("WXYZ", 4) };
 …
 WS_DST.FromImage(CobolString.Store(WS_SRC.AsImage(), 7));   // whole-group MOVE via the codec
 WS_SRC.FromImage(new string(' ', 7));                      // MOVE SPACES — the numeric leaf now holds spaces
@@ -212,8 +212,8 @@ with **no field**, its value IS `CobolDynTable.Capacity`; `OdoModel.cs:455–464
 ### 5.2 The transient serialization form (not storage, but a representation the value passes through)
 
 - **`AsImage()` / `FromImage()` group codec** (`FieldEmitter.cs:207–261`): a group's value as one flat character
-  string, with each native fixed-point leaf encoded on demand via `CobolNum.FormatDisplay` (trailing-overpunch image
-  per §2023:13.18.60.4 GR4) and decoded via `CobolNum.ParseDisplay`. Reached by whole-group MOVE/compare/DISPLAY/WRITE/
+  string, with each native fixed-point leaf encoded on demand via `ZonedImage.FormatDisplay` (trailing-overpunch image
+  per §2023:13.18.60.4 GR4) and decoded via `ZonedImage.ParseDisplay`. Reached by whole-group MOVE/compare/DISPLAY/WRITE/
   RELEASE and the FD/SD record codec. This is the `AsImage/FromImage codec` in the task's candidate list — a *sixth*
   face a numeric value wears, distinct from its at-rest form.
 
@@ -267,7 +267,7 @@ Grepped over `src/WiseOwl.Cobol.Compiler`:
 | Sev | Smell | Evidence |
 |---|---|---|
 | **CRITICAL** | **Value representation has no owning phase; decided by late mutation of a public bool from 3 layers, incl. CodeGen writing the Binding model.** | `CSharpEmitter.MarkStoreAsImage` `CSharpEmitter.cs:50–68`; ~11 write sites (§5.4); `ReferenceResolver` mutating `WholeGroupReferenced` mid-resolve `:280,303`. |
-| **CRITICAL** | **Correctness reconciled by C# overload resolution — a representation bug is invisible until generated C# hits Roslyn.** The field type is undecided when the binder emits reference text, so the runtime carries polymorphic overloads so the SAME text compiles either way. | `CobolNum.FormatDisplay(Int128,…)` `:212` / `(string,…)` `:220`; `CobolNum.StoreDisplay(…,long/Int128/string)` `:227,231,235`; `NumericImagePlace` remark `Place.cs:156–159`. |
+| **CRITICAL** | **Correctness reconciled by C# overload resolution — a representation bug is invisible until generated C# hits Roslyn.** The field type is undecided when the binder emits reference text, so the runtime carries polymorphic overloads so the SAME text compiles either way. | `ZonedImage.FormatDisplay(Int128,…)` `:212` / `(string,…)` `:220`; `ZonedImage.StoreDisplay(…,long/Int128/string)` `:227,231,235`; `NumericImagePlace` remark `Place.cs:156–159`. |
 | **HIGH** | **`DataItem` is a mutable god-node** — declared shape + ~10 pass-computed `set`/`init` facts with no phase guard (`StoreAsImage`, `RedefinesTarget`, `Class`, `ClassOffset`, `IsCanonical`, `TypeName`, `StrongType`, `Uid`, `IsBased`). Validity is phase-dependent, unenforced. | `DataItem.cs:23,169,193,200,204,209,213,60,64,68`. |
 | **HIGH** | **Recompute-on-read.** `IsCharacterImage`/`IsImageCapable`/`ImageWidth`/`StrongRoot` are recursive computed props re-walked at ~119 sites, each silently sensitive to the last `StoreAsImage` flip. | `DataItem.cs:74–83,245–300`. |
 | **HIGH** | **Duplicated physical-width geometry that *must* agree.** `DataItem.ImageWidth` (`:283`), `OdoModel.PhysicalWidth` (`OdoModel.cs:155`, comment "mirrors FieldEmitter's physical layout"), `FieldEmitter.PhysicalImageWidth` (`:134`) each compute offsets/widths independently. | 3+ copies; drift hazard. |

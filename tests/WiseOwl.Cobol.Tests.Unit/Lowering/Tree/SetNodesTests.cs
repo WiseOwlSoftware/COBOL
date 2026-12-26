@@ -125,7 +125,7 @@ public sealed class SetNodesTests
         """;
 
     /// <summary>⛔ A numeric receiver of SET Format 1 "is set to the occurrence number of the table element referenced by index-name-2" (§2023:14.9.39.4 GR2c): the landed
-    /// occurrence number is stored through the receiver's PICTURE as the MOVE's store is (<c>NumericMove.Stored</c>: <c>CobolNum.Store</c> at scale 0 through its profile,
+    /// occurrence number is stored through the receiver's PICTURE as the MOVE's store is (<c>NumericMove.Stored</c>: <c>FixedPointStore.Store</c> at scale 0 through its profile,
     /// narrowed to its <c>long</c>, <c>ulong</c> or <c>UInt128</c> carrier), inside the landing's success leg; a subscripted receiver too. Every SET of the program is Set
     /// statement nodes; an unsigned 16-byte amount lands through <c>CobolNum.Widen</c>, the unsigned-wide lane's funnel into the landing's
     /// <c>Int128</c> (kb/Work PB6874).</summary>
@@ -139,11 +139,11 @@ public sealed class SetNodesTests
         Assert.Equal(5, sets.Count(o => o is LocalDecl { Local.Name: var name } && name.StartsWith("__amt", StringComparison.Ordinal)));
         string[] expected =
         [
-            "N1 = (long)(CobolNum.Store((Int128)(__set1), 0, _P_",
-            "NW = CobolNum.Store((Int128)(__set1), 0, _P_",
-            "NB = (ulong)(CobolNum.Store((Int128)(__set2), 0, _P_",
-            "NU = (UInt128)(CobolNum.Store((Int128)(__set2), 0, _P_",
-            "= (long)(CobolNum.Store((Int128)(__set3), 0, _P_",
+            "N1 = (long)(FixedPointStore.Store((Int128)(__set1), 0, _P_",
+            "NW = FixedPointStore.Store((Int128)(__set1), 0, _P_",
+            "NB = (ulong)(FixedPointStore.Store((Int128)(__set2), 0, _P_",
+            "NU = (UInt128)(FixedPointStore.Store((Int128)(__set2), 0, _P_",
+            "= (long)(FixedPointStore.Store((Int128)(__set3), 0, _P_",
             "Int128 __amt4 = CobolNum.Widen(NU);",
         ];
         foreach (string line in expected)
@@ -293,7 +293,7 @@ public sealed class SetNodesTests
         """;
 
     /// <summary>⛔ An amount that is a fixed-point numeric data item stored as its character image (a leaf under a group the program uses as a whole) is its image decoded
-    /// through its own profile, the checked sending read of §2023:14.6.13.2 GR2 (<c>CobolNum.ParseImageSending</c>; an unsigned 16-byte item's <c>ParseImageU128Sending</c>
+    /// through its own profile, the checked sending read of §2023:14.6.13.2 GR2 (<c>NumericImage.ParseImageSending</c>; an unsigned 16-byte item's <c>ParseImageU128Sending</c>
     /// through <c>CobolNum.Widen</c>), at its picture's scale, landed once as a native item's value is: SET index TO and UP/DOWN BY, a pointer's amount and SET SIZE are Set
     /// statement nodes (kb/Work PB6874).</summary>
     [Fact]
@@ -305,15 +305,15 @@ public sealed class SetNodesTests
         var sets = recorded.Where(o => o.Origin == EmitFamily.Set).ToList();
         string[] expected =
         [
-            "Int128 __amt0 = CobolNum.ParseImageSending(G.N1, _P_",
-            "Int128 __amt1 = CobolNum.Widen(CobolNum.ParseImageU128Sending(G.NU, _P_",
-            "Int128 __amt2 = CobolNum.ParseImageSending(G.N2, _P_",
+            "Int128 __amt0 = NumericImage.ParseImageSending(G.N1, _P_",
+            "Int128 __amt1 = CobolNum.Widen(NumericImage.ParseImageU128Sending(G.NU, _P_",
+            "Int128 __amt2 = NumericImage.ParseImageSending(G.N2, _P_",
             "SetAmountRule.IndexBy, \"SET index-name DOWN BY\", out __set2)",
-            "D = CobolDynString.SetSize(D, CobolNum.ParseImageSending(G.N1, _P_",
+            "D = CobolDynString.SetSize(D, NumericImage.ParseImageSending(G.N1, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
-        Assert.Contains("CobolNum.ParseImageSending(G.N1, _P_", printed[printed.IndexOf("__ptrBy", StringComparison.Ordinal)..], StringComparison.Ordinal);
+        Assert.Contains("NumericImage.ParseImageSending(G.N1, _P_", printed[printed.IndexOf("__ptrBy", StringComparison.Ordinal)..], StringComparison.Ordinal);
     }
 
     private const string ContentSource = """
@@ -344,9 +344,9 @@ public sealed class SetNodesTests
         Assert.Equal(3, moves.Count);
         string[] expected =
         [
-            "WS_SIGNED = (long)(CobolNum.Store((Int128)(999999L), 2, _P_",
-            "WS_C3 = (long)(CobolNum.Store((Int128)(-1L), 1, _P_",
-            "WS_U = (long)(CobolNum.Store((Int128)(-1L), 0, _P_",
+            "WS_SIGNED = (long)(FixedPointStore.Store((Int128)(999999L), 2, _P_",
+            "WS_C3 = (long)(FixedPointStore.Store((Int128)(-1L), 1, _P_",
+            "WS_U = (long)(FixedPointStore.Store((Int128)(-1L), 0, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -460,9 +460,9 @@ public sealed class SetNodesTests
         Assert.NotEmpty(sets);
         string[] expected =
         [
-            "FR.PK = CobolNum.FormatImage(CobolNum.Store((Int128)(__set1), 0, _P_",
-            "G.ZD = CobolNum.FormatImage(CobolNum.Store((Int128)(__set2), 0, _P_",
-            "FR.BN = CobolNum.FormatImage(CobolNum.Store((Int128)(__set2), 0, _P_",
+            "FR.PK = NumericImage.FormatImage(FixedPointStore.Store((Int128)(__set1), 0, _P_",
+            "G.ZD = NumericImage.FormatImage(FixedPointStore.Store((Int128)(__set2), 0, _P_",
+            "FR.BN = NumericImage.FormatImage(FixedPointStore.Store((Int128)(__set2), 0, _P_",
             "string __ppNm0 = NMG.AsImage();",
             "string __ppNm1 = CobolString.RefMod(NM, (Occurrence)((long)(1)), (Occurrence)((long)(7)));",
         ];

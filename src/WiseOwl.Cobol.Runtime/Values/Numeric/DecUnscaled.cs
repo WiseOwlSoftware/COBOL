@@ -42,7 +42,7 @@ internal static class DecUnscaled
     /// value is used") and of every digit-capacity test over a carrier value (§2023:14.7.5 case 3), total over
     /// <see cref="Int128"/>: <c>-Int128.MinValue</c> wraps to itself and its bit pattern IS 2^127 as a
     /// <see cref="UInt128"/>, where <c>Int128.Abs</c> throws and a negated ternary stays negative.
-    /// ⛔ Do not write a second one: <c>CobolNum</c>, <c>CobolEdit</c>, <c>CobolLocaleEdit</c>,
+    /// ⛔ Do not write a second one: <c>CobolNum</c>, <c>FixedPointStore</c>, <c>CobolEdit</c>, <c>CobolLocaleEdit</c>,
     /// <c>FloatResultant</c> and the divide kernels all read this (train 1042b collapsed two copies into it).</summary>
     public static UInt128 UAbs(Int128 v) => v < 0 ? (UInt128)(-v) : (UInt128)v;
 

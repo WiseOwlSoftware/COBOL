@@ -62,14 +62,14 @@ public sealed class SendersSignOneReadTests
                 MOVE A (I) TO L.
                 STOP RUN.
             """, 2002);
-        Assert.Contains("CobolNum.FormatImageSendersSign(", cs);
-        Assert.Contains("CobolNum.ImageIsNegative(", cs);
+        Assert.Contains("NumericImage.FormatImageSendersSign(", cs);
+        Assert.Contains("ZonedImage.ImageIsNegative(", cs);
         Assert.Equal(2, Regex.Matches(cs, @"CobolTable\.At\(T\.A,").Count);
         Assert.Equal(1, Randoms(cs));
     }
 
     /// <summary>A function-identifier sender (an identifier operand from 2002: at 1985 a numeric function stands only in an
-    /// arithmetic expression, §1985:IV.4.3.8.3.3 SR4): its value is captured and both the sign test (CobolNum.IsNegative)
+    /// arithmetic expression, §1985:IV.4.3.8.3.3 SR4): its value is captured and both the sign test (NumericImage.IsNegative)
     /// and the store read the capture, so RANDOM is spelled once.</summary>
     [Fact]
     public void FunctionSender_IsEvaluatedOnce()
@@ -85,8 +85,8 @@ public sealed class SendersSignOneReadTests
                        MOVE FUNCTION RANDOM TO L.
                        STOP RUN.
             """, 2002);
-        Assert.Contains("CobolNum.FormatImageSendersSign(", cs);
-        Assert.Contains("CobolNum.IsNegative(", cs);
+        Assert.Contains("NumericImage.FormatImageSendersSign(", cs);
+        Assert.Contains("NumericImage.IsNegative(", cs);
         Assert.Equal(1, Randoms(cs));
     }
 }
