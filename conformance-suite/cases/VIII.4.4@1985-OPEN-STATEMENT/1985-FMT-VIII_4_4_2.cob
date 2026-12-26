@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WRONG original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> OPEN EXTEND names both files, and each is given one more record
+      *> after those it holds. A compiler that takes one file-name after
+      *> EXTEND, or extends the first file alone, does not show both.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELOPEN.
        ENVIRONMENT DIVISION.
@@ -48,16 +51,26 @@
            READ QFILE AT END DISPLAY "EOF 2".
            DISPLAY QREC.
            CLOSE RFILE QFILE.
-           OPEN EXTEND RFILE.
+           OPEN EXTEND RFILE QFILE.
            MOVE "DDDDD" TO RREC.
            WRITE RREC INVALID KEY DISPLAY "WRITE 4 FAILED".
-           CLOSE RFILE.
+           MOVE "RRRRR" TO QREC.
+           WRITE QREC INVALID KEY DISPLAY "WRITE 5 FAILED".
+           CLOSE RFILE QFILE.
            OPEN INPUT RFILE.
            PERFORM READ-PARA 4 TIMES.
            CLOSE RFILE.
+           OPEN INPUT QFILE.
+           PERFORM READ-Q 3 TIMES.
+           CLOSE QFILE.
            STOP RUN.
        READ-PARA.
            READ RFILE
                AT END DISPLAY "END"
                NOT AT END DISPLAY RREC
+           END-READ.
+       READ-Q.
+           READ QFILE
+               AT END DISPLAY "END Q"
+               NOT AT END DISPLAY QREC
            END-READ.
