@@ -38,12 +38,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// is <see cref="Editions.EditionSeverityPolicy"/>, which <see cref="Report"/> bridges back onto these channels.</item>
 /// </list>
 /// </remarks>
-public sealed class EditionContext(int dialectLevel, bool permissive = false) : IDiagnosticSink, IRefusalLedger
+public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefusalLedger
 {
     /// <summary>The immutable edition value: the single source of the dialect year + the permissive axis.
-    /// Built by <see cref="Editions.EditionInfo.Of(int, bool)"/>, so a <paramref name="dialectLevel"/> outside
-    /// <see cref="Editions.EditionInfo.All"/> is refused here, where the context is made.</summary>
-    public EditionInfo Edition { get; } = EditionInfo.Of(dialectLevel, permissive);
+    /// It is one of <see cref="Editions.EditionInfo.All"/>'s: <see cref="Editions.EditionInfo.Of(int, bool)"/> makes no other.</summary>
+    public EditionInfo Edition { get; } = edition;
 
     /// <summary>This context AS the structured report channel handed to
     /// <see cref="Editions.ConstructRegistry.Check"/> (it bridges to this context's diagnostic channels via

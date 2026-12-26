@@ -222,15 +222,54 @@ internal sealed class RecoveryLedger
             : null;
 
     /// <summary>Is the phrase that begins at token <paramref name="first"/> the next phrase of <paramref name="left"/>: the
-    /// walk of its rule from after one of its imperative blocks takes the phrases it has been given so far and then this
-    /// one?</summary>
+    /// walk of its rule from after one of its imperative blocks takes the phrases the parse read of it (<see cref="ParsedPhrases"/>)
+    /// and those the recovery gave it, and then this one? The paired conditional phrases are one loop of the grammar, whose
+    /// occurrence count is <see cref="ConditionalPhraseAssociation"/>'s and not the walk's, so that count is asked of it
+    /// (<see cref="ConditionalPhraseAssociation.TakesAnother"/>).</summary>
     private static bool IsTheNextPhraseOf(Parser recognizer, LeftStatement left, int first)
     {
         var stream = (ITokenStream)recognizer.InputStream;
+        if (!ConditionalPhraseAssociation.TakesAnother(left.Statement, left.Rule, stream, left.Phrases, first)) return false;
+        // A phrase of the parse longer than the walk reads (a WHEN of many selection objects) says nothing of what follows it.
+        var walk = AfterThePhrases(recognizer, left, stream, ParsedPhrases(left.Statement, stream).Except(left.Phrases).Concat(left.Phrases))
+            ?? AfterThePhrases(recognizer, left, stream, left.Phrases);
+        return walk is not null && walk.TakesPhraseAt(stream, first);
+    }
+
+    /// <summary>The walk of <paramref name="left"/>'s rule from after one of its blocks over the phrases that begin at
+    /// <paramref name="phrases"/>, or null where it cannot take one of them.</summary>
+    private static ResimulationWalk? AfterThePhrases(Parser recognizer, LeftStatement left, ITokenStream stream, IEnumerable<int> phrases)
+    {
         var walk = ResimulationWalk.AfterABlockOf(recognizer, left.Rule);
-        foreach (int taken in left.Phrases)
-            if (!walk.TakesPhraseAt(stream, taken)) return false;
-        return walk.TakesPhraseAt(stream, first);
+        foreach (int taken in phrases)
+            if (!walk.TakesPhraseAt(stream, taken)) return null;
+        return walk;
+    }
+
+    /// <summary>The first token of each phrase the parse read of <paramref name="statement"/> after its first imperative block, the
+    /// block a phrase begins after: the ELSE of <c>IF A DISPLAY X ELSE MOVE TO Y ELSE …</c>, whose second imperative statement holds the
+    /// fault.</summary>
+    private static IEnumerable<int> ParsedPhrases(RuleContext statement, ITokenStream stream)
+    {
+        ParserRuleContext? before = null;
+        foreach (var block in Blocks(statement))
+        {
+            if (before?.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex) is { } first
+                && block.Start is { } start && first.TokenIndex < start.TokenIndex)
+                yield return first.TokenIndex;
+            before = block;
+        }
+    }
+
+    /// <summary>The imperative blocks of <paramref name="node"/>'s own, in written order; none of a statement inside them.</summary>
+    private static IEnumerable<ParserRuleContext> Blocks(RuleContext node)
+    {
+        for (int i = 0; i < node.ChildCount; i++)
+        {
+            if (node.GetChild(i) is not ParserRuleContext child) continue;
+            if (child.RuleIndex == CobolParserCore.RULE_statementBlock) yield return child;
+            else foreach (var block in Blocks(child)) yield return block;
+        }
     }
 
     /// <summary>The newest statement the recovery left (<see cref="_left"/>) that is still due something and

@@ -35,7 +35,7 @@ internal sealed class ReplacementsInForce(EditionInfo edition, IReadOnlyDictiona
         if (copies.GetValueOrDefault(inclusion) is { } operands)
             text = ReplacingMatcher.ApplyReplacements(text, operands, ReplacingMatcher.CopyResultRule, edition, firstLineIsDebugging: false,
                 diagnostics: null, formats: null);
-        return StatesAt(line, at) is { } states ? ReplaceStatementProcessor.ApplyReplaceStatements(text, edition, states: states.Copy()) : text;
+        return StatesAt(line, at) is { } states ? ReplaceStatementProcessor.ApplyReplaceStatements(text, edition, diagnostics: null, states: states.Copy()) : text;
     }
 
     /// <summary>What was in force where physical line <paramref name="at"/> begins: a REPLACE statement that ends on the same resultant

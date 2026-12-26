@@ -30,7 +30,7 @@ public sealed class CompileStateDriftTests
     [Fact]
     public void TheStateAtALine_IsTheOptionsTheWordsTheFoldsAndTheVariables()
     {
-        var edition = new EditionContext(2014, permissive: true)
+        var edition = new EditionContext(EditionInfo.Of(2014, permissive: true))
             { SignEncoding = SignEncoding.Ascii, NumericDisplay = NumericDisplayForm.Digits, FlagExtensions = true };
         var words = new CobolWordsMap([new CobolWordsOp(CobolWordsAction.Equate, "DISPLAY", "SHOW", default),
             new CobolWordsOp(CobolWordsAction.Reserve, null, "FIDDLE", default)]);
@@ -138,7 +138,7 @@ public sealed class CompileStateDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontEnd = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = Level }).Parse(path, diags).Tree;
+            var frontEnd = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(Level) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var written = Assert.Single(frontEnd!.compilationGroup().SelectMany(g => g.classDefinition()));
             Assert.NotNull(written.environmentDivision());   // the case carries an ENVIRONMENT DIVISION, or it measured nothing

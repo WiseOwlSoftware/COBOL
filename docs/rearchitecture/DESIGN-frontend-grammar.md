@@ -1737,6 +1737,9 @@ target:
 ### 3.9 Error recovery
 
 - The two-stage SLL(bail)→LL(recover) strategy stays.
+- **Which program contains which is decided from the end markers, once per stream** (`ContainedProgramPrediction`, §2023:10.7.3 SR1): the
+  two readings of `nestedProgram*` differ only at the marker, so the full-context prediction would read the text to its end for every
+  contained program. The simulator answers that one decision itself in the full-context pass; every other decision is ANTLR's.
 - ⛔ **Every fact the parse layer derives from the generated grammar has one home, `Parsing/ParserGrammarFacts.cs`.**
   The statement openers, the block follows of a statement, the explicit scope terminators,
   the rules that end at a separator period and the tokens they hold, a unit's sole opener, the residue-run tokens, the

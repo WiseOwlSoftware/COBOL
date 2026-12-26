@@ -78,7 +78,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>The targeted-edition context (digit caps, bind-time rejection diagnostics). Defaults to the
     /// latest edition for direct test construction; <c>CompilerDriver</c> always supplies the CLI's
     /// <c>--std</c>.</summary>
-    public EditionContext Edition { get; } = edition ?? new EditionContext(2023);
+    public EditionContext Edition { get; } = edition ?? new EditionContext(EditionInfo.Latest);
 
     /// <summary>The group's compile-time <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> resolution (ISO §2023:7.3.23): queried by
     /// <see cref="ReferenceResolver"/> when it builds a reference-modification Place, to set

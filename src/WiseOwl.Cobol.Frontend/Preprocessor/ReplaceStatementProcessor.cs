@@ -29,7 +29,8 @@ internal static class ReplaceStatementProcessor
     /// ISO edition (§2023:7.2.4.2; §2023:7.2.4.3 SR7). <paramref name="edition"/> gates the ALSO and LAST phrases at their introducing edition (constructs row
     /// replace-also-last-2002), a REPLACE that follows no separator period below 2002 (replace-anywhere-2002), and ends a
     /// statement's scope at the edition's own boundary (<see cref="EditionInfo.ReplaceScopeEndsWithSeparatelyCompiledProgram"/>);
-    /// the diagnostics are reported only when <paramref name="diagnostics"/> is given (the line-map replay passes none).</para>
+    /// the diagnostics are reported into <paramref name="diagnostics"/>, and a caller that passes none says that it applies the
+    /// statements to text the run has already reported (<see cref="ReplaceLineMap"/>, <see cref="ReplacementsInForce"/>).</para>
     /// <para><paramref name="matched"/>, when given, is told the offset in <paramref name="mapped"/> at which each replacing
     /// action's match begins: the source listing's record of the lines REPLACE changed.</para>
     /// <para><paramref name="states"/>, when given, are the REPLACE statements in force where the text begins, and
@@ -37,7 +38,7 @@ internal static class ReplaceStatementProcessor
     /// (<see cref="ReplacementsInForce"/>).</para>
     /// </summary>
     internal static MappedText ApplyReplaceStatements(MappedText mapped, EditionInfo edition,
-        DiagnosticBag? diagnostics = null, IReadOnlyDictionary<string, ReferenceFormatMap>? formats = null,
+        DiagnosticBag? diagnostics, IReadOnlyDictionary<string, ReferenceFormatMap>? formats = null,
         Action<int>? matched = null, ReplaceStates? states = null, ReplacementsInForce? inForce = null)
     {
         string text = mapped.Text;
@@ -230,7 +231,7 @@ internal static class ReplaceStatementProcessor
     /// around it now stands. The identity when the text holds no REPLACE statement.</summary>
     internal static int[] ReplaceLineMap(MappedText text, EditionInfo edition)
         => FindStatementKeyword(text.Text, 0, "REPLACE", edition) < 0 ? [.. Enumerable.Range(0, text.Lines.Length)]
-            : LineMap(text, numbered => ApplyReplaceStatements(numbered, edition));
+            : LineMap(text, numbered => ApplyReplaceStatements(numbered, edition, diagnostics: null));
 
     /// <summary>The rule that says where a REPLACE statement may stand, with its words, in the edition in force: §2023:7.2.4.3 SR2
     /// ("preceded by a space") from COBOL-2002, §1985:XII.3.3 SR1 ("preceded by a separator period") at COBOL-85.</summary>

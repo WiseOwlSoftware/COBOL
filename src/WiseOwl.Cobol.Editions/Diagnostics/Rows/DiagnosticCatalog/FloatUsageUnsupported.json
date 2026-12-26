@@ -9,6 +9,7 @@
     "§2023:4.2.6) that this implementation does not support: .NET provides no such IEEE 754 type."
   ],
   "citation": "ISO §2023:4.2.6 / Annex A.3 items 17, 19",
+  "annex": "A3",
   "no1985Reason": "No1985Float",
   "doc": "COBOL1564: float usage unsupported.",
   "arms": [

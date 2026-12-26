@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -27,7 +28,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
     private (string Text, DiagnosticBag Diags) Run(string mainText, int edition = 2023)
     {
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: edition, permissive: false);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(edition, false));
         string text = ManipulatedText.Of(mainText, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
         return (text, bag);

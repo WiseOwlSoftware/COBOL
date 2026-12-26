@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -67,11 +68,11 @@ public sealed class ObjectReferenceIdentityDescriptionTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 });
+            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(2023) });
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var edition = new EditionContext(2023);
+            var edition = new EditionContext(EditionInfo.Of(2023));
             var driver = new CompilationGroupBinder();
             var comp = driver.Bind(tree!, edition, parsed.Directives);
             Assert.True(edition.Diagnostics.Count == 0, string.Join("\n", edition.Diagnostics));

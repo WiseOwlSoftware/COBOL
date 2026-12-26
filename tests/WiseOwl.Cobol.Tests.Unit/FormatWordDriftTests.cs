@@ -88,7 +88,7 @@ public sealed class FormatWordDriftTests
 
     private static (CobolParserCore.CompilationUnitContext? Tree, FrontendResult Fe) Parse(string path, int edition, InitialReferenceFormat format)
     {
-        var fe = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition,
+        var fe = new FrontendDriver(new FrontendOptions { InitialFormat = format, Edition = EditionInfo.Of(edition),
             CopySearchPaths = [Path.GetDirectoryName(path)!] });
         var parsed = fe.Parse(path, new DiagnosticBag());
         return (parsed.Tree, parsed);

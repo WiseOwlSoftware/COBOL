@@ -778,7 +778,7 @@ public sealed class DiagnosticPositionTests : IDisposable
     [Fact] // no bind-stage diagnostic lacks a position: with no construct positioned it is located at the start of the text
     public void ADiagnosticWithNoConstructPositioned_IsLocatedAtTheStartOfTheText()
     {
-        var ed = new EditionContext(2023) { SourceFile = "x.cob" };
+        var ed = new EditionContext(EditionInfo.Of(2023)) { SourceFile = "x.cob" };
         ed.Error("COBOL0000", "about the unit as a whole");
         ed.Warning("COBOL0903", "about the unit as a whole");
         Assert.All(ed.Records, r => Assert.NotNull(r.Location));

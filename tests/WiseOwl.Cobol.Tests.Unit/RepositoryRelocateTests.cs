@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
@@ -40,7 +41,7 @@ public sealed class RepositoryRelocateTests : WiseOwlCobolTestBase
         var entry = RepositoryLocator.Find(TempDir, RepositoryUnitKind.Program, "PAY").Entry!;
         File.WriteAllBytes(path, replacement);
         File.SetLastWriteTimeUtc(path, stamp);
-        var edition = new EditionContext(2023);
+        var edition = new EditionContext(EditionInfo.Of(2023));
         var provider = new RepositoryIndexCache(
             new RepositorySearchSpace([TempDir], DirectoriesNamed: true, [], OutputPath: null, Check: false, new Inputs()), edition);
         var load = typeof(RepositoryIndexCache).GetMethod("Load", BindingFlags.Instance | BindingFlags.NonPublic)!;

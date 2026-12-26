@@ -44,7 +44,6 @@ public sealed class CompileTimeExpressionEvaluator
     private readonly bool _decimalPointIsComma;
     private readonly CompileTimeArithmetic _arithmetic;
     private readonly EditionInfo _edition;
-    private readonly int _literalDigits;
 
     /// <param name="edition">The targeted edition: it selects the §2023:7.3.6.3 GR2 arithmetic mode
     /// (<see cref="CompileTimeArithmetic.For"/>) and the §2023:8.3.3.3.2 fixed-point literal capacity
@@ -68,7 +67,6 @@ public sealed class CompileTimeExpressionEvaluator
     {
         _edition = edition;
         _arithmetic = CompileTimeArithmetic.For(edition);
-        _literalDigits = edition.MaxDigits;
         _resolveName = resolveName;
         _isRefusedName = isRefusedName;
         _diag = diag;
@@ -140,7 +138,7 @@ public sealed class CompileTimeExpressionEvaluator
             string text = WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize(lit, _decimalPointIsComma, out var issue);
             ReportSeparator(issue, lit);
             bool floating = WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(text);
-            if (!floating && !WithinLiteralCapacity(text, lit, where))
+            if (!floating && !WithinLiteralCapacity(lit))
                 return ReadsNoNames ? new CtNumber(default, lit, WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(text)) { IsUnread = true } : null;
             if (CtNumeric.TryParseLiteral(text, out var v))
                 return new CtNumber(v, lit, IsInteger: WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(text));
@@ -158,29 +156,23 @@ public sealed class CompileTimeExpressionEvaluator
         if (result.IsUnread) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
         CobolDec truncated = result.Value.TruncateToInteger();
         int digits = CtNumeric.IntegerDigits(truncated);
-        if (digits > _literalDigits)
+        if (digits > _edition.MaxDigits)
         {
             if (ReadsNoNames) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the final result of the compile-time arithmetic "
                 + $"expression has {digits} digits, but it is an integer numeric literal (ISO " + _edition.CiteFrom2002("§2002:7.2.5.2 GR2", "§2023:7.3.6.3 GR3", y2014: "§2014:7.3.5.2 GR2") + $") and a "
-                + $"fixed-point numeric literal has at most {_literalDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
+                + $"fixed-point numeric literal has at most {_edition.MaxDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
             return null;
         }
         return new CtNumber(truncated, CtNumeric.ToIntegerText(truncated), IsInteger: true);
     }
 
-    /// <summary>The §2023:8.3.3.3.2 fixed-point literal capacity (<see cref="EditionInfo.MaxDigits"/>), counted the way
-    /// every other literal screen counts it (digit positions) reported through the evaluator's sink, except of text that is left
-    /// out (<see cref="ReadsNoNames"/>).</summary>
-    private bool WithinLiteralCapacity(string canonicalText, string written, string where)
-    {
-        int digits = canonicalText.Count(char.IsAsciiDigit);
-        if (digits <= _literalDigits) return true;
-        if (ReadsNoNames) return false;
-        _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the numeric literal '{written}' has {digits} digit "
-            + $"positions; a fixed-point numeric literal has at most {_literalDigits} (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
-        return false;
-    }
+    /// <summary>Whether a fixed-point numeric literal is within the digit capacity (§2023:8.3.3.3.2;
+    /// <see cref="EditionInfo.DigitCapacityExcess"/>). Reports nothing: the literal screen
+    /// (<see cref="Parsing.LiteralScreen"/>) counts the digits of every literal of a compiled text, a constant entry's and a directive's
+    /// included, and has reported this one.</summary>
+    private bool WithinLiteralCapacity(string written) =>
+        _edition.DigitCapacityExcess(WiseOwl.Cobol.Frontend.Common.NumericLiteral.WrittenDigits(written)) is null;
 
     // ── The §2023:7.3.6 raw-value recursion (the one evaluator of the constant entry and of every directive operand) ─
 
@@ -297,7 +289,7 @@ public sealed class CompileTimeExpressionEvaluator
         string norm = WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize(text, _decimalPointIsComma, out var issue);
         ReportSeparator(issue, text);
         bool fixedPoint = !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(norm);
-        if (fixedPoint && !WithinLiteralCapacity(norm, text, where)) return ReadsNoNames ? Intermediate.Unread : null;
+        if (fixedPoint && !WithinLiteralCapacity(text)) return ReadsNoNames ? Intermediate.Unread : null;
         if (!fixedPoint || !CtNumeric.TryParseLiteral(norm, out var v))
         {
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: '{text}' — all operands of a compile-time arithmetic "

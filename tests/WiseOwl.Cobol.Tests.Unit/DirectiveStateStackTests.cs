@@ -72,7 +72,7 @@ public sealed class DirectiveStateStackTests
                    >>POP ALL
                        DISPLAY "OUT"
             """);
-        var turn = TurnState.Build(d.TurnEvents, new EditionContext(2023));
+        var turn = TurnState.Build(d.TurnEvents, new EditionContext(EditionInfo.Of(2023)));
         Assert.False(turn.Enabled("EC-SIZE-OVERFLOW", null, Line(d, "IN")));
         Assert.True(turn.Enabled("EC-SIZE-OVERFLOW", null, Line(d, "OUT")));
     }
@@ -203,7 +203,7 @@ public sealed class DirectiveStateStackTests
     private static void ListingIsRestored()
     {
         var trace = new TextStageTrace();
-        var copy = new CopyProcessor([], new DiagnosticBag(), dialectLevel: 2023, permissive: false, trace: trace);
+        var copy = new CopyProcessor([], new DiagnosticBag(), EditionInfo.Of(2023, false), trace: trace);
         ManipulatedText.Of("""
             >>LISTING ON
             >>PUSH LISTING
@@ -276,7 +276,7 @@ public sealed class DirectiveStateStackTests
                    >>POP ALL
                        DISPLAY "OUT"
             """);
-        var turn = TurnState.Build(d.TurnEvents, new EditionContext(2023));
+        var turn = TurnState.Build(d.TurnEvents, new EditionContext(EditionInfo.Of(2023)));
         Assert.False(turn.Enabled("EC-SIZE-OVERFLOW", null, Line(d, "MID")));
         Assert.True(turn.Enabled("EC-SIZE-OVERFLOW", null, Line(d, "OUT")));
     }
@@ -291,7 +291,7 @@ public sealed class DirectiveStateStackTests
                        DISPLAY "IN"
                    >>POP ALL
             """);
-        Assert.True(TurnState.Build(d.TurnEvents, new EditionContext(2023)).Enabled("EC-SIZE-OVERFLOW", null, Line(d, "IN")));
+        Assert.True(TurnState.Build(d.TurnEvents, new EditionContext(EditionInfo.Of(2023))).Enabled("EC-SIZE-OVERFLOW", null, Line(d, "IN")));
         string text = ManipulatedText.Of("""
             >>DEFINE V AS 1
             >>DEFINE W AS 2
@@ -314,7 +314,7 @@ public sealed class DirectiveStateStackTests
                    >>POP ALL
                        DISPLAY "OUT"
             """);
-        Assert.False(TurnState.Build(d.TurnEvents, new EditionContext(2023)).Enabled("EC-SIZE-OVERFLOW", null, Line(d, "OUT")));
+        Assert.False(TurnState.Build(d.TurnEvents, new EditionContext(EditionInfo.Of(2023))).Enabled("EC-SIZE-OVERFLOW", null, Line(d, "OUT")));
         Assert.True(FlagState.Build(d.FlagEvents).IsOnAt(Line(d, "OUT"), FlagOption.Flag14ReadPrevious));
     }
 
@@ -396,7 +396,7 @@ public sealed class DirectiveStateStackTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 });
+            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(2023) });
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));

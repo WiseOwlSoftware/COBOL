@@ -31,13 +31,12 @@ public static class TextManipulationDriver
     /// drops with its branch. Null/empty consumes every recognized directive here. One set,
     /// not one bool per directive (a flag per directive does not scale).</param>
     public static ConditionalCompilationResult Manipulate(MappedText text, CopyProcessor copyProcessor,
-        IReadOnlySet<string>? leaveDirectives, DiagnosticBag? diagnostics, string? sourcePath, int dialectLevel,
-        bool permissive, CompilationInputs? inputs, IReadOnlyList<KeyedDirectiveOp> implicitOps)
+        IReadOnlySet<string>? leaveDirectives, DiagnosticBag diagnostics, string? sourcePath, EditionInfo edition,
+        CompilationInputs? inputs, IReadOnlyList<KeyedDirectiveOp> implicitOps)
     {
         var run = new TextManipulationRun(leaveDirectives, diagnostics, sourcePath, copyProcessor,
-            dialectLevel, permissive, inputs, implicitOps);
-        var expanded = run.Render(text, new DivisionCursor(startsInIdentificationDivision: true, EditionInfo.Of(dialectLevel, permissive).HasCompilerDirectives));   // a source text begins in an IDENTIFICATION DIVISION
-        var edition = EditionInfo.Of(dialectLevel, permissive);
+            edition, inputs, implicitOps);
+        var expanded = run.Render(text, new DivisionCursor(startsInIdentificationDivision: true, edition.HasCompilerDirectives));   // a source text begins in an IDENTIFICATION DIVISION
         // Step 3: REPLACE over the expanded compilation group; a listing records the output-frame line and the physical line
         // of each match, which ToResultantFrame below carries to the resultant frame.
         var trace = copyProcessor.Trace;

@@ -65,7 +65,7 @@ public sealed class GrammarRuleUniquenessDriftTests
     {
         var fragmentOf = ParserRuleDefinitions().ToDictionary(d => d.Rule + "Context", d => Stem(Path.GetFileNameWithoutExtension(d.File)),
             StringComparer.OrdinalIgnoreCase);
-        var context = new EditionContext(2023);
+        var context = new EditionContext(EditionInfo.Of(2023));
         var walk = new ConformanceWalk(EditionInfo.Of(2023), context, ReservedWordSet.Default, CobolWordsMap.Empty, ClientWrittenTokens.FlaggedOnly,
             DebuggingModeUnits.None);
         var misplaced = new List<string>();

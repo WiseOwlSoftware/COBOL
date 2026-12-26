@@ -24,7 +24,7 @@ public sealed class InlinePerformReadingTests
         try
         {
             var diagnostics = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition, Permissive = permissive })
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(edition, permissive) })
                 .Parse(path, diagnostics).Tree;
             return (tree, [.. diagnostics.Diagnostics]);
         }

@@ -42,7 +42,7 @@ internal sealed class GroupParse(FrontendOptions options)
         // boundaries) see the words the directive made. Primed before any tokenization. A no-op when the
         // group has no directive.
         var retypes = TokenRetypes.None with { CobolWords = cobolWordsMap };
-        var edition = EditionInfo.Of(options.DialectLevel, options.Permissive);
+        var edition = options.Edition;
         // A '(' after a reserved word is a subscript only if the program declares the word: the lexer
         // decides it at lex time, and under --permissive the only thing that tells the legacy table `B-OR (1)` from the
         // operator in `IF BZ B-OR (BW)` is whether the program declares B-OR, a finding of the PARSE. So the first

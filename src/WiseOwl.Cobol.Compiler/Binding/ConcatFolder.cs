@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -222,7 +223,7 @@ internal static class ConcatFolder
     /// runs into a sink of its own, so a name table hands no <see cref="EditionContext"/> to a callee.</summary>
     public static Folded? FoldOrNull(Core.ConcatenationExpressionContext ctx, LiteralEnvironment env)
     {
-        var sink = new EditionContext(2023);
+        var sink = new EditionContext(EditionInfo.Latest);
         var folded = Fold(ctx, sink, env);
         return sink.HasErrors ? null : folded;
     }

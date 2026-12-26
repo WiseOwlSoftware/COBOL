@@ -746,12 +746,12 @@ public sealed class RepositoryCodecTests
         bool repositoryUpdate = true, bool conformanceChecking = true, string? repositoryDirectory = null)
     {
         var diags = new DiagnosticBag();
-        var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition,
+        var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, Edition = EditionInfo.Of(edition),
             CopySearchPaths = [Path.GetDirectoryName(path)!] });   // the suite's library: the case's own directory
         var parsed = frontend.Parse(path, diags);
         var tree = parsed.Tree;
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-        var context = new EditionContext(edition, permissive) { RepositoryUpdate = repositoryUpdate, ConformanceChecking = conformanceChecking };
+        var context = new EditionContext(EditionInfo.Of(edition, permissive)) { RepositoryUpdate = repositoryUpdate, ConformanceChecking = conformanceChecking };
         var driver = new CompilationGroupBinder();
         // the external repository a class of another group is imported from (DESIGN-external-repository §9.3), searched as the driver searches --repository DIR
         var repository = repositoryDirectory is null ? null

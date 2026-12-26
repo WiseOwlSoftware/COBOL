@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -204,7 +205,7 @@ public sealed class ScreenStatementRuleTests
             try
             {
                 var diags = new DiagnosticBag();
-                new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diags);
+                new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(edition) }).Parse(path, diags);
                 Assert.Contains("COBOL5506: unexpected 'IS'", Assert.Single(diags.Diagnostics).ToString(), StringComparison.Ordinal);
             }
             finally { FileHarness.TryDelete(path); }
@@ -599,9 +600,9 @@ public sealed class ScreenStatementRuleTests
         try
         {
             var diags = new DiagnosticBag();
-            var parsed = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition }).Parse(path, diags);
+            var parsed = new FrontendDriver(new FrontendOptions { InitialFormat = format, Edition = EditionInfo.Of(edition) }).Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var context = new EditionContext(edition);
+            var context = new EditionContext(EditionInfo.Of(edition));
             var bound = new CompilationGroupBinder().Bind(parsed.Tree!, context, parsed.Directives);
             List<BoundStatement> statements = [];
             var programs = bound.Units.Select(u => u.Bound).Concat(bound.ClassUnits.SelectMany(c => new[] { c.Bound, c.FactoryBound }));

@@ -323,6 +323,7 @@ public static partial class DiagnosticCatalog
         + "§2023:4.2.6) that this implementation does not support: .NET provides no such IEEE 754 type.",
         "ISO §2023:13.18.60.4 GR16, GR17, GR18"
         + " / §2023:4.2.6 / Annex A.3 items 17, 19",
+        Annex: DeclinedAnnex.A3,
         No1985Rule: No1985Float);
 
     public static readonly DiagnosticDescriptor UsageNoSignPhraseScope = new(

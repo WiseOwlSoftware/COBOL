@@ -28,7 +28,7 @@ public sealed class DiagnosticRegionTests
     public void ATokenOfAnExpansion_PositionsTheCursorInItsRegion_AndAnyOtherTokenInNone()
     {
         var region = new DiagnosticRegion("HOLD-BOX");
-        var edition = new EditionContext(2023);
+        var edition = new EditionContext(EditionInfo.Of(2023));
         using (edition.At(new ExpansionToken(Token(8, 4), region)))
         {
             Assert.Same(region, edition.Cursor.Region);
@@ -47,7 +47,7 @@ public sealed class DiagnosticRegionTests
     public void ACapturedCursor_KeepsItsRegion_WhenAPostBuildPassPositionsAtItAgain()
     {
         var region = FromTheRepository("HOLD-BOX");
-        var edition = new EditionContext(2023);
+        var edition = new EditionContext(EditionInfo.Of(2023));
         DiagnosticCursor captured;
         using (edition.At(new ExpansionToken(Token(8, 40), region))) captured = edition.Cursor;
         using (edition.At(captured))
@@ -63,7 +63,7 @@ public sealed class DiagnosticRegionTests
     public void AnUnsetCursor_LeavesTheCurrentPositionAndRegionStanding()
     {
         var region = new DiagnosticRegion("HOLD-BOX");
-        var edition = new EditionContext(2023);
+        var edition = new EditionContext(EditionInfo.Of(2023));
         using (edition.At(new ExpansionToken(Token(8, 4), region)))
         using (edition.At(default(DiagnosticCursor)))
             Assert.Same(region, edition.Cursor.Region);
@@ -73,7 +73,7 @@ public sealed class DiagnosticRegionTests
     public void ARepositoryTextsWarning_IsPrintedAtTheEntry_NamingTheExpansion_AndIsWithdrawnAlone()
     {
         var hold = FromTheRepository("HOLD-BOX");
-        var edition = new EditionContext(2023) { SourceFile = "client.cob" };
+        var edition = new EditionContext(EditionInfo.Of(2023)) { SourceFile = "client.cob" };
         using (edition.At(new ExpansionToken(Token(8, 40), hold)))
             edition.Warning("COBOL0002", "both");
         using (edition.At(Token(8, 4)))   // the user's own text at the entry's own position, the same words
@@ -88,7 +88,7 @@ public sealed class DiagnosticRegionTests
     public void TwoPlacesOfARepositoryText_AreTwoFacts_AndOnePlaceSeenTwiceIsOne()
     {
         var hold = FromTheRepository("HOLD-BOX");
-        var edition = new EditionContext(2023) { SourceFile = "client.cob" };
+        var edition = new EditionContext(EditionInfo.Of(2023)) { SourceFile = "client.cob" };
         foreach (int column in new[] { 40, 90, 40 })
             using (edition.At(new ExpansionToken(Token(8, column), hold)))
                 edition.Warning("COBOL3146", "a relation of two literals");
@@ -106,7 +106,7 @@ public sealed class DiagnosticRegionTests
     {
         var one = new DiagnosticRegion("ONE");
         var two = new DiagnosticRegion("TWO");
-        var edition = new EditionContext(2023) { SourceFile = "lib.cob" };
+        var edition = new EditionContext(EditionInfo.Of(2023)) { SourceFile = "lib.cob" };
         foreach (var region in new[] { one, two })
             using (edition.At(new ExpansionToken(Token(3, 4), region)))
                 edition.Warning("COBOL0003", "a line no formal touches");
@@ -147,7 +147,7 @@ public sealed class DiagnosticRegionTests
     public void AFrontendTokenScreen_AttributesADiagnosticOfAnExpansionsText_ToItsRegion(int level, bool permissive, string code, bool error)
     {
         var region = FromTheRepository("HOLD-BOX");
-        var edition = new EditionContext(level, permissive) { SourceFile = "client.cob" };
+        var edition = new EditionContext(EditionInfo.Of(level, permissive)) { SourceFile = "client.cob" };
         var text = TextOf(region, edition.Edition);
         LiteralScreen.Run(text, edition.Edition, edition, gateFormats: true);
         WordCharacterScreen.RunOnTree(text, edition.Edition, edition);
@@ -162,7 +162,7 @@ public sealed class DiagnosticRegionTests
     public void AnErrorOfAnExpansionsText_IsNeverWithdrawn()
     {
         var region = FromTheRepository("HOLD-BOX");
-        var edition = new EditionContext(2023);
+        var edition = new EditionContext(EditionInfo.Of(2023));
         using (edition.At(new ExpansionToken(Token(8, 4), region)))
             edition.Error("COBOL0004", "an error stops the compilation before the expansion's own compilation runs");
         edition.WithdrawWarningsOf(region);

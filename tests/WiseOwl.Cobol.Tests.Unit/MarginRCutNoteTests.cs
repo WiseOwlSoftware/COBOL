@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -55,7 +56,7 @@ public sealed class MarginRCutNoteTests : IDisposable
     {
         string path = Path.Combine(_dir, "main.cob");
         File.WriteAllText(path, source);
-        var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, CopySearchPaths = [_dir] });
+        var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, CopySearchPaths = [_dir], Edition = EditionInfo.Of(85) });
         var bag = new DiagnosticBag();
         frontend.Parse(path, bag);
         return [.. bag.Diagnostics.Select(d => d.ToString())];

@@ -611,7 +611,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var tree = parsed.Tree;
         Assert.True(tree is not null, string.Join("\n", bag.Diagnostics));
         var binder = new CompilationGroupBinder();
-        var context = new EditionContext(edition, false) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
+        var context = new EditionContext(EditionInfo.Of(edition, false)) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
         var compilation = binder.Bind(tree, context, parsed.Directives);
         Assert.False(context.HasErrors, string.Join("\n", context.Diagnostics));
         return new(source, Assert.IsType<SymbolTableSnapshot>(binder.Symbols), tree, compilation, binder);

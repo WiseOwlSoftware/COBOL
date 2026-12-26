@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -302,9 +303,9 @@ public sealed class GlobalReportScopeTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }).Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(level) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var edition = new EditionContext(level);
+            var edition = new EditionContext(EditionInfo.Of(level));
             new CompilationGroupBinder().Bind(tree!, edition);
             return [.. edition.Diagnostics];
         }
@@ -318,11 +319,11 @@ public sealed class GlobalReportScopeTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 85 });
+            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(85) });
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var edition = new EditionContext(85);
+            var edition = new EditionContext(EditionInfo.Of(85));
             var bound = new CompilationGroupBinder().Bind(tree!, edition, parsed.Directives);
             Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
             return RoslynBackend.Render(bound, "DRIFTPROBE");

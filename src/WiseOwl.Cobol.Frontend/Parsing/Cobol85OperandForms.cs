@@ -42,7 +42,7 @@ public static class Cobol85OperandForms
         if (unary.addOp() is not { } op) return unary.primaryExpression()?.numericLiteral() is { } bare && IsInteger(bare, sign);
         return unary.unaryExpression() is { } inner && inner.addOp() is null
             && inner.primaryExpression()?.numericLiteral() is { } literal
-            && op.Stop.StopIndex + 1 == literal.Start.StartIndex
+            && TokenSpan.Abut(op.Stop, literal.Start)
             && IsInteger(literal, op.MINUS() is null ? '+' : '-', sign);
     }
 

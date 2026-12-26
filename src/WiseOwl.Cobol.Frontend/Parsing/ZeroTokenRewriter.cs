@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Frontend.Expressions;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -9,8 +10,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// ZERO_ARITH token (text "0") when it appears in an arithmetic context. This avoids adding the figurative to the
 /// grammar's primaryExpression rule, which causes exponential ANTLR prediction time.
 ///
-/// Arithmetic context is detected by adjacency (<see cref="PrecedingArithmeticContext"/>,
-/// <see cref="FollowingArithmeticContext"/>, <see cref="IsParenthesizedAlone"/>):
+/// Arithmetic context is detected by adjacency (<see cref="ArithmeticNeighbours"/>,
+/// <see cref="ArithmeticNeighbours"/>, <see cref="IsParenthesizedAlone"/>):
 ///   ZERO followed by  +, -, *, /, **   → rewrite to ZERO_ARITH, unless the +/- touches the digits of the next
 ///                                        literal: that is the literal's sign (<see cref="IsSignOfNextLiteral"/>), unless
 ///                                        the parse then fails at that sign, which marks an arithmetic expression's
@@ -68,10 +69,10 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 public static class ZeroTokenRewriter
 {
     /// <summary>
-    /// Token types that indicate ZERO is inside an expression when they precede it: the arithmetic operators and the
+    /// Token types that indicate ZERO is inside an expression when they stand on either side of it: the arithmetic operators and the
     /// ref-mod COLON. A grouping paren is not one by itself: see <see cref="IsParenthesizedAlone"/>.
     /// </summary>
-    private static readonly HashSet<int> PrecedingArithmeticContext = new()
+    private static readonly HashSet<int> ArithmeticNeighbours = new()
     {
         CobolLexer.PLUS,
         CobolLexer.MINUS,
@@ -83,20 +84,6 @@ public static class ZeroTokenRewriter
         // construction; `FUNCTION CURRENT-DATE (2:ZERO)` needs it because the delimiting parens of a ref-mod
         // written directly after a function name are FNARG_*, which do not count as arithmetic context.
         CobolLexer.COLON,
-    };
-
-    /// <summary>
-    /// Token types that indicate ZERO is inside an expression when they follow it: the arithmetic operators and the
-    /// ref-mod COLON. A grouping paren is not one by itself: see <see cref="IsParenthesizedAlone"/>.
-    /// </summary>
-    private static readonly HashSet<int> FollowingArithmeticContext = new()
-    {
-        CobolLexer.PLUS,
-        CobolLexer.MINUS,
-        CobolLexer.STAR,
-        CobolLexer.SLASH,
-        CobolLexer.POWER,
-        CobolLexer.COLON,   // the ref-mod COLON: see PrecedingArithmeticContext (`… (ZERO:2)`)
     };
 
     /// <summary>
@@ -160,8 +147,8 @@ public static class ZeroTokenRewriter
         if (TypeAt(tokens, prev) == CobolLexer.ALL)
             prev = AdjacentIndex(tokens, prev, forward: false);
         int prevType = TypeAt(tokens, prev);
-        return (FollowingArithmeticContext.Contains(nextType) && !IsSignOfNextLiteral(tokens, next))
-               || PrecedingArithmeticContext.Contains(prevType) || IsParenthesizedAlone(prevType, nextType);
+        return (ArithmeticNeighbours.Contains(nextType) && !IsSignOfNextLiteral(tokens, next))
+               || ArithmeticNeighbours.Contains(prevType) || IsParenthesizedAlone(prevType, nextType);
     }
 
     /// <summary>
@@ -185,7 +172,7 @@ public static class ZeroTokenRewriter
         if (index < 0 || tokens[index].Type is not (CobolLexer.PLUS or CobolLexer.MINUS))
             return false;
         int literal = AdjacentIndex(tokens, index, forward: true);
-        if (literal < 0 || tokens[literal].StartIndex != tokens[index].StopIndex + 1)
+        if (literal < 0 || !ArithmeticFormationRules.SignAbuts(tokens[index], tokens[literal]))
             return false;
         int type = tokens[literal].Type;
         if (type is CobolLexer.INTEGERLIT or CobolLexer.DECIMALLIT || LiteralTokens.FloatingPointTypes.Contains(type))
@@ -193,7 +180,7 @@ public static class ZeroTokenRewriter
         // `-,5`: the DECIMAL-POINT IS COMMA literal that opens with its decimal point (§2023:12.3.7.4 GR14a).
         int fraction = type == CobolLexer.COMMA ? AdjacentIndex(tokens, literal, forward: true) : -1;
         return fraction >= 0 && tokens[fraction].Type == CobolLexer.INTEGERLIT
-            && tokens[fraction].StartIndex == tokens[literal].StopIndex + 1;
+            && TokenSpan.Abut(tokens[literal], tokens[fraction]);
     }
 
     /// <summary>

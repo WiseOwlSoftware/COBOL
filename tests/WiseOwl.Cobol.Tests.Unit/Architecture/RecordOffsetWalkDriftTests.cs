@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -183,7 +184,7 @@ public sealed class RecordOffsetWalkDriftTests
 
     private static DataItem Leaf(string name, string picture, int level = 5, Usage usage = Usage.Display)
     {
-        var pic = PictureAnalyzer.Analyze(picture, usage, new EditionContext(2023), $"data item '{name}'",
+        var pic = PictureAnalyzer.Analyze(picture, usage, new EditionContext(EditionInfo.Of(2023)), $"data item '{name}'",
             currencies: new Dictionary<char, CurrencyDefinition>(), decimalPointIsComma: false);
         Assert.False(pic.IsRecovery, $"PIC {picture} did not analyze");
         return new DataItem { Level = level, CobolName = name, ClrName = name, Pic = pic, PictureText = picture };

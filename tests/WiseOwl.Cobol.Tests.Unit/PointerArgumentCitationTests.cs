@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -42,10 +43,10 @@ public sealed class PointerArgumentCitationTests
     private static IReadOnlyList<string> BindDiagnostics(string golden, int level)
     {
         var diags = new DiagnosticBag();
-        var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = level })
+        var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(level) })
             .Parse(TestRepo.At("conformance-suite", "cases", Folder, golden), diags).Tree;
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-        var edition = new EditionContext(level);
+        var edition = new EditionContext(EditionInfo.Of(level));
         new CompilationGroupBinder().Bind(tree!, edition);
         return [.. edition.Diagnostics];
     }

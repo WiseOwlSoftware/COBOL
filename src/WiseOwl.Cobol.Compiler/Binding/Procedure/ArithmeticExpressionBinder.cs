@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Expressions;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Frontend.Common;
@@ -133,7 +134,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     private BoundExpr? SignedZeroFloatingLiteral(Core.UnaryExpressionContext signed)
     {
         if (signed.unaryExpression()?.primaryExpression()?.numericLiteral() is not { } literal
-            || signed.addOp().Stop.StopIndex + 1 != literal.Start.StartIndex) return null;
+            || !ArithmeticFormationRules.SignAbuts(signed.addOp().Stop, literal.Start)) return null;
         string text = signed.addOp().GetText() + literal.GetText();
         string canonical = NumericLiteral.Normalize(text, ctx.Data.State.Configuration.DecimalPointIsComma, out _);
         if (SpecialNamesBinder.FloatingFormIssue(canonical, ctx.Edition.Edition.Year) is not NumericLiteral.FloatingLiteralIssue.ZeroForm) return null;

@@ -111,12 +111,12 @@ public sealed class EditionExceptionNameTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition });
+            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(edition) });
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             return RoslynBackend.Render(
-                new CompilationGroupBinder().Bind(tree!, new EditionContext(edition), parsed.Directives), "EDNAMEPROBE");
+                new CompilationGroupBinder().Bind(tree!, new EditionContext(EditionInfo.Of(edition)), parsed.Directives), "EDNAMEPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

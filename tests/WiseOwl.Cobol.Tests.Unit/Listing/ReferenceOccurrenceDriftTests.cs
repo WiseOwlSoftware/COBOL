@@ -136,7 +136,7 @@ public sealed class ReferenceOccurrenceDriftTests
         var tree = parsed.Tree;
         Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
         Assert.NotNull(tree);
-        var edition = new EditionContext(options.Edition.Year, options.Edition.Permissive) { RecordsReferences = true, VerifiesStorePairing = true };
+        var edition = new EditionContext(options.Edition) { RecordsReferences = true, VerifiesStorePairing = true };
         var binder = new CompilationGroupBinder();
         binder.Bind(tree!, edition, parsed.Directives);
         var store = binder.Session.Elements.Entries;
