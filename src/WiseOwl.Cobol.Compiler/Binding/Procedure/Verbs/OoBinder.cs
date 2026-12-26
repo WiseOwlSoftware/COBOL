@@ -2230,7 +2230,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
 
         Place? src = null;
-        string? srcFactoryClassCs = null;
+        ClrTypeName? srcFactoryClassCs = null;
         if (senderSelf)
         {
             if (host.OoCurrentClass is not { } cur)

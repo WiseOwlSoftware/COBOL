@@ -50,13 +50,12 @@ public static class OoStandardClasses
     /// <c>AS "WiseOwl.Cobol.Runtime.BASE"</c>, a repository record and a run-time description name it by.</summary>
     public const string BaseIdentity = ReservedIdentityPrefix + BaseName;
 
-    /// <summary>The runtime type of BASE's objects by its full name, as an imported class's is (<c>NamingConvention.ImportedTypeName</c>):
-    /// a class the group defines under the name BASE has the emitted name <c>BASE</c>, and is another type.</summary>
-    public const string BaseClrName = "global::" + BaseIdentity;
+    /// <summary>The runtime type of BASE's objects, <c>WiseOwl.Cobol.Runtime.BASE</c>.</summary>
+    public static ClrTypeName BaseClrName { get; } = new(BaseName, ModuleNamespace.Runtime);
 
     /// <summary>The runtime type of BASE's factory object, <c>WiseOwl.Cobol.Runtime.__FACTORY_BASE</c> — the emitted-type
     /// convention's name for <see cref="BaseClrName"/>, never a second spelling of it.</summary>
-    public static readonly string BaseFactoryClrName = NamingConvention.FactoryClassName(BaseClrName);
+    public static ClrTypeName BaseFactoryClrName { get; } = NamingConvention.FactoryClassName(BaseClrName);
 
     /// <summary>The method-name of BaseFactoryInterface's factory method, as §2023:16.2 spells it (method-names compare
     /// case-insensitively, §2023:8.3.2.2, so <c>INVOKE C "NEW"</c> names it).</summary>
@@ -98,14 +97,11 @@ public static class OoStandardClasses
     /// <summary>The interface-name of BASE's object interface, as §2023:16.2 prints it.</summary>
     public const string BaseInterfaceName = "BaseInterface";
 
-    /// <summary>The runtime type of BaseFactoryInterface, <c>WiseOwl.Cobol.Runtime.IBaseFactoryInterface</c>. An emitted type's name
-    /// is its word's upper-case fold (<c>DataItem.WordIdentifier</c>), which this is not, so an interface of the group spelled like
-    /// the standard one never takes its type's name.</summary>
-    public const string BaseFactoryInterfaceClrName = "IBaseFactoryInterface";
+    /// <summary>The runtime type of BaseFactoryInterface, <c>WiseOwl.Cobol.Runtime.IBaseFactoryInterface</c>.</summary>
+    public static ClrTypeName BaseFactoryInterfaceClrName { get; } = new("IBaseFactoryInterface", ModuleNamespace.Runtime);
 
-    /// <summary>The runtime type of BaseInterface, <c>WiseOwl.Cobol.Runtime.IBaseInterface</c>, a name no emitted type has, as
-    /// <see cref="BaseFactoryInterfaceClrName"/> is.</summary>
-    public const string BaseInterfaceClrName = "IBaseInterface";
+    /// <summary>The runtime type of BaseInterface, <c>WiseOwl.Cobol.Runtime.IBaseInterface</c>.</summary>
+    public static ClrTypeName BaseInterfaceClrName { get; } = new("IBaseInterface", ModuleNamespace.Runtime);
 
     /// <summary>The identity of the class, or with <paramref name="isInterface"/> the interface, the implementation provides that a specifier states as
     /// <paramref name="name"/>, by the name the standard gives it (ISO §2023:16.1, §2023:16.2) or by that identity; null when it is none.</summary>
@@ -149,7 +145,7 @@ public static class OoStandardClasses
     /// implements it), under the member name the runtime gives that method. Its key is its identity's
     /// (<c>OoClassTable.ImportedInterfaceKey</c>), as an imported interface's is, so an interface of the group with the same word is
     /// never taken for it.</summary>
-    private static OoInterfaceSymbol BuildInterface(string name, string clrName, IReadOnlyList<OoMethodSymbol> methods)
+    private static OoInterfaceSymbol BuildInterface(string name, ClrTypeName clrName, IReadOnlyList<OoMethodSymbol> methods)
     {
         string identity = ReservedIdentityPrefix + name;
         var iface = new OoInterfaceSymbol(Oo.OoClassTable.ImportedInterfaceKey(identity), clrName, OoSymbolOrigin.Standard)

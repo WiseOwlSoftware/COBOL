@@ -76,7 +76,7 @@ internal static class RepositoryCodec
             List(symbol.UnqualifiedSuperSearches.Where(s => !s.Factory).Select(s => s.Key.ToString())),
             List(symbol.UnqualifiedSuperSearches.Where(s => s.Factory).Select(s => s.Key.ToString())),
             List(symbol.Implements.Select(i => i.ExternalizedName)),
-            List(symbol.FactoryImplements.Select(i => i.ExternalizedName)), symbol.FactoryClrName, PropertiesOf(methods), methods, symbol.ClrName,
+            List(symbol.FactoryImplements.Select(i => i.ExternalizedName)), symbol.FactoryClrName.Name, PropertiesOf(methods), methods, symbol.ClrName.Name,
             symbol.EmittedBase is { } b && !ReferenceEquals(b, symbol.Base) ? b.ExternalizedName : null, definition);
         return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Class : RepositoryUnitKind.Expansion, symbol.DeclaredName, symbol.ExternalizedName,
             RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data), RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null,
@@ -90,7 +90,7 @@ internal static class RepositoryCodec
         var encoder = new Encoder(data.OoClasses);
         RecordList<MethodRecord> methods = List(iface.Prototypes.Select(encoder.Method));
         var facts = new ClassRecord(Final: false, RecordList<string>.Empty, Carried: false, RecordList<string>.Empty, RecordList<string>.Empty, List(iface.Inherits.Select(i => i.ExternalizedName)),
-            RecordList<string>.Empty, FactoryType: null, PropertiesOf(methods), methods, iface.ClrName);
+            RecordList<string>.Empty, FactoryType: null, PropertiesOf(methods), methods, iface.ClrName.Name);
         return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Interface : RepositoryUnitKind.Expansion, iface.DeclaredName, iface.ExternalizedName,
             RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data), RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null,
             encoder.TypeDeclarations, encoder.Structures, encoder.Prototypes, facts, Expansion: expansion);
@@ -176,7 +176,7 @@ internal static class RepositoryCodec
                 ? (import ? table.Names.ImportInterface(identity) : table.Names.FindInterfaceByExternalizedName(identity)) is { } iface
                     ? new IdentityName(iface.Name, iface.DescribedClrName) : null
                 : (import ? table.Names.ImportClass(identity) : table.Names.FindByExternalizedName(identity)) is { } cls
-                    ? new IdentityName(cls.Name, cls.DescribedClrName, cls.IsCarried, cls.Origin is OoSymbolOrigin.Standard) : null;
+                    ? new IdentityName(cls.Name, cls.DescribedClrName, cls.IsCarried) : null;
             if (name is { } found) names[(isInterface, identity)] = found;
             else unanswered.Add((isInterface, identity));
         }
@@ -498,7 +498,7 @@ internal static class RepositoryCodec
                     : null,
                 ObjectRef = FromPersisted(p.ObjectRefKind) is { } kind
                     ? new ObjectRefDescriptor(kind, importer?.Name ?? p.ObjectRefName, p.ObjectRefFactory, p.ObjectRefOnly,
-                        p.ObjectRefFormal, p.ObjectRefIdentity, importer?.ClrName, importer?.Carried ?? false, importer?.Standard ?? false)
+                        p.ObjectRefFormal, p.ObjectRefIdentity, importer?.ClrName, importer?.Carried ?? false)
                     : null,
             };
             return p.DigitPositions is { } digitPositions ? pic with { DigitPositions = digitPositions } : pic;
@@ -512,11 +512,10 @@ internal static class RepositoryCodec
 internal sealed class RepositoryRecordException(string message) : Exception(message);
 
 /// <summary>What the importing group calls a class or interface identity in its object-reference descriptions: the class table's
-/// key (<see cref="OoClassSymbol.Name"/>), for an imported class its full CLR name (<see cref="ObjectRefDescriptor.ClrName"/>), and
-/// whether the class is CARRIED (<see cref="ObjectRefDescriptor.Carried"/>) and is the standard class BASE, whose types are the runtime's and
-/// no module's (<see cref="ObjectRefDescriptor.Standard"/>): like the CLR name facts of the class
+/// key (<see cref="OoClassSymbol.Name"/>), for an imported class and the standard class BASE its type (<see cref="ObjectRefDescriptor.ClrName"/>), and
+/// whether the class is CARRIED (<see cref="ObjectRefDescriptor.Carried"/>): facts of the class
 /// table and not of the description, so the decoder takes them from here, never from the record's description.</summary>
-internal readonly record struct IdentityName(string Name, string? ClrName, bool Carried = false, bool Standard = false);
+internal readonly record struct IdentityName(string Name, ClrTypeName? ClrName, bool Carried = false);
 
 /// <summary>A record bound into its throw-away forest (§2023:6.3): the formals and the returning item as a CALL's callee
 /// signature, the type declarations and the referenced prototypes as the record's tables decoded, and a class's or an
