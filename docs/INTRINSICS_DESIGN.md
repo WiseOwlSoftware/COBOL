@@ -782,7 +782,7 @@ conditioned in and narrows only that:
 ⛔ **One argument value has one result, whatever carries it** (`CobolIntrinsics.FloatExact.cs`). The exact-intake body and the
 binary64 body can differ in the last bit, so an exact argument that IS a binary64 (`IsBinary64`: 17.25 in a PICTURE item or written
 as a literal) takes the binary64 body, on the SDIDI and the wide form alike: narrowing it loses nothing. An argument whose form only
-the run time knows (`NumX.Exact`, the value MAX, MIN or MEDIAN selects among fixed-point and floating-point arguments) reaches the body
+the run time knows (`ExactCarrier`, the value MAX, MIN or MEDIAN selects among fixed-point and floating-point arguments) reaches the body
 as the `CobolExact` it is, and `OfExact` gives it the body its value has on its own carrier: a FLOAT-LONG item's content the
 binary64 body (the 34-digit image of 1.0E300 is another angle to SIN), a 39-to-77-digit value the `…Wide` body, and a longer one that is a binary64 the binary64 body. Its domain screen is
 `DomainExactAdmitted`, the same predicate. The rule holds under `ARITHMETIC IS STANDARD-DECIMAL` and `STANDARD-BINARY` as well, where the
@@ -790,7 +790,7 @@ standard states it (§2023:15.4.1: "the returned value is the same for all insta
 ACOS, ASIN and ATAN have no equivalent arithmetic expression, so these bodies give their approximation in every mode, and
 the result is converted to the mode's intermediate form.
 
-⛔ **A wide argument (`Binary64Intake.WideLead`).** An argument expression of 39 to 77 digits (`NumX.Wide`, the exact
+⛔ **A wide argument (`Binary64Intake.WideLead`).** An argument expression of 39 to 77 digits (`WideCarrier`, the exact
 256-bit intermediate of the exact family) reaches `Sin`, `Cos`, `Tan`, `Log`, `Log10`, `Acos`, `Asin`, `Exp` and `Exp10` as the
 `CobolWide` itself: `FloatBody` names the `…Wide` overload (`CobolIntrinsics.FloatWide.cs`; `WideLeadArg`), with the value and its
 scale and, for a domain row, through `CobolIntrinsics.DomainWideAdmitted` (`Admits`, the SDIDI screen's one predicate). SIN / COS /
@@ -1041,7 +1041,7 @@ result, DOC-A.1-124); at COBOL-85 the run unit is terminated (docs/conformance D
 proven argument, a literal and a scale-0 integer carrier take no check. Goldens `pb5889_run_time_check_85`, `pb5889_run_time_check`,
 `pb5889_run_time_check_unchecked`, and the 23 converted refusals below. The landing's own test stays the run-time net under
 `--permissive`, which admits a refused operand at an integer position as a coercion extension.
-Every integer intake is total over the `NumXCarrier` carriers.
+Every integer intake is total over the `NumCarrier` carriers.
 Golden `pb638_unsigned_wide_item_as_integer_argument`.
 
 **ONE ANSWER TO EVERY BROKEN ARGUMENT RULE, KEYED BY THE ACTIVATION'S EDITION.** Every run-time value check of every
@@ -1227,7 +1227,7 @@ edited categories; every 1985 function's category row follows its 1989 sentence.
 
 ### An argument expression past the Int128 carrier is taken EXACT by the exact family, on the wide intermediate.
 
-A nested native product of 39 to 77 digits is the exact wide intermediate (`NumX.Wide`, `CobolWide`, NUMERIC_DESIGN). Lowered to the 34-digit SDIDI by round-to-odd at a function argument's intake, it would make the
+A nested native product of 39 to 77 digits is the exact wide intermediate (`WideCarrier`, `CobolWide`, NUMERIC_DESIGN). Lowered to the 34-digit SDIDI by round-to-odd at a function argument's intake, it would make the
 function answer from that image: `FUNCTION ABS (BIG * BIG * K3)` of 18-, 18- and 3-digit items showed `…100000` for the
 product's `…000999`, and `FUNCTION MOD (BIG * BIG * K3, 1000)` was 0 for 999. Under native arithmetic the method of evaluating
 "all integer and numeric functions" is the implementor's (§2023:8.8.1.3) and so is the returned value's representation (§2023:15.4.1);
@@ -1249,7 +1249,7 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   argument has. Every
   exact-switch arm with a numeric intake has a wide body or a stated reason its value cannot depend on the lost digits
   (COMBINED-DATETIME: argument-2 is below 86 401 and the value is formed on the SDIDI).
-- **The value it returns is wide and is settled like a nested product.** The result is a `NumX.Wide` where it can be as wide as an
+- **The value it returns is wide and is settled like a nested product.** The result is a `WideCarrier` where it can be as wide as an
   argument, so `NumericRenderer` settles it at its public entry: rounded once into a fixed-point resultant, compared exactly by a
   relation, kept by an enclosing function's intake. DISPLAY shows every digit (`FunctionDeviceText` renders the call with
   `keepWide`; `CobolNum.DeviceFunctionText(CobolWide, …)` and `FunctionValueField.OfWide`, whose MAX, MIN and MEDIAN refine the
@@ -1259,7 +1259,7 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
 - **MEAN divides the exact wide sum once**: `MeanWide` sums the aligned arguments on `CobolWide` and
   `CobolWide.QuotientDec` rounds the exact quotient to the SDIDI's 34 digits ONCE (the true remainder is the sticky bit, the
   intermediate rounding mode applies, an exact quotient keeps the preferred exponent), where the image divided afterwards rounded
-  twice. The value is the SDIDI quotient of every other lane, so `RenderWide` returns it as a Dec, not as a `NumX.Wide`.
+  twice. The value is the SDIDI quotient of every other lane, so `RenderWide` returns it as a Dec, not as a `WideCarrier`.
 - **The binary64 family's ill-conditioned bodies take the wide value** (`Binary64Intake.WideLead`, above).
 - **Beside an SDIDI or binary64 argument the value is the SDIDI's, formed from the EXACT arguments**. A call with an
   argument the SDIDI carries (a NUMVAL value, an approximation) — or, for MAX, MIN, ORD-MAX, ORD-MIN and MEDIAN, a binary64 one

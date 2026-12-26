@@ -37,20 +37,20 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
     internal NumX SignScaled(BoundIntrinsicCall ic)
     {
         NumX a = numbers.Arg(ic, 0);
-        return new NumX(Body(a.U ? IntrinsicBody.SignOfU : IntrinsicBody.SignOf, a.Node), 0);
+        return new NumX(Body(a.Carrier is UnsignedWideCarrier ? IntrinsicBody.SignOfU : IntrinsicBody.SignOf, a.Node), 0);
     }
 
     /// <summary>INTEGER (§2023:15.44), a floor, and INTEGER-PART (§2023:15.49), a truncation, to scale 0.</summary>
     internal NumX IntegralScaled(BoundIntrinsicCall ic, string body)
     {
         NumX a = numbers.Arg(ic, 0);
-        NumX whole = a.U
-            ? new NumX(Body(IntrinsicBody.IntegerPartU, a.Node, Int(a.Scale)), 0, U: true)
+        NumX whole = a.Carrier is UnsignedWideCarrier
+            ? new NumX(Body(IntrinsicBody.IntegerPartU, a.Node, Int(a.Scale)), new UnsignedWideCarrier(0))
             : new NumX(Body(body, a.Node, Int(a.Scale)), 0);
         // ⛔ THE RETURNED VALUE IS CONTAINED IN THE INTERMEDIATE, THE ARGUMENT IS NOT: INTEGER has no equivalent arithmetic expression
         // (§2023:15.44.4 RV1), so its argument is taken whole, and under a standard mode the greatest integer it gives is held in the mode's
         // intermediate (§2023:15.4.1), which rounds one of more digits than it holds. (INTEGER-PART of such an argument is RenderDec's.)
-        return num.StandardDecimal && num.LiftRounds(a.Shape) ? new NumX(num.DecOperandNode(whole), 0, Dec: true) : whole;
+        return num.StandardDecimal && num.LiftRounds(a.Carrier) ? new NumX(num.DecOperandNode(whole), new SdidiCarrier()) : whole;
     }
 
     /// <summary>ABS (§2023:15.7), at the argument's own scale.</summary>
@@ -58,14 +58,14 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
     {
         NumX a = numbers.Arg(ic, 0);
         // |U| is U itself (an unsigned operand is never negative): no call, the operand passes on its own lane.
-        return a.U ? a : new NumX(Body(IntrinsicBody.AbsScaled, a.Node), a.Scale);
+        return a.Carrier is UnsignedWideCarrier ? a : new NumX(Body(IntrinsicBody.AbsScaled, a.Node), a.Scale);
     }
 
     /// <summary>FRACTION-PART (§2023:15.42), at the argument's own scale.</summary>
     internal NumX FractionPartScaled(BoundIntrinsicCall ic)
     {
         NumX a = numbers.Arg(ic, 0);
-        return new NumX(Body(a.U ? IntrinsicBody.FractionPartU : IntrinsicBody.FractionPart, a.Node, Int(a.Scale)), a.Scale);
+        return new NumX(Body(a.Carrier is UnsignedWideCarrier ? IntrinsicBody.FractionPartU : IntrinsicBody.FractionPart, a.Node, Int(a.Scale)), a.Scale);
     }
 
     /// <summary>MOD (§2023:15.64), the floored modulus, and REM (§2023:15.77), the truncated remainder, at the common scale.</summary>
@@ -246,7 +246,7 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
         // standard mode never does either: there the value is the §2023:15.17.4 RV1 expression evaluated in the intermediate
         // (§2023:15.4.1 RV1), whose addition rounds a date beside more than 27 fraction digits (ValueShape.Other).
         // ⛔ THE UNSIGNED-WIDE LANE ENTERS THE Int128 RUNTIME PARAMETER THROUGH THE ONE FUNNEL: a 16-byte unsigned
-        // COMP-5 argument-2 is a `NumX.U` (UInt128), which converts to no Int128 parameter, so the call was a CS1503 on a program
+        // COMP-5 argument-2 is a `UnsignedWideCarrier` (UInt128), which converts to no Int128 parameter, so the call was a CS1503 on a program
         // §2023:15.17.3 AR2 admits (it constrains the VALUE, never the USAGE). SecondsArg takes FORMATTED-TIME's seconds the same way.
         NumX t = NumericRenderer.DeU(numbers.RawArg(ic, 1));
         // A trailing-P argument (negative scale) is whole seconds first (the runtime's WholeSecondsAtScale), so
@@ -258,7 +258,7 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
         int scale = Math.Max(0, t.Scale) + 5;
         return scale + integerDateDigits <= PicInfo.ScaledCarrierDigits
             ? new NumX(DateN(DateBody.CombinedDatetime, args, settings.LeapSecondFlag), scale)
-            : new NumX(DateN(DateBody.CombinedDatetimeWhole, args, settings.LeapSecondFlag), 0, Exact: true);
+            : new NumX(DateN(DateBody.CombinedDatetimeWhole, args, settings.LeapSecondFlag), new ExactCarrier());
     }
 
     /// <summary>SECONDS-FROM-FORMATTED-TIME (§2023:15.79), at the format's fractional-second count.</summary>

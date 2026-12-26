@@ -293,15 +293,16 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// unchecked landing, the checked one that answers whether it fit (<c>Try…</c>), the raising one an argument crossing with no SIZE ERROR phrase takes (<c>…OrRaise</c>, rule 4),
     /// and the value's leading arguments (a binary64, an exact value, an SDIDI, an unsigned-wide or a signed scaled value and its scale). The mode and the binary32 flag follow them, and in a
     /// checked entry whether an underflow is a size error (<see cref="FloatUnderflow"/>).</summary>
-    public (MethodRef Store, MethodRef Try, MethodRef Raise, EmitExpr[] Leading) FloatResultantEntry(NumX value) => value switch
+    public (MethodRef Store, MethodRef Try, MethodRef Raise, EmitExpr[] Leading) FloatResultantEntry(NumX value) => value.Carrier switch
     {
-        { Real: true } => (RuntimeRefs.FloatResultant.FromReal, RuntimeRefs.FloatResultant.TryFromReal, RuntimeRefs.FloatResultant.FromRealOrRaise, [value.Node]),
-        { Exact: true } => (RuntimeRefs.FloatResultant.FromExact, RuntimeRefs.FloatResultant.TryFromExact, RuntimeRefs.FloatResultant.FromExactOrRaise, [value.Node]),
-        { Dec: true } => (RuntimeRefs.FloatResultant.FromDec, RuntimeRefs.FloatResultant.TryFromDec, RuntimeRefs.FloatResultant.FromDecOrRaise, [value.Node]),
-        { U: true } => (RuntimeRefs.FloatResultant.FromUnsignedScaled, RuntimeRefs.FloatResultant.TryFromUnsignedScaled, RuntimeRefs.FloatResultant.FromUnsignedScaledOrRaise,
+        Binary64Carrier => (RuntimeRefs.FloatResultant.FromReal, RuntimeRefs.FloatResultant.TryFromReal, RuntimeRefs.FloatResultant.FromRealOrRaise, [value.Node]),
+        ExactCarrier => (RuntimeRefs.FloatResultant.FromExact, RuntimeRefs.FloatResultant.TryFromExact, RuntimeRefs.FloatResultant.FromExactOrRaise, [value.Node]),
+        SdidiCarrier => (RuntimeRefs.FloatResultant.FromDec, RuntimeRefs.FloatResultant.TryFromDec, RuntimeRefs.FloatResultant.FromDecOrRaise, [value.Node]),
+        UnsignedWideCarrier => (RuntimeRefs.FloatResultant.FromUnsignedScaled, RuntimeRefs.FloatResultant.TryFromUnsignedScaled, RuntimeRefs.FloatResultant.FromUnsignedScaledOrRaise,
             [value.Node, I(value.Scale)]),
-        _ => (RuntimeRefs.FloatResultant.FromScaled, RuntimeRefs.FloatResultant.TryFromScaled, RuntimeRefs.FloatResultant.FromScaledOrRaise,
+        ScaledCarrier => (RuntimeRefs.FloatResultant.FromScaled, RuntimeRefs.FloatResultant.TryFromScaled, RuntimeRefs.FloatResultant.FromScaledOrRaise,
             [NumValue.Widened(b, value.Node) ?? throw new InvalidOperationException("a floating-point resultant of a value no Int128 holds"), I(value.Scale)]),
+        WideCarrier => throw value.Carrier.Unsettled(),
     };
     /// <summary>The landing of <paramref name="value"/> in a floating-point resultant (<see cref="FloatResultantEntry"/>): the raising entry when <paramref name="raise"/>, else the
     /// unchecked one. <paramref name="underflowIsSizeError"/> is <see cref="FloatUnderflow"/>'s answer.</summary>

@@ -71,8 +71,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         // expression, an arithmetic statement", and §2023:8.8.1.5.2 GR1 converts "any operand of an arithmetic expression", a
         // lone one included. It lifts through the ONE conversion (CobolDec.FromBinary64) every other float operand uses,
         // instead of landing natively where `F + 0` converted: the two statements then store one value.
-        if (num.StandardDecimal && value.Real)
-            value = new NumX(num.DecOperandNode(value), 0, Dec: true);
+        if (num.StandardDecimal && value.Carrier is Binary64Carrier)
+            value = new NumX(num.DecOperandNode(value), new SdidiCarrier());
         // ⛔ §2023:14.7.4.3 RULE 7 HAS NO GATE HERE, AND NEEDS NONE. "If the PROHIBITED
         // phrase is specified, and the arithmetic value cannot be represented exactly in the resultant identifier, the
         // EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition exists, and the content of the
@@ -178,20 +178,28 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
             // (§2023:14.7.4.3 GR7 — the ROUNDED phrase's rule, not §2023:14.7.5's): TryStore answers false for a scaled value,
             // and a float or SDIDI value's landing raises it inside the statement's catch.
             return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Wide),
-                landed => value.Dec ? B.Call(RuntimeRefs.CobolNum.TryStore_CobolDec_RefNumProfile_CobolRounding_RefInt128, null, value.Node, profile, Mode(mode), landed)
-                    : value.Real ? B.Call(RuntimeRefs.CobolNum.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
-                        K.FloatToScaled(value.Node, value.Approximate, recvScale, mode, true), Int(recvScale), profile, Mode(mode), landed)
-                    : value.U ? B.Call(RuntimeRefs.CobolNum.TryStoreU, null, value.Node, Int(value.Scale), profile, Mode(mode), landed)
-                    : B.Call(RuntimeRefs.CobolNum.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
+                landed => value.Carrier switch
+                {
+                    SdidiCarrier => B.Call(RuntimeRefs.CobolNum.TryStore_CobolDec_RefNumProfile_CobolRounding_RefInt128, null, value.Node, profile, Mode(mode), landed),
+                    Binary64Carrier real => B.Call(RuntimeRefs.CobolNum.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
+                        K.FloatToScaled(value.Node, real.Approximate, recvScale, mode, true), Int(recvScale), profile, Mode(mode), landed),
+                    UnsignedWideCarrier => B.Call(RuntimeRefs.CobolNum.TryStoreU, null, value.Node, Int(value.Scale), profile, Mode(mode), landed),
+                    ScaledCarrier => B.Call(RuntimeRefs.CobolNum.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
                         NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale), profile, Mode(mode), landed),
+                    WideCarrier or ExactCarrier => throw value.Carrier.Unsettled(),
+                },
                 stored => WriteCarrier(target, stored));
         }
-        var store = value.Dec ? B.Call(RuntimeRefs.CobolNum.Store_CobolDec_RefNumProfile_CobolRounding, null, value.Node, profile, Mode(mode))
-            : value.Real ? B.Call(RuntimeRefs.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
-                K.FloatToScaled(value.Node, value.Approximate, recvScale, mode, false), Int(recvScale), profile, Mode(mode))
-            : value.U ? B.Call(RuntimeRefs.CobolNum.StoreU, null, value.Node, Int(value.Scale), profile, Mode(mode))
-            : B.Call(RuntimeRefs.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
-                NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale), profile, Mode(mode));
+        var store = value.Carrier switch
+        {
+            SdidiCarrier => B.Call(RuntimeRefs.CobolNum.Store_CobolDec_RefNumProfile_CobolRounding, null, value.Node, profile, Mode(mode)),
+            Binary64Carrier real => B.Call(RuntimeRefs.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
+                K.FloatToScaled(value.Node, real.Approximate, recvScale, mode, false), Int(recvScale), profile, Mode(mode)),
+            UnsignedWideCarrier => B.Call(RuntimeRefs.CobolNum.StoreU, null, value.Node, Int(value.Scale), profile, Mode(mode)),
+            ScaledCarrier => B.Call(RuntimeRefs.CobolNum.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
+                NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale), profile, Mode(mode)),
+            WideCarrier or ExactCarrier => throw value.Carrier.Unsettled(),
+        };
         return [WriteCarrier(target, store)];
     }
 

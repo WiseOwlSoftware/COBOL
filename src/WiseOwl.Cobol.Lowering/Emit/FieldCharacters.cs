@@ -76,10 +76,10 @@ internal sealed class FieldCharacters(TreeEmission tree)
         {
             NumX x = NumericRenderer.WindowedNode(image, p.Item, pic, sending, WindowedRead.Content, places.Profile(p.Item));
             // deSign is moot for a floating-point window: it has no PICTURE and no operational sign (GR6a speaks of an item "described as being signed numeric").
-            if (x.Real) return K.FloatDisplay(x.Node);
+            if (x.Carrier is Binary64Carrier) return K.FloatDisplay(x.Node);
             return deSign
-                ? PExpand(x.U ? b.Call(RuntimeRefs.CobolNum.FormatUnsignedDisplayU, null, x.Node, b.Constant(Int, pic.Digits)) : UnsignedDigits(x.Node, pic.Digits), pic)
-                : NumericText(x.Node, p.Item, deviceComma, unsignedWide: x.U);
+                ? PExpand(x.Carrier is UnsignedWideCarrier ? b.Call(RuntimeRefs.CobolNum.FormatUnsignedDisplayU, null, x.Node, b.Constant(Int, pic.Digits)) : UnsignedDigits(x.Node, pic.Digits), pic)
+                : NumericText(x.Node, p.Item, deviceComma, unsignedWide: x.Carrier is UnsignedWideCarrier);
         }
         if (deSign && p.Item.Pic is { Category: PicCategory.Numeric, Signed: true } signed)
             return PExpand(b.Call(sending.FixedPointChecked(signed) ? RuntimeRefs.CobolNum.DeSignImageSending : RuntimeRefs.CobolNum.DeSignImage, null,

@@ -134,20 +134,23 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// never lifted or rounded.</remarks>
     private EmitExpr ValueText(NumX x)
     {
-        if (HoldsMoreThanSdidi(x)) x = new NumX(NumericRenderer.WideOperand(x), x.Scale, Wide: true);
-        if (x.Real) return K.FloatDisplay(x.Node);
-        if (x.Dec) return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, x.Node, K.Flag(Comma)));
-        if (x.Wide) return B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolWide_Int32_Boolean, null, x.Node, Int(x.Scale), K.Flag(Comma));
-        // A run-time-scaled exact value (INTEGER (P + NUMVAL ("2"))) settles into the temporary that keeps every digit.
-        if (x.Exact) return FieldText(B.Call(RuntimeRefs.FunctionValueField.OfExact, null, x.Node, num.IntermediateModeNode));
-        if (x.U) return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, num.DecOperandNode(x), K.Flag(Comma)));
-        return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_Int128_Int32_Boolean, null, K.W(x.Node), Int(x.Scale), K.Flag(Comma)));
+        if (HoldsMoreThanSdidi(x)) x = new NumX(NumericRenderer.WideOperand(x), new WideCarrier(x.Scale));
+        return x.Carrier switch
+        {
+            Binary64Carrier => K.FloatDisplay(x.Node),
+            SdidiCarrier => Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, x.Node, K.Flag(Comma))),
+            WideCarrier => B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolWide_Int32_Boolean, null, x.Node, Int(x.Scale), K.Flag(Comma)),
+            // A run-time-scaled exact value (INTEGER (P + NUMVAL ("2"))) settles into the temporary that keeps every digit.
+            ExactCarrier => FieldText(B.Call(RuntimeRefs.FunctionValueField.OfExact, null, x.Node, num.IntermediateModeNode)),
+            UnsignedWideCarrier => Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, num.DecOperandNode(x), K.Flag(Comma))),
+            ScaledCarrier => Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_Int128_Int32_Boolean, null, K.W(x.Node), Int(x.Scale), K.Flag(Comma))),
+        };
     }
 
     /// <summary>Is <paramref name="x"/> a fixed-point value that may have more digits than an SDIDI holds, where every digit is the value (native
     /// arithmetic: a 16-byte binary container's 39)? The temporary takes it whole. Under a standard mode the returned value is contained in the
     /// mode's intermediate (§2023:15.4.1), into which the operand lift rounds it.</summary>
-    private bool HoldsMoreThanSdidi(NumX x) => !num.StandardDecimal && num.LiftRounds(x.Shape) && (x.U || x.Digits > 0);
+    private bool HoldsMoreThanSdidi(NumX x) => !num.StandardDecimal && num.LiftRounds(x.Carrier) && (x.Carrier is UnsignedWideCarrier || x.Digits > 0);
 
     /// <summary>The <c>FunctionValueField</c> a call evaluates to, as a C# expression.</summary>
     private EmitExpr CallField(BoundIntrinsicCall ic)
@@ -176,18 +179,21 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// approximation) orders by its EXACT value, as <c>DecFromBinary64</c> lifts it - the one order MAX, MIN and an odd MEDIAN take on
     /// COMPUTE, so DISPLAY selects the same argument.</summary>
     private EmitExpr FloatField(NumX x) =>
-        x.Approximate ? B.Call(RuntimeRefs.FunctionValueField.OfFloat, null, x.Node) : B.Call(RuntimeRefs.FunctionValueField.OfBinary64, null, x.Node, num.IntermediateModeNode);
+        x.Carrier is Binary64Carrier { Approximate: true } ? B.Call(RuntimeRefs.FunctionValueField.OfFloat, null, x.Node) : B.Call(RuntimeRefs.FunctionValueField.OfBinary64, null, x.Node, num.IntermediateModeNode);
 
     /// <summary>A value that describes its own temporary, as a field.</summary>
     /// <remarks>INTAKE(LIFTED) - an exact scaled value is lifted to the SDIDI through the one operand lift; an SDIDI and a binary64 pass
     /// through, and a value on the exact wide form SETTLES here into a temporary that keeps every digit.</remarks>
     private EmitExpr ValueField(NumX x) =>
         HoldsMoreThanSdidi(x) ? B.Call(RuntimeRefs.FunctionValueField.OfWide, null, NumericRenderer.WideOperand(x), Int(x.Scale))
-        : x.Real ? FloatField(x)
-        : x.Dec ? B.Call(RuntimeRefs.FunctionValueField.OfValue, null, x.Node)
-        : x.Wide ? B.Call(RuntimeRefs.FunctionValueField.OfWide, null, x.Node, Int(x.Scale))
-        : x.Exact ? B.Call(RuntimeRefs.FunctionValueField.OfExact, null, x.Node, num.IntermediateModeNode)
-        : B.Call(RuntimeRefs.FunctionValueField.OfValue, null, num.DecOperandNode(x));
+        : x.Carrier switch
+        {
+            Binary64Carrier => FloatField(x),
+            SdidiCarrier => B.Call(RuntimeRefs.FunctionValueField.OfValue, null, x.Node),
+            WideCarrier => B.Call(RuntimeRefs.FunctionValueField.OfWide, null, x.Node, Int(x.Scale)),
+            ExactCarrier => B.Call(RuntimeRefs.FunctionValueField.OfExact, null, x.Node, num.IntermediateModeNode),
+            ScaledCarrier or UnsignedWideCarrier => B.Call(RuntimeRefs.FunctionValueField.OfValue, null, num.DecOperandNode(x)),
+        };
 
     /// <summary>The argument list of a selecting function: the comma list, or one array expression when a table(ALL) is among
     /// the arguments (each of its elements is an argument).</summary>
@@ -232,7 +238,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                 // argument's content; a standard mode holds it in the intermediate (§2023:15.4.1), which the lift below rounds it into.
                 if (!pic.IsFloat && HoldsMoreThanSdidi(read))
                     return B.Call(RuntimeRefs.FunctionValueField.OfWideItem, null, NumericRenderer.WideOperand(read), Int(read.Scale), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), Int(ItemLength.Positions(place.Item)), Int(place.Item.ByteWidth));
-                if (pic.IsFloat && read.Real && !num.StandardDecimal)
+                if (pic.IsFloat && read.Carrier is Binary64Carrier && !num.StandardDecimal)
                     return B.Call(RuntimeRefs.FunctionValueField.OfNativeFloatItem, null, read.Node, num.IntermediateModeNode, num.Context.RequiredTree("a function value field").Places.Profile(place.Item), new OperandCharacters(num).AsTransferString(a, "DISPLAY of"), Int(place.Item.ByteWidth));
                 return pic.IsFloat
                     ? B.Call(RuntimeRefs.FunctionValueField.OfFloatItem, null, num.DecOperandNode(read), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), new OperandCharacters(num).AsTransferString(a, "DISPLAY of"), Int(place.Item.ByteWidth))
@@ -240,9 +246,9 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
             default:
                 // An arithmetic expression (GnuCOBOL evaluates it into a temporary), a register, an index: described by its value, and
                 // an expression past the Int128 carrier holds every digit (GnuCOBOL's temporary is arbitrary-precision).
-                // So does one in which a wide value met an SDIDI operand (NumX.Exact), whose scale is the run time's.
+                // So does one in which a wide value met an SDIDI operand (ExactCarrier), whose scale is the run time's.
                 NumX value = num.AsNum(a, ReceiverContext.None, keepWide: true);
-                // A binary64 expression (F + 0, NumX.Real) is a binary64 temporary, as ValueField describes a nested function's, so a
+                // A binary64 expression (F + 0, Binary64Carrier) is a binary64 temporary, as ValueField describes a nested function's, so a
                 // MEDIAN's mean reads the same middle kind on DISPLAY as on COMPUTE.
                 return ValueField(value);
         }

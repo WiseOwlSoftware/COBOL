@@ -652,8 +652,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     private static EmitExpr StartLength(EmitBuilder b, NumX x, int unitWidth)
     {
         var k = new NumNodes(b);
-        return x.Real ? b.Call(RuntimeRefs.StartKeyLength.OfReal, null, k.AsDouble(x.Node), k.I(unitWidth))
-            : x.Dec ? b.Call(RuntimeRefs.StartKeyLength.OfDec, null, x.Node, k.I(unitWidth))
+        return x.Carrier is Binary64Carrier ? b.Call(RuntimeRefs.StartKeyLength.OfReal, null, k.AsDouble(x.Node), k.I(unitWidth))
+            : x.Carrier is SdidiCarrier ? b.Call(RuntimeRefs.StartKeyLength.OfDec, null, x.Node, k.I(unitWidth))
             : b.Call(RuntimeRefs.StartKeyLength.OfScaled, null, k.W(x.Node), k.I(x.Scale), k.I(unitWidth));
     }
 

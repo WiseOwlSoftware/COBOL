@@ -635,15 +635,15 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         NumX x = num.Render(e, ReceiverContext.None);
         ImmutableArray<EmitExpr> args;
         MethodRef integer;
-        if (x.Real || x.Dec)
+        if (x.Carrier is Binary64Carrier or SdidiCarrier)
         {
             args = [x.Node];
-            integer = x.Real ? RuntimeRefs.VaryingCounters.Integer_Double_RefBoolean : RuntimeRefs.VaryingCounters.Integer_CobolDec_RefBoolean;
+            integer = x.Carrier is Binary64Carrier ? RuntimeRefs.VaryingCounters.Integer_Double_RefBoolean : RuntimeRefs.VaryingCounters.Integer_CobolDec_RefBoolean;
         }
         else
         {
             var unscaled = NumericRenderer.AlignNode(x, x.Scale);
-            if (x.Scale == 0 && !x.U)
+            if (x.Scale == 0 && x.Carrier is not UnsignedWideCarrier)
             {
                 run.Add(Land(WideOf(unscaled), $"VARYING {c.Name} {phrase} ({rule})"));
                 return run.ToImmutable();

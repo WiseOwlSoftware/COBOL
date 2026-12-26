@@ -18,22 +18,20 @@ internal static class FunctionIntegerIntake
     /// BOOLEAN-OF-INTEGER) has a value for it. An arm that lands an integer of its own takes the operand itself (<see cref="FunctionNumericArguments.IntegerLanding"/>).</remarks>
     internal static NumX AtIntegerPosition(NumX x, (string Function, int Argument)? site)
     {
-        if (!(x.Real || x.Dec || x.Exact || x.Scale != 0)) return x;
-        if (x.Real)
+        if (!(x.Carrier is Binary64Carrier or SdidiCarrier or ExactCarrier || x.Scale != 0)) return x;
+        if (x.Carrier is Binary64Carrier)
         {
             NumX tested = site is { } f ? x with { Node = Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, f) } : x;
-            return new NumX(Plain(IntrinsicBody.IntegerArgExact, NumericRenderer.ExactOperandNode(tested with { Approximate = false })), 0, Exact: true, Precision: 0);
+            return new NumX(Plain(IntrinsicBody.IntegerArgExact, NumericRenderer.ExactOperandNode(tested with { Carrier = new Binary64Carrier() })), new ExactCarrier(0));
         }
-        if (x.Wide)
+        if (x.Carrier is WideCarrier)
         {
             EmitExpr wide = site is { } w ? Checked(IntrinsicBody.CheckedIntegerArgumentWide, x.Node, x.Scale, w) : x.Node;
-            return new NumX(Plain(IntrinsicBody.IntegerArgWide, wide, Int(x.Scale)), 0, Wide: true,
-                Digits: x.Scale > 0 ? Math.Max(1, x.Digits - x.Scale) : x.Digits - x.Scale);
+            return new NumX(Plain(IntrinsicBody.IntegerArgWide, wide, Int(x.Scale)), new WideCarrier(0, Digits: x.Scale > 0 ? Math.Max(1, x.Digits - x.Scale) : x.Digits - x.Scale));
         }
-        if (x.Exact)
-            return new NumX(Plain(IntrinsicBody.IntegerArgExact, site is { } e ? Checked(IntrinsicBody.CheckedIntegerArgumentExact, x.Node, null, e) : x.Node), 0,
-                Exact: true, Precision: 0);
-        return x.Dec
+        if (x.Carrier is ExactCarrier)
+            return new NumX(Plain(IntrinsicBody.IntegerArgExact, site is { } e ? Checked(IntrinsicBody.CheckedIntegerArgumentExact, x.Node, null, e) : x.Node), new ExactCarrier(0));
+        return x.Carrier is SdidiCarrier
             ? x with { Node = Plain(IntrinsicBody.IntegerArgUnboundedDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node), WithPrecision = null }
             : new NumX(IntegerIntake(x, wide: true, site), 0);
     }
@@ -42,7 +40,7 @@ internal static class FunctionIntegerIntake
     /// already (<see cref="AtIntegerPosition"/>), as its exact value (<c>CobolExact</c>), or null when it is on the Int128 lane, which the
     /// function's ordinary body takes (<see cref="AsIntWide"/>).</summary>
     internal static EmitExpr? ExactInteger(NumX x) =>
-        x.Wide || x.Exact || x.Dec || x.U ? NumericRenderer.ExactOperandNode(x) : null;
+        x.Carrier is WideCarrier or ExactCarrier or SdidiCarrier or UnsignedWideCarrier ? NumericRenderer.ExactOperandNode(x) : null;
 
     /// <summary>
     /// ⛔ THE ONE NARROWING, AND IT RAISES RATHER THAN WRAPS. This emitted a bare
@@ -98,7 +96,7 @@ internal static class FunctionIntegerIntake
     /// <para>⚠ The runtime body's declared parameter carrier IS the totality claim — <c>Int128</c> for a total
     /// argument, <c>long</c> for one the argument rules bound — so an arm here and its body agree on it.</para>
     /// <para>Every legal fixed-point value rides Int128 exactly, so a scale-0 operand passes through RAW; the
-    /// carrier arms mirror <see cref="AsInt"/> exactly (Dec BEFORE the scale test — a Dec NumX carries Scale 0
+    /// carrier arms mirror <see cref="AsInt"/> exactly (the SDIDI BEFORE the scale test — an SDIDI value carries scale 0
     /// by convention; the unsigned-wide lane narrows through the R10
     /// <c>CobolNum.Widen</c> funnel, loud past the intermediate).</para>
     /// </remarks>
@@ -126,25 +124,24 @@ internal static class FunctionIntegerIntake
     /// (<c>CobolIntrinsics.NoInteger</c>): one for which the function gives its documented result; the <c>long</c> landing hands on the extreme of the sign.</summary>
     /// <remarks>The unsigned-wide lane funnels through <see cref="NumericRenderer.DeU"/> FIRST, loud past the Int128 intermediate, and then rides the ordinary scaled
     /// arm, scale included. The carrier is read before the scale: an SDIDI value carries scale 0 BY CONVENTION, so a scale test would pass its expression through raw.
-    /// <c>IntrinsicCarrierAgreementDriftTests.EveryIntegerIntake_IsTotalOverTheNumXCarriers</c> derives the carrier
-    /// list from <see cref="NumX"/>'s own flags and proves both widths accept every one.</remarks>
+    /// <c>IntrinsicCarrierAgreementDriftTests.EveryIntegerIntake_IsTotalOverTheNumXCarriers</c> proves both widths accept every settled one.</remarks>
     internal static EmitExpr IntegerIntake(NumX a, bool wide, (string Function, int Argument)? site = null, long refused = RefusedBySign)
     {
         a = NumericRenderer.DeU(a);
         switch (a.Carrier)
         {
-            case NumXCarrier.Binary64:
+            case Binary64Carrier:
                 EmitExpr real = site is { } r ? Checked(IntrinsicBody.CheckedIntegerArgumentReal, a.Node, null, r) : a.Node;
                 return wide ? Plain(IntrinsicBody.IntegerArgWideReal, real, Lng(refused)) : Plain(IntrinsicBody.IntegerArgReal, real);
-            case NumXCarrier.Sdidi:
+            case SdidiCarrier:
                 EmitExpr dec = site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, a.Node, null, d) : a.Node;
                 return wide ? Plain(IntrinsicBody.IntegerArgWideDec, dec, Lng(refused)) : Plain(IntrinsicBody.IntegerArgDec, dec);
-            case NumXCarrier.Scaled:
+            case ScaledCarrier:
                 EmitExpr value = site is { } s && a.Scale != 0 ? Checked(IntrinsicBody.CheckedIntegerArgumentScaled, a.Node, a.Scale, s) : a.Node;
                 if (a.Scale != 0) return Plain(wide ? IntrinsicBody.IntegerArgWideScaled : IntrinsicBody.IntegerArgScaled, value, Int(a.Scale));
                 return wide ? value : Plain(IntrinsicBody.IntegerArg, value);
             default:
-                throw new InvalidOperationException($"unsigned-wide operand survived the Widen funnel ({a.Carrier})");
+                throw new InvalidOperationException($"an integer position reads no value on {a.Carrier}: the Widen funnel and the renderer settle it");
         }
     }
 }
