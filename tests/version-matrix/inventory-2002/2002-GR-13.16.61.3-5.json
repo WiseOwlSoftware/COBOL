@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.61.3-5",
  "rule-digest": "d0aaf2829416",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFor; src/WiseOwl.Cobol.Compiler/Binding/Model/GroupValueLeaves.cs#HeldAsImage; src/WiseOwl.Cobol.Compiler/Binding/Model/GroupArea.cs#Of",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFor; src/WiseOwl.Cobol.Model/Binding/Model/GroupValueLeaves.cs#HeldAsImage; src/WiseOwl.Cobol.Model/Binding/Model/GroupArea.cs#Of",
  "test-ref": "conformance:cases/13.18.63-VALUE/pb207_group_value_area_85; conformance:cases/13.18.63-VALUE/pb8180_group_value_numeric_items; conformance:cases/13.18.63-VALUE/pb8180_group_value_sections; conformance:cases/13.18.63-VALUE/pb8180_group_value_object_data",
  "notes": "§2002:13.16.61.3 GR5: \"the group area is initialized without consideration for the individual elementary or group items\". pb207_group_value_area_85 (accept [85, 2002]) MATCH at --std 2002: 01 GA VALUE \"ABCD\" gives P1=AB P2=CD, GC VALUE \"AB\" gives R1=AB R2=spaces, GB VALUE ZEROS gives X(2) items 00/00. A member-wise initialization would give P1=AB and P2=spaces (or truncation per member), so the output depends on the rule. The lowering takes the group's area as one receiving field (GroupArea.Of) and deposits it across the members. retired-witness: src/WiseOwl.Cobol.Lowering/DataDivision/GroupValueSlicer.cs#AreaOf (the area rule moved to the model, where the storage-form decision reads it too (kb/Work PB8180); GroupArea.Of is its witness)"
 }

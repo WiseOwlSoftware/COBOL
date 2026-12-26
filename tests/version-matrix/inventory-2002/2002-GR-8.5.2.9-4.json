@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2.9-4",
  "rule-digest": "4a8418dc47b0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/AlgebraicRanges.cs#AlgebraicRanges.IsCounterRegister; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.ReportCounterItem",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/AlgebraicRanges.cs#AlgebraicRanges.IsCounterRegister; src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo.ReportCounterItem",
  "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_9-4",
  "notes": "§2002:8.5.2.9 GR4: a LINAGE-COUNTER is category numeric. Case passes at 2002: COMPUTE W-NUM = LINAGE-COUNTER + 5 gives 6 (the counter is one after OPEN OUTPUT, §2002:13.16.32.3 GR7d) and MOVE LINAGE-COUNTER to an edited item gives 1; a non-numeric register would be refused as an arithmetic operand. Code describes each register as a numeric data item."
 }

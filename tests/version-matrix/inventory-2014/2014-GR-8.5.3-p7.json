@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.3-p7",
  "rule-digest": "5d17e8749792",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.SameAnalyzedProfile",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#StrongTypeModel.SameAnalyzedProfile",
  "test-ref": "conformance:cases/8.5.3-Types/pb8191_strong_type_locale_word_literal; conformance:cases/8.5.3-Types/pb8191-strong-type-locale-differs; conformance:cases/8.5.3-Types/GR-8_5_3_1-p7-legal; conformance:cases/8.5.3-Types/GR-8_5_3_1-p7; conformance:cases/8.5.3-Types/w66g_pb1475_strong_type_locale_identification; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_3-p7-2; conformance:cases/8.5@2014-Data-description-and-representation/2014-GR-8_5_3-p7-one-unnamed; conformance:cases/8.5@2014-Data-description-and-representation/2014-GR-8_5_3-p7-one-unnamed-control",
  "notes": "§2014:8.5.3 p7. Different SIZE phrases: GR-8_5_3_1-p7 and 2002-GR-8_5_3-p7-2 are refused. Neither names a locale: GR-8_5_3_1-p7-legal and 2014-GR-8_5_3-p7-one-unnamed-control print. Both name one with the same external identification: pb8191_strong_type_locale_word_literal and w66g_pb1475_strong_type_locale_identification. Different identification: pb8191-strong-type-locale-differs is refused. One names it and the other does not: 2014-GR-8_5_3-p7-one-unnamed is refused with COBOL1688."
 }

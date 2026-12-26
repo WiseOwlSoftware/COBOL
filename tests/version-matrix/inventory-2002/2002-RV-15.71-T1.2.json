@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.71-T1.2",
  "rule-digest": "14a4c9e70184",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#SumScaled; src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Compiler/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#SumScaled; src/WiseOwl.Cobol.Model/Binding/Bound/IntrinsicCarrierRules.cs#Binary64ResultIsApproximation; src/WiseOwl.Cobol.Model/Binding/Bound/FunctionValueLane.cs#Of; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderFloat",
  "test-ref": "conformance:cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary; conformance:cases/15.4.1-Numeric-and-integer-functions/pb4622_float_item_function_value_exact",
  "notes": "Own verdict from the read lineage-reads-2002/x-54.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer RV-15.88.4-1, witnessed at 2002 by the cases test-ref names. The read: 1985 (Amendment 1) prints the same table in A.2.42.1 (no catalog row) and states the same requirement as returned-value rule RV3, whose record is KEPT to RV-15.88.4-1 (the 2023 table 15.88.1 is the same and uncatalogued, kb/Work PB479). The KEPT twin's test g85_bf40_08 runs at [85, 2002] and passes at --std 2002 now. Argument class (numeric) and format are unchanged in 2002. Cited: §2002:15.71 Table 1 row 2."
 }

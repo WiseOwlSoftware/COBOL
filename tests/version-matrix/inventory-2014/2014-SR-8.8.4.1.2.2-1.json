@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.2.2-1",
  "rule-digest": "dbf58043f8e0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindSimpleBooleanCondition; src/WiseOwl.Cobol.Compiler/Binding/Bound/BooleanLengths.cs#BoolExprAllLengthOne; src/WiseOwl.Cobol.Compiler/Binding/Bound/BooleanLengths.cs#StaticBoolRefLength; src/WiseOwl.Cobol.Compiler/Binding/Bound/BooleanLengths.cs#StaticBoolCallWidth",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindSimpleBooleanCondition; src/WiseOwl.Cobol.Model/Binding/Bound/BooleanLengths.cs#BoolExprAllLengthOne; src/WiseOwl.Cobol.Model/Binding/Bound/BooleanLengths.cs#StaticBoolRefLength; src/WiseOwl.Cobol.Model/Binding/Bound/BooleanLengths.cs#StaticBoolCallWidth",
  "test-ref": "conformance:cases/8.8.4.1.2@2014-Boolean-condition/2014-SR-8_8_4_1_2_2-1; conformance:cases/8.8.4.1.2@2002-Boolean-condition/2002-SR-8_8_4_1_2_2-1; conformance:cases/8.8.4.3-Simple-boolean-condition/l1-bool-condition-length-8",
  "notes": "§2014:8.8.4.1.2.2 SR1. Expressions over items of length 1 admitted: 2002-SR-8_8_4_1_2_2-1. A lone item of length 8 refused: l1-bool-condition-length-8. A longer item inside an expression refused: the placed program (COBOL1511)."
 }

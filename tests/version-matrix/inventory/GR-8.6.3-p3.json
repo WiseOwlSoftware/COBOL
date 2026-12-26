@@ -2,7 +2,7 @@
  "rule-id": "GR-8.6.3-p3",
  "rule-digest": "304628e11a3e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileConnectorKey.cs#FileConnectorKey; src/WiseOwl.Cobol.Runtime/IO/FileRegistryKey.cs#FileRegistryKey",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileConnectorKey.cs#FileConnectorKey; src/WiseOwl.Cobol.Runtime/IO/FileRegistryKey.cs#FileRegistryKey",
  "test-ref": "conformance:cases/9.1-Files/files_9_1_3-p3; conformance:cases/9.1-Files/GR-9_1_5-1; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_3-p3",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.6.3 p3: EXTERNAL gives two programs one connector (files_9_1_3-p3); without it the second program's connector is its own and not open, status 48 (GR-8_6_3-p3)."

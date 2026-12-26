@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.5.12.1.5-T14.61",
  "rule-digest": "ce8230fd932e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Compiler/Binding/Model/OmittedFormalGuard.cs#OmittedFormalGuard; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#OmittedArgumentBinder",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Model/Binding/Model/OmittedFormalGuard.cs#OmittedFormalGuard; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#OmittedArgumentBinder",
  "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_61-2",
  "notes": "§2002:14.5.12.1.5 Table 14 row 61 (EC-PROGRAM-ARG-OMITTED, Fatal). Witness case: Reference to an omitted OPTIONAL formal runs the declarative, which ends without STOP RUN or RESUME; the fatal condition ends the run unit (§2002:14.5.12.1.2 GR2), so BACK IN MAIN never prints. Re-run at --std 2002 with the pinned exe: matches. The code site agrees."
 }

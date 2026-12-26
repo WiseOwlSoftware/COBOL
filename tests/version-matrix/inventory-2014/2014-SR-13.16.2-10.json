@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-10",
  "rule-digest": "0447f7b68b55",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#AdmitsNoValueLiteral; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#AdmitsNoValueLiteral; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary",
  "test-ref": "conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-10; conformance:cases/13.16-Data-description/pb515-value-on-index-item; conformance:cases/13.16-Data-description/pb3682-typedef-usage-index-with-value; conformance:cases/13.16-Data-description/pb557-value-null-on-pointer; conformance:cases/13.16-Data-description/pb557-value-on-object-reference; conformance:cases/_unassigned/program-pointer-value-clause; conformance:cases/13.16-Data-description/value-on-item-of-index-type; conformance:cases/13.16-Data-description/value-on-item-of-pointer-type; conformance:cases/13.16-Data-description/value-on-item-of-object-type",
  "notes": "§2014:13.16.2 SR10. No VALUE on class index (pb515-value-on-index-item, inherited pb3682), object (pb557-value-on-object-reference) or pointer: data-pointer (pb557-value-null-on-pointer), program-pointer (program-pointer-value-clause) and function-pointer (the placed refusal)."
 }

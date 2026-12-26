@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.1.1-p6",
  "rule-digest": "1c7dbe7a54c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/PicInfo.cs#PicInfo.BytesPerPositionOf",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.1.1-p6",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.1.1-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says what the specification does not depend on and introduces its three exceptions (§2014:8.1.1 p6); the requirements are 2014-GR-8.1.1-1, 2014-GR-8.1.1-2 and 2014-GR-8.1.1-3."
 }

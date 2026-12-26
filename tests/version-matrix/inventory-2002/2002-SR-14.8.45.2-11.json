@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.45.2-11",
  "rule-digest": "619fc2b454e3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CheckControlDataStores; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundStores.cs#StoresInto; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindStatement; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#ConnectorStores; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageExtent.cs#SameStorageLine",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CheckControlDataStores; src/WiseOwl.Cobol.Model/Binding/Bound/BoundStores.cs#StoresInto; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindStatement; src/WiseOwl.Cobol.Model/Binding/Model/PlaceBuilder.cs#ConnectorStores; src/WiseOwl.Cobol.Model/Binding/Model/StorageExtent.cs#SameStorageLine",
  "test-ref": "conformance:cases/14.9.49-USE/pb363-control-item-altered",
  "notes": "§2002:14.8.45.2 SR11 \"A USE BEFORE REPORTING procedure shall not alter the value of any control data item.\" Observed at 2002: ADD to the control item, MOVE to its group and INITIALIZE of a redefinition are refused COBOL2378. Link right: SR-14.9.49.3-11 has the same words and effect.",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.67-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_59-p2-2",
  "notes": "§2014:15.67: ORD-MIN is integer. 59-p2-2 passes ORD-MIN(3 9 4) + 2 to FACTORIAL (6), an integer operand position that refuses a numeric function."
 }

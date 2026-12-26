@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.6.1-p1",
  "rule-digest": "0921ed6fa47f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
  "test-ref": "conformance:cases/13.18.60-USAGE/pb43_usage_bit_occupies_bits; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align; conformance:cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_1-p1",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.5.1.6.1. A display item after bit items starts the next byte; adjacent bit items share one."

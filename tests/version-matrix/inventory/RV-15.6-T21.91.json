@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.91",
  "rule-digest": "6977fc880d55",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IsNationalArgument",
  "test-ref": "conformance:cases/15.3-Arguments/pb124_alphabetic_class; conformance:cases/15.39.3-Argument-rules/pb15_result_type_follows_argument; conformance:cases/14.9.51-WRITE/l1_write_from_national_fn",
  "editions": "2023",
  "notes": "§2023:15.6 Table 21. Alphabetic, alphanumeric and national arguments set to uppercase, national result for national."

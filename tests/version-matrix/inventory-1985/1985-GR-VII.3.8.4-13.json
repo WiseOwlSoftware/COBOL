@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-VII.3.8.4-13",
  "rule-digest": "04f199c7eaea",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordClause; docs/CONFORMANCE.md#DOC-A.1-148; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindRecordClause; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#RecordFraming",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#RecordClause; docs/CONFORMANCE.md#DOC-A.1-148; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindRecordClause; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#RecordFraming",
  "test-ref": "conformance:cases/13.18.43-RECORD/l1c23_record_format3_variable",
  "notes": "§1985:VII.3.8.4 GR13: format 3 gives variable-length records, the documented choice (DOC-A.1-148). The code location is that of the linked rule (GR-13.18.43.4-17, DOC-A.1-148).",
  "next": {

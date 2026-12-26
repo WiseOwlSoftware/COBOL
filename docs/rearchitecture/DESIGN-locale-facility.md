@@ -1193,9 +1193,9 @@ on the author's machine and fail in CI — a failure mode this repo has already 
 | `WiseOwl.Cobol.Frontend/Grammar/**` | G1–G5 (§5); delete the `computerAttributes` sink |
 | `WiseOwl.Cobol.Frontend/Parsing/LocalePredicates.cs` | `localeClauseAhead()` stays; add the analogous OBJECT-COMPUTER predicate if needed |
 | `Compiler/Binding/SpecialNamesBinder.Locales.cs` and `SpecialNamesBinder.Alphabets.cs` | LOCALE clause arm: declare instead of reject; ALPHABET `IS LOCALE`; ORDER TABLE |
-| `Compiler/Binding/Model/LocaleCollatingSpec.cs`, `AlphabetDef.cs` | `LocaleCollatingSpec`; `AlphabetDef.HasCodedCharacterSet` |
-| `Compiler/Binding/Model/LocaleRef.cs`, `LocaleSymbol.cs` | NEW |
-| `Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs` | five rows lose `IntrinsicBind.Unsupported`; `IntrinsicResultRule.RuntimeDetermined` (the locale-name position is `ArgClass.LocaleName` in the function's argument schema) |
+| `Model/Binding/Model/LocaleCollatingSpec.cs`, `AlphabetDef.cs` | `LocaleCollatingSpec`; `AlphabetDef.HasCodedCharacterSet` |
+| `Model/Binding/Model/LocaleRef.cs`, `LocaleSymbol.cs` | NEW |
+| `Model/Binding/Bound/Rules/IntrinsicCatalog.cs` | five rows lose `IntrinsicBind.Unsupported`; `IntrinsicResultRule.RuntimeDetermined` (the locale-name position is `ArgClass.LocaleName` in the function's argument schema) |
 | `Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs` | delete `LocaleUnsupported`; bind the LOCALE phrase instead of rejecting it |
 | `Compiler/Binding/Procedure/Verbs/SetBinder.cs` | formats 11/12 |
 | `Compiler/Binding/DataBinder.cs` (PICTURE) | format 2: `LocaleEdit`, size, SR32–37, SIGN prohibition |

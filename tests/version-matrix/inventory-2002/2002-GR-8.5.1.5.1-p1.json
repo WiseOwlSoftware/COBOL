@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.1.5.1-p1",
  "rule-digest": "0921ed6fa47f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
  "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_1-p1",
  "notes": "§2002:8.5.1.5.1 p1: display items and alphanumeric groups align at a character and byte boundary, so no slack. 2002-GR-8_5_1_5_1-p1: G (X, 9(3), XX) redefined by H (XX, X(4)) shows X1 / 23YZ / X123YZ, contiguous; any implicit filler would shift H1/H2 (MATCH at 2002). RecordLayout places each item at the sum of preceding widths (DOC-A.1-6)."
 }

@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.61",
  "rule-digest": "f63b9d628e53",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.67-NUMVAL/numval_argument_formats; conformance:cases/_unassigned/pb58-numval-numeric; conformance:cases/15-Intrinsic-functions/rv_national_argument_functions",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Value: lines V1-V4 (12.34, 12.00, -12.5, -00.5). Numeric-edited argument refused. Probe only, conforms: national argument-1 (Nat1) (drafts/same-21/RV-15.6-T21.61.cob). retired-witness: conformance:cases/15.67.3-Argument-rules/pb658-numval-numeric-edited-argument (a refusal of an argument by AR-15.67.3-1; it shows nothing of the row of the table)"

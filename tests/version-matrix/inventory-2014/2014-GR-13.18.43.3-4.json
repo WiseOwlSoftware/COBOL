@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.43.3-4",
  "rule-digest": "54e8530f3776",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs",
  "test-ref": "conformance:cases/13.18.43-RECORD/GR-13_18_43_4-4; conformance:cases/13.4.6-Sort-merge-file-description/pb1277_record_size_in_bytes",
  "notes": "§2014:13.18.43.3 GR4. A bit record ending mid-byte counts the whole byte: GR-13_18_43_4-4 WRITE1 00 / WRITE2 44 and pb1277 FB1=00 would change. Filler bit values are undefined."
 }

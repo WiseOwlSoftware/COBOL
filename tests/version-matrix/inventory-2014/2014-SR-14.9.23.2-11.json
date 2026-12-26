@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.23.2-11",
  "rule-digest": "e0256bc919dc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameClauses; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenSameClauses",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#SameClauses; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenSameClauses",
  "test-ref": "conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-11; conformance:cases/14.9.24-MERGE/pb1139-merge-same-area; conformance:cases/14.9.24-MERGE/pb1139-merge-same-record-area; conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-11-2",
  "notes": "§2014:14.9.23.2 SR11. A MERGE pair in one SAME SORT AREA or SAME SORT-MERGE AREA clause refused COBOL1757 (two drafts, control compiles). Suite arms: SAME AREA and SAME RECORD AREA (pb1139 merge cases). Draft: drafts/same-055/2014-SR-14.9.23.2-11/same-sort-area.cob."
 }

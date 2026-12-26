@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.24.2-1",
  "rule-digest": "3074e0101284",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveOperandClassChecks; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#SenderClassRefusal",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveOperandClassChecks; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/MoveTable16.cs#SenderClassRefusal",
  "test-ref": "conformance:cases/14.8.24@2002-MOVE-STATEMENT/2002-SR-14_8_24_2-1",
  "notes": "§2002:14.8.24.2 SR1, the object class, which had no 2002 case (pointer and index are witnessed by 2002-SR-14_8_24_2-1, pb423-move-pointer-*, 2002-SR-13_16_58_2-9, l1c04-implicit-index-move-target). MOVE O1 TO O2 at line 11 is refused at --std 2002 with COBOL0809 for sender and receiver, citing §2002:14.8.24.2 SR1; the control runs and prints O2 NULL."
 }

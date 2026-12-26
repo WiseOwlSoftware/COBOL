@@ -192,7 +192,6 @@ In `WiseOwl.Cobol.Compiler.Binding.Model`:
 public record WrittenClause(DataClauseKind Kind, DiagnosticCursor At);
 public sealed record WrittenUsageClause(Usage Usage, DiagnosticCursor At) : WrittenClause(DataClauseKind.Usage, At);
 public sealed record WrittenTypeClause(string TypeName, DiagnosticCursor At) : WrittenClause(DataClauseKind.Type, At);
-public sealed record WrittenSameAsClause(DataReferenceContext DataName1, DiagnosticCursor At) : WrittenClause(DataClauseKind.SameAs, At);
 
 /// The clauses one entry writes. Immutable.
 public sealed class WrittenEntry
@@ -204,7 +203,10 @@ public sealed class WrittenEntry
 }
 ```
 
-The closed list of clauses is the front end's `DataClauseKind` (`Frontend/Cst/DataClauseKind.cs`), which
+The model holds no parse context. Data-name-1 of a SAME AS clause, whose subscripts are screened once it resolves, is in the
+binders' `ClauseSyntax.SameAsOperands`, with the other operands a binder still reads as written.
+
+The closed list of clauses is the front end's `DataClauseKind` (`Frontend/Common/DataClauseKind.cs`), which
 `DataClauseKindDriftTests` holds equal to the grammar's alternatives. There is no second list. It is a flags enum, so a
 set of clauses is a value of it. Two members are not clauses: `None`, the empty set, and `Unrecognized`, a word the
 grammar recovers from.

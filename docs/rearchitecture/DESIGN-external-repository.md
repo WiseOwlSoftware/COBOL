@@ -832,7 +832,7 @@ compiler, the attribute types and their enum vocabulary in the runtime (the comp
 reverse).
 
 ### 6.1 The model
-The program, function, prototype, class and interface records are in the tree (`src/WiseOwl.Cobol.Compiler/Binding/Model/RepositoryRecord.cs`); `Skeleton` and `Expansion` join `RepositoryRecord` in §21 piece 8, which carries them. The records are MODEL data:
+The program, function, prototype, class and interface records are in the tree (`src/WiseOwl.Cobol.Model/Binding/Model/RepositoryRecord.cs`); `Skeleton` and `Expansion` join `RepositoryRecord` in §21 piece 8, which carries them. The records are MODEL data:
 the binder writes each published unit's record at the end of the bind (`RepositoryPublication.Publish`, under
 `--repository-update on`) and the bound compilation carries it (`BoundUnit.Record`, `OoClassUnit.Record`,
 `BoundCompilation.InterfaceRecords`), so a backend transcribes a value and never runs the codec (DESIGN-codegen-backend §2.2); the

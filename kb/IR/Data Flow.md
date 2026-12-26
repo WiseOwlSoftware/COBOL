@@ -5,8 +5,8 @@ status: draft
 last_updated: 2026-07-23
 related_files:
   - src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs
-  - src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs
-  - src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs
+  - src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs
+  - src/WiseOwl.Cobol.Model/Binding/Model/Place.cs
   - src/WiseOwl.Cobol.Compiler/Binding/Passes/StorageFormPass.cs
   - docs/DATA_MODEL_DESIGN.md
   - docs/REDEFINES_DESIGN.md

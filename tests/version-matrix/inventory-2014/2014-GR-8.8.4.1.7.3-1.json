@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.8.4.1.7.3-1",
  "rule-digest": "c9cf9c42e7fd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OmittedProbe.cs#OmittedProbe; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Omitted; src/WiseOwl.Cobol.Lowering/ElementEmissionScope.cs#WholeFormalProbe",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/OmittedProbe.cs#OmittedProbe; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Omitted; src/WiseOwl.Cobol.Lowering/ElementEmissionScope.cs#WholeFormalProbe",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted; conformance:cases/14.2-Procedure-division-structure/pb133_omitted_args",
  "notes": "§2014:8.8.4.1.7.3 GR1: same words. Arms: a) OMITTED written for a method, function and program argument (pb757 TAKE/F/SUB lines); b) trailing argument omitted from a method, function (TWO, F(W4)) and program CALL (pb133_omitted_args C-OMITTED with two arguments for three formals); c) an omitted formal forwarded by CALL and INVOKE stays omitted (FWD, SUB2)."
 }

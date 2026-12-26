@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-15.5-p6",
  "rule-digest": "48f9ae7533ca",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.TryGet",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.TryGet",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-15.5-p6",
  "notes": "CONFORMS on the informative derivation DRV-2002-GR-15.5-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says the 'Value returned' column is a synopsis and that the function definitions give the detail. It defers every requirement to those definitions, each of which has its own rows. Checked at §2002:15.5 p6."
 }

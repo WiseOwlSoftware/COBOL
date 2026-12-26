@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.30",
  "rule-digest": "ac3cfb405b24",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedDatetime; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedDatetime; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.40.4-Returned-value-rules/l1_fdt_returned_value_combination; conformance:cases/15.40.4-Returned-value-rules/l1_fdt_utc_adjust_vs_offset_direct; conformance:cases/15.40.3-Argument-rules/l1_fdt_argument1_literal_kinds; conformance:cases/15.40.3-Argument-rules/l1-fdt-national-result-to-alphanumeric",
  "notes": "§2014:15.6 Table 22 row 30. A wrong date and time combination or an ignored offset changes CAL-B=19950215T123456 and the UTC lines. Arms: value, integer date and numeric time: l1_fdt_returned_value_combination; offset argument-4: l1_fdt_utc_adjust_vs_offset_direct; alphanumeric and national literal: l1_fdt_argument1_literal_kinds; national type: probe only."
 }

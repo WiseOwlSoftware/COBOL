@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.6.3-p8",
  "rule-digest": "5e6214db05a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#StorageTierSlice",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StorageTierSlice.cs#StorageTierSlice",
  "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p8; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p8-2; conformance:cases/11.3-CLASS-ID/pb1086_inherited_factory_data_is_distinct; conformance:cases/9.3@2014-Objects/2014-GR-9_3_9-p2; conformance:cases/11.3-CLASS-ID/pb1086_inherited_factory_file_is_distinct; conformance:cases/9.3.1-Objects-and-classes/oo_object_file_two_instances",
  "notes": "§2014:8.6.3 p8. Data items: factory described (p8-2 2 then 3), factory inherited with its own copy per class (pb1086 data CNT=101), instance described (p8 2 then 1), instance inherited (2014-GR-9_3_9-p2 B=011 then B=010). File connectors, which are static items too (§2014:8.6.3 p6): one per instance object (oo_object_file_two_instances: object B's open leaves object A's read position, N=BBB) and the inherited factory connector its own per class (pb1086 factory file). retired-witness: conformance:cases/_unassigned/oo_object_file_two_instances (the test moved to cases/9.3.1-Objects-and-classes)"
 }

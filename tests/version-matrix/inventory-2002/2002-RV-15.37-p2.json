@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.37-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_37-p2-2",
  "notes": "§2002:15.37 p2: INTEGER-OF-DAY returns an integer function. The cited case uses it only as a MOVE source, subscript and reference-modification start, positions that accept a numeric function at 2002. The case gives FACTORIAL(INTEGER-OF-DAY(1601003)) = 0000006 and DAY-OF-INTEGER of it = 1601003; the catalog types the function Integer."
 }

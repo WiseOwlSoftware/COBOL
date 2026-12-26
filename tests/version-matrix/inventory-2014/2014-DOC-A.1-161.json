@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.1-161",
  "rule-digest": "290f10c3c985",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-161; src/WiseOwl.Cobol.Compiler/Binding/Model/LocaleSymbol.cs#LocaleSymbol; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#LocaleBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#TryClauseTextLiteral; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-161; src/WiseOwl.Cobol.Model/Binding/Model/LocaleSymbol.cs#LocaleSymbol; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#LocaleBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#TryClauseTextLiteral; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare; conformance:cases/A.1-Implementor-defined-language-element-list/pb1537_figurative_literal_clauses; conformance:cases/12.3.7-SPECIAL-NAMES/pb2500_locale_constant_name",
  "notes": "§2014:A.1 item 161. All three MATCH at 2014; another set of accepted identifications changes compilation or the locale lines."
 }

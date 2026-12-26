@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.77-p1",
  "rule-digest": "cf631f88119b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Sin",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Sin",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_67-p1",
  "notes": "SIN(0.5), SIN(-1) and SIN(PI/2) fall in the expected intervals; a wrong function, degrees instead of radians, or a lost sign prints a BAD line. Run at 2014, expected output."
 }

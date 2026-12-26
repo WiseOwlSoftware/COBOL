@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-12.4.4.11.2-2",
  "rule-digest": "40aeda82f1b7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumericOrNational; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Model/Binding/Model/ItemCategory.cs#IsAlphanumericOrNational; src/WiseOwl.Cobol.Model/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
  "test-ref": "conformance:cases/12.4.4.11@2014-RECORD-KEY-clause/2014-SR-12_4_4_11_2-2; conformance:cases/12.4.5.12-RECORD-KEY/pb743-record-key-numeric; conformance:cases/12.4.5.12-RECORD-KEY/pb743-record-key-alphabetic; conformance:cases/12.4.5.12-RECORD-KEY/pb850-record-key-alphanumeric-edited",
  "notes": "§2014:12.4.4.11.2 SR2 \"Data-name-1 and data-name-2 shall reference a data item of\". data-name-2 outside the file's records refused (placed, COBOL0863). data-name-1 categories and outside the record (pb743, pb850, pb699); data-name-2 category and same category: conformance-test:FileControlKeyRuleSpecTests.SourcePhraseOperandRules_ReachEachDataName2_Once."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.49-p2",
  "rule-digest": "887a8b02549b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_49-p2-2",
  "notes": "§2002:15.49 p2: MEDIAN is a numeric function. FACTORIAL(MEDIAN(2 4 3)) is refused COBOL1627 citing §2002:8.4.2.2.2 SR9 although the value 3 is integral; the control COMPUTE R = MEDIAN(2 4 3) runs. The cited case 2002-RV-15_49-p2 exercises MIDRANGE, not MEDIAN. Code: IntrinsicResultType.Resolve."
 }

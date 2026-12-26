@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.2-T3.3",
  "rule-digest": "0511aaa31b68",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Table16Operand.cs#Table16Operand.Of",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/Table16Operand.cs#Table16Operand.Of",
  "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-T3_3-2",
  "notes": "§2002:8.5.2 Table 3 row 3: boolean class for PIC 1 items. A PIC 1(4) display item equals a PIC 1(4) USAGE BIT item with the same bits, and a 2-bit operand pads with boolean zeros against a 4-bit one; the compiler accepts and evaluates both relations so."
 }

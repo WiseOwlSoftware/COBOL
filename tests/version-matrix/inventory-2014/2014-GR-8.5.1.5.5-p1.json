@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.5.5-p1",
  "rule-digest": "082d5cfd6e52",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.AlignedAsLevelOne",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem.AlignedAsLevelOne",
  "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_5-p1-2",
  "notes": "Packing the strong group like a bit group would print TYPED=1."
 }

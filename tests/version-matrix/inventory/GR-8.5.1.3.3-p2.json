@@ -2,7 +2,7 @@
  "rule-id": "GR-8.5.1.3.3-p2",
  "rule-digest": "5488f4d4e28c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs#DataItem",
  "test-ref": "conformance:cases/13.18.38-OCCURS/FMT-13_18_38_2; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-17",
  "editions": "2014,2023",
  "notes": "Defines capacity, logical and physical capacity; the effect is in GR-13.18.38.4-7 (§2023:13.18.38.4 GR7 'represents the current number of occurrences of the subject') and the dynamic-capacity rows. (§2023:13.18.38.4 GR7 \"represents the current number of occurrences of the subject\")"

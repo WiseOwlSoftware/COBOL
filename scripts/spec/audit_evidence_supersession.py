@@ -100,8 +100,11 @@ MOVED = {"specs/ISO_COBOL.md": "specs/ISO_COBOL_2023.md"}  # spec_pdf: names-the
 
 
 #: Files moved whole AFTER the product rename, keyed by the name the product rename gave them (PB6832: the C# back end
-#: left src/WiseOwl.Cobol.Compiler/CodeGen for its own assembly).
-MOVED_AFTER_RENAME = {"src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs": "src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs"}
+#: left src/WiseOwl.Cobol.Compiler/CodeGen for its own assembly; PB4273: the model is the assembly WiseOwl.Cobol.Model).
+MOVED_AFTER_RENAME = {
+    "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs": "src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs",
+    "src/WiseOwl.Cobol.Compiler/Binding/Model/OdoModel.cs": "src/WiseOwl.Cobol.Model/Binding/Model/OdoModel.cs",
+}
 
 
 def present_path(path: str) -> str:

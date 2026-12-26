@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.51-T1.4",
  "rule-digest": "85615a66065c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_51-T1_4-2",
  "notes": "§2002:15.51 Table 1 row 4: MIN of all-integer arguments is an integer function. The case passes it to FACTORIAL (6) and MOD (3), both integer-operand positions that refuse a numeric function (§2002:8.4.2.2.2 SR9). The cited case exercises MAX. Code: IntrinsicResultType.UniformArgumentType (AllIntegerArgs)."
 }

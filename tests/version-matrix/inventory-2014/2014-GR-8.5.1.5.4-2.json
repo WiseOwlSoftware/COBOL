@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.5.4-2",
  "rule-digest": "140069ec3441",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.5.4-2",
  "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.1.5.4-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item says that an implementation may also synchronize data without the clause. Automatic alignment is optional (§2014:13.18.55.3 GR9) and storage need not respect natural boundaries (§2014:8.5.1.5.4 p1), so a compiler that aligns and one that does not both satisfy it; an implementor that aligns specially is bound by 2014-GR-8.5.1.5.4-p5."
 }

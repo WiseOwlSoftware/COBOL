@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.31",
  "rule-digest": "a1216dea88fc",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#IntegerOfDate; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
  "test-ref": "conformance:cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/1989-GR-A_2_16_1-p1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_36-p2",
  "notes": "§2002:15.5 Table 22 row 31 (Int1; type Int; integer date equivalent of YYYYMMDD) and §2002:15.36. Both cases pass at 2002: 16010101 gives 1, 20000101 gives 145732 (and MOD of it as an integer operand), 16010103 subscripts element 3 of a table; the integer function type is shown by the subscript and MOD uses. A wrong day count changes the output."
 }

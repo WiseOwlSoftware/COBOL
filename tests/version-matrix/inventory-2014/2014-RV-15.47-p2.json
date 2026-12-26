@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.47-p2",
  "rule-digest": "4a0a0c66f970",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_40-p2; conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare",
  "notes": "§2014:15.47 p2. Arms: alphanumeric with alphanumeric arguments: 2002-RV-15_40-p2 (MOVE to PIC X(3), reference modification, comparison); still alphanumeric with national arguments: g2lc01-locale-compare lines NAT-ALN, ALN-NAT, NAT-ALPHA (the MOVE to PIC X would be refused for a national function)."
 }

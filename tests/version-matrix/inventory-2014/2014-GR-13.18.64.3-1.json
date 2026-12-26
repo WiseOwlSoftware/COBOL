@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.64.3-1",
  "rule-digest": "8e59b5c36ad0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportVaryingModel.cs#ReportVaryingModel; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#VaryingCountersOf; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#VaryingCounters; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Visit",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Reports/ReportVaryingModel.cs#ReportVaryingModel; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#VaryingCountersOf; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#VaryingCounters; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Visit",
  "test-ref": "conformance:cases/13.16.62@2002-VARYING-clause/2002-GR-13_16_62_3-1; conformance:cases/8.4.2.2-Qualification/pb1306_varying_scope; conformance:cases/13.18.64-VARYING/pb5577-validate-varying; conformance:cases/13.18.64-VARYING/pb4550_report_varying_after_source",
  "notes": "Text equal to the twins; nothing it refers to differs at 2014. Arms: independent item per entry (two counters named N print 1 2 3 and 5 7 9); large enough (01 to 12 would wrap)."
 }

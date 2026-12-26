@@ -16,7 +16,7 @@ tags:
 
 Companion to [[kb/Diagrams/IR-to-Semantic-to-Runtime-Flow]] read in the other direction: for each
 `WiseOwl.Cobol.Runtime` class, the bound-tree (`Bound*`) nodes whose emitted C# calls into it. Node names are real records
-in `src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs`; call sites verified against the emitters in
+in `src/WiseOwl.Cobol.Model/Binding/Bound/BoundTree.cs`; call sites verified against the emitters in
 `src/WiseOwl.Cobol.Compiler/CodeGen/` (the shared name table is `Roslyn/RuntimeApi.cs`). Where the emitter reaches a class
 only through a facade or supertype, that path is marked *(transitive)*. See [[kb/Runtime/Execution Model]] and
 [[kb/Spec/Lookup/Runtime Mapping]].

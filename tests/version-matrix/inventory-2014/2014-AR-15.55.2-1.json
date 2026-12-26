@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.55.2-1",
  "rule-digest": "3263f200ef1f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.PredicateViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Tables",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Violation; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.PredicateViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.Tables",
  "test-ref": "conformance:cases/15.55@2014-MAX-function/2014-AR-15_55_2-1; conformance:cases/15.47@2002-MAX-function/2002-AR-15_47_2-1; conformance:wiseowl/cases/15.3-Arguments/pb58-max-strong; conformance:cases/15.55@2014-MAX-function/2014-AR-15_55_2-1-2",
  "notes": "§2014:15.55.2 AR1. Arms: boolean refused, 2002-AR-15_47_2-1; strongly-typed group refused, pb58-max-strong; object reference and data pointer refused, the two placed cases."
 }

@@ -137,7 +137,7 @@ tolerated leak of the §6 contract, and the rows can only shrink.
 
 ### 2.1 The contract, as built
 
-The contract lives in the compiler, `src/WiseOwl.Cobol.Compiler/Backend/CodeGenBackend.cs`, namespace
+The contract lives beside the bound tree it hands over, `src/WiseOwl.Cobol.Model/Backend/CodeGenBackend.cs`, namespace
 `WiseOwl.Cobol.Compiler.Backend`:
 
 ```csharp
@@ -180,10 +180,10 @@ public sealed record BackendArtifact(
 ```
 
 - **An abstract class, not an interface.** `BoundCompilation` is internal, so a public interface cannot name it. The
-  type is public (a host holds and passes one) and `Emit` is internal, so only an assembly the compiler grants its
-  internals (`InternalsVisibleTo` in `WiseOwl.Cobol.Compiler.csproj`) can implement a back end. The grant list is the
-  shipped back ends and the test hosts. A deliberate public bound-tree surface (kb/Work PB6832, package W9) is what a
-  back end the compiler does not name would need.
+  type is public (a host holds and passes one) and `Emit` is internal, so only an assembly the model grants its
+  internals (`InternalsVisibleTo` in `WiseOwl.Cobol.Model.csproj`) can implement a back end. The grant list is the
+  compiler, the lowering, the shipped back ends and the test hosts. A deliberate public bound-tree surface (kb/Work
+  PB6832, package W9) is what a back end the model does not name would need.
 - **Composition: the back end is an argument, never looked up.** `CompilerDriver.Compile(Options, CodeGenBackend)`
   takes it. The host holds the one factory, `WiseOwl.Cobol.Cli.Backends.Create(BackendId)`
   (`src/WiseOwl.Cobol.Cli/Backends.cs`): a `switch` over `BackendId` that constructs the back end directly
@@ -192,7 +192,7 @@ public sealed record BackendArtifact(
   ones it does). There is no reflection and no assembly scan, so trimming, ahead-of-time compilation and the
   ReadyToRun closure of the compiler process see every back end the host can run. Tests compose the
   same way. The command line selects with `--backend` (§3.6).
-- **Shared with every back end, in the compiler beside the contract** (`Compiler/Backend/`): `AssemblyPackager` (the
+- **Shared with every back end, in the model beside the contract** (`WiseOwl.Cobol.Model/Backend/`): `AssemblyPackager` (the
   runtimeconfig, the runtime deploy, the runtime's path and the framework reference set) and `OutputFileProtocol`,
   because every back end deploys the same runtime, writes the same runtimeconfig and emits against the same reference
   identities.
@@ -328,10 +328,11 @@ back end compiles every program; each CIL back end compiles every `Converted` fa
 
 | Assembly | Holds | References |
 |---|---|---|
-| `WiseOwl.Cobol.Compiler` | Front end, binder, validation, and the back-end contract (`CodeGenBackend`, `BackendOptions`, `BackendArtifact`, `BackendId`, `BackendNames`, `AssemblyPackager`, `OutputFileProtocol`, `RepositoryAttributes` in `Compiler/Backend/`) | No Roslyn, Cecil or writer package, and no back-end assembly |
-| `WiseOwl.Cobol.Lowering` | The emitters of the bound tree (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the emit tree (`Tree/`), `CSharpLiteral` and `Lowerer.Lower`, which answers an `EmitModule` (DESIGN-emit-tree.md) (`src/WiseOwl.Cobol.Lowering/`) | Compiler only; names no Microsoft.CodeAnalysis type |
-| `WiseOwl.Cobol.Backend.CSharp` | The C# printer and the Roslyn compile: `CSharpPrinter` prints an `EmitModule` into `CSharpDirectiveWriter` (the directive half: sequence points, `#line`), and `RoslynBackend : TreePrinterBackend` is Lower, Print, Roslyn compile (`src/WiseOwl.Cobol.Backend.CSharp/`) | Compiler, Lowering, Microsoft.CodeAnalysis* |
-| `WiseOwl.Cobol.Backend.Cil` | The shared CIL half: the IL data model and the writer seam (`IlModule`, `IlBodyBuilder`, `IIlWriter`, `Model/`), the reference importer and catalogue index (`Catalog/`), the IL emitter (`Emission/`: `IlEmitter`, `IlBodyEmitter`), and `CilBackend : TreePrinterBackend` | Compiler and Lowering (by the compiler's friend grant); no writer library, not even SRM |
+| `WiseOwl.Cobol.Model` | The data and environment model (`Binding/Model/`), the bound tree (`Binding/Bound/`) and the back-end contract (`CodeGenBackend`, `BackendOptions`, `BackendArtifact`, `BackendId`, `BackendNames`, `AssemblyPackager`, `OutputFileProtocol`, `RepositoryAttributes` in `Backend/`) | Frontend, Editions, Runtime; no Roslyn, Cecil or writer package |
+| `WiseOwl.Cobol.Compiler` | The driver, the binder, validation and the listing's builder | Model, Frontend, Editions, Runtime, Listing; no Roslyn, Cecil or writer package, no lowering and no back-end assembly |
+| `WiseOwl.Cobol.Lowering` | The emitters of the bound tree (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the emit tree (`Tree/`), `CSharpLiteral` and `Lowerer.Lower`, which answers an `EmitModule` (DESIGN-emit-tree.md) (`src/WiseOwl.Cobol.Lowering/`) | Model, and not the compiler; names no Microsoft.CodeAnalysis type |
+| `WiseOwl.Cobol.Backend.CSharp` | The C# printer and the Roslyn compile: `CSharpPrinter` prints an `EmitModule` into `CSharpDirectiveWriter` (the directive half: sequence points, `#line`), and `RoslynBackend : TreePrinterBackend` is Lower, Print, Roslyn compile (`src/WiseOwl.Cobol.Backend.CSharp/`) | Model, Lowering, Microsoft.CodeAnalysis* |
+| `WiseOwl.Cobol.Backend.Cil` | The shared CIL half: the IL data model and the writer seam (`IlModule`, `IlBodyBuilder`, `IIlWriter`, `Model/`), the reference importer and catalogue index (`Catalog/`), the IL emitter (`Emission/`: `IlEmitter`, `IlBodyEmitter`), and `CilBackend : TreePrinterBackend` | Model and Lowering (by the friend grant of each); no writer library, not even SRM |
 | `WiseOwl.Cobol.Backend.Cil.Srm` | The System.Reflection.Metadata writer: `SrmWriter : IIlWriter`, and `SrmBackend : CilBackend` (`BackendId.CilSrm`) | Backend.Cil, System.Reflection.Metadata (shared framework) |
 | `WiseOwl.Cobol.Backend.Cil.Cecil` | The Mono.Cecil writer, the same shape: `CecilWriter`, `CecilBackend` (`BackendId.CilCecil`) | Backend.Cil, Mono.Cecil |
 | `WiseOwl.Cobol.Cli` (the host) | Selection and construction (`Backends.Create`, §2.1; `--backend`) | Compiler, and the back-end assemblies it ships |
@@ -340,7 +341,7 @@ back end compiles every program; each CIL back end compiles every `Converted` fa
   library. The writer seam's interfaces live in `Backend.Cil` because only IL writers implement them.
 - No back end references another back end, and only the host and the test hosts reference a back end. The compiler
   names none: it declares `BackendId` as the set a host speaks of, and nothing more.
-- `CodeGenBackend.Emit` is `internal abstract`, so a back end that reads the bound tree needs the compiler's friend
+- `CodeGenBackend.Emit` is `internal abstract`, so a back end that reads the bound tree needs the model's friend
   grant. `TreePrinterBackend` (`WiseOwl.Cobol.Lowering`) seals `Emit`: it lowers once and hands the module to `Print`;
   the two writer assemblies derive from `CilBackend` through its public surface and take no grant, so a writer never sees
   the bound tree.
@@ -399,8 +400,8 @@ dependency-free seam-proof (PHASE-16 Milestone 0), not a shipped back end.
 
 ### 3.4 Shared vs back-end-specific — the summary
 
-- **Shared** (`WiseOwl.Cobol.Compiler` and `WiseOwl.Cobol.Lowering`, consumed by every back end): the frontend, the
-  binder, `BoundCompilation` + the sealed bound hierarchy, the structural `Place`/`AccessSegment`, the source-generated
+- **Shared** (`WiseOwl.Cobol.Model` and `WiseOwl.Cobol.Lowering`, consumed by every back end, after the one front end and
+  the one binder): `BoundCompilation` + the sealed bound hierarchy, the structural `Place`/`AccessSegment`, the source-generated
   `IBound*Visitor<T>` interfaces + the exhaustive `Accept<T>`, the ONE CLR name allocator (`CsNames.Allocate`, §2.4), the
   lowering and the emit tree, the generated runtime catalogue, `AssemblyPackager` and `OutputFileProtocol`, the ONE
   `WiseOwl.Cobol.Runtime`.

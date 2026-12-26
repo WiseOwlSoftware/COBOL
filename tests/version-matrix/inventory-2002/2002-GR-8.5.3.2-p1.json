@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.3.2-p1",
  "rule-digest": "8cb83032853a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.IsStrongGroup; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#DescriptionInheritance",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/StrongTypeModel.cs#StrongTypeModel.IsStrongGroup; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#DescriptionInheritance",
  "test-ref": "conformance:cases/8.5.3@2002-Types/2002-GR-8_5_3_2-p1-2",
  "notes": "§2002:8.5.3.2 p1: a strong group declared with TYPE has the type's characteristics. The output [  A][-04][  ] 08 shows JUSTIFIED, SIGN and BLANK WHEN ZERO inherited through a strong type; DescriptionInheritance applies the type's description to the item, which agrees."
 }

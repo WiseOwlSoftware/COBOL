@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.54.2-2",
  "rule-digest": "93274565c78b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/MoveTable16.cs#NumericSenderRefusal; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryPicture",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/MoveTable16.cs#NumericSenderRefusal; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryPicture",
  "test-ref": "conformance:cases/13.18.54-SUM/pb1295-sum-entry-alphabetic; conformance:cases/13.18.54-SUM/pb1295-sum-entry-boolean; conformance:cases/13.18.54-SUM/pb1295-sum-entry-unprintable-alphabetic; conformance:cases/13.18.54-SUM/SR-13_18_54_3-3; conformance:cases/13.16.52@2002-SUM-CLAUSE/2002-SR-13_16_52_2-2; conformance:cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-1",
  "notes": "§2014:13.18.54.2 SR2. An alphabetic entry refused, a boolean one, and an unprintable one too: the three pb1295 cases (COBOL2750). Numeric and numeric-edited entries accepted: SR-13_18_54_3-3 (7) and 2002-SR-13_16_52_2-2 (TOTAL 12). An alphanumeric entry accepted: 1985-GR-XIII_3_19_4-1 (PIC X(4) SUM, line ALPHANUM; to widen). Alphanumeric-edited, national and national-edited receivers: probe only (accepted)."
 }

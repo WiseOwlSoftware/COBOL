@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.42.1",
  "rule-digest": "40c8d8d5cc93",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Time",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.Time",
  "test-ref": "conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/2002-FMT-15_42_1; conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/g2002-locale-time-function",
  "notes": "§2002:15.42.1 gives FUNCTION LOCALE-TIME ( argument-1 [ locale-name-1 ] ). The catalog row takes 1..2 operands. 2002-FMT-15_42_1 runs the one-operand form; g2002-locale-time-function (accept 2002) runs the form with a locale-name; both pass at --std 2002 (probe fmt-locale-forms also ran LOCALE-TIME(\"134501\" USA))."
 }

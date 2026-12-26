@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.36-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.IntegerOfDate; src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.IntegerOfDate; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_35-p2",
  "notes": "§2002:15.36 p2 'The type of this function is integer.' The cited case 2002-RV-15_36-p2 uses INTEGER-OF-DATE only as a subscript, a reference-modification start and a MOVE source; the compiler accepts a numeric function in those positions (probes q1/q2: MEAN as subscript and ref-mod start), so it does not reach the rule. The case 2002-RV-15_35-p2 (its rules tag says 15.35, but its program calls INTEGER-OF-DATE) uses it as the integer argument of DATE-OF-INTEGER and MOD, positions that refuse a numeric function (q8: DATE-OF-INTEGER(MEAN(2 2)) gives COBOL1627). Passes at 2002."
 }

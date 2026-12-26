@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.29.3-5",
  "rule-digest": "bf57de434ded",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#AreaRecord; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#AreaRecord; src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistration",
  "test-ref": "conformance:cases/13.4.5-File-description/pb345_record_less_fd_area_2023",
  "notes": "§2002:14.8.29.3 GR5 \"The execution of a READ statement with the INTO phrase when there are no record description ...\" Observed at 2002: READ INTO of a file with RECORD CONTAINS 4 and no record description moved four alphanumeric characters. Link right: GR-14.9.30.4-6 has the same words and effect.",
  "next": {

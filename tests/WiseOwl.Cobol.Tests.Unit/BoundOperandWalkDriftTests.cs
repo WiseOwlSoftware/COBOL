@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class BoundOperandWalkDriftTests
 {
-    private static readonly Assembly Compiler = typeof(BoundStatement).Assembly;
+    private static readonly Assembly Model = typeof(BoundStatement).Assembly;
 
     private static readonly Type[] MarkedBases =
         [typeof(Place), typeof(AccessPath), typeof(AccessSegment), typeof(Position), typeof(WindowCoding), typeof(AllCount), typeof(OffsetTerm)];
@@ -40,7 +40,7 @@ public sealed class BoundOperandWalkDriftTests
     private static bool InModel(Type t) =>
         t.Namespace == typeof(BoundStatement).Namespace || MarkedBases.Any(b => b.IsAssignableFrom(t));
 
-    private static readonly Type[] Concrete = Compiler.GetTypes()
+    private static readonly Type[] Concrete = Model.GetTypes()
         .Where(t => !t.IsAbstract && !t.IsInterface && !t.IsEnum && !typeof(Delegate).IsAssignableFrom(t)
             && !t.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false) && !t.Name.Contains('<') && !t.IsGenericTypeDefinition
             && InModel(t))

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.5.1.5.4-2",
  "rule-digest": "140069ec3441",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Model/RecordLayout.cs#RecordLayout; src/WiseOwl.Cobol.Model/Binding/Model/BitLayout.cs#ExtentBits",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align",
  "notes": "§2002:8.5.1.5.4 GR2: the same requirement as GR-8.5.1.6.4-2, whose verdict holds here: the code location is where the compiler meets it, and the cases test-ref names show it at 2002 (lineage-reads-2002/x-14.json). Word for word in all three editions. The 1985 twin is KEPT to GR-8.5.1.6.4-2; the 2023 row's text also carries the implementor paragraph that 2002 numbers separately (2002-GR-8.5.1.5.4-p5), so the 2002 rule is a subset of it. Both tests match at --std 2002. The enumeration ('two ways') is the same in 2002 and 1985 ('can be' in both; 2023 'is'). Cited: §2002:8.5.1.5.4 GR2."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.54-T1.1",
  "rule-digest": "3847e45debd8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicResultType.cs#IntrinsicResultType.Resolve; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
  "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_54-T1_1; conformance:cases/15.58.3-Argument-rules/l1_lowest_algebraic_value_rule; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_46-T1_1-refuse",
  "notes": "§2014:15.54 table row Alphanumeric, type numeric. Arms: a numeric value: l1_lowest_algebraic_value_rule; not integer: 2002-RV-15_46-T1_1-refuse (argument with decimals) and this case (PIC ZZ9, no decimals: a type taken from the picture would be accepted)."
 }
