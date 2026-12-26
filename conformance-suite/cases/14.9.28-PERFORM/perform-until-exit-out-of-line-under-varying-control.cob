@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: perform-until-exit-out-of-line-under-varying-control
-      *> rules: [SR-14.9.28.3-8]
+      *> rules: [SR-14.9.28.3-8, GR-14.9.28.4-10]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

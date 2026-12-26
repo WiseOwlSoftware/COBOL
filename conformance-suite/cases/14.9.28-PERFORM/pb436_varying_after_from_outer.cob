@@ -64,6 +64,11 @@
       *> CONDITION-1 TRUE AT THE START (TEST BEFORE): GR13 a) - "All induction variables are set to their associated
       *>   initialization values" - comes before condition-1 is evaluated (GR13 e) 1), so A is 5 and B is 2, no body
       *>   runs, and neither keeps its 7. A compiler that sets B inside the outer loop prints B=7.
+      *>
+      *> CONDITION-2 TRUE AT ONCE (TEST BEFORE), A 1..4 and B from A until B > 2: e) 2 evaluates condition-2 before the
+      *>   body, also right after B was set. A=1: B=1,2, then B := 1, A := 2; A=2: B=1,2, then B := 2, A := 3; A=3: B=2,
+      *>   then B := 3, A := 4; A=4: B=3 is greater than 2, no body, B := 4, A := 5. 5 bodies (1,1)(1,2)(2,1)(2,2)(3,2);
+      *>   A=5, B=4. A compiler that runs the body before it tests condition-2 adds (4,3).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB436VARYAFTER.
        DATA DIVISION.
@@ -190,6 +195,20 @@
            MOVE A TO A-E
            MOVE B TO B-E
            DISPLAY "NONE   -N=" N-E " A=" A-E " B=" B-E
+      *> --- condition-2 is true at its first evaluation for A = 4 ---
+           MOVE SPACES TO T2
+           MOVE 1 TO P
+           MOVE 0 TO N
+           PERFORM VARYING A FROM 1 BY 1 UNTIL A > 4
+                     AFTER B FROM A BY 1 UNTIL B > 2
+               ADD 1 TO N
+               STRING A B DELIMITED BY SIZE INTO T2 WITH POINTER P
+           END-PERFORM
+           MOVE N TO N-E
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "SKIPPED-N=" N-E " A=" A-E " B=" B-E
+           DISPLAY "SKIPPED-T=" T2 "."
            STOP RUN.
        REC-AB.
            ADD 1 TO N

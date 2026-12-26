@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_exit_perform_cycle_after_and_times
       *> rules: [2002-GR-14.8.13.3-10, 2014-GR-14.9.13.3-10,
-      *>    GR-14.9.14.4-5, 2014-GR-14.9.27.3-8, 2002-GR-14.8.27.3-8]
+      *>    GR-14.9.14.4-5, 2014-GR-14.9.27.3-8, 2002-GR-14.8.27.3-8,
+      *>    GR-14.9.28.4-10]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-FMT-14_9_25_1
-      *> rules: [2014-FMT-14.9.25.1, FMT-14.9.26.2]
-      *> accept: {from: 2014}
+      *> rules: [2014-FMT-14.9.25.1, FMT-14.9.26.2, 2002-FMT-14.8.25.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.9.26.2 (§2014:14.9.25.1): the phrases ON SIZE ERROR and NOT

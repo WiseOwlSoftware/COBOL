@@ -8,11 +8,12 @@
   {"id": "changes-induction", "text": "a change of an induction variable during the execution affects the operation", "observable": "yes", "restricts": "no"},
   {"id": "changes-augment", "text": "a change of an augment value during the execution affects the operation", "observable": "yes", "restricts": "no"},
   {"id": "changes-initial", "text": "a change of an initialization value during the execution affects the operation", "observable": "yes", "restricts": "no"},
-  {"id": "before-nested-none", "text": "TEST BEFORE with an AFTER phrase and condition-1 true at the start: no execution, and every induction variable has its initialization value", "observable": "yes", "restricts": "no"}],
+  {"id": "before-nested-none", "text": "TEST BEFORE with an AFTER phrase and condition-1 true at the start: no execution, and every induction variable has its initialization value", "observable": "yes", "restricts": "no"},
+  {"id": "inner-condition-true-at-once", "text": "condition-2 is true when it is first evaluated for a value of the outer variable: the set is not executed for it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2prf21_varying_sequence", "test-digest": "48252870e3b4f32c", "shows": ["after-single", "after-nested", "before-single", "before-nested", "changes-induction", "changes-augment", "changes-initial"], "how": "read", "reader": "opus"},
   {"test": "l1_perform_varying_six_after", "test-digest": "c837054749a71327", "shows": ["before-nested"], "how": "read", "reader": "opus"},
-  {"test": "pb436_varying_after_from_outer", "test-digest": "b5be3a85288a0e54", "shows": ["initialize", "after-nested", "before-nested", "before-nested-none"], "how": "read", "reader": "opus"},
+  {"test": "pb436_varying_after_from_outer", "test-digest": "378ba36b869ae46e", "shows": ["initialize", "after-nested", "before-nested", "before-nested-none", "inner-condition-true-at-once"], "how": "read", "reader": "opus"},
   {"test": "pb440_perform_empty_range_2023", "test-digest": "89d2804e195a3e87", "shows": ["before-nested"], "how": "read", "reader": "opus"},
   {"test": "pb440_perform_test_after_empty", "test-digest": "19fbec79b17d2d65", "shows": ["after-nested"], "how": "read", "reader": "opus"},
   {"test": "perform_after_operands_identified_each_time", "test-digest": "3ceb8768bbbafcf8", "shows": ["before-nested", "changes-initial"], "how": "read", "reader": "opus"}]}

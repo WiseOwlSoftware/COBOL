@@ -2,12 +2,14 @@
  "parts": [
   {"id": "dynamic-length", "text": "data-name-2 shall not be a dynamic-length elementary item", "observable": "yes", "restricts": "yes"},
   {"id": "variable-length-group", "text": "data-name-2 shall not be a variable-length group", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-capacity-table", "text": "a group that is variable-length because of a dynamic-capacity table", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_10_2-12", "test-digest": "39895ca8f6f75f2d", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_10_2-12-ok", "test-digest": "27861830ec6334f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-byte-length-dynamic-item", "test-digest": "6d484cdc74dcc947", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "constant-byte-length-dynamic-item-ok", "test-digest": "9444a9f03b4e25e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-length-of-a-group-with-a-dynamic-table", "test-digest": "b73145e06bbf201a", "shows": ["dynamic-capacity-table"], "how": "read", "reader": "opus"},
   {"test": "constant_length_of_fixed_items", "test-digest": "6d6eeddcf4e4901d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1213-constant-length-variable-group", "test-digest": "a6ebd6250d866a53", "shows": ["variable-length-group"], "how": "read", "reader": "opus"},
   {"test": "pb1213-constant-length-variable-group-ok", "test-digest": "0161ed7f8bd002f3", "shows": [], "how": "read", "reader": "opus"}]}

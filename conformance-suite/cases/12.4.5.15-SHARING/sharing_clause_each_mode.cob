@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: sharing_clause_each_mode
       *> rules: [FMT-12.4.5.15.2, 2002-FMT-12.3.4.15.1,
-      *>    2014-FMT-12.4.4.14.1, FMT-12.4.5.1]
+      *>    2014-FMT-12.4.4.14.1, FMT-12.4.5.1, 2002-FMT-12.3.4.1]
       *> accept: {from: 2002}
       *> requires: [A.4.7]
       *> source-format: fixed
