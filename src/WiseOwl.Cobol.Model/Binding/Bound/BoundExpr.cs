@@ -113,9 +113,6 @@ public sealed record BoundLinageCounterRef(FileModel File) : BoundExpr;
 /// item. SR3 bars LINE-COUNTER from receiving positions (receiving resolution rejects at bind).</summary>
 public sealed record BoundReportCounterRef(ReportModel Report, bool IsPage, int Depth = 0) : BoundExpr
 {
-    /// <summary>The index of the report's engine among its declaring program's reports (<see cref="ReportModel.CsIndex"/>), the one fact of the report the lowering of a counter
-    /// read needs.</summary>
-    public int ReportIndex => Report.CsIndex;
 }
 
 // ⛔ THERE IS DELIBERATELY NO `BoundReportSumRef`: a SECOND way to read a sum counter, alongside the ordinary

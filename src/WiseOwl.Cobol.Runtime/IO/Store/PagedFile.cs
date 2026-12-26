@@ -118,9 +118,6 @@ internal sealed class PagedFile
     /// <summary>What the OPEN's adoption rule decided.</summary>
     public Adoption Adoption { get; internal set; }
 
-    /// <summary>The pages the cache holds at most.</summary>
-    public int CacheCapacity => Pages.CacheCapacity;
-
     /// <summary>Whether the store was opened through a writable handle (it fenced, and it may change the file).</summary>
     public bool Writable => _writable;
 

@@ -202,14 +202,6 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     /// <inheritdoc/>
     public override PlaceCursor? DynamicElement(Position oneBasedIndex) => StoragePath is null ? null : Indexed(oneBasedIndex);
 
-    /// <summary>The cursor at the cell-backed dynamic-capacity table <paramref name="table"/> referenced whole — a level the whole-table INITIALIZE enters only through <see cref="DynamicElement"/>, so the class
-    /// backing it starts from is never read. Null outside a cell-backed class.</summary>
-    public static ViewCursor? AtCellTable(DataItem table) =>
-        PlaceBuilder.BuildCellPath(table.Class) is { } cell
-            ? new ViewCursor(new PositionConstant(0), 0, table,
-                new WindowScope(cell, cell, PlaceBuilder.CellOrdinalBase(table.Class!), Entry: null, ScopeTable: null) { Occurrences = null })
-            : null;
-
     /// <summary>The cursor at an occurrence of the cell-backed dynamic-capacity table <paramref name="table"/> whose
     /// ELEMENT CELL is the method local <paramref name="cellLocal"/> — the element a recreation's store
     /// function is handed (<c>CobolDynTable.Recreate</c>), positioned exactly as <see cref="Indexed"/> positions one it
