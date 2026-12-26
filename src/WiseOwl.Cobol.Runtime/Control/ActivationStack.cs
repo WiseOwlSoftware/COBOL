@@ -62,7 +62,7 @@ public static class ActivationStack
     /// <summary><see cref="t_activationFloor"/>'s twin for a performed range (<see cref="RangeReserveBytes"/> above the bottom); 0 on every other thread.</summary>
     [ThreadStatic] private static nint t_rangeFloor;
 
-    /// <summary>Run <paramref name="body"/> — the run unit's main program and its termination epilogue — on a new
+    /// <summary>Run <paramref name="body"/> (the run unit's main program and its termination epilogue) on a new
     /// thread whose stack is <see cref="RunUnitThreadStackBytes"/>, and wait for it. The thread is transparent to the
     /// caller: the ambient <see cref="RunUnit"/> (an <see cref="AsyncLocal{T}"/>) flows to it with the execution
     /// context, it takes the caller's culture, and whatever escapes <paramref name="body"/> (the
@@ -139,7 +139,7 @@ public static class ActivationStack
             + "reaching its end included, have used the stack the implementation provides (ISO §2023:14.9.28.4 GR5)");
     }
 
-    /// <summary>The address of a local of this frame — the running thread's stack position (the stack grows down on
+    /// <summary>The address of a local of this frame: the running thread's stack position (the stack grows down on
     /// every platform .NET supports). Taken as a byte offset from the null reference, which needs no unsafe context.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static nint StackAddress()

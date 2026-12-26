@@ -26,11 +26,12 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
 {
     /// <summary>
     /// Every named data item of this source element and every GLOBAL one a container offered, keyed by data-name → the items
-    /// of that name (docs/rearchitecture/DESIGN-listing.md section 6.7.1; kb/Work PB5932, the closing slice of step 6b). COBOL
-    /// permits duplicate data-names told apart only by qualification (§2023:8.4.2.2.1), so this is a MULTIMAP: a single-valued
-    /// table would silently drop all but the last (DESIGN §3.5). The element's own entries first, in declaration order, then the
-    /// containers' items, nearest container first: the insert keeps that order (<see cref="InsertNearestFirst{T}"/>), since the
-    /// containers' are here before the element's own bind (<see cref="InheritGlobalItem"/>). A METHOD's own data-names are its <see cref="MethodTier"/>'.
+    /// of that name. COBOL
+    /// permits duplicate data-names told apart only by qualification (§2023:8.4.2.2.1), so this is a multimap: a single-valued
+    /// table would silently drop all but the last. The element's own entries first, in declaration order, then the
+    /// containers' items, nearest container first: the insert keeps that order (<see cref="InsertNearestFirst{T}"/>), although
+    /// the containers' items are inherited (<see cref="SymbolTable.InheritGlobalItem"/>) before the element's own entries bind.
+    /// A method's own data-names are in its <see cref="MethodTier"/>.
     /// </summary>
     private readonly Dictionary<CobolName, List<DataItem>> _dataNames = [];
 

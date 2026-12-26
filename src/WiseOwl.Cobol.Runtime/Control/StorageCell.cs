@@ -57,7 +57,7 @@ public sealed class StorageCell
         _area.StoreWindow(leftmost, length, slice);
     }
 
-    /// <summary>⛔ A REFERENCE ENDS WHERE THE STORAGE ENDS. Every member that reads or stores character positions of this cell asks this of the positions it takes, the first
+    /// <summary>A reference ends where the storage ends. Every member that reads or stores character positions of this cell asks this of the positions it takes, the first
     /// at <paramref name="leftmost"/> (1-based): a based item may be described wider than the storage at its address, and a reference to a part of it that lies in the
     /// storage is a reference to valid storage, but one that takes a position past the end has no such address (ISO §2023:13.18.5.4 GR4). A position below 1 is an occurrence
     /// out of range, which names no storage and takes none (<see cref="CobolTable.WindowPosition"/>), and a length below zero is "to the end".</summary>

@@ -146,7 +146,7 @@ public sealed record CellBackingSegment : AccessSegment
 /// <summary>How a contained program reaches a member of a containing program. ISO §2023:13.18.27.4 GR2: "A statement in a
 /// program contained directly or indirectly within a program that describes a global name may reference that name
 /// without describing it again": the storage stays the container's. Decided once per member by
-/// <c>BoundUnit.AnchorOf</c> and carried as structure on a GLOBAL bridge
+/// <c>StorageTierSlice.AnchorOf</c> and carried as structure on a GLOBAL bridge
 /// (<c>CallBridge</c>), so no model string holds the access text; each backend spells it.</summary>
 public closed record ContainerAnchor
 {
@@ -156,8 +156,8 @@ public closed record ContainerAnchor
     /// one), reached through the chain of containing instances every contained program holds.</summary>
     public sealed record Instance(int Depth) : ContainerAnchor;
 
-    /// <summary>A STATIC item of the <paramref name="Depth"/>-th containing program — a RECURSIVE unit's WORKING-STORAGE
-    /// is "static data" (ISO §2023:13.5.4 GR1), one copy in the run unit — reached through the static storage object that
+    /// <summary>A static item of the <paramref name="Depth"/>-th containing program, a RECURSIVE unit's WORKING-STORAGE
+    /// is "static data" (ISO §2023:13.5.4 GR1), one copy in the run unit, reached through the static storage object that
     /// program's instance holds.</summary>
     public sealed record Static(int Depth) : ContainerAnchor;
 }

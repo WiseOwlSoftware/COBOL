@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
-/// <summary>⛔ RECORDS ARE NEVER LOST SILENTLY: WHERE NO I-O STATUS CAN SAY IT, STANDARD ERROR DOES (docs/conformance/3/D-LOST-RECORDS.md).
+/// <summary>Records are never lost silently: where no I-O status can say it, standard error does (docs/conformance/3/D-LOST-RECORDS.md).
 /// <para><b>While the run unit goes on</b>, three rules of the standard take records away and leave the program with nothing to look at: the as-if CLOSE of a SORT's or
 /// MERGE's transfer replaces the I-O status of the as-if WRITE or READ that was unsuccessful (<see cref="ReportGiving"/>, <see cref="ReportUsing"/>); the ROLLBACK
 /// of §2023:14.6.13.1.3 GR8 restores the FILE STATUS item that held the fatal status (<see cref="ReportRollback"/>); and a RELEASE that releases nothing has no I-O status

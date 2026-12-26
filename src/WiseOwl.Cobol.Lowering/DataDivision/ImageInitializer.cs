@@ -57,7 +57,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// backing's declaration (<c>PhysicalModel</c>), its static reset and its method-local declaration
     /// (<c>RecordStructEmitter</c>), an unbound formal's record and an EXTERNAL record's seed (<c>DataEmitter</c>) and both
     /// halves of a cell (<see cref="NewCell"/>, <see cref="ReseedCell"/>) all ask it, so the declaration, the per-activation
-    /// re-seed and the static storage's <c>__Reset</c> start from the SAME image by construction: §2023:14.6.2.3.2 makes the initial state
+    /// re-seed and the static storage's <c>__Reset</c> start from the same image by construction: §2023:14.6.2.3.2 makes the initial state
     /// after a CANCEL that of the first activation.</summary>
     public EmitExpr AreaImage(DataItem root, int width, bool useValues = true, Subscripts subs = default,
         SeedRecipe recipe = SeedRecipe.InitialState)
@@ -77,7 +77,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         return CellDynSeeds(b, NewStorageCell(b, AreaImage(root, width, useValues)), root, useValues, firstOrdinal);
     }
 
-    /// <summary>The live cell <paramref name="cell"/> (of the unit's static storage) re-seeded IN PLACE with the same
+    /// <summary>The live cell <paramref name="cell"/> (of the unit's static storage) re-seeded in place with the same
     /// two halves <see cref="NewCell"/> makes (a static ADDRESS-OF cell's line of <see cref="RecordStructEmitter.StaticReset"/>), so a pointer taken
     /// before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).</summary>
     public EmitExpr ReseedCell(EmitExpr cell, DataItem root, int width)

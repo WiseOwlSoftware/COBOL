@@ -63,8 +63,8 @@ public sealed class ReportScope
     }
 
     /// <summary>Make a container's GLOBAL report visible here at <paramref name="depth"/> (ISO §2023:13.18.27.4 GR1/GR2), called
-    /// nearest container first. Whether its report-name is hidden (§2023:8.4.6.2) is the symbol table's question
-    /// (<c>ReportNames.InheritReport</c>, the one caller), asked before.</summary>
+    /// nearest container first. Whether its report-name is hidden (§2023:8.4.6.2) is the symbol table's question, asked when the
+    /// name is referenced, not here (<c>ReportNames.InheritReport</c> is the one caller).</summary>
     internal void Inherit(ReportModel report, int depth)
     {
         if (_inherited.Count == 0) _visible.AddRange(_declared);

@@ -13,16 +13,19 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// GLOBAL clause is a global name") and GR2 (a program contained directly or indirectly within the program that describes
 /// a global name "may reference that name without describing it again"), with §2023:8.4.6.2.1 GR3's nearest-declaration rule.
 /// The containers are read nearest first, and a parent binds before its children, so each container is complete when its
-/// child reads it. Run by <c>UnitDataBinder.Bind</c> for every program unit, in two halves:
+/// child reads it. <c>UnitDataBinder.Bind</c> runs two halves for every program unit:
 /// <list type="bullet">
 /// <item><see cref="Seed"/>, before the unit's first data phase, because the unit's own data division reads it: the
 /// containers' GLOBAL constant-names (compile-time substitutions), type declarations (<c>ExpandTypes</c>), file-names,
 /// record areas, screens, reports and data names, and the C# member names their GLOBAL roots occupy.</item>
-/// <item><see cref="Merge"/>, AFTER the unit's data phases and before its procedure division binds: the formals'
+/// <item><see cref="Merge"/>, after the unit's data phases and before its procedure division binds: the formals'
 /// omitted-argument guards and the GLOBAL bridges (the C# half of every inherited root).</item>
 /// </list>
+/// The procedure bind pass then runs <see cref="BridgeScreenTemps"/> for the temporaries that exist only once a container's procedure
+/// phase has run.
 /// Every inherited name joins the unit's tables with its container's distance, and which one a reference names is decided at the
-/// reference (<see cref="SymbolTable.NearerNameHides"/>, §2023:8.4.6.2.1 GR3), so this step drops nothing. Its slice is <see cref="InheritedGlobals"/>; a lookup reads the unit's own declarations first and that slice after.
+/// reference (<see cref="SymbolTable.NearerNameHides"/>, §2023:8.4.6.2.1 GR3), so this step drops nothing. Its slice is
+/// <see cref="InheritedGlobals"/>; a lookup reads the unit's own declarations first and that slice after.
 /// </summary>
 internal static class InheritStep
 {
@@ -37,9 +40,9 @@ internal static class InheritStep
         int depth = 0;   // the containment distance, 1 for the parent
         for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
         {
-            // The container's GLOBAL constant-names — compile-time substitutions, so they join BEFORE
-            // this unit binds. EVERY container, nearest first (the nearest global declaration wins): an intermediate program's own NON-global declaration of the name hides
-            // nothing from the programs it contains.
+            // The container's GLOBAL constant-names: compile-time substitutions, so they join before
+            // this unit binds. Every container, nearest first (the nearest global declaration wins): an intermediate program's own
+            // non-global declaration of the name hides nothing from the programs it contains.
             data.Symbols.Constants.InheritConstants(binders.Of(anc).Data.Symbols.Constants, ++depth);
             // …its GLOBAL type declarations (§2023:13.18.58.4 GR3; §2023:8.4.6.2.2): ExpandTypes runs inside the
             // unit's first data phase, so a TYPE clause there already sees the container's type-name.
@@ -82,8 +85,9 @@ internal static class InheritStep
         var bridgedMembers = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (anc, g, depth) in ContainerBridgedRootsOf(unit, binders))
         {
-            // The root's NAMES are inherited already (Seed); what is left here is the C# half. Every container
-            // member a reference to the root can render, from the ONE list the container's binder owns (spelling the per-residence arms here
+            // The root's names are inherited already, at the end of the unit's declaration half
+            // (DataBinder.InheritContainerGlobalData, offered by Seed); what is left here is the C# half. Every container
+            // member a reference to the root can render, from the one list the container's binder owns (spelling the per-residence arms here
             // would miss the carrier-resident formal and the BASED item's address pointer). A local root never collides with a bridge's member name:
             // ReserveInheritedMemberNames ran in Seed. A set keyed on the emitted member: two global roots
             // can name one member (the records of a GLOBAL FD share a Tier-B class's backing, a GLOBAL redefiner and its
@@ -117,9 +121,9 @@ internal static class InheritStep
         }
     }
 
-    /// <summary>⛔ THE ONE LIST OF A UNIT'S INHERITED GLOBAL DATA ROOTS: every named GLOBAL root of every container of
+    /// <summary>The one list of a unit's inherited GLOBAL data roots: every named GLOBAL root of every container of
     /// <paramref name="unit"/>, nearest container first, each with its container and how many containment levels out it
-    /// lives (the nesting distance ISO §2023:8.4.6.2.1 GR3) selects on). Every global root joins, shadowed spelling or not: §2023:8.4.6.2.1 GR1 puts "all global names that are defined in source element A and in any source
+    /// lives (the nesting distance that ISO §2023:8.4.6.2.1 GR3 selects on). Every global root joins, shadowed spelling or not: §2023:8.4.6.2.1 GR1 puts "all global names that are defined in source element A and in any source
     /// elements that directly or indirectly contain source element A" in the set, and §2023:8.4.6.2.2 makes every data-name
     /// subordinate to a global name a global name in its own right, so a local 01 G hides the container's G, never its
     /// subordinate Y. Which candidate a reference names is §2023:8.4.6.2.1 GR3's nearest-declaring-element rule, applied after

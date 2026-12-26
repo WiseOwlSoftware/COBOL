@@ -293,7 +293,7 @@ public static class CobolSort
                 return false;
             }
         }
-        if (f is null)   // no SORT executing: there is no sort file to release to — never a stranded store
+        if (f is null)   // no SORT executing: there is no sort file to release to, never a stranded store
         {
             ReleasedToNothing(name);
             return false;
@@ -312,8 +312,8 @@ public static class CobolSort
     private static void ReleasedToNothing(string name) => Stores.ReleaseLost(name, "it is not within the range of an input procedure being executed by a SORT of that file",
         ExceptionState.EditionRule("§1985:XI.4.2.3 SR2", "ISO §2023:14.9.32.4 GR1"));
 
-    /// <summary>The record area image at the §2023:13.18.43.4 GR13a length <paramref name="size"/> — the lenient
-    /// reference modification <c>(1:size)</c> this slicing replaced, kept byte-identical for checking off: a
+    /// <summary>The record area image at the §2023:13.18.43.4 GR13a length <paramref name="size"/>, the lenient
+    /// reference modification <c>(1:size)</c> used when checking is off: a
     /// negative size is the whole area, zero is the zero-length record, and a size past the area space-extends.</summary>
     private static string Released(string image, int size) =>
         size < 0 ? image
@@ -554,7 +554,7 @@ public static class CobolSort
         f.Returned = 0;
     }
 
-    /// <summary>⛔ AN AS-IF WRITE OF A GIVING TRANSFER WAS UNSUCCESSFUL AND NO USE PROCEDURE RAN. §2023:9.1.14 GR4 ends that WRITE and nothing else, and the as-if CLOSE
+    /// <summary>An as-if WRITE of a GIVING transfer was unsuccessful and no USE procedure ran. §2023:9.1.14 GR4 ends that WRITE and nothing else, and the as-if CLOSE
     /// (§2023:14.9.40.4 GR15c, §2023:14.9.24.4 GR12c) then sets its own I-O status, normally '00': the FILE STATUS item says nothing of the record. The loss is kept
     /// here and reported when the file's processing ends (<see cref="ReportGivingLoss"/>).</summary>
     /// <param name="hasStatusItem">The file has a FILE STATUS item, which tells the program while it holds an unsuccessful status.</param>

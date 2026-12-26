@@ -38,11 +38,11 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// one (§2023:8.4.6.2). <see cref="ReportScope.Visible"/> keeps the same reports in order.</summary>
     private readonly Dictionary<CobolName, ReportModel> _visibleReports = [];
 
-    /// <summary>Whether a declaration of the spelling in a NEARER source element hides the inherited report-name
+    /// <summary>Whether a declaration of the spelling in a nearer source element hides the inherited report-name
     /// <paramref name="report"/> has, whatever its class (§1985:X.1.3.8: a reference is "to the object which that program describes"
     /// "even when it is a different type of user-defined word"; §1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a): a contained program's own
     /// `01 R1` is what `INITIATE R1` names there, never its container's GLOBAL report R1. The report stays in
-    /// <see cref="_visibleReports"/>: its report-name still QUALIFIES (GR1 applies qualification
+    /// <see cref="_visibleReports"/>: its report-name still qualifies (GR1 applies qualification
     /// over the whole set before GR3 ranks it), and its groups and sum counters are global names of their own.</summary>
     private bool IsHidden(CobolName name, ReportModel report) =>
         reports.Depth(report) is > 0 and var depth && nearerHides(name.Word, [], depth);
@@ -72,7 +72,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
         foreach (var entry in model.WrittenEntries) entries.Answer(entry, entries.EntryOf(syntax.ReportEntries[entry]));
         reports.Declare(model);
         if (!_ownReports.TryAdd(NameKeys.Key(model.Name), model)) _ownReports[NameKeys.Key(model.Name)].DescribedTwice = true;
-        // This element's own report hides a container's of the name, which is here already.
+        // This element's own report replaces a container's report of the name, if one is here already.
         if (!_visibleReports.TryGetValue(NameKeys.Key(model.Name), out var named) || reports.Depth(named) > 0)
             _visibleReports[NameKeys.Key(model.Name)] = model;
     }
@@ -83,8 +83,8 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// farther one's report-name (§2023:8.4.6.2: <see cref="_visibleReports"/> keeps the nearer, which a reference to the report-name
     /// itself names, GR3a), and the report joins the scope all the same: its groups and sum counters are global names of their own
     /// that GR1 puts in the set. A nearer declaration of
-    /// ANOTHER class hides the report-name (<see cref="IsHidden"/>).
-    /// <para>⛔ EVERY SUM COUNTER JOINS, whatever this element declares. The set a reference is resolved over is
+    /// another class hides the report-name (<see cref="IsHidden"/>).
+    /// <para>Every SUM counter joins, whatever this element declares. The set a reference is resolved over is
     /// "all names which are defined in program B and all global names" of its containers, and "the normal rules for qualification
     /// ... are applied until one or more objects is identified" (§1985:X.1.3.8.2 GR1) before the nearer one is chosen (GR3a). A
     /// counter is not left out when this element declares a data-name of its spelling, or `TOT OF CFG`, which only the

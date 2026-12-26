@@ -295,7 +295,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// fatal, the file under commit control. Asked later, a declarative's own CLOSE of the file would have replaced the
     /// status the condition was raised for.</item>
     /// <item><b>The ROLLBACK</b> (<see cref="EmitItem8Rollback"/>), after the declarative (item 3 sends the fatal EC-I-O
-    /// condition to §2023:9.1.13's rules first) and BEFORE a RESUME transfers control or DOC-A.1-103 ends the run unit, so
+    /// condition to §2023:9.1.13's rules first) and before a RESUME transfers control or DOC-A.1-103 ends the run unit, so
     /// no exit from the hook skips it.</item>
     /// </list></summary>
     private static bool Item8Applies(FileModel? file, bool sortMergeTransfer, bool onExceptionHandled, bool successArm) =>
