@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -33,7 +34,7 @@ internal static class SeparateModules
             string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"),
                 SourceFormat: InitialReferenceFormat.Free), backend);
-            Assert.True(r.Success, name + ": " + string.Join("\n", r.Errors));
+            Assert.True(r.Success, name + ": " + string.Join("\n", r.Diagnostics.Errors()));
         }
         beforeRun?.Invoke(dir);
         return CutRunner.RunExit(Path.Combine(dir, modules[^1].Name + ".dll"), dir);

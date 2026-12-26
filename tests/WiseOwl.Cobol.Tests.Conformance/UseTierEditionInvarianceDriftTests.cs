@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -165,7 +166,7 @@ public sealed class UseTierEditionInvarianceDriftTests
             src = CompiledProgramCache.StageSource(src, Source.Replace("{0}", directives));
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "usetier.dll"), SourceFormat: TestSourceFormat.Inline), BackendId.CSharp);
-            Assert.True(r.Success, $"--std {edition}: " + string.Join("\n", r.Errors));
+            Assert.True(r.Success, $"--std {edition}: " + string.Join("\n", r.Diagnostics.Errors()));
             Assert.NotNull(r.GeneratedSourcePath);
             return File.ReadAllText(r.GeneratedSourcePath!);
         }

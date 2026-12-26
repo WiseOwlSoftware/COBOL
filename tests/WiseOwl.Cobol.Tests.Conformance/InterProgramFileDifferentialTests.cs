@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -260,7 +261,7 @@ public sealed class InterProgramFileDifferentialTests
         string src = Path.Combine(dir, name + ".cob");
         src = CompiledProgramCache.StageSource(src, source);
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), Path.Combine(dir, name + ".dll"), SourceFormat: TestSourceFormat.Inline));
-        Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Errors)}");
+        Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Diagnostics.Errors())}");
     }
 
     private const string XasmCaller = """

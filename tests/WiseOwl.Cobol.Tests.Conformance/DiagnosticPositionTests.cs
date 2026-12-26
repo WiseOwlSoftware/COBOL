@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -29,21 +30,21 @@ public sealed class DiagnosticPositionTests : IDisposable
     /// error + warning line the driver produced. The test directory, which holds the copybooks too, is named as a
     /// <c>--copy</c> search path, as a user names theirs: the default COBOL library is the working directory plus the
     /// --copy directories, never the source file's own (docs/CONFORMANCE.md DOC-A.1-40).</summary>
-    private (bool Ok, List<string> Lines) Compile(string mainName, int edition = 2023, bool checkOnly = true,
+    private (bool Ok, List<Diagnostic> Lines) Compile(string mainName, int edition = 2023, bool checkOnly = true,
         string? nist = null, InitialReferenceFormat format = TestSourceFormat.Inline)
     {
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
             Path.Combine(_dir, mainName), EditionInfo.Of(edition), Path.Combine(_dir, "out.dll"), NistTestName: nist,
             CheckOnly: checkOnly, CopyPaths: [_dir], SourceFormat: format));
-        return (r.Success, [.. r.Errors, .. r.Warnings]);
+        return (r.Success, [.. r.Diagnostics]);
     }
 
-    private static void AssertPositioned(IEnumerable<string> lines, string fileName, int line, string codeAndText)
+    private static void AssertPositioned(IEnumerable<Diagnostic> lines, string fileName, int line, string codeAndText)
     {
         var all = lines.ToList();
-        Assert.True(all.Any(d => d.Contains($"{fileName}({line},") && d.Contains(codeAndText)),
+        Assert.True(all.Any(d => d.ToString().Contains($"{fileName}({line},") && d.ToString().Contains(codeAndText)),
             $"expected a diagnostic positioned at {fileName}({line},…) containing '{codeAndText}'; got:\n"
-            + string.Join("\n", all.DefaultIfEmpty("(none)")));
+            + string.Join("\n", all.Select(d => d.ToString()).DefaultIfEmpty("(none)")));
     }
 
     private const string Head =
@@ -60,7 +61,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         var (ok, lines) = Compile("p.cob");
         Assert.False(ok);
         AssertPositioned(lines, "p.cob", 7, "error COBOL");
-        Assert.DoesNotContain(lines, d => d.Contains("p.cob(8,"));
+        Assert.DoesNotContain(lines, d => d.ToString().Contains("p.cob(8,"));
     }
 
     [Fact] // the binder: a bind-time diagnostic carries file(line,col) — the statement cursor
@@ -70,7 +71,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         var (ok, lines) = Compile("b.cob");
         Assert.False(ok);
         AssertPositioned(lines, "b.cob", 7, "error COBOL1639");
-        Assert.Contains(lines, d => d.Contains("b.cob(7,17): error COBOL1639"));   // column 17 = the U of UNDEF, the reference (MOVE is at 12)
+        Assert.Contains(lines, d => d.ToString().Contains("b.cob(7,17): error COBOL1639"));   // column 17 = the U of UNDEF, the reference (MOVE is at 12)
     }
 
     [Fact] // a diagnostic about an OPERAND stands at the operand, on the line of a continued statement
@@ -84,28 +85,28 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("pb4383a.cob", DataHead + "           DISPLAY W\n               Q-ONE Q-TWO.\n           STOP RUN.\n");
         var (ok, lines) = Compile("pb4383a.cob");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("pb4383a.cob(10,16): error COBOL1639") && d.Contains("'Q-ONE'"));
-        Assert.Contains(lines, d => d.Contains("pb4383a.cob(10,22): error COBOL1639") && d.Contains("'Q-TWO'"));
-        Assert.DoesNotContain(lines, d => d.Contains("pb4383a.cob(9,"));
+        Assert.Contains(lines, d => d.ToString().Contains("pb4383a.cob(10,16): error COBOL1639") && d.Message.Contains("'Q-ONE'"));
+        Assert.Contains(lines, d => d.ToString().Contains("pb4383a.cob(10,22): error COBOL1639") && d.Message.Contains("'Q-TWO'"));
+        Assert.DoesNotContain(lines, d => d.ToString().Contains("pb4383a.cob(9,"));
         // DISPLAY of an index-name operand (the §2023:13.18.38.3 SR7 screen, COBOL1637) on the continuation line: the operand's position.
         Write("pb4383b.cob", DataHead + "           DISPLAY W\n               IX.\n           STOP RUN.\n");
         (ok, lines) = Compile("pb4383b.cob");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("pb4383b.cob(10,16): error COBOL1637"));
+        Assert.Contains(lines, d => d.ToString().Contains("pb4383b.cob(10,16): error COBOL1637"));
         // The sibling arm every verb shares: MOVE's second receiver, undefined, on the continuation line.
         Write("pb4383c.cob", DataHead + "           MOVE \"A\" TO W\n               NOPE.\n           STOP RUN.\n");
         (ok, lines) = Compile("pb4383c.cob");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("pb4383c.cob(10,16): error COBOL1639") && d.Contains("'NOPE'"));
+        Assert.Contains(lines, d => d.ToString().Contains("pb4383c.cob(10,16): error COBOL1639") && d.Message.Contains("'NOPE'"));
         // The same screen at MOVE's sending operand and at an UNSTRING/STRING sending operand: the index-name's own position.
         Write("pb4383d.cob", DataHead + "           MOVE\n               IX TO W.\n           STOP RUN.\n");
         (ok, lines) = Compile("pb4383d.cob");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("pb4383d.cob(10,16): error COBOL1637"));
+        Assert.Contains(lines, d => d.ToString().Contains("pb4383d.cob(10,16): error COBOL1637"));
         Write("pb4383e.cob", DataHead + "           STRING W\n               IX DELIMITED SIZE INTO W.\n           STOP RUN.\n");
         (ok, lines) = Compile("pb4383e.cob");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("pb4383e.cob(10,16): error COBOL1637"));
+        Assert.Contains(lines, d => d.ToString().Contains("pb4383e.cob(10,16): error COBOL1637"));
     }
 
     /// <summary>The post-resolution half of the operand-position rule: the screens that run AFTER a reference resolved — the
@@ -138,8 +139,8 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "       01 IDX USAGE INDEX.\n       PROCEDURE DIVISION.\n" + statement + "\n           STOP RUN.\n");
         var (ok, lines) = Compile("pb4406.cob");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains($"pb4406.cob({line},{column}): error {code}"));
-        Assert.DoesNotContain(lines, d => d.Contains("pb4406.cob(12,12): error"));   // the statement's own first token
+        Assert.Contains(lines, d => d.ToString().Contains($"pb4406.cob({line},{column}): error {code}"));
+        Assert.DoesNotContain(lines, d => d.ToString().Contains("pb4406.cob(12,12): error"));   // the statement's own first token
     }
 
     /// <summary>A floating-point literal refused for its FORM (§2023:8.3.3.3.3 SR3, an exponent of more than four
@@ -156,10 +157,10 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "       PROCEDURE DIVISION.\n           MOVE 1.5E99999999999 TO X.\n           COMPUTE X = X + 2.5E+9000.\n           STOP RUN.\n");
         var (ok, lines) = Compile("pb6599.cob");
         Assert.False(ok);
-        Assert.Single(lines, d => d.Contains("pb6599.cob(6,") && d.Contains("COBOL1661"));    // form only
-        Assert.Single(lines, d => d.Contains("pb6599.cob(9,") && d.Contains("COBOL1661"));    // form only
-        Assert.Single(lines, d => d.Contains("pb6599.cob(7,") && d.Contains("COBOL1661") && d.Contains("binary64"));   // admitted form, VALUE range
-        Assert.Single(lines, d => d.Contains("pb6599.cob(10,") && d.Contains("COBOL1661") && d.Contains("decimal128"));   // admitted form, operand range
+        Assert.Single(lines, d => d.ToString().Contains("pb6599.cob(6,") && d.Code == "COBOL1661");    // form only
+        Assert.Single(lines, d => d.ToString().Contains("pb6599.cob(9,") && d.Code == "COBOL1661");    // form only
+        Assert.Single(lines, d => d.ToString().Contains("pb6599.cob(7,") && d.Code == "COBOL1661" && d.Message.Contains("binary64"));   // admitted form, VALUE range
+        Assert.Single(lines, d => d.ToString().Contains("pb6599.cob(10,") && d.Code == "COBOL1661" && d.Message.Contains("decimal128"));   // admitted form, operand range
     }
 
     /// <summary>The FLAG-14 data-description detectors read the description a TYPE clause stands for, "as though
@@ -177,9 +178,9 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "       PROCEDURE DIVISION.\n           DISPLAY A B C.\n           STOP RUN.\n");
         var (ok, lines) = Compile("pb6715.cob");
         Assert.True(ok, string.Join("\n", lines));
-        Assert.Single(lines, d => d.Contains("pb6715.cob(10,") && d.Contains("VALUE-ZERO"));
-        Assert.Single(lines, d => d.Contains("pb6715.cob(11,") && d.Contains("VALUE-ZERO"));
-        Assert.DoesNotContain(lines, d => d.Contains("VALUE-FIG-CON-LENGTH"));
+        Assert.Single(lines, d => d.ToString().Contains("pb6715.cob(10,") && d.Message.Contains("VALUE-ZERO"));
+        Assert.Single(lines, d => d.ToString().Contains("pb6715.cob(11,") && d.Message.Contains("VALUE-ZERO"));
+        Assert.DoesNotContain(lines, d => d.Message.Contains("VALUE-FIG-CON-LENGTH"));
     }
 
     /// <summary>The 2002 Annex F.2 item 108 gate (qualified-index-name-2002) and item 16 gate
@@ -205,8 +206,8 @@ public sealed class DiagnosticPositionTests : IDisposable
             + statement + "\n           STOP RUN.\n");
         var (ok, lines) = Compile("pb4485.cob", edition: 85);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains($"pb4485.cob({line},{column}): error COBOL0900"));
-        Assert.DoesNotContain(lines, d => d.Contains("pb4485.cob(14,12): error"));   // the statement's own first token
+        Assert.Contains(lines, d => d.ToString().Contains($"pb4485.cob({line},{column}): error COBOL0900"));
+        Assert.DoesNotContain(lines, d => d.ToString().Contains("pb4485.cob(14,12): error"));   // the statement's own first token
     }
 
     /// <summary>EVERY report <c>NameResolution.ResolveIndexName</c> makes about a written
@@ -229,8 +230,8 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "           CONTINUE\n" + statement + "\n           STOP RUN.\n");
         var (ok, lines) = Compile("pb4485r.cob");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains($"pb4485r.cob({line},{column}): error COBOL1639") && d.Contains(text));
-        Assert.DoesNotContain(lines, d => d.Contains("pb4485r.cob(13,12): error COBOL1639"));   // the statement first token
+        Assert.Contains(lines, d => d.ToString().Contains($"pb4485r.cob({line},{column}): error COBOL1639") && d.ToString().Contains(text));
+        Assert.DoesNotContain(lines, d => d.ToString().Contains("pb4485r.cob(13,12): error COBOL1639"));   // the statement first token
     }
 
     [Fact] // the §2023:13.7.3 SR4e refusal of a linkage table's index-name stands at the word
@@ -242,8 +243,8 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "           CONTINUE\n           SET IX TO 2\n           STOP RUN.\n");
         var (ok, lines) = Compile("pb4485l.cob");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("pb4485l.cob(10,16): error COBOL2746"));
-        Assert.DoesNotContain(lines, d => d.Contains("pb4485l.cob(10,12): error"));
+        Assert.Contains(lines, d => d.ToString().Contains("pb4485l.cob(10,16): error COBOL2746"));
+        Assert.DoesNotContain(lines, d => d.ToString().Contains("pb4485l.cob(10,12): error"));
     }
 
     [Fact] // a PICTURE string's trimmed clause separator (`PIC X, VALUE …`) must not shift the column
@@ -257,7 +258,7 @@ public sealed class DiagnosticPositionTests : IDisposable
             Write(name, Head + $"       01 V PIC X{pictureTail} VALUE \"A\"B.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
             var (ok, lines) = Compile(name);
             Assert.False(ok);
-            string d = Assert.Single(lines, l => l.Contains("COBOL2633"));   // §2023:8.3.5 SR5: anchored on the literal
+            string d = Assert.Single(lines, l => l.Code == "COBOL2633").ToString();   // §2023:8.3.5 SR5: anchored on the literal
             return d[d.IndexOf($"{name}(", StringComparison.Ordinal)..d.IndexOf(')')];
         }
         Assert.Equal(At("s.cob", " ").Replace("s.cob", ""), At("c.cob", ",").Replace("c.cob", ""));
@@ -287,7 +288,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.False(ok);
         AssertPositioned(lines, "c.cob", 8, "'UNDEFINED-ITEM' is not defined");
         AssertPositioned(lines, "proc.cpy", 2, "'NOPE' is not defined");
-        Assert.DoesNotContain(lines, d => d.Contains("c.cob(10,"));
+        Assert.DoesNotContain(lines, d => d.ToString().Contains("c.cob(10,"));
     }
 
     [Fact] // a syntax error INSIDE a copybook names the copybook's own line
@@ -367,7 +368,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write(name + ".cob", Head + tail);
         var (ok, lines) = Compile(name + ".cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.True(lines.Any(d => d.Contains(position + ": error " + code)),
+        Assert.True(lines.Any(d => d.ToString().Contains(position + ": error " + code)),
             $"expected '{position}: error {code}'; got:\n" + string.Join("\n", lines));
     }
 
@@ -382,10 +383,10 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("cite.cob", Head + "       PROCEDURE DIVISION.\n           " + statement + "\n           STOP RUN.\n");
         var (ok, lines) = Compile("cite.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        var line = Assert.Single(lines, d => d.Contains("error COBOL5506"));
-        Assert.Contains("§2023:5.2.6.2", line.Replace("ISO ", ""));
-        Assert.DoesNotContain("within braces", line);
-        Assert.DoesNotContain("only a portion", line);   // no gloss the clause does not carry
+        var line = Assert.Single(lines, d => d.ToString().Contains("error COBOL5506"));
+        Assert.Contains("§2023:5.2.6.2", line.ToString().Replace("ISO ", ""));
+        Assert.DoesNotContain("within braces", line.Message);
+        Assert.DoesNotContain("only a portion", line.Message);   // no gloss the clause does not carry
     }
 
     [Fact] // the copybook arm and the REPLACE arm keep the physical column
@@ -395,13 +396,13 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("k7.cob", Head + "       PROCEDURE DIVISION.\n           COPY \"cols.cpy\".\n           STOP RUN.\n");
         var (ok, lines) = Compile("k7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("cols.cpy(2,25): error COBOL5506"));
+        Assert.Contains(lines, d => d.ToString().Contains("cols.cpy(2,25): error COBOL5506"));
         // REPLACE substitutes a SHORTER text before the error on the same line: the '.' keeps the column it was written in
         Write("r7.cob", Head + "       REPLACE ==LONG-REPLACED-OPERAND== BY ==1==.\n       PROCEDURE DIVISION.\n"
             + "           MOVE LONG-REPLACED-OPERAND TO.\n           STOP RUN.\n");
         (ok, lines) = Compile("r7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("r7.cob(8,41): error COBOL5506"));
+        Assert.Contains(lines, d => d.ToString().Contains("r7.cob(8,41): error COBOL5506"));
     }
 
     /// <summary>Text a REPLACE statement or a REPLACING phrase places is at no column of the user's line: whatever word of it a diagnostic is about,
@@ -416,18 +417,18 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("pr.cob", Head + "       PROCEDURE DIVISION.\n           REPLACE ==XX1== BY ==" + text + "==.\n           XX1\n           MOVE NOSUCH-C TO W.\n           STOP RUN.\n");
         var (ok, lines) = Compile("pr.cob", format: format);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("pr.cob(8,12): error COBOL1639: 'NOSUCH-A'"));
-        Assert.Contains(lines, d => d.Contains("pr.cob(8,12): error COBOL1639: 'NOSUCH-B'"));   // two mistakes at one position are two diagnostics
-        Assert.Contains(lines, d => d.Contains("pr.cob(9,17): error COBOL1639: 'NOSUCH-C'"));
+        Assert.Contains(lines, d => d.ToString().Contains("pr.cob(8,12): error COBOL1639: 'NOSUCH-A'"));
+        Assert.Contains(lines, d => d.ToString().Contains("pr.cob(8,12): error COBOL1639: 'NOSUCH-B'"));   // two mistakes at one position are two diagnostics
+        Assert.Contains(lines, d => d.ToString().Contains("pr.cob(9,17): error COBOL1639: 'NOSUCH-C'"));
 
         // COPY REPLACING: the replaced word is in the library text, so the position is there.
         Write("pl.cpy", "           XX1 DISPLAY NOSUCH-C.\n");
         Write("pc.cob", Head + "       PROCEDURE DIVISION.\n           COPY \"pl.cpy\"\n           REPLACING ==XX1== BY\n           ==" + text + "==.\n           STOP RUN.\n");
         (ok, lines) = Compile("pc.cob", format: format);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("pl.cpy(1,12): error COBOL1639: 'NOSUCH-A'"));
-        Assert.Contains(lines, d => d.Contains("pl.cpy(1,12): error COBOL1639: 'NOSUCH-B'"));
-        Assert.Contains(lines, d => d.Contains("pl.cpy(1,24): error COBOL1639: 'NOSUCH-C'"));
+        Assert.Contains(lines, d => d.ToString().Contains("pl.cpy(1,12): error COBOL1639: 'NOSUCH-A'"));
+        Assert.Contains(lines, d => d.ToString().Contains("pl.cpy(1,12): error COBOL1639: 'NOSUCH-B'"));
+        Assert.Contains(lines, d => d.ToString().Contains("pl.cpy(1,24): error COBOL1639: 'NOSUCH-C'"));
     }
 
     /// <summary>A replacement of a part of a word (REPLACE LEADING) keeps the word's own position, and the words the user wrote keep their columns.</summary>
@@ -437,8 +438,8 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("pw.cob", Head + "       PROCEDURE DIVISION.\n           REPLACE LEADING ==AB== BY ==LONGER-NAME==.\n           DISPLAY AB-X NOSUCH.\n           STOP RUN.\n");
         var (ok, lines) = Compile("pw.cob");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("pw.cob(8,20): error COBOL1639: 'LONGER-NAME-X'"));
-        Assert.Contains(lines, d => d.Contains("pw.cob(8,25): error COBOL1639: 'NOSUCH'"));
+        Assert.Contains(lines, d => d.ToString().Contains("pw.cob(8,20): error COBOL1639: 'LONGER-NAME-X'"));
+        Assert.Contains(lines, d => d.ToString().Contains("pw.cob(8,25): error COBOL1639: 'NOSUCH'"));
     }
 
     /// <summary>One mistake, one diagnostic: a record of a CD whose description is refused leaves the CD's area without a place, and the
@@ -455,7 +456,7 @@ public sealed class DiagnosticPositionTests : IDisposable
                 + statements.Replace(". ", ".\n           ") + "\n           STOP RUN.\n");
             var (ok, lines) = Compile("cd.cob", edition);
             Assert.False(ok);
-            Assert.Contains("cd.cob(8,8): error COBOL1564", Assert.Single(lines, d => d.Contains("): error ")));
+            Assert.Contains("cd.cob(8,8): error COBOL1564", Assert.Single(lines, d => d.ToString().Contains("): error ")).ToString());
         }
     }
 
@@ -475,7 +476,7 @@ public sealed class DiagnosticPositionTests : IDisposable
                 + "           " + statement + ".\n           STOP RUN.\n");
             var (ok, lines) = Compile("al.cob", edition);
             Assert.False(ok);
-            Assert.Contains("al.cob(6,12): error COBOL1907", Assert.Single(lines, d => d.Contains("): error ")));
+            Assert.Contains("al.cob(6,12): error COBOL1907", Assert.Single(lines, d => d.ToString().Contains("): error ")).ToString());
         }
     }
 
@@ -492,7 +493,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("nx.cob", Head + "       PROCEDURE DIVISION.\n           DISPLAY XXXXX058 W ) .\n           STOP RUN.\n");
         var (ok, lines) = Compile("nx.cob", edition: 85, nist: "NX");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("nx.cob(7,31): error COBOL2995"));   // longer: the ')' is in column 31
+        Assert.Contains(lines, d => d.ToString().Contains("nx.cob(7,31): error COBOL2995"));   // longer: the ')' is in column 31
 
         Write("ns.cob", "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NS.\n       ENVIRONMENT DIVISION.\n"
             + "       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XXXXX083 ) .\n"   // shorter: the ')' is in column 34
@@ -501,21 +502,21 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "       DATA DIVISION.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
         (ok, lines) = Compile("ns.cob", edition: 85, nist: "NS");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("ns.cob(5,34): error COBOL2995"));
-        Assert.Contains(lines, d => d.Contains("ns.cob(8,65): error COBOL2995"));
+        Assert.Contains(lines, d => d.ToString().Contains("ns.cob(5,34): error COBOL2995"));
+        Assert.Contains(lines, d => d.ToString().Contains("ns.cob(8,65): error COBOL2995"));
 
         Write("nd.cob", Head + "       PROCEDURE DIVISION.\n           DISPLAY XXXXX069 W ) .\n           STOP RUN.\n");
         (ok, lines) = Compile("nd.cob", edition: 85, nist: "ND");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("nd.cob(7,31): error COBOL2995"));   // deleted: the ')' STAYS in column 31
+        Assert.Contains(lines, d => d.ToString().Contains("nd.cob(7,31): error COBOL2995"));   // deleted: the ')' STAYS in column 31
 
         // the unit is COBOL-85, so COPY names its library text by a WORD (a literal name is COBOL-2002: VCR row 7.44)
         Write("NC.CPY", "           DISPLAY XXXXX058 W ) .\n");
         Write("nk.cob", Head + "       PROCEDURE DIVISION.\n           COPY NC.\n           STOP RUN.\n");
         (ok, lines) = Compile("nk.cob", edition: 85, nist: "NK");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("NC.CPY(1,31): error COBOL2995"));
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL0900"));
+        Assert.Contains(lines, d => d.ToString().Contains("NC.CPY(1,31): error COBOL2995"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL0900");
     }
 
     /// <summary>Two supplementary-plane letters (Annex B extended letters, ISO §2023:8.1.3.2 GR4): four UTF-16 units, two
@@ -537,7 +538,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write(name + ".cob", Head + dataLine.Replace("Wide", Wide) + "       PROCEDURE DIVISION.\n           STOP RUN.\n");
         var (ok, lines) = Compile(name + ".cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.True(lines.Any(d => d.Contains(position + ": error " + code)),
+        Assert.True(lines.Any(d => d.ToString().Contains(position + ": error " + code)),
             $"expected '{position}: error {code}'; got:\n" + string.Join("\n", lines));
     }
 
@@ -550,11 +551,11 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("one.cob", Head + $"       01  {Wide} PIC X(2) ZZZ.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
         var (ok, lines) = Compile("one.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("one.cob(6,24): error COBOL1941"));
+        Assert.Contains(lines, d => d.ToString().Contains("one.cob(6,24): error COBOL1941"));
         Write("two.cob", Head + $"       01  {Wide} PIC X(2) ZZZ.*> c\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
         (ok, lines) = Compile("two.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("two.cob(6,28): error COBOL2495"));
+        Assert.Contains(lines, d => d.ToString().Contains("two.cob(6,28): error COBOL2495"));
     }
 
     [Fact] // a continuation line's text is joined onto the latest logical line as spans of its own: the '.' is at position 20
@@ -563,7 +564,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("scont.cob", Head + $"       PROCEDURE DIVISION.\n           MOVE \"A\n      -    \"{Wide}B\" TO.\n           STOP RUN.\n");
         var (ok, lines) = Compile("scont.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("scont.cob(8,20): error COBOL5506"));
+        Assert.Contains(lines, d => d.ToString().Contains("scont.cob(8,20): error COBOL5506"));
     }
 
     [Fact] // free form reads the whole line: the '.' is at position 18 after the two letters
@@ -572,7 +573,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("sfree.cob", $"IDENTIFICATION DIVISION.\nPROGRAM-ID. PB2983F.\nPROCEDURE DIVISION.\n    MOVE \"{Wide}B\" TO.\n    STOP RUN.\n");
         var (ok, lines) = Compile("sfree.cob", format: InitialReferenceFormat.Free);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("sfree.cob(4,18): error COBOL5506"));
+        Assert.Contains(lines, d => d.ToString().Contains("sfree.cob(4,18): error COBOL5506"));
     }
 
     [Fact] // a copybook's text is read by the same walker: ZZZ stands in position 24 of the copybook's line
@@ -582,7 +583,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("scopy.cob", Head + "       COPY \"sup.cpy\".\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
         var (ok, lines) = Compile("scopy.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("sup.cpy(1,24): error COBOL1941"));
+        Assert.Contains(lines, d => d.ToString().Contains("sup.cpy(1,24): error COBOL1941"));
     }
 
     /// <summary>A REPLACE replacement (§2023:7.2.4.4 GR2) and COPY ... REPLACING text (§2023:7.2.3.4 GR8) holding supplementary-plane letters stands
@@ -594,13 +595,13 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("srep.cob", Head + $"       PROCEDURE DIVISION.\n       REPLACE ==X== BY =={Wide} TO TO==.\n           MOVE X.\n           STOP RUN.\n");
         var (ok, lines) = Compile("srep.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("srep.cob(8,17): error COBOL5506"));
+        Assert.Contains(lines, d => d.ToString().Contains("srep.cob(8,17): error COBOL5506"));
 
         Write("srepl.cpy", "           MOVE X.\n");
         Write("srepl.cob", Head + $"       PROCEDURE DIVISION.\n       COPY \"srepl.cpy\" REPLACING ==X== BY =={Wide} TO TO==.\n           STOP RUN.\n");
         (ok, lines) = Compile("srepl.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("srepl.cpy(1,17): error COBOL5506"));
+        Assert.Contains(lines, d => d.ToString().Contains("srepl.cpy(1,17): error COBOL5506"));
     }
 
     /// <summary>The indicator-column gates name column 7, and column 7 IS the physical column of the
@@ -616,13 +617,13 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("seq.cob", Head + $"       PROCEDURE DIVISION.\n           DISPLAY N\"A\n{sequence}-    \"B\".\n           STOP RUN.\n");
         var (ok, lines) = Compile("seq.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("seq.cob(8,7): error COBOL2685"));
-        Assert.Contains(lines, d => d.Contains("seq.cob(8,7): warning COBOL0903"));   // the 2023 obsolescence gate, same column
+        Assert.Contains(lines, d => d.ToString().Contains("seq.cob(8,7): error COBOL2685"));
+        Assert.Contains(lines, d => d.ToString().Contains("seq.cob(8,7): warning COBOL0903"));   // the 2023 obsolescence gate, same column
 
         // a TAB-led hyphen is program text at position 9, not a continuation indicator: no continuation gate fires
         Write("tab.cob", Head + "       PROCEDURE DIVISION.\n           DISPLAY \"A\n\t-    \"B\".\n           STOP RUN.\n");
         (_, lines) = Compile("tab.cob", format: InitialReferenceFormat.Fixed);
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL0903") || d.Contains("COBOL2685") || d.Contains("COBOL2687"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL0903" || d.Code == "COBOL2685" || d.Code == "COBOL2687");
     }
 
     [Fact] // a debugging line that is SOURCE (the unit says WITH DEBUGGING MODE) between the parts of a
@@ -640,13 +641,13 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("dbgon.cob", unit(" WITH DEBUGGING MODE"));
         var (ok, lines) = Compile("dbgon.cob", edition: 85, format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("DBG.CPY(2,7): error COBOL3473"));
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL0900"));
+        Assert.Contains(lines, d => d.ToString().Contains("DBG.CPY(2,7): error COBOL3473"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL0900");
         // without the clause the same line is a comment (§2023:6.3.5 p7), the literal is joined and the program is accepted
         Write("dbgoff.cob", unit(""));
         (ok, lines) = Compile("dbgoff.cob", edition: 85, format: InitialReferenceFormat.Fixed);
         Assert.True(ok, string.Join("\n", lines));
-        Assert.DoesNotContain(lines, d => d.Contains("COBOL3473"));
+        Assert.DoesNotContain(lines, d => d.Code == "COBOL3473");
     }
 
     [Fact] // a COPY / REPLACE / directive diagnostic names the column of what it is about, not column 1
@@ -660,15 +661,15 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "           STOP RUN.\n");
         var (ok, lines) = Compile("t7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("t7.cob(6,12): error COBOL2651"));
-        Assert.Contains(lines, d => d.Contains("t7.cob(8,12): error COBOL3620"));
-        Assert.Contains(lines, d => d.Contains("t7.cob(9,20): error COBOL1641"));
+        Assert.Contains(lines, d => d.ToString().Contains("t7.cob(6,12): error COBOL2651"));
+        Assert.Contains(lines, d => d.ToString().Contains("t7.cob(8,12): error COBOL3620"));
+        Assert.Contains(lines, d => d.ToString().Contains("t7.cob(9,20): error COBOL1641"));
         // >>SOURCE FORMAT is read by the reference-format stage, not the directive stage: a report about a word of the operand
         // stands at that word there too
         Write("s7.cob", Head + "           >>SOURCE FORMAT BOGUS\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
         (ok, lines) = Compile("s7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("s7.cob(6,28): error COBOL1911"));
+        Assert.Contains(lines, d => d.ToString().Contains("s7.cob(6,28): error COBOL1911"));
     }
 
     [Fact] // the parse-tree conformance arm: an edition gate names the construct's position
@@ -690,7 +691,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Equal("x.cob(1,1): error COBOL0000: about the unit as a whole", ed.Diagnostics.Single());
         Assert.Equal("x.cob(1,1): warning COBOL0903: about the unit as a whole", ed.Warnings.Single());
         // ... and the refusal net reads that position as no construct's.
-        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => EditionHarness.AssertEveryDiagnosticPositioned(ed.Diagnostics, "x.cob"));
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => EditionHarness.AssertEveryDiagnosticPositioned(ed.Records.Errors(), "x.cob"));
     }
 
     [Theory] // §2002:13.16.40.3 GR1: the PROPERTY clause makes the accessor; the source writes no SET, so no SET is reported
@@ -716,8 +717,8 @@ public sealed class DiagnosticPositionTests : IDisposable
             """);
         var (ok, lines) = Compile("prop.cob", edition, format: InitialReferenceFormat.Fixed);
         Assert.Equal(classIsRefused, !ok);
-        if (classIsRefused) Assert.Contains(lines, d => d.Contains("the PROPERTY data-description clause requires COBOL-2002"));
-        Assert.DoesNotContain(lines, d => d.Contains("SET TO object-reference"));
+        if (classIsRefused) Assert.Contains(lines, d => d.Message.Contains("the PROPERTY data-description clause requires COBOL-2002"));
+        Assert.DoesNotContain(lines, d => d.Message.Contains("SET TO object-reference"));
         EditionHarness.AssertEveryDiagnosticPositioned(lines, $"prop.cob at {edition}");
     }
 }

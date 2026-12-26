@@ -4,6 +4,7 @@ using System.Reflection.Metadata;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -65,7 +66,7 @@ public sealed class LibraryTextWithNoCodeTests
             File.WriteAllText(Path.Combine(dir, "NOCODE.cpy"), "    CONTINUE\n");
             File.WriteAllText(Path.Combine(dir, "SHOWZ.cpy"), "    DISPLAY \"Z\"\n");
             var r = CompiledProgramCache.CompileCold(new CompilerDriver.Options(source, EditionInfo.Of(2023), dll, CopyPaths: [dir], SourceFormat: InitialReferenceFormat.Free), backend);
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
             var (exit, stdout, stderr) = CutRunner.RunExit(dll, dir);
             Assert.Equal((0, named.Length == 0 ? "A\nV" : "A\nZ\nV", ""), (exit, stdout.ReplaceLineEndings("\n").TrimEnd('\n'), stderr));
             using var pdb = MetadataReaderProvider.FromPortablePdbStream(new MemoryStream(File.ReadAllBytes(Path.ChangeExtension(dll, ".pdb"))));

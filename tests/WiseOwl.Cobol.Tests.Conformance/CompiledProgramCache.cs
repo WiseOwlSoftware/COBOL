@@ -55,7 +55,7 @@ internal static class CompiledProgramCache
         BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
 
     /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    private const int FormatVersion = 8;   // 2: an entry carries the compilation's own output; 3: whether the assembly is a library; 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11); 6: each record's catalog descriptor, so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
+    private const int FormatVersion = 9;   // 2: an entry carries the compilation's own output; 3: whether the assembly is a library; 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11); 6: each record's catalog descriptor, so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
     internal static bool Enabled { get; } =
@@ -438,8 +438,7 @@ internal static class CompiledProgramCache
     /// (the DISPLAY directive's lines, ISO §2023:7.3.12.4 GR1): part of the result, so a hit replays it. <paramref name="Library"/>
     /// is the result's <see cref="CompilerDriver.Result.Library"/>; <paramref name="Diagnostics"/> its
     /// <see cref="CompilerDriver.Result.Diagnostics"/>.</summary>
-    private sealed record Entry(int Format, string Status, List<string> Errors, List<string> Warnings,
-        string? GeneratedSource, List<StoredFile> Files, List<ReadInput> Reads, List<InputProbe> Probes,
+    private sealed record Entry(int Format, string Status, string? GeneratedSource, List<StoredFile> Files, List<ReadInput> Reads, List<InputProbe> Probes,
         List<EnvironmentRead> Environment, List<Frontend.Diagnostics.CompileOutputLine> CompileOutput, bool Library,
         List<StoredDiagnostic> Diagnostics);
 
@@ -556,7 +555,7 @@ internal static class CompiledProgramCache
             var status = Enum.Parse<CompilerDriver.Outcome>(entry.Status);
             bool produced = status == CompilerDriver.Outcome.Success && !options.CheckOnly;
             return new CompilerDriver.Result(status, produced ? options.OutputDll() : "",
-                entry.GeneratedSource is { } cs ? Path.Combine(outDir, cs) : null, entry.Errors, entry.Warnings)
+                entry.GeneratedSource is { } cs ? Path.Combine(outDir, cs) : null)
             {
                 OutputFiles = written,
                 CompileOutput = entry.CompileOutput,
@@ -599,8 +598,7 @@ internal static class CompiledProgramCache
                 files.Add(new StoredFile(Path.GetFileName(file), sha));
             }
 
-            var entry = new Entry(FormatVersion, result.Status.ToString(), [.. result.Errors], [.. result.Warnings],
-                result.GeneratedSourcePath is { } cs ? Path.GetFileName(cs) : null, files,
+            var entry = new Entry(FormatVersion, result.Status.ToString(), result.GeneratedSourcePath is { } cs ? Path.GetFileName(cs) : null, files,
                 [.. result.Inputs.FilesRead.Distinct(StringComparer.OrdinalIgnoreCase)
                     .Select(p => new ReadInput(p, Sha256Hex(CompilationInputs.ReadShared(p))))],
                 [.. result.Inputs.Probes.Distinct()],

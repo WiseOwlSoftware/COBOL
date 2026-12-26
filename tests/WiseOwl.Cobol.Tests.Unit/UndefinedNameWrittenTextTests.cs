@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -41,7 +42,7 @@ public sealed class UndefinedNameWrittenTextTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success);
-            string all = string.Join("\n", r.Errors);
+            string all = string.Join("\n", r.Diagnostics.Errors());
             Assert.Contains("gives the name 'ZႠB'", all);
             Assert.False(CobolNames.HasReservedSpelling(all), "a stand-in character reached a diagnostic: " + all);
         }
@@ -86,7 +87,7 @@ public sealed class UndefinedNameWrittenTextTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success);
-            string all = string.Join("\n", r.Errors);
+            string all = string.Join("\n", r.Diagnostics.Errors());
             Assert.Contains("LINAGE clause operand 'ZႠB'", all);
             Assert.Contains("gives the name 'ZႠB'", all);
             Assert.Contains("OCCURS DEPENDING ON 'NႠ'", all);
@@ -138,7 +139,7 @@ public sealed class UndefinedNameWrittenTextTests
                 src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline,
                 Listing: new WiseOwl.Cobol.Listing.ListingRequest(OutputBase: listingBase) { Sections = WiseOwl.Cobol.Listing.ListingSectionSet.All }),
                 new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
             string listing = File.ReadAllText(listingBase + ".lst");
             string[] mapAndXref = listing[listing.IndexOf("CROSS-REFERENCE", StringComparison.Ordinal)..].Split('\n');
             foreach (string word in new[] { "AႠB", "RႠ", "TႠ", "FLAGႠ", "CONDႠ", "IႠ", "FႠ", "PARႠ" })
@@ -184,7 +185,7 @@ public sealed class UndefinedNameWrittenTextTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success);
-            string all = string.Join("\n", r.Errors);
+            string all = string.Join("\n", r.Diagnostics.Errors());
             Assert.Contains("'RႠ2' REDEFINES 'NOSUCHႠX'", all);
             Assert.Contains("'SႠ3': SAME AS 'NOSUCHႠY'", all);
             Assert.Contains("data item 'VႠ4'", all);
@@ -229,7 +230,7 @@ public sealed class UndefinedNameWrittenTextTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success);
-            string all = string.Join("\n", r.Errors);
+            string all = string.Join("\n", r.Diagnostics.Errors());
             Assert.Contains("program 'PႠG': COMMON may be specified only in a CONTAINED program", all);
             Assert.Contains("program 'NႠ' is INITIAL but is contained in the recursive program 'PႠG'", all);
             Assert.Contains("program 'NႠ' contained in 'PႠG' repeats the name", all);
@@ -314,7 +315,7 @@ public sealed class UndefinedNameWrittenTextTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2002), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success);
-            string all = string.Join("\n", r.Errors);
+            string all = string.Join("\n", r.Diagnostics.Errors());
             Assert.Contains(expected, all);
             Assert.False(CobolNames.HasReservedSpelling(all), "a stand-in character reached a diagnostic: " + all);
         }
@@ -353,7 +354,7 @@ public sealed class UndefinedNameWrittenTextTests
                 src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline,
                 Listing: new WiseOwl.Cobol.Listing.ListingRequest(OutputBase: listingBase) { Sections = WiseOwl.Cobol.Listing.ListingSectionSet.All }),
                 new RoslynBackend());
-            Assert.True(r.Success, string.Join("\n", r.Errors));
+            Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
             string[] lines = File.ReadAllText(listingBase + ".lst").Split('\n');
             Assert.Contains(lines, l => l.Contains("PAGE 1", StringComparison.Ordinal) && l.Contains(" PႠG ", StringComparison.Ordinal));
             string[] printed = [.. lines.Where(l => !l.TrimStart().StartsWith("AS ", StringComparison.Ordinal)

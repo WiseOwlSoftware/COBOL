@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -246,7 +247,7 @@ public sealed partial class OneFaultOneDiagnosticTests
     {
         var (errors, warnings) = Compile(source ?? Sources[name], edition);
         var drawn = errors.Concat(warnings)
-            .Select(d => DiagnosticShape().Match(d))
+            .Select(d => DiagnosticShape().Match(d.ToString()))
             .Where(m => m.Success)
             .Select(m => $"({m.Groups["line"].Value},{m.Groups["col"].Value}) {m.Groups["code"].Value}");
         Assert.Equal(expected, string.Join(';', drawn));
@@ -255,7 +256,7 @@ public sealed partial class OneFaultOneDiagnosticTests
     [GeneratedRegex(@"\((?<line>\d+),(?<col>\d+)\): (?:error|warning) (?<code>[A-Z]+\d+):")]
     private static partial Regex DiagnosticShape();
 
-    private static (IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) Compile(string source, int edition)
+    private static (IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) Compile(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_OneFault_");
         try
@@ -264,7 +265,7 @@ public sealed partial class OneFaultOneDiagnosticTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "prog.dll"), CheckOnly: true), new RoslynBackend());
-            return (r.Errors, r.Warnings);
+            return (r.Diagnostics.Errors(), r.Diagnostics.Warnings());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -12,6 +12,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -75,12 +76,12 @@ public sealed class ClassMemberLimitsTests
         {
             var result = Compile(directory, backEnd, edition, limits);
             Assert.Equal(CompilerDriver.Outcome.BindError, result.Status);
-            string error = Assert.Single(result.Errors);
-            Assert.Contains("COBOL9741", error, StringComparison.Ordinal);
-            Assert.Contains(names, error, StringComparison.Ordinal);
+            var error = Assert.Single(result.Diagnostics.Errors());
+            Assert.Equal("COBOL9741", error.Code);
+            Assert.Contains(names, error.ToString(), StringComparison.Ordinal);
             Assert.Contains(kind == "methods" ? " methods in one generated .NET class, and the .NET runtime loads a class of at most 100 "
-                : " data fields in one generated .NET class, and the .NET runtime loads a class of at most 79 ", error, StringComparison.Ordinal);
-            Assert.Contains(rule, error, StringComparison.Ordinal);
+                : " data fields in one generated .NET class, and the .NET runtime loads a class of at most 79 ", error.ToString(), StringComparison.Ordinal);
+            Assert.Contains(rule, error.ToString(), StringComparison.Ordinal);
             Assert.Empty(Directory.EnumerateFiles(directory, "*.dll"));
             Assert.Empty(Directory.EnumerateFiles(directory, "*.pdb"));
         }
@@ -96,7 +97,7 @@ public sealed class ClassMemberLimitsTests
         string directory = ScratchDirectory.Create("members-");
         try
         {
-            Assert.Empty(Compile(directory, backEnd, 2023, ClassMemberLimits.Runtime).Errors);
+            Assert.Empty(Compile(directory, backEnd, 2023, ClassMemberLimits.Runtime).Diagnostics.Errors());
             using var image = File.OpenRead(Path.Combine(directory, "members.dll"));
             Assert.Null(ClassMemberLimits.Runtime.FirstExcess(image, []));
             foreach (var kind in Enum.GetValues<ClassMemberKind>())
@@ -154,24 +155,24 @@ public sealed class ClassMemberLimitsTests
             // each superclass in a module of the external repository, which is the output directory, or the three in one group
             if (modules)
             {
-                Assert.Empty(CompileText("acls", classes[0], ClassMemberLimits.Runtime).Errors);
-                Assert.Empty(CompileText("bcls", classes[1], ClassMemberLimits.Runtime).Errors);
+                Assert.Empty(CompileText("acls", classes[0], ClassMemberLimits.Runtime).Diagnostics.Errors());
+                Assert.Empty(CompileText("bcls", classes[1], ClassMemberLimits.Runtime).Diagnostics.Errors());
             }
             // CCLS alone declares next to nothing and inherits 100 fields and 200 virtual methods; BCLS declares 50 fields and 200 methods, as ACLS does, and inherits 50 fields and 100 virtual methods; each has 150 static fields
             (string name, string text, string refused, int methods) = modules ? ("ccls", classes[2], "CCLS", 199) : ("group", string.Concat(classes), "BCLS", 299);
 
             Refused(ClassMemberLimits.Runtime with { InstanceFields = 99 }, " data fields in one generated .NET class (");
             Refused(ClassMemberLimits.Runtime with { Methods = methods }, " methods in one generated .NET class (");
-            Assert.Empty(CompileText(name, text, ClassMemberLimits.Runtime with { StaticFields = 199 }).Errors);
+            Assert.Empty(CompileText(name, text, ClassMemberLimits.Runtime with { StaticFields = 199 }).Diagnostics.Errors());
 
             void Refused(ClassMemberLimits limits, string members)
             {
                 var result = CompileText(name, text, limits);
-                string error = Assert.Single(result.Errors);
-                Assert.Contains("COBOL9741", error, StringComparison.Ordinal);
-                Assert.Contains($"the class {refused} needs ", error, StringComparison.Ordinal);
-                Assert.Contains(members, error, StringComparison.Ordinal);
-                Assert.Contains(" of them inherited), ", error, StringComparison.Ordinal);
+                var error = Assert.Single(result.Diagnostics.Errors());
+                Assert.Equal("COBOL9741", error.Code);
+                Assert.Contains($"the class {refused} needs ", error.Message, StringComparison.Ordinal);
+                Assert.Contains(members, error.ToString(), StringComparison.Ordinal);
+                Assert.Contains(" of them inherited), ", error.Message, StringComparison.Ordinal);
                 Assert.False(File.Exists(Path.Combine(directory, name + ".dll")));
             }
         }

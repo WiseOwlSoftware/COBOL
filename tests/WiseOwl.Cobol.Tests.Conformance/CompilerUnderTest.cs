@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Compiler;                                          // CompilerDriver (the greenfield compiler)
 using WiseOwl.Cobol.Tests.Shared;                             // ProcessObserver — the ONE child-process observer
@@ -131,7 +132,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel = 85, InitialReference
 
             var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: format));
             if (!result.Success)
-                return (false, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Errors)}");
+                return (false, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
 
             return CutRunner.Run(dll, dir, null, env);
         }
@@ -159,7 +160,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel = 85, InitialReference
 
             var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: format));
             if (!result.Success)
-                return (false, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Errors)}", null);
+                return (false, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}", null);
 
             var (ok, stdout, detail) = CutRunner.Run(dll, dir);
             string produced = Path.Combine(dir, fileName);
@@ -189,7 +190,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel = 85, InitialReference
             src = CompiledProgramCache.StageSource(src, source);
             var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: format));
             if (!result.Success)
-                return (false, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Errors)}");
+                return (false, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
 
             return CutRunner.Run(dll, dir);
         }
@@ -215,7 +216,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel = 85, InitialReference
             var cr = CompiledProgramCache.Compile(new CompilerDriver.Options(
                 csrc, EditionInfo.Of(dialectLevel), Path.Combine(dir, name + ".dll"), SourceFormat: format));
             if (!cr.Success)
-                return $"[wiseowl-cobol compile {name}] {cr.Status}: {string.Join("\n", cr.Errors)}";
+                return $"[wiseowl-cobol compile {name}] {cr.Status}: {string.Join("\n", cr.Diagnostics.Errors())}";
         }
         return null;
     }
@@ -236,7 +237,7 @@ public sealed class WiseOwlCobolCompiler(int dialectLevel = 85, InitialReference
 
             var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialectLevel), dll, SourceFormat: format));
             if (!result.Success)
-                return (-1, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Errors)}");
+                return (-1, "", $"[wiseowl-cobol compile] {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
 
             return CutRunner.RunExit(dll, dir);
         }

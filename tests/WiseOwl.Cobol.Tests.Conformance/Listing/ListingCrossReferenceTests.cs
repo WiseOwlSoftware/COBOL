@@ -3,6 +3,7 @@
 using System.Xml.Linq;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Html;
 using WiseOwl.Cobol.Listing.Text;
@@ -75,7 +76,7 @@ public sealed class ListingCrossReferenceTests : IDisposable
         File.WriteAllText(path, string.Join("\n", Source));
         var result = CompiledProgramCache.CompileCold(new CompilerDriver.Options(path, EditionInfo.Of(2023), Path.Combine(_dir, "xref.dll"),
             Listing: new ListingRequest(Formats: ListingFormats.Text | ListingFormats.Html | ListingFormats.Json) { Sections = ListingSectionSet.All }));
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         ListingJsonContract.AssertHolds(listing);
         return listing;

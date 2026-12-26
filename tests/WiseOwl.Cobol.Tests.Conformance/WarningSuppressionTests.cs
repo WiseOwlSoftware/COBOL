@@ -26,17 +26,17 @@ public sealed class WarningSuppressionTests
 
     private const string TurnCode = "COBOL2187";
 
-    private static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, IReadOnlyList<Diagnostic> Records) Compile(
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings, IReadOnlyList<Diagnostic> Records) Compile(
         string source, int edition, IReadOnlyList<string>? suppress, InitialReferenceFormat format = TestSourceFormat.Inline) =>
         EditionHarness.CompileStaged(source, edition, permissive: false, copybooks: null, flagExtensions: false,
-            static (_, r) => (r.Success, r.Errors, r.Warnings, r.Diagnostics), format, suppress);
+            static (_, r) => (r.Success, r.Diagnostics.Errors(), r.Diagnostics.Warnings(), r.Diagnostics), format, suppress);
 
     [Fact]
     public void TheTurnWarning_IsReportedWithoutTheOption()
     {
         var (ok, errors, warnings, records) = Compile(TurnInsidePerform, 2023, suppress: null);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.Contains(warnings, w => w.Contains(TurnCode, StringComparison.Ordinal));
+        Assert.Contains(warnings, w => w.Code == TurnCode);
         // The record carries the descriptor that reported it: the identity a name other than the code is matched against.
         Assert.Contains(records, d => d.Code == TurnCode && d.Descriptor?.Id == "directive-in-exception-checking-perform");
     }
@@ -49,7 +49,7 @@ public sealed class WarningSuppressionTests
     {
         var (ok, errors, warnings, records) = Compile(TurnInsidePerform, 2023, [name]);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.DoesNotContain(warnings, w => w.Contains(TurnCode, StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == TurnCode);
         Assert.DoesNotContain(records, d => d.Code == TurnCode);
     }
 
@@ -59,7 +59,7 @@ public sealed class WarningSuppressionTests
     {
         var (ok, _, warnings, _) = Compile(TurnInsidePerform, 2023, ["COBOL0903"]);
         Assert.True(ok);
-        Assert.Contains(warnings, w => w.Contains(TurnCode, StringComparison.Ordinal));
+        Assert.Contains(warnings, w => w.Code == TurnCode);
     }
 
     /// <summary>The front end's sink: the fixed-form continuation indicator is obsolete at 2023 (COBOL0903, a warning the
@@ -72,10 +72,10 @@ public sealed class WarningSuppressionTests
             + "           DISPLAY \"ABC\n      -    \"DEF\".\n           STOP RUN.\n";
         var (ok, errors, warnings, _) = Compile(continued, 2023, suppress: null, InitialReferenceFormat.Fixed);
         Assert.True(ok, string.Join("\n", errors));
-        Assert.Contains(warnings, w => w.Contains("COBOL0903", StringComparison.Ordinal));
+        Assert.Contains(warnings, w => w.Code == "COBOL0903");
         var (mutedOk, _, muted, records) = Compile(continued, 2023, ["COBOL0903"], InitialReferenceFormat.Fixed);
         Assert.True(mutedOk);
-        Assert.DoesNotContain(muted, w => w.Contains("COBOL0903", StringComparison.Ordinal));
+        Assert.DoesNotContain(muted, w => w.Code == "COBOL0903");
         Assert.DoesNotContain(records, d => d.Code == "COBOL0903");
     }
 
@@ -88,10 +88,10 @@ public sealed class WarningSuppressionTests
             + "       01 X PIC X.\n       PROCEDURE DIVISION.\n           MOVE NOSUCH TO X.\n           STOP RUN.\n";
         var (ok, errors, _, _) = Compile(undefined, 2023, suppress: null);
         Assert.False(ok);
-        string code = errors.Select(e => System.Text.RegularExpressions.Regex.Match(e, @"COBOL\d{4}")).First(m => m.Success).Value;
+        string code = errors.Select(e => System.Text.RegularExpressions.Regex.Match(e.ToString(), @"COBOL\d{4}")).First(m => m.Success).Value;
         var (stillOk, stillErrors, _, records) = Compile(undefined, 2023, [code]);
         Assert.False(stillOk);
-        Assert.Contains(stillErrors, e => e.Contains(code, StringComparison.Ordinal));
+        Assert.Contains(stillErrors, e => e.Code == code);
         Assert.Contains(records, d => d.Code == code && d.IsError);
     }
 

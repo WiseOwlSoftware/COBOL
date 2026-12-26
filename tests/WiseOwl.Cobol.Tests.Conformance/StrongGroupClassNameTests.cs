@@ -167,7 +167,7 @@ public sealed class StrongGroupClassNameTests
         var (source, code) = Screens[screen];
         var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok, $"[std {edition}] a strongly-typed group BY VALUE must be refused ({code})");
-        Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal) && e.Contains(Reason, StringComparison.Ordinal));
-        Assert.DoesNotContain(errors, e => e.Contains(code, StringComparison.Ordinal) && e.Contains("class alphanumeric", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == code && e.ToString().Contains(Reason, StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Code == code && e.Message.Contains("class alphanumeric", StringComparison.Ordinal));
     }
 }

@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Tests.Shared;                             // TestRepo — the ONE repo-root locator
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -62,8 +63,8 @@ MAIN.
         {
             var (ok, errors) = Compile(Program(id, body), ed);
             Assert.False(ok, $"[{id}] must be refused at --std {ed}");
-            Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal)
-                                         && e.Contains(text, StringComparison.Ordinal));
+            Assert.Contains(errors, e => e.Code == code
+                                         && e.ToString().Contains(text, StringComparison.Ordinal));
         }
     }
 
@@ -108,7 +109,7 @@ MAIN.
         }
     }
 
-    private static (bool Ok, IReadOnlyList<string> Errors) Compile(string source, int edition)
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors) Compile(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB446_");
         try
@@ -117,7 +118,7 @@ MAIN.
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "pb446.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return (r.Success, r.Errors);
+            return (r.Success, r.Diagnostics.Errors());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

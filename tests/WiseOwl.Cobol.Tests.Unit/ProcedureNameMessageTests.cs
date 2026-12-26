@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -112,10 +113,10 @@ public sealed class ProcedureNameMessageTests
             string src = Path.Combine(dir, "pn.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            var line = (isError ? r.Errors : r.Warnings).Single(l => l.Contains(code, StringComparison.Ordinal));
-            Assert.Contains(expectedText, line, StringComparison.Ordinal);
-            Assert.DoesNotContain("OFD1", line, StringComparison.Ordinal);
-            Assert.DoesNotContain("OFS1", line, StringComparison.Ordinal);
+            var line = (isError ? r.Diagnostics.Errors() : r.Diagnostics.Warnings()).Single(l => l.Code == code);
+            Assert.Contains(expectedText, line.ToString(), StringComparison.Ordinal);
+            Assert.DoesNotContain("OFD1", line.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("OFS1", line.Message, StringComparison.Ordinal);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

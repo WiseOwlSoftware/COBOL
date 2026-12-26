@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
@@ -28,7 +29,7 @@ public sealed class SeparateSignEncodingTests
     private static void Compile(string dir, string name, string source, SignEncoding encoding, BackendId? backend = null)
     {
         var r = TryCompile(dir, name, source, encoding, backend);
-        Assert.True(r.Success, string.Join("\n", r.Errors));
+        Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
     }
 
     private static (int Exit, string Out, string Err) Run(string dir)

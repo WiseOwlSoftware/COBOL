@@ -91,7 +91,7 @@ public sealed class TypedefResidueTests
                 STOP RUN.
             """, 2002);
         Assert.True(ok, "a RENAMES inside a TYPEDEF is part of the type and compiles (ISO §2023:13.18.58.4 GR1): " + string.Join("; ", diag));
-        Assert.DoesNotContain(diag, d => d.Contains("COBOL1535", StringComparison.Ordinal));
+        Assert.DoesNotContain(diag, d => d.Code == "COBOL1535");
     }
 
     /// <summary>§2023:8.8.4.2.3 SR4 — a strongly-typed group whose elements include class boolean / object / pointer may be

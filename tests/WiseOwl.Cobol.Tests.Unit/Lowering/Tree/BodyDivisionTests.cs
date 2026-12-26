@@ -10,6 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -560,7 +561,7 @@ public sealed class BodyDivisionTests
             string path = Path.Combine(directory, "divided.cob"), dll = Path.Combine(directory, "divided.dll");
             File.WriteAllText(path, source);
             var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), dll, SourceFormat: format), back);
-            Assert.True(result.Success, string.Join("\n", result.Errors));
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
             use(dll);
         }
         finally { ScratchDirectory.Remove(directory); }

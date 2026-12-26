@@ -64,13 +64,13 @@ public sealed class ConditionNameValueSizeTests
         var (ok, errors, _) = EditionHarness.CompileFull(Program(Alnum, "    DISPLAY XV"), 85);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1740");
-        Assert.Equal(2, errors.Count(e => e.Contains("COBOL1740")));   // XC "cd", and XR "aa" THRU "zz" (its two ends are one report)
+        Assert.Equal(2, errors.Count(e => e.Code == "COBOL1740"));   // XC "cd", and XR "aa" THRU "zz" (its two ends are one report)
         // Each report cites the 1985 rule that reaches the entry, never §2023:13.18.63.3 SR4, which bounds only an
         // elementary or group item (ValueSubject.CharacterSizeRule).
-        Assert.All(errors.Where(e => e.Contains("COBOL1740")), e =>
+        Assert.All(errors.Where(e => e.Code == "COBOL1740"), e =>
         {
-            Assert.Contains("§1985:VI.5.15.3 SR3", e);
-            Assert.DoesNotContain("13.18.63.3 SR4", e);
+            Assert.Contains("§1985:VI.5.15.3 SR3", e.Message);
+            Assert.DoesNotContain("13.18.63.3 SR4", e.Message);
         });
 
         var (fits, ferrors, _) = EditionHarness.CompileFull(

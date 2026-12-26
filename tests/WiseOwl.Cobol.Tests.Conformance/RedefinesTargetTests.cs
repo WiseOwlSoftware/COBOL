@@ -47,7 +47,7 @@ public sealed class RedefinesTargetTests
         var (ok, errors, _) = EditionHarness.CompileFull(src, edition);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1654");
-        Assert.Single(errors, e => e.Contains("COBOL"));
+        Assert.Single(errors, e => e.Code.StartsWith("COBOL", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class RedefinesTargetTests
         Assert.True(pok, detail);
         Assert.Equal("xyxyxy", stdout.Trim());   // the anchor-chased chain: C, B and A share the one area
         var (_, _, warnings) = EditionHarness.CompileFull(src, 2023, permissive: true);
-        Assert.Contains(warnings, w => w.Contains("COBOL1656"));
+        Assert.Contains(warnings, w => w.Code == "COBOL1656");
     }
 
     [Theory]
@@ -108,6 +108,6 @@ public sealed class RedefinesTargetTests
             + "PROCEDURE DIVISION.\n    STOP RUN.\n";
         var (ok, errors, _) = EditionHarness.CompileFull(src, 2023);
         Assert.False(ok);
-        Assert.Single(errors, e => e.Contains("COBOL2739", StringComparison.Ordinal));
+        Assert.Single(errors, e => e.Code == "COBOL2739");
     }
 }

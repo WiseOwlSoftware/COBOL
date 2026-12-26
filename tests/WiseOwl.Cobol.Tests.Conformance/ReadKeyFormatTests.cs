@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -44,8 +45,8 @@ public sealed class ReadKeyFormatTests
         var (ok, diagnostics) = EditionHarness.Compile(
             Program("PBRK01", accessClause, "READ F1 KEY IS F1-K INVALID KEY DISPLAY \"I\" END-READ"), edition);
         Assert.False(ok, "a Format 2 READ ... KEY on a SEQUENTIAL access file compiled");
-        string message = Single0864(diagnostics);
-        Assert.Contains("the file's access mode is SEQUENTIAL", message);
+        var message = Single0864(diagnostics);
+        Assert.Contains("the file's access mode is SEQUENTIAL", message.Message);
         // ONE reading of SR8 + GR19, the binder's and the INVALID KEY screen's: the implied NEXT makes it sequential.
         // The citation is the rule of the edition in force: §1985:IX.4.5.4 GR2 and IX.4.5.3 SR4 at COBOL-85.
         Assert.Contains(edition switch
@@ -54,14 +55,14 @@ public sealed class ReadKeyFormatTests
             2002 => "so the NEXT phrase is implied (ISO §2002:14.8.29.2 SR7) and the READ is a sequential read (ISO §2002:14.8.29.3 GR16)",
             2014 => "so the NEXT phrase is implied (ISO §2014:14.9.29.2 SR6) and the READ is a sequential read (ISO §2014:14.9.29.3 GR17)",
             _ => "so the NEXT phrase is implied (ISO §2023:14.9.30.3 SR8) and the READ is a sequential read (ISO §2023:14.9.30.4 GR19)",
-        }, message);
-        Assert.DoesNotContain("random READ (ISO §2023:14.9.30.4 GR19)", message);   // GR19 is not the rule that makes THIS a random read
-        Assert.Contains("ACCESS MODE IS RANDOM, or DYNAMIC", message);
-        if (accessClause.Length == 0) Assert.Contains(AccessModeNotSpecified, message);
-        else Assert.DoesNotContain(AccessModeNotSpecified, message);
-        Assert.DoesNotContain("this statement specifies", message);   // the phrase arm's wording: it wrote none
+        }, message.Message);
+        Assert.DoesNotContain("random READ (ISO §2023:14.9.30.4 GR19)", message.Message);   // GR19 is not the rule that makes THIS a random read
+        Assert.Contains("ACCESS MODE IS RANDOM, or DYNAMIC", message.Message);
+        if (accessClause.Length == 0) Assert.Contains(AccessModeNotSpecified, message.ToString());
+        else Assert.DoesNotContain(AccessModeNotSpecified, message.ToString());
+        Assert.DoesNotContain("this statement specifies", message.Message);   // the phrase arm's wording: it wrote none
         foreach (string word in SequentialReadWords.Where(w => w != "NEXT"))
-            Assert.DoesNotContain(word, message);   // the statement wrote none of them; NEXT appears only as IMPLIED
+            Assert.DoesNotContain(word, message.ToString());   // the statement wrote none of them; NEXT appears only as IMPLIED
     }
 
     [Theory]
@@ -77,7 +78,7 @@ public sealed class ReadKeyFormatTests
         var (ok, diagnostics) = EditionHarness.Compile(source, edition);
         Assert.False(ok, "a Format-2-only INVALID KEY phrase on a sequential READ compiled under strict");
         EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL1720");
-        Assert.DoesNotContain(diagnostics, d => d.Contains("COBOL0864", StringComparison.Ordinal));   // no KEY phrase written
+        Assert.DoesNotContain(diagnostics, d => d.Code == "COBOL0864");   // no KEY phrase written
         // --permissive: the CCVS leniency seam, a warning with the bind unchanged (the INVALID arm is dead).
         var (permissiveOk, errors, warnings) = EditionHarness.CompileFull(source, edition, permissive: true);
         Assert.True(permissiveOk, $"--permissive must tolerate the phrase; got:\n{string.Join("\n", errors)}");
@@ -111,16 +112,16 @@ public sealed class ReadKeyFormatTests
     {
         var (ok, diagnostics) = EditionHarness.Compile(Program("PBRK02", accessClause, statement + " END-READ"), edition);
         Assert.False(ok, $"'{statement}' compiled");
-        string message = Single0864(diagnostics);
-        Assert.Contains($"this statement specifies {written};", message);
+        var message = Single0864(diagnostics);
+        Assert.Contains($"this statement specifies {written};", message.Message);
         Assert.Contains(edition switch
         {
             85 => "whose general format prints none of the phrases ADVANCING, AT END, NEXT, NOT AT END or PREVIOUS (§1985:IX.4.5.2)",
             2002 => "whose general format prints none of the phrases ADVANCING, AT END, NEXT, NOT AT END or PREVIOUS (ISO §2002:14.8.29.1)",
             2014 => "whose general format prints none of the phrases ADVANCING, AT END, NEXT, NOT AT END or PREVIOUS (ISO §2014:14.9.29.1)",
             _ => "whose general format prints none of the phrases ADVANCING, AT END, NEXT, NOT AT END or PREVIOUS (ISO §2023:14.9.30.2)",
-        }, message);
-        Assert.DoesNotContain("access mode is SEQUENTIAL", message);   // the file's mode is not what is wrong here
+        }, message.Message);
+        Assert.DoesNotContain("access mode is SEQUENTIAL", message.Message);   // the file's mode is not what is wrong here
     }
 
     [Theory]
@@ -151,13 +152,13 @@ public sealed class ReadKeyFormatTests
             Program("PBRK04", "ACCESS MODE IS RANDOM", "READ F1 NEXT KEY IS F1-K END-READ"), edition);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL1720");
-        Assert.DoesNotContain(diagnostics, d => d.Contains("COBOL0864", StringComparison.Ordinal));
+        Assert.DoesNotContain(diagnostics, d => d.Code == "COBOL0864");
     }
 
-    private static string Single0864(IReadOnlyList<string> diagnostics)
+    private static Diagnostic Single0864(IReadOnlyList<Diagnostic> diagnostics)
     {
-        var found = diagnostics.Where(d => d.Contains("COBOL0864", StringComparison.Ordinal)).ToList();
-        Assert.True(found.Count == 1, $"expected exactly one COBOL0864; got:\n{string.Join("\n", diagnostics.DefaultIfEmpty("(none)"))}");
+        var found = diagnostics.Where(d => d.Code == "COBOL0864").ToList();
+        Assert.True(found.Count == 1, $"expected exactly one COBOL0864; got:\n{string.Join("\n", diagnostics.Select(d => d.ToString()).DefaultIfEmpty("(none)"))}");
         return found[0];
     }
 

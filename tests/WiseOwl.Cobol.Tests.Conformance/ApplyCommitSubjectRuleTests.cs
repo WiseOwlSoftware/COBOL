@@ -47,11 +47,11 @@ public sealed class ApplyCommitSubjectRuleTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Fixture(fixture), 2023, permissive, format: SuiteSource.FormatOf(fixture));
         Assert.False(ok, $"{fixture}: {rule} forbids this shape for a file subject to an APPLY COMMIT clause");
-        Assert.Contains(errors, e => e.Contains("COBOL2974", StringComparison.Ordinal)
-                                     && e.Contains(rule, StringComparison.Ordinal));
-        Assert.All(errors.Where(e => e.Contains("COBOL", StringComparison.Ordinal)),
-            e => Assert.Contains("COBOL2974", e, StringComparison.Ordinal));   // the clause is accepted: the rule is the only refusal
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL17", StringComparison.Ordinal));   // and no declined-facility warning
+        Assert.Contains(errors, e => e.Code == "COBOL2974"
+                                     && e.ToString().Contains(rule, StringComparison.Ordinal));
+        Assert.All(errors.Where(e => e.Code.StartsWith("COBOL", StringComparison.Ordinal)),
+            e => Assert.Equal("COBOL2974", e.Code));   // the clause is accepted: the rule is the only refusal
+        Assert.DoesNotContain(warnings, w => w.Code.StartsWith("COBOL17", StringComparison.Ordinal));   // and no declined-facility warning
     }
 
     /// <summary>THE ARM THAT PROVES THE PROBE CAN FAIL: the SR7 fixture with its I-O-CONTROL paragraph removed — the

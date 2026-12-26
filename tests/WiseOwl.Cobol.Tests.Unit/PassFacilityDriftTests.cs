@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -88,7 +89,7 @@ public sealed class PassFacilityDriftTests
             """,
     };
 
-    private sealed record Compiled(IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, string CSharp);
+    private sealed record Compiled(IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings, string CSharp);
 
     private static Compiled Compile(string dir, string source)
     {
@@ -96,9 +97,9 @@ public sealed class PassFacilityDriftTests
         File.WriteAllText(src, source);
         var r = CompilerDriver.Compile(new CompilerDriver.Options(
             src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Errors));
+        Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Diagnostics.Errors()));
         Assert.NotNull(r.GeneratedSourcePath);
-        return new Compiled(r.Errors, r.Warnings, File.ReadAllText(r.GeneratedSourcePath!));
+        return new Compiled(r.Diagnostics.Errors(), r.Diagnostics.Warnings(), File.ReadAllText(r.GeneratedSourcePath!));
     }
 
     private static IReadOnlyList<FacilityWitness.Entry> Witnessed(string name, out Compiled gated, out Compiled entered)

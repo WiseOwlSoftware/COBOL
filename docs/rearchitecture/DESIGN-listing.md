@@ -112,7 +112,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | `>>LISTING`, `>>PAGE` | (before step 4a) Consumed with no effect: `ConditionalCompilationProcessor.Run.Render`'s default arm (`CompilerDirectiveCatalog.IsDirective`); `DirectiveStateRegistry`'s `Constructs.ListingDirective2002` row said "NONE HELD". (Step 4a:) `Render`'s `LISTING` and `PAGE` arms; the driver holds the LISTING state, carried for PUSH / POP; section 4.4 |
 | `>>DISPLAY` | `ConditionalCompilationProcessor.ApplyDisplay` and `DisplayDestinations` (ConditionalCompilationProcessor.Display.cs): (before step 4a) LISTING mapped to `CompileOutputStream.Standard`; lines collected on `DiagnosticBag.CompileOutput` as `CompileOutputLine(Stream, Text)` with no position. (Step 4a:) LISTING maps to `CompileOutputStream.Listing`, which `ApplyDisplay` sends into the trace when a listing is produced |
 | Front-end diagnostics | `Diagnostic(Code, Severity, Message, Location, Span)` (src/WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs), structured, physical `SourceLocation` |
-| Bind diagnostics | (before step 3) `EditionContext.Diagnostics` and `EditionContext.Warnings` were `List<string>`, rendered at report time from the resultant `EditionContext.Cursor`; `CompilerDriver.Result.Errors` and `Result.Warnings` are strings. (Step 3:) `EditionContext.Records` holds each as a `Diagnostic`; section 6.3 |
+| Bind diagnostics | (before step 3) `EditionContext.Diagnostics` and `EditionContext.Warnings` were `List<string>`, rendered at report time from the resultant `EditionContext.Cursor`; the driver's result carried strings. (Step 3:) `EditionContext.Records` holds each as a `Diagnostic`, and `CompilerDriver.Result.Diagnostics` is the result's one list; section 6.3 |
 | Edition citation in a message | `EditionInfo.Cite` (src/WiseOwl.Cobol.Editions/EditionInfo.cs), chooses the edition's text when the message is built |
 | Program units | `BoundUnit.Name`, `ExternalizedName`, `ClassName`, `Parent`, `Children`, `Initial`, `Common`, `Recursive`, `IsFunction`, `IsPrototype`, `SourcePosition` (src/WiseOwl.Cobol.Compiler/Binding/Model/BoundUnit.cs); only after a successful bind |
 | Data items | `DataItem.Level`, `CobolName`, `ClrName`, `StructName`, `Pic`, `PictureText`, `Occurs`, `OccursSpec`, `RedefinesTarget`, `Renames`, `Storage` (`StorageForm`: `NativeInt`, `NativeFloat`, `CharImage`, ...), `DeclaredAt`, `Indexes`, `Own88s`; roots in `DataBindResult.Forest` (`ForestSlice.Roots`) |
@@ -550,7 +550,7 @@ What is listed is decided by the collector's STATE, never by which return was ta
   may ask for both) has no object-code map ("check-only compile: no code generated"); an expansion's failure (return 306) and a
   backend error have the symbol-table sections and no object-code map; a host that refuses the assembly write (return 321) gets the
   listing written if its own path is writable, and each listing file the host refuses to write adds one error to
-  `Result.Errors` without changing the outcome, the other formats still written (step 2).
+  `Result.Diagnostics` (`Diagnostic.OfTheHost`) without changing the outcome, the other formats still written (step 2).
 
 A return point added to the body later needs no listing code. The no-listing path is the body alone, with a null
 collector. (Step 1:) `Compile` builds the facts, runs `CompileCore`, returns at once when no source text was deposited
@@ -664,8 +664,8 @@ with listing line, file, line and column. Each message keeps its citation of the
 
 To do this the binder's diagnostics become structured (step 3): `EditionContext` records each error and warning as a
 `Diagnostic` (code, severity, message, physical `SourceLocation`) plus its resultant cursor, and
-`EditionContext.Diagnostics` / `Warnings` and `CompilerDriver.Result.Errors` / `Warnings` become views rendered from those
-records by the one `Diagnostic.Render`. Front-end diagnostics gain the resultant line where the reporter knows it (the
+`EditionContext.Diagnostics` / `Warnings` become views rendered from those
+records by the one `Diagnostic.Render`; the driver's result has the records alone (`CompilerDriver.Result.Diagnostics`). Front-end diagnostics gain the resultant line where the reporter knows it (the
 parser's token line), so a diagnostic in a twice-copied copybook is anchored in the right inclusion. A backend diagnostic
 is placed by its COBOL source position like every other (never by a position in generated
 code). The Roslyn backend's `#line` directives (section 6.9) make Roslyn report its own diagnostics at COBOL
@@ -696,13 +696,15 @@ positions natively. A backend diagnostic with no COBOL position goes to the summ
   through), so a line of another numbering can never pick the wrong inclusion.
 - **`CompilerDriver.Result.Diagnostics` (correction).** Every return of the body carries the records of the source's
   diagnostics: the front end's bag, the binder's records, each expansion's own compilation's records moved to its EXPANDS
-  entry (`ExpansionAssemblies.AtTheEntry(Diagnostic, ...)`, the one decider; each printed line of the expansion's report is
-  its moved record's rendering), and the backend's errors. `Result.Errors` / `Warnings` stay the printed lines: each line
-  that reports a diagnostic is its record's `Diagnostic.Render`, and the only other lines name no source (the source file is
-  missing, the host refused an output, a listing file could not be written), which have no code and no position and are
-  not diagnostics of the source. `ListingDiagnosticsTests.EveryPrintedDiagnostic_IsARecord_AndTheListingHoldsEachOne` holds
-  that every line in a diagnostic's shape is a record's rendering. The test compile cache stores the records (format 4).
-- **Deposit.** The one exit deposits `Result.Diagnostics` into the collector once, after the body returns
+  entry (`ExpansionAssemblies.AtTheEntry(Diagnostic, ...)`, the one decider), and the backend's errors. It is the result's
+  only list: the CLI prints each record's `Diagnostic.Render`, warnings then errors (`DiagnosticList.Warnings` / `Errors`, the
+  one split by severity), and the tests ask the records. A fault of the command line or of the host (the source file is
+  missing, the host refused an output, a listing file could not be written) and the line that heads a failed expansion's
+  errors are records too (`Diagnostic.OfTheHost`): they have no code and no position, print their message alone, and are not
+  diagnostics of the source, so the listing does not hold them (`Diagnostic.IsOfTheHost`).
+  `ListingDiagnosticsTests.EveryPrintedDiagnostic_IsARecord_AndTheListingHoldsEachOne` holds the listing to the records. The
+  test compile cache stores the records.
+- **Deposit.** The one exit deposits the source's diagnostics of `Result.Diagnostics` into the collector once, after the body returns
   (`ListingFacts.DepositDiagnostics`): every return carries them, so no return point has listing code.
 - **Placement.** `DiagnosticSectionBuilder` places each record through `ListingLineIndex.Place(SourceLocation)`: a location
   of the index's frame goes to the inclusion its resultant line belongs to (`ListingLineIndex.Of(int, SourceOrigin)`, the

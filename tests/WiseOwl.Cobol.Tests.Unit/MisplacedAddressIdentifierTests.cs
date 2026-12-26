@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -24,10 +25,10 @@ public sealed class MisplacedAddressIdentifierTests : WiseOwlCobolTestBase
     [InlineData(2014, "SET P UP BY ADDRESS OF X", "a data-address-identifier", "§2014:8.8.1")]
     public void AMisplacedAddressIdentifier_IsRefusedForItsClass(int year, string statement, string what, string why)
     {
-        string error = Assert.Single(Compile(Program(statement), year).Errors);
-        Assert.Contains("COBOL9590", error, StringComparison.Ordinal);
-        Assert.Contains(what, error, StringComparison.Ordinal);
-        Assert.Contains(why, error, StringComparison.Ordinal);
+        var error = Assert.Single(Compile(Program(statement), year).Diagnostics.Errors());
+        Assert.Equal("COBOL9590", error.Code);
+        Assert.Contains(what, error.ToString(), StringComparison.Ordinal);
+        Assert.Contains(why, error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>An operand that is an identifier-1 of its statement takes any identifier, an address-identifier included; the statement's own
@@ -36,12 +37,12 @@ public sealed class MisplacedAddressIdentifierTests : WiseOwlCobolTestBase
     [InlineData("GO TO MAIN-PARA DEPENDING ON ADDRESS OF X", "COBOL2324", "§2023:14.9.17.3 SR1")]
     [InlineData("SEND TO \"S\" FROM ADDRESS OF X", "COBOL6266", "§2023:14.9.38.3 SR3")]
     public void AnAddressIdentifierAsTheStatementsIdentifier_IsRefusedByTheStatementsOwnRule(string statement, string code, string why)
-        => Assert.Contains(Compile(Program(statement), 2023).Errors,
-            e => e.Contains(code, StringComparison.Ordinal) && e.Contains(why, StringComparison.Ordinal));
+        => Assert.Contains(Compile(Program(statement), 2023).Diagnostics.Errors(),
+            e => e.Code == code && e.ToString().Contains(why, StringComparison.Ordinal));
 
     [Fact]
     public void TheWordWrittenAsAName_IsStillAReservedWord()
-        => Assert.Contains("COBOL0901", string.Join("\n", Compile(Program("COMPUTE N = ADDRESS"), 2023).Errors), StringComparison.Ordinal);
+        => Assert.Contains("COBOL0901", string.Join("\n", Compile(Program("COMPUTE N = ADDRESS"), 2023).Diagnostics.Errors()), StringComparison.Ordinal);
 
     private static string Program(string statement) => $"""
         IDENTIFICATION DIVISION.

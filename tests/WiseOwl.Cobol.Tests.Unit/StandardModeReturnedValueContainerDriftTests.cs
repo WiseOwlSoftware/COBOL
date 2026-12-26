@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -124,7 +125,7 @@ public sealed class StandardModeReturnedValueContainerDriftTests : WiseOwlCobolT
         string srcPath = Path.Combine(TempDir, programId + ".cob");
         File.WriteAllText(srcPath, source);
         var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        Assert.True(result.Success, $"[{programId}] {reference} must compile: {string.Join("\n", result.Errors)}");
+        Assert.True(result.Success, $"[{programId}] {reference} must compile: {string.Join("\n", result.Diagnostics.Errors())}");
         Assert.NotNull(result.GeneratedSourcePath);
         return File.ReadAllText(result.GeneratedSourcePath!);
     }

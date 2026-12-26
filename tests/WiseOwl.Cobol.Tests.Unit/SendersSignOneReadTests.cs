@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -29,7 +30,7 @@ public sealed class SendersSignOneReadTests
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Errors));
+            Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Diagnostics.Errors()));
             Assert.NotNull(r.GeneratedSourcePath);
             return File.ReadAllText(r.GeneratedSourcePath!);
         }

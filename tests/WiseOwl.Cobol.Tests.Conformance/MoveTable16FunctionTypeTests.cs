@@ -48,7 +48,7 @@ public sealed class MoveTable16FunctionTypeTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Prog("MOVE FUNCTION SQRT(16) TO X10"), 2023, permissive: true);
         Assert.True(ok, "under --permissive the numeric-function MOVE is admitted: " + string.Join("\n", errors));
-        Assert.Contains(warnings, w => w.Contains("COBOL0819", StringComparison.Ordinal) && w.Contains("--permissive", StringComparison.Ordinal));
+        Assert.Contains(warnings, w => w.Code == "COBOL0819" && w.Message.Contains("--permissive", StringComparison.Ordinal));
         var (ran, stdout, detail) = EditionHarness.CompileAndRun(Prog("MOVE FUNCTION SQRT(16) TO X10"), 2023, permissive: true);
         Assert.True(ran, detail);
         Assert.Equal("[4         ]", stdout.Trim());

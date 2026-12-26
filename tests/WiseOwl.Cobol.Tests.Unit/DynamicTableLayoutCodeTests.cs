@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -37,7 +38,7 @@ public sealed class DynamicTableLayoutCodeTests
                 """);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            Assert.True(r.Success, string.Join("; ", r.Errors));
+            Assert.True(r.Success, string.Join("; ", r.Diagnostics.Errors()));
             return File.ReadAllText(r.GeneratedSourcePath!);
         }
         finally { ScratchDirectory.Remove(dir); }

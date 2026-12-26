@@ -130,17 +130,9 @@ internal static partial class DiagnosticHelp
         return (title.Length > 0 ? title + "\n\n" : "") + text + "\n";
     }
 
-    /// <summary>The printed lines of a compilation's diagnostics, each line that reports a diagnostic with a page followed on the
-    /// same line by the page's address: <c>hello.cob(7,12): error COBOL1639: … (https://…/diagnostics/cobol1639/)</c>. A line
-    /// reports a diagnostic when it is that record's <see cref="Diagnostic.Render"/> (the driver's contract for
-    /// <c>Errors</c>, <c>Warnings</c> and <c>Diagnostics</c>); a line with no record, or a code with no page (a backend's own), is
-    /// printed as it is.</summary>
-    internal static IEnumerable<string> Annotate(IEnumerable<string> lines, IReadOnlyList<Diagnostic> records)
-    {
-        var codeOf = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var d in records)
-            if (Resources.Value.ContainsKey(d.Code)) codeOf.TryAdd(d.ToString(), d.Code);
-        foreach (string line in lines)
-            yield return codeOf.TryGetValue(line, out var code) ? $"{line} ({UrlOf(code)})" : line;
-    }
+    /// <summary>The printed line of each of a compilation's diagnostics (<see cref="Diagnostic.Render"/>), followed on the same line by the
+    /// address of its code's page when it has one: <c>hello.cob(7,12): error COBOL1639: … (https://…/diagnostics/cobol1639/)</c>. A
+    /// code with no page (a backend's own) and a fault with no code are printed as they are.</summary>
+    internal static IEnumerable<string> Annotate(IEnumerable<Diagnostic> diagnostics) =>
+        diagnostics.Select(d => Resources.Value.ContainsKey(d.Code) ? $"{d} ({UrlOf(d.Code)})" : d.ToString());
 }

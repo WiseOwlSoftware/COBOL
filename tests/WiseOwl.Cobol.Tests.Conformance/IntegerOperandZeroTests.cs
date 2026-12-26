@@ -81,10 +81,10 @@ public sealed class IntegerOperandZeroTests
             Assert.False(ok, $"[{pid} @ {std}] must be REJECTED");
             // the rule broken, once: no parse error, no cascade from the value
             Assert.True(errors.Count == 1, $"[{pid} @ {std}] expected one error: {string.Join(" | ", errors)}");
-            string only = errors[0];
-            Assert.Contains("COBOL7737", only);
-            Assert.Contains(expected, only);
-            Assert.Contains(rule, only);
+            var only = errors[0];
+            Assert.Equal("COBOL7737", only.Code);
+            Assert.Contains(expected, only.ToString());
+            Assert.Contains(rule, only.ToString());
         }
     }
 }

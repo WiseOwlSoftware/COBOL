@@ -80,7 +80,7 @@ public sealed class EditionGateAloneTests
     {
         var diags = EditionHarness.GetDiagnostics(Program(entries, statements), edition);
         Assert.NotEmpty(diags);
-        Assert.All(diags, d => Assert.Contains("COBOL0900", d));
+        Assert.All(diags, d => Assert.Equal("COBOL0900", d.Code));
     }
 
     private const string NestedTableSort = """
@@ -135,7 +135,7 @@ public sealed class EditionGateAloneTests
     {
         var diags = EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Fixed).Diagnostics;
         Assert.NotEmpty(diags);
-        Assert.All(diags, d => Assert.Contains(gate, d));
+        Assert.All(diags, d => Assert.Contains(gate, d.ToString()));
     }
 
     /// <summary>A constant entry at COBOL-85 is its gate's alone; the 25-digit literal it names is a second construct the
@@ -146,8 +146,8 @@ public sealed class EditionGateAloneTests
     {
         var diags = EditionHarness.GetDiagnostics(Program("01 K CONSTANT AS|    1234567890123456789012345."), 85);
         Assert.Equal(2, diags.Count);
-        Assert.Single(diags, d => d.Contains("COBOL0900"));
-        Assert.Single(diags, d => d.Contains("COBOL0802"));
+        Assert.Single(diags, d => d.Code == "COBOL0900");
+        Assert.Single(diags, d => d.Code == "COBOL0802");
     }
 
     /// <summary>The same entries, at an edition that has the construct, break that edition's rule — the stand-down is the
@@ -165,7 +165,7 @@ public sealed class EditionGateAloneTests
     [InlineData(2014, "01 W PIC 9 DYNAMIC LENGTH.", "COBOL1561")]
     [InlineData(2023, "01 W PIC +9.99E+99 VALUE 1.5.", "COBOL1659")]
     public void TheSameEntry_BreaksItsOwnEditionsRule_AtThatEdition(int edition, string entries, string code) =>
-        Assert.Contains(code, Assert.Single(EditionHarness.GetDiagnostics(Program(entries), edition)));
+        Assert.Equal(code, Assert.Single(EditionHarness.GetDiagnostics(Program(entries), edition)).Code);
 
     private static string WithSpecialNames(string clause) => $"""
                IDENTIFICATION DIVISION.
@@ -217,7 +217,7 @@ public sealed class EditionGateAloneTests
     {
         var diags = EditionHarness.GetDiagnostics(Program(LiteralWs, statements), 85);
         Assert.NotEmpty(diags);
-        Assert.All(diags, d => Assert.Contains("COBOL0900", d));
+        Assert.All(diags, d => Assert.Equal("COBOL0900", d.Code));
     }
 
     /// <summary>The same rule over the VALUE clause and the SPECIAL-NAMES literal operands.</summary>
@@ -233,7 +233,7 @@ public sealed class EditionGateAloneTests
     {
         var diags = EditionHarness.GetDiagnostics(entries is not null ? Program(entries) : WithSpecialNames(specialNames!), 85);
         Assert.NotEmpty(diags);
-        Assert.All(diags, d => Assert.Contains("COBOL0900", d));
+        Assert.All(diags, d => Assert.Equal("COBOL0900", d.Code));
     }
 
     /// <summary>At COBOL-2002 the literal exists, and each rule the rows above stand down from is asked of it.</summary>
@@ -256,6 +256,6 @@ public sealed class EditionGateAloneTests
     {
         string source = statements is not null ? Program(LiteralWs, statements)
             : entries is not null ? Program(entries) : WithSpecialNames(specialNames!);
-        Assert.Contains(code, Assert.Single(EditionHarness.GetDiagnostics(source, 2002)));
+        Assert.Equal(code, Assert.Single(EditionHarness.GetDiagnostics(source, 2002)).Code);
     }
 }

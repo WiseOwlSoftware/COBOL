@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -196,7 +197,7 @@ public sealed class OoNameWrittenTextTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success);
-            return string.Join("\n", r.Errors);
+            return string.Join("\n", r.Diagnostics.Errors());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

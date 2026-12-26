@@ -36,8 +36,8 @@ public sealed class LibraryTextReferenceFormatDiagnosticsTests
         var (ok, errors, _) = EditionHarness.CompileFull(Program, 2023,
             copybooks: new Dictionary<string, string> { ["BK1.cpy"] = library }, format: InitialReferenceFormat.Fixed);
         Assert.False(ok, "the copybook breaks §2023:6.2.3.2 SR2");
-        string error = Assert.Single(errors, e => e.Contains("COBOL2495"));
-        Assert.Contains("BK1.cpy", error, StringComparison.OrdinalIgnoreCase);   // sited at the copybook, not at the COPY statement of the main source
+        var error = Assert.Single(errors, e => e.Code == "COBOL2495");
+        Assert.Contains("BK1.cpy", error.ToString(), StringComparison.OrdinalIgnoreCase);   // sited at the copybook, not at the COPY statement of the main source
     }
 
     [Fact] // the 2023 obsolescence warning of the column-7 hyphen is one warning per COMPILATION, not per file
@@ -48,7 +48,7 @@ public sealed class LibraryTextReferenceFormatDiagnosticsTests
         var (ok, _, warnings) = EditionHarness.CompileFull(main, 2023,
             copybooks: new Dictionary<string, string> { ["BK1.cpy"] = hyphen }, format: InitialReferenceFormat.Fixed);
         Assert.True(ok);
-        Assert.Single(warnings, w => w.Contains("COBOL0903"));
+        Assert.Single(warnings, w => w.Code == "COBOL0903");
     }
 
     [Fact] // the copybook is the FIRST file to use the obsolete hyphen: the one warning is sited there
@@ -57,7 +57,7 @@ public sealed class LibraryTextReferenceFormatDiagnosticsTests
         var (ok, _, warnings) = EditionHarness.CompileFull(Program, 2023,
             copybooks: new Dictionary<string, string> { ["BK1.cpy"] = "           MOVE 1 TO N\n      -    .\n" }, format: InitialReferenceFormat.Fixed);
         Assert.True(ok);
-        string warning = Assert.Single(warnings, w => w.Contains("COBOL0903"));
-        Assert.Contains("BK1.cpy", warning, StringComparison.OrdinalIgnoreCase);
+        var warning = Assert.Single(warnings, w => w.Code == "COBOL0903");
+        Assert.Contains("BK1.cpy", warning.ToString(), StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -3,6 +3,7 @@
 using System.Text;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
@@ -194,8 +195,8 @@ public sealed class LocaleCollationFailureTests
             + "           DISPLAY \"OK\"\n"
             + "           STOP RUN.\n");
         var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(site.Path, "ot.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        Assert.True(r.Success, string.Join("; ", r.Errors));
-        Assert.Contains(r.Warnings, w => w.Contains("COBOL1662") && w.Contains(file) && w.Contains("negated UnicodeSets"));
+        Assert.True(r.Success, string.Join("; ", r.Diagnostics.Errors()));
+        Assert.Contains(r.Diagnostics.Warnings(), w => w.Code == "COBOL1662" && w.ToString().Contains(file) && w.Message.Contains("negated UnicodeSets"));
     }
 
     /// <summary>A rule that places the digit zero after a letter (or after a tailored character) must not put

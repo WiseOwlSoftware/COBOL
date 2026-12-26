@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Compiler.Backend;
@@ -30,7 +31,7 @@ internal static class NonCobolElement
     {
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), Path.Combine(dir, name + ".dll"), SourceFormat: format, RepositoryDefinitions: definitions), backend);
-        Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Errors)}");
+        Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Diagnostics.Errors())}");
     }
 
     /// <summary>Compile C# <paramref name="source"/> to <c>&lt;dir&gt;/&lt;assemblyName&gt;.dll</c> against the

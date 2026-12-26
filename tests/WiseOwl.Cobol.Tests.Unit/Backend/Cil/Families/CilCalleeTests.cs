@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -202,7 +203,7 @@ public sealed class CilCalleeTests
         File.WriteAllText(path, source);
         CompilerDriver.Result result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), dll,
             SourceFormat: InitialReferenceFormat.Fixed), backend);
-        Assert.True(result.Success, $"{name} with {backend.GetType().Name}: {result.Status}: {string.Join(" | ", result.Errors)}");
+        Assert.True(result.Success, $"{name} with {backend.GetType().Name}: {result.Status}: {string.Join(" | ", result.Diagnostics.Errors())}");
         return dll;
     }
 }

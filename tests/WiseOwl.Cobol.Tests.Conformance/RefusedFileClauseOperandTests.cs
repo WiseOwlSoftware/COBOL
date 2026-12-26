@@ -23,7 +23,7 @@ public sealed class RefusedFileClauseOperandTests
     {
         var (ok, diags) = EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Fixed);
         Assert.False(ok, $"--std {edition}: accepted a program that breaks a rule");
-        Assert.True(diags.Count == 1 && diags[0].Contains(code, StringComparison.Ordinal),
+        Assert.True(diags.Count == 1 && diags[0].Code == code,
             $"--std {edition}: expected exactly one diagnostic, {code}; got:\n  " + string.Join("\n  ", diags));
     }
 
@@ -349,7 +349,7 @@ public sealed class RefusedFileClauseOperandTests
     {
         var (ok, diags) = EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Fixed);
         Assert.False(ok, $"--std {edition}: accepted a program that breaks a rule");
-        Assert.True(diags.Count == codes.Length && diags.Zip(codes).All(p => p.First.Contains(p.Second, StringComparison.Ordinal)),
+        Assert.True(diags.Count == codes.Length && diags.Zip(codes).All(p => p.First.ToString().Contains(p.Second, StringComparison.Ordinal)),
             $"--std {edition}: expected exactly {string.Join(", ", codes)}; got:\n  " + string.Join("\n  ", diags));
     }
 
@@ -539,7 +539,7 @@ public sealed class RefusedFileClauseOperandTests
             + Describer("PB6041V", "RK OF TOP-B", "CONTINUE.");
         var (ok, diags) = EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.True(diags.Count == 2 && diags[0].Contains("COBOL1639", StringComparison.Ordinal) && !diags[1].Contains("COBOL1639", StringComparison.Ordinal),
+        Assert.True(diags.Count == 2 && diags[0].Code == "COBOL1639" && diags[1].Code != "COBOL1639",
             $"--std {edition}: expected COBOL1639 and the RELATIVE KEY agreement; got:\n  " + string.Join("\n  ", diags));
     }
 

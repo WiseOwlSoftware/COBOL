@@ -71,6 +71,6 @@ public sealed class CommunicationRuleCitationTests
     public void NoRefusal_QuotesTheOtherEdition(int edition, string other)
     {
         var (_, errors, _) = EditionHarness.CompileFull(Program, edition);
-        EditionHarness.AssertNoDiagnostic(errors.Where(e => e.Contains("COBOL617", StringComparison.Ordinal)), other);
+        EditionHarness.AssertNoDiagnostic(errors.Where(e => e.Code.StartsWith("COBOL617", StringComparison.Ordinal)), other);
     }
 }

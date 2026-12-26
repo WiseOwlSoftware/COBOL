@@ -16,7 +16,7 @@ public sealed class RefusalConsequenceTests
         foreach (int edition in editions)
         {
             var errors = EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Free).Diagnostics
-                .Select(message => Regex.Match(message, @"\((\d+),\d+\): error (COBOL\d+)")).Where(m => m.Success)
+                .Select(message => Regex.Match(message.ToString(), @"\((\d+),\d+\): error (COBOL\d+)")).Where(m => m.Success)
                 .Select(m => (Line: int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), Code: m.Groups[2].Value))
                 .OrderBy(e => e.Line).ThenBy(e => e.Code, StringComparer.Ordinal).Select(e => $"{e.Code}@{e.Line}");
             Assert.Equal($"{edition}: {expected}", $"{edition}: {string.Join(" ", errors)}");

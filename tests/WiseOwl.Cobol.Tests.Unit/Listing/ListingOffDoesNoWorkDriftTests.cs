@@ -44,7 +44,7 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
     {
         var (options, _) = Write(listing: null);
         var result = CompilerDriver.Compile(options, new RoslynBackend());
-        Assert.True(result.Success, string.Join("\n", result.Errors));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
         Assert.Null(result.Listing);
         Assert.DoesNotContain(result.OutputFiles, f => f.EndsWith(ListingOutput.Extension(ListingFormats.Text), StringComparison.Ordinal));
         Assert.False(result.Inputs.ReadsCompilationTime);

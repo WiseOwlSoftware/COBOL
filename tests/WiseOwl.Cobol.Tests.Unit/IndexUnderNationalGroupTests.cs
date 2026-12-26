@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -39,6 +40,6 @@ public sealed class IndexUnderNationalGroupTests : WiseOwlCobolTestBase
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(edition), Path.ChangeExtension(srcPath, ".dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.False(compiled.Success);
-        Assert.Contains("COBOL1927", Assert.Single(compiled.Errors));
+        Assert.Equal("COBOL1927", Assert.Single(compiled.Diagnostics.Errors()).Code);
     }
 }

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -39,10 +40,10 @@ public sealed class ParseRecoveryParenGroupTests
             + "       WORKING-STORAGE SECTION.\n" + body;
         var errors = Compile(source);
         Assert.True(errors.Count == 1, $"[{name}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
-        Assert.Contains("'('", errors[0]);
+        Assert.Contains("'('", errors[0].Message);
     }
 
-    private static IReadOnlyList<string> Compile(string source)
+    private static IReadOnlyList<Diagnostic> Compile(string source)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB2152_");
         try
@@ -52,7 +53,7 @@ public sealed class ParseRecoveryParenGroupTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "prpg.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.False(r.Success, "the source holds one syntax error and must be rejected");
-            return r.Errors;
+            return r.Diagnostics.Errors();
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -40,7 +40,7 @@ public sealed class EvaluateObjectOperandFaultTests
     {
         var (ok, errors) = EditionHarness.Compile(Program(statement), 2023);
         Assert.False(ok);
-        return [.. errors.Select(e => Regex.Match(e, @"COBOL\d{4}").Value).Order(StringComparer.Ordinal)];
+        return [.. errors.Select(e => Regex.Match(e.ToString(), @"COBOL\d{4}").Value).Order(StringComparer.Ordinal)];
     }
 
     /// <summary>A permitted pair would draw the object's fault alone; the refused pair draws it AND the Table 15
@@ -178,7 +178,7 @@ public sealed class EvaluateObjectOperandFaultTests
             + $"       PROCEDURE DIVISION.\n           EVALUATE TRUE {when} DISPLAY \"B\" END-EVALUATE.\n           STOP RUN.\n";
         var (ok, errors) = EditionHarness.Compile(source, 2023);
         Assert.False(ok);
-        Assert.Equal(expected.Split(' '), errors.Select(e => Regex.Match(e, @"COBOL\d{4}").Value).Order(StringComparer.Ordinal));
+        Assert.Equal(expected.Split(' '), errors.Select(e => Regex.Match(e.ToString(), @"COBOL\d{4}").Value).Order(StringComparer.Ordinal));
     }
 
     /// <summary>The surplus objects of an SR2 breach have no subject, so no Table 15 verdict, and each is bound.</summary>

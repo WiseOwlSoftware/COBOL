@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 
@@ -775,14 +776,14 @@ internal static class Program
         foreach (var transfer in result.CompileOutput)
             (transfer.Stream == WiseOwl.Cobol.Frontend.Diagnostics.CompileOutputStream.Error ? error : output)
                 .WriteLine(transfer.Text);
-        foreach (string w in DiagnosticHelp.Annotate(result.Warnings, result.Diagnostics))
+        foreach (string w in DiagnosticHelp.Annotate(result.Diagnostics.Warnings()))
             error.WriteLine($"  {w}");
         if (result.Success) return 0;
         if (result.Status == CompilerDriver.Outcome.BackendError)
             error.WriteLine(BackendFailureHeadline(result.GeneratedSourcePath));
         else if (result.Status == CompilerDriver.Outcome.BackendRefused)
             error.WriteLine(BackendRefusalHeadline);
-        foreach (string e in DiagnosticHelp.Annotate(result.Errors, result.Diagnostics))
+        foreach (string e in DiagnosticHelp.Annotate(result.Diagnostics.Errors()))
             error.WriteLine($"  {e}");
         return ExitCode(result.Status);
     }

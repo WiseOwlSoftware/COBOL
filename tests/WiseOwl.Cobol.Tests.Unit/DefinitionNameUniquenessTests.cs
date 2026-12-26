@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -42,7 +43,7 @@ public sealed class DefinitionNameUniquenessTests : WiseOwlCobolTestBase
     private string CompileOnly(string source, int dialectLevel = 2002)
     {
         var result = Compile(source, EditionInfo.Of(dialectLevel));
-        return result.Success ? "" : string.Join("\n", result.Errors);
+        return result.Success ? "" : string.Join("\n", result.Diagnostics.Errors());
     }
 
     private CompilerDriver.Result Compile(string source, EditionInfo edition)
@@ -247,8 +248,8 @@ public sealed class DefinitionNameUniquenessTests : WiseOwlCobolTestBase
     public void UnderPermissive_AMethodNamedLikeAProgramIsAWarning()
     {
         var member = Compile(ClassWith(Method("DNUX"), Program("DNUX")), EditionInfo.Of(2023) with { Permissive = true });
-        Assert.True(member.Success, string.Join("\n", member.Errors));
-        Assert.Contains(member.Warnings, w => w.Contains("COBOL2213", StringComparison.Ordinal));
+        Assert.True(member.Success, string.Join("\n", member.Diagnostics.Errors()));
+        Assert.Contains(member.Diagnostics.Warnings(), w => w.Code == "COBOL2213");
         Assert.False(Compile(ClassWith(Method("DNUM"), Program("DNUK")), EditionInfo.Of(2023) with { Permissive = true }).Success);
     }
 

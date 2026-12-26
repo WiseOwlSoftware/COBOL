@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -18,7 +19,7 @@ public sealed class ConditionNameAssociationLetterTests
 {
     private const int Edition = 2023;
 
-    private static List<string> Compile(string pid, string dataDivision)
+    private static List<Diagnostic> Compile(string pid, string dataDivision)
     {
         string source = $"""
             IDENTIFICATION DIVISION.
@@ -34,9 +35,9 @@ public sealed class ConditionNameAssociationLetterTests
         return errors.ToList();
     }
 
-    private static string ForName(List<string> errors, string conditionName)
+    private static string ForName(List<Diagnostic> errors, string conditionName)
     {
-        var mine = errors.Where(e => e.Contains($"'{conditionName}'", StringComparison.Ordinal)).ToList();
+        var mine = errors.Where(e => e.Message.Contains($"'{conditionName}'", StringComparison.Ordinal)).ToList();
         Assert.True(mine.Count > 0, $"no diagnostic names '{conditionName}'; got:\n{string.Join("\n", errors)}");
         return string.Join("\n", mine);
     }

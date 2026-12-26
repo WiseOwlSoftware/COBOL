@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -33,7 +34,7 @@ public sealed class RelationPairShapeTests
             STOP RUN.
         """;
 
-    private static (bool Ok, IReadOnlyList<string> Diag) CompileVariable(string id, string relation) =>
+    private static (bool Ok, IReadOnlyList<Diagnostic> Diag) CompileVariable(string id, string relation) =>
         EditionHarness.Compile(VariableLengthDecl.Replace("{0}", id).Replace("{1}", relation), 2014);
 
     /// <summary>§2023:8.5.1.12.1 — "a variable-length group … may not undergo a comparison … unless the other operand is a

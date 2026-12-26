@@ -4,6 +4,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
 
@@ -24,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class LocaleModuleNonSupportTests
 {
-    private static IReadOnlyList<string> CompileErrors(string procedureBody, int edition)
+    private static IReadOnlyList<Diagnostic> CompileErrors(string procedureBody, int edition)
     {
         string dir = ScratchDirectory.Create("cn_a49_");
         try
@@ -36,7 +37,7 @@ public sealed class LocaleModuleNonSupportTests
                 + "       01 R PIC X(20).\n       01 S PIC 9(8) VALUE 3600.\n"
                 + "       PROCEDURE DIVISION.\n       MAIN.\n" + procedureBody + "           STOP RUN.\n");
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition), Path.Combine(dir, "a49.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Errors;
+                src, EditionInfo.Of(edition), Path.Combine(dir, "a49.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend()).Diagnostics.Errors();
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -54,9 +55,9 @@ public sealed class LocaleModuleNonSupportTests
     public void TheNumvalCLocaleKeyword_IsEditionGated_NowThatItIsLive(int edition, bool gated)
     {
         var errors = CompileErrors("           COMPUTE S = FUNCTION NUMVAL-C(\"12.34\" LOCALE FR).\n", edition);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));
-        if (gated) Assert.Contains(errors, e => e.Contains("COBOL0900") && e.Contains("LOCALE keyword"));
-        Assert.Contains(errors, e => e.Contains("COBOL1664"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1518");
+        if (gated) Assert.Contains(errors, e => e.Code == "COBOL0900" && e.Message.Contains("LOCALE keyword"));
+        Assert.Contains(errors, e => e.Code == "COBOL1664");
     }
 
     /// <summary>⚙ THE LOCALE PHRASE IS GATED: the LOCALE phrase of LOWER-CASE / UPPER-CASE
@@ -71,13 +72,13 @@ public sealed class LocaleModuleNonSupportTests
     public void TheCaseFunctionLocalePhrase_IsEditionGated_NowThatItIsLive(int edition, bool gated)
     {
         var errors = CompileErrors("           MOVE FUNCTION LOWER-CASE(R LOCALE FR) TO R.\n", edition);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));
-        if (gated) Assert.Contains(errors, e => e.Contains("COBOL0900") && e.Contains("LOCALE phrase"));
-        else Assert.DoesNotContain(errors, e => e.Contains("COBOL0900"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1518");
+        if (gated) Assert.Contains(errors, e => e.Code == "COBOL0900" && e.Message.Contains("LOCALE phrase"));
+        else Assert.DoesNotContain(errors, e => e.Code == "COBOL0900");
         // Below 2014 the gate is the one report: the locale-name rule is the 2014 phrase's, not asked where the edition has no
         // phrase.
-        if (gated) Assert.DoesNotContain(errors, e => e.Contains("COBOL1664"));
-        else Assert.Contains(errors, e => e.Contains("COBOL1664"));
+        if (gated) Assert.DoesNotContain(errors, e => e.Code == "COBOL1664");
+        else Assert.Contains(errors, e => e.Code == "COBOL1664");
     }
 
     /// <summary>⚙ THE FUNCTIONS' D8 WINDOW IS ENFORCED: the four
@@ -92,9 +93,9 @@ public sealed class LocaleModuleNonSupportTests
     public void ALocaleFunction_KeepsItsEditionWindow_NowThatItIsLive(int edition, bool rejected)
     {
         var errors = CompileErrors("           MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(S) TO R.\n", edition);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1518"));
-        if (rejected) Assert.Contains(errors, e => e.Contains("COBOL1502") && e.Contains("LOCALE-TIME-FROM-SECONDS"));
-        else Assert.DoesNotContain(errors, e => e.Contains("LOCALE-TIME-FROM-SECONDS"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1518");
+        if (rejected) Assert.Contains(errors, e => e.Code == "COBOL1502" && e.Message.Contains("LOCALE-TIME-FROM-SECONDS"));
+        else Assert.DoesNotContain(errors, e => e.Message.Contains("LOCALE-TIME-FROM-SECONDS"));
     }
 
     /// <summary>⛔ THE FAILING DIRECTION, which is what keeps the suppression scoped to non-support rather than
@@ -106,7 +107,7 @@ public sealed class LocaleModuleNonSupportTests
     public void ASupportedFunction_KeepsItsEditionGate(int edition)
     {
         var errors = CompileErrors("           MOVE FUNCTION TRIM(\"  ab  \") TO R.\n", edition);
-        Assert.Contains(errors, e => e.Contains("COBOL1502") && e.Contains("TRIM"));
+        Assert.Contains(errors, e => e.Code == "COBOL1502" && e.Message.Contains("TRIM"));
     }
 
     /// <summary>…and at its own edition that same function compiles, so the gate is a WINDOW and not a ban.</summary>
@@ -114,6 +115,6 @@ public sealed class LocaleModuleNonSupportTests
     public void ASupportedFunction_CompilesAtItsOwnEdition()
     {
         var errors = CompileErrors("           MOVE FUNCTION TRIM(\"  ab  \") TO R.\n", 2014);
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL1502"));
+        Assert.DoesNotContain(errors, e => e.Code == "COBOL1502");
     }
 }

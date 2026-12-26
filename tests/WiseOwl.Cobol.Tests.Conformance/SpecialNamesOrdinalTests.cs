@@ -43,7 +43,7 @@ public sealed class SpecialNamesOrdinalTests
         Assert.False(ok, $"[{pid}] must be REJECTED");
         foreach (string e in expected) EditionHarness.AssertHasDiagnostic(errors, e);
         // The ordinal is an INTEGER whatever its length: never the noninteger-literal class rule.
-        Assert.DoesNotContain(errors, m => m.Contains("noninteger literal shall be"));
+        Assert.DoesNotContain(errors, m => m.Message.Contains("noninteger literal shall be"));
     }
 
     /// <summary>The same ordinal text, at the six sites that read one — every magnitude from just past the class's own
@@ -108,7 +108,7 @@ public sealed class SpecialNamesOrdinalTests
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "SR16 e2");
-        Assert.DoesNotContain(errors, e => e.Contains("'BIG' is not defined", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Message.Contains("'BIG' is not defined", StringComparison.Ordinal));
     }
 
     /// <summary>The positive controls: the LAST position of each set is legal — a check that refused every large

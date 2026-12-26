@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -65,9 +66,9 @@ MAIN.
     {
         var (ok, errors, warnings) = Compile(string.Format(Head, id) + "    " + stmt + "\nSKIPPER.\n    STOP RUN.\n");
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal)
-                                     && e.Contains(text, StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == code
+                                     && e.ToString().Contains(text, StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>The three Report Writer operand rules stage no deferral naming their own syntax rule:
@@ -104,9 +105,9 @@ SKIPPER.
 """;
         var (ok, errors, warnings) = Compile(src);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL1757", StringComparison.Ordinal)
-                                     && e.Contains(rule, StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL1757"
+                                     && e.ToString().Contains(rule, StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>SEARCH ALL is the SECOND arm of the same dispatch (feedback_two_arm_dispatch) — its own row.</summary>
@@ -126,9 +127,9 @@ PROCEDURE DIVISION.
 """;
         var (ok, errors, warnings) = Compile(src);
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2269", StringComparison.Ordinal)
-                                     && e.Contains("SEARCH ALL NOT AT END", StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL2269"
+                                     && e.Message.Contains("SEARCH ALL NOT AT END", StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     /// <summary>The funnel's classification of an unresolvable operand: a subscript on a non-table item is
@@ -140,15 +141,15 @@ PROCEDURE DIVISION.
         var (ok, errors, warnings) = Compile(string.Format(Head, "H")
             + "    INSPECT S(1) TALLYING N FOR ALL \"A\".\nSKIPPER.\n    STOP RUN.\n");
         Assert.False(ok);
-        Assert.Contains(errors, e => e.Contains("COBOL2096", StringComparison.Ordinal));
-        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
+        Assert.Contains(errors, e => e.Code == "COBOL2096");
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     // The other half — legal source the compiler has not built still compiles and announces itself — has no legal exemplar
     // left: its last one, INSPECT … FOR ALL LINAGE-COUNTER, is built (kb/Work PB7370), and
     // StatementDeferralAnnounceDriftTests keeps the account of that sweep.
 
-    private static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) Compile(string source)
+    private static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) Compile(string source)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PB909_");
         try
@@ -157,7 +158,7 @@ PROCEDURE DIVISION.
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "pb909.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-            return (r.Success, r.Errors, r.Warnings);
+            return (r.Success, r.Diagnostics.Errors(), r.Diagnostics.Warnings());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

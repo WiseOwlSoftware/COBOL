@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -114,7 +115,7 @@ public sealed class UnreadableSettingStopsTheRunTests
             string dll = Path.Combine(dir, programId + ".dll");
             var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), dll,
                 SourceFormat: TestSourceFormat.Inline));
-            Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
+            Assert.True(compiled.Success, string.Join("\n", compiled.Diagnostics.Errors()));
             return CutRunner.RunExit(dll, dir, null, new Dictionary<string, string?> { [variable] = value });
         }
         finally { ScratchDirectory.Remove(dir); }

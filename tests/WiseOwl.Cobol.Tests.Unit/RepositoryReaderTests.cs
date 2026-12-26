@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 using Xunit;
@@ -302,7 +303,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     public void AClassThatIsNotFinal_CarriesItsDefinition_OnlyUnderRepositoryDefinitionsOn()
     {
         var (dll, result) = CompileDefinitions(RepositoryCodecTests.OoSource, definitions: true, "on");
-        Assert.DoesNotContain(result.Warnings, w => w.Contains(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RepositoryDefinitionWithheld.Code, StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Diagnostics.Warnings(), w => w.ToString().Contains(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RepositoryDefinitionWithheld.Code, StringComparison.Ordinal));
         using (RepositoryIndex index = RepositoryIndex.Open(dll).Index!)
         {
             var outcome = RepositoryReader.Read(index);
@@ -365,8 +366,8 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
                END CLASS RWF.
                """;
         var (dll, result) = CompileDefinitions(source, definitions: true, "withheld");
-        string warning = Assert.Single(result.Warnings, w => w.Contains(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RepositoryDefinitionWithheld.Code, StringComparison.Ordinal));
-        Assert.Contains("class 'RWD'", warning, StringComparison.Ordinal);
+        var warning = Assert.Single(result.Diagnostics.Warnings(), w => w.ToString().Contains(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RepositoryDefinitionWithheld.Code, StringComparison.Ordinal));
+        Assert.Contains("class 'RWD'", warning.Message, StringComparison.Ordinal);
         using RepositoryIndex index = RepositoryIndex.Open(dll).Index!;
         var outcome = RepositoryReader.Read(index);
         Assert.True(outcome.Failure == RepositoryReadFailure.None, outcome.Detail);
@@ -396,8 +397,8 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Latest, Path.Combine(dir, "rlgroup.dll"),
             SourceFormat: TestSourceFormat.Inline, RepositoryUpdate: true, RepositoryDefinitions: true), new RoslynBackend());
         Assert.False(result.Success);
-        Assert.Contains(result.Errors, e => e.Contains("COBOL2652", StringComparison.Ordinal));
-        Assert.DoesNotContain(result.Warnings, w => w.Contains(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RepositoryDefinitionWithheld.Code, StringComparison.Ordinal));
+        Assert.Contains(result.Diagnostics.Errors(), e => e.Code == "COBOL2652");
+        Assert.DoesNotContain(result.Diagnostics.Warnings(), w => w.ToString().Contains(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.RepositoryDefinitionWithheld.Code, StringComparison.Ordinal));
     }
 
     private (string Dll, CompilerDriver.Result Result) CompileDefinitions(string source, bool definitions, string subdirectory)
@@ -408,7 +409,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         File.WriteAllText(path, source);
         var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Latest, dll, SourceFormat: TestSourceFormat.Inline,
             RepositoryUpdate: true, RepositoryDefinitions: definitions), new RoslynBackend());
-        Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
+        Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         return (dll, result);
     }
 
@@ -424,7 +425,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         File.WriteAllText(path, source);
         var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Latest, dll, SourceFormat: TestSourceFormat.Inline,
             RepositoryUpdate: repositoryUpdate), new RoslynBackend());
-        Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
+        Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         return (dll, RepositoryCodecTests.BindFile(path, 2023, TestSourceFormat.Inline), result.GeneratedSourcePath!);
     }
 

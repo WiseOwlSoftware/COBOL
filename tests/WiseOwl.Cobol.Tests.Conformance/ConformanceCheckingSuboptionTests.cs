@@ -24,10 +24,10 @@ public sealed class ConformanceCheckingSuboptionTests
         {
             var on = EditionHarness.CompileFull(source, edition);
             Assert.False(on.Ok, $"--std {edition}: the violation compiled with the checking on");
-            Assert.Contains(on.Errors, e => e.Contains(code, StringComparison.Ordinal));
+            Assert.Contains(on.Errors, e => e.Code == code);
             var off = EditionHarness.CompileFull(source, edition, conformanceChecking: false);
             Assert.True(off.Ok, $"--std {edition}: {string.Join("\n", off.Errors)}");
-            Assert.DoesNotContain(off.Errors, e => e.Contains(code, StringComparison.Ordinal));
+            Assert.DoesNotContain(off.Errors, e => e.Code == code);
         }
     }
 
@@ -82,7 +82,7 @@ public sealed class ConformanceCheckingSuboptionTests
         {
             var r = EditionHarness.CompileFull(source, 2023, conformanceChecking: checking);
             Assert.False(r.Ok);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL1684", StringComparison.Ordinal));
+            Assert.Contains(r.Errors, e => e.Code == "COBOL1684");
         }
     }
 
@@ -103,7 +103,7 @@ public sealed class ConformanceCheckingSuboptionTests
         {
             var r = EditionHarness.CompileFull(source, 2023, conformanceChecking: checking);
             Assert.False(r.Ok);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL1736", StringComparison.Ordinal));
+            Assert.Contains(r.Errors, e => e.Code == "COBOL1736");
         }
     }
 
@@ -258,7 +258,7 @@ public sealed class ConformanceCheckingSuboptionTests
         {
             var r = EditionHarness.CompileFull(source, 2023, conformanceChecking: checking);
             Assert.False(r.Ok);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL0841", StringComparison.Ordinal));
+            Assert.Contains(r.Errors, e => e.Code == "COBOL0841");
         }
     }
 

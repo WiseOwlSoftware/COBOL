@@ -158,7 +158,7 @@ public sealed class EditionGateArmDriftTests
         Assert.False(ok, $"[{constructId}] every name it references is undefined and it compiled at COBOL-{edition}");
 
         string code = VersionMatrixCatalogue.ExpectedRejection(c, edition)!;
-        Assert.True(diagnostics.Any(d => d.Contains(code, StringComparison.Ordinal)),
+        Assert.True(diagnostics.Any(d => d.Code == code),
             $"[{constructId}] is a COBOL-{c.IntroducedIn} introduction and its own catalogue program named "
             + $"{code} at COBOL-{edition} — but with its operands broken so the bind bails, the edition went "
             + $"unnamed. That is a per-edition hole, not a diagnostic-quality nicety: the SAME construct is "

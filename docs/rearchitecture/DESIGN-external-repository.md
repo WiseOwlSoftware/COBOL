@@ -1948,7 +1948,7 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
 - *Placement (a) reports where the expansion was asked for*: every diagnostic of the sub-compilation, error and warning
   alike, is returned by `ExpansionAssemblies.Write` relabelled by `AtTheEntry` to the EXPANDS entry (`ExpansionToWrite.RequestedAt`, the
   file, line and column the user's source names) with `[in the expansion 'NAME']` after the message, never to the throw-away file the
-  text was compiled from. The warnings ride `CompilerDriver.Result.Warnings` on every outcome, and the CLI names the generated C# of a
+  text was compiled from. The warnings ride `CompilerDriver.Result.Diagnostics` on every outcome, and the CLI names the generated source of a
   backend failure only when that file exists.
 - *Who answers for the text of an expansion*. The group binds the text of every expansion it makes, to type
   its callers, wherever the expansion is placed; so a text that another compilation also compiles, or already compiled, is bound twice.
@@ -1999,8 +1999,8 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
     and the compilation is handed them (`Options.ClientWritten`, read through `EditionContext.ClientWritten`). Those are the written tree's own
     words, which the walk of the written tree screens at the place the client wrote them, so a fault of the client's is one report in every
     placement and the EXPANDS entry carries only the skeleton's own words.
-  *Representation:* `CompilerDriver.Result.Errors` and `Warnings` stay strings; the duplicate was two owners of one text, not the
-  string form, so ownership is decided where the diagnostic is raised and the strings need no structure to be de-duplicated.
+  *Ownership:* the duplicate was two owners of one text, so ownership is decided where the diagnostic is raised, and the driver's one
+  list (`CompilerDriver.Result.Diagnostics`) needs no de-duplication.
 - *Residual, stated:* an expansion of a skeleton published under another `CompileState` than this group's whose code also names a class of
   this group can live neither in an assembly of its own nor, bound under this group's state, in the group's module: it is COBOL2240. So is
   an expansion of such a skeleton whose own assembly's file (`<externalized name>.dll`) already holds the same expansion made over other
