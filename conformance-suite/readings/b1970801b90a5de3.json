@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb5922-concat-integer-function-unsigned-2002", "test-digest": "e3139d600961f095", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5922-concat-integer-function-unsigned-2002", "test-digest": "e3139d600961f095", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "scr-sr-integer-function-as-a-line-number-control", "test-digest": "9617f12630cb5708", "shows": [], "how": "read", "reader": "opus-screen-c"}]}

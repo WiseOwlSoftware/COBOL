@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the screens of 9.2 are a language element an implementation may support: a program can write them and they work", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_2_1-p2", "test-digest": "0bbac76576919e72", "shows": ["rule"], "how": "read", "reader": "opus-screen-2"}]}
+  {"test": "2002-GR-9_2_1-p2", "test-digest": "a514cce9110d6470", "shows": ["rule"], "how": "read", "reader": "opus-screen-a"}]}

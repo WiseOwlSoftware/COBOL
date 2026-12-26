@@ -7,6 +7,13 @@
   {"id": "other-usages", "text": "the usages beside PACKED-DECIMAL (BINARY, COMPUTATIONAL, BIT, floating point, INDEX, OBJECT REFERENCE, POINTER) are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_58_2-16", "test-digest": "cbdda4536122188b", "shows": ["display"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "2002-SR-13_16_58_2-16-2", "test-digest": "95dfb378438271df", "shows": ["elementary", "other-usages"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-legal-usage-display-and-national", "test-digest": "dfe76e3eb00a5266", "shows": ["display", "national"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-usage-bit", "test-digest": "8463168f098a3468", "shows": ["elementary", "other-usages"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-usage-computational", "test-digest": "f9ee3b1717d7d240", "shows": ["elementary", "other-usages"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-usage-float-short", "test-digest": "2e4cc4bd87a21af1", "shows": ["elementary", "other-usages"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-usage-index", "test-digest": "cd176bf1243b452e", "shows": ["elementary", "other-usages"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-usage-object-reference", "test-digest": "58de3f6ce0f62042", "shows": ["elementary", "other-usages"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-usage-packed-decimal-on-a-group", "test-digest": "ca04f03549cd32e6", "shows": ["group"], "how": "read", "reader": "opus-screen-5"},
-  {"test": "scr-sr-usage-packed-decimal-on-a-group-control", "test-digest": "d112ee8e369e8ad1", "shows": ["display"], "how": "read", "reader": "opus-screen-5"}]}
+  {"test": "scr-sr-usage-packed-decimal-on-a-group-control", "test-digest": "d112ee8e369e8ad1", "shows": ["display"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-usage-pointer", "test-digest": "b6b9f8e7875937d8", "shows": ["elementary", "other-usages"], "how": "read", "reader": "opus-screen-b"}]}

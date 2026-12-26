@@ -10,4 +10,5 @@
   {"id": "numeric-edited", "text": "a numeric-edited item with a nonzero value satisfies the condition, one with zero does not", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "a boolean item with a nonzero value satisfies the condition, one with zero does not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_45_2-3", "test-digest": "bb11495ea5c888ab", "shows": ["rejects-terminator", "alphanumeric"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_45_2-3", "test-digest": "bb11495ea5c888ab", "shows": ["rejects-terminator", "alphanumeric"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-required-each-category", "test-digest": "da5345c01c71b2fe", "shows": ["rejects-terminator", "alphanumeric-edited", "national", "national-edited", "numeric", "numeric-edited", "boolean"], "how": "read", "reader": "opus-screen-a"}]}

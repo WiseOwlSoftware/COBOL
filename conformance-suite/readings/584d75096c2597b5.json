@@ -7,10 +7,14 @@
   {"id": "not-subject", "text": "an entry subject to no OCCURS clause names a table element with its subscripts", "observable": "yes", "restricts": "no"},
   {"id": "additional", "text": "a further rule of the OCCURS clause applies", "observable": "no", "restricts": "no", "clause": "§2002:13.16.23.2 SR3", "quote": "Additional requirements are specified in 13.16.36, OCCURS clause, syntax rule 12.", "reason": "A reference to another rule, which has a row of its own."}],
  "pairs": [
+  {"test": "scr-legal-operands-of-entries-below-occurs", "test-digest": "29e0c36d616c69d5", "shows": ["superior-legal", "not-subject"], "how": "read", "reader": "opus-screen-b", "places": 3},
   {"test": "scr-show-occurs-two-dimensions-both-ways", "test-digest": "b4d6f2ff598c8a3f", "shows": ["own-legal"], "how": "read", "reader": "opus-screen-7", "places": 3},
+  {"test": "scr-sr-from-subscripted-below-occurs", "test-digest": "2d7eecbd7cc40d9b", "shows": ["superior-refused"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-from-subscripted-under-occurs", "test-digest": "6152267fea9213fa", "shows": ["own-refused"], "how": "read", "reader": "opus-screen-7"},
   {"test": "scr-sr-from-subscripted-under-occurs-control", "test-digest": "d0b300ad61a385ec", "shows": ["own-legal"], "how": "read", "reader": "opus-screen-7"},
+  {"test": "scr-sr-to-subscripted-below-occurs", "test-digest": "2264ee1e863affd3", "shows": ["superior-refused"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-to-subscripted-under-occurs", "test-digest": "5a3abed6deb71585", "shows": ["own-refused"], "how": "read", "reader": "opus-screen-7"},
   {"test": "scr-sr-to-subscripted-under-occurs-control", "test-digest": "3ba82db17f2aed62", "shows": ["own-legal"], "how": "read", "reader": "opus-screen-7"},
+  {"test": "scr-sr-using-subscripted-below-occurs", "test-digest": "96bf6a530f63f0dd", "shows": ["superior-refused"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-using-subscripted-under-occurs", "test-digest": "97bffed960852d9b", "shows": ["own-refused"], "how": "read", "reader": "opus-screen-7"},
   {"test": "scr-sr-using-subscripted-under-occurs-control", "test-digest": "2e862c95c926e389", "shows": ["own-legal"], "how": "read", "reader": "opus-screen-7"}]}

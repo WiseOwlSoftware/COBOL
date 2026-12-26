@@ -10,4 +10,4 @@
   {"id": "previous-field", "text": "that order also gives the previous field", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.4", "quote": "The implementor shall specify any keys that change the position of the cursor and the associated cursor movement", "reason": "which key goes back is the implementor's choice"},
   {"id": "note", "text": "NOTE 2: a group screen item is no contiguous string of characters", "observable": "no", "restricts": "no", "clause": "§2023:9.2.1", "quote": "is never treated as a single contiguous string of characters of a particular category", "reason": "a note on the words group screen item"}],
  "pairs": [
-  {"test": "2002-GR-9_2_1-p2", "test-digest": "0bbac76576919e72", "shows": ["group", "nested-group", "order"], "how": "read", "reader": "opus-screen-2"}]}
+  {"test": "2002-GR-9_2_1-p2", "test-digest": "a514cce9110d6470", "shows": ["size-one", "group", "nested-group", "order"], "how": "read", "reader": "opus-screen-a"}]}

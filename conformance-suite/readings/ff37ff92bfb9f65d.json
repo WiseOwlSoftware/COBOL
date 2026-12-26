@@ -16,6 +16,8 @@
   {"id": "none-end", "text": "without the phrase and there is no applicable exception processing procedure, control goes to the end of the DISPLAY statement", "observable": "yes", "restricts": "no"},
   {"id": "none-not", "text": "the NOT ON EXCEPTION phrase is ignored in that case", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "scr-show-display-exception-phrase-with-a-transfer", "test-digest": "bea986cf812b5316", "shows": ["phrase", "phrase-transfer", "phrase-end", "phrase-not"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-show-screen-condition-declarative", "test-digest": "a07990732e303bb5", "shows": ["phrase", "phrase-end", "phrase-before-declarative", "declarative", "declarative-end", "declarative-not", "none-end", "none-not"], "how": "read", "reader": "opus-screen-7"},
   {"test": "scr-show-screen-condition-perform-when", "test-digest": "a3a76452b497d435", "shows": ["when", "when-end"], "how": "read", "reader": "opus-screen-7"},
-  {"test": "scr-show-screen-condition-phrase-before-when", "test-digest": "10023bb482555780", "shows": ["phrase", "phrase-end", "phrase-before-when"], "how": "read", "reader": "opus-screen-7"}]}
+  {"test": "scr-show-screen-condition-phrase-before-when", "test-digest": "10023bb482555780", "shows": ["phrase", "phrase-end", "phrase-before-when"], "how": "read", "reader": "opus-screen-7"},
+  {"test": "scr-show-screen-condition-when-before-declarative", "test-digest": "0ed5e5647717dc09", "shows": ["when", "when-not", "when-before-declarative", "declarative", "declarative-end"], "how": "read", "reader": "opus-screen-b"}]}

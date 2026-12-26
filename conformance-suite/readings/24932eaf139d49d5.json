@@ -3,9 +3,9 @@
   {"id": "data", "text": "data items of the working-storage and file sections", "observable": "yes", "restricts": "no"},
   {"id": "connector", "text": "file connectors", "observable": "yes", "restricts": "no"},
   {"id": "communication", "text": "the communication section", "observable": "yes", "restricts": "no"},
-  {"id": "screen", "text": "screen item attributes", "observable": "yes", "restricts": "no"}],
+  {"id": "screen", "text": "screen item attributes", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.35.3 GR10", "quote": "The latest settings of the attributes are used when screen-name-1 is referenced in an ACCEPT screen or DISPLAY screen statement.", "reason": "only SET changes an attribute, and its setting is used when the item is displayed: a changed attribute is seen on the terminal alone, and no result line of a program changes with it"}],
  "pairs": [
-  {"test": "2002-GR-11_9_3-3-2", "test-digest": "5942317fcd02f33f", "shows": ["connector"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_6_3-p5", "test-digest": "a2eeff2016004e8d", "shows": ["data"], "how": "read", "reader": "opus"},
-  {"test": "cd_record_initial_and_static", "test-digest": "36ff0d832b2645fb", "shows": ["communication"], "how": "read", "reader": "opus"},
-  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-11_9_3-3-2", "test-digest": "5942317fcd02f33f", "shows": ["connector"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "2002-GR-8_6_3-p5", "test-digest": "a2eeff2016004e8d", "shows": ["data"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "cd_record_initial_and_static", "test-digest": "36ff0d832b2645fb", "shows": ["communication"], "how": "read", "reader": "opus-screen-c"},
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector"], "how": "read", "reader": "opus-screen-c"}]}

@@ -13,5 +13,7 @@
   {"id": "no-declarative", "text": "c) 2 with neither, and no EC-DATA-INCOMPATIBLE, control goes to the end of the ACCEPT and NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_2_3-3", "test-digest": "33bbc9165c671e34", "shows": ["normal-termination", "on-exception", "after-phrase"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-show-accept-condition-beside-a-valid-item", "test-digest": "2f474d1d5d4f41da", "shows": ["ec-screen", "on-exception", "explicit-transfer", "declarative", "after-declarative", "no-declarative"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-show-screen-condition-declarative", "test-digest": "a07990732e303bb5", "shows": ["declarative", "after-declarative"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-show-screen-condition-of-a-completed-accept", "test-digest": "9a20169769aec9cb", "shows": ["ec-screen", "on-exception", "after-phrase", "no-declarative"], "how": "read", "reader": "opus-screen-a2"},
   {"test": "scr-show-screen-conditions-not-checked", "test-digest": "c6ed5fade25821d3", "shows": ["unsuccessful", "on-exception", "after-phrase"], "how": "read", "reader": "opus-screen-3"}]}

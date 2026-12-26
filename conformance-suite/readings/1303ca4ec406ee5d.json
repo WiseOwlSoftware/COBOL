@@ -5,4 +5,4 @@
   {"id": "from-identifier", "text": "the contents of the identifier of FROM may satisfy the REQUIRED clause", "observable": "yes", "restricts": "no"},
   {"id": "keyed", "text": "data the operator keys into an input and output field satisfies the REQUIRED clause where the initial contents do not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_45_2-4", "test-digest": "b6440de0d35b8eda", "shows": ["using", "from-literal", "keyed"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_45_2-4", "test-digest": "1f896b23722b0b2a", "shows": ["using", "from-literal", "from-identifier", "keyed"], "how": "read", "reader": "opus-screen-a"}]}

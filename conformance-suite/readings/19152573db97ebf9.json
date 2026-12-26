@@ -8,4 +8,5 @@
   {"id": "subordinate", "text": "the rule holds when OCCURS is on the group and the clause on its subordinate", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_36_3-5", "test-digest": "9520c42a1ee80454", "shows": ["display-moves"], "how": "read", "reader": "opus-screen-1"},
-  {"test": "scr-show-occurs-two-dimensions-both-ways", "test-digest": "b4d6f2ff598c8a3f", "shows": ["accept-from", "accept-to", "subordinate"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "scr-show-occurs-two-dimensions-both-ways", "test-digest": "b4d6f2ff598c8a3f", "shows": ["accept-from", "accept-to", "subordinate"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-occurs-using-a-table-in-an-accept", "test-digest": "b4e2eff243c50871", "shows": ["accept-using"], "how": "read", "reader": "opus-screen-a"}]}

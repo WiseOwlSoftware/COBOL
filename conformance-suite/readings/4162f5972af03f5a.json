@@ -4,6 +4,6 @@
   {"id": "justified-alone", "text": "JUSTIFIED without FULL is accepted", "observable": "yes", "restricts": "no"},
   {"id": "both", "text": "FULL with JUSTIFIED is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_15_2-8", "test-digest": "504cf67f47bae6ac", "shows": ["full-alone"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "2002-SR-13_15_2-8", "test-digest": "f2638b0ce1e62f7e", "shows": ["full-alone", "justified-alone"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-full-with-justified", "test-digest": "90a91e3f693dcade", "shows": ["both"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-full-with-justified-control", "test-digest": "975a62c88605bc45", "shows": ["full-alone"], "how": "read", "reader": "opus-screen-3"}]}

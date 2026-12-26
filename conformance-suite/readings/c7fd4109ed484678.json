@@ -8,4 +8,5 @@
   {"id": "continues", "text": "execution of the DISPLAY goes on as described for the condition: the other items are displayed", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "which items are still displayed is seen on the terminal alone; no result line of a program changes with it"}],
  "pairs": [
   {"test": "2002-GR-14_8_10_3-12", "test-digest": "f45d9fdefa520b19", "shows": ["overlap", "line-number", "starting-column", "none-exists"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-display-overlap-of-each-clause", "test-digest": "dd0ee15c277eec0b", "shows": ["overlap", "item-truncated", "none-exists"], "how": "read", "reader": "opus-screen-a"},
   {"test": "scr-show-screen-conditions-not-checked", "test-digest": "c6ed5fade25821d3", "shows": ["none-exists"], "how": "read", "reader": "opus-screen-2"}]}
