@@ -154,9 +154,9 @@ def compare(before: list[dict[str, Any]], after: list[dict[str, Any]], schema,
 
 def excuse_moved_code(losses: list[WitnessLoss], after: list[dict[str, Any]], head: CodeTree, base: CodeTree,
                       schema) -> list[WitnessLoss]:
-    """`losses` with every code-location excused whose code the change from `base` to `head` took out of the file it names
-    (`code_location.location_moved`: a class split, a member moved, renamed or folded into another), while the row cites at
-    least one site that resolves in `head`. A `code-location` says where the code of a rule stands, so one that names no code
+    """`losses` with every code-location excused that names no code in `head` (`code_location.location_problem`), or whose
+    member the change from `base` to `head` took out of the file while a call of it stayed (`location_moved`: a class
+    split, a member moved, renamed or folded into another), while the row cites at least one site that resolves in `head`. A `code-location` says where the code of a rule stands, so one that names no code
     any more is a stale address and not evidence. A site that still stands is a loss when a row drops it, and so is a
     row's last site: a rule whose code cannot be found has lost its evidence. A test-ref is never excused here."""
     kinds, pattern, sep = document_kinds(), schema.code_location_re, schema.code_location_sep
@@ -168,7 +168,8 @@ def excuse_moved_code(losses: list[WitnessLoss], after: list[dict[str, Any]], he
         if l.excused or l.field != "code-location":
             return False
         if l.ref not in moved:
-            moved[l.ref] = location_moved(l.ref, head, base, pattern, kinds) is not None
+            moved[l.ref] = (location_problem(l.ref, head, pattern, kinds) is not None
+                            or location_moved(l.ref, head, base, pattern, kinds) is not None)
         if not moved[l.ref]:
             return False
         if l.rule_id not in located:
@@ -466,8 +467,8 @@ def run_history(args, schema) -> int:
     current = {r["rule-id"]: r for r in inventory()}
     per_commit: Counter[str] = Counter(label for label, _, _ in found)
     owed = owed_back(found, current, schema)
-    kinds = Counter(("retired" if l.retired else "re-sited" if l.resited else "re-spelled" if l.respelled else "moved code" if l.code_moved
-                     else "lost", l.field) for *_, l in found)
+    kinds = Counter(("retired" if l.retired else "re-sited" if l.resited else "re-spelled" if l.respelled
+                     else "moved code" if l.code_moved else "lost", l.field) for *_, l in found)
     print(f"commits that removed a witness : {len(per_commit)}")
     for label, n in per_commit.most_common():
         print(f"   {n:5d}  {label}")
@@ -617,6 +618,8 @@ def self_test(schema) -> int:
         return excuse_moved_code(witness_losses(cited, cites, schema), [cites], split_code, was_code, schema)
     expect("a site whose member moved out of the file (its call stays) is excused when the row cites the new one",
            after_split([site("A.cs#M")], [site("B.cs#M")]), 0, 1)
+    expect("a site that named no code before the change either is excused when the row cites one that does",
+           after_split([site("A.cs#Gone")], [site("B.cs#M")]), 0, 1)
     expect("a site dropped while its member still stands is a loss",
            after_split([site("A.cs#N"), site("A.cs#M")], [site("B.cs#M")]), 1, 1)
     expect("a row whose member moved and that cites no site any more has lost it",

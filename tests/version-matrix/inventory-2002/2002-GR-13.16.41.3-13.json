@@ -4,7 +4,7 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
  "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record; conformance:cases/13.18.32-JUSTIFIED/pb339_into_current_record_2023; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb5658_sd_depending_subscripted",
- "notes": "§2002:13.16.41.3 GR13: \"During the execution of a RELEASE, REWRITE, or WRITE statement, the number of bytes in the ...\" Observed: Sizes from data-name-1, from the record description, and from the current number of occurrences (3, 5 and 7 bytes).",
+ "notes": "§2002:13.16.41.3 GR13: \"During the execution of a RELEASE, REWRITE, or WRITE statement, the number of bytes in the ...\" Observed: Sizes from data-name-1, from the record description, and from the current number of occurrences (3, 5 and 7 bytes). retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs (PB2339 split the class: RELEASE and RETURN are ReleaseReturnEmitter and the table SORT is TableSortEmitter, which the row cites)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

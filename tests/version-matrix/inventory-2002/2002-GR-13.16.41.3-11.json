@@ -4,7 +4,7 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReleaseReturnEmitter.cs; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Stored",
  "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record",
- "notes": "§2002:13.16.41.3 GR11: \"If data-name-1 is specified, the number of bytes in the record shall be placed into the ...\" Observed: The number of bytes put in data-name-1 before WRITE, REWRITE and RELEASE is the record size.",
+ "notes": "§2002:13.16.41.3 GR11: \"If data-name-1 is specified, the number of bytes in the record shall be placed into the ...\" Observed: The number of bytes put in data-name-1 before WRITE, REWRITE and RELEASE is the record size. retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs (PB2339 split the class: RELEASE and RETURN are ReleaseReturnEmitter and the table SORT is TableSortEmitter, which the row cites)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
