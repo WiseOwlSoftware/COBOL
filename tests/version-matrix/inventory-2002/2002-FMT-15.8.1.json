@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-15.8.1",
  "rule-digest": "caa086054721",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#RowArityRefused",
  "test-ref": "conformance:cases/15.8@2002-ANNUITY-FUNCTION/2002-FMT-15_8_1-legal; conformance:cases/15.8@2002-ANNUITY-FUNCTION/2002-FMT-15_8_1",
  "notes": "§2002:15.8.1 format FUNCTION ANNUITY ( argument-1 argument-2 ): exactly two arguments. Legal case passes at 2002; the refusal case ANNUITY (0) is refused at 2002 with COBOL1504 (sidecar refuse-at [2002]), which is the observable the WEAK audit note asked for. Catalog row ANNUITY arity 2..2."
 }

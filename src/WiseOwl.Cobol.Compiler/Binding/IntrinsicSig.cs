@@ -61,7 +61,7 @@ public enum IntrinsicBind { Runtime, Fold, Deferred }
 /// definition" (§1989:A.2.3 GR1 for the 1989 module's alphanumeric functions). <see cref="Positions"/> is a constant count (CHAR's
 /// one, CURRENT-DATE's 21), <see cref="OfArgument1"/> the length of argument-1 (LOWER-CASE, UPPER-CASE, REVERSE: "the same length
 /// as argument-1"); the default is neither, a length only the run time knows or one this table does not state, which every static
-/// size reader (<c>IntrinsicBinder.KnownWidth</c>) answers as unknown.</summary>
+/// size reader (<c>OperandWidth.KnownWidth</c>) answers as unknown.</summary>
 public readonly record struct IntrinsicResultLength(int? Positions, bool OfArgument1)
 {
     /// <summary>The most character positions a returned value of run-time length can have, where the definition says so as a number (the 31 of

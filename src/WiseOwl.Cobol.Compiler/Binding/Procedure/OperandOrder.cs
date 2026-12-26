@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///
 /// <para><b>A table(ALL) argument is a sequence of arguments, and is held as a table.</b> §2023:15.3 AR14: "When ALL is
 /// specified as a subscript, the effect is as if each table element associated with that subscript position were specified", each
-/// evaluated where it stands in the list. <c>IntrinsicBinder.TryBindAllArgument</c> records the operand it builds like any other, and
+/// evaluated where it stands in the list. <c>IntrinsicArgumentBinder.TryBindAllArgument</c> records the operand it builds like any other, and
 /// <see cref="StoreAt"/> holds it with <see cref="SendingValueTemp.MaterializeTableAll"/>: a compiler-temporary TABLE of the element's
 /// own description, copied from the enumeration at the argument's place, which the call then enumerates in its stead - so a nested call
 /// naming an ALL is held by holding its arguments (<see cref="Hold"/>) like every other selecting call.</para>

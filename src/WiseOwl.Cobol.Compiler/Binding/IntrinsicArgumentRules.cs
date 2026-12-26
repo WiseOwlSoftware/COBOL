@@ -736,7 +736,7 @@ internal static partial class IntrinsicArgumentRules
         ArgClass.AlphanumericOrNational => Tables.ClassAlphanumericOrNational,
         // Concat — CONCAT (§2023:15.18.3 AR1): "class alphabetic, alphanumeric, boolean, numeric or national" — everything
         // Table 2 names but index, object and pointer (the r2/r3 USAGE halves are
-        // IntrinsicBinder.CheckConcatArgs' — a class kind cannot carry them). Alphabetic is a member of the class set — the rule names it, and a fold would make it unreachable.
+        // IntrinsicCallTail.CheckConcatArgs' — a class kind cannot carry them). Alphabetic is a member of the class set — the rule names it, and a fold would make it unreachable.
         ArgClass.Concat => Tables.ClassConcat,
         // Unscreened — a DECLARED position whose rule is not a class (BASECONVERT argument-1's usage): no set.
         // NumericDataItem — the ALGEBRAIC family's category rule, BindAlgebraicFold's in full: no set.
@@ -830,7 +830,7 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>Why this operand violates a per-position <see cref="ArgPredicate"/>, or <see langword="null"/>.
     /// <paramref name="knownWidth"/> is the operand's STATIC width in character positions when
-    /// the caller can determine one (<c>IntrinsicBinder.KnownWidth</c>), else null — the width kinds fail OPEN on
+    /// the caller can determine one (<c>OperandWidth.KnownWidth</c>), else null — the width kinds fail OPEN on
     /// a runtime width, like every arm here.</summary>
     public static string? PredicateViolation(ArgPredicate p, BoundOperand op, int? knownWidth, EditionInfo edition, IntrinsicFunction function) => p.Kind switch
     {
@@ -840,7 +840,7 @@ internal static partial class IntrinsicArgumentRules
             $"is {w} character position(s) in length; {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, p.Clause))} requires exactly {p.N}",
         // "an integer data item or integer literal" — an ARITHMETIC EXPRESSION is neither, whatever it evaluates to
         // (a parenthesised function-identifier or bare data reference or literal is written as one, and is refused: the
-        // argument binder wraps it as the computed operand it is, IntrinsicBinder.BindArgOperandCore). A
+        // argument binder wraps it as the computed operand it is, IntrinsicArgumentBinder.BindArgOperandCore). A
         // nested FUNCTION-IDENTIFIER is a data item (§2023:8.4.3.2.4 GR1: "a temporary data item"; an integer function's
         // is an integer one, §2023:15.2 GR5) and so is admitted here; whether its function is INTEGER is the class
         // kind's integer test, not this predicate's (this predicate does not bar the function outright).
@@ -904,7 +904,7 @@ internal static partial class IntrinsicArgumentRules
     {
         BoundFieldOperand or BoundAddressOperand or BoundOperandError => true,
         BoundNumericLiteral { FunctionValue: true } => true,
-        // The BINDER'S statement (IntrinsicBinder.IsSoleFunctionIdentifier), never the tree's shape: the
+        // The BINDER'S statement (IntrinsicArgumentBinder.IsSoleFunctionIdentifier), never the tree's shape: the
         // expression binder drops grouping parentheses and lowers FUNCTION LENGTH of a variable-length group to a BoundBinary.
         BoundComputedOperand { FunctionValue: true } => true,
         BoundComputedOperand { CounterRegisterValue: true } => true,
@@ -912,7 +912,7 @@ internal static partial class IntrinsicArgumentRules
     };
 
     /// <summary>Is this operand a boolean EXPRESSION (§2023:8.8.2) rather than a boolean data item or a boolean literal (kb/Work PB4711)?
-    /// A bare boolean literal binds as a literal operand (IntrinsicBinder.BindArgOperandCore's nonNumericLiteral arm) and a bare boolean data
+    /// A bare boolean literal binds as a literal operand (IntrinsicArgumentBinder.BindArgOperandCore's nonNumericLiteral arm) and a bare boolean data
     /// item as a field operand, so every <see cref="BoundBoolOperand"/> that reaches an argument screen is an expression: a compound one
     /// (<c>B1 B-AND B0</c>) or a parenthesized item or literal (<c>(BB)</c>, <c>(B"1")</c>: "a boolean expression enclosed in
     /// parentheses", §2023:8.8.2).</summary>
@@ -1063,7 +1063,7 @@ internal static partial class IntrinsicArgumentRules
     /// because every position that requires an unsigned integer requires an integer first.
     /// <para>The positions that ASK it are the intrinsic argument rules that say "unsigned integer" and admit a
     /// function-identifier — CONCAT §2023:15.18.3 AR3 and BASECONVERT §2023:15.12.3 AR1's below-base-11 half
-    /// (<c>IntrinsicBinder.CheckConcatArgs</c> / <c>CheckBaseConvertArgs</c>) — and the LINE and COLUMN operands of the screen
+    /// (<c>IntrinsicCallTail.CheckConcatArgs</c> / <c>CheckBaseConvertArgs</c>) — and the LINE and COLUMN operands of the screen
     /// formats of ACCEPT and DISPLAY (§2023:14.9.1.3 SR5, §2023:14.9.11.3 SR3; <c>ScreenStatementBinder</c>). An operand
     /// "described in the file, working-storage, local-storage, or linkage section" (the clauses of a screen description
     /// entry) is no function-identifier at all, and its own rule refuses it.</para>

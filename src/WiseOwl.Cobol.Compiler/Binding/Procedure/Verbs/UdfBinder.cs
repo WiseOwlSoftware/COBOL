@@ -182,7 +182,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         using var crossing = ctx.Data.Procedure.ShowsValues.Push(false);   // an argument is evaluated for its formal parameter (§2023:14.2.3 GR9), whatever shows the function's result
         var operands = new List<BoundOperand?>();
         foreach (var a in argCtxs)
-            operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.BindArgOperand(a, function: null));
+            operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.Arguments.BindArgOperand(a, function: null));
 
         // Positional correspondence (§2023:14.8.2.1): one argument per USING formal, "with the exception of trailing
         // formal parameters that are specified with an OPTIONAL phrase in the procedure division header of the
@@ -191,7 +191,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         if (host.Params.CountViolated(fn.Formals, operands.Count, f => f.Optional))
         {
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionArgumentRule, pointer is null && fn.Formals.Count == 0
-                ? $"FUNCTION {name.ToUpperInvariant()}: {host.Intrinsic.ParenthesisNotOfTheFunction}"
+                ? $"FUNCTION {name.ToUpperInvariant()}: {host.Intrinsic.Tail.ParenthesisNotOfTheFunction}"
                 : $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
                 + "given — arguments correspond positionally to the function's PROCEDURE DIVISION USING "
                 + "formals, and only trailing OPTIONAL formals may be omitted ("

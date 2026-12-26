@@ -2,7 +2,7 @@
  "rule-id": "AR-15.20.3-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.20.3-Argument-rule/l1-cos-class-numeric; conformance:cases/15.20-COS-function/AR-15_20_3-1",
  "editions": "85,2002,2014,2023",
  "notes": "PIC X(3) is class ALPHANUMERIC by S8.5.2.1 Table 2, so FUNCTION COS(W-A) violates S15.20.3 r1 and must draw COBOL1627 at 85/2002/2014/2023.",

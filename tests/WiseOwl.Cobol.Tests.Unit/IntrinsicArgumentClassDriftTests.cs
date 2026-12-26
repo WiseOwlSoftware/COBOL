@@ -29,8 +29,8 @@ public sealed class IntrinsicArgumentClassDriftTests
     private static IntrinsicFunction Function(string name) =>
         IntrinsicFunctionNames.Named(name) ?? throw new InvalidOperationException($"{name} is no intrinsic function");
 
-    private static string BinderSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs"));
+    private static string ScreenSource() =>
+        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicCallTail.cs"));
 
     /// <summary>
     /// The diagnostic cites the clauses the screen actually implements, and says CLASS — because the whole
@@ -368,7 +368,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
 
         // The deleted second mechanism stays deleted: no function-specific "EDITED category" rejection in the binder.
-        Assert.DoesNotContain("is of an EDITED category", BinderSource(), StringComparison.Ordinal);
+        Assert.DoesNotContain("is of an EDITED category", ScreenSource(), StringComparison.Ordinal);
     }
 
     /// <summary>

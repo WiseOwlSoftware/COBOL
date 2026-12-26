@@ -293,7 +293,7 @@ argument order is settled for every function: `BindArgOperand` records each boun
 item when a later argument's user-function activation would otherwise be evaluated first (see
 INTERPROGRAM_DESIGN.md).
 
-**The §2023:15.3 argument-rule SCREEN (`IntrinsicArgumentRules`, driven from `IntrinsicBinder.CheckArgumentClasses` after
+**The §2023:15.3 argument-rule SCREEN (`IntrinsicArgumentRules`, driven from `IntrinsicCallTail.CheckArgumentClasses` after
 arity and before every per-function arm) is a per-position SCHEMA, not a class column**: each catalogued function has an `ArgSchema` — per-position `ArgRule`s plus a variadic tail — whose
 class KIND (`'n'` numeric, `'i'` §2023:15.3 type-6 integer, `'s'` the string family — class alphabetic, alphanumeric or
 national, `'a'` class alphanumeric or national (alphabetic out), `'b'` boolean, `'c'` CONCAT's
@@ -526,7 +526,7 @@ each table element associated with that subscript position were specified", left
 varying fastest — and the range of an ALL is a fixed OCCURS count, "the object of the OCCURS DEPENDING ON clause",
 or "from 1 to the current capacity of the table" for a dynamic-capacity table. Two of the three ranges are RUNTIME
 values, so the former bind-time expansion (N `BoundFieldOperand`s by the OCCURS count; an ODO table staged loud, a
-dynamic table not even a level) was the wrong model. **`IntrinsicBinder.TryBindAllArgument` binds the argument as
+dynamic table not even a level) was the wrong model. **`IntrinsicArgumentBinder.TryBindAllArgument` binds the argument as
 one `BoundFieldOperand` whose place is a `TableAllPlace(Element, Indices, Counts)`** — a `PlaceDecorator` over
 the ELEMENT place (its ALL subscripts the elements `__allN[k]` of the index vector `Indices`, a `LocalVector` over a
 `TableAllIndices` `StatementLocal` that the Roslyn backend spells `__allN`; its fixed
@@ -674,7 +674,7 @@ conformance golden `pb4124_held_function_argument_keeps_description` over six me
 associated with that subscript position were specified", each evaluated at its place in the list (§2023:8.4.3.2.4 GR2). The operand is not
 enumerated where the call renders but is a recorded operand of the `OperandOrder` window, so `MAX (T (ALL), UDF (X))` read T AFTER the
 activation and a nested call naming the ALL could not be held (`LENGTH (MAX (MAX (T (ALL), 1), UDF (X)))` answered 4 where the unheld form
-answered 8). `IntrinsicBinder.TryBindAllArgument` now records the operand it builds, and when a later argument registered pre-ops
+answered 8). `IntrinsicArgumentBinder.TryBindAllArgument` now records the operand it builds, and when a later argument registered pre-ops
 `OperandOrder.StoreAt` holds it with `SendingValueTemp.MaterializeTableAll`: a PRE-op `BoundHoldTableAll` copies the elements the
 enumeration yields, in §2023:15.3's order and by the ordinary identity MOVE, into a compiler-temporary TABLE of the element's own description
 (`CompilerTemps.CreateTable`), and the call's operand becomes a `TableAllPlace` over that table. Everything downstream is therefore

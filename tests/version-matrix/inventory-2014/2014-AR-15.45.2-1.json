@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.45.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FieldNum",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FieldNum",
  "test-ref": "conformance:cases/15.49.3-Argument-rule/pb19-numeric-arg-alphanumeric; conformance:cases/15.49.3-Argument-rule/pb19_argument_class_batch5",
  "notes": "§2014:15.45.2 AR1. Arms: non-numeric refused, pb19-numeric-arg-alphanumeric (COBOL1627) would compile if broken; numeric accepted, pb19_argument_class_batch5 IPART line."
 }

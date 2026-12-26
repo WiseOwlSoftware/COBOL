@@ -254,7 +254,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
     /// (§2023:13.18.25.3 SR5).</summary>
     private BoundOperand? FromLiteral(BoundOperand operand, ParserRuleContext literal, string where)
     {
-        if (Edition.Edition.ScreenOperandRulesOf2014 && IntrinsicBinder.KnownWidth(operand) == 0)
+        if (Edition.Edition.ScreenOperandRulesOf2014 && OperandWidth.KnownWidth(operand) == 0)
         {
             using var at = Edition.At(literal);
             Edition.Error(DiagnosticCatalog.ScreenFromZeroLength, $"{where}: the FROM clause writes a zero-length literal ("

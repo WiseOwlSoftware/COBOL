@@ -191,11 +191,11 @@ internal sealed partial class FlagConformancePass
         if (pairs.Any(pair => CategoryOf(new BoundFieldOperand(pair.Receiving)) is PicCategory.Numeric
                 && pair.Sending is BoundStringLiteral or BoundFieldOperand or BoundComputedOperand
                 && CategoryOf(pair.Sending) is PicCategory.Alphanumeric
-                && IntrinsicBinder.GreatestWidth(pair.Sending) is not <= 31))
+                && OperandWidth.GreatestWidth(pair.Sending) is not <= 31))
             Flag(FlagOption.Flag85Move, line, "the MOVE of an alphanumeric operand longer than 31 characters to a numeric item");
 
         // k: the corresponding items are operands of the MOVE without being written in it.
-        if (pairs.Any(pair => IntrinsicBinder.CanBeZeroLength(pair.Sending) || pair.Receiving.Item.MinimumLengthIsZero))
+        if (pairs.Any(pair => OperandWidth.CanBeZeroLength(pair.Sending) || pair.Receiving.Item.MinimumLengthIsZero))
             FlagZeroLength(line, "the statement that references a data item that could be zero-length");
     }
 
@@ -239,7 +239,7 @@ internal sealed partial class FlagConformancePass
     {
         if (_zeroLengthFlaggedInStatement || !_flag.IsOnAt(reference.Start.Line, FlagOption.Flag85ZeroLength)) return;
         if (_resolved.OperandItemOf(reference) is { MinimumLengthIsZero: true }
-            || _resolved.IntrinsicReferenceOf(reference) is { Value: var value } && IntrinsicBinder.CanBeZeroLength(value)
+            || _resolved.IntrinsicReferenceOf(reference) is { Value: var value } && OperandWidth.CanBeZeroLength(value)
             || reference is CobolParserCore.DataReferenceContext dref && _resolved.ConditionOf(dref) is { Parent.MinimumLengthIsZero: true })
             FlagZeroLength(reference.Start.Line, "the statement that references a data item that could be zero-length");
     }

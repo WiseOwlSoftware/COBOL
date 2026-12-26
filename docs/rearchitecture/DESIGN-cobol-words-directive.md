@@ -153,7 +153,7 @@ source's own spelling a `CobolWordsMap.SynonymOf`), which is the keyword token's
 predicate tests by TEXT (`Word`, `PrintsKeyword`).
 
 **Where the name resolution is called** (each is a §2023:8.9/§2023:8.10 word the lexer does not tokenize):
-`IntrinsicBinder.KeywordWordOf` — the single funnel every §15 phrase word is read through, so TRIM, FIND-STRING,
+`IntrinsicArgumentBinder.KeywordWordOf` — the single funnel every §15 phrase word is read through, so TRIM, FIND-STRING,
 SUBSTITUTE, CONVERT, MODULE-NAME, LENGTH and NUMVAL-C/TEST-NUMVAL-C are covered by one call;
 `CobolParserCoreBase.Word` — the single text comparison behind every parser predicate (LOCALE, ORDER,
 CLASSIFICATION, ATTRIBUTE, the LC_ categories); `SetBinder` (SET LOCALE categories and USER-DEFAULT/

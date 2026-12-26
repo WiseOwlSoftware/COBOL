@@ -147,7 +147,7 @@ public enum ArgPredicateKind
 /// less in an earlier edition than the clause it was read from: §1989:A.2.31.3 AR1 asks of ORD's argument "class alphabetic or
 /// alphanumeric", and the 1985 alphanumeric class holds the numeric edited and alphanumeric edited categories (§1985:IV.4.3.3),
 /// where the 2002 text and §2023:15.70.3 AR1 say "category". The screen asks a predicate only at an edition at or after
-/// <see cref="Since"/> (<c>IntrinsicBinder.CheckArgumentClasses</c>), and <c>IntrinsicArgumentClassDriftTests</c> holds each
+/// <see cref="Since"/> (<c>IntrinsicCallTail.CheckArgumentClasses</c>), and <c>IntrinsicArgumentClassDriftTests</c> holds each
 /// CharacterCategory row's edition to the 1989 module's own wording, so a row cannot carry the later wording backwards.
 /// 85 for a predicate every edition that has the function states.</param>
 public readonly record struct ArgPredicate(ArgPredicateKind Kind, string Clause, int N = 0, int Since = 85)
