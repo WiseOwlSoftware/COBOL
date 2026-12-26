@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Tests.Unit.Store;
@@ -23,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///   (DOC-A.1-105), the next OPEN reading the previous statement's file, and another run unit's next statement
 ///   succeeding.</item>
 ///   <item>2.2.1.17: two run units' statements in every sharing mode but NO OTHER (the coherence condition,
-///   <see cref="FileLockPosture.AdmitsAnotherRunUnit"/>), a death or refusal of one ∥ the other's next statement, a
+///   <see cref="HostFile.AdmitsAnotherRunUnit"/>), a death or refusal of one ∥ the other's next statement, a
 ///   statement ∥ a writable or an INPUT OPEN, and a sequential reader whose tree another run unit splits.</item>
 /// </list>
 /// Every expected value is the design's bar or a general rule's, never what the engine happens to do.
@@ -277,7 +278,7 @@ public sealed class RelativeEngineTests
     /// <summary>⛔ THE REGRESSION PINNED HERE (2.2.1.7; 2.2.1.14): a <c>SHARING WITH READ ONLY</c> writer beside the
     /// <c>INPUT SHARING WITH ALL OTHER</c> reader Table 19 admits (§2023:9.1.15 GR2): <i>"restricts concurrent access to a physical
     /// file through file connectors other than this one, to input mode"</i>). The engine writes at every statement, so the
-    /// writer runs under the store mutex (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>) and every READ NEXT of the
+    /// writer runs under the store mutex (<see cref="HostFile.AdmitsAnotherRunUnit"/>) and every READ NEXT of the
     /// reader, running concurrently on another thread, answers '00' or '10' — never '30', the half-written path. Counted,
     /// not timed: the writer releases a fixed number of records and the reader reads until it has seen them all.</summary>
     [Fact]

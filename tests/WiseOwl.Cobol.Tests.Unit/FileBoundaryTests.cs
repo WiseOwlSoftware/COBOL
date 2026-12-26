@@ -3,6 +3,7 @@
 using System.Text;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -47,13 +48,13 @@ public sealed class FileBoundaryTests : IDisposable
     public void WriteFailure_MediumExhaustionIs34_AnyOtherFailureIs30()
     {
         foreach (int hr in new[] { unchecked((int)0x80070027), unchecked((int)0x80070070), unchecked((int)0x800700DF), unchecked((int)0x8007050F) })
-            Assert.Equal(FileStatusCode.PermanentBoundary, HostFaultClassifier.WriteStatus(new IOException("full", hr)));
+            Assert.Equal(FileStatusCode.PermanentBoundary, HostFaultStatus.WriteStatus(new IOException("full", hr)));
         string unixExpected = OperatingSystem.IsWindows() ? FileStatusCode.PermanentError : FileStatusCode.PermanentBoundary;
         int quota = OperatingSystem.IsLinux() ? 122 : 69;
         foreach (int errno in new[] { 27, 28, quota })
-            Assert.Equal(unixExpected, HostFaultClassifier.WriteStatus(new IOException("errno", errno)));
-        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(new IOException("io", unchecked((int)0x80131620))));
-        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(new IOException("sharing", unchecked((int)0x80070020))));
+            Assert.Equal(unixExpected, HostFaultStatus.WriteStatus(new IOException("errno", errno)));
+        Assert.Equal(FileStatusCode.PermanentError, HostFaultStatus.WriteStatus(new IOException("io", unchecked((int)0x80131620))));
+        Assert.Equal(FileStatusCode.PermanentError, HostFaultStatus.WriteStatus(new IOException("sharing", unchecked((int)0x80070020))));
     }
 
     /// <summary>§2023:14.9.51.4 GR20 end to end, on the one host medium that is full by construction: Linux's
@@ -122,7 +123,7 @@ public sealed class FileBoundaryTests : IDisposable
             int odd = (int)(PageHeader.PageSize - System.Runtime.InteropServices.Marshal.UnsafeAddrOfPinnedArrayElement(buffer, 0) % PageHeader.PageSize) + 1;
             var other = Assert.Throws<IOException>(() => new HandlePageMedium(handle).Write(5, buffer.AsSpan(odd, PageHeader.PageSize)));
             Assert.Equal(invalidParameter, other.HResult);
-            Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(other, new RefusedWrite(handle, 6 * PageHeader.PageSize)));
+            Assert.Equal(FileStatusCode.PermanentError, HostFaultStatus.WriteStatus(other, new RefusedWrite(handle, 6 * PageHeader.PageSize)));
         }
     }
 
@@ -178,7 +179,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Null(WindowsFileSizeLimit.Of("FAT32", 4096));
         // without the write that was refused, the code says nothing of a size
         Assert.False(HostFaultClassifier.IsFileSizeLimit(new IOException("parameter", unchecked((int)0x80070057))));
-        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(new IOException("parameter", unchecked((int)0x80070057))));
+        Assert.Equal(FileStatusCode.PermanentError, HostFaultStatus.WriteStatus(new IOException("parameter", unchecked((int)0x80070057))));
     }
 
     /// <summary>§2023:9.1.13.6 GR1 on the READ side: a host failure while a sequential READ or

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -209,7 +210,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// RELATIVE organization, which writes at every statement, answers the same program the other way.</para>
     /// <para>⛔ THE HALVES HAVE DIFFERENT ANTECEDENTS, so they are separate statements. The
     /// FLUSH is owed whenever ANY other connector may be on the physical file, a reader or a writer
-    /// (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>: every mode but <c>NO OTHER</c>). The ORDINAL is counted
+    /// (<see cref="HostFile.AdmitsAnotherRunUnit"/>: every mode but <c>NO OTHER</c>). The ORDINAL is counted
     /// off the medium only where another WRITER may be on it — <c>SHARING WITH ALL OTHER</c> is the only mode Table 19
     /// admits a writing sibling beside — and a connector that is the only writer mints it. The ORDINAL is the §2023:9.1.16 record-lock identity, and a connector
     /// that cannot SET record locks has none to identify (<c>ConnectorShare.RecordLocksSetUnder</c>): a
@@ -234,7 +235,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// and an ordinal of a print line is no record identity in either arm.</para></summary>
     private void ReleaseRecord()
     {
-        bool anotherWriter = FileLockPosture.AdmitsAnotherWriter(HostShare);
+        bool anotherWriter = HostFile.AdmitsAnotherWriter(HostShare);
         bool released = OtherConnectorsMayShare;   // a READER or a writer may be open beside this one
         if (released) _writer!.Flush();            // GR12 — released, not merely buffered
         else _writer!.EndRecord();                 // whole: it leaves the areas with the records before it, never in part
@@ -324,7 +325,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// record locking exists to prevent (§2023:9.1.16: the lock a READ WITH LOCK takes after the other run unit's
     /// UNLOCK guards the record the file holds NOW, not a buffered image of it). Whether such a writer can exist
     /// is this connector's own §2023:9.1.15 file lock: only a lock that admits another writer
-    /// (<see cref="FileLockPosture.AdmitsAnotherWriter"/>, <c>SHARING WITH ALL OTHER</c>) lets one open the file,
+    /// (<see cref="HostFile.AdmitsAnotherWriter"/>, <c>SHARING WITH ALL OTHER</c>) lets one open the file,
     /// so every other posture keeps the one-refill-per-buffer read.</para></summary>
     private void EnsureReaderCoherent()
     {
@@ -339,7 +340,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     }
 
     /// <summary>Whether a run unit this one never hears of can be appending to the file or rewriting it.</summary>
-    private bool AnotherRunUnitMayWrite => SharingFacilityInEffect && FileLockPosture.AdmitsAnotherWriter(HostShare);
+    private bool AnotherRunUnitMayWrite => SharingFacilityInEffect && HostFile.AdmitsAnotherWriter(HostShare);
 
     /// <summary>⛔ THE ONE SPELLING OF THIS CONNECTOR'S READ HANDLE — the INPUT and I-O arms of
     /// <see cref="OpenCore"/> are the same stream, and a second
@@ -419,7 +420,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         try
         {
             w = new RecordWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
-                alone: !FileLockPosture.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled);
+                alone: !HostFile.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled);
         }
         catch
         {
@@ -955,7 +956,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
                     // that is not there holds no records, so the mint is 0. A connector whose file lock admits
                     // another writer counts its ordinals off the medium instead (PhysicalOrdinalOfRelease), and every writer Table 19 admits beside it does the same, so no
                     // mint is read and none is measured.
-                    if (SharedPhysical is { } extShared && !FileLockPosture.AdmitsAnotherWriter(HostShare))
+                    if (SharedPhysical is { } extShared && !HostFile.AdmitsAnotherWriter(HostShare))
                         extShared.ReleasedOrdinal = exists ? CountRecords(0, long.MaxValue) : 0;
                     // ⛔ NOT FileMode.Append THROUGH OpenConnectorStream. .NET's Append seeks
                     // to the end ONCE, at open; under §2023:9.1.15 sharing two connectors then anchor at the same
@@ -1326,13 +1327,13 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         return status;
     }
 
-    /// <summary>The I-O status of a write the host refused with <paramref name="refused"/> (<see cref="HostFaultClassifier.WriteStatus(IOException)"/>). The position of a
+    /// <summary>The I-O status of a write the host refused with <paramref name="refused"/> (<see cref="HostFaultStatus.WriteStatus(IOException)"/>). The position of a
     /// refused write stays where it began, and the writer says how long it was (<see cref="RecordWriter.RefusedBytes"/>). A REWRITE replaces
     /// bytes inside the file and has no writer: it can reach no size limit.</summary>
     private string StatusOfRefusedWrite(IOException refused)
     {
-        if (_writer is null || HostFile.FileOf(_writer.BaseStream) is not { CanSeek: true } file) return HostFaultClassifier.WriteStatus(refused);
-        return HostFaultClassifier.WriteStatus(refused, new RefusedWrite(file.SafeFileHandle, file.Position + _writer.RefusedBytes));
+        if (_writer is null || HostFile.FileOf(_writer.BaseStream) is not { CanSeek: true } file) return HostFaultStatus.WriteStatus(refused);
+        return HostFaultStatus.WriteStatus(refused, new RefusedWrite(file.SafeFileHandle, file.Position + _writer.RefusedBytes));
     }
 
     /// <summary>⛔ THE WRITE-SIDE MEDIUM BOUNDARY'S ONE CATCH SHAPE, written at each of the three
@@ -1448,7 +1449,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     {
         if (!_lineEndOwed) return;
         _lineEndOwed = false;
-        bool anotherWriter = FileLockPosture.AdmitsAnotherWriter(HostShare);
+        bool anotherWriter = HostFile.AdmitsAnotherWriter(HostShare);
         if (anotherWriter && !WithCountingStream(EndsInAnOpenLine)) return;   // another connector's WRITE ended it since the OPEN
         _writer!.Write(_lineEnd);
         _lineEndWritten = true;

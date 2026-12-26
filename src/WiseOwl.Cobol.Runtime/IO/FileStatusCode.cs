@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The ISO/IEC 1989:2023 §2023:9.1.13 I-O status vocabulary this runtime produces, for EVERY organization: the
