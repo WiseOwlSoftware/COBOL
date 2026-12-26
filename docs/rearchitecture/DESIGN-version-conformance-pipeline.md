@@ -16,7 +16,7 @@
 > [`DESIGN-binder-bound-tree.md`](DESIGN-binder-bound-tree.md). SSOT for settled invariants stays `docs/DESIGN.md`.
 
 > **TWO-ARM ARCHITECTURE (the load-bearing invariant).** NO `.Syntax`/raw parse context is added to any bound node
-> — the `BoundTree.cs` invariant STANDS. The pass (`VersionConformancePass.cs`) is **TWO-ARM**:
+> — the bound tree's invariant STANDS. The pass (`VersionConformancePass.cs`) is **TWO-ARM**:
 > (1) a BOUND-tree arm that re-identifies gates by bound-node TYPE or a resolved semantic ATTRIBUTE (the
 > genuinely-semantic gates — MOVE-category, the USAGE/PICTURE-category and pointer-conditioned gates, and the
 > DATA/PICTURE/OO attribute gates over every source-declared item); (2) a **presence-based PARSE-tree arm**

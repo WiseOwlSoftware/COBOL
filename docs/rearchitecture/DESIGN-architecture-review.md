@@ -157,7 +157,7 @@ in 71 families and 1 unreachable type; 266 test-only members in 64 families and 
 234 findings. They are filed as notes: the leaf findings as Delete, Move/rename and Unify notes, and the 52 god-class
 findings as Extract notes (one per finding, from §8.3's shapes). Other notes name the later steps of the seven designed
 extraction orders of §8.3 and the designed changes no R0 finding names (the removals of §8.1's tolerated rows and
-the report models' parse-context extract they need, `BoundTree.cs`'s steps, the grammar regroup of §8.4, the NumX
+the report models' parse-context extract they need, the bound tree's file split, the grammar regroup of §8.4, the NumX
 re-model of §8.5, the four namespace-root flips of §8.2). The 67 test-only findings are judged by the rule of §8.7.
 
 ### 8.1 Layers and allowed edges
@@ -1194,18 +1194,15 @@ it from its caller, and the emitted call passes the captured run unit's engine t
 handle Cut 3 introduces, which is why the threading lands with Cut 3 and not before it. `LocaleCollation` takes the current
 LC_COLLATE locale from its caller (`Snapshot` and the current-locale resolve receive the `LocaleState`).
 
-**(8) `src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs`** — a god FILE, not a god type (its measures are on its Extract note): the seven `[BoundNode]` roots (`BoundExpr`, `BoundOperand`, `BoundBoolExpr`, `BoundCondition`,
-`BoundStatement`, `BoundPerformControl`, `BoundSetTarget`) and their records; the folder's other files already split by
-verb family. Also in `Bound/` and not nodes, and staying there: the bound-tree
-computations `BoundStores`, `BoundReferences`, `MoveClassifier` and `MoveOverlap`, which read the tree and the model alone and which nodes,
-`DebugTriggerPlanner` and the emitters ask (§8.1; PB2391).
-*Target.* One family file per root, named for it (`BoundExpr.cs`, `BoundOperand.cs`, `BoundBoolExpr.cs`,
-`BoundCondition.cs`, `BoundPerformControl.cs`, `BoundSetTarget.cs`), `BoundStatement`'s leaves absorbed by the
-verb-family files that exist (`BoundCall.cs`, `BoundSort.cs`, …) plus the ones the arithmetic, MOVE, control-flow,
-pointer and program-shell leaves need; the rule tables in the file (`ImplicitMovePhrase`, `IntoPhraseRules`,
-`EcFeatures`) to `compiler.model`. *Seam:* the node families themselves (the unit §8.5 converts). *Steps* (no R0 god-class finding names the file, so they are designed records):
-`StatementBinder` out and its `StatementBindContext` (done, PB2347: §8.3's `StatementBinder` row); the rule tables; the six small families; and `BoundStatement`'s leaves. The
-families step closes the file's §8.2 rule 2–3 findings.
+**(8) The bound tree's files, `Binding/Bound/`.** Each of the seven `[BoundNode]` roots has a file named for it (`BoundExpr.cs`,
+`BoundOperand.cs`, `BoundBoolExpr.cs`, `BoundCondition.cs`, `BoundStatement.cs`, `BoundPerformControl.cs`, `BoundSetTarget.cs`), with the leaves of the six
+small ones. `BoundFailure.cs` holds the error node's contract. The leaves of `BoundStatement` are in a file per verb family: `BoundArithmetic.cs`, `BoundMove.cs`,
+`BoundControlFlow.cs`, `BoundFileIo.cs`, `BoundPointer.cs`, `BoundSet.cs`, `BoundSearch.cs`, `BoundReportWriter.cs`, `BoundDisplay.cs`, `BoundExceptions.cs` (the
+exception-condition statements), `BoundOperandEvaluation.cs` (activation sites and receiver brackets), and `BoundCall.cs`, `BoundSort.cs` and their like. The program shell is
+`BoundProgram.cs`, the debugging targets `BoundDebug.cs`. A new leaf goes to its family's file.
+Also in `Bound/` and not nodes, and staying there: the bound-tree computations `BoundStores`, `BoundReferences`, `MoveClassifier` and `MoveOverlap`, which read
+the tree and the model alone and which nodes, `DebugTriggerPlanner` and the emitters ask (§8.1; PB2391). A rule table that names no node is the model's:
+`ImplicitMovePhrase`, `IntoPhraseRules` and `EcFeatures` are in `Binding/Model/`.
 
 **(9) The runtime catalogue: `RuntimeRefs` and `RuntimeMembers`.** No lowering spells a runtime member as text. `RuntimeMembersGenerator`
 (`Compiler.SourceGen`) reads every `[GeneratedCodeCallable]` member of the runtime assembly from its compiled symbols, and
@@ -2484,7 +2481,7 @@ Cut 3 (with the `ExceptionEngine` split; R69 §1). "Leaves first" stays as the O
 3. **Extract, Unify and data-ize** — the leaves' (`CobolDec`, `CobolEdit`, `CobolDate`; `DebugLineCarrier`;
    `DiagnosticCatalog`, the frontend catalog and `EditionCodes` as one data file; the runtime I-O, control and
    report-writer extracts; the preprocessor and parser-superclass extracts), then binding's and code generation's by
-   the notes' `blocked_by` order: the moves out of `Bound/` and the `BoundTree.cs` family split, the parse-arm split of
+   the notes' `blocked_by` order: the moves out of `Bound/` and its family split, the parse-arm split of
    §8.3 (6) after the grammar regroup, the `ReferenceResolver` → `DataBinder` hand-off that removes §8.1's largest
    refusal, the runtime extracts that rename emitted entries (`CobolIntrinsics`, `CobolNum`), Cut 3 with the
    `ExceptionEngine` split at v1.0, the rest. The tests re-home is a change of this kind too.

@@ -886,7 +886,7 @@ words — CLOSE (§2023:14.9.6.4 GR10), FREE (§2023:14.9.15.4 GR2), INITIALIZE 
 OPEN (§2023:14.9.27.4 GR20), TERMINATE (§2023:14.9.46.4 GR4) and VALIDATE (§2023:14.9.50.4 GR3): a multi-operand statement IS a
 separate statement per operand in source order, and "processing resumes at the next implicit … statement, if
 any". The resume protocol addresses STATEMENT SITES (the `-2` action falls out of the statement's own guard), so
-the boundary exists exactly where each operand owns a site. `BoundImplicitSeries` (Binding/Bound/BoundTree.cs) IS
+the boundary exists exactly where each operand owns a site. `BoundImplicitSeries` (Binding/Bound/BoundStatement.cs) IS
 that and nothing more: each verb binder builds ONE bound node per operand, `EcNameSetBinder.EcWrap` DISTRIBUTES the
 `BoundEcChecked` wrapper over the members (one written statement ⇒ one `EcStatementInfo`, one >>TURN scope, one
 Table-12 name, one §2023:15.30.3 RV2 location), and `StatementEmitter` renders the members consecutively. `Of` returns

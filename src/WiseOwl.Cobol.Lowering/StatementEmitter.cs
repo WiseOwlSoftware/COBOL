@@ -176,7 +176,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
 
     public Lowered Visit(BoundStopLiteral n)
     {
-        // X3.23-1985 STOP literal: communicate to the operator (stderr), then continue (BoundTree doc).
+        // X3.23-1985 STOP literal: communicate to the operator (stderr), then continue (BoundStopLiteral).
         return Lowered.Through([TerminationNodes.StopLiteral(_ctx, n)]);
     }
 

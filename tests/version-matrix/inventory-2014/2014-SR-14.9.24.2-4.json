@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.24.2-4",
  "rule-digest": "f9711d053cd0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundMove; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceivingAtStore",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundMove.cs#BoundMove; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceivingAtStore",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb429-line-counter-receiving; conformance:cases/8.4.3.1-Identifier/pb429_page_counter_receiving; conformance:cases/14.9.25-MOVE/SR-14_9_25_3-4",
  "notes": "§2014:14.9.24.2 SR4: a receiving-barred identifier-2 (LINE-COUNTER) is refused COBOL2197 and the legal receivers store (printed values); treating identifier-2 as sending would compile the refusal case."
 }
