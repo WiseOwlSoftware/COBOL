@@ -150,7 +150,7 @@ internal sealed record Binary64Body(RuntimeBody Body, Binary64Intake Intake = Bi
 /// <remarks>
 /// <para>The §2023:15.4.1 licence makes the RETURNED value an implementor-defined approximation; it does not make
 /// the ARGUMENT one. A body whose result for the narrowed substitute is not an approximation of
-/// its result for the real argument takes argument-1 on its EXACT carrier, through a <c>CobolDec</c> overload in <c>CobolIntrinsics.Float.cs</c>:</para>
+/// its result for the real argument takes argument-1 on its EXACT carrier, through a <c>CobolDec</c> overload of the body:</para>
 /// <list type="bullet">
 ///   <item><see cref="SdidiLead"/> — the substitute is wrong only past binary64's RANGE, which only an
 ///         SDIDI reaches (10^±6144, §2023:8.8.1.5.2: a floating-point literal of a far exponent, a product past the Int128 window);
@@ -204,7 +204,7 @@ internal enum Binary64Intake
     /// argument expression of 39 to 77 digits), through <see cref="Binary64Body.WideBody"/>: the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
     /// name — every multiple of π/2 for the periodic trio (a 39-digit angle's image is hundreds of radians away), 1 and ±1 for
     /// LOG, LOG10, ACOS and ASIN (a value 10^−25 from 1 has an image that is the whole answer). <c>Exp</c> / <c>Exp10</c> are here because
-    /// a value that is a binary64 has an image that is none, and one argument value has one result (<c>CobolIntrinsics.FloatExact.cs</c>);
+    /// a value that is a binary64 has an image that is none, and one argument value has one result (<see cref="NumericArguments"/>);
     /// <c>Sqrt</c>'s condition number is ½.</summary>
     WideLead,
     /// <summary>A list with no floating argument as its exact values: the runtime overload <c>(CobolRounding mode, …CobolExact…)</c> forms the

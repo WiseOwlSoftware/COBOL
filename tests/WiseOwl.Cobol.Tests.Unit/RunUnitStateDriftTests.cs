@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <remarks>
 /// <para><see cref="RunUnit"/> is "the single owner of all run-unit-lifetime state (ISO §2023:14.6.1)", replacing five
 /// process-global stores — and FUNCTION RANDOM's sequence was a SIXTH the consolidation missed:
-/// <c>private static Random _random</c> on <c>CobolIntrinsics</c>, whose own doc-comment said "ONE current
+/// <c>private static Random _random</c> on the intrinsic functions' class, whose own doc-comment said "ONE current
 /// pseudo-random sequence per run unit". §2023:15.75.3 AR4 scopes the implementor seed to "the first reference to this
 /// function in the run unit", so a second run unit in one .NET process (the <see cref="RunUnit.Run"/> /
 /// <see cref="RunUnit.Begin"/> host shape) must NOT continue the first's sequence — and it did.</para>

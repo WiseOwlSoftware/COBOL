@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE EXACT INTRINSIC FAMILY ON THE EXACT WIDE INTERMEDIATE (docs/CONFORMANCE.md DOC-A.1-123): the
-/// <c>CobolIntrinsics.*Wide</c> bodies, the <see cref="CobolWide"/> primitives they stand on, and the temporary DISPLAY shows
+/// <c>…Wide</c> bodies of the function families, the <see cref="CobolWide"/> primitives they stand on, and the temporary DISPLAY shows
 /// (<see cref="FunctionValueField.OfWide"/>). Every expected value is computed by <see cref="BigInteger"/>, an independent
 /// arbitrary-precision oracle the runtime deliberately does not use (DESIGN §1.2 invariant 2), from the function's returned-value
 /// rule: ABS §2023:15.7.4, INTEGER §2023:15.44.4, INTEGER-PART §2023:15.49.4, FRACTION-PART §2023:15.42.4, MOD §2023:15.64.4 (floored), REM §2023:15.77.4

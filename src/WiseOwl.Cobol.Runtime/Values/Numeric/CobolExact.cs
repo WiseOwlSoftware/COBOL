@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// expansion (<see cref="FromBinary64"/>, a float ITEM's content) or through its shortest round-trip decimal (an engine approximation).
 /// Two consumers take it:
 /// <list type="bullet">
-///   <item>the bodies that evaluate a function under NATIVE arithmetic on the SDIDI lane (<c>CobolIntrinsics.*Exact</c>), which form
+///   <item>the bodies that evaluate a function under NATIVE arithmetic on the SDIDI lane (the <c>…Exact</c> bodies of the function families), which form
 ///         the value of the function's equivalent arithmetic expression from these exact values and round it ONCE into the
 ///         returned-value carrier;</item>
 ///   <item>⛔ the native ARITHMETIC EXPRESSION in which an exact intermediate meets an SDIDI-carried operand (a floating-point

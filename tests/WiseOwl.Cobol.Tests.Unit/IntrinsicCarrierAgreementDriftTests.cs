@@ -114,20 +114,20 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         UnderChecking(() =>
         {
             // §2023:15.17.3 AR2 — 86 400 seconds is outside standard numeric time form (§2023:7.3.17.4 GR5, the implied OFF).
-            var exact = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetime(1, 86400, 0));
-            var dec = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetimeDec(
+            var exact = Assert.Throws<CobolFatalException>(() => DateTimeFunctions.CombinedDatetime(1, 86400, 0));
+            var dec = Assert.Throws<CobolFatalException>(() => DateTimeFunctions.CombinedDatetimeDec(
                 DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 1, CobolDec.From(86400, 0)));
-            var real = Assert.Throws<CobolFatalException>(() => CobolIntrinsics.CombinedDatetimeReal(1, 86400));
+            var real = Assert.Throws<CobolFatalException>(() => DateTimeFunctions.CombinedDatetimeReal(1, 86400));
             foreach (var e in new[] { exact, dec, real })
             {
                 Assert.Equal("EC-ARGUMENT-FUNCTION", e.EcName);
                 Assert.Equal(exact.Message, e.Message);
             }
             // §2023:15.17.3 AR1 — and the §2023:15.5.2 integer date form's ceiling, from each carrier, with its own message.
-            var d1 = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetime(3067672, 0, 0));
-            var d2 = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetimeDec(
+            var d1 = Assert.Throws<CobolFatalException>(() => DateTimeFunctions.CombinedDatetime(3067672, 0, 0));
+            var d2 = Assert.Throws<CobolFatalException>(() => DateTimeFunctions.CombinedDatetimeDec(
                 DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 3067672, CobolDec.From(0, 0)));
-            var d3 = Assert.Throws<CobolFatalException>(() => CobolIntrinsics.CombinedDatetimeReal(3067672, 0));
+            var d3 = Assert.Throws<CobolFatalException>(() => DateTimeFunctions.CombinedDatetimeReal(3067672, 0));
             Assert.Equal(d1.Message, d2.Message);
             Assert.Equal(d1.Message, d3.Message);
             Assert.Contains("15.5.2", d1.Message);
@@ -140,13 +140,13 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         //                                             read at scale 5+5 = 10 -> the unscaled 18 639 999 999
         //   SDIDI   86 399.999 999 99   / 100000 = 0.863 999 999 999 9   + 1 = 1.863 999 999 999 9
         //   binary64 86 399.999 9       / 100000 = 0.863 999 999         + 1 = 1.863 999 999
-        Assert.Equal((Int128)18639999999, CobolDate.CombinedDatetime(1, 8639999999, 5));
+        Assert.Equal((Int128)18639999999, DateTimeFunctions.CombinedDatetime(1, 8639999999, 5));
         // ↳ compared as a VALUE, not as a (Sig, Exp) pair: §2023:15.4.1 r1 says the returned value shall EQUAL the
         //   expression's, and a carrier is free to keep trailing zeros that record equality would reject.
         Assert.Equal(0, CobolDec.Compare(
             CobolDec.From(18639999999999, 13),
-            CobolDate.CombinedDatetimeDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 1, new CobolDec(8639999999999, -8))));
-        Assert.Equal(1.863999999, CobolIntrinsics.CombinedDatetimeReal(1, 86399.9999), 9);
+            DateTimeFunctions.CombinedDatetimeDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 1, new CobolDec(8639999999999, -8))));
+        Assert.Equal(1.863999999, DateTimeFunctions.CombinedDatetimeReal(1, 86399.9999), 9);
     }
 
     /// <summary>
@@ -236,8 +236,8 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         Assert.All(intakes, intake => Assert.Equal(-7, intake()));
         UnderChecking(() => Assert.All(intakes, intake => Assert.Contains("EC-ARGUMENT-FUNCTION", Assert.Throws<CobolFatalException>(() => { intake(); }).Message)));
         // A refused date is out of range (1), never the valid one that 0 would say; a refused argument-3 of FIND-STRING leaves no match.
-        Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(value, -1)));
-        Assert.Equal(1, CobolDate.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingReal(value, -1)));
+        Assert.Equal(1, DateTimeFunctions.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(value, -1)));
+        Assert.Equal(1, DateTimeFunctions.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingReal(value, -1)));
         Assert.Equal(0, TextFunctions.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingReal(value, long.MaxValue), false));
     }
 
@@ -250,19 +250,19 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         Int128 past = Int128.Parse("12345678901234567890");                 // 20 digits — beyond long.MaxValue
         UnderChecking(() =>
         {
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(past));               // §2023:15.90.4 RV1a — > 99 999 999
-            Assert.Equal(1, CobolDate.TestDayYyyyddd(past));                 // §2023:15.91.4 RV1a — > 9 999 999
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(-past));              // r1a's LOWER half
-            Assert.Equal(1, CobolDate.TestDayYyyyddd(-past));
+            Assert.Equal(1, DateTimeFunctions.TestDateYyyymmdd(past));               // §2023:15.90.4 RV1a — > 99 999 999
+            Assert.Equal(1, DateTimeFunctions.TestDayYyyyddd(past));                 // §2023:15.91.4 RV1a — > 9 999 999
+            Assert.Equal(1, DateTimeFunctions.TestDateYyyymmdd(-past));              // r1a's LOWER half
+            Assert.Equal(1, DateTimeFunctions.TestDayYyyyddd(-past));
             // A binary64 argument reaches the ONE body through the clamping intake (IntrinsicRenderer.IntArgWideSaturating),
             // which clamps past the carrier rather than raising (0 would be "valid" on its own binary64
             // body). These asserts are the witness that the clamp cannot change the answer for its members.
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(1e19, -1)));
-            Assert.Equal(1, CobolDate.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingReal(1e19, -1)));
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(1e40, -1)));
+            Assert.Equal(1, DateTimeFunctions.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(1e19, -1)));
+            Assert.Equal(1, DateTimeFunctions.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingReal(1e19, -1)));
+            Assert.Equal(1, DateTimeFunctions.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingReal(1e40, -1)));
             // The SDIDI twin: 10^40 under STANDARD-DECIMAL was a fatal EC-SIZE-OVERFLOW through the wide landing.
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingDec(new CobolDec(1, 40), -1)));
-            Assert.Equal(1, CobolDate.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1)));
+            Assert.Equal(1, DateTimeFunctions.TestDateYyyymmdd(NumericArguments.IntegerArgSaturatingDec(new CobolDec(1, 40), -1)));
+            Assert.Equal(1, DateTimeFunctions.TestDayYyyyddd(NumericArguments.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1)));
             Assert.Equal(20240229, NumericArguments.IntegerArgSaturatingDec(new CobolDec(20240229, 0), -1));
             Assert.Equal(0, TextFunctions.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingDec(new CobolDec(1, 40), -1), false));
             Assert.Equal(1, TextFunctions.FindString("abcabc", "abc", false, NumericArguments.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1), false));
@@ -276,10 +276,10 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             Assert.Equal(1, TextFunctions.FindString("abcabc", "abc", false, -1, false));
         });
         // The in-window verdicts are unchanged by the widening (the r1a guard makes the int narrowing exact).
-        Assert.Equal(0, CobolDate.TestDateYyyymmdd(20240229));
-        Assert.Equal(3, CobolDate.TestDateYyyymmdd(20230229));
-        Assert.Equal(0, CobolDate.TestDayYyyyddd(2024366));
-        Assert.Equal(2, CobolDate.TestDayYyyyddd(2023366));
+        Assert.Equal(0, DateTimeFunctions.TestDateYyyymmdd(20240229));
+        Assert.Equal(3, DateTimeFunctions.TestDateYyyymmdd(20230229));
+        Assert.Equal(0, DateTimeFunctions.TestDayYyyyddd(2024366));
+        Assert.Equal(2, DateTimeFunctions.TestDayYyyyddd(2023366));
         Assert.Equal(4, TextFunctions.FindString("abcabc", "abc", false, 1, false));
     }
 

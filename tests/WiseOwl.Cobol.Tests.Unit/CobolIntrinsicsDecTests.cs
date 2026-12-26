@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The Dec-carrier intrinsic bodies (<c>CobolIntrinsics.Dec.cs</c>) — §2023:15.4.1 r1's equivalent
+/// The Dec-carrier intrinsic bodies (the <c>…Dec</c> bodies of the function families) — §2023:15.4.1 r1's equivalent
 /// arithmetic expressions evaluated ON the SDIDI, spec-derived expected values throughout.
 /// </summary>
 /// <remarks>

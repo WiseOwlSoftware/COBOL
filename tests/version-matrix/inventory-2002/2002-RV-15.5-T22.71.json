@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.5-T22.71",
  "rule-digest": "1223f73f9dbe",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#TestNumvalC",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_71",
  "notes": "§2002:15.5 Table 22 row 71 + §2002:15.76.3 RV1 (checked): 0 or the position of the first character in error. T22_71 passes at 2002: '1234.56' gives 0, '12X4' gives 3. Argument forms by my probe (drafts/w3s04/probe71.cob, unplaced): national argument 0; currency argument-2 'USD' 0; lower-case currency without ANYCASE 1 and with ANYCASE 0; LOCALE phrase accepted. Code: NumvalFunctions.TestNumvalC."
 }

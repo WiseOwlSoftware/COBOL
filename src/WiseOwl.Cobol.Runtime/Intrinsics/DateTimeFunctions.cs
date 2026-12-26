@@ -5,14 +5,14 @@ using System.Globalization;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// Family F4 — date/time intrinsics (ISO §15; deep-dive runtime home <c>WiseOwl.Cobol.Runtime.CobolDate</c>). The
-/// integer date form (§2023:15.5.2) starts at Monday 1601-01-01 = integer date 1 and runs through
-/// INTEGER-OF-DATE(99991231) = 3,067,671; the Gregorian rules are §2023:15.5.1 (.NET's <see cref="DateTime"/> IS the
-/// proleptic Gregorian calendar over this whole range). Invalid date arguments yield the EC-ARGUMENT-FUNCTION
-/// default result 0 (§2023:15.3 — checking disabled; the legacy-proven behavior the NIST goldens encode).
+/// The date and time functions (ISO §2023:15): CURRENT-DATE, SECONDS-PAST-MIDNIGHT, the conversions of the integer date form, the windowing of a
+/// two-digit year, the TEST- validators of a date, the FORMATTED- family and COMBINED-DATETIME.
 /// </summary>
+/// <remarks>The integer date form (§2023:15.5.2) is <see cref="IntegerDateForm"/>'s and the standard numeric time form (§2023:15.5.5)
+/// <see cref="NumericTimeForm"/>'s; a §2023:15.3 format is <see cref="DateTimeFormat"/>'s, written by <see cref="DateTimeFormatter"/> and read by
+/// <see cref="DateTimeParser"/>. An argument that breaks a rule gives the EC-ARGUMENT-FUNCTION result 0, or the zero-length value (§2023:15.3).</remarks>
 [GeneratedCodeCallable]
-public static class CobolDate
+public static class DateTimeFunctions
 {
     /// <summary>The §2023:15.21.3 / §2023:15.99.3 21-character timestamp layout: positions 1–16 <c>yyyyMMddHHmmss</c> +
     /// hundredths; 17 the offset sign ('+' when local time is at or ahead of UTC, '−' behind — '0' reserved for
@@ -126,15 +126,21 @@ public static class CobolDate
     // `baseYear == 0` sentinel would resolve it to the clock year BEFORE the r4 range test, so a program that
     // WROTE 0 — an r4 violation that must set EC-ARGUMENT-FUNCTION — would be silently windowed against the
     // execution year instead. The renderer emits exactly the arguments present, so the arity is compile-time
-    // fact: the two-argument overload IS the omitted form (argument-3 defaults per §2023:15.100.3 AR5 to the year of
+    // fact: the one-argument overload omits argument-2 and argument-3, and the two-argument overload argument-3 (argument-3 defaults per §2023:15.100.3 AR5 to the year of
     // FUNCTION CURRENT-DATE, read from the ONE injectable clock), and the three-argument overload validates
     // argument-3 EXACTLY AS WRITTEN.
     [GeneratedCodeCallable]
-    public static long YearToYyyy(long yy, long off = 50) =>
+    public static long YearToYyyy(long yy) => YearToYyyy(yy, DefaultWindowOffset);
+
+    [GeneratedCodeCallable]
+    public static long YearToYyyy(long yy, long off) =>
         YearToYyyyAt(yy, off, RunUnit.Current.Clock.Now().Year);
 
     [GeneratedCodeCallable]
     public static long YearToYyyy(long yy, long off, long baseYear) => YearToYyyyAt(yy, off, baseYear);
+
+    /// <summary>Argument-2 of the three windowing functions when it is omitted: 50 years (§2023:15.100.3 AR3, §2023:15.23.3 AR3, §2023:15.25.3 AR3).</summary>
+    private const long DefaultWindowOffset = 50;
 
     /// <summary>The ONE windowing core (§2023:15.100.4 RV2). Argument rules (§2023:15.100.3): argument-1 nonnegative
     /// &lt; 100 (r1 — 0 IS legal); argument-3 in 1601..9999 (r4), validated as GIVEN — the omitted default is
@@ -168,7 +174,10 @@ public static class CobolDate
     /// clock year (8299, 1700) is legal and (7000, 3000) is not; pb311_date_day_windowing_r6_bounds pins both
     /// bounds end to end and CobolDateWindowingTests pins them under a fixed clock.</summary>
     [GeneratedCodeCallable]
-    public static long DateToYyyymmdd(long date, long off = 50) =>
+    public static long DateToYyyymmdd(long date) => DateToYyyymmdd(date, DefaultWindowOffset);
+
+    [GeneratedCodeCallable]
+    public static long DateToYyyymmdd(long date, long off) =>
         DateToYyyymmddAt(date, off, RunUnit.Current.Clock.Now().Year);
 
     [GeneratedCodeCallable]
@@ -190,7 +199,10 @@ public static class CobolDate
     /// POSITIVE integer &lt; 100,000; ordinal-day validity is NOT checked (the NOTE points at
     /// TEST-DAY-YYYYDDD).</summary>
     [GeneratedCodeCallable]
-    public static long DayToYyyyddd(long day, long off = 50) =>
+    public static long DayToYyyyddd(long day) => DayToYyyyddd(day, DefaultWindowOffset);
+
+    [GeneratedCodeCallable]
+    public static long DayToYyyyddd(long day, long off) =>
         DayToYyyydddAt(day, off, RunUnit.Current.Clock.Now().Year);
 
     [GeneratedCodeCallable]
@@ -485,6 +497,28 @@ public static class CobolDate
         => CombinedDatetimeOutOfRange(integerDate, seconds, leapSecond)
             ? CobolDec.From(0, 0)
             : ar.Add(CobolDec.From(integerDate, 0), ar.Div(seconds, CobolDec.From(100000, 0)));
+
+    /// <summary>
+    /// §2023:15.17 COMBINED-DATETIME — <c>argument-1 + (argument-2 / 100000)</c> exactly as §2023:15.17.4 RV1 writes it.
+    /// </summary>
+    /// <remarks>
+    /// Argument-2 is "in standard numeric time form" (§2023:15.17.3 AR2) and §2023:15.6 types it <c>Num2</c>, so it may
+    /// legitimately be a floating-point item — which is why this body is needed even though argument-1 is an
+    /// integer date. The exact twin, <see cref="CombinedDatetime"/>, expresses the same expression as a scale shift
+    /// (<c>date × 10^(scale+5) + secUnscaled</c> read at scale+5), and the two agree by construction.
+    /// <para>⛔ AND IT ASKS THE ONE §2023:15.17.3 SCREEN, like its two exact-carrier twins. This body
+    /// without an argument rule, a COMP-2 argument-2 of 86400 would compute a fabricated 1.8639999999999 in
+    /// silence where the identical VALUE in a fixed-point item terminates the run unit with
+    /// EC-ARGUMENT-FUNCTION — a rule about a VALUE answering differently for each CARRIER, which is the one-rule-per-carrier
+    /// shape. The substituted result is §2023:15.3's documented default 0, the one both other carriers return, and
+    /// the LEAP-SECOND state reaches here for the same reason it reaches them: §2023:7.3.17.4 GR4/GR5 is what sets
+    /// the bound.</para>
+    /// </remarks>
+    [GeneratedCodeCallable, CorrectlyRounded]
+    public static double CombinedDatetimeReal(double integerDate, double seconds, bool leapSecond = false) =>
+        CombinedDatetimeOutOfRangeReal(integerDate, seconds, leapSecond)
+            ? 0
+            : integerDate + (seconds / 100000.0);
 
     /// <summary>
     /// The SAME §2023:15.17.3 screen on the BINARY64 carrier — the THIRD arm of a two-arm question.

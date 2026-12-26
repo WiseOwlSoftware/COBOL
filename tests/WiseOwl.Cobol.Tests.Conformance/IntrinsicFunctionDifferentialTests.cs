@@ -897,7 +897,7 @@ public sealed class IntrinsicFunctionDifferentialTests
     [Fact]
     public void Convert_ByteSerializationSetsDataConversion_WhenChecked_2023()
     {
-        // The 8-bit BYTE serialization (a SEPARATE §2023:8.1.2 determination — see the CobolIntrinsics.Text char-set
+        // The 8-bit BYTE serialization (a SEPARATE §2023:8.1.2 determination — see the ConversionFunctions char-set
         // model) substitutes '?' + EC-DATA-CONVERSION for a code unit above 0xFF. This is the DOCUMENTED
         // item-209 disposition (RV-15.19.4-2): §2023:15.19.4 RV2 has no substitution sentence
         // because the spec's model assumes a total serialization; where ours is partial, the r1/r3-analogous

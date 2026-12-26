@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.57",
  "rule-digest": "1951c046cfbd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalCDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NumvalCDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalCLocaleScan.cs",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_50; conformance:cases/15.68-NUMVAL-C-function/AR-15_68_3-5; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-keyword-locale; conformance:cases/15.68.3-Argument-rules/pb64t6_numvalc_locale",
  "notes": "§2014:15.6 Table 22 row 57. Not ignoring the currency sign and commas changes 1234.56 and -1234.56. Arms: value, currency-string argument-2 and numeric type (fraction): T22_50; national arguments: AR-15_68_3-5; LOCALE and ANYCASE keywords: g2-arg-keyword-locale, AR-15_68_3-5; not an integer: probe only."
 }

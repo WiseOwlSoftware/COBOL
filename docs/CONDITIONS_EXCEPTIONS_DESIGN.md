@@ -218,7 +218,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   wraps the STATEMENT (`CheckedCondition.ArgumentFunction` in the statement's checking scope + try/catch for the F3 dispatch), and
   EVERY §2023:15.3 default-result site in the intrinsic runtime routes through `ExceptionState.ArgumentError` (raise
   when enabled, the documented default — 0 / one space — when off): `FromDouble` NaN/∞, FACTORIAL, MOD/REM zero
-  divisor, NUMVAL/NUMVAL-C malformed, the CobolDate range checks, CHAR/ORD out-of-domain.
+  divisor, NUMVAL/NUMVAL-C malformed, the range checks of the date functions, CHAR/ORD out-of-domain.
 - **THE AMBIENT FLAGS ARE A SCOPE, NEVER A SET/RESET PAIR.** Enablement belongs to the
   SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6; GR5 — a TURN inside a statement "applies to any
   succeeding statement … whether or not that succeeding statement is within the scope of the statement in which the

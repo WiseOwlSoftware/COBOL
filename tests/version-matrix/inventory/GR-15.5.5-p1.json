@@ -2,7 +2,7 @@
  "rule-id": "GR-15.5.5-p1",
  "rule-digest": "f34f9c1d14b7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.FormattedTime; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericTimeForm.cs#NumericTimeForm.TimeOfDay",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateTimeFunctions.FormattedTime; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericTimeForm.cs#NumericTimeForm.TimeOfDay",
  "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_national_format; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization",
  "editions": "2014,2023",
  "notes": "§2023:15.5.5. Seconds past midnight - 45296 formats as 12:34:56."

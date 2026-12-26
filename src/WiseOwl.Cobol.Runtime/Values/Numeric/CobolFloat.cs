@@ -394,7 +394,7 @@ public static class CobolFloat
     /// <c>Int128.MaxValue</c>, equal. The SDIDI intermediate raises for the same pair, so the lane in force decided
     /// the answer (the two-arm shape). A consumer that WANTS a membership answer for an out-of-range value (the date
     /// functions' "out of the standard numeric time form") states its own screen before it lands
-    /// (<c>CobolDate.SecondsOfReal</c>); it does not get one from this landing.</para></summary>
+    /// (<c>DateTimeFunctions.SecondsOfReal</c>); it does not get one from this landing.</para></summary>
     [GeneratedCodeCallable]
     public static Int128 ToScaledIntermediate(double v, int scale, CobolRounding mode)
     {

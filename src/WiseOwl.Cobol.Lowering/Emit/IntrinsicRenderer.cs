@@ -877,7 +877,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         if (ic.Args[0] is BoundFieldOperand { Place: TableAllPlace })
         {
-            // IntrinsicArguments.With(list, xs => CobolIntrinsics.method(prefix…, xs[0], mid…, xs.AsSpan(1))): the list is evaluated once, its first element the leading argument
+            // IntrinsicArguments.With(list, xs => body(prefix…, xs[0], mid…, xs.AsSpan(1))): the list is evaluated once, its first element the leading argument
             var list = ArgArray(ic, 0, csType, render, lead)!;
             var arrayType = new ArrayType(csType);
             // a fresh name for each binding: one may stand in another's list, and a nested binding's parameter must not hide the outer one
@@ -935,7 +935,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// not take (beside an SDIDI or binary64, or past 77 digits), a 39-digit container, or a list whose alignment may leave the carrier.
     /// There §2023:8.8.1.3 leaves the method to the implementor and §2023:15.4.1 the value ("an implementor-defined approximation of the value
     /// of that expression"), and CLAUDE.md rule 1 sends that latitude to GnuCOBOL, which evaluates from the exact arguments: each body forms
-    /// the value from CobolExact intakes and rounds it ONCE (CobolIntrinsics.ExactValue.cs). The SDIDI bodies took each wide argument as its
+    /// the value from CobolExact intakes and rounds it ONCE (the …Exact bodies). The SDIDI bodies took each wide argument as its
     /// 34-digit image and rounded every step: ORD-MAX (P - 1, P, NUMVAL ("2")) of a 39-digit P answered 1 although IF P - 1 &lt; P is true,
     /// MOD (P, 2 ** 10) answered 0 for 999, and VARIANCE (P, P - 1) 10^10 for 0.25. Under a standard mode the SDIDI evaluation IS the
     /// value (§2023:8.8.1.5.2 GR1 rounds each operand, §2023:15.4.1 1) equates the expression), so those keep the Dec bodies.</para>
@@ -1024,7 +1024,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <summary>
     /// ⛔ THE EXACT FAMILY ON THE EXACT WIDE INTERMEDIATE (docs/CONFORMANCE.md DOC-A.1-123): under native arithmetic,
     /// a call with an argument expression past the <see cref="Int128"/> carrier (<c>NumX.Wide</c>, kept by <see cref="RawWideArg"/>)
-    /// is evaluated on <c>CobolWide</c> (<c>CobolIntrinsics.Wide.cs</c>) and returns a <c>NumX.Wide</c> where its value can be
+    /// is evaluated on <c>CobolWide</c> (the …Wide bodies) and returns a <c>NumX.Wide</c> where its value can be
     /// as wide as an argument, which <c>NumericRenderer</c> settles at its public entry like a nested product: rounded once into a
     /// fixed-point resultant, compared exactly by a relation, kept by a function above it, and lowered to the SDIDI otherwise.
     /// </summary>
@@ -1413,7 +1413,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     ///   <item>a FIXED-POINT operand passes through at its own scale with NO narrowing cast — the former
     ///         <c>(long)(expr)</c> silently WRAPPED a wide picture's unscaled form (a 9(5)V9(15) item holding
     ///         the in-range 45296.5 fabricated 02:20:03), and the runtime now takes <see cref="Int128"/>;</item>
-    ///   <item>a FLOAT operand lands through <c>CobolDate.SecondsOfReal</c> at scale 9 — the
+    ///   <item>a FLOAT operand lands through <c>DateTimeFunctions.SecondsOfReal</c> at scale 9 — the
     ///         FORMATTED-CURRENT-DATE nanosecond convention, and every reliable binary64 fraction digit under a
     ///         5-integer-digit bound — where the former cast truncated to WHOLE seconds;</item>
     ///   <item>an SDIDI operand (a legal §2023:15.3 type-10 expression under a standard mode) lands exactly at scale
@@ -1426,10 +1426,10 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         x = NumericRenderer.DeU(x);
         // ⛔ BOTH LANDINGS ROUND TOWARD NEGATIVE INFINITY AND NEVER RAISE: the consumers screen the
         // landed value against §2023:7.3.17.4's [0, 86 400) / [0, 86 401), and a landing that truncated a tiny negative to
-        // zero (or raised a size error for a huge one) answered that screen before it could. CobolDate.SecondsOfReal
+        // zero (or raised a size error for a huge one) answered that screen before it could. DateTimeFunctions.SecondsOfReal
         // / SecondsOfDec preserve membership in the form; the fixed-point arm below is exact at its own scale.
-        if (x.Real) return (N.StaticUnfolded("CobolDate", nameof(CobolDate.SecondsOfReal), x.Node), 9);
-        if (x.Dec) return (N.StaticUnfolded("CobolDate", nameof(CobolDate.SecondsOfDec), x.Node), 18);
+        if (x.Real) return (N.StaticUnfolded(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsOfReal), x.Node), 9);
+        if (x.Dec) return (N.StaticUnfolded(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsOfDec), x.Node), 18);
         return (x.Node, x.Scale);
     }
 

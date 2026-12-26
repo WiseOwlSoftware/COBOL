@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.1.1-p2",
  "rule-digest": "3a9b0efada9d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/AR-15_48_3-1",
  "notes": "§2014:15.3.1.1.1 p2. CAL-E=1874-10-16 shows both hyphens in the data. A wrong separator in input data reports its position: probe only (date-ranges calx lines)."
 }

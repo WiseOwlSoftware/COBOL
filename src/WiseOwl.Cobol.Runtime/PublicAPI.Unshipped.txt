@@ -2729,11 +2729,11 @@ static WiseOwl.Cobol.Runtime.CobolBool.MoveSending(string? v) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.Selected(string! bits, int count) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.Store(string? value, int width, bool justifiedRight) -> string!
 static WiseOwl.Cobol.Runtime.CobolContiguousLayout.Of(int runWidth, System.ReadOnlySpan<int> fixedAt, System.ReadOnlySpan<int> maxSize, System.ReadOnlySpan<int> layoutCodes, System.ReadOnlySpan<int> tableWidth, WiseOwl.Cobol.Runtime.OdoTail odo) -> WiseOwl.Cobol.Runtime.CobolContiguousLayout!
-static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetimeWhole(long integerDate, System.Int128 secUnscaled, int secScale, bool leapSecond = false) -> WiseOwl.Cobol.Runtime.CobolExact
-static WiseOwl.Cobol.Runtime.CobolDate.DateOfInteger(long integerDate, bool unbounded = false) -> long
-static WiseOwl.Cobol.Runtime.CobolDate.DayOfInteger(long integerDate, bool unbounded = false) -> long
-static WiseOwl.Cobol.Runtime.CobolDate.IntegerOfDate(long yyyymmdd, bool unbounded = false) -> long
-static WiseOwl.Cobol.Runtime.CobolDate.IntegerOfDay(long yyyyddd, bool unbounded = false) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.CombinedDatetimeWhole(long integerDate, System.Int128 secUnscaled, int secScale, bool leapSecond = false) -> WiseOwl.Cobol.Runtime.CobolExact
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.DateOfInteger(long integerDate, bool unbounded = false) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.DayOfInteger(long integerDate, bool unbounded = false) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.IntegerOfDate(long yyyymmdd, bool unbounded = false) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.IntegerOfDay(long yyyyddd, bool unbounded = false) -> long
 static WiseOwl.Cobol.Runtime.CobolDec.CompareEquality(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b) -> int
 static WiseOwl.Cobol.Runtime.CobolDec.CompareOrder(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b, int unordered) -> int
 static WiseOwl.Cobol.Runtime.CobolDec.DivFinal(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b, WiseOwl.Cobol.Runtime.CobolRounding mode, int floatSignificandDigits = 0) -> WiseOwl.Cobol.Runtime.CobolDec
@@ -3468,6 +3468,55 @@ WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain.NonNegative = 1 -> WiseOwl
 WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain.Positive = 2 -> WiseOwl.Cobol.Runtime.NumericArguments.ArgumentDomain
 *REMOVED*const WiseOwl.Cobol.Runtime.CobolIntrinsics.ReturnedValueMaximum = 1073741791 -> int
 const WiseOwl.Cobol.Runtime.TextFunctions.ReturnedValueMaximum = 1073741791 -> int
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetime(long integerDate, System.Int128 secUnscaled, int secScale, bool leapSecond = false) -> System.Int128
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.CombinedDatetime(long integerDate, System.Int128 secUnscaled, int secScale, bool leapSecond = false) -> System.Int128
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetimeDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, long integerDate, WiseOwl.Cobol.Runtime.CobolDec seconds, bool leapSecond = false) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.CombinedDatetimeDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, long integerDate, WiseOwl.Cobol.Runtime.CobolDec seconds, bool leapSecond = false) -> WiseOwl.Cobol.Runtime.CobolDec
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.CurrentDate() -> string!
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.CurrentDate() -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.DateToYyyymmdd(long date, long off = 50) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.DateToYyyymmdd(long date) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.DateToYyyymmdd(long date, long off) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.DateToYyyymmdd(long date, long off, long baseYear) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.DateToYyyymmdd(long date, long off, long baseYear) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.DayToYyyyddd(long day, long off = 50) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.DayToYyyyddd(long day) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.DayToYyyyddd(long day, long off) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.DayToYyyyddd(long day, long off, long baseYear) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.DayToYyyyddd(long day, long off, long baseYear) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.Format21(System.DateTimeOffset t) -> string!
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.Format21(System.DateTimeOffset t) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.FormatFractionDigits(string! format) -> int
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.FormatFractionDigits(string! format) -> int
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.FormattedCurrentDate(string! format) -> string!
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.FormattedCurrentDate(string! format) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.FormattedDate(string! format, long integerDate) -> string!
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.FormattedDate(string! format, long integerDate) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.FormattedDatetime(string! format, long integerDate, System.Int128 secUnscaled, int secScale, long offsetMinutes, bool leapSecond = false) -> string!
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.FormattedDatetime(string! format, long integerDate, System.Int128 secUnscaled, int secScale, long offsetMinutes, bool leapSecond = false) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.FormattedTime(string! format, System.Int128 secUnscaled, int secScale, long offsetMinutes, bool leapSecond = false) -> string!
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.FormattedTime(string! format, System.Int128 secUnscaled, int secScale, long offsetMinutes, bool leapSecond = false) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.IntegerOfFormattedDate(string! format, string! data, bool leapSecond = false) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.IntegerOfFormattedDate(string! format, string! data, bool leapSecond = false) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.SecondsFromFormattedTime(string! format, string! data, int scale, bool leapSecond = false) -> System.Int128
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.SecondsFromFormattedTime(string! format, string! data, int scale, bool leapSecond = false) -> System.Int128
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.SecondsOfDec(WiseOwl.Cobol.Runtime.CobolDec seconds) -> System.Int128
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.SecondsOfDec(WiseOwl.Cobol.Runtime.CobolDec seconds) -> System.Int128
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.SecondsOfReal(double seconds) -> System.Int128
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.SecondsOfReal(double seconds) -> System.Int128
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.SecondsPastMidnight() -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.SecondsPastMidnight() -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.TestDateYyyymmdd(System.Int128 date) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.TestDateYyyymmdd(System.Int128 date) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.TestDayYyyyddd(System.Int128 day) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.TestDayYyyyddd(System.Int128 day) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.TestFormattedDatetime(string! format, string! data, bool leapSecond = false) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.TestFormattedDatetime(string! format, string! data, bool leapSecond = false) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.YearToYyyy(long yy, long off = 50) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.YearToYyyy(long yy) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.YearToYyyy(long yy, long off) -> long
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.YearToYyyy(long yy, long off, long baseYear) -> long
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.YearToYyyy(long yy, long off, long baseYear) -> long
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.AbsDec(WiseOwl.Cobol.Runtime.CobolDec a) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.NumericFunctions.AbsDec(WiseOwl.Cobol.Runtime.CobolDec a) -> WiseOwl.Cobol.Runtime.CobolDec
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.AbsReal(double v) -> double
@@ -3504,6 +3553,8 @@ static WiseOwl.Cobol.Runtime.TextFunctions.Char(long n, WiseOwl.Cobol.Runtime.Co
 static WiseOwl.Cobol.Runtime.TextFunctions.CharNational(long n) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.CharNational(long n, WiseOwl.Cobol.Runtime.CobolCollation! national) -> string!
 static WiseOwl.Cobol.Runtime.TextFunctions.CharNational(long n, WiseOwl.Cobol.Runtime.CobolCollation! national) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.CombinedDatetimeReal(double integerDate, double seconds, bool leapSecond = false) -> double
+static WiseOwl.Cobol.Runtime.DateTimeFunctions.CombinedDatetimeReal(double integerDate, double seconds, bool leapSecond = false) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.Convert(string! arg, int src, int dst, bool dstHex) -> string!
 static WiseOwl.Cobol.Runtime.ConversionFunctions.Convert(string! arg, int src, int dst, bool dstHex) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.Cos(WiseOwl.Cobol.Runtime.CobolDec x) -> double
@@ -3639,6 +3690,7 @@ static WiseOwl.Cobol.Runtime.NumericFunctions.TruncateReal(double v) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.UpperCase(string! s) -> string!
 static WiseOwl.Cobol.Runtime.TextFunctions.UpperCase(string! s) -> string!
 WiseOwl.Cobol.Runtime.ConversionFunctions
+WiseOwl.Cobol.Runtime.DateTimeFunctions
 WiseOwl.Cobol.Runtime.FinancialFunctions
 WiseOwl.Cobol.Runtime.NumericArguments
 WiseOwl.Cobol.Runtime.NumericFunctions
@@ -3648,3 +3700,5 @@ WiseOwl.Cobol.Runtime.SelectionFunctions
 WiseOwl.Cobol.Runtime.StatisticalFunctions
 WiseOwl.Cobol.Runtime.TextFunctions
 WiseOwl.Cobol.Runtime.TrigonometricFunctions
+*REMOVED*WiseOwl.Cobol.Runtime.CobolIntrinsics
+*REMOVED*WiseOwl.Cobol.Runtime.CobolDate

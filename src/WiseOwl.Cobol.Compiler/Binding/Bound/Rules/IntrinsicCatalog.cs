@@ -252,7 +252,7 @@ public static class IntrinsicCatalog
             Uniform(ArgClass.AlphabeticAlphanumericOrNational, "§2023:15.78.3 AR1").WithTailPredicate(ArgPredicate.MinWidth(1, "§2023:15.78.3 AR1")),
             Result: IntrinsicResultRule.FollowsArgument1, Length: IntrinsicResultLength.SameAsArgument1),
 
-        // Date/time family (CobolDate; integer date form §2023:15.5.2).
+        // Date/time family (DateTimeFunctions; integer date form §2023:15.5.2).
         IntrinsicFunction.CurrentDate => new(IntrinsicType.Alphanumeric, IntrinsicArity.Fixed, 0, 0, IntrinsicBind.Runtime,   // §2023:15.21
             Uniform(ArgClass.None, "§2023:15.21.2 — no arguments"),
             Length: IntrinsicResultLength.Fixed(21), ValueSource: IntrinsicValueSource.RunUnitState),
@@ -310,7 +310,7 @@ public static class IntrinsicCatalog
         // sequence rides the CollateNat/__COLLATE_NAT channel, P10 Step 4). Result class national (§2023:15.16.1).
         IntrinsicFunction.CharNational => new(IntrinsicType.National, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.16
             Uniform(ArgClass.Integer, "§2023:15.16.3 AR1")),   // shall be an integer
-        // The Y2K windowing trio (§2023:15.23/§2023:15.25/§2023:15.100) — ONE windowing core (CobolDate.YearToYyyy); the
+        // The Y2K windowing trio (§2023:15.23/§2023:15.25/§2023:15.100) — ONE windowing core (DateTimeFunctions.YearToYyyy); the
         // composite pair is defined BY REFERENCE to it (§2023:15.23.4 RV1 / §2023:15.25.4 RV1). The window is ALWAYS 100
         // years ending at maximum-year = argument-2 + argument-3 (argument-2 = a SIGNED offset, default 50 —
         // NOT a window size; argument-3 defaults to the year at EXECUTION time, §2023:15.100.3 AR5).

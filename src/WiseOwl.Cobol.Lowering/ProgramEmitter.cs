@@ -57,7 +57,7 @@ internal sealed class ProgramEmitter
     {
         var recorder = inputs ?? new WiseOwl.Cobol.Frontend.Common.CompilationInputs();
         _whenCompiledStamp = new Lazy<string>(
-            () => CobolDate.Format21(recorder.ReadCompilationTime(WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock)),
+            () => DateTimeFunctions.Format21(recorder.ReadCompilationTime(WiseOwl.Cobol.Frontend.Common.CompilationInputs.CompileClock)),
             LazyThreadSafetyMode.None);
     }
 

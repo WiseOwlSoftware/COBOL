@@ -59,7 +59,7 @@ type split — a singular-pattern violation.
 ### 1.4 Value-library folder taxonomy is arbitrary; namespaces are incoherent
 `Text/` holds value types (`CobolString`, `CobolBool`, `CobolClass`) while `Strings/` holds *statement runtime*
 (`CobolStringOps` = STRING/UNSTRING, `CobolInspect` = INSPECT) — the split is by word, not by role. Namespaces are
-mixed: `CobolIntrinsics`, `ProgramRegistry`, `NumProfile`, `CobolModule`, `ManagedPointer`, `ExternalStore` sit in the
+mixed: the function families, `ProgramRegistry`, `NumProfile`, `CobolModule`, `ManagedPointer`, `ExternalStore` sit in the
 **root** `WiseOwl.Cobol.Runtime`; `CobolNum`/`CobolDec` in `.Numeric` reference-only-by-string from the compiler;
 `ExceptionState` in `.Exceptions`; files in `.IO`. There is no `.Control` namespace even though a `Control/` folder
 exists. And the assembly is `WiseOwl.Cobol.Runtime` while the root namespace is still `WiseOwl.Cobol.Runtime` (a deliberate
@@ -3505,8 +3505,7 @@ then are deleted. Pure win, no behavior change (identical values, table-driven).
 `Int128` significand, beside `Pow10`: `DigitCount(UInt128)` reads the digit count off the `Pow10` table by comparison
 (never a divide-by-ten loop) and `StripTrailingZeros(sig, exp, ceiling)` moves trailing zero digits into the exponent up to
 a ceiling (0 normalizes the fraction places; a zero rises straight to the ceiling). `CobolDec` (its order, ln reduction,
-SQRT, SIDI and quotient prescales, binary64 lift, integer tests) and `CobolIntrinsics` (`NvfScan`'s capacity test,
-`TryExactInteger`) read it; a second spelling is a defect.
+SQRT, SIDI and quotient prescales, binary64 lift, integer tests) and `NumvalFunctions` (`NvfScan`'s capacity test) read it; a second spelling is a defect.
 
 ⛔ **There is deliberately NO `double` view.** The 10^n-as-double table existed for
 exactly one purpose — scaling a binary64 before landing it in a fixed-point receiver — and that multiply was the
@@ -3585,13 +3584,13 @@ Exceptions/                     namespace WiseOwl.Cobol.Runtime.Exceptions
 become the engine's `CheckingFlags`). `ExceptionCatalog` is an immutable lookup
 table — legitimately static, kept. `EcFunctions` reads `RunUnit.Current.Exceptions`.
 
-### 2.7 Intrinsics — keep the family split; only the `Pow10` dedup + clock change
-`Intrinsics/CobolIntrinsics.{cs,Exact,Float,Text}` + `CobolDate` are cohesive (the deep-dive's runtime home). The function
+### 2.7 Intrinsics — one type per function family
+DESIGN-architecture-review §8.3 (3) names the types of `Intrinsics/` and what each holds. The function
 temporary `FunctionValueField` and the argument-list ABI (`IntrinsicArguments`: the `table(ALL)` enumeration `AllArgs`, `ArgConcat`,
 `With`, and the ONE §2023:15.3 AR14 empty-list raise that `RequireOccurrences` and `RequireArguments` share) live here too, in the
 layer that may use the value library, so `Values/` names no type of `Intrinsics/` (`CobolTable` keeps the subscript law and the
-whole-table walk `EnumerateOccurrences`/`AllImage`). No
-reorg beyond: `Pow10*` → `Values/Numeric/Pow10`; `CobolDate`'s `AcceptSource.Now` dependency → `RunUnit.Current.Clock`.
+whole-table walk `EnumerateOccurrences`/`AllImage`).
+Powers of ten are `Values/Numeric/Pow10`'s and the clock is `RunUnit.Current.Clock`.
 
 **The clock seam carries the offset (R21):** `IClock.Now()` returns **`DateTimeOffset`** — the local
 wall-clock reading WITH the local time differential factor CURRENT-DATE renders at positions 17–21 (§2023:15.21.3 RV1)
@@ -3701,7 +3700,7 @@ surface byte-stable.
 | merge | `KeyedFrames` (relative/indexed) + sequential varying framing | `IO/RecordFraming.cs` | one framing helper across organizations |
 | move | `StopRun`, `MethodReturn`, `ProgramReturn`, `ResumeSignal`, `NotImplemented` | `Control/Signals/` | cohesive control-signal group |
 | rename (G8) | RootNamespace `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` (+ real sub-namespaces) | assembly/namespace coherence; one coordinated flip with `CsNames.ImportedNamespaces` |
-| keep | `CobolNum`/`CobolDec`/`CobolFloat`/`CobolEdit`/`NumProfile`, `ExceptionCatalog`, `CobolIntrinsics.*`, `CobolDate` (type designs) | — | already coherent; only path/`Pow10`/clock touched |
+| keep | `CobolNum`/`CobolDec`/`CobolFloat`/`CobolEdit`/`NumProfile`, `ExceptionCatalog`, the function families (type designs) | — | already coherent; only path/`Pow10`/clock touched |
 
 ---
 

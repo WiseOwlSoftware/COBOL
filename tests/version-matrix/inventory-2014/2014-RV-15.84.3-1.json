@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.84.3-1",
  "rule-digest": "9675dcea757b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#TestDayYyyyddd",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#TestDayYyyyddd",
  "test-ref": "conformance:cases/15.84@2014-TEST-DAY-YYYYDDD-function/2014-RV-15_84_3-1; conformance:cases/15.91-TEST-DAY-YYYYDDD-function/RV-15_91_4-1; conformance:cases/15.90.4-Returned-value-rule/pb254_total_integer_arguments; conformance:cases/15.90.4-Returned-value-rule/intrinsics_test_validators",
  "notes": "§2014:15.84.3 RV1. Arms: a) year, b) day, c) zero (RV-15_91_4-1, pb254, intrinsics_test_validators); the floor 1 601 000, the ceiling 9 999 999 and day 365/366 (the placed case)."
 }

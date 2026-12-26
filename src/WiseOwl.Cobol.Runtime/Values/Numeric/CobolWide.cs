@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// receiver's own scale and mode at a final transfer (<see cref="ToUnscaled"/>), into the SDIDI otherwise
 /// (<see cref="ToDec"/>) — so the rest of the compiler keeps its three carriers. The consumers that take it EXACT form a
 /// closed list: the arithmetic statements, the relation, and an intrinsic function's
-/// argument (the exact intrinsic family's wide bodies, <c>CobolIntrinsics.Wide.cs</c>, and the temporary
+/// argument (the <c>…Wide</c> bodies of the function families, and the temporary
 /// DISPLAY shows, <see cref="FunctionValueField"/>).</para>
 /// </summary>
 [GeneratedCodeCallable]

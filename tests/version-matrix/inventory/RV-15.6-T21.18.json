@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.18",
  "rule-digest": "e64761b51b2f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayOfInteger",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DayOfInteger",
  "test-ref": "conformance:cases/15.24-DAY-OF-INTEGER-function/RV-15_24_4-1; conformance:cases/_unassigned/pb58-dayofint-frac",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Arms: value - 1601001, 1601365, 1602001; integer argument - pb58-dayofint-frac; type integer (result as an integer argument) - 2002-RV-15_19-p2."

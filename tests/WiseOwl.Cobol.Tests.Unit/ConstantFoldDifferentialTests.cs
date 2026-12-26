@@ -149,8 +149,8 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
         Assert.True(n > 0 && failures.Count == 0, string.Join("\n", failures));
     }
 
-    /// <summary>The calls this change exists for leave no runtime body behind: the generated C# of each carries no <c>CobolIntrinsics</c>,
-    /// <c>CobolDate</c> or <c>FunctionValueField</c> call, while the baseline's does (the test would otherwise pass over a fold that never ran).</summary>
+    /// <summary>The calls this change exists for leave no runtime body behind: the generated C# of each carries no call of a function family
+    /// (<c>…Functions</c>) or of <c>FunctionValueField</c>, while the baseline's does (the test would otherwise pass over a fold that never ran).</summary>
     [Theory]
     [InlineData(2023, "FUNCTION ABS(-5)")]
     [InlineData(2023, "FUNCTION MOD(17, 5)")]
@@ -191,7 +191,7 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
         var baseline = CompileAndRunAs(source, edition, "baseline", fold: false);
         Assert.True(folded.Ok && baseline.Ok, $"{call}: {folded.Detail} / {baseline.Detail}");
         Assert.Equal(baseline.Stdout, folded.Stdout);
-        string[] bodies = ["Functions.", "CobolIntrinsics.", "CobolDate.", "FunctionValueField."];
+        string[] bodies = ["Functions.", "FunctionValueField."];
         string foldedCs = File.ReadAllText(folded.GeneratedCs), baselineCs = File.ReadAllText(baseline.GeneratedCs);
         Assert.Contains(bodies, b => baselineCs.Contains(b, StringComparison.Ordinal));
         Assert.DoesNotContain(bodies, b => foldedCs.Contains(b, StringComparison.Ordinal));
@@ -201,9 +201,9 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
     /// last exception) or raise (an argument error), at any value of the constants.</summary>
     [Theory]
     [InlineData(2023, "FUNCTION RANDOM(5)", "NumericFunctions.Random")]
-    [InlineData(2023, "FUNCTION LENGTH(FUNCTION CURRENT-DATE)", "CobolDate.CurrentDate")]
+    [InlineData(2023, "FUNCTION LENGTH(FUNCTION CURRENT-DATE)", "DateTimeFunctions.CurrentDate")]
     [InlineData(2023, "FUNCTION EXCEPTION-STATUS", "EcFunctions.Status")]
-    [InlineData(2023, "FUNCTION YEAR-TO-YYYY(24)", "CobolDate.YearToYyyy")]
+    [InlineData(2023, "FUNCTION YEAR-TO-YYYY(24)", "DateTimeFunctions.YearToYyyy")]
     [InlineData(2023, "FUNCTION SQRT(-1)", "NumericFunctions.Sqrt")]
     [InlineData(2023, "FUNCTION SIN(1.5)", "TrigonometricFunctions.Sin")]
     [InlineData(2023, "FUNCTION SIN(FUNCTION PI)", "TrigonometricFunctions.Sin")]
@@ -212,7 +212,7 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
     [InlineData(2023, "FUNCTION MOD(5, 0)", "NumericFunctions.Mod")]
     [InlineData(2023, "FUNCTION FACTORIAL(-1)", "NumericFunctions.Factorial")]
     [InlineData(2023, "FUNCTION CHAR(0)", "TextFunctions.Char")]
-    [InlineData(2023, "FUNCTION INTEGER-OF-DATE(20230229)", "CobolDate.IntegerOfDate")]
+    [InlineData(2023, "FUNCTION INTEGER-OF-DATE(20230229)", "DateTimeFunctions.IntegerOfDate")]
     public void AValueTheRunFixes_IsNotFolded(int edition, string call, string body)
     {
         string source = Program([new Sample("-", 85, 0, "V", call)], edition);

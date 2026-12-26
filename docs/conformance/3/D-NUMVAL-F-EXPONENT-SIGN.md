@@ -4,5 +4,5 @@
   `"1.5E2"` as 150; the standard is silent on no part of it (the rule speaks), so CLAUDE.md rule 1's GnuCOBOL tier does not
   apply, and the function is not made lenient. `FUNCTION TEST-NUMVAL-F("1.5E2")` is 5 (the digit where the sign belongs),
   and a NUMVAL-F reference with that argument sets EC-ARGUMENT-FUNCTION; with checking off its result is A.1 item 90's zero
-  value of the numeric type (0), in every receiver and every channel (one `CobolIntrinsics.Exact.cs#NvfScan` serves the
+  value of the numeric type (0), in every receiver and every channel (one `NumvalFunctions.cs#NvfScan` serves the
   value twins and TEST-NUMVAL-F). Pinned by `conformance:cases/15.69.3-Argument-rules/pb3952_numval_f_exponent_sign_required`.

@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// see); the UNCHECKED landing (a MOVE — ISO §2023:14.6.8.2 GR4
 /// "truncation on either end"; the no-phrase arithmetic store — §2023:14.6.13.1.3 GR8; INVOKE BY CONTENT) keeps the
 /// LOW-ORDER digits, never a sentinel. The SDIDI carrier has both (<c>CobolDec.ToUnscaledChecked</c> /
-/// <c>ToUnscaled</c>); the native exact family (<c>CobolIntrinsics.Rescaled</c>) and the float family
+/// <c>ToUnscaled</c>); the native exact family (its landing at the receiver's scale) and the float family
 /// (<c>CobolFloat.ToScaled</c>, <c>NumericResults.FromDouble</c>) had only the saturating one, so
 /// <c>MOVE FUNCTION NUMVAL-F("5E+30") TO PIC V9(9)</c> stored 884105727 — the low digits of <c>Int128.MaxValue</c>.
 /// </summary>

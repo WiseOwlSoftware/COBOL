@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.36.2-5",
  "rule-digest": "340e3e86695f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#OffsetOutOfRange; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#FormattedDatetime",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#OffsetOutOfRange; src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#FormattedDatetime",
  "test-ref": "conformance:cases/15.40.3-Argument-rules/l1_formatted_datetime_offset_magnitude; conformance:cases/15.40-FORMATTED-DATETIME/AR-15_40_3-5; conformance:cases/15.40.3-Argument-rules/suite14-formatted-datetime-noninteger-offset",
  "notes": "§2014:15.36.2 AR5. +1439, -1439 and 0 accepted; +1440 and -1440 raise EC-ARGUMENT-FUNCTION (CAUGHT lines, receiver untouched). Non-integer argument-4 refused: suite14-formatted-datetime-noninteger-offset."
 }

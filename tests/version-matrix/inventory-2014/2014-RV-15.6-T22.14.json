@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.6-T22.14",
  "rule-digest": "52fddbf63db8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateToYyyymmddAt",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFunctions.cs#DateToYyyymmddAt",
  "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_13-2",
  "notes": "§2014:15.6 Table 22 row 14. Full YYYYMMDD printed for the window of argument-2 and argument-3; a wrong window or century changes a line."
 }

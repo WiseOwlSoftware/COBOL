@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-15.3.1.1.6-p3",
  "rule-digest": "85c03039fba2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/DateTimeFormat.cs#DateTimeFormat",
  "test-ref": "conformance:cases/15.3.1.1@2014-Date-formats/2014-GR-15_3_1_1_2-p3",
  "notes": "§2014:15.3.1.1.6 p3. Week 01 to 52 or 53 by the weekday of January 4: the wk and wkx lines (W00, W52, W53 in common and leap years, W54). The arm is in this case."
 }
