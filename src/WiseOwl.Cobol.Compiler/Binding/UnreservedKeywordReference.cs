@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// token that still reaches a binder there names nothing the program declared — the §2023:8.4.2.1 undefined reference
 /// (COBOL1639), never a rule about a predefined identifier the edition does not have (COBOL-85 has no SELF, NULL or
 /// address-identifier). ONE statement of that verdict, for the procedure division's receiving operands
-/// (<c>ExpressionBinder.RefuseNonReceivable</c>) and for every position the predefined NULL's own rule reports
+/// (<c>ReceivingOperandBinder.RefuseNonReceivable</c>) and for every position the predefined NULL's own rule reports
 /// (<see cref="PredefinedNullRule"/>).
 /// </summary>
 internal static class UnreservedKeywordReference

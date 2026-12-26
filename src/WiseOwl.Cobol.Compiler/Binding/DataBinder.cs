@@ -1619,7 +1619,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// every DATA DIVISION operand that is not a data-name-n clause position (those are
     /// <see cref="ScreenDataNameShape"/>'s, COBOL2024): a report-section SOURCE operand or expression, PRESENT WHEN
     /// condition, SUM addend, or VARYING FROM/BY expression. The report clauses bind through the
-    /// procedure-phase expression binder, so they reach <c>ExpressionBinder.LinageFileOf</c> — the ONE producer of the
+    /// procedure-phase expression binder, so they reach <c>CounterResolver.LinageFileOf</c> — the ONE producer of the
     /// LINAGE-COUNTER operand — which asks <c>ReferenceResolver.EnclosingReport</c> and reports here; a SUM addend written
     /// as a bare name is resolved at data bind (<c>ResolveSumAddend</c>) and reports here too.</summary>
     /// <param name="where">The clause, as the diagnostic names it (<c>RD 'R1': SOURCE</c>).</param>
@@ -3803,7 +3803,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // literal takes (§2023:13.10.4 GR1 "as if literal-1 … were written"): `VALUE K` where
             // `K CONSTANT AS 1,5` under DECIMAL-POINT IS COMMA normalizes exactly as `VALUE 1,5` does. Asked BEFORE
             // the symbolic-character, as every other literal-position reader asks it (ConcatFolder.FoldTerm,
-            // ExpressionBinder.LiteralAliasOf): a symbolic-character a CONTAINING element declares yields to the
+            // LiteralOperandBinder.LiteralAliasOf): a symbolic-character a CONTAINING element declares yields to the
             // element's own constant-name of the spelling (§2023:8.4.6.1), and its resolution records
             // a §2023:8.3.2.2 use. In one element the two cannot coexist (COBOL2692), so the order decides nothing there.
             : ConstantValueRawText(op) is { } constantRaw ? SpecialNames.NormalizeIfNumericLiteral(constantRaw)

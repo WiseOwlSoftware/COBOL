@@ -24,7 +24,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBinder host
     /// <list type="bullet">
     /// <item>A numeric literal.</item>
     /// <item>The figurative ZERO without ALL. It is a numeric literal wherever a literal is restricted to numeric
-    /// (§2023:8.3.3.6.3 SR1a, <see cref="ExpressionBinder.IsNumericRestrictedZero"/>). <c>ALL ZERO</c> is not one:
+    /// (§2023:8.3.3.6.3 SR1a, <see cref="LiteralOperandBinder.IsNumericRestrictedZero"/>). <c>ALL ZERO</c> is not one:
     /// the former <c>zeroWord() is not null</c> test admitted it.</item>
     /// <item>NULL, which is not literal-2 at all. §2023:8.4.3.1.2 makes it an IDENTIFIER (Format 8,
     /// predefined-address; Format 6, predefined-object) of class pointer (§2023:8.4.3.10.1) or object (§2023:8.4.3.7.3
@@ -38,7 +38,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBinder host
     /// figurative ZERO without ALL, or NULL. It is asked of a literal the §2023:14.9.4.4 GR8 reduction recovered from a
     /// boolean node, which carries no <c>literal</c> context of its own.</summary>
     internal static bool ByValueLiteralAdmitted(Core.NonNumericLiteralContext nn) =>
-        ExpressionBinder.IsNumericRestrictedZero(nn.figurativeConstant()) || nn.predefinedNull() is not null;
+        LiteralOperandBinder.IsNumericRestrictedZero(nn.figurativeConstant()) || nn.predefinedNull() is not null;
 
     /// <summary>ISO §2023:14.9.4.3 SR23 — "If literal-2 or its corresponding formal parameter is specified with the
     /// BY VALUE phrase, literal-2 shall be a numeric literal." Reported BY NAME: the rule was
@@ -70,7 +70,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBinder host
     /// constant-name "may be used anywhere that a format specifies a literal of [its] class and category"); a
     /// symbolic-character is a figurative constant other than ZERO, the only one §2023:8.3.3.6.3 SR1a admits where a
     /// literal is restricted to numeric, so it never satisfies SR23.</summary>
-    internal void Sr23AliasIsNumeric(ExpressionBinder.LiteralAlias alias, string subject)
+    internal void Sr23AliasIsNumeric(LiteralOperandBinder.LiteralAlias alias, string subject)
     {
         if (alias.IsNumeric) return;
         ctx.Edition.Error(DiagnosticCatalog.CallByValueLiteralKind,
@@ -121,7 +121,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBinder host
     /// from "not defined", and BoundUnsupported would stage the answer to run time (a wrong-stage
     /// shape). Everything else keeps the staged-loud posture.</summary>
     /// <param name="answer">The SENDING resolver's closed answer; absent for a receiving operand,
-    /// whose chokepoint (<see cref="ExpressionBinder.ResolveReceiving"/>) reports every null it returns.</param>
+    /// whose chokepoint (<see cref="ReceivingOperandBinder.ResolveReceiving"/>) reports every null it returns.</param>
     internal BoundStatement OperandUnresolved(Core.DataReferenceContext dref, string role, RefResolution? answer = null)
     {
         using var atOperand = ctx.Edition.At(dref);

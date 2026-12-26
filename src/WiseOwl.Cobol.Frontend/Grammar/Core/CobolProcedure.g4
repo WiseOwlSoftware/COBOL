@@ -703,7 +703,7 @@ callArgument
 // ⛔ EVERY OTHER identifier-2 HERE IS A RECEIVING IDENTIFIER (kb/Work PB1551 review R1-1): §2023:14.9.4.3 SR5 — "If the BY
 // REFERENCE phrase is specified or implied for an identifier-2 and identifier-2 is not an address-identifier, it is a
 // receiving operand" — so the slot is `receivingIdentifier`, and SELF / SUPER / an object-view / a function-address-
-// identifier written here is refused by its own §2023:8.4.3 rule (ExpressionBinder.ResolveReceiving), not as a parse error
+// identifier written here is refused by its own §2023:8.4.3 rule (ReceivingOperandBinder.ResolveReceiving), not as a parse error
 // re-coded to §2023:8.9. The two leading arms take the shapes receivingIdentifier also spells, first (ANTLR resolves the
 // overlap to the lower alternative): an address-identifier is SR4's SENDING operand, and NULL keeps SR3's refusal.
 callByReference

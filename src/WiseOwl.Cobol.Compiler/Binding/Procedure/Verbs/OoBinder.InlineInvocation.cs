@@ -275,7 +275,7 @@ internal sealed partial class OoBinder
             // literal-1 as written, or spelled by a constant-name (§2023:13.10.3 SR2) — a word that names no
             // literal-alias is no literal at all, and takes the same refusal.
             string? segmentMethod = seg.cobolWord() is { } methodWord
-                ? host.Expr.LiteralAliasOf(methodWord) is { } alias ? OoMethodNameOf(alias) : null
+                ? host.Literal.LiteralAliasOf(methodWord) is { } alias ? OoMethodNameOf(alias) : null
                 : OoMethodNameOf(seg.literal());
             if (segmentMethod is not { Length: > 0 } methodName)
             {
@@ -342,7 +342,7 @@ internal sealed partial class OoBinder
         foreach (var seg in imi.inlineInvocationSegment())
         {
             if (roster is not { } r
-                || ProbedMethodName(seg.cobolWord() is { } word ? host.Expr.LiteralAliasOf(word) : null, seg.literal()) is not { } name
+                || ProbedMethodName(seg.cobolWord() is { } word ? host.Literal.LiteralAliasOf(word) : null, seg.literal()) is not { } name
                 || r.Find(new ExternalizedMethodName(name)) is not { } method)
                 break;
             methods.Add(method);
@@ -361,7 +361,7 @@ internal sealed partial class OoBinder
         var roster = target.inlineMethodInvocation() is { } chain ? ProbedResultRoster(chain) : ProbedRoster(target.objectReferenceAtom()!);
         var written = inv.invokeMethodName();
         return roster is { } r
-               && ProbedMethodName(written.sendingIdentifier()?.dataReference() is { } word ? host.Expr.LiteralAliasOf(word) : null, written.literal()) is { } name
+               && ProbedMethodName(written.sendingIdentifier()?.dataReference() is { } word ? host.Literal.LiteralAliasOf(word) : null, written.literal()) is { } name
             ? r.Find(new ExternalizedMethodName(name))
             : null;
     }
@@ -445,7 +445,7 @@ internal sealed partial class OoBinder
     /// <summary>literal-1 of an invocation as the probe reads it — the written literal, or the constant-name spelling it
     /// (§2023:13.10.3 SR2) — FORMED as the binder forms it (DOC-A.1-68), or null for a word that spells no literal and for a
     /// zero-length name. A concatenation is folded by <see cref="ConcatFolder.Peek"/>, which reports nothing.</summary>
-    private string? ProbedMethodName(ExpressionBinder.LiteralAlias? alias, Core.LiteralContext? literal) =>
+    private string? ProbedMethodName(LiteralOperandBinder.LiteralAlias? alias, Core.LiteralContext? literal) =>
         (alias is { } spelled ? OoMethodNameOf(spelled) : OoMethodNameOf(literal, probe: true)) is { Length: > 0 } name
             ? WiseOwl.Cobol.Runtime.ExternalizedNames.Form(name)
             : null;

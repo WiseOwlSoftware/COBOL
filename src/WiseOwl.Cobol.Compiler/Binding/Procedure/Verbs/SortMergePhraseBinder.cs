@@ -155,7 +155,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 return Reject(violation);
             // Qualification supported (e.g. ST139A's `KEY-1 OF DATA-NAME-1`) via the one reference resolver.
             // A key that did not resolve carries the resolver's diagnostic, never a second "unresolvable" one.
-            if (host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition) is not { } kp) return false;
+            if (host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition) is not { } kp) return false;
             DataItem item = kp.Item;
             DataItem root = item.Root;
             if (!file.HoldsRecord(root))

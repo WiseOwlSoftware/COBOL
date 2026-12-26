@@ -46,20 +46,20 @@ internal readonly record struct ProgramNameOperand(BoundOperand? Operand, string
 /// a literal of the class and category of constant-name-1" (ISO §2023:13.10.3 SR2), and its effect "is as if literal-1 …
 /// were written where constant-name-1 is written" (§2023:13.10.4 GR1). The grammar spells each position
 /// <c>literal | dataReference</c>, so the word arrives as a data reference and is
-/// recognized by the ONE literal-alias resolution, <see cref="ExpressionBinder.LiteralAliasOf"/>, before the data
+/// recognized by the ONE literal-alias resolution, <see cref="LiteralOperandBinder.LiteralAliasOf"/>, before the data
 /// reference is resolved as an identifier or read as a program-prototype-name. Going straight
 /// to the identifier resolver would refuse <c>CALL K</c> as "'K' is not defined".</para></summary>
 internal static class ProgramNameLiteral
 {
     /// <summary>The literal-1 a WRITTEN literal is.</summary>
-    public static ProgramNameOperand Of(ExpressionBinder expr, Core.LiteralContext literal) =>
-        new(expr.NonNumericLiteralOperand(literal.nonNumericLiteral()), ConcatFolder.Spelling(literal));
+    public static ProgramNameOperand Of(LiteralOperandBinder literals, Core.LiteralContext literal) =>
+        new(literals.NonNumericLiteralOperand(literal.nonNumericLiteral()), ConcatFolder.Spelling(literal));
 
     /// <summary>The literal-1 a data reference SPELLS when the word is a constant-name or a symbolic-character
     /// (§2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1), or <see langword="null"/> when it is neither and the reference is an
     /// identifier or a program-prototype-name.</summary>
-    public static ProgramNameOperand? Of(ExpressionBinder expr, Core.DataReferenceContext reference) =>
-        expr.LiteralAliasOf(reference) is { } alias ? new(expr.AliasOperand(alias), alias.Word) : null;
+    public static ProgramNameOperand? Of(LiteralOperandBinder literals, Core.DataReferenceContext reference) =>
+        literals.LiteralAliasOf(reference) is { } alias ? new(literals.AliasOperand(alias), alias.Word) : null;
 
     /// <summary>The program-name <paramref name="operand"/> forms, or the fault that keeps it from naming one. A
     /// boolean or numeric operand is not "an alphanumeric or national literal"; a hexadecimal literal is

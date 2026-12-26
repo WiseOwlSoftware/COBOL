@@ -215,7 +215,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
         // A reference that did not resolve is the resolver's diagnostic (null = reported).
         Place? op = term.selfAndSuper() is { } selfOrSuper
             ? host.Oo.OoBindOoIdentifier(selfOrSuper) is BoundNumRef self ? self.Place : null
-            : host.Expr.ResolveSending(term.dataReference()!).PlaceOrReported(ctx.Edition);
+            : host.Operand.ResolveSending(term.dataReference()!).PlaceOrReported(ctx.Edition);
         if (op is null) return null;
         if (op.Item.Pic?.Category is PicCategory.ObjectReference) return op;
         using var atOperand = ctx.Edition.At(oref);   // the rule is about identifier-1

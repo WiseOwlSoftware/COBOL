@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.2.2-p1",
  "rule-digest": "8e5811f5cf4b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.NumericLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.CheckLiteral",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#LiteralOperandBinder.NumericLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#LiteralOperandBinder.CheckLiteral",
  "test-ref": "conformance:cases/8.3.1.2@2002-Literals/2002-GR-8_3_1_2_2-p1; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-GR-8_3_1_2_2_2-5",
  "notes": "§2002:8.3.1.2.2 p1: numeric literals are of class and category numeric. 2002-GR-8_3_1_2_2-p1 passes at 2002: the literals 3, 10, 7 are accepted as ADD/COMPUTE operands and give 15 and 157; 2002-GR-8_3_1_2_2_2-5 shows floating-point literals 1.5E+2 and 2.5E-1 moved numerically to give 150 and 0.25. A literal not of class numeric would be refused as an arithmetic operand. Code: numeric literals bind through NumericLiteralOperand as BoundNumericLiteral."
 }

@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// operation-specific lead + offending-leaf descriptor — a message-only collapse, behavior-neutral. The
 /// REDEFINES-CLASS Tier-C rejection is a SEPARATE, already-single-sourced verdict (the ONE
 /// <see cref="RedefinesClass.Classify"/> mutator; <see cref="ComputeTier"/>'s reason strings carry the ISO
-/// citations threaded to references by <c>ExpressionBinder.RefFailure</c>).</para>
+/// citations threaded to references by <c>RefResolution.Refusal</c>).</para>
 /// </summary>
 internal static class TierCIsland
 {

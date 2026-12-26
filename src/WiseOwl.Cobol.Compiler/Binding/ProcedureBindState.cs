@@ -43,7 +43,7 @@ internal sealed class ProcedureBindState
     /// the root the reader passes to <see cref="Scoped{T}.Over"/>), or, while a method's sentences bind, the method's own
     /// OPTIONS model pushed over it
     /// (<c>StatementBinder.BindClassBody</c>; §2023:11.9.4 GR1). Read per statement: the default rounding
-    /// (<c>ExpressionBinder</c>) and the arithmetic mode (<c>IntrinsicBinder</c>, <c>SetBinder</c>).</summary>
+    /// (<c>LiteralOperandBinder</c>) and the arithmetic mode (<c>IntrinsicBinder</c>, <c>SetBinder</c>).</summary>
     public Scoped<OptionsModel> Options { get; } = new();
 
     /// <summary>Whether the statement or operation now binding is evaluated by native arithmetic under ARITHMETIC IS STANDARD:
@@ -88,7 +88,7 @@ internal sealed class ProcedureBindState
 
     /// <summary>The identifications of the RECEIVING data references the statement now binding identifies as it stores each one:
     /// what a receiver's subscripts and reference modifiers registered on <see cref="PendingPreOps"/> while it
-    /// resolved, taken off that queue by <c>ExpressionBinder.ResolveReceivingAtStore</c> so it is not hoisted before the
+    /// resolved, taken off that queue by <c>ReceivingOperandBinder.ResolveReceivingAtStore</c> so it is not hoisted before the
     /// statement, each keyed on the receiver's place. Statement-scoped like the two queues above, and drained by
     /// <c>StatementBinder.BindStatement</c> into the statement's <see cref="Bound.BoundReceiverBrackets"/>, which the emitter
     /// opens at that receiver's store.</summary>

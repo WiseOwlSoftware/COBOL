@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.8.1.3.7-p1",
  "rule-digest": "0b3f4317ea40",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindExprCore",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ArithmeticExpressionBinder.cs#BindExprCore",
  "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_7-p1",
  "notes": "§2002:8.8.1.3.7 p1 'For unary plus, the operator and operand are: + operand. The result shall be equivalent to the evaluation of the arithmetic expression (operand)'. The case: + A with A = -7 and + (2 - 5) * 3 show -007 and -009 under ARITHMETIC IS STANDARD (an absolute-value plus would show +007/+009); passes at --std 2002. BindExprCore binds a unary '+' as its operand's own bound expression (only '-' makes a BoundNegate), which is exactly (operand)."
 }

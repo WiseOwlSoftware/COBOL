@@ -373,11 +373,11 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// resolves to a data item — a function-identifier, keyword-omitted or not, is "not specified as a receiving
     /// operand" by §2023:8.4.3.2.3 SR1); an object property and an object data item are named exceptions; and the
     /// receiving-operand prohibitions are the ONE table the receiving chokepoint reports
-    /// (<see cref="ExpressionBinder.PermitsReceiving"/>).</summary>
+    /// (<see cref="ReceivingOperandBinder.PermitsReceiving"/>).</summary>
     private bool IsReferenceIdentifier(Core.FunctionArgumentContext a, Place place) =>
         WiseOwl.Cobol.Frontend.Expressions.SoleOperand.DataRef(a.arithmeticExpression()) is { } dref
         && ctx.Refs.NamedItem(dref) is not null
         && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(dref)
         && !ctx.Data.Oo.IsObjectData(place.Item)
-        && host.Expr.PermitsReceiving(dref, place);
+        && host.Receiving.PermitsReceiving(dref, place);
 }

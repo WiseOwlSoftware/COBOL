@@ -83,7 +83,7 @@ internal sealed record OperandPosition(
 /// class-closed position is one row and one call.</para>
 /// <para>What is NOT a row: a position whose rule is not a class closure over an IDENTIFIER — the
 /// arithmetic-expression positions (§2023:8.8.1.1, <c>OperandContextRules</c>), the arithmetic resultants
-/// (<c>ExpressionBinder.ScreenResultant</c>, whose numeric-edited axis §2023:8.8.1.1 does not have), the PERFORM … TIMES
+/// (<c>ArithmeticReceiverBinder.ScreenResultant</c>, whose numeric-edited axis §2023:8.8.1.1 does not have), the PERFORM … TIMES
 /// count and the STOP/GOBACK status operand (each admits a LITERAL or a function as well, so it is screened on
 /// the bound shape by its own binder). DESIGN-binder-bound-tree.md §3.6 lists every position of both kinds.</para></summary>
 internal static class OperandPositions

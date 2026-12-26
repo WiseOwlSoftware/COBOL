@@ -127,7 +127,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             return new BoundBoolLiteral(bl.Value);
         // The predefined NULL is no boolean operand and a boolean expression is no §2023:8.4.3.10.3 SR1 context: the ONE
         // SR1 refusal (COBOL2576), through the literal mapping that owns it.
-        if (nn?.predefinedNull() is not null && host.Expr.NonNumericLiteralOperand(nn) is BoundOperandError nullErr)
+        if (nn?.predefinedNull() is not null && host.Literal.NonNumericLiteralOperand(nn) is BoundOperandError nullErr)
             return BoundFailure.Carry<BoundBoolError>(nullErr.Feature, nullErr.IsUnbuilt);
         if (nn?.figurativeConstant() is { } fig)
         {
@@ -172,20 +172,20 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         using var _ = ctx.Edition.At(whole);
         if (SoleOperand.IsFigurativeZero(whole)) return new BoundBoolAll("0");   // boolean zeros by context (§2023:8.3.3.6.4 GR4)
         if (SoleOperand.Unparenthesized(whole) is not { } expr) return null;
-        if (SoleOperand.DataRef(expr) is { } dref && !(host.Expr.LiteralAliasOf(dref) is null && host.SendingId.NamesTemporary(dref)))
+        if (SoleOperand.DataRef(expr) is { } dref && !(host.Literal.LiteralAliasOf(dref) is null && host.SendingId.NamesTemporary(dref)))
         {
             // A constant-name is NOT a data item: "the effect of specifying constant-name-1 … is as if literal-1 … were
             // written where constant-name-1 is written" (§2023:13.10.4 GR1), and it "may be used anywhere that a format
             // specifies a literal of the class and category of constant-name-1" (§2023:13.10.3 SR2). A boolean constant IS
             // the boolean literal of §2023:8.8.2's operand list; any other alias (a numeric or string constant, a
             // symbolic-character) is a literal §2023:8.8.2 does not list, named for what it is below.
-            var alias = host.Expr.LiteralAliasOf(dref);
+            var alias = host.Literal.LiteralAliasOf(dref);
             if (alias?.Constant is { Category: PicCategory.Boolean } boolConstant) return new BoundBoolLiteral(boolConstant.Text);
             if (alias is null)
             {
                 // The resolver's own answer when it built no place — never the 1511 default below,
                 // which would tell a user whose name was undefined (already COBOL1639) that it was "not a boolean operand".
-                if (host.Expr.ResolveSending(dref) is var r && r.Place is not { } p) return r.BoolError(ctx.Edition);
+                if (host.Operand.ResolveSending(dref) is var r && r.Place is not { } p) return r.BoolError(ctx.Edition);
                 // THE ONE category reader (D20): a ref-mod view's category (GR6), else the item's own picture or a
                 // bit group's as-if PICTURE 1(m) — a bit group IS a boolean operand (§2023:13.18.29.4 GR1a).
                 var cat = p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category;
@@ -242,7 +242,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         // Through the enclosing parentheses: "a boolean expression enclosed in parentheses" is a boolean expression
         // (§2023:8.8.2) — `(BW)` is the boolean item BW (ConditionBinder.ConditionOperandExpression).
         // A BOOLEAN constant-name is the boolean literal it substitutes (§2023:13.10.4 GR1): asked BEFORE
-        // the probe, as the operand binder (ExpressionBinder.FieldOperand) asks its alias before the resolution.
+        // the probe, as the operand binder (OperandBinder.FieldOperand) asks its alias before the resolution.
         // The alias question is the ONE literal-alias resolution: it records at most
         // the §2023:8.3.2.2 use the bind of the same word records again, so asking it here stays diagnostic-free.
         if (SoleOperand.Unparenthesized(whole) is not { } sole) return false;
@@ -260,7 +260,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
 
         bool IsBooleanReference(Core.DataReferenceContext dref)
         {
-            if (host.Expr.LiteralAliasOf(dref) is { } alias) return alias.Constant is { Category: PicCategory.Boolean };
+            if (host.Literal.LiteralAliasOf(dref) is { } alias) return alias.Constant is { Category: PicCategory.Boolean };
             if (host.Intrinsic.IsKeywordOmittedFunction(dref)) return IsBooleanFunction(dref.cobolWord().Start);   // §2023:8.4.3.2.3 SR2
             // Probe — a predicate is diagnostic-free (R30)
             // ProbeResult.OperandCategory IS the one category reader for a probed reference: §2023:8.4.3.3.4 GR6 for a ref-modified reference, else DataItem.OperandPic, so a bit group
@@ -449,7 +449,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             || ReferenceEquals(whole, enclosed) || !IsBooleanValueOperand(vo))
             return null;
         // ExpressionAsWritten: the enclosed item's own operand carries no trace of the parentheses.
-        return SoleOperand.DataRef(enclosed) is { } enclosedRef ? host.Expr.FieldOperand(enclosedRef) with { ExpressionAsWritten = true }
+        return SoleOperand.DataRef(enclosed) is { } enclosedRef ? host.Operand.FieldOperand(enclosedRef) with { ExpressionAsWritten = true }
             : new BoundBoolOperand(BindBoolOperandValue(vo).PlacedAt(vo)) { ExpressionAsWritten = true };
     }
 }

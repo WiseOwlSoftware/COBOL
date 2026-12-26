@@ -2,7 +2,7 @@
  "rule-id": "SR-8.8.3-p1",
  "rule-digest": "56fb2e5157b4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Fold; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ConcatOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Fold; src/WiseOwl.Cobol.Compiler/Binding/Procedure/LiteralOperandBinder.cs#ConcatOperand",
  "test-ref": "conformance:cases/8.8.3-Concatenation-expressions/SR-8_8_3_2-1; conformance:cases/8.8.3-Concatenation-expressions/FMT-8_8_3_1",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.8.3. Concatenation of two and more operands.",

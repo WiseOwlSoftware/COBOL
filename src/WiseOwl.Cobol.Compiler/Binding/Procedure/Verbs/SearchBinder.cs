@@ -213,16 +213,16 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
             // address-identifier, a view) is refused by its own rule at the chokepoint.
             if (varying.dataReference() is not { } v)
             {
-                _ = host.Expr.ResolveReceiving(varying);
+                _ = host.Receiving.ResolveReceiving(varying);
                 return BoundRejected.Reported(ctx.Edition);
             }
             using var atVarying = ctx.Edition.At(v);
-            if (host.Expr.IndexTargetOf(v) is { } vix)
+            if (host.Operand.IndexTargetOf(v) is { } vix)
             {
                 if (table.Indexes.Any(d => d.Cell == vix.IndexField)) (searchIx, varyingIndex) = (vix.IndexField, vix);   // same table (GR3 c) 1.)
                 else also = vix;                                                                                      // other table (GR3 c) 2.)
             }
-            else if (host.Expr.ResolveReceiving(v) is { } p)                                       // data item (GR3 b)
+            else if (host.Receiving.ResolveReceiving(v) is { } p)                                       // data item (GR3 b)
             {
                 // §2023:14.9.37.3 SR5, BOTH sentences: identifier-2 is a class-closed position — "a
                 // data item whose usage is index or a data item that is an integer" — screened by the ONE

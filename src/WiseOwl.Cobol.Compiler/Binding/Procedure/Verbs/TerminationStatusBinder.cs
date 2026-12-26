@@ -106,7 +106,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         var op = host.SendingId.Bind(written, "the STOP RUN / GOBACK status operand");
         // §2023:13.18.38.3 SR7 — the STATUS phrase is NOT one of the five contexts that may reference an
         // index-name (a subscript, PERFORM/SEARCH VARYING, SET, a relation condition).
-        if (host.Expr.ScreenIndexNameOperand(op, text, "the STOP RUN / GOBACK status operand"))
+        if (host.Operand.ScreenIndexNameOperand(op, text, "the STOP RUN / GOBACK status operand"))
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"index-name '{text}' in a termination-status phrase");
         return ScreenStatusOperand(op, text);
     }
@@ -219,7 +219,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
 
     /// <summary>A numeric literal is an INTEGER when it carries no decimal separator and no exponent
     /// (§2023:8.3.3.3.2 / §2023:8.3.3.3 — the literal's written form decides; DECIMAL-POINT IS COMMA is normalized by
-    /// <c>ExpressionBinder.CheckLiteral</c> before this, so only the dot form reaches here).</summary>
+    /// <c>LiteralOperandBinder.CheckLiteral</c> before this, so only the dot form reaches here).</summary>
     private static bool IsIntegerLiteralText(string text) =>
         !text.Contains('.', StringComparison.Ordinal) && !text.Contains('E', StringComparison.Ordinal)
         && !text.Contains('e', StringComparison.Ordinal);

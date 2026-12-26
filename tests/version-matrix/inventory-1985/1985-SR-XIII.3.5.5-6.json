@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XIII.3.5.5-6",
  "rule-digest": "5c3c6c75a2e0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CounterExpr; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CounterPlace; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ScreenReportVaryingCounters",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CounterExpr; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CounterPlace; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ScreenReportVaryingCounters",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb429_page_counter_receiving",
  "notes": "§1985:XIII.3.5.5 SR6 \"PAGE-COUNTER may be altered by Procedure Division statements. ...\". Observed at 85: MOVE and ADD to PAGE-COUNTER change the numbers of the following pages. The named suite cases were run at 85 and pass. The code location is that of the linked rule (SR-8.4.3.15.3-1).",
  "next": {

@@ -212,7 +212,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if (send.sendingIdentifier()?.dataReference() is { } sdref)
         {
             using var sendingAt = ctx.Edition.At(sdref);   // the operand's own position, not the statement's
-            if (host.Expr.ScreenIndexNameOperand(source, WrittenSource.Of(sdref), "a MOVE sending operand"))
+            if (host.Operand.ScreenIndexNameOperand(source, WrittenSource.Of(sdref), "a MOVE sending operand"))
                 source = BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"MOVE of the index-name '{WrittenSource.Of(sdref)}' (ISO §2023:13.18.38.3 r7)");
         }
         // Identifier-1 is bound; what the receivers register from here on (a function-bearing subscript's temporary,
@@ -220,7 +220,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // is identified immediately before the data is moved to it (§1985:VI.6.19.4 GR2; §2023:14.9.25.4 GR1), so its own
         // evaluation is its identification bracket, run at its store, not a pre-op of the statement.
         int senderPreOpsEnd = ctx.Data.Procedure.PendingPreOps.Mark();
-        List<Place> resolved = [.. targets.receivingIdentifier().Select(host.Expr.ResolveReceivingAtStore).OfType<Place>()];
+        List<Place> resolved = [.. targets.receivingIdentifier().Select(host.Receiving.ResolveReceivingAtStore).OfType<Place>()];
         ctx.Data.State.ResolvedOperands.RecordPairs(move, [.. resolved.Select(receiver => new OperandPair(source, receiver))]);
         return BindMoveOf(source, resolved, senderPreOpsEnd: senderPreOpsEnd);
     }
@@ -425,7 +425,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     private static bool ReceiverOpensAtRunTime(ProcedureBindState procedure, Place receiver, Bound.StoreKind kind)
     {
         // A data-item receiver whose identification evaluates something (a subscript lowered to a §2023:15.4 temporary) opens
-        // its identification bracket at its store (ExpressionBinder.ResolveReceivingAtStore).
+        // its identification bracket at its store (ReceivingOperandBinder.ResolveReceivingAtStore).
         foreach (var identification in procedure.ReceiverIdentifications.Since(0))
             if (identification.Receiver.Names(receiver)) return true;
         foreach (var op in procedure.PropertyOps.Since(0))

@@ -117,7 +117,7 @@ public static class BoundStores
     /// its own position) stores through, whether the statement writes the operand or refers to it implicitly: "An operand is a receiving
     /// operand if its contents may be changed by the execution of the statement. Operands may be referenced either explicitly or
     /// implicitly by a statement" (§2023:14.6.7). The fourth client: the items no statement may store into, a function's formal
-    /// parameters (§2023:13.7.3 SR5) and the content of a CONSTANT RECORD (§2023:13.18.15.3 SR2; <c>ExpressionBinder.ScreenImplicitStores</c>). A BY REFERENCE argument counts, since
+    /// parameters (§2023:13.7.3 SR5) and the content of a CONSTANT RECORD (§2023:13.18.15.3 SR2; <c>ReceivingOperandBinder.ScreenImplicitStores</c>). A BY REFERENCE argument counts, since
     /// identifier-2 of a CALL "is a receiving operand" (§2023:14.9.4.3 SR5); a store through a file connector counts
     /// (<paramref name="connector"/>), and so does the prior control GENERATE or TERMINATE stores into a control data item
     /// (<paramref name="controls"/>); the storage view is asked, so a CORRESPONDING statement or an INITIALIZE answers

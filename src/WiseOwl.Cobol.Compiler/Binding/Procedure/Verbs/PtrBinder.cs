@@ -23,7 +23,7 @@ using Core = CobolParserCore;
 /// <see cref="TryBindSetUpDown"/> contract (null = fall through to the index path · BoundNop = error
 /// consumed · node = bound) and the non-consuming first-target peek move VERBATIM.
 /// <para>⛔ NO NAME LOOKUP LIVES HERE. Every operand resolves through <see cref="ReferenceResolver"/> — a place
-/// via <c>ExpressionBinder.ResolveSending</c>/<c>ResolveReceiving</c> by its role, a declaration
+/// via <c>OperandBinder.ResolveSending</c>/<c>ResolveReceiving</c> by its role, a declaration
 /// via <c>DeclarationOf</c> — so the scoping rules are the resolver's in ONE
 /// place. A raw <c>ctx.Data.ByName</c> lookup in <c>PtrResolveBased</c> (a SymbolTable bypass) would answer a
 /// scoped question from the unit-wide map, so inside a method definition the §2023:14.9.39.3 SR18 / §2023:14.9.3.3 SR1
@@ -325,7 +325,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             // the chokepoint.
             if ((returningRef = returningId.dataReference()) is null)
             {
-                _ = host.Expr.ResolveReceiving(returningId);
+                _ = host.Receiving.ResolveReceiving(returningId);
                 return BoundRejected.Reported(ctx.Edition);
             }
             using var atReturning = ctx.Edition.At(returningRef);
@@ -486,7 +486,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// reason.</summary>
     private bool SetIndexNameOperand(Core.DataReferenceContext dref)
     {
-        if (host.Expr.IndexFieldOf(dref) is null) return false;
+        if (host.Operand.IndexFieldOf(dref) is null) return false;
         ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
             $"SET '{WrittenSource.Of(dref)}': an index-name cannot be a receiving operand of a data-pointer SET — "
             + "identifier-9 shall be of category data-pointer ("
@@ -520,9 +520,9 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         using var atPointer = ctx.Edition.At(dref);
         if (role switch
             {
-                PointerOperandRole.Sending => host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition),
-                PointerOperandRole.Receiving => host.Expr.ResolveReceiving(dref),
-                _ => host.Expr.ResolveReceivingAtStore(dref),
+                PointerOperandRole.Sending => host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition),
+                PointerOperandRole.Receiving => host.Receiving.ResolveReceiving(dref),
+                _ => host.Receiving.ResolveReceivingAtStore(dref),
             } is not { } p) return null;
         if (p.Item.Pic?.Category is PicCategory.Pointer) return p;
         if (p.Item.Pic is { ObjectRef.NameRefused: true } && ctx.Edition.NoteCauseReportedAtEntry(p.Item)) return null;   // no class or interface, so no known usage

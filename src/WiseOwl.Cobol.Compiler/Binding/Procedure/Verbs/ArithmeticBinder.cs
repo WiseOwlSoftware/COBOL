@@ -18,7 +18,7 @@ using Core = CobolParserCore;
 /// compute with the F1→F2 sole-boolean re-route — the "ANTLR alternative-order reality" precedent). The CORR
 /// formats (ADD/SUBTRACT Format 3) retarget <see cref="CorrespondingBinder"/> via the host accessor. The shared
 /// receiving machinery — BindSizeError/BuildSizeError, Receivers, RoundingOf, ResolveReceiving — and the
-/// expression spine (BindExpr) RIDE THE HOST until 10q (ExpressionBinder), when those edges flip; the remaining
+/// expression spine (BindExpr) RIDE THE HOST until 10q (ArithmeticExpressionBinder), when those edges flip; the remaining
 /// host edges flip at 10t. Boolean-channel edges (BindBoolExpr / IsSoleBooleanOperand /
 /// BindSoleBooleanOperand) go to <see cref="ConditionBinder"/> through the host's <c>Cond</c> accessor.
 /// The COBOL1511 Format-2 SR bodies stay in-binder pending the 10t pure-lift sweep (10o deviation (b)).
@@ -47,7 +47,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                     + "prints identifier-1 or literal-1 and then identifier-2 or literal-2, the second after the "
                     + ctx.Edition.Edition.Cite("word", "optional word", y2002: "optional word", y2014: "optional word") + " TO ("
                     + ctx.Edition.Edition.CiteRule("§1985:VI.6.6.2 Format 2", "§2023:14.9.2.2 Format 2", y2002: "§2002:14.8.2.1 Format 2", y2014: "§2014:14.9.2.1 Format 2") + ")");
-            var givingRecv = host.Expr.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.6.3 SR1", "§2023:14.9.2.3 SR4", "§2002:14.8.2.2 SR4", "§2014:14.9.2.2 SR4"));
+            var givingRecv = host.Resultant.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.6.3 SR1", "§2023:14.9.2.3 SR4", "§2002:14.8.2.2 SR4", "§2014:14.9.2.2 SR4"));
             // §2023:14.9.2.3 SR1b: the ADD Format-2 composite is "all of the operands ... excluding the data items that
             // follow the word GIVING" — the resultant identifiers are NOT superimposed into the composite (§2023:14.7.7
             // rule 2). Pass no receivers so a wide GIVING target does not spuriously push the composite past 31
@@ -59,7 +59,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         {
             if (!Format1Receivers("ADD", ctx.Edition.Edition.Cite("§1985:VI.6.6.2 Format 1", "§2023:14.9.2.2 Format 1", y2002: "§2002:14.8.2.1 Format 1", y2014: "§2014:14.9.2.1 Format 1"), to))
                 return BoundRejected.Reported(ctx.Edition);
-            var recv = host.Expr.Receivers(to, editedOk: false, new("§1985:VI.6.6.3 SR1", "§2023:14.9.2.3 SR2", "§2002:14.8.2.2 SR2", "§2014:14.9.2.2 SR2"));
+            var recv = host.Resultant.Receivers(to, editedOk: false, new("§1985:VI.6.6.3 SR1", "§2023:14.9.2.3 SR2", "§2002:14.8.2.2 SR2", "§2014:14.9.2.2 SR2"));
             ctx.Validation.CheckComposite("ADD", addends, recv);
             return new BoundAddTo([.. addends.Select(o => order.Of(o))], recv, sizeErr);
         }
@@ -84,7 +84,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         if (sub.arithmeticGivingPhrase() is { } giving)
         {
             var fromX = GivingSendingOperand(order, "SUBTRACT", ArithmeticStatementRule.Subtract, "FROM", ctx.Edition.Edition.Cite("§1985:VI.6.26.2 Format 2", "§2023:14.9.44.2 Format 2", y2002: "§2002:14.8.40.1 Format 2", y2014: "§2014:14.9.40.1 Format 2"), from);
-            var recv = host.Expr.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.26.3 SR1", "§2023:14.9.44.3 SR4", "§2002:14.8.40.2 SR4", "§2014:14.9.40.2 SR4"));
+            var recv = host.Resultant.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.26.3 SR1", "§2023:14.9.44.3 SR4", "§2002:14.8.40.2 SR4", "§2014:14.9.40.2 SR4"));
             // §2023:14.9.44.3 SR1b: the SUBTRACT Format-2 composite excludes the data items following GIVING (§2023:14.7.7
             // rule 2) — the resultants are not superimposed. Pass no receivers (see the ADD GIVING note above).
             ctx.Validation.CheckComposite("SUBTRACT", [.. minuends, fromX], []);
@@ -92,7 +92,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         }
         if (!Format1Receivers("SUBTRACT", ctx.Edition.Edition.Cite("§1985:VI.6.26.2 Format 1", "§2023:14.9.44.2 Format 1", y2002: "§2002:14.8.40.1 Format 1", y2014: "§2014:14.9.40.1 Format 1"), from))
             return BoundRejected.Reported(ctx.Edition);
-        var targets = host.Expr.Receivers(from, editedOk: false, new("§1985:VI.6.26.3 SR1", "§2023:14.9.44.3 SR2", "§2002:14.8.40.2 SR2", "§2014:14.9.40.2 SR2"));
+        var targets = host.Resultant.Receivers(from, editedOk: false, new("§1985:VI.6.26.3 SR1", "§2023:14.9.44.3 SR2", "§2002:14.8.40.2 SR2", "§2014:14.9.40.2 SR2"));
         ctx.Validation.CheckComposite("SUBTRACT", minuends, targets);
         return new BoundSubtractFrom([.. minuends.Select(o => order.Of(o))], targets, sizeErr);
     }
@@ -109,14 +109,14 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         if (mul.arithmeticGivingPhrase() is { } giving)
         {
             var b = GivingSendingOperand(order, "MULTIPLY", ArithmeticStatementRule.Multiply, "BY", ctx.Edition.Edition.Cite("§1985:VI.6.20.2 Format 2", "§2023:14.9.26.2 Format 2", y2002: "§2002:14.8.25.1 Format 2", y2014: "§2014:14.9.25.1 Format 2"), byOps);
-            var recv = host.Expr.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.20.3 SR1", "§2023:14.9.26.3 SR2", "§2002:14.8.25.2 SR2", "§2014:14.9.25.2 SR2"));
+            var recv = host.Resultant.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.20.3 SR1", "§2023:14.9.26.3 SR2", "§2002:14.8.25.2 SR2", "§2014:14.9.25.2 SR2"));
             ctx.Validation.CheckComposite("MULTIPLY", [a, b], recv, CompositeMembers.ReceivingItems85);
             return new BoundMultiplyGiving(order.Of(a), order.Of(b), recv, sizeErr);
         }
         // In-place: each BY operand is itself the receiver (target ← target × a).
         if (!Format1Receivers("MULTIPLY", ctx.Edition.Edition.Cite("§1985:VI.6.20.2 Format 1", "§2023:14.9.26.2 Format 1", y2002: "§2002:14.8.25.1 Format 1", y2014: "§2014:14.9.25.1 Format 1"), byOps))
             return BoundRejected.Reported(ctx.Edition);
-        var byRecv = host.Expr.Receivers(byOps, editedOk: false, new("§1985:VI.6.20.3 SR1", "§2023:14.9.26.3 SR1", "§2002:14.8.25.2 SR1", "§2014:14.9.25.2 SR1"));
+        var byRecv = host.Resultant.Receivers(byOps, editedOk: false, new("§1985:VI.6.20.3 SR1", "§2023:14.9.26.3 SR1", "§2002:14.8.25.2 SR1", "§2014:14.9.25.2 SR1"));
         ctx.Validation.CheckComposite("MULTIPLY", [a], byRecv, CompositeMembers.ReceivingItems85);
         return new BoundMultiplyBy(a, byRecv, sizeErr);
     }
@@ -147,7 +147,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             if (into is not null) (dividend, divisor) = (GivingSendingOperand(order, "DIVIDE", ArithmeticStatementRule.Divide, "INTO", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 4", "§2023:14.9.12.2 Format 4", y2002: "§2002:14.8.11.1 Format 4", y2014: "§2014:14.9.11.1 Format 4"), into), a);
             else if (by is not null) (dividend, divisor) = (a, GivingSendingOperand(order, "DIVIDE", ArithmeticStatementRule.Divide, "BY", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 5", "§2023:14.9.12.2 Format 5", y2002: "§2002:14.8.11.1 Format 5", y2014: "§2014:14.9.11.1 Format 5"), by));
             else return DivideShape();
-            var quotients = host.Expr.Receivers(g.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
+            var quotients = host.Resultant.Receivers(g.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
             if (g.receivingArithmeticOperand().Length != 1)
             {
                 // §2023:14.9.12.2 Formats 4–5 print exactly ONE identifier-3. It is a GENERAL FORMAT fact and
@@ -160,12 +160,12 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             // a direct Refs.Resolve bypass would skip the CONSTANT RECORD / CAPACITY-register / constant-name
             // screens, and §2023:14.9.12.3 SR2 fixes its category (numeric or numeric-edited). It is identified when the remainder
             // is stored (§1985:VI.6.11.4 GR4), like every arithmetic receiver.
-            if (host.Expr.ResolveReceivingAtStore(rem.receivingIdentifier()) is not { } r0
-                || host.Expr.ScreenResultant(r0, rem.receivingIdentifier(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2")) is not { } r)
+            if (host.Receiving.ResolveReceivingAtStore(rem.receivingIdentifier()) is not { } r0
+                || host.Resultant.ScreenResultant(r0, rem.receivingIdentifier(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2")) is not { } r)
                 return new BoundUnsupported($"DIVIDE REMAINDER receiver '{WrittenSource.Of(rem.receivingIdentifier())}'");
             if (quotients.Count != 1) return BoundRejected.Reported(ctx.Edition);   // the one receiver was refused at its own operand
             ctx.Validation.CheckComposite("DIVIDE", [dividend, divisor], quotients, CompositeMembers.ReceivingItems85);
-            ctx.Data.Procedure.ClaimInterleavedReceiver(r);   // the quotient was claimed with the other Receivers (ExpressionBinder.ReceiverOf)
+            ctx.Data.Procedure.ClaimInterleavedReceiver(r);   // the quotient was claimed with the other Receivers (ArithmeticReceiverBinder.ReceiverOf)
             return new BoundDivideRemainder(order.Of(dividend), order.Of(divisor), DivisorFirst: into is not null, quotients[0], r, sizeErr);
         }
 
@@ -174,20 +174,20 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             if (div.arithmeticGivingPhrase() is { } giving)
             {
                 var dividendX = GivingSendingOperand(order, "DIVIDE", ArithmeticStatementRule.Divide, "INTO", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 2", "§2023:14.9.12.2 Format 2", y2002: "§2002:14.8.11.1 Format 2", y2014: "§2014:14.9.11.1 Format 2"), into);
-                var recv = host.Expr.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
+                var recv = host.Resultant.Receivers(giving.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
                 ctx.Validation.CheckComposite("DIVIDE", [dividendX, a], recv, CompositeMembers.ReceivingItems85);
                 return new BoundDivideGiving(order.Of(dividendX), order.Of(a), DivisorFirst: true, recv, sizeErr);
             }
             if (!Format1Receivers("DIVIDE", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 1", "§2023:14.9.12.2 Format 1", y2002: "§2002:14.8.11.1 Format 1", y2014: "§2014:14.9.11.1 Format 1"), into))
                 return BoundRejected.Reported(ctx.Edition);   // a receiver-less BoundDivideInto crashed the emitter (targets.Max on empty)
-            var intoRecv = host.Expr.Receivers(into, editedOk: false, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR1", "§2002:14.8.11.2 SR1", "§2014:14.9.11.2 SR1"));
+            var intoRecv = host.Resultant.Receivers(into, editedOk: false, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR1", "§2002:14.8.11.2 SR1", "§2014:14.9.11.2 SR1"));
             ctx.Validation.CheckComposite("DIVIDE", [a], intoRecv, CompositeMembers.ReceivingItems85);
             return new BoundDivideInto(a, intoRecv, sizeErr);   // target ← target ÷ a
         }
         if (by is not null && div.arithmeticGivingPhrase() is { } gv)
         {
             var divisorX = GivingSendingOperand(order, "DIVIDE", ArithmeticStatementRule.Divide, "BY", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 3", "§2023:14.9.12.2 Format 3", y2002: "§2002:14.8.11.1 Format 3", y2014: "§2014:14.9.11.1 Format 3"), by);
-            var recv = host.Expr.Receivers(gv.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
+            var recv = host.Resultant.Receivers(gv.receivingArithmeticOperand(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2"));
             ctx.Validation.CheckComposite("DIVIDE", [a, divisorX], recv, CompositeMembers.ReceivingItems85);
             return new BoundDivideGiving(order.Of(a), order.Of(divisorX), DivisorFirst: false, recv, sizeErr);
         }
@@ -296,7 +296,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             return BuildComputeBoolean(compute, rerouted);
         }
         var rhs = host.Expr.BindExpr(expr);
-        return new BoundCompute(rhs, host.Expr.Receivers(compute.computeStore()), host.BindSizeError(compute.conditionalPhrases()));
+        return new BoundCompute(rhs, host.Resultant.Receivers(compute.computeStore()), host.BindSizeError(compute.conditionalPhrases()));
     }
 
     /// <summary>The COMPUTE statement's clause, whose format 2 is the boolean one, as the edition in force numbers it.</summary>
@@ -356,7 +356,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             // nonnumeric literal (`COMPUTE A = "5"`, `= SPACE`, `= ALL "1"`), whose program breaks §1985:VI.6.2.1's operand
             // rule, not a boolean one; the operand takes the numeric reading every arithmetic operand takes and is refused
             // as a non-numeric arithmetic operand citing 1985.
-            return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(sole), host.Expr.Receivers(compute.computeStore()),
+            return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(sole), host.Resultant.Receivers(compute.computeStore()),
                 host.BindSizeError(compute.conditionalPhrases()));
         }
 
@@ -373,7 +373,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         if (!ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition))
         {
             if (ComputeFormats.SoleValueOperand(boolExpr)?.arithmeticExpression() is { } arithmetic)
-                return new BoundCompute(host.Expr.BindExpr(arithmetic), host.Expr.Receivers(compute.computeStore()),
+                return new BoundCompute(host.Expr.BindExpr(arithmetic), host.Resultant.Receivers(compute.computeStore()),
                     host.BindSizeError(compute.conditionalPhrases()));
             return BooleanOperatorGate.Refuses(ctx.Edition.Edition, boolExpr)
                 ? new BoundNop()
@@ -421,7 +421,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             // second "is unresolvable" here contradicted the rule it had just named.
             // Each is identified as it is stored (§2023:14.7.7 GR4b, a rule of every arithmetic statement, the boolean COMPUTE among them).
             using var atReceiver = ctx.Edition.At(store);
-            if (host.Expr.ResolveReceivingAtStore(store.receivingIdentifier()) is not { } p) continue;
+            if (host.Receiving.ResolveReceivingAtStore(store.receivingIdentifier()) is not { } p) continue;
             // OperandPic — THE ONE category reader (D20): a GROUP-USAGE BIT receiver IS
             // an elementary boolean for SR2 (§2023:13.18.29.4 GR1b's as-if PICTURE 1(m)); raw Pic would reject it
             // while the SENDING side of the same statement accepts it.

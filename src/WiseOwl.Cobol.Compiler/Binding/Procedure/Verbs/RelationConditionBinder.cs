@@ -275,12 +275,12 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         // "comparison operand" at run time, while the SAME literal works in a MOVE (DA3).
         // §2023:8.4.3.10.3 SR1: a relation condition is a context NULL may occupy — the checkpoint's §2023:8.8.4.2.3 SR5
         // band then decides it against the other operand (pointer / object / message-tag only, COBOL0869).
-        if (host.Expr.NullAdmittingOperand(vo?.nonNumericLiteral()) is { } litOp) return litOp;
+        if (host.Literal.NullAdmittingOperand(vo?.nonNumericLiteral()) is { } litOp) return litOp;
         if (cond.Boolean.EnclosedBooleanOperand(vo) is { } enclosedBoolean) return enclosedBoolean;
         if (vo?.arithmeticExpression() is { } expr)
             return SoleOperand.FormOf(expr) switch
             {
-                SoleOperandForm.DataReference d => host.Expr.FieldOperand(d.Reference),
+                SoleOperandForm.DataReference d => host.Operand.FieldOperand(d.Reference),
                 // ⛔ THE SOLE-FUNCTION SHORT-CIRCUIT, the fourth member of the family above and
                 // the one whose absence made the §2023:8.8.1.1 intrinsic screen unwidenable. §2023:15.2 gives a function
                 // "the class and category" of its result and says it "may be used anywhere a sending data item
@@ -303,7 +303,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                 // A sole numeric LITERAL stays a literal operand — against an alphanumeric/group operand it
                 // participates as its WRITTEN character form, leading zeros intact (ISO §2023:8.8.4.2.1), which a
                 // computed wrapper would lose.
-                SoleOperandForm.NumericLiteral n => host.Expr.NumericLiteralOperand(n.Text),
+                SoleOperandForm.NumericLiteral n => host.Literal.NumericLiteralOperand(n.Text),
                 SoleOperandForm.Compound => CompoundOperand(expr),
             };
         return BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);

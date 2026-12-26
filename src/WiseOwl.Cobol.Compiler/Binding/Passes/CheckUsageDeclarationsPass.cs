@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// THE §2023:13.18.60.3 USAGE DECLARATION-PLACEMENT screen — the syntax rules of the USAGE clause
 /// that restrict WHERE a usage phrase may be written, as opposed to what a PICTURE may accompany it (SR3 / SR5 /
 /// SR12 / SR13 / SR20, enforced per entry in <c>PictureAnalyzer</c>) or what may REFERENCE the resulting item
-/// (SR10, enforced in <c>ExpressionBinder</c>), run as this declared pass (see <c>BindPipeline</c>).
+/// (SR10, enforced in <c>ArithmeticOperandScreen</c>), run as this declared pass (see <c>BindPipeline</c>).
 ///
 /// <para><b>Why this exists as its own pass.</b> Three rules of one clause, all with the same subject — a
 /// WRITTEN data description entry — and not one of them was written down anywhere in the compiler. Measured on

@@ -119,7 +119,7 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBinder h
             if (byContent.expressionArgument().addressIdentifier() is not null || IsUndeclaredNullWord(a, bare)) return null;
             var (cLit, _, _, cDref, cBool, cArith) = ActivationArguments.Reduce(byContent.expressionArgument());
             bool expressionOperand = cBool is not null || cLit is not null
-                || (cDref is not null && host.Expr.LiteralAliasOf(cDref) is not null)
+                || (cDref is not null && host.Literal.LiteralAliasOf(cDref) is not null)
                 || (cArith is not null && cDref is null && !CallArgumentBinder.IsSoleIdentifierExpression(cArith));
             return expressionOperand
                 ? new($"CALL USING {WrittenSource.Of(byContent)}",

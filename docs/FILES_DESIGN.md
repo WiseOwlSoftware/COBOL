@@ -2317,7 +2317,7 @@ the two LITERALS only, because with a data-name on either side the relation is a
 governs it. Before, the emitter ASSUMED SR2 and its "defensive rescale" laundered an illegal operand: an
 alphanumeric "007" became page size 7 and a PIC 9V9 5.5 was truncated to 5. A zero integer-1 / integer-2 is §2023:5.5
 1)'s, refused by `IntegerOperandPass` (SR4's permission covers only integer-3 / integer-4). §2023:8.4.3.14.3 **SR2**, *"The LINAGE-COUNTER identifier shall not be referenced as a
-receiving operand"*, is the third arm of `ExpressionBinder.ResolveReceiving`'s register dispatch →
+receiving operand"*, is the third arm of `ReceivingOperandBinder.ResolveReceiving`'s register dispatch →
 **COBOL2026**; LINE-COUNTER and PAGE-COUNTER had arms and LINAGE-COUNTER did not, so permanently illegal
 source was refused as a not-yet-implemented receiver shape.
 

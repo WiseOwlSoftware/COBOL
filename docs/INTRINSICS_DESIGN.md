@@ -12,7 +12,7 @@
 > only as the renderer's never-hit backstop), `BoundIntrinsicCall`,
 > `Binding/Procedure/Verbs/IntrinsicBinder.cs` (P7 Step 12: FUNCTION arguments are REAL parse trees —
 > `functionCall : FUNCTION functionName (LPAREN functionArgList? RPAREN)?`, each argument a §2023:8.4.3.2.3 SR8 shape
-> bound through the ONE `ExpressionBinder.BindExpr`; the keyword-omitted form binds the `functionArgument` items its
+> bound through the ONE `ArithmeticExpressionBinder.BindExpr`; the keyword-omitted form binds the `functionArgument` items its
 > reference's parsed `subscriptPart` already holds (`IntrinsicBinder.ArgumentsOf`); table(ALL) expansion, MAX/MIN resolution, LENGTH
 > fold, the §2023:15.68.3 AR3 currency injection), `IntrinsicRenderer` (ONE instance channel — numeric + string; the
 > static twin is deleted; arguments render through the ONE `NumericRenderer`, `ReceiverContext.None` in the
@@ -274,7 +274,7 @@ FUNCTION arguments parse through the grammar (`functionArgList` — the lexer su
 sign-adjacent-after-separator literals as `SIGNED_*` per §2023:8.7.1/§2023:8.3.3.3.2, so `MAX(A -4)` is two arguments and
 `MAX(A - 4)` one). Each argument binds via `BindArgOperand` — non-numeric literals stay categorized literal
 operands, a sole data reference stays a `BoundFieldOperand`, anything arithmetic goes through the ONE
-`ExpressionBinder.BindExpr` and wraps as `BoundComputedOperand` — with a `table(… ALL …)` argument bound by
+`ArithmeticExpressionBinder.BindExpr` and wraps as `BoundComputedOperand` — with a `table(… ALL …)` argument bound by
 `TryBindAllArgument` as ONE enumerating operand (below), driven by the catalog's arity model
 (Fixed/OptionalTrailing/Variadic). The five phrase-keyword functions
 (TRIM/FIND-STRING/SUBSTITUTE/CONVERT/MODULE-NAME) classify bare-word arguments by name (`KeywordWordOf`) and each
@@ -507,7 +507,7 @@ was rejected as a class mix while the illegal alphanumeric mirror was accepted),
 `BoundBoolCall`, rendered through the string channel), the LENGTH fold and `IsStringOperand` (a boolean function's
 '0'/'1' image is a string operand), the condition renderer's `StringCategoryOf` (two boolean function
 results compared each other take §2023:8.8.4.2.8's right-zero-extension), and §2023:8.8.1.1's arithmetic screen, which now
-fires at BIND for a string-class function operand (`ExpressionBinder.BindIdentifierOperand` — it compiled clean and
+fires at BIND for a string-class function operand (`ArithmeticExpressionBinder.BindIdentifierOperand` — it compiled clean and
 threw at run time; `--permissive` decodes the digits exactly as for a data item, the DA6 gate). That entry is the ONE
 path for both non-data-name identifier formats of §2023:8.4.3.1.2 — the function-identifier (Format 1) and
 its Format-4 twin, the inline method invocation — from BOTH the expression spine (`BindPrimary`) and the operand-wrapper walk (`BindOperandExprCore`), so every arithmetic
@@ -934,7 +934,7 @@ construct) is a 2002 introduction: the construct catalogue row `repository-funct
 (COBOL0900), so a program below 2002 cannot write the declaration that §2023:8.4.3.2.3 SR2 requires before FUNCTION may
 be omitted. `KeywordOmittedFunction` is inert where the row is not available and the reserved-name arm names the
 missing edition in its COBOL1543 text; both read the row through `ConstructRegistry.IsAvailable`, never a literal
-2002. A receiving operand is refused before it is bound (§2023:8.4.3.2.3 SR1, COBOL1632), so `ExpressionBinder.ReceivingFormBar` asks
+2002. A receiving operand is refused before it is bound (§2023:8.4.3.2.3 SR1, COBOL1632), so `ReceivingOperandBinder.ReceivingFormBar` asks
 the same classification without its binding, `IsKeywordOmittedFunction`. Golden `conformance:cases/_unassigned/pb2589_repository_function_keyword_omitted`; negative `pb2589-repository-function-at-85`.
 
 **The same funnel is the one-type-per-word census (§2023:8.3.2.2).** "*Within a source element, a given
@@ -970,7 +970,7 @@ that source element describes" — and only the inherited reading records a use.
 constant-name (§2023:13.10.3 SR2 admits a constant-name wherever a literal of its category is, and a constant is no data
 item), so a procedure-division position asks the ONE own-item test, `ReferenceResolver.DescribesOwnItem` (constant-name
 or data-item probe), never a bare `Refs.Probe`. The positions: a bare literal-alias
-operand (`ExpressionBinder.LiteralAliasOf`, constant-name then data item before the symbolic-character), a VALUE
+operand (`LiteralOperandBinder.LiteralAliasOf`, constant-name then data item before the symbolic-character), a VALUE
 operand (`DataBinder.RawValueOperandText`, constant-name before the symbolic-character), `SET LOCALE … TO`,
 `WRITE … ADVANCING`, a bare class-word operand (`ConditionBinder.BareClassWord`), FUNCTION STANDARD-COMPARE's
 argument-4 positions (`IntrinsicBinder.BindStandardCompare`), and the trailing `IN alphabet-name-1` of a THROUGH range

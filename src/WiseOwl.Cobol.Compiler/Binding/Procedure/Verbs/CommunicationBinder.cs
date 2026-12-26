@@ -153,7 +153,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     internal BoundStatement BindReceive(Core.CommunicationReceiveStatementContext s)
     {
         var cd = ResolveCommunicationCd(s.cobolWord(), ReceiveRule);
-        if (host.Expr.ResolveReceiving(s.receivingIdentifier()) is not { } into) return BoundRejected.Reported(ctx.Edition);
+        if (host.Receiving.ResolveReceiving(s.receivingIdentifier()) is not { } into) return BoundRejected.Reported(ctx.Edition);
         if (ItemHasAClassRule && !ItemCategory.IsAlphanumeric(into, ctx.Edition.Edition))
             using (ctx.Edition.At(s.receivingIdentifier()))
                 ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"RECEIVE INTO {WrittenSource.Of(s.receivingIdentifier())}: the item is not of category alphanumeric; "
@@ -266,10 +266,10 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     private void ScreenSendAdvancingLiteral(Core.LiteralContext literal)
     {
         using var at = ctx.Edition.At(literal);
-        if (host.Expr.LiteralOperand(literal) is not BoundFigurative { Kind: 'Z' })
+        if (host.Literal.LiteralOperand(literal) is not BoundFigurative { Kind: 'Z' })
             ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND ADVANCING {ConcatFolder.Spelling(literal)}: {SendFormat} prints integer-1 here, and "
                 + $"{Citation(SendZero)}");
-        else if (literal.nonNumericLiteral()?.figurativeConstant() is { } zero && !ExpressionBinder.IsNumericRestrictedZero(zero))
+        else if (literal.nonNumericLiteral()?.figurativeConstant() is { } zero && !LiteralOperandBinder.IsNumericRestrictedZero(zero))
             FigurativeAssociation.GateAllZeroAsNumeric(ctx.Edition.Edition, ctx.Edition.Sink, $"figurative constant '{ConcatFolder.Spelling(zero)}' as SEND ADVANCING integer-1");
     }
 

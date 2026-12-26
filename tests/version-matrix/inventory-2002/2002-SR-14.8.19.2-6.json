@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.19.2-6",
  "rule-digest": "73ccf855939c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ReceivingPlaceBar; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ConstantStoreProhibition",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ResolveReceiving; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ReceivingPlaceBar; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ReceivingOperandBinder.cs#ConstantStoreProhibition",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85",
  "notes": "§2002:14.8.19.2 SR6 \"The data item referenced by identifier-1 is the receiving operand.\" Observed at 2002: a function, a constant-name and an index-name are refused as receivers. Link right: SR-14.9.20.3-7 has the same words and effect.",
  "next": {

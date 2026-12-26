@@ -43,7 +43,7 @@ internal static class EvaluateOperands
     {
         if (vo.nonNumericLiteral() is { } nn)
             return nn.predefinedNull() is null && written.Start.TokenIndex == vo.Start.TokenIndex;
-        return vo.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref && host.Expr.LiteralAliasOf(dref) is not null;
+        return vo.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref && host.Literal.LiteralAliasOf(dref) is not null;
     }
 
     /// <summary>Classify a bare value operand as identifier / literal / arithmetic-expression, or null when the

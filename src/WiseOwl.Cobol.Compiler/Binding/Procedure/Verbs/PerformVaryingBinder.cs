@@ -127,10 +127,10 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
         // (SELF, NULL, a view, an address-identifier) is refused by its own rule at the chokepoint.
         if (varied.dataReference() is not { } dref)
         {
-            _ = host.Expr.ResolveReceiving(varied);
+            _ = host.Receiving.ResolveReceiving(varied);
             return null;
         }
-        var var = host.Expr.SetTargetOf(dref);   // null when it was refused: FROM, BY and UNTIL are bound all the same, so each reports its own fault
+        var var = host.Operand.SetTargetOf(dref);   // null when it was refused: FROM, BY and UNTIL are bound all the same, so each reports its own fault
         // §2023:14.9.28.4 GR12: "Item identification for identifier-2, identifier-5, index-name-1, or index-name-3 is done each
         // time the content of the data item referenced by the identifier ... is set or augmented", so ControlFlowEmitter
         // places an object-property induction variable's accessors around each setting and augmenting store, where the

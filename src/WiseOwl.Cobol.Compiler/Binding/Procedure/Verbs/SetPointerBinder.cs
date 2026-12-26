@@ -51,7 +51,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     private bool SetIndexNameOperand(Core.DataReferenceContext? dref, string position, string carrier,
                                      string cite)
     {
-        if (dref is null || host.Expr.IndexFieldOf(dref) is null) return false;
+        if (dref is null || host.Operand.IndexFieldOf(dref) is null) return false;
         ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
             $"SET '{WrittenSource.Of(dref)}': an index-name cannot be the {position} of a {carrier} SET — that operand "
             + $"shall be of category {carrier} ({cite}). An index-name operand belongs to Format 1, whose "
@@ -75,7 +75,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             refusal = BoundRejected.Reported(ctx.Edition);
             return null;
         }
-        var answer = host.Expr.ResolveSending(senderRef);
+        var answer = host.Operand.ResolveSending(senderRef);
         if (answer.Place is { } place) return place;
         refusal = answer.Refusal(ctx.Edition);   // the resolver's answer
         return null;
@@ -118,7 +118,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         {
             using var atReceiver = ctx.Edition.At(t);
             if (SetIndexNameOperand(t, "receiving operand", "data-pointer", DataPointerSetRule())) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp)
+            if (host.Receiving.ResolveReceivingAtStore(t) is not { } tp)
             {
                 unresolved = true;   // reported by the receiving chokepoint; the other receivers and the sender report their own faults
                 continue;
@@ -217,7 +217,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         var t = receivers[0];
         using var atReceiver = ctx.Edition.At(t);
         if (SetIndexNameOperand(t, "receiving operand", "message-tag", "ISO §2023:14.9.39 Format 17, §2023:14.9.39.3 SR35")) return BoundRejected.Reported(ctx.Edition);
-        if (host.Expr.ResolveReceiving(t) is not { } target) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+        if (host.Receiving.ResolveReceiving(t) is not { } target) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
         if (target.Item.Pic?.Category is not PicCategory.MessageTag)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
                 $"SET '{WrittenSource.Of(t)}': the receiving operand of a message-tag SET shall be a message-tag data item "
@@ -288,7 +288,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         {
             using var atReceiver = ctx.Edition.At(t);
             if (SetIndexNameOperand(t, "receiving operand", format.Kind, rules)) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp)
+            if (host.Receiving.ResolveReceivingAtStore(t) is not { } tp)
             {
                 unresolved = true;   // reported by the receiving chokepoint; the other receivers and the sender report their own faults
                 continue;

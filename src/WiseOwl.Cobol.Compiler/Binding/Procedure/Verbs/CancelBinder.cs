@@ -74,7 +74,7 @@ internal sealed class CancelBinder(BinderContext ctx, StatementBinder host, Call
                     // ⛔ A TARGET THAT DID NOT RESOLVE IS NEVER DROPPED SILENTLY: a reported one keeps
                     // binding the rest for their diagnostics (the compile fails anyway); a DEFERRED one refuses the
                     // statement, which would otherwise run and skip that target.
-                    if (host.Expr.ResolveSending(dref) is var cr && cr.Outcome == RefOutcome.Deferred) return cr.Refusal(ctx.Edition);
+                    if (host.Operand.ResolveSending(dref) is var cr && cr.Outcome == RefOutcome.Deferred) return cr.Refusal(ctx.Edition);
                     if (cr.Place is not { } p) continue;   // already diagnosed by the resolver; keep binding the rest
                     computed = new BoundFieldOperand(p);
                 }
