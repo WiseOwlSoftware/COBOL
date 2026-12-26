@@ -667,7 +667,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     }
 
     /// <summary>⛔ THE SITE OF THE RUN-TIME INTEGER CHECK (kb/Work PB5889): non-null exactly when the argument at the integer position
-    /// <paramref name="i"/> is one the compile-time screen neither proved nor refuted (<see cref="IntrinsicArgumentRules.NeedsRunTimeIntegerCheck"/>),
+    /// <paramref name="i"/> is one the compile-time screen neither proved nor refuted (<see cref="TypeSixClassifier.NeedsRunTimeIntegerCheck"/>),
     /// so the value is tested where it is evaluated and a failure names the function and the argument. The failure takes the one
     /// path of every broken argument rule: a COBOL-85 element terminates the run unit (the 1985 text has no
     /// exception conditions; §1993:p.B-46 lets the run terminate), a later one raises EC-ARGUMENT-FUNCTION (§2023:15.3 AR14).</summary>

@@ -20,7 +20,7 @@ public enum ArgClass
     Numeric,
 
     /// <summary>"shall be an integer" — §2023:15.3 type 6 (Integer): class numeric plus the integer test
-    /// (<see cref="IntrinsicArgumentRules.IntegerViolation"/>).</summary>
+    /// (<see cref="IntegerArgumentRules.IntegerViolation"/>).</summary>
     Integer,
 
     /// <summary>"shall be of class alphabetic, alphanumeric, or national" — the CLASS-worded string rule.</summary>

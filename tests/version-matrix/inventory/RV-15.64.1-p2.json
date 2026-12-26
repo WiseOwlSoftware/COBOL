@@ -2,7 +2,7 @@
  "rule-id": "RV-15.64.1-p2",
  "rule-digest": "3a070140af31",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#NumericFunctionResult",
  "test-ref": "conformance:cases/14.9.28-PERFORM/pb86_perform_times_function_count; conformance:cases/15.3-Arguments/pb5886_integer_term_shapes",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.64.1. §2023:15.2 integer function; §2023:8.4.3.2.3 SR11 bars a numeric function from an integer position, so PERFORM ... FUNCTION MOD(7, 3) TIMES (T4 CNT= 1) would be refused if MOD were numeric.",

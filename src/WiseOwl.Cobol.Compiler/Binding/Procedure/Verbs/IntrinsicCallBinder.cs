@@ -173,7 +173,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBinder hos
 
         // §2023:15.12.3 AR1's below-11 half under a base the binder cannot read: the run time asks it of the base's value.
         bool baseConvertIntegerSource = sig.Id is IntrinsicFunction.Baseconvert && args.Count > 0
-            && IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation(args[0], ctx.Edition.Edition) is null;
+            && IntegerArgumentRules.UnsignedIntegerItemOrLiteralViolation(args[0], ctx.Edition.Edition) is null;
 
         return tail.TypedCall(new BoundIntrinsicCall(sig, args, category, collate)
         {

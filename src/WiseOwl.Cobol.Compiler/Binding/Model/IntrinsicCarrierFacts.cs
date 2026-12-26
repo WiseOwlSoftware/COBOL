@@ -23,7 +23,7 @@ public sealed record IntrinsicCarrierFacts(IntrinsicFunction Id, bool IntegerRes
     public bool IsIntegerPosition(int position) => position < IntegerPositions.Count && IntegerPositions[position];
 
     /// <summary>Two calls' facts are equal when every fact is, the positions compared element by element (a list compares by instance,
-    /// and two binds of one call build two lists): <c>IntrinsicArgumentRules.SameTerm</c> compares two calls as records.</summary>
+    /// and two binds of one call build two lists): <c>TypeSixClassifier.SameTerm</c> compares two calls as records.</summary>
     public bool Equals(IntrinsicCarrierFacts? other) => other is not null && Id == other.Id
         && IntegerResult == other.IntegerResult
         && ValueMayLeaveCarrier == other.ValueMayLeaveCarrier

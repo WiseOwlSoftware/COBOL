@@ -250,9 +250,9 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             // argument, and §2023:8.4.3.2.3 SR11/SR12 bar every numeric function and every integer function but the
             // integer form of ABS from a position that requires an unsigned integer. The ABS form is legal and
             // renders as its digits (IntrinsicRenderer.StrArgVisitor's numeric-function arm).
-            if (IntrinsicArgumentRules.NumericFunctionResult(a) is not null)
+            if (IntegerArgumentRules.NumericFunctionResult(a) is not null)
             {
-                if (IntrinsicArgumentRules.UnsignedIntegerViolation(a, ctx.Edition.Edition) is { } fnWhy)
+                if (IntegerArgumentRules.UnsignedIntegerViolation(a, ctx.Edition.Edition) is { } fnWhy)
                     report($"FUNCTION CONCAT argument-{i + 1} {fnWhy}; " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3") + " requires a numeric argument "
                         + "to be an unsigned integer", a);
                 continue;

@@ -326,9 +326,9 @@ internal static class IntrinsicResultType
     /// and any ARITHMETIC EXPRESSION the intrinsic binder makes a computed operand of (<c>ABS((I2))</c>,
     /// <c>ABS(I2 + 1)</c>, <c>ABS(- I2)</c>, <c>MAX(I2 + 1 1)</c>) — "an arithmetic expression that will always
     /// result in an integer value" (§2023:15.3 AR6; at COBOL-85 §1989:A.2.2 AR4, "An arithmetic expression which will always result in an
-    /// integer value") — when <see cref="IntrinsicArgumentRules.IsAlwaysIntegral"/>, the ONE reading of "always" that the type 6 screen also
+    /// integer value") — when <see cref="TypeSixClassifier.IsAlwaysIntegral"/>, the ONE reading of "always" that the type 6 screen also
     /// asks (<c>MAX (WN / 2 * 2)</c> is Integer exactly as <c>WN / 2 * 2</c> is an integer argument), admits it
-    /// and <see cref="IntrinsicArgumentRules.IntegralForm"/> can give it the scale-0 value the Integer row needs, so the
+    /// and <see cref="IntegralExpression.IntegralForm"/> can give it the scale-0 value the Integer row needs, so the
     /// function keeps the Integer row it has when the argument is a bare integer item or literal (the per-function tables of §2023:15.7.1 and
     /// its siblings, summarized by §2023:15.6 Table 21: "Both Int and Num are listed in the arguments column when the type of the argument
     /// determines the type of the function"). A parenthesized sole LITERAL is read as the bare literal is, by its FORM
@@ -339,15 +339,15 @@ internal static class IntrinsicResultType
         OperandClass.IsIntegerOperand(op) || op switch
         {
             BoundComputedOperand { EnclosedOperand: BoundNumericLiteral enclosed } => OperandClass.IsIntegerOperand(enclosed),
-            BoundComputedOperand { Expr: var expr } => IntrinsicArgumentRules.IsAlwaysIntegral(expr, arithmetic)
-                && IntrinsicArgumentRules.IntegralForm(expr, arithmetic) is not null,
+            BoundComputedOperand { Expr: var expr } => TypeSixClassifier.IsAlwaysIntegral(expr, arithmetic)
+                && IntegralExpression.IntegralForm(expr, arithmetic) is not null,
             _ => false,
         };
 
     /// <summary>⛔ THE ARGUMENTS OF A CALL THAT RESOLVED TO THE INTEGER ROW, IN THE SCALE-0 FORM THAT ROW'S VALUE NEEDS. An integer function "has an operational sign and no digits to the right of the decimal point" (§2023:15.2 GR5), and ABS,
     /// MAX, MIN, RANGE and SUM return their argument's value at the argument's own scale; an argument integral by VALUE but written
     /// with fraction digits (<c>I2 + 1.0</c>) is Integer through <see cref="IsIntegerArgument"/> (§2023:15.3 AR6) and so must reach the
-    /// function without the digits (<see cref="IntrinsicArgumentRules.IntegralForm"/>), or <c>MOVE FUNCTION ABS(I2 + 1.0) TO A10</c>
+    /// function without the digits (<see cref="IntegralExpression.IntegralForm"/>), or <c>MOVE FUNCTION ABS(I2 + 1.0) TO A10</c>
     /// stores <c>4.0</c>. The type is read from the arguments as WRITTEN and is unchanged by the rewrite (the value is the same). The
     /// list is returned as the instance it was when no argument changes.</summary>
     public static IReadOnlyList<BoundOperand> IntegerRowArguments(in IntrinsicSig sig, IReadOnlyList<BoundOperand> args, ArithmeticMode arithmetic)
@@ -360,7 +360,7 @@ internal static class IntrinsicResultType
         for (int i = 0; i < args.Count; i++)
         {
             if (args[i] is not BoundComputedOperand { Expr: var expr } computed
-                || IntrinsicArgumentRules.IntegralForm(expr, arithmetic) is not { } form || ReferenceEquals(form, expr))
+                || IntegralExpression.IntegralForm(expr, arithmetic) is not { } form || ReferenceEquals(form, expr))
                 continue;
             rewritten ??= [.. args];
             rewritten[i] = computed with { Expr = form };

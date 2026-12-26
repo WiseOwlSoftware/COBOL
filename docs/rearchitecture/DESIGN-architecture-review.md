@@ -296,11 +296,11 @@ edge inside a layer is always allowed; every product namespace is placed in exac
     ["cli", "compiler.pipeline"], ["cli", "backend.cil.cecil"], ["cli", "backend.cil.srm"], ["cli", "backend.csharp"], ["cli", "lowering"], ["cli", "compiler.backend"], ["cli", "listing"], ["cli", "compiler.model"], ["cli", "frontend.preprocessor"], ["cli", "frontend.diagnostics"], ["cli", "editions"], ["cli", "runtime"]
   ],
   "tolerated": [
-    { "from": "compiler.model", "to": "compiler.binding", "sites": "the binding value types the model names: LinkageFormal, AlphabetDef, ExternalizedName, CellLifetime, CallExternalBacking, RangeCollationCarrier, PrototypeSignatures, RestrictedPrototype, ProgramPrototype, ReportScope, Table16Operand, TurnState, IntrinsicArgumentRules", "removedBy": "PB2399, PB2405, PB2420" },
+    { "from": "compiler.model", "to": "compiler.binding", "sites": "the binding value types the model names: LinkageFormal, AlphabetDef, ExternalizedName, CellLifetime, CallExternalBacking, RangeCollationCarrier, PrototypeSignatures, RestrictedPrototype, ProgramPrototype, ReportScope, Table16Operand, TurnState, OperandClass", "removedBy": "PB2399, PB2405, PB2420" },
     { "from": "compiler.model", "to": "compiler.bound", "sites": "BoundUnit and OoClassUnit hold the bound tree", "removedBy": "PB2400" },
     { "from": "compiler.bound", "to": "compiler.binding", "sites": "bound nodes name EditionContext, SortCollation, the MOVE, intrinsic and report rule families", "removedBy": "PB2405, PB2420" },
     { "from": "compiler.binding", "to": "compiler.validation", "sites": "BinderDriver's pass schedule, BindPipeline's VersionConformancePass row, IntegerOperandRules, the report section's PICTURE screen", "removedBy": "PB2320, PB2404, PB2418" },
-    { "from": "lowering", "to": "compiler.binding", "sites": "the rule and value families the emitters read: the report models, ClassConditionModel and the collating classes, AlgebraicRanges, IntrinsicArgumentRules, FigurativeConstants, LinkageFormal, AlphabetDef, CellLifetime", "removedBy": "PB2405, PB2420" }
+    { "from": "lowering", "to": "compiler.binding", "sites": "the rule and value families the emitters read: the report models, ClassConditionModel and the collating classes, AlgebraicRanges, OperandClass, OperandUsage, TypeSixClassifier, FigurativeConstants, LinkageFormal, AlphabetDef, CellLifetime", "removedBy": "PB2405, PB2420" }
   ]
 }
 ```

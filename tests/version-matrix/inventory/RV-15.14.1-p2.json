@@ -2,7 +2,7 @@
  "rule-id": "RV-15.14.1-p2",
  "rule-digest": "2cddacd77171",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NumericFunctionResult",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/IntegerArgumentRules.cs#NumericFunctionResult",
  "test-ref": "conformance:cases/13.18.60-USAGE/GR-13_18_60_4-8",
  "editions": "2002,2014,2023",
  "notes": "§2023:15.14.1. Integer: line MULTIPLE passes BYTE-LENGTH as both MOD arguments, which admit integer operands only (§2023:8.4.3.2.3 SR11).",

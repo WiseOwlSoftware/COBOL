@@ -10,7 +10,7 @@
 > body] or `Fold` [a compile-time fold — LENGTH/BYTE-LENGTH/the ALGEBRAIC family/WHEN-COMPILED; every other constant call folds in the lowering, kb/Work PB6898] — the former
 > `Unsupported` case (the A.4.9 non-support era) is DELETED with the module's claim T6; the `Deferred` enum case remains
 > only as the renderer's never-hit backstop), `BoundIntrinsicCall`,
-> `Binding/Procedure/Verbs/IntrinsicBinder.cs` (P7 Step 12: FUNCTION arguments are REAL parse trees —
+> `Binding/Procedure/Verbs/IntrinsicBinder.cs` and the binders beside it (`DESIGN-architecture-review.md` §8.3 (5); P7 Step 12: FUNCTION arguments are REAL parse trees —
 > `functionCall : FUNCTION functionName (LPAREN functionArgList? RPAREN)?`, each argument a §2023:8.4.3.2.3 SR8 shape
 > bound through the ONE `ExpressionBinder.BindExpr`; the keyword-omitted form binds the `functionArgument` items its
 > reference's parsed `subscriptPart` already holds (`IntrinsicBinder.ArgumentsOf`); table(ALL) expansion, MAX/MIN resolution, LENGTH
@@ -250,7 +250,7 @@ The seven shapes, and the functions each covers:
 | `FollowsDestinationFormat` | CONVERT §2023:15.19 | keyed on the destination KEYWORDS, not an argument |
 | `Fixed` | everything else | §15.x.1 states one type, or §2023:15.2/§2023:15.6 does |
 
-**WHAT "INTEGER ARGUMENT" MEANS to those rows.** `IntrinsicResultType.IsIntegerArgument` reads §2023:15.3 AR6 (at COBOL-85 §1989:A.2.2 AR4): an argument is Integer when it is an integer item, an integer literal, an integer-type function, or "an arithmetic expression that will always result in an integer value" - and the last is decided by `IntrinsicArgumentRules.IsAlwaysIntegral`, the SAME classifier the §2023:15.3 type-6 refusal screen asks: there is one answer to "is this expression an integer". It decides by the VALUE of the expression, normalised to a polynomial in its terms (the type-6 intake section below states the classifier). So `ABS(I2 + 1)`, `ABS(- I2)`, `ABS((I2))`, `MAX(I2 + 1 1)`, `ABS(FUNCTION INTEGER(S) + 1)`, `ABS(LINAGE-COUNTER OF F + 1)`, `MAX(WN / 2 * 2)` and `MAX(S * 10)` are INTEGER functions (and `FACTORIAL(ABS(I2 + 1))`, `FACTORIAL(MAX(S * 10) - 12)` compile), while `ABS(S2 + 1)` over a scaled item and `ABS(I2 / 2)` stay Numeric. The VALUE is read, not the form, and it is the value the ARITHMETIC stores: a literal-only subtree holding a quotient whose exact value is a non-terminating decimal (`1 / 3 * 3`, exactly 1, stored as 0.99999999 by the arithmetic), or a terminating one longer than the 14 fraction digits a nested quotient is certain to keep (`1 / 1048576 * 1048576`), is not proof, so `ABS(1 / 3 * 3)` stays Numeric and returns what `COMPUTE` stores (`IntrinsicArgumentRules.QuotientsAreExact`, reading `CobolNum.NestedQuotientScale`). A call is a term, never read as the expression it stands for: `SQRT(N) - SQRT(N) + 5` is 5 (the same pure term cancels), while `S2 - FUNCTION MAX(S2)` over a scaled S2 is not proven (MAX(S2) and S2 are different terms), so it is an undecided argument, accepted and checked at run time (kb/Work PB5889), and a Numeric one for the type tables. The value-not-form reading: `ABS(I2 + 1.0)`, `ABS(1.5 + 0.5)` and `ABS(4 / 2)` are Integer too, while a LONE literal, bare or parenthesized, keeps the FORM reading of §2023:8.3.3.3.2 (`ABS(1.0)` and `ABS((1.0))` are Numeric, and a floating-point literal keeps its established device image). An integer function has "no digits to the right of the decimal point" (§2023:15.2), and ABS, MAX, MIN, RANGE and SUM return their argument at the argument's own scale, so the binder hands a call that RESOLVED to the Integer row its arguments in scale-0 form (`IntrinsicResultType.IntegerRowArguments`, rewriting through `IntrinsicArgumentRules.IntegralForm`): a literal written with fraction digits becomes its integer literal (`MOVE FUNCTION ABS(I2 + 1.0) TO A10` stores `4`, as `ABS(I2 + 1)` does), and an argument still computed above scale 0 (`S * 10`, `WN / 2 * 2`) is wrapped in `FUNCTION INTEGER-PART` (§2023:15.49.1), which keeps its exact integral value. A row DECLARED Integer (FACTORIAL, MOD) takes type-6 arguments that the renderer's intake already reads as integers. The statement positions that read `OperandClass.IsIntegerOperand` (PERFORM ... TIMES, the §2023:8.8.4.2.5 relation screen) still want an integer ITEM, literal (by FORM, §2023:8.3.3.3.2) or integer function.
+**WHAT "INTEGER ARGUMENT" MEANS to those rows.** `IntrinsicResultType.IsIntegerArgument` reads §2023:15.3 AR6 (at COBOL-85 §1989:A.2.2 AR4): an argument is Integer when it is an integer item, an integer literal, an integer-type function, or "an arithmetic expression that will always result in an integer value" - and the last is decided by `TypeSixClassifier.IsAlwaysIntegral`, the SAME classifier the §2023:15.3 type-6 refusal screen asks: there is one answer to "is this expression an integer". It decides by the VALUE of the expression, normalised to a polynomial in its terms (the type-6 intake section below states the classifier). So `ABS(I2 + 1)`, `ABS(- I2)`, `ABS((I2))`, `MAX(I2 + 1 1)`, `ABS(FUNCTION INTEGER(S) + 1)`, `ABS(LINAGE-COUNTER OF F + 1)`, `MAX(WN / 2 * 2)` and `MAX(S * 10)` are INTEGER functions (and `FACTORIAL(ABS(I2 + 1))`, `FACTORIAL(MAX(S * 10) - 12)` compile), while `ABS(S2 + 1)` over a scaled item and `ABS(I2 / 2)` stay Numeric. The VALUE is read, not the form, and it is the value the ARITHMETIC stores: a literal-only subtree holding a quotient whose exact value is a non-terminating decimal (`1 / 3 * 3`, exactly 1, stored as 0.99999999 by the arithmetic), or a terminating one longer than the 14 fraction digits a nested quotient is certain to keep (`1 / 1048576 * 1048576`), is not proof, so `ABS(1 / 3 * 3)` stays Numeric and returns what `COMPUTE` stores (`IntegralExpression.QuotientsAreExact`, reading `CobolNum.NestedQuotientScale`). A call is a term, never read as the expression it stands for: `SQRT(N) - SQRT(N) + 5` is 5 (the same pure term cancels), while `S2 - FUNCTION MAX(S2)` over a scaled S2 is not proven (MAX(S2) and S2 are different terms), so it is an undecided argument, accepted and checked at run time (kb/Work PB5889), and a Numeric one for the type tables. The value-not-form reading: `ABS(I2 + 1.0)`, `ABS(1.5 + 0.5)` and `ABS(4 / 2)` are Integer too, while a LONE literal, bare or parenthesized, keeps the FORM reading of §2023:8.3.3.3.2 (`ABS(1.0)` and `ABS((1.0))` are Numeric, and a floating-point literal keeps its established device image). An integer function has "no digits to the right of the decimal point" (§2023:15.2), and ABS, MAX, MIN, RANGE and SUM return their argument at the argument's own scale, so the binder hands a call that RESOLVED to the Integer row its arguments in scale-0 form (`IntrinsicResultType.IntegerRowArguments`, rewriting through `IntegralExpression.IntegralForm`): a literal written with fraction digits becomes its integer literal (`MOVE FUNCTION ABS(I2 + 1.0) TO A10` stores `4`, as `ABS(I2 + 1)` does), and an argument still computed above scale 0 (`S * 10`, `WN / 2 * 2`) is wrapped in `FUNCTION INTEGER-PART` (§2023:15.49.1), which keeps its exact integral value. A row DECLARED Integer (FACTORIAL, MOD) takes type-6 arguments that the renderer's intake already reads as integers. The statement positions that read `OperandClass.IsIntegerOperand` (PERFORM ... TIMES, the §2023:8.8.4.2.5 relation screen) still want an integer ITEM, literal (by FORM, §2023:8.3.3.3.2) or integer function.
 
 **MAX/MIN in full** (§2023:15.59.1/§2023:15.63.1, over the uniform §2023:15.59.3/§2023:15.63.3 AR2 argument list): alphabetic or alphanumeric → an ALPHANUMERIC result (the selected string); NATIONAL → a NATIONAL result (the selected national string — NOT alphanumeric); INDEX → an INDEX result; all-integer → an INTEGER result; otherwise → NUMERIC. The size of an alphanumeric or national result is the size of the selected argument-1 (§2023:15.59.4/§2023:15.63.4 RV3). ⚠ The rows are CLASSES (§2023:8.5.2.1 Table 2), **not** `PicCategory` values, so `UniformArgumentType` asks the one class reader, `OperandClass.ClassOf`, projected by `TableTwoClass`. A category cannot tell two of the rows: an index data item and an INDEX FUNCTION (§2023:8.5.2.8) are both carried with category Numeric, and a numeric-edited item of usage national is class national while its category is NumericEdited. A category-keyed test gives such a list a plausible wrong type rather than a visible failure. The collating sequence MAX, MIN, ORD-MAX and ORD-MIN compare by, and the character classification of UPPER-CASE and LOWER-CASE, are chosen by class too (`CollatingSelection.OperandCategory`). `IntrinsicResultTypeTableTests` binds every argument-typed function over every kind of argument, and MAX and MIN over every ordered pair of kinds, against the tables.
 
@@ -331,10 +331,10 @@ category-worded position is the derived class set plus the `CharacterCategory` p
 nothing else, has kind `'i'`, which is what makes §2023:8.4.3.2.3
 SR11 complete (it found RANDOM's seed and COMBINED-DATETIME's argument-1). **SR12** — an integer function other than
 the integer form of ABS shall not stand where an unsigned integer is required — is
-`IntrinsicArgumentRules.UnsignedIntegerViolation`, asked at the two intrinsic positions that say "unsigned integer":
+`IntegerArgumentRules.UnsignedIntegerViolation`, asked at the two intrinsic positions that say "unsigned integer":
 CONCAT §2023:15.18.3 AR3 and BASECONVERT §2023:15.12.3 AR1 below base 11; the legal ABS form renders through the numeric-
 admitting string-argument visitor as its digits. BASECONVERT's whole below-11 condition, "an unsigned integer data item or
-literal", is `IntrinsicArgumentRules.UnsignedIntegerItemOrLiteralViolation`: the rule names a kind of operand (an integer
+literal", is `IntegerArgumentRules.UnsignedIntegerItemOrLiteralViolation`: the rule names a kind of operand (an integer
 literal is a numeric literal, §2023:8.3.3.3.2), so an alphanumeric or national literal or item is refused whatever it holds.
 `CheckBaseConvertArgs` asks it under a literal base; under a data-item base the call carries the answer
 (`BoundIntrinsicCall.BaseConvertIntegerSource`) and `CobolIntrinsics.BaseConvert` raises EC-ARGUMENT-FUNCTION when the base's
@@ -379,8 +379,8 @@ exits and advancing a pair-SLOT counter by each operand's STATIC element count, 
 stops the walk only where the run-time count genuinely makes the pair role unknowable rather than switching the
 whole rule off —, INTEGER-OF-FORMATTED-DATE's "shall be a DATA ITEM" half of §2023:15.48.3 AR3, the date/time FORMAT
 literal arm — which admits `ALL "…"` per §2023:8.3.3.6.3 SR1). A schema may DECLARE a position whose rule is not a class
-(`IntrinsicArgumentRules.UnscreenedKind`, answered by no `Admissible` set) so the positions after it keep their
-ordinals: BASECONVERT is `[UnscreenedKind, 'i', 'i']` — argument-1's usage rule is `CheckBaseConvertArgs`', while
+(`ArgClass.Unscreened`, answered by no `Admissible` set) so the positions after it keep their
+ordinals: BASECONVERT is `[Unscreened, Integer, Integer]` — argument-1's usage rule is `CheckBaseConvertArgs`', while
 argument-2/-3 ("positive nonzero numeric integer literals or data items", Table 21 `Int2`, `Int3`) ride the ONE class
 screen plus the data-item-or-literal-only predicate, so an alphanumeric item, a USAGE POINTER item and an ADDRESS OF
 base are COBOL1627. The `--permissive` coercion in that screen reaches only an operand that holds
@@ -1076,7 +1076,7 @@ cites a later clause without a 1985 rule beside it; a rule a `DialectBehaviors` 
 argument-2 content, 15.68.3 AR2) is not asked at 85 and needs none.
 
 **The compile-time screen has THREE outcomes, and refuses only on a counterexample (kb/Work PB5889, the ruling).**
-`IntrinsicArgumentRules.ClassifyTypeSix` answers PROVEN (the polynomial proof below: accepted), REFUTED (COBOL1627, naming a value of the
+`TypeSixClassifier.ClassifyTypeSix` answers PROVEN (the polynomial proof below: accepted), REFUTED (COBOL1627, naming a value of the
 operands at which the expression is not an integer) or UNDECIDED (accepted, and checked at run time, above). A form that always results
 in an integer is conforming source and must be accepted at every edition (§2023:4.2.2 "shall accept the syntax and provide the
 functionality"; §1985:I.1.5.2 "must fully support all the language elements of that subset"); detecting a breach is the implementor's
@@ -1098,14 +1098,14 @@ algebraic one, so `WN / 3 * 3` (exactly WN, but the arithmetic truncates WN / 3)
 `pb5886-standard-decimal-intermediate` are undecided and their computed values meet the run-time check.
 
 **The PROOF decides EXACTLY by a polynomial normal form.**
-`IntrinsicArgumentRules.IsAlwaysIntegral` is the ONE answer to "is this arithmetic expression always an integer" (PROVEN), and
+`TypeSixClassifier.IsAlwaysIntegral` is the ONE answer to "is this arithmetic expression always an integer" (PROVEN), and
 `IntrinsicResultType.IsIntegerArgument` reads it for the type tables (an undecided argument is a numeric one there). §2023:15.3 AR6
 and §1989:A.2.2 AR4 put the requirement on the program and set no method of proof, and COBOL-85 has no EC-ARGUMENT-FUNCTION, so the
 screen that refused only on a witness valuation let `FUNCTION FACTORIAL (FUNCTION ORD (A) / 2)`
 compile there and return 33! for 33.5, and the screen of shapes that replaced it refused `FUNCTION FACTORIAL (N * (N + 1) / 2)`,
 an integer for every N because a product of two consecutive integers is even. The classifier lists no shapes: it computes the
 expression's VALUE as a polynomial and decides the integer-ness of that polynomial exactly. The classifier is
-`Binding/IntrinsicArgumentRules.TypeSix.cs` (`Build`, `Intermediate`, `SameTerm`); the polynomial, its integer-valued test and its digit
+`Binding/TypeSixClassifier.cs` (`Build`, `Intermediate`, `SameTerm`); the polynomial, its integer-valued test and its digit
 bound are `Binding/ArgumentPolynomial.cs` (`Polynomial`, `PolynomialAtom`, `ExactRational`).
 
 1. **The atoms and purity.** Every leaf of the expression is a constant or an ATOM. A literal fold (`ExactValue`) is a rational constant,
@@ -1115,7 +1115,7 @@ bound are `Binding/ArgumentPolynomial.cs` (`Polynomial`, `PolynomialAtom`, `Exac
    argument types written), an index-name, a counter register (`AlgebraicRanges.IsCounterRegister`), a report VARYING counter and an
    OCCURS DEPENDING extent are integer atoms of unknown magnitude. A floating-point item (§2023:14.6.8.3) and a numeric-type
    function are REAL atoms. Two occurrences are ONE atom when they are the same PURE term, compared as bound trees
-   (`IntrinsicArgumentRules.SameTerm`): the same item reference, its access path compared STRUCTURALLY through its subscripts and any
+   (`TypeSixClassifier.SameTerm`): the same item reference, its access path compared STRUCTURALLY through its subscripts and any
    reference modification (`SamePlace`, `SamePosition`: `T (I)` twice is one atom, `T (I)` and `T (J)` two), or the same
    function with the same arguments. A function whose value is not fixed by its arguments is never one atom with another: the catalog column
    `IntrinsicSig.ValueSource` says which (`IntrinsicValueSource.RunUnitState`: RANDOM, SECONDS-PAST-MIDNIGHT, CURRENT-DATE,
