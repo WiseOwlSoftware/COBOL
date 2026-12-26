@@ -250,7 +250,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         {
             if (_resolved) return;
             _resolved = true;
-            (_order, _known) = owner.ConditionValues.RangeOrdering(cond.Collation,
+            (_order, _known) = owner.ConditionValues.RangeOrdering(cond,
                 parent.OperandPic?.Category is PicCategory.National);
         }
     }
@@ -283,15 +283,18 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// <summary>The ordering a level-88 THROUGH range is evaluated in (ISO §2023:14.7.8 GR2) AS THE COMPILER KNOWS
     /// IT: the <c>IN alphabet-name-1</c> alphabet when the clause writes one, else the PROGRAM COLLATING SEQUENCE
     /// (§2023:12.3.6), else the native order. <c>Known</c> is false exactly for §2023:13.18.63.3 SR26 NOTE's unknowable arm
-    /// — a LOCALE sequence, whose ordering is the locale current at each use (§2023:12.3.7.4 GR7e) — and its consumers
+    /// — a LOCALE sequence, whose ordering is the locale current at each use (§2023:12.3.7.4 GR7e) — and for a phrase
+    /// that was refused (<see cref="Condition88.CollationRefused"/>), and its consumers
     /// then decline to enforce a rule the standard conditions on knowing it.
     /// <para>A null <c>Order</c> with <c>Known</c> true is the NATIVE (identity) sequence: no carrier exists for
     /// it, and the caller's two-argument <c>CobolString.Compare</c> is exactly its ordering.</para></summary>
-    private (WiseOwl.Cobol.Runtime.CobolCollation? Order, bool Known) RangeOrdering(RangeCollationId? id, bool national)
+    private (WiseOwl.Cobol.Runtime.CobolCollation? Order, bool Known) RangeOrdering(Condition88 cond, bool national)
     {
+        // The clause names a sequence and the name was refused: which order it writes its ranges in is not known, and the refusal is the one report.
+        if (cond.CollationRefused) return (null, false);
         // TryResolveRangeAlphabet resolved (and recorded) the reference and made the carrier, which holds the definition's
         // ordering; its class is the range's, which TryResolveRangeAlphabet took from the conditional variable's category.
-        if (id is { } named && _d.SpecialNames.RangeCollation(named) is var collation)
+        if (cond.Collation is { } named && _d.SpecialNames.RangeCollation(named) is var collation)
             return collation.Locale is not null ? (null, false) : (collation.Table?.Collation(collation.National), true);
         if (national)
             return _d.Forests.State.Configuration.NationalCollating is { } pn

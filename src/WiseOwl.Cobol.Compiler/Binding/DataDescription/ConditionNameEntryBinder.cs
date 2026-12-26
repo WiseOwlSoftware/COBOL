@@ -116,7 +116,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
                 foreach (var operand in item.valueClauseOperand())
                     if (operand != alphaOperand) BindLiteral(operand, operand == item.valueClauseOperand()[^1] ? lastWord : null, cond, subject);   // alphabet-name-1 is no literal-2
         }
-        if (alphaWord is not null) BindRangeAlphabet(alphaWord, cond, subject);
+        if (alphaWord is not null) BindRangeAlphabet(alphaWord, value.valueItem().Any(i => i.valueClauseRange() is not null), cond, subject);
         // §2023:13.18.63.3 SR26 — every THROUGH pair ascends, in the sequence cond.Collation (just resolved)
         // names. Before literal-4, whose SR27 screen reads the same ordering.
         _d.ConditionValues.CheckRangesAscending(cond, cond.Parent, subject, contentEntry: validPhrase is not null);
@@ -224,8 +224,9 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         cond.Values.Add((raw, null));
     }
 
-    /// <summary>The <c>[ IN alphabet-name-1 ]</c> phrase.</summary>
-    private void BindRangeAlphabet(Antlr4.Runtime.ParserRuleContext alphaWord, Condition88 cond, string subject)
+    /// <summary>The <c>[ IN alphabet-name-1 ]</c> phrase. <paramref name="writesThrough"/> is whether the clause writes a THROUGH phrase, read from the source and not from the
+    /// values bound: a range whose operand was refused is in no value set, and the clause writes it all the same.</summary>
+    private void BindRangeAlphabet(Antlr4.Runtime.ParserRuleContext alphaWord, bool writesThrough, Condition88 cond, string subject)
     {
         var parent = cond.Parent;
         // `[ IN alphabet-name-1 ]` — printed AFTER the repeated literal group and BEFORE the
@@ -249,7 +250,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         // literals' own class.
         string alphaName = alphaWord.GetText();
         string alphaNameWritten = WrittenSource.Of(alphaWord, "");
-        if (!cond.Values.Any(v => v.High is not null))
+        if (!writesThrough)
         {
             if (_d.SpecialNames.IsAlphabetName(alphaName)) _d.SpecialNames.GateRangeAlphabetPhrase(subject);
             Edition.Error(DiagnosticCatalog.ValueAlphabetWithoutThrough, subject
@@ -258,9 +259,12 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
                 + "it to order (ISO §2023:13.18.63.3 SR31)");
         }
         else
+        {
             cond.Collation = _d.SpecialNames.TryResolveRangeAlphabet(alphaWord!,
                 CollatingSelection.ForComparison(parent.OperandPic?.Category, parent.OperandPic?.Category),
                 subject);
+            cond.CollationRefused = cond.Collation is null;
+        }
     }
 
     /// <summary>Screen <c>[ WHEN SET TO FALSE IS literal-4 ]</c> — Format 3's SECOND literal position (ISO
