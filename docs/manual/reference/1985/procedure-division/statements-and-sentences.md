@@ -252,7 +252,7 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-124 conformance-suite test(s) name a rule of this entry in their header:
+125 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing`
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing-ok`
@@ -376,6 +376,7 @@ Y = 8
 - `conformance-suite/cases/IV.6.4@1985-PROCEDURE-DIVISION/1985-GR-IV_6_4_3-p5`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-before-paragraph-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-before-paragraph-85-control`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-contained-program`
 - `conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-SR-VI_6_1-p1`
 - `conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-SR-VI_6_1-p2`
 <!-- /generated:proven-by -->

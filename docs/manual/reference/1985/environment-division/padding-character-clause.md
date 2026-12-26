@@ -156,7 +156,7 @@ AT END
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3`
 - `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3-control`
@@ -188,5 +188,6 @@ AT END
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb7031_padding_character_data_name_85`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/r85-padding-numeric-literal`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/r85-padding-numeric-literal-control`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XIII_2_3_4-1`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb7034_io_control_and_select_forms_85`
 <!-- /generated:proven-by -->
