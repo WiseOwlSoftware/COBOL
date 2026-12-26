@@ -187,7 +187,7 @@ COPIED: SHARED AREA
 ## Proven by
 
 <!-- generated:proven-by -->
-70 conformance-suite test(s) name a rule of this entry in their header:
+72 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
 - `conformance-suite/cases/12.4.6.4-SAME/pb1087_same_clauses_legal`
@@ -213,6 +213,8 @@ COPIED: SHARED AREA
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-omits-a-file-control`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-external-file-85`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-external-file-85-control`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-third-file-external-85`
+- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-third-file-external-85-control`
 - `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_10`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/1985-GR-XI_2_5_4-1`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/1985-GR-XI_2_5_4-2`
