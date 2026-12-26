@@ -3,10 +3,12 @@
   {"id": "implicit", "text": "the unqualified data-name is the one in the group of the subject", "observable": "yes", "restricts": "no"},
   {"id": "explicit", "text": "explicit qualification applies within that group", "observable": "yes", "restricts": "no"},
   {"id": "explicit-required", "text": "the explicit qualifier that uniqueness within the group needs is absent: refused", "observable": "yes", "restricts": "yes"},
-  {"id": "other-group", "text": "whose subject is subordinate to the same group item: with a subject outside the groups of the data-name an unqualified name with two definitions is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-group", "text": "whose subject is subordinate to the same group item: with a subject outside the groups of the data-name an unqualified name with two definitions is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "implicit-qualifier-from-higher-group", "text": "any group items superordinate to both: the group that the subject and the data-name share is not the immediate group of the subject", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1-5", "test-digest": "d5f43babcd4eaee4", "shows": ["implicit"], "how": "read", "reader": "opus"},
   {"test": "implicit-qualifier-of-another-group", "test-digest": "def94bc55b5945ad", "shows": ["other-group"], "how": "read", "reader": "opus"},
+  {"test": "implicit_qualifier_of_a_higher_group", "test-digest": "e033797022b1652e", "shows": ["implicit", "implicit-qualifier-from-higher-group"], "how": "read", "reader": "opus"},
   {"test": "l1m7-implicit-qualifier-ambiguous", "test-digest": "ebd6f6f06629972c", "shows": ["explicit-required"], "how": "read", "reader": "opus"},
   {"test": "l1m7-implicit-qualifier-ambiguous-control", "test-digest": "ca8a7fa2cf0115b3", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "l1m7_implicit_qualifier_odo", "test-digest": "b4ec5e334a5e195c", "shows": ["implicit", "explicit"], "how": "read", "reader": "opus"},

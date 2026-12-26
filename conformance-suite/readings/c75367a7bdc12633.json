@@ -4,9 +4,11 @@
   {"id": "compute", "text": "a numeric argument is moved in by COMPUTE (not a byte move)", "observable": "yes", "restricts": "no"},
   {"id": "norounding", "text": "that COMPUTE has no ROUNDED: excess decimals are truncated", "observable": "yes", "restricts": "no"},
   {"id": "set", "text": "object and pointer arguments are moved by SET", "observable": "yes", "restricts": "no"},
-  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: an argument passed by value is received by the allocated record of the formal description", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: an argument passed by value is received by the allocated record of the formal description", "observable": "yes", "restricts": "no"},
+  {"id": "by-value-conversion-method-function", "text": "the argument is the sending operand of that COMPUTE without the ROUNDED phrase also when the activated runtime element is a method or a function", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_1_3-10", "test-digest": "768ee52917564571", "shows": ["norounding"], "how": "read", "reader": "opus"},
+  {"test": "argument_by_value_of_a_method_and_a_function_is_truncated", "test-digest": "9611108a84ddc180", "shows": ["compute", "norounding", "by-value-conversion-method-function"], "how": "read", "reader": "opus"},
   {"test": "formal_parameters_of_a_division_with_sections", "test-digest": "32fd16a9b955f57c", "shows": ["copy", "compute", "norounding", "format-1"], "how": "read", "reader": "opus"},
   {"test": "pb640_call_argument_landing_checked_2023", "test-digest": "32e778845d60efa4", "shows": ["compute"], "how": "read", "reader": "opus"},
   {"test": "pb640_invoke_argument_landing_checked_2023", "test-digest": "8df8f3b3cb64e9f7", "shows": [], "how": "read", "reader": "opus"},

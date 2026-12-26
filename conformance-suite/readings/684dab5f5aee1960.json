@@ -7,9 +7,11 @@
   {"id": "at-smallest", "text": "variable length records: a record of exactly the smallest size is accepted", "observable": "yes", "restricts": "no"},
   {"id": "at-largest", "text": "variable length records: a record of exactly the largest size is accepted", "observable": "yes", "restricts": "no"},
   {"id": "fixed-at-largest", "text": "fixed length records: a record of exactly the largest size is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "largest-of-several", "text": "the largest of several record descriptions of file-name-1 counts, neither the first nor the last: a USING record below it is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "largest-of-several", "text": "the largest of several record descriptions of file-name-1 counts, neither the first nor the last: a USING record below it is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "merge-using-later-larger-description", "text": "only a later record description of a USING file is larger than the largest record of the merge file: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "merge-key-described-with-occurs-control", "test-digest": "04af4b4447d213ce", "shows": ["fixed-smaller-ok", "fixed-at-largest"], "how": "read", "reader": "opus"},
+  {"test": "merge-using-later-larger-description", "test-digest": "3f4225404cd6c10c", "shows": ["fixed-larger", "merge-using-later-larger-description"], "how": "read", "reader": "opus"},
   {"test": "merge-using-record-below-smallest", "test-digest": "4863e99b2c758fe2", "shows": ["variable-smaller"], "how": "read", "reader": "opus"},
   {"test": "merge-using-record-below-smallest-control", "test-digest": "0fea2c34c2c951fe", "shows": ["at-smallest", "at-largest"], "how": "read", "reader": "opus"},
   {"test": "merge-using-record-larger-fixed", "test-digest": "bf7a19a0a36ec5d6", "shows": ["fixed-larger"], "how": "read", "reader": "opus"},

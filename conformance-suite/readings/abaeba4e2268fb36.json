@@ -6,10 +6,12 @@
   {"id": "method-ec-user", "text": "EXIT METHOD: an EC-USER name that the header does not list is refused", "observable": "yes", "restricts": "yes"},
   {"id": "function-level-3", "text": "EXIT FUNCTION: a name that is not of level 3 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "function-ec-user", "text": "EXIT FUNCTION: an EC-USER name that the header does not list is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "ec-user-other-header", "text": "an EC-USER name listed only in the header of another source element, the containing program, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "ec-user-other-header", "text": "an EC-USER name listed only in the header of another source element, the containing program, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "exit-raising-ecuser-other-listed", "text": "exception-name-1 is a level-3 name for EC-USER and the RAISING phrase of the header of the same source element specifies another EC-USER name only", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "exit-raising-ecuser-of-the-containing-program", "test-digest": "d472e95c97605fdb", "shows": ["ec-user", "ec-user-other-header"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-ecuser-of-the-containing-program-control", "test-digest": "7051a56037a7de0e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-ecuser-other-name-listed", "test-digest": "00d5a05ed27c7074", "shows": ["ec-user", "exit-raising-ecuser-other-listed"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-level1-name", "test-digest": "a8ff6c5805a5661c", "shows": ["level-3"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-level1-name-ok", "test-digest": "25a3fb79c4265d5b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2exi07_exit_method_raising_level2_ok", "test-digest": "31347b2c60e5386b", "shows": [], "how": "read", "reader": "opus"},

@@ -10,7 +10,9 @@
   {"id": "f-from", "text": "f) in the FROM clause of a screen description entry with an OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "f-to", "text": "f) in the TO clause of such an entry", "observable": "yes", "restricts": "no"},
   {"id": "f-using", "text": "f) in the USING clause of such an entry", "observable": "yes", "restricts": "no"},
-  {"id": "g", "text": "g) a data-name addend in the SUM clause of a report description entry", "observable": "yes", "restricts": "no"}],
+  {"id": "g", "text": "g) a data-name addend in the SUM clause of a report description entry", "observable": "yes", "restricts": "no"},
+  {"id": "screen-table-element-without-occurs", "text": "f) \"when the subject of the entry has an OCCURS clause\": where the entry has none, and is under none, a table element in its FROM clause without a subscript is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "sum-identifier-table-element-unsubscripted", "text": "g) \"as a data-name addend\": an addend of the SUM clause that is identifier-1, a table element outside the report section, is refused without a subscript", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-13_16_36_3-5", "test-digest": "9520c42a1ee80454", "shows": ["f-from"], "how": "read", "reader": "opus"},
   {"test": "all_subscript_of_a_sorted_table_left_out", "test-digest": "74d0e2446b634e14", "shows": ["d", "e", "e-all"], "how": "read", "reader": "opus"},
@@ -27,5 +29,7 @@
   {"test": "pb7522-record-depending-varying-subscript", "test-digest": "ef13aa5994af142c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8210_select_when_subscripted", "test-digest": "e0bec209ada348f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "redefines_names_a_table_element", "test-digest": "9187d789d015251e", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "screen-from-table-element-without-occurs", "test-digest": "023ea6252ab2951a", "shows": ["screen-table-element-without-occurs"], "how": "read", "reader": "opus"},
   {"test": "screen_to_and_using_name_table_elements", "test-digest": "8d341b3546512178", "shows": ["f-from", "f-to", "f-using"], "how": "read", "reader": "opus"},
+  {"test": "sum-table-element-of-working-storage-unsubscripted", "test-digest": "86ba74e3caf57871", "shows": ["sum-identifier-table-element-unsubscripted"], "how": "read", "reader": "opus"},
   {"test": "sum_of_an_addend_with_more_levels_of_repetition", "test-digest": "fb08df4f422e01f3", "shows": ["g"], "how": "read", "reader": "opus"}]}

@@ -5,9 +5,13 @@
   {"id": "trial", "text": "c) relative: the trial sum against the lower limit", "observable": "yes", "restricts": "no"},
   {"id": "occurs", "text": "c) OCCURS and DEPENDING count for each occurrence", "observable": "yes", "restricts": "no"},
   {"id": "present", "text": "c) PRESENT WHEN counts, and decides which LINE is first", "observable": "yes", "restricts": "no"},
-  {"id": "first-body-group", "text": "the chronologically first body group has no page fit test", "observable": "yes", "restricts": "no"}],
+  {"id": "first-body-group", "text": "the chronologically first body group has no page fit test", "observable": "yes", "restricts": "no"},
+  {"id": "first-body-group-after-reinitiate", "text": "the body group is the chronologically first one since the execution of a second INITIATE statement for the same report: no page fit test", "observable": "yes", "restricts": "no"},
+  {"id": "report-without-page-clause", "text": "the report has no PAGE clause: it is not divided into pages, and no page fit test and no page advance takes place", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "first_body_group_after_a_second_initiate", "test-digest": "c7fdc2321468f7e0", "shows": ["first-body-group", "first-body-group-after-reinitiate"], "how": "read", "reader": "opus"},
   {"test": "g2-line-next-page-body-rf", "test-digest": "070499b346ff144e", "shows": ["next-page", "first-body-group"], "how": "read", "reader": "opus"},
   {"test": "page_fit_at_the_limit_and_over_occurs", "test-digest": "548db6b3c787002a", "shows": ["absolute", "trial", "occurs"], "how": "read", "reader": "opus"},
-  {"test": "page_fit_counts_a_step_past_an_absent_line", "test-digest": "ff930e46abb9cada", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "page_fit_counts_a_step_past_an_absent_line", "test-digest": "ff930e46abb9cada", "shows": ["trial", "occurs", "present"], "how": "read", "reader": "opus"},
+  {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": ["report-without-page-clause"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["next-page", "absolute", "trial", "present"], "how": "read", "reader": "opus"}]}

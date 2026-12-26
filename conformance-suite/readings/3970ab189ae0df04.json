@@ -9,7 +9,8 @@
   {"id": "function-pointer", "text": "the FUNCTION-POINTER clause", "observable": "yes", "restricts": "yes"},
   {"id": "program-pointer", "text": "the PROGRAM-POINTER clause", "observable": "yes", "restricts": "yes"},
   {"id": "occurs-inside", "text": "OCCURS DEPENDING ON an item within identifier-1 is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "subordinate", "text": "a data item subordinate to identifier-1 has one of the clauses, and identifier-1 itself has not", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "a data item subordinate to identifier-1 has one of the clauses, and identifier-1 itself has not", "observable": "yes", "restricts": "yes"},
+  {"id": "send-response-from-pointer", "text": "identifier-1 of the format that answers a requestor (SEND TO data-name-2 FROM identifier-1) has one of the clauses", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_38_3-3", "test-digest": "178c7f5f7e10588c", "shows": ["occurs-inside"], "how": "read", "reader": "opus"},
   {"test": "send-from-any-length-item", "test-digest": "debfd443ee2ee56a", "shows": ["any-length"], "how": "read", "reader": "opus"},
@@ -29,4 +30,5 @@
   {"test": "send-from-pointer-item", "test-digest": "584ebc6107d2281d", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "send-from-pointer-item-control", "test-digest": "3c4ca4e29b6724c9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "send-from-program-pointer-item", "test-digest": "3bf34bb0d3336d42", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
-  {"test": "send-from-program-pointer-item-control", "test-digest": "5114578eb8694a41", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "send-from-program-pointer-item-control", "test-digest": "5114578eb8694a41", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "send-response-from-pointer", "test-digest": "a8b0b200840eebdb", "shows": ["pointer", "send-response-from-pointer"], "how": "read", "reader": "opus"}]}

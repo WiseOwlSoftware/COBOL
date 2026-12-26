@@ -2,12 +2,14 @@
  "parts": [
   {"id": "others-allow", "text": "the other connectors allow the mode of this OPEN", "observable": "yes", "restricts": "no"},
   {"id": "this-permits", "text": "the mode of this OPEN permits those of the other connectors", "observable": "yes", "restricts": "no"},
-  {"id": "all-connectors", "text": "with several other connectors open, each of them is asked: one that forbids the OPEN is enough, whichever was opened first", "observable": "yes", "restricts": "no"}],
+  {"id": "all-connectors", "text": "with several other connectors open, each of them is asked: one that forbids the OPEN is enough, whichever was opened first", "observable": "yes", "restricts": "no"},
+  {"id": "open-must-permit-all-existing", "text": "the sharing mode for the current OPEN statement shall permit all of the sharing modes and open modes that exist for all other file connectors: one of two open connectors is permitted, the other is not", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_14-p5", "test-digest": "80be41463c9daa64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2-2", "test-digest": "c4ddd25ff3e98f83", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2-3", "test-digest": "82930dfc8628654d", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2-4", "test-digest": "6f6e5a5b383a2474", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
+  {"test": "open_request_that_does_not_permit_one_of_two_connectors", "test-digest": "4fe86c82f3c4b063", "shows": ["this-permits", "open-must-permit-all-existing"], "how": "read", "reader": "opus"},
   {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": ["others-allow", "this-permits"], "how": "read", "reader": "opus"},
   {"test": "suite23_open_against_other_connectors", "test-digest": "ab18a09fce08f54d", "shows": ["others-allow", "this-permits", "all-connectors"], "how": "read", "reader": "opus"}]}

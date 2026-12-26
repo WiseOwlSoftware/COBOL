@@ -4,8 +4,10 @@
   {"id": "level", "text": "a WHEN phrase that names a higher level runs", "observable": "yes", "restricts": "no"},
   {"id": "common", "text": "WHEN COMMON runs its statements", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "then the run unit is terminated abnormally", "observable": "yes", "restricts": "no"},
-  {"id": "ec-all-as-higher-level", "text": "EC-ALL as the higher level", "observable": "yes", "restricts": "no"}],
+  {"id": "ec-all-as-higher-level", "text": "EC-ALL as the higher level", "observable": "yes", "restricts": "no"},
+  {"id": "fatal-when-of-outer-perform", "text": "the statement is within imperative-statement-1 of an outer PERFORM whose WHEN phrase names the condition, while the inner PERFORM around it has no matching WHEN", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "fatal_when_common_level_2_name", "test-digest": "83bf98a84b3b44c1", "shows": ["level", "common", "end"], "how": "read", "reader": "opus"},
   {"test": "fatal_when_level_3_name", "test-digest": "9d000d0cc5cb6e2c", "shows": ["name", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb9228_when_enables_operand_conditions", "test-digest": "edf7b64e627a436b", "shows": ["ec-all-as-higher-level"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9228_when_enables_operand_conditions", "test-digest": "edf7b64e627a436b", "shows": ["ec-all-as-higher-level"], "how": "read", "reader": "opus"},
+  {"test": "when_of_an_outer_perform_takes_the_condition", "test-digest": "137da9aaf9fc5931", "shows": ["name", "end", "fatal-when-of-outer-perform"], "how": "read", "reader": "opus"}]}

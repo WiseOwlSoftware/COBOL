@@ -12,12 +12,15 @@
   {"id": "first", "text": "the operand specified first is compared first, also when a later one is longer", "observable": "yes", "restricts": "no"},
   {"id": "e-once", "text": "the replacement is not compared again: the next library text word is", "observable": "yes", "restricts": "no"},
   {"id": "b-begun", "text": "a match that has only begun where the library text ends is no match: its words are copied", "observable": "yes", "restricts": "no"},
-  {"id": "identifier-1-of-several-words", "text": "identifier-1 matches the library text if, and only if, the ordered sequence of text words that forms it is equal to that of the library text", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier-1-of-several-words", "text": "identifier-1 matches the library text if, and only if, the ordered sequence of text words that forms it is equal to that of the library text", "observable": "yes", "restricts": "no"},
+  {"id": "copy-restart-after-partial-match", "text": "d: after an operand of several words fails at its second word, only the leftmost library text word is copied, and the comparison starts again at the next one", "observable": "yes", "restricts": "no"},
+  {"id": "copy-first-operand-after-match", "text": "e: after a match the cycle starts again with the first operand of the REPLACING phrase, not with the one behind the operand that matched", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-5", "test-digest": "e305d42623d6223c", "shows": ["a-d", "b", "c", "e", "b-semicolon", "b-spaces"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XII_2_3-9", "test-digest": "1d5b94cc460004cc", "shows": ["b", "b-pseudo-comma"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-ignores-the-case-of-words-85", "test-digest": "b5cfe9d95638fea8", "shows": ["b-case"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-order-of-the-comparison-85", "test-digest": "ff6845742ed9427d", "shows": ["c", "e", "b-pseudo-semicolon", "first", "e-once"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-partial-match-at-the-end-85", "test-digest": "4428cc9e216e56b5", "shows": ["b-begun"], "how": "read", "reader": "opus"},
+  {"test": "e85-copy-replacing-comparison-starts-again", "test-digest": "3f78104e954508cc", "shows": ["a-d", "c", "e", "copy-restart-after-partial-match", "copy-first-operand-after-match"], "how": "read", "reader": "opus"},
   {"test": "pb5469-replacing-identifier-operands", "test-digest": "bdd3fd5357cd5322", "shows": ["identifier-1-of-several-words"], "how": "read", "reader": "opus"},
   {"test": "pb5470-copy-star-greater-is-a-text-word", "test-digest": "e358a2e2e22503c8", "shows": ["a-d"], "how": "read", "reader": "opus"}]}

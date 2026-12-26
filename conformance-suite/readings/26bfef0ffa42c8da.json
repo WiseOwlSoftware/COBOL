@@ -4,8 +4,10 @@
   {"id": "free", "text": "The content of literal-4 may then be used as a user-defined word", "observable": "yes", "restricts": "no"},
   {"id": "withdrawn", "text": "the content of literal-4 shall no longer be a reserved word, a context-sensitive word, nor an intrinsic function name", "observable": "yes", "restricts": "yes"},
   {"id": "optional", "text": "where the content of literal-4 is documented as optional", "observable": "yes", "restricts": "no"},
-  {"id": "group", "text": "within this compilation group: in a later program too", "observable": "yes", "restricts": "no"}],
+  {"id": "group", "text": "within this compilation group: in a later program too", "observable": "yes", "restricts": "no"},
+  {"id": "substituted-context-sensitive-word-withdrawn", "text": "the content of literal-4 shall no longer be a context-sensitive word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "cobol-words-substituted-symbol-withdrawn-from-currency-sign", "test-digest": "b8f74555c02ef152", "shows": ["withdrawn", "substituted-context-sensitive-word-withdrawn"], "how": "read", "reader": "opus"},
   {"test": "cobol_words_substitute", "test-digest": "473e815b550f5e09", "shows": ["used", "free", "group"], "how": "read", "reader": "opus"},
   {"test": "cobol_words_substitute_function_name", "test-digest": "001aac2e370f7131", "shows": ["used"], "how": "read", "reader": "opus"},
   {"test": "pb1372_cobol_words_substitute_keyword_omitted", "test-digest": "6a07ed1a57090f07", "shows": ["used"], "how": "read", "reader": "opus"},

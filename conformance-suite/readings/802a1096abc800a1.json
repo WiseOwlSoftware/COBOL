@@ -3,10 +3,12 @@
   {"id": "another", "text": "an operand of another category is refused", "observable": "yes", "restricts": "yes"},
   {"id": "arithmetic", "text": "an arithmetic expression is of category numeric", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "a boolean expression is of category boolean", "observable": "yes", "restricts": "no"},
-  {"id": "all-operands", "text": "All operands: an object of another category in a WHEN phrase behind the true one is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "all-operands", "text": "All operands: an object of another category in a WHEN phrase behind the true one is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "evaluate-boolean-against-numeric", "text": "a boolean expression is of category boolean, so a numeric operand beside it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-7_2_10_2-11", "test-digest": "71d809de0d6e6bf9", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-7_3_10_2-11", "test-digest": "1879187aca791d4e", "shows": ["another"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-7_3_10_2-11-2", "test-digest": "f881b8e562187024", "shows": ["another", "evaluate-boolean-against-numeric"], "how": "read", "reader": "opus"},
   {"test": "SR-7_3_13_3-11", "test-digest": "9e7f6dfaa4d23eb0", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
   {"test": "directive_expressions", "test-digest": "87f26b780b10a10a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate_directive_boolean_operands", "test-digest": "6276cce4bbd62131", "shows": ["boolean"], "how": "read", "reader": "opus"},

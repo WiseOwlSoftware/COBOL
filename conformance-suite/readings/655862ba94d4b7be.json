@@ -1,6 +1,8 @@
 {"rule-digest": "655862ba94d4b7be",
  "parts": [
   {"id": "rule", "text": "a nonnumeric literal with its opening and closing quotation marks is one text word", "observable": "yes", "restricts": "no"},
-  {"id": "numeric", "text": "a numeric literal, with its decimal point and its sign, is one text word", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric", "text": "a numeric literal, with its decimal point and its sign, is one text word", "observable": "yes", "restricts": "no"},
+  {"id": "word-differs-from-quoted-literal-85", "text": "the quotation marks belong to the text word: the word TAG and the literal \"TAG\" are different text words", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["rule", "numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1350_text_words_85", "test-digest": "568b6061f7c393b5", "shows": ["rule", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "word-differs-from-quoted-literal-85", "test-digest": "e7540fa66b62fbb7", "shows": ["word-differs-from-quoted-literal-85"], "how": "read", "reader": "opus"}]}

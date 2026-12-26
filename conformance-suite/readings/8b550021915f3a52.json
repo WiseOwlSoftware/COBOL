@@ -25,8 +25,10 @@
   {"id": "last-ordinal-number-alphabet-phrase", "text": "the last ordinal number of the alphabet of the IN phrase is accepted", "observable": "yes", "restricts": "no"},
   {"id": "locale-national", "text": "d) a national class IN a national alphabet of a locale", "observable": "yes", "restricts": "yes"},
   {"id": "national-several", "text": "c 4) a national literal of several characters without THROUGH is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "alphanumeric-several", "text": "b 4) an alphanumeric literal of several characters without THROUGH is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "alphanumeric-several", "text": "b 4) an alphanumeric literal of several characters without THROUGH is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "class-explicit-alphanumeric-national-literal", "text": "b 3) the ALPHANUMERIC phrase is specified, not implied: a national literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "class-for-alphanumeric-national-literal", "test-digest": "3a71c9251596a1e7", "shows": ["alphanumeric-literal", "class-explicit-alphanumeric-national-literal"], "how": "read", "reader": "opus"},
   {"test": "class-in-a-national-locale-alphabet", "test-digest": "d5633d40012d9aa4", "shows": ["locale-national"], "how": "read", "reader": "opus"},
   {"test": "class-national-in-a-national-locale-alphabet", "test-digest": "89359aa4816c7fd0", "shows": ["locale-national"], "how": "read", "reader": "opus"},
   {"test": "class-national-noninteger-ordinal", "test-digest": "e944781c336ac1f6", "shows": ["integer-national"], "how": "read", "reader": "opus"},

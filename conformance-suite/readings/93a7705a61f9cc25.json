@@ -6,7 +6,8 @@
   {"id": "external", "text": "c) the details come from the external repository", "observable": "yes", "restricts": "no"},
   {"id": "ignored", "text": "a, b) the details in the external repository are ignored", "observable": "yes", "restricts": "no"},
   {"id": "previously", "text": "a) only a definition specified previously in the group: one that follows does not give the details", "observable": "yes", "restricts": "yes"},
-  {"id": "function-prototype-whose-externalized-name", "text": "a function prototype whose externalized name (literal-5) differs from the word: the function activated follows the externalized name", "observable": "yes", "restricts": "no"}],
+  {"id": "function-prototype-whose-externalized-name", "text": "a function prototype whose externalized name (literal-5) differs from the word: the function activated follows the externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "function-literal-names-repository-function", "text": "c) the function of the external repository is found by the externalized name of the prototype (literal-5), where that differs from function-prototype-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_5_4-2", "test-digest": "46c8501465c11a09", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_8_4-11", "test-digest": "4c50824f36257aa0", "shows": ["definition"], "how": "read", "reader": "opus"},
@@ -14,5 +15,6 @@
   {"test": "pb989-function-definition-follows-the-specifier", "test-digest": "8306279375ae8593", "shows": ["previously"], "how": "read", "reader": "opus"},
   {"test": "pb989-function-definition-follows-the-specifier-control", "test-digest": "99172881e73e92fb", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "repository_details_of_a_function_ignored", "test-digest": "4ecc59dbfe7bd48a", "shows": ["definition", "prototype", "ignored"], "how": "read", "reader": "opus"},
+  {"test": "repository_function_by_its_externalized_name", "test-digest": "6c9888fa84f62262", "shows": ["external", "function-prototype-whose-externalized-name", "function-literal-names-repository-function"], "how": "read", "reader": "opus"},
   {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["definition", "scope"], "how": "read", "reader": "opus"},
   {"test": "repository_of_a_function_prototype_and_definition", "test-digest": "24480d4e1c1221a1", "shows": ["external"], "how": "read", "reader": "opus"}]}

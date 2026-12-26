@@ -1,5 +1,11 @@
 {"rule-digest": "4453ff88fa013ecd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "significance", "text": "the leftmost data-name is the major key, each next one the next more significant key", "observable": "yes", "restricts": "no"},
+  {"id": "key-phrases", "text": "the significance does not depend on how the data-names are divided into KEY phrases", "observable": "yes", "restricts": "no"},
+  {"id": "ascending", "text": "a. ASCENDING: from the lowest value to the highest", "observable": "yes", "restricts": "no"},
+  {"id": "descending", "text": "b. DESCENDING: from the highest value to the lowest", "observable": "yes", "restricts": "no"},
+  {"id": "comparison", "text": "the values are compared by the rules for a relation condition: a signed numeric key by its algebraic value", "observable": "yes", "restricts": "no"},
+  {"id": "merge-keys-not-in-record-order", "text": "the leftmost data-name of the MERGE statement is the major key although it stands after the next one in the record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "1f7cfb5395416345", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "merge_keys_not_in_the_order_of_the_record", "test-digest": "020be780bf081996", "shows": ["significance", "ascending", "descending", "merge-keys-not-in-record-order"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "1f7cfb5395416345", "shows": ["significance", "key-phrases", "ascending", "descending", "comparison"], "how": "read", "reader": "opus"}]}

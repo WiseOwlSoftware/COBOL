@@ -14,7 +14,8 @@
   {"id": "zero", "text": "each sign control symbol gives its positive result for zero", "observable": "yes", "restricts": "no"},
   {"id": "minus-before-currency", "text": "the currency symbol preceded by '-' is accepted", "observable": "yes", "restricts": "no"},
   {"id": "uppercase", "text": "CR and DB written in lowercase insert uppercase letters", "observable": "yes", "restricts": "no"},
-  {"id": "as-rightmost-symbol-accepted", "text": "+ as the rightmost symbol accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "as-rightmost-symbol-accepted", "text": "+ as the rightmost symbol accepted", "observable": "yes", "restricts": "no"},
+  {"id": "currency-as-rightmost-position", "text": "the currency symbol must be the leftmost character position, except after + or -: as the rightmost position it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_5-6", "test-digest": "f655b96b51dae770", "shows": ["plus-minus", "cr", "db", "zero", "minus-before-currency"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-cr-not-rightmost-flagged", "test-digest": "e01d9f37b5a766c6", "shows": ["cr-rightmost"], "how": "read", "reader": "opus"},
@@ -24,6 +25,7 @@
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": ["as-rightmost-symbol-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-currency-symbols-flagged", "test-digest": "2439839999422b2a", "shows": ["one-currency"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-sign-symbols-flagged", "test-digest": "c5e045d2a5d9ba98", "shows": ["one-sign"], "how": "read", "reader": "opus"},
+  {"test": "pb5175-trailing-currency-85", "test-digest": "afbdb4193b4ee74c", "shows": ["currency-leftmost", "currency-as-rightmost-position"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-counts-and-places-control", "test-digest": "17f957907ec70115", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-db-not-rightmost", "test-digest": "bfba622046759f3d", "shows": ["db-rightmost"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-lowercase-symbols", "test-digest": "6f7d21c1d28a4047", "shows": ["uppercase"], "how": "read", "reader": "opus"},

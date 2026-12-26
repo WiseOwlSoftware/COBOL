@@ -20,4 +20,5 @@
   {"test": "pb694-read-no-into-relative", "test-digest": "6f2af80802395915", "shows": ["into", "format-2"], "how": "read", "reader": "opus"},
   {"test": "pb694-read-no-into-relative-control", "test-digest": "5df8e092b1145b69", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb694-read-no-into-sequential", "test-digest": "b68d7d3d8671e43f", "shows": ["into"], "how": "read", "reader": "opus"},
-  {"test": "pb694-read-no-into-sequential-ok", "test-digest": "2de892d136c5552b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb694-read-no-into-sequential-ok", "test-digest": "2de892d136c5552b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "relative-file-without-record-clause", "test-digest": "65a6fca327e021d9", "shows": ["record-clause", "format-2"], "how": "read", "reader": "opus"}]}

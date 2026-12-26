@@ -2,10 +2,12 @@
  "parts": [
   {"id": "identifier-5", "text": "Identifier-5 is a sending operand", "observable": "yes", "restricts": "no"},
   {"id": "in-expression", "text": "any identifier specified in arithmetic-expression-1 or boolean-expression-1 is a sending operand", "observable": "yes", "restricts": "no"},
-  {"id": "operand-that-cannot-receive", "text": "Identifier-5 and any identifier specified in arithmetic-expression-1 or boolean-expression-1 is a sending operand (operand that cannot receive)", "observable": "yes", "restricts": "no"}],
+  {"id": "operand-that-cannot-receive", "text": "Identifier-5 and any identifier specified in arithmetic-expression-1 or boolean-expression-1 is a sending operand (operand that cannot receive)", "observable": "yes", "restricts": "no"},
+  {"id": "invoke-boolean-expression-identifier-sends", "text": "any identifier specified in boolean-expression-1 is a sending operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_23_3-21", "test-digest": "158cfd63cba7c506", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2inv-sr20-cd-sending-operands", "test-digest": "403336e980390e0c", "shows": ["identifier-5", "in-expression"], "how": "read", "reader": "opus"},
-  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["identifier-5", "in-expression"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2inv-sr20-cd-sending-operands", "test-digest": "403336e980390e0c", "shows": ["identifier-5", "in-expression", "invoke-boolean-expression-identifier-sends"], "how": "read", "reader": "opus"},
+  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["identifier-5", "in-expression"], "how": "read", "reader": "opus"},
+  {"test": "invoke_sends_a_boolean_expression", "test-digest": "70956a1dd6aeb340", "shows": ["in-expression", "invoke-boolean-expression-identifier-sends"], "how": "read", "reader": "opus"},
   {"test": "invoke_sends_function_identifiers", "test-digest": "6c317ea7985fecf3", "shows": ["identifier-5", "in-expression", "operand-that-cannot-receive"], "how": "read", "reader": "opus"},
-  {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": [], "how": "read", "reader": "opus"}]}

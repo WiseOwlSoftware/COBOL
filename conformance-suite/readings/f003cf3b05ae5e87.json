@@ -2,9 +2,11 @@
  "parts": [
   {"id": "reused", "text": "a word of an inherited class may be used in the subclass", "observable": "yes", "restricts": "no"},
   {"id": "any-type", "text": "as another type of user-defined word than in the inherited class", "observable": "yes", "restricts": "no"},
-  {"id": "hidden", "text": "a reference to the word of the inherited class from the subclass is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "hidden", "text": "a reference to the word of the inherited class from the subclass is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "superclass-special-name-not-visible", "text": "a user-defined word of the superclass other than a data-name (a class-name of its SPECIAL-NAMES paragraph) is not visible in the subclass", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_9-p2", "test-digest": "afb27d127e78fc0a", "shows": ["hidden"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_9-p2-control", "test-digest": "a531acad37a9e56a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-9_3_9-p5", "test-digest": "9e00d33d6fdd8208", "shows": ["reused"], "how": "read", "reader": "opus"},
-  {"test": "inherited_names_reusable_in_subclass", "test-digest": "6191b5a6a2956142", "shows": ["reused", "any-type"], "how": "read", "reader": "opus"}]}
+  {"test": "inherited_names_reusable_in_subclass", "test-digest": "6191b5a6a2956142", "shows": ["reused", "any-type"], "how": "read", "reader": "opus"},
+  {"test": "superclass-class-name-not-visible", "test-digest": "6ac8f643d15ae7a7", "shows": ["superclass-special-name-not-visible"], "how": "read", "reader": "opus"}]}

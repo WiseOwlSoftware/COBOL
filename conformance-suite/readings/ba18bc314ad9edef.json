@@ -2,9 +2,11 @@
  "parts": [
   {"id": "hides", "text": "a name defined in the method refers there to the declaration in the method", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "another method still refers to the object definition", "observable": "yes", "restricts": "no"},
-  {"id": "inaccessible", "text": "the declaration in the containing object definition is inaccessible to this method", "observable": "yes", "restricts": "yes"}],
+  {"id": "inaccessible", "text": "the declaration in the containing object definition is inaccessible to this method", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name-hides-object-condition-name", "text": "the user-defined word is a condition-name, defined in the method and in the containing object definition: in the method it refers to the declaration in the method", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-11_7_3-5", "test-digest": "4431ca63208f7209", "shows": ["inaccessible"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-11_7_3-5-control", "test-digest": "277bb6ee06cb0433", "shows": ["hides"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-5", "test-digest": "db3707bd72152549", "shows": ["hides", "other"], "how": "read", "reader": "opus"},
-  {"test": "g2002-gr-11-6-3-5-method-name-shadows-object", "test-digest": "17c9176c36f4660f", "shows": ["hides", "other"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-gr-11-6-3-5-method-name-shadows-object", "test-digest": "17c9176c36f4660f", "shows": ["hides", "other"], "how": "read", "reader": "opus"},
+  {"test": "method_condition_name_hides_the_object_s", "test-digest": "53821c996bba8f5d", "shows": ["hides", "other", "condition-name-hides-object-condition-name"], "how": "read", "reader": "opus"}]}

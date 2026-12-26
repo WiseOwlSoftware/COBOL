@@ -7,8 +7,10 @@
   {"id": "search-all", "text": "the rule in format 2: SEARCH ALL with a subscripted identifier-1 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "unsubscripted-identifier-1-occurs-indexed", "text": "an unsubscripted identifier-1 with OCCURS and INDEXED is accepted in format 1", "observable": "yes", "restricts": "no"},
   {"id": "same-format-2-search-all", "text": "the same in format 2 (SEARCH ALL)", "observable": "yes", "restricts": "no"},
-  {"id": "identifier-1-written-without-subscript", "text": "identifier-1 written without subscript or reference modification over an indexed table is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "identifier-1-written-without-subscript", "text": "identifier-1 written without subscript or reference modification over an indexed table is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "search-enclosing-subscript-refused", "text": "identifier-1 in an enclosing table, subscripted for the enclosing table only, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2-search-identifier-1-subscripted", "test-digest": "12602466816d9761", "shows": ["search-enclosing-subscript-refused"], "how": "read", "reader": "opus"},
   {"test": "g2-search-nested-unsubscripted", "test-digest": "eca5af010724bccc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-no-indexed-phrase-control", "test-digest": "a21707e5bdbf1758", "shows": [], "how": "read", "reader": "opus"},

@@ -15,7 +15,8 @@
   {"id": "s46-i-o", "text": "46 for a sequential READ after the at end condition of a file open in the I-O mode", "observable": "yes", "restricts": "no"},
   {"id": "s47-closed", "text": "47 for a READ of a file that is not open", "observable": "yes", "restricts": "no"},
   {"id": "s48-closed", "text": "48 for a WRITE to a file that is not open", "observable": "yes", "restricts": "no"},
-  {"id": "43-for-rewrite-after-read", "text": "43 for a REWRITE after a READ that was executed without success (at end)", "observable": "yes", "restricts": "no"}],
+  {"id": "43-for-rewrite-after-read", "text": "43 for a REWRITE after a READ that was executed without success (at end)", "observable": "yes", "restricts": "no"},
+  {"id": "status-46-after-status-46", "text": "46 e 1): 46 for a sequential READ after a READ that was unsuccessful but caused no at end condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VII_1_3_5-L2_4", "test-digest": "ef17a70d21935398", "shows": ["s42"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_3_4-4-use-47-85", "test-digest": "7d99af64a1cd37da", "shows": ["s47"], "how": "read", "reader": "opus"},
@@ -25,6 +26,7 @@
   {"test": "e85-seq-open-of-open-file", "test-digest": "df086d6261a136bf", "shows": ["s41"], "how": "read", "reader": "opus"},
   {"test": "e85-seq-rewrite-after-at-end", "test-digest": "f7dc7b89592cab91", "shows": ["43-for-rewrite-after-read"], "how": "read", "reader": "opus"},
   {"test": "e85-seq-rewrite-size-not-allowed", "test-digest": "61dfacafd257de7a", "shows": ["s44-size", "s44-shorter"], "how": "read", "reader": "opus"},
+  {"test": "e85-status-46-after-status-46", "test-digest": "9e9d3ac1ad238243", "shows": ["s46", "status-46-after-status-46"], "how": "read", "reader": "opus"},
   {"test": "e85-status-46-io-mode-47-48-not-open", "test-digest": "bf2587c8af45d3e7", "shows": ["s46-i-o", "s47-closed", "s48-closed"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_01-use-85", "test-digest": "a27bdd5ef4f8ec2c", "shows": ["s43"], "how": "read", "reader": "opus"},
   {"test": "g85_f18_03-use-85", "test-digest": "39773a212dc3a241", "shows": ["s44-size"], "how": "read", "reader": "opus"},

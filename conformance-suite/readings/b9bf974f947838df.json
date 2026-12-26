@@ -6,10 +6,12 @@
   {"id": "not", "text": "a NOT phrase of the interrupted statement is not executed", "observable": "yes", "restricts": "no"},
   {"id": "after", "text": "the statement completes as PERFORM says", "observable": "yes", "restricts": "no"},
   {"id": "other-name", "text": "a WHEN phrase that names another condition is not executed", "observable": "yes", "restricts": "no"},
-  {"id": "ec-all", "text": "EC-ALL as the higher level: a WHEN phrase that names it is executed for a nonfatal condition", "observable": "yes", "restricts": "no"}],
+  {"id": "ec-all", "text": "EC-ALL as the higher level: a WHEN phrase that names it is executed for a nonfatal condition", "observable": "yes", "restricts": "no"},
+  {"id": "nonfatal-when-of-outer-perform", "text": "the statement is within imperative-statement-1 of an outer PERFORM whose WHEN phrase names the condition, while the inner PERFORM around it has no matching WHEN", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "checking_enabled_by_turn_or_when", "test-digest": "14bdd7e9232dca80", "shows": ["level", "nouse", "after", "ec-all"], "how": "read", "reader": "opus"},
   {"test": "f3_when_nonfatal_abandons_the_statement", "test-digest": "23ae3d95eac5e986", "shows": ["when", "not", "after"], "how": "read", "reader": "opus"},
   {"test": "pb1120_handled_warning_by_when_phrase_skips_not_invalid_key", "test-digest": "9f6216cc5cfcdca9", "shows": ["when", "not", "after"], "how": "read", "reader": "opus"},
   {"test": "pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception", "test-digest": "52b3d83bb298592c", "shows": ["when", "after"], "how": "read", "reader": "opus"},
-  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["when", "nouse", "other-name"], "how": "read", "reader": "opus"}]}
+  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["when", "nouse", "other-name"], "how": "read", "reader": "opus"},
+  {"test": "when_of_an_outer_perform_takes_the_condition", "test-digest": "137da9aaf9fc5931", "shows": ["when", "nouse", "other-name", "nonfatal-when-of-outer-perform"], "how": "read", "reader": "opus"}]}

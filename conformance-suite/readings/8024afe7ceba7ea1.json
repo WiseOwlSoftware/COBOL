@@ -6,6 +6,7 @@
   {"id": "integer-2-zero-accepted", "text": "integer-2 zero accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb458-set-size-literal-over-limit", "test-digest": "a47ba898eeff567f", "shows": ["maximum"], "how": "read", "reader": "opus"},
+  {"test": "pb458-set-size-literal-over-limit-bare", "test-digest": "795ce69ee65bc3ba", "shows": ["maximum"], "how": "read", "reader": "opus"},
   {"test": "pb458-set-size-literal-over-limit-control", "test-digest": "f637249a11acace2", "shows": ["integer-2-equal-maximum-size"], "how": "read", "reader": "opus"},
   {"test": "set-size-literal-negative", "test-digest": "b5c64fecd6ffab39", "shows": ["nonnegative"], "how": "read", "reader": "opus"},
   {"test": "set-size-literal-negative-control", "test-digest": "bdad8db696cae06d", "shows": ["integer-2-zero-accepted"], "how": "read", "reader": "opus"},

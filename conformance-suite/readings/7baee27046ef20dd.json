@@ -2,7 +2,8 @@
  "parts": [
   {"id": "contained", "text": "a contained source unit has an end marker", "observable": "yes", "restricts": "yes"},
   {"id": "contains", "text": "so has a source unit that contains another one", "observable": "yes", "restricts": "yes"},
-  {"id": "precedes", "text": "and one that precedes another one", "observable": "yes", "restricts": "yes"}],
+  {"id": "precedes", "text": "and one that precedes another one", "observable": "yes", "restricts": "yes"},
+  {"id": "program-before-a-class-without-marker", "text": "a program definition without an end marker precedes a source unit that is not a program (a class definition)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-10_7_3-1", "test-digest": "c48e5b96bf536b46", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f05_01", "test-digest": "b735f485c37ad939", "shows": [], "how": "read", "reader": "opus"},
@@ -12,5 +13,6 @@
   {"test": "pb988-end-program-missing-container-control", "test-digest": "f4bb126967cbb4dd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb988-end-program-missing-precedes", "test-digest": "c4bd08839d588b6f", "shows": ["precedes"], "how": "read", "reader": "opus"},
   {"test": "pb988-end-program-missing-precedes-control", "test-digest": "d062d2877dcffe53", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "program-without-end-marker-before-a-class", "test-digest": "86e1931389f59db0", "shows": ["precedes", "program-before-a-class-without-marker"], "how": "read", "reader": "opus"},
   {"test": "suite14-contained-program-without-end-marker", "test-digest": "53d18bc8520d37d1", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "suite14_contained_program_with_end_marker", "test-digest": "b16bb26fd1d73fc8", "shows": [], "how": "read", "reader": "opus"}]}

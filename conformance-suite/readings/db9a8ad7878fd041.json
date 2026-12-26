@@ -1,5 +1,7 @@
 {"rule-digest": "db9a8ad7878fd041",
  "parts": [
-  {"id": "rule", "text": "the next phrase of the containing statement ends the contained one", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the next phrase of the containing statement ends the contained one", "observable": "yes", "restricts": "no"},
+  {"id": "one-phrase-ends-two-statements", "text": "\"any unterminated contained statement\": one phrase ends two of them, one inside the other", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "one-phrase-ends-two-statements-85", "test-digest": "81723c675d31e3a9", "shows": ["one-phrase-ends-two-statements"], "how": "read", "reader": "opus"}]}

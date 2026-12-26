@@ -2,8 +2,10 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "accepted-usage-pointer-without-type", "text": "accepted: USAGE POINTER without a type-name and without TYPEDEF", "observable": "yes", "restricts": "no"},
-  {"id": "accepted-type-name-together-typedef", "text": "accepted: a type-name together with TYPEDEF", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-type-name-together-typedef", "text": "accepted: a type-name together with TYPEDEF", "observable": "yes", "restricts": "no"},
+  {"id": "restricted-pointer-under-typedef-record", "text": "type-name-1 is specified in an entry subordinate to a type declaration: the TYPEDEF clause of the record is not one of the subject of the entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb153-pointer-to-type-without-typedef", "test-digest": "86d01a95b63bb6b8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "usage-pointer-to-type-below-a-typedef", "test-digest": "0f03830a83731432", "shows": ["restricted-pointer-under-typedef-record"], "how": "read", "reader": "opus"},
   {"test": "usage_pointer_level_01", "test-digest": "ab39d070241bb57e", "shows": ["accepted-usage-pointer-without-type"], "how": "read", "reader": "opus"},
   {"test": "usage_restricted_pointer_in_typedef", "test-digest": "0c50e0ae4aa78948", "shows": ["accepted-type-name-together-typedef"], "how": "read", "reader": "opus"}]}

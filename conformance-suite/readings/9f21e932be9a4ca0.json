@@ -2,11 +2,14 @@
  "parts": [
   {"id": "one", "text": "one occurrence of argument-1", "observable": "yes", "restricts": "no"},
   {"id": "two", "text": "two occurrences of argument-1", "observable": "yes", "restricts": "no"},
-  {"id": "n", "text": "n occurrences: more than two", "observable": "yes", "restricts": "no"}],
+  {"id": "n", "text": "n occurrences: more than two", "observable": "yes", "restricts": "no"},
+  {"id": "sum-of-n-each-addition-rounded", "text": "c) the additions are done one after the other, from the first occurrence to the last, each with its own result in a standard intermediate data item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-15_3_1-p1", "test-digest": "4f238295b027b8ba", "shows": ["one", "two", "n"], "how": "read", "reader": "opus"},
   {"test": "2014-RV-15_78_3-2", "test-digest": "c082e0514176a417", "shows": ["one", "two", "n"], "how": "read", "reader": "opus"},
   {"test": "pb4622_float_item_function_value_standard_decimal", "test-digest": "da4570040595a680", "shows": ["two"], "how": "read", "reader": "opus"},
   {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["n"], "how": "read", "reader": "opus"},
   {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["two"], "how": "read", "reader": "opus"},
-  {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["one", "n"], "how": "read", "reader": "opus"}]}
+  {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["one", "n"], "how": "read", "reader": "opus"},
+  {"test": "sum_of_three_adds_one_after_the_other", "test-digest": "cabef8d607131c6a", "shows": ["n", "sum-of-n-each-addition-rounded"], "how": "read", "reader": "opus"},
+  {"test": "sum_of_three_adds_one_after_the_other_standard_decimal", "test-digest": "5614620925fd221a", "shows": ["n", "sum-of-n-each-addition-rounded"], "how": "read", "reader": "opus"}]}

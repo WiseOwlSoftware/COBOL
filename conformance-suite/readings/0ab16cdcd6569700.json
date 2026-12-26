@@ -5,5 +5,6 @@
   {"id": "property-set", "text": "the same for a SET PROPERTY method", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "end-method-names-set-property-method", "test-digest": "5ba191c515b3f970", "shows": ["property-set"], "how": "read", "reader": "opus"},
+  {"test": "end-method-other-name-in-a-class", "test-digest": "92a470d045601e35", "shows": ["identical"], "how": "read", "reader": "opus"},
   {"test": "pb988-end-method-interface-mismatch", "test-digest": "df3bc219d55c9c11", "shows": ["identical"], "how": "read", "reader": "opus"},
   {"test": "pb988-end-method-names-property-method", "test-digest": "49eeef4baba0e9bc", "shows": ["property"], "how": "read", "reader": "opus"}]}

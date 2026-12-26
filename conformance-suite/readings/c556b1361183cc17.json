@@ -11,6 +11,7 @@
   {"id": "accepted-usage-index-record-without", "text": "accepted: USAGE INDEX in a record without CONSTANT RECORD", "observable": "yes", "restricts": "no"},
   {"id": "accepted-other-usages-constant-record", "text": "accepted: other usages in a CONSTANT RECORD", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb183-usage-index-constant-record", "test-digest": "d4eb4172dddbfb1a", "shows": ["index", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb183_usage_index_in_group_ok", "test-digest": "b4e8eca7e9289831", "shows": ["accepted-usage-index-record-without"], "how": "read", "reader": "opus"},
   {"test": "pb3129-type-group-pointer-in-constant-record", "test-digest": "3861f5eb6ec36dc8", "shows": ["pointer", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb544-usage-message-tag-in-constant-record", "test-digest": "413f6ed17d93be21", "shows": ["message-tag", "itself"], "how": "read", "reader": "opus"},

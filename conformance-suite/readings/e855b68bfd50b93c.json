@@ -11,7 +11,8 @@
   {"id": "between-ranges", "text": "between ranges", "observable": "yes", "restricts": "no"},
   {"id": "one-named-cases-alone", "text": "one of the named cases alone", "observable": "yes", "restricts": "yes"},
   {"id": "literal-4-equal-literal-2", "text": "literal-4 equal to literal-2, the LOWER end of a range, is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-4-inside-second-range", "text": "literal-4 inside the second range of the clause is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-4-inside-second-range", "text": "literal-4 inside the second range of the clause is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "false-equals-end-of-character-range", "text": "b) literal-2 of class alphanumeric and the sequence known: literal-4 equal to literal-3 is refused, the range being inclusive", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_18_63_2-22", "test-digest": "46fc1b22b78c8bb1", "shows": ["equal-any"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_63_2-22-ok", "test-digest": "7495f8d65757479e", "shows": [], "how": "read", "reader": "opus"},
@@ -24,6 +25,7 @@
   {"test": "pb555-false-in-collated-range", "test-digest": "515b1be35df89891", "shows": ["range-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb555-false-in-collated-range-ok", "test-digest": "58d817ffc5ac4f91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-false-between-two-ranges-ok", "test-digest": "b843212febdd9a7c", "shows": ["between-ranges"], "how": "read", "reader": "opus"},
+  {"test": "value-false-equals-end-of-character-range", "test-digest": "8245bf266bbe3892", "shows": ["false-equals-end-of-character-range"], "how": "read", "reader": "opus"},
   {"test": "value-false-equals-lower-end-of-range", "test-digest": "2888293d9ede9a83", "shows": ["one-named-cases-alone", "literal-4-equal-literal-2"], "how": "read", "reader": "opus"},
   {"test": "value-false-equals-upper-end-of-range", "test-digest": "dcb7a0116c6f5942", "shows": ["range-end"], "how": "read", "reader": "opus"},
   {"test": "value-false-in-the-second-range", "test-digest": "33352e67998f4bb2", "shows": ["second-range", "literal-4-inside-second-range"], "how": "read", "reader": "opus"},

@@ -10,7 +10,8 @@
   {"id": "null-message-tag", "text": "data items of class message-tag are initialized to null", "observable": "yes", "restricts": "no"},
   {"id": "null-object", "text": "data items of class object are initialized to null", "observable": "yes", "restricts": "no"},
   {"id": "null-pointer", "text": "data items of class pointer are initialized to null", "observable": "yes", "restricts": "no"},
-  {"id": "undefined", "text": "the values of other data items and indexes are undefined", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR4", "quote": "the values of other data items and indexes are undefined"}],
+  {"id": "undefined", "text": "the values of other data items and indexes are undefined", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR4", "quote": "the values of other data items and indexes are undefined"},
+  {"id": "external-value-not-at-activation", "text": "a) for external items the VALUE clause does not take effect when a runtime element that describes the item is placed in initial state", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_61_3-4", "test-digest": "8fabfeef10ef8999", "shows": ["initial-state", "initialize", "value"], "how": "read", "reader": "opus"},
   {"test": "g2-value-ext-based-initialize", "test-digest": "4245410227e67077", "shows": ["external", "based"], "how": "read", "reader": "opus"},
@@ -19,4 +20,5 @@
   {"test": "pb5072_value_under_external_record_2002", "test-digest": "301bf7a479ab0599", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8180_group_value_object_data", "test-digest": "d1f6a0ca1ef2ae59", "shows": ["initial-state", "local-storage", "object", "value"], "how": "read", "reader": "opus"},
   {"test": "pb8180_group_value_sections", "test-digest": "f8db7b949247a2f2", "shows": ["initial-state", "local-storage", "value"], "how": "read", "reader": "opus"},
-  {"test": "suite14_pointer_and_object_items_null", "test-digest": "abc54333692e4fe5", "shows": ["based", "initial-state", "null-object", "null-pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_pointer_and_object_items_null", "test-digest": "abc54333692e4fe5", "shows": ["based", "initial-state", "null-object", "null-pointer"], "how": "read", "reader": "opus"},
+  {"test": "value_of_an_external_item_waits_for_initialize", "test-digest": "d9bcbc19e85249a1", "shows": ["external", "initial-state", "value", "external-value-not-at-activation"], "how": "read", "reader": "opus"}]}

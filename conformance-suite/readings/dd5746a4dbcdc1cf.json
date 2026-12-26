@@ -9,10 +9,12 @@
   {"id": "ends-initial", "text": "the clause of an exited initial program is no longer active after a COMMIT or ROLLBACK", "observable": "yes", "restricts": "no"},
   {"id": "active-canceled", "text": "the clause of a canceled element is active until a COMMIT or ROLLBACK", "observable": "yes", "restricts": "no"},
   {"id": "active-initial", "text": "the clause of an exited initial program is active until a COMMIT or ROLLBACK", "observable": "yes", "restricts": "no"},
-  {"id": "active-exited", "text": "the clause of an exited element that is neither canceled nor initial stays active after a COMMIT and after a ROLLBACK", "observable": "yes", "restricts": "no"}],
+  {"id": "active-exited", "text": "the clause of an exited element that is neither canceled nor initial stays active after a COMMIT and after a ROLLBACK", "observable": "yes", "restricts": "no"},
+  {"id": "clause-inactive-before-invocation", "text": "a clause is activated as and when its runtime element is invoked, so not before", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_4_6_3_3-2-report-file", "test-digest": "dfd48a8dade93f16", "shows": ["excluded-report"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_6_3_3-2-report-file-control", "test-digest": "619166f9e4c076b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "apply_commit_is_inactive_before_its_program_is_called", "test-digest": "a4f039acdcf2c5be", "shows": ["named", "clause-inactive-before-invocation"], "how": "read", "reader": "opus"},
   {"test": "apply_commit_of_a_canceled_program", "test-digest": "539c8490332f0ed7", "shows": ["active-canceled"], "how": "read", "reader": "opus"},
   {"test": "apply_commit_of_an_exited_initial_program", "test-digest": "a846f6143312a9c8", "shows": ["active-initial"], "how": "read", "reader": "opus"},
   {"test": "apply_commit_of_an_exited_program_stays_active", "test-digest": "8ed73dc7df6ebce7", "shows": ["active-exited"], "how": "read", "reader": "opus"},

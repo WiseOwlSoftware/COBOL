@@ -1,11 +1,13 @@
 {"rule-digest": "95aeaa8eac0bfeb2",
  "parts": [
   {"id": "full", "text": "a step that needs another identifier or expression is done in full before the next step", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "the steps are taken in the listed order", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "the steps are taken in the listed order", "observable": "yes", "restricts": "no"},
+  {"id": "subscript-before-modifier-function", "text": "a subscript that is an identifier or an arithmetic expression is evaluated in full before the next step, reference modification", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_4-p1", "test-digest": "4ba1b9a18497a43b", "shows": ["full", "order"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_6_4-3", "test-digest": "84cce72afc0f6ab0", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "l1_item_ident_oo_before_refmod", "test-digest": "0bbad4c097b6daa0", "shows": ["full", "order"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c09_item_ident_func_subscript", "test-digest": "5f381c4e72a5b78a", "shows": ["full", "order"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1123_odo_length_before_refmod", "test-digest": "1ede36b3b5208368", "shows": ["order"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7609-locale-identified-before-arguments", "test-digest": "15592f134a9bb196", "shows": ["order"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_4-p1", "test-digest": "4ba1b9a18497a43b", "shows": ["full", "order"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_4-3", "test-digest": "84cce72afc0f6ab0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_item_ident_oo_before_refmod", "test-digest": "0bbad4c097b6daa0", "shows": ["full", "order"], "how": "read", "reader": "opus"},
+  {"test": "l1c09_item_ident_func_subscript", "test-digest": "5f381c4e72a5b78a", "shows": ["full", "order"], "how": "read", "reader": "opus"},
+  {"test": "pb1123_odo_length_before_refmod", "test-digest": "1ede36b3b5208368", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb7609-locale-identified-before-arguments", "test-digest": "15592f134a9bb196", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "subscript_read_before_a_function_in_the_modifier", "test-digest": "7b5c9c92de93b07b", "shows": ["full", "order", "subscript-before-modifier-function"], "how": "read", "reader": "opus"}]}

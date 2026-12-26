@@ -4,10 +4,12 @@
   {"id": "name-out", "text": "the paragraph header alone, no computer-name", "observable": "yes", "restricts": "no"},
   {"id": "debugging", "text": "WITH DEBUGGING MODE", "observable": "yes", "restricts": "no"},
   {"id": "debugging-out", "text": "computer-name without the clause DEBUGGING MODE", "observable": "yes", "restricts": "no"},
-  {"id": "with-out", "text": "the optional word WITH left out", "observable": "yes", "restricts": "no"}],
+  {"id": "with-out", "text": "the optional word WITH left out", "observable": "yes", "restricts": "no"},
+  {"id": "debugging-mode-without-computer-name", "text": "WITH DEBUGGING MODE without a computer-name before it is refused: the clause stands inside the bracket that opens with computer-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-FMT-IV_6_2_3_1", "test-digest": "33a545d29e9cad0d", "shows": ["name-out"], "how": "read", "reader": "opus", "places": 2},
   {"test": "1985-FMT-VI_4_3_2", "test-digest": "17a7fb1bb1178d53", "shows": ["name", "debugging"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-XV_2_1_2", "test-digest": "f7d4b5edffb6ac7d", "shows": ["name", "debugging"], "how": "read", "reader": "opus"},
+  {"test": "pb5609-debugging-mode-without-name-at-85", "test-digest": "38b2e4339b9bd465", "shows": ["debugging-mode-without-computer-name"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb7029-computer-paragraph-forms-85", "test-digest": "07d0b5b4b8b286a4", "shows": ["name", "debugging", "with-out"], "how": "read", "reader": "opus", "places": 2},
   {"test": "w85_pb7151_computer_name_placeholder", "test-digest": "dd4ef0a4da99d596", "shows": ["name", "debugging-out"], "how": "read", "reader": "opus", "places": 2}]}

@@ -2,7 +2,9 @@
  "parts": [
   {"id": "permitted", "text": "debugging lines are permitted in library text and pseudo-text", "observable": "yes", "restricts": "no"},
   {"id": "match", "text": "their words take part in matching as if there were no D", "observable": "yes", "restricts": "no"},
-  {"id": "within", "text": "a line is in pseudo-text if it begins after the opening delimiter", "observable": "yes", "restricts": "no"}],
+  {"id": "within", "text": "a line is in pseudo-text if it begins after the opening delimiter", "observable": "yes", "restricts": "no"},
+  {"id": "debugging-line-before-opening-delimiter", "text": "a debugging line that begins before the opening delimiter is not specified within the pseudo-text that opens on it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XII_2_4-7", "test-digest": "a25c8a2f5e738cfe", "shows": ["permitted", "match", "within"], "how": "read", "reader": "opus"},
+  {"test": "e85-copy-debugging-line-before-the-delimiter", "test-digest": "480a314249584f99", "shows": ["debugging-line-before-opening-delimiter"], "how": "read", "reader": "opus"},
   {"test": "pb5472-copy-debugging-line-replaces-mid-line", "test-digest": "646d87803bf48d4b", "shows": [], "how": "read", "reader": "opus"}]}

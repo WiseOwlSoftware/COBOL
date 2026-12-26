@@ -2,8 +2,10 @@
  "parts": [
   {"id": "national-rules", "text": "Comparison then proceeds by the rules for comparison of two operands of class national", "observable": "yes", "restricts": "no"},
   {"id": "converted", "text": "The alphanumeric operand is treated as though it were converted and moved to a temporary item of class national: the same characters are equal, others are not", "observable": "yes", "restricts": "no"},
-  {"id": "national-first", "text": "the national operand stands first: the alphanumeric one, the second, is the one converted", "observable": "yes", "restricts": "no"}],
+  {"id": "national-first", "text": "the national operand stands first: the alphanumeric one, the second, is the one converted", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-longer-than-national", "text": "the national item has the same length as the alphanumeric operand, where that is longer than the national operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_4_1_1_5-p1", "test-digest": "dc7f2c3765c49dae", "shows": ["national-rules", "converted", "national-first"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_8_4_1_1-7", "test-digest": "53b58e533564a4f8", "shows": ["converted"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_8_4_2_1-7", "test-digest": "a623332c3e73a1ac", "shows": ["converted", "national-first"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_8_4_2_1-7", "test-digest": "a623332c3e73a1ac", "shows": ["converted", "national-first"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric_longer_than_the_national_operand", "test-digest": "13b8ff9536d6a45c", "shows": ["national-rules", "converted", "national-first", "alphanumeric-longer-than-national"], "how": "read", "reader": "opus"}]}

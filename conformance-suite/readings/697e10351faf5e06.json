@@ -2,8 +2,10 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "accepted-usage-program-pointer-without", "text": "accepted: USAGE PROGRAM-POINTER without a prototype and without TYPEDEF", "observable": "yes", "restricts": "no"},
-  {"id": "accepted-prototype-together-typedef", "text": "accepted: a prototype together with TYPEDEF", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted-prototype-together-typedef", "text": "accepted: a prototype together with TYPEDEF", "observable": "yes", "restricts": "no"},
+  {"id": "restricted-program-pointer-under-typedef-record", "text": "program-prototype-name-1 is specified in an entry subordinate to a type declaration: the TYPEDEF clause of the record is not one of the subject of the entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2002-program-pointer-to-no-typedef", "test-digest": "260018e9e6709e51", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "usage-program-pointer-to-below-a-typedef", "test-digest": "4bec4be982134ef4", "shows": ["restricted-program-pointer-under-typedef-record"], "how": "read", "reader": "opus"},
   {"test": "usage_program_pointer_level_01", "test-digest": "392c49b17d0f9b01", "shows": ["accepted-usage-program-pointer-without"], "how": "read", "reader": "opus"},
   {"test": "usage_restricted_program_pointer_in_typedef", "test-digest": "6d2deed007c25c4b", "shows": ["accepted-prototype-together-typedef"], "how": "read", "reader": "opus"}]}

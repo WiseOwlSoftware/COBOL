@@ -23,7 +23,8 @@
   {"id": "case-of-hexadecimal-national", "text": "c 3: letter case does not matter in the hexadecimal format of a national literal", "observable": "yes", "restricts": "no"},
   {"id": "restart", "text": "f: after a match the comparison cycle starts again with the first operand", "observable": "yes", "restricts": "no"},
   {"id": "next-text-word", "text": "e: after a match that fails behind its first text-word, the next successive source text-word is the leftmost one: the operand A B matches in A A B", "observable": "yes", "restricts": "no"},
-  {"id": "whole-word", "text": "b: partial-word-1 as long as the source text-word matches it, with LEADING and with TRAILING", "observable": "yes", "restricts": "no"}],
+  {"id": "whole-word", "text": "b: partial-word-1 as long as the source text-word matches it, with LEADING and with TRAILING", "observable": "yes", "restricts": "no"},
+  {"id": "replace-partial-match-consumes-word", "text": "f: after a match of partial-word-1 the source text-word immediately following is the leftmost one: the changed word is not compared with the next operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_1_3_3-8", "test-digest": "93f70961d113ac70", "shows": ["order", "case-equivalent"], "how": "read", "reader": "opus"},
   {"test": "g2-replace-debugging-line-matching-mode", "test-digest": "62e9d6800cac960a", "shows": ["order", "debugging"], "how": "read", "reader": "opus"},
@@ -32,4 +33,5 @@
   {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["order", "first-operand", "restart"], "how": "read", "reader": "opus"},
   {"test": "pb7902_define_within_replaced_text", "test-digest": "9fe60e169ea7c915", "shows": ["order", "directive"], "how": "read", "reader": "opus"},
   {"test": "replace_matching_items", "test-digest": "a752257369844a20", "shows": ["order", "partial", "deleted", "separator-comma", "concatenation", "case-equivalent", "quotation", "doubled", "boolean-literals", "national-literals", "directive", "case-of-national-literals", "concatenation-operand-alone", "partial-elsewhere", "case-of-partial-words", "case-of-hexadecimal-national", "next-text-word", "whole-word"], "how": "read", "reader": "opus"},
+  {"test": "replace_partial_word_matches_once", "test-digest": "4cf5eae6e6f30c01", "shows": ["order", "partial", "first-operand", "replace-partial-match-consumes-word"], "how": "read", "reader": "opus"},
   {"test": "suite14_replace_matching", "test-digest": "592fd111c4085fec", "shows": ["order", "separator-comma", "separator-semicolon", "case-equivalent", "quotation", "comments"], "how": "read", "reader": "opus"}]}

@@ -4,10 +4,12 @@
   {"id": "end", "text": "when no unlocked record follows, the at end condition exists", "observable": "yes", "restricts": "no"},
   {"id": "beginning", "text": "PREVIOUS: likewise toward the beginning of the file", "observable": "yes", "restricts": "no"},
   {"id": "not-shared", "text": "the phrase has no effect when no record is locked by another connector", "observable": "yes", "restricts": "no"},
-  {"id": "file-not-open-for-file", "text": "the file is not open for file sharing: the phrase is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "file-not-open-for-file", "text": "the file is not open for file sharing: the phrase is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "advancing-previous-gives-unlocked-record", "text": "with PREVIOUS a record locked by another file connector is passed over and the unlocked record before it is read", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["not-shared"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb340_advancing_on_lock_indexed", "test-digest": "0ea33e14e45aa95b", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb340_advancing_on_lock_relative", "test-digest": "01480e30866ce860", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["not-shared"], "how": "read", "reader": "opus"},
+  {"test": "pb340_advancing_on_lock_indexed", "test-digest": "0ea33e14e45aa95b", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "opus"},
+  {"test": "pb340_advancing_on_lock_relative", "test-digest": "01480e30866ce860", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "opus"},
   {"test": "read_advancing_on_lock_sequential_file", "test-digest": "ea622ce7fb07dbf2", "shows": ["skip"], "how": "read", "reader": "opus"},
-  {"test": "read_advancing_on_lock_without_sharing", "test-digest": "5ed0d95322aa6b7d", "shows": ["file-not-open-for-file"], "how": "read", "reader": "opus"}]}
+  {"test": "read_advancing_on_lock_without_sharing", "test-digest": "5ed0d95322aa6b7d", "shows": ["file-not-open-for-file"], "how": "read", "reader": "opus"},
+  {"test": "read_previous_advancing_on_lock_gives_the_record_before", "test-digest": "5793074397ad8d5d", "shows": ["skip", "advancing-previous-gives-unlocked-record"], "how": "read", "reader": "opus"}]}

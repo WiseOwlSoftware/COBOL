@@ -2,7 +2,9 @@
  "parts": [
   {"id": "fixed", "text": "a segment from the segment-limit up belongs to the fixed portion: an altered GO TO in it keeps its last used state", "observable": "yes", "restricts": "no"},
   {"id": "through-49", "text": "the segment 49, the last of the range, belongs to the fixed portion", "observable": "yes", "restricts": "no"},
-  {"id": "memory", "text": "whether such a segment is permanent or overlayable is a matter of memory", "observable": "no", "restricts": "no", "clause": "§1985:XVI.1.4.2", "quote": "although logically treated as if it were always in memory, can be overlaid by another segment to optimize memory utilization."}],
+  {"id": "memory", "text": "whether such a segment is permanent or overlayable is a matter of memory", "observable": "no", "restricts": "no", "clause": "§1985:XVI.1.4.2", "quote": "although logically treated as if it were always in memory, can be overlaid by another segment to optimize memory utilization."},
+  {"id": "segment-number-equals-segment-limit", "text": "the segment whose number is the segment-limit itself, the first of the range, belongs to the fixed portion", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XVI_2_3_4-1", "test-digest": "6ffa5814dfeef83d", "shows": ["fixed", "through-49"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-XVI_2_3_4-2", "test-digest": "216ca083b9bb847b", "shows": ["fixed"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XVI_2_3_4-2", "test-digest": "216ca083b9bb847b", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "segment-number-equal-to-the-segment-limit", "test-digest": "9a8dff46f07356da", "shows": ["segment-number-equals-segment-limit"], "how": "read", "reader": "opus"}]}

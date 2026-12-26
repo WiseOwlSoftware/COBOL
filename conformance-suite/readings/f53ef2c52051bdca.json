@@ -4,8 +4,10 @@
   {"id": "canceled", "text": "still active after CANCEL until COMMIT or ROLLBACK", "observable": "yes", "restricts": "no"},
   {"id": "initial", "text": "still active after the exit of an initial program", "observable": "yes", "restricts": "no"},
   {"id": "deactivated-commit", "text": "not active after a COMMIT statement", "observable": "yes", "restricts": "no"},
-  {"id": "deactivated-rollback", "text": "not active after a ROLLBACK statement", "observable": "yes", "restricts": "no"}],
+  {"id": "deactivated-rollback", "text": "not active after a ROLLBACK statement", "observable": "yes", "restricts": "no"},
+  {"id": "clause-of-uncalled-program-not-active", "text": "not active before the first activation of the runtime element that contains it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "apply_commit_clause_before_the_first_activation", "test-digest": "7b95c67c6de05e6d", "shows": ["activated", "clause-of-uncalled-program-not-active"], "how": "read", "reader": "opus"},
   {"test": "apply_commit_of_a_canceled_program", "test-digest": "539c8490332f0ed7", "shows": ["canceled", "deactivated-commit"], "how": "read", "reader": "opus"},
   {"test": "apply_commit_of_an_exited_initial_program", "test-digest": "a846f6143312a9c8", "shows": ["initial", "deactivated-commit"], "how": "read", "reader": "opus"},
   {"test": "commit_deactivates_clause_of_initial_program", "test-digest": "73815015c117ce5f", "shows": ["deactivated-commit"], "how": "read", "reader": "opus"},

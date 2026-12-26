@@ -2,11 +2,13 @@
  "parts": [
   {"id": "nearest", "text": "the value nearest to zero, not zero", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "within the range the item can hold (IN-ARITHMETIC-RANGE)", "observable": "yes", "restricts": "no"},
-  {"id": "sign", "text": "positive, or as the SIGN phrase says", "observable": "yes", "restricts": "no"}],
+  {"id": "sign", "text": "positive, or as the SIGN phrase says", "observable": "yes", "restricts": "no"},
+  {"id": "nearest-is-limit-of-arithmetic", "text": "b) where the limit of the arithmetic is farther from zero than that of the item, the content is the value nearest to zero that the mode of arithmetic permits, not merely some value within it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb452-set-content-numeric-edited", "test-digest": "7bde00b24b696e6d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb452-set-content-numeric-edited-control", "test-digest": "825d45b8028b4431", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb452_set_content_smallest_2023", "test-digest": "5ea6a62118d3440f", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "set_content_in_arithmetic_range", "test-digest": "1b6626516e29d81d", "shows": ["nearest", "sign"], "how": "read", "reader": "opus"},
+  {"test": "set_content_is_the_limit_of_the_arithmetic", "test-digest": "f27d9fff46fc88a8", "shows": ["range", "nearest-is-limit-of-arithmetic"], "how": "read", "reader": "opus"},
   {"test": "set_content_limited_by_the_arithmetic", "test-digest": "3faa340a690e84c0", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "set_nearest_to_zero_fixed_point", "test-digest": "65e0422b9c5004ce", "shows": ["nearest", "sign"], "how": "read", "reader": "opus"}]}

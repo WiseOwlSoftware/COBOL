@@ -3,7 +3,9 @@
   {"id": "below", "text": "a pointer below one: nothing is transferred, overflow", "observable": "yes", "restricts": "no"},
   {"id": "beyond", "text": "a pointer beyond the receiving item: nothing further is transferred, overflow", "observable": "yes", "restricts": "no"},
   {"id": "no-phrase", "text": "NOT ON OVERFLOW is ignored and without ON OVERFLOW control goes to the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "jump", "text": "a procedure branching statement in imperative-statement-1 takes control out of the STRING statement", "observable": "yes", "restricts": "no"}],
+  {"id": "jump", "text": "a procedure branching statement in imperative-statement-1 takes control out of the STRING statement", "observable": "yes", "restricts": "no"},
+  {"id": "string-pointer-already-past-receiver", "text": "the value of identifier-4 already exceeds the number of character positions of identifier-3 before the first move of a character: nothing is transferred, overflow", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_25_4-9", "test-digest": "8027a2967510b01b", "shows": ["below", "beyond"], "how": "read", "reader": "opus"},
+  {"test": "e85-string-pointer-past-the-receiver", "test-digest": "0d86eaea1a38a8c8", "shows": ["beyond", "string-pointer-already-past-receiver"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_04", "test-digest": "ea2ef48aec4f7513", "shows": ["no-phrase", "jump"], "how": "read", "reader": "opus"}]}

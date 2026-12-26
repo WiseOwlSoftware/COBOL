@@ -5,7 +5,8 @@
   {"id": "temporal", "text": "format 2: DATE, DATE YYYYMMDD, DAY, DAY YYYYDDD, DAY-OF-WEEK, TIME, END-ACCEPT", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "format 3: AT LINE, COLUMN and COL, ON EXCEPTION, NOT ON EXCEPTION, END-ACCEPT", "observable": "yes", "restricts": "no"},
   {"id": "word-at", "text": "format 3: AT left out before LINE and COLUMN", "observable": "yes", "restricts": "no"},
-  {"id": "word-on", "text": "format 3: ON left out before EXCEPTION and after NOT", "observable": "yes", "restricts": "no"}],
+  {"id": "word-on", "text": "format 3: ON left out before EXCEPTION and after NOT", "observable": "yes", "restricts": "no"},
+  {"id": "accept-from-mnemonic-end-accept", "text": "format 1: FROM mnemonic-name-1 and END-ACCEPT written together", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_1_3-15", "test-digest": "c6bdeeb76855ae2f", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_1_3-16", "test-digest": "47014291e80b6da3", "shows": ["screen"], "how": "read", "reader": "opus"},
@@ -13,6 +14,7 @@
   {"test": "GR-14_9_1_4-11", "test-digest": "55a3c9d078e9f089", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_1_4-9", "test-digest": "192546d14377672c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_1_3-6", "test-digest": "e5aa2645f58c7c25", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "accept_from_mnemonic_name_and_end_accept", "test-digest": "7f470636553ddf75", "shows": ["mnemonic", "accept-from-mnemonic-end-accept"], "how": "read", "reader": "opus"},
   {"test": "accept_screen_at_integer_and_identifier", "test-digest": "998374bc9d660f11", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "accept_screen_order_and_optional_words", "test-digest": "99dc9791d0084a66", "shows": ["word-at", "word-on"], "how": "read", "reader": "opus"},
   {"test": "g2002_accept_formats_1_2", "test-digest": "e7f0502e5339d6d5", "shows": ["device", "temporal"], "how": "read", "reader": "opus"},

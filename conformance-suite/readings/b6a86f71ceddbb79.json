@@ -4,10 +4,12 @@
   {"id": "chronological", "text": "format 2, every alternative", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "format 3, a screen-name with the AT and EXCEPTION phrases", "observable": "yes", "restricts": "no"},
   {"id": "at-omitted", "text": "format 3: LINE or COLUMN without the optional word AT", "observable": "yes", "restricts": "no"},
-  {"id": "on-omitted", "text": "format 3: EXCEPTION without the optional word ON", "observable": "yes", "restricts": "no"}],
+  {"id": "on-omitted", "text": "format 3: EXCEPTION without the optional word ON", "observable": "yes", "restricts": "no"},
+  {"id": "accept-from-mnemonic-end-accept", "text": "format 1: the two optional parts FROM mnemonic-name-1 and END-ACCEPT written together", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_1_3-15", "test-digest": "c6bdeeb76855ae2f", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_1_3-16", "test-digest": "47014291e80b6da3", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "accept_from_mnemonic_name_and_end_accept", "test-digest": "7f470636553ddf75", "shows": ["accept-from-mnemonic-end-accept"], "how": "read", "reader": "opus"},
   {"test": "accept_screen_at_integer_and_identifier", "test-digest": "998374bc9d660f11", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "accept_screen_order_and_optional_words", "test-digest": "99dc9791d0084a66", "shows": ["screen", "at-omitted", "on-omitted"], "how": "read", "reader": "opus"},
   {"test": "g2002_accept_formats_1_2", "test-digest": "e7f0502e5339d6d5", "shows": ["device", "chronological"], "how": "read", "reader": "opus"},

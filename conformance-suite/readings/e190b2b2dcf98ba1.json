@@ -7,10 +7,12 @@
   {"id": "boolean", "text": "the same for category boolean", "observable": "yes", "restricts": "no"},
   {"id": "select-when", "text": "the same as chosen by SELECT WHEN", "observable": "yes", "restricts": "no"},
   {"id": "variable", "text": "a sort file with variable-length records: a shorter record is not filled", "observable": "yes", "restricts": "no"},
-  {"id": "several-record-descriptions-some-national", "text": "several record descriptions, some national, without SELECT WHEN: the fill is alphanumeric spaces", "observable": "yes", "restricts": "no"}],
+  {"id": "several-record-descriptions-some-national", "text": "several record descriptions, some national, without SELECT WHEN: the fill is alphanumeric spaces", "observable": "yes", "restricts": "no"},
+  {"id": "sort-fill-selected-elementary-national", "text": "b) SELECT WHEN selects an elementary data item of usage national and of category numeric, numeric-edited or boolean: the fill is national spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_36_3-6", "test-digest": "784d4c9d69dd9b72", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_36_3-6-2", "test-digest": "d5791607acebcedb", "shows": ["alphanumeric", "select-when"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_36_3-6-3", "test-digest": "9f162c109d0922ac", "shows": ["numeric", "numeric-edited", "boolean"], "how": "read", "reader": "opus"},
   {"test": "pb8124_sort_merge_fill_mixed_descriptions", "test-digest": "61b63c6c9964ebbc", "shows": ["alphanumeric", "several-record-descriptions-some-national"], "how": "read", "reader": "opus"},
+  {"test": "sort_fill_of_a_selected_elementary_description", "test-digest": "1aa0c520ec6e6d4c", "shows": ["select-when", "sort-fill-selected-elementary-national"], "how": "read", "reader": "opus"},
   {"test": "sort_using_a_variable_length_sort_file", "test-digest": "0cc30a9a76807029", "shows": ["variable"], "how": "read", "reader": "opus"}]}

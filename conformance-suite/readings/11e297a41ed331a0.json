@@ -1,5 +1,7 @@
 {"rule-digest": "11e297a41ed331a0",
  "parts": [
-  {"id": "rule", "text": "REQUIRED on a group applies to each elementary input item in it", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "REQUIRED on a group applies to each elementary input item in it", "observable": "yes", "restricts": "no"},
+  {"id": "required-group-nested-item", "text": "'each elementary input screen item in that group': an item that stands in a group within the group too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_45_2-7", "test-digest": "555b114600b7d64d", "shows": ["rule"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_45_2-7", "test-digest": "555b114600b7d64d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "required_of_a_group_reaches_an_item_two_levels_down", "test-digest": "52fa04cca158e793", "shows": ["rule", "required-group-nested-item"], "how": "read", "reader": "opus"}]}

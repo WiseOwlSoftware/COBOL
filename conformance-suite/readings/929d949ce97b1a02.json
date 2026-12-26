@@ -1,6 +1,8 @@
 {"rule-digest": "929d949ce97b1a02",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a record description in which an external type is specified, with no EXTERNAL clause of its own, is external: the programs that describe it share its storage", "observable": "yes", "restricts": "no"},
+  {"id": "two-records-of-one-external-type", "text": "the record descriptions, more than one, in which the external type is specified are each external, each a record of its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "external_type_shares_storage_2023", "test-digest": "a3263d20d993f6d9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "typedef_external", "test-digest": "e5b927d31e2e4172", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "external_type_shares_storage_2023", "test-digest": "a3263d20d993f6d9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "two_records_of_one_external_type", "test-digest": "61804edc7a3cda5b", "shows": ["rule", "two-records-of-one-external-type"], "how": "read", "reader": "opus"},
+  {"test": "typedef_external", "test-digest": "e5b927d31e2e4172", "shows": ["rule"], "how": "read", "reader": "opus"}]}

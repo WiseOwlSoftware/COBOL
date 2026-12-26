@@ -4,10 +4,12 @@
   {"id": "since-commit", "text": "abnormal termination rolls back to the last COMMIT", "observable": "yes", "restricts": "no"},
   {"id": "to-start", "text": "without a COMMIT it rolls back to the start of the run unit", "observable": "yes", "restricts": "no"},
   {"id": "locks", "text": "the locks are released in both cases (needs a second run unit)", "observable": "no", "restricts": "no", "clause": "§2023:9.1.18.5", "quote": "In both cases all file and record locks are then released"},
-  {"id": "other-files", "text": "at an abnormal termination a file without an active APPLY COMMIT clause keeps its changes", "observable": "yes", "restricts": "no"}],
+  {"id": "other-files", "text": "at an abnormal termination a file without an active APPLY COMMIT clause keeps its changes", "observable": "yes", "restricts": "no"},
+  {"id": "abnormal-end-two-clauses", "text": "at an abnormal termination the changes are rolled back for all files for which there are active APPLY COMMIT clauses, those of another runtime element too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "abnormal_termination_keeps_the_other_files", "test-digest": "7745730d4fa46ba7", "shows": ["other-files"], "how": "read", "reader": "opus"},
   {"test": "abnormal_termination_rolls_back", "test-digest": "d6a322180a24d29a", "shows": ["since-commit"], "how": "read", "reader": "opus"},
+  {"test": "abnormal_termination_rolls_back_a_called_programs_file", "test-digest": "59ad151990844ee4", "shows": ["since-commit", "abnormal-end-two-clauses"], "how": "read", "reader": "opus"},
   {"test": "abnormal_termination_rolls_back_to_the_start", "test-digest": "1ba680377aa63bdc", "shows": ["to-start"], "how": "read", "reader": "opus"},
   {"test": "normal_termination_commits_the_files", "test-digest": "12d3573e099826d7", "shows": ["normal"], "how": "read", "reader": "opus"},
   {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "opus"},
