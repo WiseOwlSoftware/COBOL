@@ -98,8 +98,10 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/15@2014-Intrinsic-functions/2014-RV-15_81-T1_2`
+- `conformance-suite/cases/15@2014-Intrinsic-functions/2014-RV-15_81-T1_2-control`
 - `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/1989-RV-A_2_42_4-3`
 - `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_bf05_09`
 - `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_bf40_08`
