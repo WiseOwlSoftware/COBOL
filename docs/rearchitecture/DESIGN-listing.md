@@ -2303,7 +2303,8 @@ lists from `ListingCrossReference`; the renderer joins nothing and computes noth
 (Step 9:) built as `HtmlListingRenderer` (`src/WiseOwl.Cobol.Listing/Html`, namespace `WiseOwl.Cobol.Listing.Html` in the `listing`
 layer), `--listing-format html`, `BASE.lst.html`. Beside it stand the page's link vocabulary, `HtmlAnchors` (the element id of every
 record the page anchors, and where a name's link leads), and the primitives every part writes with, `HtmlMarkup` (the escape, the
-cell, link and number writers, the class names). What the page holds:
+cell, link and number writers, the class names); the source section is `HtmlSourceSection`, and the stretch of object code it and
+the object-code section both print is `HtmlObjectCodeBlock`. What the page holds:
 - The identification (the compiler, the source, the edition, the instant, the outcome and the parse) and every file read with its
   digest; a bar of links to each section held, with the filter (text on a source line; only the lines with diagnostics) and the
   expand / collapse buttons, the page's one script. The bar is sticky, so every link target (a section heading, a line, a data
@@ -2319,7 +2320,7 @@ cell, link and number writers, the class names). What the page holds:
   when its COPY statement wrote SUPPRESS. Each run of consecutive lines of one inclusion that the text listing does not print
   (`ListingLine.Printing` not `Printed`, section 4.5: not listed, or a further DATE-COMPILED comment-entry line; or an omitted
   line) is a collapsed block whose summary says
-  how many lines, why, and which (`HtmlListingRenderer.HiddenReason`), its lines greyed: section 7.2's "present but collapsed and
+  how many lines, why, and which (`HtmlSourceSection.HiddenReason`), its lines greyed: section 7.2's "present but collapsed and
   greyed" read for all three, since an omitted line, which the text listing prints marked 'X' (open question 5), is the kind 7.2
   names. Inside a SUPPRESS block no run is made, the block itself being the collapse. A DISPLAY transfer stands outside any
   collapsed block (§2023:7.3.12.4 GR2: the transfer takes place "irrespective of whether it is suppressed by the LISTING
@@ -2411,7 +2412,7 @@ whole, and a number or an IL offset (`IlOffset`, the one spelling of `IL_xxxx`, 
 writer with no string of its own.
 (Step 9b, checked and held:) `HtmlListingRendererTests.EveryKindOfName_LinksToItsDefinition_AndItsRowListsItsReferencesAsLinks` reads
 `ListingSymbolKind` off the enum, so every kind of name (and a name with no listed definition, which links to its row) is held to
-the rule the day it exists, with each expected link computed from the document's own references. A link's address is made once for each symbol (`SourceWriter.HrefOf`), never for each name
+the rule the day it exists, with each expected link computed from the document's own references. A link's address is made once for each symbol (`HtmlSourceSection.HrefOf`), never for each name
 written, and a number or an element id is written without a string of its own (`HtmlMarkup.LineLink`).
 (Step 7b, built:) each reference on a source line (`ListingLine.Names`) links its WORD (the span that starts at its column) to the
 line its symbol is defined on, or to the symbol's cross-reference row when the page does not hold that line
