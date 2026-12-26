@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.4.1-p1",
  "rule-digest": "93da957a6c3f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#StoreReturn",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningDelivery.cs#StoreReturn",
  "test-ref": "conformance:cases/14.9.4-CALL/GR-14_9_4_4-4; conformance:cases/14.9.4-CALL/pb133_instance_restore; conformance:cases/14.9.4-CALL/call_by_reference_wide_comp5",
  "editions": "2002,2014,2023",
- "notes": "The CALL transfer of control is carried by the general rules of 14.9.4.4; §2023:14.9.4.4 GR1 \"The instance of the program, function, or method\". The transfer of control is §2023:14.9.4.4 GR3."
+ "notes": "The CALL transfer of control is carried by the general rules of 14.9.4.4; §2023:14.9.4.4 GR1 \"The instance of the program, function, or method\". The transfer of control is §2023:14.9.4.4 GR3. retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#StoreReturn (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged)"
 }

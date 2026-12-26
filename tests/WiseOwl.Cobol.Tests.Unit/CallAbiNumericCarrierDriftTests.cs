@@ -125,7 +125,7 @@ public sealed class CallAbiNumericCarrierDriftTests
     /// composed with <c>CobolNum.Store</c>. 10^30 crossing to a <c>PIC S9(9)V9(9)</c> formal arrived as
     /// 873995514006732800 through one arm and −123822295304634368 through the other; the §2023:14.7.5 case-3
     /// no-phrase disposition (CONFORMANCE.md DOC-A.1-70) is the result's LOW-ORDER digits, 0.
-    /// <para>PROVEN TO FAIL: reverting either <c>CobolArgAdapt.Land</c> call site to the bare
+    /// <para>PROVEN TO FAIL: reverting either <c>NumericLanding.Land</c> call site to the bare
     /// <c>CobolNum.Rescale</c> / <c>CobolFloat.ToScaledUnchecked</c> makes the matching row red.</para></summary>
     [Theory]
     // The 31-digit fixed-point argument (§2023:13.18.40.3 SR14 admits an item of 1 through 31 digit positions) at scale 0. Aligned at the

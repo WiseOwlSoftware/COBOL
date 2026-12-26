@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-X.5.1-3",
  "rule-digest": "7d7eda754ed3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Num; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Text; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#TextValue; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#LandForFormal; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#FormalAdopt",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#FormalAdopt; src/WiseOwl.Cobol.Runtime/Control/NumericArgumentAdapter.cs#Num; src/WiseOwl.Cobol.Runtime/Control/CharacterArgumentAdapter.cs#Text; src/WiseOwl.Cobol.Runtime/Control/CharacterArgumentAdapter.cs#TextValue; src/WiseOwl.Cobol.Runtime/Control/NumericLanding.cs#LandForFormal",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb873_signed_argument_image_carried_formal",
- "notes": "§1985:X.5.1 GR3: \"At all times in the called program, references to data-name-1 are resolved in accordance with the description of the item given in the ...\" Observed at --std 85: numeric N received as a group of XX and 99, a PIC X(3) as a group, both read by the Linkage description. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.2.3-11).",
+ "notes": "§1985:X.5.1 GR3: \"At all times in the called program, references to data-name-1 are resolved in accordance with the description of the item given in the ...\" Observed at --std 85: numeric N received as a group of XX and 99, a PIC X(3) as a group, both read by the Linkage description. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (GR-14.2.3-11). retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#LandForFormal (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged) retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Num (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged) retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Text (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged) retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#TextValue (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

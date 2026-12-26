@@ -2,9 +2,9 @@
  "rule-id": "2002-GR-14.1.3-11",
  "rule-digest": "c2b59b54a140",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Num; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Text; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#TextValue; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#LandForFormal; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#FormalAdopt",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#FormalAdopt; src/WiseOwl.Cobol.Runtime/Control/NumericArgumentAdapter.cs#Num; src/WiseOwl.Cobol.Runtime/Control/CharacterArgumentAdapter.cs#Text; src/WiseOwl.Cobol.Runtime/Control/CharacterArgumentAdapter.cs#TextValue; src/WiseOwl.Cobol.Runtime/Control/NumericLanding.cs#LandForFormal",
  "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb873_by_value_image_carried_formal",
- "notes": "§2002:14.1.3 GR11 \"At all times in the activated element, references to data-name-1 and to data-name-2 are resolved in ...\" Observed at 2002: the callee read X(4) as a group 99/XX, a redefinition and X(4), and BY VALUE formals by their own pictures. Link right: GR-14.2.3-11 has the same words and effect.",
+ "notes": "§2002:14.1.3 GR11 \"At all times in the activated element, references to data-name-1 and to data-name-2 are resolved in ...\" Observed at 2002: the callee read X(4) as a group 99/XX, a redefinition and X(4), and BY VALUE formals by their own pictures. Link right: GR-14.2.3-11 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#LandForFormal (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged) retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Num (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged) retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Text (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged) retired-witness: src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#TextValue (kb/Work PB2329 split CallAbi.cs, one type per file; the member moved unchanged)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
