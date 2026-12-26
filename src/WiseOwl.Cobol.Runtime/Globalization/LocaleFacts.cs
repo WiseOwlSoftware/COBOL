@@ -96,11 +96,11 @@ public sealed class LocaleFacts
     {
         if (!IsAvailable)
         {
-            ExceptionState.LocaleMissingError($"{operation}: the locale '{Collate}' is not available in this operating environment ({rule}; ISO §2023:8.2.1)");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleMissing, $"{operation}: the locale '{Collate}' is not available in this operating environment ({rule}; ISO §2023:8.2.1)");
             return null;
         }
         if (!HasCultureData && Collate.Length > 0)
-            ExceptionState.LocaleInvalidError($"{operation}: the locale '{Collate}' has no {CategoryName(category)} content in this environment — its locale content is incomplete ({rule}; ISO §2023:8.2.1)");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleInvalid, $"{operation}: the locale '{Collate}' has no {CategoryName(category)} content in this environment — its locale content is incomplete ({rule}; ISO §2023:8.2.1)");
         return this;
     }
 

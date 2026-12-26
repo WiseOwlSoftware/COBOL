@@ -151,7 +151,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     // ── the record as emit-tree nodes (kb/Work PB6912 step 3: a TypeDecl record struct, nested in the host entry class) ─────────────────────────────────────
 
     private static readonly PrimitiveType Str = new(Primitive.String), Int = new(Primitive.Int32), Long = new(Primitive.Int64), Bool = new(Primitive.Boolean),
-        Char = new(Primitive.Char), VoidT = new(Primitive.Void), Int128T = new(Primitive.Int128), UInt128T = new(Primitive.UInt128);
+        Char = new(Primitive.Char), VoidT = new(Primitive.Void);
     private static readonly ArrayType CharArray = new(Char), StrArray = new(Str);
     private static readonly EmitType Cell = RuntimeRefs.Types.StorageCell, VarGroup = RuntimeRefs.Types.CobolVarGroup, Profile = RuntimeRefs.Types.NumProfile;
     /// <summary><c>VarComponent[]</c>: a carrier's one list of components, each its content and, for a table of variable-length elements, its
@@ -188,13 +188,8 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// which its caller names.</summary>
     internal static (EmitType Type, bool NullableReference) HostTreeType(HostType type, DataItem description) => type.Kind switch
     {
-        HostTypeKind.Index => (Long, false),
-        HostTypeKind.Text => (Str, false),
-        HostTypeKind.Integer => (type.CsType switch { "UInt128" => UInt128T, "Int128" => Int128T, _ => Long }, false),
-        HostTypeKind.Decimal => (new PrimitiveType(Primitive.Decimal), false),
         HostTypeKind.Dec => (RuntimeRefs.Types.CobolDec, false),
-        HostTypeKind.Float or HostTypeKind.Pointer or HostTypeKind.ObjectReference or HostTypeKind.MessageTag =>
-            (CarrierTypes.Of(description.Pic!.Carrier), description.Pic!.Carrier.Kind is CarrierKind.ObjectReference),
+        _ when type.Carrier is { } carrier => (CarrierTypes.Of(carrier), carrier.Kind is CarrierKind.ObjectReference),
         _ => throw new InvalidOperationException($"PublishedRecordEmitter: '{description.CobolName}' ({type.Kind}) has no host tree type here"),   // partial function: the host type kinds a published record holds
     };
 
@@ -817,8 +812,8 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         if (SlotWindow.CarriedBySlot(leaf))
         {
             var carrier = CarrierTypes.Of(pic.Carrier);
-            yield return assign(b.Conditional(b.IsNull(cell), SeedNodes.DefaultOf(b, pic, pic.Carrier),
-                b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotRead, [carrier]), null, cell, Bytes(at), SeedNodes.DefaultOf(b, pic, pic.Carrier))));
+            yield return assign(b.Conditional(b.IsNull(cell), SeedNodes.DefaultOf(b, pic.InitialState),
+                b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotRead, [carrier]), null, cell, Bytes(at), SeedNodes.DefaultOf(b, pic.InitialState))));
             yield break;
         }
         var chars = Characters(leaf, b.Call(RuntimeRefs.String.Substring_Int32_Int32, image, Bytes(at), I(leaf.ByteWidth)));

@@ -420,7 +420,7 @@ ordinals (it passes none), alternate trees, the TRANSACTIONS and HOLDINGS trees,
 `KeyOrders.Ordinal` and no holdings tree is ever created. Promotion stays the engine's: the ledger checkpoint and the generation ceiling
 (2.2.1.6 R2, R5) inside `PagedFile.Begin`, and `PagedFile.Close` at the session's end.
 
-**Size.** The estimate, from the code read: about 200 lines change in `IO/Store`, `IO/KeyedStore.cs` and `IO/Sharing/HostRegionLocks.cs`.
+**Size.** The estimate, from the code read: about 200 lines change in `IO/Store`, `IO/KeyedStore.cs` and `IO/Host/HostRegionLocks.cs`.
 About 90 of them move out of `KeyedStore.Change` into `StatementLanding`; `MetaPage` and `PagedFile` gain about 50 for the kind; the
 mutex's result and the presence byte touch about 15 lines at three call sites (`HostRegionLocks.cs`, `KeyedConnector.cs`,
 `StoreStatementMutex.cs`). The seam move is larger than either: on origin/main (7ccb2822b) `MediumObserver` appears on 152 lines

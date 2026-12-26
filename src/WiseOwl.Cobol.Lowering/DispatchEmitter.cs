@@ -571,7 +571,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             var body = new List<EmitStmt>();
             if (decls > 0)
             {
-                EmitStmt raise = b.Do(b.Call(RuntimeRefs.ExceptionState.FlowUseError, null, b.Concat(
+                EmitStmt raise = b.Do(EcEmitter.RaiseIfEnabled(b, CheckedCondition.FlowUse, b.Concat(
                     b.Constant(Str, "USE declarative "), b.Call(RuntimeRefs.Int32.ToString_, b.AddressOf(b.ParamAt(0, "__id", Int))),
                     b.Constant(Str, " is already active (ISO §2023:14.9.49.4 GR2 - a USE procedure activated during its own execution)"))));
                 body.Add(b.If(b.Load(Slot()), b.Block(handlers ? b.If(IsDeclarative(decls), b.Block(raise)) : raise,

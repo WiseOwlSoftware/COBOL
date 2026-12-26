@@ -338,14 +338,14 @@ public sealed class LoudGuardTests
         // is now always false — no USAGE is a skeleton — so the loud guard shell is retained only for the 6b family.
         var single = PicInfo.FloatItem(Usage.FloatShort);
         Assert.Equal("float", single.Carrier.KeyText);
-        Assert.Equal("0f", single.DefaultInitializer);
+        Assert.Equal(new InitialState(InitialStateKind.Zero, 0, Carrier.Single), single.InitialState);
         Assert.True(single.IsFloat);
         Assert.True(single.IsSingle);
         foreach (var u in new[] { Usage.FloatLong, Usage.FloatExtended })
         {
             var dbl = PicInfo.FloatItem(u);
             Assert.Equal("double", dbl.Carrier.KeyText);
-            Assert.Equal("0d", dbl.DefaultInitializer);
+            Assert.Equal(new InitialState(InitialStateKind.Zero, 0, Carrier.Double), dbl.InitialState);
             Assert.True(dbl.IsFloat);
             Assert.False(dbl.IsSingle);
         }
@@ -359,9 +359,9 @@ public sealed class LoudGuardTests
     {
         var national = new PicInfo(PicCategory.National, Usage.National, Length: 4, Digits: 0, Scale: 0, Signed: false);
         Assert.Equal("string", national.Carrier.KeyText);
-        Assert.Equal("new string(' ', 4)", national.DefaultInitializer);
+        Assert.Equal(new InitialState(InitialStateKind.Spaces, 4, Carrier.String), national.InitialState);
         var boolean = new PicInfo(PicCategory.Boolean, Usage.Bit, Length: 8, Digits: 0, Scale: 0, Signed: false);
         Assert.Equal("string", boolean.Carrier.KeyText);
-        Assert.Equal("new string('0', 8)", boolean.DefaultInitializer);
+        Assert.Equal(new InitialState(InitialStateKind.BooleanZeros, 8, Carrier.String), boolean.InitialState);
     }
 }

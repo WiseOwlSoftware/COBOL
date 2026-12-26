@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.8.3-2",
  "rule-digest": "d98a46ae707a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#LocksEffective",
  "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-12.4.4.8.3-2",
- "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-12.4.4.8.3-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule applies only if the processor does not support record locking (§2014:12.4.4.8.3 GR2). The implementation claims it on its single runtime, so no program, host or listing reaches the antecedent."
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-12.4.4.8.3-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule applies only if the processor does not support record locking (§2014:12.4.4.8.3 GR2). The implementation claims it on its single runtime, so no program, host or listing reaches the antecedent. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

@@ -64,8 +64,8 @@ public sealed record BoundSetCapacity(AccessPath Table, BoundExpr Amount, SetCap
 /// dynamic-length elementary item at <paramref name="Target"/> to <paramref name="Amount"/> characters. Growing
 /// space-fills the added positions (GR39); shrinking drops the trailing ones; a value above <paramref name="Limit"/>
 /// (the LIMIT character count, −1 = unbounded) clamps, a negative value yields 0 (GR37/GR38). The clamp/negative
-/// legs also raise the nonfatal EC-STORAGE-NOT-AVAIL — through the runtime's ambient
-/// (EC-STORAGE-NOT-AVAIL → StorageNotAvailChecking) pair, which the statement's own EC wrapper arms, so the raise
+/// legs also raise the nonfatal EC-STORAGE-NOT-AVAIL — through the runtime's one raise
+/// (<c>ExceptionEngine.RaiseIfEnabled</c>), which the statement's own EC wrapper arms, so the raise
 /// runs the §2023:14.6.13.1.4 #3 declarative selection like every other ambient-gated condition. (The node carries no bind-time
 /// <c>CheckStorage</c> bool: a second enablement mechanism would keep the raise outside the selection.) A
 /// self-identifying node — the VersionConformancePass bound-tree arm gates it (SetDynLengthSize2023) for both the

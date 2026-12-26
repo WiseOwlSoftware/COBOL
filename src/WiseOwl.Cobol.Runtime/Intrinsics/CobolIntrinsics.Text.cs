@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -763,7 +764,7 @@ public static partial class CobolIntrinsics
     /// <para><b>r2 — the unavailable table or level.</b> "If the cultural ordering table is not available on the
     /// processor, or the specified ordering level is not available, or the level number specified by argument-4
     /// is not defined in the ordering table, the EC-ORDER-NOT-SUPPORTED exception condition is set to exist."
-    /// Both legs route through the ONE raise site (<c>ExceptionState.OrderNotSupportedError</c>): fatal when
+    /// Both legs route through the ONE raise site (<see cref="CheckedCondition.OrderNotSupported"/>): fatal when
     /// checking is enabled, and otherwise the §2023:14.6.13.1.3 #8 implementor choice — this implementation continues
     /// and answers <c>"="</c>, a defined deterministic value rather than an undefined one.</para>
     /// <para><b>r3 — the national conversion.</b> "If the arguments are of different classes, and one is
@@ -812,7 +813,7 @@ public static partial class CobolIntrinsics
 
         static string OrderNotSupported(string detail)
         {
-            Exceptions.ExceptionState.OrderNotSupportedError("FUNCTION STANDARD-COMPARE: " + detail);
+            Exceptions.ExceptionState.RaiseIfEnabled(CheckedCondition.OrderNotSupported, "FUNCTION STANDARD-COMPARE: " + detail);
             return "=";   // checking off — the §2023:14.6.13.1.3 #8 implementor choice, documented in CONFORMANCE.md
         }
     }

@@ -132,7 +132,7 @@ internal sealed class ProgramClassEmitter
                 }
                 // The UNBOUND seed (ISO §2023:13.7.4 GR3 and GR5 — a linkage item referenced outside an activation that
                 // supplied it; docs/CONFORMANCE.md DOC-A.1-116). Native AND Managed default through the item's OWN
-                // PicInfo.DefaultInitializer (0L / 0UL / (Int128)0 / (UInt128)0 / ManagedPointer.Null /
+                // PicInfo.InitialState (0L / 0UL / (Int128)0 / (UInt128)0 / ManagedPointer.Null /
                 // ProgramPointer.Null / FunctionPointer.Null / null), so the cell type and the seed cannot drift
                 // (kb/Work R12 — the managed seed IS §2023:13.18.63's initial state for its class). A character
                 // carrier seeds the CATEGORY-DEFAULT value of its description with no VALUE applied
@@ -147,7 +147,7 @@ internal sealed class ProgramClassEmitter
                 string carrierNote = $"LINKAGE formal #{f.Position + 1} — the caller-storage carrier (ISO §2023:13.7.1; design D1)";
                 var seed = crossing switch
                 {
-                    CallCrossing.Native or CallCrossing.Managed => SeedNodes.DefaultOf(b, f.Item.Pic!, f.Item.Carrier),
+                    CallCrossing.Native or CallCrossing.Managed => SeedNodes.DefaultOf(b, f.Item.Pic!.InitialState),
                     CallCrossing.VarGroup => b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty)),
                     _ => dataEmitter.UnboundFormalCarrierNode(f.Item, Math.Max(1, f.Item.ImageWidth)),
                 };

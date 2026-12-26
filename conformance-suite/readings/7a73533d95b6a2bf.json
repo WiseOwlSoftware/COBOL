@@ -18,7 +18,7 @@
   {"test": "merge-giving-record-larger-fixed-control", "test-digest": "4108df6eecd9cafa", "shows": ["fixed-at-largest"], "how": "read", "reader": "opus"},
   {"test": "merge-giving-record-larger-variable", "test-digest": "81045d254ac7d124", "shows": ["variable-larger"], "how": "read", "reader": "opus"},
   {"test": "merge-giving-record-larger-variable-control", "test-digest": "c04d5895baa76220", "shows": ["at-largest"], "how": "read", "reader": "opus"},
-  {"test": "merge-giving-second-file-of-shorter-records", "test-digest": "ae2cfe3c09ca46f5", "shows": ["later-giving"], "how": "read", "reader": "opus"},
+  {"test": "merge-giving-second-file-of-shorter-records", "test-digest": "eeb80c06fda67cc4", "shows": ["later-giving"], "how": "read", "reader": "opus"},
   {"test": "merge-using-record-larger-variable-control", "test-digest": "08e2f7a0267b0c82", "shows": ["fixed-smaller-ok"], "how": "read", "reader": "opus"},
   {"test": "merge_giving_file_range_of_its_descriptions_85", "test-digest": "841383510e04909c", "shows": ["at-smallest", "at-largest", "merge-giving-several-record-descriptions"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7175_sort_merge_record_ranges", "test-digest": "a18adcc0364b118f", "shows": [], "how": "read", "reader": "opus"}]}

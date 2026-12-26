@@ -6,9 +6,9 @@
   {"id": "not-indexed-ok", "text": "DESCENDING is accepted when the GIVING file is not indexed", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "a key that starts at the first position of the prime record key and has another length is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_8_23_2-10", "test-digest": "14cb1fbe973c5e4b", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_23_2-10", "test-digest": "4ca15800d3ba6a46", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_23_2-10-control", "test-digest": "c97de5c438625801", "shows": ["later-key-ok"], "how": "read", "reader": "opus"},
-  {"test": "merge-giving-indexed-key-other-size", "test-digest": "9356c01fe9172f2b", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "merge-giving-indexed-key-other-size", "test-digest": "1088df475c453007", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb994-merge-giving-indexed-first-key-descending", "test-digest": "8e0047cdc7f0e01f", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "pb994-merge-giving-indexed-first-key-descending", "test-digest": "c79de2559ea8efee", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "pb994-merge-giving-indexed-first-key-descending-control", "test-digest": "6ea03b424994eb34", "shows": ["later-key-ok", "not-indexed-ok"], "how": "read", "reader": "opus"}]}

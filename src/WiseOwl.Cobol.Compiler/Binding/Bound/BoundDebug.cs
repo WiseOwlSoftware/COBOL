@@ -130,8 +130,14 @@ public enum DebugContents
 /// execution of that statement"; §1985:XV.3.2.4 GR14 and GR24): <see cref="Identify"/> is the identification point (<see cref="BoundIdentify"/>) that evaluates each
 /// run-time address fragment of those references into a statement local before anything of the statement runs, and every <see cref="DebugFire.Referenced"/> reads the
 /// locals. <see cref="Identifications"/> holds, for each reference the statement itself holds, what a rule that identifies it AGAIN reads or runs.</para></summary>
-public sealed record BoundDebugTriggered(BoundStatement Inner, IReadOnlyList<DebugFire> Fires, int SourceLine) : BoundStatement
+public sealed record BoundDebugTriggered(BoundStatement Inner, IReadOnlyList<DebugFire> Fires, int SourceLine) : BoundStatement, IBoundStatementLayer
 {
+    /// <inheritdoc/>
+    public IEnumerable<BoundStatement> Layered() => [Inner];
+
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Inner = map(Inner) };
+
     /// <summary>The statement-start identification of the fires' references; null when no fire's reference holds a run-time fragment.</summary>
     public BoundIdentify? Identify { get; init; }
 

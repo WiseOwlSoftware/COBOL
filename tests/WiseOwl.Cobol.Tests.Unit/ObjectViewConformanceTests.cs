@@ -23,10 +23,10 @@ public sealed class ObjectViewConformanceTests
 
     private static T? View<T>(object? value, bool exact, bool checking) where T : class
     {
-        bool saved = ExceptionState.OoConformanceChecking;
-        ExceptionState.OoConformanceChecking = checking;
+        bool saved = ExceptionState.IsChecked(CheckedCondition.OoConformance);
+        ExceptionState.SetChecking(CheckedCondition.OoConformance, checking);
         try { return CobolObject.ObjectView<T>(value, exact, "the probe's view"); }
-        finally { ExceptionState.OoConformanceChecking = saved; }
+        finally { ExceptionState.SetChecking(CheckedCondition.OoConformance, saved); }
     }
 
     /// <summary>A NULL reference references no object, so GR2–GR6 find nothing non-conforming.</summary>

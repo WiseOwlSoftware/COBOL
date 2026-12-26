@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.15-p6",
  "rule-digest": "2cc538e98d9a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PhysicalFileTable.LockRecord",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/RecordLockTable.cs#RecordLockTable.Acquire",
  "derivation": "docs/CONFORMANCE.md#DRV-2002-GR-9.1.15-p6",
- "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2002-GR-9.1.15-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is a permission, 'The implementor may specify circumstances other than a locked logical record', and a NOTE of examples (§2002:9.1.15 p6). Which circumstances exist is the implementor's, registered for 2002 as 2002-DOC-B.1-120 (shared with DOC-A.1-152); choosing some or none satisfies a permission. The requirement that a locked record is reported as such is carried by the I-O status rules, not by this row; the derivation depends on that entry."
+ "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2002-GR-9.1.15-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is a permission, 'The implementor may specify circumstances other than a locked logical record', and a NOTE of examples (§2002:9.1.15 p6). Which circumstances exist is the implementor's, registered for 2002 as 2002-DOC-B.1-120 (shared with DOC-A.1-152); choosing some or none satisfies a permission. The requirement that a locked record is reported as such is carried by the I-O status rules, not by this row; the derivation depends on that entry. retired-witness: src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PhysicalFileTable.LockRecord (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

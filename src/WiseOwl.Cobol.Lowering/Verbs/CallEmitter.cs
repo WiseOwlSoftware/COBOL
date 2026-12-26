@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// which formals the activating element lands or moves into, and the boundary widths. The INVOKE lane (<c>OoEmitter</c>) builds its arguments and its tail here too.
 /// GOBACK and EXIT PROGRAM are <c>TerminationNodes</c>' statements, placed here.</summary>
 internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, NumericRenderer num, EcState ecState,
-    EcEmitter ec, MoveEmitter move, MovedRecordBuilder records, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
+    EcEmitter ec, MoveEmitter move, MovedRecordBuilder records, ParameterRecord record, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
 {
     // ── The CALL statement ─────────────────────────────────────────────────────────────────────
 
@@ -543,7 +543,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// CARRIER (<c>CarrierLanding</c>) whatever the unit checks, so that §2023:14.2.3 GR9's second regime and
     /// GR10 can land an argument into it at a CALL whose activating element did not know it (<c>BoundaryItem.Land</c>):
     /// the same profile and the same carrier type argument <see cref="LandedForFormal"/> lands with, from the one
-    /// <see cref="NumericLandingPic"/>. A non-numeric ELEMENTARY formal (<see cref="IsMovedFormal"/>) states its RECORD
+    /// <see cref="ParameterRecord.FillOf"/>. A non-numeric ELEMENTARY formal (<see cref="RecordFill.Move"/>) states its RECORD
     /// BUILDER instead (<c>MoveLanding</c>) — GR9's "otherwise, a MOVE statement", the receiving half
     /// rendered by the MOVE emitter (<see cref="MovedRecordBuilder.MovedRecord"/>) over the sending half the activating element states.
     /// <para>A formal that states nothing has no registration (null), and the registrar states the unstated <see cref="UnstatedItem"/> in its place, so the
@@ -566,11 +566,13 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     private EmitExpr? LandingOf(EmitBuilder b, DataItem formal) =>
             // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance, or .UnderflowChecked where the edition makes an underflow into the formal a size error
             // (FloatUnderflow), as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
-            NumericLandingPic(formal) is { } pic
-                ? b.Convert(b.Load(b.FieldAt(null, (FloatUnderflow.IsSizeError(ctx, pic, phrase: false) ? RuntimeRefs.CarrierLanding_1.UnderflowChecked : RuntimeRefs.CarrierLanding_1.Instance)
-                    .On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
-            : IsMovedFormal(formal) ? b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
-            : null;
+            ParameterRecord.FillOf(formal) switch
+            {
+                RecordFill.Compute => b.Convert(b.Load(b.FieldAt(null, (FloatUnderflow.IsSizeError(ctx, formal.Pic!, phrase: false) ? RuntimeRefs.CarrierLanding_1.UnderflowChecked
+                    : RuntimeRefs.CarrierLanding_1.Instance).On(CarrierTypes.Of(formal.Pic!.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference),
+                RecordFill.Move => b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference),
+                _ => null,
+            };
 
     /// <summary>A moved formal's record builder, <c>new MoveLanding(static __s => record)</c>: the receiving half of GR9's MOVE (<see cref="MovedRecordBuilder.MovedRecord"/>)
     /// over the run-time <c>MoveSending</c> parameter <c>__s</c>.</summary>
@@ -610,14 +612,6 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
             b.Constant(new PrimitiveType(Primitive.Int32), length),
             description ?? b.Constant(RuntimeRefs.Types.ActivationDescription, null),
             landing ?? b.Constant(RuntimeRefs.Types.CarrierLanding, null));
-
-    /// <summary>⛔ THE ONE TEST OF WHICH FORMALS §2023:14.2.3 GR9's second regime and GR10 fill by "a COMPUTE statement without
-    /// the ROUNDED phrase" — "if the formal parameter is numeric" — and the <c>PicInfo</c> whose profile, scale and CLR
-    /// carrier the landing takes: a CLASS-numeric formal (<c>PicInfo.IsClassNumeric</c>, so a USAGE INDEX item — "of class
-    /// index", GR9's SET leg — is not one). Asked by the activating element's compile-time landing
-    /// (<see cref="LandedForFormal"/>) and by the activated unit's registration (<see cref="RegisterFormal"/>), so the two
-    /// lanes of one crossing cannot disagree about which formals they land.</summary>
-    private static PicInfo? NumericLandingPic(DataItem formal) => formal.Pic is { IsClassNumeric: true } pic ? pic : null;
 
     /// <summary><paramref name="built"/> cloned with its storage <paramref name="length"/>
     /// (unless unstated) and its <paramref name="description"/> (the <c>ActivationDescription</c> node, or null) — the .NET host entry's argument (kb/Work PB6912).</summary>
@@ -672,54 +666,6 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         && BoundaryImageWidth(item) is > 0 and var width
             ? width
             : CobolArg.Unstated;
-
-    /// <summary>⛔ THE FORMAL WHOSE RECORD §2023:14.2.3 GR9's MOVE LEG FILLS, or null. GR9's second regime — "a
-    /// program for which there is a program-specifier in the REPOSITORY paragraph of the activating runtime element", "a
-    /// program and the NESTED phrase is specified on the CALL statement", "a function" — allocates "a data item with the
-    /// same description and the same number of bytes as the formal parameter" and fills it, when the formal is neither
-    /// numeric (the COMPUTE, <see cref="LandedForFormal"/>) nor "of class index, object, or pointer" (the SET), by
-    /// "otherwise, a MOVE statement". The activating element performs it when it knows the formal
-    /// (<see cref="BoundCallArg.Formal"/>, set only on that regime): a BY CONTENT argument to an ELEMENTARY formal (a bit
-    /// or national group is "treated as an elementary item", §2023:14.9.25.4 GR4) of a category that is not numeric and not
-    /// slot-carried. Excluded: a GROUP formal, whose GR4 group move is the character copy the formal's own text adapter
-    /// already performs, and an ANY LENGTH formal, whose record is "a data item of the same category, usage, and length
-    /// as the argument" and so the argument itself. BY VALUE has no MOVE leg (GR10 names only the COMPUTE and the SET).</summary>
-    private static DataItem? MovedFormal(BoundCallArg a) =>
-        !a.Omitted && a.Mode is CobolPassMode.Content && a.Formal is { } f && IsMovedFormal(f) ? f : null;
-
-    /// <summary>The KNOWN plain-group formal a BY CONTENT argument is moved into, or null. A group is not
-    /// <see cref="IsMovedFormal"/>'s: its record is filled by §2023:14.9.25.4 GR4's move "as if it were an alphanumeric to
-    /// alphanumeric elementary move, except that there is no conversion", which the formal's text adapter performs as a
-    /// character copy of the cell - so the cell must hold the sender's storage image, not its operand text. A bit or
-    /// national group is the as-if-elementary formal <see cref="IsMovedFormal"/> takes.</summary>
-    private static DataItem? GroupFormal(BoundCallArg a) =>
-        !a.Omitted && a.Mode is CobolPassMode.Content && a.Formal is { } f && f.IsPlainGroup ? f : null;
-
-    /// <summary>⛔ THE ONE TEST OF WHICH FORMALS §2023:14.2.3 GR9's MOVE LEG FILLS (see <see cref="MovedFormal"/>) — asked by the
-    /// activating element's compile-time MOVE and by the activated unit's registration (<see cref="RegisterFormal"/>), so
-    /// the two lanes of one crossing cannot disagree about which formals they move into (the
-    /// <see cref="NumericLandingPic"/> of the MOVE).</summary>
-    internal static bool IsMovedFormal(DataItem f) =>
-        f is { IsAnyLength: false, OperandPic: { Category: not PicCategory.Numeric } }
-        && (f.IsElementary || f.IsAsIfElementary) && !SlotWindow.CarriedBySlot(f);
-
-    /// <summary>The character positions of §2023:14.2.3 GR9's allocated record for a figurative-constant / ALL-literal
-    /// argument — the width <see cref="CallArgumentNodes.FigurativeArgument"/> fills to — or null when the record has no fixed
-    /// character width to fill (see there). It is the formal's TEXT-crossing window
-    /// (<see cref="BoundaryImageWidth"/>, the width the callee's carrier and the INVOKE argument window use), so the
-    /// fill and the window cannot disagree: an alphanumeric group's record image width, a bit / national group's
-    /// as-if position count (§2023:14.8.2.1 NOTE: "A bit group or national group is treated as an elementary item"), a
-    /// non-numeric elementary item's character positions.
-    /// <para>An OCCURS DEPENDING group needs no run-time extent: GR9 allocates the record at the MAXIMUM length, which
-    /// is the record image width. A VARIABLE-LENGTH group (§2023:8.5.1.12) has no fixed record at all — and needs none,
-    /// because §2023:8.5.1.12.1 bars any move into it from an operand that is not a compatible group, which
-    /// <c>ParameterConformance</c> reports at bind — so it answers null.</para></summary>
-    private static int? FigurativeFillWidth(DataItem? formal) =>
-        formal is null || formal.IsAnyLength || formal.IsDynamicLength ? null
-        : formal.IsElementary
-            ? formal.Pic is { Category: not PicCategory.Numeric } && BoundaryImageWidth(formal) is > 0 and var window ? window : null
-        : VariableLengthCompatibility.IsVariableLength(formal) ? null
-        : BoundaryImageWidth(formal);
 
     /// <summary>The PROCEDURE DIVISION USING formal this argument place denotes AS A WHOLE, or null
     /// (ISO §2023:8.8.4.8.4 GR1c / §2023:14.9.4.4 GR12).
@@ -799,6 +745,10 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// answer for the CALL callee's resident carrier and the INVOKE argument / copy-out windows.</summary>
     internal static int ElementaryFormalWindow(DataItem formal) =>
         Math.Max(1, formal.StoreAsImage ? formal.ImageWidth : formal.Pic!.Length);
+
+    /// <summary>The character window of any formal or returning item that crosses as characters: a group's <see cref="BoundaryImageWidth"/>, an elementary item's
+    /// <see cref="ElementaryFormalWindow"/>.</summary>
+    internal static int FormalWindow(DataItem formal) => formal.IsGroup ? BoundaryImageWidth(formal) : ElementaryFormalWindow(formal);
 
     /// <summary>GOBACK (ISO §2023:14.9.18): the statements before the RETURNING move into the header RETURNING item (GR2, the activation result), the move, then the RAISING
     /// staging, the main program's status and the return to THIS program's activation entry (<see cref="TerminationNodes.Goback"/>).</summary>

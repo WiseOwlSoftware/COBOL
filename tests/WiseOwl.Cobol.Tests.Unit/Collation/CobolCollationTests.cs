@@ -69,7 +69,7 @@ public sealed class CobolCollationTests
             int c = Loc.Compare("a\uD800", "a");
             Assert.Null(ExceptionState.LastName);                 // checking off: no condition (§2023:14.6.13.1.1)
             Assert.Equal(c, Loc.Compare("a\uD800", "a"));        // deterministic
-            ExceptionState.LocaleIncompatibleChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.LocaleIncompatible, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => Loc.Compare("a\uD800", "a"));
@@ -80,7 +80,7 @@ public sealed class CobolCollationTests
                 Loc.Compare("a\U0001F600", "a");                // a well-formed supplementary character: no condition
                 Assert.Null(ExceptionState.LastName);
             }
-            finally { ExceptionState.LocaleIncompatibleChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.LocaleIncompatible, false); }
         });
     }
 
@@ -166,14 +166,14 @@ public sealed class CobolCollationTests
             ExceptionState.Clear();
             Assert.False(Loc.ThruMember("m", "z", "a"));         // lo collates after hi — checking OFF
             Assert.Null(ExceptionState.LastName);                // §2023:14.6.13.1.1 — not enabled ⇒ not raised
-            ExceptionState.RangeInvalidChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.RangeInvalid, true);
             try
             {
                 Assert.False(Loc.ThruMember("m", "z", "a"));     // the same inverted range, checking ON
                 Assert.Equal("EC-RANGE-INVALID", ExceptionState.LastName);
                 Assert.False(ExceptionState.LastFatal);
             }
-            finally { ExceptionState.RangeInvalidChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.RangeInvalid, false); }
             Assert.True(CobolString.ThruMember("m", "a", "z", Loc));
         });
         var reversed = Reversed();

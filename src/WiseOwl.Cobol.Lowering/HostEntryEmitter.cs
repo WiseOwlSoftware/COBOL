@@ -220,7 +220,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     /// <summary>Whether the host type is a value type, so an OPTIONAL formal's parameter is a <see cref="Nullable{T}"/>.</summary>
     private static bool IsValueType(HostType t) =>
         t.Kind is HostTypeKind.Group or HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec or HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.MessageTag
-        || t is { Kind: HostTypeKind.Pointer, CsType: "ProgramPointer" or "FunctionPointer" };
+        || t is { Kind: HostTypeKind.Pointer, Carrier.Kind: CarrierKind.ProgramPointer or CarrierKind.FunctionPointer };
 
     /// <summary>⛔ <c>Call</c>, AS NODES (kb/Work PB6912 step 4): exactly the parts DESIGN-external-repository §4.3 lists, in its order (the class comment above).</summary>
     private sealed class CallBuilder(GroupAtomTable atoms, int editionYear, EmitBuilder b, BoundUnit unit, ModuleType classType, List<Item> formals, Item? returning)
@@ -569,10 +569,10 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         }
         EmitExpr convert = type.Kind switch
         {
-            HostTypeKind.Integer => type.CsType switch
+            HostTypeKind.Integer => type.Carrier?.Kind switch
             {
-                "UInt128" => b.Convert(Hu(), new PrimitiveType(Primitive.UInt128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128),
-                "Int128" => b.Call(RuntimeRefs.HostLanding.Integer, null, Hu(), scale),
+                CarrierKind.UInt128 => b.Convert(Hu(), new PrimitiveType(Primitive.UInt128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_UInt128),
+                CarrierKind.Int128 => b.Call(RuntimeRefs.HostLanding.Integer, null, Hu(), scale),
                 _ => b.Convert(b.Call(RuntimeRefs.HostLanding.Integer, null, Hu(), scale), new PrimitiveType(Primitive.Int64), ConversionKind.UserDefined, false,
                     RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64),
             },

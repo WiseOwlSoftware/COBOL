@@ -144,7 +144,7 @@ public static class CobolFloat
 
     /// <summary>The checked read of a standard-float SENDING operand (ISO §2023:14.6.13.2 GR3): return the value, but
     /// when EC-DATA-NOT-FINITE checking is enabled and the content is NaN or ±Infinity, raise the fatal
-    /// EC-DATA-NOT-FINITE (via <see cref="ExceptionState.FloatNotFiniteError"/>). Always-emitted at the two float
+    /// EC-DATA-NOT-FINITE (via <see cref="CheckedCondition.DataNotFinite"/>). Always-emitted at the two float
     /// sending-read chokepoints (the numeric-value read and the string-image read), mirroring the always-emitted
     /// <c>CobolString.RefMod</c>: the fast path is a single <c>IsFinite</c> test then an immediate return
     /// (JIT-inlinable), so a directive-free run pays only that test and is byte-behaviour-identical. The four
@@ -154,7 +154,7 @@ public static class CobolFloat
     public static double Sending(double v)
     {
         if (!double.IsFinite(v))
-            ExceptionState.FloatNotFiniteError("a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataNotFinite, "a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
         return v;
     }
 
@@ -163,7 +163,7 @@ public static class CobolFloat
     public static float Sending(float v)
     {
         if (!float.IsFinite(v))
-            ExceptionState.FloatNotFiniteError("a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataNotFinite, "a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
         return v;
     }
 
@@ -176,7 +176,7 @@ public static class CobolFloat
     [GeneratedCodeCallable]
     public static double SignalInvalid(double v)
     {
-        if (double.IsNaN(v) && CobolFloatClass.Is(v, FloatClassTest.SignalingNaN)) ExceptionState.DataIncompatibleError(SignalingOperand);
+        if (double.IsNaN(v) && CobolFloatClass.Is(v, FloatClassTest.SignalingNaN)) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, SignalingOperand);
         return v;
     }
 
@@ -199,14 +199,14 @@ public static class CobolFloat
     public static float StoreScaledSingleChecked(float converted)
     {
         if (float.IsInfinity(converted))
-            ExceptionState.FloatOverflowError("a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataOverflow, "a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
         return converted;
     }
 
     /// <summary>The checked store of a MOVE algebraic value into a SINGLE-precision float receiver (ISO
     /// §2023:14.9.25.4 GR6d.4.a: cast to <see cref="float"/> and, when a FINITE source overflows the single-precision
     /// exponent range to ±Infinity and EC-DATA-OVERFLOW checking is enabled, raise the fatal EC-DATA-OVERFLOW (via
-    /// <see cref="ExceptionState.FloatOverflowError"/>). The <c>double.IsFinite(src)</c> guard keeps a NaN/±Infinity
+    /// <see cref="CheckedCondition.DataOverflow"/>). The <c>double.IsFinite(src)</c> guard keeps a NaN/±Infinity
     /// source out of overflow (that is EC-DATA-NOT-FINITE at the sending read, or the valid §2023:14.6.8.3 GR1 result under
     /// checking OFF). The test is cast-based — never <c>Math.Abs(src) &gt; float.MaxValue</c>, since a double in
     /// (float.MaxValue, ~3.4028235678e38] rounds to a FINITE <c>float.MaxValue</c>, not ±Infinity.
@@ -218,7 +218,7 @@ public static class CobolFloat
     {
         float r = (float)src;
         if (double.IsFinite(src) && float.IsInfinity(r))
-            ExceptionState.FloatOverflowError("a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataOverflow, "a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
         return r;
     }
 
@@ -249,7 +249,7 @@ public static class CobolFloat
         // ONE rounding into the receiver's own format — a binary32 receiver never sees a binary64 detour.
         double r = single ? src.ToSingle() : src.ToDouble();
         if (double.IsInfinity(r))
-            ExceptionState.FloatOverflowError("a MOVE algebraic value is farther from zero than the "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataOverflow, "a MOVE algebraic value is farther from zero than the "
                 + (single ? "single" : "double") + "-precision float receiver's usage permits "
                 + "(ISO §2023:14.9.25.4 GR6 d)4.a)");
         return r;

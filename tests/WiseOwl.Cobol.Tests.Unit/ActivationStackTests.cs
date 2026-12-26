@@ -89,9 +89,9 @@ public sealed class ActivationStackTests
 
         var escaped = OnSmallStack(() =>
         {
-            ExceptionState.OoMethodChecking = checking;
+            ExceptionState.SetChecking(CheckedCondition.OoMethod, checking);
             try { Method(); }
-            finally { ExceptionState.OoMethodChecking = false; }
+            finally { ExceptionState.SetChecking(CheckedCondition.OoMethod, false); }
         });
 
         if (checking)

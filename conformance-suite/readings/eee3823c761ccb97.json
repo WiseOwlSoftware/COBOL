@@ -17,7 +17,7 @@
   {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": [], "how": "read", "reader": "opus"},
   {"test": "search-all-expression-later-item-uses-index", "test-digest": "476b0c0c90b69afe", "shows": ["search-all-expression-later-identifier"], "how": "read", "reader": "opus"},
   {"test": "search-all-expression-uses-index", "test-digest": "a02bf86230ca5f54", "shows": ["expression-1"], "how": "read", "reader": "opus"},
-  {"test": "search-all-second-expression-holds-key", "test-digest": "842e9b266b3bdb6c", "shows": ["expression-2"], "how": "read", "reader": "opus"},
-  {"test": "search-all-second-sending-operand-is-key", "test-digest": "770ea5fb9c72439c", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-expression-holds-key", "test-digest": "246382a44ce52301", "shows": ["expression-2"], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-sending-operand-is-key", "test-digest": "7d62450d5955c46d", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
   {"test": "search-all-sending-operand-by-second-index", "test-digest": "f770451db70a8852", "shows": ["identifier-3-neither-key-nor", "second-index"], "how": "read", "reader": "opus"},
   {"test": "search-all-two-conditions-control", "test-digest": "0f9bdc2fda73befb", "shows": [], "how": "read", "reader": "opus"}]}

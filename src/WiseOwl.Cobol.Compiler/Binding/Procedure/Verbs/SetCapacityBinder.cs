@@ -116,7 +116,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBindContext 
     /// introduction gate is on the <see cref="BoundSetSize"/> node (VersionConformancePass semantic arm), covering
     /// both the explicit SIZE OF form and the bare re-routed form. Whether EC-STORAGE-NOT-AVAIL checking is enabled
     /// at this statement is NOT captured here: §2023:14.9.39.4 GR37/GR38's nonfatal condition rides the ambient
-    /// (EC-STORAGE-NOT-AVAIL → StorageNotAvailChecking) pair the EcBinder already adds to every statement in a
+    /// checking of EC-STORAGE-NOT-AVAIL the EcBinder already adds to every statement in a
     /// checking-on region, which is also what carries it into the §2023:14.6.13.1.4 #3 selection (kb/Work PB367b).
     /// <para>This is the bind over the SOLE receiver, reached directly by the explicit <c>SIZE OF</c> arm (the
     /// grammar admits exactly one receiver there) and by the bare arm once its list is known to be one.</para></summary>

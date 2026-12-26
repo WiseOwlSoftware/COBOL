@@ -126,10 +126,10 @@ public sealed class WideArgumentBodiesTests
         var positive = CobolIntrinsics.ArgumentDomain.Positive;
         string one = "1" + new string('0', 45);
         string past = "1" + new string('0', 44) + "1";
-        bool saved = ExceptionState.ArgumentFunctionChecking;
+        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
         try
         {
-            ExceptionState.ArgumentFunctionChecking = false;
+            ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false);
             Assert.NotNull(CobolIntrinsics.DomainWideAdmitted(W(one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
             Assert.NotNull(CobolIntrinsics.DomainWideAdmitted(W("-" + one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
             Assert.Null(CobolIntrinsics.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
@@ -138,11 +138,11 @@ public sealed class WideArgumentBodiesTests
             Assert.NotNull(CobolIntrinsics.DomainWideAdmitted(W("1"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
             Assert.True(double.IsNaN(CobolIntrinsics.AcosWide(null, 45)));
             Assert.True(double.IsNaN(CobolIntrinsics.LogWide(null, 45)));
-            ExceptionState.ArgumentFunctionChecking = true;
+            ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
             Assert.Throws<CobolFatalException>(() =>
                 CobolIntrinsics.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
         }
-        finally { ExceptionState.ArgumentFunctionChecking = saved; }
+        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     private static void MeanIs(string sig, int exp, CobolRounding mode, int scale, params string[] values)

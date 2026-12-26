@@ -6,7 +6,7 @@
   {"id": "relative-indexed-using-files-access", "text": "relative and indexed USING files with ACCESS SEQUENTIAL and with ACCESS DYNAMIC are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-12", "test-digest": "b2113aa3511934c4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_36_2-12", "test-digest": "ff7e4383a1c5332b", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_36_2-12", "test-digest": "444fb8ad9ae8527f", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_40_3-12", "test-digest": "b2c34d2760b44329", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-using-random-access", "test-digest": "31891c8960a8feda", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-using-random-access-control", "test-digest": "4d80b8f9974a8fe9", "shows": [], "how": "read", "reader": "opus"},

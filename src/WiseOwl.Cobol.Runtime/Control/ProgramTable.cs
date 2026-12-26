@@ -450,7 +450,7 @@ public sealed class ProgramTable
         // statement — the invariant the retired pending-mask register had to enforce by hand.
         var excState = _owner.Exceptions;
         int activatingExternalMask = excState.ExternalActivatingMask;
-        bool activatingApplyCommit = excState.FlowApplyCommitChecking;   // §2023:12.4.6.3.4 GR3/GR4's activating half
+        bool activatingApplyCommit = excState.IsChecked(CheckedCondition.FlowApplyCommit);   // §2023:12.4.6.3.4 GR3/GR4's activating half
         var n = ResolveVisible(name, scopePath, wantFunction: asFunction)
             ?? throw new CobolCallException(
                 asFunction
@@ -831,7 +831,7 @@ public sealed class ProgramTable
     public void NoteReportNotTerminated() => _reportsNotTerminated++;
 
     /// <summary>Raise EC-REPORT-NOT-TERMINATED once per noted implicit CLOSE, under the checking the executing statement set
-    /// (<see cref="ExceptionEngine.ReportNotTerminatedChecking"/>): the CANCEL's, whose declaratives run (§2023:14.6.13.1.4 #3).
+    /// (<see cref="CheckedCondition.ReportNotTerminated"/>): the CANCEL's, whose declaratives run (§2023:14.6.13.1.4 #3).
     /// Each condition is one implicit CLOSE statement, so a declarative that completes normally runs once per noted close; a
     /// RESUME NEXT STATEMENT leaves the CANCEL (§2023:14.9.33.4 GR2a) and the notes still owed are dropped, the files being closed
     /// already (golden <c>pb5685_cancel_report_close_resume</c>).</summary>
@@ -842,7 +842,7 @@ public sealed class ProgramTable
             while (_reportsNotTerminated > 0)
             {
                 _reportsNotTerminated--;
-                _owner.Exceptions.ReportNotTerminatedError();
+                _owner.Exceptions.RaiseIfEnabled(CheckedCondition.ReportNotTerminated, "a file is closed while an associated report is active (ISO §2023:14.9.6.4 GR5)");
             }
         }
         finally { _reportsNotTerminated = 0; }

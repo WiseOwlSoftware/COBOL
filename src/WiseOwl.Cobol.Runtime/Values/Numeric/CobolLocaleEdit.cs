@@ -179,7 +179,7 @@ public static class CobolLocaleEdit
         for (int i = 0; i < cut; i++)
             if (!(h[i] == '0' || suppressed[i]))
             {
-                ExceptionState.LocaleSizeError(
+                ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleSize,
                     $"PICTURE LOCALE editing: the edit produced {h.Length} character positions and the item's SIZE is "
                     + $"{size}; the truncated character '{h[i]}' is neither a zero nor a space caused by a "
                     + "suppressed zero (ISO §2023:13.18.40.5 GR14b)");
@@ -242,7 +242,7 @@ public static class CobolLocaleEdit
     public static Int128 DeEdit(string content, string picture, string? localeTag, bool blankWhenZero = false)
     {
         Int128 value = DeEditCore(content, picture, localeTag, blankWhenZero, out string? incompatible);
-        if (incompatible is not null) ExceptionState.DataIncompatibleError(incompatible);
+        if (incompatible is not null) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
         return value;
     }
 

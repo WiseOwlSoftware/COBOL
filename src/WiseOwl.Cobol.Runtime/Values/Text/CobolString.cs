@@ -386,7 +386,7 @@ public static class CobolString
     /// <see cref="SizedOperand"/> views — the plain and the figurative-aware carriers both walk it.</summary>
     private static bool ThruMember(in SizedOperand read, in SizedOperand lo, in SizedOperand hi, char pad)
     {
-        if (Compare(lo, hi, pad) > 0) { ExceptionState.RangeInvalidError(InvertedRange); return false; }
+        if (Compare(lo, hi, pad) > 0) { ExceptionState.RaiseIfEnabled(CheckedCondition.RangeInvalid, InvertedRange); return false; }
         return Compare(read, lo, pad) >= 0 && Compare(read, hi, pad) <= 0;
     }
 

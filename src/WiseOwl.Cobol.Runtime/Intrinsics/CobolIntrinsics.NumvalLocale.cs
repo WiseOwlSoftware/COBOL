@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.InteropServices;
 using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -91,7 +92,7 @@ public static partial class CobolIntrinsics
 
         // Degenerate locale content makes the model ambiguous — §2023:8.2.1 "invalid or incomplete".
         if (f.ThousandsSep.Length > 0 && f.ThousandsSep == f.DecimalPoint)
-            Exceptions.ExceptionState.LocaleInvalidError(
+            Exceptions.ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleInvalid,
                 $"FUNCTION {fn}: the locale '{lf.Collate}' defines mon_thousands_sep and mon_decimal_point as "
                 + "the same string, which makes the monetary format ambiguous (ISO §2023:8.2.1)");
 

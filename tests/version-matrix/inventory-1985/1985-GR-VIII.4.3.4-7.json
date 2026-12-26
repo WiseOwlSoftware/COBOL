@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-VIII.4.3.4-7",
  "rule-digest": "21a1e9827a26",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteRecord",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#DeleteOperation",
  "test-ref": "conformance:cases/VIII.4.3@1985-DELETE-STATEMENT/g85_f23_02; conformance:cases/VIII.4.3@1985-DELETE-STATEMENT/g85_f23_03",
- "notes": "§1985:VIII.4.3.4 GR7: \"The execution of the DELETE statement causes the value of the I-O status associated ...\" Observed at --std 85: DELETE set 00, 23, 43 and 49. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.10.4-10).",
+ "notes": "§1985:VIII.4.3.4 GR7: \"The execution of the DELETE statement causes the value of the I-O status associated ...\" Observed at --std 85: DELETE set 00, 23, 43 and 49. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (GR-14.9.10.4-10). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#DeleteRecord (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

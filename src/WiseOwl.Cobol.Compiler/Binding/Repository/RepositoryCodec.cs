@@ -301,7 +301,7 @@ internal static class RepositoryCodec
 
         /// <summary>The externalized name the object reference's class or interface resolved to in the publishing element
         /// (§2023:6.4) — the description's own <see cref="ObjectRefDescriptor.Identity"/>, which the binder set where the word
-        /// resolved; an ACTIVE-CLASS description names its containing class by word, resolved here. Null for a universal
+        /// resolved. Null for a universal
         /// reference, a formal parameter of a parameterized definition, and a word the group's class table does not hold.</summary>
         private string? ObjectIdentity(ObjectRefDescriptor? d) => d switch
         {

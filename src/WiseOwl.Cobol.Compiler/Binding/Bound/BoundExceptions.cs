@@ -58,7 +58,14 @@ public enum IdentificationRule
 /// line, §2023:7.3.25.4 GR6): the emitter sets the statement EC context, emits <paramref name="Inner"/> with the
 /// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new — save round a statement that an exception object an operand's
 /// activation propagates can end (<see cref="EcStatementInfo.IdentificationEndsStatement"/>), for which a group with no EC feature emits nothing either.</summary>
-public sealed record BoundEcChecked(BoundStatement Inner, EcStatementInfo Info) : BoundStatement;
+public sealed record BoundEcChecked(BoundStatement Inner, EcStatementInfo Info) : BoundStatement, IBoundStatementLayer
+{
+    /// <inheritdoc/>
+    public IEnumerable<BoundStatement> Layered() => [Inner];
+
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Inner = map(Inner) };
+}
 
 /// <summary>A statement that carries its own §2023:7.3.25 checking state to run time because the exception-name it may raise is NOT known at compile time:
 /// the activating statements CALL, INVOKE (typed or universal) and the lowered user-defined-function reference, and the messaging statements SEND and RECEIVE.

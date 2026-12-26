@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-12.4.4.5.3-3",
  "rule-digest": "baff6e934e27",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#DeclaredKeys; src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#DeclaredKeys; src/WiseOwl.Cobol.Runtime/IO/Store/FixedFileAttributes.cs#Conflicts",
  "test-ref": "conformance:cases/12.4.4.5@2014-ALTERNATE-RECORD-KEY-clause/2014-GR-12_4_4_5_3-3; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict_ix; conformance:cases/12.3.4.5@2002-ALTERNATE-RECORD-KEY-CLAUSE/g2akc01_alternate_keys_as_created",
- "notes": "§2014:12.4.4.5.3 GR3 \"The data description of data-name-1 or data-name-2 as well\". Alternate keys as created: an agreeing connector (g2akc01_alternate_keys_as_created), another number of keys (open_fixed_attribute_conflict_ix, 39), another length or place of an alternate key (placed, 39). §2014:14.9.26.3 GR8 leaves the validated set to the implementor (DOC-A.1-129)."
+ "notes": "§2014:12.4.4.5.3 GR3 \"The data description of data-name-1 or data-name-2 as well\". Alternate keys as created: an agreeing connector (g2akc01_alternate_keys_as_created), another number of keys (open_fixed_attribute_conflict_ix, 39), another length or place of an alternate key (placed, 39). §2014:14.9.26.3 GR8 leaves the validated set to the implementor (DOC-A.1-129). retired-witness: src/WiseOwl.Cobol.Runtime/IO/FixedFileAttributes.cs#Conflicts (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)"
 }

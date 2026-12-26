@@ -155,7 +155,7 @@ public static partial class CobolEdit
         // exactly is never stored (a truncated landing would be wrong), one farther from zero than the picture permits included.
         if (outcome == FloatStoreOutcome.Inexact || (outcome == FloatStoreOutcome.Overflow && mode == CobolRounding.Prohibited)) throw CobolSizeError.ProhibitedInexact();
         if (outcome == FloatStoreOutcome.Overflow)
-            ExceptionState.FloatOverflowError($"the value {sig}E{exp10} is farther from zero than the picture {picture} permits");
+            ExceptionState.RaiseIfEnabled(CheckedCondition.DataOverflow, $"the value {sig}E{exp10} is farther from zero than the picture {picture} permits");
         return commaMode ? SwapSeparators(image) : image;
     }
 
@@ -374,9 +374,9 @@ public static partial class CobolEdit
     public static CobolDec DeEditFloat(string image, string picture, bool commaMode = false, EditRule[]? edits = null,
         bool blankWhenZero = false)
     {
-        CobolDec value = DeEditFloatCore(image, picture, commaMode, edits, blankWhenZero, verify: ExceptionState.DataIncompatibleChecking,
+        CobolDec value = DeEditFloatCore(image, picture, commaMode, edits, blankWhenZero, verify: ExceptionState.IsChecked(CheckedCondition.DataIncompatible),
             out string? incompatible);
-        if (incompatible is not null) ExceptionState.DataIncompatibleError(incompatible);
+        if (incompatible is not null) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
         return value;
     }
 

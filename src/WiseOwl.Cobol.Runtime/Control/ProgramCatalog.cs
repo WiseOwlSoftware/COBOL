@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Runtime.Exceptions;
+
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>⛔ THE RUN UNIT'S PROGRAM CATALOG (DESIGN-external-repository §11.2): every registered program and
@@ -213,7 +215,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
     {
         if (_admitting is not null) return new ModuleStandIns.ReachedException(standIn);
         string detail = $"{ModuleStandIns.NotAvailable(standIn)}, so no method and no object of its classes is available (ISO §2023:14.9.23.4 GR7b)";
-        owner.Exceptions.OoMethodError(detail);
+        owner.Exceptions.RaiseIfEnabled(CheckedCondition.OoMethod, detail);
         return Exceptions.ExceptionEngine.UncheckedAbort("EC-OO-METHOD", detail, " for this statement (a SET statement has no such exception condition)");
     }
 

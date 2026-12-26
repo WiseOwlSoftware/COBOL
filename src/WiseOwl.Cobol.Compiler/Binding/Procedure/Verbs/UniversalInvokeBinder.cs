@@ -113,7 +113,7 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
                     $"INVOKE: the argument '{p.Item.DisplayName}' has no crossing form — "
-                    + (p.Item.IsGroup ? TierCIsland.Reason(p.Item, "argument group") : "it has no PICTURE description"));
+                    + (p.Item.IsGroup ? ImagelessGroup.Reason(p.Item, "argument group") : "it has no PICTURE description"));
             }
             args.Add(new BoundUniversalArg(p, d));
         }
@@ -133,7 +133,7 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
                     $"INVOKE RETURNING '{rp.Item.DisplayName}': no crossing form — "
-                    + (rp.Item.IsGroup ? TierCIsland.Reason(rp.Item, "returning group") : "it has no PICTURE description"));
+                    + (rp.Item.IsGroup ? ImagelessGroup.Reason(rp.Item, "returning group") : "it has no PICTURE description"));
             }
             retPlace = rp;
         }

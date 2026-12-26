@@ -185,7 +185,14 @@ public sealed record BoundNop : BoundStatement;
 /// <para><paramref name="OwnScope"/> marks a sequence whose steps the element runs at another point too: the operand of a multi-operand statement that every
 /// implicit statement evaluates for itself (<c>StatementBinder.ImplicitStatement</c>). The steps are one bound instance, so a local one of them
 /// declares (<see cref="BoundIdentify"/>, a function activation's own identification) is declared at each point; the sequence is the scope of its declarations.</para></summary>
-public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool RepeatsPhraseOperands = false, bool OwnScope = false) : BoundStatement;
+public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool RepeatsPhraseOperands = false, bool OwnScope = false) : BoundStatement, IBoundStatementLayer
+{
+    /// <inheritdoc/>
+    public IEnumerable<BoundStatement> Layered() => Steps;
+
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Steps = [.. Steps.Select(map)] };
+}
 
 /// <summary>⛔ ONE WRITTEN STATEMENT THAT *IS* N SEPARATE STATEMENTS — the multi-operand rule the standard states
 /// SEVEN times, once per verb, in identical words: CLOSE (ISO §2023:14.9.6.4 GR10), FREE (§2023:14.9.15.4 GR2), INITIALIZE
@@ -212,8 +219,14 @@ public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool Rep
 /// made of steps — a desugar's hoisted pre-ops belong to the statement they decorate, and a RESUME out of one
 /// abandons the whole thing — while a series is N statements. <see cref="Rewrap"/> is how a desugar wrap keeps
 /// the series outermost.</para></summary>
-public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) : BoundStatement
+public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) : BoundStatement, IBoundStatementLayer
 {
+    /// <inheritdoc/>
+    public IEnumerable<BoundStatement> Layered() => Members;
+
+    /// <inheritdoc/>
+    public BoundStatement MapLayered(Func<BoundStatement, BoundStatement> map) => this with { Members = [.. Members.Select(map)] };
+
     /// <summary>The ONE constructor a multi-operand verb binder calls: the series when the standard's "more than
     /// one" premise holds, the bare member otherwise (and an empty series for the operand-less recovery shapes a
     /// screen may leave behind, which emits nothing).</summary>

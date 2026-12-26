@@ -145,7 +145,7 @@ public abstract class CobolCollation
     /// an overload per arm would each repeat.</summary>
     public bool ThruMember(string? read, string? lo, string? hi)
     {
-        if (Compare(lo, hi) > 0) { ExceptionState.RangeInvalidError(CobolString.InvertedRange); return false; }
+        if (Compare(lo, hi) > 0) { ExceptionState.RaiseIfEnabled(CheckedCondition.RangeInvalid, CobolString.InvertedRange); return false; }
         return Compare(read, lo) >= 0 && Compare(read, hi) <= 0;
     }
 }

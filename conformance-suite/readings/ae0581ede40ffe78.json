@@ -14,5 +14,5 @@
   {"test": "unstring-pointer-alphanumeric-85", "test-digest": "0b69945ee6d6415d", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-group-85", "test-digest": "3bf326cf631407e1", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-noninteger-85", "test-digest": "e0e4078120d57556", "shows": ["numeric-integer", "unstring-pointer-noninteger-large-enough"], "how": "read", "reader": "opus"},
-  {"test": "unstring-pointer-too-small-85", "test-digest": "068051d3c2a92c45", "shows": ["size-plus-one"], "how": "read", "reader": "opus"},
+  {"test": "unstring-pointer-too-small-85", "test-digest": "05bdf0cbf1db230a", "shows": ["size-plus-one"], "how": "read", "reader": "opus"},
   {"test": "unstring-pointer-with-p-85", "test-digest": "bdf17b38f535753d", "shows": ["no-p"], "how": "read", "reader": "opus"}]}

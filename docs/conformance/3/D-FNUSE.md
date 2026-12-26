@@ -46,7 +46,7 @@
   INTEGER(N) = 7`, row 1), an alphanumeric or national function against a character operand (`FUNCTION UPPER-CASE(S) =
   "ABCD"`, §2023:15.2 1) and 3)), and an integer display item or literal against a character operand. `--permissive` keeps the
   refused pair as COBOL2532's warning, the character comparison of the function's text, as for the other operands.
-  **`SendingValueTemp.FunctionValuePic` is not a usage claim and no admission rule reads it.** The returned-value item's
+  **`AlgebraicRanges.FunctionValuePic` is not a usage claim and no admission rule reads it.** The returned-value item's
   USAGE DISPLAY there is the implementor's representation (§2023:15.4.1: *"the characteristics and representation of the
   returned value are defined by the implementor"*) that gives the nominal item its digit capacity for IN-ARITHMETIC-RANGE
   (A.1 item 92; `FUNCTION LENGTH` measures the temporary DISPLAY shows); the question "described … as usage display or national" is asked of the operand as written, through

@@ -427,7 +427,7 @@ the renderer's first `Length` / `ByteLength` arm reads `FunctionValueField.Lengt
 the function's `DeviceForm` row and its value exactly as the DISPLAY text does — the bytes of a copied argument (ABS, MAX, MIN, odd MEDIAN,
 single MEAN), 8 and 7 for DATE-OF-INTEGER and DAY-OF-INTEGER, otherwise the 4-byte, 8-byte or DISPLAY item the value describes
 (`CobolNum.ReturnedValueProfile`), 8 for a binary64; the call is evaluated at run time and the next function needs no edit
-(DOC-A.1-92; the nominal S9(30) / S9(21)V9(9) `SendingValueTemp.FunctionValuePic` now serves IN-ARITHMETIC-RANGE alone);
+(DOC-A.1-92; the nominal S9(30) / S9(21)V9(9) `AlgebraicRanges.FunctionValuePic` now serves IN-ARITHMETIC-RANGE alone);
 a statement that holds the value for later reads keeps it
 in no item (`BoundHeldValue`); an index result is the index carrier, 8. A result the binder FOLDED to a literal (`FUNCTION
 LENGTH(FUNCTION LENGTH(X))`) is not a literal the source wrote: `BoundNumLiteral.FunctionValue` /

@@ -2,9 +2,9 @@
  "rule-id": "2002-GR-14.8.29.3-11",
  "rule-digest": "e201453f681d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ApplyPostReadLockActions; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordLockPhrase; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckReadIgnoringLock",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordLockPhrase; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckReadIgnoringLock; src/WiseOwl.Cobol.Runtime/IO/Sharing/GovernedStatement.cs#ApplyPostReadLockActions",
  "test-ref": "conformance:cases/14.9.6-CLOSE/file_sharing_seq",
- "notes": "§2002:14.8.29.3 GR11 \"If the IGNORING LOCK phrase is specified on the READ statement, the requested record is made ...\" Observed at 2002: IGNORING LOCK read a record that another connector had locked, status '00'. Link right: GR-14.9.30.4-12 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReadIgnoringLock (the member moved, DESIGN-architecture-review section 8.3)",
+ "notes": "§2002:14.8.29.3 GR11 \"If the IGNORING LOCK phrase is specified on the READ statement, the requested record is made ...\" Observed at 2002: IGNORING LOCK read a record that another connector had locked, status '00'. Link right: GR-14.9.30.4-12 has the same words and effect. retired-witness: src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReadIgnoringLock (the member moved, DESIGN-architecture-review section 8.3) retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ApplyPostReadLockActions (kb/Work PB2749, PB2759, PB6519, PB6523, PB6543: the member moved)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

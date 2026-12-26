@@ -530,7 +530,7 @@ public sealed class CobolReport
     public static Int128 VaryingInteger(Int128 unscaled, int scale, string detail)
     {
         Int128 whole = VaryingCounters.Integer(unscaled, scale, out bool integral);
-        if (!integral) ExceptionState.ReportVaryingError(detail);
+        if (!integral) ExceptionState.RaiseIfEnabled(CheckedCondition.ReportVarying, detail);
         return whole;
     }
 
@@ -541,7 +541,7 @@ public sealed class CobolReport
     public static Int128 VaryingInteger(double value, string detail)
     {
         Int128 whole = VaryingCounters.Integer(value, out bool integral);
-        if (!integral) ExceptionState.ReportVaryingError(detail);
+        if (!integral) ExceptionState.RaiseIfEnabled(CheckedCondition.ReportVarying, detail);
         return whole;
     }
 
@@ -552,7 +552,7 @@ public sealed class CobolReport
     public static Int128 VaryingInteger(CobolDec value, string detail)
     {
         Int128 whole = VaryingCounters.Integer(value, out bool integral);
-        if (!integral) ExceptionState.ReportVaryingError(detail);
+        if (!integral) ExceptionState.RaiseIfEnabled(CheckedCondition.ReportVarying, detail);
         return whole;
     }
 
@@ -574,13 +574,13 @@ public sealed class CobolReport
         // whether or not EC-FLOW-REPORT checking is enabled; only the RAISE is gated (§2023:14.6.13.1.1).
         if (RunUnit.Current.ReportFlow.InBeforeReporting)
         {
-            ExceptionState.FlowReportError($"INITIATE {Name}: executed within the range of a USE BEFORE "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowReport, $"INITIATE {Name}: executed within the range of a USE BEFORE "
                 + "REPORTING declarative procedure (ISO §2023:14.9.49.4 GR10)");
             return;
         }
         if (_active)   // §2023:14.9.21.4 GR2 — "the execution of the INITIATE statement has no other effect"
         {
-            ExceptionState.ReportActiveError($"INITIATE {Name}: the report is already in the active state "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportActive, $"INITIATE {Name}: the report is already in the active state "
                 + "(ISO §2023:14.9.21.4 GR2)");
             return;
         }
@@ -594,7 +594,7 @@ public sealed class CobolReport
         // mode an OPEN now executing is attempting, and an INITIATE in the USE procedure of an unsuccessful OPEN OUTPUT must not proceed.
         if (CobolFile.OpenModeIfOpen(_fileName) is not (FileOpenMode.Output or FileOpenMode.Extend))
         {
-            ExceptionState.ReportFileModeError($"INITIATE {Name}: the report's file connector is not open in "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportFileMode, $"INITIATE {Name}: the report's file connector is not open in "
                 + "the output or the extend mode (ISO §2023:14.9.21.4 GR3 / §2023:14.9.27.4 GR7)");
             return;   // "no action is taken on the report" — no counter resets, no activation
         }
@@ -642,7 +642,7 @@ public sealed class CobolReport
         // §2023:14.9.49.4 GR10 — see Initiate: unsuccessful, report state unchanged, the raise gated by checking.
         if (RunUnit.Current.ReportFlow.InBeforeReporting)
         {
-            ExceptionState.FlowReportError($"GENERATE for report {Name}: executed within the range of a USE "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowReport, $"GENERATE for report {Name}: executed within the range of a USE "
                 + "BEFORE REPORTING declarative procedure (ISO §2023:14.9.49.4 GR10)");
             return;
         }
@@ -650,7 +650,7 @@ public sealed class CobolReport
         // condition is set to exist, if it is enabled."
         if (!_active)
         {
-            ExceptionState.ReportInactiveError($"GENERATE for report {Name}: the report is not in the active "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportInactive, $"GENERATE for report {Name}: the report is not in the active "
                 + "state (ISO §2023:14.9.16.4 GR7)");
             return;
         }
@@ -767,13 +767,13 @@ public sealed class CobolReport
         // §2023:14.9.49.4 GR10 — see Initiate: unsuccessful, report state unchanged, the raise gated by checking.
         if (RunUnit.Current.ReportFlow.InBeforeReporting)
         {
-            ExceptionState.FlowReportError($"TERMINATE {Name}: executed within the range of a USE BEFORE "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowReport, $"TERMINATE {Name}: executed within the range of a USE BEFORE "
                 + "REPORTING declarative procedure (ISO §2023:14.9.49.4 GR10)");
             return;
         }
         if (!_active)   // GR1 — "the execution of the statement is unsuccessful"
         {
-            ExceptionState.ReportInactiveError($"TERMINATE {Name}: the report is not in the active state "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportInactive, $"TERMINATE {Name}: the report is not in the active state "
                 + "(ISO §2023:14.9.46.4 GR1)");
             return;
         }
@@ -864,11 +864,11 @@ public sealed class CobolReport
     {
         int start = column >= 1 ? column - 1 : 0;
         if (line.Overlaps(start, image.Length)
-            && ExceptionState.ReportColumnOverlapError($"report {Name}: the printable item at column {column} uses a "
+            && ExceptionState.RaiseIfEnabled(CheckedCondition.ReportColumnOverlap, $"report {Name}: the printable item at column {column} uses a "
                 + "column position another printable item of the line already uses (ISO §2023:13.18.14.4 GR4)"))
             return;                               // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 — resume at the next report item
         if (start + image.Length > _pageWidth)
-            ExceptionState.ReportPageWidthError($"report {Name}: the printable item at column {column} ends at column "
+            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportPageWidth, $"report {Name}: the printable item at column {column} ends at column "
                 + $"{start + image.Length}, past the page width {_pageWidth} (ISO §2023:13.18.14.4 GR5)");
         line.Write(start, image, _pageWidth);
     }

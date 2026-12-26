@@ -603,7 +603,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         : m.OverrideOf is not null;
 
     /// <summary>⛔ THE CLASS INTERFACES OF A CARRIED CLASS: the type of every reference to the class that admits a
-    /// subclass (<see cref="ObjectRefDescriptor.ClrTypeName"/>), implemented by the class and by every copy of it, so an object of
+    /// subclass (<see cref="ObjectRefDescriptor.Class"/>), implemented by the class and by every copy of it, so an object of
     /// a class that carries it as a copy is an object of it (§2023:9.3.9). The instance interface declares every method of the
     /// class's instance interface (§2023:9.3.8.2.1 — the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
     /// order), the factory interface every method of its factory interface, each with the signature the method's own type
@@ -996,12 +996,12 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     // An ACTIVE-CLASS formal crosses as the universal type and is viewed as the containing class — GR22 e) guarantees the invoker's class is that class or a
                     // subclass.
                     var adopt = OoIsActiveClassFormal(root)
-                        ? CarrierView(b, rType, b.Convert(CarrierValue(formal), rType, ConversionKind.Reference),
-                            StoreCarrier(formal, b.Convert(ViewParameters(b, rType).Written, crossing, ConversionKind.Reference)), overStorage: false)
+                        ? CarrierView.Over(b, rType, b.Convert(CarrierValue(formal), rType, ConversionKind.Reference),
+                            StoreCarrier(formal, b.Convert(CarrierView.Parameters(b, rType).Written, crossing, ConversionKind.Reference)))
                         : EmitTypeText.Same(rType, crossing) ? Carrier(formal)
                         // a formal this method stores in another form than it crosses in: its local views the argument's carrier through the conversion
-                        : CarrierView(b, rType, NumericAs(root, CarrierValue(formal), rType),
-                            StoreCarrier(formal, NumericAs(root, ViewParameters(b, rType).Written, crossing)), overStorage: false);
+                        : CarrierView.Over(b, rType, NumericAs(root, CarrierValue(formal), rType),
+                            StoreCarrier(formal, NumericAs(root, CarrierView.Parameters(b, rType).Written, crossing)));
                     // An OMITTED formal (§2023:14.9.23.4 GR9) has no argument: its storage starts at its initial state,
                     // which an unchecked reference reads (GR10 leaves it undefined — the documented leniency).
                     activation.Add(RootLocal(b, LocalRootSegment.CarrierPointerTo(formal.Carrier, root, null),

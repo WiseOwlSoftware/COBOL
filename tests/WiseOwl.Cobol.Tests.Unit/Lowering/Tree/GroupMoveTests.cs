@@ -259,7 +259,7 @@ public sealed class GroupMoveTests
         int begin = printed.IndexOf("ExceptionState.DataIncompatibleDeferBegin();", StringComparison.Ordinal);
         int pair = printed.IndexOf("__corr0t.A = (long)(CobolNum.Store(CobolNum.FromAlphanumericSending(__corr0s.A), 0, _P_", StringComparison.Ordinal);
         int end = printed.IndexOf(" = global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleDeferEnd();", StringComparison.Ordinal);
-        int raise = printed.IndexOf("ExceptionState.DataIncompatibleError(__corrInc", StringComparison.Ordinal);
+        int raise = printed.IndexOf("ExceptionState.RaiseIfEnabled(global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.DataIncompatible, __corrInc", StringComparison.Ordinal);
         Assert.True(begin >= 0 && pair > begin && end > pair && raise > end, "the region begins, the pairs run, the finally leaves it, then the latched detail is raised");
     }
 

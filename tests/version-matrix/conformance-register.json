@@ -607,7 +607,7 @@
   },
   {
    "key": "DOC-A.1-152",
-   "lead": "Provided: one circumstance, a transaction's HOLDING.** §2023:9.1"
+   "lead": "Provided: two circumstances, a transaction's HOLDING and a recor"
   },
   {
    "key": "DOC-A.1-153",
@@ -615,11 +615,11 @@
   },
   {
    "key": "DOC-A.1-154",
-   "lead": "255** — the standard's minimum (`PhysicalFileTable.RunUnitLockMa"
+   "lead": "255** — the standard's minimum (`RecordLockTable.RunUnitLockMax`"
   },
   {
    "key": "DOC-A.1-155",
-   "lead": "15** — the standard's minimum (`PhysicalFileTable.ConnectorLockM"
+   "lead": "15** — the standard's minimum (`RecordLockTable.ConnectorLockMax"
   },
   {
    "key": "DOC-A.1-156",
@@ -9310,7 +9310,7 @@
   {
    "key": "DRV-GR-12.4.5.9.4-2",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of file connectors for which this processor does not support record locking is empty: every organization (sequential, the LINE SEQUENTIAL extension among them, relative and indexed) sets and honours record locks through PhysicalFileTable.LockRecord and PhysicalFileTable.HolderOf, answering '51' to another connector in the same run unit and in a different one, and every host carries the cross-run-unit half (HostRegionLocks.HostOfThisProcess: HandleRegionLocks on Windows and Linux, SidecarRegionLocks on every other host)",
+   "names": "the set of file connectors for which this processor does not support record locking is empty: every organization (sequential, the LINE SEQUENTIAL extension among them, relative and indexed) sets and honours record locks through RecordLockTable.Acquire and RecordLockTable.HolderOf, answering '51' to another connector in the same run unit and in a different one, and every host carries the cross-run-unit half (HostRegionLocks.HostOfThisProcess: HandleRegionLocks on Windows and Linux, SidecarRegionLocks on every other host)",
    "signature": "owner: 2026-10-23",
    "refuter": "—"
   },

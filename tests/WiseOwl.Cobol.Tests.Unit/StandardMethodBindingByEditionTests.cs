@@ -51,10 +51,10 @@ public sealed class StandardMethodBindingByEditionTests
     {
         RunUnit.Current.Modules.PushMethod("TEST", "TESTER", edition);   // the element that contains the INVOKE
         ExceptionState.Clear();
-        ExceptionState.OoUniversalChecking = universal;
-        ExceptionState.OoMethodChecking = method;
+        ExceptionState.SetChecking(CheckedCondition.OoUniversal, universal);
+        ExceptionState.SetChecking(CheckedCondition.OoMethod, method);
         try { body(); }
-        finally { RunUnit.Current.Modules.Pop(); ExceptionState.OoUniversalChecking = false; ExceptionState.OoMethodChecking = false; }
+        finally { RunUnit.Current.Modules.Pop(); ExceptionState.SetChecking(CheckedCondition.OoUniversal, false); ExceptionState.SetChecking(CheckedCondition.OoMethod, false); }
     });
 
     [Fact]

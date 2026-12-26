@@ -331,7 +331,7 @@ public sealed class ExceptionEngine
             // static discharge of RAISING identifier-1 (D-EO5: the declared class is checked at bind, SR4/SR5)
             // cannot reach LAST, whose object's class is known only here.
             if (objectApplicable) { _propagatedObject = (true, ExceptionObject, StagingFor); _propagated = null; }
-            else SetPropagating(OoException, OoExceptionFatal);
+            else SetPropagating(OoException, ExceptionCatalog.IsFatal(OoException));
             return;
         }
         StageLastName(pdRaising, statement, location);
@@ -343,9 +343,7 @@ public sealed class ExceptionEngine
         if (ExceptionCatalog.UnderLevel2(n, "EC-USER") && !Names(pdRaising).Contains(n, CobolNames.Comparer))
         {
             // GR1b3a's third sentence — the fatality comes from the catalog (Table 13), never a literal here.
-            bool fatal = !ExceptionCatalog.TryGet(RaisingNotSpecified, out var rns)
-                || rns.IsFatal;
-            _propagated = new(RaisingNotSpecified, fatal, statement, location, StagingFor);
+            _propagated = new(RaisingNotSpecified, ExceptionCatalog.IsFatal(RaisingNotSpecified), statement, location, StagingFor);
         }
         else
             _propagated = new(n, LastFatal, LastStatement, LastLocation, StagingFor, LastFile, LastIoStatus);
@@ -375,9 +373,6 @@ public sealed class ExceptionEngine
 
     private const string OoException = "EC-OO-EXCEPTION";
 
-    /// <summary>Table 13's fatality of EC-OO-EXCEPTION, never a literal here.</summary>
-    private static bool OoExceptionFatal => !ExceptionCatalog.TryGet(OoException, out var info) || info.IsFatal;
-
     /// <summary>The ACTIVATOR-SIDE conversion of a propagated exception OBJECT no declarative took — ISO §2023:14.6.13.1.5
     /// EXIT/GOBACK item 4: "Otherwise, execution of the EXIT or GOBACK statement in the activated element is as if
     /// EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase, instead of an exception object." The pickup
@@ -389,7 +384,7 @@ public sealed class ExceptionEngine
     /// running now.</summary>
     public void ConvertObjectPropagationToNamed()
     {
-        _propagated = new(OoException, OoExceptionFatal, null, null, _activations.CurrentActivation);
+        _propagated = new(OoException, ExceptionCatalog.IsFatal(OoException), null, null, _activations.CurrentActivation);
         _propagatedObject = default;
     }
 
@@ -427,10 +422,14 @@ public sealed class ExceptionEngine
 
     // ── The ambient checking flags: ONE save/restore discipline ──────────────────────
 
-    /// <summary>Every ambient <c>…Checking</c> flag as ONE value — see <see cref="CheckingFlags"/> for why this
-    /// is a struct and not loose fields. The public properties below delegate to it, so generated code and every
-    /// runtime raise site are unaffected by the storage shape.</summary>
+    /// <summary>The executing statement's checking state as ONE value: see <see cref="CheckingFlags"/>.</summary>
     private CheckingFlags _checking;
+
+    /// <summary>Is checking for <paramref name="condition"/> enabled at the executing statement?</summary>
+    public bool IsChecked(CheckedCondition condition) => _checking[condition];
+
+    /// <summary>Enable or disable checking for <paramref name="condition"/>, inside a scope that <see cref="SaveChecking"/> opened.</summary>
+    public void SetChecking(CheckedCondition condition, bool enabled) => _checking.Set(condition, enabled);
 
     /// <summary>Open a checking SCOPE that keeps the current state: return it so the scope's <c>finally</c> can
     /// hand it back to <see cref="RestoreChecking"/>. A statement guard takes this before it sets the flags its
@@ -468,38 +467,17 @@ public sealed class ExceptionEngine
     // "If checking for an exception condition is enabled and an exception status indicator is set as a result of an
     // exception detected during the execution of a statement, the associated exception condition is raised, the
     // last exception status is updated …" (§2023:14.6.13.1.1) — and, the same clause's contrapositive, "if checking for
-    // an exception that occurs is not enabled, no exception condition is raised". Every per-condition helper below
-    // is THAT ONE rule applied to ONE (ambient checking flag, exception-name) pair, so the rule lives here and each
-    // helper is a single expression naming its pair.
-    //
-    // ⛔ WHY THIS IS A METHOD AND NOT A SHAPE TO COPY. The rule is not transcribed by hand once
-    // per condition, which would mean twenty-two fatal copies of the identical five-line
-    // `if (<X>Checking) { Set("<EC>", fatal: true); throw new CobolFatalException("<EC>", detail); }` plus two
-    // nonfatal ones. A copy written with the wrong `fatal:` argument, a missing `Set`, or a NEIGHBOUR's checking
-    // flag reads exactly like its twenty-one siblings, and the last of those is silent in BOTH directions: the
-    // condition never raises where the emitter enabled it, and raises where the emitter did not.
-    // `ExceptionRaiseHelperDriftTests` proves, per helper and behaviourally, that the flag a helper READS is the
-    // flag `EcEmitter`'s gate table SETS for the name that helper raises, and that the fatality it records is the
-    // one ExceptionCatalog carries from Table 13.
+    // an exception that occurs is not enabled, no exception condition is raised". A raise site names the condition and
+    // nothing else: the bit it is checked by, the name it records, Table 13's fatality and what its own rule says of the interrupted
+    // operation are all the condition's one row of ExceptionCatalog, so no site can read a neighbour's bit or state a fatality.
 
-    /// <summary>Raise a Table 13 FATAL exception condition when <paramref name="enabled"/> — checking for it at this
-    /// statement (§2023:14.6.13.1.1) — is true: record the last exception status and throw
-    /// <see cref="CobolFatalException"/>, which the emitted statement guard catches for the §2023:14.6.13.1.3 #4/#5
-    /// dispatch (a USE declarative, an exception-checking PERFORM's WHEN) and otherwise carries to the run-unit
-    /// boundary for #7's abnormal termination. When it is false this RETURNS and the caller's documented lenient
-    /// outcome stands — "no exception condition is raised", so nothing is recorded either.</summary>
-    private void FatalIfEnabled(bool enabled, string ec, string detail)
-    {
-        if (!enabled) return;
-        Set(ec, fatal: true);
-        throw new CobolFatalException(ec, detail);
-    }
-
-    /// <summary>Record a Table 13 NONFATAL exception condition when <paramref name="enabled"/> is true — and RUN
-    /// THE §2023:14.6.13.1.4 #3 SELECTION, which is the half a runtime raise site must not skip. Nothing is recorded
-    /// when checking is off (§2023:14.6.13.1.1). There is no <c>detail</c> operand: a nonfatal condition carries no
-    /// exception object to attach one to.
-    /// <para>§2023:14.6.13.1.4: "If checking for that exception condition is enabled, processing of the statement is
+    /// <summary>Raise <paramref name="condition"/> when checking for it is enabled at the executing statement; otherwise nothing is
+    /// recorded and the raise site's documented outcome stands (<see cref="CheckedCondition"/>).
+    /// <para><b>A FATAL condition</b> records the last exception status and throws <see cref="CobolFatalException"/>, which the emitted
+    /// statement guard catches for the §2023:14.6.13.1.3 #4/#5 dispatch (a USE declarative, an exception-checking PERFORM's WHEN) and
+    /// otherwise carries to the run-unit boundary for #7's abnormal termination.</para>
+    /// <para><b>A NONFATAL condition</b> records the last exception status and RUNS THE §2023:14.6.13.1.4 #3 SELECTION, the half a runtime
+    /// raise site must not skip: "If checking for that exception condition is enabled, processing of the statement is
     /// INTERRUPTED and one of the following occurs in the order specified … 3) If there is an applicable USE
     /// statement in the source unit that specifies the exception-name associated with the exception condition …
     /// the associated declarative is executed … 4) Execution of the statement continues as specified in the
@@ -507,11 +485,11 @@ public sealed class ExceptionEngine
     /// qualified:</para>
     /// <list type="bullet">
     /// <item><see cref="DispatchResult.NoHandler"/> — no qualifying declarative (or this element has no F3 machinery at all): #4, the raise
-    /// site returns and its caller's documented outcome stands (the substitution character is stored, the table
+    /// site returns and its documented outcome stands (the substitution character is stored, the table
     /// grows, the range is empty).</item>
     /// <item><see cref="DispatchResult.Normal"/> — a USE procedure or a WHEN phrase RAN and completed. Where execution goes on is
     /// <see cref="NonfatalOutcome(int, AfterProcedure)"/>'s one rule: at COBOL-2023 after the interrupted statement, unless the condition's own
-    /// rule goes on inside it (<paramref name="after"/>); at COBOL-2002 and COBOL-2014 inside it, so the raise site returns and the
+    /// rule goes on inside it (<see cref="EcInfo.After"/>); at COBOL-2002 and COBOL-2014 inside it, so the raise site returns and the
     /// statement finishes.</item>
     /// <item><see cref="DispatchResult.ResumeNext"/> / <c>≥ 0</c> — RESUME AT NEXT STATEMENT (§2023:14.9.33.4 GR2) / RESUME AT procedure-name
     /// (GR3, ≡ GO TO): an explicit transfer of control out of the interrupted statement, which unwinds the rest
@@ -523,41 +501,38 @@ public sealed class ExceptionEngine
     /// running activation's, pushed with its frame by the activation boundary (<c>ProgramTable</c>) and installed by a
     /// method's prologue, so a condition raised inside a CALLed program selects THAT program's declaratives
     /// (§2023:14.9.49.4 GR4a) and never the activator's.</para></summary>
-    /// <param name="after">What the condition's own rule says of the interrupted operation once a procedure has run.</param>
-    private void NonfatalIfEnabled(bool enabled, string ec, AfterProcedure after = AfterProcedure.LeavesTheStatement)
+    /// <param name="condition">The condition that exists.</param>
+    /// <param name="detail">What happened, the text of a fatal condition's termination. A nonfatal condition carries none.</param>
+    /// <returns>Whether the condition was raised and the raise site goes on.</returns>
+    public bool RaiseIfEnabled(CheckedCondition condition, string detail)
     {
-        if (!enabled) return;
-        Set(ec, fatal: false);
-        int r = _activations.Running.Selector?.NonfatalDispatch(ec) ?? DispatchResult.NoHandler;
-        r = NonfatalOutcome(r, after);
-        if (DispatchResult.FinishesStatement(r)) return;
+        if (!_checking[condition]) return false;
+        if (condition == _deferred)   // §2023:14.7.6's CORRESPONDING region (DataIncompatibleDeferBegin)
+        {
+            _deferredDetail ??= detail;
+            return true;
+        }
+        var info = ExceptionCatalog.Of(condition);
+        Set(info.Name, info.IsFatal);
+        if (info.IsFatal) throw new CobolFatalException(info.Name, detail);
+        int r = _activations.Running.Selector?.NonfatalDispatch(info.Name) ?? DispatchResult.NoHandler;
+        r = NonfatalOutcome(r, info.After);
+        if (DispatchResult.FinishesStatement(r)) return true;
         throw new RaiseResumeSignal(r);   // §2023:14.9.33.4 GR2 (DispatchResult.ResumeNext) / GR3 (≥ 0)
     }
 
-    /// <summary>What the rule of a nonfatal condition says of the interrupted operation when a USE procedure or a WHEN phrase that
-    /// ran for it completes normally.</summary>
-    private enum AfterProcedure
+    /// <summary>The stop of a raise site that cannot return: raises <paramref name="condition"/> (<see cref="RaiseIfEnabled"/>), which throws when
+    /// checking for it is enabled, and otherwise returns the abort that raises no condition (<see cref="UncheckedAbort"/>) for the
+    /// caller to throw. It is for a rule that leaves the statement without an outcome and without anything to go on with: a reference through no storage
+    /// (§2023:13.18.5.4 GR3, GR4), an INVOKE with no receiver or no method (§2023:14.9.23.4 GR5, GR7b).</summary>
+    public CobolImplementorFatalException Violation(CheckedCondition condition, string detail)
     {
-        /// <summary>Nothing: §2023:14.9.49.4 GR13 a) and §2023:14.9.28.4 GR20 send control after the statement.</summary>
-        LeavesTheStatement,
-
-        /// <summary>The rule names what follows (§2023:14.7.8 GR2: "upon completion of any exception processing, execution proceeds as
-        /// if the range of values were empty"), or it states the whole result of the operation beside the condition (§2023:14.9.39.4 GR37,
-        /// GR38; §2023:14.9.6.4 GR5), so completing it is the end of the statement that raised.</summary>
-        GoesOn,
-
-        /// <summary>EC-BOUND-OVERFLOW: §2023:8.5.1.9.6 GR1 lets the operation continue when the procedure "executes a RESUME statement
-        /// with the NEXT STATEMENT phrase", and names no other completion of the procedure that does.</summary>
-        GoesOnAfterResumeNext,
-
-        /// <summary>EC-BOUND-SET: the rule leaves the capacity unchanged for EC-BOUND-TABLE-LIMIT alone, and "In all other cases, the new
-        /// capacity of the table shall become the current capacity" (§2023:14.9.39.4 GR30), whether the procedure completes normally or
-        /// executes RESUME AT NEXT STATEMENT; the statement after the SET is where either sends control.</summary>
-        GoesOnEitherWay,
+        RaiseIfEnabled(condition, detail);
+        return UncheckedAbort(ExceptionCatalog.Of(condition).Name, detail);
     }
 
     /// <summary>⛔ WHERE CONTROL GOES AFTER A NONFATAL CONDITION WAS PROCESSED, THE ONE RULE, read by every raise site: the emitted
-    /// selections (<c>EcEmitter.Select</c>) and the run time's own (<see cref="NonfatalIfEnabled"/>). <paramref name="selected"/> is the
+    /// selections (<c>EcEmitter.Select</c>) and the run time's own (<see cref="RaiseIfEnabled"/>). <paramref name="selected"/> is the
     /// selection's result; the answer is <see cref="DispatchResult.ResumeNext"/> where the statement is left, as RESUME AT NEXT STATEMENT
     /// leaves it, <see cref="DispatchResult.NoValue"/> where the operand being evaluated has no value, a result of <see cref="DispatchResult.FinishesStatement"/> where it goes on, and a RESUME AT procedure-name as it came.
     /// <list type="bullet">
@@ -625,7 +600,7 @@ public sealed class ExceptionEngine
     public int BeginArguments()
     {
         int outer = _checking.ArgumentDepth;
-        if (_checking.DataConversion) _checking.ArgumentDepth = outer + 1;
+        if (_checking[CheckedCondition.DataConversion]) _checking.ArgumentDepth = outer + 1;
         return outer;
     }
 
@@ -685,20 +660,6 @@ public sealed class ExceptionEngine
         set => _checking.NonfatalGoesOn = value;
     }
 
-    // ── EC-ARGUMENT-FUNCTION ambient statement gate ───────────────────────────────────────────────────────────
-
-    /// <summary>True while the currently-executing statement has EC-ARGUMENT-FUNCTION checking enabled (set and
-    /// reset by the generated statement guard). Intrinsic-function domain-error sites consult it: when set, the
-    /// §2023:15.3 default-result-0 convention is replaced by raising EC-ARGUMENT-FUNCTION (fatal — Table 13); when
-    /// clear, the default result stands (§2023:14.6.13.1.4). Ambient (not a per-call argument) because intrinsic
-    /// calls render inline inside arbitrary expressions — threading a mask through every runtime signature would
-    /// fork each intrinsic into checked/unchecked twins. Run-unit-scoped since P8 (was process-global).</summary>
-    public bool ArgumentFunctionChecking
-    {
-        get => _checking.ArgumentFunction;
-        set => _checking.ArgumentFunction = value;
-    }
-
     /// <summary>True while the executing ACTIVATION is a COBOL-85 runtime element: the running activation's
     /// <see cref="ActivationContext.IsCobol85"/>, pushed with its frame by the activation boundary (<c>ProgramTable</c>) from
     /// <see cref="ICobolProgram.Edition"/>, so a CALLed element of another edition answers by its own text. It is a property of
@@ -753,7 +714,7 @@ public sealed class ExceptionEngine
         if (IsCobol85)
             throw new CobolImplementorFatalException(detail + "; at COBOL-85 the result of such a reference is undefined (§1989:A.2.2 p3) "
                 + "and the run unit is terminated, as §1993:p.B-46 allows");
-        FatalIfEnabled(ArgumentFunctionChecking, "EC-ARGUMENT-FUNCTION", detail);
+        RaiseIfEnabled(CheckedCondition.ArgumentFunction, detail);
         return 0;
     }
 
@@ -837,119 +798,21 @@ public sealed class ExceptionEngine
         return ArgumentSubstitute.Spaces(positions);
     }
 
-    // ── EC-DATA-CONVERSION ambient statement gate (CONVERT / DISPLAY-OF / NATIONAL-OF) ────────────────────────
-
-    /// <summary>True while the currently-executing statement has EC-DATA-CONVERSION checking enabled (the
-    /// nonfatal twin of <see cref="ArgumentFunctionChecking"/>).</summary>
-    public bool DataConversionChecking
-    {
-        get => _checking.DataConversion;
-        set => _checking.DataConversion = value;
-    }
-
-    /// <summary>Record EC-DATA-CONVERSION for an untranslatable repertoire value — CONVERT (§2023:15.19.4 RV1/r3)
-    /// and the argument-2-unspecified DISPLAY-OF/NATIONAL-OF forms (§2023:15.26.4 RV3 / §2023:15.66.4 RV3). Nonfatal
-    /// (Table 13), so it never throws on its own account — the <see cref="NonfatalIfEnabled"/> contract
-    /// <see cref="BoundSetError"/> shares: only while checking for the condition is enabled (§2023:14.6.13.1.1) it sets
-    /// the last exception status and runs the activation's declarative selection (<see cref="ActivationContext.Selector"/>),
-    /// and a declarative that executes RESUME unwinds the rest of the statement through
-    /// <see cref="RaiseResumeSignal"/>, as one that completes does at COBOL-2023 (<see cref="NonfatalOutcome(int, AfterProcedure)"/>). When the raise
-    /// returns, the caller applies the substitution character.</summary>
-    public void DataConversionError(string detail) => NonfatalIfEnabled(DataConversionChecking, "EC-DATA-CONVERSION");
-
-    /// <summary><see cref="DataConversionError"/> of the value an intrinsic function returns (CONVERT, §2023:15.19.4). The function is activated and its value stands, with the
+    /// <summary>The raise of <see cref="CheckedCondition.DataConversion"/> for the value an intrinsic function returns (CONVERT, §2023:15.19.4). The function is activated and its value stands, with the
     /// substitution character, so the condition is none of its own arguments': it is one of the argument the function itself is part of, or of the statement's operand.</summary>
     internal void ReturnedValueConversionError(string detail)
     {
         int depth = _checking.ArgumentDepth;
         _checking.ArgumentDepth = Math.Max(depth - 1, 0);
-        DataConversionError(detail);
+        RaiseIfEnabled(CheckedCondition.DataConversion, detail);
         _checking.ArgumentDepth = depth;
-    }
-
-    // ── EC-BOUND-OVERFLOW ambient statement gate (OCCURS DYNAMIC implicit growth past expected capacity) ───────
-
-    /// <summary>True while the currently-executing statement has EC-BOUND-OVERFLOW checking enabled (the
-    /// nonfatal twin of <see cref="DataConversionChecking"/>). A dynamic-capacity table's implicit growth past
-    /// its expected (TO) capacity consults it.</summary>
-    public bool BoundOverflowChecking
-    {
-        get => _checking.BoundOverflow;
-        set => _checking.BoundOverflow = value;
-    }
-
-    /// <summary>Record EC-BOUND-OVERFLOW when an implicit capacity change of a dynamic-capacity table (a receiving
-    /// subscript, §2023:8.5.1.9.3; a variable-length group transfer's recreation, §2023:14.6.9.2) first exceeds its expected
-    /// capacity (§2023:8.5.1.9.6 GR1) — an already-exceeded implicit change raises nothing; <c>CobolDynTable</c> asks
-    /// that). Nonfatal (Table 13); it sets the last exception status only while checking is enabled
-    /// (§2023:14.6.13.1.1). The change proceeds with no procedure to run, and after one that executes RESUME AT NEXT STATEMENT, which
-    /// §2023:8.5.1.9.6 GR1 names as this condition's continuation; after one that completes normally it proceeds at COBOL-2014 only
-    /// (<see cref="NonfatalOutcome(int, AfterProcedure)"/>).</summary>
-    public void BoundOverflowError(string detail) =>
-        NonfatalIfEnabled(BoundOverflowChecking, "EC-BOUND-OVERFLOW", AfterProcedure.GoesOnAfterResumeNext);
-
-    // ── EC-BOUND-SET ambient statement gate (OCCURS DYNAMIC explicit SET past the expected capacity) ─────────────
-
-    /// <summary>True while the currently-executing statement has EC-BOUND-SET checking enabled. A dynamic-capacity
-    /// table's explicit capacity SET (<c>CobolDynTable.SetCapacity</c>) consults it.</summary>
-    public bool BoundSetChecking
-    {
-        get => _checking.BoundSet;
-        set => _checking.BoundSet = value;
-    }
-
-    /// <summary>Record EC-BOUND-SET when a SET Format 14 statement gives a dynamic-capacity table a new capacity
-    /// above its expected maximum capacity (§2023:14.9.39.4 GR30, second arm — every such SET, not only the first
-    /// crossing). Nonfatal (Table 13), so it never throws on its own account; the change follows the raise, whichever way
-    /// the procedure ends at the next statement (<see cref="AfterProcedure.GoesOnEitherWay"/>).</summary>
-    public void BoundSetError(string detail) => NonfatalIfEnabled(BoundSetChecking, "EC-BOUND-SET", AfterProcedure.GoesOnEitherWay);
-
-    // ── EC-RANGE-INVALID ambient statement gate (an inverted alphanumeric/national THROUGH range) ──────────────
-
-    /// <summary>True while the currently-executing statement has EC-RANGE-INVALID checking enabled. The THROUGH
-    /// range membership test (<c>CobolString.ThruMember</c> / <c>CobolCollation.ThruMember</c>) consults it.</summary>
-    public bool RangeInvalidChecking
-    {
-        get => _checking.RangeInvalid;
-        set => _checking.RangeInvalid = value;
-    }
-
-    /// <summary>Record EC-RANGE-INVALID for a THROUGH range whose starting value collates AFTER its ending value
-    /// (§2023:14.7.8 GR2 — a level-88 VALUE THRU or an EVALUATE WHEN range). Nonfatal (Table 13): the range is
-    /// treated as empty whether or not the condition is raised.</summary>
-    public void RangeInvalidError(string detail) => NonfatalIfEnabled(RangeInvalidChecking, "EC-RANGE-INVALID", AfterProcedure.GoesOn);
-
-    // ── EC-STORAGE-NOT-AVAIL ambient statement gate (SET [SIZE OF] dynamic-length-item TO …) ───────────────────
-
-    /// <summary>True while the currently-executing statement has EC-STORAGE-NOT-AVAIL checking enabled. The
-    /// dynamic-length resize site (<c>CobolDynString.SetSize</c>) consults it.</summary>
-    public bool StorageNotAvailChecking
-    {
-        get => _checking.StorageNotAvail;
-        set => _checking.StorageNotAvail = value;
-    }
-
-    /// <summary>Record EC-STORAGE-NOT-AVAIL for a dynamic-length resize whose evaluated value is not nonnegative
-    /// (§2023:14.9.39 Format 16 GR37) or exceeds the item's maximum size (GR38). Nonfatal (Table 13): the length is
-    /// set to 0 / clamped to the maximum whether or not the condition is raised. (The ALLOCATE raise of the same
-    /// name is detected by the GENERATED code — §2023:14.9.3.4 GR5c — and dispatches at its own site.)</summary>
-    public void StorageNotAvailError(string detail) => NonfatalIfEnabled(StorageNotAvailChecking, "EC-STORAGE-NOT-AVAIL", AfterProcedure.GoesOn);
-
-    // ── EC-BOUND-REF-MOD ambient statement gate (reference modification out of bounds / zero-length) ───────────
-
-    /// <summary>True while the currently-executing statement has EC-BOUND-REF-MOD checking enabled (the fatal
-    /// twin of <see cref="ArgumentFunctionChecking"/>). Reference-modification evaluation sites consult it.</summary>
-    public bool BoundRefModChecking
-    {
-        get => _checking.BoundRefMod;
-        set => _checking.BoundRefMod = value;
     }
 
     /// <summary>Raise EC-BOUND-REF-MOD for a reference-modification whose leftmost-position or length is out of
     /// range — a zero-length result (unless the REF-MOD-ZERO-LENGTH directive is in effect), a specified negative
     /// length (never relaxable, review C14), a leftmost &lt; 1, or a position outside the data item (ISO §2023:8.4.3.3.4
     /// item 5b/5c, spec :7085-7089; Table 13 Fatal). ⛔ THIS NEVER RETURNS. When checking is enabled the condition is
-    /// raised first (<see cref="FatalIfEnabled"/>: set, then <see cref="CobolFatalException"/> for the statement
+    /// raised first (<see cref="RaiseIfEnabled"/>: set, then <see cref="CobolFatalException"/> for the statement
     /// guard's USE dispatch, else the run unit's termination per §2023:14.6.13.1.3 #5/#7). When checking is OFF it throws
     /// the stop that raises NO condition (<see cref="UncheckedAbort"/>: a <see cref="CobolFatalException"/> would
     /// let an enclosing statement's guard set the status and run a USE declarative for a condition that does not exist):
@@ -967,8 +830,7 @@ public sealed class ExceptionEngine
     public void RefModViolation(string detail)
     {
         if (IsCobol85) throw new CobolImplementorFatalException(detail);
-        RefModError(detail);   // checking enabled: set the condition and throw (the statement guard's USE dispatch)
-        throw UncheckedAbort("EC-BOUND-REF-MOD", detail);   // checking off: the loud abort, which raises no condition
+        throw Violation(CheckedCondition.BoundRefMod, detail);
     }
 
     /// <summary>⛔ THE ONE LOUD ABORT OF A CHECKING-OFF CONDITION: the stop that ends the run unit for a violation whose
@@ -981,10 +843,9 @@ public sealed class ExceptionEngine
     /// is defined here as termination. The message names the condition so the stop stays diagnosable, and says it was not raised.
     /// <para>Every checking-gated violation helper that must not return when checking is off ends here (the helper RETURNS the stop and
     /// the caller writes the <c>throw</c>, so the compiler's flow analysis sees the path end):
-    /// <see cref="RefModViolation"/>, <see cref="DataPtrNullViolation"/>, <see cref="BoundPtrViolation"/>,
-    /// <see cref="ArgumentFunctionViolation"/>, <see cref="OoNullViolation"/> and <see cref="OoMethodViolation"/>, and the RAISE of a fatal exception-name whose checking is not enabled
+    /// <see cref="Violation"/>, <see cref="ArgumentFunctionViolation"/>, and the RAISE of a fatal exception-name whose checking is not enabled
     /// (<see cref="ExceptionState.RaiseNotEnabled"/>). No runtime or emitted site throws a condition-naming exception except
-    /// through <see cref="FatalIfEnabled"/> or an always-raised condition.</para></summary>
+    /// through <see cref="RaiseIfEnabled"/> or an always-raised condition.</para></summary>
     /// <param name="ec">The exception-name.</param>
     /// <param name="detail">What was violated.</param>
     /// <param name="where">Where checking is not enabled, when that is not the element's directives alone.</param>
@@ -993,927 +854,30 @@ public sealed class ExceptionEngine
             $"{detail}; checking for {ec} is not enabled{where}, so no exception condition is raised and the run unit is terminated "
             + "(implementor-defined, ISO §2023:14.6.13.1.1)");
 
-    /// <summary>The flag-gated raise of EC-BOUND-REF-MOD alone: it records the condition and throws when checking is
-    /// enabled, and RETURNS when it is off. <see cref="RefModViolation"/> is its one caller — the raise-helper
-    /// census (<c>ExceptionRaiseHelperDriftTests</c>) pairs every emitter gate flag with an …Error helper like this
-    /// one, and the terminate-when-off decision is a separate method so that pairing stays behavioural.</summary>
-    public void RefModError(string detail) => FatalIfEnabled(BoundRefModChecking, "EC-BOUND-REF-MOD", detail);
-
-    // ── The pointer fatal ECs (CA9): EC-DATA-PTR-NULL / EC-BOUND-PTR / EC-SIZE-ADDRESS ────────────────────────
-    //
-    // ⛔ CHECKING-OFF IS NOT UNIFORM ACROSS THESE THREE, and the split is the owner's decided rule:
-    // LENIENT wherever the standard NAMES the outcome, LOUD ABORT wherever it names none.
-    //   · SET pointer UP/DOWN BY — §2023:14.9.39 Format 10 GR19 names it: "the execution of the SET statement is
-    //     unsuccessful, and the content of identifier-9 is unchanged". So with checking off these RETURN and the
-    //     caller leaves the operand alone.
-    //   · A DEREFERENCE — §2023:13.18.5.4 GR3/GR4 name NO outcome, and `CobolPtr.Deref` must return a StorageCell, so
-    //     "lenient" there would mean fabricating a cell and continuing on garbage. It keeps its unconditional
-    //     throw. A five-compiler survey (GnuCOBOL, gcobol, Micro Focus, IBM Enterprise COBOL, NetCOBOL) found
-    //     every one of them hard-stops a null dereference; "checking off" nowhere means lenient, it means
-    //     UNGUARDED, and only our managed StorageCell makes leniency reachable at all.
-
-    /// <summary>True while the currently-executing statement has EC-DATA-PTR-NULL checking enabled (fatal).</summary>
-    public bool DataPtrNullChecking
-    {
-        get => _checking.DataPtrNull;
-        set => _checking.DataPtrNull = value;
-    }
-
-    /// <summary>Raise EC-DATA-PTR-NULL (§2023:13.18.5.4 GR3 / §2023:14.9.39 Format 10 GR18; Table 13 Fatal) when checking
-    /// is enabled. When it is OFF this RETURNS and the caller applies GR19's unchanged-operand outcome — used by
-    /// the SET UP/DOWN BY sites only; a dereference never routes through here (see the note above).</summary>
-    public void DataPtrNullError(string detail) => FatalIfEnabled(DataPtrNullChecking, "EC-DATA-PTR-NULL", detail);
-
-    /// <summary>A dereference of a NULL data-address pointer (§2023:13.18.5.4 GR3) — never completes: EC-DATA-PTR-NULL is raised
-    /// when checking is enabled (<see cref="DataPtrNullError"/>), else the run unit terminates with no condition raised
-    /// (<see cref="UncheckedAbort"/>; the owner's rule recorded at the head of this pointer section). Returns the stop to throw.</summary>
-    public CobolImplementorFatalException DataPtrNullViolation(string detail)
-    {
-        DataPtrNullError(detail);
-        return UncheckedAbort("EC-DATA-PTR-NULL", detail);
-    }
-
-    /// <summary>True while the currently-executing statement has EC-BOUND-PTR checking enabled (fatal).</summary>
-    public bool BoundPtrChecking
-    {
-        get => _checking.BoundPtr;
-        set => _checking.BoundPtr = value;
-    }
-
-    /// <summary>Raise EC-BOUND-PTR (§2023:13.18.5.4 GR4; Table 13 Fatal) when checking is enabled; otherwise return
-    /// and let the caller apply its unchanged-operand outcome.</summary>
-    public void BoundPtrError(string detail) => FatalIfEnabled(BoundPtrChecking, "EC-BOUND-PTR", detail);
-
-    /// <summary>A dereference through a pointer that addresses no valid storage (§2023:13.18.5.4 GR4) — never completes:
-    /// EC-BOUND-PTR is raised when checking is enabled (<see cref="BoundPtrError"/>), else the run unit terminates with no
-    /// condition raised (<see cref="UncheckedAbort"/>). Returns the stop to throw.</summary>
-    public CobolImplementorFatalException BoundPtrViolation(string detail)
-    {
-        BoundPtrError(detail);
-        return UncheckedAbort("EC-BOUND-PTR", detail);
-    }
-
-    /// <summary>True while the currently-executing statement has EC-SIZE-ADDRESS checking enabled (fatal).</summary>
-    public bool SizeAddressChecking
-    {
-        get => _checking.SizeAddress;
-        set => _checking.SizeAddress = value;
-    }
-
-    /// <summary>Raise EC-SIZE-ADDRESS for a SET pointer UP/DOWN BY amount that "does not evaluate to an integer"
-    /// (§2023:14.9.39.4 GR19; Table 13 Fatal) when checking is enabled; otherwise return, and GR19's "the execution of
-    /// the SET statement is unsuccessful, and the content of identifier-9 is unchanged" stands.
-    /// <para>⛔ GR19 is a test on the amount's VALUE and nothing else. A magnitude no address can hold is
-    /// <see cref="RangePtrError"/>'s rule — folding it in here reported a condition whose antecedent was FALSE
-    /// and terminated run units on legal COBOL.</para></summary>
-    public void SizeAddressError(string detail) => FatalIfEnabled(SizeAddressChecking, "EC-SIZE-ADDRESS", detail);
-
-    /// <summary>True while the executing GENERATE or TERMINATE has EC-SIZE-OVERFLOW checking enabled, so the report compose
-    /// it runs takes the CHECKED operators with that condition taken (§2023:14.7.5 no-phrase rule 3).
-    /// No raise helper reads it: the raise is the checked kernel's own <see cref="WiseOwl.Cobol.Runtime.CobolSizeError"/>,
-    /// which the presenting statement's guard dispatches.</summary>
-    public bool SizeOverflowChecking
-    {
-        get => _checking.SizeOverflow;
-        set => _checking.SizeOverflow = value;
-    }
-
-    /// <summary><see cref="SizeOverflowChecking"/>'s twin for EC-SIZE-UNDERFLOW.</summary>
-    public bool SizeUnderflowChecking
-    {
-        get => _checking.SizeUnderflow;
-        set => _checking.SizeUnderflow = value;
-    }
-
     /// <summary>The EC-SIZE conditions the executing GENERATE or TERMINATE enables, as the <see cref="SizeChecks"/> the
     /// checked kernels take. The report compose passes it to every checked operator it runs, so each
     /// raises only the conditions the PRESENTING statement enables and takes the not-enabled disposition (DOC-A.1-70) for
     /// the rest; <see cref="SizeChecks.None"/> is the selector of the compose's unchecked render.</summary>
     public SizeChecks SizeChecksEnabled =>
-        (SizeOverflowChecking ? SizeChecks.Overflow : SizeChecks.None)
-        | (SizeUnderflowChecking ? SizeChecks.Underflow : SizeChecks.None)
-        | (SizeTruncationChecking ? SizeChecks.Truncation : SizeChecks.None);
-
-    /// <summary>True while the executing GENERATE or TERMINATE has EC-SIZE-TRUNCATION checking enabled, so the report
-    /// compose it runs takes the RAISING final transfer for a printable item's implicit COMPUTE (§2023:14.7.5 no-phrase rule 4,
-    /// §2023:14.7.4.3 GR7). No raise helper reads it: the raise is the transfer kernel's own
-    /// <see cref="WiseOwl.Cobol.Runtime.CobolSizeError"/>, which the presenting statement's guard dispatches.</summary>
-    public bool SizeTruncationChecking
-    {
-        get => _checking.SizeTruncation;
-        set => _checking.SizeTruncation = value;
-    }
-
-    /// <summary>True while the currently-executing statement has EC-RANGE-PTR checking enabled (fatal). The
-    /// displacement site in <see cref="CobolPtr"/> consults it.</summary>
-    public bool RangePtrChecking
-    {
-        get => _checking.RangePtr;
-        set => _checking.RangePtr = value;
-    }
-
-    /// <summary>Raise EC-RANGE-PTR when a SET pointer UP/DOWN BY produces an address "outside the range of
-    /// values allowed by the implementor for a data-pointer data item" (§2023:14.9.39.4 GR20; Table 13 Fatal) — the
-    /// range being DOC-A.1-216 in <c>docs/CONFORMANCE.md</c> §7, as §2023:A.1 216 requires. When checking is not
-    /// enabled this returns and GR20's own named outcome stands: "the value of the data item referenced by
-    /// identifier-9 is unchanged".
-    /// <para>⛔ The condition needs its own raise site: the catalog carries its Table 13 row, and a pointer
-    /// carrier that answered an out-of-range displacement with EC-SIZE-ADDRESS or with a silent 64-bit wrap would
-    /// leave the condition looking wired while it could never occur.</para></summary>
-    public void RangePtrError(string detail) => FatalIfEnabled(RangePtrChecking, "EC-RANGE-PTR", detail);
-
-    // ── The table-bound fatal ECs (CA10): EC-BOUND-SUBSCRIPT / EC-BOUND-ODO ───────────────────────────────────
-    // Checking-OFF stays LENIENT for both, per the owner's rule, and here the standard supplies the outcome to
-    // be lenient WITH: §2023:13.18.38.4 GR7 ends "The content of a data item whose occurrence number exceeds the
-    // value of the data item referenced by data-name-1 is undefined", so the existing scratch-slot read and the
-    // [0,max] clamp are conforming implementor choices. Only the NAMED condition is new.
-
-    /// <summary>True while the currently-executing statement has EC-BOUND-SUBSCRIPT checking enabled (fatal).</summary>
-    public bool BoundSubscriptChecking
-    {
-        get => _checking.BoundSubscript;
-        set => _checking.BoundSubscript = value;
-    }
-
-    /// <summary>Raise EC-BOUND-SUBSCRIPT (§2023:8.4.2.3.4 GR2: "If the value of the subscript is not a positive
-    /// integer or is less than one or is greater than the highest permissible occurrence number, the
-    /// EC-BOUND-SUBSCRIPT exception condition is set to exist"; Table 13 Fatal) when checking is enabled;
-    /// otherwise return and the caller's scratch-slot read stands, byte-identical to a pre-EC build.</summary>
-    public void SubscriptError(string detail) => FatalIfEnabled(BoundSubscriptChecking, "EC-BOUND-SUBSCRIPT", detail);
-
-    /// <summary>True while the currently-executing statement has EC-BOUND-ODO checking enabled (fatal).</summary>
-    public bool BoundOdoChecking
-    {
-        get => _checking.BoundOdo;
-        set => _checking.BoundOdo = value;
-    }
-
-    /// <summary>Raise EC-BOUND-ODO (§2023:13.18.38.4 GR7: the value of the data item referenced by data-name-1
-    /// "shall fall within the bounds from integer-1 through integer-2"; Table 13 Fatal) when checking is
-    /// enabled; otherwise return and the caller's clamp stands.</summary>
-    public void OdoError(string detail) => FatalIfEnabled(BoundOdoChecking, "EC-BOUND-ODO", detail);
-
-    // ── EC-RANGE-INDEX ambient statement gate (an index driven outside the implementor range) ─────────────────
-    //
-    // ⛔ THE CONDITION NEEDS ITS OWN RAISE SITE: the catalog carries its Table 13 row, and a conformance pass
-    // that only asks `_turn.Enabled("EC-RANGE-INDEX", …)` to FLAG a SET leaves a grep for the name with hits
-    // while the condition can never occur.
-
-    /// <summary>True while the currently-executing statement has EC-RANGE-INDEX checking enabled (fatal).
-    /// The index store/augment sites in <see cref="CobolIndex"/> consult it.</summary>
-    public bool RangeIndexChecking
-    {
-        get => _checking.RangeIndex;
-        set => _checking.RangeIndex = value;
-    }
-
-    /// <summary>Raise EC-RANGE-INDEX when a PERFORM VARYING, SEARCH or SET "creates a value for the index that is
-    /// outside the range of the values allowed by the implementor" (§2023:13.18.38.4 GR2 a; §2023:14.9.39.4 GR2a.1) b /
-    /// 2. a / 3. b and GR4 a) name the same limit; Table 13 Fatal) when checking is enabled; otherwise return, and
-    /// the caller applies the SET rules' own named outcome — "the execution of the SET statement is unsuccessful,
-    /// and the content of the receiving operand is unchanged" — which is also §2023:13.18.38.4 GR2 b's "the value of
-    /// the index is undefined UNLESS the value of the index is specified by the rules of that statement".</summary>
-    public void RangeIndexError(string detail) => FatalIfEnabled(RangeIndexChecking, "EC-RANGE-INDEX", detail);
-
-    // ── EC-RANGE-INSPECT-SIZE ambient statement gate ─────────────────────────────────────────
-    //
-    // ⛔ THE RUNTIME RAISES FOR A MIS-SIZED REPLACING OPERAND: skipping it and clamping CONVERTING to the common
-    // prefix would leave the catalogued condition never raised.
-
-    /// <summary>True while the currently-executing INSPECT has EC-RANGE-INSPECT-SIZE checking enabled (fatal).
-    /// <c>CobolInspect.Replace</c> / <c>Convert</c> consult it.</summary>
-    public bool RangeInspectSizeChecking
-    {
-        get => _checking.RangeInspectSize;
-        set => _checking.RangeInspectSize = value;
-    }
-
-    /// <summary>Raise EC-RANGE-INSPECT-SIZE when an INSPECT operand pair is not of equal size (ISO §2023:14.9.22.4 GR14,
-    /// GR15, GR22: "the EC-RANGE-INSPECT-SIZE exception condition is set to exist and the results of the execution
-    /// of the INSPECT statement are undefined"; Table 13 Fatal) when checking is enabled; otherwise return, and the
-    /// caller's deterministic outcome for the undefined result stands.</summary>
-    public void RangeInspectSizeError(string detail) =>
-        FatalIfEnabled(RangeInspectSizeChecking, "EC-RANGE-INSPECT-SIZE", detail);
-
-    /// <summary>True while EC-PROGRAM-ARG-OMITTED checking is enabled (fatal).</summary>
-    public bool ProgramArgOmittedChecking
-    {
-        get => _checking.ProgramArgOmitted;
-        set => _checking.ProgramArgOmitted = value;
-    }
-
-    /// <summary>Raise EC-PROGRAM-ARG-OMITTED (§2023:14.9.4.4 GR12: a reference to a formal parameter for which
-    /// the omitted-argument condition is true, outside an argument position or the condition itself; Table 13
-    /// Fatal) when checking is enabled; otherwise return and the carrier's lenient benign value stands
-    /// (the CA10 posture).</summary>
-    public void ProgramArgOmittedError(string detail)
-        => FatalIfEnabled(ProgramArgOmittedChecking, "EC-PROGRAM-ARG-OMITTED", detail);
-
-    /// <summary>True while EC-FUNCTION-ARG-OMITTED checking is enabled (fatal).</summary>
-    public bool FunctionArgOmittedChecking
-    {
-        get => _checking.FunctionArgOmitted;
-        set => _checking.FunctionArgOmitted = value;
-    }
-
-    /// <summary>Raise EC-FUNCTION-ARG-OMITTED (§2023:8.4.3.2.4 GR8: a reference, in an activated FUNCTION, to a
-    /// parameter for which the omitted-argument condition is true; Table 13 Fatal) when checking is enabled;
-    /// otherwise return and the lenient benign value stands.</summary>
-    public void FunctionArgOmittedError(string detail)
-        => FatalIfEnabled(FunctionArgOmittedChecking, "EC-FUNCTION-ARG-OMITTED", detail);
-
-    /// <summary>True while EC-OO-ARG-OMITTED checking is enabled (fatal).</summary>
-    public bool OoArgOmittedChecking
-    {
-        get => _checking.OoArgOmitted;
-        set => _checking.OoArgOmitted = value;
-    }
-
-    /// <summary>Raise EC-OO-ARG-OMITTED (§2023:14.9.23.4 GR10: a reference, in an invoked METHOD, to a parameter for
-    /// which the omitted-argument condition is true; Table 13 Fatal) when checking is enabled; otherwise return
-    /// and the method's initial-state local stands.</summary>
-    public void OoArgOmittedError(string detail)
-        => FatalIfEnabled(OoArgOmittedChecking, "EC-OO-ARG-OMITTED", detail);
-
-    /// <summary>True while EC-OO-RESOURCE checking is enabled (fatal).</summary>
-    public bool OoResourceChecking
-    {
-        get => _checking.OoResource;
-        set => _checking.OoResource = value;
-    }
-
-    /// <summary>Raise EC-OO-RESOURCE (§2023:16.2.1.2 GR2: "If resources needed to create a new object are not
-    /// available, the returned object reference is set to NULL, and the EC-OO-RESOURCE exception condition is set
-    /// to exist and is propagated back to the runtime element that invoked the New method"; Table 13 Fatal) when
-    /// checking is enabled; otherwise return, and the NULL reference the standard class BASE's New returns stands.</summary>
-    public void OoResourceError(string detail)
-        => FatalIfEnabled(OoResourceChecking, "EC-OO-RESOURCE", detail);
-
-    /// <summary>True while EC-OO-CONFORMANCE checking is enabled (fatal).</summary>
-    public bool OoConformanceChecking
-    {
-        get => _checking.OoConformance;
-        set => _checking.OoConformance = value;
-    }
-
-    /// <summary>Raise EC-OO-CONFORMANCE (§2023:8.4.3.5.4 GR2–GR6: the object an object-view references is not an object
-    /// of the class, factory or interface its AS phrase names; Table 13 Fatal, "Failure for an object-view") when
-    /// checking is enabled — §2023:14.8.1 NOTE 3: the object-view's rules "are checked at runtime if exception condition
-    /// EC-OO-CONFORMANCE is enabled"; otherwise return (the caller decides what it can do then,
-    /// <see cref="CobolObject.ObjectView{T}"/>).</summary>
-    public void OoConformanceError(string detail)
-        => FatalIfEnabled(OoConformanceChecking, "EC-OO-CONFORMANCE", detail);
-
-    // ── EC-OO-NULL / EC-OO-METHOD: checking-gated like every other fatal condition ─────────────────
-    //
-    // §2023:14.9.23.4 GR5 ("If identifier-1 is null, the EC-OO-NULL exception condition is set to exist and execution of the
-    // INVOKE statement is terminated") and GR7b ("If the method is not found or the resources necessary to execute the method
-    // are not available, the EC-OO-METHOD exception condition is set to exist") raise only when checking for the condition is
-    // enabled (§2023:14.6.13.1.1: "if checking for an exception that occurs is not enabled, no exception condition is raised").
-    // Unchecked, the standard names no outcome, and a typed-native INVOKE has no receiver or method to proceed with, so the run
-    // unit terminates with no condition raised (UncheckedAbort, the rule): an enclosing or activating guard that enables
-    // the name must not catch a condition that was never raised.
-
-    /// <summary>True while the currently-executing statement has EC-OO-NULL checking enabled (fatal).</summary>
-    public bool OoNullChecking
-    {
-        get => _checking.OoNull;
-        set => _checking.OoNull = value;
-    }
-
-    /// <summary>Raise EC-OO-NULL (§2023:14.9.23.4 GR5; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
-    public void OoNullError(string detail) => FatalIfEnabled(OoNullChecking, "EC-OO-NULL", detail);
-
-    /// <summary>An INVOKE of a null object reference (§2023:14.9.23.4 GR5) — never completes: EC-OO-NULL is raised when checking is
-    /// enabled (<see cref="OoNullError"/>), else the run unit terminates with no condition raised (<see cref="UncheckedAbort"/>).
-    /// Returns the stop to throw.</summary>
-    public CobolImplementorFatalException OoNullViolation(string detail)
-    {
-        OoNullError(detail);
-        return UncheckedAbort("EC-OO-NULL", detail);
-    }
-
-    /// <summary>True while the currently-executing statement has EC-OO-METHOD checking enabled (fatal).</summary>
-    public bool OoMethodChecking
-    {
-        get => _checking.OoMethod;
-        set => _checking.OoMethod = value;
-    }
-
-    /// <summary>Raise EC-OO-METHOD (§2023:14.9.23.4 GR7b; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
-    public void OoMethodError(string detail) => FatalIfEnabled(OoMethodChecking, "EC-OO-METHOD", detail);
-
-    /// <summary>An INVOKE whose method is not found or cannot be activated (§2023:14.9.23.4 GR7b) — never completes: EC-OO-METHOD is
-    /// raised when checking is enabled (<see cref="OoMethodError"/>), else the run unit terminates with no condition raised
-    /// (<see cref="UncheckedAbort"/>). Returns the stop to throw.</summary>
-    public CobolImplementorFatalException OoMethodViolation(string detail)
-    {
-        OoMethodError(detail);
-        return UncheckedAbort("EC-OO-METHOD", detail);
-    }
-
-    // ── EC-OO-UNIVERSAL: the ACTIVATOR half of the §2023:14.9.23.4 GR7c "enabled in both" gate ─────────────────────
-
-    /// <summary>True while the currently-executing INVOKE has EC-OO-UNIVERSAL checking enabled in the ACTIVATING
-    /// runtime element. §2023:14.9.23.4 GR7c sets the condition only "if checking for it is enabled in BOTH the
-    /// activated method and the activating runtime element", and the two halves are known in different places:
-    /// this flag carries the activator's, set by the emitted statement guard around the INVOKE and read by the
-    /// callee's generated <c>__CobolInvoke</c>, which runs synchronously on the same run unit. The method's half
-    /// cannot be a flag at all — it is a property of the CALLEE's source, so it is folded at bind time and baked
-    /// as a compile-time literal per emitted method.</summary>
-    public bool OoUniversalChecking
-    {
-        get => _checking.OoUniversal;
-        set => _checking.OoUniversal = value;
-    }
-
-    // ── The dynamic-table fatal ECs (CA37/CA38): EC-FLOW-SEARCH / EC-BOUND-TABLE-LIMIT ─────────────────
-    //
-    // Both are LENIENT with checking off, and unusually the standard states the lenient outcome outright, which
-    // is what makes the owner's rule easy here: §2023:14.9.39.4 GR31 ends "and the SET statement is not executed",
-    // GR30 "and the capacity of the table is unchanged". So with checking off these helpers RETURN and the
-    // caller performs neither the SET nor the growth — a behaviour change from the previous UNCONDITIONAL throw,
-    // and the one the standard describes.
-
-    /// <summary>True while the currently-executing statement has EC-FLOW-SEARCH checking enabled (fatal).</summary>
-    public bool FlowSearchChecking
-    {
-        get => _checking.FlowSearch;
-        set => _checking.FlowSearch = value;
-    }
-
-    /// <summary>Raise EC-FLOW-SEARCH (§2023:14.9.39.4 GR31; Table 13 Fatal) when checking is enabled; otherwise
-    /// return, and the caller leaves the SET unexecuted exactly as GR31 requires.</summary>
-    public void FlowSearchError(string detail) => FatalIfEnabled(FlowSearchChecking, "EC-FLOW-SEARCH", detail);
-
-    // ──── THE SORT-MERGE FLOW conditions (§2023:14.9.32.4 GR1, §2023:14.9.34.4 GR1 + GR3) ─────────────
-    //
-    // All three are Table 13 FATAL. The phase they test is CobolSort's (the store's procedure phase and its
-    // at-end latch), and the raise precedes the statement's action, so a USE declarative that RESUMEs AT NEXT
-    // STATEMENT leaves the RELEASE / RETURN unexecuted. With checking OFF the standard states no lenient outcome
-    // for GR1 and calls GR3's result undefined, so the statement proceeds exactly as it did before the raise
-    // existed (the deterministic refinements CobolSort documents) — §2023:14.6.13.1.1: nothing is raised.
-
-    /// <summary>True while the currently-executing statement has EC-FLOW-RELEASE checking enabled (fatal).</summary>
-    public bool FlowReleaseChecking
-    {
-        get => _checking.FlowRelease;
-        set => _checking.FlowRelease = value;
-    }
-
-    /// <summary>Raise EC-FLOW-RELEASE (§2023:14.9.32.4 GR1; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
-    public void FlowReleaseError(string detail) => FatalIfEnabled(FlowReleaseChecking, "EC-FLOW-RELEASE", detail);
-
-    // ──── THE COMMIT-AND-ROLLBACK FLOW conditions (§2023:9.1.18.7) ─────────────────────────────────────
-    //
-    // All three are Table 13 FATAL. The raise precedes the statement's (or the clause's activation's) action. With
-    // checking OFF §2023:14.6.13.1.3 GR8 leaves the continuation to the implementor: the statement is not executed and the
-    // clause is not activated (docs/CONFORMANCE.md §5, A.4.3) — a COMMIT or ROLLBACK where the standard does not permit
-    // one changes nothing.
-
-    /// <summary>True while the currently-executing statement has EC-FLOW-COMMIT checking enabled (fatal).</summary>
-    public bool FlowCommitChecking
-    {
-        get => _checking.FlowCommit;
-        set => _checking.FlowCommit = value;
-    }
-
-    /// <summary>True while the currently-executing statement has EC-FLOW-ROLLBACK checking enabled (fatal).</summary>
-    public bool FlowRollbackChecking
-    {
-        get => _checking.FlowRollback;
-        set => _checking.FlowRollback = value;
-    }
-
-    /// <summary>True while the activating statement (a CALL), or the statement that changes an address (a SET or an ALLOCATE), has
-    /// EC-FLOW-APPLY-COMMIT checking enabled (fatal).</summary>
-    public bool FlowApplyCommitChecking
-    {
-        get => _checking.FlowApplyCommit;
-        set => _checking.FlowApplyCommit = value;
-    }
+        (IsChecked(CheckedCondition.SizeOverflow) ? SizeChecks.Overflow : SizeChecks.None)
+        | (IsChecked(CheckedCondition.SizeUnderflow) ? SizeChecks.Underflow : SizeChecks.None)
+        | (IsChecked(CheckedCondition.SizeTruncation) ? SizeChecks.Truncation : SizeChecks.None);
 
     /// <summary>The current activation's ACTIVATING-element EC-FLOW-APPLY-COMMIT checking (Table 13: "Invocation of a
     /// runtime element with an APPLY COMMIT clause in effect by a runtime element for which commit and rollback is not
     /// permitted"): the running activation's <see cref="ActivationContext.ActivatorApplyCommit"/>, latched by the activation
-    /// boundary from <see cref="FlowApplyCommitChecking"/> before the activated element's checking scope opens and pushed with
+    /// boundary from <see cref="CheckedCondition.FlowApplyCommit"/> before the activated element's checking scope opens and pushed with
     /// its frame, false at the main program's activation (no activating element). The clause's activation
     /// raises under it (<c>TransactionControl.Activate</c>).</summary>
     internal bool ActivatorFlowApplyCommit => _activations.Running.ActivatorApplyCommit;
-
-    /// <summary>Raise EC-FLOW-COMMIT (§2023:14.9.7.4 GR2; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
-    public void FlowCommitError(string detail) => FatalIfEnabled(FlowCommitChecking, "EC-FLOW-COMMIT", detail);
-
-    /// <summary>Raise EC-FLOW-ROLLBACK (§2023:14.9.36.4 GR2; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
-    public void FlowRollbackError(string detail) => FatalIfEnabled(FlowRollbackChecking, "EC-FLOW-ROLLBACK", detail);
-
-    /// <summary>Raise EC-FLOW-APPLY-COMMIT (§2023:12.4.6.3.4 GR3, GR4 and GR6; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
-    public void FlowApplyCommitError(string detail) => FatalIfEnabled(FlowApplyCommitChecking, "EC-FLOW-APPLY-COMMIT", detail);
-
-    /// <summary>True while the currently-executing statement has EC-FLOW-RETURN checking enabled (fatal).</summary>
-    public bool FlowReturnChecking
-    {
-        get => _checking.FlowReturn;
-        set => _checking.FlowReturn = value;
-    }
-
-    /// <summary>Raise EC-FLOW-RETURN (§2023:14.9.34.4 GR1; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
-    public void FlowReturnError(string detail) => FatalIfEnabled(FlowReturnChecking, "EC-FLOW-RETURN", detail);
-
-    /// <summary>True while the currently-executing statement has EC-SORT-MERGE-RETURN checking enabled (fatal).</summary>
-    public bool SortMergeReturnChecking
-    {
-        get => _checking.SortMergeReturn;
-        set => _checking.SortMergeReturn = value;
-    }
-
-    /// <summary>Raise EC-SORT-MERGE-RETURN (§2023:14.9.34.4 GR3; Table 13 Fatal) when checking is enabled; otherwise
-    /// return, and the RETURN's "undefined" result is the store's deterministic at-end-again.</summary>
-    public void SortMergeReturnError(string detail) =>
-        FatalIfEnabled(SortMergeReturnChecking, "EC-SORT-MERGE-RETURN", detail);
-
-    // ──── THE SORT-MERGE STATEMENT conditions ──────────────────────────────────────────────
-    //
-    // All four are Table 13 FATAL and each is raised by CobolSort at the point its rule names. When the statement
-    // that raised one is the SORT or MERGE itself, §2023:14.6.13.1.3 GR2 hands the disposition to that verb's rules —
-    // the statement is terminated and execution continues after it (EcEmitter's statement guard). With checking
-    // OFF nothing is raised (§2023:14.6.13.1.1) and the statement proceeds as CobolSort documents for each.
-
-    /// <summary>True while the currently-executing statement has EC-SORT-MERGE-ACTIVE checking enabled (fatal).</summary>
-    public bool SortMergeActiveChecking
-    {
-        get => _checking.SortMergeActive;
-        set => _checking.SortMergeActive = value;
-    }
-
-    /// <summary>Raise EC-SORT-MERGE-ACTIVE (§2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8; Table 13 Fatal) when checking
-    /// is enabled; otherwise return.</summary>
-    public void SortMergeActiveError(string detail) =>
-        FatalIfEnabled(SortMergeActiveChecking, "EC-SORT-MERGE-ACTIVE", detail);
-
-    /// <summary>True while the currently-executing statement has EC-SORT-MERGE-FILE-OPEN checking enabled (fatal).</summary>
-    public bool SortMergeFileOpenChecking
-    {
-        get => _checking.SortMergeFileOpen;
-        set => _checking.SortMergeFileOpen = value;
-    }
-
-    /// <summary>Raise EC-SORT-MERGE-FILE-OPEN (§2023:14.9.40.4 GR9, §2023:14.9.24.4 GR7 / GR12; Table 13 Fatal) when
-    /// checking is enabled; otherwise return.</summary>
-    public void SortMergeFileOpenError(string detail) =>
-        FatalIfEnabled(SortMergeFileOpenChecking, "EC-SORT-MERGE-FILE-OPEN", detail);
-
-    /// <summary>True while the currently-executing statement has EC-SORT-MERGE-RELEASE checking enabled (fatal).</summary>
-    public bool SortMergeReleaseChecking
-    {
-        get => _checking.SortMergeRelease;
-        set => _checking.SortMergeRelease = value;
-    }
-
-    /// <summary>Raise EC-SORT-MERGE-RELEASE (§2023:13.18.43.4 GR14b / GR19 b), §2023:14.9.40.4 GR12b, §2023:14.9.24.4
-    /// GR7 b); Table 13 Fatal) when checking is enabled; otherwise return.</summary>
-    public void SortMergeReleaseError(string detail) =>
-        FatalIfEnabled(SortMergeReleaseChecking, "EC-SORT-MERGE-RELEASE", detail);
-
-    /// <summary>True while the currently-executing statement has EC-SORT-MERGE-SEQUENCE checking enabled (fatal).</summary>
-    public bool SortMergeSequenceChecking
-    {
-        get => _checking.SortMergeSequence;
-        set => _checking.SortMergeSequence = value;
-    }
-
-    /// <summary>Raise EC-SORT-MERGE-SEQUENCE (§2023:14.9.24.4 GR6; Table 13 Fatal) when checking is enabled;
-    /// otherwise return.</summary>
-    public void SortMergeSequenceError(string detail) =>
-        FatalIfEnabled(SortMergeSequenceChecking, "EC-SORT-MERGE-SEQUENCE", detail);
-
-    // ──── THE REPORT WRITER's four statement-precondition conditions ───────────────
-    //
-    // All four are Table 13 FATAL and all four are LENIENT with checking off, and -- as with EC-FLOW-SEARCH above
-    // -- the standard states the lenient outcome outright, so the caller needs no second decision: §2023:14.9.49.4
-    // GR10 ends "the result of the execution of the GENERATE, INITIATE, or TERMINATE statement is unsuccessful,
-    // and the state of the report is unchanged"; §2023:14.9.21.4 GR2 "the execution of the INITIATE statement has no
-    // other effect"; GR3 "no action is taken on the report"; §2023:14.9.46.4 GR1 "the execution of the statement is
-    // unsuccessful". The RWCS engine therefore returns without performing the statement WHETHER OR NOT checking
-    // is enabled, and these helpers only decide whether the condition is also RAISED (§2023:14.6.13.1.1).
-
-    /// <summary>True while the currently-executing statement has EC-FLOW-REPORT checking enabled (fatal).</summary>
-    public bool FlowReportChecking
-    {
-        get => _checking.FlowReport;
-        set => _checking.FlowReport = value;
-    }
-
-    /// <summary>Raise EC-FLOW-REPORT (§2023:14.9.49.4 GR10; Table 13 Fatal) when checking is enabled; otherwise
-    /// return, and the caller leaves the GENERATE / INITIATE / TERMINATE unexecuted exactly as GR10 requires.</summary>
-    public void FlowReportError(string detail) => FatalIfEnabled(FlowReportChecking, "EC-FLOW-REPORT", detail);
-
-    // ──── THE USE-PROCEDURE RE-ENTRANCY CONDITION (§2023:14.9.49.4 GR2) ─────────────────────────
-    //
-    // GR2's SOLE normative content is the RAISE — "During the execution of a USE procedure, if a statement
-    // raises an exception condition that would cause the execution of a USE procedure that had previously been
-    // activated and had not yet returned control to the activating entity, the EC-FLOW-USE exception condition
-    // is set to exist". It says nothing about what then happens to the declining invocation, so the generated
-    // __RunUse guard's quiet decline is the §2023:14.6.13.1.3 #8 implementor answer for checking OFF (the condition
-    // is not raised, and this implementation continues by not re-entering the active procedure) and remains the
-    // outcome for the raise's own unwind path. Unlike its EC-FLOW-SEARCH / EC-FLOW-REPORT neighbours the
-    // standard does NOT state a lenient outcome outright — there is no statement to leave unexecuted — so the
-    // decline is a recorded determination rather than a quotation (CONDITIONS_EXCEPTIONS_DESIGN D11).
-
-    /// <summary>True while the currently-executing statement has EC-FLOW-USE checking enabled (fatal).</summary>
-    public bool FlowUseChecking
-    {
-        get => _checking.FlowUse;
-        set => _checking.FlowUse = value;
-    }
-
-    /// <summary>Raise EC-FLOW-USE (§2023:14.9.49.4 GR2; Table 13 Fatal) when checking is enabled; otherwise return,
-    /// and the caller declines to re-invoke the active USE procedure (the §2023:14.6.13.1.3 #8 implementor choice).
-    /// Called from the generated <c>__RunUse</c> guard — the ONE place that knows a selected DECLARATIVE was
-    /// already active — so every selection path (<c>__IoCheck</c>, <c>__IoCheckEc</c>, <c>__EcDispatch</c>,
-    /// <c>__EcObjDispatch</c>, <c>__RunGlobalUse</c> and the report engine's BEFORE REPORTING hook) raises it
-    /// identically. ⛔ NOT the exception-checking PERFORM's imp-2/3/4 handler slots, which share that array but
-    /// are not USE procedures (§2023:14.9.28.4 GR17, not §2023:14.9.49.4 GR3) — the emitter excludes them by id.</summary>
-    public void FlowUseError(string detail) => FatalIfEnabled(FlowUseChecking, "EC-FLOW-USE", detail);
-
-    // ──── THE GLOBAL-DECLARATIVE GOBACK CONDITION (§2023:14.9.18.4 GR6) ─────────────────────────
-    //
-    // GR6: "If a GOBACK statement is executed within the RANGE of a declarative procedure whose USE statement
-    // contains the GLOBAL phrase and that USE statement is specified in the same program as the GOBACK
-    // statement, the EC-FLOW-GLOBAL-GOBACK exception condition is set to exist."
-    //
-    // ⛔ WITHIN THE RANGE OF, NOT SPECIFIED IN. §2023:14.9.18.3 SR1 forbids a GOBACK *written inside* a global
-    // declarative and is a COMPILE-TIME refusal (COBOL2102). GR6 governs LEGAL source — a GOBACK in an
-    // ordinary paragraph that a global declarative PERFORMs — so it cannot be decided at bind time at all, and
-    // the generated GOBACK asks the run-time question the emitted `__useActive` array already answers: is one of
-    // THIS program's GLOBAL declaratives currently activated and not yet returned. "Same program" comes free:
-    // `__useActive` is per program instance, and a container's global declarative selected on behalf of a
-    // CONTAINED program (§2023:14.9.49.4 GR4b) runs in the CONTAINER's instance, so a contained program's GOBACK
-    // sees its own array and correctly raises nothing.
-    //
-    // ⚠ Table 13's neighbour EC-FLOW-GLOBAL-EXIT has its helper below, but ONLY the 2002 and 2014 texts set it
-    // (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2). §2023:14.9.14.4 gives the Format-2 EXIT statement no rule that sets it
-    // (GR3 imports "14.9.18, GOBACK statement, General rules 3 and 4" — NOT GR6), so from 2023 the compiler declares
-    // no raise and emits no call (DialectBehavior.FlowGlobalExitIsNeverSet; docs/conformance/3/D-GLOBAL-EXIT.md).
-
-    /// <summary>True while the currently-executing statement has EC-FLOW-GLOBAL-GOBACK checking enabled
-    /// (fatal).</summary>
-    public bool FlowGlobalGobackChecking
-    {
-        get => _checking.FlowGlobalGoback;
-        set => _checking.FlowGlobalGoback = value;
-    }
-
-    /// <summary>Raise EC-FLOW-GLOBAL-GOBACK (§2023:14.9.18.4 GR6; Table 13 Fatal) when checking is enabled;
-    /// otherwise return, and the GOBACK proceeds. ⛔ The lenient outcome is a RECORDED DETERMINATION, not a
-    /// quotation: GR6 states only that the condition "is set to exist" and gives the GOBACK no alternative
-    /// behaviour, so with checking off (§2023:14.6.13.1.1 — the condition is not raised at all) there is nothing to
-    /// leave unexecuted and the return proceeds, exactly as EC-FLOW-USE's decline is the §2023:14.6.13.1.3 #8
-    /// implementor answer.</summary>
-    public void FlowGlobalGobackError(string detail) =>
-        FatalIfEnabled(FlowGlobalGobackChecking, "EC-FLOW-GLOBAL-GOBACK", detail);
-
-    /// <summary>True while the currently-executing statement has EC-FLOW-GLOBAL-EXIT checking enabled
-    /// (fatal).</summary>
-    public bool FlowGlobalExitChecking
-    {
-        get => _checking.FlowGlobalExit;
-        set => _checking.FlowGlobalExit = value;
-    }
-
-    /// <summary>Raise EC-FLOW-GLOBAL-EXIT (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2; Table 13 Fatal) when checking is
-    /// enabled; otherwise return, and the EXIT statement proceeds. The lenient outcome is the same recorded
-    /// determination as <see cref="FlowGlobalGobackError"/>: GR2 states only that the condition "is set to exist", and
-    /// with checking off (§2002:14.5.12.1 — the condition is not raised at all) there is nothing to leave unexecuted.</summary>
-    public void FlowGlobalExitError(string detail) =>
-        FatalIfEnabled(FlowGlobalExitChecking, "EC-FLOW-GLOBAL-EXIT", detail);
-
-    /// <summary>True while the currently-executing statement has EC-REPORT-ACTIVE checking enabled (fatal).</summary>
-    public bool ReportActiveChecking
-    {
-        get => _checking.ReportActive;
-        set => _checking.ReportActive = value;
-    }
-
-    /// <summary>Raise EC-REPORT-ACTIVE (§2023:14.9.21.4 GR2; Table 13 Fatal) when checking is enabled; otherwise
-    /// return, and the INITIATE "has no other effect" exactly as GR2 requires.</summary>
-    public void ReportActiveError(string detail) => FatalIfEnabled(ReportActiveChecking, "EC-REPORT-ACTIVE", detail);
-
-    /// <summary>True while the currently-executing statement has EC-REPORT-INACTIVE checking enabled (fatal).</summary>
-    public bool ReportInactiveChecking
-    {
-        get => _checking.ReportInactive;
-        set => _checking.ReportInactive = value;
-    }
-
-    /// <summary>Raise EC-REPORT-INACTIVE (§2023:14.9.16.4 GR7 / §2023:14.9.46.4 GR1; Table 13 Fatal) when checking is
-    /// enabled; otherwise return, and the GENERATE / TERMINATE is unsuccessful exactly as those rules require.</summary>
-    public void ReportInactiveError(string detail)
-        => FatalIfEnabled(ReportInactiveChecking, "EC-REPORT-INACTIVE", detail);
-
-    /// <summary>True while the currently-executing statement has EC-REPORT-FILE-MODE checking enabled (fatal).</summary>
-    public bool ReportFileModeChecking
-    {
-        get => _checking.ReportFileMode;
-        set => _checking.ReportFileMode = value;
-    }
-
-    /// <summary>Raise EC-REPORT-FILE-MODE (§2023:14.9.21.4 GR3, the detection half of §2023:14.9.27.4 GR7's
-    /// "the OPEN statement for a report file connector shall be executed before the execution of an INITIATE
-    /// statement"; Table 13 Fatal) when checking is enabled; otherwise return, and "no action is taken on the
-    /// report" exactly as GR3 requires.</summary>
-    public void ReportFileModeError(string detail)
-        => FatalIfEnabled(ReportFileModeChecking, "EC-REPORT-FILE-MODE", detail);
-
-    /// <summary>True while the currently-executing statement has EC-REPORT-SUM-SIZE checking enabled (fatal).</summary>
-    public bool ReportSumSizeChecking
-    {
-        get => _checking.ReportSumSize;
-        set => _checking.ReportSumSize = value;
-    }
-
-    /// <summary>Raise EC-REPORT-SUM-SIZE (§2023:13.18.54.4 GR3 — a sum counter addition is a size error; GR4 — a sum
-    /// counter whose size error indicator is set is presented; Table 13 Fatal) when checking is enabled; otherwise
-    /// return, and the caller's lenient outcome stands exactly as GR3/GR4 state it — the counter is left as the
-    /// ADD with ON SIZE ERROR leaves it and its indicator is set; the printable item is filled with spaces.</summary>
-    public void ReportSumSizeError(string detail)
-        => FatalIfEnabled(ReportSumSizeChecking, "EC-REPORT-SUM-SIZE", detail);
-
-    /// <summary>True while the currently-executing statement has EC-REPORT-VARYING checking enabled (fatal).</summary>
-    public bool ReportVaryingChecking
-    {
-        get => _checking.ReportVarying;
-        set => _checking.ReportVarying = value;
-    }
-
-    /// <summary>Raise EC-REPORT-VARYING (§2023:13.18.64.4 GR5 — "If the evaluation of arithmetic-expression-1 or
-    /// arithmetic-expression-2 produces a noninteger value and the VARYING clause was specified in a report
-    /// description entry, the EC-REPORT-VARYING exception condition is set to exist"; Table 13 Fatal) when checking
-    /// is enabled; otherwise return, and the caller's lenient outcome stands — GR5 leaves "the content of the print
-    /// line" undefined (§2023:A.2 item 63), and the counter takes the value's integer part.</summary>
-    public void ReportVaryingError(string detail)
-        => FatalIfEnabled(ReportVaryingChecking, "EC-REPORT-VARYING", detail);
-
-    /// <summary>True while the currently-executing CANCEL statement has EC-REPORT-NOT-TERMINATED checking enabled (nonfatal; an
-    /// explicit CLOSE decides it at compile time, so this flag is the implicit CLOSE's).</summary>
-    public bool ReportNotTerminatedChecking
-    {
-        get => _checking.ReportNotTerminated;
-        set => _checking.ReportNotTerminated = value;
-    }
-
-    /// <summary>Raise EC-REPORT-NOT-TERMINATED (§2023:14.9.6.4 GR5 — "the CLOSE statement for that file is completed and the
-    /// EC-REPORT-NOT-TERMINATED exception condition is set to exist"; Table 13 NF) when checking is enabled, running the
-    /// qualifying declarative (§2023:14.6.13.1.4). Raised for the implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9), after the
-    /// CANCEL's own effects are complete (<c>ProgramTable.Cancel</c>), so a RESUME leaves nothing half canceled.</summary>
-    public void ReportNotTerminatedError()
-        => NonfatalIfEnabled(ReportNotTerminatedChecking, "EC-REPORT-NOT-TERMINATED", AfterProcedure.GoesOn);
-
-    /// <summary>True while the currently-executing statement has EC-REPORT-LINE-OVERLAP checking enabled
-    /// (nonfatal).</summary>
-    public bool ReportLineOverlapChecking
-    {
-        get => _checking.ReportLineOverlap;
-        set => _checking.ReportLineOverlap = value;
-    }
-
-    /// <summary>Raise EC-REPORT-LINE-OVERLAP (§2023:13.18.35.4 GR3; Table 13 NF) when checking is enabled, running the
-    /// qualifying declarative (§2023:14.6.13.1.4). Returns whether the condition was RAISED: §2023:14.9.16.4 GR8 /
-    /// §2023:14.9.46.4 GR5 — "If a nonfatal exception condition is raised during the execution of a GENERATE
-    /// [TERMINATE] statement, execution resumes at the next report item, line, or report group" — so a true
-    /// answer tells the report engine to abandon the overlapping line; with checking off nothing is raised and
-    /// GR3's "the results are undefined" leaves the line to the engine.</summary>
-    public bool ReportLineOverlapError(string detail)
-    {
-        if (!ReportLineOverlapChecking) return false;
-        NonfatalIfEnabled(true, "EC-REPORT-LINE-OVERLAP");
-        return true;
-    }
-
-    /// <summary>True while the currently-executing statement has EC-REPORT-PAGE-LIMIT checking enabled (nonfatal).</summary>
-    public bool ReportPageLimitChecking
-    {
-        get => _checking.ReportPageLimit;
-        set => _checking.ReportPageLimit = value;
-    }
-
-    /// <summary>Raise EC-REPORT-PAGE-LIMIT (§2023:13.18.35.4 GR2 — a report group split between two pages; Table 13 NF)
-    /// when checking is enabled. Returns whether it was RAISED — the engine then resumes at the next report group
-    /// (§2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5); with checking off GR2's "the results are undefined"
-    /// leaves the group to the engine.</summary>
-    public bool ReportPageLimitError(string detail)
-    {
-        if (!ReportPageLimitChecking) return false;
-        NonfatalIfEnabled(true, "EC-REPORT-PAGE-LIMIT");
-        return true;
-    }
-
-    /// <summary>True while the currently-executing statement has EC-REPORT-COLUMN-OVERLAP checking enabled
-    /// (nonfatal).</summary>
-    public bool ReportColumnOverlapChecking
-    {
-        get => _checking.ReportColumnOverlap;
-        set => _checking.ReportColumnOverlap = value;
-    }
-
-    /// <summary>Raise EC-REPORT-COLUMN-OVERLAP (§2023:13.18.14.4 GR4 — two printable items of one line use a column
-    /// position; Table 13 NF) when checking is enabled. Returns whether it was RAISED — the engine then resumes at
-    /// the next report item, leaving the overlapping one unplaced (§2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5); with checking off GR4's "the results are undefined" leaves the item to the engine.</summary>
-    public bool ReportColumnOverlapError(string detail)
-    {
-        if (!ReportColumnOverlapChecking) return false;
-        NonfatalIfEnabled(true, "EC-REPORT-COLUMN-OVERLAP");
-        return true;
-    }
-
-    /// <summary>True while the currently-executing statement has EC-REPORT-PAGE-WIDTH checking enabled (nonfatal).</summary>
-    public bool ReportPageWidthChecking
-    {
-        get => _checking.ReportPageWidth;
-        set => _checking.ReportPageWidth = value;
-    }
-
-    /// <summary>Raise EC-REPORT-PAGE-WIDTH (§2023:13.18.14.4 GR5 — a printable item ends past the page width; Table 13
-    /// NF) when checking is enabled. GR5 states the outcome itself — "the report line is truncated, and the report
-    /// line is printed" — so the engine does that whether or not the condition was raised, and nothing is
-    /// returned.</summary>
-    public void ReportPageWidthError(string detail) => NonfatalIfEnabled(ReportPageWidthChecking, "EC-REPORT-PAGE-WIDTH");
-
-    /// <summary>True while the currently-executing statement has EC-BOUND-TABLE-LIMIT checking enabled (fatal).</summary>
-    public bool BoundTableLimitChecking
-    {
-        get => _checking.BoundTableLimit;
-        set => _checking.BoundTableLimit = value;
-    }
-
-    /// <summary>Raise EC-BOUND-TABLE-LIMIT (§2023:14.9.39.4 GR30; Table 13 Fatal) when checking is enabled; otherwise
-    /// return, and the caller leaves the capacity unchanged exactly as GR30 requires.</summary>
-    public void BoundTableLimitError(string detail)
-        => FatalIfEnabled(BoundTableLimitChecking, "EC-BOUND-TABLE-LIMIT", detail);
-
-    // ── EC-ORDER-NOT-SUPPORTED ambient statement gate (FUNCTION STANDARD-COMPARE, §2023:15.85.4 RV2) ────────────────
-    //
-    // Ambient for the reason EC-ARGUMENT-FUNCTION is: an intrinsic renders INLINE inside an arbitrary expression,
-    // so the guard wraps the STATEMENT and the raise site consults the flag. Checking-OFF is LENIENT, and here
-    // the implementor supplies the outcome §2023:14.6.13.1.3 #8 asks for: the comparison answers "=", the value
-    // §2023:15.85.4 RV6 gives for equal arguments — a defined, deterministic result rather than an undefined one.
-
-    /// <summary>True while the currently-executing statement has EC-ORDER-NOT-SUPPORTED checking enabled (fatal).</summary>
-    public bool OrderNotSupportedChecking
-    {
-        get => _checking.OrderNotSupported;
-        set => _checking.OrderNotSupported = value;
-    }
-
-    /// <summary>Raise EC-ORDER-NOT-SUPPORTED (§2023:15.85.4 RV2: "If the cultural ordering table is not available on
-    /// the processor, or the specified ordering level is not available, or the level number specified by
-    /// argument-4 is not defined in the ordering table, the EC-ORDER-NOT-SUPPORTED exception condition is set to
-    /// exist"; Table 13 Fatal) when checking is enabled; otherwise return, and the caller's documented "="
-    /// result stands (§2023:14.6.13.1.3 #8). ⚠ Nothing is recorded when checking is off — §2023:14.6.13.1.1: "if checking
-    /// for an exception that occurs is not enabled, no exception condition is raised".</summary>
-    public void OrderNotSupportedError(string detail)
-        => FatalIfEnabled(OrderNotSupportedChecking, "EC-ORDER-NOT-SUPPORTED", detail);
-
-    // ── The EC-LOCALE ambient statement gates (T1; DESIGN-locale-facility §4.10) ─────────────────
-    //
-    // Ambient like EC-ORDER-NOT-SUPPORTED: a locale comparison renders INLINE in a relation condition, and SET
-    // LOCALE's outcomes are runtime facts (availability, a pointer's content), so the guard wraps the STATEMENT and
-    // the raise sites consult the flag. Checking-OFF is lenient and the standard names each outcome: GR21/GR24 —
-    // the SET is unsuccessful (the state is unchanged); §2023:8.8.4.2.11 — the comparison still answers a
-    // deterministic order (L6). §2023:14.6.13.1.1: nothing is recorded when checking is off.
-
-    /// <summary>True while the currently-executing statement has EC-LOCALE-MISSING checking enabled (fatal).</summary>
-    public bool LocaleMissingChecking
-    {
-        get => _checking.LocaleMissing;
-        set => _checking.LocaleMissing = value;
-    }
-
-    /// <summary>Raise EC-LOCALE-MISSING (§2023:14.9.39.4 GR24: "If the locale specified by locale-name-1 is not available, the
-    /// EC-LOCALE-MISSING exception condition is set to exist"; §2023:8.2.1; Table 13 Fatal) when checking is enabled;
-    /// otherwise return and the caller leaves the state unchanged / answers the root order.</summary>
-    public void LocaleMissingError(string detail) => FatalIfEnabled(LocaleMissingChecking, "EC-LOCALE-MISSING", detail);
-
-    /// <summary>True while the currently-executing statement has EC-LOCALE-INVALID-PTR checking enabled (fatal).</summary>
-    public bool LocaleInvalidPtrChecking
-    {
-        get => _checking.LocaleInvalidPtr;
-        set => _checking.LocaleInvalidPtr = value;
-    }
-
-    /// <summary>Raise EC-LOCALE-INVALID-PTR (§2023:14.9.39.4 GR21: "The content of the pointer data item referenced by
-    /// identifier-10 shall reference saved locale information; otherwise, the EC-LOCALE-INVALID-PTR exception
-    /// condition is set to exist and the SET statement is unsuccessful"; Table 13 Fatal) when checking is enabled;
-    /// otherwise return and the caller leaves the state unchanged.</summary>
-    public void LocaleInvalidPtrError(string detail)
-        => FatalIfEnabled(LocaleInvalidPtrChecking, "EC-LOCALE-INVALID-PTR", detail);
-
-    /// <summary>True while the currently-executing statement has EC-LOCALE-INCOMPATIBLE checking enabled (fatal).</summary>
-    public bool LocaleIncompatibleChecking
-    {
-        get => _checking.LocaleIncompatible;
-        set => _checking.LocaleIncompatible = value;
-    }
-
-    /// <summary>Raise EC-LOCALE-INCOMPATIBLE (§2023:8.8.4.2.11 — the locale "does not define a collating sequence for all
-    /// characters of the operands"; DETERMINATION L6: an ill-formed UTF-16 operand; Table 13 Fatal) when checking is
-    /// enabled; otherwise return and the comparison answers its deterministic order.</summary>
-    public void LocaleIncompatibleError(string detail)
-        => FatalIfEnabled(LocaleIncompatibleChecking, "EC-LOCALE-INCOMPATIBLE", detail);
-
-    /// <summary>True while the currently-executing statement has EC-LOCALE-INVALID checking enabled (fatal).</summary>
-    public bool LocaleInvalidChecking
-    {
-        get => _checking.LocaleInvalid;
-        set => _checking.LocaleInvalid = value;
-    }
-
-    /// <summary>Raise EC-LOCALE-INVALID (§2023:8.2.1: "If the locale content is invalid or incomplete during an operation
-    /// using a locale, the EC-LOCALE-INVALID exception condition is set to exist and the operation is unsuccessful";
-    /// Table 13 Fatal) when checking is enabled; otherwise return and the caller's documented stand-in (the
-    /// invariant culture's content) answers.</summary>
-    public void LocaleInvalidError(string detail) => FatalIfEnabled(LocaleInvalidChecking, "EC-LOCALE-INVALID", detail);
-
-    /// <summary>True while the currently-executing statement has EC-LOCALE-SIZE checking enabled (fatal).</summary>
-    public bool LocaleSizeChecking
-    {
-        get => _checking.LocaleSize;
-        set => _checking.LocaleSize = value;
-    }
-
-    /// <summary>Raise EC-LOCALE-SIZE (§2023:13.18.40.5 GR14 b — locale editing's move of the hypothetical data item into
-    /// the SIZE-declared item truncated a character that is "neither a zero nor a space caused by a suppressed
-    /// zero"; Table 13 Fatal; the ONE raise site is <c>CobolLocaleEdit.Format</c>, T6) when checking
-    /// is enabled; otherwise return — the item holds the truncated content, exactly as r14 b's own text stores it,
-    /// and execution continues.</summary>
-    public void LocaleSizeError(string detail) => FatalIfEnabled(LocaleSizeChecking, "EC-LOCALE-SIZE", detail);
-
-    // ── EC-RANGE-PERFORM-VARYING ambient statement gate (an index-name varied from a non-positive FROM item) ────
-
-    /// <summary>True while the currently-executing statement has EC-RANGE-PERFORM-VARYING checking enabled (fatal).
-    /// The PERFORM VARYING index-name initialization site consults it.</summary>
-    public bool PerformVaryingChecking
-    {
-        get => _checking.PerformVarying;
-        set => _checking.PerformVarying = value;
-    }
 
     /// <summary>Raise EC-RANGE-PERFORM-VARYING when a PERFORM VARYING (or AFTER) initializes an INDEX-NAME from a
     /// data-item FROM operand whose value is NOT POSITIVE (&lt;= 0) at the time of initialization (ISO §2023:14.9.28.4 GR3,
     /// spec :29222; Table 13 Fatal). The <paramref name="value"/> is the DATA ITEM's value (GR3 tests the data item,
     /// not the post-conversion index). Same fatal throw/dispatch contract as <see cref="RefModViolation"/>.</summary>
     public void PerformVaryingIndexError(long value, string detail)
-        => FatalIfEnabled(PerformVaryingChecking && value <= 0, "EC-RANGE-PERFORM-VARYING", detail);
-
-    // ── EC-DATA-NOT-FINITE ambient statement gate (a non-finite standard-float sending operand referenced) ──────
-
-    /// <summary>True while the currently-executing statement has EC-DATA-NOT-FINITE checking enabled (fatal, the twin
-    /// of <see cref="BoundRefModChecking"/>). Every non-exempt read of a standard-float SENDING operand consults it —
-    /// the always-emitted <see cref="CobolFloat.Sending(double)"/> wrap at both float read chokepoints.</summary>
-    public bool FloatNotFiniteChecking
     {
-        get => _checking.FloatNotFinite;
-        set => _checking.FloatNotFinite = value;
-    }
-
-    /// <summary>Raise EC-DATA-NOT-FINITE when a standard-float sending operand whose content is NaN or ±Infinity is
-    /// referenced (ISO §2023:14.6.13.2 GR3, spec :24571; Table 13 Fatal), unless one of the four exemptions applies
-    /// (class condition, sign condition, same-usage MOVE, VALIDATE — realized as a raw, unwrapped read at those sites,
-    /// so this raise never reaches them). When checking is enabled it throws <see cref="CobolFatalException"/> (caught
-    /// by the statement guard for USE F3 dispatch, else terminating the run unit per §2023:14.6.13.1.3 #5/#7); when checking
-    /// is OFF it returns and the caller's value stands (byte-identical to a pre-slice build).</summary>
-    public void FloatNotFiniteError(string detail)
-        => FatalIfEnabled(FloatNotFiniteChecking, "EC-DATA-NOT-FINITE", detail);
-
-    // ── EC-DATA-OVERFLOW ambient statement gate (a MOVE algebraic value overflows a standard-float receiver) ─────
-
-    /// <summary>True while the currently-executing statement has EC-DATA-OVERFLOW checking enabled (fatal). Only a
-    /// MOVE into a single-precision standard-float receiver consults it — the <see cref="CobolFloat.StoreSingleChecked"/>
-    /// store site (§2023:14.9.25.4 GR6d.4a is MOVE-only).</summary>
-    public bool FloatOverflowChecking
-    {
-        get => _checking.FloatOverflow;
-        set => _checking.FloatOverflow = value;
-    }
-
-    /// <summary>Raise EC-DATA-OVERFLOW when a MOVE's finite sending algebraic value is farther from zero than the
-    /// standard-float receiver's usage can represent — an exponent overflow to ±Infinity (ISO §2023:14.9.25.4 GR6d.4)a,
-    /// spec :28634; Table 13 Fatal). GR6 d)4.a is MOVE-specific, so an arithmetic ±Inf result is never this EC (a
-    /// standard-float conversion follows ISO/IEC 60559 — §2023:14.6.8.3 GR2), and neither is a NaN/±Inf SOURCE (that
-    /// is EC-DATA-NOT-FINITE). Same fatal throw/dispatch contract as
-    /// <see cref="FloatNotFiniteError"/>.</summary>
-    public void FloatOverflowError(string detail) => FatalIfEnabled(FloatOverflowChecking, "EC-DATA-OVERFLOW", detail);
-
-    // ── EC-DATA-INCOMPATIBLE ambient statement gate (an invalid sending-operand content, §2023:14.6.13.2) ─────────────
-
-    /// <summary>True while the currently-executing statement has EC-DATA-INCOMPATIBLE checking enabled (fatal,
-    /// Table 13). Three raise sites consult it: the FIXED-POINT numeric sending read
-    /// (<see cref="CobolNum.ParseImageSending"/> / <see cref="CobolNum.SendingImage"/>, §2023:14.6.13.2 GR2) and the numeric-edited de-edits (<see cref="CobolEdit.DeEdit"/> /
-    /// <see cref="CobolEdit.DeEditFloat"/>, rule 4).</summary>
-    public bool DataIncompatibleChecking
-    {
-        get => _checking.DataIncompatible;
-        set => _checking.DataIncompatible = value;
+        if (value <= 0) RaiseIfEnabled(CheckedCondition.RangePerformVarying, detail);
     }
 
     // ── §2023:14.7.6 last paragraph — the CORRESPONDING DEFERRAL ────────────────────────────────────────────────────
@@ -1927,15 +891,15 @@ public sealed class ExceptionEngine
     // A flat flag suffices because the implied statements of a CORRESPONDING are simple MOVE/ADD/SUBTRACT — the
     // syntax admits no nested CORRESPONDING — and nothing inside the region can raise, so no declarative can run
     // re-entrantly during it.
-    private bool _dataIncompatibleDeferring;
-    private string? _dataIncompatiblePending;
+    private CheckedCondition? _deferred;
+    private string? _deferredDetail;
 
     /// <summary>Enter the §2023:14.7.6 CORRESPONDING deferral region: an EC-DATA-INCOMPATIBLE that an implied
     /// statement would raise is latched rather than thrown.</summary>
     public void DataIncompatibleDeferBegin()
     {
-        _dataIncompatibleDeferring = true;
-        _dataIncompatiblePending = null;
+        _deferred = CheckedCondition.DataIncompatible;
+        _deferredDetail = null;
     }
 
     /// <summary>Leave the region (always, including on an unrelated fatal), returning the latched detail — null
@@ -1943,50 +907,10 @@ public sealed class ExceptionEngine
     /// so a different exception already in flight is never displaced by this one.</summary>
     public string? DataIncompatibleDeferEnd()
     {
-        _dataIncompatibleDeferring = false;
-        string? pending = _dataIncompatiblePending;
-        _dataIncompatiblePending = null;
+        _deferred = null;
+        string? pending = _deferredDetail;
+        _deferredDetail = null;
         return pending;
-    }
-
-    /// <summary>Raise EC-DATA-INCOMPATIBLE for a sending operand whose content is not valid — a fixed-point
-    /// numeric item that "would evaluate to false in a numeric class condition" (ISO §2023:14.6.13.2 GR2), or a
-    /// de-editing MOVE's numeric-edited sender holding content that is not a possible result of any editing
-    /// operation in that item (rule 4). Table 13 Fatal, with the same throw/dispatch contract as
-    /// <see cref="FloatOverflowError"/>; with checking off the caller's tolerant value stands. Inside a §2023:14.7.6
-    /// CORRESPONDING region the FIRST such detail is latched and the caller continues.</summary>
-    public void DataIncompatibleError(string detail)
-    {
-        // §2023:14.7.6's CORRESPONDING region (above): the raise is LATCHED here, never thrown, so the remaining
-        // implied statements still run and the emitter raises once on the way out.
-        if (DataIncompatibleChecking && _dataIncompatibleDeferring) { _dataIncompatiblePending ??= detail; return; }
-        FatalIfEnabled(DataIncompatibleChecking, "EC-DATA-INCOMPATIBLE", detail);
-    }
-
-    // ── EC-EXTERNAL enablement (§2023:14.8.4.1 — the both-elements pairing) ──────────────────────────────────────────
-
-    /// <summary>EC-EXTERNAL-FORMAT-CONFLICT checking in the ACTIVATING statement — see
-    /// <see cref="CheckingFlags.ExternalFormatConflict"/>.</summary>
-    public bool ExternalFormatConflictChecking
-    {
-        get => _checking.ExternalFormatConflict;
-        set => _checking.ExternalFormatConflict = value;
-    }
-
-    /// <summary>EC-EXTERNAL-DATA-MISMATCH checking in the ACTIVATING statement — see
-    /// <see cref="CheckingFlags.ExternalDataMismatch"/>.</summary>
-    public bool ExternalDataMismatchChecking
-    {
-        get => _checking.ExternalDataMismatch;
-        set => _checking.ExternalDataMismatch = value;
-    }
-
-    /// <summary>EC-EXTERNAL-FILE-MISMATCH checking in the ACTIVATING statement — see
-    /// <see cref="CheckingFlags.ExternalFileMismatch"/>.</summary>
-    public bool ExternalFileMismatchChecking
-    {
-        get => _checking.ExternalFileMismatch;
-        set => _checking.ExternalFileMismatch = value;
     }
 
     /// <summary>⛔ THE ACTIVATING ELEMENT'S EC-EXTERNAL HALF (§2023:14.8.4.1), as <see cref="ExternalChecks"/> bits — read
@@ -1995,9 +919,9 @@ public sealed class ExceptionEngine
     /// BEFORE the activated element's own checking scope opens. The flags are a saved-and-restored SCOPE, so the half can never leak into a later statement — which is why this replaced the pending
     /// CALL-site mask register that every failure path had to remember to zero.</summary>
     public int ExternalActivatingMask =>
-        (ExternalFormatConflictChecking ? (int)ExternalChecks.FormatConflict : 0)
-        | (ExternalDataMismatchChecking ? (int)ExternalChecks.DataMismatch : 0)
-        | (ExternalFileMismatchChecking ? (int)ExternalChecks.FileMismatch : 0);
+        (IsChecked(CheckedCondition.ExternalFormatConflict) ? (int)ExternalChecks.FormatConflict : 0)
+        | (IsChecked(CheckedCondition.ExternalDataMismatch) ? (int)ExternalChecks.DataMismatch : 0)
+        | (IsChecked(CheckedCondition.ExternalFileMismatch) ? (int)ExternalChecks.FileMismatch : 0);
 
     // ── Format-3 (exception-checking) PERFORM frame stack (§2023:14.9.28.4 GR17–GR22) ──────────────────────────────
 
@@ -2219,32 +1143,6 @@ public static class ExceptionState
     [GeneratedCodeCallable]
     public static void MarkDeclarativesNotNormal(object owner) => E.MarkDeclarativesNotNormal(owner);
 
-
-    /// <inheritdoc cref="ExceptionEngine.DataPtrNullChecking"/>
-    [GeneratedCodeCallable]
-    public static bool DataPtrNullChecking
-    {
-        get => E.DataPtrNullChecking;
-        set => E.DataPtrNullChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.DataPtrNullError"/>
-    public static void DataPtrNullError(string detail) => E.DataPtrNullError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.DataPtrNullViolation"/>
-    public static CobolImplementorFatalException DataPtrNullViolation(string detail) => E.DataPtrNullViolation(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.BoundPtrChecking"/>
-    [GeneratedCodeCallable]
-    public static bool BoundPtrChecking
-    {
-        get => E.BoundPtrChecking;
-        set => E.BoundPtrChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.BoundPtrError"/>
-    public static void BoundPtrError(string detail) => E.BoundPtrError(detail);
-
     /// <summary>The stop a RAISE of a FATAL exception-name ends with when checking for that name is not enabled at the RAISE:
     /// §2023:14.6.13.1.1, "if checking for an exception that occurs is not enabled, no exception
     /// condition is raised", so the stop names no condition an enclosing or activating statement guard could select; whether
@@ -2253,530 +1151,24 @@ public static class ExceptionState
     [GeneratedCodeCallable]
     public static CobolImplementorFatalException RaiseNotEnabled(string ec) => ExceptionEngine.UncheckedAbort(ec, "RAISE " + ec);
 
-    /// <inheritdoc cref="ExceptionEngine.BoundPtrViolation"/>
-    public static CobolImplementorFatalException BoundPtrViolation(string detail) => E.BoundPtrViolation(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.SizeAddressChecking"/>
-    [GeneratedCodeCallable]
-    public static bool SizeAddressChecking
-    {
-        get => E.SizeAddressChecking;
-        set => E.SizeAddressChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.SizeAddressError"/>
-    public static void SizeAddressError(string detail) => E.SizeAddressError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.SizeOverflowChecking"/>
-    [GeneratedCodeCallable]
-    public static bool SizeOverflowChecking
-    {
-        get => E.SizeOverflowChecking;
-        set => E.SizeOverflowChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.SizeUnderflowChecking"/>
-    [GeneratedCodeCallable]
-    public static bool SizeUnderflowChecking
-    {
-        get => E.SizeUnderflowChecking;
-        set => E.SizeUnderflowChecking = value;
-    }
-
     /// <inheritdoc cref="ExceptionEngine.SizeChecksEnabled"/>
     [GeneratedCodeCallable]
     public static SizeChecks SizeChecksEnabled => E.SizeChecksEnabled;
 
-    /// <inheritdoc cref="ExceptionEngine.SizeTruncationChecking"/>
+    /// <inheritdoc cref="ExceptionEngine.IsChecked"/>
     [GeneratedCodeCallable]
-    public static bool SizeTruncationChecking
-    {
-        get => E.SizeTruncationChecking;
-        set => E.SizeTruncationChecking = value;
-    }
+    public static bool IsChecked(CheckedCondition condition) => E.IsChecked(condition);
 
-    /// <inheritdoc cref="ExceptionEngine.RangePtrChecking"/>
+    /// <inheritdoc cref="ExceptionEngine.SetChecking"/>
     [GeneratedCodeCallable]
-    public static bool RangePtrChecking
-    {
-        get => E.RangePtrChecking;
-        set => E.RangePtrChecking = value;
-    }
+    public static void SetChecking(CheckedCondition condition, bool enabled) => E.SetChecking(condition, enabled);
 
-    /// <inheritdoc cref="ExceptionEngine.RangePtrError"/>
-    public static void RangePtrError(string detail) => E.RangePtrError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.BoundSubscriptChecking"/>
+    /// <inheritdoc cref="ExceptionEngine.RaiseIfEnabled"/>
     [GeneratedCodeCallable]
-    public static bool BoundSubscriptChecking
-    {
-        get => E.BoundSubscriptChecking;
-        set => E.BoundSubscriptChecking = value;
-    }
+    public static bool RaiseIfEnabled(CheckedCondition condition, string detail) => E.RaiseIfEnabled(condition, detail);
 
-    /// <inheritdoc cref="ExceptionEngine.SubscriptError"/>
-    public static void SubscriptError(string detail) => E.SubscriptError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ProgramArgOmittedChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ProgramArgOmittedChecking
-    {
-        get => E.ProgramArgOmittedChecking;
-        set => E.ProgramArgOmittedChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FunctionArgOmittedChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FunctionArgOmittedChecking
-    {
-        get => E.FunctionArgOmittedChecking;
-        set => E.FunctionArgOmittedChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.OoArgOmittedChecking"/>
-    [GeneratedCodeCallable]
-    public static bool OoArgOmittedChecking
-    {
-        get => E.OoArgOmittedChecking;
-        set => E.OoArgOmittedChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.OoResourceChecking"/>
-    [GeneratedCodeCallable]
-    public static bool OoResourceChecking
-    {
-        get => E.OoResourceChecking;
-        set => E.OoResourceChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.OoResourceError"/>
-    public static void OoResourceError(string detail) => E.OoResourceError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.BoundOdoChecking"/>
-    [GeneratedCodeCallable]
-    public static bool BoundOdoChecking
-    {
-        get => E.BoundOdoChecking;
-        set => E.BoundOdoChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.OdoError"/>
-    public static void OdoError(string detail) => E.OdoError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.RangeIndexChecking"/>
-    [GeneratedCodeCallable]
-    public static bool RangeIndexChecking
-    {
-        get => E.RangeIndexChecking;
-        set => E.RangeIndexChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.RangeIndexError"/>
-    public static void RangeIndexError(string detail) => E.RangeIndexError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.RangeInspectSizeChecking"/>
-    [GeneratedCodeCallable]
-    public static bool RangeInspectSizeChecking
-    {
-        get => E.RangeInspectSizeChecking;
-        set => E.RangeInspectSizeChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.RangeInspectSizeError"/>
-    public static void RangeInspectSizeError(string detail) => E.RangeInspectSizeError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.OoConformanceChecking"/>
-    [GeneratedCodeCallable]
-    public static bool OoConformanceChecking
-    {
-        get => E.OoConformanceChecking;
-        set => E.OoConformanceChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.OoConformanceError"/>
-    public static void OoConformanceError(string detail) => E.OoConformanceError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.OoNullChecking"/>
-    [GeneratedCodeCallable]
-    public static bool OoNullChecking
-    {
-        get => E.OoNullChecking;
-        set => E.OoNullChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.OoNullError"/>
-    public static void OoNullError(string detail) => E.OoNullError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.OoNullViolation"/>
-    public static CobolImplementorFatalException OoNullViolation(string detail) => E.OoNullViolation(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.OoMethodChecking"/>
-    [GeneratedCodeCallable]
-    public static bool OoMethodChecking
-    {
-        get => E.OoMethodChecking;
-        set => E.OoMethodChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.OoMethodError"/>
-    public static void OoMethodError(string detail) => E.OoMethodError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.OoMethodViolation"/>
-    public static CobolImplementorFatalException OoMethodViolation(string detail) => E.OoMethodViolation(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.OoUniversalChecking"/>
-    [GeneratedCodeCallable]
-    public static bool OoUniversalChecking
-    {
-        get => E.OoUniversalChecking;
-        set => E.OoUniversalChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowSearchChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowSearchChecking
-    {
-        get => E.FlowSearchChecking;
-        set => E.FlowSearchChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowSearchError"/>
-    public static void FlowSearchError(string detail) => E.FlowSearchError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.FlowReleaseChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowReleaseChecking
-    {
-        get => E.FlowReleaseChecking;
-        set => E.FlowReleaseChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowReleaseError"/>
-    public static void FlowReleaseError(string detail) => E.FlowReleaseError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.FlowCommitChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowCommitChecking
-    {
-        get => E.FlowCommitChecking;
-        set => E.FlowCommitChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowRollbackChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowRollbackChecking
-    {
-        get => E.FlowRollbackChecking;
-        set => E.FlowRollbackChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowApplyCommitChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowApplyCommitChecking
-    {
-        get => E.FlowApplyCommitChecking;
-        set => E.FlowApplyCommitChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowReturnChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowReturnChecking
-    {
-        get => E.FlowReturnChecking;
-        set => E.FlowReturnChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowReturnError"/>
-    public static void FlowReturnError(string detail) => E.FlowReturnError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeReturnChecking"/>
-    [GeneratedCodeCallable]
-    public static bool SortMergeReturnChecking
-    {
-        get => E.SortMergeReturnChecking;
-        set => E.SortMergeReturnChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeReturnError"/>
-    public static void SortMergeReturnError(string detail) => E.SortMergeReturnError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeActiveChecking"/>
-    [GeneratedCodeCallable]
-    public static bool SortMergeActiveChecking
-    {
-        get => E.SortMergeActiveChecking;
-        set => E.SortMergeActiveChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeActiveError"/>
-    public static void SortMergeActiveError(string detail) => E.SortMergeActiveError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeFileOpenChecking"/>
-    [GeneratedCodeCallable]
-    public static bool SortMergeFileOpenChecking
-    {
-        get => E.SortMergeFileOpenChecking;
-        set => E.SortMergeFileOpenChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeFileOpenError"/>
-    public static void SortMergeFileOpenError(string detail) => E.SortMergeFileOpenError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeReleaseChecking"/>
-    [GeneratedCodeCallable]
-    public static bool SortMergeReleaseChecking
-    {
-        get => E.SortMergeReleaseChecking;
-        set => E.SortMergeReleaseChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeReleaseError"/>
-    public static void SortMergeReleaseError(string detail) => E.SortMergeReleaseError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeSequenceChecking"/>
-    [GeneratedCodeCallable]
-    public static bool SortMergeSequenceChecking
-    {
-        get => E.SortMergeSequenceChecking;
-        set => E.SortMergeSequenceChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.SortMergeSequenceError"/>
-    public static void SortMergeSequenceError(string detail) => E.SortMergeSequenceError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.FlowReportChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowReportChecking
-    {
-        get => E.FlowReportChecking;
-        set => E.FlowReportChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowReportError"/>
-    public static void FlowReportError(string detail) => E.FlowReportError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.FlowUseChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowUseChecking
-    {
-        get => E.FlowUseChecking;
-        set => E.FlowUseChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowUseError"/>
-    [GeneratedCodeCallable]
-    public static void FlowUseError(string detail) => E.FlowUseError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.FlowGlobalGobackChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowGlobalGobackChecking
-    {
-        get => E.FlowGlobalGobackChecking;
-        set => E.FlowGlobalGobackChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowGlobalGobackError"/>
-    [GeneratedCodeCallable]
-    public static void FlowGlobalGobackError(string detail) => E.FlowGlobalGobackError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.FlowGlobalExitChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FlowGlobalExitChecking
-    {
-        get => E.FlowGlobalExitChecking;
-        set => E.FlowGlobalExitChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FlowGlobalExitError"/>
-    [GeneratedCodeCallable]
-    public static void FlowGlobalExitError(string detail) => E.FlowGlobalExitError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ReportActiveChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportActiveChecking
-    {
-        get => E.ReportActiveChecking;
-        set => E.ReportActiveChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportActiveError"/>
-    public static void ReportActiveError(string detail) => E.ReportActiveError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ReportInactiveChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportInactiveChecking
-    {
-        get => E.ReportInactiveChecking;
-        set => E.ReportInactiveChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportInactiveError"/>
-    public static void ReportInactiveError(string detail) => E.ReportInactiveError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ReportFileModeChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportFileModeChecking
-    {
-        get => E.ReportFileModeChecking;
-        set => E.ReportFileModeChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportFileModeError"/>
-    public static void ReportFileModeError(string detail) => E.ReportFileModeError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ReportSumSizeChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportSumSizeChecking
-    {
-        get => E.ReportSumSizeChecking;
-        set => E.ReportSumSizeChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportSumSizeError"/>
-    public static void ReportSumSizeError(string detail) => E.ReportSumSizeError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ReportVaryingChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportVaryingChecking
-    {
-        get => E.ReportVaryingChecking;
-        set => E.ReportVaryingChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportVaryingError"/>
-    public static void ReportVaryingError(string detail) => E.ReportVaryingError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ReportNotTerminatedChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportNotTerminatedChecking
-    {
-        get => E.ReportNotTerminatedChecking;
-        set => E.ReportNotTerminatedChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportNotTerminatedError"/>
-    public static void ReportNotTerminatedError() => E.ReportNotTerminatedError();
-
-    /// <inheritdoc cref="ExceptionEngine.ReportLineOverlapChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportLineOverlapChecking
-    {
-        get => E.ReportLineOverlapChecking;
-        set => E.ReportLineOverlapChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportLineOverlapError"/>
-    public static bool ReportLineOverlapError(string detail) => E.ReportLineOverlapError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ReportPageLimitChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportPageLimitChecking
-    {
-        get => E.ReportPageLimitChecking;
-        set => E.ReportPageLimitChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportPageLimitError"/>
-    public static bool ReportPageLimitError(string detail) => E.ReportPageLimitError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ReportColumnOverlapChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportColumnOverlapChecking
-    {
-        get => E.ReportColumnOverlapChecking;
-        set => E.ReportColumnOverlapChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportColumnOverlapError"/>
-    public static bool ReportColumnOverlapError(string detail) => E.ReportColumnOverlapError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ReportPageWidthChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ReportPageWidthChecking
-    {
-        get => E.ReportPageWidthChecking;
-        set => E.ReportPageWidthChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ReportPageWidthError"/>
-    public static void ReportPageWidthError(string detail) => E.ReportPageWidthError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.BoundTableLimitChecking"/>
-    [GeneratedCodeCallable]
-    public static bool BoundTableLimitChecking
-    {
-        get => E.BoundTableLimitChecking;
-        set => E.BoundTableLimitChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.BoundTableLimitError"/>
-    public static void BoundTableLimitError(string detail) => E.BoundTableLimitError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.OrderNotSupportedChecking"/>
-    [GeneratedCodeCallable]
-    public static bool OrderNotSupportedChecking
-    {
-        get => E.OrderNotSupportedChecking;
-        set => E.OrderNotSupportedChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.OrderNotSupportedError"/>
-    public static void OrderNotSupportedError(string detail) => E.OrderNotSupportedError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleMissingChecking"/>
-    [GeneratedCodeCallable]
-    public static bool LocaleMissingChecking
-    {
-        get => E.LocaleMissingChecking;
-        set => E.LocaleMissingChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleMissingError"/>
-    public static void LocaleMissingError(string detail) => E.LocaleMissingError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleInvalidPtrChecking"/>
-    [GeneratedCodeCallable]
-    public static bool LocaleInvalidPtrChecking
-    {
-        get => E.LocaleInvalidPtrChecking;
-        set => E.LocaleInvalidPtrChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleInvalidPtrError"/>
-    public static void LocaleInvalidPtrError(string detail) => E.LocaleInvalidPtrError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleIncompatibleChecking"/>
-    [GeneratedCodeCallable]
-    public static bool LocaleIncompatibleChecking
-    {
-        get => E.LocaleIncompatibleChecking;
-        set => E.LocaleIncompatibleChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleIncompatibleError"/>
-    public static void LocaleIncompatibleError(string detail) => E.LocaleIncompatibleError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleInvalidChecking"/>
-    [GeneratedCodeCallable]
-    public static bool LocaleInvalidChecking
-    {
-        get => E.LocaleInvalidChecking;
-        set => E.LocaleInvalidChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleInvalidError"/>
-    public static void LocaleInvalidError(string detail) => E.LocaleInvalidError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleSizeChecking"/>
-    [GeneratedCodeCallable]
-    public static bool LocaleSizeChecking
-    {
-        get => E.LocaleSizeChecking;
-        set => E.LocaleSizeChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.LocaleSizeError"/>
-    public static void LocaleSizeError(string detail) => E.LocaleSizeError(detail);
+    /// <inheritdoc cref="ExceptionEngine.Violation"/>
+    public static CobolImplementorFatalException Violation(CheckedCondition condition, string detail) => E.Violation(condition, detail);
 
     /// <inheritdoc cref="ExceptionEngine.SaveChecking"/>
     [GeneratedCodeCallable]
@@ -2789,14 +1181,6 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.RestoreChecking"/>
     [GeneratedCodeCallable]
     public static void RestoreChecking(CheckingFlags saved) => E.RestoreChecking(saved);
-
-    /// <inheritdoc cref="ExceptionEngine.ArgumentFunctionChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ArgumentFunctionChecking
-    {
-        get => E.ArgumentFunctionChecking;
-        set => E.ArgumentFunctionChecking = value;
-    }
 
     /// <inheritdoc cref="ExceptionEngine.IsCobol85"/>
     [EditionDerived]
@@ -2827,41 +1211,8 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.ArgumentErrorSpaces"/>
     public static string ArgumentErrorSpaces(string detail, int positions) => E.ArgumentErrorSpaces(detail, positions);
 
-    /// <inheritdoc cref="ExceptionEngine.DataConversionChecking"/>
-    [GeneratedCodeCallable]
-    public static bool DataConversionChecking
-    {
-        get => E.DataConversionChecking;
-        set => E.DataConversionChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.DataConversionError"/>
-    public static void DataConversionError(string detail) => E.DataConversionError(detail);
-
     /// <inheritdoc cref="ExceptionEngine.ReturnedValueConversionError"/>
     internal static void ReturnedValueConversionError(string detail) => E.ReturnedValueConversionError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.BoundOverflowChecking"/>
-    [GeneratedCodeCallable]
-    public static bool BoundOverflowChecking
-    {
-        get => E.BoundOverflowChecking;
-        set => E.BoundOverflowChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.BoundOverflowError"/>
-    public static void BoundOverflowError(string detail) => E.BoundOverflowError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.BoundSetChecking"/>
-    [GeneratedCodeCallable]
-    public static bool BoundSetChecking
-    {
-        get => E.BoundSetChecking;
-        set => E.BoundSetChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.BoundSetError"/>
-    public static void BoundSetError(string detail) => E.BoundSetError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.NonfatalOutcomeOf"/>
     [GeneratedCodeCallable]
@@ -2882,28 +1233,6 @@ public static class ExceptionState
         get => E.NonfatalGoesOnChecking;
         set => E.NonfatalGoesOnChecking = value;
     }
-
-    /// <inheritdoc cref="ExceptionEngine.RangeInvalidChecking"/>
-    [GeneratedCodeCallable]
-    public static bool RangeInvalidChecking
-    {
-        get => E.RangeInvalidChecking;
-        set => E.RangeInvalidChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.RangeInvalidError"/>
-    public static void RangeInvalidError(string detail) => E.RangeInvalidError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.StorageNotAvailChecking"/>
-    [GeneratedCodeCallable]
-    public static bool StorageNotAvailChecking
-    {
-        get => E.StorageNotAvailChecking;
-        set => E.StorageNotAvailChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.StorageNotAvailError"/>
-    public static void StorageNotAvailError(string detail) => E.StorageNotAvailError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.IdentificationEndsStatement"/>
     [GeneratedCodeCallable]
@@ -2950,52 +1279,13 @@ public static class ExceptionState
         return value;
     }
 
-    /// <inheritdoc cref="ExceptionEngine.BoundRefModChecking"/>
-    [GeneratedCodeCallable]
-    public static bool BoundRefModChecking
-    {
-        get => E.BoundRefModChecking;
-        set => E.BoundRefModChecking = value;
-    }
-
     /// <inheritdoc cref="ExceptionEngine.RefModViolation"/>
     [System.Diagnostics.CodeAnalysis.DoesNotReturn]
     public static void RefModViolation(string detail) => E.RefModViolation(detail);
 
-    /// <inheritdoc cref="ExceptionEngine.PerformVaryingChecking"/>
-    [GeneratedCodeCallable]
-    public static bool PerformVaryingChecking
-    {
-        get => E.PerformVaryingChecking;
-        set => E.PerformVaryingChecking = value;
-    }
-
     /// <inheritdoc cref="ExceptionEngine.PerformVaryingIndexError"/>
     [GeneratedCodeCallable]
     public static void PerformVaryingIndexError(long value, string detail) => E.PerformVaryingIndexError(value, detail);
-
-    /// <inheritdoc cref="ExceptionEngine.FloatNotFiniteChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FloatNotFiniteChecking
-    {
-        get => E.FloatNotFiniteChecking;
-        set => E.FloatNotFiniteChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FloatNotFiniteError"/>
-    public static void FloatNotFiniteError(string detail) => E.FloatNotFiniteError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.DataIncompatibleChecking"/>
-    [GeneratedCodeCallable]
-    public static bool DataIncompatibleChecking
-    {
-        get => E.DataIncompatibleChecking;
-        set => E.DataIncompatibleChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.DataIncompatibleError"/>
-    [GeneratedCodeCallable]
-    public static void DataIncompatibleError(string detail) => E.DataIncompatibleError(detail);
 
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleDeferBegin"/>
     [GeneratedCodeCallable]
@@ -3004,41 +1294,6 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.DataIncompatibleDeferEnd"/>
     [GeneratedCodeCallable]
     public static string? DataIncompatibleDeferEnd() => E.DataIncompatibleDeferEnd();
-
-    /// <inheritdoc cref="ExceptionEngine.FloatOverflowChecking"/>
-    [GeneratedCodeCallable]
-    public static bool FloatOverflowChecking
-    {
-        get => E.FloatOverflowChecking;
-        set => E.FloatOverflowChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.FloatOverflowError"/>
-    public static void FloatOverflowError(string detail) => E.FloatOverflowError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.ExternalFormatConflictChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ExternalFormatConflictChecking
-    {
-        get => E.ExternalFormatConflictChecking;
-        set => E.ExternalFormatConflictChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ExternalDataMismatchChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ExternalDataMismatchChecking
-    {
-        get => E.ExternalDataMismatchChecking;
-        set => E.ExternalDataMismatchChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ExternalFileMismatchChecking"/>
-    [GeneratedCodeCallable]
-    public static bool ExternalFileMismatchChecking
-    {
-        get => E.ExternalFileMismatchChecking;
-        set => E.ExternalFileMismatchChecking = value;
-    }
 
     /// <inheritdoc cref="ExceptionEngine.PushPerformFrame"/>
     [GeneratedCodeCallable]
