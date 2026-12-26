@@ -88,8 +88,8 @@ public sealed class NestedQuotientPrecisionDriftTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
             Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Errors));
-            Assert.NotNull(r.GeneratedCsPath);
-            return File.ReadAllText(r.GeneratedCsPath!);
+            Assert.NotNull(r.GeneratedSourcePath);
+            return File.ReadAllText(r.GeneratedSourcePath!);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

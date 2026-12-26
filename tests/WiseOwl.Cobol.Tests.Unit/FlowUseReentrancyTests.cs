@@ -262,6 +262,6 @@ public sealed class FlowUseReentrancyTests : WiseOwlCobolTestBase
         var r = CompilerDriver.Compile(
             new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), Path.Combine(TempDir, "gen.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r.Success, string.Join("\n", r.Errors));
-        return File.ReadAllText(r.GeneratedCsPath!);
+        return File.ReadAllText(r.GeneratedSourcePath!);
     }
 }

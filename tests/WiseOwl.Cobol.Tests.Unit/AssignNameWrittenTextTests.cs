@@ -48,7 +48,7 @@ public sealed class AssignNameWrittenTextTests
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
                 src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Errors));
-            string cs = File.ReadAllText(r.GeneratedCsPath!);
+            string cs = File.ReadAllText(r.GeneratedSourcePath!);
             Assert.Contains("OUTႠF", cs);
             Assert.False(CobolNames.HasReservedSpelling(cs), "a stand-in character reached the emitted C#");
         }

@@ -97,8 +97,8 @@ public sealed class PassFacilityDriftTests
         var r = CompilerDriver.Compile(new CompilerDriver.Options(
             src, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Errors));
-        Assert.NotNull(r.GeneratedCsPath);
-        return new Compiled(r.Errors, r.Warnings, File.ReadAllText(r.GeneratedCsPath!));
+        Assert.NotNull(r.GeneratedSourcePath);
+        return new Compiled(r.Errors, r.Warnings, File.ReadAllText(r.GeneratedSourcePath!));
     }
 
     private static IReadOnlyList<FacilityWitness.Entry> Witnessed(string name, out Compiled gated, out Compiled entered)

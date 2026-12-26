@@ -26,14 +26,14 @@ namespace WiseOwl.Cobol.Compiler;
 internal static class ExpansionAssemblies
 {
     /// <summary>What <see cref="Write"/> produced: the files written, and either the errors of the compilation that failed (with the
-    /// generated C# of that compilation, null when it reached none, and <paramref name="Failure"/>, the outcome that compilation
+    /// generated source of that compilation, null when it wrote none, and <paramref name="Failure"/>, the outcome that compilation
     /// reached, which the group's result takes as its own: an expansion whose assembly the host refuses is OutputNotWritable, not a
     /// backend error) or none (<paramref name="Failure"/> is then Success), with the warnings of every
     /// compilation that ran of the text of a skeleton read from the repository (one of a skeleton written in the group is the group's to
     /// report, <see cref="Write"/>). <paramref name="Diagnostics"/> holds the record of every diagnostic of <paramref name="Errors"/>
     /// and <paramref name="Warnings"/> that has one (each line of them is its record's <see cref="Diagnostic.Render"/>; the other lines name
     /// no source: a header, an output the host refused), located at the entry (DESIGN-listing.md section 6.3).</summary>
-    public sealed record Written(IReadOnlyList<string> Files, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, string? GeneratedCsPath,
+    public sealed record Written(IReadOnlyList<string> Files, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, string? GeneratedSourcePath,
         CompilerDriver.Outcome Failure, IReadOnlyList<Diagnostic> Diagnostics);
 
     /// <summary>Compile every expansion <paramref name="expansions"/> places in an assembly of its own, dependency order, and return the files
@@ -93,7 +93,7 @@ internal static class ExpansionAssemblies
                 }
                 if (!result.Success)
                     return new(files, [$"the expansion assembly '{target}' (ISO §2023:9.3.12):",
-                        .. reported.Errors], warnings, result.GeneratedCsPath, result.Status, [.. records, .. reported.Records.Where(d => d.IsError)]);
+                        .. reported.Errors], warnings, result.GeneratedSourcePath, result.Status, [.. records, .. reported.Records.Where(d => d.IsError)]);
                 files.AddRange(result.OutputFiles);
                 references.Add(target);
             }

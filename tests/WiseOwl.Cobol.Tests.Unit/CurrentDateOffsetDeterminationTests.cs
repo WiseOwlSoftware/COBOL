@@ -216,7 +216,7 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
             CompilationInputs.CompileClock = () => at;
             var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(edition), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
             Assert.True(result.Success, string.Join("\n", result.Errors));
-            generated = File.ReadAllText(result.GeneratedCsPath!);
+            generated = File.ReadAllText(result.GeneratedSourcePath!);
         }
         finally { CompilationInputs.CompileClock = priorCompile; }
 

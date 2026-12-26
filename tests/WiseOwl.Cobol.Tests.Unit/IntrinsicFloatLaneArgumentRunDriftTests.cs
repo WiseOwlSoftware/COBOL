@@ -122,7 +122,7 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
                     + string.Join(" | ", result.Errors));
                 continue;
             }
-            if (result.GeneratedCsPath is not { } csPath || !File.Exists(csPath)) continue;
+            if (result.GeneratedSourcePath is not { } csPath || !File.Exists(csPath)) continue;
             string generated = File.ReadAllText(csPath);
             // The function has no binary64 body, so any binary64 body named but its argument's own is the lane's.
             string? realName = Binary64Bodies.FirstOrDefault(body => body != nameof(Runtime.CobolIntrinsics.Sqrt) && generated.Contains("." + body + "(", StringComparison.Ordinal));

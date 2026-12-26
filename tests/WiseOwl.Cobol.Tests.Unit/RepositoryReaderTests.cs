@@ -425,7 +425,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Latest, dll, SourceFormat: TestSourceFormat.Inline,
             RepositoryUpdate: repositoryUpdate), new RoslynBackend());
         Assert.True(result.Success, $"{result.Status}: {string.Join("\n", result.Errors)}");
-        return (dll, RepositoryCodecTests.BindFile(path, 2023, TestSourceFormat.Inline), result.GeneratedCsPath!);
+        return (dll, RepositoryCodecTests.BindFile(path, 2023, TestSourceFormat.Inline), result.GeneratedSourcePath!);
     }
 
     private static void AssertHostType(HostType type, string emitted, string at)

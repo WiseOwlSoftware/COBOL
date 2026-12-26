@@ -125,7 +125,7 @@ public sealed class StandardModeReturnedValueContainerDriftTests : WiseOwlCobolT
         File.WriteAllText(srcPath, source);
         var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
         Assert.True(result.Success, $"[{programId}] {reference} must compile: {string.Join("\n", result.Errors)}");
-        Assert.NotNull(result.GeneratedCsPath);
-        return File.ReadAllText(result.GeneratedCsPath!);
+        Assert.NotNull(result.GeneratedSourcePath);
+        return File.ReadAllText(result.GeneratedSourcePath!);
     }
 }

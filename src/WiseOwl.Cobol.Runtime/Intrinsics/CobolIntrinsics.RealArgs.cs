@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <code>
 ///   01 D USAGE COMP-2 VALUE -3.5.
 ///       COMPUTE R = FUNCTION ABS(D)
-///   error: backend compilation failed (generated C# at F1.g.cs):
+///   error: backend compilation failed (generated source at F1.g.cs):
 ///     (43,69): error CS1503: Argument 1: cannot convert from 'double' to 'System.Int128'
 /// </code>
 /// <para>

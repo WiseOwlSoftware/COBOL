@@ -134,7 +134,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
             srcPath, EditionInfo.Of(2023), Path.Combine(TempDir, "lanepin.dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         Assert.True(compiled.Errors.Count == 0, "the lane program drew a diagnostic:\n  " + string.Join("\n  ", compiled.Errors));
-        var stores = File.ReadAllLines(compiled.GeneratedCsPath!)
+        var stores = File.ReadAllLines(compiled.GeneratedSourcePath!)
             .Where(l => Regex.IsMatch(l, @"^\s*R = ")).ToList();
         Assert.Equal(pairs.Count, stores.Count);
         var wrong = new List<string>();
