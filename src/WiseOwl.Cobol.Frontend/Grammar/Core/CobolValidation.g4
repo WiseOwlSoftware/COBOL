@@ -168,7 +168,7 @@ validateVaryingSpec
 // precedent in this rule and the validateClassOperand precedent above; riding cobolWord made `ON FORMAT …` a
 // parse error at 2002+ with a FALSE "'FORMAT' is a reserved word". RELATION arrives through the cobolWord arm:
 // §2023:8.10 makes it CONTEXT-SENSITIVE ("VALIDATE-STATUS clause"), so it is reserved at no edition, has no lexer
-// token and arrives as IDENTIFIER. ValidateBinder.ScreenStatus reads that arm's word and refuses any word but
+// token and arrives as IDENTIFIER. ValidationClauseScreen.ScreenStatus reads that arm's word and refuses any word but
 // RELATION (COBOL9097), and refuses a stage written twice (§2023:5.2.6.4).
 //
 // ⛔ WHEN IS AN OPTIONAL WORD (§2023:8.3.2.4.3; kb/Work PB695 family 3), so `VALIDATE-STATUS IS "E" ERROR FOR X` is

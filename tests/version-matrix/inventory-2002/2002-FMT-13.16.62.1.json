@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-13.16.62.1",
  "rule-digest": "92bf055bb2c2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateVaryingSpec; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DeclareCounters; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportVaryingClauses",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateVaryingSpec; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScope.cs#DeclareCounters; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportVaryingClauses",
  "test-ref": "conformance:cases/13.16.62@2002-VARYING-clause/2002-FMT-13_16_62_1; conformance:cases/13.18.64-VARYING/pb7249-validate-default-is-counter; conformance:cases/13.18.64-VARYING/pb5577-validate-varying",
  "notes": "§2002:13.16.62.1 format: VARYING { data-name-1 [ FROM arithmetic-expression-1 ] [ BY arithmetic-expression-2 ] } .... Both homes of the format are now accepted at --std 2002. Report leg: 2002-FMT-13_16_62_1 (VARYING I FROM 2 BY 3) MATCH, 02 05 08. Data-description leg: pb7249-validate-default-is-counter (VARYING J2 K2 FROM 5 BY 2, the repeated form) and pb5577-validate-varying (VARYING K FROM 10 BY 5 J) both MATCH. The read's defect (varying_dd / vary-validate.cob refused COBOL1708, PB5577) no longer reproduces: E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-q-23/vary-validate.cob compiles and prints ABCD at --std 2002 (run w4s02/vary-validate-001)."
 }

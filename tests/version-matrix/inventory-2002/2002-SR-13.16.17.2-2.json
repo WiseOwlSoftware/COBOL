@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.17.2-2",
  "rule-digest": "dd65faf96cce",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#StatusEntries",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#StatusEntries",
  "test-ref": "conformance:cases/13.18.18-DESTINATION/pb5577-validate-status-destination-receiver; conformance:cases/13.16.17@2002-DESTINATION-clause/2002-SR-13_16_17_2-2",
  "notes": "§2002:13.16.17.2 SR2 'shall not contain a VALIDATE-STATUS clause'. The refusal case (its sidecar's refuse-at includes 2002) names OUT-G, whose subordinate M carries VALIDATE-STATUS; the pinned build refuses it at --std 2002 with COBOL9097 citing §2002:13.16.17.2 SR2. The conforming control 2002-SR-13_16_17_2-2 MATCHes. ScreenEntry checks every StatusEntries() entry within the receiver."
 }

@@ -23,7 +23,7 @@ internal readonly record struct ConditionAssociation(string? Name, DataItem? Var
 /// <summary>The validation clauses that describe one data item and the content-validation entries that follow its entry (the VALIDATE
 /// facility, docs/rearchitecture/DESIGN-validate-facility.md section 6): the validation-clauses group of §2023:13.16.2 (§2002:13.14.1), captured
 /// at bind time as written: their operands are identifiers, literals, class words and conditions the PROCEDURE phase resolves
-/// (<c>ValidateBinder.ScreenClauses</c>, before any statement binds), as a report SOURCE clause's are.
+/// (<c>ValidationClauseScreen.ScreenClauses</c>, before any statement binds), as a report SOURCE clause's are.
 /// <para>⛔ ONE LIST, <see cref="Written"/>. A clause of the group is an element of it and every named clause below is a reading of it, so the
 /// TYPE and SAME AS copies (<see cref="Compose"/>; §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 exclude none of the group) carry the list
 /// whole, and a clause the group gains is carried without being named here.</para></summary>
@@ -143,7 +143,7 @@ public sealed class ClauseFacts
     internal void RecordConditionAssociation(ConditionAssociation association) => _conditionAssociations.Add(association);
 
     /// <summary>The data items validation clauses describe or content-validation entries follow, in data-division order
-    /// (<see cref="ValidationClauses"/>): read by the procedure phase, which screens every one once (<c>ValidateBinder.ScreenClauses</c>), and by
+    /// (<see cref="ValidationClauses"/>): read by the procedure phase, which screens every one once (<c>ValidationClauseScreen.ScreenClauses</c>), and by
     /// each VALIDATE statement whose operand holds the item. An item a TYPE or SAME AS clause copied stands where that clause does, its
     /// description being "coded in place" (§2023:13.18.57.4 GR1), so stage five reaches it there, "in the order in which their data description
     /// entries are specified in the data division" (§2002:14.8.46.3 GR6e).</summary>
