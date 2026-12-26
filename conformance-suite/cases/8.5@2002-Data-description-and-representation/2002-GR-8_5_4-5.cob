@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_4-5
-      *> rules: [2002-GR-8.5.4-5, 2014-GR-8.5.4-p1, 2014-GR-8.5.4-6]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-8.5.4-5, 2014-GR-8.5.4-p1, 2014-GR-8.5.4-6,
+      *>    GR-8.5.4-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:8.5.4 GR5 and §2014:8.5.4 GR6 name, as a zero-length
