@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Runtime;
 [GeneratedCodeCallable]
 public static class ExternalStore
 {
-    /// <inheritdoc cref="ExternalTable.Cell(string, Func{StorageCell})"/>
+    /// <inheritdoc cref="ExternalTable.Cell(string, int, Func{StorageCell})"/>
     [GeneratedCodeCallable]
-    public static StorageCell Cell(string name, Func<StorageCell> create) => RunUnit.Current.External.Cell(name, create);
+    public static StorageCell Cell(string name, int width, Func<StorageCell> create) => RunUnit.Current.External.Cell(name, width, create);
 
     /// <summary>Register one external description at an activation entry and run the §2023:14.8.4 conformance check.
     /// The gate realizes §2023:14.8.4.1's both-elements rule: the ACTIVATING element's mask (latched by the activation
