@@ -138,7 +138,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         }
         // The unit-scoped file-registration guard returns to false on the initial-state cases so the next
         // activation re-registers — §2023:14.6.2.3.2 action 3's "not ... in any open mode" realized as fresh
-        // connectors; FileRegistry.Register closes anything it displaces.
+        // connectors; FileRegistration.Register closes anything it displaces.
         if (ctx.Data.UnitStaticWs && ctx.Data.Files.Declared.Count > 0)
             stmts.Add(Assign("__filesRegistered", SeedNodes.BoolType, b.Constant(SeedNodes.BoolType, false),
                 "internal file connectors → no open mode via re-registration (§2023:14.6.2.3.2 GR3; kb/Work PB168)"));

@@ -694,7 +694,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// decoded through the RECEIVER's zoned profile (<c>CobolArgAdapt.NumValue</c>'s string arm calls
     /// <c>CobolNum.ParseDisplay</c>) — a numeric item read as digit characters it was never written as. The
     /// float lane's own carrier is <c>double</c>/<c>float</c>, <c>CallCellCarrier</c> already answers with it
-    /// (<c>DataItem.Carrier</c>), and <c>CobolArgAdapt.ReadRealCell</c> is the callee half — so the same
+    /// (<c>DataItem.Carrier</c>), and <c>NumericCell.ReadReal</c> is the callee half — so the same
     /// R12 sentence now covers all six carriers rather than four. A float reaching a CHARACTER formal has no
     /// arm on either side and takes the OMITTED (loud) carrier: §2023:14.8.2.3.2 requires the same category and
     /// usage for a BY REFERENCE pairing and §2023:14.8.2.3.3's MOVE rules give a float sender no alphanumeric
