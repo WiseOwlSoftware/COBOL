@@ -13,12 +13,18 @@
       *> exist". The exponent of E has one digit, so no value of E but
       *> zero is as near to zero as 1.0E-15. A compiler that stores
       *> zero there prints AFTER without the exception-name.
+      *> X is neither of the two: a fixed-point item, under native
+      *> arithmetic. The rule does not name it, so 0.001 sets no
+      *> condition and X is 0.00. A compiler that raises
+      *> EC-SIZE-TRUNCATION for each result that is nearer to zero
+      *> than the item holds shows the exception-name again.
        >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14EFUN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 E PIC +9.99E+9.
+       01 X PIC 9V99 VALUE 5.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-1 SECTION.
@@ -33,4 +39,10 @@
            DISPLAY E
            COMPUTE E = 1.0E-15
            DISPLAY "AFTER " E
+           COMPUTE X = 0.001
+           IF X = 0
+               DISPLAY "X IS ZERO"
+           ELSE
+               DISPLAY "X IS NOT ZERO"
+           END-IF
            STOP RUN.

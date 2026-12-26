@@ -1,9 +1,9 @@
 *>--- conformance-case
 *> id: pb9146_slice_into_any_length_nested
-*> rules: [SR-14.9.4.3-25, GR-13.18.2.4-1, 2014-SR-14.9.4.2-25]
+*> rules: [SR-14.9.4.3-25, GR-13.18.2.4-1, 2014-SR-14.9.4.2-25, 2014-GR-13.18.2.3-1,
+*>    2002-GR-13.16.2.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB9146. A reference-modified item is "an elementary data item without the JUSTIFIED clause" of its own length, and of
 *> the class, category and usage of the item it is a part of (8.4.3.3.4 GR5 and GR6).

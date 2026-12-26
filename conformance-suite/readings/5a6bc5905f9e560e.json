@@ -1,0 +1,12 @@
+{"rule-digest": "5a6bc5905f9e560e",
+ "parts": [
+  {"id": "level-1-named", "text": "GLOBAL is accepted at level 1 with a screen-name", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "GLOBAL with FILLER is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-entry-name", "text": "GLOBAL with no entry-name is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-level", "text": "GLOBAL at another level than 1 is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_15_2-2", "test-digest": "4815bfb639f4c19d", "shows": ["level-1-named"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-global-below-level-1", "test-digest": "d71b51695db24f75", "shows": ["other-level"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-global-below-level-1-control", "test-digest": "49a27dddcd4fcdfd", "shows": [], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-global-on-a-filler-entry", "test-digest": "3b6b375ce77f3ec6", "shows": ["filler"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-global-on-a-filler-entry-control", "test-digest": "f6b5dfb6481d49bf", "shows": ["level-1-named"], "how": "read", "reader": "opus-screen-3"}]}

@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-occurs-with-a-line-clause.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.36.2 SR14: "If a screen description entry that includes the OCCURS clause also contains the LINE
 *> clause, then the LINE clause shall include the PLUS or MINUS phrase, unless the screen description entry also

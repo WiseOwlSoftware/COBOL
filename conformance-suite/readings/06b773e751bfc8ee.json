@@ -1,0 +1,7 @@
+{"rule-digest": "06b773e751bfc8ee",
+ "parts": [
+  {"id": "condition", "text": "column number zero sets EC-SCREEN-STARTING-COLUMN to exist", "observable": "yes", "restricts": "no"},
+  {"id": "as-if-one", "text": "the results are as if column 1 were specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_14_3-18", "test-digest": "0c104a2892995bcb", "shows": ["condition"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-column-zero-takes-part", "test-digest": "3bd7df4be806f81e", "shows": ["condition", "as-if-one"], "how": "read", "reader": "opus-screen-1"}]}

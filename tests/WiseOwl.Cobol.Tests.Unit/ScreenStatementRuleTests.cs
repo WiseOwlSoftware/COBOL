@@ -13,9 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The syntax rules of the screen statements and of the SPECIAL-NAMES clauses CURSOR and CRT STATUS
-/// (docs/rearchitecture/DESIGN-screen-facility.md sections 2.7 to 2.12), with the construction switch on: each rule's refusal at
-/// 2002, 2014 and 2023 cites that edition's own rule, the legal form beside it binds to the node the lowering reads, and with the
-/// switch off the same text is refused as the declined module.
+/// (docs/rearchitecture/DESIGN-screen-facility.md sections 2.7 to 2.12): each rule's refusal at 2002, 2014 and 2023 cites that
+/// edition's own rule, and the legal form beside it binds to the node the lowering reads.
 /// </summary>
 public sealed class ScreenStatementRuleTests
 {

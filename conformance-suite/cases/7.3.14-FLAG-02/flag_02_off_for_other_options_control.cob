@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: flag_02_off_for_other_options_control
-      *> rules: [GR-7.3.14.4-3, 2014-GR-7.3.11.3-3]
+      *> rules: [GR-7.3.14.4-3, 2014-GR-7.3.11.3-3, 2014-GR-7.3.11.3-1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

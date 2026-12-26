@@ -22,6 +22,8 @@
       *>   C2-THRU-LOW-END     9 not in 1 THRU 8; 9 in 9 THRU 12 (the
       *>                       range is inclusive at its low end).
       *>   D1-THROUGH-HIGH-END 4 in 1 THROUGH 4 (inclusive high end).
+      *>   E2-BELOW            3 not in 5 THRU 9: below its low end. Fails
+      *>                       if the high end alone is compared.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C07B.
        PROCEDURE DIVISION.
@@ -55,5 +57,11 @@
            DISPLAY "D1-THROUGH-HIGH-END".
        >>WHEN OTHER
            DISPLAY "D2".
+       >>END-EVALUATE
+       >>EVALUATE 3
+       >>WHEN 5 THRU 9
+           DISPLAY "E1".
+       >>WHEN OTHER
+           DISPLAY "E2-BELOW".
        >>END-EVALUATE
            STOP RUN.

@@ -1,0 +1,5 @@
+{"rule-digest": "04654c014431782d",
+ "parts": [
+  {"id": "rule", "text": "LINE without COLUMN: COLUMN 1 is assumed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_14_3-16", "test-digest": "3a12667e2bf6795c", "shows": ["rule"], "how": "read", "reader": "opus-screen-1"}]}

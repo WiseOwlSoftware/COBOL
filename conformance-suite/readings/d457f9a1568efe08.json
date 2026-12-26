@@ -1,0 +1,5 @@
+{"rule-digest": "d457f9a1568efe08",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-fmt-from-to-using", "test-digest": "040a67846727b4b9", "shows": ["rule"], "how": "read", "reader": "opus-screen-6"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4577_search_enclosing_subscript_2023
-      *> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3, SR-14.9.37.3-9]
+      *> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3, SR-14.9.37.3-9,
+      *>    GR-14.9.37.4-5]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

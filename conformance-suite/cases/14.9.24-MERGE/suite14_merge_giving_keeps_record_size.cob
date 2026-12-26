@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_merge_giving_keeps_record_size
       *> rules: [2002-GR-14.8.23.3-12, 2014-GR-14.9.23.3-12,
-      *>    GR-14.9.24.4-12]
+      *>    GR-14.9.24.4-12, GR-14.9.24.4-13, 2014-GR-14.9.23.3-13,
+      *>    2002-GR-14.8.23.3-13]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

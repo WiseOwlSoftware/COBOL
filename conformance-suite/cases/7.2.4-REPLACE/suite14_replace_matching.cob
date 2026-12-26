@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_replace_matching
-      *> rules: [GR-7.2.4.4-8, 2014-GR-7.2.3.3-8, 2002-GR-7.1.3.3-8]
+      *> rules: [GR-7.2.4.4-8, 2014-GR-7.2.3.3-8, 2002-GR-7.1.3.3-8,
+      *>    2002-SR-7.1.3.2-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

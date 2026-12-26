@@ -1,0 +1,10 @@
+{"rule-digest": "f856c4b8e375a538",
+ "parts": [
+  {"id": "display-leftmost", "text": "in a DISPLAY the clause gives the column of the leftmost character of the item", "observable": "yes", "restricts": "no"},
+  {"id": "accept-leftmost", "text": "in an ACCEPT the clause gives the column of the leftmost character of the item", "observable": "yes", "restricts": "no"},
+  {"id": "portion-display-within", "text": "a DISPLAY of a portion of the record gives its items the columns relative to one another that they have in the whole record (a relative column counts from the item before the portion)", "observable": "yes", "restricts": "no"},
+  {"id": "portion-display-place", "text": "a DISPLAY of a portion of the record puts the portion where the whole record has it", "observable": "yes", "restricts": "no"},
+  {"id": "portion-accept", "text": "an ACCEPT of a portion of the record puts it where the whole record has it", "observable": "yes", "restricts": "no"},
+  {"id": "note", "text": "columns may not line up where the characters are not of a fixed size", "observable": "no", "restricts": "no", "clause": "§2002:13.16.14.3 GR13", "quote": "Columns might not line up on a screen if the characters on the screen are not of", "reason": "A note that warns of the display on a terminal; it requires nothing."}],
+ "pairs": [
+  {"test": "scr-show-column-of-the-leftmost-character", "test-digest": "a5bf080579acdea7", "shows": ["display-leftmost", "portion-display-within"], "how": "read", "reader": "opus-screen-7"}]}

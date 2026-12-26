@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.3 GR3: "The PICTURE clause may be omitted when an alphanumeric, boolean, or national literal is
 *> specified in the VALUE clause. A PICTURE clause is implied as follows: a) if the literal is alphanumeric, 'PICTURE

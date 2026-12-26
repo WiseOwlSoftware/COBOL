@@ -1,0 +1,8 @@
+{"rule-digest": "3359e262efe7d551",
+ "parts": [
+  {"id": "integer", "text": "the operand integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "the operand identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "is-written", "text": "the optional word IS written", "observable": "yes", "restricts": "no"},
+  {"id": "is-left-out", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-fmt-foreground-color", "test-digest": "340077e91caf1943", "shows": ["integer", "identifier", "is-written", "is-left-out"], "how": "read", "reader": "opus-screen-6"}]}

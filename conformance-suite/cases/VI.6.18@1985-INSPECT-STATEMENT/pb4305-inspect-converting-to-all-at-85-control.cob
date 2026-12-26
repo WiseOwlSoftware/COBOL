@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4305-inspect-converting-to-all-at-85-control
-      *> rules: [1985-SR-VI.6.18.3-3]
+      *> rules: [1985-SR-VI.6.18.3-3, 1985-SR-VI.6.18.3-10]
       *> accept: [85]
       *> source-format: fixed
       *>---

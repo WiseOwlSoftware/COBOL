@@ -1,0 +1,7 @@
+{"rule-digest": "7edd102983639e75",
+ "parts": [
+  {"id": "not-specified", "text": "an item with no FOREGROUND-COLOR clause is displayed", "observable": "yes", "restricts": "no"},
+  {"id": "out-of-range", "text": "a statement whose FOREGROUND-COLOR value is outside 0 to 7 is executed", "observable": "yes", "restricts": "no"},
+  {"id": "color", "text": "which color the item then has", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.23.4 GR4", "quote": "the foreground color is implementor-defined", "reason": "the rule itself leaves the color to the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_21_3-4", "test-digest": "60e97566bd78ddfe", "shows": ["not-specified", "out-of-range"], "how": "read", "reader": "opus-screen-1"}]}

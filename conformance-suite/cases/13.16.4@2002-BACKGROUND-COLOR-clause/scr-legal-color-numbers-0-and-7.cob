@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-color-numbers-0-and-7.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.4.2 SR2 and §2002:13.16.21.2 SR2, of the BACKGROUND-COLOR and the FOREGROUND-COLOR clause: "Integer-1
 *> shall have a value in the range of 0 to 7." The legal side: the two ends of the range in each clause,

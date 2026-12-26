@@ -1,0 +1,6 @@
+{"rule-digest": "0474957d936f0c6c",
+ "parts": [
+  {"id": "start", "text": "the content of the CURSOR item gives the position of the cursor when the ACCEPT screen statement begins", "observable": "yes", "restricts": "no"},
+  {"id": "update", "text": "a successful ACCEPT screen statement updates it to the position of the visible cursor at termination", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_2_6_3-15", "test-digest": "cfadbb13fe71699a", "shows": ["start", "update"], "how": "read", "reader": "opus-screen-1"}]}

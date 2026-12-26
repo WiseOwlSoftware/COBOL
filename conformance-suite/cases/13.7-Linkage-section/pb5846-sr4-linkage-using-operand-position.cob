@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5846-sr4-linkage-using-operand-position
-      *> rules: [SR-13.7.3-4]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4, 2002-SR-13.6.2-4,
+      *>    1985-GR-X.5.1-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of pb5846-sr4-linkage-subscript-not-referenceable

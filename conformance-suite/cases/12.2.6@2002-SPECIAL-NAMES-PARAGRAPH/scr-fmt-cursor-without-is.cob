@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-cursor-without-is.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.2.6.1, the CURSOR clause of the SPECIAL-NAMES paragraph without the optional word IS. The clause
 *> acts: the cursor locator holds 002001, line 2 and column 1 (§2002:9.2.5), the start of the second input field,

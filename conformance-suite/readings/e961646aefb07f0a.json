@@ -1,0 +1,7 @@
+{"rule-digest": "e961646aefb07f0a",
+ "parts": [
+  {"id": "cursor", "text": "an implementation that claims the element accepts and executes the CURSOR clause", "observable": "yes", "restricts": "no"},
+  {"id": "crt-status", "text": "it accepts and executes the CRT STATUS clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_2_6_3-15", "test-digest": "cfadbb13fe71699a", "shows": ["cursor"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "2002-GR-12_2_6_3-16", "test-digest": "dc8d4d1bf6bd2802", "shows": ["crt-status"], "how": "read", "reader": "opus-screen-1"}]}

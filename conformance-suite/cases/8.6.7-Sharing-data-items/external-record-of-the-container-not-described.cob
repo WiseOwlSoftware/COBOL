@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: external-record-of-the-container-not-described
-      *> rules: [GR-8.6.7-1, 2014-GR-8.6.6-1, 2002-GR-8.6.6-1]
+      *> rules: [GR-8.6.7-1, 2014-GR-8.6.6-1, 2002-GR-8.6.6-1,
+      *>    GR-8.6.7-2, 2014-GR-8.6.6-2, 2002-GR-8.6.6-2]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The reference and
       *>    the lack of a description are in the source text"}
       *> control: external_record_described_in_the_contained_program

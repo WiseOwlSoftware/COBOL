@@ -1,0 +1,6 @@
+{"rule-digest": "208ce94f6e89b587",
+ "parts": [
+  {"id": "accepted", "text": "the TO clause is accepted in a screen description entry", "observable": "yes", "restricts": "no"},
+  {"id": "effect", "text": "the operand receives the data of an ACCEPT screen statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-fmt-from-to-using", "test-digest": "040a67846727b4b9", "shows": ["accepted", "effect"], "how": "read", "reader": "opus-screen-6"}]}

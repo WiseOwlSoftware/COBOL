@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-picture-without-a-digit-position
-      *> rules: [1985-GR-VI.5.9.4-3]
+      *> rules: [1985-GR-VI.5.9.4-3, 1985-SR-VI.5.9.6-p2]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the PICTURE character-string alone shows it"}
       *> control: r85-picture-counts-and-places-control

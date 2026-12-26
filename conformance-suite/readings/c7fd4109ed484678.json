@@ -1,0 +1,11 @@
+{"rule-digest": "c7fd4109ed484678",
+ "parts": [
+  {"id": "overlap", "text": "EC-SCREEN-FIELD-OVERLAP exists: the DISPLAY is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "item-truncated", "text": "EC-SCREEN-ITEM-TRUNCATED exists: the DISPLAY is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "line-number", "text": "EC-SCREEN-LINE-NUMBER exists: the DISPLAY is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "starting-column", "text": "EC-SCREEN-STARTING-COLUMN exists: the DISPLAY is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "none-exists", "text": "when none of the conditions exists the DISPLAY is not unsuccessful for them", "observable": "yes", "restricts": "no"},
+  {"id": "continues", "text": "execution of the DISPLAY goes on as described for the condition: the other items are displayed", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "which items are still displayed is seen on the terminal alone; no result line of a program changes with it"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-12", "test-digest": "f45d9fdefa520b19", "shows": ["overlap", "line-number", "starting-column", "none-exists"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-screen-conditions-not-checked", "test-digest": "c6ed5fade25821d3", "shows": ["none-exists"], "how": "read", "reader": "opus-screen-2"}]}

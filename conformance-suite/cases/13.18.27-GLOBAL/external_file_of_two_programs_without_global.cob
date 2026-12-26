@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: external_file_of_two_programs_without_global
-      *> rules: [SR-13.18.27.3-3]
+      *> rules: [SR-13.18.27.3-3, GR-14.6.2.3.2-L2.3,
+      *>    2014-GR-14.6.2.1.2.1-L2.2, 2002-GR-14.5.2.1.2.1-L2.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -20,6 +20,7 @@
   {"test": "pb1226-rd-without-report-group", "test-digest": "62a02dcbdc80f8a5", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb1226-rd-without-report-group-ok", "test-digest": "e61f47acf62e23a4", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb1227_constant_byte_length", "test-digest": "79c0a25b86af4be3", "shows": ["local", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "scr-fmt-screen-section", "test-digest": "2c6c6b03222a94a0", "shows": ["screen", "empty-screen"], "how": "read", "reader": "opus-screen-6"},
   {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["empty-file-working-linkage"], "how": "read", "reader": "opus"},
   {"test": "suite02_entries_of_the_report_section", "test-digest": "8e66e2ab358a5231", "shows": ["report"], "how": "read", "reader": "sonnet"},
   {"test": "suite02_local_storage_section_without_entries", "test-digest": "9bde11826ff1160e", "shows": ["empty-local"], "how": "read", "reader": "opus"},

@@ -1,0 +1,13 @@
+{"rule-digest": "e45329246e81ac36",
+ "parts": [
+  {"id": "name-position", "text": "an entry-name after another clause is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "formats", "text": "only the screen-name format or the FILLER format may be specified", "observable": "no", "restricts": "yes", "clause": "§2002:13.16.18.2 SR2", "quote": "If the entry-name clause is specified in a screen description entry, either screen-name-1 or FILLER shall be specified.", "reason": "the remaining format, data-name, is a user-defined word too, so the source text does not differ"},
+  {"id": "screen-name", "text": "a screen-name after the level-number is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "FILLER after the level-number is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "an entry without an entry-name is accepted as a FILLER entry", "observable": "yes", "restricts": "no"},
+  {"id": "any-order", "text": "the remaining clauses may be written in another order than that of the format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_15_2-1", "test-digest": "39d8f3a2022098e2", "shows": ["screen-name", "filler", "omitted", "any-order"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-legal-entry-name-then-clauses-in-any-order", "test-digest": "8e47316ddee11dcf", "shows": ["screen-name", "filler", "omitted", "any-order"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-entry-name-after-a-clause", "test-digest": "f44aa206c0361138", "shows": ["name-position"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-entry-name-after-a-clause-control", "test-digest": "fc9c3826fa82fa0b", "shows": ["screen-name"], "how": "read", "reader": "opus-screen-3"}]}

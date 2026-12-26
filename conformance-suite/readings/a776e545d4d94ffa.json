@@ -1,0 +1,5 @@
+{"rule-digest": "a776e545d4d94ffa",
+ "parts": [
+  {"id": "rule", "text": "the screen format of the ACCEPT statement is available: it is accepted and takes the data keyed into the screen item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-accept-names-an-item-of-the-record", "test-digest": "e0a305bdaf830139", "shows": ["rule"], "how": "read", "reader": "opus-screen-7"}]}

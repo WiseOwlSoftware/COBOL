@@ -1,0 +1,9 @@
+{"rule-digest": "2ef70afc015a99c4",
+ "parts": [
+  {"id": "name", "text": "EC-SCREEN-IMP is an exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "it is a level-3 name below EC-SCREEN", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "whether it is fatal", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.6 Table 13 row 130", "quote": "EC-SCREEN-IMP | Imp | Implementor-defined screen handling exception", "reason": "the column says Imp: the implementor decides"},
+  {"id": "when", "text": "what sets it to exist", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.6 Table 13 row 130", "quote": "Implementor-defined screen handling exception", "reason": "the condition is the implementor's"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_94", "test-digest": "475d32c366778058", "shows": ["name"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-ec-screen-imp-is-a-screen-condition", "test-digest": "cfcf236fe62eec45", "shows": ["name", "level"], "how": "read", "reader": "opus-screen-1"}]}

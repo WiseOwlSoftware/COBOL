@@ -3,7 +3,10 @@
       *> rules: [1985-FMT-XIII.3.15.2, 1985-SR-XIII.3.15.3-3,
       *>     1985-SR-XIII.3.15.3-4, 1985-SR-XIII.3.15.3-8,
       *>     1985-FMT-XIII.3.16.2, 1985-SR-XIII.3.16.3-1,
-      *>     1985-SR-XIII.3.16.3-4, 1985-SR-XIII.3.16.3-5]
+      *>     1985-SR-XIII.3.16.3-4, 1985-SR-XIII.3.16.3-5,
+      *>    1985-FMT-XIII.3.9.2, 1985-SR-XIII.3.9.3-9,
+      *>    1985-SR-XIII.3.16.3-3, 1985-GR-XIII.3.16.4-2,
+      *>    1985-GR-XIII.3.16.4-4]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

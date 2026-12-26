@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-global-subordinate-screen-name.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:8.4.5.1.1 p1: "All data-names and screen-names subordinate to a global name are global names." The screen
 *> record S1 of the outer program has the GLOBAL clause; its items F1 and F2 do not. The contained program describes no

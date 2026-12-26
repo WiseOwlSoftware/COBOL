@@ -1,0 +1,7 @@
+{"rule-digest": "50156b8e8a28f36b",
+ "parts": [
+  {"id": "end-of-screen", "text": "ERASE END OF SCREEN (EOS) loses no contents of a screen item during an ACCEPT, when the items are shown or when the cursor enters", "observable": "yes", "restricts": "no"},
+  {"id": "end-of-line", "text": "ERASE END OF LINE (EOL) loses no contents of a screen item during an ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "nothing is cleared on the terminal during an ACCEPT", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.21.1", "quote": "The ERASE clause clears part of the line or the screen starting at the cursor position.", "reason": "seen on the terminal alone; no program reads it back"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_19_3-2", "test-digest": "320212926835605f", "shows": ["end-of-screen"], "how": "read", "reader": "opus-screen-1"}]}

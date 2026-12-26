@@ -1,0 +1,5 @@
+{"rule-digest": "c8dc66d1db91ec53",
+ "parts": [
+  {"id": "rule", "text": "MINUS and the sign - are synonyms", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-minus-and-its-sign", "test-digest": "37443cd6c490fb1a", "shows": ["rule"], "how": "read", "reader": "opus-screen-7", "places": 2}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: float_items_become_decimal_operands
-      *> rules: [GR-8.8.1.5.1-p2, 2014-GR-8.8.1.5-p2]
+      *> rules: [GR-8.8.1.5.1-p2, 2014-GR-8.8.1.5-p2, GR-8.8.1.5.2-1]
       *> accept: {from: 2014}
       *> requires: [A.3-3, A.3-22]
       *> source-format: fixed

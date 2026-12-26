@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-set-attribute-word-lists.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.35.1, format 6 of the SET statement: one or more attribute words, then OFF or ON, and that group
 *> one or more times. The first statement writes two words before OFF and two before ON, the second and third one

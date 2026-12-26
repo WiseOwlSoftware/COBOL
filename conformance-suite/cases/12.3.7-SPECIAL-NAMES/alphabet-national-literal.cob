@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: alphabet-national-literal
-*> rules: [SR-12.3.7.3-14, 2014-SR-12.3.6.2-14, 2002-SR-12.2.6.2-14]
+*> rules: [SR-12.3.7.3-14, 2014-SR-12.3.6.2-14, 2002-SR-12.2.6.2-14,
+*>    SR-12.3.7.3-13, 2014-SR-12.3.6.2-13, 2002-SR-12.2.6.2-13]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: alphabet-literals-control
 *> source-format: free

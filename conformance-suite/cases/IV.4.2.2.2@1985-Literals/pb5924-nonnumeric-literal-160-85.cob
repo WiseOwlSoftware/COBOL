@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-nonnumeric-literal-160-85
-      *> rules: [1985-SR-IV.4.2.2.2.1-p1]
+      *> rules: [1985-SR-IV.4.2.2.2.1-p1, 1985-FMT-IV.4.2.2.2.1.1]
       *> accept: [85]
       *> source-format: fixed
       *>---

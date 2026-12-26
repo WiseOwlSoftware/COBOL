@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite23_record_size_out_of_range
       *> rules: [GR-13.18.43.4-14, GR-13.18.43.4-7,
-      *>    GR-14.6.13.1.6-T13.146]
+      *>    GR-14.6.13.1.6-T13.146, GR-13.18.43.4-9]
       *> accept: {from: 2023}
       *> requires: [A.3-32, A.3-35, A.3-46, A.4.12]
       *> source-format: fixed

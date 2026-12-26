@@ -1,0 +1,14 @@
+{"rule-digest": "95fefa35295f7dfd",
+ "parts": [
+  {"id": "phrase", "text": "the ON EXCEPTION phrase, when specified, is executed after an unsuccessful DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-transfer", "text": "a statement of that phrase that transfers control does so by its own rules", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-end", "text": "after the phrase control goes to the end of the DISPLAY statement", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-not", "text": "the NOT ON EXCEPTION phrase is ignored when the ON EXCEPTION phrase is executed", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-before-declarative", "text": "with an ON EXCEPTION phrase an applicable declarative is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "without the phrase, an applicable declarative is executed", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-end", "text": "after the declarative control goes to the end of the DISPLAY statement", "observable": "yes", "restricts": "no"},
+  {"id": "declarative-not", "text": "the NOT ON EXCEPTION phrase is ignored when the declarative is executed", "observable": "yes", "restricts": "no"},
+  {"id": "none-end", "text": "without the phrase and there is no applicable declarative, control goes to the end of the DISPLAY statement", "observable": "yes", "restricts": "no"},
+  {"id": "none-not", "text": "the NOT ON EXCEPTION phrase is ignored in that case", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-screen-condition-declarative", "test-digest": "a07990732e303bb5", "shows": ["phrase", "phrase-end", "phrase-before-declarative", "declarative", "declarative-end", "declarative-not", "none-end", "none-not"], "how": "read", "reader": "opus-screen-7"}]}

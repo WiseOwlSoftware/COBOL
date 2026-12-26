@@ -1,0 +1,8 @@
+{"rule-digest": "08b18188a8834980",
+ "parts": [
+  {"id": "four-characters", "text": "the CRT status is four characters that tell the status of the input", "observable": "yes", "restricts": "no"},
+  {"id": "before-not-on", "text": "it is set before a statement of NOT ON EXCEPTION is executed", "observable": "yes", "restricts": "no"},
+  {"id": "before-on", "text": "it is set before a statement of ON EXCEPTION is executed", "observable": "yes", "restricts": "no"},
+  {"id": "crt-status-clause", "text": "the CRT STATUS clause makes it available", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_3-1", "test-digest": "ba6e4d4b35978961", "shows": ["four-characters", "before-not-on", "crt-status-clause"], "how": "read", "reader": "opus-screen-2"}]}

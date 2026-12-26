@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: r85-go-to-depending-on-a-negative-value
       *> rules: [1985-GR-VI.6.15.4-3, 2002-GR-14.8.16.3-2,
-      *>    2014-GR-14.9.16.3-2, GR-14.9.17.4-2]
+      *>    2014-GR-14.9.16.3-2, GR-14.9.17.4-2, 1985-SR-VI.6.15.3-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

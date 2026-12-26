@@ -29,7 +29,10 @@
       *> the group's, in either order. By content the same two are
       *> exact matches of the same methods. EJ (JUSTIFIED) by
       *> content matches both and neither exactly, so the first
-      *> class in the INHERITS order is bound. "ABCD" is
+      *> class in the INHERITS order is bound; on a Q1D it matches
+      *> Q1D's own M and the inherited one of Q1G, neither exactly,
+      *> and step 3 takes the class of the object first (a search of
+      *> the inherited classes before it: G-M). "ABCD" is
       *> "equivalent to a data item with no PICTURE clause and a
       *> VALUE clause that specifies that literal", an elementary
       *> item of the implied PICTURE X(4) (§2023:13.16.3 SR9): the
@@ -193,6 +196,7 @@
            INVOKE OD "M" USING GR
            INVOKE OD "M" USING BY CONTENT EL
            INVOKE OD "M" USING BY CONTENT GR
+           INVOKE OD "M" USING BY CONTENT EJ
            DISPLAY "D AS G"
            SET OG TO OD
            INVOKE OG "M" USING GR

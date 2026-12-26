@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-sort-file-in-two-same-sort-areas-control
       *> rules: [SR-12.4.6.4.3-6, 2014-SR-12.4.6.2-6, 2002-SR-12.3.6.2-6,
-      *>    FMT-12.4.6.4.2]
+      *>    FMT-12.4.6.4.2, 2014-SR-12.4.6.2-8, 2002-SR-12.3.6.2-8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: test_numval_c_of_a_missing_locale
-*> rules: [2002-AR-15.76.2-3, 2014-AR-15.63.2-6, AR-15.68.3-5]
+*> rules: [2002-AR-15.76.2-3, 2014-AR-15.63.2-6, AR-15.68.3-5,
+*>    GR-14.6.13.1.6-T13.68, 2014-GR-14.6.12.1.5-T14.52,
+*>    2002-GR-14.5.12.1.5-T14.42]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.9, A.4.12]
 *> source-format: free

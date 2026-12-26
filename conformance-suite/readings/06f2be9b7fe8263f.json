@@ -1,0 +1,6 @@
+{"rule-digest": "06f2be9b7fe8263f",
+ "parts": [
+  {"id": "syntax", "text": "an implementation that claims the element accepts the syntax of the BELL clause", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "an implementation that claims the element provides the functionality of the BELL clause", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.6.3 GR1", "quote": "The use of this clause results in the audio tone sounding when the screen item in which it is specified is processed during the execution of a DISPLAY screen statement", "reason": "the effect is on the terminal alone"}],
+ "pairs": [
+  {"test": "scr-show-word-bell", "test-digest": "385bc71045321ef2", "shows": ["syntax"], "how": "read", "reader": "opus-screen-8"}]}

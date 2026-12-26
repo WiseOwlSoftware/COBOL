@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5972-condition-data-name-one-set-85
-      *> rules: [1985-SR-IV.4.3.8.1-L2.1]
+      *> rules: [1985-SR-IV.4.3.8.1-L2.1, 1985-SR-IV.4.2.2.1.1-L2.4]
       *> accept: [85]
       *> source-format: fixed
       *>---

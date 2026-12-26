@@ -18,4 +18,8 @@
   {"test": "c13r-sign-numeric-edited-flagged", "test-digest": "899f3448d18660e2", "shows": ["data"], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-report-unsigned-flagged", "test-digest": "d97564c73c323bbc", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "c13r-sign-unsigned-numeric-flagged", "test-digest": "e0dedb79d56dd0f1", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "scr-sr-sign-on-an-alphanumeric-screen-item", "test-digest": "39ca8bed05f034ec", "shows": ["screen"], "how": "read", "reader": "opus-screen-8"},
+  {"test": "scr-sr-sign-on-an-alphanumeric-screen-item-control", "test-digest": "a6bccc3410626560", "shows": [], "how": "read", "reader": "opus-screen-8"},
+  {"test": "scr-sr-sign-on-an-unsigned-screen-item", "test-digest": "094a4bde2b1f394d", "shows": ["screen"], "how": "read", "reader": "opus-screen-8"},
+  {"test": "scr-sr-sign-on-an-unsigned-screen-item-control", "test-digest": "65136f1f90307974", "shows": [], "how": "read", "reader": "opus-screen-8"},
   {"test": "sign_clause_every_subject", "test-digest": "e2b2f2cf7f5968ba", "shows": ["alphanumeric-group", "national-group", "strongly-typed-group"], "how": "read", "reader": "opus"}]}

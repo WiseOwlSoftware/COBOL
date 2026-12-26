@@ -1,0 +1,6 @@
+{"rule-digest": "210e042057674465",
+ "parts": [
+  {"id": "unsuccessful", "text": "an input statement that was not successfully executed is reported as unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "further-statements", "text": "further terminal I-O statements are not precluded", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_3-3", "test-digest": "33bbc9165c671e34", "shows": ["unsuccessful", "further-statements"], "how": "read", "reader": "opus-screen-2"}]}

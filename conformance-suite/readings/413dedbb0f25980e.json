@@ -1,0 +1,10 @@
+{"rule-digest": "413dedbb0f25980e",
+ "parts": [
+  {"id": "normal-termination", "text": "the item is set to 0000 by an ACCEPT that ends with normal termination", "observable": "yes", "restricts": "no"},
+  {"id": "no-valid-position", "text": "the item is set to 8000 when no input screen item is at a valid screen position", "observable": "yes", "restricts": "no"},
+  {"id": "before-the-phrase", "text": "the item is updated before the imperative statement of ON EXCEPTION or NOT ON EXCEPTION is executed", "observable": "yes", "restricts": "no"},
+  {"id": "function-key", "text": "the item is set to 1xxx or 2xxx when a function key ends the ACCEPT", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.2", "quote": "The implementor shall specify the method, if one exists, for enabling and disabling function keys and context-dependent function keys.", "reason": "which key is a function key, if any, is the implementor's"},
+  {"id": "inconsistent-data", "text": "the item is set to 8001 when inconsistent data is entered and allowed to remain", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.1.4 GR20", "quote": "It is implementor-defined when the entered data is verified.", "reason": "an implementation may never let the data remain"},
+  {"id": "implementor-condition", "text": "the item is set to 9xxx by an implementor-defined condition", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.3", "quote": "The numeric value xxx is defined by the implementor.", "reason": "the condition and the number are the implementor's"}],
+ "pairs": [
+  {"test": "2002-GR-12_2_6_3-16", "test-digest": "dc8d4d1bf6bd2802", "shows": ["no-valid-position", "before-the-phrase"], "how": "read", "reader": "opus-screen-1"}]}

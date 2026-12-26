@@ -5,7 +5,6 @@
 *> requires: [A.4.2, A.4.10]
 *> stdin: scr-legal-cursor-and-crt-status-inside-a-class.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.2.6.2 SR1: "At the outer level of a source unit that defines a class, the CURSOR and CRT STATUS clauses
 *> shall not be specified." The legal side: the clauses stand in a class below its outer level, where §2002:12.2.6.2

@@ -1,0 +1,5 @@
+{"rule-digest": "ff504c8b03bd2bfc",
+ "parts": [
+  {"id": "rule", "text": "the screen-item format of the COLUMN clause is available: it is accepted and places the item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-column-of-the-leftmost-character", "test-digest": "a5bf080579acdea7", "shows": ["rule"], "how": "read", "reader": "opus-screen-7"}]}

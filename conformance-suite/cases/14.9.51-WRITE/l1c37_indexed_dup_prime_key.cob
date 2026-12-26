@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c37_indexed_dup_prime_key
       *> rules: [GR-14.9.51.4-36, 1985-GR-IX.4.9.4-12, 2014-GR-9.1.2-p1,
-      *>    2014-GR-14.9.47.3-33]
+      *>    2014-GR-14.9.47.3-33, 1985-GR-IX.4.9.4-6]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

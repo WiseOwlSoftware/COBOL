@@ -1,0 +1,6 @@
+{"rule-digest": "1deac9fe43972777",
+ "parts": [
+  {"id": "syntax", "text": "an implementation that claims the element accepts the syntax of the BLINK clause", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "an implementation that claims the element provides the functionality of the BLINK clause", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.9.3 GR2", "quote": "the characters that constitute the screen item will blink when the screen item is referenced in an ACCEPT screen statement or a DISPLAY screen statement", "reason": "the effect is on the terminal alone"}],
+ "pairs": [
+  {"test": "scr-show-word-blink", "test-digest": "dabf54acb9b8ca7e", "shows": ["syntax"], "how": "read", "reader": "opus-screen-8"}]}

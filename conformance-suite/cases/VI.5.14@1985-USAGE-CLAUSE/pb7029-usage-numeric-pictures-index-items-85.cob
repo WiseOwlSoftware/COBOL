@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-usage-numeric-pictures-index-items-85
       *> rules: [1985-SR-VI.5.14.3-3, 1985-SR-VI.5.14.3-5, 1985-SR-VI.5.14.3-6,
-      *>    1985-SR-VI.5.14.3-7]
+      *>    1985-SR-VI.5.14.3-7, 1985-SR-VI.5.14.3-2]
       *> accept: [85]
       *> requires: [A.3-15, A.3-23]
       *> source-format: fixed

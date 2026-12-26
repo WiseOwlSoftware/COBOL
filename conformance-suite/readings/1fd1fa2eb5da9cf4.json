@@ -1,0 +1,12 @@
+{"rule-digest": "1fd1fa2eb5da9cf4",
+ "parts": [
+  {"id": "display", "text": "USAGE DISPLAY is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "USAGE NATIONAL is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "another usage in a group entry is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary", "text": "another usage in an elementary entry is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-usages", "text": "the usages beside PACKED-DECIMAL (BINARY, COMPUTATIONAL, BIT, floating point, INDEX, OBJECT REFERENCE, POINTER) are refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_58_2-16", "test-digest": "cbdda4536122188b", "shows": ["display"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-legal-usage-display-and-national", "test-digest": "dfe76e3eb00a5266", "shows": ["display", "national"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-usage-packed-decimal-on-a-group", "test-digest": "ca04f03549cd32e6", "shows": ["group"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-usage-packed-decimal-on-a-group-control", "test-digest": "d112ee8e369e8ad1", "shows": ["display"], "how": "read", "reader": "opus-screen-5"}]}

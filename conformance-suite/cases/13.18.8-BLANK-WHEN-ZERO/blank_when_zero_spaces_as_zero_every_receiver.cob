@@ -4,9 +4,8 @@
 *> accept: {from: 2023}
 *> requires: [A.3-15, A.3-22, A.3-23]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> 13.18.8.4 GR3: an all-space sender described BLANK WHEN ZERO is zero when the object of the operation "is a
+      *> §2023:13.18.8.4 GR3: an all-space sender described BLANK WHEN ZERO is zero when the object of the operation "is a
       *> numeric or numeric-edited data item". A (display) and C (national) go to packed, binary, float, national and
       *> edited receivers, each holding 9 before; an alphanumeric receiver gets the spaces.
        IDENTIFICATION DIVISION.

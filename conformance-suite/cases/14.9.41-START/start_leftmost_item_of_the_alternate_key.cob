@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: start_leftmost_item_of_the_alternate_key
-      *> rules: [GR-14.9.41.4-16, SR-14.9.41.3-6]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.41.4-16, SR-14.9.41.3-6, 2014-SR-14.9.37.2-6,
+      *>    2002-SR-14.8.37.2-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> Fails if a START on an item that begins the alternate key

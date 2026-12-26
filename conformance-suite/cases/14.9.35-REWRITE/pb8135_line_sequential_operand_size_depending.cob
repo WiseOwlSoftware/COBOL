@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8135_line_sequential_operand_size_depending
-      *> rules: [GR-14.9.35.4-17, GR-14.9.51.4-14, GR-14.9.51.4-22]
+      *> rules: [GR-14.9.35.4-17, GR-14.9.51.4-14, GR-14.9.51.4-22,
+      *>    GR-14.9.51.4-21]
       *> accept: {from: 2023}
       *> requires: [A.3-32, A.3-35, A.4.13,
       *>    A.4.12]

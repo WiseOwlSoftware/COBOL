@@ -7,7 +7,7 @@
       *>    2014-FMT-12.4.4.1, 2014-FMT-12.4.4.7.1,
       *>    2014-FMT-12.4.4.12.1, 1985-GR-VIII.1.1-p1,
       *>     1985-GR-VIII.2.3.4-5, 1985-FMT-VIII.2.4.2,
-      *>    1985-FMT-VII.2.5.2]
+      *>    1985-FMT-VII.2.5.2, 1985-SR-VIII.2.4.3-4]
       *> accept: [85, 2014]
       *> requires: [A.3-32]
       *> source-format: fixed

@@ -1,0 +1,14 @@
+{"rule-digest": "552a5ef9e5a7b3c1",
+ "parts": [
+  {"id": "rejects", "text": "the normal termination key is rejected while the clause is not satisfied", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-empty", "text": "an alphanumeric item that is all spaces satisfies the clause", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-ends", "text": "an alphanumeric item with non-space first and last characters satisfies the clause", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-inner-space", "text": "a space between non-space first and last characters does not keep an alphanumeric item from satisfying it", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-edited", "text": "an alphanumeric-edited item satisfies the clause under the same conditions, and only then", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national item satisfies the clause when all spaces or with non-space first and last characters, and only then", "observable": "yes", "restricts": "no"},
+  {"id": "national-edited", "text": "a national-edited item satisfies the clause under the same conditions, and only then", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-zero", "text": "a numeric or numeric-edited item whose value is zero satisfies the clause", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-suppressed", "text": "a nonzero numeric or numeric-edited item satisfies the clause only when zero suppression has taken effect in no digit position", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "a boolean item satisfies the clause when the entire item holds boolean 0 or 1 characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_24_2-3", "test-digest": "2ca1f8980c7aea14", "shows": ["rejects", "alphanumeric-empty", "alphanumeric-ends"], "how": "read", "reader": "opus-screen-1"}]}

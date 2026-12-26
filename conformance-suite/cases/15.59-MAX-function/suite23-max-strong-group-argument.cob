@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: suite23-max-strong-group-argument
-*> rules: [AR-15.59.3-1, 2014-AR-15.55.2-1, 2002-AR-15.47.2-1]
+*> rules: [AR-15.59.3-1, 2014-AR-15.55.2-1, 2002-AR-15.47.2-1,
+*>    AR-15.3-2, 2014-AR-15.3-2, 2002-AR-15.2-2]
 *> flag: {kind: syntax, at: {from: 2002},
 *>    why: "The argument rule states the number, class, category or
 *>    type of an argument, and SR8 of the function-identifier sends

@@ -1,0 +1,10 @@
+{"rule-digest": "a593d137cdd3112e",
+ "parts": [
+  {"id": "elementary", "text": "an elementary item with clauses of format 2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "a group with a clause that only format 2 has is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_15_2-6", "test-digest": "183a102cf2745eff", "shows": ["elementary"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-group-with-a-picture", "test-digest": "b4256b9504416896", "shows": [], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-group-with-a-picture-control", "test-digest": "5bacc0961237559d", "shows": ["elementary"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-group-with-erase", "test-digest": "5b377e3493d4c3d3", "shows": ["group"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-group-with-erase-control", "test-digest": "59554b24f8a3d277", "shows": ["elementary"], "how": "read", "reader": "opus-screen-3"}]}

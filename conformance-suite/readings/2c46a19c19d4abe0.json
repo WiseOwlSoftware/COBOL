@@ -1,0 +1,7 @@
+{"rule-digest": "2c46a19c19d4abe0",
+ "parts": [
+  {"id": "period", "text": "position and visibility are defined only while the keyboard is enabled for input", "observable": "no", "restricts": "no", "clause": "§2023:9.2.4", "quote": "the position and visibility of the cursor is defined only during the period that the keyboard is synchronously enabled for operator input", "reason": "it leaves everything outside that period undefined, so a program can expect nothing there"},
+  {"id": "visible", "text": "the cursor is visible during that period", "observable": "implementor", "restricts": "no", "clause": "§2023:9.2.4", "quote": "This is generally indicated by the position of a visible cursor symbol", "reason": "seen on the terminal alone; no result line of a program changes with it"},
+  {"id": "input-position", "text": "the cursor indicates the position at which keyboard input is placed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_1_3-18", "test-digest": "e9c40591761b3d5d", "shows": ["input-position"], "how": "read", "reader": "opus-screen-2"}]}

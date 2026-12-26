@@ -1,0 +1,6 @@
+{"rule-digest": "bd07c32b1ebbfdd9",
+ "parts": [
+  {"id": "accepted", "text": "the ERASE clause is accepted in a screen description entry", "observable": "yes", "restricts": "no"},
+  {"id": "effect", "text": "the clause clears a part of the line or of the screen", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.21.4 GR1", "quote": "a portion of the screen is cleared during the execution of a DISPLAY screen statement", "reason": "The effect is on the terminal alone; no data item of the program shows it."}],
+ "pairs": [
+  {"test": "scr-fmt-erase", "test-digest": "be15800e9b8e1797", "shows": ["accepted"], "how": "read", "reader": "opus-screen-6"}]}

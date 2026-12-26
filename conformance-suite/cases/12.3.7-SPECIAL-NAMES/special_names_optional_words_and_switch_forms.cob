@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: special_names_optional_words_and_switch_forms
-*> rules: [FMT-12.3.7.2, 2014-FMT-12.3.6.1]
+*> rules: [FMT-12.3.7.2, 2014-FMT-12.3.6.1, GR-12.3.7.4-2]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

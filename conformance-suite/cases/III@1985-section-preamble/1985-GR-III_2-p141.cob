@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-III_2-p141
       *> rules: [1985-GR-III.2-p141, 2014-SR-8.3.1.2.2.1-p2, SR-5.5-1,
-      *>    2014-SR-5.5-1, 2002-SR-5.4-1]
+      *>    2014-SR-5.5-1, 2002-SR-5.4-1, 1985-SR-IV.4.2.2.2.2-3]
       *> flag: {kind: syntax, at: {from: 85},
       *>    why: "the literal is in the source text"}
       *> control: integers_in_occurs_and_perform

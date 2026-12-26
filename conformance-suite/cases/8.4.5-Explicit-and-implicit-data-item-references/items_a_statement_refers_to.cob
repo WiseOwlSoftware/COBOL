@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: items_a_statement_refers_to
-*> rules: [GR-8.4.5-p1, GR-8.4.5-p2, GR-8.4.5-p3, GR-8.4.5-p4, GR-8.4.5-p5]
+*> rules: [GR-8.4.5-p1, GR-8.4.5-p2, GR-8.4.5-p3, GR-8.4.5-p4, GR-8.4.5-p5,
+*>    GR-8.4.6.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

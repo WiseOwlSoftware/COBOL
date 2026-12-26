@@ -11,6 +11,11 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the confirmation pass's redraft (WEAK
       *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> 6: "If the ROUNDED phrase is specified, rounding takes place
+      *> before checking for size error." Without the phrase 99 + 0.6 is
+      *> aligned with the radix point of C, its fraction is truncated,
+      *> and 99 does not exceed the largest value of C. Fails if every
+      *> result is rounded, or if 99.6 is compared with 99.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SZERR.
        DATA DIVISION.
@@ -71,4 +76,13 @@
                    MOVE Y OF G2 TO Y-E1
                    DISPLAY "SIZE ERROR 5 " X-E1 " " Y-E1
            END-ADD.
+           MOVE 99 TO C.
+           ADD 0.6 TO C
+               ON SIZE ERROR
+               DISPLAY "SIZE ERROR 6"
+               NOT ON SIZE ERROR
+               DISPLAY "NO SIZE ERROR 6"
+           END-ADD.
+           MOVE C TO C-E.
+           DISPLAY C-E.
            STOP RUN.

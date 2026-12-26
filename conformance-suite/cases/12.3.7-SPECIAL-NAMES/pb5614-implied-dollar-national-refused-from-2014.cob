@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: pb5614-implied-dollar-national-refused-from-2014
-*> rules: [SR-12.3.7.3-25, SR-12.3.7.3-28]
+*> rules: [SR-12.3.7.3-25, SR-12.3.7.3-28, 2014-SR-12.3.6.2-25, 2014-SR-12.3.6.2-28]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb5614-implied-dollar-national-refused-from-2014-control
 *> source-format: free
 *>---
       *> kb/Work PB5614 - from COBOL-2014 §2014:12.3.6.2 SR25 says "If a source unit does not contain a CURRENCY SIGN
@@ -14,7 +16,7 @@
        PROGRAM-ID. PB5614IN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 NC5 PIC $9.99 USAGE NATIONAL.
+       01 NC5 PIC $9.99 USAGE NATIONAL. *> <<
        PROCEDURE DIVISION.
            DISPLAY "NOT REFUSED"
            STOP RUN.

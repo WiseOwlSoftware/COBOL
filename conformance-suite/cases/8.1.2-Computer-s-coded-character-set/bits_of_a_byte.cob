@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: bits_of_a_byte
 *> rules: [GR-8.1.2-p8, 2002-RV-15.12.3-4, 2014-RV-15.13.3-4,
-*>    RV-15.14.4-4]
+*>    RV-15.14.4-4, GR-13.18.1.4-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

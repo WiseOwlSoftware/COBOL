@@ -1,0 +1,12 @@
+{"rule-digest": "9e60b201509c5cb1",
+ "parts": [
+  {"id": "transfer", "text": "data goes by the MOVE rules to each elementary item with FROM, USING or VALUE", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "what the item holds after a DISPLAY is seen on the terminal alone; no result line of a program changes with it"},
+  {"id": "overlap", "text": "two referenced items that overlap set an exception condition to exist", "observable": "yes", "restricts": "no"},
+  {"id": "overlap-name", "text": "that condition is EC-SCREEN-FIELD-OVERLAP", "observable": "yes", "restricts": "no"},
+  {"id": "overlap-from-using", "text": "items with FROM and with USING are referenced too, so their overlap counts", "observable": "yes", "restricts": "no"},
+  {"id": "to-alone-not-referenced", "text": "an item with TO alone is not referenced by the DISPLAY, so its overlap does not count", "observable": "yes", "restricts": "no"},
+  {"id": "no-overlap", "text": "items that do not overlap set no condition", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the transfer is done in the order in which the items are specified", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "the display on the screen for the common character positions is determined by the second screen item", "reason": "the order shows only in what the terminal displays"},
+  {"id": "editing", "text": "each item is displayed subject to the editing of its PICTURE", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "seen on the terminal alone; no result line of a program changes with it"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_10_3-12", "test-digest": "f45d9fdefa520b19", "shows": ["overlap", "no-overlap"], "how": "read", "reader": "opus-screen-2"}]}

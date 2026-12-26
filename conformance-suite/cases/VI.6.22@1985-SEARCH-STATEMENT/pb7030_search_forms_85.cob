@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7030_search_forms_85
-      *> rules: [1985-FMT-VI.6.22.2, 2014-FMT-14.9.34.1,
-      *>    2002-FMT-14.8.34.1, FMT-14.9.37.2, GR-14.9.37.4-1, 2002-GR-14.8.34.3-1, 2014-GR-14.9.34.3-1]
+      *> rules: [1985-FMT-VI.6.22.2, 1985-SR-VI.6.22.3-4, 2014-FMT-14.9.34.1,
+      *>    2002-FMT-14.8.34.1, FMT-14.9.37.2, GR-14.9.37.4-1, 2002-GR-14.8.34.3-1, 2014-GR-14.9.34.3-1,
+      *>    GR-14.9.37.4-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
@@ -25,6 +26,8 @@
       *> true for no element, the second for K1 4, with NEXT SENTENCE for
       *> the first (no END-SEARCH then, §1985:VI.6.22.3 SR5): the
       *> second's statement runs for element 4: D.
+      *> §1985:VI.6.22.3 SR4 binds "In format 2" only: SB1 and SB3 are
+      *> legal though V is not in the KEY IS phrase.
       *> SB4 NEXT SENTENCE as the action: control passes to the next
       *> sentence with the index at 2.
        IDENTIFICATION DIVISION.

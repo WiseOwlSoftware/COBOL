@@ -3,6 +3,6 @@
  "rule-digest": "365e911549ea",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#Screen",
- "test-ref": "conformance:wiseowl/cases/13.4.5-File-description/format_records_not_variable_length; conformance:cases/13.3.4@2002-File-description-entry/2002-SR-13_3_4_2-5; conformance:cases/13.16.22@2002-FORMAT-CLAUSE/2002-SR-13_16_22_2-1",
+ "test-ref": "conformance:wiseowl/cases/13.4.5-File-description/format_records_not_variable_length; conformance:cases/13.3.4@2002-File-description-entry/2002-SR-13_3_4_2-5; conformance:cases/13.16.22@2002-FORMAT-CLAUSE/2002-SR-13_16_22_2-1; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-GR-13_16_41_3-2",
  "notes": "§2014:13.4.4.2 SR5. Arms: fixed records with FORMAT refused (RECORD CONTAINS 20); accepted with RECORD IS VARYING and with RECORD CONTAINS 6 TO 8."
 }

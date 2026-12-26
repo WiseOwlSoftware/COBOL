@@ -715,6 +715,18 @@ def case_a_range_in_a_locales_sequence_is_read_when_the_condition_is_tested(expe
     expect.equal("the native sequence is known when the program is compiled", reads("NATIVE"), 2)
 
 
+def case_a_set_of_a_screen_attribute_stores_nothing(expect):
+    """§2002:14.8.35.1 format 6 (SET screen-name-1 ATTRIBUTE ...) turns attributes of the item on or off; the item's content is
+    what the operator keys, so the ACCEPT of the same screen reads no bytes written another way."""
+    def found(statement):
+        source = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 WS-T PIC X(3).",
+                  "SCREEN SECTION.", "01 S1.", "   05 F1 LINE 1 COLUMN 5 PIC X(3) BELL TO WS-T.", "PROCEDURE DIVISION.", "MAIN-P.",
+                  statement, "ACCEPT S1", "DISPLAY WS-T", "STOP RUN."]
+        return [i.operand for i in T.storage_issues(cobol_text.tokenize(cobol_text.read_lines("\n".join(source), "free")))]
+
+    expect.equal("one attribute, and a list of them", [found("SET F1 ATTRIBUTE BELL OFF"), found("SET F1 ATTRIBUTE BELL ON HIGHLIGHT OFF")], [[]] * 2)
+
+
 def case_a_screen_display_is_not_judged_by_the_device_form_of_its_items(expect):
     def operands(*statements):
         return _operands(cobol_text.tokenize(cobol_text.read_lines("\n".join([

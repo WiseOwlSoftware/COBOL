@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5442-unreached-section-s1
-      *> rules: [1985-SR-XVI.3.3.2-2]
+      *> rules: [1985-SR-XVI.3.3.2-2, 1985-GR-VI.6.21.4-15]
       *> accept: [85]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed

@@ -1,0 +1,7 @@
+{"rule-digest": "f422d1db1e563b63",
+ "parts": [
+  {"id": "displayed", "text": "the section describes the screens displayed during terminal I-O", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "seen on the terminal alone; no program reads it back"},
+  {"id": "records", "text": "the section describes screen records, each its own screen", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate-items", "text": "the section describes the screen items subordinate to a record", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_8-p1", "test-digest": "cdb1489d63d5c54a", "shows": ["records", "subordinate-items"], "how": "read", "reader": "opus-screen-1"}]}

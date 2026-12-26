@@ -1,0 +1,13 @@
+{"rule-digest": "4c1109f94d1b0d59",
+ "parts": [
+  {"id": "line-item", "text": "an unsigned integer item in the LINE phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "column-item", "text": "an unsigned integer item in the COLUMN phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "line-signed", "text": "a signed item in the LINE phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "column-signed", "text": "a signed item in the COLUMN phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "line-not-integer", "text": "an item in the LINE phrase that is not an integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "column-not-integer", "text": "an item in the COLUMN phrase that is not an integer is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_1_2-5", "test-digest": "6e92147049eac71d", "shows": ["line-item", "column-item"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-legal-accept-at-line-column-items", "test-digest": "7a0a419238202f16", "shows": ["line-item", "column-item"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-accept-at-column-signed", "test-digest": "9823fcd7ccb10472", "shows": ["column-signed"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-accept-at-column-signed-control", "test-digest": "3ce565d98cdc3e0d", "shows": ["column-item"], "how": "read", "reader": "opus-screen-5"}]}

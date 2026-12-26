@@ -1,0 +1,6 @@
+{"rule-digest": "7bb2d1c8dc58cff2",
+ "parts": [
+  {"id": "syntax", "text": "an implementation that claims the element accepts the syntax of the AUTO clause", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "an implementation that claims the element provides the functionality of the AUTO clause: the cursor moves to the next input field", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-word-auto", "test-digest": "75ca1a5fe38abebc", "shows": ["syntax", "function"], "how": "read", "reader": "opus-screen-8"}]}

@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-crt-status-item-of-each-section.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.2.6.2 SR26: "Data-name-2 shall be described in the working-storage or local-storage section as an
 *> alphanumeric data item 4 characters in length." The legal side: the program SLGCRM names an alphanumeric item of

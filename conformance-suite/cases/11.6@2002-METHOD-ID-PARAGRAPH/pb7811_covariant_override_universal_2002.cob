@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7811_covariant_override_universal_2002
       *> rules: [2002-GR-9.3.5-L2.1, 2002-GR-14.8.22.3-7,
-      *>    2002-SR-11.6.2-3]
+      *>    2002-SR-11.6.2-3, 2002-GR-14.5.12.1.5-T14.48,
+      *>    2002-GR-14.5.12.1.5-T14.49, 2002-GR-14.5.12.1.5-T14.51]
       *> accept: [2002]
       *> source-format: fixed
       *>---

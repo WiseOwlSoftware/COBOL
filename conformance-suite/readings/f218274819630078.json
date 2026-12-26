@@ -1,0 +1,9 @@
+{"rule-digest": "f218274819630078",
+ "parts": [
+  {"id": "relative-to-end", "text": "PLUS or MINUS: the line number is relative to the end of the preceding screen item of the record", "observable": "yes", "restricts": "no"},
+  {"id": "plus-integer", "text": "PLUS integer increases the line position by the integer", "observable": "yes", "restricts": "no"},
+  {"id": "plus-identifier", "text": "PLUS identifier-1 increases the line position by its value", "observable": "yes", "restricts": "no"},
+  {"id": "minus-integer", "text": "MINUS integer decreases the line position by the integer", "observable": "yes", "restricts": "no"},
+  {"id": "minus-identifier", "text": "MINUS identifier-1 decreases the line position by its value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_33_3-12", "test-digest": "3a2718452cafeab4", "shows": ["relative-to-end", "plus-integer", "plus-identifier", "minus-integer"], "how": "read", "reader": "opus-screen-1"}]}

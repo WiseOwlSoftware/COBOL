@@ -22,15 +22,29 @@
       *> without argument-2 sets EC-DATA-CONVERSION, the character has
       *> none, and the references with N"*" and N"#" return those. If
       *> it sets nothing, all three return the same.
+      *>
+      *> "Each character" that has none is converted: A, the
+      *> character, B and the character again are converted together,
+      *> and the result is that of the four parts in this order, with
+      *> N"*" for each of the two where the character has no
+      *> correspondence. A compiler that replaces the first one only,
+      *> or the whole value by one character, shows another result.
        >>TURN EC-DATA-CONVERSION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C14E19.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  AC PIC X.
+       01  AM.
+           05  FILLER PIC X VALUE "A".
+           05  AM-1 PIC X.
+           05  FILLER PIC X VALUE "B".
+           05  AM-2 PIC X.
        01  R0 PIC N(4).
        01  R1 PIC N(4).
        01  R2 PIC N(4).
+       01  RM PIC N(16).
+       01  XM PIC N(16).
        01  E0 PIC X(31).
        01  E1 PIC X(31).
        PROCEDURE DIVISION.
@@ -48,6 +62,10 @@
            MOVE FUNCTION NATIONAL-OF (AC N"*") TO R1.
            MOVE FUNCTION NATIONAL-OF (AC N"#") TO R2.
            MOVE FUNCTION EXCEPTION-STATUS TO E1.
+           MOVE AC TO AM-1.
+           MOVE AC TO AM-2.
+           MOVE FUNCTION NATIONAL-OF (AM N"*") TO RM.
+           MOVE SPACES TO XM.
            IF E1 = SPACES
                DISPLAY "ARGUMENT-2 SETS NO CONDITION"
            ELSE
@@ -61,8 +79,21 @@
                DISPLAY "CONVERSION OK"
            ELSE
                DISPLAY "SUBSTITUTION CHARACTER NOT RETURNED".
+           STRING FUNCTION NATIONAL-OF ("A") N"*"
+               FUNCTION NATIONAL-OF ("B") N"*"
+               DELIMITED BY SIZE INTO XM.
+           PERFORM SHOW-FOUR.
        CORRESPONDENCE.
            IF E0 = SPACES AND R1 = R0 AND R2 = R0
                DISPLAY "CONVERSION OK"
            ELSE
                DISPLAY "SUBSTITUTION WITHOUT CONDITION".
+           STRING FUNCTION NATIONAL-OF ("A") FUNCTION NATIONAL-OF (AC)
+               FUNCTION NATIONAL-OF ("B") FUNCTION NATIONAL-OF (AC)
+               DELIMITED BY SIZE INTO XM.
+           PERFORM SHOW-FOUR.
+       SHOW-FOUR.
+           IF RM = XM
+               DISPLAY "FOUR CHARACTERS OK"
+           ELSE
+               DISPLAY "FOUR CHARACTERS WRONG".

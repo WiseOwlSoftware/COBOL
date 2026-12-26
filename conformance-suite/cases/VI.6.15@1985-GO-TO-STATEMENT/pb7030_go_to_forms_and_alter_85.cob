@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7030_go_to_forms_and_alter_85
       *> rules: [1985-SR-VI.6.15.3-1, 1985-SR-VI.6.15.3-2,
-      *>     1985-SR-VI.6.15.3-3, 1985-FMT-VI.6.15.2]
+      *>     1985-SR-VI.6.15.3-3, 1985-FMT-VI.6.15.2,
+      *>    1985-SR-VI.6.7.3-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: scr-sr-occurs-operand-under-depending
 *> rules: [2002-SR-13.16.36.2-12, 2014-SR-13.18.38.2-13, SR-13.18.38.3-13]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-occurs-operand-under-depending-control
+*> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.36.2 SR12: "The identifier representing the receiving or sending operand shall not be subordinate to an
 *> OCCURS clause with the DEPENDING phrase." A refusal: the entry occurs 3 times and its FROM clause names an item
@@ -20,7 +22,7 @@ WORKING-STORAGE SECTION.
 SCREEN SECTION.
 01  SCR.
     05  LINE 1 COLUMN 1 VALUE "A".
-    05  LINE PLUS 1 COLUMN 1 PIC X(3) OCCURS 3 TIMES FROM WS-E.
+    05  LINE PLUS 1 COLUMN 1 PIC X(3) OCCURS 3 TIMES FROM WS-E. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

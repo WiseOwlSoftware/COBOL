@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-screen-description-entry-occurs.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.1, the OCCURS clause of the two formats of the screen description entry: OCCURS integer-5 TIMES in
 *> a group entry and OCCURS integer-5 without the optional word TIMES in an elementary entry. Each table has two

@@ -9,4 +9,5 @@
   {"test": "FMT-13_18_14_2", "test-digest": "383d2ede9dd6373a", "shows": ["alignment"], "how": "read", "reader": "opus"},
   {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["words", "alignment", "operands"], "how": "read", "reader": "sonnet"},
   {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["words", "alignment"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["words"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["words"], "how": "read", "reader": "sonnet"},
+  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["screen"], "how": "read", "reader": "opus-screen-6"}]}

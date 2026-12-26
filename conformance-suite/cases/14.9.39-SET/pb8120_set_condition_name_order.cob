@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb8120_set_condition_name_order
       *> rules: [GR-14.9.39.4-8, 2002-GR-14.8.35.3-7,
-      *>    2014-GR-14.9.35.3-8, 1985-GR-VI.6.23.4-8]
+      *>    2014-GR-14.9.35.3-8, 1985-GR-VI.6.23.4-8, SR-14.9.39.3-7,
+      *>    2014-SR-14.9.35.2-7, 2002-SR-14.8.35.2-7]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

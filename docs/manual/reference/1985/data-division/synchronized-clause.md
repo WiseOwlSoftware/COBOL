@@ -165,10 +165,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.55@2014-SYNCHRONIZED-clause/c13r-synchronized-elementary-legal`
 - `conformance-suite/cases/13.18.55@2014-SYNCHRONIZED-clause/c13r-synchronized-group-item-flagged`
+- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_bf04_01`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/1985-SR-VI_5_13_3-1`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf11_07`

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: common-written-twice-85
-      *> rules: [1985-SR-IV.2.1.4-p3]
+      *> rules: [1985-SR-IV.2.1.4-p3, 1985-SR-IV.2.1.5-p3]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: common-written-twice-85-control

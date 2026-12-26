@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: GR-14_9_24_4-4
       *> rules: [GR-14.9.24.4-4, 2014-GR-14.9.23.3-1, 2014-GR-14.9.23.3-4,
-      *>    GR-14.9.24.4-1]
-      *> accept: {from: 2014}
+      *>    GR-14.9.24.4-1, 2002-GR-14.8.23.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.9.24.4 GR4: records with equal keys are returned in an order

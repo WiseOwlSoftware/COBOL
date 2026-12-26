@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: fn85-numeric-function-as-an-integer
-      *> rules: [1989-GR-A.2.3-2, 1989-AR-A.2.9.3-1]
+      *> rules: [1989-GR-A.2.3-2, 1989-AR-A.2.9.3-1,
+      *>    1985-GR-III.2-p143]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the type of each function is in its definition, so
       *>    the argument is visibly a numeric function"}

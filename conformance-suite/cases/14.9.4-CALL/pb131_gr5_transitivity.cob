@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb131_gr5_transitivity
       *> rules: [GR-14.9.4.4-5, 1985-GR-X.5.2.4-12, 2014-GR-14.9.4.3-5,
-      *>    2002-GR-14.8.4.3-5]
+      *>    2002-GR-14.8.4.3-5, GR-8.6.7-3, 2014-GR-8.6.6-3,
+      *>    2002-GR-8.6.6-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

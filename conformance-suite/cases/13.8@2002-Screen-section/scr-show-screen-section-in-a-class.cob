@@ -5,7 +5,6 @@
 *> requires: [A.4.2, A.4.10]
 *> stdin: scr-show-screen-section-in-a-class.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.8.2 SR1: "Within a class definition, the screen section may be specified only in a factory definition or an
 *> instance definition, but not in a method definition." The legal side: the class SHWCSCR has a screen section in its

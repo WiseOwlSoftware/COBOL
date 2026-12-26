@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-VII_4_4_4-8-varying-numeric-record
-      *> rules: [1985-GR-VII.4.4.4-8]
+      *> rules: [1985-GR-VII.4.4.4-8, 1985-GR-VII.4.4.4-7]
       *> accept: [85]
       *> source-format: fixed
       *>---

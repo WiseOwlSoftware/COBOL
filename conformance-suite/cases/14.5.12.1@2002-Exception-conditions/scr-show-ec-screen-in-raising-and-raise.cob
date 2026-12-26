@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:A.4.2 item 10 lists the places of an EC-SCREEN exception-name: "the RAISING phrase of the EXIT and GOBACK
 *> statements, the RAISING phrase of the procedure division header, the USE statement, the WHEN phrase of the PERFORM

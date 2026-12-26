@@ -18,6 +18,9 @@
       *> from one form of internal representation to another", so BI,
       *> described as BE is, has its value. Fails if BE is converted to
       *> its digits first, as for an elementary alphanumeric item.
+      *> G1 to the longer group GP: an alphanumeric to alphanumeric move
+      *> fills the rest of the receiving area with spaces. Fails if only
+      *> the five characters of G1 are stored.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. GRPMOVE.
 000300 ENVIRONMENT DIVISION.
@@ -39,6 +42,8 @@
 001180 01  BE  PIC 9(4) USAGE COMPUTATIONAL VALUE 1234.
 001190 01  GB.
 001195     05  BI  PIC 9(4) USAGE COMPUTATIONAL.
+001196 01  GP VALUE "???????".
+001197     05  PX  PIC X(7).
 001200 PROCEDURE DIVISION.
 001300 P1.
 001400     MOVE G1 TO G2.
@@ -52,4 +57,6 @@
 001660     DISPLAY GN.
 001670     MOVE BE TO GB.
 001680     IF BI = 1234 DISPLAY "SAME" ELSE DISPLAY "CONVERTED".
+001690     MOVE G1 TO GP.
+001695     DISPLAY "[" GP "]".
 001700     STOP RUN.

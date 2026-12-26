@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-to-item-of-each-section.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.54.2 SR2: "Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage
 *> section." The legal side: the program SLGTOS has five screen items with a TO clause, and the operands are an item

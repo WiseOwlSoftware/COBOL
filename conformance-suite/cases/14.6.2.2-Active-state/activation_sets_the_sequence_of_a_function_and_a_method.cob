@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: activation_sets_the_sequence_of_a_function_and_a_method
       *> rules: [GR-14.6.2.2-p5, 2014-GR-14.6.2.1.1-p5,
-      *>    2002-GR-14.5.2.1.1-p5]
+      *>    2002-GR-14.5.2.1.1-p5, GR-12.3.4-1, 2014-GR-12.3.3-1,
+      *>    GR-12.3.6.4-1, 2014-GR-12.3.5.3-1, 2002-GR-12.2.5.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

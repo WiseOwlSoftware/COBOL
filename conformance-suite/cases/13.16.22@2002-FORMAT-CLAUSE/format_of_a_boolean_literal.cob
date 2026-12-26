@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: format_of_a_boolean_literal
       *> rules: [2002-GR-13.16.22.3-2, 2014-GR-13.18.24.3-2,
-      *>    GR-13.18.24.4-2]
+      *>    GR-13.18.24.4-2, GR-14.9.51.4-8]
       *> accept: {from: 2002}
       *> requires: [A.4.8, A.4.13]
       *> source-format: fixed

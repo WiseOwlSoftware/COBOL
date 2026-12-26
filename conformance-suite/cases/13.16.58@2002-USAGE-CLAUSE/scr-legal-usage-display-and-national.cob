@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-usage-display-and-national.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.58.2 SR16: "In a screen description entry, only DISPLAY or NATIONAL may be specified." The legal side:
 *> the two phrases, each in an elementary entry and in a group entry. The four input items are an alphanumeric item

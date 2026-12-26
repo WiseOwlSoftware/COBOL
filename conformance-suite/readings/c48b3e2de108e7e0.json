@@ -18,8 +18,9 @@
   {"test": "2002-SR-14_3-p1", "test-digest": "58bb82860b960127", "shows": ["paragraph-in", "paragraph-of"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-cd-name-two-cds", "test-digest": "b6e2125f41cffe30", "shows": ["data", "condition", "index", "cd"], "how": "read", "reader": "opus"},
   {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": ["linage"], "how": "read", "reader": "opus"},
+  {"test": "index_name_qualified_by_its_file", "test-digest": "1e8439369ccf83f5", "shows": ["data", "index", "file"], "how": "read", "reader": "opus-screen-5"},
   {"test": "names_qualified_by_a_file_name", "test-digest": "bec6899fa1591aa2", "shows": ["data", "condition", "index", "file"], "how": "read", "reader": "opus"},
   {"test": "names_qualified_by_a_report_name", "test-digest": "e23615bea21728c9", "shows": ["report", "page-counter", "line-counter"], "how": "read", "reader": "opus"},
   {"test": "pb466_procedure_name_uniqueness", "test-digest": "705d64a6fe134528", "shows": ["paragraph-in"], "how": "read", "reader": "opus"},
   {"test": "qualified_record_key_name", "test-digest": "e4ab3ae3baf0b210", "shows": ["record-key"], "how": "read", "reader": "opus"},
-  {"test": "screen_name_qualified_by_a_screen_name", "test-digest": "5b9f250ee149b935", "shows": ["screen"], "how": "read", "reader": "opus"}]}
+  {"test": "screen_name_qualified_by_a_screen_name", "test-digest": "a0560c6805d56803", "shows": ["screen"], "how": "read", "reader": "opus-screen-5"}]}

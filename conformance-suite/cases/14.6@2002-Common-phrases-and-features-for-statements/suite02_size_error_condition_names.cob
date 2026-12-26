@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite02_size_error_condition_names
       *> rules: [2002-GR-14.6.4-L3.3, 2002-GR-14.6.4-L3.4,
-      *>    2002-GR-14.5.12.1.5-T14.102, 2002-GR-14.5.12.1.2-1]
+      *>    2002-GR-14.5.12.1.5-T14.102, 2002-GR-14.5.12.1.2-1,
+      *>    2002-GR-14.5.12.1.5-T14.104]
       *> accept: [2002]
       *> source-format: fixed
       *>---

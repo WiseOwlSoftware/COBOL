@@ -1,0 +1,6 @@
+{"rule-digest": "4fdd823fbb3c5ba6",
+ "parts": [
+  {"id": "accept", "text": "the FROM clause gives the source of the data of an ACCEPT screen statement", "observable": "yes", "restricts": "no"},
+  {"id": "display", "text": "the FROM clause gives the source of the data of a DISPLAY screen statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-from-is-the-source-to-the-destination", "test-digest": "e593c8cc353fdbda", "shows": ["accept", "display"], "how": "read", "reader": "opus-screen-7"}]}

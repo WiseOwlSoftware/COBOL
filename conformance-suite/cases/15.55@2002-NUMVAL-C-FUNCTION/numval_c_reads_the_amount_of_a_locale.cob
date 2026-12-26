@@ -16,6 +16,12 @@
 *> current locale is L2 while L1 is named.
 *> Argument-1 "shall contain at least one digit": forty spaces set
 *> EC-ARGUMENT-FUNCTION to exist (§2002:15.2, §2014:15.3, §2023:15.3).
+*> The text of the other locale is no amount of a locale: "Argument-1 may
+*> contain a decimal separator in accordance with locale fields
+*> mon_decimal_point, int_frac_digits, and frac_digits", and neither locale
+*> takes the other's text (the promise of the harness): each of the two
+*> references sets EC-ARGUMENT-FUNCTION to exist. A compiler that takes the
+*> last separator for the decimal one in every locale reads both.
 *> Fails if LOCALE is ignored, if locale-name-1 is, or if a missing locale
 *> goes unnoticed.
 >>TURN EC-LOCALE-MISSING EC-ARGUMENT-FUNCTION CHECKING ON
@@ -62,6 +68,10 @@ MAIN-P.
     MOVE 0 TO V
     MOVE FUNCTION NUMVAL-C(XB LOCALE L2) TO V
     IF V = 1234567.89 DISPLAY "L2 NAMED" ELSE DISPLAY "L2 NAMED WRONG" END-IF
+    DISPLAY "L1 TEXT, L2 NAMED"
+    MOVE FUNCTION NUMVAL-C(XA LOCALE L2) TO V
+    DISPLAY "L2 TEXT, L1 NAMED"
+    MOVE FUNCTION NUMVAL-C(XB LOCALE L1) TO V
     DISPLAY "NO DIGIT"
     MOVE SPACES TO XA
     MOVE FUNCTION NUMVAL-C(XA LOCALE L1) TO V

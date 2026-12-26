@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-erase.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.19.1, the general format of the ERASE clause: END OF LINE, END OF SCREEN, EOL or EOS. Four items
 *> write the four alternatives. The screen is displayed, which is when the clause acts, and then accepted: each

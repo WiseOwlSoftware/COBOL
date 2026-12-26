@@ -1,0 +1,5 @@
+{"rule-digest": "42a85812b5778af9",
+ "parts": [
+  {"id": "rule", "text": "the screen-name format of the entry-name clause is available: an entry of a screen description takes a screen-name and statements name it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-accept-names-an-item-of-the-record", "test-digest": "e0a305bdaf830139", "shows": ["rule"], "how": "read", "reader": "opus-screen-7"}]}

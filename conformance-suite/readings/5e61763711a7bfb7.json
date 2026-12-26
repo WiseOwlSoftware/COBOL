@@ -1,0 +1,6 @@
+{"rule-digest": "5e61763711a7bfb7",
+ "parts": [
+  {"id": "line", "text": "BLANK LINE", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "BLANK SCREEN", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-fmt-blank", "test-digest": "c059857070e8e4c3", "shows": ["line", "screen"], "how": "read", "reader": "opus-screen-6"}]}

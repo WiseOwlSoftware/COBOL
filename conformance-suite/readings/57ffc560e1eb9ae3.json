@@ -12,4 +12,5 @@
   {"test": "constant_and_record_entries_of_both_descriptions", "test-digest": "deba28a3ebb97874", "shows": ["file", "sort-merge", "working"], "how": "read", "reader": "sonnet"},
   {"test": "entries_of_the_section_in_any_order", "test-digest": "3efddec0f92924d9", "shows": ["working"], "how": "read", "reader": "sonnet"},
   {"test": "entries_of_the_section_in_any_order_linkage", "test-digest": "e6c7c05dd748c49e", "shows": ["local-linkage"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1227_constant_byte_length", "test-digest": "79c0a25b86af4be3", "shows": ["local-linkage"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb1227_constant_byte_length", "test-digest": "79c0a25b86af4be3", "shows": ["local-linkage"], "how": "read", "reader": "sonnet"},
+  {"test": "scr-fmt-screen-section", "test-digest": "2c6c6b03222a94a0", "shows": ["screen"], "how": "read", "reader": "opus-screen-6"}]}

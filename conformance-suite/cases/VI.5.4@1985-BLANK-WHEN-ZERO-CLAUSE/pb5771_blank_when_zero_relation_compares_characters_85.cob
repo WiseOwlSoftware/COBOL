@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5771_blank_when_zero_relation_compares_characters_85
-      *> rules: [1985-GR-VI.5.4.4-2, 1985-GR-VI.6.3.1.1.2-1]
+      *> rules: [1985-GR-VI.5.4.4-2, 1985-GR-VI.6.3.1.1.2-1,
+      *>    1985-GR-VI.5.4.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

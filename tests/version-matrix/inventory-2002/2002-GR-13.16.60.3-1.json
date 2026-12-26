@@ -3,6 +3,6 @@
  "rule-digest": "be4be26f121c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindStatuses",
- "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-1",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-1; conformance:cases/13.18.62-VALIDATE-STATUS/validate_status_set_after_relation_validation",
  "notes": "§2002:13.16.60.3 GR1: takes effect in the error indication stage of a VALIDATE referencing identifier-2, and 'is ignored during the execution of any statement other than a VALIDATE statement'. Status updates are bound only by ValidateBinder.BindStatuses and emitted only in ValidateEmitter's stage five. Case: MOVE 'ABC' into the record leaves the status N ('MOVED N'), the VALIDATE sets it E ('VALID E'); passes at --std 2002. Either half broken changes a line."
 }

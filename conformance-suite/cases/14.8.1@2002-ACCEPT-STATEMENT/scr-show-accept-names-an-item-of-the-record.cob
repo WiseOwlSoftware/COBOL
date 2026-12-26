@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-accept-names-an-item-of-the-record.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.1.3 GR22: "The ACCEPT screen statement causes the transfer of data from each elementary screen item that
 *> is subordinate to screen-name-1 and is specified with the TO or USING clause to the data item referenced in the TO

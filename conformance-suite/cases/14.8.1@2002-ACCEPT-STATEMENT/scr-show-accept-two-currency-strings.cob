@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-accept-two-currency-strings.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.2.6.3 GR13: "The CURRENCY SIGN clause is used to specify a currency string that is placed into
 *> numeric-edited data items when they are used as receiving items and de-edited from the data item when it is used as

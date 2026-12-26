@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-background-color.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.4.1, the general format of the BACKGROUND-COLOR clause: the word IS may be written or left out, and
 *> the operand is integer-1 or identifier-1. The first item writes IS and an integer, the second neither IS nor an

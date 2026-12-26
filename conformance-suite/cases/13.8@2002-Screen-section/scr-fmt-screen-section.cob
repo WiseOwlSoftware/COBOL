@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-screen-section.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.8.1, the general format of the screen section: the header, then constant entries and screen description
 *> entries in any number and order, none included. The program's section holds a constant entry, a screen record,

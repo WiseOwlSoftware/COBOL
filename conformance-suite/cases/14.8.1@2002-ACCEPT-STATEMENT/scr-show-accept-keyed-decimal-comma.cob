@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-show-accept-keyed-decimal-comma.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.1.3 GR22 a): a numeric screen item is transferred as though by COMPUTE receiving-field = FUNCTION NUMVAL
 *> (screen-item). §2002:15.54.2 AR3: "When the DECIMAL-POINT IS COMMA clause is specified, the character comma shall be

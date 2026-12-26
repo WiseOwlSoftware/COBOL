@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-blank.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.7.1, the general format of the BLANK clause: BLANK LINE or BLANK SCREEN. The first item writes
 *> SCREEN, the second LINE. The screen is displayed, which is when the clause acts, and then accepted: the data

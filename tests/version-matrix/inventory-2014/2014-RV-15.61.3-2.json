@@ -3,6 +3,6 @@
  "rule-digest": "36fc97245757",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#NationalOf",
- "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity",
+ "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity; conformance:cases/15.66-NATIONAL-OF/national_of_with_or_without_correspondence",
  "notes": "§2014:15.61.3 RV2. Under the total identity correspondence no character lacks a national representation; the observable is that argument-2 replaces nothing (A2-NOF =SAME would differ if a mapped character were substituted)."
 }

@@ -146,9 +146,10 @@ PAYROLL RUNS
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p212`
+- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_4-p1`
 - `conformance-suite/cases/IV.5.3@1985-STRUCTURE/1985-FMT-IV_5_3_1`
 - `conformance-suite/cases/IV.6.1.3@1985-Structure/1985-FMT-IV_6_1_3_1`
 - `conformance-suite/cases/IV.6.1.3@1985-Structure/pb7198_comment_entry_repeated_85`

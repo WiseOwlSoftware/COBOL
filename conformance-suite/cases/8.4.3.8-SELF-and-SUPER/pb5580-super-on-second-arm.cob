@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5580-super-on-second-arm
-      *> rules: [GR-8.4.3.8.4-3]
+      *> rules: [GR-8.4.3.8.4-3, SR-8.4.3.8.3-4]
       *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed

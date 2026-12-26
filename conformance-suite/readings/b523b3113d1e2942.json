@@ -1,0 +1,5 @@
+{"rule-digest": "b523b3113d1e2942",
+ "parts": [
+  {"id": "rule", "text": "the TO clause identifies the destination of the data in an ACCEPT screen statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "scr-show-from-is-the-source-to-the-destination", "test-digest": "e593c8cc353fdbda", "shows": ["rule"], "how": "read", "reader": "opus-screen-7"}]}

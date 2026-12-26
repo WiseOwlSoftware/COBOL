@@ -1,0 +1,7 @@
+{"rule-digest": "d1f019718ca5e31c",
+ "parts": [
+  {"id": "status-8000", "text": "with no input item at a valid position the ACCEPT is unsuccessful and the CRT status is 8000", "observable": "yes", "restricts": "no"},
+  {"id": "one-valid-item", "text": "an ACCEPT with one input item at a valid position and another at an invalid one does not get 8000", "observable": "yes", "restricts": "no"},
+  {"id": "status-8001", "text": "inconsistent data that is allowed to remain gives the CRT status 8001", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.1.3 GR20", "quote": "It is implementor-defined whether inconsistent data causes the EC-DATA-INCOMPATIBLE exception condition to exist or whether the system indicates an error until consistent data is entered or until execution of the ACCEPT statement is terminated.", "reason": "an implementation may never let inconsistent data remain"}],
+ "pairs": [
+  {"test": "2002-GR-9_2_3-3", "test-digest": "33bbc9165c671e34", "shows": ["status-8000"], "how": "read", "reader": "opus-screen-3"}]}

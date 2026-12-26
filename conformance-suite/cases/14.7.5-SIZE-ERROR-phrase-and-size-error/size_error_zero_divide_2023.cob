@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: size_error_zero_divide_2023
-*> rules: [GR-14.7.5-L2.1, GR-14.7.5-p5, GR-14.7.5-L3.2]
+*> rules: [GR-14.7.5-L2.1, GR-14.7.5-p5, GR-14.7.5-L3.2, GR-14.7.5-2]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

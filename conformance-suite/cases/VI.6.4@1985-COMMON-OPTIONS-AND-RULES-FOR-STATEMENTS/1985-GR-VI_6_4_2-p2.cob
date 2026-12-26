@@ -1,11 +1,12 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_4_2-p2
-      *> rules: [1985-GR-VI.6.4.2-p2, 1985-GR-VI.6.4.2-p3, 1985-GR-VI.6.4.2-p4, 1985-GR-VI.6.4.2-p5, 1985-GR-VI.6.4.4-p1,
+      *> rules: [1985-GR-VI.6.4.2-3, 1985-GR-VI.6.4.2-p2, 1985-GR-VI.6.4.2-p3, 1985-GR-VI.6.4.2-p4, 1985-GR-VI.6.4.2-p5, 1985-GR-VI.6.4.4-p1,
       *>    2014-GR-14.7.4-L2.2, 2014-GR-14.7.4-L2.3, 2014-GR-14.7.4-p6,
       *>    2014-GR-14.7.5-p4, 2014-GR-14.7.4-p1, 2002-GR-14.6.4-L2.2,
       *>    2002-GR-14.6.4-L2.3,
       *>    GR-14.7.5-L2.3, GR-14.7.6-p4, 2002-GR-14.6.5-p4,
-      *>    2002-GR-14.6.4-p1, GR-14.7.5-p1, GR-14.7.5-p6]
+      *>    2002-GR-14.6.4-p1, GR-14.7.5-p1, GR-14.7.5-p6,
+      *>    1985-GR-VI.6.4.2-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
@@ -27,6 +28,8 @@
       * VI.6.4.2 p4: no size error -> ON SIZE ERROR ignored; NOT ON
       *   SIZE ERROR runs (a GO TO in it is obeyed), else control to
       *   the end of the statement.
+      *   GR3: L4 is 98 + 1, the largest value of A. It does not
+      *   exceed it, so no size error condition exists.
       * VI.6.4.2 p5: ADD/SUBTRACT CORRESPONDING -> the handler runs
       *   only after every individual operation.
       *   (L7: 10 - (-95) = 105 exceeds X OF G2; Y gets 10 - 5.)

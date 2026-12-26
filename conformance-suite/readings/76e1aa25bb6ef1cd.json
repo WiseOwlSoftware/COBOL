@@ -9,7 +9,6 @@
   {"id": "crdb-lower", "text": "a run-time argument-2 holding cr or db in lowercase raises EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
   {"id": "crdb-mixed", "text": "a run-time argument-2 holding CR or DB in a combination of uppercase and lowercase raises EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_55_2-2", "test-digest": "2ebccfce358bbae8", "shows": ["currency", "trim"], "how": "read", "reader": "opus"},
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": [], "how": "read", "reader": "opus"},
   {"test": "numval-c-argument-2-of-another-class", "test-digest": "2a702e25a8425889", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "numval_separators_and_currency_string", "test-digest": "dd957b792114cad9", "shows": ["currency", "trim", "nonspace", "chars", "crdb-upper", "crdb-lower", "crdb-mixed"], "how": "read", "reader": "opus"}]}

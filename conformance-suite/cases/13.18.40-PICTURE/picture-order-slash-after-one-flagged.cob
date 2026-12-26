@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: picture-order-slash-after-one-flagged
       *> rules: [2002-SR-13.16.38.5-p2, 2014-SR-13.18.40.5-p2,
-      *>    SR-13.18.40.6-p2]
+      *>    SR-13.18.40.6-p2, GR-13.18.40.4-8, 2014-GR-13.18.40.3-8,
+      *>    2002-GR-13.16.38.3-8]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The picture
       *>    character-string shows the violation"}
       *> control: picture_order_of_precedence_sample

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "established", "text": "the sizes are those of the creation of the file", "observable": "yes", "restricts": "no"},
   {"id": "unchanged", "text": "a later OPEN with other sizes does not change them", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.3.4 GR8", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"},
-  {"id": "minimum", "text": "the minimum size is established too: a later description that differs in the minimum alone", "observable": "yes", "restricts": "no"}],
+  {"id": "minimum", "text": "the minimum size is established too: a later description that differs in the minimum alone", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "the maximum size is established too: a later description that differs in the maximum alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_4_4_4-18", "test-digest": "fb164507d1abcec5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_4_4_4-18", "test-digest": "ef0caa4ac15448a0", "shows": [], "how": "read", "reader": "opus"},
@@ -11,6 +12,9 @@
   {"test": "suite85_length_conflict_indexed", "test-digest": "d8a6644d1da07c4b", "shows": ["established"], "how": "read", "reader": "opus"},
   {"test": "suite85_length_conflict_relative", "test-digest": "1ee26db7a6de6269", "shows": ["established"], "how": "read", "reader": "opus"},
   {"test": "suite85_length_conflict_sequential", "test-digest": "5f42a0aab43a1d5b", "shows": ["established"], "how": "read", "reader": "opus"},
+  {"test": "suite85_maximum_length_conflict_indexed", "test-digest": "e30bd87ef448e67e", "shows": ["established", "maximum"], "how": "read", "reader": "opus"},
+  {"test": "suite85_maximum_length_conflict_relative", "test-digest": "364563ecd7a6ccc1", "shows": ["established", "maximum"], "how": "read", "reader": "opus"},
+  {"test": "suite85_maximum_length_conflict_sequential", "test-digest": "bea2c3a01b5c40ed", "shows": ["established", "maximum"], "how": "read", "reader": "opus"},
   {"test": "suite85_minimum_length_conflict_indexed", "test-digest": "c965ede975939c05", "shows": ["established", "minimum"], "how": "read", "reader": "opus"},
   {"test": "suite85_minimum_length_conflict_relative", "test-digest": "e9d4d389e9e71b9e", "shows": ["established", "minimum"], "how": "read", "reader": "opus"},
   {"test": "suite85_minimum_length_conflict_sequential", "test-digest": "011b3bff1f8b254e", "shows": ["established", "minimum"], "how": "read", "reader": "opus"}]}

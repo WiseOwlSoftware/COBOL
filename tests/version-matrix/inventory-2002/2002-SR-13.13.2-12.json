@@ -3,7 +3,7 @@
  "rule-digest": "3d59615d3e5a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
- "test-ref": "conformance:cases/13.15-Report-group-description/pb1288-report-source-no-picture; conformance:cases/13.15-Report-group-description/pb1288-report-sum-no-picture; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-SR-13_13_2-12; conformance:cases/13.15-Report-group-description/pb1288_report_entry_placement",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb1288-report-source-no-picture; conformance:cases/13.15-Report-group-description/pb1288-report-sum-no-picture; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-SR-13_13_2-12; conformance:cases/13.15-Report-group-description/pb1288_report_entry_placement; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/g2-rg-implied-picture",
  "notes": "§2002:13.13.2 SR12: \"A PICTURE clause shall be specified in every elementary entry that has a SOURCE or SUM ...\" Observed: 1 legal form(s) accepted (srcnocol), 3 illegal form(s) refused (srcnopic, srcnopicnocol, sumnopic; COBOL2247). retired-witness: conformance:cases/13.15-Report-group-description/pb1288_report_entry_placement (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",

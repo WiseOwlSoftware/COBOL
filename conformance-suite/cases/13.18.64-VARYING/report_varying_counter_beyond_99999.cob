@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: report_varying_counter_beyond_99999
       *> rules: [GR-13.18.64.4-1, 2014-GR-13.18.64.3-1,
-      *>    2002-GR-13.16.62.3-1]
+      *>    2002-GR-13.16.62.3-1, GR-13.18.64.4-2,
+      *>    2014-GR-13.18.64.3-2, 2002-GR-13.16.62.3-2]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
