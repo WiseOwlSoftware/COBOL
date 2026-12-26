@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.42.2-1",
  "rule-digest": "f16c5e5f30a0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15.42@2014-INTEGER-OF-DATE-function/2014-AR-15_42_2-1; conformance:cases/15.46.4-Returned-value-rule/l1_integer_date_form_returned; conformance:cases/15.46.3-Argument-rule/pb5130_integer_date_form_bounded; conformance:cases/_unassigned/pb58-integer-of-date-fraction",
  "notes": "§2014:15.42.2 AR1. Integer: noninteger refused (pb58, COBOL1627). a) year above 1600 and below 10000, b) month below 13 and not zero, c) day valid for the month and year, leap rules included: sixteen dates on both sides of each bound."
 }

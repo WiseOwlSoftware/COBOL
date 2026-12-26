@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.74",
  "rule-digest": "9baa9dc64f70",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.80.3-Returned-value-rules/seconds_past_midnight; conformance:cases/15.80-SECONDS-PAST-MIDNIGHT-function/RV-15_80_3-1",
  "editions": "2014,2023",
  "notes": "§2023:15.6 Table 21. No argument, numeric seconds past midnight. add 2023 to seconds_past_midnight (run at 2023, matches)."

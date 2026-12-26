@@ -185,7 +185,7 @@ internal static class IntrinsicResultType
     public static IntrinsicCarrierFacts CarrierFacts(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, IntrinsicType type)
     {
         return new IntrinsicCarrierFacts(sig.Id, type is IntrinsicType.Integer,
-            [.. Enumerable.Range(0, args.Count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))],
+            [.. Enumerable.Range(0, args.Count).Select(i => sig.IsIntegerPosition(i))],
             ValueMayLeaveCarrier(sig.Id, args));
     }
 

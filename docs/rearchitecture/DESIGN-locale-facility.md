@@ -797,7 +797,7 @@ Three consequences the design must carry:
 
 1. **Argument-1 of the two string functions is a STRING, not an integer.** §2023:15.6's Table 21 row confirms
    (`| LOCALE-COMPARE | Alph1 or Anum1 or Nat1, … | Anum |`, `--check` OK). The argument schema of
-   LOCALE-DATE/-TIME (`IntrinsicArgumentRules.Verified`) types argument-1 a string (not an integer, which is an Annex-D reading the standard does not support). ⚠ **The existing conformance tests write integer literals**
+   LOCALE-DATE/-TIME (`IntrinsicSig.Schema`) types argument-1 a string (not an integer, which is an Annex-D reading the standard does not support). ⚠ **The existing conformance tests write integer literals**
    (`FUNCTION LOCALE-TIME(120000)`), which §2023:15.53.3 AR1 forbids; those cases must be **rewritten**, not
    extended, when the module is claimed.
 2. **The 00–24 / 00–99 ranges are this clause's own** — wider than CURRENT-DATE's — so a shared CURRENT-DATE
@@ -865,9 +865,9 @@ path as a locale-based relation condition. If it is written as a second comparis
 will drift; the design requires it to call the §4.4.3 method.
 
 ⚠ **The third argument is a NAME, not an operand.** `IntrinsicArgumentRules`' class screen is driven from
-`Verified` and its classes describe data classes; a locale-name has no class. The function's ONE argument schema
-(`Verified`) declares the position `ArgClass.LocaleName`, a NAME class
-(`IntrinsicArgumentRules.NonOperandArgumentKinds`) that `IntrinsicBinder.BindLocaleFunction` resolves in the locale symbol
+The argument schema and its classes describe data classes; a locale-name has no class. The function's ONE argument schema
+(`IntrinsicSig.Schema`) declares the position `ArgClass.LocaleName`, a NAME class
+(`ArgSchema.NonOperandArgumentKinds`) that `IntrinsicBinder.BindLocaleFunction` resolves in the locale symbol
 table instead of binding an expression; `ArgSchema.At` counts the operands before it and the binder asks
 `ArgSchema.HasLocaleName` / `OperandCount`.
 

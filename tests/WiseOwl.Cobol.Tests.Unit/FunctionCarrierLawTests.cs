@@ -84,7 +84,7 @@ public sealed class FunctionCarrierLawTests
                 foreach (bool strings in sig.Id is IntrinsicFunction.OrdMax or IntrinsicFunction.OrdMin ? new[] { false, true } : [false])
                     foreach (bool mean in sig.Id is IntrinsicFunction.Median ? new[] { false, true } : [false])
                         yield return new(new IntrinsicCarrierFacts(sig.Id, sig.Type is IntrinsicType.Integer,
-                            [.. Enumerable.Range(0, count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))], mayLeave), strings, mean);
+                            [.. Enumerable.Range(0, count).Select(i => sig.IsIntegerPosition(i))], mayLeave), strings, mean);
         }
     }
 

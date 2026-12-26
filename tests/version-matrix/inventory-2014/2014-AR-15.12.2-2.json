@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.12.2-2",
  "rule-digest": "00b45b1e55fa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
  "test-ref": "conformance:cases/15.13.3-Arguments-rules/pb65_boolean_wide; conformance:cases/_unassigned/pb58-boolint-arg2-fraction; conformance:cases/A.1-Implementor-defined-language-element-list/l1_argument_default_boolean_length",
  "notes": "Arms: positive integer accepted; non-integer refused; zero and negative rejected at run time (A2ZERO=[], A2NEG=[])."
 }

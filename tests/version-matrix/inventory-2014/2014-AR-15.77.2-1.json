@@ -2,7 +2,7 @@
  "rule-id": "2014-AR-15.77.2-1",
  "rule-digest": "5e4a69b9f544",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.82.3-Argument-rule/l1_sin_format_value; conformance:cases/15.82.3-Argument-rule/l1-sin-class-numeric; conformance:cases/15.67@2002-SIN-FUNCTION/g2-sin-alphanumeric-argument",
  "notes": "§2014:15.77.2 AR1: numeric accepted; alphanumeric refused (l1-sin-class-numeric pinned at 2014; g2-sin-alphanumeric-argument is the single-violation form, COBOL1627 at 2014)."
 }
