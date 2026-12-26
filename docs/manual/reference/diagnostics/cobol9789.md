@@ -24,13 +24,53 @@ The OCCURS clause of a screen description entry writes a phrase beside its integ
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The OCCURS clause of a screen item has DEPENDING ON, INDEXED BY, KEY or another phrase beside its number. A screen
+table is a fixed layout, and [§2023:13.18.38.3 SR11](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr11) says: "An OCCURS clause
+specified in a screen description entry shall be a format 1 OCCURS clause without any optional phrases."
+
+To fix it, write `OCCURS n TIMES` alone. Keep the index or the DEPENDING ON item on the working-storage table.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This screen table declares an index:
+
+```cobol edition=2002 format=fixed expect=COBOL9789
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCIDX.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "ITEMS".
+           05  LINE PLUS 1 COLUMN 1 VALUE "-"
+               OCCURS 3 TIMES INDEXED BY ROW-X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program writes the count alone:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OCCIDX.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "ITEMS".
+           05  LINE PLUS 1 COLUMN 1 VALUE "-"
+               OCCURS 3 TIMES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

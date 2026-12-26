@@ -8,4 +8,5 @@
   {"id": "not-displayed", "text": "the item is not displayed by a DISPLAY", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "seen on the terminal alone; no program reads it back"}],
  "pairs": [
   {"test": "2002-GR-13_16_33_3-14", "test-digest": "3c47e7cc60891e8c", "shows": ["zero-condition", "zero-no-part"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-implicit-line-off-the-screen", "test-digest": "b2da96f519865ede", "shows": ["zero-condition", "beyond-condition", "zero-no-part", "beyond-no-part", "implicit-line"], "how": "read", "reader": "opus-screen-a"},
   {"test": "scr-show-line-beyond-the-last", "test-digest": "c349e51d74638c15", "shows": ["beyond-condition", "beyond-no-part"], "how": "read", "reader": "opus-screen-1"}]}

@@ -11,4 +11,5 @@
   {"id": "bound", "text": "the last column of the terminal is the bound of both conditions", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.14.4 GR19", "quote": "exceeds the number of columns available for a terminal", "reason": "How many columns there are is the terminal's; no portable program names the last one."},
   {"id": "truncated-field", "text": "the field is truncated at the end of the line", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.14.4 GR19", "quote": "the field is truncated at the end of the line", "reason": "Which characters stand on the terminal is seen on the terminal alone, and the length of its line is the terminal's."}],
  "pairs": [
+  {"test": "scr-show-column-beyond-the-terminal", "test-digest": "3586ca227bcbd1b9", "shows": ["start-implicit", "out-display", "truncated-accept", "fits"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-show-item-longer-than-the-line", "test-digest": "7a6b83b1536e8df5", "shows": ["start-display", "start-accept", "out-accept", "truncated-display", "fits"], "how": "read", "reader": "opus-screen-7"}]}

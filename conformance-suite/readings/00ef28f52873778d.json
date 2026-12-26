@@ -4,4 +4,5 @@
   {"id": "elementary", "text": "format 2, the elementary entry, with its clauses other than OCCURS", "observable": "yes", "restricts": "no"},
   {"id": "occurs", "text": "the OCCURS clause of the two formats", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["group", "elementary"], "how": "read", "reader": "opus-screen-6"}]}
+  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["group", "elementary"], "how": "read", "reader": "opus-screen-6"},
+  {"test": "scr-fmt-screen-description-entry-occurs", "test-digest": "f9b823fe9cd25a9a", "shows": ["occurs"], "how": "read", "reader": "opus-screen-b"}]}

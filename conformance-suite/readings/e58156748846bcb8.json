@@ -17,6 +17,7 @@
   {"id": "literal-refused", "text": "a literal of a category MOVE does not allow to the PICTURE of the subject is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_23_2-2", "test-digest": "53d2edb2b3caf516", "shows": ["item-numeric-integer", "literal-alphanumeric"], "how": "read", "reader": "opus-screen-4"},
+  {"test": "2002-SR-13_16_23_2-2-2", "test-digest": "e93fbcf48ffed8c5", "shows": ["item-refused"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-legal-from-each-category-move-allows", "test-digest": "1cced9059ac5a09c", "shows": ["item-alphabetic", "item-alphanumeric", "item-alphanumeric-edited", "item-boolean", "item-numeric-integer", "item-numeric-noninteger", "item-numeric-edited", "item-national", "item-national-edited", "literal-alphanumeric", "literal-numeric", "literal-boolean", "literal-national"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-from-a-literal-move-does-not-allow", "test-digest": "8608acb928840926", "shows": ["literal-refused"], "how": "read", "reader": "opus-screen-4"},
   {"test": "scr-sr-from-a-literal-move-does-not-allow-control", "test-digest": "96a1d33f8afffdc6", "shows": ["literal-alphanumeric"], "how": "read", "reader": "opus-screen-4"}]}

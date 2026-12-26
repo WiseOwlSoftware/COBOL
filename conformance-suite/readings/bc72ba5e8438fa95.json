@@ -3,4 +3,4 @@
   {"id": "accepted", "text": "FULL on an item that is not an input field is no error", "observable": "yes", "restricts": "no"},
   {"id": "no-effect", "text": "an unsatisfied FULL there does not hold the ACCEPT", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_24_2-7", "test-digest": "03f1c306d1025471", "shows": ["accepted"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_24_2-7", "test-digest": "230703005c9edf03", "shows": ["accepted", "no-effect"], "how": "read", "reader": "opus-screen-a"}]}

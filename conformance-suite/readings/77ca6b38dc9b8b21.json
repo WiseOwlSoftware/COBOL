@@ -11,7 +11,13 @@
   {"id": "numeric", "text": "an elementary item that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_14_2-12", "test-digest": "500a57bca7410dc6", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "2002-SR-13_16_14_2-12-2", "test-digest": "e1bad00db78a18e3", "shows": ["unsigned"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-13_16_14_2-12-3", "test-digest": "d529796c7eddcc4a", "shows": ["integer"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-13_16_14_2-12-4", "test-digest": "6a93a4786650ea16", "shows": ["numeric"], "how": "read", "reader": "opus-screen-b"},
   {"test": "2002-SR-13_16_33_2-12", "test-digest": "c330d9b01796b5be", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "2002-SR-13_16_33_2-12-2", "test-digest": "573542ac090545b5", "shows": ["unsigned"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-13_16_33_2-12-3", "test-digest": "defa897082767eb7", "shows": ["integer"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-13_16_33_2-12-4", "test-digest": "037331a999df0d99", "shows": ["numeric"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-legal-line-column-item-of-each-section", "test-digest": "ca9eed96325777dc", "shows": ["file-section", "working-storage", "local-storage", "linkage-section"], "how": "read", "reader": "opus-screen-3", "places": 2},
   {"test": "scr-sr-column-identifier-is-a-group", "test-digest": "740ff47870cbb07e", "shows": ["group"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-column-identifier-is-a-group-control", "test-digest": "5bac53253cce0023", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-3"},

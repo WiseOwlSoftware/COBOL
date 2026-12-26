@@ -9,6 +9,8 @@
   {"id": "more-characters", "text": "an item of more than 4 characters is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_2_6_2-26", "test-digest": "9fe1de538a19d286", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-3"},
+  {"test": "2002-SR-12_2_6_2-26-2", "test-digest": "7446759b43ecb4e4", "shows": ["fewer-characters"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-12_2_6_2-26-3", "test-digest": "743ed8cccc6f2c07", "shows": ["alphanumeric"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-legal-crt-status-item-of-each-section", "test-digest": "6bb636cbf3cfbd70", "shows": ["working-storage", "local-storage"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-crt-status-in-the-file-section", "test-digest": "46b82faca8afb4f7", "shows": ["file-section"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-crt-status-in-the-file-section-control", "test-digest": "6e96e3972613acde", "shows": ["working-storage"], "how": "read", "reader": "opus-screen-3"},

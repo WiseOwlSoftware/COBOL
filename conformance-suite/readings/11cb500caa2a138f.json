@@ -4,6 +4,6 @@
   {"id": "nonfatal", "text": "the condition is nonfatal (NF): execution goes on after it", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "the condition is set to exist by an item whose starting column exceeds the line size", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_97", "test-digest": "a206662aec3e25bb", "shows": ["name"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "2002-GR-14_5_12_1_5-T14_97", "test-digest": "0561b4e7a5fc5662", "shows": ["name", "nonfatal", "condition"], "how": "read", "reader": "opus-screen-a"},
   {"test": "scr-show-column-zero-takes-part", "test-digest": "3bd7df4be806f81e", "shows": ["name", "nonfatal"], "how": "read", "reader": "opus-screen-2"},
   {"test": "scr-show-ec-screen-in-raising-and-raise", "test-digest": "f7631277c899aa9d", "shows": ["name", "nonfatal"], "how": "read", "reader": "opus-screen-2"}]}

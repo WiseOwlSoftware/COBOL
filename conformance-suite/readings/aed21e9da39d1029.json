@@ -2,10 +2,15 @@
  "parts": [
   {"id": "first", "text": "level-number 1 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "level-number 49 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "below", "text": "a level-number below 1 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "above", "text": "a level-number above 49 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "special", "text": "66, 77 and 88, level-numbers of data description entries, are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_16_31_2-6", "test-digest": "fee19c6602e9c90d", "shows": ["first", "last"], "how": "read", "reader": "opus-screen-4"},
-  {"test": "scr-legal-level-numbers-1-48-and-49", "test-digest": "6c2ed6cc60c43f97", "shows": ["first", "last"], "how": "read", "reader": "opus-screen-4"},
-  {"test": "scr-sr-elementary-item-at-level-50", "test-digest": "a7d8c7e0a19e2f37", "shows": ["above"], "how": "read", "reader": "opus-screen-4"},
-  {"test": "scr-sr-elementary-item-at-level-50-control", "test-digest": "266c33c6b31f0ce9", "shows": ["first", "last"], "how": "read", "reader": "opus-screen-4"}]}
+  {"test": "2002-SR-13_16_31_2-6", "test-digest": "fee19c6602e9c90d", "shows": ["first", "last"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "2002-SR-13_16_31_2-6-3", "test-digest": "f5ea1d6362567924", "shows": ["special"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-legal-level-numbers-1-48-and-49", "test-digest": "03e6187b1d22711a", "shows": ["first", "last"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-elementary-item-at-level-0", "test-digest": "a152dce7ad72508e", "shows": ["below"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-elementary-item-at-level-50", "test-digest": "a7d8c7e0a19e2f37", "shows": ["above"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-elementary-item-at-level-50-control", "test-digest": "266c33c6b31f0ce9", "shows": ["first", "last"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-screen-entry-at-level-66", "test-digest": "38f3f2deaca2d848", "shows": ["special"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-screen-entry-at-level-88", "test-digest": "173c5750d9cad0bf", "shows": ["special"], "how": "read", "reader": "opus-screen-b"}]}

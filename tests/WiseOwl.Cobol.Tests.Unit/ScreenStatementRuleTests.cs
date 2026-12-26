@@ -156,6 +156,60 @@ public sealed class ScreenStatementRuleTests
         Assert.Equal("12", Assert.IsType<BoundNumericLiteral>(accept.Column).Text);
     }
 
+    /// <summary>The identifier of a position phrase has any format of an identifier (§2023:8.4.3.1.3 SR1), and the item it references is an
+    /// unsigned integer (§2023:14.9.1.3 SR5, §2023:14.9.11.3 SR3). Of the functions the integer form of ABS alone may stand there: a
+    /// numeric function is no integer operand and no other integer function an unsigned one (§2023:8.4.3.2.3 SR11 and SR12). The
+    /// result of a function of another type, a pointer and a reference-modified item, which is alphanumeric (§2023:8.4.3.3.4 GR6), are
+    /// no integer items. <paramref name="cited"/> names the function's own rule in the three editions, or is empty.</summary>
+    [Theory]
+    [InlineData("FUNCTION ABS (WS-SIGNED)", true, "")]
+    [InlineData("FUNCTION ABS (-3)", true, "")]
+    [InlineData("WS-ROW (2)", true, "")]
+    [InlineData("LINAGE-COUNTER", true, "")]
+    [InlineData("FUNCTION ABS (WS-FRACTION)", false, "§2002:8.4.2.2.2 SR9|§2014:8.4.2.2.2 SR11|§2023:8.4.3.2.3 SR11")]
+    [InlineData("FUNCTION SQRT (4)", false, "§2002:8.4.2.2.2 SR9|§2014:8.4.2.2.2 SR11|§2023:8.4.3.2.3 SR11")]
+    [InlineData("FUNCTION INTEGER (3)", false, "§2002:8.4.2.2.2 SR10|§2014:8.4.2.2.2 SR12|§2023:8.4.3.2.3 SR12")]
+    [InlineData("FUNCTION LENGTH (WS-NAME)", false, "§2002:8.4.2.2.2 SR10|§2014:8.4.2.2.2 SR12|§2023:8.4.3.2.3 SR12")]
+    [InlineData("FUNCTION UPPER-CASE (WS-TEXT)", false, "")]
+    [InlineData("ADDRESS OF WS-LINE", false, "")]
+    [InlineData("WS-LINE (3:1)", false, "")]
+    [InlineData("WS-ROWS", false, "")]
+    public void APositionIdentifier_HasAnyFormat_AndReferencesAnUnsignedInteger(string identifier, bool legal, string cited)
+    {
+        foreach (int edition in Editions)
+            foreach (string phrase in (string[])["LINE", "LINE NUMBER", "COLUMN", "COL NUMBER"])
+                foreach (var (verb, code) in (ReadOnlySpan<(string, string)>)[("ACCEPT", "COBOL9812"), ("DISPLAY", "COBOL9813")])
+                {
+                    string source = Program($"{verb} S-MAIN AT {phrase} {identifier}", items: Items + "\n01 WS-ROWS. 05 WS-ROW PIC 9 OCCURS 3 TIMES.")
+                        .Replace("DATA DIVISION.", "INPUT-OUTPUT SECTION.\nFILE-CONTROL. SELECT PRT ASSIGN TO \"P\".\nDATA DIVISION.\n"
+                            + "FILE SECTION.\nFD PRT LINAGE IS 10 LINES.\n01 PRT-REC PIC X.", StringComparison.Ordinal);
+                    if (!legal) AssertOne(source, edition, code, cited.Length == 0 ? "" : cited.Split('|')[edition switch { 2002 => 0, 2014 => 1, _ => 2 }]);
+                    else Assert.Empty(Bind(source, edition).Diagnostics);
+                }
+    }
+
+    /// <summary>The formats print no IS in the AT phrase (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2).</summary>
+    [Theory]
+    [InlineData("ACCEPT S-MAIN AT LINE NUMBER IS 2")]
+    [InlineData("ACCEPT S-MAIN COLUMN IS WS-COL")]
+    [InlineData("DISPLAY S-MAIN AT LINE IS WS-LINE")]
+    [InlineData("DISPLAY S-MAIN AT COL NUMBER IS 2")]
+    public void APositionPhraseWithTheWordIs_IsRefused(string statement)
+    {
+        foreach (int edition in Editions)
+        {
+            string path = Path.Combine(Path.GetTempPath(), $"scrstmt_{Guid.NewGuid():N}.cob");
+            File.WriteAllText(path, Program(statement));
+            try
+            {
+                var diags = new DiagnosticBag();
+                new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diags);
+                Assert.Contains("COBOL5506: unexpected 'IS'", Assert.Single(diags.Diagnostics).ToString(), StringComparison.Ordinal);
+            }
+            finally { FileHarness.TryDelete(path); }
+        }
+    }
+
     [Theory, MemberData(nameof(Editions))]
     public void Accept_OfADataItemWithAPositionPhrase_IsRefused(int edition) =>
         AssertOne(Program("ACCEPT WS-NAME AT LINE 1 COLUMN 1"), edition, "COBOL9815",
@@ -503,6 +557,9 @@ public sealed class ScreenStatementRuleTests
     [InlineData("scr-sr-accept-group-of-value-items", "COBOL9811")]
     [InlineData("scr-sr-accept-at-column-signed", "COBOL9812")]
     [InlineData("scr-sr-display-at-column-signed", "COBOL9813")]
+    [InlineData("scr-sr-integer-function-as-a-line-number", "COBOL9813")]
+    [InlineData("scr-sr-numeric-function-as-a-column-number", "COBOL9813")]
+    [InlineData("scr-sr-signed-method-result-as-a-line-number", "COBOL9813")]
     [InlineData("2002-SR-14_8_35_2-16-2", "COBOL9819")]
     [InlineData("scr-sr-cursor-of-7-digits", "COBOL9816")]
     [InlineData("scr-sr-cursor-usage-binary", "COBOL9816")]

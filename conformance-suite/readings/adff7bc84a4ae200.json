@@ -17,5 +17,4 @@
   {"test": "scr-show-accept-keyed-decimal-comma", "test-digest": "c95a3ae83e3776b1", "shows": ["to", "after-terminator", "numeric"], "how": "read", "reader": "opus-screen-2"},
   {"test": "scr-show-accept-keyed-numeric-data", "test-digest": "5fde46abd3544713", "shows": ["to", "after-terminator", "numeric", "numeric-edited"], "how": "read", "reader": "opus-screen-2"},
   {"test": "scr-show-accept-names-an-item-of-the-record", "test-digest": "e0a305bdaf830139", "shows": ["to", "subordinate", "after-terminator"], "how": "read", "reader": "opus-screen-2"},
-  {"test": "scr-show-accept-transfer-size-error", "test-digest": "82b0d5d1a149e4ca", "shows": ["to", "after-terminator", "numeric"], "how": "read", "reader": "opus-screen-2"},
-  {"test": "scr-show-accept-two-currency-strings", "test-digest": "189dd911c282be24", "shows": ["using", "after-terminator", "numeric-edited"], "how": "read", "reader": "opus-screen-2"}]}
+  {"test": "scr-show-accept-transfer-size-error", "test-digest": "82b0d5d1a149e4ca", "shows": ["to", "after-terminator", "numeric"], "how": "read", "reader": "opus-screen-2"}]}

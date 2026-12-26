@@ -1,0 +1,29 @@
+*>--- conformance-case
+*> id: 2002-SR-12_2_6_2-4-2-control
+*> rules: [2002-SR-12.2.6.2-4, 2014-SR-12.3.6.2-4, SR-12.3.7.3-4]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> source-format: free
+*>---
+*> The control of 2002-SR-12_2_6_2-4-2: the same program without the violation; the item of the CRT STATUS clause has
+*> the GLOBAL clause.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. CRTNOGLK.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CRT STATUS IS CRT-ST.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  CRT-ST PIC X(4) GLOBAL.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY "OK"
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. INNERP.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    GOBACK.
+END PROGRAM INNERP.
+END PROGRAM CRTNOGLK.

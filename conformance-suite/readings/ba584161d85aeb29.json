@@ -10,5 +10,6 @@
   {"id": "absolute-line", "text": "an absolute LINE clause in the entry does not lift the rule", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.38.3 SR15", "quote": "If a screen description entry that includes the OCCURS clause also contains the LINE clause, then the LINE clause shall include the PLUS or MINUS phrase, unless the screen description entry also includes a COLUMN clause with a PLUS or MINUS phrase.", "reason": "An entry with OCCURS, an absolute LINE and an absolute COLUMN breaks this other rule too, so no program shows the part alone."}],
  "pairs": [
   {"test": "2002-SR-13_16_36_2-13", "test-digest": "2e9aafe5399d5052", "shows": ["plus", "without-occurs"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-legal-occurs-with-a-line-clause", "test-digest": "2e304ded96f27961", "shows": ["plus", "minus", "line-plus", "line-minus", "without-occurs", "without-column"], "how": "read", "reader": "opus-screen-b"},
   {"test": "scr-sr-occurs-with-an-absolute-column", "test-digest": "07e5c3606d8c1b92", "shows": ["absolute-refused"], "how": "read", "reader": "opus-screen-5"},
   {"test": "scr-sr-occurs-with-an-absolute-column-control", "test-digest": "aebfb1e07b7687e0", "shows": ["plus", "without-occurs"], "how": "read", "reader": "opus-screen-5"}]}

@@ -5,4 +5,5 @@
   {"id": "portion-display-column", "text": "the item has the same column when a DISPLAY names the whole record or a portion of it", "observable": "yes", "restricts": "no"},
   {"id": "portion-accept", "text": "the item has the same position when an ACCEPT names the whole record or a portion of it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_33_3-10", "test-digest": "9c37422f242b2e10", "shows": ["portion-display"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_33_3-10", "test-digest": "9c37422f242b2e10", "shows": ["portion-display"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-portion-at-the-same-position", "test-digest": "c051c4b417e8eced", "shows": ["vertical", "portion-display-column", "portion-accept"], "how": "read", "reader": "opus-screen-a"}]}

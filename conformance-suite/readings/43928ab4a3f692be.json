@@ -5,4 +5,5 @@
   {"id": "locator-outside", "text": "b) a locator outside every input field: as if the clause had not been specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_1_3-18", "test-digest": "e9c40591761b3d5d", "shows": ["locator", "locator-outside"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "2002-GR-9_2_1-p2", "test-digest": "a514cce9110d6470", "shows": ["no-cursor-clause"], "how": "read", "reader": "opus-screen-a"},
   {"test": "scr-fmt-cursor-without-is", "test-digest": "3361199ad7d435a3", "shows": ["locator"], "how": "read", "reader": "opus-screen-2"}]}

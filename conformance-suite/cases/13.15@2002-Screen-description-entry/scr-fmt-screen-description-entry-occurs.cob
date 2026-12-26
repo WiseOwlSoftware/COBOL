@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-fmt-screen-description-entry-occurs
-*> rules: [2002-FMT-13.15.1, 2014-FMT-13.17.1, FMT-13.17.2]
+*> rules: [2002-FMT-13.15.1, 2014-FMT-13.17.1, FMT-13.17.2, DOC-A.4.2-20, 2014-DOC-A.4.1-20]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-screen-description-entry-occurs.in
@@ -13,6 +13,8 @@
 *> of the group's item and CD to those of the elementary one: an AUTO clause moves the cursor on after each
 *> (§2002:13.16.3.2 GR4), and the last one ends the statement (§2002:13.16.3.2 GR5). Corresponding elements are
 *> transferred (§2002:13.16.36.3 GR5). A compiler that lacks a form does not translate the program.
+*> The two formats are item 20 of the lists of the optional elements, "Screen description entry, format 1: group;
+*> format 2: elementary" (§2014:A.4.1, §2023:A.4.2): a compiler that has the facility has the OCCURS clause of both.
 *> The later texts have the same formats: §2014:13.17.1, §2023:13.17.2.
 *> The standard input holds the keys of the operator; a line end is the enter key.
 IDENTIFICATION DIVISION.

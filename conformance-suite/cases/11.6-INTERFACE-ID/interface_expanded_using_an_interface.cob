@@ -2,7 +2,7 @@
       *> id: interface_expanded_using_an_interface
       *> rules: [SR-11.6.3-4, GR-11.6.4-4, 2014-SR-11.6.2-4,
       *>    2014-GR-11.6.3-4, 2002-SR-11.5.2-4, 2002-GR-11.5.3-4,
-      *>    GR-7.1-p7, 2014-GR-7.1-p7]
+      *>    GR-7.1-p7, 2014-GR-7.1-p7, 2014-GR-8.3.1.1.1-p2]
       *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed
@@ -26,6 +26,9 @@
       *> Fails if the text is taken in at the EXPANDS phrase with the
       *> compilation variables of that place: the method is then TOOK,
       *> and the INVOKE statement of TAKE names no method.
+      *> §2014:8.3.1.1.1 p2 lists the types of user-defined words. T is
+      *> a parameter-name and V a compilation-variable-name: the program
+      *> declares each.
        >>DEFINE V AS 1
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IEUGREET.

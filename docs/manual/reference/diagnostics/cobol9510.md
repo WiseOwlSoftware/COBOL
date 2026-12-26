@@ -24,13 +24,88 @@ The name after FUNCTION is a data item that cannot be function-pointer-name-1. I
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The word after FUNCTION names a data item that is not a function-pointer: a data-pointer, an ordinary item, or a
+function-pointer that is an element of a table. A function can be called through a data item only when the item holds the
+address of a function, and [§2023:8.4.3.2.3 SR4](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr4) requires:
+"Function-pointer-name-1 shall be defined as a function-pointer data item." The general format writes the name with no
+subscript.
+
+To fix it, name an item described `USAGE FUNCTION-POINTER TO` the function. For a function-pointer in a table, first SET
+a function-pointer outside the table to the table element, and call through that one.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program calls through `OTHER-PTR`, which is a data-pointer:
+
+```cobol edition=2014 format=fixed expect=COBOL9510
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  IN-VALUE    PIC 9(4).
+       01  OUT-VALUE   PIC 9(4).
+       PROCEDURE DIVISION USING IN-VALUE RETURNING OUT-VALUE.
+       MAIN-PARAGRAPH.
+           COMPUTE OUT-VALUE = IN-VALUE * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLPTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DOUBLER     USAGE FUNCTION-POINTER TO DOUBLE-IT.
+       01  OTHER-PTR   USAGE POINTER.
+       01  ANSWER      PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET DOUBLER TO ADDRESS OF FUNCTION DOUBLE-IT
+           MOVE FUNCTION OTHER-PTR (21) TO ANSWER
+           DISPLAY ANSWER
+           STOP RUN.
+       END PROGRAM CALLPTR.
+```
+
+The corrected program calls through the function-pointer `DOUBLER`:
+
+```cobol edition=2014 format=fixed
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. DOUBLE-IT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  IN-VALUE    PIC 9(4).
+       01  OUT-VALUE   PIC 9(4).
+       PROCEDURE DIVISION USING IN-VALUE RETURNING OUT-VALUE.
+       MAIN-PARAGRAPH.
+           COMPUTE OUT-VALUE = IN-VALUE * 2
+           GOBACK.
+       END FUNCTION DOUBLE-IT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLPTR.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION DOUBLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DOUBLER     USAGE FUNCTION-POINTER TO DOUBLE-IT.
+       01  OTHER-PTR   USAGE POINTER.
+       01  ANSWER      PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET DOUBLER TO ADDRESS OF FUNCTION DOUBLE-IT
+           MOVE FUNCTION DOUBLER (21) TO ANSWER
+           DISPLAY ANSWER
+           STOP RUN.
+       END PROGRAM CALLPTR.
+```
+
+```text title="Output"
+0042
+```
 <!-- /hand:example -->

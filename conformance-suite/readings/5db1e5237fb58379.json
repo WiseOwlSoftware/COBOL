@@ -4,4 +4,5 @@
   {"id": "before-on", "text": "it is updated before a statement of ON EXCEPTION is executed", "observable": "yes", "restricts": "no"},
   {"id": "position", "text": "it gives line and column of the cursor when the ACCEPT terminates", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_1_3-23", "test-digest": "014afcc60515104d", "shows": ["before-not-on", "position"], "how": "read", "reader": "opus-screen-2"}]}
+  {"test": "2002-GR-14_8_1_3-23", "test-digest": "014afcc60515104d", "shows": ["before-not-on", "position"], "how": "read", "reader": "opus-screen-2"},
+  {"test": "scr-show-cursor-item-in-the-exception-phrase", "test-digest": "6e17b4a623321c4e", "shows": ["before-on", "position"], "how": "read", "reader": "opus-screen-a"}]}

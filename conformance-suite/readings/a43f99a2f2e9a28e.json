@@ -6,6 +6,10 @@
   {"id": "one-alone", "text": "one of the two, alone or beside another attribute, is accepted", "observable": "yes", "restricts": "no"},
   {"id": "two-statements", "text": "HIGHLIGHT in one SET statement and LOWLIGHT in another are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_35_2-16", "test-digest": "e7b8132a4f5ee602", "shows": ["one-alone", "two-statements"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "2002-SR-14_8_35_2-16", "test-digest": "5cfd548c08a70758", "shows": ["one-alone", "two-statements"], "how": "read", "reader": "opus-screen-21"},
   {"test": "2002-SR-14_8_35_2-16-2", "test-digest": "b1c29835e626e73e", "shows": ["two-groups"], "how": "read", "reader": "opus-screen-5"},
-  {"test": "2002-SR-14_8_35_2-16-2-control", "test-digest": "be3d1c5ed310ed09", "shows": ["one-alone"], "how": "read", "reader": "opus-screen-5"}]}
+  {"test": "2002-SR-14_8_35_2-16-2-control", "test-digest": "be3d1c5ed310ed09", "shows": ["one-alone"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "scr-sr-set-highlight-and-lowlight-with-one-setting", "test-digest": "5dd1d33ca44991bd", "shows": ["one-group"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-set-highlight-and-lowlight-with-one-setting-control", "test-digest": "c48c3db17f250aa1", "shows": [], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-set-highlight-on-and-lowlight-off", "test-digest": "320dc5fa96dc0de7", "shows": ["different-settings"], "how": "read", "reader": "opus-screen-b"},
+  {"test": "scr-sr-set-highlight-on-and-lowlight-off-control", "test-digest": "87e9a8f0c8989c8b", "shows": [], "how": "read", "reader": "opus-screen-21"}]}

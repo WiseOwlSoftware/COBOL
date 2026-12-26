@@ -4,4 +4,5 @@
   {"id": "one-is-first", "text": "column number 1 is the first column of the record", "observable": "yes", "restricts": "no"},
   {"id": "record-elsewhere", "text": "the number is relative to the record also when the record does not start in column 1 of the screen", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_14_3-14", "test-digest": "8f32325728b321c0", "shows": ["from-record-start"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_14_3-14", "test-digest": "2c65b7d292aaebd5", "shows": ["from-record-start"], "how": "read", "reader": "opus-screen-a"},
+  {"test": "scr-show-accept-at-a-position", "test-digest": "24b67825f2be28d9", "shows": ["from-record-start", "one-is-first", "record-elsewhere"], "how": "read", "reader": "opus-screen-a"}]}

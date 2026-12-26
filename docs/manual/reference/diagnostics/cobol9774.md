@@ -24,13 +24,55 @@ A screen description entry writes more than one of the choices of its source and
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+One screen entry says twice where its content comes from or goes to, for example FROM together with USING, or VALUE
+together with FROM. The format for an elementary entry ([§2023:13.17.2](../../../standard/2023/clause-13-17/#13-17-2)) offers these as
+alternatives: FROM and TO (either or both), USING, or VALUE.
+
+To fix it, keep one. USING shows an item and stores what is typed back into it. FROM with TO shows one item and stores
+the input in another. VALUE shows a constant.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This entry writes both FROM and USING:
+
+```cobol edition=2002 format=fixed expect=COBOL9774
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOSRC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(20) VALUE "SMITH".
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(20)
+               FROM CUSTOMER-NAME USING CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program keeps USING:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TWOSRC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CUSTOMER-NAME   PIC X(20) VALUE "SMITH".
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(20) USING CUSTOMER-NAME.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

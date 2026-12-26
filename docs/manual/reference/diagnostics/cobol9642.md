@@ -24,13 +24,50 @@ A conditional phrase (AT END, ON SIZE ERROR, ELSE, WHEN and the others of [§202
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A phrase such as ON SIZE ERROR, AT END, INVALID KEY, ELSE or WHEN follows a period. The period ended the statement
+the phrase belongs to, and every statement that contained it
+([§2023:14.5.3.3](../../../standard/2023/clause-14-5/#14-5-3-3)). A phrase cannot begin a statement, so nothing is
+left for it to belong to.
+
+To fix it, remove the period, and end the statement with its scope terminator (END-ADD, END-READ, END-IF and so on)
+so that the extent is plain.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The period after the ADD statement cuts off its ON SIZE ERROR phrase:
+
+```cobol edition=85 format=fixed expect=COBOL9642
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERIODS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL-COUNT     PIC 9(3) VALUE 999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 1 TO TOTAL-COUNT.
+               ON SIZE ERROR DISPLAY "TOO BIG".
+           STOP RUN.
+```
+
+The corrected program removes the period and closes the statement with END-ADD:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PERIODS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL-COUNT     PIC 9(3) VALUE 999.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           ADD 1 TO TOTAL-COUNT
+               ON SIZE ERROR DISPLAY "TOO BIG"
+           END-ADD
+           STOP RUN.
+```
+
+```text title="Output"
+TOO BIG
+```
 <!-- /hand:example -->

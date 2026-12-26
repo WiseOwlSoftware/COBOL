@@ -4,4 +4,4 @@
   {"id": "end-of-line", "text": "ERASE END OF LINE (EOL) loses no contents of a screen item during an ACCEPT", "observable": "yes", "restricts": "no"},
   {"id": "picture", "text": "nothing is cleared on the terminal during an ACCEPT", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.21.1", "quote": "The ERASE clause clears part of the line or the screen starting at the cursor position.", "reason": "seen on the terminal alone; no program reads it back"}],
  "pairs": [
-  {"test": "2002-GR-13_16_19_3-2", "test-digest": "320212926835605f", "shows": ["end-of-screen"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_19_3-2", "test-digest": "70c4303acb4410cc", "shows": ["end-of-screen", "end-of-line"], "how": "read", "reader": "opus-screen-a"}]}

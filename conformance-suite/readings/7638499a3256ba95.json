@@ -5,4 +5,4 @@
   {"id": "characters", "text": "the characters shown by a DISPLAY are those of the literal", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.11.4 GR13", "quote": "each elementary screen item is displayed on the terminal display", "reason": "seen on the terminal alone; no program reads it back"},
   {"id": "accept", "text": "the item shows the literal during an ACCEPT", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.1.4 GR19", "quote": "each screen item is displayed on the terminal screen in accordance with any attributes specified in its screen description entry", "reason": "seen on the terminal alone; no program reads it back"}],
  "pairs": [
-  {"test": "2002-GR-13_16_61_3-11", "test-digest": "17a6c82ec247939b", "shows": ["display-indirect"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_61_3-11", "test-digest": "cba3f4498f24e70e", "shows": ["display-indirect", "display-direct"], "how": "read", "reader": "opus-screen-a"}]}

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: suite14_dynamic_length_structure_round_trip
       *> rules: [GR-12.3.7.4-18, GR-12.3.7.4-19, GR-8.3.2.2.8-p1,
-      *>    GR-8.5.1.10.2-p1, 2014-GR-12.3.6.3-18, 2014-GR-8.3.1.1.1.8-p1,
-      *>    2014-GR-8.5.1.7.1-p1, 2014-FMT-12.3.6.1, 2014-GR-12.3.6.3-19]
+      *>    GR-8.5.1.10.2-p1, 2014-GR-12.3.6.3-18,
+      *>    2014-GR-8.3.1.1.1.8-p1, 2014-GR-8.5.1.7.1-p1,
+      *>    2014-FMT-12.3.6.1, 2014-GR-12.3.6.3-19,
+      *>    2014-GR-8.3.1.1.1-p2]
       *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed
@@ -13,6 +15,9 @@
       *> or both, and is read back with its content and its length. The
       *> bytes of the length field are the implementor's and are not
       *> shown.
+      *> §2014:8.3.1.1.1 p2 lists the types of user-defined words.
+      *> DS-DELIM is a dynamic-length-structure-name: the program
+      *> declares and uses it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14DLSR.
        ENVIRONMENT DIVISION.

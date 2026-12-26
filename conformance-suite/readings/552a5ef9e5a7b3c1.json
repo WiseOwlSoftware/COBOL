@@ -11,4 +11,5 @@
   {"id": "numeric-suppressed", "text": "a nonzero numeric or numeric-edited item satisfies the clause only when zero suppression has taken effect in no digit position", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "a boolean item satisfies the clause when the entire item holds boolean 0 or 1 characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_24_2-3", "test-digest": "2ca1f8980c7aea14", "shows": ["rejects", "alphanumeric-empty", "alphanumeric-ends"], "how": "read", "reader": "opus-screen-1"}]}
+  {"test": "2002-GR-13_16_24_2-3", "test-digest": "2ca1f8980c7aea14", "shows": ["rejects", "alphanumeric-empty", "alphanumeric-ends"], "how": "read", "reader": "opus-screen-1"},
+  {"test": "scr-show-full-each-category", "test-digest": "fec074534c4d521a", "shows": ["rejects", "alphanumeric-ends", "alphanumeric-inner-space", "alphanumeric-edited", "national", "national-edited", "numeric-zero", "numeric-suppressed", "boolean"], "how": "read", "reader": "opus-screen-a2"}]}

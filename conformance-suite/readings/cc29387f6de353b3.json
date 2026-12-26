@@ -22,4 +22,6 @@
   {"test": "scr-sr-line-minus-sign-on-the-first-item", "test-digest": "a929cb895e7c7b39", "shows": ["minus"], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-line-minus-sign-on-the-first-item-control", "test-digest": "c402e08ed409125b", "shows": [], "how": "read", "reader": "opus-screen-3"},
   {"test": "scr-sr-line-plus-on-the-first-item", "test-digest": "1f65f425ce34ba77", "shows": ["plus"], "how": "read", "reader": "opus-screen-3"},
-  {"test": "scr-sr-line-plus-on-the-first-item-control", "test-digest": "7db86a15c2a51d66", "shows": [], "how": "read", "reader": "opus-screen-3"}]}
+  {"test": "scr-sr-line-plus-on-the-first-item-control", "test-digest": "7db86a15c2a51d66", "shows": [], "how": "read", "reader": "opus-screen-3"},
+  {"test": "scr-sr-line-plus-on-the-first-item-of-a-group", "test-digest": "9337cedb7405b397", "shows": ["plus", "first-in-a-group"], "how": "read", "reader": "opus-screen-21"},
+  {"test": "scr-sr-line-plus-on-the-first-item-of-a-group-control", "test-digest": "580a0a0bc0036acb", "shows": [], "how": "read", "reader": "opus-screen-21"}]}

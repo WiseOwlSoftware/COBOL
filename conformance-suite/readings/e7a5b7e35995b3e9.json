@@ -10,4 +10,5 @@
   {"test": "g2col01_multiple_column", "test-digest": "52f7f0e6d6860085", "shows": ["operands"], "how": "read", "reader": "opus"},
   {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["words", "alignment"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": ["words"], "how": "read", "reader": "opus"},
-  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["screen"], "how": "read", "reader": "opus-screen-6"}]}
+  {"test": "scr-fmt-screen-description-entry", "test-digest": "983f09fa63a2d24d", "shows": ["screen"], "how": "read", "reader": "opus-screen-6"},
+  {"test": "scr-show-plus-and-its-sign", "test-digest": "9b5069e4d68509ef", "shows": ["screen"], "how": "read", "reader": "opus-screen-c"}]}

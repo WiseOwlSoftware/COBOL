@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: GR-13_18_38_4-2
-      *> rules: [GR-13.18.38.4-2, 2014-GR-13.18.38.3-2]
+      *> rules: [GR-13.18.38.4-2, 2014-GR-13.18.38.3-2,
+      *>    2014-GR-8.3.1.1.1-p2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
@@ -9,6 +10,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.3.1.1.1 p2 lists the types of user-defined words. IX is
+      *> an index-name: the program declares and uses it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IXRNG.
        DATA DIVISION.
