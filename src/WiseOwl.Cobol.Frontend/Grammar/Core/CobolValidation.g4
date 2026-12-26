@@ -22,8 +22,8 @@
 // 2002 the version pass names that edition on recognition (COBOL0900; the construct catalogue row
 // `validation-clauses-2002`; ValidationConstructGate.CheckValidationClause and CheckValidateValidPhrase): the
 // parse reads the edition only for §2023:8.9 word status, and every construct gate is the post-bind pass's.
-// No predicate is needed for the words that are user-defined below 2002 (DEFAULT, PRESENT, VALIDATE-STATUS,
-// VAL-STATUS and the VALID phrase): the token-level reservation gate (Parsing/ReservationGateRewriter.cs)
+// No predicate is needed for the §2023:8.9 words that are user-defined below 2002 (DEFAULT, PRESENT,
+// VALIDATE-STATUS, VAL-STATUS and the VALID phrase): the token-level reservation gate (Parsing/ReservationGateRewriter.cs)
 // retypes every occurrence of a declared free word to a user-defined word, so `01 DEFAULT PIC X.` at
 // COBOL-85 keeps its name and no arm here can take a later DEFAULT of that program, while an undeclared free word in
 // a clause position has no user-word reading to keep. CLASS, DESTINATION, INVALID and VARYING are reserved at

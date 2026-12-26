@@ -203,7 +203,7 @@ internal static class PictureCharacterString
             // arbitrarily long run of digits from wrapping back inside the cap.
             if (value > RecordLayout.MaxCharacterPositions) value = RecordLayout.MaxCharacterPositions + 1L;
         }
-        if (value == 0) return false;                             // SR6: the integer is nonzero
+        if (value == 0) return false;                             // SR6: "An unsigned nonzero integer"
         n = (int)value;
         return true;
     }

@@ -355,7 +355,6 @@ primaryCondition
 // The address-identifier is a relation operand. §2023:8.8.4.2.2 Format 3
 // (message-tag-object-or-pointer-reference) prints `identifier-3 … identifier-4`, and §2023:8.4.3.1.2 identifier
 // FORMAT 9 makes an address-identifier an identifier; §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 make each arm "a unique
-// data item of class pointer", which is exactly what §2023:8.8.4.2.3 SR5 asks of identifier-3 and identifier-4. With
 // data item of class pointer", which is exactly what §2023:8.8.4.2.3 SR5 asks of identifier-3 and identifier-4. It is
 // the one `addressIdentifier` rule that the CALL argument also uses (below, among the identifiers), so the
 // §2023:8.4.3.11 storage forcing (PtrBindBasedAndAddressablesPass.PtrScanAddressOfTargets walks that rule's nodes) and
@@ -725,7 +724,6 @@ fnArgPhraseWord
 // CompileTimeExpressionEvaluator. ──
 
 // One compile-time operand (a >>DEFINE value, a >>EVALUATE selection-subject / >>WHEN object). Operand-kind
-// One compile-time operand (a >>DEFINE value, a >>EVALUATE selection-subject / >>WHEN object). Operand-kind
 // disambiguation is the boolExprAhead() predicate every other operand position asks: booleanExpression is
 // entered only when a real B-operator is present, or the operand is a parenthesized boolean literal (§2023:8.8.2's
 // "a boolean expression enclosed in parentheses", which has no operator to find, as in `>>DEFINE X AS (B"101")`);
@@ -856,8 +854,8 @@ argument
 // {boolExprAhead()}? gate, because its leaf `valueOperand` is `arithmeticExpression | nonNumericLiteral` and matches
 // every operand the other arms match. The gate reads this operand alone, so in `USING BY CONTENT N + 1 BY CONTENT B1
 // B-AND B2` the first argument is the arithmetic expression it is written as.
-// The address-identifier (§2023:8.4.3.1.2 identifier FORMAT 9) is identifier-4 / identifier-5 here (§2023:14.9.4.3
-// SR3/SR4 for CALL, §2023:14.9.23.3 SR9/SR19 for INVOKE): a sending operand whatever the mode.
+// The address-identifier (§2023:8.4.3.1.2 identifier FORMAT 9) is identifier-4 / identifier-5 here
+// (§2023:14.9.4.3 SR3/SR4 for CALL, §2023:14.9.23.3 SR9/SR19 for INVOKE): a sending operand whatever the mode.
 // ADDRESS is reserved and heads no other alternative, so the arm is unambiguous.
 // Every boolean operator written here meets its introduction gate in ExpressionConstructGate.CheckExpressionArgument.
 expressionArgument
@@ -886,7 +884,6 @@ numericLiteral
 // through this one rule. The concat tier is a distinct additive alternative (before the plain single-token
 // alternatives, per ANTLR first-match precedence), so a non-concatenated literal parses as the plain alternative.
 // AMPERSAND appears in no other rule, so prediction is unambiguous: a literal
-// followed by '&' can only be a concatenation expression.
 // followed by '&' can only be a concatenation expression.
 // figurativeConstant is listed FIRST: `ALL "A" & "B"` is the figurative ALL over the concatenated
 // literal-1 "AB" (§2023:8.3.3.6.3 SR2, literal-1 "may be a concatenation expression"), and ANTLR resolves the tie
@@ -1111,8 +1108,8 @@ counterQualifier
 // The suffix ORDER is a superset parse. The standard prints every qualifier BEFORE the
 // subscripts (§2023:8.4.2.3.2 Format 1 `qualified-data-name-1 [ ( subscript … ) ]`) and the reference modifier after the
 // whole identifier (§2023:8.4.3.1.2 Format 3), but this loop and `qualification`'s own tail admit `E (1) OF T` too, so
-// the refusal can NAME the rule: ExpressionFormationPass.VisitDataReference refuses it (COBOL2776) at every
 // the refusal can name the rule: ExpressionFormationPass.OnDataReference refuses it (COBOL2776) at every
+// edition, since no edition prints it. A grammar that refused it would leave `OF T` dangling as a bare parse error.
 dataReferenceSuffix
     : subscriptPart
     | refModPart

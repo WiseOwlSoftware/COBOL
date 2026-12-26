@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// alternative underlined, alphabet-name-1 and class-name-1 not, no choice indicator, so exactly one is selected). Which of them this compiler offers is a grammar question
 /// (<c>classConditionName</c> in <c>Core/CobolExpressions.g4</c>); which operand each admits is this table, and adding
 /// an alternative is a row here plus a grammar alternative plus a renderer arm, never a new screen.</para>
-/// <para>SR1 ("Identifier-1 shall not reference a data item of class index, message-tag, object, or pointer")
+/// <para>§2023:8.8.4.4.3 SR1 ("Identifier-1 shall not reference a data item of class index, message-tag, object, or pointer")
 /// is asked of every alternative: a USAGE INDEX item is of class index (§2023:13.18.60.4 GR10: "The class and
 /// category of an index data item are index"), so <c>IF IX IS NUMERIC</c> over one is refused.</para>
 /// <para>All fourteen are offered. The seven COBOL-2014 numeric-content alternatives (FARTHEST-FROM-ZERO,

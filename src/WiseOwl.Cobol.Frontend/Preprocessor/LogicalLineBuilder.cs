@@ -104,8 +104,8 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// about to be classified as a new logical line: every line read so far is then complete, unless the latest one
     /// still awaits its floating-indicator continuation (§2023:6.5 GR8), whose join the classifiers never ask the division
     /// about. Never for a blank or comment line: it is discarded, and a continuation line that follows it still
-    /// joins the latest logical line (§2023:6.3.6 "A blank line may be written as any line of a compilation group"; §2023:6.5
-    /// GR6b), which is therefore not yet complete. A debugging line is not read: it is source or commentary as the unit's
+    /// joins the latest logical line (§2023:6.3.6 "A blank line may be written as any line of a compilation group"; §2023:6.5 GR6),
+    /// which is therefore not yet complete. A debugging line is not read: it is source or commentary as the unit's
     /// WITH DEBUGGING MODE clause says, which is known only later.</summary>
     public void ReadInto(DivisionCursor division)
     {
@@ -642,7 +642,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         [CobolSourceText.CommentIndicator, CompilerDirectiveLine.Indicator];
 
     /// <summary>The multiple-character separator and the invocation operator that §2023:6.3.5 p6 requires on one line: the
-    /// pseudo-text delimiter (§2023:8.3.5 SR6) and the invocation operator <c>::</c> (§2023:8.3.5 SR7).</summary>
+    /// pseudo-text delimiter (§2023:8.3.5 SR6) and the invocation operator <c>::</c>, which §2023:8.3.5 7) names.</summary>
     private static readonly string[] MultipleCharacterSeparators = ["==", InvocationOperator];
 
     private const string InvocationOperator = "::";

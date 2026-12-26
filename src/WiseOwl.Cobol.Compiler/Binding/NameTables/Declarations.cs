@@ -23,7 +23,7 @@ internal sealed class Declarations
         _table = table;
         _data = data;
     }
-    /// <summary>The one answer to "what is this name declared as, if not a data item?", asked by every
+    /// <summary>The one answer to what a name is declared as, if not a data item, asked by every
     /// site that refuses a reference for identifying no data item (ISO §2023:8.4.2.1: "a statement shall contain a reference
     /// that uniquely identifies that resource"): the procedure division's unidentified reference
     /// (<see cref="NameResolution.ReportUnidentified"/>), a file clause's data-name operand

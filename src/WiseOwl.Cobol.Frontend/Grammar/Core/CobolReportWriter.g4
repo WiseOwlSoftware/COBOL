@@ -304,7 +304,6 @@ reportValueOperand
     ;
 
 // SUM OF {data-name-1|identifier-1|arithmetic-expression-1}... [UPON data-name-2...]
-// SUM OF {data-name-1|identifier-1|arithmetic-expression-1}... [UPON data-name-2...]
 //   [RESET ON {FINAL|data-name-3}] [rounded-phrase]   (§2023:13.18.54.2)
 // `OF` is an optional word: the printed general format (§2023:13.18.54.2, PDF p487 rendered) underlines SUM, UPON,
 // RESET and FINAL and leaves OF and ON plain, and §2023:8.3.2.4.3 makes an un-underlined uppercase word optional.

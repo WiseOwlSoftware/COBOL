@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Runtime.Repository;
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
-/// The external REPOSITORY's provider (ISO §2023:12.3.8.4 GR10 c) / GR11 c), §2023:8.13): what the compiled assemblies of the search space publish, read through the runtime's
-/// <see cref="RepositoryLocator"/> (which file publishes a unit) and the compiler's <see cref="RepositoryReader"/> (its record),
+/// The external REPOSITORY's provider (ISO §2023:12.3.8.4 GR10c / GR11 c), §2023:8.13): what the compiled assemblies of the search
+/// space publish, read through the runtime's <see cref="RepositoryLocator"/> (which file publishes a unit) and the compiler's <see cref="RepositoryReader"/> (its record),
 /// and bound into the throw-away forest by <see cref="RepositoryCodec.Decode"/>, which gives each decoded restricted pointer
 /// the identity of its prototype's signature. Nothing is loaded: the reads are prefetched metadata.
 /// <list type="bullet">

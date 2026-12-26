@@ -424,7 +424,6 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
 
     /// <summary>
     /// One resolved group operand of a CORRESPONDING statement and how its pair items are reached. What is CORRESPONDING's
-    /// One resolved group operand of a CORRESPONDING statement and how its pair items are reached. What is CORRESPONDING's
     /// own is when the group is identified: at 1985 a MOVE has no anchor (<c>perPair</c>: each pair's place carries the
     /// group's own subscripts, as a separate MOVE does, §1985:VI.6.19.4 GR1); elsewhere §2023:14.7.6 requires all item
     /// identification (including the group's subscripts) at statement START, so the group is anchored exactly once, a

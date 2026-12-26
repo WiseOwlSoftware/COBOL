@@ -22,8 +22,8 @@ using Core = CobolParserCore;
 /// <para>The columns are sets and nullable clauses, not flags, because the three verbs' rules genuinely
 /// differ and a scalar "the function must be alphanumeric" column would reject legal source: RELEASE
 /// (§2023:14.9.32.3 SR2) and WRITE (§2023:14.9.51.3 SR4) admit an alphanumeric or national function, REWRITE
+/// (§2023:14.9.35.3 SR9) also admits a BOOLEAN one, and only RELEASE (§2023:14.9.32.3 SR4) forbids a zero-length
 /// literal-1. Adding the next FROM phrase is a row here, not another screen.</para>
-/// </summary>
 /// </summary>
 /// <param name="Statement">How the statement names itself in a diagnostic, <c>RELEASE … FROM</c>.</param>
 /// <param name="MoveRule">The clause making the phrase an implicit MOVE, plus the clause subjecting
@@ -664,7 +664,6 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
 
     /// <summary>
     /// The §2023:14.9.25.3 SR1 operand-class check on one bound MOVE (Format 1): version-invariant, every sender and
-    /// receiver kind. The SR5 figurative EDITION gates live in
     /// receiver kind. The SR5 figurative edition gates live in
     /// <c>VersionConformancePass.GateMove</c> and the pre-removal storage marking in
     /// <see cref="MarkFillImageStorage"/>, so what this method checks is one rule: "The class of identifier-1 or

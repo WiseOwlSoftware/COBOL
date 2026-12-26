@@ -146,8 +146,8 @@ internal static class DecPower
     // 1.00001 ** 1000000, a 31-digit near-unit base and (1+10⁻³³) ** 10³⁰ measure 32.4, 29.1 and 33.2 digits.
     //
     // The expression.  operand-1 ** operand-2  ≡  exp(|operand-2| × ln(operand-1)),  operand-1 > 0, with
-    // |operand-2| = ½ short-circuited to FUNCTION SQRT (see the r2e-½ arm above): SQRT is the one §15 function
     // |operand-2| = ½ short-circuited to FUNCTION SQRT (in PowCore below): SQRT is the one §15 function
+    // whose standard-decimal value the standard fixes exactly (§2023:15.84.4 RV2, "the exact square root … rounded to
     // 34 digits"), so choosing it as the equivalent expression at ½ makes `b ** 0.5` and `FUNCTION SQRT(b)`
     // equal by construction rather than by luck, and r3's one reciprocal in <see cref="Pow"/> then gives
     // 1/(b ** ½) at −½ without a second short-circuit to keep in step.
@@ -182,7 +182,6 @@ internal static class DecPower
         var lnB = Ln(b, ln10, mode);
         // The product p × ln b can itself leave the DECIMAL128 range, and its own clamp would then name the
         // wrong condition. Mul lands through Round34Wide → Clamp, which raises
-        // EC-SIZE-OVERFLOW for any |p × ln b| past 9.999…E+6144, whichever direction the result is out of
         // EC-SIZE-OVERFLOW for any |p × ln b| past 9.999…E+6144, whichever direction the result is out of
         // range in; and when ln b < 0 the result is out of range downward, which §2023:8.8.1.5.2 GR2 gives its own
         // name. The exponent operand can reach that: `1.0E-6176 ** 1.0E+6144` has |p × ln b| ≈ 1.4E+6148.

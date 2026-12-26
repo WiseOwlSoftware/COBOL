@@ -130,7 +130,7 @@ internal sealed class IntoReceiverRules(EditionContext edition)
     private static string EntryFace(FileModel file, IntoPhraseRules rules, int count) =>
         $"this {rules.EntryFace} for '{file.DisplayName}' has {count}";
 
-    /// <summary>The one enforcement of "the FROM / INTO operand shall not be the file's record area":
+    /// <summary>The one enforcement of the rule that the FROM / INTO operand shall not be the file's record area:
     /// §1985:IX.4.5.3 SR1 and its nine siblings, §2002:14.8.29.2 SR2 and its four (<see cref="RecordAreaRule"/> words each).
     /// Asked by <c>MoveBinder.BindFromPhrase</c> (WRITE, REWRITE, RELEASE: the sender) and by <see cref="CheckIntoReceiver"/>
     /// (READ, RETURN: the receiver), the two funnels every FROM and INTO phrase passes through, so the next phrase of

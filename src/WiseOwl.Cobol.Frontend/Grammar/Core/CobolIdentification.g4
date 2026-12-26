@@ -212,7 +212,6 @@ defaultRoundedClause
 // IntrinsicBinder reads by text; the LC_ categories and CLASSIFICATION are §2023:8.10 context-sensitive), so they ride
 // this rule instead: IDENTIFIER, never `cobolWord`, so the funnel (`CobolWordGate.CheckCobolWord`) does
 // not meet it by construction, no per-slot exemption list exists to forget the next slot. The recognizing
-// predicate stays where it always was: at the enclosing clause's left edge (localeClauseAhead,
 // predicate is at the enclosing clause's left edge (localeClauseAhead,
 // classificationAhead, …) for a slot that is only the keyword, or at the left edge of the brace alternative
 // (`{wordAhead("NESTED")}? formatWord | cobolWord`) where the general format offers the keyword or a name.

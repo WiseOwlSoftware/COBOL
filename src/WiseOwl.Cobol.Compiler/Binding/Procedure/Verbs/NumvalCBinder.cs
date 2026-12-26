@@ -52,7 +52,7 @@ internal sealed class NumvalCBinder(BinderContext ctx, IntrinsicArgumentBinder a
         // as an operand, positionally, because the format puts argument-1 there, not because a data item may be
         // named ANYCASE or LOCALE: both are §2023:8.9 reserved words from 2002 (reserved-words.json r2002/r2014/r2023)
         // and neither is in the §2023:8.10 context-sensitive table, so from 2002 absent a >>COBOL-WORDS UNDEFINE no data
-        // item may carry either name at all; at COBOL-85 both words are free and a declared data item of that name
+        // item may carry either name at all; at COBOL-85 §2023:8.9 leaves them free and a declared data item of that name
         // is an operand (KeywordWordOf returns null for it, and resolves other words through CobolWordsMap). ANYCASE is admitted
         // once, after the operands, and nothing may follow it; an order-free sweep would
         // accept NUMVAL-C(ANYCASE WS-A "USD") and a doubled trailing ANYCASE.

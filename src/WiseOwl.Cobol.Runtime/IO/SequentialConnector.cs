@@ -1423,8 +1423,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         if (!_lineSequential && RecordDataHasCharacterWithoutByteImage(image.AsSpan(0, Math.Min(image.Length, len)), national))
             return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' §2023:9.1.13.11 (DOC-A.1-110)
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check
-        // '51': another transaction holds the end (the print stream is covered too), or another file connector
-        // the record's lock
+        // '51': another transaction holds the end of the file (the print stream is covered too), or another file
+        // connector holds the record's lock
         if (EnterChange(JournalAppend, NextRecordId, out releaseStep) is { } held) return Status = held;
         EndTheLineTheFileEndsIn();
         return null;

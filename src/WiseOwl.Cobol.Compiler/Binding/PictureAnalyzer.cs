@@ -27,7 +27,7 @@ public static class PictureAnalyzer
     /// the emitted <see cref="PicInfo.EditMask"/> carries it canonicalized to <c>$</c> with the string it stands
     /// for on <see cref="PicInfo.CurrencyString"/>; a multi-character string widens the item by its extra length
     /// (§2023:13.18.40.4 GR14, "the first occurrence of the currency symbol adds the number of characters in the
-    /// currency string to the size of the item"; §2023:15.68.3 AR3). <paramref name="currency"/> is the
+    /// currency string to the size of the item"). <paramref name="currency"/> is the
     /// legacy single-symbol form (tests / report items): ignored when <paramref name="currencies"/> is given.
     /// <paramref name="edition"/> and <paramref name="where"/> report the diagnostics: the symbols are checked against
     /// the §2023:13.18.40.3 SR2 inventory (a symbol outside it is a COBOL0808 error), and the symbols of COBOL-2002
@@ -396,7 +396,7 @@ public static class PictureAnalyzer
             {
                 // '$' is a currency picture symbol iff it is a member of the unit's CURRENCY SIGN SET,
                 // §2023:12.3.7.3 SR25 implies `CURRENCY SIGN '$' PICTURE SYMBOL '$'` unless a clause names '$' as
-                // literal-7 or literal-8, so `PIC $$,$$9.99` stays legal beside a declared '#' (§2023:15.68.3 AR3: COBOL0808
+                // literal-7 or literal-8, so `PIC $$,$$9.99` stays legal beside a declared '#' (COBOL0808
                 // would be a legal-source rejection); only a clause that takes '$' for another string retires it as a symbol.
                 case '$' when currencySet.ContainsKey('$'):
                     break;

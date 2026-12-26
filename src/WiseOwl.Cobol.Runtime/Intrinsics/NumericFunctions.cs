@@ -94,7 +94,6 @@ public static class NumericFunctions
     /// <summary>SIGN (§2023:15.81.4) of an unsigned-wide argument (a 16-byte unsigned COMP-5 item's full container, or a
     /// fold past <see cref="Int128.MaxValue"/>): never negative, so 0 or +1. A separate U-named entry (see
     /// <see cref="ZonedImage.FormatDisplayU"/> for why the lanes are named, not overloaded): narrowing the argument
-    /// through <see cref="CobolNum.Widen"/> would raise a size error for a function whose result is −1, 0 or +1
     /// through <see cref="CobolNum.Widen"/> would raise a size error for a function whose result is −1, 0 or +1.</summary>
     [GeneratedCodeCallable]
     public static long SignOfU(UInt128 v) => v == 0 ? 0 : 1;

@@ -98,7 +98,7 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
         return present.Count == 0 ? null : string.Join(" / ", present);
     }
 
-    /// <summary>The one enforcement of "a READ with a KEY phrase is a format 2 (random) READ",
+    /// <summary>The one enforcement of the rule that a READ with a KEY phrase is a format 2 (random) READ,
     /// asked of an INDEXED file after <see cref="CheckReadKeyOrganization"/> (SR10) has passed. ISO §2023:14.9.30.2
     /// prints the KEY phrase in Format 2 only, and Format 2 prints none of the phrases ADVANCING, AT END, NEXT,
     /// NOT AT END or PREVIOUS; §2023:14.9.30.4 GR19: "An implicit or explicit NEXT phrase or a PREVIOUS phrase results

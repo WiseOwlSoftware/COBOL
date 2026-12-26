@@ -153,8 +153,8 @@ public static class MoveClassifier
     /// second time safe.</para>
     ///
     /// <para><b>The group-shaped items are included too, because GR1 changes the move's kind</b>.
-    /// §2023:8.5.4's items 1, 2, 5 and 7 make a group a zero-length item, and they cannot be left to §2023:14.9.25.4
-    /// GR4's group move: GR1's substitution replaces identifier-1 with a zero-length literal, and GR4's first sentence ("Any move
+    /// §2023:8.5.4's items 1, 2, 5 and 7 make a group a zero-length item, and they cannot be left to
+    /// §2023:14.9.25.4 GR4's group move: GR1's substitution replaces identifier-1 with a zero-length literal, and GR4's first sentence ("Any move
     /// in which the sending operand is either a literal or an elementary item and the receiving item is an
     /// elementary item is an elementary move") then makes the statement an elementary move. The kind changes,
     /// so the group path cannot carry the rule: <c>MOVE ZG TO R-NUM</c> with a zero-occurrence occurs-depending group

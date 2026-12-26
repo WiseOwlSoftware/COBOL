@@ -397,7 +397,6 @@ multipleFileTapeEntry
 // and file-name-2 is REQUIRED after integer-1 RECORDS as after REEL/UNIT, because one brace pair shares the trailing
 // `OF file-name-2`. The RECORDS arm keeps file-name-2 optional here on purpose, for the same reason as the MULTIPLE FILE
 // list above: a required file-name sends `RERUN ON X EVERY 100 RECORDS.` to a bare "unexpected '.'", so
-// posture above: a required file-name sends `RERUN ON X EVERY 100 RECORDS.` to a bare "unexpected '.'", so
 // IoControlBinder.ScreenRerunClauses refuses the missing file by name (COBOL6496).
 // The ON operand and condition-name-1 (a switch-status condition) are both plain words → cobolWord.
 rerunClause

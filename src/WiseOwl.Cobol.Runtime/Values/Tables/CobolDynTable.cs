@@ -176,7 +176,7 @@ public sealed class CobolDynTable<T>
         }
         catch (OutOfMemoryException)
         {
-            // The maximum capacity is also limited by current resource availability. §2023:8.5.1.9.1 SR3:
+            // The maximum capacity is also limited by "current resource availability". §2023:8.5.1.9.1 SR3:
             // "The actual limit for the current capacity imposed by the implementor and by current resource
             // availability is referred to as the maximum capacity", and §2023:8.5.1.9.6 GR2 makes the attempt to pass
             // it "based on the resources available at runtime" the fatal EC-BOUND-TABLE-LIMIT, never a .NET

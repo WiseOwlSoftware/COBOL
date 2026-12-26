@@ -558,8 +558,8 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
     private BoundInvokeArg? BindLiteral()
     {
         // literal-2 (ISO §2023:14.9.23.2), by content, because a literal never meets SR9 (§2023:14.9.23.4 GR6a.2).
-        // It is decoded by the one literal mapping (LiteralOperandBinder.NonNumericLiteralOperand), not by a private
-        // copy that could lack the hexadecimal or national forms. The shared mapping hands back
+        // It is decoded by the one §2023:8.3.3 literal mapping (LiteralOperandBinder.NonNumericLiteralOperand), not by
+        // a private copy that could lack the hexadecimal or national forms. The shared mapping hands back
         // the literal's value and category, so each lane below asks its conformance rule of the category the literal
         // actually has. Per §2023:9.3.6 resolution rule 5 a literal that would truncate still matches where no method takes it whole
         // (LiteralTruncation), so an overflow converts per the MOVE rules rather than erroring. A constant-name arrived above already substituted (§2023:13.10.4 GR1).

@@ -21,8 +21,9 @@ using WiseOwl.Cobol.Frontend.Cst;
 /// §2023:14.9.46 TERMINATE): the binders of those verbs and of SUPPRESS over the bound
 /// <see cref="ReportModel"/>s, the LINE-COUNTER / PAGE-COUNTER reference interception (§2023:8.4.3.15, the
 /// registers are report writer state, never storage, as LINAGE-COUNTER is in <c>BoundLinageCounterRef</c>), the
-/// report-section clause binding (PRESENT WHEN, VARYING, SOURCE, SUM and CODE, §2023:13.18; written operands captured
-/// at data bind, bound here through the host's condition and expression binders), and the control-data rules of USE
+/// report-section clause binding (PRESENT WHEN, §2023:13.18.41; VARYING, §2023:13.18.64; SOURCE, SUM and CODE;
+/// written operands captured at data bind, bound here through the host's condition and expression binders), and the
+/// control-data rules of USE
 /// BEFORE REPORTING procedures. The receiving side (<c>ResolveReceiving</c>) is in
 /// <c>ReceivingOperandBinder</c>, which asks <see cref="CounterPlace"/> for PAGE-COUNTER.
 /// </summary>

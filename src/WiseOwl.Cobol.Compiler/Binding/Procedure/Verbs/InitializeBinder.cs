@@ -573,7 +573,6 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
         // national-edited, the last two "Figurative constant national SPACES" (the Latin-1 identity makes them
         // the same spaces). The pointer/object-reference rows of the same table are the predefined NULLs,
         // reached through the SET arm rather than an operand.
-        // reached through the SET arm rather than an operand.
         InitializeQualification.ViaDefault =>
             cat is InitializeCategory.Numeric or InitializeCategory.NumericEdited or InitializeCategory.Boolean
                 ? new BoundFigurative('Z')

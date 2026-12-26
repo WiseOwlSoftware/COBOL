@@ -718,7 +718,6 @@ WITH        : 'WITH' ;
 // Everywhere else a general format names one of them as a keyword (§2023:5.2.2: "They are required in order to
 // select the functionality associated with that keyword") and admits no other: BLANK WHEN ZERO (§2023:13.18.8.2),
 // the sign condition's ZERO (§2023:8.8.4.7.2), the OPTIONS INITIALIZE clause's BINARY ZEROES / HIGH-VALUES /
-// LOW-VALUES / SPACES (§2023:11.9.10.2). Folding the spellings into one token made that distinction unrecoverable
 // LOW-VALUES / SPACES (§2023:11.9.10.2). Folding the spellings into one token would make that distinction unrecoverable,
 // and every one of those formats would accept every spelling. The only multi-spelling keyword rule is PIC
 // (§2023:13.18.40.3 SR5 "PIC is an abbreviation for PICTURE"): KeywordSpellingDriftTests pins that.
@@ -802,7 +801,6 @@ fragment STR_BODY  : '"' (~["\n] | '""')* '"'? | '\'' (~['\n] | '\'\'')* '\''? ;
 // rules: the token must match so something is left to diagnose. Every prefixed body is therefore STR_BODY, doubled
 // delimiters included, so no content can split one.
 // Zero length is legal in every format, and STR_BODY admits it: §2023:8.3.3.5.3 NOTE 2 "Hexadecimal-national literals
-// ZERO length is legal in every FORMAT, and STR_BODY admits it: §2023:8.3.3.5.3 NOTE 2 "Hexadecimal-national literals
 // can be of zero length", §2023:8.3.3.4.3 NOTE "Hexadecimal-boolean literals can be of zero length", §2023:8.3.3.4.4 GR4 for
 // Format 1 boolean, §2023:8.3.3.2.3 NOTE 2 for X.
 // Hexadecimal-alphanumeric X"…" / X'…' (§2023:8.3.3.2.2 Format 2, the printed page shows both delimiters with
@@ -950,9 +948,9 @@ DOT         : '.' ;
 // `HARRY (I - 3, 4, (X * 2) - 3)` (ISO Annex D.3.5.3) do not mis-lex the group as a subscript of the operand before
 // it. Outside list regions the action skips it (ISO §2023:8.3.5 SR2: "The COBOL characters comma and semicolon,
 // immediately followed by a space, are separators that may be used anywhere the separator space is used") so it
-// is skipped exactly as the space is. One rule matches the separator everywhere and its action says which it is;
+// is skipped exactly as the space is. One rule matches the separator everywhere and its action says which it is,
+// never a predicate choosing between two rules: a predicate on this rule would keep every
 // `, ` and `; ` of every compile off the cached DFA.
-// `, ` and `; ` of every compile off the cached DFA, and the unpredicated twin it needed is gone with it.
 // And inside a list region it is kept only where it marks a boundary between two items. The separator is
 // a space (§2023:8.3.5 SR2; §1985:IV.4.2.1 SR2), so it may stand wherever a space may: after an opening parenthesis and
 // before a closing one (SR8, SR9 of 1985), and around an arithmetic operator, which a space must surround (§2023:8.7.1).

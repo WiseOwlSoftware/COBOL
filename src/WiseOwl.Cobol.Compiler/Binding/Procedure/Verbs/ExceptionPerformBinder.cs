@@ -313,7 +313,6 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
         // implicit statements. That is the family's shape, CLOSE (§2023:14.9.6.3 SR3), DELETE FILE (§2023:14.9.10.3 SR4),
         // INITIATE, TERMINATE and VALIDATE all ban the multi-operand statement, and its purpose: an unsuccessful
         // implicit statement transfers control to the WHEN phrase and abandons the rest. A check grouping
-        // implicit statement transfers control to the WHEN phrase and abandons the rest. A check grouping
         // the operands' parse text for duplicates would let `INITIALIZE N M` and `OPEN OUTPUT F1 F2` compile,
         // and one item spelled two ways (`N OF G` / `N IN G`) would slip past even the duplicate reading. A
         // duplicate is still rejected: it is one case of "more than once".

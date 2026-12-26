@@ -150,9 +150,10 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // sentence, "The data description entry for data-name-2 shall not contain an OCCURS clause" (OCCURS
             // DYNAMIC is Format 4 of the OCCURS clause, §2023:13.18.38), screened per written entry as COBOL1701.
             // A group with such a table subordinate is a variable-length group (§2023:8.5.1.12.1), screened per written
-            // entry under SR17 as COBOL1698. That leaves the subject that is itself a dynamic-capacity table, which no
-            // syntax rule names: §2023:13.18.38.3 carries no REDEFINES restriction, and SR17 does not reach an
-            // elementary dynamic table. What decides it is §2023:13.18.44.4 GR1 ("Storage association for the subject
+            // entry under §2023:13.18.44.3 SR17 as COBOL1698. That leaves the subject that is itself a dynamic-capacity
+            // table, which no syntax rule names: §2023:13.18.38.3 carries no REDEFINES restriction, and SR17 does not
+            // reach an elementary dynamic table (§2023:8.5.1.12.1 defines a "variable-length group" over subordinate
+            // items). What decides it is §2023:13.18.44.4 GR1 ("Storage association for the subject
             // of the entry starts at the first bit of the data item referenced by data-name-2 and continues over an
             // area sufficient to contain the number of bits required by the data item referenced by the subject of the
             // entry") against §2023:8.5.1.9.1's dynamic-capacity model, whose "physical and logical capacities may vary
