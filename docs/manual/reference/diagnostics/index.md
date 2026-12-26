@@ -561,8 +561,8 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2651](cobol2651/) | error | A &gt;&gt;DEFINE directive does not match its general format (ISO §2023:7.3.11.2): &gt;&gt;DEFINE compilation-variable-name-1 [AS]… |
 | [COBOL2652](cobol2652/) | error | A compiler directive is written where its syntax rules forbid it: LEAP-SECOND (§2023:7.3.17.3 SR1) and PROPAGATE… |
 | [COBOL2653](cobol2653/) | error | A free-form line has more than 255 character positions. |
-| [COBOL2670](cobol2670/) | error | A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item… |
-| [COBOL2671](cobol2671/) | warning | A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item… |
+| [COBOL2670](cobol2670/) | error | A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies… |
+| [COBOL2671](cobol2671/) | warning | A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies… |
 | [COBOL2684](cobol2684/) | error | The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's… |
 | [COBOL2685](cobol2685/) | error | A national literal is continued with the fixed continuation indicator (a hyphen in column 7). |
 | [COBOL2686](cobol2686/) | error | A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal… |

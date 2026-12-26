@@ -1318,21 +1318,21 @@ public static partial class DiagnosticCatalog
         + " / DOC-A.1-68",
         No1985Rule: No1985Externalized);
 
-    /// <summary>COBOL2670: a reference modification whose leftmost-position and/or length are integer literals
+    /// <summary>COBOL2670: a reference modification whose leftmost-position and/or length are integer literals or expressions of literals
     /// and whose range violates §2023:8.4.3.3.4 5) b)/c) against an item of FIXED size, at a statement where checking
     /// for EC-BOUND-REF-MOD is not enabled. Reported by
     /// <c>RefModBinder.ScreenRefModLiterals</c> at the reference; the statement is refused. <see cref="RefModLiteralOutOfRangeChecked"/>
     /// is the same finding where checking IS enabled.</summary>
     public static readonly DiagnosticDescriptor RefModLiteralOutOfRange = new(
         "COBOL2670", "refmod-literal-out-of-range", DiagnosticSeverity.Error,
-        "A reference modification of an item of fixed size has a literal leftmost-position or length that lies "
+        "A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies "
         + "outside the item, and checking for EC-BOUND-REF-MOD is not enabled at this statement. ISO §2023:8.4.3.3.4 5) "
         + "b) and c): the leftmost position shall be positive and not exceed the number of positions in the data "
         + "item, and \"The sum of leftmost-position and length minus the value one shall be less than or equal to "
         + "the number of positions in the data item referenced by identifier-1\"; a violation is the fatal "
         + "EC-BOUND-REF-MOD. §2023:14.6.13.1.3 8) (last paragraph) licenses the compiler, when checking is not enabled "
         + "and it detects a fatal condition, to produce no executable code, and WiseOwl COBOL (as GnuCOBOL) refuses "
-        + "the statement rather than build a program that can only terminate. Correct the literal, or enable "
+        + "the statement rather than build a program that can only terminate. Correct the reference, or enable "
         + "checking (>>TURN EC-BOUND-REF-MOD CHECKING ON) to have the run unit raise the condition at run time.",
         "ISO §2023:8.4.3.3.4 GR5b, GR5c"
         + " / §2023:14.6.13.1.3 8)",
@@ -1343,7 +1343,7 @@ public static partial class DiagnosticCatalog
     /// program asked for (a USE declarative may handle it), and the compiler warns that the raise is certain.</summary>
     public static readonly DiagnosticDescriptor RefModLiteralOutOfRangeChecked = new(
         "COBOL2671", "refmod-literal-out-of-range-checked", DiagnosticSeverity.Warning,
-        "A reference modification of an item of fixed size has a literal leftmost-position or length that lies "
+        "A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies "
         + "outside the item (ISO §2023:8.4.3.3.4 5) b)/c)). Checking for EC-BOUND-REF-MOD is enabled at this statement, so "
         + "the program compiles and every execution of the statement raises the fatal EC-BOUND-REF-MOD.",
         "ISO §2023:8.4.3.3.4 5) b)/c) / §2023:14.6.13.1.3 8)",

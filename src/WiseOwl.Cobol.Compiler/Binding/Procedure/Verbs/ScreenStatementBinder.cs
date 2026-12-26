@@ -232,7 +232,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
         if (reference.dataReferenceSuffix().Any(suffix => suffix.qualification() is null))
             return Refuse("a screen-name takes no subscript and no reference modifier");
         var name = DataNameOperands.KeyReference(reference);
-        var found = ScreenNames.Resolve(ctx.Data.State.Screens, name.Name, name.Qualifiers);
+        var found = ctx.Data.Symbols.ScreenItemsNamed(name.Name, name.Qualifiers);
         // An entry of a SCREEN SECTION that was refused where it stands (in a method, §2023:13.9.3 SR1), or one refused by its
         // level-number (§2023:13.18.33.3 SR6), is bound to no record: the statement is the consequence of that report.
         if (found.Count == 0 && ctx.Data.Symbols.DataNames.RefusedScreenDeclarationOf(name.Name) is { } refused

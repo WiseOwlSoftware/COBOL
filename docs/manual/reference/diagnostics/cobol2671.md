@@ -1,6 +1,6 @@
 ---
 title: "COBOL2671"
-description: "A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item (ISO §2023:8.4.3.3.4 5) b)/c))."
+description: "A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies outside the item (ISO §2023:8.4.3.3.4 5)…"
 sidebar:
   order: 553
 ---
@@ -18,19 +18,19 @@ sidebar:
 - **Rule:** ISO [§2023:8.4.3.3.4](../../../standard/2023/clause-8-4/#8-4-3-3-4) 5) b)/c) / [§2023:14.6.13.1.3](../../../standard/2023/clause-14-6/#14-6-13-1-3) 8)
 - **At `--std 85`:** The warning needs EC-BOUND-REF-MOD checking enabled, which only a &gt;&gt;TURN directive (turn-directive-2002) or an exception-checking PERFORM (2023) can do, so at 85 RefModCheckingAt is always false and the range violation of [§1985:IV.4.3.8.4.4 GR4a](../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr4)/GR4b ("must result in a positive nonzero integer") is the error COBOL2670 instead.
 
-A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item (ISO [§2023:8.4.3.3.4](../../../standard/2023/clause-8-4/#8-4-3-3-4) 5) b)/c)). Checking for EC-BOUND-REF-MOD is enabled at this statement, so the program compiles and every execution of the statement raises the fatal EC-BOUND-REF-MOD.
+A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies outside the item (ISO [§2023:8.4.3.3.4](../../../standard/2023/clause-8-4/#8-4-3-3-4) 5) b)/c)). Checking for EC-BOUND-REF-MOD is enabled at this statement, so the program compiles and every execution of the statement raises the fatal EC-BOUND-REF-MOD.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A reference modification of a data item of fixed size writes a literal leftmost position or length that reaches outside
+A reference modification of a data item of fixed size has a leftmost position or length, a literal or an expression of literals, that reaches outside
 the item ([§2023:8.4.3.3.4](../../../standard/2023/clause-8-4/#8-4-3-3-4) rules 5 b and c), and checking for the
 EC-BOUND-REF-MOD exception condition is enabled at the statement, by a `>>TURN EC-BOUND-REF-MOD CHECKING ON` directive or
 an exception-checking PERFORM. The program compiles, with the warning. Every execution of the statement raises
 EC-BOUND-REF-MOD, a fatal exception condition: unless a declarative or a WHEN phrase handles it, the run unit ends there.
 
-To fix it, correct the literal so that the substring lies inside the item. Without checking enabled the same reference
+To fix it, correct the position or length so that the substring lies inside the item. Without checking enabled the same reference
 is the error [COBOL2670](../cobol2670/).
 <!-- /hand:cause -->
 

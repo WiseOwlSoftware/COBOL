@@ -325,7 +325,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
     /// <summary>Whether the reference names a screen item and no data item.</summary>
     private bool NamesScreenItem(Core.DataReferenceContext reference) =>
         WrittenQualifiedName.Of(reference) is { } written && ctx.Refs.Names.DataItemNamed(written) is null
-        && ScreenNames.Resolve(ctx.Data.State.Screens, written.Name, written.QualifierWords).Count > 0;
+        && ctx.Data.Symbols.ScreenItemsNamed(written.Name, written.QualifierWords).Count > 0;
 
     /// <summary>"in the file, working-storage, local-storage, or linkage section": the sections of the identifier of FROM, TO,
     /// USING, LINE, COLUMN and the color clauses.</summary>

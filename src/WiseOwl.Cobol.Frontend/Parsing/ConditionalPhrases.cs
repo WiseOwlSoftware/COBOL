@@ -262,7 +262,7 @@ public static class ConditionalPhraseAssociation
     private static readonly Selector ScreenName = new(Core.RULE_dataReference, "a screen-name as its operand")
     {
         AlsoPrinted = static (e, facts) => !(e.Parent is Core.DisplayStatementContext or Core.ReceivingIdentifierContext
-            && ((Core.DataReferenceContext)e).cobolWord()?.GetText() is { } word && facts.ScreenNames.Declares(word)),
+            && facts.ScreenNames.Names((Core.DataReferenceContext)e)),
     };
 
     /// <summary>The DISPLAY statement's operands (identifier-1 / literal-1 …). A loop over the children: it runs at

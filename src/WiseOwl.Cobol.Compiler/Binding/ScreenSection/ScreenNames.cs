@@ -12,7 +12,8 @@ internal static class ScreenNames
     /// containing entries bear <paramref name="qualifiers"/> in the order written, innermost first, each at a higher level than the
     /// one before. One item is the reference; none is an undefined name; several is an ambiguous one. The records of this element
     /// are asked first, then the GLOBAL records of each containing program, nearest first: "the item in source element B is the
-    /// referenced item" (§2023:8.4.6.2.1 GR3).</summary>
+    /// referenced item" (§2023:8.4.6.2.1 GR3). A reference asks <see cref="SymbolTable.ScreenItemsNamed"/>, which also asks whether a
+    /// nearer declaration of another class takes the name.</summary>
     public static IReadOnlyList<ScreenItemModel> Resolve(ScreenScope scope, string name, IReadOnlyList<string> qualifiers)
     {
         List<ScreenItemModel> found = [];
