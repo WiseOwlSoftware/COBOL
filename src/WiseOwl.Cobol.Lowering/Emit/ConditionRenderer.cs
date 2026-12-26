@@ -257,8 +257,13 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
 
     /// <summary>Operand-evaluation steps as statements, in order, through the ONE statement emitter (<see cref="PreOps"/>): the steps a per-evaluation window (<see cref="Visit(BoundUdfEvaluated)"/>)
     /// runs, and every report-section clause operand the report section evaluates in a compose, a presence probe, a sum addition, a VARYING setting or a CODE read
-    /// (<c>ReportSectionEmitter.Steps</c>) — one emission, never a second.</summary>
-    internal ImmutableArray<EmitStmt> Steps(IEnumerable<BoundStatement> steps) => [.. steps.SelectMany(s => PreOps(s))];
+    /// (<c>ReportSectionEmitter.Steps</c>) — one emission, never a second. Each step is a statement, so its operands are units of its own: a step that stands in a condition whose
+    /// unit is open (the high end of a range, evaluated after the subject and the low end) is no part of that unit.</summary>
+    internal ImmutableArray<EmitStmt> Steps(IEnumerable<BoundStatement> steps)
+    {
+        using var outside = num.OutsideUnit();
+        return [.. steps.SelectMany(s => PreOps(s))];
+    }
 
     internal EmitExpr RelationalNode(BoundRelational r)
     {
