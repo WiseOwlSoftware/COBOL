@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: index-name-of-another-table-of-the-record-control
       *> rules: [SR-8.4.2.3.3-4, 2014-SR-8.4.1.2.2-4,
-      *>    2002-SR-8.4.1.2.2-4]
-      *> accept: {from: 2002}
+      *>    2002-SR-8.4.1.2.2-4, 1985-SR-IV.4.3.8.2.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of index-name-of-another-table-of-the-record: the
