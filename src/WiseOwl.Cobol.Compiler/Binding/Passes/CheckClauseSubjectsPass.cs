@@ -50,12 +50,12 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
     /// SR18 has already screened.</item>
     /// </list>
     /// Recovery clears the clause, so no consumer applies a blank-when-zero or a right justification to an item the
-    /// clause may not describe. Reported over the entries of <see cref="DataBinder.ConformanceForest"/>, a SAME AS copy only for a
+    /// clause may not describe. Reported over the entries of <see cref="DataForests.ConformanceForest"/>, a SAME AS copy only for a
     /// clause that the item it copies may carry (<see cref="DataItem.FaultIsOfCopySource"/>), recovered over
-    /// <see cref="DataBinder.CompositionForest"/>, the two-forest discipline.</summary>
+    /// <see cref="DataForests.CompositionForest"/>, the two-forest discipline.</summary>
     public void Run(DataBinder binder)
     {
-        foreach (var item in binder.ConformanceForest())
+        foreach (var item in binder.Forests.ConformanceForest())
         {
             foreach (var violationOf in (ReadOnlySpan<Func<DataItem, string?>>)[BlankWhenZero, Justified, Synchronized])
             {
@@ -77,7 +77,7 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
         string? Synchronized(DataItem item) => !item.HasSubordinates && item is { Synchronized: not null, Pic: { } pic }
             ? ClauseSubjectRules.SynchronizedViolation(pic, binder.Edition.Edition) : null;
 
-        foreach (var item in binder.CompositionForest())
+        foreach (var item in binder.Forests.CompositionForest())
         {
             if (item.Pic is not { } pic) continue;
             // (The clause and the PICTURE or usage contradict each other, so the entry describes no item: DataItem.DescriptionRefused.)

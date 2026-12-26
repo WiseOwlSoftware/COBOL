@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// none), so the operand keeps its written words, and only <see cref="SymbolTable"/> resolves them
 /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 2"; kb/Work PB5932). It replaces the
 /// <c>(name, qualifiers)</c> pair every such clause kept, so no text pair reaches a lookup.
-/// <para>Made by the one capture of a data-name-n operand (<c>DataBinder.ClauseDataName</c>, <c>ClauseDataNameSubscripted</c>)
+/// <para>Made by the one capture of a data-name-n operand (<c>DataNameOperands.ClauseDataName</c>, <c>ClauseDataNameSubscripted</c>)
 /// and by a published entry's decoding. An operand that capture REFUSED keeps its whole written text as <see cref="Name"/> with
 /// no qualifier: a text no data-name can spell (it holds a space or a parenthesis), registered so its resolution stays silent
 ///.</para>

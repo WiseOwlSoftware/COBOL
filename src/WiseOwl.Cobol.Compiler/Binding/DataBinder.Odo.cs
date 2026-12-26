@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
@@ -28,9 +29,9 @@ public sealed partial class DataBinder
     /// itself, whose length §2023:13.18.38.4 GR8a reads from that item. Null when none is identified, several are, or the
     /// one identified is not admitted (each reported at the clause's own resolution when a placement copies it).</summary>
     /// <summary><paramref name="dref"/> when it is written with a subscript that is not an integer literal and <paramref name="row"/> admits one in
-    /// the edition in force, so its positions are bound once the operand resolves (<see cref="ResolveClauseOccurrence"/>); null otherwise.</summary>
+    /// the edition in force, so its positions are bound once the operand resolves (<see cref="DataNameOccurrences.ResolveClauseOccurrence"/>); null otherwise.</summary>
     internal Core.DataReferenceContext? RunTimeSubscripted(Core.DataReferenceContext dref, SubscriptedClauseOperand row) =>
-        row.AdmitsAt(Edition.Edition) && row.AdmitsAnySubscriptForm && ReadOperandSuffixes(dref) is { Subscripts: > 0, Subscript.NonLiteral: true }
+        row.AdmitsAt(Edition.Edition) && row.AdmitsAnySubscriptForm && DataNameOperands.ReadOperandSuffixes(dref) is { Subscripts: > 0, Subscript.NonLiteral: true }
             ? dref : null;
 
     internal DataItem? DeclarationDepending(DataItem table)
@@ -46,7 +47,7 @@ public sealed partial class DataBinder
     /// bounds and DEPENDING ON name, plus the ASCENDING/DESCENDING KEY data-names (Formats 1 and 2, §2023:13.18.38
     /// GR3). Returns <see langword="null"/> for a plain keyless fixed table — <see cref="DataItem.Occurs"/>
     /// alone carries those (the dominant case stays allocation-free).</summary>
-    private OccursSpec? OdoBindOccursSpec(Core.OccursClauseContext occ, string where, int? maxBound)
+    internal OccursSpec? OdoBindOccursSpec(Core.OccursClauseContext occ, string where, int? maxBound)
     {
         NarrowToDataDivisionFormats(occ, where);
         bool depending = occ.DEPENDING() is not null;
@@ -67,7 +68,7 @@ public sealed partial class DataBinder
             // refusal is the verdict, and a key named by its written spelling would only draw a second one.
             foreach (var k in kc.dataReference())
             {
-                var key = ClauseDataName(k, $"{where}: OCCURS KEY IS", OperandSubscriptRule("data-name-2 \"must be specified without the subscripting normally required\" (§1985:VI.5.8.3 SR4)", "\"Data-name-2 shall be specified without the subscripting normally required\" (ISO §2002:13.16.36.2 SR5)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
+                var key = DataNameOperands.ClauseDataName(k, $"{where}: OCCURS KEY IS", DataNameOperands.OperandSubscriptRule("data-name-2 \"must be specified without the subscripting normally required\" (§1985:VI.5.8.3 SR4)", "\"Data-name-2 shall be specified without the subscripting normally required\" (ISO §2002:13.16.36.2 SR5)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
                 if (!State.Clauses.RefusedClauseOperands.Contains(key.Name)) keys.Add(new OccursKey(key, descending));
             }
         }
@@ -131,9 +132,9 @@ public sealed partial class DataBinder
         Core.DataReferenceContext? dependingWritten = null;
         if (depending && occ.dataReference() is { } depRef)
         {
-            (dependingOperand, dependingSubscripts) = ClauseDataNameSubscripted(depRef, $"{where}: OCCURS DEPENDING ON",
+            (dependingOperand, dependingSubscripts) = DataNameOperands.ClauseDataNameSubscripted(depRef, $"{where}: OCCURS DEPENDING ON",
                 SubscriptedClauseOperand.OccursDependingOn,
-                OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
+                DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
             dependingWritten = RunTimeSubscripted(depRef, SubscriptedClauseOperand.OccursDependingOn);
         }
         DiagnosticCursor dependingAt;
@@ -243,14 +244,14 @@ public sealed partial class DataBinder
     /// <summary>The name a <c>CAPACITY IN data-name-3</c> phrase DEFINES (ISO §2023:13.18.38.3 SR30 — "Data-name-3 shall
     /// not be defined elsewhere in the source element", i.e. the phrase is its definition), or null when the
     /// written operand is not a data-name. SR31 — "Data-name-3 shall not be subscripted" — and the §2023:8.4.2.2.2
-    /// qualified-data-name shape are the <see cref="ClauseDataName"/> screen; a QUALIFIER is refused here too,
+    /// qualified-data-name shape are the <see cref="DataNameOperands.ClauseDataName"/> screen; a QUALIFIER is refused here too,
     /// because a defining occurrence names the register and SR30 itself supplies its qualification ("it shall be
     /// treated as though implicitly defined at the same level as the entry containing the OCCURS clause"). The
     /// capture was the whole reference's <c>GetText()</c>, so <c>CAPACITY IN CAP3 (1)</c> silently defined a
     /// register spelled <c>CAP3(1)</c>.</summary>
     private string? CapacityRegisterName(Core.DataReferenceContext capRef, string where)
     {
-        var (name, quals) = ClauseDataName(capRef, $"{where}: OCCURS DYNAMIC CAPACITY IN", OperandSubscriptRule("", "", "\"Data-name-3 shall not be subscripted\" (ISO §2014:13.18.38.2 SR31)", "\"Data-name-3 shall not be subscripted\" (ISO §2023:13.18.38.3 SR31)"));
+        var (name, quals) = DataNameOperands.ClauseDataName(capRef, $"{where}: OCCURS DYNAMIC CAPACITY IN", DataNameOperands.OperandSubscriptRule("", "", "\"Data-name-3 shall not be subscripted\" (ISO §2014:13.18.38.2 SR31)", "\"Data-name-3 shall not be subscripted\" (ISO §2023:13.18.38.3 SR31)"));
         if (State.Clauses.RefusedClauseOperands.Contains(name)) return null;
         if (quals.Count == 0) return name;
         using var _ = Edition.At(capRef);

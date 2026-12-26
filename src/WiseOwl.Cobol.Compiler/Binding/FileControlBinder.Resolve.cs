@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -19,7 +20,7 @@ public sealed partial class FileControlBinder
     /// <summary>Post-build (once the forest is indexed), resolve every file's data-name clause operands — FILE
     /// STATUS, the keys, ASSIGN … USING, RECORD … DEPENDING ON and the LINAGE operands — and run the syntax
     /// rules of the file control entry and of the LINAGE clause that need a RESOLVED data item (design D19/D25).
-    /// Every operand goes through <see cref="DataBinder.ResolveClauseOperand"/>: ONE ISO §2023:8.4.2.2 resolution, never a
+    /// Every operand goes through <see cref="DataNameOperands.ResolveClauseOperand"/>: ONE ISO §2023:8.4.2.2 resolution, never a
     /// per-clause first-match lookup nor a per-clause copy of the resolution's sequence.</summary>
     internal void ResolveFiles()
     {
@@ -27,10 +28,10 @@ public sealed partial class FileControlBinder
         {
             if (file.FileStatusOperand is { } sn)
             {
-                file.FileStatusItem = _host.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt, out _,
+                file.FileStatusItem = _host.DataNameOperands.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt, out _,
                     stored: "each input-output statement stores the I-O status in the FILE STATUS item ("
                         + Edition.Edition.CiteRuleFrom2014("§2014:12.4.4.7.3 GR1", "§2023:12.4.5.8.4 GR1") + ")");
-                if (_host.ResolveClauseOccurrence(file.FileStatusItem, SubscriptedClauseOperand.FileStatus, FileStatusWritten[file],
+                if (_host.DataNameOccurrences.ResolveClauseOccurrence(file.FileStatusItem, SubscriptedClauseOperand.FileStatus, FileStatusWritten[file],
                         "FILE STATUS", sn, file.FileStatusAt) is { } occurrence)
                     file.FileStatusOccurrence = occurrence;
                 else file.FileStatusItem = null;
@@ -45,7 +46,7 @@ public sealed partial class FileControlBinder
             // constraint on the referenced item, never a disambiguation: a name declared twice in the program is
             // refused unqualified (§2023:8.4.2.2.3 SR1; §1985:IV.4.3.8.1 SR3, whose qualification the RECORD KEY clause
             // allows: §1985:IX.2.7.3 SR1 "Data-name-1 may be qualified"), whether or not one of the two lies in this
-            // file's records. The resolver is the one every file clause operand takes (DataBinder.ResolveClauseOperand), so the file-name qualifier (§2023:8.4.2.2.2 Format 1's file-report-qualifier) works here
+            // file's records. The resolver is the one every file clause operand takes (DataNameOperands.ResolveClauseOperand), so the file-name qualifier (§2023:8.4.2.2.2 Format 1's file-report-qualifier) works here
             // too, an operand refused at capture stays silent, a report entry's name draws the one
             // §2023:13.8.6.2.3 refusal (at COBOL-85 a sum counter is the key's own operand, §1985:XIII.3.9.3
             // SR10d), and a name nothing describes is left to SR2's own FileControlKeyRules row
@@ -63,11 +64,11 @@ public sealed partial class FileControlBinder
             {
                 if (source is null)
                 {
-                    var item = _host.ResolveClauseOperand(key, face, at, out bool refused, clauseRuleReportsAbsence: true);
+                    var item = _host.DataNameOperands.ResolveClauseOperand(key, face, at, out bool refused, clauseRuleReportsAbsence: true);
                     // Where the row admits it (COBOL-2002), the key names the occurrence its integer-literal subscripts select
                     // (§2002:5.1.3), judged once the item is known (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2); a refusal
                     // makes it no key, with no cascade.
-                    if (!_host.ScreenClauseOperandOccurrence(item, row, subscripts, face, key, at))
+                    if (!_host.DataNameOccurrences.ScreenClauseOperandOccurrence(item, row, subscripts, face, key, at))
                     {
                         refused = true;
                         item = null;
@@ -77,9 +78,9 @@ public sealed partial class FileControlBinder
                 }
                 foreach (var op in source.Operands)
                 {
-                    op.Item = _host.ResolveClauseOperand(op.Operand, $"{face} SOURCE", op.At, out bool refused,
+                    op.Item = _host.DataNameOperands.ResolveClauseOperand(op.Operand, $"{face} SOURCE", op.At, out bool refused,
                         clauseRuleReportsAbsence: true);
-                    if (!_host.ScreenClauseOperandOccurrence(op.Item, row, op.Subscripts, $"{face} SOURCE", op.Operand, op.At))
+                    if (!_host.DataNameOccurrences.ScreenClauseOperandOccurrence(op.Item, row, op.Subscripts, $"{face} SOURCE", op.Operand, op.At))
                     {
                         refused = true;
                         op.Item = null;
@@ -105,10 +106,10 @@ public sealed partial class FileControlBinder
             ResolveFileCollating(file);   // §2023:12.4.5.7 — per-key collating weights (needs the resolved keys)
             if (file.RelativeKeyOperand is { } rl)
             {
-                file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _,
+                file.RelativeKeyItem = _host.DataNameOperands.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _,
                     stored: "a READ statement moves the relative record number to the relative key data item ("
                         + Edition.Edition.CiteRule("§2014:14.9.29.3 GR23", "§2023:14.9.30.4 GR25", y2002: "§2002:14.8.29.3 GR22", y2014: "§2014:14.9.29.3 GR23") + ")");
-                if (_host.ResolveClauseOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, RelativeKeyWritten[file],
+                if (_host.DataNameOccurrences.ResolveClauseOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, RelativeKeyWritten[file],
                         "RELATIVE KEY", rl, file.RelativeKeyAt) is { } occurrence)
                     file.RelativeKeyOccurrence = occurrence;
                 else file.RelativeKeyItem = null;
@@ -118,7 +119,7 @@ public sealed partial class FileControlBinder
             }
             if (file.Padding is { DataName: { } pn } pad)
             {
-                pad.Item = _host.ResolveClauseOperand(pn, "PADDING CHARACTER", pad.At, out _);
+                pad.Item = _host.DataNameOperands.ResolveClauseOperand(pn, "PADDING CHARACTER", pad.At, out _);
                 ScreenPaddingDataName(pad);
             }
             ResolveAssignUsing(file);   // §2023:12.4.5.3 GR3 b + §2023:12.4.5.2 SR7
@@ -137,7 +138,7 @@ public sealed partial class FileControlBinder
             // working-storage, local-storage or linkage section) is one of the screen's rows.
             if (file.Varying?.DependingOperand is { } vn)
             {
-                file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _,
+                file.VaryingDependingItem = _host.DataNameOperands.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _,
                     stored: "a successful READ or RETURN statement stores the size of the record in it ("
                         + Edition.Edition.CiteRule("§2014:13.18.43.3 GR15", "§2023:13.18.43.4 GR15", y2002: "§2002:13.16.41.3 GR15", y2014: "§2014:13.18.43.3 GR15") + ")");
                 // A written subscript names the occurrence, read at each statement that reads or sets the length
@@ -149,7 +150,7 @@ public sealed partial class FileControlBinder
                     {
                         if (!ScreenRecordDependingOccurs(file, depending, vn.Name)) file.VaryingDependingItem = null;
                     }
-                    else if (_host.ResolveClauseOccurrence(depending, SubscriptedClauseOperand.RecordDependingOn, written,
+                    else if (_host.DataNameOccurrences.ResolveClauseOccurrence(depending, SubscriptedClauseOperand.RecordDependingOn, written,
                                  "RECORD DEPENDING ON", vn, file.Varying.DependingAt) is { } occurrence)
                         file.VaryingDependingOccurrence = occurrence;
                     else file.VaryingDependingItem = null;
@@ -275,7 +276,7 @@ public sealed partial class FileControlBinder
     /// read as <c>CobolLiteral.Decode(literal.GetText())</c>, which returns a figurative constant or an ALL literal
     /// UNCHANGED as its source spelling: <c>SUPPRESS WHEN SPACES</c> would suppress the six-letter word "SPACES" and
     /// index every blank key, and a constant-name or symbolic-character — both legal literal-1 spellings
-    /// (§2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1 with §2023:8.3.3.6.2 Format 7) — would not parse at all. <see cref="DataBinder.RawValueOperandText"/>
+    /// (§2023:13.10.3 SR2; §2023:8.3.3.6.3 SR1 with §2023:8.3.3.6.2 Format 7) — would not parse at all. <see cref="ValueOperandReader.RawValueOperandText"/>
     /// is the VALUE clause's and the EDITING phrase's own reader: it screens the literal position, substitutes a
     /// constant-name's and a symbolic-character's literal, and folds a concatenation expression (§2023:8.8.3.3 GR3), so
     /// what reaches <see cref="FigurativeConstants.Classify"/> here is always ONE literal's raw text.</para>
@@ -285,7 +286,7 @@ public sealed partial class FileControlBinder
     {
         if (!SuppressWhenOperands.TryGetValue(clause, out var op)) return null;
         using var _ = Edition.At(op);
-        if (_host.RawValueOperandText(op, $"ALTERNATE RECORD KEY '{clause.Operand.Name}'", DataBinder.LiteralPosition.SuppressWhen) is not { } raw)
+        if (_host.ValueOperands.RawValueOperandText(op, $"ALTERNATE RECORD KEY '{clause.Operand.Name}'", LiteralPosition.SuppressWhen) is not { } raw)
             return null;
         string written = WrittenSource.Of(op);
         var form = FigurativeConstants.Classify(raw, includeNull: false);
@@ -365,12 +366,12 @@ public sealed partial class FileControlBinder
         {
             if (op.DataName is not { } operand) continue;   // GR6 a) — a literal operand has no data item
             string name = operand.Name;
-            op.Item = _host.ResolveClauseOperand(operand, "LINAGE clause operand", op.At, out bool _);
+            op.Item = _host.DataNameOperands.ResolveClauseOperand(operand, "LINAGE clause operand", op.At, out bool _);
             if (op.Item is not { } item) continue;   // unresolved — reported by the resolution, one verdict
             // Where the row admits a subscript (COBOL-2002, §2002:13.16.32.2 SR1), the operand is the occurrence its written
             // subscripts select, read at each GR6b point (§2002:13.16.32.3 GR6b), and a table element written without one is
             // §2002:8.4.1.2.2 SR5's unsubscripted reference.
-            if (_host.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Linage, op.Written!, "LINAGE clause operand", operand, op.At)
+            if (_host.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.Linage, op.Written!, "LINAGE clause operand", operand, op.At)
                     is not { } occurrence)
             {
                 op.Item = null;
@@ -442,11 +443,11 @@ public sealed partial class FileControlBinder
         // The one clause-operand resolution: an operand refused at capture, a report entry's name
         // (§2023:13.8.6.2.3) and §2023:8.4.2.2.3 SR1's ambiguity are each reported once there; a name nothing
         // describes is left to SR7's own verdict below, which speaks for it in the clause's words.
-        var item = _host.ResolveClauseOperand(operand, "ASSIGN USING", file.AssignUsingAt, out bool refused,
+        var item = _host.DataNameOperands.ResolveClauseOperand(operand, "ASSIGN USING", file.AssignUsingAt, out bool refused,
             clauseRuleReportsAbsence: true);
         if (refused) return;
         // SR5's table element reference: the occurrence the written subscripts name, read at each OPEN, SORT or MERGE, or a refusal.
-        if (_host.ResolveClauseOccurrence(item, SubscriptedClauseOperand.AssignUsing, AssignUsingWritten[file], "ASSIGN USING",
+        if (_host.DataNameOccurrences.ResolveClauseOccurrence(item, SubscriptedClauseOperand.AssignUsing, AssignUsingWritten[file], "ASSIGN USING",
                 operand, file.AssignUsingAt) is not { } occurrence)
             return;
         file.AssignUsingOccurrence = occurrence;

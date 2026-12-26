@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.5.1.2.1-p2",
  "rule-digest": "70677f1751fa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.ScreenImmediateMemberLevel; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntries",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryLevelRules.cs#EntryLevelRules.ScreenImmediateMemberLevel; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#DataEntryBinder.BindEntries",
  "test-ref": "conformance:cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2-legal; conformance:cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2",
  "notes": "§2002:8.5.1.2.1 p2: a group extends to the next entry of level <= its own; immediate members use numerically equal level-numbers greater than the group's. p2-legal (03/07 groups ended by a following 03 and by 01, MATCH at 2002) shows group extent; p2 (05 then 03 under G) is refused at 2002 with COBOL2771 (sidecar refuse-at 2002; compile-only run), the legal control being p2-legal. The code pops the stack to the nearest lower level and ScreenImmediateMemberLevel checks equality against the first member."
 }

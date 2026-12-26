@@ -1523,7 +1523,7 @@ the same list.
   `KeyNameReading` set — the record-key-names of every visible file (the clause: of its own entry) and EVERY
   data-name reading (each same-spelled data item `SymbolTable.IdentifyDataName` reaches; the clause narrows them to
   its entry's key items, as its key clauses' SR2 selection does) — judged by the one §2023:8.4.2.2.3 SR1 verdict
-  (`DataBinder.UniqueOrReportAmbiguous`, COBOL1639): a name two clauses of one entry declare (no Format 6 qualifier
+  (`ReferenceUniqueness.UniqueOrReportAmbiguous`, COBOL1639): a name two clauses of one entry declare (no Format 6 qualifier
   can separate them), two files declare unqualified, or one or more data items also bear is refused, never resolved
   to "the record-key-name first" The data-name readings are counted, never probed: a
   probe answers only a unique item, so a second same-spelled data item would drop both out of the count and the
@@ -2177,7 +2177,7 @@ PRESENCE, decidable while the entry is read — D19's first list, not its second
 **SR6 is the one rule of this subclause still without a site, and that is a decision.** *"Data-name-1 shall
 describe an elementary unsigned integer in the working-storage, local-storage, or linkage section"* states THREE
 obligations, and the third needs a fact the data model does not carry: which SECTION an item was described in.
-`EntrySection` is passed to `DataBinder.BindEntries` and discarded; `DataItem` has no section member. Screening
+`EntrySection` is passed to `DataEntryBinder.BindEntries` and discarded; `DataItem` has no section member. Screening
 two arms of three is exactly the defect SR4's split exists to prevent, so SR6 waits for that fact and then
 becomes three rows of this table.
 
@@ -2214,14 +2214,14 @@ qualified"; the 2014 text added "shall not be subscripted" (§2014:12.4.4.11.2 S
 `SubscriptedClauseOperand` (one cell per edition, each citing its rule; kb/Work PB6984): these clauses admit it at 2002 alone, and
 ASSIGN … USING (§2023:12.4.5.2 SR7) and RECORD … DEPENDING ON (§2023:13.18.43.3 SR6) at 2002, 2014 and 2023, no rule of theirs refusing it
 (`FileModel.AssignUsingOccurrence`, `FileModel.VaryingDependingOccurrence`). Where the row admits it the
-capture is `DataBinder.ClauseDataNameSubscripted`, which keeps the subscripts as the integer literals a key clause needs (a key's location is
-fixed, §2002:12.3.4.12.3 GR3; COBOL7354 otherwise; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md), and `DataBinder.ScreenOperandOccurrence` judges them
+capture is `DataNameOperands.ClauseDataNameSubscripted`, which keeps the subscripts as the integer literals a key clause needs (a key's location is
+fixed, §2002:12.3.4.12.3 GR3; COBOL7354 otherwise; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md), and `DataNameOccurrences.ScreenOperandOccurrence` judges them
 against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON
 and PADDING CHARACTER take any subscript form, because the statement that uses the item identifies it when it executes: an input-output
 statement stores the status or reads and sets the key (§2002:12.3.4.7.3 GR1, §2002:12.3.4.13.3 GR2; kb/Work PB7510), an OPEN, SORT or MERGE
 associates the file with the USING item's content (§2002:12.3.4.3 GR3b), a WRITE, REWRITE or RELEASE reads and a READ or RETURN sets the
 record length (§2002:13.16.41.3 GR13a, GR15), and the OPEN that creates the file reads the padding character (§2002:12.3.4.10.3 GR3; kb/Work
-PB7522). `DataBinder.ResolveClauseOccurrence` binds the written subscripts through the one subscript reading into the positions of a
+PB7522). `DataNameOccurrences.ResolveClauseOccurrence` binds the written subscripts through the one subscript reading into the positions of a
 `ClauseOccurrence` (`FileModel.FileStatusOccurrence`, `RelativeKeyOccurrence`, `AssignUsingOccurrence`, `VaryingDependingOccurrence`,
 `PaddingCharacterSpec.Occurrence`), and the place built from them reads the subscript, and range-tests it (EC-BOUND-SUBSCRIPT), where the
 statement renders it. A LINAGE operand's run-time subscript is not yet built (COBOL7354): the OPEN and WRITE entries pass the four LINAGE
@@ -3345,7 +3345,7 @@ because one LOCALE sequence orders the two classes' key images differently. Witn
 ## The SUPPRESS WHEN literal-1 — a literal POSITION, sized to the key at bind time
 
 `SUPPRESS WHEN literal-1` (§2023:12.4.5.6.2) is read like every other literal position — the VALUE clause's literal-n
-and the PICTURE EDITING literals — through `DataBinder.RawValueOperandText`: the grammar takes `valueClauseOperand`,
+and the PICTURE EDITING literals — through `ValueOperandReader.RawValueOperandText`: the grammar takes `valueClauseOperand`,
 so a constant-name (§2023:13.10.3 SR2) and a symbolic-character (§2023:8.3.3.6.2 Format 7) are accepted and a concatenation
 expression folds. `FileControlBinder.ReadSuppressWhen` records the operand's SHAPE (`SuppressWhenOperand`),
 which §2023:12.4.5.6.3 SR7's three `FileControlKeyRules` rows screen; `FileControlBinder.KeySuppressionOf` builds the §2023:12.4.5.6.4
@@ -3398,7 +3398,7 @@ same physical file with neither LINAGE nor ADVANCING reads its bytes as a plain 
 Annex A.4.8 is CLAIMED. ISO/IEC 1989:2002 requires both clauses (§2002:3.1 makes only the communication facility optional), and 2014 and 2023 carry the same rules.
 
 **Binding.** `FileModel.Format` (`RecordFormatKinds`: BIT, CHARACTER, NUMERIC, any combination, each once — `ChoiceIndicators`) is the FD clause; `DataItem.SelectWhen` (`SelectWhenSpec`) is the
-01-level clause, SR1 screened where the entry binds (`DataBinder.BindSelectWhen`). `ResolveRecordFormatPass` (after `ResolveFilesPass`) resolves each condition-name to its
+01-level clause, SR1 screened where the entry binds (`DataEntryBinder.BindSelectWhen`). `ResolveRecordFormatPass` (after `ResolveFilesPass`) resolves each condition-name to its
 `Condition88` and screens FORMAT SR1 - SR3 and the RECORD clause rule (`COBOL7342`), SELECT WHEN SR2 - SR6 (`COBOL7343`), and the layouts it cannot plan (`COBOL7344`:
 a dynamic-length item or a dynamic table in a translated record, an OCCURS DEPENDING ON table `RecordPlans.UnplannableReason` names no plan for). A FORMAT file with no record
 description entry formats the entry of each statement's operand (GR2 c, below). OPEN I-O of a FORMAT file (§2023:14.9.27.3 SR9) and the FROM identifier of a WRITE or REWRITE (SR2, SR3) are screened by the statement binders;

@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.16.2-18",
  "rule-digest": "802beaff7d15",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#LengthClauseCoPermitted",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#LengthClauseCoPermitted",
  "test-ref": "conformance:cases/13.16-Data-description/pb487-aligned-co-clause-rules; conformance:cases/13.16-Data-description/SR-13_16_3-18; conformance:cases/8.3.3.6-Figurative-constant-values/pb7710_all_literal_value_of_dynamic_length_item",
  "notes": "§2014:13.16.2 SR18. Arms: another clause refused (pb487-aligned pins COBOL1563 on ALIGNED); PICTURE and USAGE accepted (SR-13_16_3-18), VALUE accepted (pb7710)."
 }

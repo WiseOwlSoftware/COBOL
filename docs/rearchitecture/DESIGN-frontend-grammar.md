@@ -815,7 +815,7 @@ inside an optional group; it measures the private PDF. A bracket whose
 words are ALL plain is written as every spelling of each alternative — `reportPageClause`'s `PAGE (LIMIT IS? | IS |
 LIMITS ARE? | ARE)?` for §2023:13.18.39.2's `[ LIMIT IS | LIMITS ARE ]` — and the audit judges such a flat group on its
 whole language. A word the grammar must demand because only a later phase can tell its omission
-apart (the VALUE clause's `IN alphabet-name-1`, decided by symbol in `DataBinder.RangeAlphabetPhraseOf`) carries an
+apart (the VALUE clause's `IN alphabet-name-1`, decided by symbol in `ValueOperandReader.RangeAlphabetPhraseOf`) carries an
 `// audit:optional-word <WORD> decided-by <Type>.<Member>` line in its rule, which the audit checks and reports as
 DECIDED. Optional words are judged within EACH format (§2023:8.3.2.4.3): RECEIVE's CONTINUE phrase leaves AFTER and
 SECONDS plain on its own page while the CONTINUE statement's format rules both, and each rule follows its own.
@@ -2054,7 +2054,7 @@ sentences.  That
 is what makes the next clause automatic rather than remembered.
 
 **The placement half.** The same vocabulary carries the rules about WHERE
-a clause may be written. `ClausePlacementRules.Rules` (`Binding/DataBinder.ClausePlacement.cs`) holds one row per
+a clause may be written. `ClausePlacementRules.Rules` (`Binding/ClausePlacementRules.cs`) holds one row per
 rule sentence, of five shapes — `ElementaryOnly` (§2023:13.18.40.3 SR1, §2023:13.16.3 SR11), `Residence` (level 1 in named
 sections: §2023:13.16.3 SR6 / §2023:13.18.27.3 SR1b for GLOBAL, §2023:13.18.22.3 SR1 for EXTERNAL), `DataNameRequired`
 (§2023:13.16.3 SR7, both halves), `NotAtLevel` (§2023:13.18.38.3 SR1a, OCCURS at level 01/66/77/88) and
@@ -2103,7 +2103,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   subclause) and code on the PARENT context type.
 - **ONE pass.** `Compiler/Validation/ClosedFormatPass.cs`, run from
   `BinderDriver`'s fused walk beside `ExpressionFormationPass`. A parse-tree walk rather than a binder hook, and here that is load-bearing: the §2023:13.16.2
-  refusal in a `DataBinder.BindEntry` hook would never run on the level-66 and level-88 paths, which return before it, so
+  refusal in a `DataEntryBinder.BindEntry` hook would never run on the level-66 and level-88 paths, which return before it, so
   `88 CN WIBBLE VALUE 1.` would drop the word in silence (only
   COBOL1747 would fire). Four of the other formats bind nothing at all by construction.
 - **THE COMPUTER-NAME SLOT.** A run that opens right after the header of a SOURCE-COMPUTER or
@@ -2508,7 +2508,7 @@ newly-closed format as the standing witness that the rendering was right.
   grammar writes the FOR phrases as a `+` superset; `ChoiceIndicators.ForPhrasePair` reads the pair and refuses a
   repeated alternative (§2023:5.2.6.4, COBOL2104) for all five, and `ChoiceIndicators.AlphabetPair` adds the IS form
   for the four whose operands are alphabet-names.  The file clause's Format 2 operand is a
-  `dataReference` (a qualified data-name, SR6's subscript refused by name through `DataBinder.ClauseDataName`)
+  `dataReference` (a qualified data-name, SR6's subscript refused by name through `DataNameOperands.ClauseDataName`)
   resolved to the key ITEM among the file's RECORD KEY / ALTERNATE RECORD KEY items.
 
 ### 3.11 The required imperative-statement operand — the quantifier IS the rule

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.40.3-16",
  "rule-digest": "82fa1b2df811",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#PictureLocaleOf",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/PictureClauseReader.cs#PictureLocaleOf",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-16",
  "notes": "LENGTH 20 for SIZE 20 against 09 for the same picture without LOCALE; sizing from character-string-1 would print 09 twice."
 }

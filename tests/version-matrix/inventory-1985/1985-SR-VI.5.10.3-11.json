@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.5.10.3-11",
  "rule-digest": "1eed3ce10b9c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#TemplateItems; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataForests.cs#TemplateItems; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry",
  "test-ref": "conformance:cases/13.18.44-REDEFINES/pb2518_redefines_only_redefinitions_between; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-past-an-item-of-a-group; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-past-a-level-77-item",
  "notes": "§1985:VI.5.10.3 SR11: \"The entries giving the new descriptions of the character positions must follow the entries defining the area of data-name-2, without ...\" Observed at --std 85: an entry with new storage between them refused at 05 and 01; redefinitions between them accepted. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.18.44.3-10).",
  "next": {

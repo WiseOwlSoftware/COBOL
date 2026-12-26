@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-VI.5.5.3-1",
  "rule-digest": "01543cf59596",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenLeadingClausePosition; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RegisterTypeDecl",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenLeadingClausePosition; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryRunWalk.cs#RegisterTypeDecl",
  "test-ref": "conformance:cases/13.16-Data-description/pb1280-redefines-after-picture; conformance:cases/13.16-Data-description/pb1280-redefines-after-global; conformance:cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/r85-data-name-after-picture",
  "notes": "§1985:VI.5.5.3 SR1: \"In the File, Working-Storage, Communication, and Linkage Sections, data-name-1 or the key word FILLER, if either is specified, must be the ...\" Observed at --std 85: a name or FILLER after another clause refused; accepted first in the File, Working-Storage and Communication Sections. The test-ref cases were run at 85 and behave as their expectations say. The code location is that of the linked rule (SR-13.16.3-4).",
  "next": {

@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-X.4.3.3-3",
  "rule-digest": "08f4edc48984",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#AcquireExternalFromType",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/EntryClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#AcquireExternalFromType",
  "test-ref": "conformance:cases/13.16-Data-description/pb518_clause_placement_legal",
  "notes": "§1985:X.4.3.3 SR3: \"The EXTERNAL clause and the REDEFINES clause must not be specified in the same data description entry.\" Observed at --std 85: EXTERNAL with REDEFINES in one entry refused, a redefinition by another entry accepted. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-13.16.3-5).",
  "next": {

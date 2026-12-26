@@ -2,7 +2,7 @@
  "rule-id": "GR-8.3.2.6-p1",
  "rule-digest": "76e7c66d4bc9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Configuration.cs#ScreenIntrinsicFunctionName; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicAvailability.cs#IntrinsicAvailability",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder; src/WiseOwl.Cobol.Compiler/Binding/RepositorySpecifierBinder.cs#ScreenIntrinsicFunctionName; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicAvailability.cs#IntrinsicAvailability",
  "test-ref": "conformance:cases/12.3.8-REPOSITORY/pb7658-repository-intrinsic-name-of-no-function; conformance:cases/8.3.2-COBOL-words/pb65_repository_r5_intrinsic_names",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.3.2.6. Intrinsic-function-names named in REPOSITORY (pb65); a name of no function is refused (pb7658)."

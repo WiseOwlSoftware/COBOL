@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -213,7 +214,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // NOTE; §2023:5.2.4's NOTE says the same). The subscript reader below never looks at the reference-modifier
         // suffix, so `SORT TE(1:2)` would sort the WHOLE of TE in silence — hence the same screen the
         // KEY arm (ScreenDataNameShape) and SEARCH ALL's data-name-1 ask, refused before the subscripts are read.
-        if (!DataBinder.ScreenReferenceModifier(operand, "SORT table subject", ctx.Edition))
+        if (!DataNameOperands.ScreenReferenceModifier(operand, "SORT table subject", ctx.Edition))
             return BoundRejected.Reported(ctx.Edition);
         if (ctx.Refs.Subscripts.ReadTableSubjectSubscripts(operand, table, TableSubject.Sort, out var outer) is { } subjectAnswer)
             return subjectAnswer.Refusal(ctx.Edition);
@@ -312,7 +313,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 // A table key lies UNDER the table's OCCURS by SR14 a), so the subscript sentence is SR14 b)'s own. COBOL-2002
                 // prints no SR14 b) sentence; there the key data-name names the key data item each table element contains, which
                 // GR18 compares element by element, and a subscript would name one element's key instead (D-CLAUSE-SUBSCRIPT).
-                if (!ctx.Data.ScreenDataNameShape(dref, "SORT table key", DataBinder.OperandSubscriptRule(ctx.Edition.Edition, "",
+                if (!ctx.Data.DataNameOperands.ScreenDataNameShape(dref, "SORT table key", DataNameOperands.OperandSubscriptRule(ctx.Edition.Edition, "",
                         "a key data-name names the key data item of every table element, for \"the table element containing the key data "
                         + "item with the lower value has the lower occurrence number\" (ISO §2002:14.8.36.3 GR18), and a subscript would "
                         + "name the key data item of one element (docs/conformance, D-CLAUSE-SUBSCRIPT)",
@@ -328,7 +329,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 var within = WrittenQualifiedName.Of(dref) is { } keyName
                     ? ctx.Symbols.IdentifyWithin(table, keyName, report: true)
                     : new NameCandidates<DataItem>([]);   // a reference that writes no name names no key
-                DataItem? key = ctx.Data.UniqueOrReportAmbiguous(within, "SORT table key", kn, out bool ambiguous);
+                DataItem? key = ctx.Data.Uniqueness.UniqueOrReportAmbiguous(within, "SORT table key", kn, out bool ambiguous);
                 // A table key is identified under the table, not by the reference resolver, so it is recorded here.
                 if (key is not null) ctx.Data.State.ResolvedOperands.RecordItem(dref, key);
                 if (key is null)

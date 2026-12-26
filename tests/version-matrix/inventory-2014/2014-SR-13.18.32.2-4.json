@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.32.2-4",
  "rule-digest": "914fa324b0ff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance-test:DynamicLengthTests.JustifiedCoClause_Rejected1563; conformance:cases/13.18.32-JUSTIFIED/SR-13_18_32_3-4",
  "notes": "Arms (§2014:13.18.32.2 SR4): refusal: DynamicLengthTests.JustifiedCoClause_Rejected1563 compiles at 2014 and expects COBOL1563 (probed: the message cites §2014:13.16.2 SR18); a fixed item beside a dynamic-length item keeps JUSTIFIED: SR-13_18_32_3-4 prints [   AB]."
 }

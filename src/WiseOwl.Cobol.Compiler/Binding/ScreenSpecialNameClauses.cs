@@ -83,8 +83,8 @@ internal sealed class ScreenSpecialNameClauses
         var edition = unit.Edition;
         DiagnosticCursor at;
         using (edition.At(reference)) at = edition.Cursor;
-        var written = unit.ClauseDataName(reference, clause, "");
-        if (unit.ResolveClauseOperand(written, clause, at, out bool _, stored: stored) is not { } item) return null;
+        var written = unit.DataNameOperands.ClauseDataName(reference, clause, "");
+        if (unit.DataNameOperands.ResolveClauseOperand(written, clause, at, out bool _, stored: stored) is not { } item) return null;
         using var here = edition.At(reference);
         if (fault(item, edition.Edition) is { } why)
         {

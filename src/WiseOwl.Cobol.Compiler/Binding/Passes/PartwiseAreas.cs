@@ -29,7 +29,7 @@ internal static class PartwiseAreas
             var cls = new RedefinesClass { Canonical = item };
             cls.Members.Add(item);
             cls.Classify(RedefinesTier.StringCanonical, RecordLayout.OccupiedBytes(item), rejectReason: null);
-            DataBinder.AssignClassOffsets(item, 0, cls);
+            RedefinesClassLayout.AssignClassOffsets(item, 0, cls);
             if (item.ActivationLocal is not null) data.Linkage.SuppressRootField(cls.BackingClrName);   // emitted as a local of the method
         }
     }

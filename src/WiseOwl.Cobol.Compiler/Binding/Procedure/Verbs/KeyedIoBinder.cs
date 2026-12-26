@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -568,7 +569,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     private (RecordKeyNameUse Use, int KeyIndex) RecordKeyNameOf(FileModel file, Core.DataReferenceContext dref,
                                                                 string face)
     {
-        var written = DataBinder.KeyReference(dref);
+        var written = DataNameOperands.KeyReference(dref);
         var names = ctx.Data.Symbols.IdentifyRecordKeyName(written, ctx.Data.ActiveScope);
         if (names.Count == 0)
             return (RecordKeyNameUse.None, 0);
@@ -579,7 +580,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // (§2002:5.1.3, SubscriptedClauseOperand.KeyPhrase) and a record-key-name may not: it names the concatenation of its
         // SOURCE data items (§2002:12.3.4.12.3 GR2, §2002:12.3.4.5.3 GR2), no data description entry, so no OCCURS clause is there for a subscript to
         // select (§2002:8.4.1.2.2 SR2). Each edition cites its own text; COBOL-85 has no record-key-name.
-        if (!ctx.Data.ScreenDataNameShape(dref, "the KEY phrase's record-key-name", ctx.Edition.Edition.CiteFrom2002(
+        if (!ctx.Data.DataNameOperands.ScreenDataNameShape(dref, "the KEY phrase's record-key-name", ctx.Edition.Edition.CiteFrom2002(
                 "a record-key-name is qualified only by its file-name (ISO §2002:8.4.1.1.1 Format 6) and is described by no data "
                     + "description entry, which a subscript requires to contain an OCCURS clause (ISO §2002:8.4.1.2.2 SR2)",
                 "a record-key-name is qualified only by its file-name (ISO §2023:8.4.2.2.2 Format 6) and is described by no data "
@@ -589,7 +590,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             return (RecordKeyNameUse.Refused, 0);
         names = names.Plus(ctx.Data.Symbols.IdentifyDataName(written, ctx.Data.ActiveScope)
             .Select(KeyNameReading (i) => new KeyNameReading.DataName(i)));
-        return ctx.Data.UniqueOrReportAmbiguous(names, face, written.Written, out _) switch
+        return ctx.Data.Uniqueness.UniqueOrReportAmbiguous(names, face, written.Written, out _) switch
         {
             KeyNameReading.RecordKeyName rk when ReferenceEquals(rk.File, file) => (RecordKeyNameUse.ThisFile, rk.KeyIndex),
             KeyNameReading.RecordKeyName => (RecordKeyNameUse.OtherFile, 0),
@@ -603,7 +604,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// qualified and nothing more (READ: §1985:IX.4.5.3 SR3, §2002:14.8.29.2 SR11, §2014:14.9.29.2 SR10, §2023:14.9.30.3 SR12;
     /// START: §1985:VIII.4.7.3 SR2, §1985:IX.4.7.3 SR2, §2002:14.8.37.2 SR4, §2014:14.9.37.2 SR4, §2023:14.9.41.3 SR4), so a
     /// subscripted table element, a reference-modified slice and a special register are refused here, by the same screen the
-    /// file-control key clauses ask (<see cref="DataBinder.ScreenDataNameShape"/>). COBOL-2002 alone admits the subscript
+    /// file-control key clauses ask (<see cref="DataNameOperands.ScreenDataNameShape"/>). COBOL-2002 alone admits the subscript
     /// (<see cref="SubscriptedClauseOperand.KeyPhrase"/>; §2002:5.1.3), so its integer-literal subscript passes and
     /// the key identity compares the occurrence it selects. Without this screen READ would ask no shape question of data-name-1 at all:
     /// <c>READ IXF KEY IS IX-T (1)</c>, a table element over the prime key's positions in another record, would compile and read by
@@ -611,7 +612,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// <param name="row">The operand's row: <see cref="SubscriptedClauseOperand.KeyPhrase"/>, a record key; START on a relative file names
     /// the RELATIVE KEY item instead (<see cref="SubscriptedClauseOperand.StartRelativeKeyPhrase"/>), whose subscript may be read at run time.</param>
     private bool ScreenKeyOperandShape(Core.DataReferenceContext dref, string face, string subscriptRule, SubscriptedClauseOperand? row = null) =>
-        ctx.Data.ScreenDataNameShape(dref, face, subscriptRule, row ?? SubscriptedClauseOperand.KeyPhrase);
+        ctx.Data.DataNameOperands.ScreenDataNameShape(dref, face, subscriptRule, row ?? SubscriptedClauseOperand.KeyPhrase);
 
     /// <summary>The READ KEY phrase's own rule about the operand's shape, in the targeted edition's text.</summary>
     private string ReadKeyShapeRule => ctx.Edition.Edition.Cite(

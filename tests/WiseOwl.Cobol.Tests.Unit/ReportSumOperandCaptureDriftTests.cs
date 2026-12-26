@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ A REPORT-SECTION CLAUSE OPERAND IS A WRITTEN REFERENCE.
 /// <para><b>The bug this guard is shaped from.</b> Every value operand of the report section was captured with
-/// <c>DataBinder.KeyReference</c> — the FILE-CONTROL key helper, which keeps the base word and the IN/OF
+/// <c>DataNameOperands.KeyReference</c> — the FILE-CONTROL key helper, which keeps the base word and the IN/OF
 /// qualifiers and DROPS the subscript and the reference modifier — or, for the <c>UPON</c> operand, with the
 /// even weaker <c>cobolWord()?.GetText() ?? GetText()</c> first-word reduction. The consequences were measured
 /// on the base tree and are all four kinds of harm at once: <c>SUM WS-CELL(2)</c> compiled and then ABORTED the

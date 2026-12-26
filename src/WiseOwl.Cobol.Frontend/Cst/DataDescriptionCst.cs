@@ -9,7 +9,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// The rule-bearing reads of a data description entry and its clauses, as EXTENSION MEMBERS of the generated contexts
 /// (<see cref="Core.DataDescriptionEntryContext"/>, <see cref="Core.DataDescriptionClauseContext"/>) that
-/// <c>DataBinder.BindEntry</c> reads instead of raw positional <c>GetText()</c>. No wrapper: the binder reads the
+/// <c>DataEntryBinder.BindEntry</c> reads instead of raw positional <c>GetText()</c>. No wrapper: the binder reads the
 /// generated contexts through <c>frontend.parse</c> (DESIGN-architecture-review §8.1), and these members sit on them,
 /// so a presence-only clause predicate (BASED / EXTERNAL / TYPEDEF / JUSTIFIED / SYNC / SIGN / USAGE / OCCURS …) and a
 /// typed read are asked of the same object (the two wrapper structs, their implicit conversions and their

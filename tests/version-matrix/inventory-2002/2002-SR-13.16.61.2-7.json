@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.61.2-7",
  "rule-digest": "0966274fc4b6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CheckValueConnective; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CheckContentEntryConnective",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ValueClauseReader.cs#CheckValueConnective; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ConditionNameEntryBinder.cs#CheckContentEntryConnective",
  "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-7",
  "notes": "§2002:13.16.61.2 SR7: 'The words VALUE and VALUES are equivalent.' 2002-SR-13_16_61_2-7 passes at --std 2002. It writes the same sets with VALUES ARE and VALUE IS (many literals) and VALUES and VALUE (one literal), and each pair gives the same truth value (ODD-A/ODD-B, FOUR-A/FOUR-B, EVEN). A compiler that refused either word, or treated one differently, would change the output. Format 5 is covered too: 2002-GR-13_16_61_3-21 uses VALUES and -22 uses VALUE, and both pass."
 }

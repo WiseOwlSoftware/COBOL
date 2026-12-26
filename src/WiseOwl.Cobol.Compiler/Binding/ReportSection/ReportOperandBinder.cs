@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -362,7 +363,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             return new ReportSumAddend { Ctx = op, Reference = null, Operand = new WrittenDataName(""), Written = written };
         var addend = new ReportSumAddend
         {
-            Ctx = op, Reference = dref, Operand = DataBinder.KeyReference(dref), Written = written,
+            Ctx = op, Reference = dref, Operand = DataNameOperands.KeyReference(dref), Written = written,
         };
         if (RefModBinder.SuffixParts(dref).RefMods.Count > 0)
         {

@@ -231,18 +231,18 @@ public sealed class ReportItemReferenceTests
                  })
             Assert.Contains("ReportEntryReferenceRefused(", File.ReadAllText(Path.Combine(root, rel)));
 
-        string dataBinder = Path.Combine(root, "Binding", "DataBinder.cs");
+        string operands = Path.Combine(root, "Binding", "DataDescription", "DataNameOperands.cs");
         // FILE STATUS / RELATIVE KEY / LINAGE / APPLY COMMIT and the file clauses' other data-name operands; the one ask that
         // carries the COBOL-85 edge.
         Assert.Contains("ReportItemOperandRefused(",
-            MethodText(dataBinder, "internal DataItem? ResolveClauseOperand("));
+            MethodText(operands, "internal DataItem? ResolveClauseOperand("));
         string fileResolve = Path.Combine(root, "Binding", "FileControlBinder.Resolve.cs");   // the file binder's post-build half
         foreach (string arm in new[]
                  {
                      "private void ResolveAssignUsing(",          // ASSIGN … USING
                      "internal void ResolveFiles(",               // RECORD KEY / ALTERNATE RECORD KEY
                  })
-            Assert.Contains("_host.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver
+            Assert.Contains("_host.DataNameOperands.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver
 
         var reporters = new[] { root, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains("Generated", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))

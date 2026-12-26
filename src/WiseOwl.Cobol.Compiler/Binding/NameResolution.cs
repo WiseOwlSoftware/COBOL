@@ -372,7 +372,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// REPORT SECTION entry of the same spelling and element counts with them. Several is
     /// §2023:8.4.2.2.1's ambiguity (kb/Work R33): "Qualification of a user-defined name is required unless … 1) No other name has
     /// the identical spelling." Strict: null, and the caller's <see cref="ReportUnidentified"/> words it. <c>--permissive</c>: the
-    /// traditional first-declared match through the ONE ambiguity verdict (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>), warned
+    /// traditional first-declared match through the ONE ambiguity verdict (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>), warned
     /// here once per committing resolution (R30 purity: a probe warns nothing).</para>
     /// <para>Used by every procedure-division reference (<see cref="ReferenceResolver"/>), the table(ALL) expansion (§2023:15.3) and
     /// the LENGTH OF and storage-claim operands, which read the OCCURS counts or the record before building any place.</para></summary>
@@ -381,7 +381,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         var candidates = data.Symbols.IdentifyDataName(written, report: !refs.Probing);
         if (written.QualifierWords.Count > 0 || candidates.Count <= 1) return candidates.Single;
         if (!data.Edition.Permissive) return null;
-        var first = data.UniqueOrReportAmbiguous(candidates, "", written.Name, out _, report: false);
+        var first = data.Uniqueness.UniqueOrReportAmbiguous(candidates, "", written.Name, out _, report: false);
         if (!refs.Probing)
             data.Edition.Warning(DiagnosticCatalog.UndefinedReference,
                 $"'{written.Name}' is declared {candidates.Count} times and referenced without qualification — "
@@ -449,7 +449,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <c>dataReference</c>, or the subscript's name token); the count is §2023:8.4.2.2.3 SR1's
     /// ("For each non unique user-defined name that is explicitly referenced, uniqueness shall be established
     /// through a sequence of qualifiers that precludes any ambiguity of reference"), judged by the ONE verdict
-    /// <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/> — the data-name's own diagnostic (COBOL1639) and
+    /// <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/> — the data-name's own diagnostic (COBOL1639) and
     /// its <c>--permissive</c> disposition. A spelling that IS an index-name but whose qualifiers name no table
     /// declaring it is the same diagnostic's "not defined" arm, citing SR6.</para></summary>
     internal IndexRef ResolveIndexName(WrittenQualifiedName reference, object writtenAt)
@@ -472,7 +472,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // reference, never from a probe (R30).
         if (qualifiers.Count > 0 && refs.ReportOnce(writtenAt, ReferenceReportRule.QualifiedIndexGate))
             ConstructRegistry.Check(data.Edition.Edition, data.Edition.Sink, Constructs.QualifiedIndexName2002,
-                $"the qualified index-name '{DataBinder.WrittenQualified(name, qualifiers)}'");
+                $"the qualified index-name '{ReferenceUniqueness.WrittenQualified(name, qualifiers)}'");
         if (cands.Single is { } one)
         {
             ScreenLinkageIndex(one, name, qualifiers, writtenAt);
@@ -483,7 +483,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // same at every ask — only the report is once (a second ask that answered Failed
         // handed the backend the inert "1" as a SET receiver, CS0131).
         bool report = refs.ReportOnce(writtenAt, ReferenceReportRule.IndexName);
-        string written = DataBinder.WrittenQualified(name, qualifiers);
+        string written = ReferenceUniqueness.WrittenQualified(name, qualifiers);
         if (cands.Count == 0)
         {
             if (report)
@@ -492,7 +492,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                     + data.Edition.Edition.CiteRuleByChain("§2023:8.4.2.2.3 SR6", y2002: "§2002:8.4.1.1.1 Format 3", y2014: "§2014:8.4.1.1.2 SR6") + ")");
             return new IndexRef(IndexRefOutcome.Failed, null);
         }
-        if (data.UniqueOrReportAmbiguous(cands, "the index-name reference", written, out _, report) is not { } first)
+        if (data.Uniqueness.UniqueOrReportAmbiguous(cands, "the index-name reference", written, out _, report) is not { } first)
             return new IndexRef(IndexRefOutcome.Failed, null);
         // --permissive: warned, and resolved to the first declaration, which is then screened like a unique one —
         // ambiguity is a fault of the WRITTEN reference and does not excuse the table it resolves to (§2023:13.7.3 SR4e):
@@ -519,7 +519,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         if (data.Linkage.UnreferenceableLinkageRecord(decl.Table) is not { } record
             || !refs.ReportOnce(writtenAt, ReferenceReportRule.LinkageLeg)) return;
         using var atName = data.Edition.At(WrittenStart(writtenAt));
-        ReportUnreferenceableLinkage(DataBinder.WrittenQualified(name, qualifiers), record);
+        ReportUnreferenceableLinkage(ReferenceUniqueness.WrittenQualified(name, qualifiers), record);
     }
 
     /// <summary>§2023:13.7.3 SR4 (§1985:X.5.1 GR4) for function-pointer-name-1 of a function-identifier (§2023:8.4.3.2.3 SR4),

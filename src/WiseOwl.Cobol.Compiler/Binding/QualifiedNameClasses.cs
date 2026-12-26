@@ -37,14 +37,14 @@ internal static class QualifiedNameClasses
 
     /// <summary>A resolution of a name class written in a row's format that counts its own candidates — a report group or a sum
     /// counter is a qualified-data-name (§2023:8.4.2.2.2 Format 1) resolved before, or instead of, the ordinary data-name lookup —
-    /// and hands them to <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, never wording or disposing of an ambiguity itself.
+    /// and hands them to <see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>, never wording or disposing of an ambiguity itself.
     /// <c>QualifiedNameClassDriftTests</c> holds each named member to existing and to calling the verdict.</summary>
     internal sealed record VerdictSite(Type Owner, string Member, string NameClass);
 
     internal static readonly IReadOnlyList<Row> All =
     [
         new("qualified-data-name", Disposition.Resolved, typeof(SymbolTable), "DataNameCandidates",
-            "§2023:8.4.2.2.3 SR1 + SR4 — counted by DataBinder.UniqueOrReportAmbiguous (data division) and "
+            "§2023:8.4.2.2.3 SR1 + SR4 — counted by ReferenceUniqueness.UniqueOrReportAmbiguous (data division) and "
             + "NameResolution.ReportUnidentified (procedure division)",
             [
                 new(typeof(ReportGroupResolution), "Resolve", "a report group (GENERATE, USE BEFORE REPORTING, SUM UPON)"),
@@ -55,14 +55,14 @@ internal static class QualifiedNameClasses
         new("qualified-condition-name", Disposition.Resolved, typeof(ConditionBinder), "ConditionOf",
             "§2023:8.4.2.2.3 SR1 + SR5"),
         new("qualified-index-name", Disposition.Resolved, typeof(NameResolution), "ResolveIndexName",
-            "§2023:8.4.2.2.3 SR1 + SR6 — counted by DataBinder.UniqueOrReportAmbiguous (kb/Work PB919)"),
+            "§2023:8.4.2.2.3 SR1 + SR6 — counted by ReferenceUniqueness.UniqueOrReportAmbiguous (kb/Work PB919)"),
         new("qualified-procedure-name", Disposition.Resolved, typeof(ProcedureNames), "ProcedureNamed",
             "§2023:8.4.2.2.3 SR1 + SR7"),
         new("qualified-screen-name", Disposition.Resolved, typeof(ScreenSection.ScreenScope), "Resolve",
             "§2023:8.4.2.2.3 SR1 — the screen items a qualified-screen-name names; ScreenStatementBinder refuses none and several"),
         new("qualified-record-key-name", Disposition.Resolved, typeof(FileNames), "RecordKeyNamesOf",
             "§2023:8.4.2.2.3 SR1 — every file's record-key-names (Format 6: one file-name qualifier) and the data-name reading "
-            + "are one KeyNameReading set, counted by DataBinder.UniqueOrReportAmbiguous (kb/Work PB1099)"),
+            + "are one KeyNameReading set, counted by ReferenceUniqueness.UniqueOrReportAmbiguous (kb/Work PB1099)"),
         new("qualified-linage-counter", Disposition.Resolved, typeof(CounterResolver), "LinageFileOf",
             "§2023:8.4.2.2.3 SR8"),
         new("qualified-report-counter", Disposition.Resolved, typeof(CounterResolver), "ReportOf",

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.1.5-p1",
  "rule-digest": "76e7c66d4bc9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Configuration.cs#ScreenIntrinsicFunctionName; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicAvailability.cs#IntrinsicAvailability",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder; src/WiseOwl.Cobol.Compiler/Binding/RepositorySpecifierBinder.cs#ScreenIntrinsicFunctionName; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicAvailability.cs#IntrinsicAvailability",
  "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_5-p1; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/pb7658-repository-intrinsic-name-of-later-edition; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/pb7658_repository_intrinsic_2002_names; conformance:cases/12.3.8-REPOSITORY/pb7658-repository-intrinsic-name-of-no-function",
  "notes": "§2002:8.3.1.1.5 p1 an intrinsic-function-name identifies a specific intrinsic function. 2002-GR-8_3_1_1_5-p1 passes at 2002 (UPPER-CASE gives HELLO, MAX(3 17 9) gives 17, LENGTH gives 5). A name not in the list is not a function name: FUNCTION NO-SUCH-FUNCTION is refused at 2002 with COBOL1501 citing §2002:15.5 (draft E:/Temp/claude/s/863822338700/scratchpad/inv2002r4/waves/w1/drafts/w1s10/fn-bogus.cob)."
 }

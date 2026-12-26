@@ -171,7 +171,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                 + $"for records start at 1 ({Rule("§2002:8.5.1.2.1", "§2014:8.5.1.2.1", "§2023:8.5.1.3.2")}), so a level-number 2 through 49 "
                 + "entry shall follow an entry it can be subordinate to");
         else if (w.Parent >= 0)
-            host.ScreenImmediateMemberLevel(written.Find(other => other.Parent == w.Parent)!.Level, w.Level, where,
+            host.EntryLevels.ScreenImmediateMemberLevel(written.Find(other => other.Parent == w.Parent)!.Level, w.Level, where,
                 $"the group screen item '{written[w.Parent].Display}'");
         // §2023:13.17.3 SR2.
         if (w.Clause<Core.GlobalClauseContext>(Core.RULE_globalClause) is { } global && (w.Level != 1 || w.Name is null))

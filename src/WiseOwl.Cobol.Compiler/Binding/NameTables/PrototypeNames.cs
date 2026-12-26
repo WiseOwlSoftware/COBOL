@@ -105,7 +105,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     internal bool SpecifierNamesOwnUnit(string word, UserWordKind kind)
         => kind == (_ownUnitIsFunction ? UserWordKind.FunctionPrototypeName : UserWordKind.ProgramPrototypeName) && OwnUnitName?.Word == NameKeys.Key(word);
 
-    /// <summary>Declare a program-specifier as written (<c>DataBinder.BindProgramSpecifier</c>); a repeat of a name keeps the first. Its
+    /// <summary>Declare a program-specifier as written (<c>RepositorySpecifierBinder.BindProgramSpecifier</c>); a repeat of a name keeps the first. Its
     /// entry stands at the program-prototype-name the specifier writes (§2023:12.3.8.2).</summary>
     internal void DeclareProgramSpecifier(ProgramSpecifier specifier)
     {
@@ -141,7 +141,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// repeats, answers the FIRST specification's externalized name and, when this one differs from it, the first as written
     /// (<see cref="RepositorySpecification.ToString"/>); null when the name is new, which records <paramref name="specification"/>
     /// with <paramref name="externalized"/> as its first. The one reporter of a difference is the data binder's
-    /// (<see cref="DataBinder.RepeatedRepositorySpecification"/>): the table reports nothing (DESIGN-architecture-review section
+    /// (<see cref="RepositorySpecifierBinder.RepeatedRepositorySpecification"/>): the table reports nothing (DESIGN-architecture-review section
     /// 8.3 (10) step 7).</summary>
     internal (string Externalized, string? DifferentFirst)? RepeatOfRepositorySpecification(string name,
         RepositorySpecification specification, string externalized)

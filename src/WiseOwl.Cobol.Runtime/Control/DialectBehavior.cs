@@ -683,7 +683,7 @@ public enum DialectBehavior
     /// <summary>§2014:13.16.2 SR17 — "If the ANY LENGTH clause is specified, the only other clauses permitted are level-number,
     /// entry-name, PICTURE, USAGE, and VALUE" (§2023:13.16.3 SR17 the same). COBOL-2002 permits no VALUE: "the only other clauses
     /// permitted are level-number, entry-name, PICTURE, and USAGE" (§2002:13.14.2 SR16), so at <c>--std 2002</c> an ANY LENGTH
-    /// entry with a VALUE clause is refused. The consumer is <c>DataBinder.BindEntry</c>'s ANY LENGTH screen
+    /// entry with a VALUE clause is refused. The consumer is <c>DataEntryBinder.BindEntry</c>'s ANY LENGTH screen
     /// (<c>DataClauseKinds.AnyLengthCoPermitted</c>).</summary>
     AnyLengthAdmitsValue = 74,
     /// <summary>§2014:15.87.2 AR1 — "The argument rules for the TEST-NUMVAL-C function are the same as those specified in 15.63,

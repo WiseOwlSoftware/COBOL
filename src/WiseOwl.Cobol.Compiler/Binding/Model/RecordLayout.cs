@@ -670,7 +670,7 @@ internal static class RecordLayout
     /// <summary>⛔ THE BYTES FROM A TABLE ELEMENT'S FIRST OCCURRENCE TO THE OCCURRENCE THE INTEGER-LITERAL SUBSCRIPTS SELECT:
     /// the sum, over the OCCURS levels of <paramref name="item"/> outermost first, of the occurrence number
     /// less one times that level's physical occurrence width — the stride <see cref="StorageExtent.OfEveryOccurrence"/> records
-    /// per level. Zero for no subscripts. The caller has screened the subscripts (<c>DataBinder.ScreenOperandOccurrence</c>).</summary>
+    /// per level. Zero for no subscripts. The caller has screened the subscripts (<c>DataNameOccurrences.ScreenOperandOccurrence</c>).</summary>
     public static int OccurrenceDisplacement(DataItem item, IReadOnlyList<int> occurrence)
     {
         if (occurrence.Count == 0) return 0;

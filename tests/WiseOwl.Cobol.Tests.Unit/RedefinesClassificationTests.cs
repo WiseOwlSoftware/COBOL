@@ -206,7 +206,7 @@ public sealed class RedefinesClassificationTests
     /// where §2023:14.9.3.4 GR9's null-seeding writes. What a REDEFINES class lacks is the CARRIER — the slots live
     /// on a StorageCell, which the three cell surfaces (EXTERNAL, ADDRESS OF, BASED) have and a stored string
     /// backing does not. That is a property of the carrier, not of the leaf, so it is a SECOND question asked
-    /// in ComputeTier rather than a residue in the shared gate DataBinder.ByteWindowResidueOf, which
+    /// in ComputeTier rather than a residue in the shared gate RedefinesClassLayout.ByteWindowResidueOf, which
     /// refuses nothing.</para></summary>
     [Fact]
     public void TierD_NestedPointerLeaf_StagedLoud()

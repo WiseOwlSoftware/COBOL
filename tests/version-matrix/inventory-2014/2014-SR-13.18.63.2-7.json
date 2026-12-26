@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.63.2-7",
  "rule-digest": "0966274fc4b6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CheckValueConnective; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CheckContentEntryConnective",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ValueClauseReader.cs#CheckValueConnective; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ConditionNameEntryBinder.cs#CheckContentEntryConnective",
  "test-ref": "conformance:cases/8.8.4.5-Simple-condition-name-condition/l1_value_values_equivalent; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-7; conformance:cases/13.18.63-VALUE/pb506_report_operand_lists_2014; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-20",
  "notes": "§2014:13.18.63.2 SR7. Arms: format 2 (l1_value_values_equivalent, SR17-T1/T2 lines), format 3 (2002-SR-7 lines ODD-A/ODD-B, FOUR-A/FOUR-B), format 4 (pb506_2014 writes VALUES ARE and VALUE on report columns), format 5 (2002-SR-20 writes VALUE and VALUES). A compiler that refused either word in one format would fail that case."
 }

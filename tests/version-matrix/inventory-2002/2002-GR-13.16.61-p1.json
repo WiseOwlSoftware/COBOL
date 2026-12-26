@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.61-p1",
  "rule-digest": "390983c5484d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntry",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#DataEntryBinder.BindEntry",
  "test-ref": "conformance:cases/13.16@2002-Data-division-clauses/2002-GR-13_16_61-p1",
  "notes": "§2002:13.16.61 p1: VALUE specifies working-storage initial values, the values INITIALIZE uses and condition-name values. Run at --std 2002, the case shows all three (ABC and 42 initially, ONE/NOT ONE for the 88, ABC restored by INITIALIZE ALL TO VALUE). The remaining uses (report, screen, VALIDATE) have their own rows."
 }
