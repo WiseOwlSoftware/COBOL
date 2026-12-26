@@ -188,12 +188,28 @@ public sealed class ExceptionPerformDirectiveScopeTests
             Assert.Equal(pop, (int)revokedAt.Invoke(timeline, [0])!);
 
             // … and the binder's walk guard sees an event held by THIS member alone.
-            var ctor = typeof(DirectiveResults).GetConstructors().Single(c => c.GetParameters().Length > 1);
-            var only = (DirectiveResults)ctor.Invoke([.. ctor.GetParameters().Select(p =>
-                p.Name == member.Name ? member.GetValue(d)
-                    : typeof(DirectiveResults).GetProperty(p.Name!)!.GetValue(DirectiveResults.None))]);
+            var only = DirectiveResults.None with { };
+            member.SetValue(only, member.GetValue(d));
             Assert.True(only.HasLineScopedEvents(), $"HasLineScopedEvents misses {member.Name}");
         }
+    }
+
+    /// <summary>The three ON/OFF directives have one event type, so each timeline is told apart by where its directive was
+    /// written: the front end gives each member the events of its own directive, and no other's.</summary>
+    [Fact]
+    public void EachOnOffTimeline_HoldsItsOwnDirectivesEvents()
+    {
+        var d = Bound("""
+                   >>REF-MOD-ZERO-LENGTH ON
+                   DISPLAY "A"
+                   >>PROPAGATE ON
+                   DISPLAY "B"
+                   >>LEAP-SECOND OFF
+                   DISPLAY "C"
+            """);
+        Assert.Equal([new OnOffDirectiveEvent(Line("A") - 1, true)], d.RefModZeroLengthEvents);
+        Assert.Equal([new OnOffDirectiveEvent(Line("B") - 1, true)], d.PropagateEvents);
+        Assert.Equal([new OnOffDirectiveEvent(Line("C") - 1, false)], d.LeapSecondEvents);
     }
 
     // ── fixture ─────────────────────────────────────────────────────────────────────────────────────────────
