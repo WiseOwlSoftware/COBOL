@@ -393,7 +393,7 @@ internal sealed class TypeExpansion(DataBinder data)
     private void CopyComposedDescription(DataItem source, DataItem item, DescriptionReceiver receiver, string via)
     {
         bool wroteBased = item.IsBased;
-        if (item.Validation is { } own && source.Validation is { } copied && own.ConflictWith(copied) is { } twice)
+        if (data.ClauseSyntax.ValidationOf(item) is { } own && data.ClauseSyntax.ValidationOf(source) is { } copied && own.ConflictWith(copied) is { } twice)
         {
             using var _ = data.Edition.At(twice);
             UnrepeatedElements.AtMostOnce(data.Edition, 2, $"'{item.DisplayName}': {via} codes a description in this entry that has the same clause",
@@ -567,8 +567,8 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         var copies = new Dictionary<Condition88, Condition88>(ReferenceEqualityComparer.Instance);
         foreach (var condition in source.Own88s) copies[condition] = CloneConditionOnto(target, condition);
-        foreach (var entry in source.Validation?.ContentEntries ?? [])
-            target.Validation!.ContentEntries.Add(entry with
+        foreach (var entry in data.ClauseSyntax.ValidationOf(source)?.ContentEntries ?? [])
+            data.ClauseSyntax.AddContentEntry(target, entry with
                 { Values = copies.TryGetValue(entry.Values, out var named) ? named : entry.Values.CopyOnto(target) });
     }
 
@@ -647,7 +647,7 @@ internal sealed class TypeExpansion(DataBinder data)
 
         // §2023:13.18.49.3 SR2: the entry shall not be immediately followed by a subordinate data description entry
         // or level-88 entry — the copied description IS the subject's whole shape.
-        if (item.Children.Count > 0 || item.Own88s.Count > 0 || item.Validation is { ContentEntries.Count: > 0 })
+        if (item.Children.Count > 0 || item.Own88s.Count > 0 || item.ContentEntryValues.Count > 0)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsEntryRule, $"'{subject}': a data description entry that "
                 + "specifies the SAME AS clause shall not be immediately followed by a subordinate data "

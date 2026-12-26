@@ -157,33 +157,33 @@ public sealed class IntrinsicArgumentClassDriftTests
             + "type 6 admits an integer data item, and §2023:5.5 2)b)2. says this is one.");
     }
 
-    /// <summary>One data-item witness per <see cref="CobolClass"/> member a PICTURE can present, with the
+    /// <summary>One data-item witness per <see cref="Table2Class"/> member a PICTURE can present, with the
     /// member each is BUILT to present — the bank the two cross-argument facts below are written over, so a new
     /// lattice member joins them the day it is modelled rather than the day someone remembers it.</summary>
     /// <remarks>⚠ Each witness is checked against <c>ClassOf</c> before it is used: a bank that silently stopped
     /// presenting the class it names would turn both facts green for the wrong reason
     /// (<c>feedback_green_gates_arent_evidence</c>).</remarks>
-    private static List<(CobolClass Class, BoundFieldOperand Op)> ClassWitnesses()
+    private static List<(Table2Class Class, BoundFieldOperand Op)> ClassWitnesses()
     {
-        (CobolClass Cls, PicInfo Pic)[] bank =
+        (Table2Class Cls, PicInfo Pic)[] bank =
         [
-            (CobolClass.Alphanumeric, new PicInfo(PicCategory.Alphanumeric, Usage.Display, 4, 0, 0, false)),
-            (CobolClass.Alphabetic,
+            (Table2Class.Alphanumeric, new PicInfo(PicCategory.Alphanumeric, Usage.Display, 4, 0, 0, false)),
+            (Table2Class.Alphabetic,
                 new PicInfo(PicCategory.Alphanumeric, Usage.Display, 4, 0, 0, false) { IsAlphabetic = true }),
             // PIC ZZ9 — category numeric-edited, usage display: §2023:8.5.2.1 Table 2 class ALPHANUMERIC, and the
             // refined member the lattice reports for it. THIS is the witness.
-            (CobolClass.NumericEditedDeEditing, new PicInfo(PicCategory.NumericEdited, Usage.Display, 3, 3, 0, false)),
-            (CobolClass.National, new PicInfo(PicCategory.National, Usage.National, 4, 0, 0, false)),
+            (Table2Class.NumericEditedDeEditing, new PicInfo(PicCategory.NumericEdited, Usage.Display, 3, 3, 0, false)),
+            (Table2Class.National, new PicInfo(PicCategory.National, Usage.National, 4, 0, 0, false)),
             // PIC ZZ9 USAGE NATIONAL — Table 2 splits the numeric-edited row on usage: class NATIONAL.
-            (CobolClass.NumericEditedNational, new PicInfo(PicCategory.NumericEdited, Usage.National, 3, 3, 0, false)),
-            (CobolClass.Numeric, new PicInfo(PicCategory.Numeric, Usage.Display, 4, 4, 0, false)),
-            (CobolClass.Boolean, new PicInfo(PicCategory.Boolean, Usage.Bit, 8, 0, 0, false)),
-            (CobolClass.Object, new PicInfo(PicCategory.ObjectReference, Usage.ObjectReference, 8, 0, 0, false)),
-            (CobolClass.Pointer, new PicInfo(PicCategory.Pointer, Usage.Pointer, 8, 0, 0, false)),
-            (CobolClass.MessageTag, new PicInfo(PicCategory.MessageTag, Usage.MessageTag, 0, 0, 0, false)),
-            (CobolClass.Index, new PicInfo(PicCategory.Numeric, Usage.Index, 8, 9, 0, false)),
+            (Table2Class.NumericEditedNational, new PicInfo(PicCategory.NumericEdited, Usage.National, 3, 3, 0, false)),
+            (Table2Class.Numeric, new PicInfo(PicCategory.Numeric, Usage.Display, 4, 4, 0, false)),
+            (Table2Class.Boolean, new PicInfo(PicCategory.Boolean, Usage.Bit, 8, 0, 0, false)),
+            (Table2Class.Object, new PicInfo(PicCategory.ObjectReference, Usage.ObjectReference, 8, 0, 0, false)),
+            (Table2Class.Pointer, new PicInfo(PicCategory.Pointer, Usage.Pointer, 8, 0, 0, false)),
+            (Table2Class.MessageTag, new PicInfo(PicCategory.MessageTag, Usage.MessageTag, 0, 0, 0, false)),
+            (Table2Class.Index, new PicInfo(PicCategory.Numeric, Usage.Index, 8, 9, 0, false)),
         ];
-        var built = new List<(CobolClass, BoundFieldOperand)>();
+        var built = new List<(Table2Class, BoundFieldOperand)>();
         foreach (var (cls, pic) in bank)
         {
             var op = ItemOperand(pic.Usage, pic);
@@ -194,7 +194,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             built.Add((cls, op));
         }
         // Every member of the lattice is represented, so "swept the whole enum" is a fact and not a hope.
-        foreach (var m in Enum.GetValues<CobolClass>())
+        foreach (var m in Enum.GetValues<Table2Class>())
             Assert.Contains(m, built.Select(b => b.Item1));
         return built;
     }
@@ -207,7 +207,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// <summary>
     /// ⛔ EVERY CROSS-ARGUMENT RULE ACCEPTS TWO OPERANDS OF ONE §2023:8.5.2.1 TABLE-2 CLASS. This is
     /// the drift test the fix is paired with, and it is written over the SCHEMA TABLE and the whole
-    /// <see cref="CobolClass"/> lattice rather than over a list of functions, so a new cross rule is swept the
+    /// <see cref="Table2Class"/> lattice rather than over a list of functions, so a new cross rule is swept the
     /// day its row is added and a new refined class member the day it is modelled.
     /// </summary>
     /// <remarks>
@@ -224,7 +224,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// <para>
     /// ⚠ THE DEFECT IT GUARDS WAS SELF-REFUTING AND STILL SHIPPED. <c>CrossViolation</c> normalized candidates
     /// with a hand-written one-case fold (Alphabetic → Alphanumeric) instead of the Table-2 class projection, so
-    /// <c>CobolClass.NumericEditedDeEditing</c> — whose own doc comment reads "Anywhere a rule says 'shall be of
+    /// <c>Table2Class.NumericEditedDeEditing</c> — whose own doc comment reads "Anywhere a rule says 'shall be of
     /// CLASS alphanumeric', this counts as alphanumeric" — stayed in a block of its own and intersected empty
     /// against an ordinary alphanumeric operand. TEN catalogued functions rejected legal source, and written as
     /// <c>FUNCTION FIND-STRING("ABC" &lt;PIC ZZ9&gt;)</c> the message said it outright: "argument-2 is of class
@@ -250,7 +250,7 @@ public sealed class IntrinsicArgumentClassDriftTests
                 foreach (var (cb, opB) in witnesses)
                 {
                     // Only pairs Table 2 puts in ONE class: a cross rule is free to reject anything else.
-                    if (OperandClass.TableTwoClass(ca) != OperandClass.TableTwoClass(cb)) continue;
+                    if (ItemClass.TableTwoClass(ca) != ItemClass.TableTwoClass(cb)) continue;
                     // …and only pairs the PER-POSITION screen already admits, so this fact measures the cross
                     // screen alone and never re-litigates §15.x.3 r1.
                     if (RuleAt(schema, 0) is not { } r0 || IntrinsicArgumentRules.Violation(r0, opA, EditionInfo.Latest, ArithmeticMode.Native, fn) is not null) continue;
@@ -300,11 +300,11 @@ public sealed class IntrinsicArgumentClassDriftTests
         {
             var ok = IntrinsicArgumentRules.Admissible(k)!;
             foreach (var admitted in ok)
-                foreach (var m in Enum.GetValues<CobolClass>())
-                    if (OperandClass.TableTwoClass(m) == OperandClass.TableTwoClass(admitted)
+                foreach (var m in Enum.GetValues<Table2Class>())
+                    if (ItemClass.TableTwoClass(m) == ItemClass.TableTwoClass(admitted)
                         && !ok.Contains(m))
                         open.Add($"kind '{k}' admits {admitted} but not {m}, which §2023:8.5.2.1 Table 2 puts in the "
-                            + $"same class ({OperandClass.TableTwoClass(m)})");
+                            + $"same class ({ItemClass.TableTwoClass(m)})");
         }
         Assert.True(open.Count == 0,
             "a CLASS-worded argument kind admits only part of a §2023:8.5.2.1 Table-2 class — state it with "
@@ -517,7 +517,7 @@ public sealed class IntrinsicArgumentClassDriftTests
                             foreach (var (cls, op) in witnesses.Where(w => OperandClass.Name(w.Item1) == name))
                                 if (Refusal(op) is { } refused) problems.Add($"{where} names '{name}' and refuses {cls}: {refused}");
                             foreach (var (cls, op) in witnesses.Where(w => OperandClass.Name(w.Item1) != name
-                                         && OperandClass.Name(OperandClass.TableTwoClass(w.Item1)) == name))
+                                         && OperandClass.Name(ItemClass.TableTwoClass(w.Item1)) == name))
                                 if (Refusal(op) is null == category)
                                     problems.Add($"{where} {(category ? "names categories and admits" : "names classes and refuses")} {cls}");
                         }

@@ -38,11 +38,11 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
         // answer is OperandClass.ClassOf read through TableTwoClass, as every other class-worded screen does.
         if (OperandClass.ClassOf(args[0]) is { } k1)
         {
-            CobolClass c1 = OperandClass.TableTwoClass(k1);
-            if (!toNat && c1 is not CobolClass.National)
+            Table2Class c1 = ItemClass.TableTwoClass(k1);
+            if (!toNat && c1 is not Table2Class.National)
                 ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION DISPLAY-OF: argument-1 shall be of class national "
                     + "(" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.26.3 AR1") + ") — FUNCTION NATIONAL-OF is the alphanumeric→national conversion");
-            else if (toNat && c1 is not (CobolClass.Alphabetic or CobolClass.Alphanumeric))
+            else if (toNat && c1 is not (Table2Class.Alphabetic or Table2Class.Alphanumeric))
                 ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION NATIONAL-OF: argument-1 shall be of class alphabetic "
                     + "or alphanumeric (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR1") + ") — FUNCTION DISPLAY-OF is the national→alphanumeric "
                     + "conversion");
@@ -52,7 +52,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
         using var substitution = ctx.Edition.On(args[1]);
         if (!toNat && OperandClass.ClassOf(args[1]) is { } k2)
         {
-            if (OperandClass.TableTwoClass(k2) is not (CobolClass.Alphabetic or CobolClass.Alphanumeric))
+            if (ItemClass.TableTwoClass(k2) is not (Table2Class.Alphabetic or Table2Class.Alphanumeric))
                 ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION DISPLAY-OF: argument-2 (the substitution character) "
                     + "shall be of class alphabetic or alphanumeric (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.26.3 AR2") + ")");
         }

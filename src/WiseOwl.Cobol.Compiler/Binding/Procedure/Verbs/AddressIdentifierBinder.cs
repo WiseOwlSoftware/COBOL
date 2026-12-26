@@ -201,7 +201,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
             // the run-unit registry holds a unit under (§2023:11.5.4 GR1's AS literal-1 when one is written; the
             // word otherwise) — so the operand carries the externalized spelling, never the source word.
             return new BoundFunctionAddress(prototype.Signature?.Externalized ?? word, null, wordWritten, [])
-                { Restriction = prototype.Signature is { } signature ? RestrictedPrototype.Of(signature) : null };
+                { Restriction = prototype.Signature is { } signature ? signature.Restriction : null };
         }
         // identifier-1 in a format that references a temporary item (§2023:8.4.3.1.3 SR1): SR1's category screen is asked of
         // the item it references (§2023:8.4.3.2.1, §2023:8.4.3.4.4 GR1).

@@ -195,13 +195,13 @@ internal static class FileKeyMatching
     }
 
     /// <summary>ISO §2023:14.9.41.3 SR6b.2 — <i>"It has the same class, category, and usage as that record key."</i>
-    /// Class comes from the ONE §2023:8.5.2.1 Table-2 classifier (<see cref="OperandClass.ClassOfItem"/>),
+    /// Class comes from the ONE §2023:8.5.2.1 Table-2 classifier (<see cref="ItemClass.ClassOfItem"/>),
     /// never a second copy of that table, and category from the ONE spelling of a Table 2 category
     /// (<see cref="ItemCategory.CategoryName(PicInfo)"/>), which tells alphanumeric-edited and national-edited from
     /// the plain categories the model folds them into (compared as a bare <see cref="PicCategory"/>,
     /// an alphanumeric-edited operand would pass as the same category as an alphanumeric key).</summary>
     private static bool SameClassCategoryUsage(DataItem operand, DataItem key) =>
-        OperandClass.ClassOfItem(operand) == OperandClass.ClassOfItem(key)
+        ItemClass.ClassOfItem(operand) == ItemClass.ClassOfItem(key)
         && CategoryOfItem(operand) == CategoryOfItem(key)
         && UsageOfItem(operand) == UsageOfItem(key);
 

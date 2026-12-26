@@ -242,7 +242,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
             // model, class index by §2023:13.18.60.4 GR10) would pass it. Fail-open on an undecidable
             // class, exactly as the CALL screen does.
             if (formal.ByValue && ParameterConformance.ValueArgumentClass(operand)
-                    is { } cls and not (CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer))
+                    is { } cls and not (Table2Class.Numeric or Table2Class.Object or Table2Class.Pointer))
             {
                 ctx.Edition.Error(DiagnosticCatalog.ByValueArgumentClass,
                     $"FUNCTION {name.ToUpperInvariant()} argument {i + 1} is of class "

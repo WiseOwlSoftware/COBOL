@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 internal static class OperandUsage
 {
     /// <summary>The static storage REPRESENTATION of an intrinsic argument, as a <see cref="Usage"/> — the axis
-    /// the keyword-keyed §2023:15.19.3 argument rules key on, and the one <see cref="OperandClass.ClassOfCategory"/>
+    /// the keyword-keyed §2023:15.19.3 argument rules key on, and the one <see cref="ItemClass.ClassOfCategory"/>
     /// cannot answer twice over: Table 2 collapses pointer and program-pointer into ONE class, and class NUMERIC
     /// spans display digits and binary words. §2023:15.19.3 AR4 names the axis outright ("hexadecimal digits <b>of
     /// display or national usage</b>"); r5's NOTE ("distinct from simply requiring the string to be of class

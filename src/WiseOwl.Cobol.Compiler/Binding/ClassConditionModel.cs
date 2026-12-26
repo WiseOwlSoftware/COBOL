@@ -203,7 +203,7 @@ internal static class ClassConditionModel
             if (item.IsGroup && RecordTree.HasVariableLengthSubordinate(item))
                 return "a variable-length group";
         }
-        return OperandClass.ClassOf(op) is CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer
+        return OperandClass.ClassOf(op) is Table2Class.Index or Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer
             ? $"an operand of class {classes}"
             : null;
     }

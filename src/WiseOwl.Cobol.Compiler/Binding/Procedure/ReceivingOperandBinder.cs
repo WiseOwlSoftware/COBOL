@@ -304,7 +304,7 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
             if (!(reported ??= new(ReferenceEqualityComparer.Instance)).Add(stored.Item.IsWithinConstantRecord ? stored.Item.Root : stored.Item)) return;
             if (ReceivingItemBar(stored, stored.Item.DisplayName, clause ?? RoleIn(statement, stored)) is { } bar)
                 ctx.Edition.Error(bar.Code, bar.Message);
-        }, Placed, ctx.Refs.Places.ControlStores);
+        }, Placed, ControlStores);
 
         IEnumerable<Place> Placed(FileModel file, FileConnectorStore store)
         {
@@ -347,5 +347,16 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
         DataItem root = place.Item.Root;
         return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayName}' — the content "
             + $"of a structured constant cannot be modified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR2", "§2023:13.18.15.3 SR2")})";
+    }
+
+    /// <summary>The control data items GENERATE and TERMINATE store into for <paramref name="report"/>, which the statement never names:
+    /// "If any control footing is defined for the report, the current contents of control data items are saved and the corresponding
+    /// prior controls are stored in the control data items before any control footing is printed" (§2023:13.18.16.4 GR4a; GR5 for
+    /// TERMINATE). None for a report with no control footing (GR4b stores the prior controls alone).</summary>
+    private IEnumerable<Place> ControlStores(ReportModel report)
+    {
+        if (!report.Groups.Any(g => g.Kind == ReportGroupKindModel.ControlFooting)) yield break;
+        foreach (var control in report.Controls)
+            if (control.Item is { } item && ctx.Refs.Places.ResolveOccurrence(item, control.Occurrence) is { } place) yield return place;
     }
 }

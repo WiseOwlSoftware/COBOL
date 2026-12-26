@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ObjectRefActiveClassDescriptionTests
 {
     /// <summary>Two object-reference items are the same description when the ONE pair-mode relation says so
-    /// (<see cref="OoConformance.SignatureDifference"/> over the descriptions <c>ActivationDescriptions.Of</c> builds;
+    /// (<see cref="OoConformance.SignatureDifference"/> over the descriptions <c>ItemDescriptions.Of</c> builds;
     /// there is no descriptor-level copy of this question).</summary>
     private static bool Same(ObjectRefDescriptor a, ObjectRefDescriptor b) =>
         OoConformance.SignatureDifference(Item(a), Item(b), "item", "corresponding item", EditionInfo.Latest) is null;

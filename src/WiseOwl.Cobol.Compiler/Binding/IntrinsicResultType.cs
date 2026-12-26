@@ -72,7 +72,7 @@ public enum IntrinsicResultRule
     /// </para>
     /// <para>
     /// ⚠ The <c>Alphabetic → Alphanumeric</c> row needs no separate arm: <see cref="PicCategory"/> deliberately
-    /// folds <c>PIC A</c> into <see cref="PicCategory.Alphanumeric"/> (see <c>CobolClass</c>'s remarks — inventing
+    /// folds <c>PIC A</c> into <see cref="PicCategory.Alphanumeric"/> (see <c>Table2Class</c>'s remarks — inventing
     /// a class the model cannot produce would be dead code reading as coverage), and the row's OUTPUT is
     /// alphanumeric regardless, so the fold is observationally exact here rather than an approximation.
     /// </para>
@@ -166,16 +166,16 @@ internal static class IntrinsicResultType
         IntrinsicResultRule.FollowsArgument1 when args.Count > 0 && OperandClass.OperandCategory(args[0]) is PicCategory.Alphanumeric or PicCategory.National =>
             Resolve(sig, args, arithmetic),
         // One class of argument, whatever other rule refused the list: §2023:15.59.3 AR2 / §2023:15.63.3 AR2 ask no more for a row of the table.
-        IntrinsicResultRule.FollowsUniformArguments when UniformClass(args) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.Index
-            or CobolClass.National or CobolClass.Numeric => Resolve(sig, args, arithmetic),
+        IntrinsicResultRule.FollowsUniformArguments when UniformClass(args) is Table2Class.Alphabetic or Table2Class.Alphanumeric or Table2Class.Index
+            or Table2Class.National or Table2Class.Numeric => Resolve(sig, args, arithmetic),
         IntrinsicResultRule.FollowsArgument1 or IntrinsicResultRule.FollowsUniformArguments or IntrinsicResultRule.FollowsConcatArguments => null,
         var rule => throw new ArgumentOutOfRangeException(nameof(sig), rule, "a result rule with no reading for refused arguments"),
     };
 
     /// <summary>The §2023:8.5.2.1 Table 2 class every argument is of, or null where two differ or one has none.</summary>
-    private static CobolClass? UniformClass(IReadOnlyList<BoundOperand> args)
+    private static Table2Class? UniformClass(IReadOnlyList<BoundOperand> args)
     {
-        var classes = args.Select(static a => OperandClass.ClassOf(a) is { } c ? OperandClass.TableTwoClass(c) : (CobolClass?)null).Distinct().ToList();
+        var classes = args.Select(static a => OperandClass.ClassOf(a) is { } c ? ItemClass.TableTwoClass(c) : (Table2Class?)null).Distinct().ToList();
         return classes is [{ } one] ? one : null;
     }
 
@@ -264,7 +264,7 @@ internal static class IntrinsicResultType
 
     /// <summary>
     /// §2023:15.59.1 / §2023:15.63.1. The rows of the table are CLASSES (§2023:8.5.2.1 Table 2), so the arguments answer through THE
-    /// one class reader, <see cref="OperandClass.ClassOf"/> projected by <see cref="OperandClass.TableTwoClass"/>,
+    /// one class reader, <see cref="OperandClass.ClassOf"/> projected by <see cref="ItemClass.TableTwoClass"/>,
     /// and never through a <see cref="PicCategory"/>, which cannot see two of the rows: an index data item and an index function
     /// (§2023:8.5.2.8) are carried with category Numeric, and a numeric-edited item is class national "if usage is national".
     /// <para>The list is uniform in class (§2023:15.59.3 AR2 / §2023:15.63.3 AR2; alphabetic and alphanumeric share a row), so the first
@@ -276,21 +276,21 @@ internal static class IntrinsicResultType
     private static IntrinsicType UniformArgumentType(in IntrinsicSig sig, IReadOnlyList<BoundOperand> args, ArithmeticMode arithmetic)
     {
         if (args.Count == 0) return sig.Type;
-        CobolClass? uniform = null;
+        Table2Class? uniform = null;
         bool characterFigurative = false;
         foreach (var a in args)
         {
             uniform = OperandClass.ClassOf(a);
             if (uniform is not null) break;
             characterFigurative |= a is BoundFigurative && OperandClass.CandidateClasses(a) is { Length: > 0 } candidates
-                && !candidates.Contains(CobolClass.Numeric);
+                && !candidates.Contains(Table2Class.Numeric);
         }
         if (uniform is null && characterFigurative) return IntrinsicType.Alphanumeric;
-        return uniform is { } cls ? OperandClass.TableTwoClass(cls) switch
+        return uniform is { } cls ? ItemClass.TableTwoClass(cls) switch
         {
-            CobolClass.Index => IntrinsicType.Index,
-            CobolClass.National => IntrinsicType.National,
-            CobolClass.Alphabetic or CobolClass.Alphanumeric => IntrinsicType.Alphanumeric,
+            Table2Class.Index => IntrinsicType.Index,
+            Table2Class.National => IntrinsicType.National,
+            Table2Class.Alphabetic or Table2Class.Alphanumeric => IntrinsicType.Alphanumeric,
             _ => NumericRow(),
         } : NumericRow();
 

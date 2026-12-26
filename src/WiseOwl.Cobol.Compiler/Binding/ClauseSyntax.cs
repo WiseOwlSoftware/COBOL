@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -34,6 +35,30 @@ internal sealed class ClauseSyntax
 
     /// <summary>The entry written as <paramref name="written"/>.</summary>
     public ReportEntry EntryOf(Core.ReportGroupEntryContext written) => _reportEntryOf[written];
+
+    private readonly Dictionary<DataItem, ValidationClauses> _validation = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The validation-clauses that describe <paramref name="item"/> and the content-validation entries that follow its entry, or null
+    /// when there are none.</summary>
+    public ValidationClauses? ValidationOf(DataItem item) => _validation.GetValueOrDefault(item);
+
+    /// <summary>Record <paramref name="clauses"/> as the validation-clauses of <paramref name="item"/>, with the facts the item keeps of them
+    /// (<see cref="DataItem.HasValidationClauses"/>, <see cref="DataItem.ContentEntryValues"/>).</summary>
+    public void SetValidation(DataItem item, ValidationClauses clauses)
+    {
+        _validation[item] = clauses;
+        item.HasValidationClauses = clauses.Written.Count > 0;
+        item.ContentEntryValues.Clear();
+        item.ContentEntryValues.AddRange(clauses.ContentEntries.Select(static e => e.Values));
+    }
+
+    /// <summary>Record <paramref name="entry"/> as the next content-validation entry that follows the entry of <paramref name="item"/>.</summary>
+    public void AddContentEntry(DataItem item, ContentValidationEntry entry)
+    {
+        if (ValidationOf(item) is not { } clauses) SetValidation(item, clauses = new ValidationClauses(item, []));
+        clauses.ContentEntries.Add(entry);
+        item.ContentEntryValues.Add(entry.Values);
+    }
 
     /// <summary>Condition-1 of each PRESENT WHEN clause (ISO §2023:13.18.41.2 Format 1).</summary>
     public Dictionary<ReportPresentWhen, Core.ConditionContext> PresentWhenConditions { get; } = new(ReferenceEqualityComparer.Instance);

@@ -57,7 +57,7 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
     /// and for a <see cref="Ref"/>, whose class the resolved item answers). An INDEX function (§2023:15.2 GR6) is class
     /// index here — the storage model folds it into category numeric, which is why the class, never the category,
     /// answers (<see cref="OperandClass.ClassOf"/>).</summary>
-    public CobolClass? IdentifierClass => Operand is { } o ? OperandClass.ClassOf(o) : null;
+    public Table2Class? IdentifierClass => Operand is { } o ? OperandClass.ClassOf(o) : null;
 
     /// <summary>A sender that is not an identifier at all: a literal or an arithmetic expression.</summary>
     public static SetSender OfExpression(Core.ArithmeticExpressionContext expression) =>

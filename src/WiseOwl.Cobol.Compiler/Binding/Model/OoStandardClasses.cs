@@ -125,7 +125,7 @@ public static class OoStandardClasses
     /// and a symbol shared across compilations would carry one group's facts into the next.</summary>
     public static OoClassSymbol BuildBase()
     {
-        var cls = new OoClassSymbol(Oo.OoClassTable.ImportedKey(BaseIdentity), BaseClrName, OoSymbolOrigin.Standard)
+        var cls = new OoClassSymbol(OoClassSymbol.ImportedKey(BaseIdentity), BaseClrName, OoSymbolOrigin.Standard)
         {
             WrittenName = BaseName,
             ExternalizedName = BaseIdentity,
@@ -147,12 +147,12 @@ public static class OoStandardClasses
 
     /// <summary>One of the two standard interfaces: a prototype for each method of <paramref name="methods"/> (BASE's half that
     /// implements it), under the member name the runtime gives that method. Its key is its identity's
-    /// (<c>OoClassTable.ImportedInterfaceKey</c>), as an imported interface's is, so an interface of the group with the same word is
+    /// (<c>OoInterfaceSymbol.ImportedKey</c>), as an imported interface's is, so an interface of the group with the same word is
     /// never taken for it.</summary>
     private static OoInterfaceSymbol BuildInterface(string name, string clrName, IReadOnlyList<OoMethodSymbol> methods)
     {
         string identity = ReservedIdentityPrefix + name;
-        var iface = new OoInterfaceSymbol(Oo.OoClassTable.ImportedInterfaceKey(identity), clrName, OoSymbolOrigin.Standard)
+        var iface = new OoInterfaceSymbol(OoInterfaceSymbol.ImportedKey(identity), clrName, OoSymbolOrigin.Standard)
         {
             WrittenName = name,
             ExternalizedName = identity,

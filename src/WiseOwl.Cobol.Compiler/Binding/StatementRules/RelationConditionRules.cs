@@ -159,7 +159,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
             // against an index data item would pass as "undecidable".)
             static bool BoolCompatible(BoundOperand o) =>
                 OperandClass.CandidateClasses(o) is var set
-                && (set.Length == 0 || Array.IndexOf(set, CobolClass.Boolean) >= 0);
+                && (set.Length == 0 || Array.IndexOf(set, Table2Class.Boolean) >= 0);
             if (!(BoolCompatible(left) && BoolCompatible(right)))
                 edition.Error(DiagnosticCatalog.BooleanRelationForm, "a boolean operand may be compared only with another "
                     + $"boolean operand or the figurative constant ZERO ({edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.1", "§2023:8.8.4.2.2", y2014: "§2014:8.8.4.1.1.1")}; "
@@ -306,17 +306,17 @@ internal sealed class RelationConditionRules(EditionContext edition)
         // operand answered "not a pointer" and the whole band stayed silent on it. The lattice also folds a
         // bit / national GROUP onto its §2023:13.18.29.4 as-if picture and reports an INDEX item as class index
         // rather than its storage category, neither of which raw `Pic` could see.
-        static bool IsFormat3(CobolClass? c) => c is CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer;
+        static bool IsFormat3(Table2Class? c) => c is Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer;
         static bool IsNull(BoundOperand o) => o is BoundPredefinedNull;
         // NULL's class opposite `other`: the other side's Format-3 class, class pointer opposite any other decidable
         // operand, and "undecidable" (abstain) opposite an operand whose binding already failed.
-        static CobolClass? NullReading(BoundOperand o, BoundOperand other) =>
+        static Table2Class? NullReading(BoundOperand o, BoundOperand other) =>
             !IsNull(o) ? OperandClass.ClassOf(o)
             : OperandClass.CandidateClasses(other) switch
             {
                 [] => null,
                 [var oc] when IsFormat3(oc) => oc,
-                _ => CobolClass.Pointer,
+                _ => Table2Class.Pointer,
             };
         // ⚠ NULL HAS NO CLASS OF ITS OWN IN A RELATION. §2023:8.4.3.10.3 SR1 selects its reading from "the
         // associated data item's class" (a) pointer, b) message-tag) and §2023:8.4.3.9 gives the object spelling
@@ -344,10 +344,10 @@ internal sealed class RelationConditionRules(EditionContext edition)
         if (!IsFormat3(lc) && !IsFormat3(rc)) return;   // a general-relation or boolean condition — not this band
         // COBOL0868 is the object-reference band, COBOL0869 the pointer/address one (whose descriptor
         // names object references and message tags too); a relation that mentions class object reports under 0868.
-        bool obj = lc is CobolClass.Object || rc is CobolClass.Object;
+        bool obj = lc is Table2Class.Object || rc is Table2Class.Object;
         string code = obj ? DiagnosticCatalog.ObjectRelationShape.Code : DiagnosticCatalog.PointerOperandShape.Code;
         string band = obj ? "an object-reference"
-            : lc is CobolClass.MessageTag || rc is CobolClass.MessageTag ? "a message-tag" : "a data-pointer";
+            : lc is Table2Class.MessageTag || rc is Table2Class.MessageTag ? "a message-tag" : "a data-pointer";
         if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
         {
             edition.Error(code, $"{band} relation admits only [NOT] EQUAL / '=' / '<>' — "
@@ -364,7 +364,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
         // no Format 3 class, and identifier-3 / identifier-4 are data items, with NULL the one predefined operand
         // (§2023:8.4.3.10.3 SR1), so `IF T = SPACE` against a message tag, pointer or object is the SR5 violation. ClassOf
         // answers null for its plural set, so the figurative is decided here and not by its class.
-        static bool Decided(BoundOperand o, CobolClass? c) => c is not null || o is BoundFigurative or BoundAllLiteral;
+        static bool Decided(BoundOperand o, Table2Class? c) => c is not null || o is BoundFigurative or BoundAllLiteral;
         if (!IsFormat3(lc) || !IsFormat3(rc))
         {
             if (Decided(left, lc) && Decided(right, rc))
@@ -392,7 +392,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
 
     /// <summary>True when a group (or elementary) item has any elementary item of a CLASS §2023:8.8.4.2.3 SR4 names —
     /// boolean, message-tag, object or pointer — which makes a strongly-typed group comparable only for equality.
-    /// ⛔ THE CLASS IS ASKED OF THE ONE §2023:8.5.2.1 TABLE-2 LATTICE (<see cref="OperandClass.ClassOfItem"/>),
+    /// ⛔ THE CLASS IS ASKED OF THE ONE §2023:8.5.2.1 TABLE-2 LATTICE (<see cref="ItemClass.ClassOfItem"/>),
     /// never of a local category list: a list naming only the CATEGORIES
     /// boolean, object-reference and data-pointer would miss PROGRAM-POINTER and FUNCTION-POINTER, the other
     /// two categories Table 2 gathers into class pointer, and `IF T1 &gt; T2` over a strong group with a
@@ -400,8 +400,8 @@ internal sealed class RelationConditionRules(EditionContext edition)
     private static bool ContainsNonOrderableLeaf(DataItem item)
     {
         if (item.IsElementary)
-            return OperandClass.ClassOfItem(item) is CobolClass.Boolean or CobolClass.MessageTag
-                or CobolClass.Object or CobolClass.Pointer;
+            return ItemClass.ClassOfItem(item) is Table2Class.Boolean or Table2Class.MessageTag
+                or Table2Class.Object or Table2Class.Pointer;
         foreach (var c in item.Children)
             if (ContainsNonOrderableLeaf(c)) return true;
         return false;

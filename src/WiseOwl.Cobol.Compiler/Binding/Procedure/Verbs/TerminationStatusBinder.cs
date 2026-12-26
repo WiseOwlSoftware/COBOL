@@ -202,7 +202,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBindCo
         // meets neither alternative; it is NOT the same answer as "has no PICTURE".
         if (ItemCategory.UsageOf(p.Item) is not { } usage) return false;
         if (usage is Usage.Index) return false;   // §2023:8.5.2.1 Table 2 — class index, not a display/national item
-        if (OperandClass.ClassOfPlace(p) is CobolClass.Pointer or CobolClass.Object) return false;
+        if (OperandClass.ClassOfPlace(p) is Table2Class.Pointer or Table2Class.Object) return false;
         // §2023:8.4.3.3.4 GR6 — a slice keeps identifier-1's USAGE and loses category numeric (GR6 c), so only SR2's
         // usage alternative can admit it.
         if (p is RefModPlace) return usage is Usage.Display or Usage.National;

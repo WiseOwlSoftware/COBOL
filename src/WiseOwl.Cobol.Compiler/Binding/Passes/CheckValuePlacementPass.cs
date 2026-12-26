@@ -86,13 +86,13 @@ internal sealed class CheckValuePlacementPass : IBindPass
     /// level-88 entries of <paramref name="variable"/>.</summary>
     private static void ScreenConditions(DataBinder binder, DataItem variable)
     {
-        var contentEntries = variable.Validation?.ContentEntries;
+        var contentEntries = variable.ContentEntryValues;
         if (!variable.Level88Entries.Any()) return;
         if (EntryWithClause(variable, static n => n.IsConstantRecord) is not { } constantRecord
             || constantRecord.IsCopiedUnder(variable.ReferenceSite)) return;
 
         foreach (var condition in variable.Level88Entries)
-            Refuse(condition, contentEntries is not null && contentEntries.Any(e => ReferenceEquals(e.Values, condition)));
+            Refuse(condition, contentEntries.Any(e => ReferenceEquals(e, condition)));
 
         void Refuse(Condition88 condition, bool format5)
         {

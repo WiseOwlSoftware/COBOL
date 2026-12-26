@@ -107,7 +107,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     {
         using var atOperand = ctx.Edition.On(operand);
         if (ParameterConformance.ValueArgumentClass(operand) is not { } actual
-            || actual is CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
+            || actual is Table2Class.Numeric or Table2Class.Object or Table2Class.Pointer) return;
         string rule = $"CALL USING BY VALUE operand '{what}' is of class {OperandClass.ClassNameOf(operand, actual)}; "
             + $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 22)} admits only class numeric, object or pointer by value";
         if (ctx.Edition.Permissive)

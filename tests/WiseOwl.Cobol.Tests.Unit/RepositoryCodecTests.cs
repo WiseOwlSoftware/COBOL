@@ -725,8 +725,8 @@ public sealed class RepositoryCodecTests
         if (p.RestrictedPrototypeName is not null)
         {
             // The USAGE clause's TO phrase, which §2023:8.5.3.1 and the identity rules compare.
-            Assert.True(PrototypeSignatures.NamedRestriction(x) == PrototypeSignatures.NamedRestriction(y),
-                $"{at}: NamedRestriction {PrototypeSignatures.NamedRestriction(x)} vs {PrototypeSignatures.NamedRestriction(y)}");
+            Assert.True(PointerRestrictions.NamedRestriction(x) == PointerRestrictions.NamedRestriction(y),
+                $"{at}: NamedRestriction {PointerRestrictions.NamedRestriction(x)} vs {PointerRestrictions.NamedRestriction(y)}");
             Assert.True(x.PointerRestrictionIdentity == y.PointerRestrictionIdentity,
                 $"{at}: restriction identity {x.PointerRestrictionIdentity} vs {y.PointerRestrictionIdentity}");
             Assert.True(PrototypeSignatures.Same(x.RestrictedPrototype!.Signature, y.RestrictedPrototype!.Signature), $"{at}: referenced prototype signature");

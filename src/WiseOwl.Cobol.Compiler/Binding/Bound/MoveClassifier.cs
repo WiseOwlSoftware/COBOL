@@ -395,7 +395,7 @@ public static class MoveClassifier
     /// Table 17 over §2023:8.5.2.1 Table 2), so a USAGE NATIONAL numeric-edited receiver takes the national
     /// sequence's digit and every other numeric receiver the alphanumeric one.</summary>
     public static char? FillDigit(BoundFigurative f, DataItem receiver) =>
-        OperandClass.CharacterContext(OperandClass.ClassOfItem(receiver)) switch
+        ItemClass.CharacterContext(ItemClass.ClassOfItem(receiver)) switch
         {
             PicCategory.National => f.NationalDigit,
             PicCategory.Alphanumeric => f.AlphanumericDigit,
@@ -404,11 +404,11 @@ public static class MoveClassifier
 
     /// <summary>The character the figurative <paramref name="f"/> fills a receiver of character context <paramref name="context"/> with (§2023:14.9.25.4 GR7
     /// Table 17; §2023:8.3.3.6.4 GR2, GR6, GR7; kb/Work PB6871): the one the binder recorded for the program's collating sequences
-    /// (<see cref="BoundFigurative.Fills"/>), or, for a kind no sequence changes (ZERO, SPACE, QUOTE: <see cref="OperandClass.ConstantFill"/>),
+    /// (<see cref="BoundFigurative.Fills"/>), or, for a kind no sequence changes (ZERO, SPACE, QUOTE: <see cref="ItemClass.ConstantFill"/>),
     /// the constant. A HIGH-VALUE or LOW-VALUE with no recorded table is a defect of its producer and throws, never a guessed character.</summary>
     public static char FillFor(BoundFigurative f, PicCategory context) => f.Fills is { } t
         ? context switch { PicCategory.National => t.National, PicCategory.Boolean => t.Boolean, _ => t.Alphanumeric }
-        : OperandClass.ConstantFill(f.Kind, context)
+        : ItemClass.ConstantFill(f.Kind, context)
             ?? throw new InvalidOperationException($"a BoundFigurative '{f.Kind}' reached a store with no recorded fill characters (LiteralOperandBinder.FigurativeOperand is the one producer)");
 
     /// <summary>The character a store into <paramref name="receiver"/> repeats: <see cref="FillFor(BoundFigurative, PicCategory)"/> in the receiver's CLASS
@@ -420,14 +420,14 @@ public static class MoveClassifier
 
     /// <summary>The character context a store into <paramref name="receiver"/> gives a figurative constant it is sent (§2023:8.3.3.6.4 GR1: "When a figurative
     /// constant is used in a context requiring national characters, the figurative constant represents a national character value"; §2023:14.9.25.4 GR7 Table 17
-    /// names that context by the receiver): its CLASS projected through <see cref="OperandClass.CharacterContext"/>, whatever the receiver's width, fixed,
+    /// names that context by the receiver): its CLASS projected through <see cref="ItemClass.CharacterContext"/>, whatever the receiver's width, fixed,
     /// dynamic or ANY LENGTH.</summary>
     public static PicCategory CharacterContext(DataItem receiver) =>
-        OperandClass.CharacterContext(OperandClass.ClassOfItem(receiver));
+        ItemClass.CharacterContext(ItemClass.ClassOfItem(receiver));
 
     /// <summary>The same for a store into a place: a reference-modified slice reads its own class.</summary>
     public static PicCategory CharacterContext(Place receiver) =>
-        OperandClass.CharacterContext(OperandClass.ClassOfPlace(receiver));
+        ItemClass.CharacterContext(OperandClass.ClassOfPlace(receiver));
 
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a
     /// reference-modified slice's is its unique data item's (§2023:8.4.3.3.4 GR6, through THE ONE reader

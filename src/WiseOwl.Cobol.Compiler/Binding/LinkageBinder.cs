@@ -14,50 +14,6 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
-/// <summary>
-/// One PROCEDURE DIVISION USING formal parameter (ISO §2023:14.2.2 SR1 — a level-01/77 LINKAGE item) and its
-/// caller-storage carrier (INTERPROGRAM_DESIGN D1/D2).
-/// </summary>
-/// <param name="Item">The LINKAGE-section 01/77 item the header USING operand names.</param>
-/// <param name="Position">The 0-based positional slot (ISO §2023:14.2.3 GR2 — correspondence is positional, never by name).</param>
-/// <param name="CarrierField">The emitted <c>ManagedPointer&lt;T&gt;</c> field name (<c>__lnk{Uid}</c> — Uid-keyed so a
-/// contained program's ref-bridge of a GLOBAL formal cannot collide with its own formals).</param>
-/// <param name="CarrierResident">True when the formal is CARRIER-RESIDENT: an elementary formal whose every
-/// reference reads/writes the caller's storage through <c>carrier.Value</c> (the design's "one unavoidable
-/// indirection" — per-access aliasing per ISO §2023:14.2.3 GR8). False for a group formal, a REDEFINED elementary
-/// formal and an addressed one: those are AREA formals (<see cref="IsArea"/>), whose description is laid over the
-/// argument's own storage cell — or, for a variable-length group the cell cannot carry, the one formal shape that
-/// still round-trips its §2023:8.5.1.12 image at the activation boundary.</param>
-/// <param name="ByValue">True when the header names this formal in a BY VALUE phrase (ISO §2023:14.2.2 using-phrase;
-/// §2023:14.2.3 GR4 transitivity resolved at bind). The activated element then operates on a VALUE COPY — a detached
-/// cell conformed to the formal's description (§2023:14.2.3 GR10: the argument is the sending operand of a COMPUTE
-/// without ROUNDED into the allocated record); the callee's stores never reach the caller's storage.</param>
-public sealed record LinkageFormal(DataItem Item, int Position, string CarrierField, bool CarrierResident,
-    bool ByValue = false, bool Optional = false)
-{
-    /// <summary>The presence fact every consumer reads (§2023:8.8.4.8.4 GR1) — the program arm's null carrier.</summary>
-    public OmittedProbe Probe => new OmittedProbe.Carrier(CarrierField);
-
-    /// <summary>⛔ True for an AREA formal: its class is described like a BASED item's, and its carrier
-    /// field IS that item's implicit data-address pointer, set at activation to the argument's own storage area
-    /// (<c>CobolArgAdapt.Area</c>) — ISO §2023:14.2.3 GR8, "the activated runtime element operates as if the formal
-    /// parameter occupies the same storage area as the argument". Derived from the class the binder claimed
-    /// (<c>PtrBindBasedAndAddressablesPass</c>), so the emitter and the binder cannot disagree about which
-    /// formals are areas.</summary>
-    public bool IsArea => FormalCarrier.IsAreaFormal(Item, CarrierResident);
-
-    /// <summary>⛔ The member holding a BY REFERENCE carrier-resident formal's ARGUMENT AREA — the
-    /// <c>CobolArg.Area</c> it arrived with, or null when its argument's storage is not a cell. The formal's storage IS
-    /// that area (ISO §2023:14.2.3 GR8), so a forward of the formal BY REFERENCE passes it on and an area formal of the next
-    /// activated element is laid over the same positions; without it the forward crossed through the carrier alone and
-    /// that area formal held a copy whose copy-back undid every store made through another description meanwhile.</summary>
-    public string ArgumentAreaField => $"__lna{Item.Uid}";
-
-    /// <summary>True when the formal keeps <see cref="ArgumentAreaField"/>: a carrier-resident BY REFERENCE formal (an
-    /// area formal's carrier IS its area; a BY VALUE formal's storage is a detached copy, §2023:14.2.3 GR10).</summary>
-    public bool KeepsArgumentArea => CarrierResident && !ByValue;
-}
-
 /// <summary>The synthesized run-unit backing of one EXTERNAL record (ISO §2023:13.18.22 / §2023:8.6.7): the emitter
 /// renders <c>private StorageCell {CellClrName} =&gt; ExternalStore.Cell({ExternalName}, «factory of the seeded cell»);</c>
 /// and every reference windows it through the Tier-B view machinery. <see cref="Record"/> carries the record's own
@@ -108,6 +64,9 @@ internal readonly record struct ExternalizedSubject(
 public sealed record UserFunctionSignature(
     string Name, string Externalized, DataItem? Returning, IReadOnlyList<LinkageFormal> Formals, bool DefinitionCompiledHere)
 {
+    /// <summary>What a function-pointer restricted to this function's prototype holds of it.</summary>
+    internal RestrictedPrototype Restriction => new(Function: true, Externalized, new CalleeSignature(Formals, Returning));
+
     /// <summary>The items the signature describes: each formal parameter's, then the RETURNING item's when there is one.</summary>
     public IEnumerable<DataItem> SignatureItems =>
         Returning is { } returning ? Formals.Select(formal => formal.Item).Append(returning) : Formals.Select(formal => formal.Item);
@@ -116,25 +75,6 @@ public sealed record UserFunctionSignature(
     /// repository supplies: the declaration an activation answers through on the refusal ledger when the definition was refused
     /// where it is written (<c>EditionContext.NoteCauseReportedAtEntry</c>; a definition without RETURNING, §2023:14.2.2 SR3).</summary>
     internal BoundUnit? Definition { get; init; }
-}
-
-/// <summary>ONE Format-2 callee's activation signature: its positional USING formals and its PROCEDURE DIVISION
-/// RETURNING item. §2023:14.9.4.3 SR25 makes BOTH §2023:14.8.2, Parameters and §2023:14.8.3, Returning items apply to a Format-2
-/// CALL, so wherever the callee is statically known the whole conformance regime is a BIND-time check — and the
-/// signature carries both halves, exactly as <see cref="UserFunctionSignature"/> does.
-/// <para>TWO producers reach the same shape, which is why this type is not named for either of them:
-/// <c>AS NESTED</c> resolves its callee through the containment tree (§2023:14.9.4.3 SR15), and
-/// <c>program-prototype-name-1</c> resolves it through the REPOSITORY program-specifier and §2023:12.3.8.4 GR10's
-/// search of the compilation group. Every §2023:14.8.2/§2023:14.8.3 check in <c>CallBinder.BindCall</c> reads THIS record,
-/// so the prototype arm inherited the whole set the day it was wired in.</para>
-/// <paramref name="Returning"/> is null when the callee's header declares no returning item, which §2023:14.8.3.1
-/// makes a conformance fact in its own right ("if and only if").</summary>
-public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataItem? Returning)
-{
-    /// <summary>The items the signature describes: each formal parameter's, then the RETURNING item's when there is one
-    /// (the same roster <see cref="UserFunctionSignature.SignatureItems"/> gives a function).</summary>
-    public IEnumerable<DataItem> SignatureItems =>
-        Returning is { } returning ? Formals.Select(formal => formal.Item).Append(returning) : Formals.Select(formal => formal.Item);
 }
 
 /// <summary>One §2023:12.3.8.2 program-specifier as WRITTEN — <c>PROGRAM program-prototype-name-1 [AS literal-3]</c>.
@@ -182,6 +122,9 @@ internal sealed record ProgramPrototype(string Name, string ExternalizedName, Pr
 {
     /// <summary>The program's signature.</summary>
     public CalleeSignature Signature => Details.Signature;
+
+    /// <summary>What a program-pointer restricted to this prototype holds of it.</summary>
+    public RestrictedPrototype Restriction => new(Function: false, ExternalizedName, Signature);
 
     /// <summary>True when the program GR10 names is a DEFINITION this compilation group compiles (GR10 a), or §2023:8.4.6.8's
     /// containing program), so the program a CALL through the prototype activates by its externalized name is the one

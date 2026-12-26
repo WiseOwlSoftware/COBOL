@@ -3,16 +3,14 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Compiler.Oo;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>⛔ WHAT THE PARAMETERS AND THE RETURNING ITEM OF A METHOD ARE, AS A KEY (ISO §2023:9.3.6; DESIGN-external-repository §15.4): the digest of it is part of the method's C# name
 /// (<see cref="NamingConvention.DescribedMethodName"/>), by which a module that was compiled against another description does not find the method.
 /// <para>TWO METHODS THAT CONFORM TO EACH OTHER (§2023:9.3.8.2.3) HAVE ONE KEY, because an override and the method it overrides, and a method and the prototype it implements, are one C# member. So the key holds
-/// what those rules compare: the number of the parameters and each one's passing mode and OPTIONAL phrase (rules 1 and 8), and the descriptions as <see cref="ActivationDescriptions.OfInterfaceConformance"/>
+/// what those rules compare: the number of the parameters and each one's passing mode and OPTIONAL phrase (rules 1 and 8), and the descriptions as <see cref="ItemDescriptions.OfInterfaceConformance"/>
 /// makes them for that comparison, with the clauses normalized (<c>PIC XX</c> is <c>PIC X(2)</c>), the currency string and the decimal point resolved, an alphanumeric group equal to the item <c>PIC X(n)</c> of its length
 /// and names left out. A returning object reference of a class or an interface is keyed as one only: rule 5 c) lets it be of a subclass, and the return type of the C# member tells its class and its FACTORY and ONLY phrases. One described with ACTIVE-CLASS is keyed so with its FACTORY phrase, which rule 5 d) requires of both, because its C# type is that of a class-name. The clauses are the newest edition's at every
 /// edition, which has all of them, so the edition a module is compiled for changes no name.</para></summary>
@@ -36,10 +34,10 @@ internal static class MethodSignatureKey
 
     private static string ItemKey(DataItem item, bool returning)
     {
-        if (ActivationDescriptions.OfInterfaceConformance(item) is not { } d) return "UNDESCRIBED";
+        if (ItemDescriptions.OfInterfaceConformance(item) is not { } d) return "UNDESCRIBED";
         return d.Shape switch
         {
-            ActivationShape.ObjectReference => returning && d.ObjectKind is not ObjectReferenceKind.ActiveClass ? "OBJECT" : PrototypeSignatures.ObjectKey(d),
+            ActivationShape.ObjectReference => returning && d.ObjectKind is not ObjectReferenceKind.ActiveClass ? "OBJECT" : ItemDescriptions.ObjectKey(d),
             ActivationShape.StrongGroup => "TYPE " + d.StrongType,
             ActivationShape.VariableLengthGroup => "VARIABLE GROUP" + VariableItems(d.Atoms ?? []),
             _ => (d.AnyLength ? "ANY LENGTH " : "") + d.Category + " " + d.Clauses + (d.Aligned ? " ALIGNED" : "")

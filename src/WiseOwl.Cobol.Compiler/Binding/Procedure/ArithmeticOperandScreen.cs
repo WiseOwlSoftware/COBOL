@@ -419,8 +419,8 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     /// the window of an index-assignment SET class index (§2023:14.9.39).</summary>
     private static bool ClassScreenAdmits(BoundOperand operand, OperandContext context) =>
         OperandClass.IsArithmeticOperandClass(operand)
-        || context.Rules().BooleanOperandAdmitted && OperandClass.ClassOf(operand) is CobolClass.Boolean
-        || context.Rules().IndexOperandAdmitted && OperandClass.ClassOf(operand) is CobolClass.Index;
+        || context.Rules().BooleanOperandAdmitted && OperandClass.ClassOf(operand) is Table2Class.Boolean
+        || context.Rules().IndexOperandAdmitted && OperandClass.ClassOf(operand) is Table2Class.Index;
 
     /// <summary>The closing sentence of a strict §2023:8.8.1.1 refusal: the <c>--permissive</c> digit-decoding extension is
     /// named only for an operand it can actually read (<see cref="OperandClass.IsDigitDecodable"/>).</summary>

@@ -548,7 +548,7 @@ to offer, and `dialect_two_axes` constrains the leniencies this compiler impleme
 "identifier-n shall reference a data item of class …", the position is declared once — statement, operand, rule,
 the rule's own words, the admitted `OperandClasses` set and the diagnostic — and the binder makes one call.
 `OperandClassScreen.ClassesOf` answers the classes an operand is in from the ONE §2023:8.5.2.1 Table-2 classifier
-(`OperandClass.ClassOfItem`) and the ONE §2023:5.5 integer primitive (`PicInfo.IsIntegerDescription`); a
+(`ItemClass.ClassOfItem`) and the ONE §2023:5.5 integer primitive (`PicInfo.IsIntegerDescription`); a
 reference-modified operand is none of them (§2023:8.4.3.3.4 GR6c), and an undecidable (recovery) class fails OPEN.
 GO TO DEPENDING, SEARCH VARYING and the SET receiver were the SAME absence found three times — a bare
 `FieldOperand` / `Refs.Resolve` and nothing asked — and the sibling sweep found the PERFORM VARYING induction
@@ -859,7 +859,7 @@ is specifically indicated") asks `ItemCategory.IsAlphanumericOrNational(Place, E
 `ItemCategory.Face`; a PAIR rule worded in CLASS (EVALUATE's range-expression §2023:14.9.13.3 SR4, "the same class") asks
 `OperandClass.SameClass`, which takes a strongly-typed group to be of the class of another operand only when that
 operand is a strongly-typed group of the same type. None of the three screens asks the lattice: asking it accepts the group in CALL and CANCEL and reads its character
-image as a program-name at run time. No Binding source but a function-argument position or a lattice consumer reads `CobolClass.Alphanumeric` /
+image as a program-name at run time. No Binding source but a function-argument position or a lattice consumer reads `Table2Class.Alphanumeric` /
 `National`. Moving the CALL / CANCEL / CODE screens from class to category also
 refuses an alphanumeric-edited, numeric-edited, national-edited and variable-length-group target, which the rule's category
 wording excludes (the same reading ASSIGN USING and the record keys take).

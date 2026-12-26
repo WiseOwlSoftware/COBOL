@@ -53,7 +53,7 @@ public sealed record OoMethodSymbol
     /// class can inherit two methods of one name that do not conform to each other, and those are two members (§2023:9.3.6). An override has the
     /// member of the method it overrides (<see cref="OverriddenRoot"/>). Read once every restricted pointer has its prototype, as the C# names are.</summary>
     public MethodSlotKey Slot => _slot ??= new(RosterKey, IsFactory,
-        !HasRuntimeMember && OverriddenRoot.Binding is { } described ? WiseOwl.Cobol.Compiler.Oo.MethodSignatureKey.Digest(described) : "");
+        !HasRuntimeMember && OverriddenRoot.Binding is { } described ? WiseOwl.Cobol.Compiler.Binding.Model.MethodSignatureKey.Digest(described) : "");
     private MethodSlotKey? _slot;
 
     /// <summary>The key a UNIVERSAL dispatch selects this method by: §2023:8.3.2.2 1) treats a universal
@@ -195,11 +195,11 @@ public sealed record OoMethodSymbol
     /// <see cref="MethodRoster.Candidates"/>.</summary>
     public string ResolutionSignature { get; internal set; } = "";
 
-    /// <summary>The kind of each parameter (<see cref="WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.KindOf"/>), where the signatures of two conforming methods of this
+    /// <summary>The kind of each parameter (<see cref="ItemDescriptions.KindOf"/>), where the signatures of two conforming methods of this
     /// name can differ. The answer other than its kind is the same for every method that shares this one's CLR member. A parameter passed by value is
     /// of class numeric, message-tag, object or pointer (§2023:14.2.2 SR2).</summary>
     public string ParameterKinds => string.Concat(Binding!.Formals.Select(f =>
-        f.ByValue ? WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind : WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.KindOf(f.Item)));
+        f.ByValue ? WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind : ItemDescriptions.KindOf(f.Item)));
 
     /// <summary>Whether the method's returning item is an object reference, which another method of the name can describe by a subclass, an
     /// implementing class or an inheriting interface (§2023:9.3.8.2.3 rule 5).</summary>
@@ -208,7 +208,7 @@ public sealed record OoMethodSymbol
     /// <summary>Whether another method of the name can describe the returning item otherwise, which gives it another signature (§2023:9.3.5.3 6)): an object reference
     /// (<see cref="ReturnsVaryingObject"/>), or an alphanumeric group or the elementary item equivalent to one, as for a parameter.</summary>
     public bool ReturningVaries => ReturnsVaryingObject
-        || Binding!.Returning is { } returning && WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions.KindOf(returning) is not WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind;
+        || Binding!.Returning is { } returning && ItemDescriptions.KindOf(returning) is not WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind;
 
     /// <summary>The method at the root of this one's override chain: the one reached through every <see cref="OverrideOf"/> that overrides
     /// nothing (this method itself when it overrides nothing). It declares the CLR member all of them share.</summary>

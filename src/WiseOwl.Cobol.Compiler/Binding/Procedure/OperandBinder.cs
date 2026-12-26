@@ -145,13 +145,13 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     /// grammar-carried NULL word (class pointer via its CandidateClasses singleton — NULL is NOT a §2023:8.3.3.6.2
     /// figurative constant) rejects through the same gate). A figurative whose class the context would choose
     /// (ZERO, SPACE …) has no singleton class and passes untouched. Returns true when rejected.</summary>
-    public bool ScreenOperandClass(BoundOperand op, IReadOnlyList<CobolClass> excluded, string sourceText,
+    public bool ScreenOperandClass(BoundOperand op, IReadOnlyList<Table2Class> excluded, string sourceText,
         string where, string cite)
     {
         using var _ = ctx.Edition.On(op);
         if (OperandClass.ClassOf(op) is not { } cls || !excluded.Contains(cls)) return false;
         ctx.Edition.Error(DiagnosticCatalog.OperandClassExcluded,
-            $"{where} operand '{sourceText}' is {(cls is CobolClass.Index ? ctx.Edition.Edition.Choose("an index data item", "of class index") : $"of class {OperandClass.ClassNameOf(op, cls)}")}, which the "
+            $"{where} operand '{sourceText}' is {(cls is Table2Class.Index ? ctx.Edition.Edition.Choose("an index data item", "of class index") : $"of class {OperandClass.ClassNameOf(op, cls)}")}, which the "
             + $"statement's rules exclude — {cite}");
         return true;
     }

@@ -316,12 +316,12 @@ FIND-STRING, NUMVAL-C/TEST-NUMVAL-C, INTEGER-OF-FORMATTED-DATE, SECONDS-FROM-FOR
 TRIM, SUBSTITUTE).
 
 **The class lattice is FINER than §2023:8.5.2.1 Table 2's class column, and the difference is projected in exactly one
-place**. `CobolClass` carries one member finer than the class it belongs to —
+place**. `Table2Class` carries one member finer than the class it belongs to —
 `NumericEditedDeEditing`, category numeric-edited, whose CLASS is alphanumeric — kept apart so a CATEGORY-worded
 rule can see the category Table 2 folds away. §2023:15.68.3 is why both readings are needed of one operand: r1 is
 category-worded ("Argument-1 shall be of category alphanumeric or national") and r2 is class-worded ("shall be of
 the same class as argument-1"), and §2023:8.5.2.1's closing sentence ("refers to the category unless class is
-specifically indicated") is what keeps them apart. `OperandClass.TableTwoClass` is the ONE reader of
+specifically indicated") is what keeps them apart. `ItemClass.TableTwoClass` is the ONE reader of
 "what class is this operand, for a rule that says CLASS"; `ByClass(...)` derives every CLASS-worded `Admissible`
 arm from it (`'n'`, `'i'`, `'b'`, `'s'`, `'a'`, `'c'` — so a refined member is admitted by its class, never by
 being remembered in the list). There is NO category-worded kind: the hand-listed category set `'t'`

@@ -170,7 +170,7 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
         var op = FigurativeConstants.Classify(raw);
         if (op.Kind is { } kind)
             return Of("", FigurativeConstants.FillChar(kind, collating,
-                OperandClass.CharacterContext(OperandClass.ClassOfItem(group)), nationalCollating).ToString(), width, bits);
+                ItemClass.CharacterContext(ItemClass.ClassOfItem(group)), nationalCollating).ToString(), width, bits);
         if (op.AllLiteral is { } all && CobolLiteral.Decode(all) is { Length: > 0 } unit)
             return Of("", unit, width, bits);
         return CobolLiteral.IsStringLiteral(raw) ? Of(CobolLiteral.Decode(raw), pad, width, bits) : null;

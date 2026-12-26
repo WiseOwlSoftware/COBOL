@@ -157,11 +157,11 @@ public sealed class ClauseFacts
     internal ValidationClauses? ValidationClausesOf(DataItem item) => _validationClauses.GetValueOrDefault(item);
 
     /// <summary>Settle both lists from the composed forest, once every TYPE and SAME AS clause is expanded (<c>ExpandTypesPass</c>).</summary>
-    internal void SettleValidationClauses(IEnumerable<DataItem> composedForest)
+    internal void SettleValidationClauses(IEnumerable<DataItem> composedForest, ClauseSyntax syntax)
     {
         List<ValidationClauses> entries = [], declarations = [];
         foreach (var item in composedForest)
-            if (item.Validation is { } clauses)
+            if (syntax.ValidationOf(item) is { } clauses)
             {
                 (DataForests.InTypeDeclaration(item) ? declarations : entries).Add(clauses);
                 _validationClauses.Add(item, clauses);

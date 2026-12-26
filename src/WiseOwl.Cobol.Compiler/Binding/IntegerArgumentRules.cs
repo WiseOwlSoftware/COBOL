@@ -44,7 +44,7 @@ internal static class IntegerArgumentRules
     /// described with the FLOAT-SHORT usage, the FLOAT-LONG usage, the FLOAT-EXTENDED usage, or any standard
     /// floating-point usage" (--check verified), plus this implementation's COMP-1/COMP-2 synonyms — is
     /// PICTURE-less, so <see cref="PicInfo.FloatItem"/> builds it with <c>Scale: 0</c>. It therefore passed
-    /// <c>Admissible(ArgClass.Integer) = [CobolClass.Numeric]</c> AND missed a scale-only arm, and
+    /// <c>Admissible(ArgClass.Integer) = [Table2Class.Numeric]</c> AND missed a scale-only arm, and
     /// <c>FUNCTION TEST-DATE-YYYYMMDD(F)</c> over 20240229.9 truncated at the runtime seam and answered
     /// "valid date". Nothing consulted <see cref="PicInfo.IsFloat"/> here.
     /// </para>

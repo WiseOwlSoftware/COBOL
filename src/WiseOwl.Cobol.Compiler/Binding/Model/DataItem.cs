@@ -99,8 +99,8 @@ public sealed class DataItem
     /// program-prototype-name"), so two pointers restricted to two differently NAMED prototypes of one signature hold the
     /// same set of values and a SET between them is valid (§2023:14.9.39.3 SR20 / SR22). It is not the pointer's type: §2023:14.8.2.3.2's
     /// "of the same type" and the clause identity of §2023:9.3.6 3 e) / §2023:14.8.3.3 compare the TO phrase by the prototype it
-    /// names (<c>PrototypeSignatures.NamedRestriction</c>).
-    /// Read ONLY through <c>PrototypeSignatures.SignatureRestriction</c>. It lives here and not on <see cref="PicInfo"/>
+    /// names (<c>PointerRestrictions.NamedRestriction</c>).
+    /// Read ONLY through <c>PointerRestrictions.SignatureRestriction</c>. It lives here and not on <see cref="PicInfo"/>
     /// so that the PICTURE profile's record text (the §2023:8.5.3.1 same-type key) does not change with the stamping
     /// state. Null before resolution, for an unrestricted pointer and for every non-pointer item.</summary>
     public string? PointerRestrictionIdentity { get; set; }
@@ -668,14 +668,11 @@ public sealed class DataItem
     /// <c>ExpandTypes</c> description copy (§2023:13.18.58.4 GR3 / §2023:13.18.49.4 GR1).</summary>
     public bool BlankWhenZero { get; set; }
 
-    /// <summary>The validation-clauses that describe the item (§2023:13.16.2: CLASS, DEFAULT, DESTINATION, INVALID, PRESENT WHEN, VARYING,
-    /// VALIDATE-STATUS) and the content-validation entries that follow its entry, or null when there are none. A field of the description like
-    /// every other clause, so the one description copy carries it.</summary>
-    internal ValidationClauses? Validation { get; set; }
-
-    /// <summary>Whether one of the validation-clauses describes the item: what a rule about the COMPOSED entry asks (§2023:13.16.3 SR13 of an
-    /// entry subordinate to a CONSTANT RECORD, kb/Work PB7705).</summary>
-    public bool HasValidationClauses => Validation is { Written.Count: > 0 };
+    /// <summary>Whether one of the validation-clauses (§2023:13.16.2: CLASS, DEFAULT, DESTINATION, INVALID, PRESENT WHEN, VARYING,
+    /// VALIDATE-STATUS) describes the item: what a rule about the COMPOSED entry asks (§2023:13.16.3 SR13 of an
+    /// entry subordinate to a CONSTANT RECORD, kb/Work PB7705). The clauses as written are the binder's
+    /// (<c>ClauseSyntax.ValidationOf</c>), which writes this with them.</summary>
+    public bool HasValidationClauses { get; internal set; }
 
     /// <summary>The form of the SYNCHRONIZED clause that describes the item (ISO §2023:13.18.55), or null when none does.
     /// Changes no offset and no width (the one-byte natural boundary, docs/CONFORMANCE.md DOC-A.1-195/197), so it is
@@ -733,12 +730,12 @@ public sealed class DataItem
     /// entries that write no condition-name (§2023:13.16.4 GR4). A rule of the VALUE clause of a level-88 entry is asked of
     /// each of these.</summary>
     internal IEnumerable<Condition88> Level88Entries =>
-        Validation is { ContentEntries.Count: > 0 } validation
-            ? Own88s.Concat(validation.ContentEntries.Select(static e => e.Values).Where(static v => v.Name.Length == 0))
+        ContentEntryValues.Count > 0
+            ? Own88s.Concat(ContentEntryValues.Where(static v => v.Name.Length == 0))
             : Own88s;
 
     /// <summary>The value set of each content-validation entry of this item (§2023:13.18.63.2 format 5), in the order written.</summary>
-    internal IEnumerable<Condition88> ContentEntryValues => Validation?.ContentEntries.Select(static e => e.Values) ?? [];
+    internal List<Condition88> ContentEntryValues { get; } = [];
 
     /// <summary>Where this item's data description entry begins — the diagnostic cursor captured when it was bound,
     /// so a POST-BUILD pass (REDEFINES / RENAMES resolution, ODO, ANY LENGTH, TYPE expansion, …)
@@ -921,7 +918,7 @@ public sealed class DataItem
 
     /// <summary>The ANY LENGTH or DYNAMIC LENGTH clause of the entry was refused, so the item binds as ordinary storage of its PICTURE's size,
     /// which is not the length its program gave it: a rule that compares it with the length of another item stands down
-    /// (<c>ActivationDescriptions.EitherRefused</c>).</summary>
+    /// (<c>ItemDescriptions.EitherRefused</c>).</summary>
     public bool LengthClauseRefused { get; private set; }
 
     /// <summary>Drop the entry's ANY LENGTH or DYNAMIC LENGTH clause, which the caller has refused.</summary>
