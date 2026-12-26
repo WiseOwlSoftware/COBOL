@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.67.3-3",
  "rule-digest": "b00edf5a1123",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#OrdMinString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#OrdMinAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.RealArgs.cs#OrdMinReal",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMinString; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMinAt; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMinReal",
  "test-ref": "conformance:cases/15.59@2002-ORD-MIN-FUNCTION/g2-ord-min-class-and-position",
  "notes": "§2014:15.67.3 RV3: TIE=2, TIEALL=1, PADTIE=2, NATTIE=2 (numeric, alphanumeric, national ties) would change if a later equal argument won. PASS at 2014."
 }

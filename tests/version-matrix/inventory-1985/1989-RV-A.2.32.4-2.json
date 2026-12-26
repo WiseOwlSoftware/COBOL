@@ -2,7 +2,7 @@
  "rule-id": "1989-RV-A.2.32.4-2",
  "rule-digest": "68336197bb9a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#CollatePrefix; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AlignedArgs; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#CollatePrefix; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AlignedArgs; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#ExtremeIndex",
  "test-ref": "conformance:cases/A.2.32@1985-ORD-MAX-FUNCTION/g85_bf40_05",
  "notes": "§1989:A.2.32.4 RV2 \"The comparisons used to determine the greatest valued argument are made according to the ...\" numeric, alphanumeric with ties of different size, two-dimension (ALL), program collating sequence: leftmost greatest. Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

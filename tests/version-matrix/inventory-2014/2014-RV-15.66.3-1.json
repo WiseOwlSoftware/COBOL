@@ -2,7 +2,7 @@
  "rule-id": "2014-RV-15.66.3-1",
  "rule-digest": "9b4b44748de9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Select.cs#OrdMaxAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#OrdMaxAt; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#ExtremeIndex",
  "test-ref": "conformance:cases/15.58@2002-ORD-MAX-FUNCTION/g2-ord-max-class-and-position; conformance:cases/A.2.32@1985-ORD-MAX-FUNCTION/w85_pb7024_ord_max_min",
  "notes": "§2014:15.66.3 RV1. Arm: the number is the position of the greatest argument (NUM=2, ALNUM=3)."
 }

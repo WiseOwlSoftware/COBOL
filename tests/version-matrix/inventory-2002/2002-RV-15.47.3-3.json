@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.47.3-3",
  "rule-digest": "3dbb65e90802",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.MaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#CobolIntrinsics.ExtremeIndex",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#SelectionFunctions.MaxString; src/WiseOwl.Cobol.Runtime/Intrinsics/SelectionFunctions.cs#SelectionFunctions.ExtremeIndex",
  "test-ref": "conformance:cases/15.47@2002-MAX-function/2002-RV-15_47_3-3",
  "notes": "§2002:15.47.3 RV3: the returned size is the selected argument's size. The case passes at 2002: MAX(\"A\" \"A   \") shows [A] and MAX(\"A   \" \"A\") shows [A   ] (equal values, leftmost kept with its own size; a longest-size or fixed-size result would differ). The national arm has no suite case; my probe 2002-RV-15.47.3-3-national.cob (LENGTH of MAX(N(3) N(2)) = 2 and 3, MATCH at 2002) agrees. The code returns the selected string unmodified."
 }

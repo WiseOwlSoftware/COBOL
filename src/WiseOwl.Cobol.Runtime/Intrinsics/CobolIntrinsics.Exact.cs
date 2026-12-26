@@ -44,38 +44,6 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 public static partial class CobolIntrinsics
 {
-    // ── MAX/MIN/ORD-MAX/ORD-MIN over all-alphanumeric/national arguments (category-polymorphic; §2023:15.59/§2023:15.63/§2023:15.71/§2023:15.72) ──
-    // §2023:15.59.4 RV1 etc.: the greatest/least is determined by §2023:8.8.4.2 simple-condition rules — the alphanumeric PROGRAM
-    // COLLATING SEQUENCE (§2023:8.8.4.2.7) or national PCS (§2023:8.8.4.2.9), WITH §2023:8.8.4.2.7 GR2 space-padding of unequal-length
-    // operands. All realized by CobolString.Compare, NEVER string.CompareOrdinal (which ignores the PCS and does not
-    // space-pad). Three collation variants funnel through the ONE selection rule (ExtremeIndex over a StringOrder): the
-    // native sequence (the parameterless pad-compare body), a non-identity alphanumeric PCS (weights table — the emitter
-    // passes __COLLATE first), and a non-native national PCS (the emitter passes __COLLATE_NAT first). (CA23.)
-
-    /// <summary>MAX (§2023:15.59) — the greatest argument per the effective collating sequence; the value IS the selected string.</summary>
-    [GeneratedCodeCallable]
-    public static string MaxString(params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, null), true, "MAX")];
-    [GeneratedCodeCallable]
-    public static string MaxString(CobolCollation collation, params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, collation), true, "MAX")];
-
-    /// <summary>MIN (§2023:15.63) — the least argument per the effective collating sequence.</summary>
-    [GeneratedCodeCallable]
-    public static string MinString(params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, null), false, "MIN")];
-    [GeneratedCodeCallable]
-    public static string MinString(CobolCollation collation, params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, collation), false, "MIN")];
-
-    /// <summary>ORD-MAX (§2023:15.71) — 1-based position of the greatest; tie = first.</summary>
-    [GeneratedCodeCallable]
-    public static long OrdMaxString(params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, null), true, "ORD-MAX") + 1;
-    [GeneratedCodeCallable]
-    public static long OrdMaxString(CobolCollation collation, params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, collation), true, "ORD-MAX") + 1;
-
-    /// <summary>ORD-MIN (§2023:15.72) — 1-based position of the least; tie = first.</summary>
-    [GeneratedCodeCallable]
-    public static long OrdMinString(params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, null), false, "ORD-MIN") + 1;
-    [GeneratedCodeCallable]
-    public static long OrdMinString(CobolCollation collation, params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, collation), false, "ORD-MIN") + 1;
-
     // ── NUMVAL / NUMVAL-C (ISO §2023:15.67 / §2023:15.68) ───────────────────────────────────────────────────────────────
 
     /// <summary>

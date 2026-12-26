@@ -39,13 +39,13 @@ public sealed class CobolIntrinsicsDecTests
     [Fact]
     public void MaxMinDec_SubMicroscale_SelectsByValue_LeftmostTie()
     {
-        AssertDec(D(1, 9), CobolIntrinsics.MaxDec(D(1, 9), D(0, 0)));       // 1e-9 > 0
-        AssertDec(D(-1, 9), CobolIntrinsics.MinDec(D(0, 0), D(-1, 9)));     // −1e-9 < 0
+        AssertDec(D(1, 9), SelectionFunctions.MaxDec(D(1, 9), D(0, 0)));       // 1e-9 > 0
+        AssertDec(D(-1, 9), SelectionFunctions.MinDec(D(0, 0), D(-1, 9)));     // −1e-9 < 0
         // §2023:15.59.4 RV2: equal values (different representations) — the LEFTMOST argument is returned.
-        var leftmost = CobolIntrinsics.MaxDec(D(1000, 3), D(1, 0));         // both exactly 1
+        var leftmost = SelectionFunctions.MaxDec(D(1000, 3), D(1, 0));         // both exactly 1
         Assert.Equal(-3, leftmost.Exp);                                     // identity, not just value
-        Assert.Equal(2, CobolIntrinsics.OrdMaxDec(D(1, 0), D(2, 0), D(2, 0)));  // first greatest, §2023:15.71.4 RV2
-        Assert.Equal(1, CobolIntrinsics.OrdMinDec(D(3, 9), D(4, 9)));
+        Assert.Equal(2, SelectionFunctions.OrdMaxDec(D(1, 0), D(2, 0), D(2, 0)));  // first greatest, §2023:15.71.4 RV2
+        Assert.Equal(1, SelectionFunctions.OrdMinDec(D(3, 9), D(4, 9)));
     }
 
     // ── Floor / truncation semantics (§2023:15.44 / §2023:15.49 / §2023:15.42) ─────────────────────────────────────────
@@ -160,8 +160,8 @@ public sealed class CobolIntrinsicsDecTests
         const CobolRounding m = CobolRounding.NearestAwayFromZero;
 
         var scales = System.Array.ConvertAll(xs, _ => 2);
-        Assert.Equal(CobolIntrinsics.MaxAt(2, store: false, exact, scales), CobolIntrinsics.MaxDec(dec).ToUnscaled(2, CobolRounding.Truncation));
-        Assert.Equal(CobolIntrinsics.MinAt(2, store: false, exact, scales), CobolIntrinsics.MinDec(dec).ToUnscaled(2, CobolRounding.Truncation));
+        Assert.Equal(SelectionFunctions.MaxAt(2, store: false, exact, scales), SelectionFunctions.MaxDec(dec).ToUnscaled(2, CobolRounding.Truncation));
+        Assert.Equal(SelectionFunctions.MinAt(2, store: false, exact, scales), SelectionFunctions.MinDec(dec).ToUnscaled(2, CobolRounding.Truncation));
         Assert.Equal(StatisticalFunctions.SumScaled(exact), StatisticalFunctions.SumDec(DecArithmetic.Sdidi(m), dec).ToUnscaled(2, CobolRounding.Truncation));
         Assert.Equal(StatisticalFunctions.RangeScaled(exact), StatisticalFunctions.RangeDec(DecArithmetic.Sdidi(m), dec).ToUnscaled(2, CobolRounding.Truncation));
         // Median/Midrange: the exact bodies return at scale s+1 (the ×10/2 discipline) — compare there.

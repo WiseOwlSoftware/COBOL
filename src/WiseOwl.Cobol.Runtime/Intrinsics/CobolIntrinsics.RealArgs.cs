@@ -57,19 +57,6 @@ namespace WiseOwl.Cobol.Runtime;
 /// </remarks>
 public static partial class CobolIntrinsics
 {
-    /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (the one selection rule).</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double MaxReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), true, "MAX")];
-
-    /// <summary>§2023:15.63 MIN — the leftmost argument with the least value.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double MinReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), false, "MIN")];
-
-    /// <summary>§2023:15.71 ORD-MAX — the 1-based ORDINAL POSITION of the greatest argument, leftmost on a tie
-    /// (§2023:15.71.4 RV3). Returns a position, never a value, so the count — not the arguments — bounds the result.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double OrdMaxReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), true, "ORD-MAX") + 1;
-
     /// <summary>
     /// §2023:15.17 COMBINED-DATETIME — <c>argument-1 + (argument-2 / 100000)</c> exactly as §2023:15.17.4 RV1 writes it.
     /// </summary>
@@ -91,8 +78,4 @@ public static partial class CobolIntrinsics
         CobolDate.CombinedDatetimeOutOfRangeReal(integerDate, seconds, leapSecond)
             ? 0
             : integerDate + (seconds / 100000.0);
-
-    /// <summary>§2023:15.72 ORD-MIN — the 1-based ordinal position of the least argument, leftmost on a tie.</summary>
-    [GeneratedCodeCallable, CorrectlyRounded]
-    public static double OrdMinReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), false, "ORD-MIN") + 1;
 }
