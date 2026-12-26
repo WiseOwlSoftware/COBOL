@@ -35,7 +35,13 @@ back end. Do not repeat that run locally. Before a push, on the built merged tre
    are scripts of their own (`scripts/docchecks/gates.py` lists them); a new one is added there.
 
 A change that can move many programs at once (the grammar, the preprocessor, a shared lowering) takes a wider filter: every
-test class of the areas it feeds. Agents run the same checks for their own part on their sub-branch.
+test class of the areas it feeds. After a parser change that is every test class whose text writes the changed statement
+(`grep -l` the statement in `tests/`), not only the classes named after it. Agents run the same checks for their own part on
+their sub-branch.
+
+A new or changed suite test can break the classes that read the whole suite, whatever it tests. Run them before the pull
+request is queued: every test class that uses `SuiteManifest`, `SuiteObservation` or `ConformanceSuiteRunner`
+(`OpeningNamePositionTests`, `RecordedFailureTests`, `EditionCitationNetDriftTests` and the others `grep` finds; about 3 minutes).
 
 `scripts/build-local.ps1` (`.sh`) builds and runs the whole population. It is for reproducing a red merge group whose cause
 the log does not show, not a step of landing.
