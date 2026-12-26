@@ -113,7 +113,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                         "§2023:13.4.5.3 SR1: \"File-name-1 shall be specified in a file control entry.\"",
                         y2002: "§2002:13.3.4.2 SR1: \"File-name-1 shall be specified in a file control entry.\"",
                         y2014: "§2014:13.4.4.2 SR1: \"File-name-1 shall be specified in a file control entry.\"") + UndescribedCounterpart());
-                file = new FileModel { CobolName = name, SelectName = name, WrittenName = CobolWordRule.WrittenSpelling(fdName, name), KindUndecided = true };
+                file = new FileModel { CobolName = name, WrittenName = CobolWordRule.WrittenSpelling(fdName, name), KindUndecided = true };
                 _host.Symbols.Files.Declare(file, name, selected: false);
             }
             var clauses = fd.fileDescriptionClauses()?.fileDescriptionClause() ?? [];
@@ -217,7 +217,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                         "§2023:13.4.6.3 SR1: \"File-name-1 shall be specified in a file control entry.\"",
                         y2002: "§2002:13.3.5.2 SR1: \"File-name-1 shall be specified in a file control entry.\"",
                         y2014: "§2014:13.4.5.2 SR1: \"File-name-1 shall be specified in a file control entry.\"") + UndescribedCounterpart());
-                sdFile = new FileModel { CobolName = sdName, SelectName = sdName, WrittenName = CobolWordRule.WrittenSpelling(sdNameCtx, sdName), KindUndecided = true };
+                sdFile = new FileModel { CobolName = sdName, WrittenName = CobolWordRule.WrittenSpelling(sdNameCtx, sdName), KindUndecided = true };
                 _host.Symbols.Files.Declare(sdFile, sdName, selected: false);
             }
             if (DescriptionRepeated(sdNameCtx, sd.Start, sdName, "sort-merge file description entry", sdFile, sdRecords)) continue;

@@ -276,7 +276,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
                       + "defined in the working-storage, local-storage, or linkage section (ISO §2014:12.4.4.7.2 SR2)")
             : null;
         if (fault is not null)
-            Edition.Error(DiagnosticCatalog.FileStatusItemRule, $"file '{file.SelectName}': FILE STATUS '{face}' {fault}");
+            Edition.Error(DiagnosticCatalog.FileStatusItemRule, $"file '{file.CobolName}': FILE STATUS '{face}' {fault}");
     }
 
     /// <summary>Which conjunct of §2023:12.4.5.8.3 SR2 the FILE STATUS item breaks, as the phrase the diagnostic prints;
@@ -507,7 +507,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
         if (item is null || !ItemCategory.IsAlphanumeric(item, Edition.Edition))
         {
             Edition.Error(DiagnosticCatalog.AssignUsingNotAlphanumeric,
-                $"file '{file.SelectName}': ASSIGN … USING '{dynName}' shall reference an alphanumeric data item "
+                $"file '{file.CobolName}': ASSIGN … USING '{dynName}' shall reference an alphanumeric data item "
                 + (item is null ? "and no such data item is described" : $"— '{dynName}' is {ItemCategory.Face(item, Edition.Edition)}")
                 + $" ({AssignUsingRule})");
             return;
@@ -518,8 +518,8 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
         if (FileKeyMatching.IsInRecordOfFile(file, item))
         {
             Edition.Error(DiagnosticCatalog.AssignUsingInOwnRecord,
-                $"file '{file.SelectName}': ASSIGN … USING '{dynName}' shall not be subordinate to the file "
-                + $"description entry for '{file.SelectName}' ({AssignUsingRule})");
+                $"file '{file.CobolName}': ASSIGN … USING '{dynName}' shall not be subordinate to the file "
+                + $"description entry for '{file.CobolName}' ({AssignUsingRule})");
             return;
         }
         file.AssignUsingItem = item;

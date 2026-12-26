@@ -527,7 +527,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   implementor-defined line identifier — the resultant-text line (§2023:7.2; CONFORMANCE.md ⚖ determination
   for the source-line map). One builder, `EcNameSetBinder.EcLocation`.
 - **EXCEPTION-FILE / EXCEPTION-FILE-N (§2023:15.28.4 / §2023:15.29.4):** the file-name is "exactly as
-  specified in the SELECT clause" — `FileModel.SelectName` (never qualified, never case-folded) is registered on the
+  specified in the SELECT clause" — `FileModel.CobolName` (never qualified, never case-folded) is registered on the
   connector (`FileConnector.SelectName`, the trailing `selectName:` argument of every `CobolFile.Register*`) and
   both the no-argument form (`EcFunctions.File` → `CobolFile.SelectNameOf(key)`) and the connector-argument form
   (`FileRegistry.ExceptionFile`) read it; the registry KEY (`PROG::`, `::EXT::` + the uppercased external name,

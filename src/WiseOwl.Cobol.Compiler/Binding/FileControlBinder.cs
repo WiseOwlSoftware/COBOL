@@ -85,7 +85,7 @@ public sealed class FileControlBinder
                 _selectedAgain.Add((Edition.Cursor, _host.Symbols.Files.SelectedFiles.First(s => CobolNames.Same(s.Item1, name)).Item2));
                 continue;
             }
-            var file = new FileModel { CobolName = name, SelectName = name, WrittenName = CobolWordRule.WrittenSpelling(grp.fileName(), name), HasSelect = true, Optional = grp.OPTIONAL() is not null };
+            var file = new FileModel { CobolName = name, WrittenName = CobolWordRule.WrittenSpelling(grp.fileName(), name), HasSelect = true, Optional = grp.OPTIONAL() is not null };
             // The entry's OWN position: §2023:12.4.5.1's required members and §2023:12.4.5.2 SR10 are violated by the
             // ABSENCE of a clause, so there is nothing else to point at.
             file.EntryAt = Edition.Cursor;

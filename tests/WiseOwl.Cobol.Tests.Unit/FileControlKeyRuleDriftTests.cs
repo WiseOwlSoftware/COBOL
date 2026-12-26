@@ -327,7 +327,7 @@ public sealed class FileControlKeyRuleDriftTests
     [Fact]
     public void EveryRow_ShipsAMessageThatNamesItsOwnCitation()
     {
-        var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+        var file = new FileModel { CobolName = "F", AssignTarget = "F" };
         // ⛔ THE OPERAND CARRIES A REAL ITEM. A null item would send every row that RENDERS the operand's
         // description — the category arms of both SR2s name what the key IS — down its absent-item
         // branch and the test would prove nothing about the message a program actually reads.
@@ -414,7 +414,7 @@ public sealed class FileControlKeyRuleDriftTests
                     inFormat = Norm(Regex.Replace(string.Join(' ', region), "</?u>", "")).Contains(Norm(rule.RuleText));   // the figure underlines its key words
                 }
                 Assert.True(inFormat, $"§1985:{rule.Clause} has no general format containing \"{rule.RuleText}\".");
-                var fmtFile = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+                var fmtFile = new FileModel { CobolName = "F", AssignTarget = "F" };
                 var fmtItem = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
                 Assert.Contains(rule.Citation, rule.Message(fmtFile, new FileKeyOperand(rule.Role, "KEY", "K", fmtItem, default, EditionInfo.Of(85))));
                 continue;
@@ -435,7 +435,7 @@ public sealed class FileControlKeyRuleDriftTests
             }
             Assert.True(found, $"§1985:{rule.Clause} has no numbered syntax rule {m.Groups["n"].Value} containing \"{rule.RuleText}\".");
             Assert.DoesNotContain(Norm(rule.RuleText), text2023);
-            var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+            var file = new FileModel { CobolName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
             Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(85))));
         }
@@ -464,7 +464,7 @@ public sealed class FileControlKeyRuleDriftTests
                 if (lines[j].StartsWith(numbered, StringComparison.Ordinal) && Norm(lines[j]).Contains(Norm(rule.RuleText)))
                     found = true;
             Assert.True(found, $"§2002:{rule.Clause} has no numbered syntax rule {m.Groups["n"].Value} containing \"{rule.RuleText}\".");
-            var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+            var file = new FileModel { CobolName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
             string message = rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2002)));
             Assert.Contains(rule.Citation, message);
@@ -499,7 +499,7 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.Equal(from2023.ScreenedOn, rule.ScreenedOn);
             Assert.Equal(from2023.Role, rule.Role);
             Assert.Same(from2023.Violated, rule.Violated);
-            var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
+            var file = new FileModel { CobolName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
             Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2014))));
         }

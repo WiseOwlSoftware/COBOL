@@ -58,7 +58,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         // or another USE procedure running within any of them. So EVERY format 1 SORT registers and lands.
         bool ownDeclaratives = ec.SortUseScope is not null;
         var init = b.Commented(Init(so.File, so.Keys, so.Collating),
-            $"SORT {so.File.CobolName} (ISO §2023:14.9.40.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
+            $"SORT {so.File.ConnectorKey.Text} (ISO §2023:14.9.40.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
         var body = b.Block(Phases());
         return [init, StatementBody(so.File, body, TerminationLanding(so.File, ownDeclaratives))];
 
@@ -238,7 +238,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         using var family = b.Family(EmitFamily.SortAndMerge);
         var tx = new Transfer(TerminationLabel(), merge: true);
         var init = b.Commented(Init(mg.File, mg.Keys, mg.Collating),
-            $"MERGE {mg.File.CobolName} (ISO §2023:14.9.24.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
+            $"MERGE {mg.File.ConnectorKey.Text} (ISO §2023:14.9.24.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
         var body = b.Block(Phases());
         return [init, StatementBody(mg.File, body)];
 
@@ -383,7 +383,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             EmitExpr slots = b.Omitted(release, 6);
             if (places.RecordArea(sdFile) is { } sdArea && HoldsSlots(sdArea.Item))
             {
-                record.Add(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, Filled()), $"USING record of '{input.CobolName}' into SD record"));
+                record.Add(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, Filled()), $"USING record of '{input.ConnectorKey.Text}' into SD record"));
                 slots = Tree.Places.GroupLeaves(sdArea);
             }
             var readSize = b.Call(RuntimeRefs.CobolFile.RecordReadLength, null, Key(input));
