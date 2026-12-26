@@ -24,13 +24,52 @@ A SET statement of the attribute format names both HIGHLIGHT and LOWLIGHT. ISO [
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+One SET ATTRIBUTE statement names both HIGHLIGHT and LOWLIGHT, even if one is turned ON and the other OFF.
+[§2023:14.9.39.3 SR16](../../../standard/2023/clause-14-9-39/#14-9-39-3-sr16) says: "HIGHLIGHT and LOWLIGHT shall not both be specified in
+the same SET statement."
+
+To fix it, write one SET statement for each of the two attributes.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+One statement sets both:
+
+```cobol edition=2002 format=fixed expect=COBOL9819
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETATTR.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  MESSAGE-FIELD LINE 1 COLUMN 1 VALUE "SAVED".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET MESSAGE-FIELD ATTRIBUTE HIGHLIGHT ON LOWLIGHT OFF
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program writes two statements:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SETATTR.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  MESSAGE-FIELD LINE 1 COLUMN 1 VALUE "SAVED".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           SET MESSAGE-FIELD ATTRIBUTE HIGHLIGHT ON
+           SET MESSAGE-FIELD ATTRIBUTE LOWLIGHT OFF
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

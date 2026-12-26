@@ -24,13 +24,55 @@ A screen description entry writes the LOCALE phrase of the PICTURE clause and th
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A screen entry writes PICTURE with the LOCALE phrase and also the SIGN clause. With LOCALE, the locale decides where
+the sign goes, so [§2023:13.17.3 SR9](../../../standard/2023/clause-13-17/#13-17-3-sr9) rules the pair out: "If the LOCALE phrase of the
+PICTURE clause is specified, the SIGN clause shall not be specified."
+
+To fix it, remove the SIGN clause and let the locale place the sign, or remove the LOCALE phrase.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This entry writes both:
+
+```cobol edition=2002 format=fixed expect=COBOL9777
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC S9(4)V99 VALUE 12.5.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC +ZZZ9.99 LOCALE SIZE IS 14
+               SIGN IS LEADING FROM AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program removes the SIGN clause:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOCSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  AMOUNT          PIC S9(4)V99 VALUE 12.5.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC +ZZZ9.99 LOCALE SIZE IS 14
+               FROM AMOUNT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

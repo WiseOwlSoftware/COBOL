@@ -24,13 +24,71 @@ The data item that the SPECIAL-NAMES CURSOR or CRT STATUS clause names is not de
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A program that contains another program names a CURSOR or CRT STATUS item that is not GLOBAL. The SPECIAL-NAMES
+clauses apply to the contained programs too ([§2023:12.3.4 GR1](../../../standard/2023/clause-12/#12-3-4-gr1)), and their ACCEPT screen
+statements store into the same items, so [§2023:12.3.7.3 SR4](../../../standard/2023/clause-12/#12-3-7-3-sr4) requires: "In a program
+definition, data-name-1 and data-name-2 shall be described with the GLOBAL clause if the program definition contains one
+or more program definitions."
+
+To fix it, add IS GLOBAL to the item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The outer program's status item is local to it:
+
+```cobol edition=2002 format=fixed expect=COBOL9818
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTERPGM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CRT STATUS IS KEY-STATUS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  KEY-STATUS      PIC X(4).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "INNERPGM"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNERPGM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "IN INNER PROGRAM"
+           GOBACK.
+       END PROGRAM INNERPGM.
+       END PROGRAM OUTERPGM.
+```
+
+The corrected program makes it global:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OUTERPGM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CRT STATUS IS KEY-STATUS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  KEY-STATUS      PIC X(4) IS GLOBAL.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           CALL "INNERPGM"
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNERPGM.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "IN INNER PROGRAM"
+           GOBACK.
+       END PROGRAM INNERPGM.
+       END PROGRAM OUTERPGM.
+```
+
+```text title="Output"
+IN INNER PROGRAM
+```
 <!-- /hand:example -->

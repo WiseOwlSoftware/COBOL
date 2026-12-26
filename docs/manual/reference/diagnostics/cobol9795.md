@@ -24,13 +24,56 @@ An ACCEPT or DISPLAY screen statement names an entry that holds two items at the
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+This is a warning. A DISPLAY or ACCEPT statement names a screen entry in which two of the items it shows or accepts
+occupy the same character position, and every LINE and COLUMN in the record is an integer, so the overlap happens each
+time the statement runs. The statement then sets the EC-SCREEN-FIELD-OVERLAP exception condition
+([§2023:14.9.11.4 GR13](../../../standard/2023/clause-14-9-11/#14-9-11-4-gr13),
+[§2023:14.9.1.4 GR22](../../../standard/2023/clause-14-9-1/#14-9-1-4-gr22)). The program is legal, and the later item is shown over the
+earlier one.
+
+It often means a COLUMN number that did not allow for the length of the item before it. Move the later item, or write
+`COLUMN PLUS n` so that it follows its neighbor. Items meant to replace one another belong in separate records, each
+shown by its own DISPLAY statement.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+`TOTAL:` fills columns 1 to 6, and the next item starts at column 6:
+
+```cobol edition=2002 format=fixed expect=COBOL9795
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OVERLAP.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "TOTAL:".
+           05  LINE 1 COLUMN 6 VALUE "0".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program starts it at column 8:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. OVERLAP.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "TOTAL:".
+           05  LINE 1 COLUMN 8 VALUE "0".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

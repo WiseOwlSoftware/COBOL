@@ -24,13 +24,51 @@ The VALUE clause of a screen description entry has a literal the screen section 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The VALUE clause of a screen item has a numeric literal where characters are needed, a figurative constant such as
+SPACES or ZERO, or a literal whose class does not match the item's usage.
+[§2023:13.18.63.3 SR15](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr15) says: "In the screen section, literal-1 shall be an
+alphanumeric literal if usage display is specified or a national literal if usage national is specified. Literal-1 shall
+not be a figurative constant."
+
+To fix it, write the text as a quoted literal, or as an `N"..."` literal for a national item.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This entry writes a figurative constant:
+
+```cobol edition=2002 format=fixed expect=COBOL9780
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RULELINE.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 2 COLUMN 1 VALUE SPACES.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program writes the characters:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RULELINE.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 2 COLUMN 1 VALUE "----------".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

@@ -24,13 +24,65 @@ The data item that the SPECIAL-NAMES CURSOR clause names cannot hold the cursor 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The item named in `CURSOR IS` has the wrong description. The cursor locator is six digits, three for the line and
+three for the column ([§2023:9.2.5](../../../standard/2023/clause-9/#9-2-5)), and
+[§2023:12.3.7.3 SR29](../../../standard/2023/clause-12/#12-3-7-3-sr29) requires, in the working-storage or local-storage section, either an
+elementary unsigned integer of 6 digits with usage display, or an alphanumeric group of two such integers of 3 digits
+each. An item of four digits, a signed or binary item, or a `PIC X(6)` item is refused.
+
+To fix it, describe the item `PIC 9(6)`, or as a group of two `PIC 9(3)` items.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This cursor item has four digits:
+
+```cobol edition=2002 format=fixed expect=COBOL9816
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSORPOS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURSOR IS CURSOR-AT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CURSOR-AT       PIC 9(4).
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program describes the group form:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSORPOS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURSOR IS CURSOR-AT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CURSOR-AT.
+           05  CURSOR-LINE     PIC 9(3).
+           05  CURSOR-COLUMN   PIC 9(3).
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

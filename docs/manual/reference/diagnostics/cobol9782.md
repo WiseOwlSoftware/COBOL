@@ -24,13 +24,50 @@ The LINE or COLUMN clause of the first elementary item of a screen record writes
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The first elementary item of a screen record positions itself with PLUS or MINUS. A relative position counts from the
+item before it, and the first item has none.
+[§2023:13.18.35.3 SR13](../../../standard/2023/clause-13-18-35/#13-18-35-3-sr13) says: "Neither the PLUS phrase nor the MINUS phrase shall be
+specified for the first elementary item in a screen record."
+
+To fix it, give the first item an absolute LINE and COLUMN. The items after it may be relative.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+The first item of the record says `LINE PLUS 2`:
+
+```cobol edition=2002 format=fixed expect=COBOL9782
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELFIRST.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE PLUS 2 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program gives it a line number:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RELFIRST.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 2 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->
