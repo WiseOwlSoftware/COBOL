@@ -94,6 +94,7 @@
   "perform-exception-name-twice-in-one-when-control",
   "raise-level-2-exception-name-control",
   "resume_in_the_when_phrase_only",
+  "reverse_of_one_character",
   "rv_method_resolution_returning_between",
   "suite14_flag_02_all_program_exceptions",
   "suite14_flag_02_all_set_index",
