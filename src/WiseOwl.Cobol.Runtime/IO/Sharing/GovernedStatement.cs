@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
@@ -162,10 +164,12 @@ internal readonly struct GovernedStatement : IDisposable
         // A file of FIXED-length records carries a variable-length record in its fixed form (D-FRA (vi)).
         var (medium, mediumExtents) = c.Area.FixedForm(image, extents);
         string status;
-        using var requested = wantLock ? new RequestedLock(this) : null;   // GR11 — the record's lock, held before the record is there
-        using (new RecordStaging(c, requested, namedEntry, implicitRecord ? image : null))
+        // GR11 — the record's lock, held before the record is there. A WRITE that sets none has nothing to hold: no connector can have
+        // locked a record that does not exist, and the general rules of WRITE state no conflict for one.
+        using var hold = wantLock ? new RecordHold(this, setsLock: true) : null;
+        using (new RecordStaging(c, hold, namedEntry, implicitRecord ? image : null))
             status = c.WriteOperation(medium, length, page, advance, mediumExtents, nationalRecord);
-        if (Succeeded(status)) requested?.Keep();
+        if (Succeeded(status)) hold?.Keep();
         return status;
     }
 
@@ -189,11 +193,12 @@ internal readonly struct GovernedStatement : IDisposable
         // lock is gated.
         bool newLock = setsLock && !_file.Locks.IsHeld(target);
         string status;
-        using var requested = newLock ? new RequestedLock(this) : null;      // GR12c — taken before the change, kept at completion
-        using (new RecordStaging(c, requested, namedEntry, implicitRecord ? image : null))
+        // GR11 / GR12c — the record is held from before the change; the lock the statement sets is kept at completion.
+        using var hold = newLock || AnotherRunUnitMayLockTheRecord ? new RecordHold(this, newLock) : null;
+        using (new RecordStaging(c, hold, namedEntry, implicitRecord ? image : null))
             status = c.RewriteOperation(medium, length, mediumExtents, nationalRecord);
         if (target.Length == 0 || !Succeeded(status)) return status;
-        requested?.Keep();
+        hold?.Keep();
         if (setsLock) return status;
         if (!_share.Multiple || phrase == FileRecordLock.WithNoLock)
             _file.Locks.Release(_name, target);                              // GR12a1 (single) / GR12b (multiple + NO LOCK)
@@ -209,7 +214,10 @@ internal readonly struct GovernedStatement : IDisposable
         // §2023:14.9.10.4 GR6 — the ONE conflict check; GR6 b)/c) then leave the record present and the record
         // area unaffected, which holds because nothing has been committed yet.
         if (target.Length > 0 && ConflictOnLockedRecord(target, ignoringLock: false) is { } conflict) return conflict;
-        string status = c.DeleteOperation(keyedRecordImage, areaExtents);
+        string status;
+        using var hold = AnotherRunUnitMayLockTheRecord ? new RecordHold(this, setsLock: false) : null;   // GR6, as Rewrite
+        using (new RecordStaging(c, hold, RecordFormat.BySelectWhen, implicitRecord: null))
+            status = c.DeleteOperation(keyedRecordImage, areaExtents);
         // GR7a1/GR7b — the deleted record's lock releases at completion, "if record locks are in effect and the file is
         // not subject to an active APPLY COMMIT clause": under one, the lock stays until COMMIT or ROLLBACK (2.2.1.10).
         if (target.Length > 0 && Succeeded(status) && c is not KeyedConnector { CommitControlled: true })
@@ -217,41 +225,66 @@ internal readonly struct GovernedStatement : IDisposable
         return status;
     }
 
-    /// <summary>⛔ THE NEW RECORD LOCK A WRITE OR REWRITE REQUESTS (§2023:14.9.51.4 GR11, §2023:14.9.35.4 GR12 c)). The organization takes it on
-    /// the record it is about to change (<see cref="FileConnector.RecordLockAttempt"/>), and it stands only if the statement succeeds.
-    /// Setting it is part of the statement's operation (§2023:12.4.5.9.4 GR8): no statement answers success without the lock it was
-    /// to set, and a lock that is refused refuses the statement.</summary>
-    private sealed class RequestedLock(GovernedStatement statement) : IDisposable
+    /// <summary>⛔ THE HOLD OF A WRITE, REWRITE OR DELETE ON THE RECORD IT CHANGES (<see cref="FileConnector.RecordHold"/>): taken by the
+    /// organization before its change, so that the last test for another connector's lock and the change are one step
+    /// (§2023:14.9.35.4 GR11, §2023:14.9.10.4 GR6; the test before the organization's own rules, <see cref="ConflictOnLockedRecord"/>, only orders
+    /// the statuses).
+    /// <para>For a statement that sets a NEW lock (§2023:14.9.51.4 GR11, §2023:14.9.35.4 GR12 c)) the hold IS that lock, and it stands if the
+    /// statement succeeds: setting it is part of the statement's operation (§2023:12.4.5.9.4 GR8), so no statement answers success
+    /// without it. For any other it lasts as long as the change, and is no record lock: it meets no ceiling (GR7) and is
+    /// not in the run unit's table. A record this connector has locked is held already.</para></summary>
+    private sealed class RecordHold(GovernedStatement statement, bool setsLock) : IRecordHold, IDisposable
     {
         private string? _taken;
 
-        /// <summary>The ceiling of §2023:12.4.5.9.4 GR7, which a statement evaluated again after a wait does not meet in its own lock.</summary>
-        public string? Ceiling() => _taken is null ? statement.LockCeilingRefusal() : null;
+        /// <summary>The ceiling of §2023:12.4.5.9.4 GR7 for the lock the statement sets, which a statement evaluated again after a wait
+        /// does not meet in its own lock.</summary>
+        public string? Ceiling() => setsLock && _taken is null ? statement.LockCeilingRefusal() : null;
 
-        /// <summary>Take the lock on <paramref name="recId"/>; a statement evaluated again may name another record.</summary>
         public RetryAttempt Attempt(string recId)
         {
-            if (recId.Length == 0 || _taken == recId) return RetryAttempt.InRunUnit(FileStatusCode.Success);
-            Dispose();
-            var answer = statement.GrantAttempt(recId);
-            if (answer.Status == FileStatusCode.Success) _taken = recId;
-            return answer;
+            if (recId.Length == 0 || _taken == recId || statement._file.Locks.HeldBy(statement._name, recId))
+                return RetryAttempt.InRunUnit(FileStatusCode.Success);
+            Dispose();   // a statement evaluated again may name another record
+            if (setsLock)
+            {
+                var answer = statement.GrantAttempt(recId);
+                if (answer.Status == FileStatusCode.Success) _taken = recId;
+                return answer;
+            }
+            if (statement._file.Locks.IsHeld(recId)) return RetryAttempt.InRunUnit(FileStatusCode.RecordLocked);
+            switch (RecordLockTable.HoldForChange(recId, statement._connector))
+            {
+                case RegionLockResult.Held: return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
+                case RegionLockResult.Ok: _taken = recId; break;
+            }
+            return RetryAttempt.InRunUnit(FileStatusCode.Success);
         }
 
-        /// <summary>The statement succeeded: the lock is set.</summary>
-        public void Keep() => _taken = null;
+        public void ChangeMade()
+        {
+            if (!setsLock) Dispose();
+        }
 
-        /// <summary>Give back a lock the statement did not keep.</summary>
+        /// <summary>The statement succeeded: the lock it sets stands.</summary>
+        public void Keep()
+        {
+            if (setsLock) _taken = null;
+        }
+
+        /// <summary>Give the record back: a lock the statement did not keep, or the hold of its change.</summary>
         public void Dispose()
         {
-            if (_taken is { } recId) statement._file.Locks.Release(statement._name, recId);
+            if (_taken is not { } recId) return;
             _taken = null;
+            if (setsLock) statement._file.Locks.Release(statement._name, recId);
+            else RecordLockTable.EndChange(recId, statement._connector);
         }
     }
 
-    /// <summary>What a WRITE or REWRITE hands its organization beside the record, cleared when the operation ends:
-    /// <para>the lock it <paramref name="requested"/>: its ceiling (<see cref="FileConnector.CommitGate"/>) and its grant
-    /// (<see cref="FileConnector.RecordLockAttempt"/>).
+    /// <summary>What a WRITE, REWRITE or DELETE hands its organization beside the record, cleared when the operation ends:
+    /// <para>its <paramref name="hold"/> on the record (<see cref="FileConnector.RecordHold"/>), and the ceiling of the lock it sets
+    /// (<see cref="FileConnector.CommitGate"/>).
     /// ⛔ §2023:12.4.5.9.4 GR7's ceiling ('54' / '53') is the LAST check of such a statement, and the statement still fails BEFORE
     /// the file changes (§2023:14.9.51.4 GR15, §2023:14.9.35.4 GR14): the organization asks the gate once its own rules have passed,
     /// immediately before it changes the file. It is not asked ahead of the organization: a record that breaks GR14's size rule
@@ -263,11 +296,11 @@ internal readonly struct GovernedStatement : IDisposable
     {
         private readonly FileConnector _connector;
 
-        public RecordStaging(FileConnector connector, RequestedLock? requested, int namedEntry, string? implicitRecord)
+        public RecordStaging(FileConnector connector, RecordHold? hold, int namedEntry, string? implicitRecord)
         {
             _connector = connector;
-            connector.CommitGate = requested is null ? null : requested.Ceiling;
-            connector.RecordLockAttempt = requested is null ? null : requested.Attempt;
+            connector.CommitGate = hold is null ? null : hold.Ceiling;
+            connector.RecordHold = hold;
             connector.NamedRecordEntry = namedEntry;
             connector.ImplicitRecord = implicitRecord;
         }
@@ -275,7 +308,7 @@ internal readonly struct GovernedStatement : IDisposable
         public void Dispose()
         {
             _connector.CommitGate = null;
-            _connector.RecordLockAttempt = null;
+            _connector.RecordHold = null;
             _connector.NamedRecordEntry = RecordFormat.BySelectWhen;
             _connector.ImplicitRecord = null;
         }
@@ -360,6 +393,11 @@ internal readonly struct GovernedStatement : IDisposable
     /// longer hold, and the governed verbs ask the host about the record itself.</summary>
     private bool AnotherRunUnitMayLock =>
         _connector.HostSharing != FileSharing.NoOther && RecordLockTable.AnotherRunUnitHoldsLocks(_connector);
+
+    /// <summary>Whether a file connector of another run unit can lock a record of the file between this statement's test and its change:
+    /// this connector's sharing mode admits one and its handle carries the region locks. A connector of this run unit cannot,
+    /// for the run unit executes one statement at a time.</summary>
+    private bool AnotherRunUnitMayLockTheRecord => _connector.HostSharing != FileSharing.NoOther && _connector.RecordLocks is not null;
 
     /// <summary>⛔ THE HOT-PATH GATE of §2023:9.1.16 governance: is there ANY record-lock question for this
     /// statement to answer? Only two things can make one — some connector holds a lock on this physical file
