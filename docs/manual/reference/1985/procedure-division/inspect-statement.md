@@ -370,7 +370,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-140 conformance-suite test(s) name a rule of this entry in their header:
+147 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb1123_inspect_item_identification_once`
 - `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-3`
@@ -424,9 +424,11 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-tallying-second-operand-computational`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-tallying-second-operand-computational-ok`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_formats_with_identifiers`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect_item_of_usage_display`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_replacing_keeps_the_sign`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_signed_and_edited_operands`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_subscript_in_the_item`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect_tallying_replacing_transitive_phrases`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb3233_inspect_figurative_pattern_size`
@@ -447,6 +449,7 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-GR-VI_6_18_5-p7`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-1`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-10`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-10-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-2`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-2-refmod-group`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-3`
@@ -457,8 +460,12 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/1985-SR-VI_6_18_3-9`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/g85_bf16_01`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/g85_f13_03`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-all-figurative-converting-from-85`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-all-figurative-delimiter-85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-all-figurative-operand`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-all-figurative-operand-control`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-all-figurative-places-85-control`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-all-figurative-replacement-85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-characters-by-two-character-item`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-characters-by-two-character-item-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-characters-with-two-after-phrases`

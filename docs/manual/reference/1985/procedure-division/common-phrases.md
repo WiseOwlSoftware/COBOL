@@ -256,7 +256,7 @@ SIZE ERROR
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
+50 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_size_error_negative_result`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/corresponding_occurs_and_redefines_in_the_receiver_alone`
@@ -286,7 +286,9 @@ SIZE ERROR
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_7-p1`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-SR-VI_6_4_4-2`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-SR-VI_6_4_4-2-control`
+- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/corresponding-group-and-numeric-item-of-one-name-85`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/corresponding-ignores-index-items-85`
+- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/corresponding-index-item-in-the-receiver-alone-85`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf04_05`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf14_02`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf15_03`

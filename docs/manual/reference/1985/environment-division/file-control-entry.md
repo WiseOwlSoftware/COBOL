@@ -349,8 +349,9 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-153 conformance-suite test(s) name a rule of this entry in their header:
+159 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/g85-assign-to-numeric-literal`
@@ -376,6 +377,7 @@ CLOSE: 00
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-3`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-5`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-8`
+- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/assign-all-literal-indexed-85`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/e85-idx-keys-in-native-order`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_07`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_03`
@@ -435,6 +437,7 @@ CLOSE: 00
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-1`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-4`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-7`
+- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/assign-all-literal-relative-85`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-assign-to-implementor-name`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-select-optional-words-omitted`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_06`
@@ -475,6 +478,8 @@ CLOSE: 00
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-without-entry-control`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-described-in-both-programs-85`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-described-in-the-container-only-85`
+- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-entry-with-file-status-85`
+- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-entry-with-file-status-85-control`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/suite85_sort_file_with_several_assign_operands`
 - `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-FMT-XI_3_2_2`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
@@ -482,6 +487,7 @@ CLOSE: 00
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-XIII_2_3_2`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XIII_2_3_4-1`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XIII_2_3_4-3`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/assign-all-literal-report-85`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04-use-85`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-assign-literal-report-control`

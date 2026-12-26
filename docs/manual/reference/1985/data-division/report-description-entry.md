@@ -272,7 +272,7 @@ PAGE  2
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
+54 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14-Report-description/l1c27_global_report_counters`
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-no-clause`
@@ -296,8 +296,10 @@ PAGE  2
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_global_report_scope_85`
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
 - `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/report-name-not-global-in-the-middle-program-85`
+- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-a-control`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-an-addend`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-changed`
+- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-changed-by-add`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-page-counter-as-a-control`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-special-registers-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_02`

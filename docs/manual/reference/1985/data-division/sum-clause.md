@@ -359,7 +359,7 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+63 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control`
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control-ok`
@@ -413,6 +413,8 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb7034_sum_counters_roll_forward_85`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-subtotal-before-the-detail`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-sum-counter-sign-and-edited-size`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-clause-in-a-report-footing-85`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-clause-in-a-report-footing-85-control`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-counter-second-addend-with-upon-85`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-counter-second-addend-with-upon-85-control`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-in-a-second-report-of-its-own-addend-85`

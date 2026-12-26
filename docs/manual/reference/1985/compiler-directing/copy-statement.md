@@ -239,7 +239,7 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-84 conformance-suite test(s) name a rule of this entry in their header:
+85 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14-copy-replacing-copy-by-word`
@@ -293,6 +293,7 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-b-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5382-copy-debugging-introduced-lines`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5382-copy-literal-on-debugging-line`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5382-copy-literal-on-debugging-line-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5418-replacing-reserved-words`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5469-replacing-identifier-operands`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5470-copy-star-greater-is-a-text-word`
