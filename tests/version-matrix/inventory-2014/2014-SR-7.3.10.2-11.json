@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.3.10.2-11",
  "rule-digest": "a66007fa20f8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#MatchWhen",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/LineSelection.cs#MatchWhen",
  "test-ref": "conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-11; conformance:cases/7.3.13-EVALUATE/pb1364-when-after-match-category-mismatch; conformance:cases/7.3.13-EVALUATE/l1c07_evaldir_boolean_operands; conformance:cases/7.3.13-EVALUATE/directive_expressions; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-11; conformance:cases/7.3.13-EVALUATE/SR-7_3_13_3-11; conformance:cases/7.3.10@2014-EVALUATE-directive/2014-SR-7_3_10_2-11-2",
  "notes": "§2014:7.3.10.2 SR11. The operands of one directive are of one category; a boolean expression is category boolean, an arithmetic expression numeric. Numeric subject with alphanumeric object refused: pb1364-when-after-match-category-mismatch; alphanumeric with national, and boolean with numeric: the placed refusals (COBOL1619). Boolean operands accepted: l1c07; numeric ranges: directive_expressions; arithmetic-expression operands against literals: 2002-SR-7_2_10_2-11 and SR-7_3_13_3-11."
 }

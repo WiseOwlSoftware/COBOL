@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.1.1.5-p1",
  "rule-digest": "f312be790e74",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CompilationVariableScope.cs#CompilationVariableScope; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CompilationVariableScope.cs#CompilationVariableScope; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#TextManipulationDriver",
  "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_5-p1",
  "notes": "§2002:8.3.1.1.1.5 p1 checked. Case passes at 2002: MYVAR, defined by >>DEFINE MYVAR AS 5, selects the text of two >>IF directives (FIVE, NOT GREATER); if the name did not identify that compilation variable the other branches would be compiled."
 }

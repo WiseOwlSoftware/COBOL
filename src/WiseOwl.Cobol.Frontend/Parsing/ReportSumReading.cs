@@ -69,7 +69,7 @@ internal sealed class ReportSumReading(CommonTokenStream tokenStream)
     /// <summary>The innermost paren pair holding the token at <paramref name="at"/> (its ')' included) whose '(' is a group
     /// paren that follows a SUM — the lexer gives a SUM that group paren only as the report SUM clause's
     /// keyword — or null.</summary>
-    private static (int Open, int Close)? ClauseParenHolding(IList<IToken> tokens, int at)
+    private (int Open, int Close)? ClauseParenHolding(IList<IToken> tokens, int at)
     {
         if ((uint)at >= (uint)tokens.Count) return null;
         int depth = 0;
@@ -82,7 +82,7 @@ internal sealed class ReportSumReading(CommonTokenStream tokenStream)
             else if (IsOpen(t.Type))
             {
                 if (depth > 0) { depth--; continue; }
-                if (t.Type == CobolLexer.LPAREN && Previous(tokens, i) is { Type: CobolLexer.SUM })
+                if (t.Type == CobolLexer.LPAREN && TokenSpan.PreviousDefault(tokenStream, i) is { Type: CobolLexer.SUM })
                     return Closing(tokens, i) is { } close && close >= at ? (i, close) : null;
             }
         }
@@ -92,13 +92,6 @@ internal sealed class ReportSumReading(CommonTokenStream tokenStream)
     private static bool IsOpen(int type) => type is CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN;
 
     private static bool IsClose(int type) => type is CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN;
-
-    private static IToken? Previous(IList<IToken> tokens, int i)
-    {
-        for (int j = i - 1; j >= 0; j--)
-            if (tokens[j].Channel == Lexer.DefaultTokenChannel) return tokens[j];
-        return null;
-    }
 
     private static int? Closing(IList<IToken> tokens, int open)
     {

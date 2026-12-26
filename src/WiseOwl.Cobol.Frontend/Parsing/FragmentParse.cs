@@ -63,7 +63,7 @@ public static class FragmentParse
     /// <param name="wordsFreeAt">The edition whose §2023:8.9 reservations decide the fragment's user-defined words, when the
     /// text is parsed at another (<paramref name="edition"/>) and names no declared word: a syntax error whose offending token
     /// is a reservation-gated word this edition leaves free is that word's user-defined reading — the reservation gate's
-    /// second witness (<see cref="CobolParserCoreBase.NoteGatedOffender"/>) — so the word is retyped to
+    /// second witness (<see cref="EditionWordPredicates.NoteGatedOffender"/>) — so the word is retyped to
     /// <c>IDENTIFIER</c> everywhere in the text and the text parsed again. Each round frees one more word of the text, so
     /// the rounds end.</param>
     public static T? Parse<T>(string text, EditionInfo edition, TokenRetypes retypes, System.Action<CobolLexer>? prime,

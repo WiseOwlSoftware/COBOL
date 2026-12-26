@@ -15,6 +15,6 @@
   "doc": [
     "COBOL2650 — a compilation-variable-name is a compiler-directive word: the name of a",
     "DEFINE directive or of a defined condition. <c>CompilerDirectiveWords</c> is the one §2023:8.12 representation and",
-    "the DEFINE arm of <c>ConditionalCompilationProcessor</c> and the defined-condition evaluation are its callers."
+    "<c>DefineDirective</c> and the defined-condition evaluation are its callers."
   ]
 }

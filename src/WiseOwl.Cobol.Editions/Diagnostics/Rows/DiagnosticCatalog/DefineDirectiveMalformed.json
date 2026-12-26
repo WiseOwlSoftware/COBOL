@@ -15,6 +15,6 @@
   "doc": [
     "COBOL2651 — a DEFINE directive does not match its general format: no",
     "compilation-variable-name, a name that is not a COBOL word or holds no letter (§2023:8.3.2.2), no operand, OVERRIDE attached to OFF, or words after",
-    "OFF. The DEFINE arm of <c>ConditionalCompilationProcessor</c> is its only reporter."
+    "OFF. <c>DefineDirective</c> is its only reporter."
   ]
 }

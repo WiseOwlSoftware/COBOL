@@ -2,7 +2,7 @@
  "rule-id": "GR-7.1-p4",
  "rule-digest": "51d3aeac8b4d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#Run; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#Run; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Manipulate",
  "test-ref": "conformance:cases/7.3.10-COBOL-WORDS/pb4488_cobol_words_directing_statements_precede_the_directive",
  "editions": "2002,2014,2023",
  "notes": "§2023:7.1 p4. The program compiles only from the structured group left by COPY, REPLACE and COBOL-WORDS."

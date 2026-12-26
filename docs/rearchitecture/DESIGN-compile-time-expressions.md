@@ -56,7 +56,7 @@ The conditional-compilation stage (§2023:7.2 text-manipulation) has two differe
 1. **Line selection (NOT parsing).** Walking `>>IF/>>ELSE/>>END-IF/>>EVALUATE/>>WHEN` nesting to decide which
    physical lines survive. "text-1/text-2" may be any source lines — including un-expanded `COPY` and, in omitted
    branches, non-COBOL — so it MUST be a pre-parse text stage (§2023:7.2); the main grammar cannot own it. Stays a
-   small line-inclusion state machine in `ConditionalCompilationProcessor`.
+   small line-inclusion state machine, `LineSelection`.
 2. **Expression / condition parsing + evaluation (100% ANTLR).** Every `>>DEFINE` operand, `>>IF` cce, and
    `>>EVALUATE`/`>>WHEN` operand is **fragment-parsed by ANTLR** and **evaluated by the ONE shared evaluator**
    over the parse tree. There is no hand-rolled tokenizer or condition parser — the ANTLR grammar is the single
@@ -130,7 +130,7 @@ CONSTANT binder that quotes a multi-token operand (a qualified name `FOO OF X`, 
 `ALL "X"`) reads it through `WrittenSource.Of`, never `GetText()`, which runs the tokens together (`FOOOFX`).
 
 **Every fragment comes through one of three funnels** (`ParseOperandFragment` / `ParseCceFragment` /
-`ParseDisplayFragment` in `ConditionalCompilationProcessor`; nothing else calls
+`ParseDisplayFragment` in `DirectiveFragmentScreen`; nothing else calls
 `DirectiveExpressionFragment`), and each funnel asks two things of it: is it a fragment (COBOL1619) and is every literal
 in it sound. A directive operand is lexed apart from the unit, so the unit-tree walk never reaches its
 literals; the funnel hands the fragment to `LiteralScreen`, the body the unit walk uses, so a directive literal draws the
@@ -411,7 +411,7 @@ Format 2 evaluates each WHEN's cce (§2023:7.3.8). Single-numeric-literal reclas
 The directive's operand list is a fragment of the SAME grammar (`displayDirectiveFragment` in `CobolExpressions.g4`):
 `displayDirectiveOperand+ displayUponPhrase? EOF`, each operand a `compileTimeOperand` — so §2023:7.3.12.3 SR2/SR3 ("formed in
 accordance with 7.3.6 / 7.3.7") and §2023:7.3.3 SR10 are the evaluator's, not a third copy — or `PARAMETER` + a word
-(`parameterPhraseAhead()` in `CobolParserCoreBase`: PARAMETER is no lexer token, so it is told apart by its text). `ConditionalCompilationProcessor.Display.cs` evaluates the operands in order (GR4), looks a PARAMETER up through the
+(`parameterPhraseAhead()` in `LookaheadPredicates`: PARAMETER is no lexer token, so it is told apart by its text). `DisplayDirective` evaluates the operands in order (GR4), looks a PARAMETER up through the
 ONE environment lookup the DEFINE PARAMETER phrase uses (`ParameterText`, DOC-A.1-49 / DOC-A.1-55), resolves the UPON words,
 and **transfers** (GR1): `DiagnosticBag.Transfer(stream, line)`, one line per destination — the images of the operands joined
 by one space (DOC-A.1-53) — which `CompilerDriver.Result.CompileOutput` hands to the CLI, which writes each line to the compiler
@@ -454,7 +454,7 @@ that path's and cannot disagree with it; the classification does not depend on t
 
 ## 10. One evaluator
 
-`ConditionalCompilationProcessor.Process` evaluates every directive expression through the ONE shared evaluator;
+`TextManipulationDriver.Process` evaluates every directive expression through the ONE shared evaluator;
 there is no second, hand-rolled tokenizer or condition parser (the singular-pattern rule: one mechanism, the best
 one). The evaluator handles a single-token operand (a literal, a defined-condition, a relation, a THROUGH range, a
 compound cce) and a multi-token expression alike, and refuses what it cannot evaluate loudly (COBOL1619). A

@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-7.3.1",
  "rule-digest": "258b9ab7f3d0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveLine.cs#TryParse; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#Find; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveLine.cs#TryParse; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#Find; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render",
  "test-ref": "conformance:cases/7.2@2002-COMPILER-DIRECTIVES/g2dir01_every_directive_spacing; conformance:cases/7.3.14-FLAG-02/pb1374_flag02_defaults; conformance:cases/7.3-Compiler-directives/w59h-imp-directive-undefined",
  "notes": "§2014:7.3.1 '>>compiler-instruction'. Arms: each directive, with and without a space after >> (g2dir01_every_directive_spacing); FLAG-02 (pb1374_flag02_defaults); a word that is no directive refused COBOL9509 (w59h-imp-directive-undefined)."
 }

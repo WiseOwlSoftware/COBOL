@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-7.3.16.2-1",
  "rule-digest": "9bee3506d239",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Process; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateRegistry.cs#ListingDirective2002",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationDriver.cs#Process; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateRegistry.cs#ListingDirective2002",
  "test-ref": "conformance:cases/7.3.18-LISTING/pb725_directive_facility; conformance-test:Listing2014Tests.ListingOff_StopsTheLinesAfterIt_UntilOn_AndEveryListingDirectiveIsListed; conformance-test:Listing2014Tests.APageDirective_WithNoListing_HasNoEffect; conformance:cases/7.2.15@2002-LISTING-directive/2002-GR-7_2_15_2-2",
  "notes": "§2014:7.3.16.2 GR1 arms: without a listing >>LISTING ON is ignored (pb725 runs at 2014 and prints N=3; a refusal would fail it; widen its header from 2002); with a listing the following rules apply (Listing2014Tests, run here: 7 pass). LISTING OFF without a listing is not separately asserted."
 }

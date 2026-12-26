@@ -230,8 +230,8 @@ for ($i = 0; $i -lt $nameSlotTokens.Count; $i++) {
     # this rule, so a predicate on its alternatives makes ~1,000 of the parser's decisions adaptive (a third of the cold
     # parse CPU). The two questions the alternatives would ask are answered where they belong:
     #  - "is this word the next KEYWORD of what follows the operand list?": the loops whose body can begin
-    #    with a name and whose follow can hold one of these words carry the ONE `{!keywordContinuesHere()}?` at their body's
-    #    left edge (CobolParserCoreBase.keywordContinuesHere names the loops' rule; OperandListKeywordDriftTests holds the set).
+    #    with a name and whose follow can hold one of these words carry the ONE `{!EditionWords.keywordContinuesHere()}?` at their body's
+    #    left edge (EditionWordPredicates.keywordContinuesHere names the loops' rule; OperandListKeywordDriftTests holds the set).
     #  - "does a word that begins its fixed-form line in area A begin the next entry or header?": a separator
     #    period is missing there, and the token stream carries it (MissingPeriodStream), so no operand position asks.
     if ($gated.Contains($tok)) { continue }
@@ -271,7 +271,7 @@ for ($i = 0; $i -lt $gatedTokens.Count; $i++) {
     $sep = if ($i -eq 0) { ': (' } else { '  |' }
     [void]$sb.AppendLine("    $sep $($gatedTokens[$i])")
 }
-[void]$sb.AppendLine('      ) { gatedDeclaration(TokenStream.LT(-1)); }')
+[void]$sb.AppendLine('      ) { EditionWords.gatedDeclaration(TokenStream.LT(-1)); }')
 [void]$sb.AppendLine('    ;')
 
 # ---- 5c. Emit the KEYWORD RULES — the keyword position of a gated word a format spells where §2023:8.9 frees it ----
@@ -302,7 +302,7 @@ foreach ($r in $keywordRows) {
     [void]$sb.AppendLine("// The keyword $word where a format spells it and §2023:8.9 may leave it free: $($r.keywordWhereFree).")
     [void]$sb.AppendLine("${rule}Keyword")
     [void]$sb.AppendLine("    : $($r.token)")
-    [void]$sb.AppendLine("    | {wordAhead(`"$word`")}? IDENTIFIER")
+    [void]$sb.AppendLine("    | {Words.wordAhead(`"$word`")}? IDENTIFIER")
     [void]$sb.AppendLine('    ;')
 }
 

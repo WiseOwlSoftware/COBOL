@@ -130,7 +130,7 @@ internal static class MissingPeriodStream
     /// <summary>⛔ THE ONE REPORT OF EACH MISSING PERIOD: at the opening that follows each virtual period
     /// of <paramref name="stream"/>, COBOL0307 "missing token before" the opening (the period IS the missing token, so the
     /// report says so rather than "cannot parse construct"), built by the one message construction every syntax error uses
-    /// (<see cref="ParseErrorDiagnoses.BuildMessage"/>).
+    /// (<see cref="ParseErrorReport.BuildMessage"/>).
     /// <para>⛔ A FOREIGN RUN THE VIRTUAL PERIOD ENDS IS REFUSED BY NAME FIRST, in a report of its own.
     /// With the period carried by the stream the entry before it parses whole, its run in the error production
     /// (<c>01 W-X PIC X FOO</c> then <c>05 W-Y</c> in area A), yet the missing period is a syntax error, so
@@ -147,11 +147,11 @@ internal static class MissingPeriodStream
             if (TokenSpan.PreviousDefault(stream, i) is { } last && runsEndingAt.TryGetValue(last.TokenIndex, out var run))
             {
                 var (diagnostic, message) = ClosedFormats.RefusalOf(run, edition);
-                yield return (run.Start, ParseErrorDiagnoses.BuildMessage(run.Start, ErrorKind.UnwantedToken,
-                    [new ParseErrorDiagnoses.DiagnosticHint(new DiagnosticDescriptor(diagnostic.Code, "{0}"), HintRank.Structural, [message + "."])]));
+                yield return (run.Start, ParseErrorReport.BuildMessage(run.Start, ErrorKind.UnwantedToken,
+                    [new DiagnosticHint(new DiagnosticDescriptor(diagnostic.Code, "{0}"), HintRank.Structural, [message + "."])]));
             }
-            yield return (opening, ParseErrorDiagnoses.BuildMessage(opening, ErrorKind.MissingToken,
-                [new ParseErrorDiagnoses.DiagnosticHint(DiagnosticDescriptors.COBOL0307, HintRank.LastGuess)]));
+            yield return (opening, ParseErrorReport.BuildMessage(opening, ErrorKind.MissingToken,
+                [new DiagnosticHint(DiagnosticDescriptors.COBOL0307, HintRank.LastGuess)]));
         }
     }
 

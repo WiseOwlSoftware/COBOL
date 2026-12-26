@@ -33,7 +33,7 @@ public sealed class ParameterVariableNameTests
         var inputs = new CompilationInputs();
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([], bag, dialectLevel: 2023, permissive: false);
-        ConditionalCompilationProcessor.ProcessWithCopyMapped(
+        TextManipulationDriver.ProcessWithCopyMapped(
             MappedText.Identity(directives + " PROCEDURE DIVISION.\n", "t.cob"), copy, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: 2023, permissive: false, inputs: inputs);
         Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));

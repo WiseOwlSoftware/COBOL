@@ -25,7 +25,7 @@ public sealed class CopyReplacingSelectedLinesTests : WiseOwlCobolTestBase
         var bag = new DiagnosticBag();
         var trace = listing ? new TextStageTrace() : TextStageTrace.None;
         var copy = new CopyProcessor([TempDir], bag, dialectLevel: edition, permissive: false, trace: trace);
-        var result = ConditionalCompilationProcessor.Manipulate(MappedText.Identity(text, "t.cob"), copy,
+        var result = TextManipulationDriver.Manipulate(MappedText.Identity(text, "t.cob"), copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob", edition, permissive: false, inputs: null,
             implicitOps: []);
         return (result, bag, trace);

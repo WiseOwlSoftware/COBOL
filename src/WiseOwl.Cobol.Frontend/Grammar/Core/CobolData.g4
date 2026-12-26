@@ -137,7 +137,7 @@ blockContainsClause
 // the phrase and not as integer-2's constant-name where the word belongs to the clause (recordSizeWordAhead).
 recordClause
     : RECORD CONTAINS? refIntegerOperand1=integerOperand (TO refIntegerOperand2=integerOperand)? (CHARACTERS | BYTES)?
-    | RECORD IS? VARYING IN? SIZE? ({!recordSizeWordAhead()}? FROM? refIntegerOperand3=integerOperand)? (TO refIntegerOperand4=integerOperand)? (CHARACTERS | BYTES)? (DEPENDING ON? refDataReference1=dataReference)?
+    | RECORD IS? VARYING IN? SIZE? ({!Lookahead.recordSizeWordAhead()}? FROM? refIntegerOperand3=integerOperand)? (TO refIntegerOperand4=integerOperand)? (CHARACTERS | BYTES)? (DEPENDING ON? refDataReference1=dataReference)?
     ;
 
 // CODE-SET clause (§2023:13.18.13.2 — the 2002 two-class format; kb/Work PB110): IS alphabet-name-1
@@ -248,7 +248,7 @@ linkageSection
 // (NATIONAL at COBOL-85) is still a name. The report group description entry asks the same predicate of its own clause
 // list (CobolReportWriter.g4 reportGroupEntry, kb/Work PB4889).
 dataDescriptionEntry
-    : levelNumber ({entryNameHere(RULE_dataDescriptionBody)}? defDataName1=dataName)? dataDescriptionBody DOT
+    : levelNumber ({Readings.entryNameHere(RULE_dataDescriptionBody)}? defDataName1=dataName)? dataDescriptionBody DOT
     ;
 
 levelNumber
@@ -275,8 +275,8 @@ dataName
     // word as the missing period rather than naming an entry after it.
     // ⛔ NO PROCEDURE ALTERNATIVE (kb/Work PB4706): §2023:8.9 reserves PROCEDURE at every edition, so §2023:8.3.2.1 SR1 keeps it out of
     // this slot. NC205A names no item PROCEDURE: its `77 PROCEDURE` continues on the next line as `DIVISION`, one word.
-    | {noHeaderWrittenHere()}? nameReservedGatedWord1=reservedGatedWord
-      ) { declareName(TokenStream.LT(-1)); }
+    | {Lookahead.noHeaderWrittenHere()}? nameReservedGatedWord1=reservedGatedWord
+      ) { Declared.declareName(TokenStream.LT(-1)); }
     ;
 
 dataDescriptionBody
@@ -334,7 +334,7 @@ constantValue
 // "constant entry", so it has no token: recognized by its spelling through the ONE word-text predicate (wordAhead, so a
 // >>COBOL-WORDS synonym steers it too).
 constantByteLengthWord
-    : {wordAhead("BYTE-LENGTH")}? IDENTIFIER
+    : {Words.wordAhead("BYTE-LENGTH")}? IDENTIFIER
     ;
 
 // ==========================================
@@ -551,7 +551,7 @@ pictureClause
 // required IS this rule used to demand before locale-name-1 rejected legal source (kb/Work PB114). A superset
 // parse admits editingPhrase* alongside; format 2 has no EDITING phrase and the binder diagnoses the pairing.
 pictureLocalePhrase
-    : {pictureLocaleAhead()}? formatWord (IS? refCobolWord1=cobolWord)? SIZE IS? refIntegerOperand1=integerOperand   // LOCALE = formatWord (kb/Work PB764)
+    : {Locale.pictureLocaleAhead()}? formatWord (IS? refCobolWord1=cobolWord)? SIZE IS? refIntegerOperand1=integerOperand   // LOCALE = formatWord (kb/Work PB764)
     ;
 
 // EDITING character-1 { IS literal-1 | FOR { NEGATIVE/POSITIVE choice } } (ISO §2023:13.18.40.2 Format 1). `IS` is
@@ -712,7 +712,7 @@ usageKeyword
 // deliberately exempts: BIT and NATIONAL are bare USAGE keywords AND `cobolWord` alternatives, so without a guard
 // `01 P USAGE POINTER BIT.` bound BIT as a type-name (MEASURED — PointerUsageOperandDriftTests caught it), as would
 // PROPERTY under --permissive or at an edition before its reservation. So the TO-less arm is guarded by
-// `pointerOperandHere()` (CobolParserCoreBase), which refuses a word that is the KEYWORD of what follows the usage
+// `pointerOperandHere()` (EditionWordPredicates), which refuses a word that is the KEYWORD of what follows the usage
 // in THIS entry — the USAGE tail phrases (HIGH-ORDER-RIGHT was measured swallowed too) and the entry's next clause —
 // walked from the rule's end through the LIVE rule-invocation stack, the walk keywordContinuesHere() uses, so it
 // is COMPUTED from the generated ATN, never a hand list, and a clause added to a closed format is excluded
@@ -729,19 +729,19 @@ usageKeyword
 // POINTER: the operand declares a RESTRICTED data-pointer, §2023:13.18.60.4 GR23 ("If type-name-1 is specified, this
 // data item is a restricted data-pointer"); §2023:13.18.60.3 SR18 requires the SUBJECT to carry TYPEDEF (binder).
 dataPointerUsage
-    : POINTER (TO refCobolWord1=cobolWord | {pointerOperandHere()}? refCobolWord2=cobolWord)?
+    : POINTER (TO refCobolWord1=cobolWord | {EditionWords.pointerOperandHere()}? refCobolWord2=cobolWord)?
     ;
 
 // PROGRAM-POINTER: a program-pointer data item (GR24); the operand declares a RESTRICTED program-pointer (GR25 —
 // only NULL or a same-signature program's address); §2023:13.18.60.3 SR19 requires TYPEDEF on the subject (binder).
 programPointerUsage
-    : PROGRAM_POINTER (TO refCobolWord1=cobolWord | {pointerOperandHere()}? refCobolWord2=cobolWord)?
+    : PROGRAM_POINTER (TO refCobolWord1=cobolWord | {EditionWords.pointerOperandHere()}? refCobolWord2=cobolWord)?
     ;
 
 // FUNCTION-POINTER: the operand is MANDATORY (unbracketed on folio 503; GR26 takes every function-pointer's
 // signature restriction from it) — the superset `?` parses its omission so the binder can name the rule.
 functionPointerUsage
-    : FUNCTION_POINTER (TO refCobolWord1=cobolWord | {pointerOperandHere()}? refCobolWord2=cobolWord)?
+    : FUNCTION_POINTER (TO refCobolWord1=cobolWord | {EditionWords.pointerOperandHere()}? refCobolWord2=cobolWord)?
     ;
 
 // SIGNED / UNSIGNED — ISO §2023:13.18.60.2 prints `{ SIGNED | UNSIGNED }` after BINARY-CHAR, BINARY-SHORT, BINARY-LONG
@@ -785,7 +785,7 @@ occursClause
 // `INDEXED BY IX OF G` compiled clean and declared an index named IXOFG (the PB1281 REDEFINES glue, unswept). A
 // qualifier or subscript is now what the general format makes it, a syntax error. The comma is the §2023:8.3.5 separator.
 indexNameList
-    : defCobolWord1=cobolWord ({!keywordContinuesHere()}? COMMA? defCobolWord2=cobolWord)*
+    : defCobolWord1=cobolWord ({!EditionWords.keywordContinuesHere()}? COMMA? defCobolWord2=cobolWord)*
     ;
 
 // OCCURS … STEP integer-3 — the REPORT-WRITER format's own phrase (ISO §2023:13.18.38.2 Format 3:
@@ -799,7 +799,7 @@ indexNameList
 // entry, COBOL2789; §2023:13.18.38.2 — the TO/DEPENDING/STEP shape is Format 3), and no other clause
 // can begin with a user word here, so there is no earlier-edition reading to protect.
 occursStepPhrase
-    : {occursStepAhead()}? nnCobolWord1=cobolWord refIntegerOperand1=integerOperand
+    : {Lookahead.occursStepAhead()}? nnCobolWord1=cobolWord refIntegerOperand1=integerOperand
     ;
 
 occursDynamicPhrase
@@ -810,7 +810,7 @@ occursDynamicPhrase
     ;
 
 occursKeyClause
-    : (ASCENDING | DESCENDING) KEY? IS? ({!keywordContinuesHere()}? refDataReference1=dataReference)+
+    : (ASCENDING | DESCENDING) KEY? IS? ({!EditionWords.keywordContinuesHere()}? refDataReference1=dataReference)+
     ;
 
 timesKeyword
@@ -834,7 +834,7 @@ renamesClause
 // ⛔ NO PER-WORD LOOP GUARD (kb/Work PB805). Whether the next word is one more operand or the keyword of what
 // follows is decided in ONE place: every keyword-token alternative of `cobolWord` carries the generated
 // `{!keywordContinuesHere()}?`, which ANTLR hoists into this loop's decision and which ends the list wherever
-// the entry can read the word as its next clause keyword (CobolParserCoreBase; the follow set comes from the
+// the entry can read the word as its next clause keyword (EditionWordPredicates; the follow set comes from the
 // ATN). The hand-written PROPERTY guard that stood here covered one of five clause-initial words the
 // migration mode restores — GROUP-USAGE was swallowed under --permissive — and is gone.
 valueClause
@@ -843,8 +843,8 @@ valueClause
     // is present; a bare-list-first ordering would consume the literals then die on FROM (DEVLOG note). FROM/TO are
     // not subscript-trigger words, so `FROM (1)` lexes as DEFAULT LPAREN/RPAREN. The 2002 introduction gate is
     // recognition-fired by VersionConformancePass ParseArm.VisitValueClause on a valueClauseTablePhrase.
-    : (VALUE | VALUES) (IS | ARE)? ({!keywordContinuesHere()}? valueClauseTablePhrase)+
-    | (VALUE | VALUES) (IS | ARE)? valueItem ({!keywordContinuesHere()}? COMMA? valueItem)*
+    : (VALUE | VALUES) (IS | ARE)? ({!EditionWords.keywordContinuesHere()}? valueClauseTablePhrase)+
+    | (VALUE | VALUES) (IS | ARE)? valueItem ({!EditionWords.keywordContinuesHere()}? COMMA? valueItem)*
       // ⛔ WHEN, SET AND TO ARE OPTIONAL WORDS (kb/Work PB695 family 2 — found by hand: a word REQUIRED INSIDE an
       // optional group reached the optional-word audit's candidate list only once kb/Work PB715 made it judge
       // each group as a unit of its own). Measured off the printed §2023:13.18.63.2 format 3 (PDF p546 / folio 516): the bracket reads `[ WHEN SET TO FALSE IS
@@ -889,7 +889,7 @@ valueClause
       // this phrase: format 5 is written only on a level-88 entry (§2023:13.18.63.3 SR33), and the entry's clauses may be written
       // in any order (§2023:13.16.3 SR4), so `05 A PIC X VALUE "A" INVALID WHEN B = 1.` has one conforming reading
       // (contentValidationPhraseHere). Any other spelling of the phrase on such an entry stays here, where SR33 names it.
-      ({contentValidationPhraseHere()}? validateValidPhrase)?
+      ({Lookahead.contentValidationPhraseHere()}? validateValidPhrase)?
     ;
 
 // Format 3's SECOND literal position: `[ WHEN SET TO FALSE IS literal-4 ]` (ISO §2023:13.18.63.2 format 3 — the
@@ -934,7 +934,7 @@ valueTableSubscript
 
 valueItem
     : valueClauseRange
-    | valueClauseOperand ({!keywordContinuesHere()}? valueClauseOperand)*
+    | valueClauseOperand ({!EditionWords.keywordContinuesHere()}? valueClauseOperand)*
     ;
 
 // SIGN Clause

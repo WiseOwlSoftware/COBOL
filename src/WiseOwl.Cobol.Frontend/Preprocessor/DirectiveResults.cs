@@ -22,21 +22,47 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// the PUSH/POP history applied. ⛔ A NEW member is directive state and must be claimed by a
 /// <see cref="DirectiveStateRegistry"/> entry — <c>DirectiveStateStackTests</c> fails until it is, so PUSH/POP
 /// cannot silently miss it.</para>
+/// <para>Three members have one type, <see cref="OnOffDirectiveEvent"/>'s timeline, so every member is set by its NAME: a
+/// positional construction could give one directive's events to another's consumer, and it does not compile.</para>
 /// </summary>
-public sealed record DirectiveResults(
-    DirectiveTimeline<TurnEvent> TurnEvents,
-    DirectiveTimeline<OnOffDirectiveEvent> RefModZeroLengthEvents,
-    DirectiveTimeline<FlagEvent> FlagEvents,
-    DirectiveTimeline<OnOffDirectiveEvent> PropagateEvents,
-    CobolWordsMap CobolWordsMap,
-    DirectiveTimeline<OnOffDirectiveEvent> LeapSecondEvents,
-    DirectiveTimeline<CompilationVariableEvent> CompilationVariables,
-    IReadOnlyList<DirectiveSite> DirectiveSites)
+public sealed record DirectiveResults
 {
+    /// <summary>The <c>&gt;&gt;TURN</c> events (§2023:7.3.25).</summary>
+    public required DirectiveTimeline<TurnEvent> TurnEvents { get; init; }
+
+    /// <summary>The <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> toggles (§2023:7.3.23).</summary>
+    public required DirectiveTimeline<OnOffDirectiveEvent> RefModZeroLengthEvents { get; init; }
+
+    /// <summary>The events of the FLAG directives (§2023:7.3.14, §2023:7.3.15).</summary>
+    public required DirectiveTimeline<FlagEvent> FlagEvents { get; init; }
+
+    /// <summary>The <c>&gt;&gt;PROPAGATE</c> toggles (§2023:7.3.21).</summary>
+    public required DirectiveTimeline<OnOffDirectiveEvent> PropagateEvents { get; init; }
+
+    /// <summary>The <c>&gt;&gt;COBOL-WORDS</c> map of the compilation group (§2023:7.3.10).</summary>
+    public required CobolWordsMap CobolWordsMap { get; init; }
+
+    /// <summary>The <c>&gt;&gt;LEAP-SECOND</c> toggles (§2023:7.3.17).</summary>
+    public required DirectiveTimeline<OnOffDirectiveEvent> LeapSecondEvents { get; init; }
+
+    /// <summary>The <c>&gt;&gt;DEFINE</c> compilation-variable timeline (§2023:7.3.11.4 GR1).</summary>
+    public required DirectiveTimeline<CompilationVariableEvent> CompilationVariables { get; init; }
+
+    /// <summary>Where each position-ruled directive was written.</summary>
+    public required IReadOnlyList<DirectiveSite> DirectiveSites { get; init; }
+
     /// <summary>No directives at all — the OFF/empty default for every member.</summary>
-    public static readonly DirectiveResults None = new(DirectiveTimeline<TurnEvent>.Empty, DirectiveTimeline<OnOffDirectiveEvent>.Empty,
-        DirectiveTimeline<FlagEvent>.Empty, DirectiveTimeline<OnOffDirectiveEvent>.Empty, CobolWordsMap.Empty,
-        DirectiveTimeline<OnOffDirectiveEvent>.Empty, DirectiveTimeline<CompilationVariableEvent>.Empty, []);
+    public static readonly DirectiveResults None = new()
+    {
+        TurnEvents = DirectiveTimeline<TurnEvent>.Empty,
+        RefModZeroLengthEvents = DirectiveTimeline<OnOffDirectiveEvent>.Empty,
+        FlagEvents = DirectiveTimeline<FlagEvent>.Empty,
+        PropagateEvents = DirectiveTimeline<OnOffDirectiveEvent>.Empty,
+        CobolWordsMap = CobolWordsMap.Empty,
+        LeapSecondEvents = DirectiveTimeline<OnOffDirectiveEvent>.Empty,
+        CompilationVariables = DirectiveTimeline<CompilationVariableEvent>.Empty,
+        DirectiveSites = [],
+    };
 
     /// <summary>These results with <paramref name="ops"/> — PUSH/POP ops only a LATER phase can place — replayed
     /// into EVERY event timeline together with the written ones (<see cref="DirectiveTimeline{T}.WithStackOps"/>).

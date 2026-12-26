@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-7.2.3.2-10",
  "rule-digest": "4db5bbe8ad8e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#IsDiscardedFormatDirective; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatMap.cs#HoldsDirectiveAt; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#IsDiscardedFormatDirective; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatMap.cs#HoldsDirectiveAt; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
  "test-ref": "conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-10; conformance:cases/7.2.4-REPLACE/pb1353-source-format-in-replace-pseudo-text; conformance:cases/7.1.3@2002-REPLACE-STATEMENT/2002-SR-7_1_3_2-11; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-10-2; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-10-3",
  "notes": "§2014:7.2.3.2 SR10. No compiler directive line within any of the four operands. A SOURCE FORMAT line in pseudo-text: pb1353-source-format-in-replace-pseudo-text, 2002-SR-7_1_3_2-11; a DEFINE line in pseudo-text-2 and within partial-word-1 and partial-word-2: the placed refusals (COBOL2697 naming SR10)."
 }

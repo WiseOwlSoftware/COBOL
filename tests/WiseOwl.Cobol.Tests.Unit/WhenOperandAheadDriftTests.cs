@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The completeness guard for <see cref="CobolParserCoreBase.WhenOperandStopTokens"/> (the PERFORM Format-3 WHEN
+/// The completeness guard for <see cref="LookaheadPredicates.WhenOperandStopTokens"/> (the PERFORM Format-3 WHEN
 /// operand-list CONTINUATION stop-set; design §1.6). Correctness of the greedy-safe grammar depends on this set
 /// containing EVERY token that is BOTH a <c>cobolWord</c> (so a WHEN operand list would annex it) AND the leading
 /// token of a dispatcher statement (so annexing it would swallow imperative-statement-2's verb). A future name-slot
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class WhenOperandAheadDriftTests
 {
     private static HashSet<string> StopTokenNames() =>
-        CobolParserCoreBase.WhenOperandStopTokens
+        LookaheadPredicates.WhenOperandStopTokens
             .Select(t => CobolLexer.DefaultVocabulary.GetSymbolicName(t))
             .ToHashSet(StringComparer.Ordinal);
 
