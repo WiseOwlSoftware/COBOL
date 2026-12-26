@@ -24,13 +24,74 @@ The declaratives of a procedure division shall be grouped at its beginning, prec
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The keywords DECLARATIVES and END DECLARATIVES do not pair up, or no section stands between them. The usual causes are:
+
+- the END DECLARATIVES line was left out, so the sections of the main procedure read as declaratives;
+- the DECLARATIVES line was left out, or deleted with its sections, while END DECLARATIVES stayed;
+- both are written with nothing between them.
+
+The two keywords mark where the declaratives begin and end
+([§2023:14.3](../../../standard/2023/clause-14-3/#14-3)), and the format puts one or more sections between them
+([§2023:14.2.1](../../../standard/2023/clause-14-2/#14-2-1)). The declaratives come first in the procedure division.
+
+To fix it, write both keywords around the declarative sections, or remove both when the program has none.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program never ends its declaratives:
+
+```cobol edition=85 format=fixed expect=COBOL9640
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECLEND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT INPUT-FILE ASSIGN TO "declend.tmp".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  INPUT-FILE.
+       01  INPUT-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FILE-ERRORS SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON INPUT-FILE.
+       REPORT-ERROR.
+           DISPLAY "FILE ERROR".
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+The corrected program writes END DECLARATIVES before the main section:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DECLEND.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT INPUT-FILE ASSIGN TO "declend.tmp".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  INPUT-FILE.
+       01  INPUT-RECORD    PIC X(10).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FILE-ERRORS SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON INPUT-FILE.
+       REPORT-ERROR.
+           DISPLAY "FILE ERROR".
+       END DECLARATIVES.
+       MAIN-SECTION SECTION.
+       MAIN-PARAGRAPH.
+           DISPLAY "STARTED"
+           STOP RUN.
+```
+
+```text title="Output"
+STARTED
+```
 <!-- /hand:example -->

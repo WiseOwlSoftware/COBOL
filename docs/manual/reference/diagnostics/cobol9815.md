@@ -24,13 +24,52 @@ The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET A
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+An ACCEPT or DISPLAY with a positioning phrase, or a SET ATTRIBUTE statement, has an operand that is not the name of
+one screen entry. The operand may be a working-storage item, a name with a subscript or reference modifier, a name that
+two screen entries share, or a screen-name of a containing program that is not GLOBAL. Each of these formats takes
+screen-name-1 ([§2023:14.9.1.2](../../../standard/2023/clause-14-9-1/#14-9-1-2), [§2023:14.9.11.2](../../../standard/2023/clause-14-9-11/#14-9-11-2),
+[§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2)).
+
+To fix it, name an entry of the SCREEN SECTION, and qualify it with OF when the name is not unique. To show a data item
+at a position, describe a screen item with a FROM clause that names it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program positions a working-storage item with the screen format of DISPLAY:
+
+```cobol edition=2002 format=fixed expect=COBOL9815
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSCREEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL-TEXT      PIC X(8) VALUE "TOTAL".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY TOTAL-TEXT AT LINE 5
+           STOP RUN.
+```
+
+The corrected program describes a screen item that takes its value from the data item:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSCREEN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TOTAL-TEXT      PIC X(8) VALUE "TOTAL".
+       SCREEN SECTION.
+       01  SCR.
+           05  LINE 1 COLUMN 1 PIC X(8) FROM TOTAL-TEXT.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR AT LINE 5
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

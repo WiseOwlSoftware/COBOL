@@ -24,13 +24,43 @@ A separator period in the procedure division ends no statement. A sentence is a 
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+A period in the procedure division stands where no statement ended: a second period after a sentence, a period
+alone on a line, or a period straight after the period of a paragraph-name. A sentence is one or more statements, the
+last ended by a separator period ([§2023:14.5.1](../../../standard/2023/clause-14-5/#14-5-1)), so a period with no
+statement before it ends nothing.
+
+To fix it, remove the extra period. Where a paragraph is meant to do nothing, write `CONTINUE.` in it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program has a stray period on a line of its own:
+
+```cobol edition=85 format=fixed expect=COBOL9641
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRAY.
+       DATA DIVISION.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "A".
+           .
+           STOP RUN.
+```
+
+The corrected program removes it:
+
+```cobol edition=85 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STRAY.
+       DATA DIVISION.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "A".
+           STOP RUN.
+```
+
+```text title="Output"
+A
+```
 <!-- /hand:example -->

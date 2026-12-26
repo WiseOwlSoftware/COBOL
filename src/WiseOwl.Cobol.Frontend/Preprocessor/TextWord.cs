@@ -61,6 +61,13 @@ internal readonly record struct TextWord(string Source, TextWordKind Kind, int S
     /// <summary>The separator period that ends a COPY or REPLACE statement (§2023:8.3.5 SR3).</summary>
     public bool IsSeparatorPeriod => Kind == TextWordKind.Separator && Source[Start] == '.';
 
+    /// <summary>Whether the text-word is, or holds, the comment indicator <c>*&gt;</c> (§2023:6.2.3.1). A literal's characters are its
+    /// content and make no comment. Comments were removed from source and library text by the §2023:6.5 logical conversion before
+    /// text manipulation began, so in the text a COPY or REPLACE replacing action gives, the indicator is one the replacement
+    /// spelled (§2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9), and it is read as it is written.</summary>
+    public bool HoldsCommentIndicator
+        => Kind == TextWordKind.CharacterString && Span.Contains(CobolSourceText.CommentIndicator, StringComparison.Ordinal);
+
     /// <summary>Whether matching treats this element as a single space rather than a text-word to compare: a
     /// separator comma or semicolon (§2023:7.2.3.4 GR9c.1 / §2023:7.2.4.4 GR8c.1) or a compiler directive line
     /// (c) 5.). A statement's syntax steps over the same elements where a separator space may stand.</summary>
@@ -227,21 +234,6 @@ internal static class TextWordScanner
             return true;
         }
         word = default;
-        return false;
-    }
-
-    /// <summary>Whether <paramref name="text"/> holds the comment indicator (§2023:6.2.3.1) between its literals — never inside
-    /// one, which is a text-word of its own. Comments were removed from source and library text by the §2023:6.5 logical
-    /// conversion before text manipulation began, so in text a COPY or REPLACE replacing action produces a comment can only
-    /// be one the replacement SPELLED — a partial-word result such as <c>*&gt;1</c> (§2023:7.2.3.4 GR13 /
-    /// §2023:7.2.4.4 GR9). That text is read as it is written, so the indicator is a text-word, or part of a character-string.</summary>
-    public static bool HoldsComment(string text, bool directiveLines)
-    {
-        int pos = 0;
-        while (TryNext(text, ref pos, out var word, directiveLines))
-            if (word.Kind == TextWordKind.CharacterString
-                && word.Value.Contains(CobolSourceText.CommentIndicator, StringComparison.Ordinal))
-                return true;
         return false;
     }
 

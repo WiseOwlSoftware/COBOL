@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using static WiseOwl.Cobol.Frontend.Preprocessor.ReplacingMatcher;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -19,7 +18,7 @@ internal static class ReplacingOperandReader
     /// numbers, which differ by edition too (kb/Work PB6488).</summary>
     internal sealed record OperandRules(string Statement, string Clause, string Clause2002, string Clause2014,
         RuleNumber PseudoText1, RuleNumber PartialWord1, RuleNumber PartialWord2, RuleNumber Literal, RuleNumber Length,
-        RuleNumber DirectiveLines, ResultRule Result, string LengthQuote, string LengthQuote2002, string PseudoText1Rule1985)
+        RuleNumber DirectiveLines, string LengthQuote, string LengthQuote2002, string PseudoText1Rule1985)
     {
         /// <summary>The citation of <paramref name="rule"/> at <paramref name="edition"/>, or <paramref name="rule1985"/>
         /// at COBOL-85.</summary>
@@ -35,7 +34,7 @@ internal static class ReplacingOperandReader
     /// <summary>§2023:7.2.3.3 SR6, SR11, SR12, SR13, SR9, SR10; §2002:7.1.2.2 SR6, SR14, SR15, SR16, SR11, SR13; §2014:7.2.2.2
     /// SR6, SR13, SR14, SR15, SR11, SR12.</summary>
     internal static readonly OperandRules CopyOperandRules = new("COPY", "§2023:7.2.3.3", "§2002:7.1.2.2", "§2014:7.2.2.2",
-        new(6, 6, 6), new(11, 14, 13), new(12, 15, 14), new(13, 16, 15), new(9, 11, 11), new(10, 13, 12), CopyResultRule,
+        new(6, 6, 6), new(11, 14, 13), new(12, 15, 14), new(13, 16, 15), new(9, 11, 11), new(10, 13, 12),
         "The length of a text-word within pseudo-text and within library text shall be from 1 through 65,535 character positions",
         "The length of a text-word within pseudo-text and within library text shall be from 1 through 322 character positions",
         "§1985:XII.2.3 SR3");
@@ -43,7 +42,7 @@ internal static class ReplacingOperandReader
     /// <summary>§2023:7.2.4.3 SR3, SR5, SR6, SR7, SR9, SR10; §2002:7.1.3.2 SR3, SR5, SR6, SR7, SR9, SR11; §2014:7.2.3.2 SR3,
     /// SR5, SR6, SR7, SR9, SR10.</summary>
     internal static readonly OperandRules ReplaceOperandRules = new("REPLACE", "§2023:7.2.4.3", "§2002:7.1.3.2", "§2014:7.2.3.2",
-        new(3, 3, 3), new(5, 5, 5), new(6, 6, 6), new(7, 7, 7), new(9, 9, 9), new(10, 11, 10), ReplaceResultRule,
+        new(3, 3, 3), new(5, 5, 5), new(6, 6, 6), new(7, 7, 7), new(9, 9, 9), new(10, 11, 10),
         "The length of a text-word within pseudo-text shall be from 1 through 65,535 characters",
         "The length of a text-word within pseudo-text shall be from 1 through 322 characters",
         "§1985:XII.3.3 SR3");
@@ -326,7 +325,6 @@ internal static class ReplacingOperandReader
                     copyPartialWord ? null : identifierOperand, placed: kind == ReplaceKind.Whole) is not { } to) return;
             ScreenOperandPair(screen, from, to, kind);
             into.Add(new Replacement(from.MatchWords, to.Written, to.IsPseudoText, kind,
-                kind == ReplaceKind.Whole ? ForbiddenIn(to.Text, screen.Rules.Result, screen.Edition) : null,
                 kind == ReplaceKind.Whole ? IntroducedLiterals(c, to) : null));
             any = true;
         }

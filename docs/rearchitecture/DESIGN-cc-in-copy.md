@@ -195,10 +195,13 @@ the edition has compiler directives (`EditionInfo.HasCompilerDirectives`, from 2
   implementation of §2023:7.2.3.4 GR9c / §2023:7.2.4.4 GR8c: character-strings case-insensitively; literals by prefix
   (case-insensitive), content un-doubled, the quotation symbol not compared, content case-SENSITIVE in `"…"` and
   `N"…"` and insensitive in the hexadecimal and boolean formats. Separator commas/semicolons are dropped (c) 1.).
-  What a match PRODUCES is screened in the same pass by the statement's `ResultRule` (`ForbiddenIn`: §2023:7.2.3.4 GR13 /
-  §2023:7.2.4.4 GR9 — no COPY statement, REPLACE statement (REPLACE only), SOURCE FORMAT directive or comment, the
-  comment asked of the produced TEXT by `TextWordScanner.HoldsComment` (a character-string holding the indicator); a blank
-  line cannot arise, §2023:6.5 GR2 discarded it; COBOL2574), and a COPY with REPLACING met inside library text is COBOL1640 (GR12).
+  What the action PRODUCES is judged in the resultant text by the statement's `ResultRule` (`ReplacingResultScreen.Judge`:
+  §2023:7.2.3.4 GR13 / §2023:7.2.4.4 GR9; no COPY statement, REPLACE statement (REPLACE only), SOURCE FORMAT directive or comment;
+  a blank line cannot arise, §2023:6.5 GR2 discarded it; COBOL2574), because a replacement forms text-words with the text beside
+  it: `CO(4)PY` is a COPY statement once `(4)` is replaced by nothing. An element is the action's unless all of it was copied
+  from the initial text, where it was already that element. A COPY or REPLACE statement the action introduced is reported at the
+  match and left out through its period. A COPY with REPLACING met inside library text is COBOL1640 (GR12), and at COBOL-85 a COPY
+  statement of the library text that the produced text still holds is COBOL0900 (§1985:XII.2.4 GR12).
 - **Locating library text** — `FindCopybook` over `LibraryPlaces()` (the working directory, then each configured
   search path) and `LocateInLibrary` (as spelled, then — unless the FILE NAME holds a period —
   `.CPY .CBL .COB .cpy .cbl .cob`): the DOC-A.1-40

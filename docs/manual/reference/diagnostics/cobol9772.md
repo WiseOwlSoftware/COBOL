@@ -24,13 +24,50 @@ The GLOBAL clause of a screen description entry is written on an entry that is n
 ## Cause and fix
 
 <!-- hand:cause -->
-<!-- TODO(writer): cause and fix -->
-*This section is not yet written.*
+The GLOBAL clause is written on a screen entry below level 1, or on a level 1 entry that has no screen-name or is
+FILLER. GLOBAL lets a contained program refer to a name, and
+[§2023:13.17.3 SR2](../../../standard/2023/clause-13-17/#13-17-3-sr2) allows it only on a named level 1 entry: "If the GLOBAL clause is
+specified, the screen-name format of the entry-name clause shall be specified and level-number shall be 1."
+
+To fix it, move GLOBAL to the level 1 entry, and give that entry a name.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- TODO(writer): example -->
-*This section is not yet written.*
+This program puts GLOBAL on a level 5 entry:
+
+```cobol edition=2002 format=fixed expect=COBOL9772
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GLOBSCR.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR.
+           05  TITLE-LINE IS GLOBAL LINE 1 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+The corrected program moves the clause to the level 1 entry:
+
+```cobol edition=2002 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GLOBSCR.
+       DATA DIVISION.
+       SCREEN SECTION.
+       01  SCR IS GLOBAL.
+           05  TITLE-LINE LINE 1 COLUMN 1 VALUE "MENU".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY SCR
+           DISPLAY "SCREEN OK"
+           STOP RUN.
+```
+
+```text title="Output"
+SCREEN OK
+```
 <!-- /hand:example -->

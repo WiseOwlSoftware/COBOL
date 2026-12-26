@@ -14,10 +14,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// service that decides whether a literal written in a VALUE clause fits the category, range and size of the item it
 /// initializes or names a condition of, and returns the literal text that gets STORED. Every format reaches it — the
 /// data description entry's format 1 and format 2 (table) literals, the level-88 literals and THROUGH ranges, the
-/// group-level VALUE and the report section's printable-item literals — and so do the two passes that screen a VALUE
+/// group-level VALUE, the report section's printable-item literals and the screen section's literal — and so do the two passes that screen a VALUE
 /// after the forest is built (<c>CheckGroupValueDeclarationsPass</c>, <c>CheckValueLiteralClassesPass</c>).
 /// <para>It reads nothing but the targeted edition (<see cref="EditionContext"/>: the edition's rules and the
-/// diagnostic sink), so the data binder, the report section binder and the passes share one instance
+/// diagnostic sink), so the data binder, the report and screen section binders and the passes share one instance
 /// (<see cref="DataBinder.ValueLiterals"/>) and a rule added here reaches every format by construction. Reading the
 /// literal out of the parse tree (<c>DataBinder.RawValueOperandText</c>) and ordering a condition-name's values
 /// (<c>DataBinder.ConditionValueOf</c>, which reads the program's collating sequence) are not screening and stay
@@ -140,10 +140,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         if (!overCapacity && !IsConditionNameNumericOverNumericEdited(pic, raw, subject)
             && pic is { Category: PicCategory.Numeric, IsFloat: false } or { Category: PicCategory.NumericEdited })
             ValidateNumericValue(pic, raw, where, subject);
-        // The class of a numeric-edited item's character literal is read off the item's usage. A report entry's is settled here (its
-        // own USAGE clause or an enclosing entry's, DataBinder.DescribeReportItem). A data description entry's is not until its
+        // The class of a numeric-edited item's character literal is read off the item's usage. A report or screen entry's is settled
+        // here (its own USAGE clause or an enclosing entry's). A data description entry's is not until its
         // groups have handed theirs down, so CheckValueLiteralClassesPass asks the same screen for those.
-        if (subject.OfReportEntry) ScreenNumericEditedLiteralClass(pic, raw, where, subject);
+        if (subject.UsageIsSettled) ScreenNumericEditedLiteralClass(pic, raw, where, subject);
         // (⛔ ALL of §2023:13.18.63.3 SR6 — the formats that admit a numeric literal, the literal-FORM rule AND the edition
         // on which a numeric literal became writable at all — is <see cref="ScreenNumericEditedNumericLiteral"/>'s, reached
         // from ValidateValueCategory above, which is the funnel EVERY format's literal passes through: the item VALUE
@@ -528,8 +528,8 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// <para>It is the one VALUE-literal rule that reads the subject's CLASS instead of its category. §2023:8.5.2.1 Table 2 makes the
     /// class of a numeric-edited item its USAGE, alphanumeric when it is display and national when it is national, so the caller asks
     /// once the usage is settled: <c>CheckValueLiteralClassesPass</c> for the data description entry (formats 1, 2, 3 and 5), after
-    /// §2023:13.18.60.4 GR1 inheritance, and <see cref="ScreenValueLiteral"/> for the report group description entry (format 4), whose
-    /// usage is settled when it is read. COBOL-2002 and 2014 state the same through the rule of the item's class (SR4 or SR5).</para>
+    /// §2023:13.18.60.4 GR1 inheritance, and <see cref="ScreenValueLiteral"/> for the report group description entry (format 4) and the
+    /// screen description entry, whose usage is settled when it is read. COBOL-2002 and 2014 state the same through the rule of the item's class (SR4 or SR5).</para>
     /// <para>A NUMERIC literal is SR2/SR6's business, and a figurative constant takes the receiver's class (§2023:8.3.3.6), so neither
     /// reaches the test. SR7's third clause has no site in this model: §2023:13.18.60.3 SR13 implies a usage for every item given none,
     /// so a numeric-edited item's class is always defined.</para>
