@@ -90,7 +90,7 @@ public sealed partial class DataBinder
                 // HERE, where every entry's clause passes — before this, a group entry's `USAGE COMP` was captured and
                 // then silently discarded, and the only usage screen in the compiler was a staged-loud on the leaf's
                 // analyzed picture.
-                var resolved = PictureAnalyzer.ParseUsage(usageText, Edition, where);
+                var resolved = UsageKeywords.ParseUsage(usageText, Edition, where);
                 ReportSection.Screens.ScreenReportUsage(resolved, at.ReportWritten, entryName, usageText);
                 // §2023:13.15.4 GR2 makes the report entry's USAGE clause "the same clause" as a data description entry's,
                 // so its optional phrases are screened by the ONE reader against the same §2023:13.18.60.2 table (else `USAGE DISPLAY UNSIGNED` / `WITH NO SIGN` here would compile clean, the
@@ -166,7 +166,7 @@ public sealed partial class DataBinder
     internal PicInfo? ReportPrintablePicture(ReportItemDescription d, string reportName, string? entryName)
     {
         string itemWhere = $"RD '{reportName}' printable item '{entryName ?? "FILLER"}'";
-        Usage itemUsage = PictureAnalyzer.ParseUsage(d.UsageText ?? d.InheritedUsage, Edition, itemWhere);
+        Usage itemUsage = UsageKeywords.ParseUsage(d.UsageText ?? d.InheritedUsage, Edition, itemWhere);
         var pic = d.PicText is not null
             ? PictureAnalyzer.Analyze(d.PicText, itemUsage, Edition, itemWhere, d.OwnSign, currencies: State.Configuration.CurrencySigns,
                 blankWhenZero: d.BlankWhenZero, editing: d.Editing, localeFormat2: d.Locale,

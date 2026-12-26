@@ -166,7 +166,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
         // OCCURS DEPENDING ON whose object lies in another record. Asked after SR9, whose items are subject to this clause without being listed.
         foreach (var root in _host.State.Forest.Roots.Where(r => r.Section is EntrySection.WorkingStorage or EntrySection.LocalStorage
                      or EntrySection.Linkage))
-            foreach (var table in DataItem.DescendantsOf(root).Prepend(root))
+            foreach (var table in RecordTree.DescendantsOf(root).Prepend(root))
                 if (table.OccursSpec?.Depending is { } obj && !ReferenceEquals(obj.Root, root)
                     && obj.Root.Section is EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage
                     && listed.ContainsKey(root) != listed.ContainsKey(obj.Root)
@@ -281,7 +281,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// item (SR10). Returns whether both hold.</summary>
     private bool ScreenApplyCommitItem(DataItem item, string what)
     {
-        if (DataItem.DescendantsOf(item).Prepend(item).FirstOrDefault(i => i.Pic?.Usage == Usage.ObjectReference) is { } objRef)
+        if (RecordTree.DescendantsOf(item).Prepend(item).FirstOrDefault(i => i.Pic?.Usage == Usage.ObjectReference) is { } objRef)
         {
             ApplyCommitRule($"{what} contains the object reference '{objRef.DisplayName}'", "SR7",
                 "APPLY COMMIT clauses shall not include data items containing object-reference data items.");

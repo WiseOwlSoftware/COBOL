@@ -316,7 +316,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// or alphanumeric-edited literals in the VALUE clause shall be alphanumeric literals. … Alphanumeric
     /// literals in the VALUE clause of an alphanumeric group item shall not exceed the size of the group item."
     /// That one sentence gives BOTH halves this needs: the literal's category is alphanumeric, and the bound is
-    /// the SIZE OF THE GROUP ITEM, which is <see cref="DataItem.ImageWidth"/>.
+    /// the SIZE OF THE GROUP ITEM, which is <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>.
     /// <para>⚠ NOT §2023:8.8.4.2.1. That clause does say an alphanumeric group item is "treated as an elementary
     /// alphanumeric data item", but its sentence opens "For comparison" — it is the COMPARISON rule, and a
     /// VALUE store is not a comparison. It was inherited from the SET emitter's comment when the private

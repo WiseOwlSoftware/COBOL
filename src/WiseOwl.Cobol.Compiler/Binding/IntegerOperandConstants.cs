@@ -33,7 +33,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// that a format specifies a literal of the class and category of constant-name-1"; §2023:13.10.4 GR1/GR3 — "as if
     /// literal-1 … were written where constant-name-1 is written"). Because the constant stands for the literal, the
     /// substituted value meets what the WRITTEN literal meets: §2023:5.5 SR1's "unsigned and nonzero unless otherwise
-    /// specified in the associated rules" (the clause's own exception, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.Classify"/>)
+    /// specified in the associated rules" (the clause's own exception, <see cref="IntegerOperandRules.Classify"/>)
     /// and the host limit (COBOL2427, which <c>IntegerOperandPass</c> raises for a literal pre-bind and which a
     /// constant can only meet here, where its value is known). Null (reported) for a non-integer, a negative or zero-
     /// where-nonzero, an over-limit or an unknown constant-name, and for a written literal <c>IntegerOperandPass</c> refused, which
@@ -41,15 +41,15 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// <param name="operand">The operand node of the clause that prints the <c>integer-n</c>.</param>
     /// <param name="where">The construct as the calling site names it, for a diagnostic.</param>
     internal int? IntegerOperandValue(Core.IntegerOperandContext operand, string where) =>
-        IntegerOperandText(operand, where) is { } text ? WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(text) : null;
+        IntegerOperandText(operand, where) is { } text ? IntegerOperandRules.HostValue(text) : null;
 
     /// <summary>The same reader for a clause whose <c>integer-n</c> is read at FULL width, not as an
-    /// <see cref="int"/> (<see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.FullValueSlots"/>: the DYNAMIC LENGTH LIMIT):
+    /// <see cref="int"/> (<see cref="IntegerOperandRules.FullValueSlots"/>: the DYNAMIC LENGTH LIMIT):
     /// the operand's integer as digits, the literal as written or the constant's canonical integer, with every refusal
     /// of <see cref="IntegerOperandValue"/> except the host limit, which a full-width slot does not have.</summary>
     internal string? IntegerOperandText(Core.IntegerOperandContext operand, string where) =>
         operand.integerLiteral() is not { } il ? ConstantIntegerText(operand, operand.cobolWord(), where)
-            : WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ValueRefused(il, edition.DialectLevel) ? null
+            : IntegerOperandRules.ValueRefused(il, edition.DialectLevel) ? null
             : il.Digits();
 
     /// <summary>The value of a BARE <c>dataReference</c> that names a constant (<see cref="ConstantEntryBinder.ConstantOf"/>) where the
@@ -59,7 +59,7 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
     /// <c>integerOperand</c>. Null when refused (and reported).</summary>
     internal int? ConstantOperandValue(Core.DataReferenceContext dref, string where) =>
         ConstantIntegerText(dref, dref.cobolWord(), where) is { } text
-            ? WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(text) : null;
+            ? IntegerOperandRules.HostValue(text) : null;
 
     /// <summary>⛔ A CONSTANT-NAME THAT STANDS FOR AN <c>integer-n</c> (ISO §2023:13.10.3 SR2), asked once per operand node
     /// — the <c>integerOperand</c> grammar rule's cobolWord arm, and the bare <c>dataReference</c> a clause that prints
@@ -76,11 +76,11 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
         using var atOperand = edition.At(written);
         string word = written.GetText();
         string what = "the OCCURS bound";
-        if (WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.OwnerOf(operand) is not Core.OccursClauseContext)
+        if (IntegerOperandRules.OwnerOf(operand) is not Core.OccursClauseContext)
         {
             // The clause is named once, in the construct position of the sentence, so the operand reads as itself.
             what = "the integer operand";
-            where = $"{where} ({WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ConstructName(operand)})";
+            where = $"{where} ({IntegerOperandRules.ConstructName(operand)})";
         }
         if (symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k)
         {
@@ -90,14 +90,14 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
             // LITERAL pre-bind (COBOL2427), and a constant is known only here, so the same verdict is raised here
             // — never a saturated bound handed to the layout, which then tried to allocate it.
             if (k is { Category: PicCategory.Numeric, IntegerText: { } it }
-                && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(it, out int kv, out bool beyondLimit))
+                && IntegerOperandRules.TryHostValue(it, out int kv, out bool beyondLimit))
             {
                 // A FULL-WIDTH slot (DYNAMIC LENGTH LIMIT, PERFORM … TIMES) has no host limit to pass — the same
                 // exemption IntegerOperandRules.BeyondHostLimit gives the written literal.
-                if (beyondLimit && !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.IsFullValueSlot(operand))
+                if (beyondLimit && !IntegerOperandRules.IsFullValueSlot(operand))
                 {
                     edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
-                        WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage(where, $"{what} '{word}', the integer {it},", edition.DialectLevel));
+                        IntegerOperandRules.BeyondLimitMessage(where, $"{what} '{word}', the integer {it},", edition.DialectLevel));
                     return null;
                 }
                 // §2023:5.5 SR1 — "unsigned": a signed literal is not an integer-n, so a constant that is one is not the
@@ -110,10 +110,10 @@ internal sealed partial class IntegerOperandConstants(EditionContext edition, Sy
                         + "literal were written)");
                     return null;
                 }
-                if (kv == 0 && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.Classify(operand, edition.DialectLevel).Kind
-                        == WiseOwl.Cobol.Compiler.Validation.IntegerSlotKind.NonZero)
+                if (kv == 0 && IntegerOperandRules.Classify(operand, edition.DialectLevel).Kind
+                        == IntegerSlotKind.NonZero)
                 {
-                    edition.Error(DiagnosticCatalog.IntegerOperandZero, WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ZeroMessage(
+                    edition.Error(DiagnosticCatalog.IntegerOperandZero, IntegerOperandRules.ZeroMessage(
                         where, $"{what} '{word}', which stands for the integer 0,", edition.DialectLevel));
                     return null;
                 }

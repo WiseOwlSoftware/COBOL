@@ -17,6 +17,6 @@
   "rule1985": "§1985:XIII.3.3.3 SR3",
   "comment": [
     "The report-file reference restriction, asked where a procedure-division file-name resolves",
-    "(StatementValidation.ResolveFile / ScreenReportFileReference) and at WRITE / REWRITE of such a file's record."
+    "(FileOperandResolution.ResolveFile / ScreenReportFileReference) and at WRITE / REWRITE of such a file's record."
   ]
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.7.6-p1",
  "rule-digest": "699a993e1e83",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#StoredShapeOf; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#StoredShape; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
  "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions",
  "notes": "§2014:14.7.6 p1. Introductory list of the five arithmetic statements; the case runs ADD, COMPUTE, DIVIDE, MULTIPLY and SUBTRACT, and any one not treated as arithmetic changes its line."
 }

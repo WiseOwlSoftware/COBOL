@@ -501,7 +501,7 @@ references a temporary data item of that class and category (§2023:8.4.3.2.4 GR
 a `BoundIntrinsicCall` carries the call's `ResultCategory`, and `IntrinsicResultType.OperandCategory` is TOTAL over
 the operand kinds (literals, fields, ref-mod views per §2023:8.4.3.3.4 GR6, groups, ALL literals, boolean expressions,
 computed operands). **Every checkpoint that needs an operand's class asks it; none re-derives** — four sites that each kept a local class switch would each miss the computed boolean operand: the relation
-checkpoint (`StatementValidation.CheckRelationalOperands` — `IF FUNCTION BOOLEAN-OF-INTEGER(544, 6) = B"100000"`
+checkpoint (`RelationConditionRules.CheckRelationalOperands` — `IF FUNCTION BOOLEAN-OF-INTEGER(544, 6) = B"100000"`
 was rejected as a class mix while the illegal alphanumeric mirror was accepted), the boolean-expression operand
 (`BooleanExpressionBinder.BindBoolOperandValue` — §2023:8.8.2's "an identifier referencing a boolean data item" now binds a
 `BoundBoolCall`, rendered through the string channel), the LENGTH fold and `IsStringOperand` (a boolean function's

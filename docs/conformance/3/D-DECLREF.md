@@ -13,7 +13,7 @@
   ⚠ The GnuCOBOL postures are recalled, not measured: the implementer host has no GnuCOBOL install, and the
   differential run is where they are confirmed. Both rules are asked of SECTION identity in the one
   procedure-name funnel (`ProcedureTableBuilder.ResolveProcedureOperand` →
-  `StatementValidation.CheckDeclarativesBoundary`), so every statement that takes a procedure-name inherits them.
+  `ProcedureReferenceRules.CheckDeclarativesBoundary`), so every statement that takes a procedure-name inherits them.
   Only PERFORM and RESUME claim an exemption. Pinned by `unit:DeclarativesStructuralRulesTests`,
   `conformance:cases/14.9.49-USE/pb362_declaratives_reference_boundary` and `conformance:cases/14.9.49-USE/pb362-goto-into-declarative`.
   **At 85.** SR3's ancestors are five 1985 rules: the USE statement's GR2 in four modules,

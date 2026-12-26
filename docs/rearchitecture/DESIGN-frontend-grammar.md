@@ -69,7 +69,7 @@ consumes).
    transcription's diagrams were lossy toward *rejecting* legal source (CLAUDE.md rule 1), and a grammar written
    from a lossy diagram fails the other way just as silently.
    **The decision: such a phrase is enforced at BIND time, not by requiring it in
-   the grammar.** `StatementValidation.ScreenOmittedRequiredPhrase` → `DiagnosticCatalog.FormatRequiredPhraseOmitted`
+   the grammar.** `StatementPhraseRules.ScreenOmittedRequiredPhrase` → `DiagnosticCatalog.FormatRequiredPhraseOmitted`
    (COBOL1850), the mirror of the forbidden-phrase screen `ScreenForbiddenPhrase`/COBOL1720 — one
    descriptor carrying the SHAPE, each call site quoting its own §. Two reasons, and they generalize:
    a bind-time diagnostic NAMES the omitted phrase, the statement and the clause where an ANTLR parse error can
@@ -2911,8 +2911,8 @@ lowercase with Annex C. Three pieces, each in one place:
   emitted program calls with the compiled program's edition (`ExternalizedNames.FormInEdition`, a `RuntimeRefs` member the CALL and
   `ADDRESS OF PROGRAM` lowerings name),
   because the run time compares every name by the 2023 table and carries no edition of its own. A C# identifier derived from a word keeps its extended letters, escaping only those C# cannot hold
-  (`DataItem.IdentifierCharacters`); one whose word IS the identity (a class, interface, method, property, program
-  or formal) is `DataItem.WordIdentifier`, the `Sanitize` of the word's `UpperFold`, so two spellings of one word are
+  (`CsNames.IdentifierCharacters`); one whose word IS the identity (a class, interface, method, property, program
+  or formal) is `CsNames.WordIdentifier`, the `Sanitize` of the word's `UpperFold`, so two spellings of one word are
   one C# member and two words are two (the host's upper-casing wrote final sigma and sigma alike at
   2023, CS0111). The EXTERNAL-file group, the SR14/SR15 WHEN census, the REPOSITORY specification table and the
   Editions word tables (`CobolWordsMap`, the §2023:8.10 and implementor-name tables) are keyed by

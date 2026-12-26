@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// clause's precedent), and the steps it drained — the temporary's store and any activation it needs — are kept beside the position
 /// that reads the temporary (<see cref="PositionEvaluated"/>), so they run each time the clause evaluates the position, as
 /// operand evaluations of the statement that does (§2023:14.9.33.4 GR2 a)). That statement takes its activation site at three
-/// chokepoints: an input-output statement's file operand (<c>StatementValidation.ResolveFile</c>), a GENERATE or TERMINATE
+/// chokepoints: an input-output statement's file operand (<c>FileOperandResolution.ResolveFile</c>), a GENERATE or TERMINATE
 /// (<c>ReportWriterBinder.Presenting</c>), and a reference to an item under or over such an occurs-depending table
 /// (<see cref="ReferenceResolver"/>).</para>
 /// </summary>

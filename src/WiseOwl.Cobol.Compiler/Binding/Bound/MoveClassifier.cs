@@ -163,7 +163,7 @@ public static class MoveClassifier
     /// elementary item is an elementary move" — then makes the statement an ELEMENTARY move. The KIND changes,
     /// so the group path cannot carry the rule. Measured: <c>MOVE ZG TO R-NUM</c> with a zero-occurrence
     /// occurs-depending group stored <c>000</c> where the identical <c>MOVE "" TO R-NUM</c> stores spaces, and
-    /// GR1 makes those two statements the same statement. The predicate is <see cref="DataItem.MinimumLengthIsZero"/>
+    /// GR1 makes those two statements the same statement. The predicate is <see cref="DataItemLayout.extension(DataItem).MinimumLengthIsZero"/>
     /// — §2023:8.5.4's stem read as one structure — never a copy of its four group bullets.</para>
     /// <para>⚠ Which of the four is REACHABLE here is §2023:14.9.25.3 SR9's business, not this rule's: a
     /// VARIABLE-LENGTH group (items 5 and 7, and any group holding a dynamic-length member) may move only to or

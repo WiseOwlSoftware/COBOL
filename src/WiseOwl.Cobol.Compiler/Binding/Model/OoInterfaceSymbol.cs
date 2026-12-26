@@ -54,7 +54,7 @@ public sealed class OoInterfaceSymbol
 
     /// <summary>The CLR type name an object-reference description of this interface carries (<see cref="ObjectRefDescriptor.ClrName"/>):
     /// null for one of the group whose type name is the one its table name gives, which an expansion's need not be.</summary>
-    internal string? DescribedClrName => Origin is OoSymbolOrigin.Source && ClrName == DataItem.WordIdentifier(Name) ? null : ClrName;
+    internal string? DescribedClrName => Origin is OoSymbolOrigin.Source && ClrName == CsNames.WordIdentifier(Name) ? null : ClrName;
 
     public List<OoInterfaceSymbol> Inherits { get; } = [];
 

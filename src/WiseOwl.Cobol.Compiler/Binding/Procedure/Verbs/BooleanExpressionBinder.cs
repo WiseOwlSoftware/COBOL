@@ -305,7 +305,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
         && c.Call.Args[1] is BoundNumericLiteral { Text: { } t }
         // THE ONE integer-literal reader: an int.TryParse read an 11-digit length as "runtime" and
         // the length-1 tests failed open; saturated, it is a static width that is not 1.
-        && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(t, out int w) ? w : null;
+        && IntegerOperandRules.TryHostValue(t, out int w) ? w : null;
 
     /// <summary>The COMPILE-TIME length of a boolean item operand, or null when it is a run-time quantity. A
     /// reference-modified operand is the §2023:8.4.3.3.4 GR5 unique data item of the SLICE's positions
@@ -317,7 +317,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
 
     /// <summary>The most boolean positions a boolean argument can have when it is read, or null when its description bounds none (an ANY LENGTH
     /// or dynamic-length item, a function whose length is a run-time value). A position is one bit of the value whatever the usage, so
-    /// this is no count of storage characters (<see cref="DataItem.ImageWidth"/> packs a usage-bit item eight to a character).</summary>
+    /// this is no count of storage characters (<see cref="DataItemLayout.extension(DataItem).ImageWidth"/> packs a usage-bit item eight to a character).</summary>
     internal static int? GreatestPositions(BoundOperand boolean) => boolean switch
     {
         BoundStringLiteral literal => literal.Value.Length,
@@ -379,7 +379,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
             // abbreviation may insert from — and says why, so the refusal names the rule.
             carry.BooleanRelation = true;
             // ⛔ The Format 2 rules themselves (equality only; a boolean operand against a boolean operand or ZERO) are the ONE
-            // relation checkpoint's, StatementValidation.CheckRelationalOperands (COBOL5995), which RelationConditionBinder.WrittenRelational reaches:
+            // relation checkpoint's, RelationConditionRules.CheckRelationalOperands (COBOL5995), which RelationConditionBinder.WrittenRelational reaches:
             // written here too they drew a second diagnostic for one fault.
             return cond.Relation.WrittenRelational(cond.Relation.HeldBefore(order, left), op, right);
         }

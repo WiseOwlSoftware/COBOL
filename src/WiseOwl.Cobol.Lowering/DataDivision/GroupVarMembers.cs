@@ -27,9 +27,9 @@ internal sealed partial class GroupImageCodec
 
     // ── the parameters ───────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The OCCURS DEPENDING count <c>__odo</c> of the current-extent methods: a parameter when the group holds the table (<see cref="DataItem.HasOdoBeneath"/>).</summary>
+    /// <summary>The OCCURS DEPENDING count <c>__odo</c> of the current-extent methods: a parameter when the group holds the table (<see cref="RecordTree.HasOdoBeneath"/>).</summary>
     private static ImmutableArray<ParameterDecl> OdoParameters(StructScope s, DataItem group) =>
-        DataItem.HasOdoBeneath(group) ? [s.Param("__odo", Int)] : [];
+        RecordTree.HasOdoBeneath(group) ? [s.Param("__odo", Int)] : [];
 
     private static EmitExpr OdoLoad(StructScope s) => s.B.Load(s.B.ParamAt(0, "__odo", Int));
 
@@ -64,8 +64,8 @@ internal sealed partial class GroupImageCodec
             VarPartKind.Fixed => AsImageNode(s, p.Field),
             VarPartKind.OdoFixed => OdoPrefixImage(s, p),
             VarPartKind.DynLeaf or VarPartKind.DynTable or VarPartKind.DynGroupTable => CurrentMemberImage(s, p, null),
-            VarPartKind.Nested => b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(p.Item!), DataItem.HasOdoBeneath(p.Item!)),
-                b.AddressOf(s.Place(p.Field), EmitRefKind.In), DataItem.HasOdoBeneath(p.Item!) ? [OdoLoad(s)] : []),
+            VarPartKind.Nested => b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(p.Item!), RecordTree.HasOdoBeneath(p.Item!)),
+                b.AddressOf(s.Place(p.Field), EmitRefKind.In), RecordTree.HasOdoBeneath(p.Item!) ? [OdoLoad(s)] : []),
             VarPartKind.NestedTable => b.Call(RuntimeRefs.String.Concat_StringArray, null, s.ConvertAll(s.Read(s.Place(p.Field)), StructScope.ElementTypeOf(p.Field), SeedNodes.StringType,
                 e => b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(p.Item!), false), b.AddressOf(ElementOf(e), EmitRefKind.In)))),
             // The first __odo occurrences, each at its own current extent (§2023:13.18.38.4 GR8).
@@ -162,7 +162,7 @@ internal sealed partial class GroupImageCodec
 
     /// <summary>A variable-length group's <c>AsVarImage()</c> — the boundary codec
     /// §2023:14.8.2.2 and §2023:14.8.3.2 need, the exact analogue of <c>AsImage</c>/<c>FromImage</c> for a group that has
-    /// no fixed record window. Gated on <see cref="DataItem.CurrentExtentImageCapable"/>, THE ONE capability:
+    /// no fixed record window. Gated on <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>, THE ONE capability:
     /// a group whose extent DISPLAY can compose is a group whose extent a crossing can carry,
     /// and giving the crossing its own gate would be the second copy this repo's two-arm rule forbids.
     /// <para>The fixed members ride exactly the <see cref="AsImageNode"/> / <see cref="MemberFromImage"/>
@@ -175,7 +175,7 @@ internal sealed partial class GroupImageCodec
     {
         var b = s.B;
         var parts = VarParts(group);
-        int first = DataItem.HasOdoBeneath(group) ? 1 : 0;
+        int first = RecordTree.HasOdoBeneath(group) ? 1 : 0;
         ImmutableArray<ParameterDecl> parameters =
         [
             .. OdoParameters(s, group),
@@ -310,7 +310,7 @@ internal sealed partial class GroupImageCodec
         var element = StructScope.StructOf(p.Item!);
         if (p.Kind is VarPartKind.Nested)
         {
-            bool odo = DataItem.HasOdoBeneath(p.Item!);
+            bool odo = RecordTree.HasOdoBeneath(p.Item!);
             return b.Call(RecordStructMembers.AsVarImage(element, odo), b.AddressOf(field, EmitRefKind.In),
                 odo ? [OdoLoad(s), agree(), byReference()] : [agree(), byReference()]);
         }
@@ -417,7 +417,7 @@ internal sealed partial class GroupImageCodec
         // a record that carries no table is decomposed at the count the READ / RETURN passes in __odo. The result says
         // whether the record stated its own count; when it did not, the landing decomposes it again at data-name-1's
         // value (determination D-FRA (viii)).
-        bool hasOdo = DataItem.HasOdoBeneath(group);
+        bool hasOdo = RecordTree.HasOdoBeneath(group);
         yield return s.Returning("CurrentExtents", RuntimeRefs.Types.RecordExtents,
             b.Call(RuntimeRefs.CobolContiguousLayout.ExtentsOf, Layout(),
                 b.Call(RecordStructMembers.AsVarImage(s.Self, hasOdo), s.This, hasOdo ? [OdoLoad(s), b.Constant(Bool, false), b.Constant(Bool, false)] : [b.Constant(Bool, false), b.Constant(Bool, false)])),
@@ -458,7 +458,7 @@ internal sealed partial class GroupImageCodec
         var b = s.B;
         var parts = VarParts(group);
         int totalFixed = parts.Sum(p => p.FixedWidth);
-        bool hasOdo = DataItem.HasOdoBeneath(group);
+        bool hasOdo = RecordTree.HasOdoBeneath(group);
         ImmutableArray<ParameterDecl> parameters =
         [
             s.Param("__v", VarGroup),
@@ -535,7 +535,7 @@ internal sealed partial class GroupImageCodec
                     break;
                 case VarPartKind.Nested:
                 {
-                    bool nestedOdo = DataItem.HasOdoBeneath(p.Item!);
+                    bool nestedOdo = RecordTree.HasOdoBeneath(p.Item!);
                     EmitExpr slice = b.Call(RuntimeRefs.CobolVarGroup.Slice, V(), s.I(off), s.I(p.FixedWidth), s.I(dynAt), s.I(p.DynCount));
                     statements.Add(b.Do(b.Call(RecordStructMembers.FromVarImage(StructScope.StructOf(p.Item!), nestedOdo), b.AddressOf(s.Place(p.Field)),
                         nestedOdo ? [slice, Storage(), Odo()] : [slice, Storage()])));

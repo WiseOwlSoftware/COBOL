@@ -1164,7 +1164,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         Core.CobolWordContext? written = null;   // null: the argument is no name, so it is never looked up
         if (SoleOperand.DataRef(argCtx.arithmeticExpression()) is { } dref)
         {
-            if (ctx.Validation.ScreenFileNameOperand(dref, $"FUNCTION {sig.Name}") is not { } word)
+            if (ctx.FileOperands.ScreenFileNameOperand(dref, $"FUNCTION {sig.Name}") is not { } word)
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
             (name, written) = (word.GetText(), word);
         }
@@ -1193,7 +1193,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         }
         // §2023:13.4.5.3 SR9: a report file's name "may be referenced in the procedure division only by" USE, PERFORM's
         // WHEN phrase, CLOSE and OPEN OUTPUT / EXTEND — a function argument is none of them.
-        if (!ctx.Validation.ScreenReportFileReference(file, $"FUNCTION {sig.Name}"))
+        if (!ctx.FileOperands.ScreenReportFileReference(file, $"FUNCTION {sig.Name}"))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         host.Ec.EcNoteFunction();
         return PhraseCall(sig, []) with { FileArg = file };
@@ -1278,7 +1278,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             // POSITIVE level as "not a positive nonzero integer" — a false sentence; the level beyond the table's
             // highest is §2023:15.85.4 RV2's run-time outcome.
             if (level is BoundNumericLiteral { Text: { } text }
-                && (!WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(text, out int n) || n <= 0))
+                && (!IntegerOperandRules.TryHostValue(text, out int n) || n <= 0))
                 return Malformed($"argument-4 is {text}, which is not a positive nonzero integer "
                     + "(" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.3 AR6") + ") — the ordering level is 1 (primary) through the highest level the "
                     + "ordering table defines");
@@ -1820,7 +1820,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         BoundComputedOperand { Expr: BoundIntrinsicCall call } => ResultWidth(call),
         BoundFieldOperand { Place.Item: { IsAnyLength: true } or { IsDynamicLength: true } } => null,
         // An item whose description (or a subordinate's) was refused has no width the program declared (kb/Work PB7383).
-        BoundFieldOperand { Place.Item: { } refused } when DataItem.HasRefusedDescription(refused) => null,
+        BoundFieldOperand { Place.Item: { } refused } when RecordTree.HasRefusedDescription(refused) => null,
         // A group's width is static exactly when nothing beneath it varies at run time — the §2023:15.50.4 RV7
         // dynamic guards plus an ODO subordinate's varying current length (§2023:13.18.38.4 GR7/GR8).
         BoundFieldOperand { Place.Item: { IsGroup: true } g } => HasRuntimeLength(g) ? null : g.ImageWidth,
@@ -1870,7 +1870,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             _ => null,
         },
         BoundFieldOperand { Place.Item: { IsDynamicLength: true } dynamic } => dynamic.DynMaxSize,
-        BoundFieldOperand { Place.Item: { IsGroup: true } group } when !DataItem.HasVariableLengthSubordinate(group) => group.ImageWidth,   // an OCCURS DEPENDING table at its most occurrences
+        BoundFieldOperand { Place.Item: { IsGroup: true } group } when !RecordTree.HasVariableLengthSubordinate(group) => group.ImageWidth,   // an OCCURS DEPENDING table at its most occurrences
         _ => null,
     };
 
@@ -2028,7 +2028,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     /// value (saturated when <c>Beyond</c>); a diagnostic quotes <c>Text</c>, the literal as written.</summary>
     private static (int Value, bool Beyond, string Text)? StaticIntLiteral(IReadOnlyList<BoundOperand> args, int i) =>
         i < args.Count && args[i] is BoundNumericLiteral nl
-        && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(nl.Text, out int v, out bool beyond)
+        && IntegerOperandRules.TryHostValue(nl.Text, out int v, out bool beyond)
             ? (v, beyond, nl.Text) : null;
 
     /// <summary>The §2023:15.19.2 CONVERT format words (reserved within the argument list, like TRIM's LEADING/TRAILING).</summary>
@@ -2561,7 +2561,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     /// length-recursion). Reference-modified and occurs-depending arguments have RUNTIME lengths (§2023:15.50.4
     /// rules 4/7) — staged loud by name until a consumer exists (none in the NIST corpus; loud-failure §1.4).</para>
     /// <para>BYTE-LENGTH (§2023:15.14.4 RV1): the same shapes counted in BYTES (D7): an alphanumeric literal is 1 byte per
-    /// character, a national literal 2 (D-N1), a fixed data item its <see cref="DataItem.ByteWidth"/> (the pinned per-usage
+    /// character, a national literal 2 (D-N1), a fixed data item its <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> (the pinned per-usage
     /// widths), and the run-time shapes take the run-time body, whose ByteLength arm counts bytes.</para></summary>
     private BoundExpr BindLengthFold(IntrinsicSig sig, List<BoundOperand> args, bool bytes) => args[0] switch
     {
@@ -2644,7 +2644,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         // An ADDRESS-IDENTIFIER creates "a unique data item of class pointer" (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1), so
         // r1's "a data item of any class or category" admits it, and its length is the pointer item's r3 length —
         // the same carrier width a USAGE POINTER / PROGRAM-POINTER item folds to above.
-        BoundAddressOperand => new BoundNumLiteral(DataItem.PointerByteWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        BoundAddressOperand => new BoundNumLiteral(DataItemLayout.PointerByteWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         // ⛔ A FIGURATIVE CONSTANT IS A LEGAL LENGTH ARGUMENT, AND THE ARM BELOW REFUSES ONLY THE
         // NUMERIC LITERAL. One arm standing for TWO rules would enforce neither:
         // §2023:15.50.3 AR1 restricts a LITERAL argument to "an alphanumeric, national, or boolean literal", which
@@ -2840,7 +2840,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
                     + "does not admit as a type-declaration argument");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} type argument");
             }
-            return Folded(sig, operands, DataItem.HasOdoBeneath(typeArg)
+            return Folded(sig, operands, RecordTree.HasOdoBeneath(typeArg)
                 ? TypeDeclarationLength(sig, typeArg, isByte)
                 : new BoundNumLiteral((isByte ? typeArg.ByteWidth : ItemLength.Positions(typeArg)).ToString()));
         }
@@ -2874,13 +2874,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     /// <see cref="HasDynamicLengthLeaf"/>/<see cref="HasDynamicCapacityTable"/> stay: they serve
     /// <see cref="HasRuntimeLength"/>, which answers a LAYOUT question, not the §2023:8.5.1.12.1 classification.</para></summary>
     private static bool IsVariableLengthGroup(DataItem g) =>
-        DataItem.HasVariableLengthSubordinate(g);
+        RecordTree.HasVariableLengthSubordinate(g);
 
     /// <summary>Is this group's length a RUNTIME value — an OCCURS DEPENDING table (§2023:15.50.4 RV4b / §2023:15.14.4 RV2b),
     /// or a dynamic-length elementary item or dynamic-capacity table (r7 / r6 — the §2023:8.5.1.12.1 variable-length
     /// group) anywhere beneath it? The ONE predicate behind the folds' group arm and <see cref="KnownWidth"/>.</summary>
     private static bool HasRuntimeLength(DataItem g) =>
-        DataItem.HasOdoBeneath(g) || HasDynamicLengthLeaf(g) || HasDynamicCapacityTable(g);
+        RecordTree.HasOdoBeneath(g) || HasDynamicLengthLeaf(g) || HasDynamicCapacityTable(g);
 
     /// <summary>
     /// The length of a group whose length is a RUNTIME value, as ONE expression — §2023:15.50.4 RV4b + r7 (LENGTH) /
@@ -2892,7 +2892,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     /// byte count.
     /// </summary>
     /// <remarks>
-    /// <para>The fixed part is <see cref="DataItem.ByteWidth"/> — one width walk, the one every layout depends on —
+    /// <para>The fixed part is <see cref="DataItemLayout.extension(DataItem).ByteWidth"/> — one width walk, the one every layout depends on —
     /// CORRECTED for what that walk cannot know: it counts an ODO table at its MAXIMUM (integer-2), a
     /// dynamic-capacity table as ONE occurrence and a dynamic-length leaf as zero, so the builder subtracts the
     /// first two and adds the runtime term for each. Two independent width walks would be two things to keep in
@@ -3071,7 +3071,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
                     // access path, and ByteWidth already counted each occurrence's dynamic items as zero. The
                     // SAME member kind the current-extent composer calls a NestedTable (GroupImageCodec), so
                     // DISPLAY, LENGTH and the boundary agree about which groups have a current extent.
-                    bool perOccurrence = c.IsGroup && !DataItem.HasOdoBeneath(c)
+                    bool perOccurrence = c.IsGroup && !RecordTree.HasOdoBeneath(c)
                                          && HasRuntimeLength(c) && (cPath is not null || cView is not null);
                     if (perOccurrence)
                     {

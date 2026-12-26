@@ -3,6 +3,7 @@
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
@@ -17,6 +18,8 @@ using Core = CobolParserCore;
 /// <see cref="DynamicTablePath"/> builds, every other bound the whole table's own count).</summary>
 internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
 {
+    private readonly SearchRules _rules = new(ctx.Edition);
+
     /// <summary>⛔ IDENTIFIER-1, FOR BOTH FORMATS, RESOLVED AND SCREENED IN ONE PLACE. Format 1
     /// and Format 2 print the SAME operand and are bound by the SAME three ALL-FORMATS syntax rules, and they had
     /// two copies of the same eight lines — the literal shape of this project's most reproducible defect, a
@@ -48,7 +51,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
     {
         bail = null!;   // assigned on each null return below — a refusal is put on the ledger only when it is one
         written = null;
-        if (ctx.Validation.ResolveSearchTable(dref, verb, ctx.Refs) is not { } operand)   // fixed OR dynamic (D9)
+        if (_rules.ResolveSearchTable(dref, verb, ctx.Refs) is not { } operand)   // fixed OR dynamic (D9)
         {
             bail = BoundRejected.Reported(ctx.Edition);
             return null;
@@ -72,7 +75,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
     /// ones the WHEN phrases wrote (§2023:14.9.37.4 GR1: "The subscript that is used to determine the occurrence of each
     /// superordinate table to search is specified by the user in the WHEN phrases"); a table in no other table needs
     /// none. A nested table no phrase subscripts has no occurrence to bound the scan, which is reported
-    /// (<see cref="StatementValidation.SearchNestedDynamicWithoutOccurrence"/>) rather than guessed.</summary>
+    /// (<see cref="SearchRules.SearchNestedDynamicWithoutOccurrence"/>) rather than guessed.</summary>
     private bool DynamicTablePath(Core.DataReferenceContext dref, string verb, DataItem table,
         IReadOnlyList<Position>? written, EnclosingOccurrence? fromWhens, out AccessPath? path,
         out IReadOnlyList<BoundStatement> prelude, out BoundStatement bail)
@@ -84,7 +87,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         IReadOnlyList<Position>? enclosing = written ?? fromWhens?.Subscripts ?? (table.SubscriptArity == 1 ? [] : null);
         if (enclosing is null)
         {
-            ctx.Validation.SearchNestedDynamicWithoutOccurrence(verb, dref, table);
+            _rules.SearchNestedDynamicWithoutOccurrence(verb, dref, table);
             bail = BoundRejected.Reported(ctx.Edition);
             return false;
         }
@@ -165,7 +168,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         string verb, DataItem table, Core.ConditionalPhrasesContext phrases, ITerminalNode? endSearch,
         IReadOnlyList<(Core.ConditionContext Cond, Core.StatementBlockContext Arm)> whens)
     {
-        ctx.Validation.CheckSearchEndSearchNextSentence(verb, endSearch, whens.Select(w => w.Arm));
+        _rules.CheckSearchEndSearchNextSentence(verb, endSearch, whens.Select(w => w.Arm));
         var (atEnd, _) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.AtEnd, b => host.Statements.BindBlocks([b]));
         // A WHEN condition re-evaluates on every scan pass — §2023:14.9.37.4 GR1, "Any subscripting specified in a
         // WHEN phrase is evaluated each time the conditions in that WHEN phrase are evaluated", over GR4's "The
@@ -286,7 +289,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
     /// define behaviour when it is false, and GR6 a) 2. ends "It is undefined which of these alternatives
     /// occurs". A serial scan over unsequenced data therefore lands inside GR6 a)'s first alternative, which is
     /// an outcome the standard explicitly allows. The technique needs no syntax rule at all.</para>
-    /// <para>SR7–SR13 are screened by <c>ctx.Validation.CheckSearchAllFormat2</c> (the ONE Format-2 operand model,
+    /// <para>SR7–SR13 are screened by <see cref="SearchAllFormat2Rules"/> (the ONE Format-2 operand model,
     /// COBOL1964–1966); bound onto the same <see cref="BoundSearch"/> node with <c>IsAll</c>, which selects the
     /// Format-2 lowering.</para></summary>
     public BoundStatement BindSearchAll(Core.SearchAllStatementContext s)
@@ -298,7 +301,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         // bind, so a violation is reported against the source's own operands rather than after whatever the
         // general condition binder made of them; the bind proceeds either way (§2023:4.2.2 ¶2 — the indication is at
         // compile time, and one compile reports every violation it can see).
-        ctx.Validation.CheckSearchAllFormat2(s, table, ctx.Refs, host.Cond);
+        new SearchAllFormat2Rules(ctx.Data, ctx.Refs, ctx.Phrases, host.Cond).Check(s, table);
 
         // Format 2 prints exactly ONE WHEN phrase (its ellipsis is on the AND bracket), and the
         // grammar spells that, so there is one arm.

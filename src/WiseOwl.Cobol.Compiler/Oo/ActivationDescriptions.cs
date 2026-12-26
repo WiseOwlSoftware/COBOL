@@ -308,12 +308,12 @@ public static class ActivationDescriptions
     private static string[]? Folded(IReadOnlyList<string>? names) => names?.Select(CobolNames.Fold).ToArray();
 
     /// <summary>⛔ NO CONFORMANCE QUESTION IS ASKED OF A REFUSED DESCRIPTION. Every conformance rule of ISO §2023:14.8 and §2023:9.3.8.2.3
-    /// compares the clauses two items are described with, and an item the compiler refused (<see cref="DataItem.HasRefusedDescription"/>: itself,
+    /// compares the clauses two items are described with, and an item the compiler refused (<see cref="RecordTree.HasRefusedDescription"/>: itself,
     /// or an entry subordinate to it) has a recovery profile in place of a clause its program wrote. A pair with such a side therefore conforms
     /// for the compile-time lanes: the refusal at the entry is the one diagnostic (kb/Work PB9121). Every lane asks this before it describes
     /// either side.</summary>
     public static bool EitherRefused(DataItem? first, DataItem? second) =>
-        first is not null && DataItem.HasRefusedDescription(first) || second is not null && DataItem.HasRefusedDescription(second)
+        first is not null && RecordTree.HasRefusedDescription(first) || second is not null && RecordTree.HasRefusedDescription(second)
         || first is not null && second is not null && (LengthUndecided(first, second) || ClassUndecided(first, second));
 
     /// <summary>Two items of one category, one with a refused ANY LENGTH or DYNAMIC LENGTH clause: what separates them is a length the program did

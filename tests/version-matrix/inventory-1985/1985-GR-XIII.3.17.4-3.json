@@ -2,7 +2,7 @@
  "rule-id": "1985-GR-XIII.3.17.4-3",
  "rule-digest": "84cfb48d213a",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#CharacterPositions; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#EditingPositions; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Materialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#PositionsOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureCharacterString.cs#CharacterPositions; src/WiseOwl.Cobol.Compiler/Binding/EditingPhraseAnalyzer.cs#EditingPositions; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Materialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#PositionsOf",
  "test-ref": "conformance:cases/XIII.3.17@1985-SIGN-CLAUSE/g85_f08_09",
  "notes": "§1985:XIII.3.17.4 GR3 \"Since a SIGN clause in a report group description entry must specify ...\". Observed at 85: the separate sign takes its own leading or trailing column, + or -. The named suite cases were run at 85 and pass. The code location is that of the linked rule (GR-13.18.52.4-6, GR-13.18.40.4-14).",
  "next": {

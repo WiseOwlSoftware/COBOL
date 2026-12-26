@@ -27,7 +27,7 @@ internal enum RelationComparabilityBreach
 /// made only between" three pairs. Both are class/usage/form facts of the source, so §2023:4.2.2's "This warning
 /// mechanism shall indicate violations of such rules" reaches them.
 /// <para>⛔ ONE TABLE, AND IT OWNS ONLY THE GENERAL-RELATION ROWS. The other items of the list already have their
-/// own band at the same checkpoint (<c>StatementValidation.CheckRelationalOperands</c>), and this table answers
+/// own band at the same checkpoint (<c>RelationConditionRules.CheckRelationalOperands</c>), and this table answers
 /// "not mine" for every pair one of them owns, so a written relation draws ONE diagnostic: item 4 (class boolean)
 /// is COBOL0844's; items 9–11 (message-tag, object, pointer — and the predefined NULL, class pointer by
 /// §2023:8.4.3.10.1) are the §2023:8.8.4.2.2 Format 3 screen's; item 12 (strongly-typed groups) is §2023:8.8.4.2.3 SR1's; item 13

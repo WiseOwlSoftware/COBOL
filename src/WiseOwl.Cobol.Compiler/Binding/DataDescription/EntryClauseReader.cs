@@ -24,7 +24,7 @@ internal sealed class EntryClauseReader(DataBinder host) : DataDescriptionPart(h
         string? cobolName = entry.Name();
         bool isFiller = cobolName is null || CobolNames.Same(cobolName, "FILLER");
         string entryName = isFiller ? "FILLER" : CobolWordRule.WrittenSpelling(entry.dataName(), cobolName!);
-        string csName = isFiller ? $"_filler{_d.TakeFillerOrdinal()}" : DataItem.Sanitize(cobolName!);
+        string csName = isFiller ? $"_filler{_d.TakeFillerOrdinal()}" : CsNames.Sanitize(cobolName!);
         string entryWhere = $"data item '{entryName}'";
         DataClauseKind written = entry.WrittenClauses();
         if ((written & (DataClauseKind.Redefines | DataClauseKind.Typedef)) != 0)

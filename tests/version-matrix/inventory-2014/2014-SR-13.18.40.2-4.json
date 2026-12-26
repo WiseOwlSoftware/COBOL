@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.2-4",
  "rule-digest": "264404b61f3c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#MaxPictureStringLength; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#MaxStringLength",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureCharacterString.cs#MaxPictureStringLength; src/WiseOwl.Cobol.Compiler/Binding/PictureCharacterString.cs#MaxStringLength",
  "test-ref": "conformance:cases/13.18.40-PICTURE/pb532-picture-string-over-63; conformance:cases/13.18.40-PICTURE/pb4304_picture_string_63_2014",
  "notes": "§2014:13.18.40.2 SR4. 63 characters accepted and 64 refused; a limit of 50 or 64 fails one of the two."
 }

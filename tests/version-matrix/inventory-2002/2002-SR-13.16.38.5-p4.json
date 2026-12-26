@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.38.5-p4",
  "rule-digest": "5f061ab2f785",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeFloatEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FloatEditedPicture.cs#AnalyzeFloatEdited",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p4",
  "notes": "§2002:13.16.38.5 p4: the '+' in a row and column by itself 'represents its use in the exponent part of character-string-1 for a floating-point numeric-edited item'. Its row admits only E. AnalyzeFloatEdited splits the string at E and takes the exponent's leading '+' as the exponent sign. Case p4 (PIC +9.9E+99) MATCHES at --std 2002 ([+1.5E+00][-2.5E+01]). A compiler that read the second '+' as a second editing sign would refuse it (SR19 mutual exclusion, and the leading-sign row is empty)."
 }

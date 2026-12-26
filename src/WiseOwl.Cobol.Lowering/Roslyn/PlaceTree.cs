@@ -415,10 +415,8 @@ internal sealed partial class PlaceTree
         _ => throw Unbuilt($"one occurrence of a table located as a {occurrence.GetType().Name}"),
     };
 
-    /// <summary>The count <paramref name="p"/> holds: a numeric item through its own profile, anything else by its digits.</summary>
-    public EmitExpr CountRead(Place p) => p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false }
-        ? PositionOfItem(Read(p), p.Item, PositionReadForm.Subscript)
-        : PositionOfItem(Read(p), p.Item, PositionReadForm.Digits);
+    /// <summary>The count <paramref name="p"/> holds, read as a subscript is (<see cref="PositionItemRead.FormOf"/>).</summary>
+    public EmitExpr CountRead(Place p) => PositionOfItem(Read(p), p.Item, PositionItemRead.FormOf(p.Item, PositionReadForm.Subscript));
 
     /// <summary>data-name-1's value for the occurs-depending group <paramref name="group"/>, as it is: neither tested nor clamped.</summary>
     public EmitExpr CountOf(OdoGroupPlace group) => ToOccurrence(CountRead(group.Depending));

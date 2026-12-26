@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.26.2-7",
  "rule-digest": "f91cac7b7c1d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#FormatOpenIoRule",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/OpenRules.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/OpenRules.cs#FormatOpenIoRule",
  "test-ref": "conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/format_file_opened_i_o",
  "notes": "§2002:14.8.26.2 SR7 'The I-O phase shall not be specified if the FORMAT clause is specified in the file description entry for file-name-1.' The pinned compiler implements FORMAT (the read's COBOL1705 observation is stale): wiseowl/cases/14.9.27-OPEN-STATEMENT/format_file_opened_i_o (rules list 2002-SR-14.8.26.2-7; sidecar refuse-at [2002,2014,2023] COBOL7342) is refused at --std 2002 with COBOL7342 citing §2002:14.8.26.2 SR7. The citing case cases/14.8.26@2002-OPEN-STATEMENT/2002-SR-14_8_26_2-7 passes at 2002 but has no FORMAT clause, so it never reaches the rule (should be re-targeted or dropped). Draft refusal + conforming control (OPEN OUTPUT of the same FORMAT file prints 'OPEN 00', MATCH) at E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w1/drafts/w1s06/2002-SR-14.8.26.2-7.cob and -control.cob."
 }

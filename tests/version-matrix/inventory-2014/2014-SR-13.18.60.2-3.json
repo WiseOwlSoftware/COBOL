@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.60.2-3",
  "rule-digest": "0562710a2856",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ScreenUsageAgainstPicture",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UsagePictureScreen.cs#ScreenUsageAgainstPicture",
  "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-3; conformance:cases/13.18.60-USAGE/ca35_comp_alpha_picture; conformance:cases/13.18.60-USAGE/ca35_packed_alpha_picture; conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-SR-13_16_58_2-3; conformance:cases/13.18.60-USAGE/pb3682-typedef-usage-binary-over-alphanumeric; conformance:cases/13.18.60-USAGE/SR-13_18_60_3-3; conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-3-2; conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-3-3",
  "notes": "§2014:13.18.60.2 SR3. BINARY, COMPUTATIONAL and PACKED-DECIMAL over an alphabetic or alphanumeric picture, written and group-inherited: the named cases. Over a numeric-edited picture, one refusal per usage: the three placed programs. Accepted side: the control and SR-13_18_60_3-3."
 }

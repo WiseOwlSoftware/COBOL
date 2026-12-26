@@ -1535,7 +1535,7 @@ public static partial class DiagnosticCatalog
 
     // COBOL2146 / COBOL2147 / COBOL2148 — THE PICTURE CHARACTER-STRING'S OWN SHAPE, before any
     // symbol is read. All three are ONE error surface in
-    // PictureAnalyzer.TryExpandRepeats / Analyze's prologue: the string is measured, every repetition factor
+    // PictureCharacterString.TryExpandRepeats / Analyze's prologue: the string is measured, every repetition factor
     // is parsed ONCE and validated, and the expansion is bounded — so neither the literal `9(n)` spelling nor
     // the constant-name spelling (DataBinder.IntegerOperands.ExpandPicConstants rewrites it to `(integer)` and
     // hands it to the same expander) can reach an unchecked `StringBuilder.Append(char, int)`.

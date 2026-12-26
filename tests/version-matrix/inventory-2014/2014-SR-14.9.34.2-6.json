@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.34.2-6",
  "rule-digest": "2d04c184dfa0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckKeySide; src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckKeySubscript; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#SubscriptSegments; src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#OccursKeyResolvePass",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchAllFormat2Rules.cs#CheckKeySide; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchAllFormat2Rules.cs#CheckKeySubscript; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#SubscriptSegments; src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#OccursKeyResolvePass",
  "test-ref": "conformance:cases/14.9.37-SEARCH/pb445-search-all-when-not-a-key; conformance:cases/14.9.37-SEARCH/pb445-search-all-when-literal-subscript; conformance:cases/14.9.37-SEARCH/pb445-search-all-when-index-plus; conformance:cases/14.9.37-SEARCH/pb445_search_all_format2_legal; conformance:cases/13.18.38-OCCURS/pb1018_occurs_key_qualified",
  "notes": "§2014:14.9.34.2 SR6: KEY membership, the first index-name as subscript, and no '+' or '-'. Each violation is COBOL1965 citing SR6 at 2014; the two subscript sentences are active at 2014 (DialectBehavior.SearchAllKeySubscriptSentences)."
 }

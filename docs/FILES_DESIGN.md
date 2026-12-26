@@ -379,7 +379,7 @@ repo's most reproducible defect shape. The mechanical sweep that finds it is *fo
 sub-rules does each binder arm consume?*, and it is now run whenever a phrase gains an organization-conditioned
 arm.
 
-**Where it lives.** `StatementValidation.ScreenForbiddenPhrase` is the one screen; the severity decision routes
+**Where it lives.** `StatementPhraseRules.ScreenForbiddenPhrase` is the one screen; the severity decision routes
 through **`EditionContext.Removed`**, THE policy seam — which already carries documented-dialect-leniency gating
 as well as removed-construct gating — so it is an ERROR under strict and a WARNING with an **unchanged bind**
 under `--permissive`. Never a local `Permissive` test, never a parallel `Lenient()` method. ⛔ The legacy
@@ -404,7 +404,7 @@ ORGANIZATION with a read DIRECTION, and `SequentialIoBinder.BindRead` calls `rea
 SR7 would have **no attachment point anywhere in the compiler**, and a line-sequential `READ … PREVIOUS` would be accepted and
 read FORWARD. §2023:14.9.30.3 SR10 (the KEY phrase, a hard `COBOL0864`) and the Format-1 membership rule are the
 same omission on the same arm. All three read their phrase; §2023:14.9.30.3 SR6 and SR10 live in
-`StatementValidation` as ONE check each, called by BOTH READ binder arms, because a per-arm copy is precisely how
+`ReadRules` as ONE check each, called by BOTH READ binder arms, because a per-arm copy is precisely how
 they came to be enforced on one organization only. ⚠ READ's NOT INVALID KEY is the ONE phrase on this seam that is
 **not** dead under `--permissive`: §2023:14.9.30.4 GR13c transfers control to it on a successful read, so
 `BoundRead.InvalidKey` carries it and `SequentialIoEmitter` renders the NOT arm (never the INVALID arm — a
@@ -836,7 +836,7 @@ exactly ONE general rule — *"The SHARING clause specifies the sharing mode to 
 overridden by the SHARING phrase of the OPEN statement"* — and **no syntax rules**, so §2023:14.9.27.3 SR8 is the
 standard's only source of a LOCK MODE requirement anywhere.
 
-**The design.** `StatementValidation.CheckOpenSharingAllOther(file, sharing ?? file.Sharing)`, called from
+**The design.** `OpenRules.CheckOpenSharingAllOther(file, sharing ?? file.Sharing)`, called from
 `BindOpen` once per file-name, is SR8's only site. Its two disjuncts collapse onto the EFFECTIVE sharing mode —
 the group's phrase when one is written, the file control entry's clause when none is (§2023:14.9.27.4 GR23) — which
 is exactly *[ALL on the OPEN]* OR *[phrase omitted AND the SELECT says ALL]*; the leading conjunct reads
@@ -1258,7 +1258,7 @@ that no SELECT names is rejected by §2023:13.4.5.3 SR1 / §2023:13.4.6.3 SR1 (C
 - **Unnamed and off `ByName`,** because the entry is implied: the program cannot reference it, which is precisely
   why SR3 b) and c) require the `FILE … FROM` and `INTO` phrases on the verbs.
 - **SR3 c) is a STATEMENT screen, asked above the organization split: COBOL3983**.
-  `StatementValidation.CheckReadIntoOnRecordLessFile` refuses a READ without INTO on such a file; its antecedent is
+  `ReadRules.CheckReadIntoOnRecordLessFile` refuses a READ without INTO on such a file; its antecedent is
   `FileModel.HasNoRecordDescriptionEntries` (an FD — not a report file, not an SD — with no WRITTEN record
   description entry, so it holds even where the implied record could not be built), and
   `SequentialIoBinder.BindRead` asks it BEFORE rerouting a relative file to `KeyedIoBinder.BindRead`, so both arms
@@ -1965,7 +1965,7 @@ must inspect it: an FD with `01 REC-A / 05 A-1 PIC X(4)` and `01 REC-B / 05 B-1 
 group and an elementary `PIC 9(6)` would run clean. The one descriptor that would say so — `CBL1704` — is
 declared in `WiseOwl.Cobol.Frontend` and reported only from the FROZEN legacy engine's `BoundTreeValidator`.
 
-**The decision:** `StatementValidation.CheckIntoReceiver(file, receiver, rules)` is the one screen, and it is
+**The decision:** `IntoReceiverRules.CheckIntoReceiver(file, receiver, rules)` is the one screen, and it is
 called from **`MoveBinder.BindIntoPhrase`** — the single place D23 already routes all three INTO arms through —
 rather than from the three binders. That is the whole architectural point: a verb added tomorrow with an INTO
 phrase gets the rule by calling the phrase binder, which it must do anyway to get its implicit move. `IntoPhraseRules`
@@ -2566,7 +2566,7 @@ affecting existing programs (§2014:E.3 items 21, 24, 25, 26 and 38: "Identifier
 record-name-1"), and its READ INTO general rule refers an overlap to the overlapping-operand rules, the model COBOL-2023 keeps
 (§2023:14.6.10, §2023:14.9.30.4 NOTE 1), under which the program is legal and the result undefined. The rule therefore ends at 2014
 (an earlier DETERMINATION, made while the 2014 text was not in the repository, had kept it there). **The decision:** the five phrases already
-funnel through `MoveBinder` (D23), so the screen is asked there, once: `StatementValidation.CheckPhraseOperandIsNotRecordArea`, from
+funnel through `MoveBinder` (D23), so the screen is asked there, once: `IntoReceiverRules.CheckPhraseOperandIsNotRecordArea`, from
 `BindFromPhrase` (the sender; the file is now a parameter) and from `CheckIntoReceiver` (the receiver). Its question is
 `StorageSharing.IsRecordAreaOf`, which is EXACT where `MayShare` is conservative, because it refuses the statement. The rule forbids a
 STORAGE, whatever reference names it, so the question is the storage the operand denotes against the records of the
@@ -3146,7 +3146,7 @@ of the file's records, so `FileModel.TransfersPastRecord` is false and the image
 `SequentialConnector.NotSizeOfReplaced` test both (kb/Work PB8135). An operand that IS one of the file's
 records (§2023:14.9.51.4 GR7) takes the record's own path, the area image past a shorter record (D-WRT1), exactly as `WRITE record-name-1`.
 
-**One binder site, both formats and both verbs.** `SequentialIoBinder.BindFileFormat` (file-name-1 through `StatementValidation.ResolveFile`,
+**One binder site, both formats and both verbs.** `SequentialIoBinder.BindFileFormat` (file-name-1 through `FileOperandResolution.ResolveFile`,
 which asks the report-file rule; the sort-merge file is refused by `UnsupportedOrg`) is called from `ResolveWriteRecord` and
 `ResolveRewriteRecord` BEFORE the sequential/keyed reroute, so the sequential, relative and indexed arms inherit it. The FROM phrase's
 implicit MOVE of the record-name arm is a deferred bind (`bindFrom`) handed to `KeyedIoBinder.BindWrite` / `BindRewrite`; the FILE arm
@@ -3180,7 +3180,7 @@ Three statements print `record-name-1` in their general format, and all three sa
 - RELEASE §2023:14.9.32.3 SR1 — *"Record-name-1 shall be the name of a logical record in a sort-merge file
   description entry and it may be qualified."*
 
-**The rule has ONE home: `StatementValidation.ResolveRecordName`**, which returns the owning `FileModel` or
+**The rule has ONE home: `FileOperandResolution.ResolveRecordName`**, which returns the owning `FileModel` or
 false having reported (COBOL1757), in `ResolveFile`'s shape. It enforces two things:
 
 1. **Identity, not containment.** The reference shall BE one of the file's `Records`. Its predecessor,
@@ -3230,7 +3230,7 @@ three verbs and that a SORT returns exactly the records RELEASE named.
 
 ## The `file-name` operand — ONE resolution that takes the PARSE NODE, and ONE shape rule
 
-Every procedure-division statement that names a file resolves it through `StatementValidation.ResolveFile`
+Every procedure-division statement that names a file resolves it through `FileOperandResolution.ResolveFile`
 (§2023:8.4.2.1, COBOL1639 for a word that names no file; the §2023:13.4.5.3 SR9 report-file screen beside it). It
 takes the operand's PARSE NODE, never a string, in two overloads for the two productions that reach it:
 
@@ -3239,7 +3239,7 @@ takes the operand's PARSE NODE, never a string, in two overloads for the two pro
 - `dataReference` — OPEN (`openFileSpec`), the SORT and MERGE subjects, and the SORT/MERGE USING and GIVING
   lists. These positions share the production with a data-name (the SORT subject is a table in Format 2) or keep
   a trailing phrase apart with it, so the parse is a superset and the overload asks
-  `StatementValidation.ScreenFileNameOperand` FIRST. FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N ask the same screen
+  `FileOperandResolution.ScreenFileNameOperand` FIRST. FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N ask the same screen
   of a sole-reference argument.
 
 **The shape rule (COBOL2972).** A file-name is a user-defined word naming a file connector and is written alone:
@@ -3278,9 +3278,9 @@ outcome; the 1985 rules that name the term are §1985:XI.3.2.3 SR3 (the SD file,
 statement that can name a file) and §1985:VI.5.14.4 GR8 (no conversion of an index data item in a group, which the
 alphanumeric group move gives every statement).
 
-- SR3, and the WRITE / REWRITE record-name slot (where the record names its file): `StatementValidation.ScreenSortMergeFile`
+- SR3, and the WRITE / REWRITE record-name slot (where the record names its file): `SortMergeRules.ScreenSortMergeFile`
   (COBOL1692), asked by each verb binder of the file it resolved.
-- SR4 everywhere else: `StatementValidation.ScreenSortMergeRecordReferences` (COBOL2973), asked ONCE per
+- SR4 everywhere else: `SortMergeRules.ScreenSortMergeRecordReferences` (COBOL2973), asked ONCE per
   statement by `StatementBinder.BindStatement`, the funnel every statement passes through, and it asks
   `InputOutputStatementForms.Of` whether the statement is an input-output statement of the edition. It walks the
   statement's parse subtree, subscripts included, skipping the FROM / INTO phrases, the nested imperative statements

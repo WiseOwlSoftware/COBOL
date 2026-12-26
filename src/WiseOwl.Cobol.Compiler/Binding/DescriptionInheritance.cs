@@ -257,7 +257,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
                     + "GROUP-USAGE clause may be specified only if the subject of the entry is not strongly typed "
                     + "(ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + ")");
             using (data.Edition.Muted(answered))
-                if (DataItem.HasVariableLengthSubordinate(item))
+                if (RecordTree.HasVariableLengthSubordinate(item))
                     data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.DisplayName}': the "
                         + "GROUP-USAGE clause may be specified only if the subject of the entry is not a "
                         + "variable-length group (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + "; " + data.Edition.Edition.CiteFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12") + ")");
@@ -507,11 +507,11 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // The screen asks what the PICTURE character-string describes, and BLANK WHEN ZERO made a numeric one numeric-edited when the entry was
         // bound, with usage display assumed.
         bool promoted = pic.IsBlankWhenZeroPromotion();
-        if (PictureAnalyzer.ScreenUsageAgainstPicture(promoted ? PicCategory.Numeric : pic.Category, effective, explicitUsage: true,
+        if (UsagePictureScreen.ScreenUsageAgainstPicture(promoted ? PicCategory.Numeric : pic.Category, effective, explicitUsage: true,
                 item.PictureText ?? "", data.Edition, $"data item '{item.DisplayName}'", pic.CurrencyClass) is not { } screened)
         {
             // The inherited usage was refused against the item's PICTURE: the item binds as a recovery profile, as the
-            // written-clause path binds it (PictureAnalyzer.ScreenUsageAgainstPicture; kb/Work PB7360).
+            // written-clause path binds it (UsagePictureScreen.ScreenUsageAgainstPicture; kb/Work PB7360).
             item.Pic = PicInfo.Recovery(pic.Length);
             return;
         }

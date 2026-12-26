@@ -38,7 +38,7 @@ internal static class LiteralTruncation
             SignificantDigits: LiteralCapacity.Unlimited, Least: null, Greatest: null);
         if (formal is not { IsGroup: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, Digits: > 0 } or { Category: PicCategory.NumericEdited } }) return characters;
         var pic = formal.Pic!;
-        var (digits, scale) = ValueLiteralScreen.StoredShapeOf(pic);
+        var (digits, scale) = pic.StoredShape;
         var capacity = characters with
         {
             Digits = digits, Scale = scale,

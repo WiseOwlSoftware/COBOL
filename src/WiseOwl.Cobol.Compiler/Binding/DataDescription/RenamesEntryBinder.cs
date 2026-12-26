@@ -41,7 +41,7 @@ internal sealed class RenamesEntryBinder(DataBinder host) : DataDescriptionPart(
             DeclaredAt = Edition.Cursor,
             CobolName = name,
             WrittenName = CobolWordRule.WrittenSpelling(entry.dataName(), name),
-            ClrName = DataItem.Sanitize(name),
+            ClrName = CsNames.Sanitize(name),
             Renames = new RenamesInfo
             {
                 // The base word AND its IN/OF qualifiers (`SUB-GRP-1 OF GRP` — NC252A RENAMES-TEST-2). The

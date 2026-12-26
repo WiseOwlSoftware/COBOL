@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// The ONE home for every OO C# / file-key naming convention (P9 R8 — kills the four scattered
 /// <c>__GET_</c>/<c>__SET_</c> accessor-name builders and the loose <c>__FACTORY</c>/band strings).
 /// A LEADING <c>__</c> cannot begin a COBOL-derived name (§2023:8.3.2.1: "The hyphen or underscore shall not appear as the
-/// first or last character in such words", so <see cref="DataItem.Sanitize"/> never yields a leading <c>__</c>), so a
+/// first or last character in such words", so <see cref="CsNames.Sanitize"/> never yields a leading <c>__</c>), so a
 /// name that BEGINS with one of these tags never collides with a user name — the §2023:8.4.5/§2023:11.7.4 GR1a
 /// implementor-defined externalized-name license. ⛔ A <c>__</c> INSIDE or AT THE END of a name is no such guarantee:
 /// the word mapping writes each hyphen as an underscore, so <c>X--FACTORY</c> is <c>X__FACTORY</c>.
@@ -104,12 +104,12 @@ public static class NamingConvention
 
     /// <summary>The word of a SUPER target or entry name that names its class: the class's EXTERNALIZED name in its one upper-case
     /// spelling (<see cref="CobolNames.UpperFold"/>, the fold <c>ExternalizedNames.Same</c> compares by, edition-independent), written
-    /// by the injective <see cref="DataItem.IdentifierCharacters"/>. Never the C# type name: two classes in two modules may share one
+    /// by the injective <see cref="CsNames.IdentifierCharacters"/>. Never the C# type name: two classes in two modules may share one
     /// (<c>QX AS "QX-ONE"</c> and <c>QX AS "QX-TWO"</c>, each <c>QX</c> in its own namespace), and when both are on one lineage a
     /// subclass would declare two members of one name (Roslyn CS0111 on legal source). Two classes of
     /// one run unit never share an externalized name (§2023:8.3.2.2: source elements naming the same externalized name refer to the
     /// same instance; §2023:9.3.12 for two expansions), so two classes of one lineage never share a key.</summary>
-    internal static string SuperClassKey(OoClassSymbol cls) => DataItem.IdentifierCharacters(CobolNames.UpperFold(cls.ExternalizedName));
+    internal static string SuperClassKey(OoClassSymbol cls) => CsNames.IdentifierCharacters(CobolNames.UpperFold(cls.ExternalizedName));
 
     /// <summary><paramref name="prefix"/>, the class key's length, the key and the method's C# name: the length keeps the name
     /// injective when the key or the method name contains an underscore.</summary>
@@ -157,13 +157,13 @@ public static class NamingConvention
         "__SET_" + AccessorSuffix(propertyName);
 
     /// <summary><c>&lt;P&gt;</c> of an accessor name: the property-name's one upper-case spelling
-    /// (<see cref="CobolNames.UpperFold"/>, the Annex C fold) written by <see cref="DataItem.IdentifierCharacters"/> ALONE. The
-    /// prefix already keeps the name off every C# keyword and every leading digit, so <see cref="DataItem.Sanitize"/>'s two
+    /// (<see cref="CobolNames.UpperFold"/>, the Annex C fold) written by <see cref="CsNames.IdentifierCharacters"/> ALONE. The
+    /// prefix already keeps the name off every C# keyword and every leading digit, so <see cref="CsNames.Sanitize"/>'s two
     /// guards (the underscore of a digit-leading word, the verbatim <c>@</c> of a keyword) have nothing to guard here, and
     /// they made the emitted name (<c>__GET__1LONG</c>) differ from the documented one (docs/CONFORMANCE.md DOC-A.1-121,
     /// <c>__GET_1LONG</c>) for a property-name that starts with a digit.</summary>
     private static string AccessorSuffix(string propertyName) =>
-        DataItem.IdentifierCharacters(CobolNames.UpperFold(propertyName));
+        CsNames.IdentifierCharacters(CobolNames.UpperFold(propertyName));
 
     // ── COBOL-word-derived synthesized C# names ────────────────────────────────────────────
     // A synthesized member whose C# name EMBEDS a user-defined word lives in the same identifier space as the
@@ -198,7 +198,7 @@ public static class NamingConvention
 
     /// <summary>A method formal's C# parameter name (uppercased word; the method's binder uniquifies).</summary>
     public static string FormalParameterName(string cobolWord) =>
-        FormalParameterPrefix + DataItem.WordIdentifier(cobolWord);
+        FormalParameterPrefix + CsNames.WordIdentifier(cobolWord);
 
     /// <summary>A BASED record's address-carrier field name, spelled from the root's CLR name — the unit-unique STEM
     /// (<c>LinkageBinder.InheritedMemberNamesOf</c>), never its COBOL word: a contained program's own BASED <c>B</c>
@@ -210,15 +210,15 @@ public static class NamingConvention
     /// <summary>The name of the emitted object field that holds an object's own key of <paramref name="file"/>'s connector
     /// (<see cref="FileConnectorKey.IsPerObject"/>); null for a file whose key is the same for the whole run unit.</summary>
     public static string? InstanceFileKeyName(FileModel file) =>
-        file.ConnectorKey.IsPerObject ? InstanceFileKeyPrefix + DataItem.Sanitize(file.CobolName) : null;
+        file.ConnectorKey.IsPerObject ? InstanceFileKeyPrefix + CsNames.Sanitize(file.CobolName) : null;
 
     /// <summary>An OCCURS DYNAMIC table's CAPACITY register name (keyed on the table's own C# name).</summary>
     public static string CapacityRegisterName(string tableClrName) => CapacityRegisterPrefix + tableClrName;
 
     /// <summary>A DEBUG-ITEM register name (<c>DEBUG-ITEM</c>, <c>DEBUG-LINE</c>, …).</summary>
-    public static string DebugRegisterName(string registerWord) => DebugRegisterPrefix + DataItem.Sanitize(registerWord);
+    public static string DebugRegisterName(string registerWord) => DebugRegisterPrefix + CsNames.Sanitize(registerWord);
 
     /// <summary>A report SUM counter register (report-name + the entry's ordinal in the RD).</summary>
     public static string SumCounterName(string reportName, int ordinal) =>
-        $"{SumCounterPrefix}{DataItem.Sanitize(reportName)}_{ordinal}";
+        $"{SumCounterPrefix}{CsNames.Sanitize(reportName)}_{ordinal}";
 }

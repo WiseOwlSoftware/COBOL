@@ -384,7 +384,7 @@ internal sealed class VersionConformancePass
     private void GateCobol85VariableOccurrence(BoundInitialize ini)
     {
         if (ini.Written is not { } written || ConstructRegistry.IsAvailable(_edition, Constructs.InitializeVariableOccurrence2002)) return;
-        foreach (var d in DataItem.SelfAndDescendantsOf(written.Item))
+        foreach (var d in RecordTree.SelfAndDescendantsOf(written.Item))
         {
             if (d.OccursSpec?.DependingOperand is null) continue;
             Check(Constructs.InitializeVariableOccurrence2002,

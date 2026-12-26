@@ -129,9 +129,9 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             : codeRefMod && (codeSfx.RefMods > 1 || codeSfx.NonLiteral || codeSfx.BeyondHostLimit || codeSfx.Start is null)
                 ? "is reference-modified with a leftmost-position or length that is not a single integer literal, so the "
                   + $"characters it occupies in every logical record ({Edition.Edition.CiteFrom2002("§2002:13.16.12.3 GR2", "§2023:13.18.12.4 GR2", y2014: "§2014:13.18.12.3 GR2")}) are not a fixed number"
-            : DataItem.OdoTableBeneath(item) is { } odo
+            : RecordTree.OdoTableBeneath(item) is { } odo
                 ? $"is a group with the occurs-depending-on table '{odo.DisplayName}' subordinate to it"
-            : item.IsGroup && DataItem.HasVariableLengthSubordinate(item)
+            : item.IsGroup && RecordTree.HasVariableLengthSubordinate(item)
                 ? "is a variable-length group"
             : item.IsDynamicLength || item.IsDynamicTable
                 ? "is a dynamic-length elementary item"

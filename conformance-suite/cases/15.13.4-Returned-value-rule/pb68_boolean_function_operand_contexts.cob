@@ -13,7 +13,7 @@
       *>   right-extended with boolean zeros: BOOLEAN-OF-INTEGER(544, 6) = B"100000" (544 = 1000100000, its
       *>   low six positions), = a bit item holding 00000101, = another function reference, and (5, 4) = "0101"
       *>   against B"01010000" (zero-extended). Before PB68: COBOL0844 "may be compared only with another
-      *>   boolean operand" (StatementValidation.CheckRelationalOperands' local switch).
+      *>   boolean operand" (RelationConditionRules.CheckRelationalOperands' local switch).
       *> BAND/BXOR: 8.8.2 - "an identifier referencing a boolean data item" as a boolean-expression operand:
       *>   00000101 B-AND 00000100 = 00000100; 00000101 B-XOR 00000011 = 00000110. Before PB68: COBOL1511
       *>   (ConditionBinder.BindBoolOperandValue).

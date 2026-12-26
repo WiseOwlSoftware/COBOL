@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.4-1",
  "rule-digest": "0e51324cf366",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#MinimumOccurrences; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CobolClass; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItemLayout.cs#MinimumOccurrences; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ZeroLengthItemRoute; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#CobolClass; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
  "test-ref": "conformance:cases/8.5.4-Zero-length-items/pb896_zero_length_group_sender; conformance:cases/8.5-Data-description-and-representation/GR-8_5_4-1; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_4-1",
  "notes": "§2014:8.5.4 item 1. One arm: a group holding only an ODO table at zero occurrences: MOVE of it gives spaces ([ ]) where the stored characters would otherwise show."
 }

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// COBOL-85's mandatory exception phrase and its record-area operand rule (
-/// <c>ExceptionPhraseRequirement</c>, <c>StatementValidation.CheckPhraseOperandIsNotRecordArea</c>). Every case compiles
+/// <c>ExceptionPhraseRequirement</c>, <c>IntoReceiverRules.CheckPhraseOperandIsNotRecordArea</c>). Every case compiles
 /// at --std 85, where X3.23-1985 prints both rules in each I-O module, and where the sibling edition says so, at 2002
 /// (the operand rule stays, §2002:14.8.29.2 SR2; the phrase rule goes) and 2023 (neither).
 /// <para>The one-verb-per-file goldens in <c>conformance-suite/cases</c> pin the refusal of each statement; THIS class pins the

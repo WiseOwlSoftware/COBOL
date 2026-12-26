@@ -72,7 +72,7 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
             // range, and the slice is laid out as the prior control's own description — the limit a written
             // integer-n that sizes or positions something meets (COBOL2427), never a saturated bound allocated.
             Edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
-                WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage(where,
+                IntegerOperandRules.BeyondLimitMessage(where,
                     $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.DialectLevel));
         return new ReportControlRef(operand, subscript, sfx.Start, sfx.Length) { Written = dref };
     }

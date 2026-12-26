@@ -159,7 +159,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     private Place PlaceOf(Core.DataDescriptionEntryContext entry, int position)
     {
         int? writtenLevel = entry.levelNumber().Value();
-        bool levelRefused = !entry.levelNumber().IsLevelNumber() || Compiler.Validation.LevelNumberRules.IsOfAnotherFormat(entry, writtenLevel!.Value);
+        bool levelRefused = !entry.levelNumber().IsLevelNumber() || LevelNumberRules.IsOfAnotherFormat(entry, writtenLevel!.Value);
         // (Level-numbers 66 and 88 name the format too: written with none of its clauses, the entry is one that has no subordinates.)
         bool describesItem = EntryLevelRules.DescribesElementaryItem(entry) || entry.dataDescriptionBody().renamesClause() is not null
             || writtenLevel is 66 or 88 && entry.dataDescriptionBody().dataDescriptionClauses() is null or { ChildCount: 0 };

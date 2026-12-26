@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-8.8.4.1.1.2-3",
  "rule-digest": "adebc16a81e6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckRelationalOperands",
  "test-ref": "conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1_2-3; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-SR-8_8_4_1_1_2-3; conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32-relation-boolean-literal",
  "notes": "§2014:8.8.4.1.1.2 SR3. Alphanumeric, national and numeric literals admitted: 2002-SR-8_8_4_1_1_2-3. A boolean literal refused: l1c32-relation-boolean-literal; the figurative form ALL B\"1\" refused: the placed program (COBOL5995)."
 }

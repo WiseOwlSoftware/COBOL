@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-14.8.24.2-10",
  "rule-digest": "1ff4f360fe37",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckCorrespondingGroupOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Temporary",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/CorrespondingRules.cs#CheckCorrespondingGroupOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Temporary",
  "test-ref": "conformance:cases/14.8.24@2002-MOVE-STATEMENT/g2mov19_cd_move_corresponding; conformance:cases/14.8.24@2002-MOVE-statement/2002-SR-14_8_24_2-10; conformance:cases/14.8.24@2002-MOVE-STATEMENT/2002-SR-14_8_24_2-10; conformance:cases/14.9.25-MOVE/pb8115_corresponding_function_identifier; conformance:cases/14.9.25-MOVE/pb8115-move-corr-elementary-function",
  "notes": "SR10: 'Identifier-3 and identifier-4 shall specify group data items and shall not be reference modified.' A CD record group is a group item, so MOVE CORR CG TO WG (CD sender), WH TO CK (CD receiver) and CG TO CK (both) are accepted and run (g2mov19 M1-M3). The prohibition is witnessed by g2mov20: identifier-3 CE1 OF CG, an elementary CD record item, is refused at line 21 while the group control at line 22 is accepted. Run at --std 2002 on the pinned dc1f2dcce8 build matched. kb/Work PB8115: identifier-1 written as a function-identifier (with or without the word FUNCTION) or an inline method invocation is bound, its temporary group paired and its elementary value refused COBOL1757."
 }

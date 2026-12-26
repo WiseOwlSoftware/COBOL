@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.2-20",
  "rule-digest": "d287438e6875",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeFloatEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/FloatEditedPicture.cs#AnalyzeFloatEdited",
  "test-ref": "conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-20-float-exception; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-20-cr-db; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-20-control; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-20-minus-cr; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-20-minus-db; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-20-plus-db; conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-20-plus-minus; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-19; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-15",
  "notes": "§2014:13.18.40.2 SR20. The sign control symbols are mutually exclusive: '+' with CR (2002-SR-13_16_38_2-19, refuse-at to gain 2014), CR with DB, '-' with CR, '-' with DB, '+' with DB and '+' with '-' are refused (placed cases, message pinned because SR21 refuses the same strings with the same code); the floating-point edited exception with two signs is accepted (SR-13_18_40_3-15 to be widened, and the placed case with '-')."
 }

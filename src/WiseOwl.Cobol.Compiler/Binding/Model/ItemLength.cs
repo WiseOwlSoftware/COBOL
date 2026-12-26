@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// ⛔ THE ONE ISO §2023:15.50.4 RV1/r2/r3 LENGTH OF A FIXED ITEM — the value <c>FUNCTION LENGTH</c> folds to and the value
 /// §2023:13.10.4 GR6 gives a <c>CONSTANT AS LENGTH OF data-name-2</c> ("determined as specified in the LENGTH intrinsic
 /// function with the exception that when data-name-2 is an occurs-depending group item, the maximum size of the data
-/// item is used"). It lived inside <c>IntrinsicBinder</c> while the CONSTANT entry read <see cref="DataItem.ImageWidth"/>
+/// item is used"). It lived inside <c>IntrinsicBinder</c> while the CONSTANT entry read <see cref="DataItemLayout.extension(DataItem).ImageWidth"/>
 /// — a second, drifted copy that answered 4 for an alphanumeric group of X(2) + N(2), where the function answered 6,
 /// and a bit item's byte OCCUPANCY where r1 counts its boolean positions. A data-model fact, so the
 /// data-division and procedure-division binders both read it here.
@@ -89,7 +89,7 @@ internal static class ItemLength
     /// it (<c>CobolStandardData.Image</c>).</summary>
     internal static IReadOnlyList<StandardPart>? StandardLayout(DataItem group)
     {
-        if (!group.IsGroup || DataItem.HasVariableLengthSubordinate(group) || group.HasBitDescendant) return null;
+        if (!group.IsGroup || RecordTree.HasVariableLengthSubordinate(group) || group.HasBitDescendant) return null;
         var parts = PartsOf(group, RecordLayout.OffsetsInGroupWithEveryIndexOne(group));
         return parts.Any(ConvertsSomething) ? parts : null;
 

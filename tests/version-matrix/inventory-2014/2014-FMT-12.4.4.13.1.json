@@ -2,7 +2,7 @@
  "rule-id": "2014-FMT-12.4.4.13.1",
  "rule-digest": "291517f58b37",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Slots",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs#IntegerOperandRules.Slots",
  "test-ref": "conformance:cases/12.4.5.14-RESERVE/l1c24_reserve_clause_forms; conformance:cases/12.4.5.14-RESERVE/l1c24-reserve-missing-integer; conformance:cases/12.4.5.8-FILE-STATUS/suite14_file_control_optional_words; conformance:cases/12.4.5.14-RESERVE/suite14-reserve-area-areas",
  "notes": "Arms: integer alone, AREA, AREAS (l1c24_reserve_clause_forms); integer required (l1c24-reserve-missing-integer). AREA AREAS is refused: suite14_file_control_optional_words, suite14-reserve-area-areas."
 }

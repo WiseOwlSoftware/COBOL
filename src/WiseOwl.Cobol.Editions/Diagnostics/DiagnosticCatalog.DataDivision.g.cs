@@ -347,7 +347,7 @@ public static partial class DiagnosticCatalog
         Rule1985: "§1985:VI.5.10.3 SR1 / §1985:VI.5.3.4 GR1 / §1985:VI.5.8.3 SR1 / §1985:X.4.3.3 SR2 / §1985:X.4.3.3 SR3 / §1985:X.4.3.3 SR5 / §1985:X.4.6.3 SR1");
 
     // The report-file reference restriction, asked where a procedure-division file-name resolves
-    // (StatementValidation.ResolveFile / ScreenReportFileReference) and at WRITE / REWRITE of such a file's record.
+    // (FileOperandResolution.ResolveFile / ScreenReportFileReference) and at WRITE / REWRITE of such a file's record.
     public static readonly DiagnosticDescriptor ReportFileReference = new(
         "COBOL2577", "report-file-reference", DiagnosticSeverity.Error,
         "A statement references a REPORT FILE — a file whose file description entry specifies a REPORT clause — "
@@ -508,7 +508,7 @@ public static partial class DiagnosticCatalog
 
     // SR4 was asked only at the WRITE / REWRITE record-name slot (through COBOL1692), so an SD
     // record in any other operand position of an input-output statement — the ADVANCING count, a START KEY, a RETRY
-    // count, a subscript — compiled clean. StatementValidation.ScreenSortMergeRecordReferences is the ONE screen,
+    // count, a subscript — compiled clean. SortMergeRules.ScreenSortMergeRecordReferences is the ONE screen,
     // asked of every input-output statement from StatementBinder.BindStatement.
     public static readonly DiagnosticDescriptor SortMergeRecordInIoStatement = new(
         "COBOL2973", "sd-record-io-statement", DiagnosticSeverity.Error,

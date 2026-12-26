@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.5-p4",
  "rule-digest": "5f061ab2f785",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeFloatEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FloatEditedPicture.cs#AnalyzeFloatEdited",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p4",
  "notes": "§2014:13.18.40.5 p4. +9.9E+99 prints +1.5E+00; a compiler reading the second '+' as a second editing sign would refuse it."
 }

@@ -435,7 +435,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             Level = 1,
             DeclaredAt = Edition.Cursor,
             CobolName = null,   // implied, so unnamed and unreferenceable — never RegisterName'd
-            ClrName = CsNames.Allocate($"_impliedRecord{DataItem.Sanitize(fdName)}", rootNames),
+            ClrName = CsNames.Allocate($"_impliedRecord{CsNames.Sanitize(fdName)}", rootNames),
             IsImpliedRecord = true,   // real storage, but no record description entry: WrittenRecords leaves it out
         };
         record.Uid = _host.TakeUid();
@@ -581,8 +581,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             {
                 // A literal operand keeps its cursor too: §2023:13.18.34.3 SR3 reports AT integer-2 (ResolveLinage).
                 using var lit = Edition.At(i);
-                return new LinageOperand(WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(i), null)
-                    { At = Edition.Cursor, Refused = WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ValueRefused(i, Edition.DialectLevel) };
+                return new LinageOperand(IntegerOperandRules.HostValue(i), null)
+                    { At = Edition.Cursor, Refused = IntegerOperandRules.ValueRefused(i, Edition.DialectLevel) };
             }
             // "data-name-1 or integer-1": a bare word that names a CONSTANT is the integer-1 arm — the parse cannot tell
             // it from a data-name (§2023:13.10.3 SR2) — and the constant's integer is a literal operand

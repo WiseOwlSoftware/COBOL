@@ -376,7 +376,7 @@ public sealed class RedefinesClassificationTests
     {
         var (d, ed) = BindFull(ws, dialect: 2002, statements: statement);
         Assert.Empty(ed.Diagnostics);
-        var item = d.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).Last(i => i.CobolName == "A");
+        var item = d.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf).Last(i => i.CobolName == "A");
         Assert.Equal(inAnArea, item.Class is { Tier: RedefinesTier.StringCanonical, Members.Count: 1, IsCellBacked: false } cls && ReferenceEquals(cls.Canonical, item));
     }
 
@@ -402,7 +402,7 @@ public sealed class RedefinesClassificationTests
     {
         var (d, ed) = BindFull(ws, dialect: 2002, statements: statement);
         Assert.Empty(ed.Diagnostics);
-        Assert.Equal(holder, d.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).First(static i => i.CobolName == "A").Class?.Canonical.CobolName);
+        Assert.Equal(holder, d.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf).First(static i => i.CobolName == "A").Class?.Canonical.CobolName);
     }
 
     [Fact]

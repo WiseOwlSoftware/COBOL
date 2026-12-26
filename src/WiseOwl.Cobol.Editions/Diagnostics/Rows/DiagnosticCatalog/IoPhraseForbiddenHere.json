@@ -79,7 +79,7 @@
     "source the standard forbids and said nothing. One reusable descriptor rather than three near-identical",
     "ones, on the COBOL1694 precedent: the SHAPE is one rule (\"a phrase is written where this statement's",
     "syntax rules forbid it\") and each site's message quotes its own §/SR. Emitted through",
-    "StatementValidation.ScreenForbiddenPhrase → EditionContext.Removed, so it is an ERROR under strict and a",
+    "StatementPhraseRules.ScreenForbiddenPhrase → EditionContext.Removed, so it is an ERROR under strict and a",
     "WARNING with an UNCHANGED bind under --permissive, which is what keeps the CCVS-85 corpus compiling.",
     "The WRITE arm is the OTHER shape: the phrase is parsed and then",
     "DROPPED, so neither arm is kept from the parse. The screen is the same one; the --permissive bind has to be",

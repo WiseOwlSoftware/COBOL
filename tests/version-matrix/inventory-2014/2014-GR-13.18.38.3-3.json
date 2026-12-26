@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.38.3-3",
  "rule-digest": "eb3a6c90ddfa",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#SearchAllFormat2Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBinder; src/WiseOwl.Cobol.Compiler/Binding/Model/OdoModel.cs#OdoModel; src/WiseOwl.Cobol.Compiler/Binding/Passes/BindPipeline.cs#BindPipeline",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchAllFormat2Rules.cs#SearchAllFormat2Rules; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBinder; src/WiseOwl.Cobol.Compiler/Binding/Model/OdoModel.cs#OdoModel; src/WiseOwl.Cobol.Compiler/Binding/Passes/BindPipeline.cs#BindPipeline",
  "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-GR-13_18_38_3-3; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-3; conformance:cases/13.18.38@2014-OCCURS-clause/2014-GR-13_18_38_3-3-2",
  "notes": "§2014:13.18.38.3 GR3. Ascending and descending keys with key significance (GR-13_18_38_4-3); SEARCH ALL over a table ordered by a program collating sequence and by signed values, where native order would search the wrong half (placed cases)."
 }

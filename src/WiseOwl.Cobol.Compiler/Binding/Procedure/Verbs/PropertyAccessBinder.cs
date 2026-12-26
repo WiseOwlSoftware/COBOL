@@ -89,7 +89,7 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
                     [tempPlace]));
             // A temporary no GET fills has no count of its own (§2023:8.4.3.9.4 GR2): the statement stores into the whole table area.
             if (!needGet && OdoModel.ArrivingCount(op.Temp) is { } count && ctx.Refs.Places.ResolveItem(count) is { } countPlace)
-                pre.Add(new BoundMove(new BoundNumericLiteral(RecordLayout.Occurrences(DataItem.OdoTableBeneath(op.Temp)!).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                pre.Add(new BoundMove(new BoundNumericLiteral(RecordLayout.Occurrences(RecordTree.OdoTableBeneath(op.Temp)!).ToString(System.Globalization.CultureInfo.InvariantCulture)),
                     [countPlace]));
             if (needSet)
             {

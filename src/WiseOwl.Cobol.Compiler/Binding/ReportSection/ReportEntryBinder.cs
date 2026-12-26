@@ -1069,7 +1069,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
     private DataItem UnprintableItem(Core.ReportGroupEntryContext ge, int level, string? entryName, string picText, string? usageText,
         SignSpec? ownSign, List<EditingPhraseSpec>? editing, LocaleEditSpec? locale, string where)
     {
-        var usage = PictureAnalyzer.ParseUsage(usageText, Edition, where);
+        var usage = UsageKeywords.ParseUsage(usageText, Edition, where);
         var pic = PictureAnalyzer.Analyze(picText, usage, Edition, where, ownSign, currencies: _d.State.Configuration.CurrencySigns,
             editing: editing, localeFormat2: locale, decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma);
         Screens.ScreenReportEntryPicture(ge, pic, picText, where, summed: false);

@@ -37,7 +37,7 @@ public sealed class RecordOffsetWalkDriftTests
         Adopt(record, a, b, table, c);
 
         var offsets = RecordLayout.OffsetsInRootWithEveryIndexOne(record);
-        foreach (var item in DataItem.SelfAndDescendantsOf(record))
+        foreach (var item in RecordTree.SelfAndDescendantsOf(record))
             Assert.Equal(RecordLayout.OffsetInRootWithEveryIndexOne(item), offsets[item]);
         Assert.Equal(0, offsets[b]);
         Assert.Equal(4, offsets[table]);
@@ -124,7 +124,7 @@ public sealed class RecordOffsetWalkDriftTests
         Adopt(second, c, d);
 
         var memo = new RecordOffsets();
-        foreach (var item in DataItem.SelfAndDescendantsOf(first).Concat(DataItem.SelfAndDescendantsOf(second)).Append(alias).Append(dangling))
+        foreach (var item in RecordTree.SelfAndDescendantsOf(first).Concat(RecordTree.SelfAndDescendantsOf(second)).Append(alias).Append(dangling))
             Assert.Equal(RecordLayout.OffsetInRootWithEveryIndexOne(item), memo.OffsetInRootWithEveryIndexOne(item));
         Assert.Equal(4, memo.OffsetInRootWithEveryIndexOne(alias));
         Assert.Null(memo.OffsetInRootWithEveryIndexOne(dangling));

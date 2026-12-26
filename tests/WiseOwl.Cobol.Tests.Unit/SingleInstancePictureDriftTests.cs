@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// question of a PICTURE character-string with different symbol sets, and a repetition factor of 1 in ANY spelling
 /// (<c>X(01)</c>, a constant-name) is one instance (§2023:13.18.40.3 SR6). The two arms had two spellings of the test — a
 /// closed list of six strings and a count-1 regex — so <c>PIC X(01) ANY LENGTH</c> was refused while its DYNAMIC
-/// LENGTH twin compiled. Both now call <c>PictureAnalyzer.IsSingleInstance</c>, whose count comes from the one
+/// LENGTH twin compiled. Both now call <c>PictureCharacterString.IsSingleInstance</c>, whose count comes from the one
 /// repetition-factor reader; this suite pins its answers to SR6's count rule.
 /// </summary>
 public sealed class SingleInstancePictureDriftTests
@@ -45,5 +45,5 @@ public sealed class SingleInstancePictureDriftTests
     [InlineData("", "NX1", false)]
     [InlineData(null, "NX1", false)]
     public void IsSingleInstance_AnswersSr6CountRule(string? picture, string symbols, bool expected)
-        => Assert.Equal(expected, WiseOwl.Cobol.Compiler.Binding.PictureAnalyzer.IsSingleInstance(picture, symbols));
+        => Assert.Equal(expected, WiseOwl.Cobol.Compiler.Binding.PictureCharacterString.IsSingleInstance(picture, symbols));
 }

@@ -3,7 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Compiler.Binding.Validation;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
@@ -98,10 +98,27 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The post-lex token decisions every fragment re-parse applies.</summary>
     public WiseOwl.Cobol.Frontend.Parsing.TokenRetypes Retypes => data.Retypes;
 
-    /// <summary>The edition-invariant SR check catalog (P7 Step 10 — pure checks only: each reports to
-    /// <see cref="Edition"/> and returns the verdict; the verb binder owns all error+placeholder control
-    /// flow).</summary>
-    public StatementValidation Validation { get; } = new(data);
+    // ── The statement rules more than one verb binder asks (Binding.StatementRules; a rules type one binder asks is that
+    //    binder's own). Pure checks: each reports to Edition and returns the verdict; the verb binder owns the control flow.
+    //    An edition edge inside a rule is DialectBehaviors' or the construct registry's, never a comparison of years. ──
+
+    /// <summary>The one resolution of a statement's file-name and record-name operands.</summary>
+    public FileOperandResolution FileOperands { get; } = new(data);
+
+    /// <summary>The rules of a reference to a procedure.</summary>
+    public ProcedureReferenceRules ProcedureReferences { get; } = new(data);
+
+    /// <summary>The rules about a sort-merge file.</summary>
+    public SortMergeRules SortMerge { get; } = new(data.Edition, data.Symbols);
+
+    /// <summary>The composite-of-operands rule of the arithmetic statements.</summary>
+    public ArithmeticCompositeRule Composite { get; } = new(data);
+
+    /// <summary>The operand and phrase rules every verb binder states about its own statement.</summary>
+    public StatementPhraseRules Phrases { get; } = new(data.Edition);
+
+    /// <summary>The rules of the READ statement, which both access families bind.</summary>
+    public ReadRules Read => field ??= new(Edition, Phrases);
 
     /// <summary>The per-unit SPECIAL-NAMES mnemonic registry (10h — ACCEPT-FROM and the WRITE SR13 /
     /// ADVANCING zero-advance legs share the ONE lazily built map).</summary>

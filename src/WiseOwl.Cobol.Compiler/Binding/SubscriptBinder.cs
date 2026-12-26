@@ -8,7 +8,6 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Validation;
 using WiseOwl.Cobol.Runtime;
 
 
@@ -60,7 +59,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// of the ENCLOSING tables only — <see cref="ScreenTableSubjectArity"/> — and §2023:8.4.2.3.3 SR6's rightmost ALL,
     /// "equivalent to omitting the rightmost or only subscript in this context", is admitted and dropped. SEARCH's
     /// identifier-1 is the same shape (§2023:14.9.37.3 SR2: not subscripted at the searched level) but its statement
-    /// owns the arity screen (<c>StatementValidation.ResolveSearchTable</c>, where SR3's reading lets the
+    /// owns the arity screen (<c>SearchRules.ResolveSearchTable</c>, where SR3's reading lets the
     /// superordinate subscripts be left to the WHEN phrases) and SR6's ALL is SORT's alone.</param>
     internal RefResolution? ReadSubscripts(Core.DataReferenceContext dref, DataItem item,
         Core.SubscriptPartContext? subCtx, out List<Position> indexExprs, TableSubject subject = TableSubject.None)

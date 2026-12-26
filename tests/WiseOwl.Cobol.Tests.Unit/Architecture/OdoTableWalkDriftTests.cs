@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ THE OCCURS DEPENDING TABLE BENEATH A GROUP IS FOUND BY ONE WALK. <c>DataItem.OdoTableBeneath</c> is the
+/// ⛔ THE OCCURS DEPENDING TABLE BENEATH A GROUP IS FOUND BY ONE WALK. <c>RecordTree.OdoTableBeneath</c> is the
 /// walk; <c>OdoTableOnOrBeneath</c>, <c>HasOdoBeneath</c>, <c>HasOdoOnOrBeneath</c> and <c>HasOdoTableOfVariableLengthElements</c>
 /// are questions over it. Five walks once answered it — <c>OdoModel.TableUnder</c>, <c>FileModel.HasVaryingTableBeneath</c> and three
 /// in <c>DataItem</c> — and two disagreed about a REDEFINES subtree (<c>TableUnder</c> stepped into one, the others did not), so
@@ -32,14 +32,14 @@ public sealed class OdoTableWalkDriftTests
         Adopt(holder, table);
         Adopt(record, n, original, redefining, holder);
 
-        Assert.Same(table, DataItem.OdoTableBeneath(record));
-        Assert.Same(table, DataItem.OdoTableBeneath(holder));
-        Assert.Null(DataItem.OdoTableBeneath(table));            // strictly beneath: the table's own clause is not beneath it
-        Assert.Same(table, DataItem.OdoTableOnOrBeneath(table));
-        Assert.Null(DataItem.OdoTableBeneath(n));                // an elementary item has nothing beneath it
-        Assert.True(DataItem.HasOdoBeneath(record));
-        Assert.False(DataItem.HasOdoBeneath(table));
-        Assert.True(DataItem.HasOdoOnOrBeneath(table));
+        Assert.Same(table, RecordTree.OdoTableBeneath(record));
+        Assert.Same(table, RecordTree.OdoTableBeneath(holder));
+        Assert.Null(RecordTree.OdoTableBeneath(table));            // strictly beneath: the table's own clause is not beneath it
+        Assert.Same(table, RecordTree.OdoTableOnOrBeneath(table));
+        Assert.Null(RecordTree.OdoTableBeneath(n));                // an elementary item has nothing beneath it
+        Assert.True(RecordTree.HasOdoBeneath(record));
+        Assert.False(RecordTree.HasOdoBeneath(table));
+        Assert.True(RecordTree.HasOdoOnOrBeneath(table));
 
         // The redefinition alone holds a table: the walk does not step into it.
         var other = new DataItem { Level = 1, CobolName = "S", ClrName = "S" };
@@ -47,8 +47,8 @@ public sealed class OdoTableWalkDriftTests
         var v2 = new DataItem { Level = 5, CobolName = "V2", ClrName = "V2", RedefinesTargetName = "O2" };
         Adopt(v2, Odo("H2", level: 10));
         Adopt(other, o2, v2);
-        Assert.Null(DataItem.OdoTableBeneath(other));
-        Assert.False(DataItem.HasOdoBeneath(other));
+        Assert.Null(RecordTree.OdoTableBeneath(other));
+        Assert.False(RecordTree.HasOdoBeneath(other));
     }
 
     private static void Adopt(DataItem group, params DataItem[] children)

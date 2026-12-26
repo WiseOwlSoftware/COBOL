@@ -1089,7 +1089,7 @@ public static partial class DiagnosticCatalog
         "§1985:XIII.3.19.3 SR1");
 
     // The MULTIPLE FILE TAPE clause's membership was parsed and dropped, so the three rules that read it had
-    // nothing to ask. Emitted by StatementValidation.CheckOpenModeForFile (EXTEND, GR20 d) and SortMergePhraseBinder.ScreenMultipleFileReels
+    // nothing to ask. Emitted by OpenRules.CheckOpenModeForFile (EXTEND, GR20 d) and SortMergePhraseBinder.ScreenMultipleFileReels
     // (MERGE), wherever the clause compiles (from 2002 it is also COBOL0902, removed).
     public static readonly DiagnosticDescriptor OpenExtendMultipleFileReel = new(
         "COBOL6814", "open-extend-multiple-file-reel", DiagnosticSeverity.Error,

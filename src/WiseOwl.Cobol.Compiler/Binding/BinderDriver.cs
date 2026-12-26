@@ -572,7 +572,7 @@ internal sealed class BinderDriver
         // the program itself") — both drew EC-PROGRAM-RECURSIVE-CALL / NOT-FOUND without it.
         if (parent is { Recursive: true }) recursive = true;
 
-        string baseName = "_PRG_" + DataItem.WordIdentifier(name);
+        string baseName = "_PRG_" + CsNames.WordIdentifier(name);
         string className = baseName;
         for (int n = 2; !usedClassNames.Add(className); n++) className = $"{baseName}_{n}";
         return new BoundUnit

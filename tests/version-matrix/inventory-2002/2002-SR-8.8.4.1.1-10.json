@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.8.4.1.1-10",
  "rule-digest": "58c9d1ef0342",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckFormat3Relation; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalNode",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/RelationConditionRules.cs#CheckFormat3Relation; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalNode",
  "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-10",
  "notes": "§2002:8.8.4.1.1 SR10 'Two operands of class pointer where each operand is of the same category' (checked) with §2002:8.8.4.1.1.12 'The operands are equal if they reference the same address' (checked). The case (two data-pointers, both NULL, then one set to ADDRESS OF X) MATCHes at --std 2002: EQUAL, DIFFERENT. A compiler that refused the pair or compared anything but the address fails it. The other-category side is §2002:8.8.4.1.1.2 SR5 (checked; its own refusal case 2002-SR-8_8_4_1_1_2-2, COBOL0869 at 2002). Probe drafts/s05/2002-SR-8_8_4_1_1-10-cat.cob (POINTER = PROGRAM-POINTER) is refused with COBOL0869 at 2002. CheckFormat3Relation screens class and category. RelationalNode lowers a data-pointer relation to ManagedPointer.SameTarget (same storage or both NULL)."
 }

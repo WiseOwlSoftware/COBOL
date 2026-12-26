@@ -23,7 +23,7 @@
   `cob_intr_integer`'s binary field (`FUNCTION INTEGER(N)` with N = 7 gives `\a\0\0\0`), so the precedence stops at the
   standard. Implemented once: `IntrinsicSig.ImplicitUsageOf` (the §2023:15.2 usage by type) behind
   `IntrinsicArgumentRules.FunctionIsNotDisplayOrNational`, asked by `StringUnstringBinder.Sr1Offence` and
-  `StatementValidation.CheckInspectFunctionUsage`; witnessed by
+  `InspectRules.CheckInspectFunctionUsage`; witnessed by
   `conformance:cases/14.9.43-STRING/pb3665_string_function_usage_controls` and
   `conformance:cases/14.9.22-INSPECT/pb3665_inspect_function_usage_controls` (the admitted functions) and the
   `pb3665-*` refusals.

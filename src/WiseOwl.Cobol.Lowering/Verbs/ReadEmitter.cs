@@ -313,7 +313,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
         if (!DialectBehaviors.IsActive(DialectBehavior.OdoRecordPastMaximumIsUnsuccessful, ctx.Data.DialectLevel)) return null;
         if (file.Records.Count != 1) return null;
         var record = file.Records[0];
-        if (DataItem.OdoTableBeneath(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem
+        if (RecordTree.OdoTableBeneath(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem
             || places.OccurrenceOf(depItem, spec.DependingOccurrence) is not { } dep)
             return null;
         int max = table.Occurs ?? spec.Max;

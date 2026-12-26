@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.38.5-T12.2",
  "rule-digest": "da0d459204a5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LocaleEditedPicture.cs#AnalyzeLocaleEdited",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-T12_2-2",
- "notes": "§2002:13.16.38.5 p9 (Table 12). Refused at 2002 with COBOL1673 at line 9; Z$9 is refused the same way; +$9 is accepted. PictureAnalyzer.AnalyzeLocaleEdited refuses cs except after a leading '+'. Message cites §2023 Table 11 (message only)."
+ "notes": "§2002:13.16.38.5 p9 (Table 12). Refused at 2002 with COBOL1673 at line 9; Z$9 is refused the same way; +$9 is accepted. LocaleEditedPicture.AnalyzeLocaleEdited refuses cs except after a leading '+'. Message cites §2023 Table 11 (message only)."
 }

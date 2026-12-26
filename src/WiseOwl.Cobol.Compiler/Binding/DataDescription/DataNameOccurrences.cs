@@ -149,7 +149,7 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
         if (!_d.IsDescribedInContainer(item)) return false;
         for (var n = item; n is not null; n = n.Parent)
             if (n.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true }) return true;
-        return DataItem.SelfAndDescendantsOf(item).Any(d => d.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true });
+        return RecordTree.SelfAndDescendantsOf(item).Any(d => d.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true });
     }
 
     /// <summary>COBOL0899 for a clause operand's subscript the compiler evaluates through a statement temporary.</summary>

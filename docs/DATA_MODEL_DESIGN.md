@@ -206,7 +206,7 @@ outcome is implementor-defined and the value is stored (D-SET-INDEX-UNCHECKED), 
 
 **Rejected alternatives.** Materializing 88s as stored booleans kept in sync on every parent write — rejected: redundant state, sync bugs, non-idiomatic.
 
-**⛔ WHICH ENTRY A CONDITION-NAME MAY BE ASSOCIATED WITH IS A RULE, AND IT IS ITS OWN PASS**. ISO §2023:13.16.3 SR24 carries two obligations beyond the VALUE decoding above: the condition-name entries "shall immediately follow the entry describing the item with which the condition-name is associated", and the associated entry may not be one of EIGHT lettered shapes (another level 88; a level 66; an alphanumeric group containing items of a usage other than display; a group containing items described with JUSTIFIED or SYNCHRONIZED; a data item of class index, message-tag, object or pointer; an ANY LENGTH item; a STRONG type declaration or a group subordinate to one; a variable-length group). None of it had a site: `BindCondition` hung the `Condition88` off whatever item the caller passed and the caller passed `stack.Peek()` unconditionally. TWO of the failures were worse than permissive — a level-66 alias never enters the level stack, so `66 R1 RENAMES A THRU B.` followed by `88 COND-R VALUE "CD".` bound COND-R to the PRECEDING `05 B` and answered about it; and an 88 with an empty stack was dropped silently and surfaced as a RUN-TIME `NotImplementedCobolFeatureException`. **THREE STRUCTURAL DECISIONS.** (1) `BindEntries` tracks `lastDescribed` — SR24's own subject, the entry the 88 IMMEDIATELY FOLLOWS — instead of the level stack's top; the two coincide for every entry that enters the hierarchy and diverge exactly for the entries that do not (a 66 alias, a §2023:13.10 constant entry, and the start of a section), which is where the wrong answers were. `BindRenames` returns its alias for that reason. (2) The exclusions are ONE TABLE — `CheckConditionNameAssociationsPass.Sr24Exclusions`, one row per letter in the standard's order carrying the standard's words — not eight scattered tests, so a ninth exclusion is a row; `ConditionalVariableExclusion` returns the first matching row and the diagnostic quotes it. (3) It is a POST-BIND PASS (`CheckConditionNameAssociations`, `ConditionNameEntryBinder`, registered in `BindPipeline` at `PassPhase.UsageResolved`) and cannot be a test inside `BindCondition`: four of the eight exclusions ask about the conditional variable's SUBORDINATES, and a condition-name on a group is written BEFORE them, so `parent.Children` is still empty at bind time. The association is RECORDED where source order is known and ADJUDICATED once the forest is complete — which is also what carries the two shapes `ConformanceForest` cannot reach, a level-66 alias and an association with no item at all. Exclusion e) resolves its class question through §2023:13.18.60.3 SR4's own predicate (`Sr4PhraseOf`), because SR4's six USAGE phrases produce exactly SR24 e)'s four classes and §2023:13.18.60.3 SR11 states the same prohibition in the other direction; g) shares `DataItem.IsUnderStrongTypeDeclaration` with §2023:13.18.60.3 SR14, whose second arm is the same words; h) delegates to `DataItem.HasVariableLengthSubordinate`, which IS §2023:8.5.1.12.1's definition — a group with a dynamic-length elementary item or a dynamic-capacity table subordinate, **not** an occurs-depending-on group. Diagnostics **1976** (an excluded conditional variable, naming the letter) and **1977** (no conditional variable at all). UNGATED across the four editions: COBOL-85's own condition-name rule states the same exclusions for every shape COBOL-85 can write, and the later letters name constructs their own introduction gates already refuse. Goldens: 20 negatives `conformance:cases/*/pb488-*` (one per arm, each verified to carry its diagnostic at every edition it names) and the over-rejection positives `conformance:cases/13.16-Data-description/pb488_condition_name_associations_ok` + `conformance:wiseowl/cases/13.16-Data-description/pb488_condition_name_associations_ok_85`.
+**⛔ WHICH ENTRY A CONDITION-NAME MAY BE ASSOCIATED WITH IS A RULE, AND IT IS ITS OWN PASS**. ISO §2023:13.16.3 SR24 carries two obligations beyond the VALUE decoding above: the condition-name entries "shall immediately follow the entry describing the item with which the condition-name is associated", and the associated entry may not be one of EIGHT lettered shapes (another level 88; a level 66; an alphanumeric group containing items of a usage other than display; a group containing items described with JUSTIFIED or SYNCHRONIZED; a data item of class index, message-tag, object or pointer; an ANY LENGTH item; a STRONG type declaration or a group subordinate to one; a variable-length group). None of it had a site: `BindCondition` hung the `Condition88` off whatever item the caller passed and the caller passed `stack.Peek()` unconditionally. TWO of the failures were worse than permissive — a level-66 alias never enters the level stack, so `66 R1 RENAMES A THRU B.` followed by `88 COND-R VALUE "CD".` bound COND-R to the PRECEDING `05 B` and answered about it; and an 88 with an empty stack was dropped silently and surfaced as a RUN-TIME `NotImplementedCobolFeatureException`. **THREE STRUCTURAL DECISIONS.** (1) `BindEntries` tracks `lastDescribed` — SR24's own subject, the entry the 88 IMMEDIATELY FOLLOWS — instead of the level stack's top; the two coincide for every entry that enters the hierarchy and diverge exactly for the entries that do not (a 66 alias, a §2023:13.10 constant entry, and the start of a section), which is where the wrong answers were. `BindRenames` returns its alias for that reason. (2) The exclusions are ONE TABLE — `CheckConditionNameAssociationsPass.Sr24Exclusions`, one row per letter in the standard's order carrying the standard's words — not eight scattered tests, so a ninth exclusion is a row; `ConditionalVariableExclusion` returns the first matching row and the diagnostic quotes it. (3) It is a POST-BIND PASS (`CheckConditionNameAssociations`, `ConditionNameEntryBinder`, registered in `BindPipeline` at `PassPhase.UsageResolved`) and cannot be a test inside `BindCondition`: four of the eight exclusions ask about the conditional variable's SUBORDINATES, and a condition-name on a group is written BEFORE them, so `parent.Children` is still empty at bind time. The association is RECORDED where source order is known and ADJUDICATED once the forest is complete — which is also what carries the two shapes `ConformanceForest` cannot reach, a level-66 alias and an association with no item at all. Exclusion e) resolves its class question through §2023:13.18.60.3 SR4's own predicate (`Sr4PhraseOf`), because SR4's six USAGE phrases produce exactly SR24 e)'s four classes and §2023:13.18.60.3 SR11 states the same prohibition in the other direction; g) shares `DataItem.IsUnderStrongTypeDeclaration` with §2023:13.18.60.3 SR14, whose second arm is the same words; h) delegates to `RecordTree.HasVariableLengthSubordinate`, which IS §2023:8.5.1.12.1's definition — a group with a dynamic-length elementary item or a dynamic-capacity table subordinate, **not** an occurs-depending-on group. Diagnostics **1976** (an excluded conditional variable, naming the letter) and **1977** (no conditional variable at all). UNGATED across the four editions: COBOL-85's own condition-name rule states the same exclusions for every shape COBOL-85 can write, and the later letters name constructs their own introduction gates already refuse. Goldens: 20 negatives `conformance:cases/*/pb488-*` (one per arm, each verified to carry its diagnostic at every edition it names) and the over-rejection positives `conformance:cases/13.16-Data-description/pb488_condition_name_associations_ok` + `conformance:wiseowl/cases/13.16-Data-description/pb488_condition_name_associations_ok_85`.
 
 **The same pass asks §2023:13.18.63.3 SR1 of the level 88 entries SR24 does not speak of** (`ScreenValueSubject`, COBOL1703). SR1 is a rule of every
 VALUE format, so it governs a content-validation entry that writes no condition-name, and any level 88 entry a TYPE or SAME AS clause brings into a
@@ -1192,7 +1192,7 @@ group), negatives `pb79-group-usage-explicit-usage` / `-not-a-group` / `-subordi
 optional TAILS as siblings of the keyword rather than inside it — `binarySign? noSignPhrase? floatFormatPhrase*`.
 That placement is load-bearing, not cosmetic: `UsageClauseRules.UsageKeyword` derives the canonical keyword from the
 `usageKeyword` node's text, so a tail written INSIDE it glues (`"FLOAT-BINARY-32HIGH-ORDER-LEFT"`) and lands on
-`PictureAnalyzer.ParseUsage`'s internal-error arm — the failure bare `BINARY-CHAR SIGNED` produced historically.
+`UsageKeywords.ParseUsage`'s internal-error arm — the failure bare `BINARY-CHAR SIGNED` produced historically.
 `floatFormatPhrase*` carries §2023:13.18.60.2's per-item `endianness-phrase` / `encoding-phrase`. All four
 tails are parsed after any keyword and narrowed by the binder, the parse-wide/bind-narrow posture: which usage each
 tail may follow is ONE table, `UsagePhraseRules` (`Binding/Model/UsagePhrase.cs`) — SIGNED / UNSIGNED on
@@ -1269,7 +1269,7 @@ IS COMMA, overflow → EC-DATA-OVERFLOW + the pinned image, underflow → zero);
 divergences raise SIZE ERROR); de-edit goldens (float-edited → numeric / numeric-edited / alphanumeric,
 incompatible content → EC-DATA-INCOMPATIBLE); HIGHEST/LOWEST-ALGEBRAIC per mode; the edition gate at 85; VALUE.
 
-**As landed:** `PictureAnalyzer.AnalyzeFloatEdited` (COBOL1658 per violated rule —
+**As landed:** `FloatEditedPicture.AnalyzeFloatEdited` (COBOL1658 per violated rule —
 Table 10 rendered from PDF pages 489–490 to confirm the OCR'd row E); the 2002 introduction gate keys on
 `IsFloatEdited` through the ONE `PicInfo.ConstructId` (the forest, report printables and the
 report SUM-counter Analyze alike — that ONE function also keys national-edited off the
@@ -1435,7 +1435,7 @@ window (WRITE/RELEASE) and the shapes the composer cannot reach (CONFORMANCE.md 
 **The component model of a variable-length group ** `GroupImageCodec.VarParts` is the ONE
 classification of a variable-length group's members, read by the DISPLAY/WRITE composer (`CurrentImage`), the
 boundary carrier (`AsVarImage`/`FromVarImage`) and the record layout (`CobolContiguousLayout`), and
-`DataItem.CurrentExtentComposes` is the matching gate, so the format on screen, the crossing and the file image
+`ImageCapability.CurrentExtentComposes` is the matching gate, so the format on screen, the crossing and the file image
 cannot disagree about a member. The member kinds: **Fixed** (the member-image law), **DynLeaf**, **DynTable**,
 **Nested** (a scalar variable-length group, flattened in place), **NestedTable** (a FIXED-OCCURS table of
 variable-length elements: `Occurs` flattened copies, a compile-time multiplicity — also the per-occurrence
@@ -2017,7 +2017,7 @@ second sentence: the condition "is set to exist for a class condition and a VALI
 detected during item identification" — so a subscript inside a class test is checked, NOTE 1). The codegen-time
 twin — every integer count read at an operation site: the OCCURS DEPENDING object, a RECORD VARYING DEPENDING
 length, a report DEPENDING count, SEARCH's bound — is `PlaceTree.CountRead`, the one builder of the same
-profile read. Only a NON-numeric `--permissive` operand (COBOL0844) keeps the profile-less `CobolPosition.Digits(path)`
+profile read: it holds the count as a `Place`, and asks the binder's own choice of the read (`PositionItemRead.FormOf`). Only a NON-numeric `--permissive` operand (COBOL0844) keeps the profile-less `CobolPosition.Digits(path)`
 digit decode.
 
 ⛔ **THE SUBSCRIPT READ RETURNS AN `Occurrence`, NOT A BARE `long`.** The narrowing to `long`
@@ -2385,13 +2385,13 @@ character-1 repeated twice or more is a floating string, exactly as `$$$` is. Tw
   width §2023:13.18.40.4 GR14 gives it; `DeEdit` walks the same widths in reverse with a physical cursor. That is ONE
   variable-width mechanism for the TWO symbols GR14 widens: the currency string ('cs') and the editing literal
   ('es'). The search-based `ExpandCurrency`/`CollapseCurrency` pair that served the currency string alone is
-  DELETED. The size half is `PictureAnalyzer.EditingPositions`, the exact shape `currencyExtra` already had. It
+  DELETED. The size half is `EditingPhraseAnalyzer.EditingPositions`, the exact shape `currencyExtra` already had. It
   reads the SAME fixed-or-floating decision the renderer reads (`EditRule.Floating`, rule 6's adjacency test): a
   floating string is one literal-wide occurrence plus one character per repetition, and every other rule — the IS
   form and a FOR form with FIXED occurrences, `PIC L999L EDITING L FOR NEGATIVE IS "DB "` = 9 — counts the
   literal's width at EACH occurrence. One character-1 may hold BOTH kinds (`PIC LL9L`: a
   floating string and a fixed trailing occurrence, the two symbols SR24 counts): `EditRule` is keyed by the mask
-  character, so `PictureAnalyzer.SeparateFixedFromFloating` gives that letter's fixed occurrences a key of their own
+  character, so `EditingPhraseAnalyzer.SeparateFixedFromFloating` gives that letter's fixed occurrences a key of their own
   (a private-use mask character plus a twin rule with `Floating: false`) once the string as written has passed
   `PictureComposition.Validate`, and every consumer then reads exactly one kind per key.
 
@@ -2412,18 +2412,18 @@ Goldens `conformance:cases/13.18.40-PICTURE/pb491_editing_variable_width` (Annex
 integer, not the length of the constant-name, is counted toward the maximum number of characters in
 character-string-1") is what fixes that reading, and it is what keeps `PIC X(30000)` legal — reported as
 **COBOL2146**. The 63 is the 2023 text's number, in force from COBOL-2014; the bound is the EDITION's, ONE function
-`PictureAnalyzer.MaxStringLength(dialectLevel)` (30 at COBOL-85, 50 at COBOL-2002 — the 2002 text's own SR4 and Annex
+`PictureCharacterString.MaxStringLength(dialectLevel)` (30 at COBOL-85, 50 at COBOL-2002 — the 2002 text's own SR4 and Annex
 F.2 item 94 — and 63 from 2014), its two edges the registry rows `picture-string-50-2002` and `picture-string-63-2014`
-(VCR row 7.46), a length error also under `--permissive`. SR6's repetition factor is validated ONCE, in `PictureAnalyzer.TryExpandRepeats`, against "an
+(VCR row 7.46), a length error also under `--permissive`. SR6's repetition factor is validated ONCE, in `PictureCharacterString.TryExpandRepeats`, against "an
 unsigned nonzero integer": a sign, a zero, an empty or non-numeric factor and an unclosed parenthesis each draw
 **COBOL2147**, by the literal route and by the constant-name route alike, since
 `DataBinder.Constants.ExpandPicConstants` rewrites `(constant-name)` to `(integer)` in the source string and
 hands it to the same expander. At COBOL-85 the expander also asks the SYMBOL the factor follows: "An unsigned nonzero
 integer which is enclosed in parentheses following the symbols 'A', ',', 'X', '9', 'P', 'Z', '*', 'B', '/', '0', '+',
 '-', or the currency symbol indicates the number of consecutive occurrences of the symbol" (§1985:VI.5.9.4 GR7), so a
-factor after S, V, the decimal point, CR or DB draws **COBOL7078** there (`PictureAnalyzer.RepeatableSymbol`; the comma
+factor after S, V, the decimal point, CR or DB draws **COBOL7078** there (`PictureCharacterString.RepeatableSymbol`; the comma
 of the list is the period under DECIMAL-POINT IS COMMA). The string it expands is case-folded by ONE
-function, `PictureAnalyzer.FoldPictureCase`: every letter from COBOL-2002, and at COBOL-85 only the letters of A, B, P,
+function, `PictureCharacterString.FoldPictureCase`: every letter from COBOL-2002, and at COBOL-85 only the letters of A, B, P,
 S, V, X, Z, CR and DB ("All other lowercase letters are not equivalent to their corresponding uppercase
 representations", §1985:VI.5.9.3 SR3), so a lowercase letter is never the currency symbol there. The
 expansion is BOUNDED as it accumulates: past WiseOwl COBOL's
@@ -2453,7 +2453,7 @@ because a SYMBOL is an occurrence (a FLOATING string of one character-1 is one, 
 of EDITING phrases missed `PIC L9L9L` under one phrase, and `PIC 9L9F9G` with three FOR phrases once bound and
 rendered `MOVE -12` as `0(1)2]`. The same bound keeps the position-ambiguous role search at 2^4 assignments. SR25: "the
 first occurrence of the EDITING phrase shall be for the leftmost symbol in character-string-1 and the second occurrence
-shall be for the rightmost symbol" — asked at the end of `PictureAnalyzer.ValidateEditing`, over the FOR-form phrases it
+shall be for the rightmost symbol" — asked at the end of `EditingPhraseAnalyzer.ValidateEditing`, over the FOR-form phrases it
 collected (SR12: the FOR form alone is an extended symbol; an IS-form phrase is simple insertion and is not counted),
 and refused as COBOL1984 unless the first phrase's character-1 IS the string's first symbol and the second's its last.
 The order is not cosmetic, because each extended symbol renders its own literal at its own position: `PIC F999.99L`
@@ -2469,7 +2469,7 @@ same fact seen from the currency symbol: with SR25 an `es` before the currency s
 An IS-form character-1 beside the currency symbol (`PIC T$999 EDITING T IS ":"`) stays unconstrained — rule 3 makes it
 simple insertion and no rule counts it against SR26.
 **The floating test is the same adjacency for an extended character-1** (`PictureShape.IsFloating`, read by
-`PictureAnalyzer.ResolveFloating` for `EditRule.Floating` once the composition has resolved the string): the flag was a bare count of the letter's occurrences, so `PIC L999L` —
+`EditingPhraseAnalyzer.ResolveFloating` for `EditRule.Floating` once the composition has resolved the string): the flag was a bare count of the letter's occurrences, so `PIC L999L` —
 two FIXED occurrences — rendered as one floating string (`(0012`); it renders `(012(`.
 Goldens: `conformance:cases/13.18.40-PICTURE/pb530_picture_editing_order_2023` (the conforming placements, including D.24's own example, a single
 trailing symbol, a currency symbol between a pair and the two-fixed-occurrences case),
@@ -2526,7 +2526,7 @@ Two properties keep that honest, and both are structural rather than case-by-cas
    fall-through arm reached by exhaustion is exactly where a character-string that defines NO category ends up.
    Before the composition validator existed, `PIC S`, `PIC PPP`, `PIC SV` and `PIC SPPP` each bound a
    ZERO-LENGTH category-numeric item, silently, at every edition.
-2. **GR4 is one function, `PictureAnalyzer.CharacterPositions`, and it states the rule as an EXCLUSION.** Every
+2. **GR4 is one function, `PictureCharacterString.CharacterPositions`, and it states the rule as an EXCLUSION.** Every
    arm that sizes an item calls it. The exclusion form is load-bearing: an alphanumeric arm that counted a
    hard-coded WHITELIST of the symbols it expected (`'X'`, `'A'`, `'9'` plus the insertion set), which answers a
    symbol it does not know about by DROPPING it — `PIC XX,XX` sized 4 and `PIC XXCR` sized 2 where GR4 gives 5

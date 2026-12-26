@@ -154,7 +154,7 @@ public sealed class PassFacilityDriftTests
         try
         {
             string cs = Compile(dir, source).CSharp;
-            string slot = NamingConvention.ClassNamedMethodName(DataItem.WordIdentifier("SHAPE"));
+            string slot = NamingConvention.ClassNamedMethodName(CsNames.WordIdentifier("SHAPE"));
             Assert.Contains($"void {slot}_s", cs, StringComparison.Ordinal);   // literal-1 is another name than the word, so the digest states it (MethodSignatureKey.Digest)
         }
         finally { ScratchDirectory.Remove(dir); }

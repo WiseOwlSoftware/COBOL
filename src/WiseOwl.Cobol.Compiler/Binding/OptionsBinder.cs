@@ -195,7 +195,7 @@ internal static class OptionsBinder
     /// <summary>The FLOAT-DECIMAL clause (ISO §2023:11.9.9) — DECLINED, accepted inert with the §2023:4.2.6 ¶3 warning
     /// (COBOL2424, kb/Work R43). Annex A.3 item 13 makes the clause dependent "both on the capabilities of the
     /// processor and on support for the standard decimal floating-point usages", and FLOAT-DECIMAL-16/-34 are not
-    /// provided (A.3 item 19, refused COBOL1564 in <c>PictureAnalyzer.ParseUsage</c>). Every rule the clause
+    /// provided (A.3 item 19, refused COBOL1564 in <c>UsageKeywords.ParseUsage</c>). Every rule the clause
     /// states implies a phrase for "any data item described with a standard decimal floating-point usage"
     /// (§2023:11.9.9.3 SR1-SR6), and no such item can exist, so the model records NOTHING: a field this method
     /// filled would be read by nobody, which is what an inert clause's model looks like when it

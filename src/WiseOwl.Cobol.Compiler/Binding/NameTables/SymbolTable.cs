@@ -521,7 +521,7 @@ public sealed class SymbolTable
     {
         if (region.Renames66.Any(r => CobolNames.Same(r.CobolName, operand.Name) && QualifierChains.QualifierChainMatches(r, operand.Qualifiers)))
             return 66;
-        return DataItem.DescendantsOf(region).Prepend(region).SelectMany(static d => d.Own88s)
+        return RecordTree.DescendantsOf(region).Prepend(region).SelectMany(static d => d.Own88s)
             .Any(c => CobolNames.Same(c.Name, operand.Name) && QualifierChains.ConditionQualifierChainMatches(c, operand.Qualifiers)) ? 88 : null;
     }
 

@@ -55,7 +55,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     internal ImmutableArray<TypeDecl> Emit(IReadOnlyList<BoundUnit> entryUnits, IEnumerable<string> moduleTypes)
     {
         var scope = CsNameScope.ModuleTypes(moduleTypes);
-        return [.. entryUnits.Select(unit => EmitEntry(unit, CsNames.Allocate(DataItem.Sanitize(unit.Name), scope)))];
+        return [.. entryUnits.Select(unit => EmitEntry(unit, CsNames.Allocate(CsNames.Sanitize(unit.Name), scope)))];
     }
 
     /// <summary>One formal (or the RETURNING item) as the entry handles it: <paramref name="Host"/> is its host type's tree type — for a group, its published record
@@ -118,7 +118,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (type.Kind is HostTypeKind.Group && PublishedRecordEmitter.HoldsSlots(description) && PublishedRecordEmitter.HoldsComponents(description))
             {
                 seed = $"__hs{n}";
-                var profiled = DataItem.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }).ToList();
+                var profiled = RecordTree.DescendantsOf(description).Where(d => d.IsElementary && d.Pic is { Category: PicCategory.Numeric }).ToList();
                 seeds.Add((seed, dataEmitterFor(unit.Data, className, profiled).FreshArea(description, description.ByteWidth, firstOrdinal: 0)));
                 foreach (var leaf in profiled)
                     if (seedProfiles.Add(leaf.ProfileName))
@@ -141,7 +141,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 throw new InvalidOperationException($"HostEntryEmitter: {(unit.IsFunction ? "function" : "program")} '{unit.Name}' has the group "
                     + $"'{group.CobolName}' as a formal or RETURNING item, which PublishedRecordEmitter.Renders refuses; the binder admits no such "
                     + "shape (kb/Work PB3273), so a DOC-A.1-141 row and a compile-time refusal must precede any withholding (DESIGN-external-repository §7.2).");
-            string name = CsNames.Allocate($"{DataItem.Sanitize(group.CobolName ?? "FILLER")}_Record", members);
+            string name = CsNames.Allocate($"{CsNames.Sanitize(group.CobolName ?? "FILLER")}_Record", members);
             records.Add((group, name));
             return name;
         }
@@ -151,7 +151,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 + $"{unit.FormalDescriptions.Count} bound descriptions (BackendAnswers describes every entry unit's formals)");
         var formals = unit.Data.Linkage.Formals
             .Select((f, i) => Describe(f.Item, unit.FormalDescriptions[i],
-                CsNames.Allocate(DataItem.Sanitize(f.Item.CobolName ?? "FILLER"), members), i, f.ByValue, f.Optional))
+                CsNames.Allocate(CsNames.Sanitize(f.Item.CobolName ?? "FILLER"), members), i, f.ByValue, f.Optional))
             .ToList();
         Item? returning = unit.Data.Linkage.Returning is { } r ? Describe(r, unit.ReturningDescription, "__hr", -1, false, false) : null;
         // The records render first, so every member profile they name is declared with the formals' own.

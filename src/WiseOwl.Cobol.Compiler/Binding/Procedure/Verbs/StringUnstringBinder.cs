@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -20,7 +21,7 @@ using Core = CobolParserCore;
 /// <summary>The STRING/UNSTRING verb binder (P7 Step 10d — a real collaborator over
 /// <see cref="BinderContext"/>, extracted from the <c>StatementBinder.StringUnstring</c> partial; the
 /// operand spine is reached through transitional host edges until 10q). The SR rejections here are
-/// CONTROL FLOW (each aborts the statement with a placeholder), so none lift to StatementValidation.
+/// CONTROL FLOW (each aborts the statement with a placeholder), so none is a statement rule of <c>Binding.StatementRules</c>.
 /// The five bound records stayed in <c>Binding/Bound/BoundStringUnstring.cs</c>.</summary>
 internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindContext host)
 {
@@ -197,7 +198,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
     /// <summary>Whether an operand is a variable-length group (§2023:8.5.1.12), which §2023:14.9.43.3 SR11 bars from identifier-1, -2 and -3 of STRING
     /// and §2023:14.9.48.3 SR10 from identifier-1 to -5 of UNSTRING: the one question every one of those eight positions asks. The rules and the
     /// variable-length items are COBOL-2014's; no COBOL-2002 item has a variable length group's description.</summary>
-    private static bool IsVariableLengthGroup(Place operand) => operand.Item.IsGroup && DataItem.HasVariableLengthSubordinate(operand.Item);
+    private static bool IsVariableLengthGroup(Place operand) => operand.Item.IsGroup && RecordTree.HasVariableLengthSubordinate(operand.Item);
 
     private string StringVariableLengthOffence() => "shall not specify a variable-length group "
         + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.39.2 SR11", "§2023:14.9.43.3 SR11")}{ctx.Edition.Edition.CiteFrom2014("; §2014:8.5.1.9", "; §2023:8.5.1.12")})";
@@ -563,7 +564,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // (AlgebraicRanges.CounterRegisterUsage), so SR1's "usage display or national" refuses them as it refuses a
         // declared BINARY item. The binder carries the register as a computed operand (it is runtime state), which
         // the field arm above never sees; LINAGE-COUNTER's PIC 9(d) is usage display and passes.
-        BoundComputedOperand when Validation.StatementValidation.CounterOutsideDisplay(op, edition) is { } counter => counter + "; " + UsageRequirement(edition),
+        BoundComputedOperand when InspectRules.CounterOutsideDisplay(op, edition) is { } counter => counter + "; " + UsageRequirement(edition),
         _ => null,
     };
 
@@ -707,11 +708,11 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
     /// §1985:VI.6.27.3 SR5 say the same). True when the size of <paramref name="sized"/> is a COMPILE-TIME quantity and the
     /// pointer cannot hold 1 plus it; the size of an ANY LENGTH / DYNAMIC LENGTH item or of a run-time slice is a run-time
     /// value, so the rule is not decidable here and nothing is refused. Nor is it where either item's description was refused
-    /// (<see cref="DataItem.HasRefusedDescription"/>): neither a size nor a capacity the program declared is there to compare
+    /// (<see cref="RecordTree.HasRefusedDescription"/>): neither a size nor a capacity the program declared is there to compare
     /// (kb/Work PB7383).</summary>
     private static bool PointerTooSmall(Place pointer, Place sized)
     {
-        if (DataItem.HasRefusedDescription(pointer.Item) || DataItem.HasRefusedDescription(sized.Item)) return false;
+        if (RecordTree.HasRefusedDescription(pointer.Item) || RecordTree.HasRefusedDescription(sized.Item)) return false;
         int? size = sized is RefModPlace slice
             ? slice.StaticLength(slice.StaticInnerPositions)
             : sized.Item is { IsAnyLength: false, IsDynamicLength: false } fixedItem ? RefModPlace.PositionCount(fixedItem) : null;

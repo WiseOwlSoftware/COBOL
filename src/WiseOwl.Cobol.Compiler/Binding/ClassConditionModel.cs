@@ -200,7 +200,7 @@ internal static class ClassConditionModel
             var item = f.Place.Item;
             if (ItemCategory.IsIndexMessageTagObjectOrPointer(item))
                 return edition.Choose("an index data item", $"a data item of class {classes}");
-            if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
+            if (item.IsGroup && RecordTree.HasVariableLengthSubordinate(item))
                 return "a variable-length group";
         }
         return IntrinsicArgumentRules.ClassOf(op) is CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer

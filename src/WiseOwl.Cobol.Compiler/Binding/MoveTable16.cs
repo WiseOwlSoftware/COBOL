@@ -421,7 +421,7 @@ public static class MoveTable16
 
     /// <summary>ISO §2023:14.9.25.3 SR2 — <i>"If identifier-2 references a strongly-typed group item, identifier-1 shall
     /// be specified and be described as a group item of the same type"</i> — as the REASON, or null. The rule is
-    /// keyed on the RECEIVING side, as the former <c>StatementValidation.CheckStrongMove</c> read it (§2023:8.5.3.3 — a
+    /// keyed on the RECEIVING side, (§2023:8.5.3.3 — a
     /// strong record accepts only a same-type whole-record source; a strong-type SENDER to a non-strong receiver
     /// is admitted by Table 16), and it is now asked by every asker of the chain: a CORRESPONDING
     /// pair whose receiver is a strongly-typed group (§2023:14.7.6 GR2 needs only ONE side elementary) was admitted

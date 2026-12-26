@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-IX.4.9.3-2",
  "rule-digest": "439e82672dd2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite",
  "test-ref": "conformance:cases/14.9.32-RELEASE/pb347_record_name_identity_85",
  "notes": "§1985:IX.4.9.3 SR2: \"Record-name-1 is the name of a logical record in the File Section of the ...\" Observed at --std 85: WRITE of a record name qualified by its file is accepted; an ambiguous name, a working-storage record and a subordinate item are refused. The test-ref cases were run at 85 and behave as they state; the link states the same rule. The code location is that of the linked rule (SR-14.9.51.3-5).",
  "next": {

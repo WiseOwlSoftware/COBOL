@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.45.2-4",
  "rule-digest": "a3844145acff",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckDeclarativesBoundary",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureReferenceRules.cs#CheckDeclarativesBoundary",
  "test-ref": "conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-4; conformance:cases/14.9.49-USE/pb362_declaratives_reference_boundary; conformance:cases/14.9.49-USE/pb362-goto-into-declarative",
  "notes": "§2014:14.9.45.2 SR4. PERFORM from the nondeclarative portion and from another section accepted (pb362_declaratives_reference_boundary); GO TO from the nondeclarative portion refused (pb362-goto-into-declarative); GO TO from another declarative section refused (draft, COBOL2376)."
 }

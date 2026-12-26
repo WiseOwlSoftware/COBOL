@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-14.9.29.2-8",
  "rule-digest": "e8f3db71e667",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReadKeyOrganization",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/ReadRules.cs#CheckReadKeyOrganization",
  "test-ref": "conformance:cases/14.9.29@2014-READ-statement/2014-SR-14_9_29_2-8; conformance:cases/14.9.30-READ/pb334-read-key-sequential-org; conformance:cases/14.9.30-READ/SR-14_9_30_3-10",
  "notes": "§2014:14.9.29.2 SR8. KEY on a relative file refused (draft, COBOL0864); on a sequential file: pb334-read-key-sequential-org; accepted on an indexed file: SR-14_9_30_3-10."
 }

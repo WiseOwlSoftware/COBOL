@@ -122,9 +122,9 @@ internal static class SortKeyAdmission
         string? shape = null;
         if (key.IsDynamicLength)
             shape = rules == SortKeyRules.TableSort ? null : "a dynamic-length elementary item";   // SR14 d) names groups only
-        else if (key.IsGroup && DataItem.HasVariableLengthSubordinate(key))
+        else if (key.IsGroup && RecordTree.HasVariableLengthSubordinate(key))
             shape = edition.CiteFrom2014("a variable-length group (ISO §2014:8.5.1.9)", "a variable-length group (ISO §2023:8.5.1.12.1)");
-        else if (key.IsGroup && DataItem.DescendantsOf(key).Any(d => d.OccursSpec is { Depending: not null }))
+        else if (key.IsGroup && RecordTree.DescendantsOf(key).Any(d => d.OccursSpec is { Depending: not null }))
             shape = edition.Cite("an occurs-depending group item (a group item that contains a variable occurrence data item)",
                 "an occurs-depending group item (ISO §2023:13.18.38.4 GR8)",
                 y2002: "an occurs-depending group item, a variable-length data item (ISO §2002:13.16.36.3 GR8)",

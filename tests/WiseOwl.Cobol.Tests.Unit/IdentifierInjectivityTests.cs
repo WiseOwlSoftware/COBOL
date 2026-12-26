@@ -5,8 +5,8 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>The C# identifier derived from a COBOL word is INJECTIVE (<see cref="DataItem.IdentifierCharacters"/>,
-/// and through it <see cref="DataItem.Sanitize"/>, <see cref="DataItem.WordIdentifier"/> and
+/// <summary>The C# identifier derived from a COBOL word is INJECTIVE (<see cref="CsNames.IdentifierCharacters"/>,
+/// and through it <see cref="CsNames.Sanitize"/>, <see cref="CsNames.WordIdentifier"/> and
 /// <see cref="CsNames.ModuleNamespaceOf"/>): two different words, or two different assembly names, never give one
 /// identifier. ISO §2023:8.3.2.1 (cite.py OK): a COBOL word's characters are "basic letters, basic digits, extended letters, and
 /// the basic special characters hyphen and underscore", so <c>A-B</c> and <c>A_B</c> are two words; the mapping wrote
@@ -31,17 +31,17 @@ public sealed class IdentifierInjectivityTests
     [MemberData(nameof(CollidingPairs))]
     public void TwoDifferentNames_NeverGiveOneIdentifier(string a, string b)
     {
-        Assert.NotEqual(DataItem.IdentifierCharacters(a), DataItem.IdentifierCharacters(b));
-        Assert.NotEqual(DataItem.Sanitize(a), DataItem.Sanitize(b));
+        Assert.NotEqual(CsNames.IdentifierCharacters(a), CsNames.IdentifierCharacters(b));
+        Assert.NotEqual(CsNames.Sanitize(a), CsNames.Sanitize(b));
         Assert.NotEqual(CsNames.ModuleNamespaceOf(a).ClrName, CsNames.ModuleNamespaceOf(b).ClrName);
     }
 
     [Fact]
     public void TheCommonWord_StillReadsLikeItsSource()
     {
-        Assert.Equal("CUST_NAME", DataItem.WordIdentifier("cust-name"));
-        Assert.Equal("A_u005F_B", DataItem.WordIdentifier("A_B"));
-        Assert.Equal("_1ST_ITEM", DataItem.Sanitize("1ST-ITEM"));
+        Assert.Equal("CUST_NAME", CsNames.WordIdentifier("cust-name"));
+        Assert.Equal("A_u005F_B", CsNames.WordIdentifier("A_B"));
+        Assert.Equal("_1ST_ITEM", CsNames.Sanitize("1ST-ITEM"));
     }
 
     /// <summary>The mapping is read back by its own rule (an underscore not followed by <c>u</c> is a hyphen; <c>_u</c>
@@ -55,7 +55,7 @@ public sealed class IdentifierInjectivityTests
         var seen = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (string word in Words(alphabet, 4))
         {
-            string id = DataItem.IdentifierCharacters(word);
+            string id = CsNames.IdentifierCharacters(word);
             Assert.Equal(word, Decode(id));
             Assert.True(seen.TryAdd(id, word), $"'{word}' and '{(seen.TryGetValue(id, out var w) ? w : "")}' both give '{id}'");
         }
@@ -71,10 +71,10 @@ public sealed class IdentifierInjectivityTests
     public void NoIdentifier_BeginsAWordDerivedFamily_SoNoClassNameSpellsAFactoryClass()
     {
         foreach (string word in Words("-_uU5・AF", 4))
-            foreach (string id in new[] { DataItem.Sanitize(word), DataItem.WordIdentifier(word) })
+            foreach (string id in new[] { CsNames.Sanitize(word), CsNames.WordIdentifier(word) })
                 Assert.False(id.StartsWith("__", StringComparison.Ordinal), $"'{word}' gives '{id}', inside the `__` families");
-        Assert.NotEqual(NamingConvention.FactoryClassName(DataItem.WordIdentifier("X")), DataItem.WordIdentifier("X--FACTORY"));
-        Assert.NotEqual(NamingConvention.ClassNamedMethodName(DataItem.WordIdentifier("X")), DataItem.WordIdentifier("X-M"));
+        Assert.NotEqual(NamingConvention.FactoryClassName(CsNames.WordIdentifier("X")), CsNames.WordIdentifier("X--FACTORY"));
+        Assert.NotEqual(NamingConvention.ClassNamedMethodName(CsNames.WordIdentifier("X")), CsNames.WordIdentifier("X-M"));
     }
 
     /// <summary>The standard class BASE's factory is a runtime type, so the convention and the runtime's class name are
@@ -91,14 +91,14 @@ public sealed class IdentifierInjectivityTests
         Assert.Equal(OoStandardClasses.BaseInterfaceClrName, typeof(WiseOwl.Cobol.Runtime.IBaseInterface).Name);
         Assert.Equal(OoStandardClasses.BaseFactoryInterfaceClrName, typeof(WiseOwl.Cobol.Runtime.IBaseFactoryInterface).Name);
         foreach (string name in new[] { OoStandardClasses.BaseInterfaceClrName, OoStandardClasses.BaseFactoryInterfaceClrName })
-            Assert.NotEqual(name, DataItem.WordIdentifier(name));
+            Assert.NotEqual(name, CsNames.WordIdentifier(name));
     }
 
     /// <summary>Annex A.1 item 121 (docs/CONFORMANCE.md DOC-A.1-121; ISO §2023:11.7.4 GR1a, "the name is
     /// implementor-defined"): the documented accessor name is <c>__GET_&lt;P&gt;</c> / <c>__SET_&lt;P&gt;</c>, <c>&lt;P&gt;</c> the
-    /// upper-cased property-name written by <see cref="DataItem.IdentifierCharacters"/>, for EVERY legal property-name. A
+    /// upper-cased property-name written by <see cref="CsNames.IdentifierCharacters"/>, for EVERY legal property-name. A
     /// name spelled like a C# keyword, or starting with a digit (a user-defined word needs one letter, ISO §2023:8.3.2.2 3)), takes
-    /// neither <see cref="DataItem.Sanitize"/>'s <c>@</c> nor its leading underscore: the prefix makes both useless, and the
+    /// neither <see cref="CsNames.Sanitize"/>'s <c>@</c> nor its leading underscore: the prefix makes both useless, and the
     /// digit arm's <c>__GET__1LONG</c> was not the name the determination documents (<c>__GET_1LONG</c>).</summary>
     [Theory]
     [InlineData("my-bal", "MY_BAL")]
