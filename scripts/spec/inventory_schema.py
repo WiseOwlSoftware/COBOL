@@ -125,7 +125,7 @@ def raw_schema(tree: Tree = WORKING_TREE) -> dict[str, Any] | None:
     """THE ONE PARSE OF THE INVENTORY SCHEMA: the JSON of
     `SCHEMA_REL` as `tree` has it, a fresh dict on every call (so a self-test may plant an entry in it and build a `Schema`
     of it), or None when the tree has no schema file. `load_schema` and every script that needs the raw entries call this;
-    none opens or parses the file itself, and the RULE 7 drift test (scripts/selftests/spec/inventory_schema/) holds them
+    none opens or parses the file itself, and the RULE 7 drift test (scripts/selftests/spec/schema_readers/, `scripts/spec/schema_readers.py --check`) holds them
     to it."""
     return tree.json(SCHEMA_REL)
 
