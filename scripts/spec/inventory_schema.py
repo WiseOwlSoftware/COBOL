@@ -430,10 +430,13 @@ class WitnessLoss(NamedTuple):
     #: the row's text moved under its record (a split carved part of it, rule_moves) and the record was withdrawn, so
     #: the row is open for re-adjudication: its witnesses were evidence for text it does not have
     withdrawn: bool = False
+    #: the change took the code a code-location named out of that file, and the row cites where code of its rule stands
+    #: now (`audit_witness_loss.excuse_moved_code`)
+    code_moved: bool = False
 
     @property
     def excused(self) -> bool:
-        return self.retired or self.resited or self.respelled or self.withdrawn
+        return self.retired or self.resited or self.respelled or self.withdrawn or self.code_moved
 
 
 def witness_shape_error(field: str, ref: str, schema: "Schema") -> str | None:
