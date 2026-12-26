@@ -7,7 +7,8 @@
   {"id": "file", "text": "of the file section", "observable": "yes", "restricts": "no"},
   {"id": "ws", "text": "of the working-storage section", "observable": "yes", "restricts": "no"},
   {"id": "ls", "text": "of the local-storage section", "observable": "yes", "restricts": "no"},
-  {"id": "linkage", "text": "of the linkage section", "observable": "yes", "restricts": "no"}],
+  {"id": "linkage", "text": "of the linkage section", "observable": "yes", "restricts": "no"},
+  {"id": "same-as-communication-item-flagged", "text": "data-name-1 is described in the communication section, which the list of sections leaves out", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_18_49_2-7-2", "test-digest": "e9c9769e0c1eb8ad", "shows": ["group", "file", "ls", "linkage"], "how": "read", "reader": "opus"},
   {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["elementary", "group", "file", "ws"], "how": "read", "reader": "opus"},

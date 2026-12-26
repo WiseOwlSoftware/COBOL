@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: leap_second_on_bounds_of_the_time_form
-      *> rules: [GR-7.3.17.4-4, 2014-GR-7.3.15.3-4]
+      *> rules: [GR-7.3.17.4-4, 2014-GR-7.3.15.3-4, 2014-GR-7.3.15.3-6,
+      *>    GR-7.3.17.4-6]
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

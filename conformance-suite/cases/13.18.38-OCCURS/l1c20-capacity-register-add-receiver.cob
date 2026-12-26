@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c20-capacity-register-add-receiver
       *> rules: [SR-13.18.38.3-32, GR-13.18.38.4-15,
-      *>    2014-SR-13.18.38.2-32]
+      *>    2014-SR-13.18.38.2-32, 2014-GR-13.18.38.3-15]
       *> flag: {kind: syntax, at: {from: 2014}, why: "the capacity item
       *>    is written as the receiving operand of an ADD statement"}
       *> control: l1c20-capacity-register-add-receiver-control

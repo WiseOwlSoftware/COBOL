@@ -1,6 +1,8 @@
 {"rule-digest": "cba98610132e19b4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "local-resource-not-referenced", "text": "a contained source unit may reference some of the resources of the containing one, not all: a local name is not one of them", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "GR-8_6_7-2", "test-digest": "d86a775d1fb79295", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "scope_8_6_6-2", "test-digest": "3e6412bbe2f2d3ca", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_4_6_2_3-p1-index", "test-digest": "e77e82fc1268b066", "shows": ["local-resource-not-referenced"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_6_7-2", "test-digest": "d86a775d1fb79295", "shows": ["rule", "local-resource-not-referenced"], "how": "read", "reader": "opus"},
+  {"test": "scope_8_6_6-2", "test-digest": "3e6412bbe2f2d3ca", "shows": ["rule", "local-resource-not-referenced"], "how": "read", "reader": "opus"}]}

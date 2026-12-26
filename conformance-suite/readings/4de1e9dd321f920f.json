@@ -1,8 +1,11 @@
 {"rule-digest": "4de1e9dd321f920f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "second-zero-length-function", "text": "an intrinsic function other than TRIM that returns a zero-length value", "observable": "yes", "restricts": "no"},
+  {"id": "second-zero-length-function-2014", "text": "an intrinsic function other than NATIONAL-OF that returns a zero-length value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_5_4-5", "test-digest": "d5360b32da4142c6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_5_4-5-2", "test-digest": "cfbf2469061c97fe", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1_trim_zero_length_result", "test-digest": "61aa6d56c78d703f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_5_4-5", "test-digest": "d5360b32da4142c6", "shows": ["rule", "second-zero-length-function", "second-zero-length-function-2014"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_5_4-5-2", "test-digest": "cfbf2469061c97fe", "shows": ["rule", "second-zero-length-function"], "how": "read", "reader": "opus"},
+  {"test": "l1_trim_zero_length_result", "test-digest": "61aa6d56c78d703f", "shows": ["rule", "second-zero-length-function", "second-zero-length-function-2014"], "how": "read", "reader": "opus"},
+  {"test": "l1_trim_zero_length_result_2014", "test-digest": "b5c3a379832b8207", "shows": ["second-zero-length-function-2014"], "how": "read", "reader": "opus"},
   {"test": "pb425_zero_length_sender_shapes", "test-digest": "921e317f76e497b7", "shows": [], "how": "read", "reader": "opus"}]}

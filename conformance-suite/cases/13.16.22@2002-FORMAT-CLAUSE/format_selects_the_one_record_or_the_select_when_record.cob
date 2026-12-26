@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: format_selects_the_one_record_or_the_select_when_record
-      *> rules: [2002-GR-13.16.22.3-2, 2014-GR-13.18.24.3-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-13.16.22.3-2, 2014-GR-13.18.24.3-2,
+      *>    GR-13.18.24.4-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-15, A.3-23, A.4.8]
       *> source-format: fixed
       *>---

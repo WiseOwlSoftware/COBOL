@@ -1,6 +1,10 @@
 {"rule-digest": "a96a84f88dec19a6",
  "parts": [
   {"id": "contains", "text": "what a type declaration entry is", "observable": "no", "restricts": "no", "clause": "§2023:13.12", "quote": "A type declaration entry is a data description entry that contains a TYPEDEF clause"},
-  {"id": "hierarchy", "text": "A type declaration entry may have a hierarchical structure beginning with level-number 1", "observable": "yes", "restricts": "no"}],
+  {"id": "hierarchy", "text": "A type declaration entry may have a hierarchical structure beginning with level-number 1", "observable": "yes", "restricts": "no"},
+  {"id": "elementary-type-declaration", "text": "a type declaration entry that has no hierarchical structure (it may have one)", "observable": "yes", "restricts": "no"},
+  {"id": "type-declaration-below-level-1", "text": "the structure begins with level-number 1: a TYPEDEF clause at another level is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "GR-13_18_58_4-1", "test-digest": "446fb4e171a9d1f0", "shows": ["hierarchy"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-13_18_58_4-1", "test-digest": "446fb4e171a9d1f0", "shows": ["hierarchy"], "how": "read", "reader": "opus"},
+  {"test": "pb486-typedef-not-first-ok", "test-digest": "a0d434e99333763a", "shows": ["elementary-type-declaration"], "how": "read", "reader": "opus"},
+  {"test": "pb488-typedef-subordinate", "test-digest": "238ff7818bbd8c80", "shows": ["type-declaration-below-level-1"], "how": "read", "reader": "opus"}]}

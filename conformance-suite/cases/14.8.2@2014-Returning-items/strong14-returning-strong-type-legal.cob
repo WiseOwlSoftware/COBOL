@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: strong14-returning-strong-type-legal
       *> rules: [SR-14.8.3.2-p2, 2014-SR-14.8.2.1-p2,
-      *>    2002-SR-14.7.2.1-p2]
+      *>    2002-SR-14.7.2.1-p2, SR-14.8.3.2-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

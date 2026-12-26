@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1_trim_zero_length_result_2014
-*> rules: [RV-15.96.4-4, 2014-RV-15.89.3-3, 2014-RV-15.89.3-4]
+*> rules: [RV-15.96.4-4, 2014-RV-15.89.3-3, 2014-RV-15.89.3-4,
+*>    2014-GR-8.5.4-6]
 *> accept: [2014]
 *> requires: [A.4.5]
 *> source-format: free
