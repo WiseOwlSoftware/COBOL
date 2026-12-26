@@ -158,7 +158,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
             // Format-1 figure's `{ file-name-1 } …` permits the repetition and GR6 a) associates the one
             // procedure with the file however many times it is written — so the repeat binds ONCE and is
             // silent. It must not bind twice: the emitted `switch (__f)` would carry two identical case
-            // labels (DispatchEmitter / EcEmitter EmitUseTiers).
+            // labels (UseTierEmitter.EmitScopeTiers).
             switch (_useFiles.Register(file))
             {
                 case ConstructOperand.Repeated:

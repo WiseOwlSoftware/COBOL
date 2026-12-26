@@ -2,7 +2,7 @@
  "rule-id": "1989-AR-A.2.21.3-2",
  "rule-digest": "88b5544434b8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#FatalAmbientGates; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#OperandRaises; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#PartHasIntrinsic",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Log10; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Lowering/EcCheckingEmitter.cs#Gates; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#OperandRaises; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#PartHasIntrinsic",
  "test-ref": "conformance:cases/A.2.21@1985-LOG10-FUNCTION/g85_bf39_02",
  "notes": "§1989:A.2.21.3 AR2 \"The value of argument-1 must be greater than zero.\" The bounds and values inside are accepted; a value outside terminates the run unit with this rule named (D-85-ARGUMENT-BREACH; the 1989 text leaves the result undefined). Link right: the linked rule has the same effect on a 1985 program.",
  "next": {

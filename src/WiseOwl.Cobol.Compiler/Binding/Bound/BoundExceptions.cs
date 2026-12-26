@@ -29,7 +29,7 @@ public sealed record EcStatementInfo(
     public IdentificationRule Identification { get; init; }
 
     /// <summary>The names whose checking is enabled here only for a file that is in one of the open modes a WHEN phrase names (<see cref="TurnState.EnabledInModes"/>). They
-    /// are no names of <see cref="Enabled"/>: the statement's I-O hook asks the file's mode when the condition is detected (<c>EcEmitter.IoChecksFor</c>).</summary>
+    /// are no names of <see cref="Enabled"/>: the statement's I-O hook asks the file's mode when the condition is detected (<c>EcState.IoChecksFor</c>).</summary>
     public IReadOnlyList<(string Ec, FileModel? File, EnabledModes Modes)> EnabledInModes { get; init; } = [];
 
     /// <summary>⛔ A CONDITION RAISED WHILE THE STATEMENT IDENTIFIES ITS OPERANDS ENDS IT (<see cref="Identification"/>). A fatal condition ends every statement; this is what a
@@ -50,7 +50,7 @@ public enum IdentificationRule
 
     /// <summary>A CALL or an INVOKE statement: its operands are evaluated at its beginning, and "If an exception condition exists, no program is called" (§2023:14.9.4.4 GR3a;
     /// §2014:14.9.4.3 GR3a; §2002:14.8.4.3 GR3a) and "no method is invoked" (§2023:14.9.23.4 GR7a; §2014:14.9.22.3 GR7a; §2002:14.8.22.3 GR7a). What the element propagates
-    /// is no condition of an operand, so the rule ends where the element returns (<c>EcRaiseSites.ElementReturned</c>).</summary>
+    /// is no condition of an operand, so the rule ends where the element returns (<c>OperandEvaluationEmitter.ElementReturned</c>).</summary>
     NothingActivated,
 }
 

@@ -571,7 +571,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
 
     /// <summary>⛔ THE LANDING OF A PRESENTING STATEMENT — a GENERATE, or one implicit TERMINATE of a series — for a RESUME out of
     /// something the report engine runs inside it. Two things can produce one, and either makes the statement a
-    /// <see cref="BoundActivationSite"/>, whose emitted catch is the landing (<c>EcRaiseSites.EmitActivationSite</c>):
+    /// <see cref="BoundActivationSite"/>, whose emitted catch is the landing (<c>EcCheckingEmitter.EmitActivationSite</c>):
     /// <list type="bullet">
     /// <item>A report clause's operand-evaluation steps (see <see cref="BindReportGroupClauses"/>), counted when ANY report the
     /// statement can reach carries them (a GENERATE of one report runs the SUM UPON additions and the rolled totals of another,

@@ -86,7 +86,7 @@ public sealed class ExceptionConditionConformanceTests
             """, $"S=[{new string(' ', 31)}]");
 
     // ── the RAISE that raises nothing is ADVISED (COBOL3803, Warning — legal source stays legal).
-    //    The advisory reads the same compile-time enablement EcEmitter.EmitRaise does, so it fires exactly where the
+    //    The advisory reads the same compile-time enablement RaiseStatementEmitter.EmitRaise does, so it fires exactly where the
     //    generated code is the "checking not enabled" comment, and nowhere a RAISE really raises. ─────────────────
 
     private const string RaiseAdvisory = "COBOL3803";

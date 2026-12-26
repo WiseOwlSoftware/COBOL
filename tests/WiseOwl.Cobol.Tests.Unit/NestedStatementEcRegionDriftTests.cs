@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// INLINE inside the PERFORM's own region. The WHEN bodies escaped only because they are emitted as separate pc
 /// cases. Two-arm dispatch: one window, two realizations, and the compiled-in gate was inside neither.</para>
 ///
-/// <para>The boundary lives in <see cref="EcEmitter.EnterNestedStatements"/>, opened by
+/// <para>The boundary lives in <see cref="CheckingScopeEmitter.NestedStatements"/>, opened by
 /// <c>StatementEmitter.EmitStatementList</c>, the ONE funnel every nested source statement list goes through. These
 /// tests measure BOTH arms of GR14's window side by side plus a NON-F3 arm, so the rule cannot narrow back to the
 /// statement that happened to be measured. Every behavioural fact is read off the GENERATED C#.</para>

@@ -5,7 +5,7 @@
   signature is not the receiving pointer's sets EC-FUNCTION-PTR-INVALID at the same site, and there "no data items are
   changed" (§2023:14.9.39.4 GR14); so does a function-pointer sender that holds neither NULL nor such an address, in a SET, in
   INITIALIZE's implicit SET, and in the SET that fills a parameter's record from a BY CONTENT or BY VALUE argument. All three are FATAL in Table 13. With checking ENABLED the condition goes through the one
-  selection (`EcEmitter.EmitSelection`): the declarative runs, and a run that is not resumed terminates
+  selection (`ConditionRaiseEmitter.Select`): the declarative runs, and a run that is not resumed terminates
   abnormally (§2023:14.6.13.1.3 5) / 7)). With checking NOT enabled, §2023:14.6.13.1.3 GR8 makes it the
   implementor's choice: "the implementor defines whether or not execution will continue, how it will continue, and
   how any receiving operands are affected". **WiseOwl COBOL continues with the next statement. For the two

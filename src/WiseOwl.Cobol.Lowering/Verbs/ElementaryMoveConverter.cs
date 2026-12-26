@@ -208,7 +208,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// size error condition may occur as a result of). It governs the receivers an implicit COMPUTE can have — numeric
     /// and numeric-edited (§2023:13.18.53.3 SR3) — and nothing else. It is the FINAL TRANSFER only: the operations that develop
     /// the result take the checked kernels from the render's own checking state (<c>NumericRenderer.Taken</c>, from <c>EcState.EnabledChecks</c>, which the
-    /// report compose sets for its checked render — <c>ReportSectionEmitter.UnderPresentingChecking</c>), as every other
+    /// report compose sets for its checked render — <c>ReportClauseEmitter.UnderPresentingChecking</c>), as every other
     /// receiver-less render does.</param>
     /// <param name="unroundedCompute">The conversion is an implicit COMPUTE without the ROUNDED phrase, so under ARITHMETIC IS STANDARD the standard intermediate data item
     /// is rounded to 31 digits as it is moved (<see cref="NumericRenderer.SidiMovedUnrounded"/>); a MOVE moves the value as it is.</param>

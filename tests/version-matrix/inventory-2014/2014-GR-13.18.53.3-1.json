@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.53.3-1",
  "rule-digest": "15e4a58899d3",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ReportWriterBinder.BindReportClauses; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportFieldSource.cs#FieldReferenceSource; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#ReportSectionEmitter.TransferImage",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ReportWriterBinder.BindReportClauses; src/WiseOwl.Cobol.Compiler/Binding/Bound/Reports/ReportFieldSource.cs#FieldReferenceSource; src/WiseOwl.Cobol.Lowering/Verbs/ReportLineEmitter.cs#TransferImage",
  "test-ref": "conformance:cases/13.18.53-SOURCE/pb1292_source_forms_85; conformance:cases/13.18.53-SOURCE/pb5807_report_source_group_sender; conformance:cases/13.18.53-SOURCE/pb3990_report_source_rounded_edited; conformance:cases/13.18.53-SOURCE/pb4549_report_sources_are_expression",
  "notes": "§2014:13.18.53.3 GR1. A conversion other than MOVE changes the group image 4X7 (pb5807) or the truncated 1 beside the rounded 2 (pb3990). Arms: elementary sender, group sender, truncation without ROUNDED."
 }

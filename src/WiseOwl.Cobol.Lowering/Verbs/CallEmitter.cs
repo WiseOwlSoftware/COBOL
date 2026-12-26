@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// which formals the activating element lands or moves into, and the boundary widths. The INVOKE lane (<c>OoEmitter</c>) builds its arguments and its tail here too.
 /// GOBACK and EXIT PROGRAM are <c>TerminationNodes</c>' statements, placed here.</summary>
 internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, NumericRenderer num, EcState ecState,
-    EcEmitter ec, MoveEmitter move, MovedRecordBuilder records, ParameterRecord record, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
+    ConditionRaiseEmitter raises, OperandEvaluationEmitter operands, MoveEmitter move, MovedRecordBuilder records, ParameterRecord record, DispatchState dispatch, PtrEmitter ptr, ReceiverBracketEmitter brackets, IStatementSink statements, DebugTriggerEmitter debug)
 {
     // ── The CALL statement ─────────────────────────────────────────────────────────────────────
 
@@ -250,7 +250,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         if (phraseFlag is not null)
             body.Add(b.Commented(b.Do(b.Store(b.LocalAt(phraseFlag), b.Constant(Bool, true))), "the activation failed — GR3i's NOT ON phrase shall not run"));
         if (!byPhrase)
-            body.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Call(RuntimeRefs.Exception.get_Message, b.Convert(b.Load(b.LocalAt(failed)), RuntimeRefs.Exception.get_Message.DeclaringType, ConversionKind.Reference))), out _));
+            body.AddRange(raises.Select(Name, () => raises.FatalTermination(Name, () => b.Call(RuntimeRefs.Exception.get_Message, b.Convert(b.Load(b.LocalAt(failed)), RuntimeRefs.Exception.get_Message.DeclaringType, ConversionKind.Reference))), out _));
         return b.Catch(RuntimeRefs.Types.CobolCallException, failed, b.Logical(LogicalOp.AndAlso, NotTransferred(failed), named), b.Block(body.ToImmutable()));
     }
 
@@ -258,8 +258,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
 
     private EmitExpr NotTransferred(Local failed) => B.Unary(UnaryOp.Not, B.Call(RuntimeRefs.CobolCallException.get_ControlTransferred, B.Load(B.LocalAt(failed))));
 
-    /// <inheritdoc cref="EcEmitter.ElementReturned"/>
-    public ImmutableArray<EmitStmt> ElementReturned() => ec.ElementReturned();
+    /// <inheritdoc cref="OperandEvaluationEmitter.ElementReturned"/>
+    public ImmutableArray<EmitStmt> ElementReturned() => operands.ElementReturned();
 
     /// <summary>⛔ THE ACTIVATING HALF OF A RESULT'S LENGTH: the question an activation passes when data-name-1 of its result's temporary is not in the content
     /// (<see cref="OdoModel.ArrivingCount"/>; ISO §2023:14.6.5, §2023:13.18.38.4 GR8 a), or null for any other RETURNING operand. The question is a local of this activation,
@@ -362,7 +362,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
             EmitExpr Obj() => b.Load(b.LocalAt(propagatedObject));
             arm.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, Obj())), "GR1b2 — the current exception object HERE (the activator)"));
             var result = b.NewLocal(NameStems.ObjectDispatchResult.At(id), Int);
-            var taken = ec.ObjectOutcome(ec.ObjectDispatch(Obj()));   // the landing ends the statement where the outcome says so
+            var taken = raises.ObjectOutcome(raises.ObjectDispatch(Obj()));   // the landing ends the statement where the outcome says so
             arm.Add(b.Commented(b.LocalDecl(result, taken), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
             EmitExpr Result() => b.Load(b.LocalAt(result));
             arm.Add(b.Commented(dispatch.ResumeLandingNode(b, Result()), "RESUME AT procedure-name"));
@@ -372,7 +372,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
             if (raisedFlag is not null) arm.Add(b.If(b.Binary(BinaryOp.NotEqual, Result(), noHandler), b.Block(Raised())));
             var unhandled = ImmutableArray.CreateBuilder<EmitStmt>();
             // Item 3 — under >>PROPAGATE ON the activator re-propagates it; it returns, so what follows is item 4.
-            if (ec.ObjectPropagation(Obj) is { } propagate) unhandled.Add(b.Commented(propagate, "§2023:14.6.13.1.5 item 3"));
+            if (raises.ObjectPropagation(Obj) is { } propagate) unhandled.Add(b.Commented(propagate, "§2023:14.6.13.1.5 item 3"));
             // Item 4 — "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase, instead of an exception object": re-staged as that NAMED propagation.
             unhandled.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.ConvertObjectPropagationToNamed, null)), "§2023:14.6.13.1.5 item 4"));
             arm.Add(b.Commented(b.If(b.Binary(BinaryOp.Equal, Result(), noHandler), b.Block(unhandled.ToImmutable())),
@@ -391,7 +391,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         if (raisedFlag is not null) namedArm.Add(Raised());
         EmitExpr Name() => b.Load(b.LocalAt(name));
         // The propagated name — and so its fatality — is chosen at run time: the staged flag gates the default.
-        namedArm.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Constant(Text,
+        namedArm.AddRange(raises.Select(Name, () => raises.FatalTermination(Name, () => b.Constant(Text,
             "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO §2023:14.9.18; §2023:14.6.13.1.3 GR6/GR7)")), out _, fatal: () => b.Load(b.LocalAt(fatal)),
             file: () => b.Call(RuntimeRefs.ExceptionState.AssociatedFile, null)));
         body.Add(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakeRaisedPropagation, null, b.Constant(Text, site.CheckingProfile.Encoded),
@@ -753,14 +753,14 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     /// staging, the main program's status and the return to THIS program's activation entry (<see cref="TerminationNodes.Goback"/>).</summary>
     public Lowered EmitGoback(BoundGoback g)
     {
-        var (before, after) = TerminationNodes.Goback(ctx, dispatch, ec, num, g);
+        var (before, after) = TerminationNodes.Goback(ctx, dispatch, ecState, raises, num, g);
         ImmutableArray<EmitStmt> returning = g.ReturningMove is { } returningMove ? move.Emit(returningMove) : [];
         return Lowered.Transfer([.. before, .. returning, .. after]);
     }
 
     /// <summary>EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2; <see cref="TerminationNodes.ExitProgram"/>).</summary>
-    public ImmutableArray<EmitStmt> EmitExitProgram(BoundExitProgram ep) => TerminationNodes.ExitProgram(ctx, dispatch, ec, debug, ep);
+    public ImmutableArray<EmitStmt> EmitExitProgram(BoundExitProgram ep) => TerminationNodes.ExitProgram(ctx, dispatch, ecState, raises, debug, ep);
 
     /// <summary>EXIT METHOD [RAISING …], and a method's GOBACK (<see cref="TerminationNodes.MethodReturn"/>).</summary>
-    public ImmutableArray<EmitStmt> EmitMethodReturn(BoundMethodReturn n) => TerminationNodes.MethodReturn(ctx, dispatch, ec, n);
+    public ImmutableArray<EmitStmt> EmitMethodReturn(BoundMethodReturn n) => TerminationNodes.MethodReturn(ctx, dispatch, ecState, raises, n);
 }

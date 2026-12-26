@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// <summary>
 /// ⛔ THE ONE RENDERER OF THE §2023:14.9.49.4 GR3 PER-TIER MATCH TEST over the raised exception-name <c>__ec</c> and its file
 /// key <c>__f</c> (null for a condition with no file). Two selectors use it: the USE Format-3 selector <c>__EcDispatch</c>
-/// (<see cref="EcEmitter.EmitDispatchSelector"/>) and the Format-3 PERFORM's WHEN matcher (<c>ControlFlowEmitter</c>), because
+/// (<see cref="DeclarativeDispatchEmitter.EmitUseMachinery"/>) and the Format-3 PERFORM's WHEN matcher (<c>ControlFlowEmitter</c>), because
 /// §2023:14.9.28.4 GR17 makes the WHEN match the USE rule: "The rules for determining a match are specified in General rules 3a
 /// to 3g of the USE statement". Neither writes the tier tests itself: a second copy "mirroring" the first by a comment would
 /// disagree on a name the catalog does not resolve. The TIER is the bound operand's

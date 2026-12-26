@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.45.3-13",
  "rule-digest": "933ba2f7dc7e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitObjDispatchSelector; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitObjDispatchPass",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitObjDispatchSelector; src/WiseOwl.Cobol.Lowering/DeclarativeDispatchEmitter.cs#EmitObjDispatchPass",
  "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-13; conformance:cases/14.9.49-USE/pb365_use_eo_interface_two_pass",
  "notes": "§2002:14.8.45.3 GR13 a) \"If class-name-1 is specified and the exception object that was raised is a factory object or instance object of class-name-1 or of a subclass of class-name-1\", then the interface pass b). 2002-GR-14_8_45_3-13 (PASS at 2002) raises a SUBEXC, and the USE EO EXC written first wins (SUPER, not SUB). pb365 (accept [2002], PASS at 2002) runs the class pass before an earlier-written interface entry, then the interface pass (CLASS-CY, AFTER-1, IFACE, AFTER-2). The refuter's 2002-only input is EXIT METHOD RAISING into the activator (§2002:14.5.12.1.4 \"Otherwise, if a USE statement in the activating runtime element specifies an applicable class or interface, the associated declarative is executed\"). The draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/waves/w2/drafts/w2s04/2002-GR-14.8.45.3-13.cob covers it and PASSES at 2002 (M-BEFORE, SUPER, AFTER-INVOKE, END); it is offered for placement. EmitObjDispatchSelector emits the two passes in source order."
 }
