@@ -625,7 +625,6 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.ArgumentConformance.CallArgumentViolation(WiseOwl.Cobol.Runtime.CobolPassMode mode, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, bool specifiedProgram) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobol.Runtime.CobolArg arg, WiseOwl.Cobol.Runtime.NumProfile formal, int formalScale, bool checking) -> WiseOwl.Cobol.Runtime.CobolArg
-*REMOVED*static WiseOwl.Cobol.Runtime.CobolArgAdapt.WithValueSending(WiseOwl.Cobol.Runtime.CobolArg arg, System.Func<string!, string!>? storageImage = null) -> WiseOwl.Cobol.Runtime.CobolArg
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetime(long integerDate, System.Int128 secUnscaled, int secScale, bool leapSecond = false) -> System.Int128
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetimeDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, long integerDate, WiseOwl.Cobol.Runtime.CobolDec seconds, bool leapSecond = false) -> WiseOwl.Cobol.Runtime.CobolDec
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.CurrentDate() -> string!
@@ -664,6 +663,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolFloat.InBinary64Range(double r, bool nonzero, string! what) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolFloat.MulChecked(double a, double b) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolFloat.SubChecked(double a, double b) -> double
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolFloat.TryExactScaled(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, out System.Int128 landed) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.AbsDec(WiseOwl.Cobol.Runtime.CobolDec a) -> WiseOwl.Cobol.Runtime.CobolDec
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.AbsReal(double v) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.AbsScaled(System.Int128 v) -> System.Int128
@@ -2039,15 +2039,13 @@ WiseOwl.Cobol.Runtime.MoveCitations.ToNumeric.get -> string!
 WiseOwl.Cobol.Runtime.MoveCitations.ToNumeric.init -> void
 WiseOwl.Cobol.Runtime.MoveCitations.Zero.get -> string!
 WiseOwl.Cobol.Runtime.MoveCitations.Zero.init -> void
-WiseOwl.Cobol.Runtime.MoveSending.Approximate.get -> bool
-WiseOwl.Cobol.Runtime.MoveSending.Approximate.init -> void
 WiseOwl.Cobol.Runtime.MoveSending.Computed.get -> bool
 WiseOwl.Cobol.Runtime.MoveSending.Computed.init -> void
 WiseOwl.Cobol.Runtime.MoveSending.DeEdit.get -> System.Func<string!, WiseOwl.Cobol.Runtime.CobolDec>?
 WiseOwl.Cobol.Runtime.MoveSending.DeEdit.init -> void
-WiseOwl.Cobol.Runtime.MoveSending.Deconstruct(out string! Characters, out bool Group, out bool Fill, out bool Numeric, out System.Int128 Unscaled, out int Scale, out double? Real, out string? StorageImage, out bool Approximate, out bool Computed, out bool NationalGroup, out System.Func<string!, WiseOwl.Cobol.Runtime.CobolDec>? DeEdit) -> void
+WiseOwl.Cobol.Runtime.MoveSending.Deconstruct(out string! Characters, out bool Group, out bool Fill, out bool Numeric, out System.Int128 Unscaled, out int Scale, out double? Real, out string? StorageImage, out bool Computed, out bool NationalGroup, out System.Func<string!, WiseOwl.Cobol.Runtime.CobolDec>? DeEdit) -> void
 WiseOwl.Cobol.Runtime.MoveSending.ExactValue.get -> WiseOwl.Cobol.Runtime.CobolDec
-WiseOwl.Cobol.Runtime.MoveSending.MoveSending(string! Characters, bool Group = false, bool Fill = false, bool Numeric = false, System.Int128 Unscaled = default(System.Int128), int Scale = 0, double? Real = null, string? StorageImage = null, bool Approximate = false, bool Computed = false, bool NationalGroup = false, System.Func<string!, WiseOwl.Cobol.Runtime.CobolDec>? DeEdit = null) -> void
+WiseOwl.Cobol.Runtime.MoveSending.MoveSending(string! Characters, bool Group = false, bool Fill = false, bool Numeric = false, System.Int128 Unscaled = default(System.Int128), int Scale = 0, double? Real = null, string? StorageImage = null, bool Computed = false, bool NationalGroup = false, System.Func<string!, WiseOwl.Cobol.Runtime.CobolDec>? DeEdit = null) -> void
 WiseOwl.Cobol.Runtime.MoveSending.NationalGroup.get -> bool
 WiseOwl.Cobol.Runtime.MoveSending.NationalGroup.init -> void
 WiseOwl.Cobol.Runtime.NationalImage
@@ -3025,7 +3023,6 @@ static WiseOwl.Cobol.Runtime.CobolArgAdapt.SdidiValue(WiseOwl.Cobol.Runtime.Cobo
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected(long position, WiseOwl.Cobol.Runtime.ManagedPointer<string!>! view, int width) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected<T>(long position, WiseOwl.Cobol.Runtime.ManagedPointer<T>! view) -> WiseOwl.Cobol.Runtime.ManagedPointer<T>!
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.StoreReturn(WiseOwl.Cobol.Runtime.CobolArg? ret, WiseOwl.Cobol.Runtime.MessageTag value) -> void
-static WiseOwl.Cobol.Runtime.CobolArgAdapt.WithValueSending(WiseOwl.Cobol.Runtime.CobolArg arg, System.Func<string!, string!>? storageImage = null, bool approximate = false) -> WiseOwl.Cobol.Runtime.CobolArg
 static WiseOwl.Cobol.Runtime.CobolBits.StridePads(string! carrier, int at, int width, int stride, int count) -> string!
 static WiseOwl.Cobol.Runtime.CobolBits.Strided(string![]! occurrences, int stride, string! pads) -> string!
 static WiseOwl.Cobol.Runtime.CobolBits.WriteWindowInto(char[]! buffer, int startBit, string! bits) -> void
@@ -3034,17 +3031,17 @@ static WiseOwl.Cobol.Runtime.CobolBool.MoveSending(string? v) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.Selected(string! bits, int count) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.Store(string? value, int width, bool justifiedRight) -> string!
 static WiseOwl.Cobol.Runtime.CobolContiguousLayout.Of(int runWidth, System.ReadOnlySpan<int> fixedAt, System.ReadOnlySpan<int> maxSize, System.ReadOnlySpan<int> layoutCodes, System.ReadOnlySpan<int> tableWidth, WiseOwl.Cobol.Runtime.OdoTail odo) -> WiseOwl.Cobol.Runtime.CobolContiguousLayout!
+static WiseOwl.Cobol.Runtime.CobolDec.AlgebraicValueOfNative(double d, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.CompareEquality(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b) -> int
 static WiseOwl.Cobol.Runtime.CobolDec.CompareOrder(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b, int unordered) -> int
 static WiseOwl.Cobol.Runtime.CobolDec.DivFinal(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b, WiseOwl.Cobol.Runtime.CobolRounding mode, int floatSignificandDigits = 0) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.DivTruncatedToOdd(WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b, int scale) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.FractionDigits(WiseOwl.Cobol.Runtime.CobolDec value) -> int
-static WiseOwl.Cobol.Runtime.CobolDec.FromApproximation(double d) -> WiseOwl.Cobol.Runtime.CobolDec
-static WiseOwl.Cobol.Runtime.CobolDec.FromBinary64(double d, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
-static WiseOwl.Cobol.Runtime.CobolDec.FromNativeApproximation(double d) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.CobolDec.FromBinary64(double d) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.CobolDec.FromNativeBinary64(double d) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.CobolDec.FromStandardFloat(double d, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.FromUnsigned(System.UInt128 magnitude, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.Negate(WiseOwl.Cobol.Runtime.CobolDec value) -> WiseOwl.Cobol.Runtime.CobolDec
-static WiseOwl.Cobol.Runtime.CobolDec.OfNative(double d, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.PowStandard(WiseOwl.Cobol.Runtime.CobolDec b, WiseOwl.Cobol.Runtime.CobolDec e, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDec.SubsidiaryQuotient(WiseOwl.Cobol.Runtime.CobolDec quotient, int scale) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolDecWithPrecision.Add(WiseOwl.Cobol.Runtime.CobolDecWithPrecision a, WiseOwl.Cobol.Runtime.CobolDecWithPrecision b, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.CobolDecWithPrecision
@@ -3069,6 +3066,7 @@ static WiseOwl.Cobol.Runtime.CobolExact.DivToOdd(WiseOwl.Cobol.Runtime.CobolExac
 static WiseOwl.Cobol.Runtime.CobolExact.DivTruncated(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, int receiverScale) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.From(System.Int128 unscaled, int scale, int? precision = null) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.FromApproximation(double value) -> WiseOwl.Cobol.Runtime.CobolExact
+static WiseOwl.Cobol.Runtime.CobolExact.FromBinary32(double value) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.FromBinary64(double value) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.FromContent(string! image, int scale, in WiseOwl.Cobol.Runtime.NumProfile item) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.FromDec(WiseOwl.Cobol.Runtime.CobolDec value, int? precision = null) -> WiseOwl.Cobol.Runtime.CobolExact
@@ -3089,6 +3087,7 @@ static WiseOwl.Cobol.Runtime.CobolExact.QuotientMagnitudeAtScale(WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.CobolExact.Sub(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolExact.SubsidiaryQuotient(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, int scale) -> WiseOwl.Cobol.Runtime.CobolExact
 static WiseOwl.Cobol.Runtime.CobolFloat.AddChecked(double a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.CobolFloat.DecimalOfSingle(double v) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.DivChecked(double a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.Divide(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.Divide(WiseOwl.Cobol.Runtime.CobolExact a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
@@ -3105,10 +3104,6 @@ static WiseOwl.Cobol.Runtime.CobolFloat.SendersSignSingle(float stored, bool sen
 static WiseOwl.Cobol.Runtime.CobolFloat.SignalInvalid(double v) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.StoreExactChecked(WiseOwl.Cobol.Runtime.CobolExact src, bool single) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.SubChecked(double a, double b, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
-static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledApproximation(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledApproximationBits(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, int bits) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledApproximationIntermediate(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledApproximationUnchecked(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledBits(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, int bits) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledIntermediate(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolFloat.WidenContent(float v) -> double

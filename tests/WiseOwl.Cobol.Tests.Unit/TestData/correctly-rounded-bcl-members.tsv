@@ -60,6 +60,7 @@ System.Math::Double BitDecrement(Double)	an IEC 60559 operation that is correctl
 System.Math::Double BitIncrement(Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
 System.Math::Double Floor(Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
 System.Math::Double FusedMultiplyAdd(Double, Double, Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
+System.Math::Double Round(Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
 System.Math::Double Sqrt(Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
 System.Math::Double Truncate(Double)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
 System.Math::Int32 Max(Int32, Int32)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
@@ -130,6 +131,8 @@ System.Runtime.CompilerServices.Unsafe::UInt64& Add[UInt64](UInt64 ByRef, Int32)
 System.Runtime.CompilerServices.Unsafe::UInt64& As[InlineArray4`1,UInt64](System.Runtime.CompilerServices.InlineArray4`1[System.UInt64] ByRef)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Runtime.InteropServices.MemoryMarshal::System.ReadOnlySpan`1[System.Int64] CreateReadOnlySpan[Int64](Int64 ByRef, Int32)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Runtime.InteropServices.MemoryMarshal::System.Span`1[System.UInt64] CreateSpan[UInt64](UInt64 ByRef, Int32)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
+System.Single::Boolean IsFinite(Single)	an IEC 60559 operation that is correctly rounded or exact (square root, absolute value, round to integral, fused multiply-add, next-up and next-down, classification, comparison, sign)
+System.Single::Boolean TryFormat(System.Span`1[System.Char], Int32 ByRef, System.ReadOnlySpan`1[System.Char], System.IFormatProvider)	the text of a value or of a raise (culture-fixed or a message): it computes no binary64 result
 System.Single::Single Parse(System.ReadOnlySpan`1[System.Char], System.Globalization.NumberStyles, System.IFormatProvider)	decimal-to-binary64 conversion: correctly rounded (IEC 60559 5.12.1) by the .NET parser since .NET Core 3.0
 System.Span`1::Int32 get_Length()	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Span`1::System.ReadOnlySpan`1[T] op_Implicit(System.Span`1[T])	integer, big-integer or bit arithmetic: exact, no floating-point library behind it

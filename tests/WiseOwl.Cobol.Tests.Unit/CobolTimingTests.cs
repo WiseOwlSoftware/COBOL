@@ -89,16 +89,17 @@ public sealed class CobolTimingTests
     }
 
     /// <summary>GR1's implicit COMPUTE stores the interval, so a binary64 interval is cut after three digits where a COMPUTE of the same
-    /// item cuts it: at its exact value. The binary64 nearest 2.9 is below 2.9 (2899 ms), the one nearest 0.001 above it (1 ms), and
-    /// no value under a millisecond suspends.</summary>
+    /// item cuts it: at its shortest decimal (docs/conformance D-FLOAT-TO-FIXED). 2.9 is 2900 ms and 0.7 + 0.1 in binary64, 0.7999999999999999, is
+    /// 799 ms; no value under a millisecond suspends.</summary>
     [Theory]
-    [InlineData(2.9, 2899)]
+    [InlineData(2.9, 2900)]
+    [InlineData(0.7 + 0.1, 799)]
     [InlineData(0.5, 500)]
     [InlineData(0.001, 1)]
     [InlineData(0.0009, 0)]
     [InlineData(double.Epsilon, 0)]
     [InlineData(86399.9999, 86_399_999)]
-    public void Binary64Lane_IsCutAtItsExactValue(double seconds, int expectedMs)
+    public void Binary64Lane_IsCutAtItsShortestDecimal(double seconds, int expectedMs)
     {
         var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(seconds, checkLessThanZero: false)));
         Assert.Equal(expectedMs == 0 ? [] : new List<int> { expectedMs }, suspensions);

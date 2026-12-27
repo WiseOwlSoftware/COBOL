@@ -72,9 +72,9 @@ internal static class Pow10
     /// m·10^n = m·5^n·2^(e+n) turns a decimal rescaling into one integer multiply and one shift with no rounding
     /// anywhere (<c>CobolFloat.TryExactScaled</c>).
     /// <para>There is deliberately no <c>double</c> view here. A 10^n-as-double table
-    /// would exist only to scale a binary64 before landing it in a fixed-point receiver, and that multiply is exactly
-    /// the defect to avoid: past 2^53 the product is rounded, so the landing would answer with a value the sender
-    /// never held. (Built by a cumulative ×10 recurrence, such a table would be unfit twice over: its entries past
+    /// would exist only to scale a binary64 before landing it in a fixed-point receiver, and past 2^53 that product is rounded. A
+    /// landing takes the digits of the shortest decimal instead, and the one place that scales a binary64 first,
+    /// <c>CobolFloat.TryLandWithoutDigits</c>, stays inside the powers that are exact and proves its answer. (Built by a cumulative ×10 recurrence, such a table would be unfit twice over: its entries past
     /// 10^22 are not even the correctly-rounded powers of ten.) A caller that wants 10^n as a double is either
     /// converting a scaled value (<c>CobolFloat.ScaledToDouble</c>, whose own exact-power table is bounded at
     /// 10^22 for that reason) or reintroducing that defect.</para></summary>

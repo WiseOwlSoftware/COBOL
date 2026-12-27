@@ -38,8 +38,8 @@ public static class CobolArgAdapt
     /// <summary>An evaluated argument with the sending operand of GR9's MOVE read back from its cell
     /// (<see cref="ArgumentSending.WithValueSending"/>).</summary>
     [GeneratedCodeCallable]
-    public static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null, bool approximate = false) =>
-        ArgumentSending.WithValueSending(arg, storageImage, approximate);
+    public static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null) =>
+        ArgumentSending.WithValueSending(arg, storageImage);
 
     /// <summary>A standard-decimal value crossing at its own exponent (<see cref="ArgumentSending.SdidiValue"/>).</summary>
     [GeneratedCodeCallable]

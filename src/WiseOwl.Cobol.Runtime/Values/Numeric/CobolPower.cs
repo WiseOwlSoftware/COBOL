@@ -84,7 +84,7 @@ public static class CobolPower
     public static double Binary64(CobolExact b, double e, SizeChecks taken) =>
         b.HasBinary64(out double x) || !double.IsFinite(e)
             ? taken == SizeChecks.None ? Binary64(x, e) : Binary64Checked(x, e, taken)
-            : CobolFloat.FromIntermediate(CobolDec.Pow(b.Image, CobolDec.FromApproximation(e), CobolRounding.NearestEven), "exponentiation", taken);
+            : CobolFloat.FromIntermediate(CobolDec.Pow(b.Image, CobolDec.FromBinary64(e), CobolRounding.NearestEven), "exponentiation", taken);
 
     /// <summary>Native <c>**</c> at COBOL-85, where a negative base is refused only when no real result exists (
     /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>). §1985:VI.6.2.3 GR5c: "If no real number exists as the result of the

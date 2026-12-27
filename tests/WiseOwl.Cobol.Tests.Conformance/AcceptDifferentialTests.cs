@@ -555,7 +555,8 @@ public sealed class AcceptDifferentialTests
     // binary32 neighbours of 1 are 1 and 1 + 2**-23 = 1.00000011920928955078125, midpoint 1 + 2**-24 =
     // 1.000000059604644775390625. "1.0000000596046448" lies ABOVE the midpoint by 2.5E-17 (under half a binary64
     // ulp, so the binary64 detour lands ON the midpoint and ties down to 1): the single conversion is 1 + 2**-23.
-    // The stored value is shown by a MOVE into a PIC 9V9(23), which prints it exactly. The exact midpoint itself
+    // The stored value is shown by a MOVE into a PIC 9V9(23), as its shortest decimal: 1.0000001 lies nearer to 1 + 2**-23
+    // than to any other binary32 value (D-FLOAT-TO-FIXED). The exact midpoint itself
     // ties to the even mantissa (1), and a record one unit above it in the 31st digit is above it (1 + 2**-23).
     [Fact]
     public void Device_Binary32Receiver_IsOneRoundingOfTheRecord()
@@ -576,7 +577,7 @@ public sealed class AcceptDifferentialTests
                 MOVE B3 TO R. DISPLAY R "]".
                 MOVE B4 TO R. DISPLAY R "]".
             """),
-            expected: "1.00000011920928955078125]\n1.00000011920928955078125]\n1.00000011920928955078125]\n1.00000000000000000000000]",
+            expected: "1.00000010000000000000000]\n1.00000010000000000000000]\n1.00000010000000000000000]\n1.00000000000000000000000]",
             stdin: "1.0000000596046448\n1.0000000596046448E+0\n1.000000059604644775390625000001\n1.000000059604644775390625\n",
             dialect: 2023);
 

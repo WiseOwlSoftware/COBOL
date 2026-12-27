@@ -86,18 +86,15 @@ public static class CobolTiming
     // and its replacement of a value above the maximum meaningful value. An interval is -1 for a value below zero (GR1 a-c), else 0 to MaxMilliseconds. The
     // non-finite dispositions of ContinueAfter(double, bool) are the rule's too.
 
-    /// <summary>The interval of a BINARY64 value, in milliseconds: the exact value cut after three fraction digits, as a COMPUTE stores a
-    /// floating-point item (<see cref="CobolFloat.TryExactScaled"/>), so an item holding the binary64 nearest 2.9, which is below 2.9, is
-    /// 2899. The value is compared with the maximum before it is landed, so no magnitude leaves the carrier.</summary>
+    /// <summary>The interval of a binary64 value, in milliseconds: its shortest decimal cut after three fraction digits, as a COMPUTE stores a
+    /// floating-point item (<see cref="CobolFloat.ToScaledIntermediate"/>), so an item given 2.9 is 2900. The value is compared with the maximum before it is landed, so no magnitude leaves the carrier.</summary>
     [GeneratedCodeCallable]
     public static long IntervalMilliseconds(double seconds)
     {
         if (double.IsNaN(seconds)) return 0;                        // no number, so no interval
         if (seconds < 0.0) return IntervalOf(true, 0);
         if (seconds >= MaxSeconds) return MaxMilliseconds;
-        return CobolFloat.TryExactScaled(seconds, FractionDigits, CobolRounding.Truncation, out Int128 milliseconds)
-            ? IntervalOf(false, CobolNum.Position(milliseconds))
-            : throw new System.Diagnostics.UnreachableException($"a finite interval below {MaxSeconds} seconds did not land: {seconds:R}");
+        return IntervalOf(false, CobolNum.Position(CobolFloat.ToScaledIntermediate(seconds, FractionDigits, CobolRounding.Truncation)));
     }
 
     // A value of `scale` fraction digits is, at three fewer, its thousandfold: the three fixed-point carriers read their milliseconds as the whole part of

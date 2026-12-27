@@ -91,12 +91,12 @@ public sealed class CobolExactFloatFamilyBodiesTests
     [Fact]
     public void SubsidiaryQuotient_OfAFloatItemsContent_IsTheTruncatedBinary64Quotient()
     {
-        // 0.5 / 0.1: the exact operands' quotient is 4.99999999999999972244, the binary64 quotient is 5.0.
-        CobolExact subsidiary = CobolExact.SubsidiaryQuotient(Half, F, 5);
-        Assert.Equal(0, CobolExact.Compare(CobolExact.From(5, 0), subsidiary));
-        // The same divisor as an unmarked exact decimal (its 34-digit image) is the exact quotient, truncated one unit lower.
-        CobolExact unmarked = CobolExact.FromDec(F.Image);
+        // 0.3 / 0.1: the quotient of the two binary64 values, formed in binary64, is 2.9999999999999996.
+        CobolExact three = CobolExact.FromBinary64(0.3), one = CobolExact.FromBinary64(0.1);
+        Assert.Equal(0, CobolExact.Compare(CobolExact.From(299999, 5), CobolExact.SubsidiaryQuotient(three, one, 5)));
+        // The same operands as unmarked decimals have the exact quotient 3.
+        CobolExact unmarked = CobolExact.FromDec(one.Image);
         Assert.False(unmarked.TryBinary64(out _));
-        Assert.Equal(0, CobolExact.Compare(CobolExact.From(499999, 5), CobolExact.SubsidiaryQuotient(Half, unmarked, 5)));
+        Assert.Equal(0, CobolExact.Compare(CobolExact.From(3, 0), CobolExact.SubsidiaryQuotient(CobolExact.FromDec(three.Image), unmarked, 5)));
     }
 }

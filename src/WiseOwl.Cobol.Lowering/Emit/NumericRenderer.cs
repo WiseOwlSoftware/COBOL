@@ -223,8 +223,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     public NumX Settle(NumX x, in ReceiverContext rcv, bool outermost)
     {
         using var scope = Numeric();
-        if (outermost && rcv.LowOrderBits > 0 && x.Carrier is Binary64Carrier real && !StandardDecimal)
-            return new NumX(K.FloatToScaledBits(x.Node, real.Approximate, rcv.Scale, rcv.Rounding, rcv.LowOrderBits), rcv.Scale);
+        if (outermost && rcv.LowOrderBits > 0 && x.Carrier is Binary64Carrier && !StandardDecimal)
+            return new NumX(K.FloatToScaledBits(x, rcv.Scale, rcv.Rounding, rcv.LowOrderBits), rcv.Scale);
         return x.Carrier is not (WideCarrier or ExactCarrier) ? SidiAtTransfer(x, rcv, outermost)
             : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv), rcv.UnsignedWide, rcv.LowOrderBits)
             : outermost && rcv.LandsAsBinary64
@@ -322,9 +322,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>An operand's exact VALUE, whatever carries it (<c>CobolExact</c>): the intake of the native
     /// SDIDI lane's <c>…Exact</c> intrinsic bodies. A scaled, unsigned-wide or exact wide value enters with every digit; an SDIDI
-    /// value at its own exponent; a float item's binary64 through its exact expansion (<c>CobolExact.FromBinary64</c>:
-    /// 2.5E+40 is its 41 digits), an engine's approximation by its shortest round-trip decimal remembering the binary64
-    /// (<c>CobolExact.FromApproximation</c>).</summary>
+    /// value at its own exponent; a float item's binary64 through its exact expansion (<c>CobolExact.FromBinary64</c>), by which it is compared and which stores by its shortest decimal; an engine's approximation by
+    /// its shortest decimal, remembering the binary64 (<c>CobolExact.FromApproximation</c>).</summary>
     /// <remarks>INTAKE(exact), the operand's value unrounded on every exact carrier, with the fraction digits its operands carry
     /// (a run-time one through its <c>CobolDecWithPrecision</c> spelling); a float item's value is its exact expansion; a
     /// run-time-scaled exact value (<see cref="ExactCarrier"/>) is itself.</remarks>
@@ -336,8 +335,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             ExactCarrier => x.Node,
             WideCarrier => K.ExactFromWide(x.Node, x.Scale, x.FractionPrecision),
             UnsignedWideCarrier => K.ExactFromUnsigned(x.Node, x.Scale),
-            Binary64Carrier { Approximate: false } => K.ExactFromBinary64(x.Node),   // a float item's content, every digit
-            Binary64Carrier => K.ExactFromApproximation(x.Node),                     // an engine's approximation: its shortest decimal, remembering the binary64
+            Binary64Carrier { Approximate: false } real => K.ExactFromBinary64(x.Node, real.Single),   // a float item's content, every digit
+            Binary64Carrier => K.ExactFromApproximation(x.Node),   // an engine's approximation: its shortest decimal, remembering the binary64
             SdidiCarrier => x.WithPrecision is { } withPrecision ? K.ExactFromDecWithPrecision(withPrecision) : K.ExactFromDec(x.Node, x.Precision),
             ScaledCarrier => K.ExactFrom(x.Node, x.Scale, x.FractionPrecision),
         };
@@ -430,7 +429,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         const System.Globalization.NumberStyles Float = System.Globalization.NumberStyles.Float;
         using var scope = Numeric();
         var value = carrier == BinaryFloatCarrier.Binary32
-            ? new NumX(K.AsDouble(K.FloatFromBits(BitConverter.SingleToUInt32Bits(float.Parse(text, Float)), single: true)), new Binary64Carrier())
+            ? new NumX(K.AsDouble(K.FloatFromBits(BitConverter.SingleToUInt32Bits(float.Parse(text, Float)), single: true)), new Binary64Carrier(Single: true))
             : new NumX(K.FloatFromBits(BitConverter.DoubleToUInt64Bits(double.Parse(text, Float)), single: false), new Binary64Carrier());
         return functionValue && StandardDecimalOperands ? new NumX(DecOperandNode(value), new SdidiCarrier()) : value;
     }
@@ -784,7 +783,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // The sending read is wrapped in CobolFloat.Sending (EC-DATA-NOT-FINITE for NaN/±Inf under checking, §2023:14.6.13.2 item 3) unless this is an exempt
         // context (sign condition / same-usage MOVE). A frozen function value reads as itself (Approximate).
         if (pic.IsFloat)
-            return new(FloatItemCarrier, () =>
+            return new(FloatItemCarrier(pic), () =>
             {
                 using (K.B.Family(EmitFamily.FloatingData))
                 {
@@ -846,13 +845,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// a slice's characters).</summary>
     internal EmitExpr PlaceValue(Place p) => OnPlaces(CurrentTree(), places => places.Read(p));
 
-    /// <summary>A floating-point item's value: binary64.</summary>
-    private static readonly NumCarrier FloatItemCarrier = new Binary64Carrier();
+    /// <summary>A floating-point item's value: binary64, marked with the format that holds it.</summary>
+    internal static NumCarrier FloatItemCarrier(PicInfo pic) => new Binary64Carrier(Single: pic.IsSingle, StandardUsage: UsageFamilies.IsStandardFloat(pic.Usage));
 
     /// <summary>A windowed READ states the item's digit bound, as a field READ does: the value decoded from the image is the item's value, so its bound is the
     /// description's (PicInfo.UnscaledDigitBound), whether storage holds it as a field or as an image. The bound is kept here, since dropping it would make a product's lane
     /// depend on a storage decision the expression's lane (NumericLanes.LaneOf, read before storage is laid out) cannot see. A floating-point window is binary64.</summary>
-    private static NumCarrier WindowedCarrier(DataItem item, PicInfo pic) => pic.IsFloat ? FloatItemCarrier
+    private static NumCarrier WindowedCarrier(DataItem item, PicInfo pic) => pic.IsFloat ? FloatItemCarrier(pic)
         : NumCarrier.OfScaled(pic.Scale, unsignedWide: pic.IsUnsignedWideBinary, pic.Category is PicCategory.Numeric ? pic.UnscaledDigitBound : 0);
 
     /// <summary>The one rendering of an ALPHANUMERIC or NATIONAL operand READ in a NUMERIC context (ISO
@@ -960,9 +959,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // power is an engine-computed approximation too (§2023:8.8.1.3: under native arithmetic the method of
         // evaluation is the implementor's). Beside operands that are not floats nothing licenses carrying them in
         // binary64, and doing so loses a digit: `COMPUTE R = 13.2 + FUNCTION SQRT(16)` into PIC 99V9 would store 17.1
-        // approximation enters the arithmetic through its shortest-round-trip decimal (CobolDec.FromApproximation:
-        // an engine-produced approximation carries at most 17 meaningful digits, and the shortest decimal is the same
-        // VALUE the binary64 carries; a float data item is a different case, lifted by its exact value) and the operation runs on the
+        // approximation enters the arithmetic through its shortest decimal (CobolDec.FromBinary64) and the operation runs on the
         // decimal lane; a float item, a float literal carrier or a float receiver keeps the whole expression in
         // binary64 exactly as it always does (the approximation then stays a double beside it). GnuCOBOL, the precedent where
         // the ISO text is silent, evaluates every intrinsic result as a decimal.
@@ -976,8 +973,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // INTERMEDIATE ROUNDING mode (§2023:11.9.11) and range-checked at the decimal128 bounds (§2023:8.8.1.5.2 GR2);
         // the receiver's ROUNDED applies only at the final transfer (§2023:14.7 NOTE 1). This branch runs before
         // the float branch: under a standard mode a floating-point operand converts into SDIDI form via
-        // the §2023:8.8.1.5.1 implementor-defined conversion (CobolDec.FromBinary64, the exact value of the IEEE value
-        // rounded once to 34 digits under INTERMEDIATE ROUNDING; see DecOperandNode) and the operation itself is the
+        // the §2023:8.8.1.5.1 implementor-defined conversion (CobolDec.FromBinary64, its shortest decimal, and a standard
+        // floating-point one by its exact value, §2023:8.8.1.5.2 GR1; see DecOperandNode) and the operation itself is the
         // SDIDI one. A float item that is the whole expression (`COMPUTE R = F`) converts through the same function,
         // at the store (NumericStoreEmitter.StoreArith).
         // And a NATIVE operation with an SDIDI-CARRIED operand evaluates on the SDIDI too. The
@@ -1140,10 +1137,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : K.DecWithKnownPrecision(dec, x.FractionPrecision);
 
     /// <summary>An engine-produced binary64 approximation as the SDIDI of its shortest round-trip decimal
-    /// (<c>CobolDec.FromApproximation</c>, which <see cref="DecOperandExact"/> applies to the same operand, the VALUE is
-    /// unchanged); every other operand passes through.</summary>
+    /// (<c>CobolDec.FromBinary64</c>, which <see cref="DecOperandExact"/> applies to the same operand); every other operand passes through.</summary>
     private static NumX LiftApproximation(NumX x, bool native) =>
-        x is { Carrier: Binary64Carrier { Approximate: true } } ? new NumX(K.DecFromApproximation(x.Node, native), new SdidiCarrier()) : x;
+        x is { Carrier: Binary64Carrier { Approximate: true } } ? new NumX(K.DecFromBinary64(x, native), new SdidiCarrier()) : x;
 
     /// <summary>The binary64 lane of <see cref="CombineCore"/>: the floating arm of the native dispatch whose other
     /// arm is <see cref="CombineNative"/>, and it owes the same size-error rules. Where checking is enabled
@@ -1232,9 +1228,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// container, an operand of unknown bound) rounds via <c>CobolDec.FromParsed</c> / <c>FromUnsigned</c> under the
     /// INTERMEDIATE ROUNDING mode (§2023:8.8.1.5.2 GR1); a float
     /// (Real) operand converts via <c>CobolDec.FromBinary64</c>, the §2023:8.8.1.5.1 implementor-defined float→SDIDI
-    /// conversion: the binary64's exact value rounded once to 34 digits under the INTERMEDIATE ROUNDING mode
-    /// (§2023:8.8.1.5.2 GR1), except an engine-produced approximation (<see cref="Binary64Carrier.Approximate"/>), which
-    /// is its shortest round-trip decimal (<c>CobolDec.FromApproximation</c>).</summary>
+    /// conversion, its shortest decimal; a FLOAT-BINARY-32 or -64 item via <c>CobolDec.FromStandardFloat</c>, its exact value rounded once to
+    /// 34 digits under the INTERMEDIATE ROUNDING mode (§2023:8.8.1.5.2 GR1).</summary>
     // The lift of an operand that may outgrow the lane is the rounding one, IN EVERY MODE.
     // §2023:8.8.1.5.2 GR1: "If the operand value cannot be expressed exactly in an SDIDI, the value is rounded according to
     // the rules in 11.9.11", and a 16-byte binary container (a COMP-5 of 19 or more digits; BINARY-DOUBLE is 8 bytes and lifts exactly) owns 39 digits, so its
@@ -1303,9 +1298,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     private EmitExpr DecOperandExact(NumX x) => x.Carrier switch
     {
         SdidiCarrier => x.Node,
-        Binary64Carrier { Approximate: true } => K.DecFromApproximation(x.Node, native: !StandardDecimalOperands),
-        // a float item: its exact value, rounded once; under STANDARD-DECIMAL a signaling NaN is the invalid operation (§2023:8.8.1.5.1)
-        Binary64Carrier => K.DecFromBinary64(StandardDecimalOperands ? K.FloatSignalInvalid(x.Node) : x.Node, IntermediateModeNode, native: !StandardDecimalOperands),
+        Binary64Carrier { Approximate: true } => K.DecFromBinary64(x, native: !StandardDecimalOperands),
+        // Native arithmetic lifts a float item only to compare it (a COBOL-85 relation, a selection's order): its algebraic value.
+        Binary64Carrier when !StandardDecimalOperands => K.DecAlgebraicValue(x.Node, IntermediateModeNode),
+        // Under STANDARD-DECIMAL a signaling NaN is the invalid operation (§2023:8.8.1.5.1). A standard floating-point item enters by its exact value (§2023:8.8.1.5.2 GR1)
+        // and any other by the conversion §2023:8.8.1.5.1 leaves to the implementor, the one every binary64 is converted to decimal by.
+        Binary64Carrier { StandardUsage: true } => K.DecFromStandardFloat(K.FloatSignalInvalid(x.Node), IntermediateModeNode),
+        Binary64Carrier => K.DecFromBinary64(x with { Node = K.FloatSignalInvalid(x.Node) }, native: false),
         WideCarrier => K.WideToDec(x.Node, x.Scale),   // the lowering: round-to-odd, 34 digits
         ExactCarrier => K.ExactImage(x.Node),          // the same lowering of a run-time-scaled one
         UnsignedWideCarrier => DecOperandExact(DeU(x)),
@@ -1634,7 +1633,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         using var scope = Numeric();
         return x.Carrier switch
         {
-            Binary64Carrier real => K.FloatToScaledIntermediate(x.Node, real.Approximate, toScale, mode),
+            Binary64Carrier => K.FloatToScaledIntermediate(x, toScale, mode),
             SdidiCarrier => K.DecToUnscaled(x.Node, toScale, mode, intermediate: true),
             UnsignedWideCarrier => AlignNode(DeU(x), toScale, mode),
             ScaledCarrier => toScale == x.Scale ? x.Node : K.RescaleEscape(x.Node, x.Scale, toScale, mode),
@@ -2011,7 +2010,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return value.Carrier switch
         {
             SdidiCarrier => K.StoreDecimal(value.Node, profile, mode, raiseOnSizeError),
-            Binary64Carrier real => K.StoreScaled(K.FloatToScaled(value.Node, real.Approximate, recvScale, mode, raiseOnSizeError), recvScale, profile, mode, raiseOnSizeError),
+            Binary64Carrier => K.StoreScaled(K.FloatToScaled(value, recvScale, mode, raiseOnSizeError), recvScale, profile, mode, raiseOnSizeError),
             UnsignedWideCarrier => K.StoreUnsigned(value.Node, value.Scale, profile, mode, raiseOnSizeError),
             ScaledCarrier => K.StoreScaled(value.Node, value.Scale, profile, mode, raiseOnSizeError),
             WideCarrier or ExactCarrier => throw value.Carrier.Unsettled(),
@@ -2038,7 +2037,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         using var scope = K.B.Family(EmitFamily.EditedData);
         return value.Carrier switch
         {
-            Binary64Carrier real => K.FloatToScaled(value.Node, real.Approximate, scale, mode, checkedLanding),
+            Binary64Carrier => K.FloatToScaled(value, scale, mode, checkedLanding),
             SdidiCarrier => K.DecToUnscaled(value.Node, scale, mode, checkedTransfer: checkedLanding),
             UnsignedWideCarrier => K.RescaleStoreU(value.Node, value.Scale, scale, mode, checkedLanding),
             ScaledCarrier => value.Scale == scale ? value.Node : K.RescaleStore(value.Node, value.Scale, scale, mode, checkedLanding),

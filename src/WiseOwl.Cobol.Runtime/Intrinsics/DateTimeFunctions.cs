@@ -541,7 +541,7 @@ public static class DateTimeFunctions
         long date = integerDate <= long.MinValue ? long.MinValue
                   : integerDate >= long.MaxValue ? long.MaxValue
                   : (long)integerDate;
-        return CombinedDatetimeOutOfRange(date, CobolDec.FromBinary64(seconds, CobolRounding.NearestAwayFromZero), leapSecond);
+        return CombinedDatetimeOutOfRange(date, CobolDec.FromBinary64(seconds), leapSecond);
     }
 
     /// <summary>The §2023:15.17.3 argument screen, asked once for all three carriers (the exact Int128 lane, the SDIDI,

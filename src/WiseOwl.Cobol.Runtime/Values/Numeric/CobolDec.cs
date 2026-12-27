@@ -23,7 +23,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// exception conditions the ones its operands would give "in decimal128 format", and a decimal128 quiet NaN takes part in every
     /// operation with a quiet NaN as the result and no exception: so <c>COMPUTE R = J + 1</c> over a FLOAT-LONG J holding one stores a
     /// NaN in a floating-point R and meets no size error (§2014:14.7.4 and §2023:14.7.5 list none). It is made only by the conversion of
-    /// a binary64 NaN (<see cref="FromBinary64"/>, <see cref="FromApproximation"/>), by an operation over one, and by an invalid operation
+    /// a binary64 NaN (<see cref="FromBinary64"/>, <see cref="FromStandardFloat"/>), by an operation over one, and by an invalid operation
     /// over infinities (<see cref="InvalidOperation"/>); the signaling NaN is decided at the conversion (<see cref="CobolFloat.SignalInvalid"/>) and never reaches this type.
     /// <para>Its significand is zero, so a landing in an item that can hold no NaN - a fixed-point or numeric-edited one - stores
     /// zero, the disposition of a non-finite binary64 there (docs/conformance/7/DOC-A.1-70.md); its exponent is outside the decimal128
@@ -34,7 +34,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     internal bool IsNaN => Sig == 0 && Exp == NaNExp;
 
     /// <summary>The infinity of a standard-decimal intermediate data item: what the conversion of an infinite operand gives
-    /// (<see cref="FromBinary64"/>, <see cref="FromApproximation"/>). The "128-bit basic decimal interchange format" an SDIDI represents
+    /// (<see cref="FromBinary64"/>, <see cref="FromStandardFloat"/>). The "128-bit basic decimal interchange format" an SDIDI represents
     /// (§2014:8.8.1.5.1, §2023:8.8.1.5.2) holds the two infinities, so the value of an infinite operand is not too large "to be contained in
     /// an item in decimal128 format" and its conversion meets no size error. The operations over it are ISO/IEC 60559's (§2014:8.8.1.5.2,
     /// §2023:8.8.1.5.3), with the exception conditions "that would be encountered had the operands been in decimal128 format".
@@ -46,8 +46,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
 
     /// <summary>The infinity a native expression carries. A selection returns "the content of the argument"
     /// (§2023:15.59.4 RV1), so <c>FUNCTION MAX (I W)</c> over an infinite floating-point I is that infinity to whatever reads it: a sign
-    /// condition, INTEGER, SQRT, EXP, an operation. It enters this type from the native lane alone (<see cref="OfNative"/>,
-    /// <see cref="FromNativeApproximation"/>), and has every rule of <see cref="SdidiInfinity"/> but one: an invalid operation over it is no
+    /// condition, INTEGER, SQRT, EXP, an operation. It enters this type from the native lane alone (<see cref="AlgebraicValueOfNative"/>,
+    /// <see cref="FromNativeBinary64"/>), and has every rule of <see cref="SdidiInfinity"/> but one: an invalid operation over it is no
     /// exception condition (<see cref="InvalidOperation"/>). The value carries that difference, so neither an operation nor a function's
     /// body asks for the arithmetic mode.</summary>
     internal static CobolDec Infinite(double infinity) => new(infinity < 0 ? -1 : 1, InfinityExp);
@@ -58,10 +58,11 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// <summary>Is this the <see cref="NaN"/> or an infinity?</summary>
     internal bool IsNonFinite => IsInfinite || IsNaN;
 
-    /// <summary>A binary64 of the native lane as the SDIDI lane carries it: an infinity as the native one (<see cref="Infinite"/>), any other
-    /// value by the one conversion (<see cref="FromBinary64"/>).</summary>
+    /// <summary>A binary64 of the native lane where its algebraic value is asked for, a relation or a selection among arguments
+    /// (§2023:8.8.4.2.4, "a comparison is made with respect to the algebraic value of the operands"): <see cref="FromStandardFloat"/>'s value, an
+    /// infinity as the native one (<see cref="Infinite"/>). A value converted to be stored is <see cref="FromNativeBinary64"/>.</summary>
     [GeneratedCodeCallable]
-    public static CobolDec OfNative(double d, CobolRounding mode) => double.IsInfinity(d) ? Infinite(d) : FromBinary64(d, mode);
+    public static CobolDec AlgebraicValueOfNative(double d, CobolRounding mode) => double.IsInfinity(d) ? Infinite(d) : FromStandardFloat(d, mode);
 
     private const int InfinityExp = 100_000;
 
@@ -131,24 +132,18 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     [GeneratedCodeCallable]
     public static readonly CobolDec Pi = new(Int128.Parse("3141592653589793238462643383279503", System.Globalization.CultureInfo.InvariantCulture), -33);
 
-    /// <summary>The one lift of a floating-point data item's value into the SDIDI, the ISO §2023:8.8.1.5.1
-    /// implementor-defined conversion of a float-short / float-long / float-extended item, defined here as the
-    /// binary64's exact algebraic value rounded once to the SDIDI's 34 significant digits under
-    /// <paramref name="mode"/>, the INTERMEDIATE ROUNDING mode, because §2023:8.8.1.5.2 GR1 says an operand value that "cannot be
-    /// expressed exactly in an SDIDI" is "rounded according to the rules in 11.9.11" and a binary64 is exactly the case
-    /// (NOTE 3 of that clause names it). A double is ±man·2^exp and therefore always a terminating decimal (at most 767
-    /// significant digits), so "the operand value" is never in doubt: a COMP-2 holding 0.1 is
-    /// 0.1000000000000000055511151231257827021181583404541015625 and enters as 0.1000000000000000055511151231257827
-    /// (NEAREST-AWAY-FROM-ZERO); a value of 34 digits or fewer (0.5, 0.25, every integer below 10^34) enters unchanged;
-    /// and under PROHIBITED an inexact one is EC-SIZE-TRUNCATION (§2023:11.9.11.2 GR3d), as for every other operand.
-    /// This is the manner the program's other arithmetic reads a float item in, a MOVE and a native landing truncate or
-    /// round the exact value at the receiver's scale (<see cref="CobolFloat.TryExactScaled"/>), so
-    /// <c>COMPUTE D = F</c>, <c>COMPUTE D = F + 0</c> and <c>MOVE F TO D</c> agree on one value. An infinite operand is the SDIDI's infinity (<see cref="SdidiInfinity"/>), a NaN operand its quiet NaN (<see cref="NaN"/>).
+    /// <summary>The lift of a standard floating-point item's value (FLOAT-BINARY-32, FLOAT-BINARY-64) into the SDIDI: the exact algebraic value
+    /// rounded once to 34 significant digits under <paramref name="mode"/>, the INTERMEDIATE ROUNDING mode. §2023:8.8.1.5.2 GR1 fixes it: "If the operand value cannot be expressed exactly in
+    /// an SDIDI, the value is rounded according to the rules in 11.9.11, INTERMEDIATE ROUNDING clause", and its NOTE 3 names the binary values. (§2023:8.8.1.5.1 leaves the conversion of a
+    /// float-short, float-long or float-extended item, and of no other, to the implementor: <see cref="FromBinary64"/>.) A double is ±man·2^exp and therefore a terminating decimal, so a
+    /// FLOAT-BINARY-64 item holding 0.1 enters as 0.1000000000000000055511151231257827 (NEAREST-AWAY-FROM-ZERO); a value of 34 digits or fewer (0.5, 0.25,
+    /// every integer below 10^34) enters unchanged; and under PROHIBITED an inexact one is EC-SIZE-TRUNCATION (§2023:11.9.11.2 GR3d), as for every other operand.
+    /// An infinite operand is the SDIDI's infinity (<see cref="SdidiInfinity"/>), a NaN operand its quiet NaN (<see cref="NaN"/>).
     /// <para>The digits are the exact expansion's (<see cref="CobolExact.LeadingDigits"/>). The first 38 become the significand (an
     /// <see cref="Int128"/> holds them), the rest only the sticky bit, and <see cref="Round34"/> (the funnel every other lift ends in) does the rounding, so ties, PROHIBITED
     /// and the range clamp are decided in one place.</para></summary>
     [GeneratedCodeCallable]
-    public static CobolDec FromBinary64(double d, CobolRounding mode)
+    public static CobolDec FromStandardFloat(double d, CobolRounding mode)
     {
         if (double.IsNaN(d)) return NaN;
         if (double.IsInfinity(d)) return SdidiInfinity(d);
@@ -160,70 +155,49 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         return Round34(sig, exp, sticky, mode);
     }
 
-    /// <summary>A binary64's exact value as a round-to-odd <see cref="Int128"/> significand of at most 38 digits:
-    /// the first 38 digits of the expansion, made odd when anything nonzero was dropped, so a consumer that rounds to at
-    /// most 36 digits itself, in any §2023:14.7.4.3 mode, and asks whether the value was exact (rule 7, PROHIBITED), sees the
-    /// double's own value on the same side of every boundary: the lowering argument <see cref="FromWideToOdd"/> and
-    /// <c>CobolEdit</c>'s unsigned-wide significand rest on. The floating-point numeric-edited store takes its sender
-    /// here, because a mask holds at most 36 significand digits and its rounding is the receiver's, not the SDIDI's. Not an SDIDI
-    /// (it may hold more than 34 digits); an infinity is <see cref="Infinite"/>.
-    /// A NaN is <see cref="NaN"/>.</summary>
-    internal static CobolDec FromBinary64ToOdd(double d)
-    {
-        if (double.IsNaN(d)) return NaN;
-        if (double.IsInfinity(d)) return Infinite(d);
-        if (d == 0) return new CobolDec(0, 0);
-        var (sig, exp, sticky) = CobolExact.LeadingDigits(d, ExactKeptDigits);
-        if (sticky && sig % 2 == 0) sig += sig < 0 ? -1 : 1;
-        return new CobolDec(sig, exp);
-    }
-
-    /// <summary>An engine's approximation (a function's returned value, a non-integer power) under native arithmetic, as an operand and as
-    /// the sending value of a floating-point numeric-edited store: its shortest round-trip decimal (<see cref="FromApproximation"/>),
-    /// and an infinity as itself (<see cref="Infinite"/>), which is past every picture.</summary>
+    /// <summary>A binary64 of the native lane converted to decimal (<see cref="FromBinary64"/>), an infinity as the native one
+    /// (<see cref="Infinite"/>), which is past every picture.</summary>
     [GeneratedCodeCallable]
-    public static CobolDec FromNativeApproximation(double d) => double.IsInfinity(d) ? Infinite(d) : FromApproximation(d);
+    public static CobolDec FromNativeBinary64(double d) => double.IsInfinity(d) ? Infinite(d) : FromBinary64(d);
 
-    /// <summary>The digits of a binary64's exact expansion that <see cref="FromBinary64"/> keeps as the significand: the
+    /// <summary>The digits of a binary64's exact expansion that <see cref="FromStandardFloat"/> keeps as the significand: the
     /// most a signed 128-bit carrier always holds (10^38 &lt; 2^127), four past the SDIDI's 34, so the round digit and the
     /// tie test are in the significand and everything below it is one sticky bit.</summary>
     private const int ExactKeptDigits = 38;
 
-    /// <summary>Lift a binary64 that is an implementor-defined approximation, not a data item's content, a §2023:15.4.1
-    /// function's returned value (the prose family, the non-integer power, STANDARD-DEVIATION's root), which the standard
-    /// leaves "implementor-defined" (§2023:15.4.1) and whose digits past the 17th are the approximation's noise: the shortest
-    /// round-trip decimal of the IEEE value (.NET "R", at most 17 significant digits, so it always fits the 34-digit
-    /// significand and the conversion itself never rounds). It is what a reader of <c>FUNCTION SIN (1)</c> expects
-    /// (0.8414709848078965, not the 34 digits of the double's binary expansion). A floating-point data item is not an
-    /// approximation: its operand value is its exact binary value, lifted by <see cref="FromBinary64"/>.
-    /// The same non-finite rules as <see cref="FromBinary64"/>.</summary>
+    /// <summary>The one conversion of a binary floating-point value to decimal: the decimal of fewest significant digits that reads back as
+    /// <paramref name="d"/> (.NET's round-trip form, at most 17 digits, so the 34-digit significand always holds it and the conversion itself never
+    /// rounds). It is the value a float item, an expression evaluated in binary64 and a function's binary64 value have where they are stored
+    /// in a fixed-point or edited receiver (§2023:14.6.8.2 GR1 and GR2), the conversion of a float-short, float-long or float-extended operand of
+    /// standard-decimal arithmetic (§2023:8.8.1.5.1, "defined by the implementor"), and the value of an engine's approximation beside a fixed-point
+    /// operand (§2023:15.4.1). A FLOAT-LONG item given 0.29 is 0.29 again. An infinity is the SDIDI's (<see cref="SdidiInfinity"/>), a NaN its quiet NaN (<see cref="NaN"/>).
+    /// <para>A binary32 item's value comes through <see cref="CobolFloat.DecimalOfSingle"/>, which keeps the shortest decimal of the format that held it.</para></summary>
     [GeneratedCodeCallable]
-    public static CobolDec FromApproximation(double d)
+    public static CobolDec FromBinary64(double d)
     {
         if (double.IsNaN(d)) return NaN;
         if (double.IsInfinity(d)) return SdidiInfinity(d);
         if (d == 0) return new CobolDec(0, 0);
-        // "R" = the shortest decimal string that round-trips the double: [-]digits[.digits][E±dd]. Parsed
-        // directly to (significand, power-of-ten), no decimal intermediary (decimal is 28-digit/limited-range).
-        string s = d.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
-        bool neg = s[0] == '-';
-        int i = neg ? 1 : 0;
-        Int128 sig = 0;
-        int frac = 0, exp10 = 0;
-        bool inFrac = false;
-        for (; i < s.Length; i++)
+        // [-]digits[.digits][E±dd], the shortest digits that read back as d, taken apart into a significand and a power of ten.
+        Span<char> image = stackalloc char[32];
+        d.TryFormat(image, out int written, "R", System.Globalization.CultureInfo.InvariantCulture);
+        ReadOnlySpan<char> s = image[..written];
+        long significand = 0;
+        int fraction = 0, exponent = 0;
+        bool pastPoint = false;
+        for (int i = d < 0 ? 1 : 0; i < s.Length; i++)
         {
             char c = s[i];
-            if (c == '.') { inFrac = true; continue; }
-            if (c is 'E' or 'e')
+            if (c == '.') { pastPoint = true; continue; }
+            if (c == 'E')
             {
-                exp10 = int.Parse(s[(i + 1)..], System.Globalization.CultureInfo.InvariantCulture);
+                exponent = int.Parse(s[(i + 1)..], System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture);
                 break;
             }
-            sig = sig * 10 + (c - '0');
-            if (inFrac) frac++;
+            significand = significand * 10 + (c - '0');
+            if (pastPoint) fraction++;
         }
-        return new CobolDec(neg ? -sig : sig, exp10 - frac);
+        return new CobolDec(d < 0 ? -significand : significand, exponent - fraction);
     }
 
     /// <summary>True when the value has a nonzero digit right of the decimal point, the SDIDI spelling of

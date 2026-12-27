@@ -279,8 +279,8 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         // the statement's mere having the two-phase shape, which EC-SIZE-OVERFLOW checking alone also gives it
         // (§2023:14.6.13.1.1 NOTE 3: the other name stores the low-order digits, DOC-A.1-70). A scaled quotient
         // is already there.
-        if (truncated.Carrier is Binary64Carrier real)
-            return [arith.Snapshot(new NumX(K.FloatToScaled(truncated.Node, real.Approximate, qs, CobolRounding.Truncation,
+        if (truncated.Carrier is Binary64Carrier)
+            return [arith.Snapshot(new NumX(K.FloatToScaled(truncated, qs, CobolRounding.Truncation,
                 (scope.TakenBy(ise) & SizeChecks.Truncation) != 0), qs), out subsidiary)];
         subsidiary = truncated.Scale == qs ? truncated
             : throw new InvalidOperationException(
@@ -295,7 +295,9 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     private ImmutableArray<EmitStmt> FloatEditedSubsidiary(NumX truncated, PicInfo pic, out NumX subsidiary)
     {
         var sq = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), RuntimeRefs.Types.CobolDec);
-        var declaration = B.LocalDecl(sq, B.Call(RuntimeRefs.FloatEdit.TruncateToFloatShape, null, num.DecOperandNode(truncated), ctx.Masks.Of(B, pic, blankWhenZero: false)));
+        var declaration = B.LocalDecl(sq, B.Call(RuntimeRefs.FloatEdit.TruncateToFloatShape, null,
+            truncated.Carrier is Binary64Carrier && !num.StandardDecimal ? K.DecFromBinary64(truncated, native: true) : num.DecOperandNode(truncated),
+            ctx.Masks.Of(B, pic, blankWhenZero: false)));
         subsidiary = new NumX(Load(sq), new SdidiCarrier());
         return [declaration];
     }
@@ -320,7 +322,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
             return [held64];
         }
         var sq = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), RuntimeRefs.Types.CobolDec);
-        var declaration = B.LocalDecl(sq, num.DecOperandNode(new NumX(held, new Binary64Carrier())));
+        var declaration = B.LocalDecl(sq, num.DecOperandNode(new NumX(held, NumericRenderer.FloatItemCarrier(pic))));
         subsidiary = new NumX(Load(sq), new SdidiCarrier());
         return [declaration];
     }

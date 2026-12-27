@@ -559,7 +559,7 @@ public static class StatisticalFunctions
     /// as zero when it is nearer to zero than binary64 permits, and the size error condition when it is farther. SUM, MEAN, RANGE, MIDRANGE and MEDIAN share this one reading.
     /// <para><paramref name="floatFamily"/> is true for a function of the §2023:15.4.1 floating-math family (VARIANCE, STANDARD-DEVIATION,
     /// PRESENT-VALUE, ANNUITY: <c>IntrinsicCarrierRules.Binary64ResultIsApproximation</c>): its binary64 value is always an
-    /// engine approximation and lands by its shortest round-trip decimal, never a float item's content that lands by its exact expansion.</para></summary>
+    /// engine approximation, a decimal beside a fixed-point operand, and never a float item's content, which owns the operation in binary64.</para></summary>
     internal static bool TryBinary64Args(ReadOnlySpan<CobolExact> xs, out double[] doubles, out bool floatContent)
     {
         bool binary64 = false;
@@ -572,7 +572,7 @@ public static class StatisticalFunctions
         return true;
     }
 
-    /// <summary>The exact value of a binary64 body's result over <see cref="TryBinary64Args"/>'s arguments: a float item's content lands by its exact expansion unless the function is of
+    /// <summary>The exact value of a binary64 body's result over <see cref="TryBinary64Args"/>'s arguments: a float item's content unless the function is of
     /// the floating-math family (<paramref name="floatFamily"/>). The caller calls its own body directly: no delegate stands between the exact family and a binary64 body, so a body
     /// reached from here is one the drift test <c>CorrectlyRoundedDriftTests</c> can read from the IL.</summary>
     internal static CobolExact Binary64Result(double value, bool floatContent, bool floatFamily = false) => CobolExact.OfBinary64Result(value, !floatFamily && floatContent);

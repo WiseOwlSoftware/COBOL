@@ -41,7 +41,7 @@ public sealed class CobolDateSecondsLandingTests
 
     /// <summary>The binary64 screen is the SDIDI's: a magnitude of 10^19 or more is out of the form by
     /// sign and never a size error, although the intermediate landing every OTHER consumer takes raises past the
-    /// carrier; the largest magnitude below the bound still lands exactly at scale 9.</summary>
+    /// carrier; the largest magnitude below the bound lands at scale 9 by its shortest decimal, 9.999999999999998E+18.</summary>
     [Fact]
     public void ABinary64PastTheBound_SaturatesBySign_WhereTheIntermediateLandingRaises()
     {
@@ -49,7 +49,7 @@ public sealed class CobolDateSecondsLandingTests
         Assert.Equal(Int128.MaxValue, DateTimeFunctions.SecondsOfReal(1.0E+300));
         Assert.Equal(Int128.MinValue, DateTimeFunctions.SecondsOfReal(-1.0E+300));
         Assert.Equal(Int128.MinValue, DateTimeFunctions.SecondsOfReal(double.NegativeInfinity));
-        Assert.Equal((Int128)9_999_999_999_999_997_952 * 1_000_000_000, DateTimeFunctions.SecondsOfReal(Math.BitDecrement(1.0E+19)));
+        Assert.Equal((Int128)9_999_999_999_999_998_000 * 1_000_000_000, DateTimeFunctions.SecondsOfReal(Math.BitDecrement(1.0E+19)));
         Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(
             () => CobolFloat.ToScaledIntermediate(1.0E+300, 9, CobolRounding.TowardLesser)).EcName);
     }

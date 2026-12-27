@@ -34,7 +34,7 @@ internal static class NumericLanding
 
     /// <summary>The binary64 lane of <see cref="Land(Int128, int, int, in NumProfile)"/>: the quantization to
     /// the receiving description's scale happens here, and past the <c>Int128</c> carrier
-    /// <see cref="CobolFloat.ToScaledUnchecked"/> keeps supplying the exact expansion's low-order digits
+    /// <see cref="CobolFloat.ToScaledUnchecked"/> keeps supplying the value's low-order digits
     /// for the same <see cref="FixedPointStore.Store"/> to reduce to the picture.</summary>
     internal static Int128 Land(double value, int toScale, in NumProfile receiver) =>
         FixedPointStore.Store(CobolFloat.ToScaledUnchecked(value, toScale, CobolRounding.Truncation),
@@ -55,7 +55,7 @@ internal static class NumericLanding
 
     /// <summary>The binary64 lane of <see cref="LandChecked(Int128, int, in NumProfile)"/>. The quantizer is
     /// <see cref="CobolFloat.ToScaled"/>, not the unchecked twin: past the <c>Int128</c> carrier
-    /// <c>ToScaledUnchecked</c> hands back the exact expansion's low-order digits, which is the
+    /// <c>ToScaledUnchecked</c> hands back the value's low-order digits, which is the
     /// checking-off disposition and would pass the capacity test as a small value, the §2023:14.7.5 case-3 fact is
     /// about the algebraic result, so the checked lane takes the landing that raises past the carrier
     /// (never a saturated sentinel, which a 16-byte COMP-5 formal would accept).</summary>
@@ -77,7 +77,7 @@ internal static class NumericLanding
         {
             // §2023:14.2.3 GR10's COMPUTE from the float lane: the quantization to the formal's
             // scale happens at the receiver and truncates, exactly what an un-ROUNDED COMPUTE does.
-            { } rp when NumericCell.ReadReal(rp) is { } rv =>
+            { } rp when NumericCell.ReadDecimalSource(rp) is { } rv =>
                 checking ? LandChecked(rv, formalScale, formal) : Land(rv, formalScale, formal),
             { } np when NumericCell.ReadUnscaled(np) is { } nv =>
                 checking ? LandChecked(nv, a.Scale, formal) : Land(nv, a.Scale, formalScale, formal),
@@ -87,8 +87,8 @@ internal static class NumericLanding
             // carrier is the item's storage image (`BoundaryImages.BoundaryImage`), so the decode is
             // the record-image codec's, of every byte form: a float one on its own lane.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
-                checking ? LandChecked(NumericImage.ParseImageFloat(sp.Value, fd), formalScale, formal)
-                         : Land(NumericImage.ParseImageFloat(sp.Value, fd), formalScale, formal),
+                checking ? LandChecked(DecimalSourceOf(sp.Value, fd), formalScale, formal)
+                         : Land(DecimalSourceOf(sp.Value, fd), formalScale, formal),
             ManagedPointer<string> sp when a.Num is { ByteForm: not NumericByteForm.None } d =>
                 checking ? LandChecked(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formal)
                          : Land(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formalScale, formal),
@@ -101,6 +101,13 @@ internal static class NumericLanding
                          : Land(NumericImage.ParseImage(sp.Value, formal), formalScale, formalScale, formal),
             _ => null,
         };
+
+    /// <summary>The value of a floating-point item's storage image, for a conversion to decimal (<see cref="CobolFloat.DecimalOfSingle"/>).</summary>
+    private static double DecimalSourceOf(string image, in NumProfile description)
+    {
+        double value = NumericImage.ParseImageFloat(image, description);
+        return description.ByteForm is NumericByteForm.Ieee32 ? CobolFloat.DecimalOfSingle(value) : value;
+    }
 
     /// <summary>True when <paramref name="formal"/> describes a floating-point item: the test that sends a crossing
     /// to the float lane (<see cref="LandFloat"/>) instead of the fixed-point one (<see cref="LandScalar"/>).

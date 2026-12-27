@@ -100,16 +100,13 @@ public sealed class BoundaryItemLandingTests
         Assert.Equal(CobolDec.From(1250, 2), new MoveSending("1250", Numeric: true, Unscaled: 1250, Scale: 2).ExactValue);
         // A fixed-point sender is NOT read through binary64: 0.3 stays 3 x 10^-1, not 0.29999999999999998.
         Assert.Equal(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Unscaled: 3, Scale: 1).ExactValue);
-        // A binary64 is a floating-point DATA ITEM's exact binary value, unless the activating element states it an engine
-        // APPROXIMATION (a function's value), whose value is its shortest round-trip decimal: 0.3.
-        Assert.Equal(CobolDec.FromBinary64ToOdd(0.3), new MoveSending("0.3", Numeric: true, Real: 0.3).ExactValue);
-        Assert.Equal(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Real: 0.3, Approximate: true).ExactValue);
-        Assert.NotEqual(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Real: 0.3).ExactValue);
-        // The evaluated cell is read as an approximation only where the activating element says so.
+        // A binary64 is its shortest decimal, whatever produced it: 0.3 and not the 0.29999999999999998 of its binary expansion.
+        Assert.Equal(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Real: 0.3).ExactValue);
+        // A binary32 cell is the shortest decimal of the binary32 value, not of the binary64 it widens to (0.28999999165534973).
+        var single = new CobolArg(CobolPassMode.Content, ManagedPointer<float>.Cell(0.29f), null);
+        Assert.Equal((Int128)29, Assert.IsType<MoveSending>(CobolArgAdapt.WithValueSending(single).Sending).AtScale(2));
         var cell = new CobolArg(CobolPassMode.Content, ManagedPointer<double>.Cell(0.3), null);
-        Assert.False(Assert.IsType<MoveSending>(CobolArgAdapt.WithValueSending(cell).Sending).Approximate);
-        var approx = Assert.IsType<MoveSending>(CobolArgAdapt.WithValueSending(cell, approximate: true).Sending);
-        Assert.Equal(CobolDec.From(3, 1), approx.ExactValue);
+        Assert.Equal(CobolDec.From(3, 1), Assert.IsType<MoveSending>(CobolArgAdapt.WithValueSending(cell).Sending).ExactValue);
     }
 
     [Fact]

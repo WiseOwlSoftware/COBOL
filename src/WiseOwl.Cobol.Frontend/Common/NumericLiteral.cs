@@ -294,6 +294,13 @@ public static class NumericLiteral
             // generator's EmitText.IntLiteralCore does the magnitude test).
             digits = p.Negative ? "-" + p.Digits : p.Digits;
             scale = p.Scale;
+            // No literal a program writes is past 128 bits. A folded extreme of a 16-byte binary item with trailing P positions is
+            // (2^127 - 1 times 1000): it is the item's own unscaled value at the item's negative scale.
+            if (scale == 0 && p.Digits.Length >= 39 && !UInt128.TryParse(p.Digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _))
+            {
+                digits = digits.TrimEnd('0');
+                scale = (p.Negative ? -1 : 0) - p.Digits.Length + digits.Length;
+            }
             return true;
         }
         if (!TryParseExact(text, out Int128 sig, out int exp10)) return false;

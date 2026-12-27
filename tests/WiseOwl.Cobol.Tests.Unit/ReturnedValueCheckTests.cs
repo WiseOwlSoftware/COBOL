@@ -16,7 +16,7 @@ public sealed class ReturnedValueCheckTests
     private const double Inf = double.PositiveInfinity, NaN = double.NaN;
     private static readonly DecArithmetic Sdidi = DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero);
 
-    private static CobolDec Dec(double v) => CobolDec.FromBinary64(v, CobolRounding.NearestAwayFromZero);
+    private static CobolDec Dec(double v) => CobolDec.FromBinary64(v);
     private static CobolExact Exact(double v) => CobolExact.FromBinary64(v);
 
     /// <summary>Each function's bodies: its name, whether an infinity has no value too (a NaN never has one), and the body as a binary64.</summary>

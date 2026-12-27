@@ -14,10 +14,8 @@ internal static class ArgumentSending
     /// fixed-point value sends the characters a MOVE of an intrinsic function's value sends (<see cref="NumericText.FormatFunctionText"/>
     /// without its sign, §2023:14.9.25.4 GR6a) and its algebraic value; a binary64 one its display form
     /// (<see cref="CobolFloat.Display"/>) and its value; a character value its characters, and - when the value is of usage
-    /// national or bit - its representation too, by <paramref name="storageImage"/> (<see cref="MoveSending.StorageImage"/>).
-    /// <paramref name="approximate"/> states that a binary64 cell is an engine's approximation (a function's returned value),
-    /// which only the activating element knows (<see cref="MoveSending.Approximate"/>).</summary>
-    internal static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null, bool approximate = false) => arg with
+    /// national or bit - its representation too, by <paramref name="storageImage"/> (<see cref="MoveSending.StorageImage"/>).</summary>
+    internal static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null) => arg with
     {
         // A cell that stated its own sending operand (SdidiValue) keeps it: its characters are the value's, not the cell's.
         Sending = arg.Sending ?? arg.Carrier switch
@@ -28,8 +26,10 @@ internal static class ArgumentSending
             // A numeric value states its digits as its group-move image: a numeric or integer function's value has
             // no representation for §2023:14.9.25.4 GR4 to preserve (§2023:15.2 4)-5), §2023:15.4.1), so a plain-group formal reads the digits of
             // the value, as a numeric literal and a MOVE of the function to a group send them (NumericText.GroupDigits; D-B4).
-            ManagedPointer<double> d => new MoveSending(CobolFloat.Display(d.Value), Numeric: true, Real: d.Value, Approximate: approximate,
+            ManagedPointer<double> d => new MoveSending(CobolFloat.Display(d.Value), Numeric: true, Real: d.Value,
                 StorageImage: NumericText.GroupDigits(CobolFloat.Display(d.Value)), Computed: true),
+            ManagedPointer<float> s => new MoveSending(CobolFloat.Display(s.Value), Numeric: true, Real: CobolFloat.DecimalOfSingle(s.Value),
+                StorageImage: NumericText.GroupDigits(CobolFloat.Display(s.Value)), Computed: true),
             var c when NumericCell.ReadUnscaled(c) is { } v => NumericSending(v, arg.Scale),
             _ => null,
         },
@@ -70,7 +70,9 @@ internal static class ArgumentSending
             if (NumericLanding.IsFloatFormal(p))
             {
                 double real = NumericLanding.LandFloat(item, p, checking: false) ?? 0;
-                return item with { Sending = new MoveSending(CobolFloat.Display(real), Numeric: true, Real: real) };
+                return item with { Sending = p.ByteForm is NumericByteForm.Ieee32
+                    ? new MoveSending(CobolFloat.Display((float)real), Numeric: true, Real: CobolFloat.DecimalOfSingle(real))
+                    : new MoveSending(CobolFloat.Display(real), Numeric: true, Real: real) };
             }
             Int128 value = NumericLanding.LandScalar(item, p, p.FractionScale, checking: false) ?? 0;
             string digits = Int128.Abs(value).ToString(CultureInfo.InvariantCulture).PadLeft(p.Digits, '0');

@@ -176,8 +176,7 @@ internal readonly struct CobolBig
     /// numerator over a positive denominator, <c>v·10^scale = ±mantissa·5^scale·2^(exponent+scale)</c> from <see cref="SplitBinary64"/>, with a
     /// negative scale's 5^|scale| and a negative exponent+scale's 2^|exponent+scale| joining the denominator. The mantissa is odd,
     /// so the ratio is in lowest terms as to 2 and "the denominator is 1" is exactly "the value has no digits past this scale".
-    /// The binary64 lane's landing rounds this ratio (<see cref="TryLandBinary64"/>) and keeps its low-order digits
-    /// (<see cref="LowOrderDigitsOfBinary64"/>); the one decomposition lives here, so <c>CobolFloat</c> keeps none of its own and does no such
+    /// <see cref="TryLandBinary64"/> rounds this ratio; the one decomposition lives here, so <c>CobolFloat</c> keeps none of its own and does no such
     /// arithmetic outside the one file the value model's BigInteger ban exempts.</summary>
     private static BigInteger Binary64AtScale(double v, int scale, CobolRounding mode)
     {
@@ -202,16 +201,6 @@ internal readonly struct CobolBig
         landed = fits ? (Int128)exact : Int128.Zero;
         return fits;
     }
-
-    /// <summary>The 38 low-order digits, sign kept, of a finite binary64's exact value at <paramref name="scale"/> fraction digits,
-    /// rounded per <paramref name="mode"/>, the digits a truncating landing keeps of a value the Int128 carrier
-    /// cannot hold (the receiver's own store then keeps its low-order digits of these, so the composition is exact whenever the
-    /// receiver's digit positions fit under 38 minus the landing's excess scale, which <c>ReceiverContext.WorkingScale</c>'s cap
-    /// guarantees). It is <see cref="Binary64AtScale"/>, the same exact expansion the in-carrier landing uses, taken modulo
-    /// 10^38, so "past the carrier" changes only which digits survive, never what the value is. Its callers guard non-finite
-    /// before calling.</summary>
-    internal static Int128 LowOrderDigitsOfBinary64(double v, int scale, CobolRounding mode) =>
-        (Int128)(Binary64AtScale(v, scale, mode) % Pow10(38));        // sign-preserving remainder: the low-order digits
 
     /// <summary>The value on the 256-bit form at its own scale when its integer fits, else false (the form this struct exists for).</summary>
     internal bool TryToWide(out CobolWide wide)
@@ -700,9 +689,6 @@ internal readonly struct CobolBig
 
     /// <summary>The final-transfer quotient (<see cref="RoundedQuotient"/>) into a native binary container of <paramref name="bits"/> bits.</summary>
     internal static Int128 QuotientBitsAtScale(CobolBig a, CobolBig b, int toScale, CobolRounding mode, int bits) => LowOrderBits(RoundedQuotient(a, b, toScale, mode), bits);
-
-    /// <summary>A binary64 at <paramref name="scale"/>, rounded once, into a native binary container of <paramref name="bits"/> bits.</summary>
-    internal static Int128 LowOrderBitsOfBinary64(double v, int scale, CobolRounding mode, int bits) => LowOrderBits(Binary64AtScale(v, scale, mode), bits);
 
     /// <summary><see cref="ToUnscaled"/> for the unsigned 16-byte binary container, whose values reach 2^128 - 1 (DOC-A.1-208): the
     /// magnitude below 2^128 is itself (<see cref="LandMagnitude"/>).</summary>

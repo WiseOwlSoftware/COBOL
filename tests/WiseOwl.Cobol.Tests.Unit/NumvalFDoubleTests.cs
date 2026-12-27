@@ -61,7 +61,7 @@ public sealed class NumvalFDoubleTests
     }
 
     /// <summary>The binary64 carries the argument's DECIMAL IDENTITY: converted back through the shortest
-    /// round-trip decimal (the <c>CobolDec.FromApproximation</c> conversion of an implementor-defined approximation) it
+    /// round-trip decimal (the <c>CobolDec.FromBinary64</c> conversion of an implementor-defined approximation) it
     /// lands at scale 9 exactly where the exact SDIDI value (<c>NumvalFDec</c>, what the function returns) is.
     /// (Deliberately NOT through <c>CobolFloat.ToScaled</c>'s multiply-then-truncate, which lands 1.5E-8 at
     /// scale 9 as 14.)</summary>
@@ -71,5 +71,5 @@ public sealed class NumvalFDoubleTests
     [InlineData("-2.5E+1")]
     public void NumvalFDouble_CarriesTheDecimalIdentity_OfTheSdidiValue(string text) =>
         Assert.Equal(NumvalFunctions.NumvalFDec(CobolRounding.NearestAwayFromZero, text).ToUnscaled(9, CobolRounding.Truncation),
-            CobolDec.FromApproximation(NumvalFunctions.NumvalFDouble(text)).ToUnscaled(9, CobolRounding.Truncation));
+            CobolDec.FromBinary64(NumvalFunctions.NumvalFDouble(text)).ToUnscaled(9, CobolRounding.Truncation));
 }

@@ -210,18 +210,18 @@ public readonly struct FunctionValueField
             : CobolExact.Compare(a.Exact(), b.Exact());
 
     /// <summary>The temporary is a function's binary64 result: it shows the shortest round-trip image and orders by the value that
-    /// image names (<c>CobolDec.FromApproximation</c>, the lift of an engine-produced approximation). It is the 8 bytes of a binary64
+    /// image names (<c>CobolDec.FromBinary64</c>, the lift of an engine-produced approximation). It is the 8 bytes of a binary64
     /// item (<see cref="ByteLength"/>).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfFloat(double value) =>
-        new(Shape.Float, double.IsInfinity(value) ? CobolDec.Infinite(value) : CobolDec.FromApproximation(value), default, sizeof(double), CobolFloat.Display(value));
+        new(Shape.Float, double.IsInfinity(value) ? CobolDec.Infinite(value) : CobolDec.FromBinary64(value), default, sizeof(double), CobolFloat.Display(value));
 
     /// <summary>A binary64 the program computed (an expression such as <c>F + 0</c>): no approximation, so it orders by its exact value
-    /// (<see cref="CobolDec.FromBinary64"/> in <paramref name="mode"/>, the lift <c>DecOperandExact</c> gives the same operand on
+    /// (<see cref="CobolDec.AlgebraicValueOfNative"/> in <paramref name="mode"/>, the order <see cref="CobolExact.Compare"/> gives the same operand on
     /// COMPUTE) and shows the shortest image of its own DISPLAY. A pair holding it is ordered as COMPUTE orders it.</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfBinary64(double value, CobolRounding mode) =>
-        new(Shape.Float, CobolDec.OfNative(value, mode), default, sizeof(double), CobolFloat.Display(value));
+        new(Shape.Float, CobolDec.AlgebraicValueOfNative(value, mode), default, sizeof(double), CobolFloat.Display(value));
 
     /// <summary>A floating-point item argument: it orders by its exact value (<paramref name="exactValue"/>, the data item's one
     /// SDIDI lift, never an approximation) and shows the image its own DISPLAY writes (a binary32 item's shortest binary32
@@ -232,10 +232,10 @@ public readonly struct FunctionValueField
         new(Shape.Float, exactValue, item, bytes, image);
 
     /// <summary><see cref="OfFloatItem(CobolDec, in NumProfile, string, int)"/> under native arithmetic, whose infinity is the native one
-    /// (<see cref="CobolDec.OfNative"/>).</summary>
+    /// (<see cref="CobolDec.AlgebraicValueOfNative"/>).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfNativeFloatItem(double content, CobolRounding mode, in NumProfile item, string image, int bytes) =>
-        OfFloatItem(CobolDec.OfNative(content, mode), item, image, bytes);
+        OfFloatItem(CobolDec.AlgebraicValueOfNative(content, mode), item, image, bytes);
 
     /// <summary>The same description holding the magnitude of the value (§2023:15.7.1 - ABS returns the absolute value of its
     /// argument; GnuCOBOL stores it in a copy of the argument's item, so the sign stays a position of the item and shows

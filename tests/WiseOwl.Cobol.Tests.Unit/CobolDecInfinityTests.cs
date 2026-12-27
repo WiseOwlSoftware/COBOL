@@ -15,9 +15,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CobolDecInfinityTests
 {
     private const CobolRounding Mode = CobolRounding.NearestAwayFromZero;
-    private static readonly CobolDec Infinity = CobolDec.FromBinary64(double.PositiveInfinity, Mode);
-    private static readonly CobolDec Minus = CobolDec.FromBinary64(double.NegativeInfinity, Mode);
-    private static readonly CobolDec Native = CobolDec.OfNative(double.PositiveInfinity, Mode);
+    private static readonly CobolDec Infinity = CobolDec.FromBinary64(double.PositiveInfinity);
+    private static readonly CobolDec Minus = CobolDec.FromBinary64(double.NegativeInfinity);
+    private static readonly CobolDec Native = CobolDec.FromNativeBinary64(double.PositiveInfinity);
     private static readonly CobolDec Two = CobolDec.From(2, 0);
     private static readonly CobolDec Zero = CobolDec.From(0, 0);
 
@@ -114,7 +114,7 @@ public sealed class CobolDecInfinityTests
     {
         Assert.Equal("Infinity", DeviceNumber.DeviceFunctionText(Infinity, commaMode: false));
         Assert.Equal("-Infinity", DeviceNumber.DeviceFunctionText(Minus, commaMode: false));
-        Assert.Equal("NaN", DeviceNumber.DeviceFunctionText(CobolDec.FromBinary64(double.NaN, Mode), commaMode: false));
+        Assert.Equal("NaN", DeviceNumber.DeviceFunctionText(CobolDec.FromBinary64(double.NaN), commaMode: false));
     }
 
     /// <summary>The conversion of an infinity into the item of COBOL 2014's standard arithmetic, which holds none, stays EC-SIZE-OVERFLOW (§2014:8.8.1.3.1 GR2).</summary>

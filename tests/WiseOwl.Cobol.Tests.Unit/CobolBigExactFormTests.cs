@@ -105,25 +105,37 @@ public sealed class CobolBigExactFormTests
         Assert.Equal(0, CobolDec.Compare(CobolDec.From(3, 0), CobolExact.DivToOdd(big3, CobolExact.Pow(Exact(b), 199), CobolRounding.Truncation)));
     }
 
-    /// <summary>A float ITEM's content is its exact binary expansion: 2.5E+40 is the 41-digit integer, 0.1 its 55-place expansion.</summary>
+    /// <summary>The decimal of a binary64 operand is its shortest one (docs/conformance D-FLOAT-TO-FIXED), and of a binary32 item's content the shortest decimal
+    /// of the binary32 value.</summary>
     [Fact]
-    public void FromBinary64_IsTheExactExpansion()
+    public void ABinary64OperandsDecimal_IsTheShortestDecimal()
+    {
+        Assert.Equal(CobolDec.From(1, 1), CobolExact.FromBinary64(0.1).Image);
+        Assert.Equal(0, CobolDec.Compare(new CobolDec(-25, 39), CobolExact.FromBinary64(-2.5E+40).Image));
+        Assert.Equal(CobolDec.From(30000000000000004, 17), CobolExact.FromBinary64(0.1 + 0.2).Image);
+        Assert.Equal(CobolDec.From(29, 2), CobolExact.FromBinary32(0.29f).Image);
+        Assert.Equal(CobolDec.From(28999999165534973, 17), CobolExact.FromBinary64(0.29f).Image);
+    }
+
+    /// <summary>A standard floating-point item's content in an exact sum (§2023:14.9.2.4 GR4) is its binary expansion: 2.5E+40 is the 41-digit integer, 0.1 its 55-place expansion.</summary>
+    [Fact]
+    public void FromStandardFloat_IsTheExactExpansion()
     {
         // 25000000000000000155002161260194579873792 = 25000000000000000155002161260194579 * 10^6 + 873792
         CobolExact expansion = CobolExact.Add(
             CobolExact.Mul(CobolExact.From(Int128.Parse("25000000000000000155002161260194579", CultureInfo.InvariantCulture), 0), CobolExact.From(1_000_000, 0)),
             CobolExact.From(873792, 0));
-        Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(2.5E+40), expansion));
-        Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(-2.5E+40), CobolExact.Negate(expansion)));
+        Assert.Equal(0, CobolExact.Compare(CobolExact.FromStandardFloat(2.5E+40), expansion));
+        Assert.Equal(0, CobolExact.Compare(CobolExact.FromStandardFloat(-2.5E+40), CobolExact.Negate(expansion)));
         // 0.1 is 0.1000000000000000055511151231257827021181583404541015625: its first 34 places end in 7 (odd), so one rounding
         // of the full expansion keeps them, where the place after the 34th is nonzero
-        Assert.Equal(new CobolDec(Int128.Parse("1000000000000000055511151231257827", CultureInfo.InvariantCulture), -34), CobolExact.FromBinary64(0.1).Image);
-        Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(0.5), CobolExact.From(5, 1)));
-        Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(-3.0), CobolExact.From(-3, 0)));
-        Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(0.0), CobolExact.From(0, 0)));
-        Assert.True(double.IsNaN(CobolExact.FromBinary64(double.NaN).ToDouble()));   // a NaN stays one: it is no size error
-        Assert.True(double.IsPositiveInfinity(CobolExact.FromBinary64(double.PositiveInfinity).ToDouble()));   // and so does an infinity, on its SDIDI image too
-        Assert.True(double.IsPositiveInfinity(CobolExact.FromBinary64(double.PositiveInfinity).Image.ToDouble()));
+        Assert.Equal(new CobolDec(Int128.Parse("1000000000000000055511151231257827", CultureInfo.InvariantCulture), -34), CobolExact.FromStandardFloat(0.1).Image);
+        Assert.Equal(0, CobolExact.Compare(CobolExact.FromStandardFloat(0.5), CobolExact.From(5, 1)));
+        Assert.Equal(0, CobolExact.Compare(CobolExact.FromStandardFloat(-3.0), CobolExact.From(-3, 0)));
+        Assert.Equal(0, CobolExact.Compare(CobolExact.FromStandardFloat(0.0), CobolExact.From(0, 0)));
+        Assert.True(double.IsNaN(CobolExact.FromStandardFloat(double.NaN).ToDouble()));   // a NaN stays one: it is no size error
+        Assert.True(double.IsPositiveInfinity(CobolExact.FromStandardFloat(double.PositiveInfinity).ToDouble()));   // and so does an infinity, on its SDIDI image too
+        Assert.True(double.IsPositiveInfinity(CobolExact.FromStandardFloat(double.PositiveInfinity).Image.ToDouble()));
     }
 
     /// <summary>The final-transfer quotient lands from the EXACT quotient: a quotient the receiver cannot hold keeps the

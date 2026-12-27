@@ -48,6 +48,10 @@ internal static class NumericCell
         _ => null,
     };
 
+    /// <summary><see cref="ReadReal"/> of a cell whose value is converted to decimal: a binary32 cell's is the binary64 of its own shortest decimal
+    /// (<see cref="CobolFloat.DecimalOfSingle"/>).</summary>
+    internal static double? ReadDecimalSource(ManagedPointer p) => p is ManagedPointer<float> x ? CobolFloat.DecimalOfSingle(x.Value) : ReadReal(p);
+
     /// <summary>The write half of <see cref="ReadReal"/>; false when the cell is not a native float.</summary>
     internal static bool WriteReal(ManagedPointer p, double v)
     {

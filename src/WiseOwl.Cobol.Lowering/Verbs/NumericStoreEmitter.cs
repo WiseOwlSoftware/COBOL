@@ -181,8 +181,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
                 landed => value.Carrier switch
                 {
                     SdidiCarrier => B.Call(RuntimeRefs.FixedPointStore.TryStore_CobolDec_RefNumProfile_CobolRounding_RefInt128, null, value.Node, profile, Mode(mode), landed),
-                    Binary64Carrier real => B.Call(RuntimeRefs.FixedPointStore.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
-                        K.FloatToScaled(value.Node, real.Approximate, recvScale, mode, true), Int(recvScale), profile, Mode(mode), landed),
+                    Binary64Carrier => B.Call(RuntimeRefs.FixedPointStore.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
+                        K.FloatToScaled(value, recvScale, mode, true), Int(recvScale), profile, Mode(mode), landed),
                     UnsignedWideCarrier => B.Call(RuntimeRefs.FixedPointStore.TryStoreU, null, value.Node, Int(value.Scale), profile, Mode(mode), landed),
                     ScaledCarrier => B.Call(RuntimeRefs.FixedPointStore.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
                         NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale), profile, Mode(mode), landed),
@@ -193,8 +193,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         var store = value.Carrier switch
         {
             SdidiCarrier => B.Call(RuntimeRefs.FixedPointStore.Store_CobolDec_RefNumProfile_CobolRounding, null, value.Node, profile, Mode(mode)),
-            Binary64Carrier real => B.Call(RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
-                K.FloatToScaled(value.Node, real.Approximate, recvScale, mode, false), Int(recvScale), profile, Mode(mode)),
+            Binary64Carrier => B.Call(RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
+                K.FloatToScaled(value, recvScale, mode, false), Int(recvScale), profile, Mode(mode)),
             UnsignedWideCarrier => B.Call(RuntimeRefs.FixedPointStore.StoreU, null, value.Node, Int(value.Scale), profile, Mode(mode)),
             ScaledCarrier => B.Call(RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
                 NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale), profile, Mode(mode)),

@@ -624,9 +624,8 @@ the `RenderDec` bodies `MaxDec` / `MinDec` / `OrdMaxDec` / `OrdMinDec` / `Median
 is carried exactly, a float through the §2023:8.8.1.5.1 conversion, the compare is exact, and the result lands ONCE at
 the receiver. An ALL-float list of ONE kind of binary64 keeps the float lane (each argument's content IS its double); a list holding a
 float ITEM beside an engine APPROXIMATION (`MAX (ZF FUNCTION EXP10 (-6))`) rides the exact lane too
-(`IntrinsicCarrierRules.SelectionNeedsExactLane`): which argument is selected is a run-time fact, and the item lands by its
-exact binary value (`CobolExact.FromBinary64`) where the approximation lands by its shortest decimal (`CobolExact.FromApproximation`, which
-remembers its binary64 so a float receiver lands that double); an all-fixed list
+(`IntrinsicCarrierRules.SelectionNeedsExactLane`): which argument is selected is a run-time fact, and an operation over the item's
+content is a binary64 one where an approximation joins decimal arithmetic. Both land by the shortest decimal and remember their binary64, so a float receiver takes that double (`CobolExact.FromBinary64`, `FromBinary32`, `FromApproximation`); an all-fixed list
 keeps the exact Int128 selection (`MaxAt` / `MinAt`, D1). The arithmetic statistical family (SUM / MEAN /
 RANGE / MIDRANGE — genuine equivalent arithmetic expressions) keeps the D16 native float lane a float operand
 selects. Golden `pb65_selection_mixed_carriers`.
@@ -1284,7 +1283,7 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   binary64's last bit), the bounded integer positions, and every STANDARD-DECIMAL body. SUM, RANGE, MEAN, MEDIAN, MIDRANGE, MOD, REM, VARIANCE,
   STANDARD-DEVIATION and PRESENT-VALUE past the wide form are exact on the
   arbitrary-precision form (`CobolBig`), and MAX, MIN and an odd MEDIAN return the selected argument's content
-  whole (`CobolExact`), a float item's content as its exact binary expansion. The numbers VARIANCE and PRESENT-VALUE
+  whole (`CobolExact`): a float item's content is ordered by its exact binary value and stored by its shortest decimal, as the item is. The numbers VARIANCE and PRESENT-VALUE
   form on the way (n² times the variance, the value times `(1 + rate)^n`) are WORKING values (`CobolExact.Working`, `CobolBig.Working`):
   they have no range, not the 10^6145 of a program's value, so an in-range result is never an
   EC-SIZE-OVERFLOW of its own numerator; the result is range-checked where it lands. Under `ARITHMETIC IS STANDARD-DECIMAL` the

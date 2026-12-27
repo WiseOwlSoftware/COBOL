@@ -1256,7 +1256,7 @@ mask's integer-digit count), round the dropped digits through the ONE `CobolNum.
 mode (TRUNCATION for a MOVE, §2023:14.6.8.4 GR2; the receiver's ROUNDED [MODE] for an arithmetic store, §2023:14.7.4.3 rules
 3-10 — a carry out of the last digit renormalizes and the exponent is tested AFTER it, §2023:14.7.5 case 3 "after … any
 applicable rounding specifications"), then render — no float on the store path (a binary64 sender enters
-through `CobolDec.FromBinary64ToOdd`, its exact value). (8) the MOVE overflow "undefined" content is PINNED to the saturated extreme image
+through `CobolDec.FromNativeBinary64`, its shortest decimal, D-FLOAT-TO-FIXED). (8) the MOVE overflow "undefined" content is PINNED to the saturated extreme image
 (all-nines significand at the maximum exponent, the value's sign) — a CONFORMANCE.md determination; MOVE
 underflow is the rule-8 zero image with no exception; the arithmetic store raises the size error on overflow at every edition and on underflow by the edition's rule (`FloatUnderflow`)
 (receiver unchanged), and names EC-SIZE-TRUNCATION like every sibling receiver arm. (9) the §2023:15.43.4 / §2023:15.58.4 RV1 well-formedness rule is enforced AT THE FUNCTION REFERENCE:
