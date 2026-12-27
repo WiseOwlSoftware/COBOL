@@ -3,6 +3,7 @@
 using System.Globalization;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 
@@ -34,7 +35,7 @@ public sealed class StatementReadingCostTests
         var tokens = new CountingStream(lexer);
         var parser = CobolTokenStream.Parser(tokens, EditionInfo.Of(2023), CobolWordsMap.Empty);
         var witness = new Witness();
-        CobolTokenStream.ParseWithinLimits(parser, tokens, null, witness);
+        DeepStack.Run(() => CobolTokenStream.ParseWithinLimits(parser, tokens, null, witness));
         return (tokens.Consumed, tokens.Size, witness.Messages);
     }
 
@@ -75,5 +76,92 @@ public sealed class StatementReadingCostTests
     {
         Assert.Empty(Parse("COMPUTE R = 0 " + string.Concat(Enumerable.Repeat("+ (1) ", SourceLimits.Nesting + 10))).Messages);
         Assert.Empty(Parse(string.Concat(Enumerable.Repeat("COMPUTE R = ((1)) . ", SourceLimits.Nesting)) + "COMPUTE R = 1").Messages);
+    }
+
+    /// <summary>Each operator between two operands counts once, of whatever kind, and the limit itself is accepted.</summary>
+    [Theory]
+    [InlineData("COMPUTE R = A", "+ A", "")]
+    [InlineData("COMPUTE R = A", "- A", "")]
+    [InlineData("COMPUTE R = A", "* A", "")]
+    [InlineData("COMPUTE R = A", "/ A", "")]
+    [InlineData("COMPUTE R = A", "** A", "")]
+    [InlineData("COMPUTE R = E(A", "+ A", ")")]
+    [InlineData("IF A = B", "AND A = B", "CONTINUE")]
+    [InlineData("IF A = B", "OR A = B", "CONTINUE")]
+    [InlineData("IF A = B", "XOR A = B", "CONTINUE")]
+    [InlineData("COMPUTE R = A", "B-AND A", "")]
+    [InlineData("COMPUTE R = A", "B-OR A", "")]
+    [InlineData("COMPUTE R = A", "B-XOR A", "")]
+    [InlineData("COMPUTE R = A", "B-SHIFT-L 1", "")]
+    [InlineData("COMPUTE R = A", "B-SHIFT-R 1", "")]
+    [InlineData("COMPUTE R = A", "B-SHIFT-LC 1", "")]
+    [InlineData("COMPUTE R = A", "B-SHIFT-RC 1", "")]
+    public void EachOperator_CountsOnce(string start, string operation, string end)
+    {
+        string Text(int count) => start + " " + string.Concat(Enumerable.Repeat(operation + " ", count)) + end;
+        Assert.Empty(Parse(Text(SourceLimits.Operators)).Messages);
+        Assert.Contains("operators", Assert.Single(Parse(Text(SourceLimits.Operators + 1)).Messages), StringComparison.Ordinal);
+    }
+
+    /// <summary>A syntax error before the sentence that passes the limit is reported, and nothing the cut makes: the program round the statement has no end marker yet.</summary>
+    [Fact]
+    public void AnErrorBeforeTheLimit_IsReported()
+    {
+        string deep = "COMPUTE R = " + new string('(', SourceLimits.Nesting + 1) + "1" + new string(')', SourceLimits.Nesting + 1);
+        var messages = Parse("MOVE TO A. " + deep + ". MOVE TO B").Messages;
+        Assert.Equal(2, messages.Count);
+        Assert.Contains("nested more than", messages[1], StringComparison.Ordinal);
+        const string contained = "CONTINUE. IDENTIFICATION DIVISION. PROGRAM-ID. Q. PROCEDURE DIVISION. Q-1. ";
+        Assert.Single(Parse(contained + deep + ". END PROGRAM Q. END PROGRAM P").Messages);
+        Assert.Equal(2, Parse(contained + "MOVE TO A. " + deep + ". END PROGRAM Q. END PROGRAM P").Messages.Count);
+    }
+
+    // ── a nest ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+    private static string Nest(int depth, string open, string inner, string close) =>
+        string.Concat(Enumerable.Repeat(open + " ", depth)) + inner + string.Concat(Enumerable.Repeat(" " + close, depth));
+
+    /// <summary>A nest is read once and not once for each of its levels: a statement that a phrase holds may end without a scope terminator, so the verb after it could be the next statement of any
+    /// block round it, and a subscript or an argument could be a reference modification, a boolean expression or the object of an invocation up to its last parenthesis.</summary>
+    [Theory]
+    [InlineData("ADD 1 TO A NOT ON SIZE ERROR ADD 2 TO A", "CONTINUE", "END-ADD")]
+    [InlineData("ADD 1 TO A NOT ON SIZE ERROR PERFORM UNTIL A = 1 ADD 2 TO B", "CONTINUE", "END-PERFORM END-ADD")]
+    [InlineData("IF A = 1 ADD 1 TO A NOT ON SIZE ERROR ADD 2 TO A", "CONTINUE", "END-ADD ELSE ADD 3 TO A END-IF")]
+    [InlineData("EVALUATE TRUE WHEN A = 1 ADD 1 TO A NOT ON SIZE ERROR ADD 2 TO A", "CONTINUE", "END-ADD WHEN OTHER ADD 3 TO A END-EVALUATE")]
+    [InlineData("E (", "1", ")")]
+    [InlineData("FUNCTION ABS (", "1", ")")]
+    [InlineData("FUNCTION MAX (A E (", "1", "))")]
+    public void ANest_IsReadOnce_NotOncePerLevel(string open, string inner, string close)
+    {
+        string start = close.StartsWith(')') ? "COMPUTE R = " : "";
+        var (few, many) = (Parse(start + Nest(50, open, inner, close)), Parse(start + Nest(400, open, inner, close)));
+        Assert.Empty(few.Messages);
+        Assert.Empty(many.Messages);
+        Assert.True(many.Consumed < 4 * many.Tokens, $"{many.Tokens} tokens of a nest of 400 were read as {many.Consumed}, {few.Tokens} of one of 50 as {few.Consumed}");
+    }
+
+    /// <summary>The same for blocks of several kinds in no regular order. Levels that are all alike read the same after the verb and are told apart at once, so only a mixed nest is read to its end at each of
+    /// its levels where the verb does not settle the block.</summary>
+    [Fact]
+    public void ANestOfSeveralKindsOfBlock_IsReadOnce_NotOncePerLevel()
+    {
+        (string Open, string Close)[] kinds =
+        [
+            ("ADD 1 TO A NOT ON SIZE ERROR", "END-ADD"),
+            ("PERFORM WITH TEST AFTER UNTIL A > 0 ADD 1 TO A", "END-PERFORM"),
+            ("EVALUATE TRUE WHEN A < 9 ADD 1 TO A", "END-EVALUATE"),
+            ("IF A < 7", "END-IF"),
+            ("PERFORM 1 TIMES", "END-PERFORM"),
+        ];
+        (int Consumed, int Tokens, List<string> Messages) Mixed(int depth)
+        {
+            var order = new Random(4);
+            var levels = Enumerable.Range(0, depth).Select(_ => kinds[order.Next(kinds.Length)]).ToList();
+            return Parse(string.Join(" ", levels.Select(l => l.Open)) + " CONTINUE " + string.Join(" ", Enumerable.Reverse(levels).Select(l => l.Close)));
+        }
+        var (few, many) = (Mixed(50), Mixed(400));
+        Assert.Empty(few.Messages);
+        Assert.Empty(many.Messages);
+        Assert.True(many.Consumed < 4 * many.Tokens, $"{many.Tokens} tokens of a nest of 400 were read as {many.Consumed}, {few.Tokens} of one of 50 as {few.Consumed}");
     }
 }

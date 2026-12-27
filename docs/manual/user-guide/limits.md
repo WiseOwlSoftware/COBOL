@@ -15,12 +15,15 @@ COBOL can reach them.
 | Operands written in one ADD or SUBTRACT statement | 8,000 |
 | Statements, conditions, expressions and signs nested inside each other | 4,000 |
 
+Every operator between two operands counts as one: the arithmetic operators, `AND`, `OR` and `XOR`, and the boolean
+operators, each shift among them.
+
 Each pair of parentheses round an expression or a condition is one level of nesting, and so is each statement that is
 written inside another one, such as an IF inside an IF or an ELSE IF. A sign before a parenthesis is a level of its own.
 
 A source that passes a limit is refused with [COBOL9743](../../reference/diagnostics/cobol9743/), which names the limit
-and the place where it is passed. The compiler reads nothing after that place, so it reports no other error of the source
-until this one is gone.
+and the place where it is passed. The compiler reads nothing after that place: it reports the syntax errors before it, and the
+other errors of the source when this one is gone.
 
 To stay below a limit, divide the statement. A sum of 20,000 terms is three COMPUTE statements that each add to one
 item; nested statements go into a paragraph that is performed. An expression of thousands of operators also compiles

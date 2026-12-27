@@ -14,7 +14,8 @@ internal sealed class SourceLimits
     /// <summary>Statements, conditions, expressions and signs open at once.</summary>
     public const int Nesting = 4_000;
 
-    /// <summary>The operators of one expression or condition, those within its parentheses, subscripts and arguments among them, and the operands of one ADD or SUBTRACT.</summary>
+    /// <summary>The operators of one expression or condition, arithmetic, logical and boolean, each shift among them, those within its parentheses, subscripts and arguments too, and the operands of
+    /// one ADD or SUBTRACT.</summary>
     public const int Operators = 8_000;
 
     private int _nested;
@@ -35,9 +36,9 @@ internal sealed class SourceLimits
             throw NestedTooDeep(at);
     }
 
-    /// <summary>Refuses a text with <see cref="Nesting"/> left parentheses open in one sentence, at the last of them, before it is parsed: an expression stands in each, so the parse would be refused
+    /// <summary>The refusal of a text with <see cref="Nesting"/> left parentheses open in one sentence, at the last of them, or null. It is asked before that sentence is parsed: an expression stands in each, so the parse would be refused
     /// at the same place, but the prediction reads a statement to its end first and keeps some 50 KB for each parenthesis open, whatever their number.</summary>
-    public static void RefuseUnclosed(ITokenStream tokens)
+    public static SourceLimitException? Unclosed(ITokenStream tokens)
     {
         int open = 0;
         for (int i = 0; i < tokens.Size; i++)
@@ -46,10 +47,11 @@ internal sealed class SourceLimits
             switch (token.Type)
             {
                 case CobolLexer.DOT: open = 0; break;
-                case CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN when ++open == Nesting: throw NestedTooDeep(token);
+                case CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN when ++open == Nesting: return NestedTooDeep(token);
                 case CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN when open > 0: open--; break;
             }
         }
+        return null;
     }
 
     private static SourceLimitException NestedTooDeep(IToken at) => new(at, $"statements, conditions and expressions are nested more than {Nesting} deep here; "
