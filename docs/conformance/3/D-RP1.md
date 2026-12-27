@@ -57,7 +57,7 @@
   `conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb4107_restricted_pointer_identity_and_signature`,
   `conformance:cases/_unassigned/pb2464_prototype_pointer_signature_type`,
   `conformance:cases/_unassigned/pb2464_function_pointer_signature_type`,
-  `conformance:cases/14.8.2-Formal-parameters-and-arguments/pb3686_returning_external_prototype_pointer`,
+  `conformance:cases/14.8.3-Returning-items/pb3686_returning_external_prototype_pointer`,
   `conformance:cases/_unassigned/pb3120_group_formal_pointer_type`,
   `conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb4442_override_pointer_same_prototype_two_type_names`,
   `conformance:cases/10.6-COBOL-compilation-group/pb4491_prototype_pointer_formal_one_prototype`,
