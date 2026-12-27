@@ -57,8 +57,8 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 `t_fmt` is the long time pattern of the .NET culture of the locale, the one that has seconds (entry **LOCALE**). If
-argument-1 is not a valid time and checking for EC-ARGUMENT-FUNCTION is off, the result is the zero value of an
-alphanumeric function (entry **DOC-A.1-90**).
+argument-1 is not a valid time and checking for EC-ARGUMENT-FUNCTION is off, the result is one
+space (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 
 ## Editions

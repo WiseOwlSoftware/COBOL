@@ -117,9 +117,10 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 - **Format checks by usage** (DOC-A.1-86): a BINARY or COMPUTATIONAL item is invalid on format when its value is outside
   the range of its PICTURE. A PACKED-DECIMAL item also needs valid digits and a valid sign. BINARY-CHAR, BINARY-SHORT,
-  BINARY-LONG, BINARY-DOUBLE and the FLOAT usages accept every bit pattern.
-- **Overlap** (**D-VALIDATE-OVERLAP**): an operand that contains or overlaps the item of its DESTINATION or DEFAULT clause
-  is rejected at compile time ([COBOL9098](../../../../reference/diagnostics/cobol9098/)).
+  BINARY-LONG, BINARY-DOUBLE, FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED accept every bit pattern.
+- **Overlap** (**D-VALIDATE-OVERLAP**): an overlap that the rules above forbid is rejected at compile time
+  ([COBOL9098](../../../../reference/diagnostics/cobol9098/)) when the compiler can tell that it happens in every
+  execution. Otherwise the statement is accepted, and its results are undefined if the items do overlap.
 - **CLASS over items with no characters** (**D-VALIDATE-CLASS-NON-CHARACTER**): a group's CLASS NUMERIC test applies to a
   subordinate numeric item of binary, packed-decimal or floating-point usage; its other class tests leave such an item
   unchecked.

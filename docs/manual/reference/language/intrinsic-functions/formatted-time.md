@@ -35,8 +35,8 @@ The format above ([§2023:15.41.2](../../../../standard/2023/clause-15/#15-41-2)
 **Arguments.**
 
 - Argument-1 is a national or alphanumeric literal ([§2023:15.41.3 AR1](../../../../standard/2023/clause-15/#15-41-3-ar1)).
-- Its content is a time format ([§2023:15.41.3 AR2](../../../../standard/2023/clause-15/#15-41-3-ar2)). A time format is `hhmmss` (basic) or `hh:mm:ss` (extended), optionally with a decimal separator and one `s` for each fraction digit. Add `Z` for UTC, or `+hhmm` (basic) or `+hh:mm` (extended) for a time with its offset from UTC. A time without either is local time ([§2023:15.3.3](../../../../standard/2023/clause-15/#15-3-3)).
-- Argument-2 is a time in standard numeric time form, the number of seconds past midnight ([§2023:15.41.3 AR3](../../../../standard/2023/clause-15/#15-41-3-ar3)).
+- Its content is a time format ([§2023:15.41.3 AR2](../../../../standard/2023/clause-15/#15-41-3-ar2)). A time format is `hhmmss` (basic) or `hh:mm:ss` (extended), optionally with a decimal separator and one `s` for each fraction digit. The result of a basic format does not contain the separator: `hhmmss.ss` gives `12345650` ([§2023:15.3.3.2 p1](../../../../standard/2023/clause-15/#15-3-3-2-p1)). The separator is a comma when the program has DECIMAL-POINT IS COMMA ([§2023:15.3.3.2 p4](../../../../standard/2023/clause-15/#15-3-3-2-p4)). Add `Z` for UTC, or `+hhmm` (basic) or `+hh:mm` (extended) for a time with its offset from UTC. A time without either is local time ([§2023:15.3.3](../../../../standard/2023/clause-15/#15-3-3)).
+- Argument-2 is a time in standard numeric time form, the number of seconds past midnight ([§2023:15.41.3 AR3](../../../../standard/2023/clause-15/#15-41-3-ar3)): zero or more and less than 86,400, or 86,401 under `>>LEAP-SECOND ON` ([§2023:15.5.5](../../../../standard/2023/clause-15/#15-5-5)).
 - Argument-3 is the offset from UTC in minutes, an integer from -1439 to 1439 ([§2023:15.41.3 AR4](../../../../standard/2023/clause-15/#15-41-3-ar4)). Write it only when the format is a UTC or offset format ([§2023:15.41.3 AR5](../../../../standard/2023/clause-15/#15-41-3-ar5)). When you omit it for such a format, the offset is 0 ([§2023:15.41.3 AR6](../../../../standard/2023/clause-15/#15-41-3-ar6)).
 
 **Returned value.**
@@ -53,7 +53,7 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns a zero-length value, which a receiving item pads with spaces (entry **DOC-A.1-90**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns a zero-length value, which a receiving item pads with spaces (entry **DOC-A.1-90**). When the value of the time has more fraction digits than the format, WiseOwl COBOL drops the extra digits and does not round (entry **D-FORMATTED-SECONDS**).
 <!-- /hand:specifics -->
 
 ## Editions

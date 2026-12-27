@@ -73,7 +73,7 @@ This entry's rules began with COBOL 2002.
 
 <!-- hand:editions -->
 - The 2002 edition speaks of the value of greatest magnitude, without the word finite ([§2002:15.33.3 RV1](../../../../standard/2002/clause-15/#15-33-3-rv1)), and has no rule for floating-point numeric-edited items.
-- The 2014 edition also forbids a standard floating-point argument with standard arithmetic ([§2014:15.39.2 AR2](../../../../standard/2014/clause-15/#15-39-2-ar2)).
+- The 2014 edition also forbids a standard floating-point argument with standard arithmetic ([§2014:15.39.2 AR2](../../../../standard/2014/clause-15/#15-39-2-ar2)). With standard-decimal arithmetic it forbids every standard floating-point usage, the decimal ones too ([§2014:15.39.2 AR3](../../../../standard/2014/clause-15/#15-39-2-ar3)).
 <!-- /hand:editions -->
 
 ## Examples

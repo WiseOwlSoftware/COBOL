@@ -38,11 +38,11 @@ The general format ([§2023:15.58.2](../../../../standard/2023/clause-15/#15-58-
 
 **Argument.** Argument-1 must be a data item of category numeric or numeric-edited. It cannot be an integer function or
 a numeric function ([§2023:15.58.3 AR1](../../../../standard/2023/clause-15/#15-58-3-ar1)). Under standard-decimal arithmetic it cannot have a standard binary
-floating-point usage ([§2023:15.58.3 AR2](../../../../standard/2023/clause-15/#15-58-3-ar2)). Under standard-binary arithmetic it cannot have a standard decimal
-floating-point usage ([§2023:15.58.3 AR3](../../../../standard/2023/clause-15/#15-58-3-ar3)).
+floating-point usage ([§2023:15.58.3 AR2](../../../../standard/2023/clause-15/#15-58-3-ar2)) (since COBOL 2014). Under standard-binary arithmetic it cannot have a standard decimal
+floating-point usage ([§2023:15.58.3 AR3](../../../../standard/2023/clause-15/#15-58-3-ar3)) (since COBOL 2014).
 
 A signed floating-point numeric-edited argument-1 must be described so that the negative value farthest from zero that
-it permits passes an IN-ARITHMETIC-RANGE test ([§2023:15.58.4 RV1](../../../../standard/2023/clause-15/#15-58-4-rv1)).
+it permits passes an IN-ARITHMETIC-RANGE test ([§2023:15.58.4 RV1](../../../../standard/2023/clause-15/#15-58-4-rv1)) (since COBOL 2014).
 
 **Returned value.** The value is the lowest finite algebraic value that argument-1 can represent
 ([§2023:15.58.4 RV2](../../../../standard/2023/clause-15/#15-58-4-rv2)). For an unsigned item that value is zero.
@@ -64,7 +64,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-For a BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE item, the value is the lowest of the two's-complement
+For a signed BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE item, the value is the lowest of the two's-complement
 range of its size, such as -128 for BINARY-CHAR SIGNED (entry **DOC-A.1-206**). For a floating-point item it is the
 exact negative extreme of the binary format (entry **D-ALGEBRAIC-EXTREME-VALUE**). WiseOwl COBOL does not support
 standard-binary arithmetic, so the rule for that mode never applies.
@@ -77,7 +77,7 @@ This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-- With `--std 2014` or `--std 2002`, under ARITHMETIC IS STANDARD, argument-1 cannot have the usage FLOAT-BINARY-32,
+- With `--std 2014`, under ARITHMETIC IS STANDARD, argument-1 cannot have the usage FLOAT-BINARY-32,
   FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34
   ([§2014:15.54.2 AR2](../../../../standard/2014/clause-15/#15-54-2-ar2)). COBOL 2023 has no STANDARD arithmetic.
 <!-- /hand:editions -->

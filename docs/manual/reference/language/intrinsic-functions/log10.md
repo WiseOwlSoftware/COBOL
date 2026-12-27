@@ -12,8 +12,8 @@ Defined in [§2023:15.56](../../../../standard/2023/clause-15/#15-56).
 
 <!-- hand:purpose -->
 The LOG10 function returns the logarithm to the base 10 of a positive number. A program uses it to find the order of
-magnitude of a value, such as the number of digits its integer part needs. LOG10 is a numeric function, so it appears
-in an arithmetic expression. The [LOG function](../log/) returns the natural logarithm.
+magnitude of a value, such as the number of digits its integer part needs.
+The [LOG function](../log/) returns the natural logarithm.
 <!-- /hand:purpose -->
 
 ## Syntax

@@ -29,7 +29,7 @@ The format above ([§2023:15.25.2](../../../../standard/2023/clause-15/#15-25-2)
 
 **Arguments.**
 
-- Argument-1 is a positive integer less than 100000 ([§2023:15.25.3 AR1](../../../../standard/2023/clause-15/#15-25-3-ar1)). The function does not check that it is a valid day. Pass the result to [TEST-DAY-YYYYDDD](../test-formatted-datetime/) to check it.
+- Argument-1 is a positive integer less than 100000 ([§2023:15.25.3 AR1](../../../../standard/2023/clause-15/#15-25-3-ar1)). The function does not check that it is a valid day. Pass the result to [TEST-DAY-YYYYDDD](../test-day-yyyyddd/) to check it.
 - Argument-2 is an integer ([§2023:15.25.3 AR2](../../../../standard/2023/clause-15/#15-25-3-ar2)). When you omit it, the function uses 50 ([§2023:15.25.3 AR3](../../../../standard/2023/clause-15/#15-25-3-ar3)).
 - Argument-3 is an integer greater than 1600 and less than 10000 ([§2023:15.25.3 AR4](../../../../standard/2023/clause-15/#15-25-3-ar4)). When you omit it, the function uses the current year, as `FUNCTION NUMVAL (FUNCTION CURRENT-DATE (1:4))` gives it ([§2023:15.25.3 AR5](../../../../standard/2023/clause-15/#15-25-3-ar5)).
 - The sum of argument-2 and argument-3 is greater than 1699 and less than 10000 ([§2023:15.25.3 AR6](../../../../standard/2023/clause-15/#15-25-3-ar6)).

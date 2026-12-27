@@ -32,7 +32,8 @@ an optional locale-name.
 
 **Arguments.**
 
-- Argument-1 is a numeric value in standard numeric time form, seconds past midnight ([§2023:15.54.3 AR1](../../../../standard/2023/clause-15/#15-54-3-ar1)).
+- Argument-1 is a numeric value in standard numeric time form, seconds past midnight ([§2023:15.54.3 AR1](../../../../standard/2023/clause-15/#15-54-3-ar1)):
+  zero or more and less than 86,400, or 86,401 under `>>LEAP-SECOND ON` ([§2023:15.5.5](../../../../standard/2023/clause-15/#15-5-5)).
 - Locale-name-1 is associated with a locale in the SPECIAL-NAMES paragraph ([§2023:15.54.3 AR2](../../../../standard/2023/clause-15/#15-54-3-ar2)).
 
 **Returned value.**
@@ -57,7 +58,7 @@ The conformance statement records these entries for this entry's rules:
 `t_fmt` is the long time pattern of the .NET culture of the locale, the one that has seconds, and a fraction in
 argument-1 is carried into the seconds (entry **LOCALE**). WiseOwl COBOL never reports a leap second from the system
 clock (entry **DOC-A.1-112**). If argument-1 is out of range and checking for EC-ARGUMENT-FUNCTION is off, the result
-is the zero value of an alphanumeric function (entry **DOC-A.1-90**).
+is one space (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 
 ## Editions
