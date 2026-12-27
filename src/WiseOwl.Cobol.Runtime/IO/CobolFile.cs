@@ -694,8 +694,7 @@ public static class CobolFile
     /// whose records are translated by entry (<see cref="RecordFormat.BySelectWhen"/>: the statement selects the entry by its SELECT WHEN clauses).
     /// <paramref name="implicitRecord"/> says that <paramref name="image"/> is the FILE phrase's implicit-record-1, identifier-1 or literal-1
     /// itself, whose own size §2023:14.9.51.4 GR14 bounds beside the <paramref name="length"/> of the record written
-    /// (<see cref="FileConnector.ImplicitRecord"/>). <paramref name="ownEntry"/> says that the image is that entry's own record at its current size, so its length is the
-    /// size of its OCCURS DEPENDING ON table (<see cref="RecordFormat.OccurrencesToWrite"/>).</summary>
+    /// (<see cref="FileConnector.ImplicitRecord"/>).</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
     /// <param name="image">The image of the record to write.</param>
     /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
@@ -710,14 +709,11 @@ public static class CobolFile
     /// <param name="namedEntry">The 0-based index of the record description entry record-name-1 names, or one of the
     /// constants of <see cref="RecordFormat"/>.</param>
     /// <param name="implicitRecord">Whether <paramref name="image"/> is the operand of the FILE phrase itself.</param>
-    /// <param name="ownEntry">The 0-based index of the record description entry whose own record <paramref name="image"/> is, for a file with a FORMAT clause and an entry whose
-    /// DEPENDING ON data item has no fixed place in it, or <see cref="RecordFormat.NoSelection"/>.</param>
     [GeneratedCodeCallable]
     public static string WriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
-        RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false,
-        int ownEntry = RecordFormat.NoSelection)
-        => _reg.WriteShared(name, image, length, phrase, retryKind, retryAmount, page, advance, areaExtents, nationalRecord, namedEntry, implicitRecord, ownEntry);
+        RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
+        => _reg.WriteShared(name, image, length, phrase, retryKind, retryAmount, page, advance, areaExtents, nationalRecord, namedEntry, implicitRecord);
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12).
     /// <paramref name="nationalRecord"/> is the category of the record the statement sends, as for

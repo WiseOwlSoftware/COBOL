@@ -473,7 +473,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         var entry = FormatEntryOf(operand);
         string why = entry is null
             ? $"a reference-modified item of usage bit has no data description entry of its own, only a part of the description of '{operand.Item.DisplayName}', and its positions are bits"
-            : RecordPlans.UnplannableReason(entry, file) is { } reason ? $"'{entry.DisplayName}' {reason}" : "";
+            : RecordPlans.UnplannableReason(entry) is { } reason ? $"'{entry.DisplayName}' {reason}" : "";
         if (why.Length > 0)
         {
             edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.NamesOperandNoPlanItemsFormat, verb, phrase, file.DisplayName,

@@ -154,7 +154,7 @@ internal readonly struct GovernedStatement : IDisposable
 
     /// <summary>The governed WRITE (<see cref="FileRegistry.WriteShared"/>).</summary>
     public string Write(string image, int length, FileRecordLock phrase, Func<LinagePage>? page, WriteAdvance advance,
-        RecordExtents? extents, bool nationalRecord, int namedEntry, bool implicitRecord, int ownEntry)
+        RecordExtents? extents, bool nationalRecord, int namedEntry, bool implicitRecord)
     {
         var c = _connector;
         ReleasePriorRecordLocks();   // §2023:14.9.51.4 GR10 / §2023:12.4.5.9.4 GR6
@@ -167,7 +167,7 @@ internal readonly struct GovernedStatement : IDisposable
         // GR11: the record's lock, held before the record is there. A WRITE that sets none has nothing to hold: no connector can have
         // locked a record that does not exist, and the general rules of WRITE state no conflict for one.
         using var hold = wantLock ? new RecordHold(this, setsLock: true) : null;
-        using (new RecordStaging(c, hold, namedEntry, implicitRecord ? image : null, ownEntry))
+        using (new RecordStaging(c, hold, namedEntry, implicitRecord ? image : null))
             status = c.WriteOperation(medium, length, page, advance, mediumExtents, nationalRecord);
         if (Succeeded(status)) hold?.Keep();
         return status;
@@ -195,7 +195,7 @@ internal readonly struct GovernedStatement : IDisposable
         string status;
         // GR11 / GR12c: the record is held from before the change; the lock the statement sets is kept at completion.
         using var hold = newLock || AnotherRunUnitMayLockTheRecord ? new RecordHold(this, newLock) : null;
-        using (new RecordStaging(c, hold, namedEntry, implicitRecord ? image : null, RecordFormat.NoSelection))
+        using (new RecordStaging(c, hold, namedEntry, implicitRecord ? image : null))
             status = c.RewriteOperation(medium, length, mediumExtents, nationalRecord);
         if (target.Length == 0 || !Succeeded(status)) return status;
         hold?.Keep();
@@ -216,7 +216,7 @@ internal readonly struct GovernedStatement : IDisposable
         if (target.Length > 0 && ConflictOnLockedRecord(target, ignoringLock: false) is { } conflict) return conflict;
         string status;
         using var hold = AnotherRunUnitMayLockTheRecord ? new RecordHold(this, setsLock: false) : null;   // GR6, as Rewrite
-        using (new RecordStaging(c, hold, RecordFormat.BySelectWhen, implicitRecord: null, RecordFormat.NoSelection))
+        using (new RecordStaging(c, hold, RecordFormat.BySelectWhen, implicitRecord: null))
             status = c.DeleteOperation(keyedRecordImage, areaExtents);
         // GR7a1/GR7b: the deleted record's lock releases at completion, "if record locks are in effect and the file is
         // not subject to an active APPLY COMMIT clause": under one, the lock stays until COMMIT or ROLLBACK.
@@ -337,20 +337,19 @@ internal readonly struct GovernedStatement : IDisposable
     /// immediately before it changes the file. It is not asked ahead of the organization: a record that breaks GR14's size rule
     /// would answer '54' where DOC-A.1-104 (2) gives '44', and a permanent error in effect (§2023:9.1.13.1) is replayed by the
     /// organization before the gate is reached, so no lock is pre-flighted for that statement either;</para>
-    /// <para>the record entry the statement named, and the one whose own record it sends; and the record of an implicit WRITE or REWRITE as the program sent it, ahead of
+    /// <para>the record entry the statement named; and the record of an implicit WRITE or REWRITE as the program sent it, ahead of
     /// the fixed form, which is what its length is measured on.</para></summary>
     private readonly struct RecordStaging : IDisposable
     {
         private readonly FileConnector _connector;
 
-        public RecordStaging(FileConnector connector, RecordHold? hold, int namedEntry, string? implicitRecord, int ownEntry)
+        public RecordStaging(FileConnector connector, RecordHold? hold, int namedEntry, string? implicitRecord)
         {
             _connector = connector;
             connector.CommitGate = hold is null ? null : hold.Ceiling;
             connector.RecordHold = hold;
             connector.NamedRecordEntry = namedEntry;
             connector.ImplicitRecord = implicitRecord;
-            connector.OwnRecordEntry = ownEntry;
         }
 
         public void Dispose()
@@ -359,7 +358,6 @@ internal readonly struct GovernedStatement : IDisposable
             _connector.RecordHold = null;
             _connector.NamedRecordEntry = RecordFormat.BySelectWhen;
             _connector.ImplicitRecord = null;
-            _connector.OwnRecordEntry = RecordFormat.NoSelection;
         }
     }
 
