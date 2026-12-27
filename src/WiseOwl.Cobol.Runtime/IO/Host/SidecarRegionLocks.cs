@@ -35,11 +35,12 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// <para><b>Release and close.</b> A released byte's file is deleted before its descriptor closes
 /// (<see cref="SidecarLockFiles.LockFileHolder"/>), the endpoint's disposal releases every byte it still holds, and a
 /// run unit that is killed holds nothing, the kernel dropped its locks with its descriptors.</para>
-/// <para><b>Parking.</b> An endpoint made by <see cref="ParkingForPath"/> does not retire a byte it releases: the
+/// <para><b>Parking.</b> An endpoint that holds one byte once per statement for its whole life (the store mutex of <see cref="Host"/>'s endpoints, the entry mutex of
+/// <see cref="ParkingForPath"/>'s) does not retire that byte when it releases it: the
 /// holder's file is renamed to <c>i&lt;offset as 16 hex digits&gt;-&lt;guid&gt;</c> with its lock still held, a name no
 /// <see cref="Look"/> reads, so it holds against no one, and the next hold of the byte renames it back and then looks, which is the
-/// publish-then-test protocol over a file already published. For the one holder that takes and gives back one byte per statement
-/// for the life of a connector. Where share modes are mandatory (Windows) the holder is not renamed at all: it toggles its hold byte in
+/// publish-then-test protocol over a file already published. Every other byte, a record's above all, is retired when it is
+/// released: an endpoint holds a new one for each record, and a parked file for each would grow with the file. Where share modes are mandatory (Windows) the holder is not renamed at all: it toggles its hold byte in
 /// place (<see cref="ToggleLockFile"/>), and a parked holder keeps its held name, read by a prober as <see cref="HostFile.LockFileState.Idle"/>. Its first publication sweeps the dead idle files of the byte (a killed holder leaves one), and
 /// its disposal retires the parked file and, with the last file, the lock directory.</para>
 /// </summary>
@@ -50,21 +51,21 @@ internal sealed class SidecarRegionLocks : RegionLocks
 
     private sealed class SidecarHost : IRegionLockHost
     {
-        public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) => new SidecarRegionLocks(hostPath, writable, parkReleased: false);
+        public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) => new SidecarRegionLocks(hostPath, writable, HostRegionLocks.StoreMutexByte);
     }
 
     /// <summary>An endpoint on the physical file at <paramref name="hostPath"/> that is held through no handle on it: the
     /// one kind of endpoint that serves a file that may not exist (<see cref="HostRegionLocks.EntryMutexByte"/>).
     /// Writable: a lock file holds an exclusive byte whatever the access to the physical file
     /// (<see cref="ExclusiveNeedsWritableHandle"/>).</summary>
-    internal static RegionLocks ForPath(string hostPath) => new SidecarRegionLocks(hostPath, writable: true, parkReleased: false);
+    internal static RegionLocks ForPath(string hostPath) => new SidecarRegionLocks(hostPath, writable: true, parkedByte: null);
 
-    /// <summary>An endpoint that parks what it releases: like <see cref="ForPath"/>, but a byte released is not
+    /// <summary>An endpoint that parks the entry mutex: like <see cref="ForPath"/>, but the byte released is not
     /// retired, it is renamed to an idle name no prober reads and kept, its lock still held, until the byte is held again (one
     /// rename back) or the endpoint is disposed. For a holder who takes and gives back the same byte once per statement for the
     /// life of a connector (<see cref="HostRegionLocks.KeptEntryMutex"/>): a publication and a retirement of the file and of the
     /// lock directory per statement is what this avoids.</summary>
-    internal static RegionLocks ParkingForPath(string hostPath) => new SidecarRegionLocks(hostPath, writable: true, parkReleased: true);
+    internal static RegionLocks ParkingForPath(string hostPath) => new SidecarRegionLocks(hostPath, writable: true, HostRegionLocks.EntryMutexByte);
 
     /// <summary>The lock directory, or null for a path no lock directory can be named beside (every operation is then
     /// <see cref="RegionLockResult.Unavailable"/>).</summary>
@@ -72,12 +73,12 @@ internal sealed class SidecarRegionLocks : RegionLocks
 
     private readonly Dictionary<long, Held> _holds = [];
 
-    /// <summary>Whether a released byte is parked (<see cref="ParkingForPath"/>) rather than retired.</summary>
-    private readonly bool _parkReleased;
+    /// <summary>The byte this endpoint holds once per statement, which is parked when it is released and not retired; null when it has none.</summary>
+    private readonly long? _parkedByte;
 
-    /// <summary>The bytes released and parked, by offset: holders whose files carry the idle name (<see cref="IdleName"/>), their
-    /// locks still held. Always empty for an endpoint that does not park.</summary>
-    private readonly Dictionary<long, Parked> _parked = [];
+    /// <summary>The holder of <see cref="_parkedByte"/> while the byte is released: its file carries the idle name (<see cref="IdleName"/>), its
+    /// lock still held.</summary>
+    private Parked? _parked;
 
     private bool _disposed;
 
@@ -91,14 +92,9 @@ internal sealed class SidecarRegionLocks : RegionLocks
 
     private enum Conflict { None, Live, Unobservable }
 
-    /// <summary>Whether a parked holder is held and given back in place (<see cref="ToggleLockFile"/>) and not renamed: where share
-    /// modes are mandatory, a rename costs a journaled metadata operation per statement.</summary>
-    private readonly bool _toggles;
-
-    private SidecarRegionLocks(string hostPath, bool writable, bool parkReleased) : base(writable)
+    private SidecarRegionLocks(string hostPath, bool writable, long? parkedByte) : base(writable)
     {
-        _parkReleased = parkReleased;
-        _toggles = parkReleased && HostFile.ShareModesAreMandatory;
+        _parkedByte = parkedByte;
         try { _directory = SidecarLockFiles.LockDirectoryOf(hostPath); }
         catch (ArgumentException) { }
         catch (NotSupportedException) { }
@@ -115,7 +111,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// <summary>A WIRE VALUE: the name of a holder file that holds <paramref name="offset"/> (<see cref="Prefix"/>, the mode, the id).</summary>
     private static string HeldName(long offset, bool exclusive, Guid id) => $"{Prefix(offset)}{(exclusive ? 'X' : 'S')}-{id:N}";
 
-    /// <summary>The prefix of every parked file of <paramref name="offset"/> (<see cref="ParkingForPath"/>): <c>i</c> and the offset
+    /// <summary>The prefix of every parked file of <paramref name="offset"/> : <c>i</c> and the offset
     /// as 16 hex digits. No <see cref="Look"/> reads it, so a parked file holds nothing against anyone, and no older runtime
     /// reads it either.</summary>
     private static string IdlePrefix(long offset) => $"i{offset:x16}-";
@@ -124,10 +120,10 @@ internal sealed class SidecarRegionLocks : RegionLocks
     private static string IdleName(long offset, Guid id) => $"{IdlePrefix(offset)}{id:N}";
 
     /// <summary>Give back the holder of <paramref name="offset"/> that is not a hold (or has ceased to be one): parked under its idle
-    /// name when this endpoint parks and the host renames it, else closed and retired.</summary>
+    /// name when it is this endpoint's byte per statement and the host renames it, else closed and retired.</summary>
     private void GiveBack(long offset, SidecarLockFiles.LockFileHolder holder, Guid id)
     {
-        if (_parkReleased && !_disposed && (holder.Toggles ? holder.Idle() : holder.Rename(IdleName(offset, id)))) _parked[offset] = new Parked(holder, id);
+        if (offset == _parkedByte && !_disposed && (holder.Toggles ? holder.Idle() : holder.Rename(IdleName(offset, id)))) _parked = new Parked(holder, id);
         else holder.Dispose();
     }
 
@@ -135,7 +131,8 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// refused the rename: the parked holder is then closed, and the caller publishes).</summary>
     private Held? TakeParked(long offset, bool exclusive)
     {
-        if (!_parked.Remove(offset, out var parked)) return null;
+        if (offset != _parkedByte || _parked is not { } parked) return null;
+        _parked = null;
         // A toggling holder keeps its published name: it is taken again in place when the mode is the one it was published in.
         bool taken = parked.Holder.Toggles
             ? parked.Holder.Name == HeldName(offset, exclusive, parked.Id) && parked.Holder.Reclaim()
@@ -146,8 +143,8 @@ internal sealed class SidecarRegionLocks : RegionLocks
     }
 
     /// <summary>Retire the parked files of <paramref name="offset"/> whose holders are dead (a run unit killed while it kept one),
-    /// which nothing else reads: a live one is another endpoint's and is left alone. Asked once per publication of a parking
-    /// endpoint, so a killed run unit's litter is swept by the next one to publish and never grows.</summary>
+    /// which nothing else reads: a live one is another endpoint's and is left alone. Asked once per publication of the
+    /// parked byte, so a killed run unit's litter is swept by the next one to publish and never grows.</summary>
     private void SweepIdle(long offset)
     {
         try
@@ -197,8 +194,10 @@ internal sealed class SidecarRegionLocks : RegionLocks
                 }
                 else
                 {
-                    if (_parkReleased && pause == 0) SweepIdle(offset);
-                    publication = SidecarLockFiles.Publish(_directory, id => HeldName(offset, exclusive, published = id), out holder, toggling: _toggles);
+                    bool parks = offset == _parkedByte;
+                    if (parks && pause == 0) SweepIdle(offset);
+                    // Where share modes are mandatory a parked holder is held and given back in place (ToggleLockFile): a rename there costs a journaled metadata operation per statement.
+                    publication = SidecarLockFiles.Publish(_directory, id => HeldName(offset, exclusive, published = id), out holder, toggling: parks && HostFile.ShareModesAreMandatory);
                 }
                 if (publication == RegionLockResult.Unavailable) return RegionLockResult.Unavailable;   // a host that takes no lock here sees no holder
                 if (publication == RegionLockResult.Held)
@@ -286,8 +285,8 @@ internal sealed class SidecarRegionLocks : RegionLocks
         _disposed = true;
         foreach (var held in _holds.Values) held.Holder.Dispose();
         _holds.Clear();
-        foreach (var parked in _parked.Values) parked.Holder.Dispose();
-        _parked.Clear();
+        _parked?.Holder.Dispose();
+        _parked = null;
     }
 
     /// <summary>Is there a holder of <paramref name="offset"/>, other than the file <paramref name="ownName"/>, that a

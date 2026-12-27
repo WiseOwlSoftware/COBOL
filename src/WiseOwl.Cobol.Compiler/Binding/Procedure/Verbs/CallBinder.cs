@@ -57,7 +57,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         _conformance.CheckArguments(call, target, args);
 
         // ── RETURNING (CALL side): COBOL-2002+; maps to the activation result
-        //    delivered through the opaque ABI's returning carrier (§2023:14.2.3 GR7). ──
+        //    delivered through the opaque ABI's returning carrier (§2023:14.2.3 GR6). ──
         Place? returning = null;
         if (call.callReturningPhrase() is { } rp)
         {

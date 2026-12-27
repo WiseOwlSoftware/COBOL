@@ -1483,9 +1483,9 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
     /// <summary>I3: no transaction file is left in the file's lock directory.</summary>
     private static void AssertNoJournalLeft(string host)
     {
-        string directory = SequentialJournal.DirectoryOf(host);
+        string directory = FileJournal.DirectoryOf(host);
         string[] left = Directory.Exists(directory)
-            ? [.. Directory.GetFiles(directory, SequentialJournal.NamePrefix + "*").Select(Path.GetFileName)!]
+            ? [.. Directory.GetFiles(directory, FileJournal.NamePrefix + "*").Select(Path.GetFileName)!]
             : [];
         Assert.True(left.Length == 0, $"left behind: {string.Join(", ", left)}");
     }

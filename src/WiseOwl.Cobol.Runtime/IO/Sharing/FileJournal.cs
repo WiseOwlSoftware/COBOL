@@ -8,9 +8,10 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The transaction journal of a sequential file under apply COMMIT:
+/// The transaction journal of a file under apply COMMIT:
 /// one run unit's open unit of work on one physical
-/// file F, kept in three transient files in F's lock directory (<see cref="SidecarLockFiles.LockDirectoryOf"/>),
+/// file F, a sequential file's whole transaction and, for a RELATIVE or INDEXED file, its creation or capture (<see cref="OfKeyedFile"/>; the
+/// store journals its records itself), kept in three transient files in F's lock directory (<see cref="SidecarLockFiles.LockDirectoryOf"/>),
 /// <c>txn-&lt;id&gt;.live</c>, the holder, whose lock is the owner's liveness on every host; <c>txn-&lt;id&gt;.journal</c>, the
 /// record, readable by every run unit while its owner lives; and <c>txn-&lt;id&gt;.before</c>, the before file a capture copies F
 /// into. F itself stays byte-identical to what a program with no transactions writes (a record sequential file plain
@@ -44,7 +45,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// one rolled back through the entering run unit's own handle on F. Every step that changes F or the journal's names runs under
 /// the entry mutex (<see cref="HostRegionLocks.EntryMutexByte"/>) the caller holds.</para>
 /// </summary>
-internal sealed class SequentialJournal
+internal sealed class FileJournal
 {
     // ── The wire values: two runtime versions must find each other's journals ─────────────────────────────────────
 
@@ -127,7 +128,7 @@ internal sealed class SequentialJournal
     private FileStream? _record;
     private readonly HashSet<long> _imaged = [];
 
-    private SequentialJournal(IHostMedium medium, string hostPath, string directory, int id, StartState start,
+    private FileJournal(IHostMedium medium, string hostPath, string directory, int id, StartState start,
         SidecarLockFiles.LockFileHolder holder, FileStream record, bool ofKeyedFile)
     {
         (_medium, HostPath, _directory, Id, Start, _holder, _record) = (medium, hostPath, directory, id, start, holder, record);
@@ -178,7 +179,7 @@ internal sealed class SequentialJournal
     /// held, the record created, the header written and synced, the lock directory synced, before the first byte of F changes or
     /// F is created. The caller holds the entry mutex and has run <see cref="Enter"/>. A refusal leaves no file behind and
     /// throws: the statement answers '30'.</summary>
-    internal static SequentialJournal Begin(IHostMedium medium, string hostPath, StartState start, bool ofKeyedFile = false)
+    internal static FileJournal Begin(IHostMedium medium, string hostPath, StartState start, bool ofKeyedFile = false)
     {
         string directory = DirectoryOf(hostPath);
         int id = DrawId(medium, directory);
@@ -212,7 +213,7 @@ internal sealed class SequentialJournal
             holder.Dispose();
             throw;
         }
-        return new SequentialJournal(medium, Path.GetFullPath(hostPath), directory, id, start, holder, record, ofKeyedFile);
+        return new FileJournal(medium, Path.GetFullPath(hostPath), directory, id, start, holder, record, ofKeyedFile);
     }
 
     /// <summary>The lowest non-negative id with neither a holder nor a record in <paramref name="directory"/>: a dead

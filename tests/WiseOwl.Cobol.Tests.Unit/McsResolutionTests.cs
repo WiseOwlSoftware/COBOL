@@ -78,6 +78,17 @@ public sealed class McsResolutionTests : IDisposable
             McsDirectory.Resolve(upper).Identity == McsDirectory.Resolve(lower).Identity);
     }
 
+    /// <summary>A Windows 8.3 short name names the directory its long name names. The witness is the program folder of the system volume; a volume without short names has nothing to spell.</summary>
+    [Fact]
+    public void AShortNameOnWindows_NamesTheDirectoryOfItsLongName()
+    {
+        if (!OperatingSystem.IsWindows()) return;                    // no other host has short names
+        string programs = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string shortName = Path.Combine(Path.GetPathRoot(programs)!, "PROGRA~1");
+        if (!Directory.Exists(shortName)) return;
+        Assert.Equal(McsDirectory.Resolve(programs).Identity, McsDirectory.Resolve(shortName).Identity);
+    }
+
     [Fact]
     public void ALinkInAMiddleComponentAndOneInTheFinalComponentNameTheirTargetsMcs()
     {

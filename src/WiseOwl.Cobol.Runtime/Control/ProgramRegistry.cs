@@ -158,9 +158,6 @@ public static class ProgramRegistry
         => RunUnit.Current.Programs.Register(path, name, parentPath, initial, common, recursive, factory,
             staticReset, formalCount, requiredCount, argMismatchChecking, isFunction, externalizedName, returning, formals, signature);
 
-    /// <inheritdoc cref="ProgramTable.RunMain"/>
-    public static void RunMain(string path) => RunUnit.Current.Programs.RunMain(path);
-
     /// <inheritdoc cref="ProgramTable.RunModule"/>
     [GeneratedCodeCallable]
     public static void RunModule(Action ensureRegistered, string mainPath)

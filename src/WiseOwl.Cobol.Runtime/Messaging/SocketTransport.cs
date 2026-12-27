@@ -98,21 +98,14 @@ internal sealed class SocketTransport : IPeerTransport
         string final = PathOf(endpoint), temp = Path.Combine(_directory.Path, "t", _runId);
         var bindAt = McsSocketDirectory.EndPointOf(temp);
         _ = McsSocketDirectory.EndPointOf(final);         // a listener renamed past the limit could bind, and no connect could ever reach it
-        CreateDirectory(Path.GetDirectoryName(final)!);
-        CreateDirectory(Path.GetDirectoryName(temp)!);
-        var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        Socket socket;
         try
         {
-            socket.Bind(bindAt);
-            socket.Listen(ListenBacklog);
-            BetweenListenAndRename?.Invoke(endpoint);
-            File.Move(temp, final);
+            socket = _directory.PublishIn(() => ListenAndRename(endpoint, bindAt, temp, final), "t", FolderOf(endpoint.Kind) + "/" + endpoint.Spelling);
         }
-        catch (Exception e) when (e is SocketException or UnauthorizedAccessException or IOException)
+        catch (Exception e) when (e is SocketException or UnauthorizedAccessException)
         {
-            socket.Dispose();
-            DeleteQuietly(temp);
-            throw e as IOException ?? new IOException($"cannot publish {endpoint}: {e.Message}", e);
+            throw new IOException($"cannot publish {endpoint}: {e.Message}", e);
         }
         var listener = new Listener(socket, new CancellationTokenSource(), final);
         _listeners[endpoint] = listener;
@@ -120,11 +113,31 @@ internal sealed class SocketTransport : IPeerTransport
         else MessagingThreads.Start($"messaging accept p/{endpoint.Spelling}", () => AcceptBell(listener, endpoint.Spelling), ReportFault);
     }
 
+    /// <summary>One try of <see cref="Publish"/>: a refused one leaves no file.</summary>
+    private Socket ListenAndRename(PeerEndpoint endpoint, EndPoint bindAt, string temp, string final)
+    {
+        var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        try
+        {
+            socket.Bind(bindAt);
+            socket.Listen(ListenBacklog);
+            BetweenListenAndRename?.Invoke(endpoint);
+            File.Move(temp, final);
+            return socket;
+        }
+        catch
+        {
+            socket.Dispose();
+            McsSocketDirectory.DeleteQuietly(temp);
+            throw;
+        }
+    }
+
     public void Unpublish(PeerEndpoint endpoint)
     {
         if (!_listeners.Remove(endpoint, out var listener)) return;
         listener.Close();
-        DeleteQuietly(listener.Path);
+        McsSocketDirectory.DeleteQuietly(listener.Path);
     }
 
     public IReadOnlyList<string> EnumerateServers(string spelling)
@@ -201,7 +214,7 @@ internal sealed class SocketTransport : IPeerTransport
     }
 
     /// <summary>Normal end: listeners unpublished and their files deleted, then links closed. The listeners go first, so no accept starts a link after the links
-    /// are closed. Nothing is left under the socket directory but other run units' files.</summary>
+    /// are closed. Nothing is left under the socket directory but other run units' files, and the folders that are empty then go (<see cref="McsSocketDirectory.RetireEmptyFolders"/>).</summary>
     public void Dispose()
     {
         if (_dead) return;
@@ -209,16 +222,19 @@ internal sealed class SocketTransport : IPeerTransport
         foreach (var listener in _listeners.Values)
         {
             listener.Close();
-            DeleteQuietly(listener.Path);
+            McsSocketDirectory.DeleteQuietly(listener.Path);
         }
         _listeners.Clear();
         foreach (var link in CloseLinkRegistry()) link.Close();
+        _directory.RetireEmptyFolders();
     }
 
     // ---------------------------------------------------------------- the socket directory
 
     private string PathOf(PeerEndpoint endpoint) =>
-        Path.Combine(_directory.Path, endpoint.Kind == PeerEndpointKind.Server ? "s" : "p", endpoint.Spelling, endpoint.RunId);
+        Path.Combine(_directory.Path, FolderOf(endpoint.Kind), endpoint.Spelling, endpoint.RunId);
+
+    private static string FolderOf(PeerEndpointKind kind) => kind == PeerEndpointKind.Server ? "s" : "p";
 
     private IReadOnlyList<string> EntriesUnder(PeerEndpointKind kind, string spelling)
     {
@@ -230,22 +246,10 @@ internal sealed class SocketTransport : IPeerTransport
             names.Sort(StringComparer.Ordinal);
             return names;
         }
-        catch (DirectoryNotFoundException)
+        catch (Exception e) when (e is DirectoryNotFoundException || e is IOException or UnauthorizedAccessException && !Directory.Exists(directory))
         {
-            return [];
+            return [];   // nobody published there, or the folder went while it was listed
         }
-    }
-
-    internal static void CreateDirectory(string path)
-    {
-        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(path);
-        else Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-    }
-
-    internal static void DeleteQuietly(string path)
-    {
-        try { File.Delete(path); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* a file already gone is skipped (the refusal rule); one that cannot be deleted stays for the next refusal */ }
     }
 
     /// <summary>Connects to the socket file <paramref name="path"/>. Null when its owner has ended: a refused connect deletes the file and a file already gone is skipped
@@ -266,7 +270,7 @@ internal sealed class SocketTransport : IPeerTransport
             socket.Dispose();
             if (e.SocketErrorCode == SocketError.ConnectionRefused)
             {
-                DeleteQuietly(path);
+                McsSocketDirectory.DeleteQuietly(path);
                 return null;
             }
             if (!File.Exists(path)) return null;

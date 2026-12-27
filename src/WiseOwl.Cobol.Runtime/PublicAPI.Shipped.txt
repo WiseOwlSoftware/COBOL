@@ -1845,7 +1845,6 @@ WiseOwl.Cobol.Runtime.ProgramTable.FunctionSignatureMatches(WiseOwl.Cobol.Runtim
 WiseOwl.Cobol.Runtime.ProgramTable.ProgramTable(WiseOwl.Cobol.Runtime.RunUnit! owner) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.Register(string! path, string! name, string? parentPath, bool initial, bool common, bool recursive, System.Func<WiseOwl.Cobol.Runtime.ICobolProgram?, WiseOwl.Cobol.Runtime.ICobolProgram!>! factory, System.Action? staticReset = null, int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false, bool isFunction = false, string? externalizedName = null, WiseOwl.Cobol.Runtime.BoundaryItem? returning = null, WiseOwl.Cobol.Runtime.BoundaryItem[]? formals = null, string? signature = null) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register) -> void
-WiseOwl.Cobol.Runtime.ProgramTable.RunMain(string! path) -> void
 WiseOwl.Cobol.Runtime.RandomSequence
 WiseOwl.Cobol.Runtime.RandomSequence.Next() -> double
 WiseOwl.Cobol.Runtime.RandomSequence.RandomSequence() -> void
@@ -3364,7 +3363,6 @@ static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionSignatureMatches(WiseOwl.Co
 static WiseOwl.Cobol.Runtime.ProgramRegistry.Register(string! path, string! name, string? parentPath, bool initial, bool common, bool recursive, System.Func<WiseOwl.Cobol.Runtime.ICobolProgram?, WiseOwl.Cobol.Runtime.ICobolProgram!>! factory, System.Action? staticReset = null, int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false, bool isFunction = false, string? externalizedName = null, WiseOwl.Cobol.Runtime.BoundaryItem? returning = null, WiseOwl.Cobol.Runtime.BoundaryItem[]? formals = null, string? signature = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.Reset() -> void
-static WiseOwl.Cobol.Runtime.ProgramRegistry.RunMain(string! path) -> void
 static WiseOwl.Cobol.Runtime.RunUnit.Begin() -> WiseOwl.Cobol.Runtime.RunUnit!
 static WiseOwl.Cobol.Runtime.RunUnit.Current.get -> WiseOwl.Cobol.Runtime.RunUnit!
 static WiseOwl.Cobol.Runtime.RunUnit.HostConfiguration.get -> System.Collections.Generic.IReadOnlyList<string!>!

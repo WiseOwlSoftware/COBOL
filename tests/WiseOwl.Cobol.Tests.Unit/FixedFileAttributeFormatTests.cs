@@ -245,6 +245,36 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         CobolFile.Close("RD");
     }
 
+    /// <summary>An empty paged store of the message control system.</summary>
+    private static void MakeMessageStore(string host)
+    {
+        var medium = new WiseOwl.Cobol.Tests.Unit.Store.MemoryPageMedium();
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), StoreKind.Message, coherent: true, HoldingsKeyOrder.RecordNumbers, out _, out _));
+        File.WriteAllBytes(host, medium.Contents());
+    }
+
+    /// <summary>A message store is a file of none of §2023:9.1.6's organizations, so its organization is not the one a RELATIVE or INDEXED
+    /// description specifies: §2023:14.9.27.4 GR10's conflict, '39' in every mode that opens an existing file, and the store unchanged.</summary>
+    [Theory]
+    [InlineData(false, FileOpenMode.Input)]
+    [InlineData(false, FileOpenMode.IO)]
+    [InlineData(false, FileOpenMode.Extend)]
+    [InlineData(true, FileOpenMode.Input)]
+    [InlineData(true, FileOpenMode.IO)]
+    [InlineData(true, FileOpenMode.Extend)]
+    public void AMessageStoreOpenedThroughAKeyedDescription_IsAConflict(bool indexed, FileOpenMode mode)
+    {
+        string host = Host($"ffa-mcs-as-keyed-{indexed}-{mode}.dat");
+        MakeMessageStore(host);
+        byte[] before = File.ReadAllBytes(host);
+
+        var registry = new FileRegistry();
+        FileHarness.Register(registry, "RD", host, indexed ? FileOrg.Indexed : FileOrg.Relative, access: FileHarness.AccessFor(mode));
+        registry.OpenStatic("RD", mode);
+        Assert.Equal(FileStatusCode.FixedAttributeConflict, registry.Status("RD"));
+        Assert.Equal(before, File.ReadAllBytes(host));
+    }
+
     [Theory]
     [InlineData(true)]    // OPEN EXTEND
     [InlineData(false)]   // OPEN I-O
@@ -254,11 +284,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
         // organizations but IS a paged store: a sequential I-O or EXTEND would overwrite or follow its pages exactly as it
         // would a keyed file's, so it answers the same '39' (DESIGN-communication-facility.md 8).
         string host = Host($"ffa-mcs-as-seq-{extend}.dat");
-        var medium = new WiseOwl.Cobol.Tests.Unit.Store.MemoryPageMedium();
-        Assert.Equal(WiseOwl.Cobol.Runtime.IO.Store.StoreStatus.Ok, WiseOwl.Cobol.Runtime.IO.Store.PagedFile.Create(
-            medium.Open("A"), WiseOwl.Cobol.Runtime.IO.Store.StoreKind.Message, coherent: true,
-            WiseOwl.Cobol.Runtime.IO.Store.HoldingsKeyOrder.RecordNumbers, out _, out _));
-        File.WriteAllBytes(host, medium.Contents());
+        MakeMessageStore(host);
         long length = new FileInfo(host).Length;
 
         CobolFile.Init();

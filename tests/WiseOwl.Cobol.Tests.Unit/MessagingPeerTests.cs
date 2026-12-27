@@ -330,7 +330,7 @@ public sealed class MessagingPeerTests : IDisposable
         var result = Within(() => server.Receive(default, 1, MessageWait.Poll));
         Assert.Equal(ExceptionCatalog.McsImp, result.ExceptionName);
         Assert.Equal(server.StartFailure, result.Detail);
-        Assert.Empty(Directory.EnumerateFileSystemEntries(Path.GetDirectoryName(SocketFile("s", "NOTELONG", "x"))!));   // the half-started listener was unpublished
+        Assert.False(File.Exists(SocketFile("s", "NOTELONG", server.RunId ?? "")));   // the half-started listener was unpublished
     }
 
     [Fact]

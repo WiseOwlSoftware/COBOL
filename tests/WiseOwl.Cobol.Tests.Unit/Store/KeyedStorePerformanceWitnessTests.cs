@@ -67,8 +67,9 @@ public abstract class KeyedStorePerformanceWitnessTests
     /// maximum for this workload, not a bound that follows from the entry count. The ledger lists at most 1 024 entries
     /// plus the pages of the one statement that begins at the checkpoint (1 028 under two alternate keys, the largest cell).
     /// A full leaf holds ⌊(4 096 − 32) / (6 + 4 + 9)⌋ = 213 entries, so 1 028 need at least 5 leaves; but the ledger is
-    /// keyed by page number and a scattered load splits leaves at the middle, leaving each anywhere from half full to full,
-    /// so the page count depends on that fill (the measured cell is 9 pages: the root over 8 leaves, about 60 percent
+    /// keyed by page number and a scattered load splits leaves at the middle, and the tree keeps no least fill (an append split
+    /// leaves the appended entry alone in its leaf, and a leaf a deletion shrank is merged only below a quarter of a body),
+    /// so the page count depends on the fill (the measured cell is 9 pages: the root over 8 leaves, about 60 percent
     /// full). The assertion pins the measured number: a ledger layout that let ℓ grow past it would put ℓ in every
     /// statement's row out of line with the figure the design states. A change to the entry size, the page size or the
     /// split rule moves the fill, and the constant is then re-measured, never re-derived from the entry count.</summary>

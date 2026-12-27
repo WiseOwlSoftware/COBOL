@@ -174,16 +174,17 @@ public sealed class ProgramTable
     /// entry wrapper never saw: the entry wrapper only catches <see cref="StopRun"/> (the normal-termination unwind
     /// boundary; the STOP status itself is the run unit's <see cref="RunUnit.ExitStatus"/>, written by the STOP statement
     /// wherever in the run unit it executes). It never writes the host process's exit code (DOC-A.1-167)
-    /// and never reconfigures the process's console: only <see cref="RunModule"/> does either.
+    /// and never reconfigures the process's console: only <see cref="RunModule"/>, the entry of the process, does either.
     /// It is not a host route: a .NET host activates a program through the program's generated host entry
-    /// (the one host surface), and the standalone executable's entry, which is the
-    /// process, is <see cref="RunModule"/>; nothing in the runtime or the generated code calls it, and it stays only
-    /// because it is shipped public surface, whose removal raises the runtime major (RuntimeAbiPinDriftTests).
+    /// (the one host surface).
     /// <para>The whole of it runs on the run unit's own thread (<see cref="ActivationStack.RunOnRunUnitThread"/>), whose stack is sized for COBOL activation frames, so a RECURSIVE program reaches a realistic
     /// depth and the activation past the last one the stack can hold is §2023:14.9.4.4 GR3c's EC-PROGRAM-RESOURCES rather
     /// than a process kill. The thread is transparent: the <see cref="StopRun"/> unwind still reaches the entry
     /// wrapper's catch on the calling thread.</para></summary>
-    public void RunMain(string path) => ActivationStack.RunOnRunUnitThread(() => RunOnThisThread(null, path));
+    /// <param name="path">The main program's path.</param>
+    /// <param name="ensureRegistered">The registration member of the module that holds it, run inside the boundary; null when the program is registered already.</param>
+    internal void RunMain(string path, Action? ensureRegistered = null) =>
+        ActivationStack.RunOnRunUnitThread(() => RunOnThisThread(ensureRegistered, path));
 
     /// <summary>Run a compiled module as the run unit's entry, the standalone executable's <c>Main</c>:
     /// <see cref="RunMain"/>'s boundary with the module's own registration inside it. <paramref name="ensureRegistered"/>
@@ -210,7 +211,7 @@ public sealed class ProgramTable
         // The process's terminal is this entry's by the same rule. It constructs nothing
         // until the run unit's first screen statement.
         Screens.ProcessTerminal.Install(_owner);
-        try { ActivationStack.RunOnRunUnitThread(() => RunOnThisThread(ensureRegistered, mainPath)); }
+        try { RunMain(mainPath, ensureRegistered); }
         finally { Environment.ExitCode = CobolNum.Position32(_owner.ExitStatus); }   // StopRun unwinds through here too
     }
 

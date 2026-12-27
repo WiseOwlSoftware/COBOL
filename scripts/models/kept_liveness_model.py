@@ -58,7 +58,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-LIVENESS = "L"                # the transaction's liveness byte (HostRegionLocks.TransactionLivenessByte)
+LIVENESS = "L"                # the transaction's liveness byte (HostRegionLocks.OwnerLivenessByte)
 LOCK_RECORD_ATTEMPTS = 4      # OfdRegionLocks.LockRecordAttempts
 EINTR, ENOLCK = "EINTR", "ENOLCK"
 

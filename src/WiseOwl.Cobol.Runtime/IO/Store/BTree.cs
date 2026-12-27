@@ -130,12 +130,14 @@ internal abstract class BTree
     // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The value under <paramref name="key"/> (the pending edit's view); <c>null</c> when there is none.</summary>
-    public StoreStatus TryGet(ReadOnlySpan<byte> key, out byte[]? value) => TryGet(key, out _, out value);
+    public StoreStatus TryGet(ReadOnlySpan<byte> key, out byte[]? value) => Find(key, withKey: false, out _, out value);
 
     /// <summary>The value under <paramref name="key"/> and the key the entry is stored under: an order that makes two key
     /// images one (a collating sequence with equal weights) keeps the spelling the entry was inserted with, whichever
     /// spelling asked for it. Both null when there is no entry.</summary>
-    public StoreStatus TryGet(ReadOnlySpan<byte> key, out byte[]? storedKey, out byte[]? value)
+    public StoreStatus TryGet(ReadOnlySpan<byte> key, out byte[]? storedKey, out byte[]? value) => Find(key, withKey: true, out storedKey, out value);
+
+    private StoreStatus Find(ReadOnlySpan<byte> key, bool withKey, out byte[]? storedKey, out byte[]? value)
     {
         storedKey = null;
         value = null;
@@ -145,7 +147,7 @@ internal abstract class BTree
             var path = PathTo(key, out bool found);
             if (!found) return StoreStatus.Ok;
             var (leaf, at) = path[^1];
-            storedKey = leaf.Keys[at];
+            if (withKey) storedKey = [.. leaf.Keys[at]];
             value = _values.Read(leaf.Slots[at]);
             return StoreStatus.Ok;
         }
