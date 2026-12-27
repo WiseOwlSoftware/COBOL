@@ -10,7 +10,7 @@
  "read-from": {
   "specs/ISO_COBOL_2002.md": "1a03d8d6a884ec2a",
   "specs/ISO_COBOL_2014.md": "daa9b69f401609b2",
-  "docs/rearchitecture/spec-rule-catalog-2002.json": "2bdc043686855df6",
+  "docs/rearchitecture/spec-rule-catalog-2002.json": "f3a55c0bb566dccb",
   "docs/rearchitecture/spec-rule-catalog-2014.json": "2f7d368eb7414828",
   "scripts/spec/data/lineage-screen-triggers-2002-2014.json": "e4b56dc5a10e5710",
   "tests/version-matrix/variants/2002-2014.json": "8f85b2ad4d229541"

@@ -9563,7 +9563,7 @@
    "clause-identity": "clause 8: 33 of its 92 rows pair with no single newer rule (first 2002-GR-8.1-p1)"
   },
   "2002-GR-8.3.1-p1": {
-   "clause-identity": "clause 8.3: 3 of its 10 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
+   "clause-identity": "clause 8.3: 4 of its 11 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
   },
   "2002-GR-8.3.1.1.1-L2.2": {
    "clause-identity": "clause 8.3.1.1: 16 of its 39 rows pair with no single newer rule (first 2002-GR-8.3.1.1.1-L2.1)"
@@ -13208,22 +13208,22 @@
    "clause-identity": "clause 8.3.1.2.5: 4 of its 14 rows pair with no single newer rule (first 2002-FMT-8.3.1.2.5.1)"
   },
   "2002-SR-8.3.2-1": {
-   "clause-identity": "clause 8.3: 3 of its 10 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
+   "clause-identity": "clause 8.3: 4 of its 11 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
   },
   "2002-SR-8.3.2-3": {
-   "clause-identity": "clause 8.3: 3 of its 10 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
+   "clause-identity": "clause 8.3: 4 of its 11 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
   },
   "2002-SR-8.3.2-5": {
-   "clause-identity": "clause 8.3: 3 of its 10 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
+   "clause-identity": "clause 8.3: 4 of its 11 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
   },
   "2002-SR-8.3.2-6": {
-   "clause-identity": "clause 8.3: 3 of its 10 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
+   "clause-identity": "clause 8.3: 4 of its 11 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
   },
   "2002-SR-8.3.2-7": {
-   "clause-identity": "clause 8.3: 3 of its 10 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
+   "clause-identity": "clause 8.3: 4 of its 11 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
   },
   "2002-SR-8.3.2-9": {
-   "clause-identity": "clause 8.3: 3 of its 10 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
+   "clause-identity": "clause 8.3: 4 of its 11 rows pair with no single newer rule (first 2002-SR-8.3.2-2)"
   },
   "2002-SR-8.4.1.1.2-2": {
    "clause-identity": "clause 8.4.1.1: 4 of its 9 rows pair with no single newer rule (first 2002-FMT-8.4.1.1.1)"

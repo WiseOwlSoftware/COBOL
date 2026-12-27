@@ -1,6 +1,6 @@
 {
  "generated_from": "specs/ISO_COBOL_2002.md",
- "rule_count": 4875,
+ "rule_count": 4876,
  "blocks": 638,
  "parse_gaps": [],
  "rules": [
@@ -44304,6 +44304,19 @@
    "subject": "Character-strings",
    "shape": "paragraph",
    "text": "A picture character-string consists of certain symbols that are composed of the currency symbol and certain combinations of characters in the COBOL character repertoire. An explanation of the picture character-string and the rules that govern its use are given in 13.16.38, PICTURE clause.",
+   "page": 103,
+   "status": "normal"
+  },
+  {
+   "id": "2002-SR-8.3.2-p1",
+   "citation": "§2002:8.3.2 p1",
+   "section": "8.3.2",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Lexical elements",
+   "shape": "paragraph",
+   "text": "A separator is one of the following, except when appearing in a literal or picture character-string:",
    "page": 103,
    "status": "normal"
   },

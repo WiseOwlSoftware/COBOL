@@ -3847,9 +3847,8 @@
      "unit": "p1",
      "digest": "9e5491b969c1",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-08-refute.jsonl"
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-02-refute.jsonl"
     }
    ]
   },
