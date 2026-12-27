@@ -22,15 +22,15 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE TWO VERSIONS A COMPILED MODULE IS REFUSED BY ARE PINNED BESIDE WHAT THEY GUARD (docs/rearchitecture/DESIGN-external-repository.md §15.4, §17.2 "Boundary layout"). Every module records the runtime
+/// ⛔ THE VERSIONS A COMPILED MODULE IS REFUSED BY ARE PINNED BESIDE WHAT THEY GUARD (docs/rearchitecture/DESIGN-external-repository.md §15.4, §17.2 "Boundary layout"). Every module records the runtime
 /// version and the call ABI it was compiled against, and a run unit refuses a module whose runtime MAJOR or call ABI
-/// differs (<see cref="RuntimeAbi.Skew"/>). That refusal is only as good as the bumps: a change on either side of the
-/// activation boundary that keeps both numbers strands an old module that loads, runs, and reads its arguments wrongly.
+/// differs, or whose runtime MINOR is newer than its own (<see cref="RuntimeAbi.Skew"/>). That refusal is only as good as the bumps: a change on either side of the
+/// activation boundary that keeps the numbers strands an old module that loads, runs, and reads its arguments wrongly.
 /// So each number is pinned beside a hash of what it guards, and the test is red when the hash moves without the number:
 /// <list type="bullet">
 ///   <item><b>The runtime MAJOR</b> (<see cref="RuntimeAbi.Version"/>, the runtime's <c>AssemblyVersion</c> in its project file)
 ///     beside the shipped public surface, <c>src/WiseOwl.Cobol.Runtime/PublicAPI.Shipped.txt</c>: a new member goes in
-///     <c>PublicAPI.Unshipped.txt</c> and moves nothing here; a removed or changed member edits the Shipped file, which is
+///     <c>PublicAPI.Unshipped.txt</c> and raises the minor; a removed or changed member edits the Shipped file, which is
 ///     an incompatible change and raises the major. The runtime codecs' images of sample values per byte form ride the
 ///     same pin: a codec that lays out a value differently is an incompatible change too.</item>
 ///   <item><b>The call ABI</b> (<see cref="RuntimeAbi.CallAbi"/>) beside the boundary-layout fixture: one caller and one
@@ -41,9 +41,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///     (<c>RegisteredFormal</c> / <c>RegisteredReturning</c>) and every profile and group atom array they name.</item>
 /// </list>
 /// ⛔ The pin is a FILE nobody edits, <c>src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin</c>: this class MEASURES the
-/// four numbers and writes them when <c>WISEOWL_COBOL_WRITE_ABI_PIN=1</c> (as <c>WISEOWL_COBOL_WRITE_DIAGNOSTICS_DOC</c> has its test write the
+/// numbers and the hashes and writes them when <c>WISEOWL_COBOL_WRITE_ABI_PIN=1</c> (as <c>WISEOWL_COBOL_WRITE_DIAGNOSTICS_DOC</c> has its test write the
 /// diagnostics doc), driven by <c>scripts/abi_pin.py</c>. When a hash moves: decide whether the boundary really changed. If
-/// it did, <c>python scripts/abi_pin.py bump --runtime-major</c> (a surface removal or a codec change) or
+/// it did, <c>python scripts/abi_pin.py bump --runtime-major</c> (a surface removal or a codec change), <c>bump --runtime-minor</c> (an added member) or
 /// <c>bump --call-abi</c> (a compiler-side crossing change) raises the number in the runtime's project file or
 /// <see cref="RuntimeAbi.CallAbi"/> and has this class write the hashes. If the change is a pure rename with no effect on
 /// what crosses (a temporary's name), <c>python scripts/abi_pin.py repin</c> alone, and say why in the commit. Two branches
@@ -57,6 +57,8 @@ public sealed class RuntimeAbiPinDriftTests
     private const string WriteVariable = "WISEOWL_COBOL_WRITE_ABI_PIN";
 
     private static readonly Lazy<string> RuntimeHash = new(() => Hash(RuntimeHalf()));
+    private static readonly Lazy<string> AddedHash = new(() => Hash(
+        File.ReadAllLines(TestRepo.Src("WiseOwl.Cobol.Runtime", "PublicAPI.Unshipped.txt")).Select(l => l.TrimEnd())));
     private static readonly Lazy<string> BoundaryHash = new(() => Hash(BoundaryHalf()));
 
     private static string PinPath => TestRepo.Src("WiseOwl.Cobol.Runtime", "RuntimeAbi.pin");
@@ -77,6 +79,8 @@ public sealed class RuntimeAbiPinDriftTests
         {
             ["runtime-major"] = RuntimeAbi.Version.Major.ToString(CultureInfo.InvariantCulture),
             ["runtime-hash"] = RuntimeHash.Value,
+            ["runtime-minor"] = RuntimeAbi.Version.Minor.ToString(CultureInfo.InvariantCulture),
+            ["added-hash"] = AddedHash.Value,
             ["call-abi"] = RuntimeAbi.CallAbi.ToString(CultureInfo.InvariantCulture),
             ["boundary-hash"] = BoundaryHash.Value,
         };
@@ -173,6 +177,20 @@ public sealed class RuntimeAbiPinDriftTests
             + $"images hash to {hash} (pinned {pin["runtime-hash"]}). A removed or changed public member, or a codec that lays "
             + "a value out differently, is an incompatible change: `python scripts/abi_pin.py bump --runtime-major`; a pure "
             + "rename: `python scripts/abi_pin.py repin` (RuntimeAbiPinDriftTests summary; DESIGN-external-repository §15.4).");
+    }
+
+    [Fact]
+    public void TheRuntimeMinor_IsPinnedBesideTheAddedSurface()
+    {
+        if (WriteWhenAsked())
+            return;
+        var pin = ReadPin();
+        string hash = AddedHash.Value;
+        Assert.True(RuntimeAbi.Version.Minor.ToString(CultureInfo.InvariantCulture) == pin["runtime-minor"] && hash == pin["added-hash"],
+            $"the runtime's minor is {RuntimeAbi.Version.Minor} (pinned {pin["runtime-minor"]}) and the members added to its surface "
+            + $"(PublicAPI.Unshipped.txt) hash to {hash} (pinned {pin["added-hash"]}). A module that uses an added member fails on a "
+            + "runtime without it: `python scripts/abi_pin.py bump --runtime-minor`; a member removed or changed, in either list: "
+            + "`bump --runtime-major` (DESIGN-external-repository §15.4).");
     }
 
     [Fact]

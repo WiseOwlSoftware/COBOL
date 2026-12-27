@@ -706,12 +706,12 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5964](cobol5964/) | error | A file the external repository search reads for a REPOSITORY specifier is not a readable managed (.NET) assembly: it… |
 | [COBOL5965](cobol5965/) | error | A repository entry's record is malformed or exceeds the reader's limits: an attribute of a type the schema does not… |
 | [COBOL5966](cobol5966/) | error | A repository entry describes a formal parameter, returning item, type declaration or referenced prototype that cannot… |
-| [COBOL5967](cobol5967/) | error | A repository entry was written for another repository schema, compiled against another major version of the WiseOwl… |
+| [COBOL5967](cobol5967/) | error | A repository entry was written for another repository schema, compiled against another major or a newer minor version… |
 | [COBOL5968](cobol5968/) | error | A REPOSITORY specifier resolves to an assembly compiled with --repository-update off, which carries the names of its… |
 | [COBOL5969](cobol5969/) | warning | A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in… |
 | [COBOL5970](cobol5970/) | error | A --repository directory does not exist or cannot be listed, or a --reference file does not exist. |
 | [COBOL5971](cobol5971/) | error | A repository entry describes an object reference to a class or an interface, by its externalized name, that no class or… |
-| [COBOL5972](cobol5972/) | warning | The previous build of this compilation's output was written for another repository schema, runtime major version or… |
+| [COBOL5972](cobol5972/) | warning | The previous build of this compilation's output was written for another repository schema, runtime interface version or… |
 | [COBOL5976](cobol5976/) | error | A class of the external repository is published in an assembly whose module namespace is another needed assembly's, or… |
 | [COBOL5977](cobol5977/) | error | The subject of an ANY LENGTH clause has no PICTURE clause, or its PICTURE is not exactly one instance of N, X or 1. |
 | [COBOL5978](cobol5978/) | error | An entry with an ANY LENGTH clause specifies a clause the combination does not allow. |

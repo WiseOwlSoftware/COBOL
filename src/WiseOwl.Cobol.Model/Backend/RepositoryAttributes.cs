@@ -54,8 +54,8 @@ internal static class RepositoryAttributes
             .Concat(entryUnits.Select(u => new RepositoryUnitRow(u.RepositoryKind, u.ExternalizedName, u.Name)))];
 
     /// <summary>The module's assembly-level record, <c>[assembly: CobolRepository(schema, runtimeVersion, callAbi, …)]</c>:
-    /// the versions it was compiled against (so a run unit can refuse a module whose runtime major or call ABI
-    /// differs, <see cref="RuntimeAbi.Skew"/>), the compiler and edition that wrote it (diagnostics only), whether it carries
+    /// the versions it was compiled against (so a run unit can refuse a module whose runtime version or call ABI
+    /// does not fit, <see cref="RuntimeAbi.Skew"/>), the compiler and edition that wrote it (diagnostics only), whether it carries
     /// signatures, its registrar and its unit index. Written before the module's namespace.</summary>
     /// <param name="registrarClrName">The module's registrar type, as metadata names it.</param>
     /// <param name="units">The index rows (<see cref="IndexOf"/>).</param>

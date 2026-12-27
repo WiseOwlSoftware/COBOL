@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of prove_release.py's reading of a directory of packages. What it proves of them needs the packages: the release workflow
+"""Cases of prove_release.py's reading of a directory of packages. What it proves of them needs the packages: the publishing workflow
 runs it. Run: PYTHONPATH=scripts python scripts/selftests/release/prove_release/test_prove_release.py"""
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from standard_streams import ensure_utf8
 
 pr = selftest_cases.subject(__file__)   # scripts/release/prove_release.py
 
-NAMES = [f"{p}.1.2.3-preview.4.nupkg" for p in pr.PACKAGES] + [f"{pr.RUNTIME}.1.2.3-preview.4.snupkg"]
+NAMES = [f"{p.id}.1.2.3-preview.4.nupkg" for p in pr.PACKAGES] + [f"{pr.RUNTIME}.1.2.3-preview.4.snupkg"]
 
 
 def _refusal(names) -> str:
@@ -23,8 +23,9 @@ def _refusal(names) -> str:
 
 def case_01_the_packages_of_a_release(expect):
     expect.equal("the version they share", pr.release_version(NAMES), "1.2.3-preview.4")
-    expect("a package that names others is pushed after them", [pr.PACKAGES.index(p) for p in (pr.RUNTIME, pr.PORTABLE, pr.TOOL, pr.SDK, pr.TEMPLATES)]
-           == sorted(pr.PACKAGES.index(p) for p in (pr.RUNTIME, pr.PORTABLE, pr.TOOL, pr.SDK, pr.TEMPLATES)))
+    order = [p.id for p in pr.PACKAGES]
+    naming = [pr.RUNTIME, pr.PORTABLE, pr.TOOL, "WiseOwl.COBOL.Sdk", "WiseOwl.COBOL.Templates"]
+    expect.equal("a package that names others is pushed after them", sorted(naming, key=order.index), naming)
 
 
 def case_02_what_is_no_release(expect):

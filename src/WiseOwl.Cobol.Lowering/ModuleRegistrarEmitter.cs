@@ -54,8 +54,8 @@ internal static class ModuleRegistrarEmitter
     /// <summary>The module's <c>__CobolModule</c>, the one public, well-known registration surface of a compiled module (the generated program classes are internal).
     /// Its one public member,
     /// <c>EnsureRegistered()</c>, is <c>ProgramTable.RegisterModule(registrar, runtimeVersion, callAbi, Register)</c>:
-    /// it registers the module into the current run unit once, refusing it when the runtime major or call ABI it was
-    /// compiled against differs from the running runtime's, or when the module stores signs by another <c>--sign-encoding</c> than the run unit's
+    /// it registers the module into the current run unit once, refusing it when the runtime version or call ABI it was
+    /// compiled against does not fit the running runtime's (<see cref="RuntimeAbi.Skew"/>), or when the module stores signs by another <c>--sign-encoding</c> than the run unit's
     /// modules do (<paramref name="signEncoding"/>, <see cref="ModuleSignEncoding"/>), or when another module already registered one of its
     /// outermost names, or when a module whose types its code names was compiled so (<paramref name="references"/>, the registrar types of
     /// those modules). Every route reaches a module through it, the own run unit's <c>Main</c>, a CALLing run unit's

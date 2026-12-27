@@ -138,12 +138,12 @@ ahead of every other unit, or compile it apart.
 | COBOL5964 | error | The file named after the unit is not a readable .NET assembly. |
 | COBOL5965 | error | An entry's repository record is malformed or exceeds the reader's limits. |
 | COBOL5966 | error | An entry describes a parameter the compiler cannot rebuild. |
-| COBOL5967 | error | An entry was written for another repository schema, runtime major version or call ABI; recompile it. |
+| COBOL5967 | error | An entry was written for another repository schema, runtime interface version or call ABI; recompile it. |
 | COBOL5968 | error | The entry was compiled with `--repository-update off`. |
 | COBOL5969 | warning | A unit compiled here differs in signature from the previous build of the output or from another entry of its name, or that entry is another type of unit (a program where a function is compiled here); callers compiled against that entry must be recompiled. |
 | COBOL5970 | error | A `--repository` directory or `--reference` file does not exist. |
 | COBOL5971 | error | An entry's parameter is an object reference to a class or interface this compilation group does not have. |
-| COBOL5972 | warning | The previous build of the output was written for another schema, runtime major version or call ABI, so it is not compared. |
+| COBOL5972 | warning | The previous build of the output was written for another schema, runtime interface version or call ABI, so it is not compared. |
 
 A REPOSITORY entry names its unit by one rule, whether it is a `PROGRAM`, `FUNCTION`, `CLASS` or `INTERFACE` entry. For
 `FUNCTION F`, the compiler looks for these in order:

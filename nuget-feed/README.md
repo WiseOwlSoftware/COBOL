@@ -30,10 +30,18 @@ git clone https://github.com/WiseOwlSoftware/antlr4.git
 cd antlr4
 git checkout wiseowl/4.13.2-sll-predicate-merge-cache
 cd runtime/CSharp/src
-dotnet build Antlr4.csproj -c Release -p:TargetFrameworks=netstandard2.0 -p:GeneratePackageOnBuild=false -p:Version=4.13.2-wiseowl.1
-dotnet pack Antlr4.csproj --no-build -c Release -p:TargetFrameworks=netstandard2.0 -p:Version=4.13.2-wiseowl.1 \
-  -p:RepositoryUrl=https://github.com/WiseOwlSoftware/antlr4 -p:RepositoryCommit=<the branch's commit> -o <this directory>
+dotnet build Antlr4.csproj -c Release -p:TargetFrameworks=netstandard2.0 -p:GeneratePackageOnBuild=false \
+  -p:ContinuousIntegrationBuild=true -p:Version=4.13.2-wiseowl.2
+dotnet pack Antlr4.csproj --no-build -c Release -p:TargetFrameworks=netstandard2.0 \
+  -p:ContinuousIntegrationBuild=true -p:Version=4.13.2-wiseowl.2 -p:RepositoryUrl=https://github.com/WiseOwlSoftware/antlr4 -p:RepositoryCommit=<the branch's commit> -o <this directory>
 ```
+
+`ContinuousIntegrationBuild` makes the build deterministic: the paths in the assembly start at `/_/` instead of the folder it was built
+in, and the same commit gives the same assembly in any folder. The assembly of 4.13.2-wiseowl.1 was built without it and names a folder
+of the computer it was built on. 4.13.2-wiseowl.2, the same source built as above, replaces it: put the package in this directory and
+remove the old one, name the new version in `Directory.Packages.props`, and take `Antlr4.Runtime.Standard.dll` out of
+`BUILT_ELSEWHERE` in `scripts/release/prove_release.py`, whose proof then refuses such a path. The package goes into this feed only,
+never to nuget.org.
 
 A change to the fork's branch is a new package version (`-wiseowl.2`, …) and a new pin in
 `Directory.Packages.props`; never overwrite a published version's file.

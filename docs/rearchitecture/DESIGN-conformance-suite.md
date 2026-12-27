@@ -2227,7 +2227,7 @@ with the excluded units listed. Only then does §6 step 4 retire `tests/nist/`. 
 ## 7. Releases, versioning and the license
 
 - `harness/archive.py` makes one archive per edition (the edition's tests with their files and its manifest, `run.py` with the modules
-  it imports, the adapters, the profiles, a README, the LICENSE), and the release workflow (DESIGN-USER-DOCUMENTATION.md §6)
+  it imports, the adapters, the profiles, a README, the LICENSE), and the publishing workflow (DESIGN-USER-DOCUMENTATION.md §6)
   makes them with it and runs a sample of each, unpacked where there is no repository, on Linux and on Windows. An archive
   holds files of the commit only, and no e-mail address and no path of a machine. Nothing is published until the owner chooses
   the license (kb/Work PB3159); until then the folder is under the repository's Business Source License.

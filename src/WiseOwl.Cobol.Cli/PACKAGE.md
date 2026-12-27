@@ -7,6 +7,10 @@
 
 You need the .NET 11 SDK, on Windows or Linux.
 
+<!-- before the first release -->
+This package is not on NuGet yet: the command that installs it works from the first release on.
+
+<!-- end -->
 ```bash
 dotnet tool install -g WiseOwl.COBOL --prerelease
 cobol --version
