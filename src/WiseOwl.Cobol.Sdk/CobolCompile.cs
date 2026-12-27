@@ -101,7 +101,9 @@ public sealed class CobolCompile : ToolTask
     protected override int ExecuteTool(string pathToTool, string responseFileCommands, string commandLineCommands)
     {
         string report = Path.Combine(WorkingDirectory, Report);
-        foreach (string old in (LastCompilation.Read(report)?.Outputs ?? []).Where(f => File.Exists(f) && !PathComparer.Instance.Equals(f, Assembly))) File.Delete(old);
+        foreach (string old in (LastCompilation.Read(report)?.Outputs ?? []).Where(f => File.Exists(f) && !PathComparer.Instance.Equals(f, Assembly)))
+            try { File.Delete(old); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the listing that another configuration's compiler is writing: this one says so if it cannot write it
         File.Delete(report);
         Log.LogMessage(MessageImportance.Low, File.ReadAllText(Path.Combine(WorkingDirectory, CommandLineFile)));
         int status = base.ExecuteTool(pathToTool, responseFileCommands, commandLineCommands);

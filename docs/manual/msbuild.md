@@ -243,6 +243,10 @@ and a semicolon that belongs to a name is written `%3B`.
 | `CobolEmitCSharp`, `CobolTimings` | `--emit-csharp`, `--timings` |
 | `CobolAdditionalOptions` | any further options, as they are written on a command line |
 
+The parameters of a program or function that differ from those of the project's last build are the warning
+[COBOL5969](../reference/diagnostics/cobol5969/), because what was compiled against the old ones has to be compiled again. Where warnings are errors, the build
+fails until you run `dotnet clean`, or name the code in `WarningsNotAsErrors`; `CobolRepositoryCheck` set to `false` stops the comparison.
+
 Relative paths start from the project's folder. An option that is on or off takes `true` and `false` too, and one that takes no value
 is given by `true`:
 

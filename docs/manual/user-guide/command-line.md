@@ -75,6 +75,20 @@ that wrote it, or describe the signed items of a file you exchange with `SIGN IS
 `PIC S9(5)V99 COMP-3` holding -12.5 displays as `-00012.50`. `--numeric-display digits` shows the digit image
 instead.
 
+### Arguments in a file
+
+`cobol @app.rsp` takes the arguments that the file `app.rsp` holds, in place of its name:
+
+```text
+# the payroll program
+main.cob rates.cob -o "out dir/payroll.dll"
+--copy copybooks
+```
+
+White space and line ends separate the arguments, and a line that begins with `#` is a comment. An argument between quotation marks
+can hold both; a quotation mark in it is written twice. The file can name another one, `@more.rsp`, but not itself. To give an argument that begins with `@`,
+write it in a file between quotation marks, or together with its option: `--copy=@books`.
+
 ### Several sources
 
 `cobol main.cob rates.cob report.cob -o app.dll` compiles the three into one assembly. A `CALL` finds the programs of all of

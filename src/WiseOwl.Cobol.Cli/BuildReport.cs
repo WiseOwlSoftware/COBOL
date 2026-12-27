@@ -37,7 +37,8 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
     /// <summary>An environment variable a directive read; no value when it was not set.</summary>
     internal sealed record EnvironmentValue(string Name, string? Value);
 
-    /// <summary>An assembly by full path, with the SHA-256 digest of its content in lowercase hexadecimal digits.</summary>
+    /// <summary>An assembly by full path, with the SHA-256 digest of its content in lowercase hexadecimal digits; no digest when it is gone or another process
+    /// holds it by the time the report is made, which equals no later one.</summary>
     internal sealed record Assembly(string Path, string Sha256);
 
     /// <summary>A directory and the assemblies in it, by full path.</summary>
@@ -72,7 +73,7 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
         exitCode,
         result.Library,
         [.. result.Inputs.FilesRead.Select(Path.GetFullPath).Except(outputs).Union(assemblies)],
-        [.. assemblies.Where(File.Exists).Select(a => new Assembly(a, Convert.ToHexStringLower(SHA256.HashData(Frontend.Common.CompilationInputs.ReadShared(a)))))],
+        [.. assemblies.Select(a => new Assembly(a, DigestOf(a)))],
         [.. result.Inputs.RepositoryDirectories.Select(d => new DirectoryListing(d.Key, d.Value))],
         [.. result.Inputs.Probes.Where(p => !p.Exists).Select(p => Path.GetFullPath(p.Path)).Distinct()],
         [.. result.Inputs.EnvironmentReads.Select(e => new EnvironmentValue(e.Name, e.Value)).Distinct()],
@@ -87,6 +88,12 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         using var stream = File.Create(path);
         JsonSerializer.Serialize(stream, this, Json);
+    }
+
+    private static string DigestOf(string path)
+    {
+        try { return Convert.ToHexStringLower(SHA256.HashData(Frontend.Common.CompilationInputs.ReadShared(path))); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return ""; }
     }
 
     private static Entry EntryOf(Diagnostic d) => new(

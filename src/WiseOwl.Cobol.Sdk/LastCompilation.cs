@@ -35,12 +35,16 @@ internal sealed class LastCompilation
         [DataMember(Name = "path")] public string Path { get; set; } = "";
         [DataMember(Name = "sha256")] public string Sha256 { get; set; } = "";
 
+        /// <summary>Whether the file has the same content. One that is gone, or that another project's build is writing, has not.</summary>
         internal bool IsUnchanged()
         {
-            if (!System.IO.File.Exists(Path)) return false;
-            using var stream = new FileStream(Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            using var hash = SHA256.Create();
-            return string.Concat(hash.ComputeHash(stream).Select(b => b.ToString("x2"))) == Sha256;
+            try
+            {
+                using var stream = new FileStream(Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var hash = SHA256.Create();
+                return string.Concat(hash.ComputeHash(stream).Select(b => b.ToString("x2"))) == Sha256;
+            }
+            catch (System.Exception e) when (e is IOException or System.UnauthorizedAccessException) { return false; }
         }
     }
 
