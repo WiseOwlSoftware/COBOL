@@ -22,6 +22,10 @@ using Core = CobolParserCore;
 /// <param name="Expression">The operand is an expression rather than an identifier or a literal, it has no
 /// storage, so §2023:14.9.23.3 SR9 cannot make it BY REFERENCE. True only for the inline form's bare arguments,
 /// where no passing phrase exists to say so; an INVOKE spells the mode itself.</param>
+/// <param name="Bool">The operand written as a boolean expression, else null.</param>
+/// <param name="Arith">The operand written as an arithmetic expression, else null.</param>
+/// <param name="Literal">The operand written as a literal, else null.</param>
+/// <param name="Ref">The operand written as a data reference, else null.</param>
 /// <param name="Address">The operand is an address-identifier (§2023:8.4.3.1.2 identifier Format 9), §2023:14.9.23.3 SR9
 /// names it for identifier-3 and SR19 makes it a sending operand.</param>
 /// <param name="Self">The operand is the predefined object reference SELF (§2023:8.4.3.8), identifier-5

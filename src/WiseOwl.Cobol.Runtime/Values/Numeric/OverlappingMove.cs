@@ -31,6 +31,8 @@ public static class OverlappingMove
     /// <param name="sender">The sender's storage image (its zoned digits and, for SIGN SEPARATE, its sign character).</param>
     /// <param name="receiver">The receiver's storage image (its packed bytes).</param>
     /// <param name="receiverAt">The receiver's first byte minus the sender's first byte.</param>
+    /// <param name="from">The numeric description of the sender.</param>
+    /// <param name="to">The numeric description of the receiver.</param>
     /// <returns>The receiver's storage image after the store.</returns>
     [GeneratedCodeCallable]
     public static string DisplayToPacked(string sender, string receiver, int receiverAt, in NumProfile from, in NumProfile to)
@@ -78,6 +80,11 @@ public static class OverlappingMove
 
     /// <summary>A numeric DISPLAY sender into a numeric DISPLAY receiver of a different description
     /// (<c>cob_move_display_to_display</c>; identical descriptions are copied byte for byte and never reach here).</summary>
+    /// <param name="sender">The characters of the sender's storage.</param>
+    /// <param name="receiver">The characters of the receiver's storage before the store.</param>
+    /// <param name="receiverAt">The receiver's first byte minus the sender's first byte.</param>
+    /// <param name="from">The numeric description of the sender.</param>
+    /// <param name="to">The numeric description of the receiver.</param>
     [GeneratedCodeCallable]
     public static string DisplayToDisplay(string sender, string receiver, int receiverAt, in NumProfile from, in NumProfile to)
     {
@@ -95,6 +102,11 @@ public static class OverlappingMove
     /// sender is unpacked to a private buffer before anything is written, so its digits are a snapshot; its sign is
     /// read from its last byte after the receiver is stored, so a receiver that covers that byte supplies a sign
     /// nibble of its own (and a sender that was negative reads positive).</summary>
+    /// <param name="sender">The characters of the sender's storage.</param>
+    /// <param name="receiver">The characters of the receiver's storage before the store.</param>
+    /// <param name="receiverAt">The receiver's first byte minus the sender's first byte.</param>
+    /// <param name="from">The numeric description of the sender.</param>
+    /// <param name="to">The numeric description of the receiver.</param>
     [GeneratedCodeCallable]
     public static string PackedToDisplay(string sender, string receiver, int receiverAt, in NumProfile from, in NumProfile to)
     {
@@ -163,6 +175,11 @@ public static class OverlappingMove
     /// numeric DISPLAY receiver (<c>cob_move_alphanum_to_display</c>): the receiver is cleared, then the sender is
     /// scanned for an optional sign, digits and a decimal point and its digits are stored right-aligned on the
     /// receiver's decimal point.</summary>
+    /// <param name="sender">The characters of the sender's storage.</param>
+    /// <param name="receiver">The characters of the receiver's storage before the store.</param>
+    /// <param name="receiverAt">The receiver's first byte minus the sender's first byte.</param>
+    /// <param name="to">The numeric description of the receiver.</param>
+    /// <param name="decimalPointIsComma">Whether DECIMAL-POINT IS COMMA applies.</param>
     [GeneratedCodeCallable]
     public static string AlphanumericToDisplay(string sender, string receiver, int receiverAt, in NumProfile to,
         bool decimalPointIsComma)

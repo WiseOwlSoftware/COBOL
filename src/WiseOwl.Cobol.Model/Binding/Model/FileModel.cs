@@ -522,7 +522,7 @@ public sealed class FileModel
     /// division, and is not at fault for what the description says or lacks (<see cref="EntryAt"/>).</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor DescriptionAt { get; set; }
 
-    /// <summary>The twin of <see cref="ClauseOrEntryAt"/> for a clause of the file description entry: the clause's own position,
+    /// <summary>The twin of <see cref="ClauseOrEntryAt(WiseOwl.Cobol.Editions.DiagnosticCursor)"/> for a clause of the file description entry: the clause's own position,
     /// else the description entry's.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor ClauseOrDescriptionAt(WiseOwl.Cobol.Editions.DiagnosticCursor clause) =>
         clause.IsSet ? clause : DescriptionAt;
@@ -1334,6 +1334,10 @@ public sealed class FileModel
 /// <summary>The variable-length record model of a RECORD clause (ISO §2023:13.18.43): the declared minimum/maximum
 /// record sizes (null when unstated) and the <c>VARYING … DEPENDING ON</c> data-name (null when none, a
 /// <c>RECORD CONTAINS m TO n</c> file varies without a length register).</summary>
+/// <param name="Min">The smallest record size in bytes (integer-2 or integer-4), null when the clause states none.</param>
+/// <param name="Max">The largest record size in bytes (integer-3 or integer-5), null when the clause states none.</param>
+/// <param name="DependingOperand">Data-name-1 of the DEPENDING ON phrase as written, null when there is no such
+/// phrase.</param>
 /// <param name="VaryingClause">True for FORMAT 2 (<c>RECORD IS VARYING IN SIZE …</c>), false for FORMAT 3
 /// (<c>RECORD CONTAINS integer-4 TO integer-5</c>). The two formats are not interchangeable even though both
 /// describe variable-length records: §2023:13.18.43.4 GR16 (the READ/RETURN INTO sending size) is stated under the

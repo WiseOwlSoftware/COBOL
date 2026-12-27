@@ -74,6 +74,8 @@ public abstract class LiteralPhraseCollation : CobolCollation
     /// §2023:8.8.4.2.9 for the national one): the shorter operand space-extends on the right (§2023:8.8.4.2.1, the pad
     /// SPACE itself weighs through the sequence), and the first position whose weights differ decides.
     /// </summary>
+    /// <param name="left">The characters of the first operand; null counts as empty.</param>
+    /// <param name="right">The characters of the second operand; null counts as empty.</param>
     public override int Compare(string? left, string? right) => CompareByKeys(left, right);
 
     /// <summary><see cref="Compare"/> over spans: a table sequence has no key to build, so the comparison is the same one, and a
@@ -102,6 +104,7 @@ public abstract class LiteralPhraseCollation : CobolCollation
     /// specified character's tabulated position, else <c>NextFree + (c − |specified codes below c|)</c>, the
     /// §2023:12.3.7.4 GR7 k3 ascending-native-order placement above the specified block. Above the cached block every
     /// specified code is below <paramref name="c"/>, so the count is the whole specified set.</summary>
+    /// <param name="c">The character.</param>
     public override int Weight(char c) => c < _fast.Length ? _fast[c] : _nextFree + (c - _codes.Length);
 
     /// <summary>The character at 0-based <paramref name="position"/>, the CHAR / CHAR-NATIONAL inverse
@@ -109,6 +112,7 @@ public abstract class LiteralPhraseCollation : CobolCollation
     /// order, literal-1 of an ALSO group, GR7 k6); an unspecified position returns the rank-th unspecified code
     /// unit in ascending code order (GR7 k3). Returns −1 outside the sequence. Exact inverse of
     /// <see cref="Weight"/> by construction.</summary>
+    /// <param name="position">The 0-based position in the sequence.</param>
     public override int CharAt(long position)
     {
         if (position < 0 || position >= PositionCount) return -1;

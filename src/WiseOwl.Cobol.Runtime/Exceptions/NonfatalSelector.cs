@@ -20,12 +20,14 @@ public interface INonfatalSelector
 {
     /// <summary>The <see cref="DispatchResult"/> protocol: <c>Normal</c> completed normally, <c>ResumeNext</c> RESUME AT NEXT STATEMENT,
     /// <c>NoHandler</c> no qualifying declarative, a value <c>≥ 0</c> RESUME AT that pc (see <see cref="ICobolProgram"/>).</summary>
+    /// <param name="ec">The exception-name of the condition.</param>
     [GeneratedCodeCallable]
     int NonfatalDispatch(string ec);
 }
 
 /// <summary>A method activation's <see cref="INonfatalSelector"/>: the method's own generated selection (a local
 /// function capturing the activation's data) behind the runtime's one interface.</summary>
+/// <param name="select">The method's selection: the exception-name in, the <see cref="DispatchResult"/> out.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class NonfatalSelectorFn(Func<string, int> select) : INonfatalSelector
@@ -35,5 +37,7 @@ public sealed class NonfatalSelectorFn(Func<string, int> select) : INonfatalSele
     [GeneratedCodeCallable]
     public static readonly NonfatalSelectorFn None = new(static _ => DispatchResult.NoHandler);
 
+    /// <param name="ec">The exception-name of the condition.</param>
+    /// <inheritdoc/>
     public int NonfatalDispatch(string ec) => select(ec);
 }

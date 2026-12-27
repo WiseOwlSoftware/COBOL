@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// re-parsed from its recorded text (<see cref="FragmentParse.ParseUnit"/>, DESIGN-external-repository §10.5), and that re-parse must
 /// read every word as the defining group's own parse did: the §2023:8.9 gate loop frees a word from a round's offending tokens, and
 /// which tokens a round reports is its error recovery's, so the two readings agree only while they run the one whole-group pass
-/// (<see cref="CobolTokenStream.ParsePass"/>). Each case parses one free-form group through the front end and through
+/// (<c>CobolTokenStream.ParsePass</c>). Each case parses one free-form group through the front end and through
 /// <see cref="FragmentParse.ParseUnit"/> and asserts the same tree shape and the same token decisions; each case frees a word (a data-name, an
 /// index-name, a paragraph-name), so the gate loop's re-parse is exercised.
 /// </summary>

@@ -26,7 +26,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// bind the subscript/SET target to the object's index cell, a torn read/write of the wrong storage).</item>
 /// <item>§2023:11.7.4 GR5 index privacy, a method-local index-name has its own cell, never the shared global one.</item>
 /// <item>§2023:8.4.6.2.1 GR3 for a contained program, the unit map holds its own names and every container's global
-/// names, each at its nesting depth, and <see cref="NearestDeclaring{T}"/> narrows a qualified candidate set to the
+/// names, each at its nesting depth, and <see cref="NameTables.DataNames.NearestDeclaring{T}(List{T}, Func{T, DataItem})"/> narrows a qualified candidate set to the
 /// nearest declaring source element.</item>
 /// </list>
 /// <para>The names are held by the per-class tables this type creates (<see cref="DataNames"/>, <see cref="ConditionNames"/>,
@@ -154,7 +154,7 @@ public sealed class SymbolTable
 
     /// <summary>ISO §2023:8.4.6.2.1 GR3 for a data-name reference, the one narrowing of a qualified SET, in every lookup that has one
     /// (<see cref="TryResolveUnqualified"/>; <see cref="DataNameCandidates"/>, which applies the qualifier walk and passes the
-    /// survivors): <see cref="NearestDeclaring{T}"/> keeps the survivors of the nearest declaring source element, and that tier
+    /// survivors): <see cref="NameTables.DataNames.NearestDeclaring{T}(List{T}, Func{T, DataItem})"/> keeps the survivors of the nearest declaring source element, and that tier
     /// stands only when no declaration of §1985:X.1.3.8.2 GR1's set, reached by the written
     /// <paramref name="qualifiers"/>, is nearer (<see cref="NearerNameHides"/>): "If the name is declared in
     /// program B, the object in program B is the referenced object" (GR3a), whatever class B declares it as. A nearer report entry,
@@ -285,7 +285,7 @@ public sealed class SymbolTable
     /// source element of <paramref name="method"/> (this element when null), or null: a data item, a report section entry, or one of the
     /// types that §2023:8.3.2.2 exception 3 lets share a data-name's word (a constant-name, record-key-name or property-name), which is a
     /// definition of the word all the same. A word of any OTHER type is §2023:8.3.2.2's conflict, which the declaration funnel refuses
-    /// (<see cref="UserWordDeclarations.DeclareUserWord"/>), so the clause announces its data-name there too. A container's GLOBAL name is
+    /// (<see cref="UserWordDeclarations.DeclareUserWord(string, UserWordKind)"/>), so the clause announces its data-name there too. A container's GLOBAL name is
     /// defined in another source element, which this element's declaration hides (§2023:8.4.6.2.1 GR3). Asked once every entry and
     /// constant of the element is bound. The registers of the CAPACITY phrases are <see cref="CapacityRegisterNames"/>'.</summary>
     internal string? DefinedElsewhere(OoMethodSymbol? method, string name)
@@ -403,7 +403,7 @@ public sealed class SymbolTable
     /// token of a subscript's token list, or read off a <c>dataReference</c>): its §2023:8.4.2.2 candidate set, whose count is the
     /// caller's verdict (<c>NameResolution.ResolveIndexName</c>), or null when the spelling names no index-name visible here (the
     /// reference is then a data-name one). A qualifiable name's identification is its candidate set, typed and unboxed: an
-    /// index-name is read at every subscript name, several times per reference, so it answers no <see cref="IdentifiedName"/>
+    /// index-name is read at every subscript name, several times per reference, so it answers no <see cref="IdentifiedName{T}"/>
     /// around a boxed set (that would allocate on every such read). <paramref name="report"/> is <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
     /// the occurrence is recorded here when it is true and the set references one (<c>ReferenceUniqueness.Referenced</c>).
     /// </summary>
@@ -820,7 +820,7 @@ public sealed class SymbolTable
     /// the spelling in another class of the name set is declared nearer (<see cref="NameTables.NameSet.NearestInNameSet"/>),
     /// or when every survivor is a lapsed type-declaration condition (§2023:8.4.2.2.1 SR4: alone it names nothing to test).
     /// <para>A qualifiable name's identification is its candidate set, typed and unboxed, as the index-name's is
-    /// (<see cref="IdentifyIndexName"/>): the data-names' twin is <see cref="IdentifyDataName"/>. It records no occurrence: a nearer CAPACITY register
+    /// (<see cref="IdentifyIndexName"/>): the data-names' twin is <see cref="IdentifyDataName(WrittenQualifiedName, bool)"/>. It records no occurrence: a nearer CAPACITY register
     /// may be what the reference references (<see cref="RecordConditionName"/>). Pure: it reports nothing.</para>
     /// </summary>
     internal List<Condition88> IdentifyConditionName(WrittenQualifiedName written) =>

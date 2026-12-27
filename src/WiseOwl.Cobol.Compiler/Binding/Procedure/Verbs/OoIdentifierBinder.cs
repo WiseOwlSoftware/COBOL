@@ -20,7 +20,7 @@ using Core = CobolParserCore;
 /// reads the temporary item it references.
 /// <para>Each format's own position rules are asked here, once: §2023:8.4.3.8.3 SR1 (SELF and SUPER only in a method
 /// definition), SR3 (SUPER only as the object an invocation or an object property applies to, never an operand of
-/// its own), §2023:8.4.3.5.3 SR1 (inside <see cref="OoBindObjectView"/>). The object-reference positions that also admit
+/// its own), §2023:8.4.3.5.3 SR1 (inside <see cref="ObjectViewBinder.OoBindObjectView"/>). The object-reference positions that also admit
 /// SUPER (the INVOKE receiver, the inline receiver) bind it through <c>OoBindByReceiver</c>, never through here.</para>
 /// </summary>
 internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext host)
@@ -106,7 +106,7 @@ internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "SELF outside a method");
         }
         if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForSelf(cur, host.OoInFactory)) is not { } temp)
-            return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, "SELF's temporary");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "SELF's temporary");
         ctx.Data.Procedure.PendingPreOps.Add(new BoundSelfReference(temp));
         return new BoundNumRef(temp);
     }

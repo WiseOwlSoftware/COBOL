@@ -4,17 +4,17 @@ The rule catalog takes the NUMBERED rules of a clause; normative text a paragrap
 outside a numbered rule has no row, so it is outside the inventory's GAP count. This tool measures that hole, so that
 "the catalog holds every rule of the edition" is a computed answer.
 
-    python scripts/spec/catalog_prose_holes.py --edition {1985,2002} [--json] [--list N] [--classes]
+    python scripts/spec/catalog_prose_holes.py --edition {1985,2002,2014,2023} [--json] [--list N] [--classes]
 
 ONE MEASURE, ONE TABLE OF READERS (`READERS`). What differs between editions is how the transcription
 is walked into paragraphs and where the catalog and the manifest are: a `Reader` per edition, the shape
 text_layer_diff.py's `RUNS` has. Everything else (the prose a paragraph prints, the row test, the covers, the floor,
-the lead, the counts) is the one code below. An edition with no row (2014, 2023) raises `NotMeasured`, and a caller
+the lead, the counts) is the one code below. An edition with no row raises `NotMeasured`, and a caller
 must show that rather than a zero (an input the tool cannot resolve fails loudly).
   - 1985: the paragraphs `rule_catalog_1985.parse` walks (`Catalog.paragraphs`): ONE walk of the 1985 transcription,
     shared with the catalog, so a paragraph's locator is the catalog's own (`<section or appendix>.<paragraph number>`)
     and a change to that walk reaches both. The units are `extract_rule_catalog.units_1985`.
-  - 2002: the clauses `citation.iso_regions` walks, each body read by `extract_rule_catalog.iso_body`, the reading the
+  - 2002, 2014 and 2023: the clauses `citation.iso_regions` walks, each body read by `extract_rule_catalog.iso_body`, the reading the
     ISO units (`iso_units`) take, so the measure and the segmentation agree on a clause's text. A clause's locator is its
     number, the catalog rows' `section`. The units are the ISO reader's (`extract_rule_catalog.manifest_units`).
 `holes` refuses (SystemExit) when a committed catalog row's locator is no paragraph of the walk: the two have drifted.
@@ -27,6 +27,7 @@ THE NORMATIVE REGION (docs/rearchitecture/DESIGN-spec-conformance-review.md, "Ph
   - 2002: the region whose unnumbered text holds units (decision PB5448, `IsoEdition.normative`): clause 6 on and the
     normative Annexes A to D. Outside it: the front matter, clauses 1 to 5 (scope, references, terms, the description
     of the standard and its conventions: the frame, which enters by direct citation) and the informative Annexes E to H.
+  - 2014 and 2023: the same (`IsoEdition.normative`), their normative annexes being A to C, the later ones informative.
 General-format paragraphs (1985's kind FMT, an ISO clause titled "General format") are skipped: their rows are the
 formats. Each paragraph left out is counted by its class (`Holes.excluded`, `--classes`).
 
@@ -40,7 +41,7 @@ dropped. A line that is no prose is a named class (`NO_PROSE`, counted in `Holes
 (text_units.segment): a blank line, a heading, a table in either markup (`|`, an HTML `<table>`), a display (`<pre>`
 blocks and ``` fences, the ONE reading text_units.display_mask: code the segmentation makes no unit of is no hole), an
 HTML comment, a tag-only line, and the edition's own furniture (`Reader.no_prose`): 1985's printed section title a page
-repeats under the walk's heading (`SECTION_TITLE`) and its captions and labels (rule_catalog_1985.RULE_LABEL); 2002's
+repeats under the walk's heading (`SECTION_TITLE`) and its captions and labels (rule_catalog_1985.RULE_LABEL); the ISO editions'
 table and figure captions (`caption`) and the lines `iso_body` reads as no text (a correction note, page furniture, a
 heading, a group label). A line with no sentence longer than `MIN_SENTENCE` is a `fragment`. An informative NOTE is NOT
 excluded: it is text of the unit it follows (text_units.INFORMATIVE), and leaves the count only by that unit's
@@ -52,7 +53,7 @@ text_units) and the ONE test of a record (text_units.record_refusal, text_units.
 row is COVERED, and leaves the count, when the unit whose text holds its line (`Unit.lines`) is disposed `restates` or
 `not-a-rule` on an UPHELD refuter record of the unit's key (clause, digest, order), or when no unit holds it and its
 clause's content-keyed block is disposed `not-rules` on an UPHELD record (1985: of the text's digest now, the block's
-held list; 2002: as the ISO audit tests it). A unit disposed a row kind is a row, and covers by the row test. A
+held list; an ISO edition: as the ISO audit tests it). A unit disposed a row kind is a row, and covers by the row test. A
 paragraph in a PENDING unit, in a unit whose record does not stand (missing, not UPHELD, of other text), or in no unit
 and no recorded block, is counted, and `Uncovered.why` names which (`Holes.by_why`). `Holes.discounted` reports each
 cover by cause.
@@ -412,10 +413,15 @@ class Reader:
         return extract_rule_catalog.catalog_path(self.edition).relative_to(REPO)
 
 
+#: The `NO_PROSE` classes an ISO transcription prints.
+ISO_NO_PROSE = ("blank", "heading", "table", "comment", "tag", "caption")
+
 #: THE PER-EDITION TABLE: the editions this measure reads. A new edition is one row here.
 READERS: dict[int, Reader] = {
     1985: Reader(1985, walk_1985, "locator", ("blank", "heading", "table", "comment", "tag", "section title", "label")),
-    2002: Reader(2002, walk_iso(2002), "section", ("blank", "heading", "table", "comment", "tag", "caption")),
+    2002: Reader(2002, walk_iso(2002), "section", ISO_NO_PROSE),
+    2014: Reader(2014, walk_iso(2014), "section", ISO_NO_PROSE),
+    2023: Reader(2023, walk_iso(2023), "section", ISO_NO_PROSE),
 }
 
 

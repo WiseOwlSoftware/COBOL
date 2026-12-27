@@ -188,6 +188,14 @@ public readonly record struct NumProfile
     [GeneratedCodeCallable]
     public bool FloatLittleEndian { get; init; }
 
+    /// <summary>Is the item described with a standard floating-point usage, FLOAT-BINARY-32 or FLOAT-BINARY-64? The byte form does not tell it from
+    /// FLOAT-SHORT and FLOAT-LONG, and a conversion to decimal differs (<see cref="FloatKind"/>, §2023:14.6.8.2 GR1 and GR2).</summary>
+    [GeneratedCodeCallable]
+    public bool StandardFloat { get; init; }
+
+    /// <summary>What the content of an item of this floating-point description is where it converts to decimal.</summary>
+    internal FloatKind FloatKind => StandardFloat ? FloatKind.Standard : ByteForm is NumericByteForm.Ieee32 ? FloatKind.Short : FloatKind.Long;
+
     /// <summary>Storage width in bytes: used for <see cref="NumericTruncation.PackedDecimal"/> capacity
     /// (2n−1 digits) and <see cref="NumericTruncation.BinaryCapacity"/> two's-complement range, and it is the
     /// exact width <see cref="NumericByteForm.Binary"/> / <see cref="NumericByteForm.Packed"/> /
@@ -218,6 +226,7 @@ public readonly record struct NumProfile
     /// fraction (the PICTURE), the operational sign and where it sits (the SIGN, consulted only when signed) and the
     /// capacity discipline, the byte form and a FLOAT-BINARY item's endianness (the USAGE). The over-punch convention is a property of the compiled
     /// PROGRAM, not of the item (<see cref="SignEncoding"/>), so it is not a clause and is not compared.</summary>
+    /// <param name="other">The description of the other item.</param>
     public bool ConformsTo(in NumProfile other) =>
         Digits == other.Digits && FractionDigits == other.FractionDigits
         && Signed == other.Signed && (!Signed || SignKind == other.SignKind)

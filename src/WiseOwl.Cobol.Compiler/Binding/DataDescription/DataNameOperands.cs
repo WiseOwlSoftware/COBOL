@@ -64,6 +64,8 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     /// permit a reference-modifier, so the data-name-n screen would reject source their own rules allow. Those
     /// three capture with <see cref="KeyReference"/> and apply their own operand rules.</para>
     /// </summary>
+    /// <param name="dref">The operand as written.</param>
+    /// <param name="clauseFace">The clause and its operand as a message names them (<c>FILE STATUS</c>).</param>
     /// <param name="subscriptRule">The clause's own rule about a subscript on this operand, in the edition in force
     /// (<see cref="OperandSubscriptRule(string, string, string, string)"/>; empty where the edition's text has none beyond the data-name-n rule
     /// the screen states itself): the operands differ in whether they may lie under an OCCURS at all, so no one sentence is
@@ -153,7 +155,7 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     /// be subscripted"</i>) are the same obligation this screen discharges for the file clauses. Those keys are screened before they reach the one
     /// reference resolver (Format 1) or <see cref="KeyReference"/> (Format 2), and both keep
     /// the base item and drop a reference-modifier: <c>SORT E ON ASCENDING KEY K(4:3)</c> would sort on all six
-    /// characters of K.
+    /// characters of K.</para>
     /// <para><paramref name="subscriptRule"/> is the caller's own rule about a subscript, quoted after the general
     /// sentence: the operands differ in whether they may lie under an OCCURS at all (a file clause's may not; a
     /// table SORT key and a REDEFINES data-name-2 may, they are only not written subscripted), so no one fixed sentence
@@ -261,7 +263,10 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     /// procedure-phase expression binder, so they reach <c>CounterResolver.LinageFileOf</c> (the one producer of the
     /// LINAGE-COUNTER operand) which asks <c>ReferenceResolver.ReportSite</c> and reports here; a SUM addend written
     /// as a bare name is resolved at data bind (<c>ResolveSumAddend</c>) and reports here too.</summary>
+    /// <param name="edition">Where the report goes.</param>
+    /// <param name="at">The reference, where the report stands.</param>
     /// <param name="where">The clause, as the diagnostic names it (<c>RD 'R1': SOURCE</c>).</param>
+    /// <param name="written">The reference as written.</param>
     internal static void ReportLinageCounterOutsideProcedure(EditionContext edition, Antlr4.Runtime.ParserRuleContext at, string where, string written)
     {
         using var cursor = edition.At(at);
@@ -328,11 +333,16 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     /// described"), the double verdict this resolver forbids. Those clauses state the absence themselves, in their own rule's words
     /// (the key's §2023:12.4.5.12.3 SR2 row, ASSIGN USING's §2023:12.4.5.2 SR7), so they pass
     /// <paramref name="clauseRuleReportsAbsence"/> and read <paramref name="refused"/>.</para></summary>
+    /// <param name="operand">The operand as its clause was captured.</param>
+    /// <param name="clauseFace">The clause and its operand as a message names them (<c>FILE STATUS</c>).</param>
+    /// <param name="at">Where a report of the operand stands.</param>
     /// <param name="refused">True when the null returned was reported: refused at capture, a report item the section rule refuses,
     /// an ambiguity, or (unless <paramref name="clauseRuleReportsAbsence"/>) a name no data item answers. False with an item, and
     /// false with a null the caller's clause rule is to report.</param>
     /// <param name="clauseRuleReportsAbsence">A name that no data item (and no COBOL-85 sum counter) answers is left to the caller's
     /// own clause rule, unreported here; otherwise it is reported here as the §2023:8.4.2.2 unidentified reference.</param>
+    /// <param name="inReportSection">Whether the clause is one of the report section, whose operands §2023:13.15.3 SR7
+    /// lists.</param>
     /// <param name="stored">For a clause whose operand an input-output statement stores into (FILE STATUS, RELATIVE KEY, RECORD …
     /// DEPENDING ON, CURSOR, CRT STATUS), how the statements use the item and the sentence that says so with its rule
     /// (<see cref="StoredCapacityRegisterRefused"/>). Null for a clause that only reads its operand, which a CAPACITY register may be

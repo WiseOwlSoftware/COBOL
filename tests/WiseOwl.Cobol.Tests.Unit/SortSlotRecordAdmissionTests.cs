@@ -10,10 +10,9 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ WHICH SD RECORDS THE SORT STORE CARRIES WITH THEIR MANAGED SLOTS (review round 1). The slot-carrying
-/// path (<c>SortMergePhraseBinder.SortRecordCarriesSlots</c>) admits a fixed-size, single-description SD record. Everything else a
-/// pointer-leafed SD record can meet stays the COBOL1756 deferral, never a silent compile: a variable-length file releases
-/// a size (ISO §2023:13.18.43.4 GR13a) the leaf-vector path ignores. USING, GIVING and MERGE are admitted (a file record carries each slot leaf as its token). Each deferral case names its own reason text.
+/// Which SD records the sort store carries with their managed slots (<c>SortMergePhraseBinder.SortRecordCarriesSlots</c>): a record of the
+/// one description of its SD, of a fixed or a varying size, from RELEASE or a USING file to RETURN or a GIVING file (a file record carries each
+/// slot leaf as its token).
 /// </summary>
 public sealed class SortSlotRecordAdmissionTests
 {
@@ -75,30 +74,23 @@ public sealed class SortSlotRecordAdmissionTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    private static void AssertDeferred(string source, string reason)
+    private static void AssertAdmitted(string source)
     {
         var (ok, errors, warnings) = Compile(source);
         Assert.True(ok, string.Join(Environment.NewLine, errors));
-        Assert.Contains(warnings, w => w.Code == "COBOL1756"
-                                       && w.ToString().Contains(reason, StringComparison.Ordinal));
+        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
     }
 
     private const string ProcForm = "SORT SF ON ASCENDING KEY SKEY OF SREC INPUT PROCEDURE IS INP OUTPUT PROCEDURE IS OUTP.";
 
     [Fact]
-    public void FixedSd_InputOutputProcedureForm_IsAdmitted()
-    {
-        var (ok, errors, warnings) = Compile(Program("PB4772A", "", Files, ProcForm));
-        Assert.True(ok, string.Join(Environment.NewLine, errors));
-        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
-    }
+    public void FixedSd_InputOutputProcedureForm_IsAdmitted() => AssertAdmitted(Program("PB4772A", "", Files, ProcForm));
 
-    /// <summary>A RECORD VARYING SD: RELEASE sends only the released size (§2023:13.18.43.4 GR13a), which the leaf-vector
-    /// path would ignore, so the record stays the deferral.</summary>
+    /// <summary>A RECORD VARYING SD: no rule of the clause (§2023:13.18.43.3) or of SORT excludes a record that holds a pointer. Its run is
+    /// conformance:cases/14.9.40-SORT/sort_varying_record_that_holds_a_pointer.</summary>
     [Fact]
-    public void VaryingSd_StaysTheDeferral() => AssertDeferred(
-        Program("PB4772B", " RECORD IS VARYING IN SIZE FROM 2 TO 30 DEPENDING ON WS-N", Files, ProcForm),
-        "pointer/object-class leaf");
+    public void VaryingSd_IsAdmitted() => AssertAdmitted(
+        Program("PB4772B", " RECORD IS VARYING IN SIZE FROM 2 TO 30 DEPENDING ON WS-N", Files, ProcForm));
 
     /// <summary>a USING file, a GIVING file and a MERGE over a slot SD record are admitted - a file record
     /// carries each pointer or message-tag leaf as its 8-position token, which the transfer decodes and writes back.</summary>
@@ -108,10 +100,6 @@ public sealed class SortSlotRecordAdmissionTests
     [InlineData("PB4772F", "SORT SF ON ASCENDING KEY SKEY OF SREC USING FI GIVING FO.")]
     [InlineData("PB4772E", "MERGE SF ON ASCENDING KEY SKEY OF SREC USING FI FO OUTPUT PROCEDURE IS OUTP.")]
     [InlineData("PB4772G", "MERGE SF ON ASCENDING KEY SKEY OF SREC USING FI FO GIVING FM.")]
-    public void UsingGivingAndMerge_OverASlotRecord_AreAdmitted(string id, string statement)
-    {
-        var (ok, errors, warnings) = Compile(Program(id, "", Files, statement));
-        Assert.True(ok, string.Join(Environment.NewLine, errors));
-        Assert.DoesNotContain(warnings, w => w.Code == "COBOL1756");
-    }
+    public void UsingGivingAndMerge_OverASlotRecord_AreAdmitted(string id, string statement) =>
+        AssertAdmitted(Program(id, "", Files, statement));
 }

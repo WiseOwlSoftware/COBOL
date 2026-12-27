@@ -92,6 +92,9 @@ internal sealed class MessageStoreState
     private readonly Func<ulong, bool> _ownerIsAlive;
     private readonly List<(string Device, StoredMessage Message)> _transmissions = [];
 
+    /// <param name="definitions">The queues, sources and destinations the definition file names.</param>
+    /// <param name="tables">The rows of the store, which the statement reads and changes; null when there is no store to
+    /// read.</param>
     /// <param name="runUnit">The run unit this statement is for: the owner of the partly received messages it records.</param>
     /// <param name="ownerIsAlive">Whether another run unit's session is alive (<see cref="McsStore"/>'s liveness byte); a partly received message whose owner is not is dropped.</param>
     internal MessageStoreState(MessageDefinitions definitions, McsTables? tables, ulong runUnit, Func<ulong, bool> ownerIsAlive)

@@ -120,7 +120,11 @@ internal static class UsageCollectionPass
         // per record, since a statement holds the record by reference and the generated walks do not enter it.
         foreach (var record in data.State.Screens.Declared)
         {
-            foreach (var operand in record.Operands) v.Operand(operand);
+            foreach (var read in record.Operands)
+            {
+                foreach (var step in read.Steps) v.Walk(step);
+                v.Operand(read.Operand);
+            }
             foreach (var item in record.Items)
                 foreach (var step in (item.Load?.Steps ?? []).Concat(item.Store?.Steps ?? []).Concat(item.Store?.Checked?.Steps ?? [])) v.Walk(step);
         }

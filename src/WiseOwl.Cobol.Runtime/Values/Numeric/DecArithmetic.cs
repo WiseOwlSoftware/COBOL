@@ -47,45 +47,61 @@ public readonly struct DecArithmetic
     public CobolRounding? IntegerArgumentRounding { get; }
 
     /// <summary>The standard-decimal model (§2023:8.8.1.5.2): 34 digits, each result rounded by <paramref name="mode"/>.</summary>
+    /// <param name="mode">The INTERMEDIATE ROUNDING in effect.</param>
     [GeneratedCodeCallable]
     public static DecArithmetic Sdidi(CobolRounding mode) => new(mode, standardIntermediate: false, integerArgumentRounding: null);
 
     /// <summary>The ARITHMETIC IS STANDARD model (§2002:8.8.1.3): 32 digits, each result truncated; <paramref name="mode"/> is the
     /// engine's own operation mode, TRUNCATION or PROHIBITED, and <paramref name="integerArgumentRounding"/> the 31-digit rounding
     /// of an INTEGER argument (<see cref="IntegerArgumentRounding"/>; null at 2002).</summary>
+    /// <param name="mode">TRUNCATION, or PROHIBITED to refuse a value that would be cut.</param>
+    /// <param name="integerArgumentRounding">The rounding of the argument of INTEGER to 31 digits, or null for none.</param>
     [GeneratedCodeCallable]
     public static DecArithmetic Standard(CobolRounding mode, CobolRounding? integerArgumentRounding) =>
         new(mode, standardIntermediate: true, integerArgumentRounding);
 
     /// <summary>A value as this model's intermediate holds it: unchanged on the SDIDI, the 32-digit standard intermediate data item
     /// otherwise (<see cref="CobolDec.ToSidi"/>).</summary>
+    /// <param name="v">The value.</param>
     public CobolDec Item(CobolDec v) => StandardIntermediate ? v.ToSidi(Mode) : v;
 
     /// <summary>operand-1 + operand-2 (§2002:8.8.1.3.2; §2023:8.8.1.5.3).</summary>
+    /// <param name="a">Operand-1.</param>
+    /// <param name="b">Operand-2.</param>
     public CobolDec Add(CobolDec a, CobolDec b) => Item(CobolDec.Add(a, b, Mode));
 
     /// <summary>operand-1 - operand-2, the sum of operand-1 and the negated operand-2 (§2002:8.8.1.3.3).</summary>
+    /// <param name="a">Operand-1.</param>
+    /// <param name="b">Operand-2.</param>
     public CobolDec Sub(CobolDec a, CobolDec b) => Item(CobolDec.Sub(a, b, Mode));
 
     /// <summary>operand-1 * operand-2 (§2002:8.8.1.3.4).</summary>
+    /// <param name="a">Operand-1.</param>
+    /// <param name="b">Operand-2.</param>
     public CobolDec Mul(CobolDec a, CobolDec b) => Item(CobolDec.Mul(a, b, Mode));
 
     /// <summary>operand-1 / operand-2 (§2002:8.8.1.3.5).</summary>
+    /// <param name="a">Operand-1.</param>
+    /// <param name="b">Operand-2.</param>
     public CobolDec Div(CobolDec a, CobolDec b) => Item(CobolDec.Div(a, b, Mode));
 
     /// <summary>operand-1 ** operand-2 (§2002:8.8.1.3.6; §2023:8.8.1.5.4).</summary>
+    /// <param name="b">Operand-1, the base.</param>
+    /// <param name="e">Operand-2, the exponent.</param>
     public CobolDec Pow(CobolDec b, CobolDec e) =>
         StandardIntermediate ? Item(CobolDec.PowStandard(b, e, Mode)) : CobolDec.Pow(b, e, Mode);
 
     /// <summary>FUNCTION INTEGER as an equivalent arithmetic expression names it (MOD's, §2014:15.60.3 RV1: "(argument-1) -
     /// ((argument-2) * FUNCTION INTEGER ((argument-1) / (argument-2)))"): the greatest integer not greater than its argument, the
     /// argument first rounded to 31 digits where <see cref="IntegerArgumentRounding"/> says so.</summary>
+    /// <param name="v">The value of the argument.</param>
     public CobolDec Integer(CobolDec v) =>
         (IntegerArgumentRounding is { } r ? v.ToSidiRounded(r) : v).FloorToInteger();
 
     /// <summary>FUNCTION INTEGER-PART by its equivalent arithmetic expression, "(FUNCTION SIGN (argument-1) * FUNCTION INTEGER
     /// (FUNCTION ABS (argument-1)))" (§2014:15.45.3 RV1; §2002:15.38.3 RV1 the same), so its inner INTEGER rounds its argument as
     /// <see cref="Integer"/> does; truncation toward zero where nothing is rounded. REM and FRACTION-PART name it in theirs.</summary>
+    /// <param name="v">The value of the argument.</param>
     public CobolDec IntegerPart(CobolDec v)
     {
         if (IntegerArgumentRounding is null) return v.TruncateToInteger();
@@ -96,5 +112,6 @@ public readonly struct DecArithmetic
     /// <summary>The square root: the 34-digit root rounded by <see cref="Mode"/> on the SDIDI (§2023:15.84.4 RV2), and under
     /// ARITHMETIC IS STANDARD "the absolute value of the exact square root of argument-1 truncated to 32 digits"
     /// (§2002:15.68.3 RV2).</summary>
+    /// <param name="v">The value of the argument.</param>
     public CobolDec Sqrt(CobolDec v) => Item(CobolDec.Sqrt(v, Mode));
 }

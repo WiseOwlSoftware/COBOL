@@ -61,7 +61,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // down once: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER and SR3 refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a
         // constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT.
         if (host.Receiving.ResolveReceiving(ac.receivingIdentifier()) is not { } target)
-            return new BoundUnsupported("ACCEPT receiving operand");   // the chokepoint reported it: not a deferral
+            return BoundRejected.Reported(ctx.Edition);   // the chokepoint reported it
 
         // Format 2 is FROM a temporal source; FROM omitted / FROM mnemonic is the Format 1 device transfer.
         bool temporal = ac.acceptSource() is { } tsrc && tsrc.cobolWord() is null;
@@ -131,7 +131,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // The emitter writes no numeric / edited / alphanumeric / national / float / group arms of its own: a
         // second copy of ElementaryMoveConverter.Convert would drift from MOVE's; a receiver category added to the MOVE
         // rules reaches ACCEPT with no edit here.
-        if (ConceptualItem(kind, ac.Start.Line) is not { } conceptual) return new BoundUnsupported("ACCEPT date/time temporary");
+        if (ConceptualItem(kind, ac.Start.Line) is not { } conceptual) return BoundRejected.Reported(ctx.Edition);
         var sender = new BoundFieldOperand(conceptual);
 
         // §2023:14.9.1.3 SR3 excludes class alphabetic and boolean receivers, and they are exactly the receivers
@@ -221,7 +221,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     /// But the minimal screen statement (<c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c>) is token-identical
     /// to its device format and parses as one, so without this check the screen record's characters would be written to
     /// standard output, or device input read into a screen record, with no diagnostic. Only the operand's declaration
-    /// tells them apart, which is why the symbol table's screen-names (<see cref="SymbolTable.WritesScreenName"/>) are consulted here.</para>
+    /// tells them apart, which is why the symbol table's screen-names (<see cref="NameTables.SymbolTable.WritesScreenName"/>) are consulted here.</para>
     /// <para>The [NOT] ON EXCEPTION phrases are printed by the screen format alone and independently of the
     /// positioning phrase (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2), so a screen-name statement holding one is the
     /// screen format with or without AT / LINE / COLUMN. The parser gives an unpositioned statement such a phrase exactly

@@ -30,14 +30,14 @@ public sealed class CobolTimingTests
     [Fact]
     public void NaNInterval_CheckingOff_NoSuspension_NoReport()
     {
-        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(double.NaN, checkLessThanZero: false)));
+        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(double.NaN, FloatKind.Long, checkLessThanZero: false)));
         Assert.Empty(suspensions);   // no suspension at all — observed, not timed
     }
 
     /// <summary>⛔ a NON-FINITE interval takes the rule of its kind, and never the fatal
     /// EC-DATA-NOT-FINITE: §2023:14.6.13.2 GR3 limits that condition to a sending operand described with a STANDARD
     /// floating-point usage and the emitter raises it where such an operand is READ (CobolFloat.Sending), so a
-    /// non-finite double that reaches <see cref="CobolTiming.ContinueAfter(double, bool)"/> is a non-standard usage's
+    /// non-finite double that reaches <see cref="CobolTiming.ContinueAfter(double, FloatKind, bool)"/> is a non-standard usage's
     /// content (or a standard one read with its checking off). The checking is ON here, which is what makes the
     /// absence of the raise a witness. −∞ is a value below zero (§2023:14.9.9.4 GR1 a-c: reported when checked, else a
     /// silent zero), +∞ is a number above the maximum meaningful value (the maximum, because
@@ -49,16 +49,16 @@ public sealed class CobolTimingTests
         {
             RunUnit.Current.Exceptions.Clear();
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataNotFinite, true);
-            Assert.True(CobolTiming.ContinueAfter(double.NegativeInfinity, checkLessThanZero: true));   // GR1b: reported
+            Assert.True(CobolTiming.ContinueAfter(double.NegativeInfinity, FloatKind.Long, checkLessThanZero: true));   // GR1b: reported
             Assert.Equal("EC-CONTINUE-LESS-THAN-ZERO", RunUnit.Current.Exceptions.Last.Name);
             Assert.False(RunUnit.Current.Exceptions.Last.IsFatal);
             RunUnit.Current.Exceptions.Clear();
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataNotFinite, true);
-            Assert.False(CobolTiming.ContinueAfter(double.NegativeInfinity, checkLessThanZero: false)); // GR1c: nothing
-            Assert.False(CobolTiming.ContinueAfter(double.NaN, checkLessThanZero: true));                // zero interval
-            Assert.False(CobolTiming.ContinueAfter(double.NaN, checkLessThanZero: false));
+            Assert.False(CobolTiming.ContinueAfter(double.NegativeInfinity, FloatKind.Long, checkLessThanZero: false)); // GR1c: nothing
+            Assert.False(CobolTiming.ContinueAfter(double.NaN, FloatKind.Long, checkLessThanZero: true));                // zero interval
+            Assert.False(CobolTiming.ContinueAfter(double.NaN, FloatKind.Long, checkLessThanZero: false));
             Assert.Null(RunUnit.Current.Exceptions.Last.Name);   // none of the three set a condition
-            Assert.False(CobolTiming.ContinueAfter(double.PositiveInfinity, checkLessThanZero: true));  // the maximum
+            Assert.False(CobolTiming.ContinueAfter(double.PositiveInfinity, FloatKind.Long, checkLessThanZero: true));  // the maximum
         }));
         Assert.Equal([MaxMs], suspensions);   // only +Infinity suspended, and for exactly the maximum
     }
@@ -66,7 +66,7 @@ public sealed class CobolTimingTests
     [Fact]
     public void NegativeInterval_Checked_ReportsTheRaise_AndSetsTheStatus()
     {
-        bool raised = CobolTiming.ContinueAfter(-0.5, checkLessThanZero: true);
+        bool raised = CobolTiming.ContinueAfter(-0.5, FloatKind.Long, checkLessThanZero: true);
         Assert.True(raised);   // the emitted site dispatches §2023:14.6.13.1.4 on this report
     }
 
@@ -86,23 +86,25 @@ public sealed class CobolTimingTests
     {
         // The observer's control arm: a real interval IS reported, so an empty list above means "did not suspend",
         // not "the seam is disconnected".
-        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(2.9375, checkLessThanZero: true)));
+        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(2.9375, FloatKind.Long, checkLessThanZero: true)));
         Assert.Equal([2937], suspensions);   // GR1: truncated toward zero after m = 3 digits, no ROUNDED
     }
 
     /// <summary>GR1's implicit COMPUTE stores the interval, so a binary64 interval is cut after three digits where a COMPUTE of the same
-    /// item cuts it: at its exact value. The binary64 nearest 2.9 is below 2.9 (2899 ms), the one nearest 0.001 above it (1 ms), and
-    /// no value under a millisecond suspends.</summary>
+    /// item cuts it (docs/conformance D-FLOAT-TO-FIXED): a FLOAT-LONG 2.9 is 2900 ms and 0.7 + 0.1 in binary64, 0.7999999999999999, is
+    /// 799 ms; a FLOAT-BINARY-64 one is cut at its exact value, below 2.9 (2899 ms); no value under a millisecond suspends.</summary>
     [Theory]
-    [InlineData(2.9, 2899)]
-    [InlineData(0.5, 500)]
-    [InlineData(0.001, 1)]
-    [InlineData(0.0009, 0)]
-    [InlineData(double.Epsilon, 0)]
-    [InlineData(86399.9999, 86_399_999)]
-    public void Binary64Lane_IsCutAtItsExactValue(double seconds, int expectedMs)
+    [InlineData(2.9, FloatKind.Long, 2900)]
+    [InlineData(2.9, FloatKind.Standard, 2899)]
+    [InlineData(0.7 + 0.1, FloatKind.Long, 799)]
+    [InlineData(0.5, FloatKind.Long, 500)]
+    [InlineData(0.001, FloatKind.Long, 1)]
+    [InlineData(0.0009, FloatKind.Long, 0)]
+    [InlineData(double.Epsilon, FloatKind.Long, 0)]
+    [InlineData(86399.9999, FloatKind.Long, 86_399_999)]
+    public void Binary64Lane_IsCutAsAComputeStoresIt(double seconds, FloatKind kind, int expectedMs)
     {
-        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(seconds, checkLessThanZero: false)));
+        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(seconds, kind, checkLessThanZero: false)));
         Assert.Equal(expectedMs == 0 ? [] : new List<int> { expectedMs }, suspensions);
     }
 
@@ -117,7 +119,7 @@ public sealed class CobolTimingTests
     [InlineData(double.MaxValue)]
     public void HugeInterval_SuspendsForTheMaximumMeaningfulValue(double seconds)
     {
-        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(seconds, checkLessThanZero: false)));
+        var suspensions = Observe(() => Assert.False(CobolTiming.ContinueAfter(seconds, FloatKind.Long, checkLessThanZero: false)));
         Assert.Equal([MaxMs], suspensions);
     }
 

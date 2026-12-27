@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal static class ReceivingStore
 {
-    /// <summary>Whether <paramref name="item"/>'s storage AREA (the bytes a GR4 group move fits, <see cref="StorageBytes"/>)
+    /// <summary>Whether <paramref name="item"/>'s storage AREA (the bytes a GR4 group move fits, <see cref="StorageBytes(EmitBuilder, DataItem)"/>)
     /// IS its characters: the pass-through arm of the representation decode (<see cref="StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/>), which decodes a NATIONAL item's UTF-16BE
     /// pairs and a USAGE BIT item's packed bits and takes every other string-backed item's bytes as they are. The one
     /// spelling of that test, asked by <see cref="SliceStorageArea"/>; the decode's other arms are
@@ -72,7 +72,7 @@ internal static class ReceivingStore
         || target.ImageCapable && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, Pic.Category: PicCategory.Numeric };
 
     /// <summary>The elementary storage-area store: the receiving inverse of
-    /// <see cref="Emit.StorageImage.Of"/>, arm for arm. Every transfer that deposits
+    /// <see cref="PlaceTree.StorageImage"/>, arm for arm. Every transfer that deposits
     /// an item's storage bytes into an elementary receiving area without converting the representation asks it:
     /// a GROUP MOVE into an elementary receiver (ISO §2023:14.9.25.4 GR4, "there is no conversion of data from one
     /// form of internal representation to another") and a READ / RETURN that makes the record available in an
@@ -83,7 +83,7 @@ internal static class ReceivingStore
     /// <c>NationalImage.ReadWindow</c> (D-N1), a USAGE BIT item's packed bits through <c>CobolBits.Unpack</c>, and
     /// a NATIVE numeric carrier (zoned, radix-2, BCD, IEEE, any byte form, including the national-form numeric
     /// of §2023:13.18.60.3 SR12, whose decoded characters are its zoned digit run) through
-    /// <see cref="Emit.NumValue.CarrierOfImage"/>, the one crossing decode. Every string-backed shape,
+    /// <see cref="Emit.NumValue.CarrierOfImage(EmitBuilder, PlaceTree, EmitExpr, DataItem)"/>, the one crossing decode. Every string-backed shape,
     /// alphanumeric [edited], numeric-edited, a StoreAsImage numeric, a Tier-B view or a numeric image place
     /// (whose Write IS the decode), stores the characters as they are; a BOOLEAN item (display or national) converts
     /// the decoded characters to boolean positions first (D-B5, <see cref="StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/>).
@@ -206,7 +206,7 @@ internal static class ReceivingStore
         b.Call(RuntimeRefs.CobolDynString.Store, null, characters, b.Constant(NodeInt, target.DynMaxSize));
 
     /// <summary>The width of an ANY LENGTH receiving operand: the <c>Length</c> of the ANY LENGTH <paramref name="target"/>'s read, its carrier's current length
-    /// (§2023:13.18.2.4 GR1b). Throws <see cref="UnbuiltPlaceException"/> when the place has no tree.</summary>
+    /// (§2023:13.18.2.4 GR1b). Throws <see cref="PlaceTree.UnbuiltPlaceException"/> when the place has no tree.</summary>
     internal static EmitExpr AnyLengthWidth(EmitBuilder b, PlaceTree places, Place target) => b.Call(RuntimeRefs.String.get_Length, places.Read(target));
 
     private static readonly PrimitiveType NodeInt = new(Primitive.Int32);

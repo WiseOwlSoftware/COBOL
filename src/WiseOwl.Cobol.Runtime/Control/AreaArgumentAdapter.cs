@@ -79,7 +79,7 @@ internal static class AreaArgumentAdapter
     internal static CellPointer? ArgumentArea(CobolArg[] args, int i) =>
         ArgumentAdoption.Present(args, i) && args[i] is { Mode: CobolPassMode.Reference, Area: { } a } ? a : null;
 
-    /// <summary>True when <paramref name="area"/> (the formal's storage <see cref="Area"/> answered) is argument
+    /// <summary>True when <paramref name="area"/> (the formal's storage <see cref="Area(CobolArg[], int, int, bool, GroupAtom[], Func{StorageCell})"/> answered) is argument
     /// <paramref name="i"/>'s own storage (§2023:14.2.3 GR8 realized by identity), so there is nothing to fill at entry and
     /// nothing to store back at return.</summary>
     internal static bool Aliased(CobolArg[] args, int i, ManagedPointer area) =>

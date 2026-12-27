@@ -51,6 +51,9 @@ public enum SendIndicator
 
 /// <summary>What one RECEIVE statement leaves behind: the CD's area, the receiving item's image, and whether control
 /// passes as if data had been made available (§2002:A.2.5.3 GR4, GR5c) or to the NO DATA phrase (GR5a).</summary>
+/// <param name="Area">The CD's record area with the fields the statement updates.</param>
+/// <param name="Into">The content of identifier-1 after the statement.</param>
+/// <param name="DataAvailable">Whether a message or segment was taken; the NO DATA phrase runs when it was not.</param>
 [GeneratedCodeCallable]
 public readonly record struct CommunicationReceipt([property: GeneratedCodeCallable] string Area, [property: GeneratedCodeCallable] string Into, [property: GeneratedCodeCallable] bool DataAvailable);
 
@@ -69,41 +72,76 @@ public static class MessageControl
     private static MessageControlSession Session => RunUnit.Current.MessageControl;
 
     /// <summary>The ACCEPT MESSAGE COUNT statement (A.2.1).</summary>
+    /// <param name="area">The record area of the CD, one character for each position.</param>
     [GeneratedCodeCallable]
     public static string AcceptMessageCount(string area) => Session.AcceptMessageCount(area);
 
     /// <summary>The ENABLE statement (A.2.3). <paramref name="key"/> is the COBOL-85 KEY phrase's value, or null.</summary>
+    /// <param name="cd">The communication description entry the statement names, as this activation holds it.</param>
+    /// <param name="format">Whether the entry is FOR INPUT, FOR OUTPUT or FOR I-O, which lays out
+    /// <paramref name="area"/>.</param>
+    /// <param name="path">The logical path the statement names: INPUT, INPUT TERMINAL, I-O TERMINAL or OUTPUT.</param>
+    /// <param name="area">The record area of the CD, one character for each position.</param>
+    /// <param name="key">The password, or null when the phrase is not written.</param>
     [GeneratedCodeCallable]
     public static string Enable(CdActivation cd, CommunicationFormat format, CommunicationPath path, string area, string? key) =>
         Session.SetPath(cd, format, path, area, key, enable: true);
 
     /// <summary>The DISABLE statement (A.2.2). <paramref name="key"/> is the COBOL-85 KEY phrase's value, or null.</summary>
+    /// <param name="cd">The communication description entry the statement names, as this activation holds it.</param>
+    /// <param name="format">Whether the entry is FOR INPUT, FOR OUTPUT or FOR I-O, which lays out
+    /// <paramref name="area"/>.</param>
+    /// <param name="path">The logical path the statement names: INPUT, INPUT TERMINAL, I-O TERMINAL or OUTPUT.</param>
+    /// <param name="area">The record area of the CD, one character for each position.</param>
+    /// <param name="key">The password, or null when the phrase is not written.</param>
     [GeneratedCodeCallable]
     public static string Disable(CdActivation cd, CommunicationFormat format, CommunicationPath path, string area, string? key) =>
         Session.SetPath(cd, format, path, area, key, enable: false);
 
     /// <summary>The PURGE statement (A.2.4).</summary>
+    /// <param name="cd">The communication description entry the statement names, as this activation holds it.</param>
+    /// <param name="format">Whether the entry is FOR INPUT, FOR OUTPUT or FOR I-O, which lays out
+    /// <paramref name="area"/>.</param>
+    /// <param name="area">The record area of the CD, one character for each position.</param>
     [GeneratedCodeCallable]
     public static string Purge(CdActivation cd, CommunicationFormat format, string area) => Session.Purge(cd, format, area);
 
     /// <summary>The SEND statement (A.2.6). <paramref name="text"/> is the image of identifier-1, or null when FROM is not written.</summary>
+    /// <param name="cd">The communication description entry the statement names, as this activation holds it.</param>
+    /// <param name="format">Whether the entry is FOR INPUT, FOR OUTPUT or FOR I-O, which lays out
+    /// <paramref name="area"/>.</param>
+    /// <param name="area">The record area of the CD, one character for each position.</param>
+    /// <param name="text">The message or segment text, or null for an indicator alone.</param>
+    /// <param name="indicator">What the text ends: nothing, a segment, a message or a message group.</param>
     [GeneratedCodeCallable]
     public static string Send(CdActivation cd, CommunicationFormat format, string area, string? text, SendIndicator indicator) =>
         Session.Send(cd, format, area, text, indicator);
 
     /// <summary>The RECEIVE statement (A.2.5). <paramref name="noDataPhrase"/> is whether the NO DATA phrase is written: without
     /// it, "execution of the run unit is suspended until data is made available" (GR5 b).</summary>
+    /// <param name="cd">The communication description entry the statement names, as this activation holds it.</param>
+    /// <param name="format">Whether the entry is FOR INPUT, FOR OUTPUT or FOR I-O, which lays out
+    /// <paramref name="area"/>.</param>
+    /// <param name="area">The record area of the CD, one character for each position.</param>
+    /// <param name="segment">Whether the statement asks for a SEGMENT and not a MESSAGE.</param>
+    /// <param name="into">The content of identifier-1 before the statement, which gives its size.</param>
+    /// <param name="noDataPhrase">Whether the NO DATA phrase is written.</param>
     [GeneratedCodeCallable]
     public static CommunicationReceipt Receive(CdActivation cd, CommunicationFormat format, string area, bool segment, string into, bool noDataPhrase) =>
         Session.Receive(cd, format, area, segment, into, noDataPhrase);
 
     /// <summary>The area of a CD with the INITIAL clause before the first procedure division statement (A.1.2.3 GR6, GR28). Only the program that establishes the run unit
     /// can have been scheduled by the MCS; a CALLed program's INITIAL CD is initialized to spaces "in all other cases" (§1985:XIV.2.2.4 GR28).</summary>
+    /// <param name="cd">The communication description entry the statement names, as this activation holds it.</param>
+    /// <param name="format">Whether the entry is FOR INPUT, FOR OUTPUT or FOR I-O, which lays out
+    /// <paramref name="area"/>.</param>
+    /// <param name="area">The record area of the CD, one character for each position.</param>
     [GeneratedCodeCallable]
     public static string InitialArea(CdActivation cd, CommunicationFormat format, string area) =>
         Session.InitialArea(cd, format, area, scheduledProgram: RunUnit.Current.Modules.RunningIsMain);
 
     /// <summary>Table A.3: "Any character other than 1, 2, or 3 will be interpreted as 0."</summary>
+    /// <param name="image">The indicator identifier's content.</param>
     [GeneratedCodeCallable]
     public static SendIndicator IndicatorOf(string image) =>
         image.Length == 1 && image[0] is >= '1' and <= '3' ? (SendIndicator)(image[0] - '0') : SendIndicator.None;

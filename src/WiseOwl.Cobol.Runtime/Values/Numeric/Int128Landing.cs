@@ -45,7 +45,7 @@ internal static class Int128Landing
     }
 
     /// <summary>The 256-bit magnitude <paramref name="hi"/>:<paramref name="lo"/> modulo 10^38, the low-order 38 decimal digits.
-    /// Reducing <c>hi</c> first keeps the division's quotient inside 2^128 (<see cref="CobolWide.DivRem"/>'s bound): after
+    /// Reducing <c>hi</c> first keeps the division's quotient inside 2^128 (<see cref="CobolWide.DivRem(UInt128, UInt128, UInt128)"/>'s bound): after
     /// <c>hi %= 10^38</c> the dividend is below 10^38 × 2^128.</summary>
     internal static UInt128 LowOrder38(UInt128 hi, UInt128 lo) => CobolWide.DivRem(hi % TenTo38, lo, TenTo38).Remainder;
 

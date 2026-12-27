@@ -79,6 +79,7 @@ public static class ArithmeticFormationRules
     /// reach them.</summary>
     /// <param name="tree">The parse tree to screen; null is a no-op.</param>
     /// <param name="report">Receives the offending token and the message. The CODE is the caller's.</param>
+    /// <param name="edition">The edition in force, whose own rule each message cites.</param>
     public static void Check(IParseTree? tree, Action<IToken, string> report, EditionInfo edition)
     {
         if (tree is null) return;
@@ -116,7 +117,7 @@ public static class ArithmeticFormationRules
     /// <see cref="StackedUnarySign"/>: a signed integer literal <c>-1</c> is an integer literal (§2023:5.5 SR2a routes
     /// to §2023:8.3.3.3.2, which admits the leftmost sign) while <c>- 1</c> is a unary operator, and the default-mode
     /// lexer emits MINUS INTEGERLIT for both. Only the token positions separate them, through
-    /// <see cref="SoleOperand.NumericLiteral"/>'s contiguity test, so the one rule that must read positions owns
+    /// <see cref="SoleOperand.NumericLiteral(Core.ArithmeticExpressionContext?)"/>'s contiguity test, so the one rule that must read positions owns
     /// the whole cell rather than splitting it between a grammar tier and a screen. Whether the single operand is
     /// an INTEGER (an integer literal, an integer data item, an integer function, §2023:5.5 SR2) is a binding fact
     /// each lane asks after this: the runtime binder through the one integer classifier, the compile-time
@@ -167,7 +168,7 @@ public static class ArithmeticFormationRules
     /// not a literal, and is therefore a unary operator).
     /// <para>Two rules consult it, and they are the two halves of the same fact. <see cref="StackedUnarySign"/>
     /// asks it to separate Table 3's permissible <c>- -2</c> (unary, literal) from its invalid <c>- - 2</c>
-    /// (unary, unary); <see cref="SoleOperand.NumericLiteral"/> asks it to decide whether an operand "consists
+    /// (unary, unary); <see cref="SoleOperand.NumericLiteral(Core.ArithmeticExpressionContext?)"/> asks it to decide whether an operand "consists
     /// of a single literal": the question §2023:7.3.11.4 GR5 (DEFINE), §2023:13.10.3 SR1 (CONSTANT) and §2023:14.9.13.4 GR1
     /// (EVALUATE) each ask in their own words. A second copy of the contiguity test is how a signed literal
     /// becomes an arithmetic expression on one path and a literal on another.</para></summary>

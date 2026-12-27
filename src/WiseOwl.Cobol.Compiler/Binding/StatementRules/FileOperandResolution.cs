@@ -113,7 +113,7 @@ internal sealed class FileOperandResolution(DataBinder data)
     /// statement identifies the operand (§2002:14.5.4; a LINAGE operand at the page the WRITE reaches, §2002:13.16.32.3 GR6b), so a subscript that
     /// runs steps (<see cref="PositionEvaluated"/>: a function activation, the §2023:15.4 temporary's store) runs them as operand evaluations of
     /// this statement, which then takes the activation site a RESUME from a condition they raise lands after (§2023:14.9.33.4 GR2 a)). A record
-    /// of the file under such an occurs-depending table is read the same way (<see cref="DataNameOccurrences.EvaluatedOdoItems"/>).
+    /// of the file under such an occurs-depending table is read the same way (<see cref="DataDescription.DataNameOccurrences.EvaluatedOdoItems"/>).
     /// <para>The steps are a member of the program class that declares the file (<c>Lowering.Emit.ClauseSubscriptMembers</c>), which a statement of
     /// a contained program calls for a GLOBAL file.</para></summary>
     private void ScreenEvaluatedClauseOccurrences(FileModel file)
@@ -153,7 +153,7 @@ internal sealed class FileOperandResolution(DataBinder data)
     /// PERFORM statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase." OPEN's INPUT / I-O half is COBOL2371;
     /// READ, START, DELETE, DELETE FILE, UNLOCK, a
     /// SORT / MERGE USING or GIVING file and WRITE of a report FD's record are refused alike; unrefused, they would compile clean and run against the report
-    /// writer's file. <see cref="ResolveFile"/> asks it for every statement that is not in the list; the statements
+    /// writer's file. <see cref="ResolveFile(Core.FileNameContext, string, out FileModel?, bool, string?)"/> asks it for every statement that is not in the list; the statements
     /// whose operand is not a file-name ask it themselves (SORT/MERGE USING/GIVING through ResolveFile with their
     /// own rule; WRITE §2023:14.9.51.3 SR12 and REWRITE §2023:14.9.35.3 SR11 on the file of the record they resolved, such a
     /// record is already refused at its entry, §2023:13.4.5.3 SR8 COBOL2578, and the statement's own rule is reported
@@ -171,7 +171,7 @@ internal sealed class FileOperandResolution(DataBinder data)
     /// format prints that operand: WRITE (ISO §2023:14.9.51.3 SR5), REWRITE (§2023:14.9.35.3 SR1) and RELEASE
     /// (§2023:14.9.32.3 SR1). All three say the same thing: the operand shall be "the name of a logical record" in
     /// a file description entry, and it "may be qualified". Returns the owning file, or false having reported;
-    /// the shape is <see cref="ResolveFile"/>'s, so a fourth verb naming a record inherits the rule instead of
+    /// the shape is <see cref="ResolveFile(Core.FileNameContext, string, out FileModel?, bool, string?)"/>'s, so a fourth verb naming a record inherits the rule instead of
     /// re-deriving it.
     /// <para>The predicate is identity, not containment. A containment predicate
     /// walks the reference's data item UP to its top-level 01

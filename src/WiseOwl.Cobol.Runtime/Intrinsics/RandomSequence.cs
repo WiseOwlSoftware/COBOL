@@ -25,6 +25,7 @@ public sealed class RandomSequence
 
     /// <summary>§2023:15.75.3 AR3: a seeded reference starts a new sequence and returns its first number. The seed is the
     /// already-reduced generator state (<c>NumericFunctions.Random(Int128)</c> owns the DOC-A.1-145 reduction).</summary>
+    /// <param name="seed">The seed, already reduced to the generator's range.</param>
     public double Restart(int seed)
     {
         _current = new Random(seed);

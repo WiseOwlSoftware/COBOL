@@ -72,7 +72,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     /// most one declarative, file-scoped first, then the open-mode scope incl. a file in the process of being
     /// opened).
     /// <para>The one selection-machinery emitter for a program and an OO method: a program's members are declarations of its class
-    /// (returned); a method whose own declaratives (§2023:14.2.2 SR10 admits them) or Format-3 PERFORM give it a selection scope passes <paramref name="method"/>, so every
+    /// (returned); a method whose own declaratives (§2023:14.2.2 SR10 admits them) or Format-3 PERFORM give it a selection scope passes its <see cref="LocalUse"/>, so every
     /// member below becomes a statement of the emitted method's body, returned in order (<see cref="EmitMethodUseMachinery"/>): the guard array a local, <c>__RunUse</c> and
     /// the selectors local functions (<see cref="LocalFunctionDecl"/>), capturing the method's locals (its LINKAGE / LOCAL-STORAGE data, which its USE procedures
     /// reference), whose identities <see cref="MethodUseFunctions"/> named first, so each call in the body reaches the declaratives of the source element containing it

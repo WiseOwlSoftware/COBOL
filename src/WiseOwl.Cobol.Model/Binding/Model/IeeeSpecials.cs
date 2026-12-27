@@ -44,6 +44,7 @@ internal static class IeeeSpecials
     /// <para>The payload is A.1 item 176's implementor-defined value: zero for the quiet form (the canonical NaN
     /// every IEEE implementation produces) and one for the signaling form (the smallest payload that keeps the
     /// significand nonzero). Both are published in docs/conformance/7, DOC-A.1-176.</para></summary>
+    /// <param name="which">The special value of the SET statement or the VALUE clause.</param>
     /// <param name="single">True for binary32 (<c>float</c>, USAGE FLOAT-BINARY-32), false for binary64.</param>
     /// <param name="negative">GR33/GR34/GR35's own last sentence: the SIGN phrase's sign, positive when the
     /// phrase is absent.</param>

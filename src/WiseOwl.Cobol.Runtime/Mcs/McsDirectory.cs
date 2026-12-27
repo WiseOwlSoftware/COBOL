@@ -6,7 +6,7 @@ using System.Text;
 namespace WiseOwl.Cobol.Runtime.Mcs;
 
 /// <summary>
-/// The MCS directory, resolved once for both messaging facilities. <see cref="Resolve"/>
+/// The MCS directory, resolved once for both messaging facilities. <see cref="Resolve(string?)"/>
 /// names it: the configured directory, else the environment variable <c>WISEOWL_COBOL_MCS</c>, else the current directory, made absolute
 /// with <see cref="System.IO.Path.GetFullPath(string)"/>; files open at <see cref="Path"/>. <see cref="Canonical"/> resolves every symbolic
 /// link on the path (walking from the root, each existing component through <see cref="FileSystemInfo.ResolveLinkTarget"/>) and, on Windows,

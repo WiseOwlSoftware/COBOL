@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// one way by all three: a copy per table could drift apart.
 ///
 /// <para>A sealed class with a private constructor, so the formats below are the only ones there are: no table can
-/// construct its own copy of a format another table already names (<c>GeneralFormatDriftTests</c> holds every row to a
-/// member of <see cref="All"/> and each figure to one member).</para>
+/// construct its own copy of a format another table already names (<c>GeneralFormatDriftTests</c> holds a
+/// context type that several tables key to one format).</para>
 /// </summary>
 public sealed class GeneralFormat
 {

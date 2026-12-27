@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// excluding any contained source units"), so each method has its own census, which the class table keeps for its symbol
 /// (<see cref="SourceElementScopes.CensusOf(Model.OoMethodSymbol)"/>: one shared census would refuse a METHOD-ID spelled like its
 /// CLASS-ID, and a condition-name in one method spelled like a data-name in another, both COBOL2692 on legal
-/// source). Each element's census is the one <see cref="SourceElementScopes.CensusOf"/> keeps for it. Recorded
-/// by <see cref="UserWordDeclarations.DeclareUserWord"/> for every declaration, and by
+/// source). Each element's census is the one <see cref="SourceElementScopes.CensusOf(Antlr4.Runtime.RuleContext?)"/> keeps for it. Recorded
+/// by <see cref="UserWordDeclarations.DeclareUserWord(string, UserWordKind)"/> for every declaration, and by
 /// <see cref="SourceElementScopes.RecordReferenceUse"/> for every reference to an object-class-name,
 /// interface-name or parameter-name, including one another element declares (a method's class, a contained
 /// program's container), and for every reference to a name a configuration section declares

@@ -38,6 +38,7 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
 {
     /// <summary>The implicit ops, in boundary order (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>), of the exception-checking
     /// PERFORMs closed by the first phrase misread, or by the end of the text when none is.</summary>
+    /// <param name="Ops">The implicit PUSH and POP operations of those PERFORMs.</param>
     /// <param name="Misread">Whether a phrase was misread.</param>
     /// <param name="Others">The other readings of the text: for each line with two readings that the text before the first failure left
     /// open, in text order, the ops through it as the phrase.</param>

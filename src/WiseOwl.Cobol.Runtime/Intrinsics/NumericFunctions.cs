@@ -50,10 +50,11 @@ public static class NumericFunctions
     // ── ABS (ISO §2023:15.7) ──────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>ABS (§2023:15.7.4, COBOL-2002+): the absolute value, at the argument's own scale.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
     /// <remarks><see cref="Int128.MinValue"/> has no representable magnitude. A signed 16-byte binary
     /// item holds −2^127 (its container, DOC-A.1-208), and <c>-v</c> on it wraps to itself, so a plain
-    /// <c>v &lt; 0 ? -v : v</c> would return a negative "absolute value" that a signed receiver then stores as garbage. The
-    /// the size error condition like every other step that leaves the carrier, §2023:14.7.5 rule 5 with the range checked
+    /// <c>v &lt; 0 ? -v : v</c> would return a negative "absolute value" that a signed receiver then stores as garbage. This
+    /// is the size error condition, like every other step that leaves the carrier, §2023:14.7.5 rule 5 with the range checked
     /// (DOC-A.1-179), the one <see cref="NumericResults.SizeEscape"/> every exact function shares, and never a wrap. (A UInt128
     /// result would hold it, but it changes this public entry's signature, an incompatible change of the runtime
     /// surface that raises the runtime major; the unsigned-wide argument is handled by the renderer without a call,
@@ -62,10 +63,12 @@ public static class NumericFunctions
     public static Int128 AbsScaled(Int128 v) => v == Int128.MinValue ? NumericResults.SizeEscape("ABS") : v < 0 ? -v : v;
 
     /// <summary>§2023:15.7 ABS: the absolute value of a floating-point argument. A NaN has none (<see cref="NumericResults.NoReturnedValue"/>).</summary>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double AbsReal(double v) => NumericResults.NoReturnedValue(double.IsNaN(v), "ABS", "§2023:15.7.4 RV1") ? 0 : Math.Abs(v);
 
     /// <summary>§2023:15.7 ABS: |argument|, exponent untouched.</summary>
+    /// <param name="a">Argument-1.</param>
     [GeneratedCodeCallable]
     public static CobolDec AbsDec(CobolDec a) =>
         NumericResults.NoReturnedValue(a.IsNaN, "ABS", "§2023:15.7.4 RV1") ? CobolDec.From(0, 0) : a.Sig < 0 ? new CobolDec(-a.Sig, a.Exp) : a;
@@ -78,12 +81,14 @@ public static class NumericFunctions
     // INTEGER (P + 0.0E0) - P of a 39-digit P the image's residue once the subtraction keeps P exact.
 
     /// <summary>ABS (§2023:15.7.4) of an exact value: its magnitude, the same precision.</summary>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable]
     public static CobolExact AbsExact(CobolExact v) =>
         NumericResults.NoReturnedValue(v.IsNotANumber, "ABS", "§2023:15.7.4 RV1") ? CobolExact.From(0, 0) : v.Sign < 0 ? CobolExact.Negate(v) : v;
 
     /// <summary>ABS (§2023:15.7.4): the magnitude, at the argument's own scale. Unlike the <see cref="Int128"/> body there is no
     /// unrepresentable magnitude: the wide form is sign and magnitude.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
     [GeneratedCodeCallable]
     public static CobolWide AbsWide(CobolWide v) => CobolWide.Abs(v);
 
@@ -91,6 +96,7 @@ public static class NumericFunctions
 
     /// <summary>SIGN (§2023:15.81.4, COBOL-2002+): −1 / 0 / +1 by the argument's algebraic sign (scale-independent,
     /// the unscaled carrier has the value's sign).</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
     [GeneratedCodeCallable]
     public static long SignOf(Int128 v) => v > 0 ? 1 : v < 0 ? -1 : 0;
 
@@ -98,25 +104,30 @@ public static class NumericFunctions
     /// fold past <see cref="Int128.MaxValue"/>): never negative, so 0 or +1. A separate U-named entry (see
     /// <see cref="ZonedImage.FormatDisplayU"/> for why the lanes are named, not overloaded): narrowing the argument
     /// through <see cref="CobolNum.Widen"/> would raise a size error for a function whose result is −1, 0 or +1.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
     [GeneratedCodeCallable]
     public static long SignOfU(UInt128 v) => v == 0 ? 0 : 1;
 
     /// <summary>§2023:15.81 SIGN: −1 / 0 / +1. Mirrors the exact body: only a value that is zero returns 0, so a
     /// negative zero reports 0 rather than −1 (IEEE −0.0 compares equal to 0.0).</summary>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable]
     public static long SignOfReal(double v) =>
         NumericResults.NoReturnedValue(double.IsNaN(v), "SIGN", "§2023:15.81.4 RV1") ? 0 : v > 0 ? 1 : v < 0 ? -1 : 0;
 
     /// <summary>§2023:15.81 SIGN over the SDIDI: the sign of the significand is the sign of the value.</summary>
+    /// <param name="a">Argument-1.</param>
     [GeneratedCodeCallable]
     public static long SignDec(CobolDec a) =>
         NumericResults.NoReturnedValue(a.IsNaN, "SIGN", "§2023:15.81.4 RV1") ? 0 : a.Sig == 0 ? 0 : a.Sig < 0 ? -1 : 1;
 
     /// <summary>SIGN (§2023:15.81.4) of an exact value: −1, 0 or +1.</summary>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable]
     public static long SignExact(CobolExact v) => NumericResults.NoReturnedValue(v.IsNotANumber, "SIGN", "§2023:15.81.4 RV1") ? 0 : v.Sign;
 
     /// <summary>SIGN (§2023:15.81.4): −1, 0 or +1.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
     [GeneratedCodeCallable]
     public static long SignWide(CobolWide v) => v.Sign;
 
@@ -124,6 +135,9 @@ public static class NumericFunctions
 
     /// <summary>INTEGER (§2023:15.44.4): the greatest integer ≤ the argument (floor). <paramref name="v"/> is the
     /// unscaled value at <paramref name="scale"/> fraction digits; the result is a scale-0 integer.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static Int128 Floor(Int128 v, int scale)
     {
@@ -134,10 +148,12 @@ public static class NumericFunctions
     }
 
     /// <summary>§2023:15.44 INTEGER: the greatest integer not greater than the argument (a floor, so −3.5 gives −4).</summary>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double FloorReal(double v) => NumericResults.Returned(Math.Floor(v), "INTEGER", "§2023:15.44.4 RV1");
 
     /// <summary>§2023:15.44 INTEGER: the greatest integer not greater than the argument (floor).</summary>
+    /// <param name="a">Argument-1.</param>
     /// <remarks>Computed on the decimal, never through an Int128 landing: <c>ToUnscaled</c> is the unchecked
     /// final-transfer arm, which keeps only the low-order digits of a magnitude of 10^38 or more, so INTEGER(10 ** 40)
     /// would answer 0 where §2023:15.44.4 RV1 requires 10^40, which the SDIDI holds exactly. The one rule is
@@ -147,6 +163,7 @@ public static class NumericFunctions
         NumericResults.NoReturnedValue(a.IsNonFinite, "INTEGER", "§2023:15.44.4 RV1") ? CobolDec.From(0, 0) : a.FloorToInteger();
 
     /// <summary>INTEGER (§2023:15.44.4) of an exact value: the greatest integer not greater than it, held at precision 0.</summary>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable]
     public static CobolExact FloorExact(CobolExact v) => NumericResults.Returned(IntegerOfExact(v, floor: true), "INTEGER", "§2023:15.44.4 RV1");
 
@@ -158,6 +175,9 @@ public static class NumericFunctions
             : CobolExact.FromDec(floor ? v.Image.FloorToInteger() : v.Image.TruncateToInteger(), 0);
 
     /// <summary>INTEGER (§2023:15.44.4): the greatest integer less than or equal to the argument, at scale 0.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static CobolWide FloorWide(CobolWide v, int scale)
     {
@@ -168,6 +188,9 @@ public static class NumericFunctions
     // ── INTEGER-PART (ISO §2023:15.49) ────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>INTEGER-PART (§2023:15.49.4): the integer part of the argument (truncation toward zero), scale 0.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static Int128 Truncate(Int128 v, int scale) => scale <= 0 ? NumericResults.ExactMul(v, Pow10.AsWide(-scale), "INTEGER-PART") : v / Pow10.AsWide(scale);
 
@@ -176,6 +199,9 @@ public static class NumericFunctions
     /// answers both. The result is a scale-0 integer in the unsigned-wide lane: an argument of 2^127 + 1 at scale 0
     /// is its own integer part, which the Int128 body cannot hold. A negative scale (trailing P)
     /// multiplies, and a product past 2^128 is the §2023:14.7.5 rule 5 size error like every other exact step.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static UInt128 IntegerPartU(UInt128 v, int scale)
     {
@@ -185,21 +211,28 @@ public static class NumericFunctions
     }
 
     /// <summary>§2023:15.49 INTEGER-PART: truncation toward zero (so −3.5 gives −3, unlike §2023:15.44).</summary>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double TruncateReal(double v) => NumericResults.Returned(Math.Truncate(v), "INTEGER-PART", "§2023:15.49.4 RV1");
 
     /// <summary>§2023:15.49 INTEGER-PART: truncation toward zero (<see cref="CobolDec.TruncateToInteger"/>; the same
     /// no-landing rule as <see cref="FloorDec"/>), by its equivalent arithmetic expression under ARITHMETIC IS STANDARD
     /// (<see cref="DecArithmetic.IntegerPart"/>), so FRACTION-PART and REM inherit it.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="a">Argument-1.</param>
     [GeneratedCodeCallable]
     public static CobolDec TruncDec(DecArithmetic ar, CobolDec a) =>
         NumericResults.NoReturnedValue(a.IsNonFinite, "INTEGER-PART", "§2023:15.49.4 RV1") ? CobolDec.From(0, 0) : ar.IntegerPart(a);
 
     /// <summary>INTEGER-PART (§2023:15.49.4) of an exact value: its integer part (truncation toward zero), held at precision 0.</summary>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable]
     public static CobolExact TruncateExact(CobolExact v) => NumericResults.Returned(IntegerOfExact(v, floor: false), "INTEGER-PART", "§2023:15.49.4 RV1");
 
     /// <summary>INTEGER-PART (§2023:15.49.4): the integer part of the argument (truncation toward zero), at scale 0.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static CobolWide TruncateWide(CobolWide v, int scale) => NumericArguments.IntegerPart(v, scale, out _);
 
@@ -207,25 +240,36 @@ public static class NumericFunctions
 
     /// <summary>FRACTION-PART (§2023:15.42.4, COBOL-2002+): <c>argument − FUNCTION INTEGER-PART(argument)</c>, the
     /// fractional part with the argument's sign, at the argument's own scale.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static Int128 FractionPart(Int128 v, int scale) => scale <= 0 ? 0 : v % Pow10.AsWide(scale);
 
     /// <summary>FRACTION-PART (§2023:15.42.4) of an unsigned-wide argument: <c>argument − INTEGER-PART(argument)</c>,
     /// at the argument's own scale. The fraction is below 10^scale, so it always fits the Int128 carrier: the one
     /// unary exact function whose unsigned-wide result needs no wide lane.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static Int128 FractionPartU(UInt128 v, int scale) => scale <= 0 ? 0 : (Int128)(v % (UInt128)Pow10.AsWide(scale));
 
     /// <summary>§2023:15.42 FRACTION-PART: argument minus its integer part, keeping the argument's sign.</summary>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double FractionPartReal(double v) => NumericResults.Returned(v - Math.Truncate(v), "FRACTION-PART", "§2023:15.42.4 RV1");
 
     /// <summary>§2023:15.42 FRACTION-PART: argument − INTEGER-PART(argument), exact (aligned subtraction).</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="a">Argument-1.</param>
     [GeneratedCodeCallable]
     public static CobolDec FractionPartDec(DecArithmetic ar, CobolDec a) =>
         NumericResults.NoReturnedValue(a.IsNonFinite, "FRACTION-PART", "§2023:15.42.4 RV1") ? CobolDec.From(0, 0) : ar.Sub(a, ar.IntegerPart(a));
 
     /// <summary>FRACTION-PART (§2023:15.42.4) of an exact value: <c>argument − FUNCTION INTEGER-PART (argument)</c>, at its own scale.</summary>
+    /// <param name="mode">The rounding of the intermediate result.</param>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable]
     public static CobolExact FractionPartExact(CobolRounding mode, CobolExact v) =>
         v.Scale <= 0 ? CobolExact.From(0, 0)
@@ -234,6 +278,9 @@ public static class NumericFunctions
         : CobolExact.FromDec(FractionPartDec(DecArithmetic.Sdidi(mode), v.Image));
 
     /// <summary>FRACTION-PART (§2023:15.42.4): <c>argument − FUNCTION INTEGER-PART (argument)</c>, at the argument's own scale.</summary>
+    /// <param name="v">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static CobolWide FractionPartWide(CobolWide v, int scale)
     {
@@ -252,7 +299,7 @@ public static class NumericFunctions
     /// and binary64 (<c>RemReal</c>). MOD has no binary64 body: both its positions are §2023:15.3 type 6,
     /// so the renderer takes their integers before a lane is chosen. A zero-divisor rule written per body could drift: a
     /// body guarding with <c>b == 0 ? 0 : …</c> would return a finite 0.0 and never call
-    /// <see cref="ArgumentExceptions.ArgumentError"/>, so the exception condition would never be set, and execution
+    /// <see cref="Exceptions.ArgumentExceptions.ArgumentError"/>, so the exception condition would never be set, and execution
     /// would continue past a condition Table 13 (§2023:14.6.13.1.1) makes fatal. The result screen (<c>RealResult</c>, a
     /// domain row's only) tests only for NaN and would not catch it.
     /// <para>The <c>long</c> return converts implicitly to both <see cref="Int128"/> and <see cref="double"/>, so
@@ -260,13 +307,14 @@ public static class NumericFunctions
     /// citation cannot drift apart. <c>IntrinsicCarrierAgreementDriftTests</c> asserts the two carriers
     /// agree on it.</para>
     /// </remarks>
-    /// </remarks>
     internal static long ModZeroDivisor() =>
         RunUnit.Current.Exceptions.Arguments.ArgumentError($"MOD with a zero divisor ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.28.3 AR2", "ISO §2023:15.64.3 AR2")})");
 
     /// <summary>MOD (§2023:15.64.4): <c>a − b × FUNCTION INTEGER(a / b)</c>: the floored modulus (the spec NOTE's sign
     /// table: −11 MOD 5 = 4, 11 MOD −5 = −4). Operands aligned to one scale, result at that scale (0 for the §2023:15.64.3
     /// integer arguments). A zero divisor violates rule 2 → <see cref="ModZeroDivisor"/>.</summary>
+    /// <param name="a">Argument-1, unscaled at the scale of both arguments.</param>
+    /// <param name="b">Argument-2, unscaled at the scale of both arguments; it shall not be zero.</param>
     [GeneratedCodeCallable]
     public static Int128 ModScaled(Int128 a, Int128 b)
     {
@@ -284,6 +332,9 @@ public static class NumericFunctions
 
     /// <summary>§2023:15.64 MOD: argument-1 − argument-2 × INTEGER(argument-1 / argument-2) (§2023:15.64.4 RV1's EAE).
     /// A zero divisor violates §2023:15.64.3 AR2 → the one raise site shared with the exact carrier.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="a">Argument-1.</param>
+    /// <param name="b">Argument-2, which shall not be zero.</param>
     [GeneratedCodeCallable]
     public static CobolDec ModDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
@@ -305,6 +356,8 @@ public static class NumericFunctions
     /// (§2023:14.7.4.3), never cut to the SDIDI's 34 digits: the value is below the divisor's magnitude, which may be 62 digits, and the 34-digit
     /// image of <c>MOD (AP * AP * E, A * A2)</c> stored zeros where the exact value's low 31 digits are 0000000099999899999999999000002.
     /// A zero divisor is §2023:15.64.3 AR2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
+    /// <param name="a">Argument-1.</param>
+    /// <param name="b">Argument-2, which shall not be zero.</param>
     [GeneratedCodeCallable]
     public static CobolExact ModWhole(CobolExact a, CobolExact b)
     {
@@ -317,6 +370,8 @@ public static class NumericFunctions
 
     /// <summary>MOD (§2023:15.64.4): <c>a − b × FUNCTION INTEGER (a / b)</c>, the floored modulus, over aligned values. A zero divisor
     /// is §2023:15.64.3 AR2's one raise site (<see cref="ModZeroDivisor"/>), shared with every other carrier's body.</summary>
+    /// <param name="a">Argument-1, unscaled at the scale of both arguments.</param>
+    /// <param name="b">Argument-2, unscaled at the scale of both arguments; it shall not be zero.</param>
     [GeneratedCodeCallable]
     public static CobolWide ModWide(CobolWide a, CobolWide b)
     {
@@ -335,6 +390,8 @@ public static class NumericFunctions
 
     /// <summary>REM (§2023:15.77.4): <c>a − b × FUNCTION INTEGER-PART(a / b)</c>: the truncated remainder (sign follows
     /// the dividend). Operands aligned to one scale, result at that scale. Zero divisor → <see cref="RemZeroDivisor"/>.</summary>
+    /// <param name="a">Argument-1, unscaled at the scale of both arguments.</param>
+    /// <param name="b">Argument-2, unscaled at the scale of both arguments; it shall not be zero.</param>
     [GeneratedCodeCallable]
     public static Int128 RemScaled(Int128 a, Int128 b) => b == 0
         ? RemZeroDivisor()                                   // the one §2023:15.77.3 AR2 raise site (both carriers)
@@ -348,6 +405,8 @@ public static class NumericFunctions
     /// site per rule), and computes C#'s <c>%</c> on the two doubles: IEC 60559's exact truncated
     /// remainder, which IS §2023:15.77.4's value; the literal <c>a − (b × truncate(a / b))</c> cancels catastrophically
     /// once <c>b·⌊a/b⌋</c> passes 2⁵³.</summary>
+    /// <param name="a">Argument-1.</param>
+    /// <param name="b">Argument-2, which shall not be zero.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double RemReal(double a, double b) => b == 0 ? RemZeroDivisor() : NumericResults.Returned(a % b, "REM", "§2023:15.77.4 RV1");
 
@@ -355,6 +414,9 @@ public static class NumericFunctions
     /// <see cref="ModDec"/>'s; the native value is <see cref="RemWhole"/>'s.
     /// A zero divisor violates §2023:15.77.3 AR2 (REM's own rule, identically worded to MOD's §2023:15.64.3 AR2) → the one
     /// REM raise site shared with the exact and binary64 carriers.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="a">Argument-1.</param>
+    /// <param name="b">Argument-2, which shall not be zero.</param>
     [GeneratedCodeCallable]
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
@@ -370,6 +432,8 @@ public static class NumericFunctions
     /// <summary>REM (§2023:15.77.4 RV1): <c>argument-1 − argument-2 × FUNCTION INTEGER-PART (argument-1 / argument-2)</c>, the truncated
     /// remainder of the exact values (<see cref="RemWide"/>), returned whole (see <see cref="ModWhole"/>). A zero divisor is §2023:15.77.3 AR2's
     /// one raise site (<see cref="RemZeroDivisor"/>).</summary>
+    /// <param name="a">Argument-1.</param>
+    /// <param name="b">Argument-2, which shall not be zero.</param>
     [GeneratedCodeCallable]
     public static CobolExact RemWhole(CobolExact a, CobolExact b)
     {
@@ -380,6 +444,8 @@ public static class NumericFunctions
     }
 
     /// <summary>REM (§2023:15.77.4): <c>a − b × FUNCTION INTEGER-PART (a / b)</c>, the truncated remainder, over aligned values.</summary>
+    /// <param name="a">Argument-1, unscaled at the scale of both arguments.</param>
+    /// <param name="b">Argument-2, unscaled at the scale of both arguments; it shall not be zero.</param>
     [GeneratedCodeCallable]
     public static CobolWide RemWide(CobolWide a, CobolWide b)
     {
@@ -397,6 +463,7 @@ public static class NumericFunctions
     /// <see cref="ScaledFactorialArgument"/>: 0 ⇒ 1; n ⇒ n × (n−1)!. Any other argument takes <see cref="FactorialExact"/>
     /// (<c>IntrinsicCarrierFacts.ValueMayLeaveCarrier</c>), and a standard mode <see cref="FactorialDec"/>. A negative
     /// argument violates §2023:15.36.3 AR1: EC-ARGUMENT-FUNCTION, the §2023:15.3 default 0 with checking disabled.</summary>
+    /// <param name="n">Argument-1: the number whose factorial is wanted, zero or more.</param>
     [GeneratedCodeCallable]
     public static Int128 Factorial(Int128 n)
     {
@@ -413,6 +480,7 @@ public static class NumericFunctions
     /// §2023:15.36.3 AR1 admits every nonnegative integer. A value of 10^6145 or more is the size error condition of the published native
     /// range (docs/conformance DOC-A.1-179; §2023:14.7.5 5)), raised by the multiplication that passes it, so the loop ends there however
     /// large the argument.</summary>
+    /// <param name="n">Argument-1: the number whose factorial is wanted, zero or more.</param>
     [GeneratedCodeCallable]
     public static CobolExact FactorialExact(Int128 n)
     {
@@ -430,6 +498,8 @@ public static class NumericFunctions
     /// EC-SIZE-OVERFLOW inside <see cref="CobolDec.Mul"/> (§2023:8.8.1.5.2 GR2), which also ends the loop for a large
     /// argument. §2023:15.36.3 AR1's negative screen is the runtime's
     /// (values are runtime data): EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="n">Argument-1: the number whose factorial is wanted, zero or more.</param>
     [GeneratedCodeCallable]
     public static CobolDec FactorialDec(DecArithmetic ar, Int128 n)
     {
@@ -444,6 +514,7 @@ public static class NumericFunctions
     // ── SQRT (ISO §2023:15.84) ────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>SQRT (§2023:15.84) on the native carrier.</summary>
+    /// <param name="x">Argument-1.</param>
     /// <remarks><para>§2023:15.84.3 <b>rule 2</b> ("The value of argument-1 shall be zero or positive") is decided by the
     /// <see cref="NumericArguments.DomainScaled"/> screen on the exact operand (an explicit <c>x &lt; 0</c> test
     /// here would be the right rule on the wrong value: an SDIDI's <c>ToDouble</c> underflows a tiny negative
@@ -466,6 +537,7 @@ public static class NumericFunctions
     /// value the root is taken on the exact carrier (<see cref="CobolDec.Sqrt"/>) and only then narrowed (SQRT(10^−400) is the representable
     /// 10^−200, not the root of an underflowed +0.0), and a root outside binary64's own range is the size error condition
     /// (<see cref="NumericResults.InBinary64Range"/>), as EXP's value is. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
+    /// <param name="x">Argument-1, or null when its value was refused.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(CobolDec? x) =>
         x is not { } v ? double.NaN
@@ -494,17 +566,23 @@ public static class NumericFunctions
 
     /// <summary>§2023:15.84 SQRT of an argument whose form only the run time knows: a floating-point item's content takes the binary64 body and every other
     /// form its 34-digit image (<see cref="SqrtWide"/> says why that is enough). <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
+    /// <param name="x">Argument-1, or null when its value was refused.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Sqrt(CobolExact? x) => x is not { } v ? double.NaN : v.TryBinary64(out double d) ? Sqrt(d) : Sqrt(v.Image);
 
     /// <summary>§2023:15.84 SQRT of an exact wide argument: the root of its 34-digit image, whose condition number of ½ leaves the root right to more digits than
     /// a binary64 has. <c>null</c> = rejected by §2023:15.84.3 r2.</summary>
+    /// <param name="x">Argument-1, unscaled, or null when its value was refused.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double SqrtWide(CobolWide? x, int scale) => x is { } v ? Sqrt(v.ToDec(scale)) : double.NaN;
 
     /// <summary>SQRT under STANDARD-DECIMAL arithmetic (§2023:15.84.4 RV2, the 34-digit correctly-rounded value)
     /// §2023:15.84.3 AR2's "zero or positive" is the runtime's value screen here (the bind-time class
     /// screen cannot see values): a negative argument is EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="v">Argument-1.</param>
     [GeneratedCodeCallable]
     public static CobolDec SqrtDec(DecArithmetic ar, CobolDec v)
     {
@@ -516,6 +594,8 @@ public static class NumericFunctions
 
     // ── LOG and LOG10 (ISO §2023:15.55, §2023:15.56) ──────────────────────────────────────────────────────────────────────────
 
+    /// <summary>§2023:15.55 LOG of a floating-point argument: its natural logarithm.</summary>
+    /// <param name="x">Argument-1.</param>
     [GeneratedCodeCallable]
     public static double Log(double x) => Math.Log(x);       // §2023:15.55: domain: the screen (§2023:15.55.3 AR2)
 
@@ -542,6 +622,7 @@ public static class NumericFunctions
     /// <summary>§2023:15.55 LOG of an exact argument: ln(Sig·10^Exp) = ln Sig + Exp·ln 10 off the normal binary64 range
     /// (|result| ≥ ~700 there, so the sum loses nothing to cancellation), and ln(1 + u) of the exact u = x − 1 near 1
     /// (<see cref="LogOnePlus"/>), where ln is ill-conditioned. <c>null</c> = rejected by §2023:15.55.3 r2.</summary>
+    /// <param name="x">Argument-1, or null when its value was refused.</param>
     [GeneratedCodeCallable]
     public static double Log(CobolDec? x) =>
         x is not { } v ? double.NaN
@@ -549,22 +630,29 @@ public static class NumericFunctions
         : v.ToDouble() is var d && (double.IsNormal(d) || v.IsInfinite) ? Math.Log(d) : Math.Log((double)v.Sig) + v.Exp * Ln10;
 
     /// <summary>§2023:15.55 LOG of an exact argument of any form (<see cref="NumericArguments.OfExact"/>). <c>null</c> = rejected by §2023:15.55.3 r2.</summary>
+    /// <param name="x">Argument-1, or null when its value was refused.</param>
     [GeneratedCodeCallable]
     public static double Log(CobolExact? x) => NumericArguments.OfExact(x, Log, v => Log(v), (v, scale) => LogWide(v, scale));
 
     /// <summary>§2023:15.55 LOG of an exact wide argument: ln(1 + u) of the exact u = x − 1 within ½ of 1
     /// (<see cref="NearOneWide"/>), the logarithm of the value elsewhere, where its relative error is the image's 10^−34.
     /// <c>null</c> = rejected by §2023:15.55.3 r2.</summary>
+    /// <param name="x">Argument-1, unscaled, or null when its value was refused.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static double LogWide(CobolWide? x, int scale) =>
         x is not { } v ? double.NaN
         : NearOneWide(v, scale, out double u) ? LogOnePlus(u) : Math.Log(v.ToDouble(scale));
 
+    /// <summary>§2023:15.56 LOG10 of a floating-point argument: its logarithm to the base 10.</summary>
+    /// <param name="x">Argument-1.</param>
     [GeneratedCodeCallable]
     public static double Log10(double x) => Math.Log10(x);   // §2023:15.56: domain: the screen (§2023:15.56.3 AR2)
 
     /// <summary>§2023:15.56 LOG10 of an exact argument: log10 Sig + Exp off the normal binary64 range, and log10(1 + u)
     /// of the exact u = x − 1 near 1. <c>null</c> = rejected by §2023:15.56.3 r2.</summary>
+    /// <param name="x">Argument-1, or null when its value was refused.</param>
     [GeneratedCodeCallable]
     public static double Log10(CobolDec? x) =>
         x is not { } v ? double.NaN
@@ -572,11 +660,15 @@ public static class NumericFunctions
         : v.ToDouble() is var d && (double.IsNormal(d) || v.IsInfinite) ? Math.Log10(d) : Math.Log10((double)v.Sig) + v.Exp;
 
     /// <summary>§2023:15.56 LOG10 of an exact argument of any form (<see cref="NumericArguments.OfExact"/>). <c>null</c> = rejected by §2023:15.56.3 r2.</summary>
+    /// <param name="x">Argument-1, or null when its value was refused.</param>
     [GeneratedCodeCallable]
     public static double Log10(CobolExact? x) => NumericArguments.OfExact(x, Log10, v => Log10(v), (v, scale) => Log10Wide(v, scale));
 
     /// <summary>§2023:15.56 LOG10 of an exact wide argument (<see cref="LogWide"/>'s formulation over log10). <c>null</c> = rejected by
     /// §2023:15.56.3 r2.</summary>
+    /// <param name="x">Argument-1, unscaled, or null when its value was refused.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static double Log10Wide(CobolWide? x, int scale) =>
         x is not { } v ? double.NaN
@@ -627,6 +719,7 @@ public static class NumericFunctions
     // ── EXP and EXP10 (ISO §2023:15.34, §2023:15.35) ──────────────────────────────────────────────────────────────────────────
 
     /// <summary>§2023:15.34 EXP of a floating argument: e^x is never zero, so a finite argument's zero is an underflow.</summary>
+    /// <param name="x">Argument-1.</param>
     [GeneratedCodeCallable]
     public static double Exp(double x) =>                      // §2023:15.34: e ** argument (COBOL-2002+)
         double.IsFinite(x) ? NumericResults.InBinary64Range(Math.Exp(x), nonzero: true, "EXP") : Math.Exp(x);
@@ -637,6 +730,7 @@ public static class NumericFunctions
     /// amplified and the overload is the double body; past |x| = 1000 the result is outside binary64 whatever the
     /// argument's digits, which <see cref="NumericResults.InBinary64Range"/> makes the size error condition: an
     /// SDIDI argument past binary64's own range narrows to ±∞ and lands there too, correctly.</summary>
+    /// <param name="x">Argument-1.</param>
     [GeneratedCodeCallable]
     public static double Exp(CobolDec x)
     {
@@ -647,15 +741,20 @@ public static class NumericFunctions
     }
 
     /// <summary>§2023:15.34 EXP of an exact argument of any form (<see cref="NumericArguments.OfExact"/>).</summary>
+    /// <param name="x">Argument-1.</param>
     [GeneratedCodeCallable]
     public static double Exp(CobolExact x) => NumericArguments.OfExact(x, Exp, Exp, ExpWide);
 
     /// <summary>§2023:15.34 EXP of an exact wide argument: the binary64 body for a value that is a binary64, the SDIDI body over the
     /// image for another.</summary>
+    /// <param name="x">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static double ExpWide(CobolWide x, int scale) => NumericArguments.IsBinary64(x, scale, out double d) ? Exp(d) : Exp(x.ToDec(scale));
 
     /// <summary>§2023:15.35 EXP10 of a floating argument, as <see cref="Exp(double)"/>.</summary>
+    /// <param name="x">Argument-1.</param>
     [GeneratedCodeCallable]
     public static double Exp10(double x) =>                    // §2023:15.35: 10 ** argument (COBOL-2002+)
         double.IsFinite(x) ? NumericResults.InBinary64Range(PowerOfTen(x), nonzero: true, "EXP10") : Math.Pow(10, x);
@@ -666,6 +765,7 @@ public static class NumericFunctions
 
     /// <summary>§2023:15.35 EXP10 of an exact argument: 10^i · 10^f, as <see cref="Exp(CobolDec)"/> (condition number
     /// |x|·ln 10).</summary>
+    /// <param name="x">Argument-1.</param>
     [GeneratedCodeCallable]
     public static double Exp10(CobolDec x)
     {
@@ -676,10 +776,14 @@ public static class NumericFunctions
     }
 
     /// <summary>§2023:15.35 EXP10 of an exact argument of any form, as <see cref="Exp(CobolExact)"/>.</summary>
+    /// <param name="x">Argument-1.</param>
     [GeneratedCodeCallable]
     public static double Exp10(CobolExact x) => NumericArguments.OfExact(x, Exp10, Exp10, Exp10Wide);
 
     /// <summary>§2023:15.35 EXP10 of an exact wide argument, as <see cref="ExpWide"/>.</summary>
+    /// <param name="x">Argument-1, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static double Exp10Wide(CobolWide x, int scale) => NumericArguments.IsBinary64(x, scale, out double d) ? Exp10(d) : Exp10(x.ToDec(scale));
 
@@ -717,6 +821,7 @@ public static class NumericFunctions
     /// integer") and raises EC-ARGUMENT-FUNCTION (a mask would fold it onto a positive seed
     /// and RANDOM(-5) would silently alias RANDOM(0x7FFFFFFB &amp; …)); the mask remains only as the documented
     /// wide-seed mapping for legal values beyond the generator's int range.</summary>
+    /// <param name="seed">Argument-1: the seed, zero or more.</param>
     /// <remarks>
     /// The seed is a <b>total</b> §15 integer argument, and the <c>Int128</c> carrier is that claim
     /// (see <c>FunctionIntegerIntake.AsIntWide</c>, the intake a total argument takes).
@@ -748,6 +853,7 @@ public static class NumericFunctions
 
     /// <summary>A seed past the <see cref="Int128"/> carrier as <see cref="Random(Int128)"/> takes it: the low-order bits its documented
     /// reduction keeps (DOC-A.1-145), or a negative number for a negative seed, which §2023:15.75.3 AR2 refuses.</summary>
+    /// <param name="seed">Argument-1: the seed, zero or more.</param>
     [GeneratedCodeCallable]
     public static Int128 RandomSeed(CobolExact seed)
     {

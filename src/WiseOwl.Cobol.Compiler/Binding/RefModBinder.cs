@@ -102,10 +102,9 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// (<see cref="ReferenceResolver.Resolve"/>, where the positions come off the source) and the data-division path
     /// (<see cref="ResolveItemRefMod"/>, where a clause carries integer literals), so a clause that may be
     /// reference-modified (the CONTROL clause, §2023:13.18.16.3 SR4) takes the same view.
-    /// <para>Callers screen §2023:8.4.3.3.3 SR1 (<see cref="RefModExclusion"/>) first; a null here is an item whose
-    /// substrate this backend cannot slice (a numeric item that is not in character form: its usage is neither DISPLAY
-    /// nor NATIONAL, or it is floating point), never a rule violation.</para></summary>
-    internal Place? RefModView(DataItem item, Place inner, RefModSpec spec)
+    /// <para>Callers screen §2023:8.4.3.3.3 SR1 (<see cref="RefModExclusion"/>) first, so a numeric item is one in character form (usage DISPLAY or NATIONAL, not
+    /// floating point): any other here is a compiler defect.</para></summary>
+    internal Place RefModView(DataItem item, Place inner, RefModSpec spec)
     {
         // Reference modification is over a character string. A GROUP (SR1, "an alphanumeric group item" / "a group
         // item that is neither a strongly-typed group nor a variable-length group") is viewed through its character
@@ -146,7 +145,8 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             // and its size in national character positions is exactly the digit run NumericImagePlace exposes
             // (GR5a counts character positions; D-N1 makes one national position one UTF-16 char). GR6c's category
             // answer is RefModPlace.CategoryOf.
-            if (item.Pic is not { IsCharacterFormNumeric: true }) return null;   // The one character-form predicate
+            if (item.Pic is not { IsCharacterFormNumeric: true })
+                throw new InvalidOperationException($"a reference modification of '{item.DisplayName}', which SR1 excludes, was not refused");
             // The bind-time wrap decision reads the facts collected so far in the bind (MarkRefModStoreImage
             // records the same item during this statement's bind).
             // (A view over engine state has no cell to be image-backed: Place.OwnsStorageCell.)
@@ -276,7 +276,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             : RefModPlace.PositionCount(item);
 
     /// <summary>The value of a position the compiler knows, a literal or an expression of literals, or null when a term of it is read at run time.
-    /// A figurative ZERO is the integer 0: <see cref="BindPosition"/> reads it as <c>PositionConstant(0)</c>.</summary>
+    /// A figurative ZERO is the integer 0: <see cref="PositionBinder.BindPosition"/> reads it as <c>PositionConstant(0)</c>.</summary>
     private static Int128? KnownPosition(Position? position) =>
         position is PositionWideConstant w ? w.Value : position?.ConstantValue;   // past long: the screen names the literal itself
 

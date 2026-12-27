@@ -322,6 +322,8 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
     /// <c>dataReference</c> alternative parses every such shape. The question is the one data-name-n shape screen, <see cref="DataNameOperands.ScreenDataNameShape"/>
     /// (COBOL2024), the same one the SORT and MERGE keys and the file clauses ask; a qualifier is a name's own form (§2023:8.4.2.2.2 Format 1) and passes.</summary>
     /// <returns>true when the operand is written as a name; false after reporting it.</returns>
+    /// <param name="dref">The operand as written.</param>
+    /// <param name="face">The statement and its phrase as the message names them.</param>
     /// <param name="clause">the one clause whose general format prints this operand (<see cref="SendClause"/> or <see cref="ReceiveClause"/>) quoted in the
     /// refusal, so a RECEIVE operand is never told SEND's format and a SEND operand never RECEIVE's.</param>
     private bool ScreenName(Core.DataReferenceContext dref, string face, string clause) =>

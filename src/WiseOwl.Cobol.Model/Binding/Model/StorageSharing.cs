@@ -9,7 +9,7 @@ internal static class StorageSharing
     /// <summary>Does <paramref name="operand"/> name the
     /// record area of <paramref name="file"/>, "the same storage area" that §1985:IX.4.5.3 SR1 and §2002:14.8.29.2 SR2
     /// forbid a READ INTO identifier-1 (and RETURN INTO, WRITE FROM, REWRITE FROM, RELEASE FROM: <c>RecordAreaRule</c>)?
-    /// It is exact where <see cref="StorageOverlap.MayShareStorage"/> is conservative, because the rule refuses the statement: a false positive
+    /// It is exact where <see cref="StorageOverlap.MayShareStorage(Place, Place)"/> is conservative, because the rule refuses the statement: a false positive
     /// rejects legal source, so a storage the compiler cannot place as the whole area is not "the same".
     /// <para>The area is the storage of every record of the file and of each file that shares it
     /// (<see cref="FileModel.StorageSharingFiles"/>: a record-area SAME clause, §2023:12.4.6.4.4 GR2, and a SAME AREA clause,

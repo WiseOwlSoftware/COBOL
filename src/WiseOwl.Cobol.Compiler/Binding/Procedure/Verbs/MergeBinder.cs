@@ -44,7 +44,7 @@ internal sealed class MergeBinder(BinderContext ctx, StatementBindContext host)
             if (!_phrases.SortAddFileKeys(phrase.DESCENDING() is not null, phrase.dataReferenceList(), file, keys, SortKeyRules.Merge))
                 return BoundRejected.Reported(ctx.Edition);   // reported by SortAddFileKeys
         if (SortMergePhraseBinder.SortRecordOf(file) is null)   // after the keys, for the reason BindSort gives
-            return new BoundUnsupported($"MERGE '{file.DisplayName}' without a usable SD record (Tier-C byte island, deferred)");
+            return _phrases.RefusedSdRecord(file);
 
         var (collating, collErr) = _phrases.SortBindCollating(m.sortCollatingPhrase(), merge: true);
         if (collErr is { } ce) return ce;

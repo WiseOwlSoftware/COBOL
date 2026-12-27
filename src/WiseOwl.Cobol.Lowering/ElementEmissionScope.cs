@@ -231,7 +231,7 @@ internal sealed record ElementEmissionScope(
     }
 
     /// <summary>The ids of the GLOBAL ones among an element's <paramref name="declaratives"/>, in the numbering of its USE re-entrancy guards
-    /// (<see cref="TerminationNodes.InGlobalDeclarativeRange"/>).</summary>
+    /// (<see cref="Verbs.TerminationNodes.InGlobalDeclarativeRange"/>).</summary>
     private static IReadOnlyList<int> GlobalIds(IReadOnlyList<BoundDeclarative> declaratives) =>
         [.. Enumerable.Range(0, declaratives.Count).Where(i => declaratives[i].Global)];
 

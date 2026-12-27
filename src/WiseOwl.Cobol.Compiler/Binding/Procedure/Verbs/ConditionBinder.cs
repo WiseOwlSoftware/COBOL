@@ -160,7 +160,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
     }
 
     /// <summary>The one report of a bare address-identifier written where a condition is (COBOL2318):
-    /// <see cref="BindComparison"/>'s, and the standalone walk of a refused or surplus EVALUATE object's
+    /// <see cref="RelationConditionBinder.BindComparison"/>'s, and the standalone walk of a refused or surplus EVALUATE object's
     /// operand.</summary>
     internal void ReportAddressIdentifierAsCondition(Core.AddressIdentifierContext address) =>
         ReportNotACondition(WrittenSource.Of(address), "an address-identifier — a data item of class "
@@ -375,13 +375,13 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
     /// tree and result length are held for Table 15 and §2023:14.9.13.3 SR6, exactly as a bare boolean item's are; the
     /// grammar's <c>{boolExprAhead()}?</c> gate also takes a parenthesized boolean literal (<c>(B"1")</c>), which reduces to
     /// its bare operand and is analysed as that operand: the relation channel's own reading
-    /// (<see cref="BindBoolOrValueOperand"/>).</summary>
+    /// (<see cref="BooleanExpressionBinder.BindBoolOrValueOperand"/>).</summary>
     public BareOperandAnalysis AnalyzeBooleanExpression(Core.BooleanExpressionContext be) =>
         OperatorBearing(be) is not null ? BooleanAnalysis(Boolean.BindBoolExpr(be)) : AnalyzeBareOperand(BareOperandOf(be));
 
     /// <summary>The boolean expression when it carries a boolean operator (a genuine boolean expression) else null
     /// (a bare operand parsed through the <c>booleanExpression</c> rule). The one discriminator
-    /// <see cref="BindBoolOrValueOperand"/> and EVALUATE's selection operands both ask.</summary>
+    /// <see cref="BooleanExpressionBinder.BindBoolOrValueOperand"/> and EVALUATE's selection operands both ask.</summary>
     internal static Core.BooleanExpressionContext? OperatorBearing(Core.BooleanExpressionContext? be) =>
         be is not null && BooleanExpressionBinder.HasBoolOp(be) ? be : null;
 
@@ -462,7 +462,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
     /// operand (§2023:8.8.4.7.3 SR1, "any single numeric data item … or any form of arithmetic expression"), or null
     /// when the value has no such operand (the caller then takes the SR1 diagnostic path). A data item is judged by
     /// the one operand screen the written <c>IF X IS POSITIVE</c> asks (<see cref="ArithmeticOperandScreen.ScreenPlaceOperand"/>),
-    /// over the operand as written (<see cref="Written"/>, an intermediate result item is the implementor's device),
+    /// over the operand as written (<see cref="RelationConditionBinder.Written"/>, an intermediate result item is the implementor's device),
     /// never by the item's declared category alone: a reference-modified numeric subject is class
     /// alphanumeric (§2023:8.4.3.3.4 GR6) and an index data item is no arithmetic operand (§2023:13.18.60.3 SR10), and
     /// the category test accepted both.</summary>

@@ -333,6 +333,8 @@ internal sealed class RelativeConnector : KeyedConnector
     /// both through <see cref="KeyedConnector.RecordRulesFailure"/>, and only then the release rules of GR29 and the
     /// invalid key conditions of GR33. The key rules do not come first: a too-short record written to an
     /// occupied slot would answer '22' and run the INVALID KEY phrase where GR14's '44' is a logic error.</para></summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
     /// <param name="extents">The record's extent table when a variable-length group record is written
     /// (determination D-FRA (v)), stored with it.</param>
     public string Write(string image, int length = -1, RecordExtents? extents = null)
@@ -414,6 +416,8 @@ internal sealed class RelativeConnector : KeyedConnector
     /// the store past the boundary of the physical file is §2023:9.1.13.5 GR4's "attempt … to write outside the
     /// externally-defined boundaries", '24', the WRITE's own boundary; a medium that refuses the pages, '30'; one
     /// holding a character with no byte image, '91'.</summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
     /// <param name="extents">The replacing record's extent table (D-FRA (v)), a relative record is
     /// replaced whole (GR18), so its table is replaced with it.</param>
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null)

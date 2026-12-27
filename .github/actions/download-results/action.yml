@@ -38,7 +38,7 @@ runs:
         fi
     - id: attempt1
       continue-on-error: true
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
       with:
         name: ${{ inputs.name }}
         pattern: ${{ inputs.pattern }}
@@ -52,7 +52,7 @@ runs:
     - id: attempt2
       if: ${{ !cancelled() && steps.attempt1.outcome == 'failure' }}
       continue-on-error: true
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
       with:
         name: ${{ inputs.name }}
         pattern: ${{ inputs.pattern }}
@@ -66,7 +66,7 @@ runs:
     # The last attempt carries no `continue-on-error`: its failure is the step's, and so the job's.
     - id: attempt3
       if: ${{ !cancelled() && steps.attempt2.outcome == 'failure' }}
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
       with:
         name: ${{ inputs.name }}
         pattern: ${{ inputs.pattern }}

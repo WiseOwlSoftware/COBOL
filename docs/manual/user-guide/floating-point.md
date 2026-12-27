@@ -1,6 +1,6 @@
 ---
 title: Floating-point items in arithmetic
-description: How an expression with a FLOAT-SHORT, FLOAT-LONG or FLOAT-EXTENDED item is evaluated, why a fixed-point result can lose its last digit, and how to get exact results.
+description: How an expression with a FLOAT-SHORT, FLOAT-LONG or FLOAT-EXTENDED item is evaluated, how its value is stored in a fixed-point item, and how to get exact results.
 sidebar:
   order: 9
 ---
@@ -20,53 +20,82 @@ is exact wherever the standard defines an exact value.
 Native arithmetic, the default, is "an implementor-defined method of evaluating an arithmetic expression" (ISO/IEC
 1989:2023, 8.8.1.3). This rule is the determination for it, recorded in the conformance statement as A.1 item 123.
 
-## What it does to a fixed-point result
+## Storing a floating-point value in a fixed-point item
 
-The binary64 result is stored by its exact binary value. Many decimal fractions have no exact binary form, so the stored
-value can differ from the decimal you wrote. When the receiver is a fixed-point item without `ROUNDED`, the extra digits
-are truncated, and a value just below a decimal boundary loses its last digit.
+A whole number is stored exactly: 2 to the power 60 in a `FLOAT-LONG` item moves to `PIC 9(19)` as 1152921504606846976.
+Any other `FLOAT-SHORT`, `FLOAT-LONG` or `FLOAT-EXTENDED` value is converted to the shortest decimal that reads back to the
+same floating-point value, the decimal that `DISPLAY` shows. That decimal is then stored by the rules of the receiver:
+extra digits are truncated, or rounded when `ROUNDED` is specified, and extra places are zero. A `MOVE` and a `COMPUTE` of
+the same item store the same digits.
+
+So an amount you move to a floating-point item comes back whole: 0.29 in a `FLOAT-LONG` or a `FLOAT-SHORT` item moves to
+`PIC 9V99` as 0.29. It stays whole through more than one item: 1234567890123.45 in a `FLOAT-LONG` item moves to
+`PIC 9(13)V9(12)` as 1234567890123.450000000000, and from there to `PIC 9(13)V99` as 1234567890123.45.
+
+These values do not all come back whole:
+
+- The result of a calculation, as the next section shows.
+- An amount that `COMPUTE L = 0.1` stored in the floating-point item `L`. When the expression is a single fixed-point
+  literal or item, ISO COBOL truncates its value to the format without `ROUNDED`, so `L` holds the value just below 0.1,
+  0.09999999999999999, and `MOVE L TO R` with `R PIC 9V9` stores 0.0. Use `MOVE 0.1 TO L`, or `COMPUTE L ROUNDED = 0.1`,
+  which store the nearest value. An expression with an operation, such as `COMPUTE L = 0.1 + 0` or `COMPUTE L = 1 / 10`,
+  and `ADD 0.1 0 GIVING L` are evaluated in binary64 and store the nearest value in a `FLOAT-LONG` item too.
+- A `FLOAT-SHORT` item inside a larger expression, described below.
+- A `FLOAT-BINARY-32` or `FLOAT-BINARY-64` item. The standard gives it its exact value: with 0.29 in a `FLOAT-BINARY-64`
+  item, which is 0.28999999999999998…, a `MOVE` to `PIC 9V99` stores 0.28.
+
+## Errors of the calculation remain
+
+Many decimal fractions have no exact binary form, and binary arithmetic on them can give a result just below the decimal
+you expect. That error is in the result before it is stored. Without `ROUNDED` the extra digits are truncated, and the
+last digit can be one too low.
 
 ```cobol
        01 A1 USAGE FLOAT-LONG VALUE 0.1.
        01 A2 USAGE FLOAT-LONG VALUE 0.2.
+       01 A7 USAGE FLOAT-LONG VALUE 0.7.
        01 ZF USAGE FLOAT-LONG VALUE 0.
        01 D1 PIC 9V9 VALUE 0.1.
        01 D2 PIC 9V9 VALUE 0.2.
        01 R  PIC S9V9(19).
+       01 R2 PIC 9V99.
        01 R6 PIC 9V9(6).
        ...
            COMPUTE R = A1 + A2
            COMPUTE R = D1 + D2
-           COMPUTE R6 = FUNCTION EXP10 (-6)
+           COMPUTE R2 = A7 + A1
+           COMPUTE R2 ROUNDED = A7 + A1
            COMPUTE R6 = ZF + FUNCTION EXP10 (-6)
-           COMPUTE R6 ROUNDED = ZF + FUNCTION EXP10 (-6)
 ```
 
 | Statement | Stored |
 |---|---|
-| `COMPUTE R = A1 + A2` (floating-point items) | `+0.3000000000000000444` |
+| `COMPUTE R = A1 + A2` (floating-point items) | `+0.3000000000000000400` |
 | `COMPUTE R = D1 + D2` (fixed-point items) | `+0.3000000000000000000` |
-| `COMPUTE R6 = FUNCTION EXP10 (-6)` (no floating-point item) | `0.000001` |
-| `COMPUTE R6 = ZF + FUNCTION EXP10 (-6)` | `0.000000` |
-| `COMPUTE R6 ROUNDED = ZF + FUNCTION EXP10 (-6)` | `0.000001` |
+| `COMPUTE R2 = A7 + A1` | `0.79` |
+| `COMPUTE R2 ROUNDED = A7 + A1` | `0.80` |
+| `COMPUTE R6 = ZF + FUNCTION EXP10 (-6)` | `0.000001` |
 
-The fourth line is the surprise. `ZF` is zero, but because it is a floating-point item, 10<sup>-6</sup> is evaluated in
-binary64, where its nearest value is 0.000000999999999999999954…. Truncating that to six decimal places gives
-0.000000. The same applies to `FUNCTION SUM`, `ABS`, `RANGE`, `MEAN` and `MIDRANGE` when an argument is a
-floating-point item.
+The third line is the surprise. In binary64, 0.7 + 0.1 is 0.7999999999999999, and truncating that to two decimal places
+gives 0.79. The same can happen in `FUNCTION SUM`, `RANGE`, `MEAN` and `MIDRANGE` with a floating-point argument.
+
+A `FLOAT-SHORT` item holds about seven digits. In an expression with an operator it is converted to binary64 first, and
+binary64 shows the digits past those seven: with 0.29 in the `FLOAT-SHORT` item `S`, `COMPUTE R2 = S` stores 0.29, and
+`COMPUTE R2 = S + 0` stores 0.28, because the binary64 value is 0.28999999165534973. `ADD S TO R2` is such an
+expression too, and so is the `SUM` clause of a report that adds up a `FLOAT-SHORT` item.
 
 ## Getting exact results
 
 - **Use fixed-point items** (`PIC S9(n)V9(m)` with `DISPLAY`, `PACKED-DECIMAL` or `BINARY` usage) for values that must
   be exact, such as money. Their arithmetic is decimal and exact.
-- **Use `ROUNDED`** when a floating-point result is stored into a fixed-point item, so the binary value rounds to the
-  nearest decimal instead of truncating below it.
+- **Use `ROUNDED`** when the result of a floating-point calculation is stored into a fixed-point item, so a result just
+  below a decimal rounds to it instead of being truncated.
+- **Use `FLOAT-LONG`** rather than `FLOAT-SHORT` for values that take part in calculations.
 
 ## Other compilers
 
 GnuCOBOL 3.2 converts each floating-point operand to decimal before it adds, so it stores `.2999999999999999750` for
-`A1 + A2` and `0.000001` for `ZF + FUNCTION EXP10 (-6)`. A program moved from GnuCOBOL that stores a floating-point result
-into a fixed-point item without `ROUNDED` can therefore differ in its last digit. See [Migrating](../../migrating/).
-
-Storing the shortest decimal that reads back to the same binary value, which would give `0.000001` in the fourth line,
-is a recorded option the compiler may adopt later. Until then, the behavior above is the documented rule.
+`A1 + A2`. IBM Enterprise COBOL rounds a floating-point value that is stored in a fixed-point item, with or without
+`ROUNDED`; ISO COBOL truncates it without `ROUNDED`. A program moved from either that stores a calculated floating-point
+result into a fixed-point item without `ROUNDED` can therefore differ in its last digit. See
+[Migrating](../../migrating/).

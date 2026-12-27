@@ -15,11 +15,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the object; a reference modifier whose function changes it) must therefore read the value the object had when the
 /// operand was identified, whatever the operand's form: the plain occurs-depending group, a reference-modified one with
 /// or without a length, the record above it, an element of the table whose reference carries the bound test.
-/// <para><b>One rewrite, one roster.</b> <see cref="Rebind"/> hands every DEPENDING ON place an identification reads to
+/// <para><b>One rewrite, one roster.</b> <see cref="Rebind(Place, Func{Place, Place})"/> hands every DEPENDING ON place an identification reads to
 /// the caller's <c>pin</c> (the binder's statement-local copy of the object) and returns the place reading the pins; the
 /// question <see cref="ReadsDependingObject"/> is the same walk with an identity pin, so the two cannot disagree. How
 /// each place kind carries the object is the <see cref="Roles"/> roster, asserted complete against the assembly by
-/// <c>OdoDependenceRosterDriftTests</c>: a new <see cref="Place"/> kind fails that test (and <see cref="Rebind"/> fails
+/// <c>OdoDependenceRosterDriftTests</c>: a new <see cref="Place"/> kind fails that test (and <see cref="Rebind(Place, Func{Place, Place})"/> fails
 /// loud) until its row states how its identification reads an occurs-depending object. A new
 /// <see cref="PlaceDecorator"/> is automatic: its inner is walked.</para>
 /// </summary>
@@ -85,7 +85,7 @@ internal static class OdoDependence
     };
 
     /// <summary>True when identifying <paramref name="place"/> reads an occurs-depending object: the same walk as
-    /// <see cref="Rebind"/>.</summary>
+    /// <see cref="Rebind(Place, Func{Place, Place})"/>.</summary>
     public static bool ReadsDependingObject(Place place)
     {
         bool reads = false;
@@ -97,7 +97,7 @@ internal static class OdoDependence
     /// extent its identification evaluates (§2023:13.18.38.4 GR8; §2023:14.6.4 step 6), in the order it reads them. The
     /// GR7 bound tests an element reference may carry are left out: they ride the path only when the compilation group can
     /// enable EC-BOUND-ODO (<see cref="FixedTableSegment.Odo"/>), so a rule about what the statement references cannot rest
-    /// on them. The same walk as <see cref="Rebind"/> (the §1985:X.5.1 GR4 / §2023:13.7.3 SR4 screen of an
+    /// on them. The same walk as <see cref="Rebind(Place, Func{Place, Place}, Func{Place, Place})"/> (the §1985:X.5.1 GR4 / §2023:13.7.3 SR4 screen of an
     /// implicit reference asks it).</summary>
     public static IReadOnlyList<Place> ExtentObjects(Place place)
     {

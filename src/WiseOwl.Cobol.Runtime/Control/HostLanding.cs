@@ -37,6 +37,11 @@ public static class HostLanding
 
     /// <summary>Land an integer host value into a fixed-point numeric formal of description <paramref name="formal"/>;
     /// returns the formal's unscaled value, which fits the formal's carrier because the landing is exact.</summary>
+    /// <param name="value">The value the host passes.</param>
+    /// <param name="formal">The description of the numeric formal.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
+    /// <param name="member">The member of the record that receives the value, or null when the parameter itself
+    /// does.</param>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit or the sign.</exception>
     [GeneratedCodeCallable]
     public static Int128 Land(long value, in NumProfile formal, string parameter, string? member) =>
@@ -51,6 +56,11 @@ public static class HostLanding
     /// positions, whose container holds [0, 2^128) (DOC-A.1-208), into <paramref name="formal"/>.
     /// For a 16-byte container the result is the container's bits, which the emitted <c>unchecked((UInt128))</c> store
     /// reinterprets exactly (<see cref="FixedPointStore.StoreU"/>).</summary>
+    /// <param name="value">The value the host passes.</param>
+    /// <param name="formal">The description of the numeric formal.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
+    /// <param name="member">The member of the record that receives the value, or null when the parameter itself
+    /// does.</param>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit.</exception>
     [GeneratedCodeCallable]
     public static Int128 Land(UInt128 value, in NumProfile formal, string parameter, string? member) =>
@@ -62,6 +72,11 @@ public static class HostLanding
     /// <summary>Land a <see cref="decimal"/> host value (the host type of a fixed-point item with fraction positions)
     /// into <paramref name="formal"/>. The decimal's own scale is the sending operand's, so <c>1.50m</c> and <c>1.5m</c>
     /// land alike; a value with more nonzero fraction digits than the formal's scale is refused.</summary>
+    /// <param name="value">The value the host passes.</param>
+    /// <param name="formal">The description of the numeric formal.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
+    /// <param name="member">The member of the record that receives the value, or null when the parameter itself
+    /// does.</param>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit or the sign.</exception>
     [GeneratedCodeCallable]
     public static Int128 Land(decimal value, in NumProfile formal, string parameter, string? member)
@@ -75,6 +90,11 @@ public static class HostLanding
 
     /// <summary>Land a <see cref="CobolDec"/> host value (the host type of a fixed-point item whose storage holds more
     /// digits than <see cref="decimal"/> carries) into <paramref name="formal"/>.</summary>
+    /// <param name="value">The value the host passes.</param>
+    /// <param name="formal">The description of the numeric formal.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
+    /// <param name="member">The member of the record that receives the value, or null when the parameter itself
+    /// does.</param>
     /// <exception cref="ArgumentOutOfRangeException">The COMPUTE would lose a digit or the sign.</exception>
     [GeneratedCodeCallable]
     public static Int128 Land(CobolDec value, in NumProfile formal, string parameter, string? member)
@@ -110,6 +130,13 @@ public static class HostLanding
     /// zeros for a boolean one. An edited formal takes the string as its character content; a host that holds the number
     /// formats it. The string is refused when it is longer than the item (the MOVE would truncate it) or when a boolean
     /// formal is given a character other than <c>0</c> or <c>1</c>.</summary>
+    /// <param name="value">The string the host passes; null is refused.</param>
+    /// <param name="positions">The item's length in positions.</param>
+    /// <param name="justified">Whether the item has the JUSTIFIED clause.</param>
+    /// <param name="boolean">Whether the item is of category boolean, which holds '0' and '1' only.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
+    /// <param name="member">The member of the record that receives the value, or null when the parameter itself
+    /// does.</param>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is null (an OPTIONAL formal's omission is the
     /// entry's, decided before any landing).</exception>
     /// <exception cref="ArgumentOutOfRangeException">The MOVE would truncate the string, or a boolean position would not
@@ -131,6 +158,12 @@ public static class HostLanding
     /// <summary>Land a host string into a formal whose length is the argument's, a DYNAMIC LENGTH item, bounded by
     /// <paramref name="maximum"/> (ISO §2023:13.18.19.4 GR2)), or an ANY LENGTH item (<paramref name="maximum"/>
     /// <see cref="CobolArg.Unstated"/>; §2023:13.18.2.4 GR1: its length is the argument's). Nothing is filled.</summary>
+    /// <param name="value">The string the host passes.</param>
+    /// <param name="maximum">The most positions the item can have.</param>
+    /// <param name="boolean">Whether the item is of category boolean, which holds '0' and '1' only.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
+    /// <param name="member">The member of the record that receives the value, or null when the parameter itself
+    /// does.</param>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The string is longer than the item's maximum, or a boolean position
     /// would not hold its character.</exception>
@@ -168,6 +201,9 @@ public static class HostLanding
     /// the first's cell, so <c>Call(ref a, ref a)</c> is the host's <c>CALL … USING A A</c> (ISO §2023:14.2.3 GR8): the
     /// activated element "operates as if the formal parameter occupies the same storage area as the argument"). One
     /// storage cannot be two different descriptions, so such a variable is refused before anything is activated.</summary>
+    /// <param name="sameVariable">Whether the two <c>ref</c> parameters refer to one variable.</param>
+    /// <param name="first">The name of the first parameter.</param>
+    /// <param name="second">The name of the second parameter.</param>
     /// <exception cref="ArgumentException"><paramref name="sameVariable"/>: the two parameters refer to one variable.</exception>
     [GeneratedCodeCallable]
     public static void RequireDistinct(bool sameVariable, string first, string second)
@@ -182,6 +218,10 @@ public static class HostLanding
     /// table's current capacity, which is never below the minimum capacity ("Integer-4 is the minimum capacity of the
     /// table", ISO §2023:13.18.38.4 GR16) and never above the maximum capacity, the implementor's limit (§2023:8.5.1.9.1,
     /// <see cref="CobolDynTable{T}.MaxOccurrences"/>); returns the array.</summary>
+    /// <param name="array">The array the host passes for the table.</param>
+    /// <param name="minimum">The fewest occurrences the table can have.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
+    /// <param name="member">The table's name in the record.</param>
     /// <exception cref="ArgumentNullException">The array is null.</exception>
     /// <exception cref="ArgumentException">The array's length lies outside the table's capacities.</exception>
     [GeneratedCodeCallable]
@@ -199,6 +239,12 @@ public static class HostLanding
     /// <summary>Require an OCCURS member's array to have the table's <paramref name="occurrences"/> entries (the
     /// declared count of a fixed table, the DEPENDING ON value of an OCCURS DEPENDING ON table) and that count to lie
     /// within the table's bounds <paramref name="minimum"/>..<paramref name="maximum"/>; returns the array.</summary>
+    /// <param name="array">The array the host passes for the table.</param>
+    /// <param name="occurrences">How many entries the array must have.</param>
+    /// <param name="minimum">The fewest occurrences the table can have.</param>
+    /// <param name="maximum">The most occurrences the table can have.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
+    /// <param name="member">The table's name in the record.</param>
     /// <exception cref="ArgumentNullException">The array is null.</exception>
     /// <exception cref="ArgumentException">The array's length is not <paramref name="occurrences"/>, or
     /// <paramref name="occurrences"/> lies outside the table's bounds.</exception>
@@ -223,6 +269,13 @@ public static class HostLanding
     /// the item's own character image, already landed) decoded by the validity rule, and it "shall fall within the
     /// bounds from integer-1 through integer-2" (the same rule). The caller then requires the table's array to have that
     /// many entries (<see cref="RequireOccurrences{T}"/>).</summary>
+    /// <param name="image">The DEPENDING ON item's characters.</param>
+    /// <param name="depending">The description of the DEPENDING ON item.</param>
+    /// <param name="minimum">The fewest occurrences the table can have.</param>
+    /// <param name="maximum">The most occurrences the table can have.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
+    /// <param name="member">The table's name in the record.</param>
+    /// <param name="dependingName">The name of the DEPENDING ON item, for the message.</param>
     /// <exception cref="ArgumentException">The DEPENDING item's content is not a valid representation of its description
     /// (it is no member the host lands: FILLER, or a REDEFINES view), or its value lies outside the table's bounds.</exception>
     [GeneratedCodeCallable]
@@ -240,6 +293,14 @@ public static class HostLanding
     /// (<see cref="TryDecode"/>) and within the table's bounds. Otherwise the record holds no table a .NET array can
     /// present (a reference to it in COBOL would set EC-BOUND-ODO) so the method returns false, the first such
     /// refusal is kept in <paramref name="failure"/>, and the record is not decoded.</summary>
+    /// <param name="image">The DEPENDING ON item's characters.</param>
+    /// <param name="depending">The description of the DEPENDING ON item.</param>
+    /// <param name="minimum">The fewest occurrences the table can have.</param>
+    /// <param name="maximum">The most occurrences the table can have.</param>
+    /// <param name="member">The table's name in the record.</param>
+    /// <param name="dependingName">The name of the DEPENDING ON item, for the message.</param>
+    /// <param name="failure">The first refusal of the whole decode; set only while it is null.</param>
+    /// <param name="occurrences">The number of occurrences, 0 when the answer is false.</param>
     [GeneratedCodeCallable]
     public static bool TryOccurrences(string image, in NumProfile depending, int minimum, int maximum, string member,
         string dependingName, ref FormatException? failure, out int occurrences)
@@ -267,6 +328,9 @@ public static class HostLanding
     /// storage, <paramref name="width"/> characters (one per byte, the group image every COBOL record image is); returns
     /// the image. A shorter or longer string is not an image of that description: padding or cutting it would invent or
     /// drop content, so it is refused.</summary>
+    /// <param name="image">The characters of the whole record.</param>
+    /// <param name="width">The size of the record, in characters.</param>
+    /// <param name="parameter">The name of the .NET parameter, for the exception.</param>
     /// <exception cref="ArgumentNullException"><paramref name="image"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="image"/> is not <paramref name="width"/> characters.</exception>
     [GeneratedCodeCallable]
@@ -284,6 +348,8 @@ public static class HostLanding
 
     /// <summary>The host integer of a fixed-point item with no fraction positions: <paramref name="unscaled"/> at
     /// <paramref name="scale"/> (≤ 0, trailing P positions multiply it).</summary>
+    /// <param name="unscaled">The item's digits as an integer.</param>
+    /// <param name="scale">How many of those digits are fraction digits; negative for trailing 'P' positions.</param>
     /// <exception cref="OverflowException">The value has more than 38 digits, which no description whose host type is an
     /// integer can hold (a generated entry never passes one).</exception>
     [GeneratedCodeCallable]
@@ -292,6 +358,8 @@ public static class HostLanding
 
     /// <summary>The host <see cref="decimal"/> of a fixed-point item with fraction positions, whose unscaled value has at
     /// most 28 digits and whose scale is at most 28 (the <see cref="decimal"/> row of the host-type table).</summary>
+    /// <param name="unscaled">The item's digits as an integer.</param>
+    /// <param name="scale">How many of those digits are fraction digits; negative for trailing 'P' positions.</param>
     /// <exception cref="OverflowException">The value is outside <see cref="decimal"/>'s 96-bit significand or 28-digit
     /// scale, which no description whose host type is <see cref="decimal"/> can hold (a generated entry never passes
     /// one); never a silently truncated significand.</exception>
@@ -307,6 +375,8 @@ public static class HostLanding
 
     /// <summary>The host <see cref="CobolDec"/> of a fixed-point item whose storage holds more digits than
     /// <see cref="decimal"/> carries: <paramref name="unscaled"/> × 10^−<paramref name="scale"/>, exactly.</summary>
+    /// <param name="unscaled">The item's digits as an integer.</param>
+    /// <param name="scale">How many of those digits are fraction digits; negative for trailing 'P' positions.</param>
     [GeneratedCodeCallable]
     public static CobolDec Dec(Int128 unscaled, int scale) => CobolDec.From(unscaled, scale);
 
@@ -316,6 +386,11 @@ public static class HostLanding
     /// the stated ISO §2023:14.2.3 GR13 restriction for .NET: it is refused like content
     /// that is not numeric, false, the host variable unchanged, and the first refusal kept in
     /// <paramref name="failure"/> for the entry to throw after every other write-back.</summary>
+    /// <param name="unscaled">The item's digits as an integer.</param>
+    /// <param name="scale">How many of those digits are fraction digits; negative for trailing 'P' positions.</param>
+    /// <param name="name">The name of the item, for the message.</param>
+    /// <param name="failure">The first refusal of the whole decode; set only while it is null.</param>
+    /// <param name="value">The item's value, the default when the answer is false.</param>
     [GeneratedCodeCallable]
     public static bool TryDec(UInt128 unscaled, int scale, string name, ref FormatException? failure, out CobolDec value)
     {
@@ -339,6 +414,11 @@ public static class HostLanding
     /// false, the host variable is left unchanged, and the first such refusal is kept in <paramref name="failure"/> as the
     /// <see cref="FormatException"/> naming <paramref name="name"/> and quoting the characters, which the entry throws
     /// after every other write-back (and never in place of an exception already propagating from the boundary).</summary>
+    /// <param name="image">The item's characters; null is refused.</param>
+    /// <param name="item">The description of the item.</param>
+    /// <param name="name">The name of the item, for the message.</param>
+    /// <param name="failure">The first refusal of the whole decode; set only while it is null.</param>
+    /// <param name="unscaled">The item's digits as an integer, 0 when the answer is false.</param>
     [GeneratedCodeCallable]
     public static bool TryDecode(string? image, in NumProfile item, string name, ref FormatException? failure,
         out Int128 unscaled)

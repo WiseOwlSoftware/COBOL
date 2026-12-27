@@ -14,9 +14,16 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// was taken from, which may name different locales per category (after a SET of LC_TIME alone). Immutable.
 /// Tags are BCP-47 / CLDR ("es-ES", "fr", ""); "" is the root.
 /// </summary>
+/// <param name="Collate">The locale of LC_COLLATE, the order of characters.</param>
+/// <param name="Ctype">The locale of LC_CTYPE, character classification and case.</param>
+/// <param name="Messages">The locale of LC_MESSAGES.</param>
+/// <param name="Monetary">The locale of LC_MONETARY, currency amounts.</param>
+/// <param name="Numeric">The locale of LC_NUMERIC, the decimal and grouping separators.</param>
+/// <param name="Time">The locale of LC_TIME, dates and times.</param>
 public sealed record LocaleValue(string Collate, string Ctype, string Messages, string Monetary, string Numeric, string Time)
 {
     /// <summary>The locale identified by one tag: every category the same.</summary>
+    /// <param name="tag">A normalized tag; null or "" is the root.</param>
     public static LocaleValue Of(string tag)
     {
         tag ??= "";
@@ -24,6 +31,7 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
     }
 
     /// <summary>The tag of one category (LC_ALL → the LC_COLLATE tag).</summary>
+    /// <param name="category">The category to read.</param>
     public string this[LocaleCategory category] => category switch
     {
         LocaleCategory.Ctype => Ctype,
@@ -36,6 +44,8 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
 
     /// <summary>This value with the categories in <paramref name="categories"/> taken from <paramref name="from"/>
     /// (§2023:14.6.6 GR3: "the current locale remains unchanged for categories that are not switched").</summary>
+    /// <param name="categories">The categories to replace.</param>
+    /// <param name="from">The value they are taken from.</param>
     public LocaleValue With(LocaleCategorySet categories, LocaleValue from) => new(
         categories.HasFlag(LocaleCategorySet.Collate) ? from.Collate : Collate,
         categories.HasFlag(LocaleCategorySet.Ctype) ? from.Ctype : Ctype,
@@ -115,6 +125,7 @@ public sealed class LocaleState
     public LocaleValue CurrentLocale => _current;
 
     /// <summary>The locale currently in effect for <paramref name="category"/> (LC_ALL → the LC_COLLATE tag).</summary>
+    /// <param name="category">The category to read.</param>
     public string Current(LocaleCategory category) => _current[category];
 
     // ── SET LOCALE format 11 (§2023:14.9.39.4 GR22-GR25) ─────────────────────────────────────────────────────────────
@@ -123,6 +134,8 @@ public sealed class LocaleState
     /// current for the categories. GR24: an unavailable locale sets EC-LOCALE-MISSING (fatal when checking is on;
     /// the state is unchanged either way). <paramref name="external"/> is the SPECIAL-NAMES locale-name's external
     /// identification (any spelling L1 accepts).</summary>
+    /// <param name="categories">The categories the statement names.</param>
+    /// <param name="external">The locale's external identification, as the LOCALE clause gives it.</param>
     [GeneratedCodeCallable]
     public void SetFromLocale(LocaleCategorySet categories, string external)
     {
@@ -138,6 +151,8 @@ public sealed class LocaleState
     /// <summary><c>SET LOCALE categories TO identifier</c> (GR23a with identifier-10, a saved locale): the categories
     /// are taken from the saved snapshot. GR21: a pointer that does not reference saved locale information of this
     /// run unit is EC-LOCALE-INVALID-PTR and the statement is unsuccessful.</summary>
+    /// <param name="categories">The categories the statement names.</param>
+    /// <param name="pointer">The pointer item's content.</param>
     [GeneratedCodeCallable]
     public void SetFromSaved(LocaleCategorySet categories, ManagedPointer? pointer)
     {
@@ -146,15 +161,18 @@ public sealed class LocaleState
     }
 
     /// <summary><c>SET LOCALE categories TO USER-DEFAULT</c> (GR23b): the categories are taken from the user default.</summary>
+    /// <param name="categories">The categories the statement names.</param>
     [GeneratedCodeCallable]
     public void SetFromUserDefault(LocaleCategorySet categories) => _current = _current.With(categories, UserDefault);
 
     /// <summary><c>SET LOCALE categories TO SYSTEM-DEFAULT</c> (GR23c): the categories are taken from the system default.</summary>
+    /// <param name="categories">The categories the statement names.</param>
     [GeneratedCodeCallable]
     public void SetFromSystemDefault(LocaleCategorySet categories) => _current = _current.With(categories, SystemDefault);
 
     /// <summary><c>SET LOCALE USER-DEFAULT TO locale-name</c> (GR22): the user default becomes the named locale.
     /// GR24 applies (EC-LOCALE-MISSING; unchanged).</summary>
+    /// <param name="external">The locale's external identification, as the LOCALE clause gives it.</param>
     [GeneratedCodeCallable]
     public void SetUserDefaultFromLocale(string external)
     {
@@ -169,6 +187,7 @@ public sealed class LocaleState
 
     /// <summary><c>SET LOCALE USER-DEFAULT TO identifier</c> (GR22 with a saved locale): the user default becomes the
     /// saved snapshot. GR21 applies.</summary>
+    /// <param name="pointer">The pointer item's content.</param>
     [GeneratedCodeCallable]
     public void SetUserDefaultFromSaved(ManagedPointer? pointer)
     {
@@ -182,6 +201,7 @@ public sealed class LocaleState
     /// saved locale is placed into the pointer data item") / <c>… TO LOCALE USER-DEFAULT</c> (GR27, the user
     /// default is saved): the handle of an immutable snapshot, owned by this state. A locale of the same content as one saved before is that
     /// saved locale: a snapshot never changes, so no SET through either reference can tell them apart.</summary>
+    /// <param name="userDefault">Whether the user default is saved and not the current locale.</param>
     [GeneratedCodeCallable]
     public SavedLocalePointer Save(bool userDefault)
     {
@@ -192,6 +212,7 @@ public sealed class LocaleState
 
     /// <summary>Is <paramref name="pointer"/> a live saved-locale handle of this run unit (GR21's "saved locale
     /// information")?</summary>
+    /// <param name="pointer">The pointer item's content.</param>
     public bool IsSavedLocale(ManagedPointer? pointer) => pointer is SavedLocalePointer sp && ReferenceEquals(sp.Owner, this);
 
     private bool TryResolveSaved(ManagedPointer? pointer, string statement, out SavedLocalePointer saved)
@@ -214,6 +235,8 @@ public sealed class LocaleState
     /// <summary>Make <paramref name="localeTag"/> current for <paramref name="category"/> (LC_ALL: every category);
     /// null restores the user default for it. The host-side twin of SET LOCALE (no availability check, the host
     /// validated; <see cref="SetFromLocale"/> is the COBOL statement's path).</summary>
+    /// <param name="category">The category to set.</param>
+    /// <param name="localeTag">The locale in any spelling <see cref="LocaleIdentification.Normalize"/> reads.</param>
     public void Set(LocaleCategory category, string? localeTag)
     {
         var cats = ToSet(category);
@@ -221,6 +244,7 @@ public sealed class LocaleState
     }
 
     /// <summary>The category set one <see cref="LocaleCategory"/> names (LC_ALL → every category).</summary>
+    /// <param name="category">The category to read.</param>
     public static LocaleCategorySet ToSet(LocaleCategory category) => category switch
     {
         LocaleCategory.Collate => LocaleCategorySet.Collate,

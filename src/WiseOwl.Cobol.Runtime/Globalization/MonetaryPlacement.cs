@@ -13,14 +13,17 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// position (<c>*_sign_posn</c>, 0 parentheses enclose quantity and currency string; 1 sign before both; 2 after
 /// both; 3 immediately before the currency string; 4 immediately after it). Neither <c>sep_by_space</c> nor the
 /// <c>sign_posn</c> value semantics appear in ISO 1989 itself (the field table §2023:8.2.2 lists neither), they reach
-/// COBOL only through §2023:8.2.1's ISO 9945 reference, and are verified operationally: <see cref="Render"/> built
+/// COBOL only through §2023:8.2.1's ISO 9945 reference, and are verified operationally: <see cref="MonetaryPlacement.Render(MonetaryConvention, string, string, string)"/> built
 /// from them reproduces every .NET currency-pattern layout exactly (the static derivation below proves it at
 /// process start).</summary>
+/// <param name="CsPrecedes">Whether the currency string stands before the value.</param>
+/// <param name="SepBySpace">Where the space stands, 0 to 2.</param>
+/// <param name="SignPosn">Where the sign stands, 0 to 4.</param>
 public readonly record struct MonetaryConvention(bool CsPrecedes, int SepBySpace, int SignPosn);
 
 /// <summary>
 /// The one POSIX monetary layout renderer plus the derived .NET-pattern→convention tables.
-/// <see cref="Render"/> is the single place the (cs_precedes, sep_by_space, sign_posn)
+/// <see cref="Render(MonetaryConvention, string, string, string)"/> is the single place the (cs_precedes, sep_by_space, sign_posn)
 /// cross-product is spelled out: <c>CobolLocaleEdit</c> renders THROUGH it and the derivation below proves .NET's
 /// own layouts against it, so the editor and the recognizer cannot disagree about what a convention looks like.
 /// <para>The tables are derived at runtime, in the static initializer, never hand-written and never generated at
@@ -43,6 +46,8 @@ public static class MonetaryPlacement
     /// the space slots are dropped, which keeps the edited data right justified
     /// (§2002:13.16.38.4 GR14). A picture with the currency symbol keeps the locale's convention even when the
     /// locale's currency string is empty.</summary>
+    /// <param name="c">The locale's convention.</param>
+    /// <param name="pictureHasCurrencySymbol">Whether the picture has a currency symbol.</param>
     public static MonetaryConvention ForPicture(MonetaryConvention c, bool pictureHasCurrencySymbol)
         => pictureHasCurrencySymbol ? c : c with { SepBySpace = 0 };
 
@@ -52,6 +57,10 @@ public static class MonetaryPlacement
     /// <c>sep_by_space</c> 1 (the space between the currency-and-sign unit and the value) from 2 (the space inside
     /// the currency/sign junction): the single distinction separating .NET pattern 16 (<c>$- n</c>) from
     /// pattern 12 (<c>$ -n</c>).</summary>
+    /// <param name="c">The convention.</param>
+    /// <param name="cs">The currency string; empty for none.</param>
+    /// <param name="sign">The sign string; empty for none.</param>
+    /// <param name="val">The value's digits with their delimiters, without a sign.</param>
     public static string Render(MonetaryConvention c, string cs, string sign, string val)
         => Render(c, cs, sign, val, out _);
 
@@ -59,6 +68,11 @@ public static class MonetaryPlacement
     /// <paramref name="val"/> starts in the result: <c>CobolLocaleEdit</c> needs the offset to carry each
     /// hypothetical-item position's role through §2023:13.18.40.5 GR15 suppression into r14 b)'s per-character
     /// truncation test, and computing it here keeps the layout written once.</summary>
+    /// <param name="c">The convention.</param>
+    /// <param name="cs">The currency string; empty for none.</param>
+    /// <param name="sign">The sign string; empty for none.</param>
+    /// <param name="val">The value's digits with their delimiters, without a sign.</param>
+    /// <param name="valStart">The 0-based position of the value in the result.</param>
     public static string Render(MonetaryConvention c, string cs, string sign, string val, out int valStart)
     {
         // A space slot next to an absent sign string is not emitted: POSIX's sep_by_space 2 separates "the
@@ -131,7 +145,7 @@ public static class MonetaryPlacement
 
     /// <summary>The canonical search: sign_posn ascending 0..4 (skipped for the signless positive side, which
     /// takes the determined constant 1), then sep_by_space ascending 0..2, then cs_precedes true then false,
-    /// first convention whose <see cref="Render"/> reproduces the probe wins. The order is pinned by a unit test:
+    /// first convention whose <see cref="Render(MonetaryConvention, string, string, string)"/> reproduces the probe wins. The order is pinned by a unit test:
     /// several .NET layouts have more than one POSIX spelling (pattern 1 <c>-$n</c> is (1,0,1) and (1,0,3)) and a
     /// different order would silently change which one recognition prefers.</summary>
     private static MonetaryConvention Match(string probe, int pattern, bool negative)

@@ -128,11 +128,13 @@ public static class ActivationCategory
 
     /// <summary>The category of a figurative-constant or ALL-literal argument whose §2023:14.9.25.3 sender is
     /// <paramref name="sender"/>.</summary>
+    /// <param name="sender">What §2023:14.9.25.3 asks of the figurative constant or ALL literal as a sender.</param>
     public static string OfFigurative(FigurativeSender sender) =>
         Figurative + string.Concat(FigurativeFacts.Where(f => sender.HasFlag(f.Fact)).Select(f => f.Suffix));
 
     /// <summary>The §2023:14.9.25.3 sender a figurative <paramref name="category"/> stands for, or null when the category is
     /// no figurative one.</summary>
+    /// <param name="category">The category name an activation description carries, or null for none.</param>
     public static FigurativeSender? FigurativeSenderOf(string? category)
     {
         if (category is null || !category.StartsWith(Figurative, StringComparison.Ordinal)) return null;
@@ -328,7 +330,7 @@ public sealed record ActivationDescription
 
     /// <summary>A group's ISO §2023:8.5.1.12 layout as positional atoms (<see cref="GroupAtom"/>: REDEFINES subtrees dropped,
     /// subordinate groups flattened, tables whole with their element's atoms), what the §2023:8.5.1.12 compatibility walk
-    /// (<see cref="GroupCompatibility.Walk"/>) compares and what the carrier conversions between two shapes of group read
+    /// (<see cref="GroupCompatibility.Walk(GroupAtom[], GroupAtom[], GroupCharTally)"/>) compares and what the carrier conversions between two shapes of group read
     /// (<see cref="UniversalGroupCarrier"/>). Null for a non-group, and for a group with a USAGE BIT leaf (§2023:8.5.1.6.3's
     /// shared-byte runs make a character position non-positional), which then stands as one run of
     /// <see cref="Positions"/>.</summary>

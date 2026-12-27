@@ -278,12 +278,12 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>CobolExact.PowReal</c>: <paramref name="taken"/> is the enabled range conditions, <c>None</c> for the unchecked power.</summary>
     public EmitExpr ExactPowReal(EmitExpr exact, EmitExpr exponent, EmitExpr taken, bool negativeBaseRealRoots) =>
         b.Call(RuntimeRefs.CobolExact.PowReal, null, exact, exponent, taken, Flag(negativeBaseRealRoots));
-    /// <summary><c>CobolExact.FromBinary64</c>.</summary>
-    public EmitExpr ExactFromBinary64(EmitExpr real) => b.Call(RuntimeRefs.CobolExact.FromBinary64, null, real);
+    /// <summary><c>CobolExact.FromBinary64</c>, a float item's content of its kind.</summary>
+    public EmitExpr ExactFromBinary64(EmitExpr real, FloatKind kind) => b.Call(RuntimeRefs.CobolExact.FromBinary64, null, real, Kind(kind));
     /// <summary><c>CobolExact.FromStandardFloat</c>.</summary>
     public EmitExpr ExactFromStandardFloat(EmitExpr real) => b.Call(RuntimeRefs.CobolExact.FromStandardFloat, null, real);
-    /// <summary><c>(exact).AsSumOperand(binaryResultants)</c>.</summary>
-    public EmitExpr ExactAsSumOperand(EmitExpr exact, bool binaryResultants) => b.Call(RuntimeRefs.CobolExact.AsSumOperand, exact, Flag(binaryResultants));
+    /// <summary><c>(exact).AsSumOperand(resultants)</c>.</summary>
+    public EmitExpr ExactAsSumOperand(EmitExpr exact, SumResultants resultants) => b.Call(RuntimeRefs.CobolExact.AsSumOperand, exact, b.Constant(RuntimeRefs.Types.SumResultants, (int)resultants));
     /// <summary><c>CobolExact.FromApproximation</c>.</summary>
     public EmitExpr ExactFromApproximation(EmitExpr real) => b.Call(RuntimeRefs.CobolExact.FromApproximation, null, real);
     /// <summary><c>FloatResultant.FromExact</c> / <c>FromExactOrRaise</c>: the final transfer of an exact value into a float receiver.</summary>
@@ -329,9 +329,9 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>CobolExact.QuotientBitsAtScale</c>.</summary>
     public EmitExpr ExactQuotientBitsAtScale(EmitExpr left, EmitExpr right, int toScale, CobolRounding mode, int bits) =>
         b.Call(RuntimeRefs.CobolExact.QuotientBitsAtScale, null, left, right, I(toScale), Mode(mode), I(bits));
-    /// <summary><c>CobolFloat.ToScaledBits</c> or its approximation twin.</summary>
-    public EmitExpr FloatToScaledBits(EmitExpr real, bool approximate, int toScale, CobolRounding mode, int bits) =>
-        b.Call(approximate ? RuntimeRefs.CobolFloat.ToScaledApproximationBits : RuntimeRefs.CobolFloat.ToScaledBits, null, real, I(toScale), Mode(mode), I(bits));
+    /// <summary><c>CobolFloat.ToScaledBits</c>.</summary>
+    public EmitExpr FloatToScaledBits(EmitExpr real, FloatKind kind, int toScale, CobolRounding mode, int bits) =>
+        b.Call(RuntimeRefs.CobolFloat.ToScaledBits, null, real, Kind(kind), I(toScale), Mode(mode), I(bits));
     /// <summary><c>(exact).ImageWithPrecision</c>.</summary>
     public EmitExpr ExactImageWithPrecision(EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.get_ImageWithPrecision, exact);
     /// <summary><c>(exact).ToDouble()</c>.</summary>
@@ -400,18 +400,14 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr FloatFromBits(ulong bits, bool single) => single
         ? b.Call(RuntimeRefs.CobolFloat.FromBinary32Bits, null, b.Constant(new PrimitiveType(Primitive.UInt32), (uint)bits))
         : b.Call(RuntimeRefs.CobolFloat.FromBinary64Bits, null, b.Constant(new PrimitiveType(Primitive.UInt64), bits));
-    /// <summary><c>CobolFloat.ToScaled…</c>: a binary64 value landed at <paramref name="scale"/>.</summary>
-    public EmitExpr FloatToScaled(EmitExpr real, bool approximation, int scale, CobolRounding mode, bool checkedLanding) =>
-        b.Call((approximation, checkedLanding) switch
-        {
-            (false, true) => RuntimeRefs.CobolFloat.ToScaled,
-            (false, false) => RuntimeRefs.CobolFloat.ToScaledUnchecked,
-            (true, true) => RuntimeRefs.CobolFloat.ToScaledApproximation,
-            (true, false) => RuntimeRefs.CobolFloat.ToScaledApproximationUnchecked,
-        }, null, real, I(scale), Mode(mode));
-    /// <summary><c>CobolFloat.ToScaledIntermediate</c> / <c>ToScaledApproximationIntermediate</c>.</summary>
-    public EmitExpr FloatToScaledIntermediate(EmitExpr real, bool approximation, int scale, CobolRounding mode) =>
-        b.Call(approximation ? RuntimeRefs.CobolFloat.ToScaledApproximationIntermediate : RuntimeRefs.CobolFloat.ToScaledIntermediate, null, real, I(scale), Mode(mode));
+    /// <summary>A <see cref="FloatKind"/> as the runtime's landings take it.</summary>
+    public EmitExpr Kind(FloatKind kind) => b.Constant(RuntimeRefs.Types.FloatKind, (int)kind);
+    /// <summary><c>CobolFloat.ToScaled</c> / <c>ToScaledUnchecked</c>: a binary64 value landed at <paramref name="scale"/>, by the value its kind gives it.</summary>
+    public EmitExpr FloatToScaled(EmitExpr real, FloatKind kind, int scale, CobolRounding mode, bool checkedLanding) =>
+        b.Call(checkedLanding ? RuntimeRefs.CobolFloat.ToScaled : RuntimeRefs.CobolFloat.ToScaledUnchecked, null, real, Kind(kind), I(scale), Mode(mode));
+    /// <summary><c>CobolFloat.ToScaledIntermediate</c>.</summary>
+    public EmitExpr FloatToScaledIntermediate(EmitExpr real, FloatKind kind, int scale, CobolRounding mode) =>
+        b.Call(RuntimeRefs.CobolFloat.ToScaledIntermediate, null, real, Kind(kind), I(scale), Mode(mode));
 
     // ── reads the numeric renderer owns ──────────────────────────────────────────────────────────────────────────────────────────────────────
 

@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// ⛔ THE ONE WAY A TEST PROCESS USES THE TEMP DIRECTORY: every test process has ONE temporary root of its own, which
 /// <see cref="Path.GetTempPath"/> names in the process and in every process it starts, and the root goes when the process
 /// ends. On top of it, <see cref="Create"/> and <see cref="Remove"/> make and remove a scratch directory, and
-/// <see cref="LoadAssembly"/> loads a compiled program a test runs in its own process.
+/// <see cref="LoadAssembly(string)"/> loads a compiled program a test runs in its own process.
 ///
 /// <para><b>What happened.</b> Every test class made its own directory in the machine-wide temp directory and removed it
 /// with <c>try { Directory.Delete(dir, recursive: true); } catch { }</c>, about a hundred copies. A delete that failed
@@ -46,7 +46,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 ///     of every process whose lock is free: a crashed or killed run's leftovers go with the next run.</item>
 ///   <item><see cref="Remove"/> deletes a directory WHOLE, read-only entries included, and REPORTS what it cannot delete
 ///     (standard error and the harness observation log, <see cref="HarnessLog"/>): never an empty catch.</item>
-///   <item><see cref="LoadAssembly"/> loads a compiled program from its bytes, so the test host holds no mapping of the
+///   <item><see cref="LoadAssembly(string)"/> loads a compiled program from its bytes, so the test host holds no mapping of the
 ///     file and its directory can go while the host runs.</item>
 /// </list>
 /// What is meant to outlive the process stays in the system temp directory, outside every root: the harness observation

@@ -50,11 +50,12 @@ internal static class FunctionValueLane
             {
                 // A value wide by its digits is read as exact, as an operation of that width is.
                 NumericLane.Scaled or NumericLane.Wide => IntakeCarrier.Exact(facts.IntegerResult),
-                var binary64 when NumericLanes.IsBinary64(binary64) => new IntakeCarrier(binary64),
+                var binary64 when NumericLanes.IsBinary64(binary64) => new IntakeCarrier(binary64, Kind: ((OnBinary64)choice).Kind),
                 // The value of a function that may leave the carrier is an integer whatever carries it, so a power by it is the exact one;
                 // the value is an approximation when an argument that is one went into it.
                 _ => new IntakeCarrier(NumericLane.Sdidi, Integral: facts.ValueMayLeaveCarrier && facts.IntegerResult,
-                    Significance: read.Any(a => a.Intake.Significance), Approximation: read.Any(a => a.Intake.Approximation)),
+                    Significance: read.Any(a => a.Intake.Significance), Approximation: read.Any(a => a.Intake.Approximation),
+                    Kind: FunctionCarrierLaw.ExactKindOf(arguments)),
             } };
     }
 

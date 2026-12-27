@@ -211,8 +211,8 @@ public static class BoundStores
     }
 
     /// <summary>The per-node store classification, one arm per leaf:
-    /// the exhaustive <see cref="IBoundStatementVisitor{T}"/> over the bound statements, carrying the target
-    /// <paramref name="item"/> so recursion is <c>child.Accept(this)</c>. <paramref name="view"/> says whether a statement that
+    /// the exhaustive <see cref="IBoundStatementVisitor{T}"/> over the bound statements, carrying the test
+    /// <paramref name="matches"/> of the places asked about so recursion is <c>child.Accept(this)</c>. <paramref name="view"/> says whether a statement that
     /// stores into selected items of the operand it names answers for the operand or for those items.</summary>
     private sealed class StoreKindVisitor(Func<Place, bool> matches, StoreView view, bool crossingsStore, bool direct = false,
         Func<FileModel, FileConnectorStore, IEnumerable<Place>>? connector = null,

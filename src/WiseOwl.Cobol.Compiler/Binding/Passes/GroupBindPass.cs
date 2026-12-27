@@ -28,6 +28,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <param name="Tree">The written compilation unit.</param>
 /// <param name="Texts">Every text this compilation screens: <paramref name="Tree"/> first, then each expansion of a skeleton read from
 /// the repository whose recorded state binds as the group's (<c>SourceUnitForest.Collect</c>).</param>
+/// <param name="Units">The bound programs, functions and prototypes, contained ones included.</param>
+/// <param name="Classes">The class definitions, expansions included.</param>
+/// <param name="InterfaceData">The binder of each interface definition.</param>
+/// <param name="SkeletonClasses">The parameterized class definitions, bound as themselves for their diagnostics and never
+/// emitted.</param>
+/// <param name="SkeletonInterfaceData">The binder of each parameterized interface definition.</param>
+/// <param name="Session">The bind of the compilation group, which holds what its source elements share.</param>
 internal sealed record GroupBindContext(
     CobolParserCore.CompilationGroupContext Tree,
     IReadOnlyList<Antlr4.Runtime.ParserRuleContext> Texts,

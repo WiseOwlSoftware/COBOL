@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>The run unit's ONE module-registration set (docs/rearchitecture/DESIGN-external-repository.md
-/// §2023:11.2, §17.3 "One registration set"): <see cref="ProgramTable.RegisterModule"/> is the only writer of a run unit's
+/// §2023:11.2, §17.3 "One registration set"): <see cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/> is the only writer of a run unit's
 /// programs, each module is registered once however it is reached (the emitted <c>Main</c>, the sibling-module probe, a
 /// host), and a module carrying an already-registered outermost name, or compiled against another runtime major or call
 /// ABI, registers NOTHING. ISO/IEC 1989:2023 §2023:8.3.2.2 2) (cite.py OK): "Within a run unit, all instances of a given name
@@ -204,12 +204,16 @@ public sealed class ModuleRegistrationTests
     }
 
     [Fact]
-    public void AModuleOfAnotherMinorVersion_IsCompatible()
+    public void AModuleOfANewerRuntimeMinor_IsRefused_AndRegistersNothing()
     {
         var table = new RunUnit().Programs;
         var newerMinor = new Version(RuntimeAbi.Version.Major, RuntimeAbi.Version.Minor + 1, 0, 0).ToString();
-        table.RegisterModule("Cobol.D.__CobolModule", newerMinor, RuntimeAbi.CallAbi, Registrar(table, null, ("P2097D", false)));
-        Assert.True(Located(table, "P2097D"));
+        var e = Assert.Throws<CobolCallException>(() =>
+            table.RegisterModule("Cobol.D.__CobolModule", newerMinor, RuntimeAbi.CallAbi, Registrar(table, null, ("P2097D", false))));
+        Assert.Equal("EC-PROGRAM-NOT-FOUND", e.EcName);
+        Assert.Contains(newerMinor, e.Message, StringComparison.Ordinal);
+        Assert.Contains("older interface", e.Message, StringComparison.Ordinal);
+        Assert.False(Located(table, "P2097D"));
     }
 
     [Theory]
@@ -376,13 +380,19 @@ public sealed class ModuleRegistrationTests
     }
 
     [Fact]
-    public void TheVersionSkewRule_IsTheMajorAndTheCallAbi()
+    public void TheVersionSkewRule_IsTheMajorTheNewerMinorAndTheCallAbi()
     {
         Assert.Null(RuntimeAbi.Skew(Current, RuntimeAbi.CallAbi));
         // A different major is refused in EITHER direction, and refused as a major (not as an unparsable text).
         Assert.Contains("different major", RuntimeAbi.Skew($"{RuntimeAbi.Version.Major + 1}.0.0.0", RuntimeAbi.CallAbi));
         Assert.Contains("different major", RuntimeAbi.Skew($"{RuntimeAbi.Version.Major - 1}.0.0.0", RuntimeAbi.CallAbi));
         Assert.Contains("different major", RuntimeAbi.Skew(RuntimeVersionSkew.OtherMajor, RuntimeAbi.CallAbi));
+        // A newer minor may use a member this runtime lacks; an older one, and another build, use none.
+        var v = RuntimeAbi.Version;
+        Assert.Contains("older interface", RuntimeAbi.Skew($"{v.Major}.{v.Minor + 1}.0.0", RuntimeAbi.CallAbi));
+        for (int older = 0; older < v.Minor; older++)
+            Assert.Null(RuntimeAbi.Skew($"{v.Major}.{older}.0.0", RuntimeAbi.CallAbi));
+        Assert.Null(RuntimeAbi.Skew($"{v.Major}.{v.Minor}.7.1", RuntimeAbi.CallAbi));
         Assert.NotNull(RuntimeAbi.Skew(Current, RuntimeAbi.CallAbi + 1));
         Assert.NotNull(RuntimeAbi.Skew("not a version", RuntimeAbi.CallAbi));
     }

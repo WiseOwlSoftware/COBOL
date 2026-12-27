@@ -65,7 +65,15 @@ def case_04_private_texts_are_found(expect):
     expect.equal("an allowed text is no finding", rf.private({"a.md": held["a.md"]}, ["someone@example.com"]), [])
 
 
-def case_05_the_same_files_are_the_same_bytes(expect):
+def case_05_a_program_is_read_for_paths_only(expect):
+    path = "C:\\work\\cobol\\obj\\a.pdb"
+    for label, content in (("in ASCII", b"\0\1" + path.encode() + b"\0"), ("in UTF-16", b"\1\0" + path.encode("utf-16-le") + b"\0\0"),
+                           ("of a home directory", b"\0/home/someone/cobol/a.pdb\0")):
+        expect.equal(f"a build path {label}", len(rf.private({"a.dll": content})), 1)
+    expect.equal("letters that stand together by chance are none", rf.private({"a.dll": b"\0E:\\bj\0q:/eV A.B@C.D.Emitter /_/src/a.cs\0"}), [])
+
+
+def case_06_the_same_files_are_the_same_bytes(expect):
     root, when = scratch_dir("release-zip-"), datetime(2026, 5, 4, 3, 2, 0, tzinfo=timezone.utc)
     files = {"x/b.txt": b"b" * 1000, "x/a.txt": b"a"}
     rf.write_zip(root / "one.zip", files, when)
@@ -75,6 +83,23 @@ def case_05_the_same_files_are_the_same_bytes(expect):
         expect.equal("the names in order", z.namelist(), ["x/a.txt", "x/b.txt"])
         expect.equal("the content", {n: z.read(n) for n in z.namelist()}, files)
         expect.equal("the commit's time", {i.date_time for i in z.infolist()}, {(2026, 5, 4, 3, 2, 0)})
+
+
+def case_07_the_digest_of_the_files(expect):
+    root = scratch_dir("release-digest-")
+    (root / "p").mkdir()
+    expect("a directory with no file is refused", "holds no file" in _refusal(lambda: rf.digest(root)))
+    (root / "p" / "a").write_bytes(b"1")
+    (root / "b").write_bytes(b"2")
+    made, listed = rf.digest(root)
+    expect.equal("a line for each file, in order", [ln.split("  ")[1] for ln in listed], ["b", "p/a"])
+    expect.equal("the same files have the same digest", rf.digest(root)[0], made)
+    for label, change, undo in (("a changed file", lambda: (root / "b").write_bytes(b"3"), lambda: (root / "b").write_bytes(b"2")),
+                                ("a file too many", lambda: (root / "c").write_bytes(b""), lambda: (root / "c").unlink()),
+                                ("a renamed file", lambda: (root / "b").rename(root / "d"), lambda: (root / "d").rename(root / "b"))):
+        change()
+        expect(f"{label} changes it", rf.digest(root)[0] != made)
+        undo()
 
 
 if __name__ == "__main__":

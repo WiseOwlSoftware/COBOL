@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// <summary>One runtime element's compile-time description of an external data record or an external file connector:
 /// the facts §2023:14.8.4 compares across the run unit's describers. Every field is a compile-time constant emitted at the
 /// describing element's activation entry. The family is closed: the kind
-/// of external object a description is of is its type, never a string, so <see cref="ExternalTable.Describe"/> switches over
+/// of external object a description is of is its type, never a string, so <see cref="ExternalTable.Describe(string, string, ExternalDescriptor, Exceptions.ExternalChecks)"/> switches over
 /// the two leaves exhaustively and a description that names no kind cannot be written.</summary>
 [GeneratedCodeCallable]
 public closed record ExternalDescriptor;
@@ -23,9 +23,13 @@ public closed record ExternalDescriptor;
 /// strong type declaration (§2023:8.5.3.1's equivalence as one key; null when not strongly typed) and <see cref="ConstantRecord"/> the CONSTANT RECORD presence
 /// (§2023:14.8.4.3).
 /// <para>The one agreement rule of two descriptions of one external record is <see cref="Disagreement"/>, which the run
-/// time's EC-EXTERNAL-FORMAT-CONFLICT check (<see cref="ExternalTable.Describe"/>) and the compile-time agreement of one
+/// time's EC-EXTERNAL-FORMAT-CONFLICT check (<see cref="ExternalTable.Describe(string, string, ExternalDescriptor, Exceptions.ExternalChecks)"/>) and the compile-time agreement of one
 /// compilation group's describers (<c>ExternalRecordDescriptionRules</c>, COBOL7735) both ask; each names the facts its
 /// edition's rule compares.</para></summary>
+/// <param name="ByteCount">The record's size in bytes, or null for a variable-length record.</param>
+/// <param name="ValueImage">The record's VALUE clause as a key to compare, or null without one.</param>
+/// <param name="StrongTypeKey">The identity of the record's strong type, or null when it is not strongly typed.</param>
+/// <param name="ConstantRecord">Whether the entry has the CONSTANT RECORD clause.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed record ExternalRecordDescriptor(
@@ -39,6 +43,9 @@ public sealed record ExternalRecordDescriptor(
     /// compared only between two records that each define one (a null <see cref="ByteCount"/> is a variable-length record,
     /// which defines none, so it agrees with every description). Whether two type declarations are equivalent is the rule of the edition of
     /// <paramref name="clauses"/>.</summary>
+    /// <param name="other">The description of another runtime element.</param>
+    /// <param name="compared">The facts the edition's rule compares.</param>
+    /// <param name="clauses">The rules of the edition that decides whether two type declarations are equivalent.</param>
     public ExternalRecordFacts Disagreement(ExternalRecordDescriptor other, ExternalRecordFacts compared, ConformanceClauses clauses) =>
         compared.HasFlag(ExternalRecordFacts.Size) && ByteCount is { } mine && other.ByteCount is { } theirs && mine != theirs
             ? ExternalRecordFacts.Size
@@ -62,6 +69,12 @@ public sealed record ExternalRecordDescriptor(
 /// the RECORD DELIMITER clause's written arm (STANDARD-1 or the implementor-name), null when the entry writes no such clause.
 /// GR1 c) is the one item whose agreement is not an equality, so it travels beside the fingerprint and is compared by
 /// <see cref="RecordDelimitersAgree"/>.</summary>
+/// <param name="FileStatusRef">The identity of the FILE STATUS item, or null without the clause.</param>
+/// <param name="RelativeKeyRef">The identity of the RELATIVE KEY item, or null without the clause.</param>
+/// <param name="LinageRef">The identity of the items the LINAGE clause names, or null without the clause.</param>
+/// <param name="SelectFingerprint">The rest of the file control entry as a key to compare.</param>
+/// <param name="RecordDelimiter">The method the RECORD DELIMITER clause names, or null without the clause.</param>
+/// <param name="NonExternalItem">Whether an item the entry references is not external.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed record ExternalFileDescriptor(
@@ -99,12 +112,16 @@ public sealed record ExternalFileDescriptor(
 
     /// <summary>The conditions of two references to the RELATIVE KEY or the FILE STATUS item: none when both name one external data item or neither names any.
     /// A reference is the item's identity key, <see cref="NotExternal"/>, or null when the clause is absent.</summary>
+    /// <param name="item">Which of the two items the references are to.</param>
+    /// <param name="a">The reference in one description.</param>
+    /// <param name="b">The reference in the other.</param>
     public static Exceptions.ExternalChecks ConditionsOfReferences(ExternalFileItem item, string? a, string? b) =>
         a == b && a != NotExternal ? Exceptions.ExternalChecks.None
         : ConditionsOf(item, itemsCompared: (a is not null && b is not null) || a == NotExternal || b == NotExternal);
 
     /// <summary>The conditions of §2023:14.8.4.2 and §2023:14.8.4.4 that hold between this description and <paramref name="other"/>, whether or not checking for them is
     /// enabled (<see cref="ConditionsOf"/>). An item that is not external breaks the rule in either description, so two of them never pass as equal.</summary>
+    /// <param name="other">The description of another runtime element.</param>
     public Exceptions.ExternalChecks Violated(ExternalFileDescriptor other)
     {
         var violated = ConditionsOfReferences(ExternalFileItem.FileStatus, FileStatusRef, other.FileStatusRef)
@@ -123,6 +140,8 @@ public sealed record ExternalFileDescriptor(
     /// no clause agrees with every other (null): it has the implementor's method (§1985:VII.2.8.4 GR4), which both the declined
     /// STANDARD-1 and BINARY-SEQUENTIAL leave in force, and a method it cannot share is the organization's
     /// difference, which the fingerprint compares. The relation is therefore not transitive, which is why it is checked pairwise.</summary>
+    /// <param name="a">The method one entry names, or null when it has no clause.</param>
+    /// <param name="b">The method the other entry names, or null when it has no clause.</param>
     public static bool RecordDelimitersAgree(string? a, string? b) => a is null || b is null || string.Equals(a, b, StringComparison.Ordinal);
 }
 

@@ -15,6 +15,14 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// column can lie beyond the last one of the terminal; <paramref name="Conditions"/> are the conditions this
 /// field's position sets to exist.
 /// </summary>
+/// <param name="Item">The 0-based index of the entry in the layout.</param>
+/// <param name="Occurrence1">The occurrence number of the outer dimension, from 1, or 0 when there is none.</param>
+/// <param name="Occurrence2">The occurrence number of the inner dimension, from 1, or 0 when there is none.</param>
+/// <param name="Line">The line of the terminal, from 1.</param>
+/// <param name="Column">The column of the terminal, from 1.</param>
+/// <param name="VisibleLength">The number of character positions that fit on the line.</param>
+/// <param name="Participates">Whether the field is shown or read; false when its position is not on the terminal.</param>
+/// <param name="Conditions">The conditions its position sets to exist.</param>
 public readonly record struct PlacedField(int Item, int Occurrence1, int Occurrence2, int Line, int Column, int VisibleLength,
     bool Participates, ScreenConditions Conditions);
 
@@ -28,6 +36,7 @@ public struct ScreenConditionLog
     public ScreenConditions First { get; private set; }
 
     /// <summary>Record one condition.</summary>
+    /// <param name="condition">The condition that arose; <see cref="ScreenConditions.None"/> records nothing.</param>
     public void Add(ScreenConditions condition)
     {
         if (condition == ScreenConditions.None) return;
@@ -72,6 +81,12 @@ public static class ScreenPlacement
     /// added to <paramref name="log"/> in the order detected: by field, and within a field the line, then the starting column,
     /// then the truncation.
     /// </summary>
+    /// <param name="layout">The entries of the screen record in the order of the source.</param>
+    /// <param name="line">The line the record starts at, from 1.</param>
+    /// <param name="column">The column the record starts at, from 1.</param>
+    /// <param name="operand">Gives the value of the identifier operand with the given index.</param>
+    /// <param name="size">The size of the terminal when the statement starts.</param>
+    /// <param name="log">Receives the conditions the positions set to exist.</param>
     public static PlacedField[] Place(ScreenFieldSpec[] layout, long line, long column, Func<int, long> operand, TerminalSize size,
         ref ScreenConditionLog log)
     {
@@ -87,6 +102,8 @@ public static class ScreenPlacement
 
     /// <summary>The index after the last entry subordinate to <paramref name="item"/>: the fields of a statement that names
     /// <paramref name="item"/> are those whose item index is from <paramref name="item"/> up to this index.</summary>
+    /// <param name="layout">The entries of the screen record in the order of the source.</param>
+    /// <param name="item">The 0-based index of the entry in <paramref name="layout"/>.</param>
     public static int EndOf(ScreenFieldSpec[] layout, int item)
     {
         ArgumentNullException.ThrowIfNull(layout);
@@ -102,6 +119,10 @@ public static class ScreenPlacement
     /// <paramref name="fields"/>, the earlier field first, or (-1, -1) when no two overlap. Two fields overlap when they have a
     /// character position of the terminal in common.
     /// </summary>
+    /// <param name="layout">The entries of the screen record in the order of the source.</param>
+    /// <param name="fields">The placed fields of the whole record.</param>
+    /// <param name="item">The 0-based index of the entry in <paramref name="layout"/>.</param>
+    /// <param name="kind">The behavior the compared fields have.</param>
     public static (int Earlier, int Later) FindOverlap(ScreenFieldSpec[] layout, ReadOnlySpan<PlacedField> fields, int item,
         ScreenBehavior kind)
     {
@@ -126,6 +147,7 @@ public static class ScreenPlacement
 
     /// <summary>Whether no LINE or COLUMN clause of the layout has an identifier operand: the positions are known at compile
     /// time, apart from the statement's AT phrase and the terminal's size.</summary>
+    /// <param name="layout">The entries of the screen record in the order of the source.</param>
     public static bool HasConstantPositions(ScreenFieldSpec[] layout)
     {
         ArgumentNullException.ThrowIfNull(layout);

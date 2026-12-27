@@ -266,13 +266,17 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
     }
 
     /// <summary><c>long __SCR_n_Operand(int index)</c>: the value of the identifier operand <paramref name="record"/> numbers <c>index</c>
-    /// (<see cref="ScreenModel.Operands"/>), an unsigned integer item of a LINE, COLUMN or color clause.</summary>
+    /// (<see cref="ScreenModel.Operands"/>), an unsigned integer item of a LINE, COLUMN or color clause: the evaluation of its subscripts, then its value.</summary>
     private MethodDecl Operand(ScreenModel record)
     {
         var b = B;
         var sections = ImmutableArray.CreateBuilder<SwitchSection>();
         for (int index = 0; index < record.Operands.Count; index++)
-            sections.Add(b.Section([index], b.Block(b.Return(NumericRenderer.HostInt64Node(num.AsNum(record.Operands[index], ReceiverContext.None))))));
+        {
+            var read = record.Operands[index];
+            var steps = cond.Steps(read.Steps);   // lowered first: the read takes the values they hold
+            sections.Add(b.Section([index], b.Block([.. steps, b.Return(NumericRenderer.HostInt64Node(num.AsNum(read.Operand, ReceiverContext.None)))])));
+        }
         var body = b.Block(b.Switch(b.Load(b.ParamAt(0, "index", Int)), sections.ToImmutable()), b.Return(b.Constant(Long, 0L)));
         return Method(record, OperandRole, [Param("index", Int)], Long, body, "the identifier operands of LINE, COLUMN and the color clauses");
     }

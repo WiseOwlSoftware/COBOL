@@ -24,6 +24,10 @@ public static class CobolString
     /// right with <paramref name="pad"/>, truncate on the right when too long; right-justified
     /// (<c>JUSTIFIED RIGHT</c>, §2023:13.18.32.4 GR1/GR2), pad/truncate on the left.
     /// </summary>
+    /// <param name="value">The characters to store; null counts as empty.</param>
+    /// <param name="width">The size of the receiving item in character positions.</param>
+    /// <param name="justifiedRight">Whether the receiving item has the JUSTIFIED clause.</param>
+    /// <param name="pad">The character that fills the rest of the receiving item.</param>
     [GeneratedCodeCallable]
     public static string Store(string? value, int width, bool justifiedRight = false, char pad = ' ')
     {
@@ -39,6 +43,8 @@ public static class CobolString
     /// <summary>The character image <paramref name="s"/> repeated <paramref name="n"/> times: it seeds a
     /// Tier-B REDEFINES backing over a fixed-OCCURS entry, where every occurrence takes the VALUE (ISO §2023:13.18.63
     /// GR9). n ≤ 1 returns the image unchanged.</summary>
+    /// <param name="s">The characters to repeat.</param>
+    /// <param name="n">How many times.</param>
     [GeneratedCodeCallable]
     public static string Repeat(string s, int n)
     {
@@ -64,6 +70,8 @@ public static class CobolString
     /// a VALUE clause or a fixed receiver) forwards here, so the constant-folded and the runtime-sized forms can
     /// never drift apart.</para>
     /// </summary>
+    /// <param name="seed">The characters of the figurative constant; one character, or the literal of ALL.</param>
+    /// <param name="width">The size of the operand it is associated with, in character positions.</param>
     public static string FigToWidth(string seed, int width)
     {
         int w = Math.Max(width, 1);                    // GR2's "equal either to 1 or to … whichever is greater"
@@ -87,6 +95,7 @@ public static class CobolString
     /// hugely negative specified length can never be the omitted sentinel and be read as "to the end": it stays a
     /// negative length, which item 5c rejects. The floor keeps the exact text of the value it moves
     /// (<see cref="Occurrence.AtLeast"/>), so the violation still names the length the program holds.</summary>
+    /// <param name="length">The length the program specifies.</param>
     [GeneratedCodeCallable]
     public static Occurrence SpecifiedRefModLength(Occurrence length) => length.AtLeast(OmittedRefModLength + 1L);
 
@@ -125,6 +134,10 @@ public static class CobolString
     /// (<see cref="SpliceInto"/>) through <see cref="RefModOutOfRange"/>. So past the range test the slice always
     /// lies wholly inside <paramref name="s"/>: there is nothing to clamp and nothing to pad.
     /// </summary>
+    /// <param name="s">The characters of the item; null counts as empty.</param>
+    /// <param name="leftmost">The 1-based position of the first character.</param>
+    /// <param name="length">The number of characters, or <see cref="OmittedRefModLength"/> for all to the end.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is admitted.</param>
     [GeneratedCodeCallable]
     public static string RefMod(string? s, Occurrence leftmost, Occurrence length, bool allowZeroLength = false)
     {
@@ -140,6 +153,10 @@ public static class CobolString
     /// when checking is enabled, the run unit's termination when it is not) so an address cannot be taken from a
     /// reference modifier that a read of the same reference would refuse. <paramref name="size"/> is identifier-1's
     /// positions, or <see cref="int.MaxValue"/> where the item's size is a run-time fact the bind cannot supply.</summary>
+    /// <param name="leftmost">The 1-based position of the first character.</param>
+    /// <param name="length">The number of characters, or <see cref="OmittedRefModLength"/> for all to the end.</param>
+    /// <param name="size">The size of the item in character positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is admitted.</param>
     [GeneratedCodeCallable]
     public static int RefModStartOffset(Occurrence leftmost, Occurrence length, int size, bool allowZeroLength = false)
     {
@@ -164,6 +181,14 @@ public static class CobolString
     /// is known only here, at run time). It is <see cref="FigToWidth"/>'s rule applied in place,
     /// so a figurative stored into a slice and one sized against a fixed receiver cannot answer differently.</para>
     /// </summary>
+    /// <param name="dst">The characters of the receiving item; null counts as empty.</param>
+    /// <param name="leftmost">The 1-based position of the first character.</param>
+    /// <param name="length">The number of characters, or <see cref="OmittedRefModLength"/> for all to the end.</param>
+    /// <param name="slice">The characters to store; null counts as empty.</param>
+    /// <param name="pad">The character that fills the rest of the slice.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is admitted.</param>
+    /// <param name="repeat">Whether <paramref name="slice"/> is a figurative constant, which is repeated to the length of
+    /// the slice.</param>
     [GeneratedCodeCallable]
     public static string SpliceInto(string? dst, Occurrence leftmost, Occurrence length, string? slice, char pad = ' ',
         bool allowZeroLength = false, bool repeat = false)
@@ -218,6 +243,9 @@ public static class CobolString
     /// reference modification that cannot silently pad, and an image window that must.
     /// <para>A position below 1 is an occurrence out of range (<see cref="CobolTable.WindowPosition"/>), and a null image is the area of
     /// an item inside one: neither is storage, and the window is the empty value.</para></summary>
+    /// <param name="s">The characters of the storage, or null for none.</param>
+    /// <param name="leftmost">The 1-based position of the first character; below 1 is no storage.</param>
+    /// <param name="length">The number of characters.</param>
     [GeneratedCodeCallable]
     public static string Window(string? s, int leftmost, int length) => s is null ? "" : Window(s.AsSpan(), leftmost, length);
 
@@ -234,10 +262,15 @@ public static class CobolString
         return slice.Length < len ? slice.PadRight(len) : slice;
     }
 
-    /// <summary>The receiving twin of <see cref="Window"/>: <paramref name="dst"/> with the window's positions
+    /// <summary>The receiving twin of <see cref="Window(string?, int, int)"/>: <paramref name="dst"/> with the window's positions
     /// replaced by <paramref name="slice"/> (left-justified, <paramref name="pad"/>-filled, truncated to the window),
-    /// its overall length preserved; a window beyond the image, or one of no storage (<see cref="Window"/>), changes nothing. Raises nothing: see
-    /// <see cref="Window"/> for why this is not <see cref="SpliceInto"/>.</summary>
+    /// its overall length preserved; a window beyond the image, or one of no storage (<see cref="Window(string?, int, int)"/>), changes nothing. Raises nothing: see
+    /// <see cref="Window(string?, int, int)"/> for why this is not <see cref="SpliceInto"/>.</summary>
+    /// <param name="dst">The characters of the receiving storage; null counts as empty.</param>
+    /// <param name="leftmost">The 1-based position of the first character; below 1 is no storage.</param>
+    /// <param name="length">The number of characters.</param>
+    /// <param name="slice">The characters to store; null counts as empty.</param>
+    /// <param name="pad">The character that fills the rest of the window.</param>
     [GeneratedCodeCallable]
     public static string WindowInto(string? dst, int leftmost, int length, string? slice, char pad = ' ')
     {
@@ -274,6 +307,9 @@ public static class CobolString
     /// (§2023:8.8.4.2.9/.10, ordinal = the D-N3 default national collating sequence), boolean zero '0' for boolean
     /// operands (§2023:8.8.4.2.8, value comparison, usage-independent under D-B1). Returns &lt;0, 0, or &gt;0 (ordinal).
     /// </summary>
+    /// <param name="left">The characters of the first operand; null counts as empty.</param>
+    /// <param name="right">The characters of the second operand; null counts as empty.</param>
+    /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
     [GeneratedCodeCallable]
     public static int Compare(string? left, string? right, char pad = ' ') =>
         Compare(SizedOperand.Value(left), SizedOperand.Value(right), pad);
@@ -285,6 +321,9 @@ public static class CobolString
     /// spaces, §2023:8.8.4.2.7/.9/.11). The compiler emits <c>__COLLATE</c> / <c>__COLLATE_NAT</c> here; the native
     /// sequence is the two-argument overload above. Returns &lt;0, 0, or &gt;0.
     /// </summary>
+    /// <param name="left">The characters of the first operand; null counts as empty.</param>
+    /// <param name="right">The characters of the second operand; null counts as empty.</param>
+    /// <param name="collation">The collating sequence that orders the characters.</param>
     [GeneratedCodeCallable]
     public static int Compare(string? left, string? right, CobolCollation collation) => collation.Compare(left, right);
 
@@ -309,6 +348,10 @@ public static class CobolString
     /// no string per evaluation and cannot answer differently from the materialized form
     /// (<c>FigurativeReaderDriftTests</c> compares the two).</para>
     /// </summary>
+    /// <param name="left">The characters of the first operand; null counts as empty.</param>
+    /// <param name="right">The characters of the second operand; null counts as empty.</param>
+    /// <param name="figIsLeft">Whether the first operand is the figurative constant, and not the second.</param>
+    /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
     [GeneratedCodeCallable]
     public static int CompareFig(string? left, string? right, bool figIsLeft, char pad = ' ') =>
         figIsLeft ? Compare(SizedOperand.Of(left, true, right), SizedOperand.Value(right), pad)
@@ -334,6 +377,10 @@ public static class CobolString
     /// VALUE THRU or an EVALUATE WHEN range). When <paramref name="lo"/> collates after <paramref name="hi"/> (rule 2)
     /// the nonfatal EC-RANGE-INVALID is set and the range is treated as empty (returns false); otherwise the inclusive
     /// bound test. The "empty range" behaviour was already emergent from the inclusive test: this adds only the EC.</summary>
+    /// <param name="read">The characters to test.</param>
+    /// <param name="lo">The first value of the range.</param>
+    /// <param name="hi">The last value of the range.</param>
+    /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
     [GeneratedCodeCallable]
     public static bool ThruMember(string? read, string? lo, string? hi, char pad = ' ') =>
         ThruMember(SizedOperand.Value(read), SizedOperand.Value(lo), SizedOperand.Value(hi), pad);
@@ -363,9 +410,13 @@ public static class CobolString
     /// two entries per comparison name, a <c>char</c> pad (native) or the one <see cref="CobolCollation"/>, and
     /// <c>CobolCollationTests.Drift_TheCarrierIsTheOnlyCollatingParameterType</c> measures that. A figurative-aware
     /// twin is a different question, so it takes a different name and keeps its own two channels.</para></summary>
+    /// <param name="read">The characters to test.</param>
+    /// <param name="lo">The first value of the range.</param>
+    /// <param name="hi">The last value of the range.</param>
     /// <param name="loFig">Whether <paramref name="lo"/> is a figurative seed (one fill character, or literal-1 of
     /// an <c>ALL literal-1</c>) rather than a value of its own.</param>
     /// <param name="hiFig">The same question for <paramref name="hi"/>.</param>
+    /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
     [GeneratedCodeCallable]
     public static bool ThruMemberFig(string? read, string? lo, string? hi, bool loFig, bool hiFig, char pad = ' ') =>
         ThruMember(SizedOperand.Value(read), SizedOperand.Of(lo, loFig, read), SizedOperand.Of(hi, hiFig, read), pad);

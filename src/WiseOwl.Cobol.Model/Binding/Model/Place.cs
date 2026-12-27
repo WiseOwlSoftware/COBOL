@@ -162,21 +162,22 @@ public closed record Place
     /// ordinary fixed-length item whose record struct carries <c>AsImage()</c>/<c>FromImage()</c> (emitted for
     /// <see cref="ImageCapability.extension(DataItem).ElementImageCapable"/>). A consumer that asked the entry would refuse a legal
     /// §2023:14.9.11.4 GR4 operand (DISPLAY T(3)) at run time although the image sits on the element's struct.
-    /// <para>Decorators forward (the decoration never changes which occurrence is referenced);
-    /// <see cref="DynTablePlace"/> overrides. Every image guard (<c>PlaceTree.GroupImage</c>,
+    /// So it is <see cref="ImageCapability.extension(DataItem).OccurrenceImageCapable"/>, whatever storage the place reaches (an array element or a
+    /// cell window).
+    /// <para>A decorator answers as the place it decorates (the decoration never changes which occurrence is referenced). Every image guard (<c>PlaceTree.GroupImage</c>,
     /// <c>WriteGroupImage</c> and the DISPLAY sender's current-extent arm) asks this.</para></summary>
-    public virtual bool ImageCapable => Item.IsImageCapable;
+    public bool ImageCapable => Item.OccurrenceImageCapable;
 
     /// <summary>The operand-level twin of <see cref="ImageCapability.extension(DataItem).TransferImageCapable"/>: the
     /// one-way transfer image, asked of the referenced operand for the same reason as <see cref="ImageCapable"/>.
     /// Only the transfer readers (DISPLAY, a MOVE's sending group) ask it; comparison and every read-back keep
     /// <see cref="ImageCapable"/>.</summary>
-    public virtual bool TransferImageCapable => Item.TransferImageCapable;
+    public bool TransferImageCapable => Item.OccurrenceTransferImageCapable;
 
     /// <summary>The operand-level twin of <see cref="ImageCapability.extension(DataItem).RecordImageCapable"/>: the file record image,
     /// two-way over a pointer or message-tag token, asked of the referenced operand for the same reason as <see cref="ImageCapable"/>.
     /// Only the file record codec (a record area's send and store) asks it.</summary>
-    public virtual bool RecordImageCapable => Item.RecordImageCapable;
+    public bool RecordImageCapable => Item.OccurrenceRecordImageCapable;
 
     /// <summary>The operand-level twin of <see cref="ImageCapability.extension(DataItem).BoundaryImageCapable"/>: the
     /// fixed half asks <see cref="ImageCapable"/> (the operand), the variable-length half the entry's own
@@ -210,15 +211,6 @@ public closed record PlaceDecorator(Place Inner) : Place
 
     /// <inheritdoc/>
     public override DataItem Item => Inner.Item;
-
-    /// <inheritdoc/>
-    public override bool ImageCapable => Inner.ImageCapable;
-
-    /// <inheritdoc/>
-    public override bool TransferImageCapable => Inner.TransferImageCapable;
-
-    /// <inheritdoc/>
-    public override bool RecordImageCapable => Inner.RecordImageCapable;
 
     /// <inheritdoc/>
     public override bool OwnsStorageCell => Inner.OwnsStorageCell;
@@ -271,20 +263,6 @@ public sealed record DynTablePlace(AccessPath Path, DataItem ElementItem) : Plac
 
     /// <inheritdoc/>
     public override DataItem Item => ElementItem;
-
-    /// <summary>A subscripted reference to the dynamic-capacity table entry itself denotes one occurrence, whose
-    /// capability is the element shape's (<see cref="ImageCapability.extension(DataItem).ElementImageCapable"/>): the dynamic axis is the
-    /// table's, not the occurrence's (§2023:8.5.1.12.1). A member path beneath the element asks its
-    /// own item as usual.</summary>
-    public override bool ImageCapable => ElementItem.IsDynamicTable ? ElementItem.ElementImageCapable : ElementItem.IsImageCapable;
-
-    /// <summary>The <see cref="ImageCapable"/> law applied to the one-way transfer image.</summary>
-    public override bool TransferImageCapable =>
-        ElementItem.IsDynamicTable ? ElementItem.ElementTransferImageCapable : ElementItem.TransferImageCapable;
-
-    /// <summary>The <see cref="ImageCapable"/> law applied to the file record image.</summary>
-    public override bool RecordImageCapable =>
-        ElementItem.IsDynamicTable ? ElementItem.ElementRecordImageCapable : ElementItem.RecordImageCapable;
 }
 
 /// <summary>
@@ -304,20 +282,6 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// <inheritdoc/>
     public Place WithPaths(Func<AccessPath, AccessPath> rewrite) =>
         this with { Backing = rewrite(Backing), Cell = Cell is { } cell ? rewrite(cell) : null };
-
-    /// <summary>A cell window over a dynamic-capacity table is one occurrence, the element at offset zero of its element
-    /// cell (<c>ReferenceResolver</c>; the table has no window of its own), so its capability is the element shape's,
-    /// exactly the <see cref="DynTablePlace"/> law, so that a group MOVE into one occurrence of a cell-backed table
-    /// (an EXTERNAL record's, or a record passed BY REFERENCE) is served.</summary>
-    public override bool ImageCapable => ViewItem.IsDynamicTable ? ViewItem.ElementImageCapable : ViewItem.IsImageCapable;
-
-    /// <summary>The <see cref="ImageCapable"/> law applied to the one-way transfer image.</summary>
-    public override bool TransferImageCapable =>
-        ViewItem.IsDynamicTable ? ViewItem.ElementTransferImageCapable : ViewItem.TransferImageCapable;
-
-    /// <summary>The <see cref="ImageCapable"/> law applied to the file record image.</summary>
-    public override bool RecordImageCapable =>
-        ViewItem.IsDynamicTable ? ViewItem.ElementRecordImageCapable : ViewItem.RecordImageCapable;
 
     /// <summary>The window's coding: how the member's VALUE carrier relates to the bytes of the class's one
     /// backing. Null is the identity coding (an alphanumeric / edited / byte-form-numeric member, whose carrier
@@ -368,6 +332,10 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// expression because the item's own in-class position is already carried in bits by
     /// <see cref="DataItem.ClassBitOffset"/>, re-deriving it from the byte expression would round a sub-byte
     /// member down to its containing byte.</para></summary>
+    /// <param name="backing">The path to the class's character area, which the window reads and writes.</param>
+    /// <param name="item">The member the window shows, whose own description types it.</param>
+    /// <param name="byteOffset">The window's 0-based first byte in <paramref name="backing"/>, every subscript of the
+    /// reference included.</param>
     /// <param name="runtimeBitDisplacement">How many bits past its static in-class position the window lies, apart from
     /// <paramref name="occursBitTerms"/>, a BASED class's pointer displacement (<see cref="BitsOfBytes"/>), or what the window a group
     /// cursor was entered at is displaced by (<see cref="FirstBit"/>). Null when there is none.</param>

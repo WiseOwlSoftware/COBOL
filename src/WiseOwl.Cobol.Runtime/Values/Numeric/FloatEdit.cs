@@ -120,6 +120,11 @@ public static class FloatEdit
     /// resultant exactly as to any other, at the significand's digit count; a PROHIBITED value the significand cannot
     /// hold exactly raises <see cref="CobolSizeError.ProhibitedInexact"/> here (§2023:14.7.4.3 GR7), where
     /// <see cref="TryFormatFloat(Int128, int, FloatMask, out string, CobolRounding, bool)"/> answers false.</para></summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="mode">The rounding of the digits the significand has no position for.</param>
     [GeneratedCodeCallable]
     public static string FormatFloatStore(Int128 value, int valueScale, FloatMask mask, CobolRounding mode)
         => FormatFloatStoreCore((BigInteger)value, -valueScale, mask, mode);
@@ -128,6 +133,11 @@ public static class FloatEdit
     /// (the <see cref="UInt128"/> carrier of a 16-byte unsigned COMP-5 item's full container value), through
     /// <see cref="UnsignedWideSignificand"/>. Distinctly named, never an overload: an <c>int</c> constant converts
     /// implicitly to both wide types (<c>FixedPointStore.StoreUOrRaise</c>).</summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="mode">The rounding of the digits the significand has no position for.</param>
     [GeneratedCodeCallable]
     public static string FormatFloatStoreU(UInt128 value, int valueScale, FloatMask mask, CobolRounding mode)
     {
@@ -151,11 +161,17 @@ public static class FloatEdit
 
     /// <summary>The store of a <see cref="CobolDec"/>-carried sender (a standard-decimal intermediate or another
     /// floating-point edited item's de-edited value).</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="mode">The rounding of the digits the significand has no position for.</param>
     [GeneratedCodeCallable]
     public static string FormatFloatStore(CobolDec value, FloatMask mask, CobolRounding mode)
         => FormatFloatStoreCore((BigInteger)value.Sig, value.Exp, mask, mode);
 
     /// <summary>The store of a binary64 sender - through its exact value (<see cref="CobolDec.FromBinary64ToOdd"/>), the manner every float-to-fixed landing uses: the receiver's mask rounds the value, so ROUNDED MODE IS PROHIBITED sees 0.1 as the inexact value it is.</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="mode">The rounding of the digits the significand has no position for.</param>
     [GeneratedCodeCallable]
     public static string FormatFloatStore(double value, FloatMask mask, CobolRounding mode)
         => FormatFloatStore(CobolDec.FromBinary64ToOdd(value), mask, mode);
@@ -163,6 +179,9 @@ public static class FloatEdit
     /// <summary>An exact value of any width (<see cref="CobolExact"/>: a product past the Int128 carrier, a sum with a floating-point literal of a far exponent) from every
     /// digit: a significand of 33 to 36 digits (§2023:13.18.40.3 SR15) is not two digits coarser than the SDIDI's 34, so the value's 34-digit image would
     /// round it twice. A NaN or an infinity has no exact form and is edited as the binary64 it is.</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="mode">The rounding of the digits the significand has no position for.</param>
     [GeneratedCodeCallable]
     public static string FormatFloatStoreExact(CobolExact value, FloatMask mask, CobolRounding mode)
     {
@@ -190,12 +209,26 @@ public static class FloatEdit
     /// exactly (§2023:14.7.4.3 GR7: the size error condition exists and the resultant is unchanged) (the caller
     /// raises the size error and leaves the receiver alone) else the edited image in <paramref name="image"/>,
     /// the significand rounded to the mask's digits by <paramref name="mode"/> (§2023:14.7.4.3 rules 3 to 10).</summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="image">The characters of the edited item; not to be stored when the answer is false.</param>
+    /// <param name="mode">The rounding of the digits the significand has no position for.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error.</param>
     [GeneratedCodeCallable]
     public static bool TryFormatFloat(Int128 value, int valueScale, FloatMask mask, out string image, CobolRounding mode, bool underflowIsSizeError)
         => TryFormatFloatCore((BigInteger)value, -valueScale, mask, out image, mode, underflowIsSizeError);
 
     /// <summary>The unsigned-wide lane of <see cref="TryFormatFloat(Int128, int, FloatMask, out string, CobolRounding, bool)"/>
     /// (distinctly named, see <see cref="FormatFloatStoreU"/>).</summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="image">The characters of the edited item; not to be stored when the answer is false.</param>
+    /// <param name="mode">The rounding of the digits the significand has no position for.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error.</param>
     [GeneratedCodeCallable]
     public static bool TryFormatFloatU(UInt128 value, int valueScale, FloatMask mask, out string image, CobolRounding mode, bool underflowIsSizeError)
     {
@@ -214,6 +247,11 @@ public static class FloatEdit
         => TryFormatFloat(CobolDec.FromBinary64ToOdd(value), mask, out image, mode, underflowIsSizeError);
 
     /// <summary>The checked twin of <see cref="FormatFloatStoreExact(CobolExact, FloatMask, CobolRounding)"/>.</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="image">The characters of the edited item; not to be stored when the answer is false.</param>
+    /// <param name="mode">The rounding of the digits the significand has no position for.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error.</param>
     [GeneratedCodeCallable]
     public static bool TryFormatFloatExact(CobolExact value, FloatMask mask, out string image, CobolRounding mode, bool underflowIsSizeError)
     {
@@ -231,7 +269,7 @@ public static class FloatEdit
     }
 
     /// <summary>The core: normalize (§2023:14.6.8.4 GR1) by exact integer arithmetic to the mask's significand digit
-    /// count, round the dropped digits by <paramref name="mode"/> through the one rounding kernel
+    /// count, round the dropped digits by the statement's rounding mode through the one rounding kernel
     /// (<see cref="CobolNum.RoundDiv{T}"/>), decide the outcome against the exponent's capacity, render
     /// (§2023:13.18.40.5 Table 7 + rule 8).
     /// <para>The rounding precedes the range test. §2023:14.7.5 case 3 is "after radix point
@@ -321,6 +359,9 @@ public static class FloatEdit
     /// a value the significand's fewer digits round up can pass it, and an item whose exponent has four digits would hold the result. The
     /// value itself when the rounding stays within the SDIDI, and when another condition is the store's outcome ("no other exception
     /// condition has been raised in the rounding process"). The rule is COBOL-2014's alone.</summary>
+    /// <param name="value">The value to round.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="mode">The rounding of the digits the significand has no position for.</param>
     [GeneratedCodeCallable]
     public static CobolDec RoundWithinSdidi(CobolDec value, FloatMask mask, CobolRounding mode)
     {
@@ -341,6 +382,8 @@ public static class FloatEdit
     /// own normalization (<see cref="NormalizeFloat"/>) with the image left unwritten, so the subsidiary quotient and the
     /// stored one cannot disagree about the item's shape: a value past the exponent's range is the pinned saturated
     /// content and one nearer to zero than the item can hold is zero, exactly as the store leaves them.</summary>
+    /// <param name="value">The quotient.</param>
+    /// <param name="mask">The picture of the item.</param>
     [GeneratedCodeCallable]
     public static CobolDec TruncateToFloatShape(CobolDec value, FloatMask mask)
     {
@@ -391,6 +434,8 @@ public static class FloatEdit
     /// would have normalized (a leading zero on a nonzero value), a nonzero exponent on a zero value and every
     /// misplaced character are one and the same mismatch, and the fatal exception is raised before any receiver is
     /// written. With checking off a non-digit contributes zero (the tolerant direction the zoned/packed decoders take).</summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="mask">The picture of the item.</param>
     [GeneratedCodeCallable]
     public static CobolDec DeEditFloat(string image, FloatMask mask)
     {
@@ -403,6 +448,8 @@ public static class FloatEdit
     /// <summary>Whether a floating-point numeric-edited item's content is one its PICTURE admits (ISO §2023:13.18.40.4 GR15, the format validation
     /// stage of a VALIDATE statement): a possible result of editing into the picture, the test <see cref="DeEditFloat"/> makes under
     /// EC-DATA-INCOMPATIBLE checking (§2023:14.6.13.2 GR4), raising nothing.</summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="mask">The picture of the item.</param>
     [GeneratedCodeCallable]
     public static bool FloatConformsToPicture(string image, FloatMask mask)
     {

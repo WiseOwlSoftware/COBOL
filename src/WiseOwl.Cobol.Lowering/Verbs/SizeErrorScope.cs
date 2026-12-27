@@ -137,7 +137,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
         => KeepsOnProhibitedInexact(inSizeError, mode, () => ReceiverStore(inSizeError, receiver, emitOne));
 
     /// <summary>One receiver's compute+store with its object-property accessors around it
-    /// (<see cref="ReceiverBracketEmitter.Receive"/>), inside its own size-error try when checking is on. <paramref name="emitOne"/> stores
+    /// (<see cref="ReceiverBracketEmitter.Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/>), inside its own size-error try when checking is on. <paramref name="emitOne"/> stores
     /// through the place it is handed: the receiver as its store identifies it, "immediately before" the result is stored in it
     /// (§1985:VI.6.4.6 GR2's left-to-right sequence of single results, §1985:VI.6.11.4 GR4's REMAINDER), which a debugging section for the item
     /// reads too (<see cref="DebugTriggerEmitter.IdentifiedAtStore"/>).</summary>
@@ -243,6 +243,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
     /// changes, rule 4); the ON / NOT ON SIZE ERROR imperative then runs once. With no phrase the stores run
     /// unchecked (the plain <c>Store</c> path) (behavior unchanged) save in a COBOL-85 arithmetic statement (the overload below).
     /// </summary>
+    /// <param name="sizeErr">The statement's ON SIZE ERROR and NOT ON SIZE ERROR phrases, null when it has neither.</param>
     /// <param name="emitStores">The statements of the stores, given whether they stand in the two-phase shape.</param>
     /// <param name="readsFlag">Whether a store reads the statement's flag (a REMAINDER store).</param>
     /// <param name="arithmeticStatement">False for an expression that rides the shape without being an arithmetic statement (a position value,

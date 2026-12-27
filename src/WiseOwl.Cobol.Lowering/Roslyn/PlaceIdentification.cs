@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// which counts J up before the write-back, the replaced image would land in another occurrence than the one the
 /// statement identified.</para>
 /// <para>The binder decides what a statement identifies (<see cref="ItemIdentification.Freeze"/>, <c>OperandIdentification</c>) and records it as a <see cref="BoundIdentify"/>; this
-/// renders the step (<see cref="Declarations"/>, <see cref="Declare"/>) and orders a store's sender before its receiver (<see cref="SenderFirst"/>).</para>
+/// renders the step (<see cref="Declare"/>) and orders a store's sender before its receiver (<see cref="SenderFirst"/>).</para>
 /// </summary>
 internal static class PlaceIdentification
 {
@@ -68,7 +68,7 @@ internal static class PlaceIdentification
     /// <summary>An identification point as nodes: each fragment of <paramref name="step"/> is a <see cref="LocalDecl"/> of <paramref name="family"/> holding the position or
     /// the root's storage <see cref="PlaceTree"/> builds, and its local is declared to the place tree, so a place that names it (the debugging family's stores, which identify a
     /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes. An identification again assigns the local its statement-start step declared (§2023:14.6.4 GR7).
-    /// A fragment the place tree cannot build is refused (<see cref="UnbuiltPlaceException"/>). The tests of an operand's bounds
+    /// A fragment the place tree cannot build is refused (<see cref="PlaceTree.UnbuiltPlaceException"/>). The tests of an operand's bounds
     /// (<see cref="IdentifiedFragment.WhenChecked"/>) are emitted where <paramref name="checking"/>'s statement checks the condition. Returns the step's statements.</summary>
     public static ImmutableArray<EmitStmt> Declare(EmitContext ctx, EmitFamily family, BoundIdentify step, EcState? checking = null)
     {

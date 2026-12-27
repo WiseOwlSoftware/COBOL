@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-8.3.2-p1",
+ "rule-digest": "0dfd3994b09a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#CobolLexer",
+ "test-ref": "conformance:cases/8.3.2@2002-Separators/separators-in-literal-and-picture-2002; conformance:cases/8.3.5-Separators/suite14_separators_in_literals",
+ "notes": "§2002:8.3.2 p1. The listed separators are judged by rules 1 to 9; this row is the exception. Separator characters inside a literal are its text, and parentheses, a comma and a period inside a picture are symbols of it."
+}

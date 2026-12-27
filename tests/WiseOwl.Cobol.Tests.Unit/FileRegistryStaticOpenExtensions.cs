@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// OPEN shorthands for the runtime file tests whose subject file is described by ONE notional runtime element
 /// with a STATIC ASSIGN specification and NO LINAGE clause.
-/// <para>The real entry points (<see cref="FileRegistry.Open"/> / <see cref="FileRegistry.OpenNoRewind"/>) require
+/// <para>The real entry points (<see cref="FileRegistry.Open"/> / <see cref="FileRegistry.OpenTape"/>) require
 /// the executing element's own operands — its ASSIGN specification and its LINAGE operand values — with no
 /// defaults, because ISO §2023:12.4.5.3 GR3 a)/b) and §2023:13.18.34.4 GR6b name the element that EXECUTES the statement and
 /// a file connector may be shared by several of them. A test that describes the file once and

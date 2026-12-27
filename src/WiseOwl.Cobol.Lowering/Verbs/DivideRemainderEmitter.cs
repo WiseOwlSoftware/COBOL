@@ -56,7 +56,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
             Quotients quotients;
             if (num.StandardDecimal || shape.Form != SubsidiaryForm.FixedPoint)
             {
-                run.AddRange(arith.DivideOperands(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var heldDividend, out var heldDivisor));
+                run.AddRange(arith.OperandsInOrder(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var heldDividend, out var heldDivisor));
                 run.Add(arith.Snapshot(heldDividend, out heldDividend));
                 run.Add(arith.Snapshot(heldDivisor, out heldDivisor));
                 run.AddRange(CarriedSubsidiaryQuotient(d, heldDividend, heldDivisor, ise, shape, out quotients));
@@ -155,7 +155,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         // A sender that is an exact wide value (a FUNCTION whose value passed the Int128 carrier) keeps every
         // digit and goes to the carried arm with the SDIDI and binary64 senders: the quotient is the final transfer's, the
         // exact quotient (NumericRenderer.ExactFinalQuotient), and the remainder is formed from the exact back-multiply.
-        var steps = arith.DivideOperands(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var dividendX, out var divisorX);
+        var steps = arith.OperandsInOrder(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var dividendX, out var divisorX);
         if (dividendX.Carrier is Binary64Carrier or SdidiCarrier or WideCarrier or ExactCarrier || divisorX.Carrier is Binary64Carrier or SdidiCarrier or WideCarrier or ExactCarrier)
         {
             var heldDividend = arith.Snapshot(dividendX, out var carriedDividend);
@@ -281,7 +281,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         // (§2023:14.6.13.1.1 NOTE 3: the other name stores the low-order digits, DOC-A.1-70). A scaled quotient
         // is already there.
         if (truncated.Carrier is Binary64Carrier real)
-            return [arith.Snapshot(new NumX(K.FloatToScaled(truncated.Node, real.Approximate, qs, CobolRounding.Truncation,
+            return [arith.Snapshot(new NumX(K.FloatToScaled(truncated.Node, real.Kind, qs, CobolRounding.Truncation,
                 (scope.TakenBy(ise) & SizeChecks.Truncation) != 0), qs), out subsidiary)];
         subsidiary = truncated.Scale == qs ? truncated
             : throw new InvalidOperationException(
@@ -317,11 +317,11 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         {
             var real = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), new PrimitiveType(Primitive.Double));
             var held64 = B.LocalDecl(real, held);
-            subsidiary = new NumX(Load(real), new Binary64Carrier());
+            subsidiary = new NumX(Load(real), NumericRenderer.FloatItemCarrier(pic));
             return [held64];
         }
         var sq = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), RuntimeRefs.Types.CobolDec);
-        var declaration = B.LocalDecl(sq, num.DecOperandNode(new NumX(held, new Binary64Carrier())));
+        var declaration = B.LocalDecl(sq, num.DecOperandNode(new NumX(held, NumericRenderer.FloatItemCarrier(pic))));
         subsidiary = new NumX(Load(sq), new SdidiCarrier());
         return [declaration];
     }

@@ -101,12 +101,24 @@ public static class TextViews
     }
 
     /// <summary>The reference-modified part of the formal <paramref name="formal"/> carries (<see cref="CobolString.RefMod"/>; ISO §2023:8.4.3.3.4 GR5).</summary>
+    /// <param name="formal">The carrier of the formal.</param>
+    /// <param name="leftmost">The 1-based position in the formal where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
     [GeneratedCodeCallable]
     public static string Slice(ManagedPointer<string> formal, Occurrence leftmost, Occurrence length, bool allowZeroLength) =>
         formal.Characters is { } c ? c.Slice(leftmost, length, allowZeroLength)
             : CobolString.RefMod(formal.Value, leftmost, length, allowZeroLength);
 
     /// <summary>Store <paramref name="slice"/> into a reference-modified part of the formal (<see cref="CobolString.SpliceInto"/>).</summary>
+    /// <param name="formal">The carrier of the formal.</param>
+    /// <param name="leftmost">The 1-based position in the formal where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="slice">The characters to store; null is the empty string.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
     [GeneratedCodeCallable]
     public static void StoreSlice(ManagedPointer<string> formal, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
@@ -115,6 +127,11 @@ public static class TextViews
     }
 
     /// <summary>Where a reference-modified part of the formal, the receiver of a STRING, stands in it: its 1-based first position, and its <paramref name="size"/>.</summary>
+    /// <param name="formal">The carrier of the formal.</param>
+    /// <param name="leftmost">The 1-based position in the formal where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="size">The length of the slice, in positions.</param>
     [GeneratedCodeCallable]
     public static int SliceAt(ManagedPointer<string> formal, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size)
     {
@@ -124,6 +141,10 @@ public static class TextViews
 
     /// <summary>The carrier of a BY REFERENCE argument that is a reference-modified part of <paramref name="item"/>, an item of its own (ISO §2023:8.4.3.3.4 GR5) that stands
     /// where the CALL statement identifies it. Of a carrier that knows its characters it is a view of the same cell, so the depth is one here too.</summary>
+    /// <param name="item">The carrier of the item the reference modification names.</param>
+    /// <param name="leftmost">The 1-based position in the item where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
     [GeneratedCodeCallable]
     public static ManagedPointer<string> SliceCarrier(ManagedPointer<string> item, Occurrence leftmost, Occurrence length, bool allowZeroLength)
     {
@@ -134,15 +155,26 @@ public static class TextViews
     }
 
     /// <summary>The number of positions of the formal: its description's, or, described ANY LENGTH, its argument's (ISO §2023:13.18.2.4 GR1).</summary>
+    /// <param name="formal">The carrier of the formal.</param>
     [GeneratedCodeCallable]
     public static int Positions(ManagedPointer<string> formal) => formal.Characters is { } c ? c.Width : formal.Value?.Length ?? 0;
 
     /// <summary>The formal as identifier-1 of an UNSTRING, examined where its argument's characters stand.</summary>
+    /// <param name="formal">The carrier of the formal.</param>
     [GeneratedCodeCallable]
     public static UnstringSender UnstringFrom(ManagedPointer<string> formal) => formal.Characters?.UnstringFrom() ?? new UnstringSender(formal.Value);
 
     /// <summary>Move one sending operand of a STRING into the <paramref name="size"/> positions of the formal from 1-based <paramref name="leftmost"/>
     /// (<see cref="CobolStringOps.StringTransfer"/>).</summary>
+    /// <param name="formal">The carrier of the formal.</param>
+    /// <param name="leftmost">The 1-based first position of the receiver in the formal.</param>
+    /// <param name="size">The receiver's length, in positions.</param>
+    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
+    /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
+    /// characters moved.</param>
+    /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
+    /// cleared.</param>
     [GeneratedCodeCallable]
     public static void StringTransfer(ManagedPointer<string> formal, int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {

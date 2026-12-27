@@ -208,7 +208,7 @@ internal enum Binary64Intake
     /// argument expression of 39 to 77 digits), through <see cref="Binary64Body.WideBody"/>: the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
     /// name, every multiple of π/2 for the periodic trio (a 39-digit angle's image is hundreds of radians away), 1 and ±1 for
     /// LOG, LOG10, ACOS and ASIN (a value 10^−25 from 1 has an image that is the whole answer). <c>Exp</c> / <c>Exp10</c> are here because
-    /// a value that is a binary64 has an image that is none, and one argument value has one result (<see cref="NumericArguments"/>), and
+    /// a value that is a binary64 has an image that is none, and one argument value has one result (<see cref="WiseOwl.Cobol.Runtime.Intrinsics.NumericArguments"/>), and
     /// <c>Sqrt</c> takes that image, for its condition number is ½.</summary>
     WideLead,
     /// <summary>A list with no floating argument as its exact values: the runtime overload <c>(CobolRounding mode, …CobolExact…)</c> forms the

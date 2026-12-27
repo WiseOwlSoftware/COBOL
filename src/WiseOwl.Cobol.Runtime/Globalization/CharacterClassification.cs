@@ -52,12 +52,17 @@ public sealed class CharacterClassification
     public LocaleFacts? National { get; }
 
     /// <summary>The facts for an operand of the given class.</summary>
+    /// <param name="national">Whether the operand is of class national; otherwise it is alphanumeric.</param>
     [GeneratedCodeCallable]
     public LocaleFacts? For(bool national) => national ? National : Alphanumeric;
 
     /// <summary>Resolve the clause's two phrases for the module being activated (§2023:12.3.6.4 GR5, the eight cases;
     /// determination: a named locale that is unavailable or has no culture data yields the invariant facts here, and
     /// the operations that use it raise EC-LOCALE-MISSING / EC-LOCALE-INVALID at their own sites).</summary>
+    /// <param name="alphanumericKind">What the clause says for alphanumeric characters.</param>
+    /// <param name="alphanumericTag">The locale it names for them, or null when it names none.</param>
+    /// <param name="nationalKind">What the clause says for national characters.</param>
+    /// <param name="nationalTag">The locale it names for them, or null when it names none.</param>
     [GeneratedCodeCallable]
     public static CharacterClassification Resolve(LocalePhraseKind alphanumericKind, string? alphanumericTag,
         LocalePhraseKind nationalKind, string? nationalTag)

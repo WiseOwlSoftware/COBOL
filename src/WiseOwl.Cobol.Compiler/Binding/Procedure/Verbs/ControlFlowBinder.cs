@@ -248,7 +248,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
             if (e.raisingPhrase() is { } raising)   // Format 2's RAISING tail (§2023:14.9.14.2): re-raise in the activator
                 return host.Raising.EcBindRaising(raising, e.Start.Line, EcRaiseSite.Exit("EXIT PROGRAM")) is { } r
                     ? new BoundExitProgram(r)
-                    : new BoundUnsupported("EXIT PROGRAM RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
+                    : BoundRejected.Reported(ctx.Edition);
             return new BoundExitProgram();
         }
         if (e.SECTION() is not null)   // §2023:14.9.14 Format 4, GR7: transfer to the unnamed empty paragraph at the section's end
@@ -289,7 +289,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
         if (e.raisingPhrase() is { } raising)
             return host.Raising.EcBindRaising(raising, e.Start.Line, EcRaiseSite.Exit("EXIT FUNCTION")) is { } r
                 ? new BoundGoback(null, r)
-                : new BoundUnsupported("EXIT FUNCTION RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
+                : BoundRejected.Reported(ctx.Edition);
         return new BoundGoback(null);
     }
 

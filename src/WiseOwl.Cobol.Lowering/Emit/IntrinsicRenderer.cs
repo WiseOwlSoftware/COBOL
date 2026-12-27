@@ -27,16 +27,14 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 ///         representation to the implementor, and with no receiver there is no scale to quantize to
 ///         (<c>ReceiverContext.None</c>: IF conditions, EVALUATE subjects, DISPLAY operands);</item>
 ///   <item><b>exact numeric / integer</b>, unscaled Int128 values at a known scale, aligned with the same
-///         <see cref="NumericRenderer.Align"/> machinery the arithmetic verbs use (§2023:8.8.1);</item>
+///         <see cref="NumericRenderer.AlignNode"/> machinery the arithmetic verbs use (§2023:8.8.1);</item>
 ///   <item><b>alphanumeric</b>, the instance string channel (<see cref="RenderStringNode"/>, reached from
 ///         <c>OperandCharacters.AsString</c>): argument shapes render through the
 ///         one <see cref="NumericRenderer"/> under the default receiver (<see cref="ReceiverContext.None"/>,
 /// a string-channel call has no numeric receiver), so compound arithmetic, division, float items, and
 ///         numeric-edited de-edits all render.</item>
 /// </list>
-/// Every runtime member is a <c>RuntimeRefs</c> reference. A <see cref="IntrinsicBind.Deferred"/> row (catalogued
-/// later-edition function with no runtime yet) renders a loud not-implemented guard naming the function,
-/// never a wrong value.
+/// Every runtime member is a <c>RuntimeRefs</c> reference.
 /// <para>It dispatches and renders no function itself: the recipe of the function (<see cref="FunctionRecipes"/>) and the carrier
 /// <see cref="FunctionCarrierLaw"/> chose name the renderer, <see cref="ScaledFunctionRenderer"/>, <see cref="DecimalFunctionRenderer"/>,
 /// <see cref="Binary64FunctionRenderer"/> or <see cref="TextFunctionRenderer"/>, which takes its arguments through <see cref="FunctionNumericArguments"/>,
@@ -79,8 +77,6 @@ internal sealed class IntrinsicRenderer
         using var own = Own();
         using var arithmetic = _ctx.InOperationArithmetic(ic);   // an operation of its own renders by its own arithmetic
         var sig = ic.Sig;
-        if (sig.Bind == IntrinsicBind.Deferred)
-            return new NumX(K.Loud(NumNodes.Long, $"FUNCTION {sig.Name} (catalogued, not yet implemented)"), 0);
         // LENGTH / BYTE-LENGTH of a numeric or integer function measure its returned-value temporary, before any carrier routing.
         // §2023:8.4.3.2.4 GR1: a function-identifier references a temporary data item (§2023:15.4); §2023:15.14.4 RV1 measures it in bytes (ByteLength) and
         // §2023:15.50.4 RV2 / r3 in national or alphanumeric character positions (Length). It is the item DISPLAY shows (FunctionValueField, DOC-A.1-92), so its length is read from that field
@@ -99,7 +95,7 @@ internal sealed class IntrinsicRenderer
             // scope over an arithmetic operand.
             return new NumX(K.FromAlphanumeric(RenderStringNode(ic), sending: false), 0);
 
-        return CarrierOf(ic) switch
+        var value = CarrierOf(ic) switch
         {
             OnScaled => Scaled.RenderScaled(ic),
             OnWide { WorkDigits: var work } => Decimals.RenderWide(ic, work),
@@ -108,8 +104,10 @@ internal sealed class IntrinsicRenderer
             OnExactUnary => Decimals.RenderExactUnary(ic, _numbers.RawWideArg(ic, 0)),
             OnSdidi { Standard: var standard } => Decimals.RenderDec(ic, standard),
             OnStandardExpression => Decimals.RenderStandardExpression(ic),
-            OnBinary64 { Approximation: var approximation } => _binary64.RenderFloat(ic, FunctionRecipes.Numeric(ic).Binary64 ?? throw FunctionRecipes.NoBody(ic, "binary64"), approximation),
+            OnBinary64 { Kind: var kind } => _binary64.RenderFloat(ic, FunctionRecipes.Numeric(ic).Binary64 ?? throw FunctionRecipes.NoBody(ic, "binary64"), kind),
         };
+        return value.Carrier is ExactCarrier exact
+            ? value with { Carrier = exact with { Kind = FunctionCarrierLaw.ExactKindOf(FunctionValueLane.Arguments(ic, _num.CurrentLaneContext)) } } : value;
     }
 
     /// <summary>The carrier the call's value is formed on: <see cref="FunctionCarrierLaw.Decide"/> of the operands as they render. The bound
@@ -180,8 +178,6 @@ internal sealed class IntrinsicRenderer
     private EmitExpr RenderStringValue(BoundIntrinsicCall ic)
     {
         var sig = ic.Sig;
-        if (sig.Bind == IntrinsicBind.Deferred)
-            return K.Loud(NumNodes.Str, $"FUNCTION {sig.Name} (catalogued, not yet implemented)");
         return FunctionRecipes.Recipe(sig.Id) switch
         {
             CharacterRecipe character => character.Value(_characters, ic),

@@ -76,6 +76,8 @@ public readonly struct Subscripts : IEquatable<Subscripts>
 /// null only for a DYNAMIC table declared without an OCCURS TO (expected) capacity, where the standard gives the
 /// dimension no ceiling. SR22 forbids a no-TO VALUE over such a dimension and SR23 forbids the odometer from
 /// carrying past it, so a null <paramref name="Max"/> is never a modulus the fill needs.</para></summary>
+/// <param name="Owner">The entry whose OCCURS clause creates the dimension.</param>
+/// <param name="Max">The occurrence number the odometer counts to, null when a dynamic-capacity table states none.</param>
 /// <param name="Dynamic">True when <paramref name="Owner"/> is a Format-4 DYNAMIC-capacity table (§2023:13.18.38).</param>
 public sealed record TableValueDim(DataItem Owner, int? Max, bool Dynamic)
 {

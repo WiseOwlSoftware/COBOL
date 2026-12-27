@@ -34,7 +34,7 @@ using Core = CobolParserCore;
 public sealed partial class DataBinder
 {
     /// <summary>The COBOL-85 report group description entry's SIGN clause is narrower: the report twin
-    /// of <see cref="CheckSignClausesPass.GateGroupSignSubordinates"/>. The 2023 text lets a report group description entry carry the clause
+    /// of <see cref="Passes.CheckSignClausesPass.GateGroupSignSubordinates"/>. The 2023 text lets a report group description entry carry the clause
     /// with SEPARATE CHARACTER optional (§2023:13.18.52.3 SR1 admits "a numeric report group description entry whose picture
     /// character-string contains the symbol 'S'" and §2023:13.18.52.4 GR5 gives the clause without SEPARATE an
     /// implementor-defined representation) and on a group entry ("an alphanumeric group item, national group item, or

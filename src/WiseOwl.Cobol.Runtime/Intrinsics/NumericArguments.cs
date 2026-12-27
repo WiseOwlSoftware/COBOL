@@ -53,6 +53,7 @@ public static class NumericArguments
     /// <para>With checking off the function still answers with its documented result for a broken argument rule (DOC-A.1-90), so the
     /// value handed on is the carrier's extreme of the argument's sign (<see cref="PastTheFunction"/>), which every body behind this
     /// landing refuses by its own range rule; a 0 would be a valid argument to some (<c>YEAR-TO-YYYY (5 0 2000)</c> is 1905).</para></summary>
+    /// <param name="v">The value of the argument.</param>
     [GeneratedCodeCallable]
     public static long IntegerArg(Int128 v) =>
         v >= long.MinValue && v <= long.MaxValue
@@ -108,7 +109,7 @@ public static class NumericArguments
     }
 
     /// <summary>A scaled fixed-point integer argument's value, de-scaled to scale 0 with the §2023:15.3 type-6
-    /// integrality test applied to the exact value (<see cref="CobolNum.HasFraction"/>). A negative scale is a
+    /// integrality test applied to the exact value (<see cref="CobolNum.HasFraction(Int128, int)"/>). A negative scale is a
     /// trailing-P item whose value is the stored digits times 10^|scale|; a product the Int128 carrier cannot
     /// form is past every integer argument's range (the §2023:15.3 incorrect-value path, default 0).</summary>
     private static Int128 IntegerValue(Int128 unscaled, int scale)
@@ -148,6 +149,9 @@ public static class NumericArguments
 
     /// <summary>The scaled-operand intake for a bounded (<c>long</c>) integer argument: <see cref="IntegerArg(Int128)"/>
     /// behind the §2023:15.3 type-6 integrality test. Scale 0 needs no test and takes <see cref="IntegerArg(Int128)"/> itself.</summary>
+    /// <param name="unscaled">The value of the argument, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static long IntegerArgScaled(Int128 unscaled, int scale) =>
         scale < 0 && !CobolNum.WideningFits(unscaled, -scale)
@@ -155,6 +159,7 @@ public static class NumericArguments
             : IntegerArg(IntegerValue(unscaled, scale));
 
     /// <summary>The SDIDI-operand intake for a bounded integer argument (see <see cref="IntegerArgScaled"/>).</summary>
+    /// <param name="v">The value of the argument.</param>
     [GeneratedCodeCallable]
     public static long IntegerArgDec(CobolDec v)
     {
@@ -167,11 +172,16 @@ public static class NumericArguments
     /// <summary>The scaled-operand intake for a TOTAL (<c>Int128</c>) integer argument, no narrowing, therefore no
     /// range raise point, but the same integrality test (§2023:15.90.3 AR1 / §2023:15.91.3 AR1 / §2023:15.37.3 AR3 / §2023:15.75.3 AR2 all
     /// still require an INTEGER; they place no constraint on its magnitude).</summary>
+    /// <param name="unscaled">The value of the argument, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static Int128 IntegerArgWideScaled(Int128 unscaled, int scale) => IntegerValue(unscaled, scale);
 
     /// <summary>The SDIDI-operand intake for a TOTAL integer argument (see <see cref="IntegerArgWideScaled"/>); <paramref name="refused"/> is
     /// <see cref="NoInteger"/>'s.</summary>
+    /// <param name="v">The value of the argument.</param>
+    /// <param name="refused">The value answered for an argument that is infinite or no number.</param>
     [GeneratedCodeCallable]
     public static Int128 IntegerArgWideDec(CobolDec v, long refused) =>
         v.IsNonFinite ? NoInteger(v.ToDouble(), refused) : IntegerValue(v);
@@ -181,6 +191,7 @@ public static class NumericArguments
     /// landing on any narrower carrier. An SDIDI holds 34 significant digits at ANY exponent, so its integer can lie far
     /// past <c>Int128</c> (MOD(10 ** 40, 3), MOD(A ** 3, B) of a 15-digit A); landing it there
     /// is EC-SIZE-OVERFLOW for a value the function's own SDIDI body evaluates exactly.</summary>
+    /// <param name="v">The value of the argument.</param>
     [GeneratedCodeCallable]
     public static CobolDec IntegerArgUnboundedDec(CobolDec v)
     {
@@ -199,6 +210,7 @@ public static class NumericArguments
     /// collision is documented on <see cref="NumericFunctions"/> and it broke six corpus programs once.
     /// <para>Reached by every bounded integer argument whose operand is floating-point: the §2023:15.3 type-6
     /// integrality test applies to it like any other carrier's.</para></summary>
+    /// <param name="v">The value of the argument.</param>
     [GeneratedCodeCallable]
     public static long IntegerArgReal(double v)
     {
@@ -215,6 +227,8 @@ public static class NumericArguments
     /// saturation constant: 1.7e38 is below <c>Int128.MaxValue</c>, so the boundary value cannot slip through
     /// the cast (the same argument as for the long landing, here at the wide carrier). <paramref name="refused"/> is
     /// <see cref="NoInteger"/>'s, for a finite value past the carrier too.</summary>
+    /// <param name="v">The value of the argument.</param>
+    /// <param name="refused">The value answered for an argument that is infinite or no number.</param>
     [GeneratedCodeCallable]
     public static Int128 IntegerArgWideReal(double v, long refused)
     {
@@ -233,6 +247,8 @@ public static class NumericArguments
     /// catch-all verdict) and FIND-STRING argument-3 (§2023:15.37.4 RV2/r3, 0 once every match is ignored); the renderer
     /// emits it from <c>IntrinsicRenderer.IntArgWideSaturating</c> alone.
     /// </summary>
+    /// <param name="v">The value of the argument.</param>
+    /// <param name="refused">The value answered for an argument that is infinite or no number.</param>
     /// <remarks>
     /// A clamp answers for a different INTEGER, so it is wrong for every function whose value depends on its argument's
     /// value: MOD(1.0E39, 7) would answer 1 through it, where the operand's integer answers 5. Such an argument
@@ -259,6 +275,8 @@ public static class NumericArguments
     /// EC-SIZE-OVERFLOW under ARITHMETIC IS STANDARD-DECIMAL, where §2023:15.90.4 RV1a answers 1.
     /// The integrality test is the one every carrier shares. A magnitude inside ±1.7e38 is the exact integer, and a larger
     /// one saturates to the extreme of its sign. That is verdict-preserving here, and only here.</summary>
+    /// <param name="v">The value of the argument.</param>
+    /// <param name="refused">The value answered for an argument that is infinite or no number.</param>
     [GeneratedCodeCallable]
     public static Int128 IntegerArgSaturatingDec(CobolDec v, long refused)
     {
@@ -271,6 +289,9 @@ public static class NumericArguments
     /// <summary>§2023:15.3 type 6 on the exact wide carrier: the argument's integer at scale 0, behind the same integrality test every
     /// carrier's intake applies (<see cref="RequireIntegral"/>; with checking off the fraction truncates toward zero,
     /// DOC-A.1-124). The integer stays wide, so MOD and REM see every digit of a 39-digit dividend.</summary>
+    /// <param name="v">The value of the argument, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static CobolWide IntegerArgWide(CobolWide v, int scale)
     {
@@ -294,6 +315,7 @@ public static class NumericArguments
     /// <summary>§2023:15.3 type 6 on an exact value whose scale only the run time knows (<see cref="CobolExact"/>): the
     /// wide arm of <see cref="IntegerArgWide"/> for a value on the wide form, <see cref="IntegerArgUnboundedDec"/> for one the SDIDI
     /// carries, so the integer keeps every digit the value has and the one integrality test applies to both.</summary>
+    /// <param name="v">The value of the argument.</param>
     /// <remarks>A value at a scale of 0 or less is an integer already and is its own integer, even where its digits written out pass
     /// the wide form (<c>P * 1.0E40</c>), which <see cref="CobolExact.TryWide"/> cannot write and whose image would round it. An infinity or a
     /// NaN is no integer (<see cref="NoInteger"/>): it is refused and handed on as it is, since this form can hold it, and each body
@@ -337,6 +359,11 @@ public static class NumericArguments
     // (TypeSixClassifier.NeedsRunTimeIntegerCheck), so a proven or literal argument carries no test it cannot fail.
 
     /// <summary>The check of an undecided fixed-point integer argument at its own scale; the value is returned unchanged.</summary>
+    /// <param name="unscaled">The value of the argument, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
+    /// <param name="function">The name of the function, for the message.</param>
+    /// <param name="argument">The ordinal number of the argument in the function's list, from 1, for the message.</param>
     [GeneratedCodeCallable]
     public static Int128 CheckedIntegerArgumentScaled(Int128 unscaled, int scale, string function, int argument)
     {
@@ -346,6 +373,9 @@ public static class NumericArguments
     }
 
     /// <summary>The check of an undecided SDIDI integer argument (see <see cref="CheckedIntegerArgumentScaled"/>).</summary>
+    /// <param name="v">The value of the argument.</param>
+    /// <param name="function">The name of the function, for the message.</param>
+    /// <param name="argument">The ordinal number of the argument in the function's list, from 1, for the message.</param>
     [GeneratedCodeCallable]
     public static CobolDec CheckedIntegerArgumentDec(CobolDec v, string function, int argument)
     {
@@ -356,6 +386,9 @@ public static class NumericArguments
     }
 
     /// <summary>The check of an undecided binary64 integer argument (see <see cref="CheckedIntegerArgumentScaled"/>).</summary>
+    /// <param name="v">The value of the argument.</param>
+    /// <param name="function">The name of the function, for the message.</param>
+    /// <param name="argument">The ordinal number of the argument in the function's list, from 1, for the message.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double CheckedIntegerArgumentReal(double v, string function, int argument)
     {
@@ -365,6 +398,11 @@ public static class NumericArguments
     }
 
     /// <summary>The check of an undecided integer argument on the exact wide carrier at <paramref name="scale"/>.</summary>
+    /// <param name="v">The value of the argument, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
+    /// <param name="function">The name of the function, for the message.</param>
+    /// <param name="argument">The ordinal number of the argument in the function's list, from 1, for the message.</param>
     [GeneratedCodeCallable]
     public static CobolWide CheckedIntegerArgumentWide(CobolWide v, int scale, string function, int argument)
     {
@@ -377,6 +415,9 @@ public static class NumericArguments
 
     /// <summary>The check of an undecided integer argument whose scale only the run time knows (<see cref="CobolExact"/>): the same
     /// three forms <see cref="IntegerArgExact"/> reads.</summary>
+    /// <param name="v">The value of the argument.</param>
+    /// <param name="function">The name of the function, for the message.</param>
+    /// <param name="argument">The ordinal number of the argument in the function's list, from 1, for the message.</param>
     [GeneratedCodeCallable]
     public static CobolExact CheckedIntegerArgumentExact(CobolExact v, string function, int argument)
     {
@@ -432,6 +473,12 @@ public static class NumericArguments
     /// <c>x &lt; 0</c> would admit. So each carrier is screened on its own terms: an exact scaled integer
     /// (<see cref="DomainScaled"/>), the SDIDI (<see cref="DomainDec"/>), or a value that is a binary64 already,
     /// a float operand, whose double is its exact value (<see cref="DomainReal"/>).</summary>
+    /// <param name="unscaled">The value of the argument, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
+    /// <param name="domain">The values the function admits.</param>
+    /// <param name="function">The name of the function, for the message.</param>
+    /// <param name="rule">The clause that states the domain, for the message.</param>
     /// <returns>The binary64 the body computes on; when the argument is outside the domain, the condition is
     /// raised (fatal under checking) and NaN is returned, so the body's result is NaN and <see cref="NumericResults.RealResult"/>,
     /// which the renderer wraps around every domain row's result and no other, hands back the §2023:15.3
@@ -455,6 +502,10 @@ public static class NumericArguments
     /// legal argument 10^−400 into +0.0, and LOG10 of it into −∞ where §2023:15.56.4 RV1 requires −400. A rejected
     /// argument raises exactly as <c>DomainDec</c> does and comes back <c>null</c> (the carrier's NaN) which the
     /// body turns into the NaN every rejected argument becomes on its way to the §2023:15.3 default.</summary>
+    /// <param name="value">The value of the argument.</param>
+    /// <param name="domain">The values the function admits.</param>
+    /// <param name="function">The name of the function, for the message.</param>
+    /// <param name="rule">The clause that states the domain, for the message.</param>
     [GeneratedCodeCallable]
     public static CobolDec? DomainDecAdmitted(CobolDec value, ArgumentDomain domain, string function, string rule)
     {
@@ -470,6 +521,12 @@ public static class NumericArguments
 
     /// <summary>The same argument-1 domain screen as <see cref="DomainDecAdmitted"/> (one predicate, <see cref="Admits"/>) over
     /// an exact wide operand: the admitted value itself, or <c>null</c> after the condition is raised.</summary>
+    /// <param name="value">The value of the argument, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
+    /// <param name="domain">The values the function admits.</param>
+    /// <param name="function">The name of the function, for the message.</param>
+    /// <param name="rule">The clause that states the domain, for the message.</param>
     [GeneratedCodeCallable]
     public static CobolWide? DomainWideAdmitted(CobolWide value, int scale, ArgumentDomain domain, string function, string rule)
     {
@@ -482,6 +539,10 @@ public static class NumericArguments
 
     /// <summary>The same argument-1 domain screen as <see cref="DomainDecAdmitted"/> (one predicate, <see cref="Admits"/>) over
     /// an exact operand of any form: the admitted value itself, or <c>null</c> after the condition is raised.</summary>
+    /// <param name="value">The value of the argument.</param>
+    /// <param name="domain">The values the function admits.</param>
+    /// <param name="function">The name of the function, for the message.</param>
+    /// <param name="rule">The clause that states the domain, for the message.</param>
     [GeneratedCodeCallable]
     public static CobolExact? DomainExactAdmitted(CobolExact value, ArgumentDomain domain, string function, string rule)
     {

@@ -613,12 +613,13 @@ internal sealed class FileRegistry
         if (_files.TryGetValue(name, out var c)) c.NamedOperandEntry = entry;
     }
 
-    /// <summary>Tell the connector the value of the data item outside the named operand entry that an OCCURS DEPENDING ON table of the entry depends on (ISO/IEC 1989:2002
-    /// §2002:13.16.36.3 GR7, GR9: the number of occurrences a WRITE or REWRITE puts on the medium). The statement that names the entry reads the item in the program it
+    /// <summary>Tell the connector what the plan of the named operand entry asks the program for (<see cref="RecordPlan.FromProgram"/>): the value of the data item outside the entry
+    /// that an OCCURS DEPENDING ON table of the entry depends on (ISO/IEC 1989:2002 §2002:13.16.36.3 GR7, GR9: the number of occurrences a WRITE or REWRITE puts on the medium), or
+    /// the displacement of one that is an occurrence of a table of the entry. The statement that names the entry reads the item in the program it
     /// executes in, so a GLOBAL file's operand in a contained program reads the item of that program, which the program that registered the plan cannot reach.</summary>
-    public void NameOperandOutsideCount(string name, int count)
+    public void NameOperandFromProgram(string name, int value)
     {
-        if (_files.TryGetValue(name, out var c)) c.NamedOperandOutsideCount = count;
+        if (_files.TryGetValue(name, out var c)) c.NamedOperandFromProgram = value;
     }
 
     /// <summary>Whether the record description entry the file's SELECT WHEN clauses select for <paramref name="internalImage"/> is described as national

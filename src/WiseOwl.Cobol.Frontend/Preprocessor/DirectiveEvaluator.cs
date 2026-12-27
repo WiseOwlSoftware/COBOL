@@ -50,6 +50,8 @@ internal sealed class DirectiveEvaluator
     /// syntax error is reported as COBOL1619; a formation error is reported by the evaluator).</summary>
     /// <param name="defineValue">The operand is the value of a <c>&gt;&gt;DEFINE</c>, whose format admits a boolean
     /// expression only from COBOL-2023; an EVALUATE subject or WHEN object admits one from 2002.</param>
+    /// <param name="text">The operand alone, as the directive line writes it.</param>
+    /// <param name="where">The directive the operand belongs to (<c>&gt;&gt;WHEN</c>), which a report names.</param>
     /// <param name="compiled">The directive is in a compiled branch.</param>
     public CtValue? EvaluateOperandText(string text, string where, bool compiled, bool defineValue = false)
     {

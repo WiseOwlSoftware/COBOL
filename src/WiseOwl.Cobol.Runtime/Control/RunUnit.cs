@@ -43,6 +43,7 @@ public sealed class RunUnit
     /// edition) the lazily created run unit shows it, and a body that throws is not constant either. Either answers false and the
     /// caller keeps the run-time call, so a call that can raise an exception condition, or whose value is run-unit state, keeps exactly
     /// its run-time behaviour: the same body, not a second implementation, decides. The prior ambient run unit is restored.</summary>
+    /// <param name="body">The evaluation to try; it may run a second time when the program runs.</param>
     public static bool TryRunAmbientFree(Action body)
     {
         var prior = _current.Value;
@@ -394,6 +395,7 @@ public sealed class RunUnit
     /// <summary>Establish a fresh ambient run unit for the duration of <paramref name="body"/>: the host's
     /// lifecycle boundary (begin = a new run unit, <see cref="StartAfter"/>; end = the §2023:14.6.11 implicit CloseAll +
     /// ambient restore). Hosts embedding several run units use it; the emitted driver uses <see cref="Begin"/>.</summary>
+    /// <param name="body">What runs in the run unit; it receives the new run unit.</param>
     public static void Run(Action<RunUnit> body)
     {
         var prior = _current.Value;

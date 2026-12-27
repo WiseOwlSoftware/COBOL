@@ -79,13 +79,15 @@ internal static class ClauseSubjectRules
     }
 
     /// <summary>The one elementary-subject test for the SIGN clause, read by the data description entry
-    /// (<see cref="CheckSignClausesPass.Run"/>) and the report group description entry (<c>ReportEntryBinder.BindReportEntry</c>) alike:
+    /// (<see cref="Passes.CheckSignClausesPass.Run"/>) and the report group description entry (<c>ReportEntryBinder.BindReportEntry</c>) alike:
     /// SR1's first two bullets are one test ("a numeric … entry whose picture character-string contains the
     /// symbol 'S'") and SR2 names "an elementary item" of either kind. Null when legal, or when the entry's
     /// PICTURE was itself refused (a recovery profile answers no question about the source).</summary>
+    /// <param name="where">The entry as the message names it.</param>
     /// <param name="pic">The entry's analyzed PICTURE / usage profile, its usage already inherited.</param>
     /// <param name="pictureText">The picture character-string the entry wrote (null when none).</param>
     /// <param name="entryKind">"data description entry" / "report group description entry", for the message.</param>
+    /// <param name="edition">The edition whose rule the message cites.</param>
     /// <param name="reportGroup">Whether the entry is a report group description entry: COBOL-85 states the two rules once for the
     /// Nucleus's data description entry (§1985:VI.5.12.3) and once for the Report Writer's (§1985:XIII.3.17.3), and the message
     /// cites the one of the entry's own module.</param>

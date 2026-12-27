@@ -2473,8 +2473,8 @@ names a condition:
 - *The connector sets the status as a condition of program text it evaluates passes it.* It evaluates three: the LINAGE operands
   (`LinageControl.Evaluated`, reached from `SequentialConnector.PageAtOpen` and `Position`: the page is left as a value violation leaves it, '90'), the
   SELECT WHEN conditions (`SequentialConnector.Read`, `ExternalRecord` and `SelectedRecordIsNational`: '45'), and, in the translation of a record that is
-  written, the DEPENDING ON item outside its entry (`ExternalRecord`: '9B', set there because the as-if WRITE of a SORT follows an as-if OPEN that has set a
-  status). `RecordFormat` gives `ExternalRecord` the last two as separate steps (`EntryToWrite`, `OutsideOccurrences`), so each has its own status. A READ also ends without a valid position and gives back
+  written or read, what its plan asks the program for: the DEPENDING ON item outside its entry, or the subscript of one in the entry (`ExternalRecord` and `Read`: '9B', set there because the as-if WRITE of a SORT follows an as-if OPEN that has set a
+  status). `RecordFormat` gives `ExternalRecord` the last two as separate steps (`EntryToWrite`, `RecordPlan.FromProgram`), so each has its own status. A READ also ends without a valid position and gives back
   the record lock it took before the retrieval (`GovernedStatement.Read`). The other callbacks of a statement are not program text that can set a condition: the
   APPLY COMMIT callbacks move record areas and the status itself, and a report's belong to GENERATE and TERMINATE, which set no I-O status.
 - *The raise-site selection stores it.* `EcCheckingEmitter.WithStatusStores` opens a frame (`StatusStores`) around a statement where a condition of it can be selected: its guard, and the
@@ -3425,7 +3425,8 @@ it has a FORMAT clause, or SELECT WHEN clauses over a CODE-SET clause (§2023:13
 (binary/packed), float, bit run), every occurrence of a table a step of its own. An OCCURS DEPENDING ON table is planned at its maximum, each of its steps carrying a `RecordGuard`: the occurrence it
 is in and where the table's data item is (§2002:13.16.36.3 GR7). A WRITE puts the occurrences the data item's value reaches on the medium and no other; a READ restores them, reading the data item from the
 record it has restored, so that a table's data item lies in the entry in front of the table; a data item outside the entry (a working-storage item) is read by the WRITE through `RecordPlan.OutsideCount`,
-and a READ takes the occurrences the length of the record on the medium holds. The record area's record is as long as the occurrences it has. The emitter registers one `RecordPlan` per entry, in the order written, with the FORMAT kinds, the CODE-SET
+and a READ takes the occurrences the length of the record on the medium holds. A data item in the entry that is an element of a table (COBOL-2002) is found by its subscripts, which the statement evaluates: the guard holds the place of the
+table's first element, and a run-time subscript's displacement is read through `RecordPlan.CountDisplacement`, by a READ too. The record area's record is as long as the occurrences it has. The emitter registers one `RecordPlan` per entry, in the order written, with the FORMAT kinds, the CODE-SET
 alphabet and the selector's offset (`RecordFormat`, `FileRegistrationEmitter.EmitRecordFormatRegistration`); a file with several entries also registers the SELECT WHEN selector, the clauses' level-88
 conditions compiled in order over the internal image the runtime hands it (stored into the file's record area, which every record of the file overlays).
 

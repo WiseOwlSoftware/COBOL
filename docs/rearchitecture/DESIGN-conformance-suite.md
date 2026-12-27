@@ -86,7 +86,7 @@ dialect", not a conformance mode.
   85`; the rest use post-85 constructs in passing (`review-feasibility/probe85/results.json`).
 - **Editions.** Rows recording no evidence for their start: 169 of 295 at 2014, 183 of 329 at 2023, 1,183 of 1,573 at
   2002, 1,535 of 2,017 at 85 (`review-feasibility/edges_85_2002.py`). A 2014 edge is read from the 2014 text, whose
-  catalog holds 5,450 rules. Nothing checks a band against the construct registry: the 7 ENTRY-CONVENTION rows
+  catalog holds 5,453 rules. Nothing checks a band against the construct registry: the 7 ENTRY-CONVENTION rows
   are dated 2014 though the 2002 text holds the clause (§2002:11.8.5).
 - **NIST CCVS85.** 459 programs (364 with goldens); 6,929 paragraph-name test units.
   31 flagging programs annotate 217 expected flags, none asserted: 40 OBSOLETE in 14 programs and 177 NON-CONFORMING
@@ -2227,7 +2227,7 @@ with the excluded units listed. Only then does §6 step 4 retire `tests/nist/`. 
 ## 7. Releases, versioning and the license
 
 - `harness/archive.py` makes one archive per edition (the edition's tests with their files and its manifest, `run.py` with the modules
-  it imports, the adapters, the profiles, a README, the LICENSE), and the release workflow (DESIGN-USER-DOCUMENTATION.md §6)
+  it imports, the adapters, the profiles, a README, the LICENSE), and the publishing workflow (DESIGN-USER-DOCUMENTATION.md §6)
   makes them with it and runs a sample of each, unpacked where there is no repository, on Linux and on Windows. An archive
   holds files of the commit only, and no e-mail address and no path of a machine. Nothing is published until the owner chooses
   the license (kb/Work PB3159); until then the folder is under the repository's Business Source License.

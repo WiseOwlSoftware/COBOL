@@ -71,6 +71,7 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// occurrences, the current extent of the group is its maximum image less this suffix (ISO §2023:13.18.38.4 GR8:
     /// only the part the DEPENDING item names is used). A count outside 0..<see cref="Max"/> is clamped, as the
     /// declared group's <c>__odo</c> argument already is (<see cref="CobolTable.OdoExtent"/>, EC-BOUND-ODO).</summary>
+    /// <param name="count">The number of occurrences in use.</param>
     [GeneratedCodeCallable]
     public int CutAt(int count) => Present ? Width - CharactersAt(Math.Clamp(count, 0, Max)) : 0;
 
@@ -104,6 +105,9 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// receiver uses it is the sender's, exactly as a count at the maximum moves it: a splice that kept the receiver's bits
     /// all the way to the end would drop it at every smaller count. The characters past the current extent are the
     /// receiver's own, whole.</para></summary>
+    /// <param name="received">The characters a store gives the group, at its maximum size.</param>
+    /// <param name="current">The characters the group holds now, at its maximum size.</param>
+    /// <param name="count">The number of occurrences in use.</param>
     [GeneratedCodeCallable]
     public string KeepUnused(string received, string current, int count)
     {
@@ -122,6 +126,7 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// <summary>How many of the group's trailing components belong to the occurrences beyond <paramref name="count"/>
     /// - the components the current extent drops with them (<see cref="CutAt"/> drops their fixed run). Zero for a
     /// table whose elements hold none.</summary>
+    /// <param name="count">The number of occurrences in use.</param>
     public int CutComponents(int count) => Present ? (Max - Math.Clamp(count, 0, Max)) * Comps : 0;
 
     /// <summary>The occurrence count a record holds when it carries <paramref name="components"/> of the
@@ -129,6 +134,8 @@ public readonly record struct OdoTail(int Elem, int Max, int Comps = 0, int Lead
     /// <see cref="CutComponents"/>: every occurrence the record holds brought its <see cref="Comps"/>
     /// components, the ones beyond it none. Null when no count gives that many (the record was sent through another
     /// description) or when the elements hold no component, where the record's LENGTH says the count instead.</summary>
+    /// <param name="components">The number of components the record carries.</param>
+    /// <param name="total">The number of components the group has at the maximum count.</param>
     public int? CountFrom(int components, int total)
     {
         if (Comps <= 0) return null;

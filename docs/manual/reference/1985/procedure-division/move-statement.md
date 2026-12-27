@@ -287,7 +287,7 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
+59 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.32-JUSTIFIED/l1c16_justified_spellings`
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings`
@@ -347,4 +347,5 @@ leaves CODE-X and the FILLER alone
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-numeric-literal`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-zero-to-alphabetic`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-zero-to-alphabetic-control`
+- `conformance-suite/wiseowl/cases/VI.6.19@1985-MOVE-STATEMENT/float_amounts_come_back_whole_85`
 <!-- /generated:proven-by -->

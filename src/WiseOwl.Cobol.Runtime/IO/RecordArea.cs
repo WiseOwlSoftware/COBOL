@@ -191,6 +191,8 @@ internal sealed class RecordArea
     /// space character. If record-name-1 is specified implicitly or explicitly as national, a space is defined to be
     /// the national space character", and not the area's category: an FD that carries a national record
     /// description AND an alphanumeric one writes each with its own space.</para></summary>
+    /// <param name="image">The record to write.</param>
+    /// <param name="national">Whether the record is of class national.</param>
     /// <param name="alphanumericSpace">The alphanumeric space character of <paramref name="image"/>: the native one, except for a record already in the
     /// coded character set of a CODE-SET clause (<see cref="RecordFormat.MediumSpace"/>).</param>
     public string TrimRecordEnd(string image, bool national, char alphanumericSpace = ' ')

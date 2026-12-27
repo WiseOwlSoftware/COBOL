@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </code>
 /// M is elementary (nothing is subordinate to it) and has no PICTURE, so it is SR8-nonconforming; without this guard the compiler
 /// would answer with a stack trace and no diagnostic. No unusual clause is needed to reach that state, so refusing
-/// unknown clauses (the §2023:13.16.2 clause list) does not cover it.
+/// unknown clauses (the §2023:13.16.2 clause list) does not cover it.</para>
 ///
 /// <para><b>Where the picture-less usages are handled instead.</b> §2023:13.16.3 SR8's own first sentence exempts
 /// binary-char/short/long/double, float-short/long/extended, index, message-tag, object reference, pointer,

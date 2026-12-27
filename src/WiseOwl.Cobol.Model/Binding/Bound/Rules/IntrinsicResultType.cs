@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 /// <para>
 /// <b>It resolves the §2023:15.2 type, not the category, and that is deliberate.</b> The obvious shape was to return
 /// a <see cref="PicCategory"/> directly, since that is what the binder stores on the bound node. But
-/// <see cref="IntrinsicSig.ResultCategory"/> collapses INTEGER and NUMERIC into
+/// <see cref="IntrinsicSig.CategoryOf"/> collapses INTEGER and NUMERIC into
 /// <see cref="PicCategory.Numeric"/>: a correct collapse for every consumer that exists today, and one that would
 /// have made the four integer-following rules unrepresentable, i.e. dead members that read as coverage. Resolving
 /// the §2023:15.2 type keeps the standard's own classification intact ("type every intrinsic by its ISO

@@ -11,17 +11,6 @@ public enum DeferredShape
     /// <summary>LINAGE-COUNTER / LINE-COUNTER / PAGE-COUNTER (§2023:8.4.3.14 / §2023:8.4.3.15) reached the resolver at a
     /// site that does not route the special register to its runtime source.</summary>
     UnroutedSpecialRegister,
-    /// <summary>A whole (unsubscripted) OCCURS DYNAMIC table outside the contexts that take one.</summary>
-    DynamicWholeTable,
-    /// <summary>A string-canonical REDEFINES class whose backing is not reachable from the reference: the access
-    /// path to the canonical's parent struct could not be built. A class within a FIXED, OCCURS DEPENDING or OCCURS
-    /// DYNAMIC table is reached through the subscripted parent path.</summary>
-    NestedClassBacking,
-    /// <summary>An item the access-path builder has no path for (a whole-table reference outside a
-    /// table-taking context, or an OCCURS level the path cannot address).</summary>
-    UnbuiltAccessPath,
-    /// <summary>Reference modification of a numeric item whose substrate has no character image.</summary>
-    NumericRefModSubstrate,
     /// <summary>An expression subscript or reference-modifier bound in a context with no statement to evaluate it
     /// in (a data-division resolver has no segment materializer).</summary>
     SegmentWithoutStatement,

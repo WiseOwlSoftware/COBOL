@@ -62,7 +62,7 @@ public static class ArchOracle
     /// <param name="Id">The case identity, e.g. <c>suite/2023/pb803_sign_encoding_ascii</c>,
     /// <c>matrix/goback-raising@2014+permissive</c>.</param>
     /// <param name="Population">The suite and edition it is counted under, e.g. <c>suite/2023</c>.</param>
-    /// <param name="Observe">Compile the case and observe it.</param>
+    /// <param name="Compile">Compiles the case and observes it, for <see cref="Observe"/>.</param>
     internal sealed record OracleCase(string Id, string Population, Func<Observation> Compile)
     {
         /// <summary>Compile the case and observe it, ALWAYS for real: never a result from the

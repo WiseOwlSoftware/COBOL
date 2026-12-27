@@ -929,11 +929,7 @@
    "longest": 2,
    "disposition": "not-rules",
    "digest": "fcccf448f9ba",
-   "same-as": {
-    "edition": 2002,
-    "clause": "13.16.39",
-    "digest": "fcccf448f9ba"
-   }
+   "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-b1-refute.jsonl"
   },
   "14.5.2.1": {
    "title": "Explicit scope termination",
@@ -1299,12 +1295,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "6",
-      "digest": "ce093581fbc8",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -1552,12 +1543,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "6.2.3",
-      "digest": "fa96b5e5c1ed",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -1594,12 +1580,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "6.2.4",
-      "digest": "2b0508c4f62a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -1829,7 +1810,7 @@
      "disposition": "SR",
      "same-as": {
       "edition": 2002,
-      "clause": "6.2.4",
+      "clause": "6.3.1",
       "digest": "88b8bd80e7bb",
       "order": 0
      }
@@ -1887,7 +1868,7 @@
      "disposition": "GR",
      "same-as": {
       "edition": 2002,
-      "clause": "6.2.6",
+      "clause": "6.3.3",
       "digest": "61c2318a4d10",
       "order": 0
      }
@@ -1899,7 +1880,7 @@
      "disposition": "SR",
      "same-as": {
       "edition": 2002,
-      "clause": "6.2.6",
+      "clause": "6.3.3",
       "digest": "e4aff0fc2e21",
       "order": 0
      }
@@ -2034,12 +2015,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "7",
-      "digest": "57bf5e9bff66",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -2460,12 +2436,7 @@
      "rules": [
       "2014-GR-7.2.2.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "7.1.2",
-      "digest": "fcc15f617a9a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -2577,12 +2548,7 @@
       "2014-GR-7.3.7.3.3-1",
       "2014-GR-7.3.7.3.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "7.2.7.3",
-      "digest": "b13b193992fd",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -2598,12 +2564,7 @@
       "2014-GR-7.3.8.2-2",
       "2014-GR-7.3.8.2-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "7.2.8",
-      "digest": "926ce0310263",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -2703,12 +2664,7 @@
       "2014-GR-7.3.14.3-2",
       "2014-GR-7.3.14.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "7.2.13",
-      "digest": "bb31d537914a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -2744,12 +2700,7 @@
       "2014-GR-7.3.16.2-4",
       "2014-GR-7.3.16.2-5"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "7.2.15",
-      "digest": "0fb474d2fd83",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -2765,12 +2716,7 @@
       "2014-GR-7.3.17.3-1",
       "2014-GR-7.3.17.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "7.2.16",
-      "digest": "ddb7f7e3f653",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -2786,12 +2732,7 @@
       "2014-GR-7.3.18.3-1",
       "2014-GR-7.3.18.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "7.2.17",
-      "digest": "d90d7350ca10",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -2849,12 +2790,7 @@
      "rules": [
       "2014-GR-8.1.1-p1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.1",
-      "digest": "3b7768429730",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -2967,12 +2903,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.1.1",
-      "digest": "2d44a617391d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p8",
@@ -2982,12 +2913,7 @@
      "rules": [
       "2014-DOC-A.1-12"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.1.1",
-      "digest": "8df626987716",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p9",
@@ -2999,12 +2925,7 @@
       "2014-DOC-A.1-34",
       "2014-DOC-A.1-35"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.1.1",
-      "digest": "cedd577c1bb4",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p10",
@@ -3534,12 +3455,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1",
-      "digest": "af96dd4a8f06",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -3583,12 +3499,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.1",
-      "digest": "0075955b077a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p5",
@@ -3608,12 +3519,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.1",
-      "digest": "bb31bc5b8d8b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p7",
@@ -3669,12 +3575,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.1",
-      "digest": "ce5a1320cec7",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p12",
@@ -3706,12 +3607,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.1",
-      "digest": "540bf7b13bac",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p15",
@@ -3731,12 +3627,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.1",
-      "digest": "bd30256d2d6e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -4045,12 +3936,7 @@
       "2014-GR-11.3.3-5",
       "2014-GR-11.6.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.1.19",
-      "digest": "00b04115351e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -4117,12 +4003,7 @@
       "2014-GR-12.4.4.5.3-2",
       "2014-GR-12.4.4.11.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.1.23",
-      "digest": "df275f59ab2f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -4406,12 +4287,7 @@
      "rules": [
       "2014-GR-7.2.2.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.2.8",
-      "digest": "7970f28e0c60",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -4438,12 +4314,7 @@
      "rules": [
       "2014-GR-12.3.6.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.2.9",
-      "digest": "4f7545a59be8",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -4458,12 +4329,7 @@
      "rules": [
       "2014-GR-7.2.2.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.2.10",
-      "digest": "9bdfee99037d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -4529,12 +4395,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.1.3.1",
-      "digest": "9b9766c13a8b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -4712,12 +4573,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.3.1.2.2.2",
-      "digest": "c2f3edce5ba9",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -4969,12 +4825,7 @@
       "2014-GR-8.4.2.5.3-5",
       "2014-GR-8.4.2.5.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.2.5",
-      "digest": "77870e784eb7",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5023,12 +4874,7 @@
       "2014-SR-8.4.2.8.2-7",
       "2014-GR-8.4.2.8.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.2.8",
-      "digest": "91e9457ec405",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5075,12 +4921,7 @@
      "rules": [
       "2014-GR-8.4.2.11.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.2.11",
-      "digest": "874d320d7e7a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5110,12 +4951,7 @@
      "rules": [
       "2014-GR-8.4.2.13.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.2.12",
-      "digest": "f5103a8311c2",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5130,12 +4966,7 @@
      "rules": [
       "2014-GR-13.18.34.3-7"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.2.13",
-      "digest": "3c1e65b3cbe4",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5150,12 +4981,7 @@
      "rules": [
       "2014-GR-8.4.2.15.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.2.14",
-      "digest": "2f044480394a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5171,12 +4997,7 @@
       "2014-GR-13.18.33.3-2",
       "2014-GR-12.3.6.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.3",
-      "digest": "f93b8c1efb7f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -5189,18 +5010,8 @@
      "unit": "p3",
      "digest": "2d6d79fa1e51",
      "order": 0,
-     "disposition": "restates",
-     "rules": [
-      "2014-GR-12.3.6.3-2",
-      "2014-GR-8.8.4.1.5.2-p1",
-      "2014-GR-14.9.35.3-5"
-     ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.3",
-      "digest": "2d6d79fa1e51",
-      "order": 0
-     }
+     "disposition": "GR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5358,12 +5169,7 @@
      "rules": [
       "2014-GR-8.4.5-p1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.5.1",
-      "digest": "4bd540606866",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5395,12 +5201,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.5.1.1",
-      "digest": "d23c2edc7068",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5488,12 +5289,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.4.5.2",
-      "digest": "d2d725f6f43c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5759,12 +5555,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.1.1",
-      "digest": "48d6310230a2",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5844,12 +5635,7 @@
      "rules": [
       "2014-GR-13.18.33.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.1.2.1",
-      "digest": "e43a8e5a4e8f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -5859,12 +5645,7 @@
      "rules": [
       "2014-GR-13.18.33.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.1.2.1",
-      "digest": "1ba387ec334d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p5",
@@ -5886,12 +5667,7 @@
      "rules": [
       "2014-GR-13.18.33.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.1.2.1",
-      "digest": "944b66cfdfe9",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -5936,12 +5712,7 @@
       "2014-GR-13.18.52.3-1",
       "2014-GR-13.18.52.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.1.4",
-      "digest": "b95f1c725e9e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -6772,12 +6543,7 @@
       "2014-GR-8.3.1.2.3.3-2",
       "2014-GR-8.3.1.2.4.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2",
-      "digest": "e7a83617333f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p6",
@@ -6805,12 +6571,7 @@
       "2014-GR-13.18.40.3-3",
       "2014-GR-13.18.40.3-5"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.1",
-      "digest": "faabb7038146",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -6835,12 +6596,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.2",
-      "digest": "b85b14330062",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -6868,12 +6624,7 @@
       "2014-GR-13.18.40.3-3",
       "2014-GR-13.18.40.3-7"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.3",
-      "digest": "951786d7caf9",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -6898,12 +6649,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.4",
-      "digest": "4ebbe30d7ac2",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -6942,12 +6688,7 @@
      "rules": [
       "2014-GR-13.18.60.3-22"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.5",
-      "digest": "9acea0ee6568",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -6982,12 +6723,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.6",
-      "digest": "a1dc0c2958a9",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -7012,12 +6748,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.7",
-      "digest": "0064c5ea3e00",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -7045,12 +6776,7 @@
       "2014-GR-13.18.40.3-3",
       "2014-GR-13.18.40.3-10"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.8",
-      "digest": "83499f1dc863",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -7075,12 +6801,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.9",
-      "digest": "9b87cc197bad",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -7105,12 +6826,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.10",
-      "digest": "58a929fda2ce",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -7137,12 +6853,7 @@
      "rules": [
       "2014-GR-13.18.60.3-21"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.11",
-      "digest": "0f22b50256a7",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -7152,12 +6863,7 @@
      "rules": [
       "2014-GR-13.18.60.3-21"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.11",
-      "digest": "b35a1b1c0e60",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -7184,12 +6890,7 @@
      "rules": [
       "2014-GR-13.18.60.3-23"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.2.12",
-      "digest": "513b017b1a2a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -7318,12 +7019,7 @@
       "2014-GR-8.5.3-p4",
       "2014-SR-13.18.58.2-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.5.3.2",
-      "digest": "b61191cb8d75",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -7365,12 +7061,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.6.1",
-      "digest": "215031fc992a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -7721,12 +7412,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.6.6",
-      "digest": "3f1f60f5353e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -7987,12 +7673,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.1.3.1",
-      "digest": "4a0612e9b699",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -8415,12 +8096,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.2",
-      "digest": "b6a6292543cf",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -8508,12 +8184,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.1.1",
-      "digest": "a77735aeb955",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-04-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -8668,12 +8339,7 @@
       "2014-GR-8.8.4.1.1.6.1-1",
       "2014-GR-8.8.4.1.1.6.1-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.1.1.6.1",
-      "digest": "d4a2df794f64",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -8780,15 +8446,10 @@
      "order": 0,
      "disposition": "restates",
      "rules": [
-      "2014-GR-8.8.4.1.1.6.1-1",
-      "2014-GR-8.8.4.1.1.6.1-2"
+      "2014-GR-8.8.4.1.1.8.1-1",
+      "2014-GR-8.8.4.1.1.8.1-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.1.1.6.1",
-      "digest": "d4a2df794f64",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-02-refute.jsonl"
     }
    ]
   },
@@ -8802,7 +8463,7 @@
      "disposition": "GR",
      "same-as": {
       "edition": 2002,
-      "clause": "8.8.4.1.1.6.2",
+      "clause": "8.8.4.1.1.8.2",
       "digest": "8352d14d2bd6",
       "order": 0
      }
@@ -8814,7 +8475,7 @@
      "disposition": "GR",
      "same-as": {
       "edition": 2002,
-      "clause": "8.8.4.1.1.6.2",
+      "clause": "8.8.4.1.1.8.2",
       "digest": "fc35eaf0f2cf",
       "order": 0
      }
@@ -8826,7 +8487,7 @@
      "disposition": "GR",
      "same-as": {
       "edition": 2002,
-      "clause": "8.8.4.1.1.6.2",
+      "clause": "8.8.4.1.1.8.2",
       "digest": "53c6c5aac48f",
       "order": 0
      }
@@ -8869,14 +8530,8 @@
      "unit": "p1",
      "digest": "b12418a6223c",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.1.1.10",
-      "digest": "b12418a6223c",
-      "order": 0
-     }
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -8891,12 +8546,7 @@
      "rules": [
       "2014-SR-8.8.4.1.1-9"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.1.1.11",
-      "digest": "5c67c3d35cd3",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -8959,12 +8609,7 @@
      "rules": [
       "2014-GR-8.8.4.1.2.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.1.2",
-      "digest": "2d7c9d341ef6",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -8994,12 +8639,7 @@
      "rules": [
       "2014-GR-8.8.4.1.4.2-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.1.4",
-      "digest": "c8357cb34cf1",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -9063,12 +8703,7 @@
      "rules": [
       "2014-GR-8.8.4.1.7.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.1.7",
-      "digest": "2ef1905816f1",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -9093,12 +8728,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.2",
-      "digest": "b2033285f514",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -9268,14 +8898,8 @@
      "unit": "p1",
      "digest": "37a7e28fba1e",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.8.4.2.4",
-      "digest": "37a7e28fba1e",
-      "order": 0
-     }
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-03-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -9317,12 +8941,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.9",
-      "digest": "01b61e1a4630",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1",
@@ -10222,12 +9841,7 @@
      "rules": [
       "2014-GR-8.3.1.1.5-p1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "8.11",
-      "digest": "ac827d436151",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -10493,12 +10107,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.1.5",
-      "digest": "4babf5f4e1fd",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -10665,12 +10274,7 @@
       "2014-GR-12.4.4.4.3-3",
       "2014-GR-12.4.4.4.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.1.8",
-      "digest": "4fdac5d55c40",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -10742,12 +10346,7 @@
       "2014-SR-12.4.4.4.2-2",
       "2014-GR-12.4.4.4.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.1.8.2",
-      "digest": "1121c74ead1f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -10966,12 +10565,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.1.12",
-      "digest": "705d69587b01",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p7",
@@ -11008,12 +10602,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.1.13",
-      "digest": "372ba6270955",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-03-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -11093,12 +10682,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.1.14",
-      "digest": "ed7e78e6e8b4",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p7",
@@ -11132,12 +10716,7 @@
      "rules": [
       "2014-GR-14.9.6.3-9"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.1.14",
-      "digest": "c7bee8a54977",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -11200,12 +10779,7 @@
      "rules": [
       "2014-GR-14.9.6.3-9"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.1.15",
-      "digest": "55b26ab07d54",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p6",
@@ -11291,12 +10865,7 @@
       "2014-GR-12.4.4.3-3",
       "2014-SR-12.4.4.2-7"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.1.18",
-      "digest": "e9d141b25b24",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -11381,12 +10950,7 @@
      "rules": [
       "2014-DOC-A.1-84"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.2.2",
-      "digest": "b15253e0e062",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -11396,12 +10960,7 @@
      "rules": [
       "2014-DOC-A.1-84"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.2.2",
-      "digest": "244ea031f586",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -11426,12 +10985,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.2.3",
-      "digest": "78b3c1809305",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -11444,12 +10998,7 @@
       "2014-GR-9.2.3-L2.3",
       "2014-GR-9.2.3-L2.4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.2.3",
-      "digest": "00fa15cb4613",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -11524,12 +11073,7 @@
      "rules": [
       "2014-DOC-A.1-42"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.2.4",
-      "digest": "8ddd0b389f7e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -11615,12 +11159,7 @@
       "2014-GR-13.18.4.3-2",
       "2014-GR-13.18.23.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.2.7",
-      "digest": "32790c8e17bd",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -11719,12 +11258,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "informative",
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.2.7",
-      "digest": "c57216245eac",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -11893,12 +11427,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.3.5",
-      "digest": "a1ad81714629",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -11909,12 +11438,7 @@
       "2014-GR-8.4.2.8.3-3",
       "2014-GR-8.4.2.8.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.3.5",
-      "digest": "cc763281f971",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -11934,12 +11458,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.3.5",
-      "digest": "b8b125147b16",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p6",
@@ -12198,12 +11717,7 @@
       "2014-SR-11.4.2-2",
       "2014-SR-11.8.2-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.3.11",
-      "digest": "a88d6d2178af",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -12385,12 +11899,7 @@
      "rules": [
       "2014-DOC-A.1-104"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "9.3.14.2",
-      "digest": "249e3947bf53",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -12482,12 +11991,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "10.2",
-      "digest": "19868e44f14a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -12620,12 +12124,7 @@
      "rules": [
       "2014-GR-10.7.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "10.6",
-      "digest": "27b40deeef43",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -12646,12 +12145,7 @@
       "2014-GR-11.7.3-1",
       "2014-GR-11.6.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "11",
-      "digest": "e327f45ade93",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -12713,12 +12207,7 @@
       "2014-GR-11.5.3-1",
       "2014-GR-11.5.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "11.4",
-      "digest": "dcd9a46ac00c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -12904,12 +12393,7 @@
       "2014-GR-11.10.3-3",
       "2014-GR-11.10.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "11.9",
-      "digest": "4b51973cdd6b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -12919,12 +12403,7 @@
      "rules": [
       "2014-GR-11.10.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "11.9",
-      "digest": "0f42cb9ac6f6",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13108,12 +12587,7 @@
       "2014-GR-12.4.4.4.3-3",
       "2014-GR-12.4.4.4.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "12.3.4.4",
-      "digest": "d6672488725b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13129,12 +12603,7 @@
       "2014-GR-12.4.4.5.3-1",
       "2014-GR-9.1.7.3-p1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "12.3.4.5",
-      "digest": "e6b4eae801fd",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13152,12 +12621,7 @@
       "2014-GR-12.4.4.6.3-3",
       "2014-GR-12.4.4.6.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "12.3.4.6",
-      "digest": "efd00254dd46",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13172,12 +12636,7 @@
      "rules": [
       "2014-GR-12.4.4.7.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "12.3.4.7",
-      "digest": "89ae32be8e28",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13251,12 +12710,7 @@
      "rules": [
       "2014-GR-12.4.4.11.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "12.3.4.12",
-      "digest": "4633325d7d14",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13286,12 +12740,7 @@
      "rules": [
       "2014-GR-12.4.4.13.2-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "12.3.4.14",
-      "digest": "5b538f08984f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13306,12 +12755,7 @@
      "rules": [
       "2014-GR-12.4.4.14.2-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "12.3.4.15",
-      "digest": "ae26a8b6008b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13328,12 +12772,7 @@
       "2014-GR-12.4.6.3-2",
       "2014-GR-12.4.6.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "12.3.5",
-      "digest": "585e2c3c22a4",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13350,12 +12789,7 @@
       "2014-GR-12.4.6.3-2",
       "2014-GR-12.4.6.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "12.3.6",
-      "digest": "f95d9eadf42d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13489,12 +12923,7 @@
      "rules": [
       "2014-GR-13.6.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.5",
-      "digest": "aa05cbf62e8c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13642,12 +13071,7 @@
       "2014-GR-13.18.35.3-1",
       "2014-GR-13.18.37.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.7.5.1.2",
-      "digest": "1e7f1ecce0a1",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13672,12 +13096,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.7.5.1.3",
-      "digest": "0408937fef29",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -13717,12 +13136,7 @@
       "2014-GR-13.18.16.3-3",
       "2014-GR-13.18.57.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.7.5.2",
-      "digest": "9ee7fdc447ac",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13837,12 +13251,7 @@
       "2014-GR-13.18.33.3-2",
       "2014-SR-13.18.33.2-5"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.11",
-      "digest": "575de31087d6",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13874,12 +13283,7 @@
      "rules": [
       "2014-GR-13.15.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.13",
-      "digest": "0333f80fd50a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13897,12 +13301,7 @@
       "2014-GR-13.18.27.3-1",
       "2014-GR-8.4.5.1.1-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.14",
-      "digest": "65672b09ad13",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -13947,12 +13346,7 @@
       "2014-GR-13.18.1.3-1",
       "2014-SR-13.18.1.2-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.1",
-      "digest": "f0b261548e50",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -13984,12 +13378,7 @@
       "2014-GR-13.18.3.2-3",
       "2014-GR-13.18.3.2-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.3",
-      "digest": "46c17ad00d31",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14004,12 +13393,7 @@
      "rules": [
       "2014-GR-13.18.4.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.4",
-      "digest": "295042ab518d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14025,12 +13409,7 @@
       "2014-GR-13.18.5.3-1",
       "2014-GR-8.6.4-p1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.5",
-      "digest": "0b0439268482",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14045,12 +13424,7 @@
      "rules": [
       "2014-GR-13.18.6.2-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.6",
-      "digest": "676a7a87a08a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14066,12 +13440,7 @@
       "2014-GR-13.18.7.2-1",
       "2014-GR-13.18.7.2-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.7",
-      "digest": "e2b71f945dcb",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14086,12 +13455,7 @@
      "rules": [
       "2014-GR-13.18.8.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.8",
-      "digest": "2ddf87f228ff",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14122,12 +13486,7 @@
       "2014-GR-13.18.10.3-3",
       "2014-GR-13.18.10.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.10",
-      "digest": "0389739ac672",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14143,12 +13502,7 @@
       "2014-GR-13.18.11.3-1",
       "2014-GR-13.18.11.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.11",
-      "digest": "44bbf074f0e0",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14176,12 +13530,7 @@
       "2014-GR-13.18.13.3-1",
       "2014-GR-13.18.13.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.13",
-      "digest": "134cbf8623b9",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14199,12 +13548,7 @@
       "2014-GR-13.18.14.3-8",
       "2014-GR-13.18.14.3-13"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.14",
-      "digest": "4d85aac559cb",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14231,12 +13575,7 @@
      "rules": [
       "2014-GR-13.18.16.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.15",
-      "digest": "8b4ba9537508",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14252,12 +13591,7 @@
       "2014-GR-13.18.17.3-1",
       "2014-GR-13.18.17.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.16",
-      "digest": "96d9ff4805e8",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14273,12 +13607,7 @@
       "2014-GR-13.18.18.3-1",
       "2014-GR-13.18.18.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.17",
-      "digest": "3af548f9bf0b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14310,12 +13639,7 @@
       "2014-GR-8.3.1.1.1.26-p1",
       "2014-SR-13.18.20.2-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.18",
-      "digest": "07dcf5d7eb86",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14348,12 +13672,7 @@
       "2014-GR-13.18.22.3-1",
       "2014-GR-13.18.22.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.20",
-      "digest": "dd3070ba0c78",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14368,12 +13687,7 @@
      "rules": [
       "2014-GR-13.18.23.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.21",
-      "digest": "2ee7ac03d117",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14390,12 +13704,7 @@
       "2014-GR-13.18.24.3-8",
       "2014-GR-13.18.24.3-9"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.22",
-      "digest": "bb62121ef112",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14412,12 +13721,7 @@
       "2014-GR-14.9.10.3-13",
       "2014-GR-13.18.25.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.23",
-      "digest": "d81d814a621c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14448,12 +13752,7 @@
       "2014-GR-13.18.27.3-1",
       "2014-GR-13.18.27.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.25",
-      "digest": "c687b7d60216",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14483,12 +13782,7 @@
      "rules": [
       "2014-GR-13.18.29.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.27",
-      "digest": "ddfa6a96ccad",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -14498,12 +13792,7 @@
      "rules": [
       "2014-GR-13.18.29.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.27",
-      "digest": "24b8ebb5a8b9",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14518,12 +13807,7 @@
      "rules": [
       "2014-GR-13.18.30.2-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.28",
-      "digest": "6c1b69cac858",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14539,12 +13823,7 @@
       "2014-GR-13.18.31.3-1",
       "2014-GR-13.18.31.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.29",
-      "digest": "5c97fe2927a5",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14561,12 +13840,7 @@
       "2014-GR-13.18.32.3-2",
       "2014-GR-14.9.10.3-13"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.30",
-      "digest": "ce02575137b9",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14596,12 +13870,7 @@
       "2014-GR-13.18.34.3-4",
       "2014-GR-13.18.34.3-5"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.32",
-      "digest": "d5bd81407586",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14628,12 +13897,7 @@
      "rules": [
       "2014-GR-13.18.35.3-10"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.33",
-      "digest": "860cc248f850",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14648,12 +13912,7 @@
      "rules": [
       "2014-GR-13.18.36.2-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.34",
-      "digest": "9957b6083b9f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14671,12 +13930,7 @@
       "2014-GR-13.18.37.3-4",
       "2014-GR-13.18.37.3-5"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.35",
-      "digest": "8d7d0ef81f70",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14694,12 +13948,7 @@
       "2014-GR-13.18.38.3-7",
       "2014-SR-13.18.38.2-7"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.36",
-      "digest": "bbebf09df0d4",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14715,12 +13964,7 @@
       "2014-GR-13.18.39.3-1",
       "2014-GR-13.18.39.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.37",
-      "digest": "a7200d263009",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14836,12 +14080,7 @@
      "rules": [
       "2014-SR-13.18.40.2-10"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.38.5",
-      "digest": "a6f23ee6f461",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T11",
@@ -14954,12 +14193,7 @@
       "2014-GR-13.18.43.3-6",
       "2014-GR-13.18.43.3-7"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.41",
-      "digest": "c0eaa4616ad4",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14975,12 +14209,7 @@
       "2014-GR-13.18.44.3-1",
       "2014-GR-13.18.44.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.42",
-      "digest": "c5db1b871386",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -14996,12 +14225,7 @@
       "2014-GR-13.18.45.3-1",
       "2014-GR-13.18.45.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.43",
-      "digest": "4c216de30979",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15017,12 +14241,7 @@
       "2014-SR-13.18.46.2-1",
       "2014-GR-13.18.46.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.44",
-      "digest": "0b11e060c4c3",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15053,12 +14272,7 @@
      "rules": [
       "2014-GR-13.18.48.2-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.46",
-      "digest": "cf0724319958",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15088,12 +14302,7 @@
      "rules": [
       "2014-GR-13.18.50.2-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.48",
-      "digest": "a7440535523d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15124,12 +14333,7 @@
      "rules": [
       "2014-GR-13.18.52.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.50",
-      "digest": "a205f04ad49f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15177,12 +14381,7 @@
      "rules": [
       "2014-GR-13.18.55.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.53",
-      "digest": "4808aec2f8af",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15198,12 +14397,7 @@
       "2014-GR-13.18.56.3-2",
       "2014-GR-14.9.1.3-22"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.54",
-      "digest": "d199ab597b8c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15229,12 +14423,7 @@
       "2014-GR-13.18.57.3-5",
       "2014-GR-13.18.57.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.55",
-      "digest": "2bd6c8d43bea",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15264,12 +14453,7 @@
      "rules": [
       "2014-GR-13.18.59.2-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.57",
-      "digest": "5e1f180d4d90",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15284,12 +14468,7 @@
      "rules": [
       "2014-GR-13.18.60.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.58",
-      "digest": "4b3c49f6a1a8",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15305,12 +14484,7 @@
       "2014-GR-13.18.61.3-1",
       "2014-GR-13.18.61.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.59",
-      "digest": "86ecfd1dc1b2",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15328,12 +14502,7 @@
       "2014-GR-13.18.62.3-3",
       "2014-GR-13.18.62.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.60",
-      "digest": "a782c7c7d82f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -15362,12 +14531,7 @@
       "2014-GR-13.18.64.3-3",
       "2014-GR-13.18.64.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.62",
-      "digest": "1299faba2156",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -15379,12 +14543,7 @@
       "2014-GR-13.18.64.3-3",
       "2014-GR-13.18.64.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "13.16.62",
-      "digest": "a37684d3a2a3",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -16276,12 +15435,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.4.2.1",
-      "digest": "6fb52b2124da",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -16294,12 +15448,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.4.2.2",
-      "digest": "7450674ecedc",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -16507,12 +15656,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.5.2.1.2.1",
-      "digest": "7bda980b0746",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -16520,12 +15664,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.5.2.1.2.1",
-      "digest": "6ac496d59cf7",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -16596,12 +15735,7 @@
       "2014-GR-14.6.3-p3",
       "2014-GR-14.6.3-p4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.5.3",
-      "digest": "8328a6811750",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -16903,12 +16037,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.5.10",
-      "digest": "61ff15227f5c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -17042,12 +16171,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.5.12.1.1",
-      "digest": "b775099c323e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -17058,14 +16182,8 @@
      "unit": "p1",
      "digest": "f6078558b3b0",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.5.12.1.2",
-      "digest": "f6078558b3b0",
-      "order": 0
-     }
+     "disposition": "GR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -17102,12 +16220,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.5.12.1.4",
-      "digest": "5a063f63767f",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -17122,12 +16235,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.5.12.1.4",
-      "digest": "d9f3f097cf28",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -18836,12 +17944,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.6.4",
-      "digest": "7a8060dd5f17",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -18849,12 +17952,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.6.4",
-      "digest": "685bccb7a2c5",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p5",
@@ -18862,12 +17960,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.6.4",
-      "digest": "4ea182f81fc7",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p6",
@@ -18899,12 +17992,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.6.5",
-      "digest": "a2ed90117cce",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -19081,12 +18169,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.7.1.1",
-      "digest": "02ae4a31a3b3",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -19166,12 +18249,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.7.1.2.1",
-      "digest": "9a8ea779cfa4",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19182,14 +18260,8 @@
      "unit": "p1",
      "digest": "20e4473359d9",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.7.1.2.2",
-      "digest": "20e4473359d9",
-      "order": 0
-     }
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-03-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -19209,12 +18281,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.7.1.2.2",
-      "digest": "e7fe1fd33ced",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19330,12 +18397,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.7.2.2",
-      "digest": "755349cb4ddd",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19399,12 +18461,7 @@
      "rules": [
       "2014-GR-14.9.3.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.3",
-      "digest": "20a0e1c9128a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -19414,12 +18471,7 @@
      "rules": [
       "2014-GR-14.9.3.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.3",
-      "digest": "5a4628b97fcf",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -19430,12 +18482,7 @@
       "2014-GR-14.9.3.3-1",
       "2014-GR-14.9.3.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.3",
-      "digest": "ef557df0422e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19590,12 +18637,7 @@
       "2014-GR-14.9.12.3-4",
       "2014-GR-14.9.12.3-5"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.12",
-      "digest": "8b13182c2bd1",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19611,12 +18653,7 @@
       "2014-GR-14.9.13.3-1",
       "2014-SR-14.9.13.2-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.13",
-      "digest": "851627d8fd1e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -19626,12 +18663,7 @@
      "rules": [
       "2014-GR-14.9.13.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.13",
-      "digest": "cb3609e38e55",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -19641,12 +18673,7 @@
      "rules": [
       "2014-GR-14.9.13.3-7"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.13",
-      "digest": "65f856e2901a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -19656,12 +18683,7 @@
      "rules": [
       "2014-GR-14.9.13.3-8"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.13",
-      "digest": "ab4b14063000",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p5",
@@ -19672,12 +18694,7 @@
       "2014-GR-14.9.13.3-9",
       "2014-GR-14.9.13.3-10"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.13",
-      "digest": "abddd231a78b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p6",
@@ -19688,12 +18705,7 @@
       "2014-GR-14.9.13.3-11",
       "2014-GR-14.9.13.3-12"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.13",
-      "digest": "ee7c3592a5fd",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19708,12 +18720,7 @@
      "rules": [
       "2014-GR-14.9.14.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.14",
-      "digest": "18071e07d7fe",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19730,12 +18737,7 @@
       "2014-GR-14.9.15.3-2",
       "2014-GR-14.9.15.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.15",
-      "digest": "91a07301e2a4",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19751,12 +18753,7 @@
       "2014-GR-14.9.16.3-1",
       "2014-GR-14.9.16.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.16",
-      "digest": "015fd5a87149",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19774,12 +18771,7 @@
       "2014-GR-14.9.17.3-3",
       "2014-GR-14.9.17.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.17",
-      "digest": "5cc0915e5df9",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19795,12 +18787,7 @@
       "2014-GR-14.9.18.3-1",
       "2014-GR-14.9.18.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.18",
-      "digest": "ce49a6c019d6",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19834,12 +18821,7 @@
       "2014-GR-14.9.20.3-4",
       "2014-GR-14.9.15.3-7"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.20",
-      "digest": "f221a22904f0",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19855,12 +18837,7 @@
       "2014-GR-14.9.21.3-3",
       "2014-GR-14.9.21.3-7"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.21",
-      "digest": "ca97e300bc45",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19876,12 +18853,7 @@
       "2014-GR-14.9.22.3-1",
       "2014-GR-14.9.22.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.22",
-      "digest": "15685db3189d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19949,12 +18921,7 @@
       "2014-GR-14.9.26.3-2",
       "2014-GR-14.9.26.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.26",
-      "digest": "48e14442f64e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -19970,12 +18937,7 @@
       "2014-GR-14.9.27.3-2",
       "2014-GR-14.9.27.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.27",
-      "digest": "65253a1539a5",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20022,12 +18984,7 @@
      "rules": [
       "2014-GR-14.9.30.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.30",
-      "digest": "d4aff31cd8c5",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20059,12 +19016,7 @@
       "2014-GR-14.9.32.3-1",
       "2014-GR-14.9.32.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.32",
-      "digest": "1e0fa727e05e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20097,12 +19049,7 @@
       "2014-GR-14.9.34.3-1",
       "2014-GR-14.9.34.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.34",
-      "digest": "dac067d9a018",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20153,12 +19100,7 @@
       "2014-GR-14.9.36.3-9",
       "2014-GR-14.9.36.3-18"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.36",
-      "digest": "e73639645cc3",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20174,12 +19116,7 @@
       "2014-GR-14.9.37.3-16",
       "2014-GR-14.9.37.3-17"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.37",
-      "digest": "73d3ef54593c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20194,12 +19131,7 @@
      "rules": [
       "2014-GR-14.9.38.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.38",
-      "digest": "e062ec0261ce",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20248,12 +19180,7 @@
       "2014-GR-14.9.41.3-1",
       "2014-GR-14.9.41.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.41",
-      "digest": "c1e89470ee0d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20269,12 +19196,7 @@
       "2014-GR-14.9.42.3-3",
       "2014-GR-14.9.42.3-4"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.42",
-      "digest": "11fb3e22f8f5",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20289,12 +19211,7 @@
      "rules": [
       "2014-GR-14.9.43.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.43",
-      "digest": "e474181235c7",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20310,12 +19227,7 @@
       "2014-GR-14.9.44.3-3",
       "2014-GR-14.9.44.3-11"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.44",
-      "digest": "2a5ad820c100",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20333,12 +19245,7 @@
       "2014-GR-14.9.45.3-6",
       "2014-GR-14.9.45.3-8"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "14.8.45",
-      "digest": "6ff3f7603fe8",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20383,12 +19290,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15",
-      "digest": "2c0e8ad7569c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -20396,12 +19298,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "cross-reference",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15",
-      "digest": "0e07c8a86b6c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -20414,12 +19311,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.1",
-      "digest": "ab1f9ff7f4e1",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     }
    ]
   },
@@ -21944,12 +20836,7 @@
      "rules": [
       "2014-RV-15.7.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.6",
-      "digest": "19ac2f4afdd5",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -21957,12 +20844,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.6",
-      "digest": "5c1f19d6e0b2",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -22002,12 +20884,7 @@
       "2014-RV-15.8.3-1",
       "2014-RV-15.8-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.7",
-      "digest": "feebc288ff3d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22064,12 +20941,7 @@
       "2014-RV-15.10.3-1",
       "2014-RV-15.10-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.9",
-      "digest": "0ccbe19f117b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22097,12 +20969,7 @@
       "2014-RV-15.11.3-1",
       "2014-RV-15.11-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.10",
-      "digest": "aa5390e766e1",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22129,12 +20996,7 @@
      "rules": [
       "2014-RV-15.12.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.11",
-      "digest": "c81e354d1522",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22161,12 +21023,7 @@
      "rules": [
       "2014-RV-15.13.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.12",
-      "digest": "a6e85f31f75c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22449,12 +21306,7 @@
      "rules": [
       "2014-RV-15.23.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.21",
-      "digest": "935133108978",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22646,12 +21498,7 @@
      "rules": [
       "2014-RV-15.30.2-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.28",
-      "digest": "d213312105ae",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22737,12 +21584,7 @@
       "2014-RV-15.33.3-1",
       "2014-RV-15.33-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.31",
-      "digest": "ce23c608de34",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22922,12 +21764,7 @@
       "2014-RV-15.38.3-1",
       "2014-RV-15.38-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.32",
-      "digest": "ec383c423cab",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -22962,12 +21799,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.33",
-      "digest": "548c40d94479",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -23070,12 +21902,7 @@
      "rules": [
       "2014-RV-15.41.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.35",
-      "digest": "fb63ec5aadca",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23181,12 +22008,7 @@
       "2014-RV-15.45.3-1",
       "2014-RV-15.45-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.38",
-      "digest": "43dfde9731d2",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23215,12 +22037,7 @@
       "2014-RV-15.46.3-2",
       "2014-RV-15.46.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.39",
-      "digest": "82ac961ec225",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23249,12 +22066,7 @@
       "2014-RV-15.47.3-5",
       "2014-RV-15.47.3-6"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.40",
-      "digest": "25462aff560c",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23282,12 +22094,7 @@
       "2014-RV-15.48.3-1",
       "2014-RV-15.48.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.41",
-      "digest": "ddb68c8f63b8",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23315,12 +22122,7 @@
       "2014-RV-15.49.3-1",
       "2014-RV-15.49.3-2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.42",
-      "digest": "89f6738c7a36",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23372,12 +22174,7 @@
       "2014-RV-15.51.3-1",
       "2014-RV-15.51-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.43",
-      "digest": "7b7dbd25a4de",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23405,12 +22202,7 @@
       "2014-RV-15.52.3-1",
       "2014-RV-15.52-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.44",
-      "digest": "4d78824474be",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23445,12 +22237,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.45",
-      "digest": "144b8f92e13a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -23509,12 +22296,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.46",
-      "digest": "548c40d94479",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -23591,12 +22373,7 @@
      "rules": [
       "2014-RV-15.55.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.47",
-      "digest": "1959e15d3245",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23604,12 +22381,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.47",
-      "digest": "548c40d94479",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -23697,12 +22469,7 @@
       "2014-RV-15.56.3-1",
       "2014-RV-15.56-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.48",
-      "digest": "cc20981b4ded",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23731,12 +22498,7 @@
       "2014-RV-15.57.3-2",
       "2014-RV-15.57.3-3"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.49",
-      "digest": "a01fbea8016b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23764,12 +22526,7 @@
       "2014-RV-15.58.3-1",
       "2014-RV-15.58-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.50",
-      "digest": "d4bfa58039c0",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23796,12 +22553,7 @@
      "rules": [
       "2014-RV-15.59.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.51",
-      "digest": "936b851ef768",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23809,12 +22561,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.51",
-      "digest": "548c40d94479",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -23902,12 +22649,7 @@
       "2014-RV-15.60.3-1",
       "2014-RV-15.60-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.52",
-      "digest": "ccf30ccbba0b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -23934,12 +22676,7 @@
      "rules": [
       "2014-RV-15.61.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.53",
-      "digest": "ca55ec5afd74",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24082,12 +22819,7 @@
      "rules": [
       "2014-RV-15.66.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.58",
-      "digest": "22a9836d1792",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24114,12 +22846,7 @@
      "rules": [
       "2014-RV-15.67.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.59",
-      "digest": "cda8c3d4b21e",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24232,12 +22959,7 @@
      "rules": [
       "2014-RV-15.71.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.63",
-      "digest": "2e99eee0f6db",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24245,12 +22967,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.63",
-      "digest": "548c40d94479",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -24289,12 +23006,7 @@
      "rules": [
       "2014-RV-15.72.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.64",
-      "digest": "62bbe53b192d",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24321,12 +23033,7 @@
      "rules": [
       "2014-RV-15.73.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.65",
-      "digest": "d7a2525a2745",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24334,12 +23041,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.65",
-      "digest": "144b8f92e13a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -24490,14 +23192,11 @@
      "disposition": "restates",
      "rules": [
       "2014-RV-15.78.3-2",
+      "2014-RV-15.78.3-3",
+      "2014-RV-15.78.3-4",
       "2014-RV-15.78.3-5"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.68",
-      "digest": "2936fd74ce12",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-02-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24554,12 +23253,7 @@
       "2014-RV-15.80.3-1",
       "2014-RV-15.80-p2"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.70",
-      "digest": "b7ed3ccf2262",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24586,12 +23280,7 @@
      "rules": [
       "2014-RV-15.81.3-1"
      ],
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.71",
-      "digest": "f4fc93f905dc",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -24599,12 +23288,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.71",
-      "digest": "548c40d94479",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -24886,12 +23570,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "15.78",
-      "digest": "144b8f92e13a",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -27368,12 +26047,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "same-as": {
-      "edition": 2002,
-      "clause": "D.1",
-      "digest": "d67dda246d8b",
-      "order": 0
-     }
+     "refuted": "docs/rearchitecture/spec-dispositions-2014/14c-01-refute.jsonl"
     },
     {
      "unit": "1",

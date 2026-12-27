@@ -36,6 +36,8 @@ internal sealed class ProcedureRangeRules
     /// <summary>Each program's one <see cref="SortMergeProcedures"/> (<see cref="ProceduresOf"/>).</summary>
     private readonly Dictionary<BoundProgram, SortMergeProcedures> _procedures = new(ReferenceEqualityComparer.Instance);
 
+    /// <param name="edition">The edition in force, which decides which of the range rules are asked.</param>
+    /// <param name="sink">Where the findings are reported.</param>
     /// <param name="units">The group's units, whose CALL graph extends a RELEASE / RETURN range at COBOL-85 (§1985:XI.4.4.4 GR7, GR10).</param>
     /// <param name="programs">Every bound program of the group, a class's OBJECT and FACTORY halves included: their SORT and MERGE statements
     /// say which sort-merge files are merge files from COBOL-2002.</param>

@@ -21,6 +21,7 @@ public sealed class StorageCell
     public StorageCell() { }
 
     /// <summary>A cell whose area holds <paramref name="image"/>.</summary>
+    /// <param name="image">The characters of the new area, its size.</param>
     [GeneratedCodeCallable]
     public StorageCell(string image) => _area = new(image);
 
@@ -46,6 +47,8 @@ public sealed class StorageCell
     }
 
     /// <summary>The characters of a view (<see cref="CharacterArea.Window"/>).</summary>
+    /// <param name="leftmost">The 1-based first character of the view; below 1 for a view of no storage.</param>
+    /// <param name="length">The length of the view, in characters.</param>
     [GeneratedCodeCallable]
     public string Window(int leftmost, int length)
     {
@@ -54,6 +57,9 @@ public sealed class StorageCell
     }
 
     /// <summary>Store <paramref name="slice"/> through a view (<see cref="CharacterArea.StoreWindow"/>).</summary>
+    /// <param name="leftmost">The 1-based first character of the view; below 1 for a view of no storage.</param>
+    /// <param name="length">The length of the view, in characters.</param>
+    /// <param name="slice">The characters to store; a shorter value is padded with spaces, null is the empty string.</param>
     [GeneratedCodeCallable]
     public void StoreWindow(int leftmost, int length, string? slice)
     {
@@ -111,6 +117,11 @@ public sealed class StorageCell
     }
 
     /// <summary>The reference-modified part of a view (<see cref="CharacterArea.Slice"/>).</summary>
+    /// <param name="view">The 1-based first character of the view in the cell.</param>
+    /// <param name="viewLength">The length of the view, in characters.</param>
+    /// <param name="leftmost">The 1-based position in the view where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
     [GeneratedCodeCallable]
     public string Slice(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength)
     {
@@ -119,6 +130,15 @@ public sealed class StorageCell
     }
 
     /// <summary>Store <paramref name="slice"/> into a reference-modified part of a view (<see cref="CharacterArea.StoreSlice"/>).</summary>
+    /// <param name="view">The 1-based first character of the view in the cell.</param>
+    /// <param name="viewLength">The length of the view, in characters.</param>
+    /// <param name="leftmost">The 1-based position in the view where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="slice">The characters to store; null is the empty string.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
     [GeneratedCodeCallable]
     public void StoreSlice(int view, int viewLength, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
@@ -127,11 +147,25 @@ public sealed class StorageCell
     }
 
     /// <summary>Where the reference-modified part of a view stands (<see cref="CharacterArea.SliceAt"/>).</summary>
+    /// <param name="view">The 1-based first character of the view in the cell.</param>
+    /// <param name="viewLength">The length of the view, in characters.</param>
+    /// <param name="leftmost">The 1-based position in the view where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="size">The length of the slice, in positions.</param>
     [GeneratedCodeCallable]
     public int SliceAt(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size) =>
         SliceReached(view, viewLength, leftmost, length, allowZeroLength, "receiver", out size);
 
     /// <summary>Move one sending operand of a STRING into a view (<see cref="CharacterArea.StringTransfer"/>).</summary>
+    /// <param name="leftmost">The 1-based first character of the receiver; below 1 for no storage.</param>
+    /// <param name="size">The receiver's length, in positions.</param>
+    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
+    /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
+    /// characters moved.</param>
+    /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
+    /// cleared.</param>
     [GeneratedCodeCallable]
     public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
@@ -142,6 +176,8 @@ public sealed class StorageCell
     }
 
     /// <summary>A view as identifier-1 of an UNSTRING (<see cref="CharacterArea.UnstringFrom"/>).</summary>
+    /// <param name="view">The 1-based first character of the view in the cell.</param>
+    /// <param name="length">The length of the view, in characters.</param>
     [GeneratedCodeCallable]
     public UnstringSender UnstringFrom(int view, int length)
     {
@@ -150,6 +186,8 @@ public sealed class StorageCell
     }
 
     /// <summary>A national view as identifier-1 of an UNSTRING (<see cref="CharacterArea.NationalUnstringFrom"/>).</summary>
+    /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
     [GeneratedCodeCallable]
     public UnstringSender NationalUnstringFrom(int startByte, int positions)
     {
@@ -159,17 +197,23 @@ public sealed class StorageCell
 
     /// <summary>The carrier of a BY REFERENCE argument that is <paramref name="width"/> characters of this cell from 1-based <paramref name="view"/> (ISO §2023:14.2.3 GR8). It
     /// knows the characters it is, so a slice of a formal over it is read and stored in the cell (<see cref="TextViews"/>).</summary>
+    /// <param name="view">The 1-based first character.</param>
+    /// <param name="width">The number of characters.</param>
     [GeneratedCodeCallable]
     public ManagedPointer<string> Carrier(int view, int width) =>
         ManagedPointer<string>.OverView(() => Window(view, width), v => StoreWindow(view, width, v), null, new CellCharacters(this, view, width, National: false));
 
     /// <summary><see cref="Carrier"/> of a view of <paramref name="positions"/> national positions from <paramref name="startByte"/>.</summary>
+    /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
     [GeneratedCodeCallable]
     public ManagedPointer<string> NationalCarrier(int startByte, int positions) =>
         ManagedPointer<string>.OverView(() => NationalWindow(startByte, positions), v => StoreNationalWindow(startByte, positions, v), null,
             new CellCharacters(this, startByte, positions, National: true));
 
     /// <summary>The boolean positions of a bit view (<see cref="CharacterArea.BitWindow"/>).</summary>
+    /// <param name="startBit">The 0-based bit of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="count">The number of boolean positions.</param>
     [GeneratedCodeCallable]
     public string BitWindow(int startBit, int count)
     {
@@ -178,6 +222,11 @@ public sealed class StorageCell
     }
 
     /// <summary>The reference-modified part of a bit view (<see cref="CharacterArea.BitSlice"/>).</summary>
+    /// <param name="startBit">The 0-based bit of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
+    /// <param name="leftmost">The 1-based position in the view where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
     [GeneratedCodeCallable]
     public string BitSlice(int startBit, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
     {
@@ -186,6 +235,15 @@ public sealed class StorageCell
     }
 
     /// <summary>Store <paramref name="slice"/> into a reference-modified part of a bit view (<see cref="CharacterArea.StoreBitSlice"/>).</summary>
+    /// <param name="startBit">The 0-based bit of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
+    /// <param name="leftmost">The 1-based position in the view where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="slice">The characters to store; null is the empty string.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
     [GeneratedCodeCallable]
     public void StoreBitSlice(int startBit, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
@@ -194,6 +252,8 @@ public sealed class StorageCell
     }
 
     /// <summary>Store <paramref name="bits"/> through a bit view (<see cref="CharacterArea.StoreBitWindow"/>).</summary>
+    /// <param name="startBit">The 0-based bit of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="bits">The boolean positions as '0' and '1' characters, the length of the view.</param>
     [GeneratedCodeCallable]
     public void StoreBitWindow(int startBit, string bits)
     {
@@ -202,6 +262,8 @@ public sealed class StorageCell
     }
 
     /// <summary>The national characters of a national view (<see cref="CharacterArea.NationalWindow"/>).</summary>
+    /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
     [GeneratedCodeCallable]
     public string NationalWindow(int startByte, int positions)
     {
@@ -210,6 +272,9 @@ public sealed class StorageCell
     }
 
     /// <summary>Store <paramref name="value"/> through a national view (<see cref="CharacterArea.StoreNationalWindow"/>).</summary>
+    /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
+    /// <param name="value">The national characters; a shorter value is padded with national spaces.</param>
     [GeneratedCodeCallable]
     public void StoreNationalWindow(int startByte, int positions, string value)
     {
@@ -218,6 +283,11 @@ public sealed class StorageCell
     }
 
     /// <summary>The reference-modified part of a national view (<see cref="CharacterArea.NationalSlice"/>).</summary>
+    /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
+    /// <param name="leftmost">The 1-based position in the view where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
     [GeneratedCodeCallable]
     public string NationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
     {
@@ -226,6 +296,15 @@ public sealed class StorageCell
     }
 
     /// <summary>Store <paramref name="slice"/> into a reference-modified part of a national view (<see cref="CharacterArea.StoreNationalSlice"/>).</summary>
+    /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
+    /// <param name="leftmost">The 1-based position in the view where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="slice">The characters to store; null is the empty string.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
     [GeneratedCodeCallable]
     public void StoreNationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
@@ -234,11 +313,25 @@ public sealed class StorageCell
     }
 
     /// <summary>Where the reference-modified part of a national view stands (<see cref="CharacterArea.NationalSliceAt"/>).</summary>
+    /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
+    /// <param name="leftmost">The 1-based position in the view where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="size">The length of the slice, in national positions.</param>
     [GeneratedCodeCallable]
     public int NationalSliceAt(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size) =>
         NationalSliceReached(startByte, positions, leftmost, length, allowZeroLength, "receiver", out size);
 
     /// <summary>Move one sending operand of a STRING into a national view (<see cref="CharacterArea.NationalStringTransfer"/>).</summary>
+    /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="size">The receiver's length, in national positions.</param>
+    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
+    /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
+    /// characters moved.</param>
+    /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
+    /// cleared.</param>
     [GeneratedCodeCallable]
     public void NationalStringTransfer(int startByte, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
@@ -269,6 +362,7 @@ public sealed class StorageCell
     /// also releases the image and the managed slots, which are one storage area with it; the activation and CANCEL
     /// ends (§2023:8.6.4) leave the image to its owner, who re-seeds or drops it. Every pointer taken before this call
     /// now fails its dereference loud (<c>CobolPtr.Deref</c>).</summary>
+    /// <param name="reason">What ended the storage, for the message of a later dereference.</param>
     [GeneratedCodeCallable]
     public void End(StorageEnd reason)
     {
@@ -311,15 +405,23 @@ public sealed class StorageCell
     /// <paramref name="width"/> positions from <paramref name="at"/> as a receiving item (ISO §2023:8.5.1.9.3). The emitted
     /// store through every view of a pointer-located class (a LINKAGE formal, a BASED item) calls it; it records only while
     /// a boundary watches the cell (<see cref="WatchReceiving"/>).</summary>
+    /// <param name="at">The 0-based first position stored into.</param>
+    /// <param name="width">How many positions the store covers.</param>
     [GeneratedCodeCallable]
     public void Received(long at, int width) => _received?.Mark([], at, width);
 
     /// <summary><see cref="Received(long, int)"/> of a bit item: the <paramref name="bits"/> bits from bit <paramref name="at"/> of the area, for the
     /// items of its byte that the store did not reach were not referenced (§2023:8.5.1.6.3).</summary>
+    /// <param name="at">The 0-based first bit stored into.</param>
+    /// <param name="bits">How many bits the store covers.</param>
     [GeneratedCodeCallable]
     public void ReceivedBits(long at, int bits) => _received?.MarkBits([], at, bits);
 
     /// <summary><see cref="ReceivedBits(long, int)"/> in the element cell <paramref name="path"/> reaches.</summary>
+    /// <param name="path">The way to the element cell, as <see cref="Received(ReadOnlySpan{long}, long, int)"/> takes
+    /// it.</param>
+    /// <param name="at">The 0-based first bit of the element cell stored into.</param>
+    /// <param name="bits">How many bits the store covers.</param>
     [GeneratedCodeCallable]
     public void ReceivedBits(ReadOnlySpan<long> path, long at, int bits) => _received?.MarkBits(path, at, bits);
 
@@ -328,6 +430,9 @@ public sealed class StorageCell
     /// one-based occurrence number, outermost first, each ordinal in its own scope: an element cell numbers its components
     /// from zero), recorded on this cell, the watched area, by subscript (<see cref="ReceivingReferences.Element"/>), so an
     /// occurrence the activated element's own reference created is recorded like any other.</summary>
+    /// <param name="path">The way to the element cell.</param>
+    /// <param name="at">The 0-based first position stored into.</param>
+    /// <param name="width">How many positions the store covers.</param>
     [GeneratedCodeCallable]
     public void Received(ReadOnlySpan<long> path, long at, int width) => _received?.Mark(path, at, width);
 
@@ -344,11 +449,14 @@ public sealed class StorageCell
 
     /// <summary>The managed value at <paramref name="byteOffset"/>, or <see langword="null"/> when nothing
     /// has been stored there (ISO §2023:14.9.3.4 GR9's null initial state, see <see cref="_slots"/>).</summary>
+    /// <param name="byteOffset">The 0-based position of the item in the cell.</param>
     public object? SlotAt(int byteOffset) =>
         _slots is { } m && m.TryGetValue(byteOffset, out var slot) ? slot.Value : null;
 
     /// <summary>Store a managed value that has no storage image at <paramref name="byteOffset"/>: the receiving twin of
     /// <see cref="SlotAt"/>.</summary>
+    /// <param name="byteOffset">The 0-based position of the item in the cell.</param>
+    /// <param name="value">The pointer, object reference or message tag; null is its null state.</param>
     public void SetSlotAt(int byteOffset, object? value) => SetSlotAt(byteOffset, value, null);
 
     /// <summary>Store a managed value whose positions the caller gives <paramref name="image"/>, null when the value has none.</summary>
@@ -389,6 +497,10 @@ public sealed class StorageCell
     /// <see cref="CellPointer.DynBase"/>) are copied as the copy's components from ordinal zero: a dynamic-length item's
     /// content, and a dynamic-capacity table as a detached table whose every element cell is copied whole
     /// (<see cref="CopyWhole"/>), its references included. Zero for an area with no component.</para></summary>
+    /// <param name="offset">The 0-based first position to copy.</param>
+    /// <param name="width">How many positions are copied.</param>
+    /// <param name="dynBase">The ordinal of the group's first component in the cell.</param>
+    /// <param name="components">How many components are copied, 0 for an area of fixed length.</param>
     public StorageCell CopyArea(long offset, int width, int dynBase = 0, int components = 0)
     {
         int at = checked((int)offset);
@@ -434,6 +546,10 @@ public sealed class StorageCell
     /// ones keyed inside those positions here) and make this cell's <paramref name="components"/> components from
     /// ordinal <paramref name="dynBase"/> source's components from ordinal zero (the copy
     /// <see cref="CopyArea"/> made, which this cell takes over).</summary>
+    /// <param name="offset">The 0-based first position to replace.</param>
+    /// <param name="source">The copy to store.</param>
+    /// <param name="dynBase">The ordinal of the group's first component in the cell.</param>
+    /// <param name="components">How many components are taken over, 0 for an area of fixed length.</param>
     public void StoreArea(long offset, StorageCell source, int dynBase = 0, int components = 0)
     {
         int at = checked((int)offset), width = source.Length;
@@ -477,13 +593,16 @@ public sealed class StorageCell
 
     /// <summary>The current content of the area's <paramref name="ordinal"/>-th component, a dynamic-length item
     /// (empty until one is stored) ISO §2023:8.6.4: "If no VALUE clause is specified, the length of that item in its initial state is zero".
-    /// An ordinal below zero is an item of an occurrence out of range, no storage (<see cref="CobolString.Window"/>).</summary>
+    /// An ordinal below zero is an item of an occurrence out of range, no storage (<see cref="CobolString.Window(string?, int, int)"/>).</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
     [GeneratedCodeCallable]
     public string DynAt(int ordinal) => ordinal < 0 ? "" : SlotAt(DynKey(ordinal)) as string ?? "";
 
     /// <summary>Store the <paramref name="ordinal"/>-th dynamic-length item's new content. The caller has already
     /// applied §2023:8.5.1.10.4's receiving rule (<c>CobolDynString.Store</c>), exactly as it does for a declared
     /// field.</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
+    /// <param name="content">The item's new content.</param>
     [GeneratedCodeCallable]
     public void SetDynAt(int ordinal, string content)
     {
@@ -493,6 +612,8 @@ public sealed class StorageCell
     /// <summary>Seed a dynamic-length item's INITIAL content (its VALUE clause, §2023:8.6.4) and return this cell: the
     /// fluent form the generated cell initializers chain onto <c>new StorageCell(…)</c> and
     /// <see cref="Reinitialize"/>.</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
+    /// <param name="content">The item's new content.</param>
     [GeneratedCodeCallable]
     public StorageCell SeedDyn(int ordinal, string content)
     {
@@ -517,6 +638,10 @@ public sealed class StorageCell
     /// <para>An ordinal below zero is the table of an occurrence out of range, whose complement is the table's ordinal in occurrence 1
     /// (<see cref="CobolTable.WindowPosition"/>): it has that table's description and no occurrence, and a store into it is lost with
     /// it.</para></summary>
+    /// <param name="ordinal">The 0-based ordinal of the component; for an occurrence out of range, the complement of the
+    /// table's own, and the answer is then a table without occurrences.</param>
+    /// <param name="min">The table's minimum capacity, for one that is made here.</param>
+    /// <param name="elementWidth">The size of one element, in characters.</param>
     [GeneratedCodeCallable]
     public CobolDynTable<StorageCell> DynTableAt(int ordinal, int min, int elementWidth)
     {
@@ -547,6 +672,8 @@ public sealed class StorageCell
     /// <summary>Seed the area's <paramref name="ordinal"/>-th component with its dynamic-capacity table and return
     /// this cell, the table's initial state (§2023:8.5.1.9.1: the FROM capacity, each occurrence its element's initial
     /// image), chained onto the cell initializer exactly as <see cref="SeedDyn"/> is.</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
+    /// <param name="table">The table in its initial state.</param>
     [GeneratedCodeCallable]
     public StorageCell SeedDynTable(int ordinal, CobolDynTable<StorageCell> table)
     {
@@ -631,6 +758,19 @@ public sealed class StorageCell
     /// that component is carried nested, as its occurrences' own carriers. <paramref name="byReference"/>
     /// marks the carrier of a BY REFERENCE crossing, which states each table's creation of an element
     /// (<see cref="VarComponent.Created"/>) at every level; every other reader takes a value.</summary>
+    /// <param name="fixedAt">The 0-based position of the group in the cell; below 0 for an occurrence out of range, which is
+    /// no storage.</param>
+    /// <param name="width">The size of the group's window, in characters, one element's extent for each table
+    /// included.</param>
+    /// <param name="dynBase">The ordinal of the group's first component in the cell.</param>
+    /// <param name="dynFixedAt">The position of each component in the group, 0-based.</param>
+    /// <param name="dynTable">The table element width of each component, <see cref="CellGroupShape.DynamicLengthItem"/> for
+    /// a dynamic-length item.</param>
+    /// <param name="tail">The group's OCCURS DEPENDING table; its default for a group without one.</param>
+    /// <param name="count">How many occurrences of the OCCURS DEPENDING table are used.</param>
+    /// <param name="elems">The element shape of each table component whose elements are variable-length groups; null where
+    /// there is none.</param>
+    /// <param name="byReference">Whether the carrier crosses to a formal parameter BY REFERENCE.</param>
     [GeneratedCodeCallable]
     public CobolVarGroup VarGroupAt(int fixedAt, int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                     ReadOnlySpan<int> dynTable, OdoTail tail, int count, CellGroupShape?[]? elems = null,
@@ -686,6 +826,23 @@ public sealed class StorageCell
     /// groups (the component is then nested, <see cref="VarComponent.Elements"/>), and
     /// <paramref name="storage"/> marks a formal's copy-in, whose dynamic-length items keep their whole content at every
     /// level.</para></summary>
+    /// <param name="fixedAt">The 0-based position of the group in the cell; below 0 for an occurrence out of range, which is
+    /// no storage.</param>
+    /// <param name="width">The size of the group's window, in characters, one element's extent for each table
+    /// included.</param>
+    /// <param name="dynBase">The ordinal of the group's first component in the cell.</param>
+    /// <param name="dynFixedAt">The position of each component in the group, 0-based.</param>
+    /// <param name="dynMax">The maximum size of each component: characters of a dynamic-length item, occurrences of a
+    /// table.</param>
+    /// <param name="dynLayout">The layout code of each component, as <see cref="CellGroupShape"/> describes it.</param>
+    /// <param name="dynTable">The table element width of each component, <see cref="CellGroupShape.DynamicLengthItem"/> for
+    /// a dynamic-length item.</param>
+    /// <param name="tail">The group's OCCURS DEPENDING table; its default for a group without one.</param>
+    /// <param name="count">How many occurrences of the OCCURS DEPENDING table are stored.</param>
+    /// <param name="v">The carrier to distribute.</param>
+    /// <param name="elems">The element shape of each table component whose elements are variable-length groups; null where
+    /// there is none.</param>
+    /// <param name="storage">Whether the store is a formal parameter's copy-in.</param>
     [GeneratedCodeCallable]
     public void StoreVarGroupAt(int fixedAt, int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                 ReadOnlySpan<int> dynMax, ReadOnlySpan<int> dynLayout, ReadOnlySpan<int> dynTable,
@@ -708,6 +865,18 @@ public sealed class StorageCell
     /// §2023:8.5.1.11.2: "a variable-length data item behaves in all respects as though it were in fact contiguous with
     /// its neighbors whenever a procedural operation is applied to a group containing it". Each component sits at its
     /// fixed-run position: the declared group's <c>CurrentImage()</c>, composed from the cell.</summary>
+    /// <param name="fixedAt">The 0-based position of the group in the cell; below 0 for an occurrence out of range, which is
+    /// no storage.</param>
+    /// <param name="width">The size of the group's window, in characters, one element's extent for each table
+    /// included.</param>
+    /// <param name="dynBase">The ordinal of the group's first component in the cell.</param>
+    /// <param name="dynFixedAt">The position of each component in the group, 0-based.</param>
+    /// <param name="dynTable">The table element width of each component, <see cref="CellGroupShape.DynamicLengthItem"/> for
+    /// a dynamic-length item.</param>
+    /// <param name="tail">The group's OCCURS DEPENDING table; its default for a group without one.</param>
+    /// <param name="count">How many occurrences of the OCCURS DEPENDING table are used.</param>
+    /// <param name="elems">The element shape of each table component whose elements are variable-length groups; null where
+    /// there is none.</param>
     [GeneratedCodeCallable]
     public string ContiguousAt(int fixedAt, int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                ReadOnlySpan<int> dynTable, OdoTail tail, int count,
@@ -734,7 +903,18 @@ public sealed class StorageCell
 
     /// <summary>The extent table of that contiguous image (determination D-FRA (v)): each
     /// component's fixed-run position and its current length, what a WRITE / REWRITE / RELEASE of the group sends
-    /// beside <see cref="ContiguousAt"/>, the declared group's <c>CurrentExtents()</c> composed from the cell.</summary>
+    /// beside <see cref="ContiguousAt(int, int, int, ReadOnlySpan{int}, ReadOnlySpan{int}, OdoTail, int, CellGroupShape[])"/>, the declared group's <c>CurrentExtents()</c> composed from the cell.</summary>
+    /// <param name="width">The size of the group's window, in characters, one element's extent for each table
+    /// included.</param>
+    /// <param name="dynBase">The ordinal of the group's first component in the cell.</param>
+    /// <param name="dynFixedAt">The position of each component in the group, 0-based.</param>
+    /// <param name="dynMax">The maximum size of each component: characters of a dynamic-length item, occurrences of a
+    /// table.</param>
+    /// <param name="dynStructure">The layout code of each component, as <see cref="CellGroupShape"/> describes it.</param>
+    /// <param name="dynTable">The table element width of each component, <see cref="CellGroupShape.DynamicLengthItem"/> for
+    /// a dynamic-length item.</param>
+    /// <param name="tail">The group's OCCURS DEPENDING table; its default for a group without one.</param>
+    /// <param name="count">How many occurrences of the OCCURS DEPENDING table are used.</param>
     [GeneratedCodeCallable]
     public RecordExtents ContiguousExtentsAt(int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                              ReadOnlySpan<int> dynMax, ReadOnlySpan<int> dynStructure,
@@ -762,11 +942,27 @@ public sealed class StorageCell
                                                   ReadOnlySpan<int> dynStructure, ReadOnlySpan<int> dynTable, OdoTail tail) =>
         CobolContiguousLayout.Of(width - VarGroupRunCodec.Reserved(dynTable), RunPositions(dynFixedAt, dynTable), dynMax, dynStructure, dynTable, tail);
 
-    /// <summary>Make a contiguous image the group's content, the inverse of <see cref="ContiguousAt"/>, through the
+    /// <summary>Make a contiguous image the group's content, the inverse of <see cref="ContiguousAt(int, int, int, ReadOnlySpan{int}, ReadOnlySpan{int}, OdoTail, int, CellGroupShape[])"/>, through the
     /// one decomposition (<see cref="CobolContiguousLayout.Decompose"/>, determination D-FRA): by the image's own
     /// <paramref name="extents"/> when they describe it (a record read back with its extent table, D-FRA (v)), otherwise by the take step, each component taking as many characters as the image holds
     /// beyond the fixed material still to come, up to its maximum size. <paramref name="count"/> is the occurrence
     /// count of an OCCURS DEPENDING table of variable-length elements when the image does not state it: the declared group's generated <c>FromContiguousImage</c>, arm for arm.</summary>
+    /// <param name="fixedAt">The 0-based position of the group in the cell; below 0 for an occurrence out of range, which is
+    /// no storage.</param>
+    /// <param name="width">The size of the group's window, in characters, one element's extent for each table
+    /// included.</param>
+    /// <param name="dynBase">The ordinal of the group's first component in the cell.</param>
+    /// <param name="dynFixedAt">The position of each component in the group, 0-based.</param>
+    /// <param name="dynMax">The maximum size of each component: characters of a dynamic-length item, occurrences of a
+    /// table.</param>
+    /// <param name="dynStructure">The layout code of each component, as <see cref="CellGroupShape"/> describes it.</param>
+    /// <param name="dynTable">The table element width of each component, <see cref="CellGroupShape.DynamicLengthItem"/> for
+    /// a dynamic-length item.</param>
+    /// <param name="tail">The group's OCCURS DEPENDING table; its default for a group without one.</param>
+    /// <param name="image">The contiguous image; null is the empty string.</param>
+    /// <param name="extents">The extent table the image came with, or null.</param>
+    /// <param name="fixedForm">Whether the image is the fixed form of a file of fixed-length records.</param>
+    /// <param name="count">How many occurrences the OCCURS DEPENDING table holds when the image does not state it.</param>
     /// <returns>Whether the image stated its own occurrence count (<see cref="CobolContiguousLayout.StatesCount"/>);
     /// when it did not, the READ / RETURN stores it again at the count data-name-1 gives.</returns>
     [GeneratedCodeCallable]
@@ -821,6 +1017,7 @@ public sealed class StorageCell
     /// aliases: a RECURSIVE unit's WORKING-STORAGE is one static copy (§2023:13.5.4 GR1) and the window keeps naming it,
     /// but the window's generation (<see cref="Generation"/>) does not match, so a pointer taken before the CANCEL
     /// is an invalid address (§2023:8.6.5, §2023:13.18.5.4 GR4) and one taken after is live.</summary>
+    /// <param name="image">The characters of the initial state.</param>
     [GeneratedCodeCallable]
     public StorageCell Reinitialize(string image)
     {

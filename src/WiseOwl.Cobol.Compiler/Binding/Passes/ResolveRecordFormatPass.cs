@@ -268,7 +268,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     }
 
     /// <summary>The position, usage and size of a conditional variable in its record, at the occurrence the clause's subscripts name (SELECT
-    /// WHEN SR4), or null when it has no one position. A usage bit item is placed by <see cref="BitLayout.StartBitInRecord"/>; any other begins
+    /// WHEN SR4), or null when it has no one position. A usage bit item is placed by <see cref="BitLayout.StartBitInRecord(DataItem, IReadOnlyList{int})"/>; any other begins
     /// a byte of the record's image.</summary>
     private static VariableShape? ShapeOf(DataItem variable, IReadOnlyList<int> subscripts)
     {

@@ -220,7 +220,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
     /// <item>SR3, <i>"shall not reference a dynamic-length elementary item or a variable-length group"</i> (the one
     /// screen of that pair, <see cref="VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup"/>).</item>
     /// <item>SR2, <i>"a two-character data item of the category alphanumeric, defined in the working-storage,
-    /// local-storage, or linkage section"</i>. The category is <see cref="ItemCategory.IsAlphanumeric"/>, so a
+    /// local-storage, or linkage section"</i>. The category is <see cref="ItemCategory.IsAlphanumeric(DataItem, EditionInfo)"/>, so a
     /// two-character alphanumeric GROUP qualifies: §2023:13.18.29.4 GR3 makes a group with no GROUP-USAGE clause "an
     /// alphanumeric group item", the reading §2023:12.4.5.2 SR7's ASSIGN USING operand already takes. "Two-character" is
     /// the item's size in character positions, fixed: a group whose size an OCCURS DEPENDING ON subordinate varies

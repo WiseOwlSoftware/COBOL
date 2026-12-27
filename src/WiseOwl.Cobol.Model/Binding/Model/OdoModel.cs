@@ -242,7 +242,7 @@ public static class OdoModel
     /// <see cref="BitLayout.ExtentBits"/> advances its cursor by <c>WidthBits × Occurs</c> in one contiguous step
     /// and every alignment round-up happens BEFORE the trailing table (SR22). <see cref="OdoGroupPlace.PositionsPerCharacter"/>
     /// then records the unit so the CHARACTER channel (<c>AsImage</c>/<c>FromImage</c>) takes the ceiling (the same
-    /// ceiling <see cref="BitLayout.Characters"/> gives every other bit width) while the BIT channel
+    /// ceiling <see cref="BitLayout.Characters(int)"/> gives every other bit width) while the BIT channel
     /// (<c>AsBits</c>/<c>FromBits</c>, §2023:13.18.29.4 GR1b's as-if PICTURE 1(m)) uses the positions directly.</para></summary>
     public static OdoGroupPlace WrapGroup(Place inner, Place depending, DataItem group, DataItem table)
     {

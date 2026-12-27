@@ -53,7 +53,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
     }
 
     /// <summary>The refusal node of an induction level that does not bind.</summary>
-    private BoundPerformControl Unsupported(string feature) => new PerformTimes(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, feature));
+    private BoundPerformControl Unsupported(string feature) => new PerformTimes(BoundFailure.Refused<BoundOperandError>(ctx.Edition, feature));
 
     /// <summary>A varying-phrase operand POSITION. It is an enum and not a bool because the position is the rule:
     /// the §2023:14.9.28.3 operand rules and the §2023:14.9.28.4 GR12 evaluation window are both functions of it, so a new
@@ -103,8 +103,8 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
     /// <param name="IsInteger">The §2023:5.5 SR2 integer test, through the one classifier
     /// (<see cref="OperandClass.IsIntegerOperand(BoundExpr)"/>).</param>
     /// <param name="Text">The operand as written, for the diagnostics.</param>
-    /// <param name="Present">False for an OMITTED BY phrase, §2023:14.9.28.4 GR12 "For any BY phrase that is
-    /// omitted, the augment value is 1", and the SR4 c) / SR5 c) / SR6 rules all speak of "the literal in the BY
+    /// <param name="Written">The operand's node, null for an omitted BY phrase: §2023:14.9.28.4 GR12 "For any BY phrase that
+    /// is omitted, the augment value is 1", and the SR4 c), SR5 c) and SR6 rules all speak of "the literal in the BY
     /// phrase", which an omitted phrase does not have.</param>
     private readonly record struct VaryingOperand(
         VaryingOperandKind Kind, BoundExpr Expr, CobolDec? Literal, bool IsInteger, string Text,

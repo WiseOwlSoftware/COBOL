@@ -239,7 +239,7 @@ internal static class DecPower
     /// <para>the series. 2·atanh(z) = 2·(z + z³/3 + z⁵/5 + …), one <see cref="AtanhSeries"/> for both
     /// reductions: the odd-only form, so each term costs |z|² and the tail is cut when a term cannot
     /// change the accumulator's 34th digit. Every value-producing operation is <see cref="Add"/>/
-    /// <see cref="Sub"/>/<see cref="Mul"/>/<see cref="Div"/> under the caller's INTERMEDIATE ROUNDING mode
+    /// <see cref="Sub"/>/<see cref="Mul"/>/<see cref="Div(CobolDec, CobolDec, CobolRounding)"/> under the caller's INTERMEDIATE ROUNDING mode
     /// (§2023:11.9.11), which is what makes INTERMEDIATE ROUNDING IS PROHIBITED report this development as inexact,
     /// §2023:11.9.11.2 GR3 d, as <see cref="Sqrt"/> does for an inexact root.</para>
     /// <para>ln 10 is not a magic constant: it is <see cref="LnReduced"/>(10), the same series over the same

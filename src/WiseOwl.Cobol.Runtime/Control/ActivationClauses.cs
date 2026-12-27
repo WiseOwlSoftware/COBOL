@@ -326,7 +326,7 @@ internal static class ActivationClauses
     }
 
     /// <summary>§2023:14.8.2.2 / §2023:14.8.3.2: "If either … is a variable length group, … shall be compatible, as described
-    /// in 8.5.1.12", the one §2023:8.5.1.12 walk (<see cref="GroupCompatibility.Walk"/>, the walk the compiler's bind-time
+    /// in 8.5.1.12", the one §2023:8.5.1.12 walk (<see cref="GroupCompatibility.Walk(GroupAtom[], GroupAtom[], GroupCharTally)"/>, the walk the compiler's bind-time
     /// screen asks) over the atoms both descriptions carry. A variable-length group is compatible only with a GROUP
     /// (§2023:8.5.1.12.1: "unless the other operand is a compatible group"). A fixed-length partner is converted over the two
     /// shapes by the same walk (<see cref="VarGroupConversion.Reshape"/>), so the walk is the whole

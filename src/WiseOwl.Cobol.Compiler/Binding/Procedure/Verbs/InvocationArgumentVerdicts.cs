@@ -19,11 +19,11 @@ internal sealed class InvocationArgumentVerdicts(BinderContext ctx, StatementBin
     /// <list type="bullet">
     /// <item><b>Legality</b> (<see cref="ArgumentVerdict.Refusal"/>): §2023:14.9.23.3 SR5c with §2023:14.8.1 asks §2023:14.8.2's
     /// CONFORMANCE of a typed receiver's argument at compile time, and that syntax rule alone decides whether the source is legal.
-    /// When the pair matches, the residue §2023:9.3.6 rule 3 did not already prove (<see cref="ArgumentConformance.ParameterViolation"/>,
-    /// without GR7 c)'s universal-only ANY LENGTH ban); when it does not, <see cref="ArgumentConformance.NonMatchingParameterViolation"/>:
+    /// When the pair matches, the residue §2023:9.3.6 rule 3 did not already prove (<see cref="WiseOwl.Cobol.Runtime.Control.ArgumentConformance.ParameterViolation"/>,
+    /// without GR7 c)'s universal-only ANY LENGTH ban); when it does not, <see cref="WiseOwl.Cobol.Runtime.Control.ArgumentConformance.NonMatchingParameterViolation"/>:
     /// an elementary pair's rules are the match's identities, a pair with a group on either side takes §2023:14.8.2.2.</item>
     /// <item><b>Resolution</b> (<see cref="ArgumentVerdict.NoMatch"/>): §2023:14.9.23.4 GR7b locates the method for every INVOKE
-    /// by §2023:9.3.6 at run time (<see cref="ActivationMatch.MatchViolation"/>). A conforming argument that does not match, an
+    /// by §2023:9.3.6 at run time (<see cref="WiseOwl.Cobol.Runtime.Control.ActivationMatch.MatchViolation"/>). A conforming argument that does not match, an
     /// alphanumeric group opposite an elementary alphanumeric formal, which §2023:14.8.2.2 rule 1 admits and match rule 3 e)'s
     /// clause identity does not, is legal source whose execution raises EC-OO-METHOD (§2023:9.3.6 6)) when
     /// no other method of the name that the search inspects matches (<see cref="MethodSearchBinder.OoBindSearchedInvoke"/>), as the universal

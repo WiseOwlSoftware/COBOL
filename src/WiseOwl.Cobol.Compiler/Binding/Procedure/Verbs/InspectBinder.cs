@@ -203,7 +203,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
         var order = host.OperandOrder.Operands(identificationStep: true);
         if (ins.inspectReplacingPhrase() is null && ins.inspectConvertingPhrase() is null) order.Operand(() => targetOperand);
         else order.Receiving(() => (targetOperand as BoundFieldOperand)?.Place);
-        BoundStatement? refusal = targetOperand is BoundOperandError ? new BoundUnsupported("INSPECT identifier-1") : null;
+        BoundStatement? refusal = targetOperand is BoundOperandError ? BoundRejected.Reported(ctx.Edition) : null;
         bool backward = ins.BACKWARD() is not null;   // inspect-backward-2023: the pass owns the edition gate
 
         var tallying = new List<BoundInspectTally>();
@@ -220,7 +220,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
                 // a legal PAGE-COUNTER counter would fall out as an unresolved name and abort at run time.
                 if (order.Receiving(() => host.Receiving.ResolveReceiving(item.receivingIdentifier())) is not { } counter)
                 {
-                    refusal ??= new BoundUnsupported("INSPECT TALLYING count operand");   // the chokepoint reported it: not a deferral
+                    refusal ??= BoundRejected.Reported(ctx.Edition);   // the chokepoint reported it
                     foreach (var phrase in item.inspectCountPhrase())   // the phrase's other operands report their own faults
                     {
                         _ = InspectDelimiters(order, phrase.inspectDelimiters());

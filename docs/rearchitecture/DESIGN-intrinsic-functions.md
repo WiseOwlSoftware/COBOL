@@ -300,16 +300,16 @@ and `Intrinsic1989ModuleDriftTests`, which read the headings and rules of each e
 **The law (built).** `Binding/Bound/FunctionCarrierLaw.cs` decides once which carrier a call's value is formed on:
 
 ```csharp
-internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool ComparesStrings, bool MeanOfMiddlePair)
+internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool ComparesStrings, bool MeanOfMiddlePair, bool CountIsRunTime)
 {   NumericProfile Function { get; }    // the function's row
     CarrierColumns Columns { get; } }   // [Flags] Scaled, Wide, WholeAligned, ExactUnary, NativeSdidi, StandardSdidi,
                                         // StandardExpression, Binary64; the row's, less those that serve no string selection
 internal readonly record struct ArgumentCarrier(NumericLane Lane, NumericLane Held, AlignedOperand? Stated, bool LiftRounds,
-    bool Unsigned);
+    bool Unsigned, FloatKind Kind);
 internal readonly record struct ReceiverFacts(int? ScaleHeadroom);
 
 internal closed record CarrierChoice;   // OnScaled, OnWide(WorkDigits), OnPastWide, OnWholeAligned, OnExactUnary,
-                                        // OnSdidi(Standard), OnStandardExpression, OnBinary64(Approximation)
+                                        // OnSdidi(Standard), OnStandardExpression, OnBinary64(Kind)
 internal static class FunctionCarrierLaw
 {
     static CarrierChoice Decide(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ArithmeticMode arithmetic,
@@ -329,8 +329,8 @@ Two callers ask it:
 - `IntrinsicRenderer.CarrierOf` calls `Decide` with the operands it rendered, and `RenderNum` switches on the answer. No body
   lookup returns null to mean "try the next arm".
 
-An argument is read twice. `Lane` is what the bound tree proves of it; the binder and the renderer hold the same value, and it
-alone decides whether the call is a binary64. `Held` and `Stated` are the form and the digits of the value as far as the asker
+An argument is read twice. `Lane` and `Kind` are what the bound tree proves of it; the binder and the renderer hold the same values, and they
+alone decide whether the call is a binary64 and of which `FloatKind`. `Held` and `Stated` are the form and the digits of the value as far as the asker
 knows them, which the renderer knows more precisely. So the two calls agree on binary64 and can differ only inside the exact
 family, where the invariant is `ValueLane(Decide(precise)) ∈ Widen(Decide(coarse))`. `Widen` asks the law again with each
 argument moved to the other exact forms its own lanes include, so it adds the SDIDI only where the function would form its value
@@ -483,7 +483,7 @@ rows with weaker checks, and there is no reader of it outside C#.
 
 ### 5.9 What is deleted
 
-`IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicCarrierFacts`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
+`IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicCarrierFacts`, the 24 properties of the call node, the citation regular
 expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Each goes in the step that
 removes the second home of the fact it guards. Three that carry "drift" in their name are tests of behavior and stay:
 `IntrinsicCarrierAgreementDriftTests` runs the runtime bodies of one function on several carriers and compares their values,

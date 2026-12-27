@@ -39,6 +39,16 @@ internal sealed class PhysicalModel(EmitContext ctx)
     /// floating-point usages, INDEX), the image facility then encodes/decodes it through <c>NumericImage</c> with the
     /// leaf's <c>NumProfile</c>; null for every string-shaped field (alphanumeric, edited,
     /// <see cref="DataItem.StoreAsImage"/>, a Tier-B class backing) and for nested group structs.</summary>
+    /// <param name="Name">The C# name of the field.</param>
+    /// <param name="Type">The field's type in the emit tree, an array for a fixed-OCCURS table.</param>
+    /// <param name="Width">The characters of the group's image the field takes, all its occurrences together; 0 for a field
+    /// another one carries the image of.</param>
+    /// <param name="IsGroupStruct">Whether the field is a nested record struct, or an array of one, whose own <c>AsImage</c>
+    /// gives the image.</param>
+    /// <param name="Source">The item whose storage the field is, null for a stored implicit filler.</param>
+    /// <param name="Comment">The comment written beside the emitted field, which names the COBOL item.</param>
+    /// <param name="Occurs">The occurrences of a fixed-OCCURS table, 0 for a field that is no table.</param>
+    /// <param name="NumLeaf">The leaf of a field that holds a native numeric value, null for every other field.</param>
     /// <param name="BitRun">Set ONLY on the FIRST field of a <c>USAGE BIT</c> run, and it is what lets a run
     /// span several fields while occupying one image slice. §2023:8.5.1.6.3 puts two
     /// same-level bit items at successive BIT positions, they SHARE a byte, so their image cannot be composed

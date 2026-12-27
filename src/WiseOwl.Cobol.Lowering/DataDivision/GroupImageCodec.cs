@@ -86,6 +86,13 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
         OdoTable,
     }
 
+    /// <param name="Kind">What the member contributes, which decides which of the others it reads.</param>
+    /// <param name="Field">The emitted field, or the leading field of a bit run.</param>
+    /// <param name="Item">The member's description, null for a <see cref="VarPartKind.Fixed"/> part.</param>
+    /// <param name="FixedWidth">The characters the member adds to the carrier's fixed run, all its occurrences together; 0
+    /// for a member that is one component.</param>
+    /// <param name="DynCount">The components the member adds to the carrier's ordinal list, all its occurrences
+    /// together.</param>
     /// <param name="Occurs">For <see cref="VarPartKind.NestedTable"/>: the occurrence count; else 1.</param>
     private readonly record struct VarPart(
         VarPartKind Kind, PhysicalModel.Physical Field, DataItem? Item, int FixedWidth, int DynCount, int Occurs = 1);

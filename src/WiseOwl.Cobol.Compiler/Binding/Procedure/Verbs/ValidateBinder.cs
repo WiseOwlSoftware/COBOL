@@ -831,9 +831,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
             return value;
         }
         Place Modified(DataItem temp, Place value) => refMod is null ? value
-            : ctx.Refs.RefMods.RefModView(temp, value, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength))
-                ?? throw new InvalidOperationException($"the reference modification of '{item.DisplayName}' has no view over a temporary of its own "
-                    + "description, which RefModView built over the item");
+            : ctx.Refs.RefMods.RefModView(temp, value, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength));
         if (all is not null)
         {
             var hold = AllRead(all, established, Viewed(heldAt));
@@ -1101,7 +1099,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         // local-storage, or working-storage section" (SR1), so that deferral is SR1's refusal; a reference-modified operand
         // (SR1's second sentence, reported above) is not reported twice.
         var answer = host.Operand.ResolveSending(dref);
-        if (ok && answer.Outcome == RefOutcome.Deferred && answer.Shape == DeferredShape.UnroutedSpecialRegister)
+        if (ok && answer.IsSpecialRegister)
         {
             ctx.Edition.Error(DiagnosticArms.ValidateOperandForm.ValidateIdentifier1SpecialRegisterReference, written);
             return null;

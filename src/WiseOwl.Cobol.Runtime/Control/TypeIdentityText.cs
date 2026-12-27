@@ -13,13 +13,13 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// or literal value associated with a locale-name": two literal values are compared character for character, and a pair that involves an
 /// external-locale-name, a COBOL word, without regard to case (<see cref="LocaleIdentification.SameExternalIdentification"/>). That relation
 /// is not transitive, so no spelling of an identification makes equal texts of the same identifications and of no others. The identity
-/// therefore carries its identifications in a block of their own (<see cref="LocaleBlock"/>), and <see cref="Same"/> compares the blocks by
+/// therefore carries its identifications in a block of their own (<see cref="LocaleBlock"/>), and <see cref="Same(string?, string?)"/> compares the blocks by
 /// that relation and all other text ordinally.
 /// <para>An identity is the same text whichever edition compiled it, and the asking statement's edition decides what is compared. COBOL-2023
 /// compares facts that COBOL-2002 and COBOL-2014 do not (<see cref="ConformanceClauses.ComparesStrongAndAligned"/>): the STRONG phrase and the EXTERNAL
 /// clause of the declaration and the ALIGNED clauses of its elementary items. The text holds the facts every edition compares, and the complete ones
 /// as a mark at its end (<see cref="Of"/>), which only a relation of COBOL-2023 reads (<see cref="Same(string?, string?, ConformanceClauses)"/>).</para>
-/// <para>A type identity can stand inside a larger text (a data-pointer's <c>TO</c> phrase), so <see cref="Same"/> takes any two texts.</para>
+/// <para>A type identity can stand inside a larger text (a data-pointer's <c>TO</c> phrase), so <see cref="Same(string?, string?)"/> takes any two texts.</para>
 /// </summary>
 public static class TypeIdentityText
 {
@@ -29,6 +29,8 @@ public static class TypeIdentityText
     /// <summary>The block that carries <paramref name="locales"/>, in the order of the elementary items they belong to: each identification as
     /// written, whether it is a literal value (an external-locale-name otherwise), and the number of times it repeats: <c>{locales 3*W5:fr_FR 1*L5:fr-FR }</c>. The length before each identification makes any character of a
     /// literal safe. Empty for no identification.</summary>
+    /// <param name="locales">One entry for each identification: its text, whether it is a literal's value, and how many
+    /// elementary items in a row have it.</param>
     public static string LocaleBlock(IReadOnlyList<(string External, bool FromLiteral, long Count)> locales)
     {
         if (locales.Count == 0) return "";
@@ -43,10 +45,13 @@ public static class TypeIdentityText
 
     /// <summary>The identity whose facts every edition compares are <paramref name="common"/> and whose facts COBOL-2023 compares are
     /// <paramref name="complete"/>, both without their locale identifications: the first, marked with a digest of the second when the two differ.</summary>
+    /// <param name="common">The identity with the facts every edition compares.</param>
+    /// <param name="complete">The identity with the facts COBOL-2023 compares.</param>
     public static string Of(string common, string complete) => string.Equals(common, complete, StringComparison.Ordinal) ? common
         : common + CompleteOpening + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(complete))) + Closing;
 
     /// <summary><paramref name="text"/> with the facts alone that every edition compares: without the mark of <see cref="Of"/>.</summary>
+    /// <param name="text">A type identity, or a text that ends with one; null gives null.</param>
     [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(text))]
     public static string? Common(string? text)
     {
@@ -59,6 +64,9 @@ public static class TypeIdentityText
     }
 
     /// <summary>Do the two texts state the same type identity under the edition of <paramref name="clauses"/>?</summary>
+    /// <param name="a">One text, or null for no identity.</param>
+    /// <param name="b">The other text, or null for no identity.</param>
+    /// <param name="clauses">The rules of the edition that asks.</param>
     public static bool Same(string? a, string? b, ConformanceClauses clauses)
     {
         ArgumentNullException.ThrowIfNull(clauses);
@@ -66,6 +74,8 @@ public static class TypeIdentityText
     }
 
     /// <summary>Do the two texts state the same type identity, with every fact compared? Two absent identities are the same.</summary>
+    /// <param name="a">One text, or null for no identity.</param>
+    /// <param name="b">The other text, or null for no identity.</param>
     public static bool Same(string? a, string? b)
     {
         if (string.Equals(a, b, StringComparison.Ordinal)) return true;
@@ -88,7 +98,9 @@ public static class TypeIdentityText
 
     /// <summary><paramref name="text"/> without the content of its blocks, each left as an empty mark, and in
     /// <paramref name="locales"/> the blocks themselves, in order. A digest of a text that states type identities is taken of the first and
-    /// carries the second beside it: the two together are compared by <see cref="Same"/> as the text itself is.</summary>
+    /// carries the second beside it: the two together are compared by <see cref="Same(string?, string?)"/> as the text itself is.</summary>
+    /// <param name="text">The text to split.</param>
+    /// <param name="locales">The blocks, one after the other; empty without any.</param>
     public static string WithoutLocales(string text, out string locales)
     {
         var (plain, blocks) = (new StringBuilder(), new StringBuilder());

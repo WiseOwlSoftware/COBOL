@@ -31,9 +31,12 @@ public abstract class CobolCollation
     /// <summary>Compare two character values under this sequence: &lt;0, 0, &gt;0. Each arm applies its own
     /// operand rule, the table arms space-extend the shorter operand (§2023:8.8.4.2.1, the pad itself weighed through
     /// the sequence), the locale arm truncates trailing spaces (§2023:8.8.4.2.11), so a caller never pads or trims.</summary>
+    /// <param name="left">The characters of the first operand; null counts as empty.</param>
+    /// <param name="right">The characters of the second operand; null counts as empty.</param>
     public abstract int Compare(string? left, string? right);
 
     /// <summary>The 0-based collating position of <paramref name="c"/>: the ORD arithmetic (§2023:15.70.4 RV1).</summary>
+    /// <param name="c">The character.</param>
     public abstract int Weight(char c);
 
     /// <summary>The number of collating positions the sequence defines (§2023:15.15.3 AR2's domain bound for CHAR).</summary>
@@ -41,6 +44,7 @@ public abstract class CobolCollation
 
     /// <summary>The character at 0-based <paramref name="position"/>: the CHAR inverse (§2023:15.15.4 RV2: the first
     /// character defined for a shared position), or −1 outside the sequence.</summary>
+    /// <param name="position">The 0-based position in the sequence.</param>
     public abstract int CharAt(long position);
 
     /// <summary>The HIGH-VALUE character of the sequence (§2023:8.3.3.6.4 GR6, the highest ordinal position).</summary>
@@ -114,6 +118,7 @@ public abstract class CobolCollation
 
     /// <summary>The materialized key of <paramref name="value"/> under this sequence (its operand rule applied), or
     /// null when <see cref="SupportsKeys"/> is false. Keys of one sequence order exactly as <see cref="Compare"/>.</summary>
+    /// <param name="value">The characters of the operand; null counts as empty.</param>
     public virtual Collation.CollationKey? KeyOf(string? value) => null;
 
     /// <summary>This sequence frozen for one statement or one open file (ISO §2023:14.6.6 GR5, a SORT/MERGE keeps the
@@ -144,6 +149,9 @@ public abstract class CobolCollation
     /// collates after <paramref name="hi"/> (rule 2) the nonfatal EC-RANGE-INVALID is set and the range is treated as
     /// empty (false); otherwise the inclusive bound test. One implementation for every arm: one copy serves what
     /// an overload per arm would each repeat.</summary>
+    /// <param name="read">The characters to test.</param>
+    /// <param name="lo">The first value of the range.</param>
+    /// <param name="hi">The last value of the range.</param>
     public bool ThruMember(string? read, string? lo, string? hi)
     {
         if (Compare(lo, hi) > 0) { RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangeInvalid, CobolString.InvertedRange); return false; }

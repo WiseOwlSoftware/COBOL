@@ -47,6 +47,9 @@ public static class CobolDynString
     /// structure or its structure has no PREFIXED phrase. One producer, so every consumer (the
     /// binder, the emitters and the two helpers below) sees a real bound in <c>[0, MaxLength]</c> and nothing needs
     /// a "no LIMIT" special case.</summary>
+    /// <param name="limitPhrase">The integer of the LIMIT phrase, or null without the phrase.</param>
+    /// <param name="prefixedMaximum">The largest number the length field of the PREFIXED phrase holds, or null without the
+    /// phrase.</param>
     public static int MaxSizeOf(Int128? limitPhrase, long? prefixedMaximum = null)
     {
         Int128 bound = MaxLength;
@@ -63,6 +66,8 @@ public static class CobolDynString
     /// zero-length sender yields length 0. <paramref name="maxSize"/> is the item's §2023:8.5.1.10.1 maximum size from
     /// <see cref="MaxSizeOf"/>: always a real bound in <c>[0, MaxLength]</c>, never a sentinel.
     /// </summary>
+    /// <param name="value">The characters to store; null counts as empty.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
     [GeneratedCodeCallable]
     public static string Store(string? value, int maxSize)
     {
@@ -85,6 +90,8 @@ public static class CobolDynString
     /// (<see cref="Store"/>), which is why only a read through a description that does not own the storage (a
     /// LINKAGE formal, a member of a shared cell-backed area) renders through here.</para>
     /// </summary>
+    /// <param name="value">The characters of the item; null counts as empty.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
     [GeneratedCodeCallable]
     public static string Agree(string? value, int maxSize)
     {
@@ -104,7 +111,7 @@ public static class CobolDynString
     /// evaluated value, so a fractional negative in (−1,0) still takes GR37's leg and 2.5 against a maximum of 2 is
     /// still above it, and the non-integer truncation reads the value in its own domain, a binary64 image of
     /// 2.99999999999999999 is 3.0, whose truncation is the wrong length (the same discipline as
-    /// <see cref="CobolTiming.ContinueAfter(double, bool)"/>).
+    /// <see cref="CobolTiming.ContinueAfter(double, FloatKind, bool)"/>).
     /// GR39: growing initializes the added positions to SPACES (the national space is U+0020 under the Latin-1
     /// identity), never restoring previously-truncated content; shrinking drops the trailing positions.
     /// GR37, when the evaluated value does not evaluate to a nonnegative number (a NaN is no number) the length is
@@ -129,6 +136,10 @@ public static class CobolDynString
     /// <c>ExceptionEngine</c> per (ambient flag, exception-name) pair, and a site outside that pair also sits outside
     /// the §2023:14.6.13.1.4 #3 selection the pair runs.</para>
     /// </summary>
+    /// <param name="current">The characters the item holds now; null counts as empty.</param>
+    /// <param name="newLen">The length the SET statement gives, in characters.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
+    /// <param name="notAvailable">Whether EC-STORAGE-NOT-AVAIL is to be set: the length is negative or above the maximum size, or the storage cannot be had.</param>
     [GeneratedCodeCallable]
     public static string SetSize(string? current, double newLen, int maxSize, out bool notAvailable)
     {
@@ -146,6 +157,10 @@ public static class CobolDynString
     /// decimal (§2023:8.8.1.5 SDIDI): the sign is the significand's and the whole part is the saturating truncation
     /// <see cref="CobolNum.PositionOf(CobolDec)"/> reads, so 10^40 is above every maximum size and not the zero its
     /// 38 low-order digits make.</summary>
+    /// <param name="current">The characters the item holds now; null counts as empty.</param>
+    /// <param name="newLen">The length the SET statement gives, in characters.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
+    /// <param name="notAvailable">Whether EC-STORAGE-NOT-AVAIL is to be set: the length is negative or above the maximum size, or the storage cannot be had.</param>
     [GeneratedCodeCallable]
     public static string SetSize(string? current, CobolDec newLen, int maxSize, out bool notAvailable)
     {
@@ -157,6 +172,12 @@ public static class CobolDynString
     /// <summary>The <see cref="SetSize(string?, double, int, out bool)"/> twin for an amount held as a scaled integer (a
     /// fixed-point item or expression: <paramref name="unscaled"/> × 10^-<paramref name="scale"/>). The sign and the
     /// fraction are the exact value's, never a binary64 image's.</summary>
+    /// <param name="current">The characters the item holds now; null counts as empty.</param>
+    /// <param name="unscaled">The length the SET statement gives, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of <paramref name="unscaled"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
+    /// <param name="notAvailable">Whether EC-STORAGE-NOT-AVAIL is to be set: the length is negative or above the maximum size, or the storage cannot be had.</param>
     [GeneratedCodeCallable]
     public static string SetSize(string? current, Int128 unscaled, int scale, int maxSize, out bool notAvailable)
     {
@@ -168,6 +189,12 @@ public static class CobolDynString
     /// <summary>The <see cref="SetSize(string?, Int128, int, int, out bool)"/> twin for an unsigned-wide amount (a 16-byte
     /// unsigned COMP-5 item's [0, 2^128) range): never negative, and every value past the <see cref="long"/> range is
     /// above every maximum size, where an <see cref="Int128"/> cast of a value at or above 2^127 would go negative.</summary>
+    /// <param name="current">The characters the item holds now; null counts as empty.</param>
+    /// <param name="unscaled">The length the SET statement gives, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of <paramref name="unscaled"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
+    /// <param name="notAvailable">Whether EC-STORAGE-NOT-AVAIL is to be set: the length is negative or above the maximum size, or the storage cannot be had.</param>
     [GeneratedCodeCallable]
     public static string SetSize(string? current, UInt128 unscaled, int scale, int maxSize, out bool notAvailable)
     {

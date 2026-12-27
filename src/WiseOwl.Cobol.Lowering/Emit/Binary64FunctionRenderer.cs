@@ -22,15 +22,14 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// conversion), the result landed by <see cref="RenderFloatNative"/> through the one FromDouble at the landing
     /// <see cref="ReceiverContext.FloatLanding"/> chooses (a final transfer into a fixed-point resultant: its scale and
     /// mode; any other shape: the binary64 stays), or converted into an SDIDI under a standard mode.</summary>
-    internal NumX RenderFloat(BoundIntrinsicCall ic, Binary64Body body, bool approximation)
+    internal NumX RenderFloat(BoundIntrinsicCall ic, Binary64Body body, FloatKind kind)
     {
         EmitExpr call = FloatBody(ic, body);
         // SIGN's binary64 twin returns the integer -1, 0 or +1 (§2023:15.81.4); it joins the binary64 lane by C#'s implicit long-to-double widening.
         if (call.Type is PrimitiveType { Kind: Primitive.Int64 }) call = B.Convert(call, NumNodes.Dbl, ConversionKind.NumericWiden);
-        // The kind of the binary64 is asked once, by the rule the bind-time prediction asks too: an engine
-        // approximation (the floating-math family, or a function of approximations only) lands by its shortest round-trip decimal;
-        // a value derived from a float item's content (ABS, MAX, FRACTION-PART, SUM ... of it) lands by its exact binary value, as
-        // the item itself does (§2023:15.59.4 RV1 "the content of the argument", §2023:15.4.1).
+        // Whether the binary64 is an engine approximation (the floating-math family, or a function of approximations only) is asked once, by the
+        // rule the bind-time prediction asks too. A value derived from a float item's content (ABS, MAX, FRACTION-PART, SUM ... of it) is of the
+        // kind its arguments give it (FunctionCarrierLaw), and lands as an expression over them does (§2023:15.59.4 RV1 "the content of the argument", §2023:15.4.1).
         // The arithmetic mode is tested before the receiver shape. §2023:15.4.1: "When standard-decimal arithmetic or standard-binary
         // arithmetic is in effect, the returned value for numeric and integer functions is contained in a temporary standard data
         // item in the intermediate form defined for the arithmetic mode in effect", unconditional on whether the
@@ -69,8 +68,8 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // round-trip decimal, a value derived from a float item by §2023:8.8.1.5.1's conversion of the item (CobolDec.FromBinary64).
         EmitExpr result = DomainScreenedResult(ic, call);
         return num.StandardDecimal
-            ? new NumX(num.DecOperandNode(new NumX(result, new Binary64Carrier(approximation))), new SdidiCarrier())
-            : RenderFloatNative(result, approximation);
+            ? new NumX(num.DecOperandNode(new NumX(result, new Binary64Carrier(kind))), new SdidiCarrier())
+            : RenderFloatNative(result, new Binary64Carrier(kind));
     }
 
     /// <summary>The binary64 call this family computes in: the argument run only, with no container or receiver
@@ -199,7 +198,7 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// <para>It is a separate method so the arithmetic mode is settled before any of this runs: the container
     /// question belongs to <see cref="RenderFloat"/>, this one answers whether and how to quantize the binary64.
     /// Deliberately mode-blind.</para></summary>
-    private NumX RenderFloatNative(EmitExpr result, bool approximation)
+    private NumX RenderFloatNative(EmitExpr result, Binary64Carrier carrier)
     {
         // Whether this VALUE lands at all, and at what scale and mode, is one decision taken once on
         // ReceiverContext (ReceiverContext.FloatLanding carries the derivation):
@@ -245,13 +244,13 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // so an out-of-domain argument gives the §2023:15.3 EC-ARGUMENT-FUNCTION default (or the raise, under checking)
         // whether or not the value is then quantized. A function's returned value does not depend on the
         // shape of its receiver (§2023:15.4), and FromDouble lands a NaN as the value it is.
-        // The binary64 that stays is an approximation the engine produced, not a float item's content.
+        // The binary64 of the floating-math family that stays is an approximation the engine produced, not a float item's content.
         // It is the same value a COMP-2 item holding it would carry, so every receiver-less channel (a
         // relation, the text channel, a MOVE source) still reads one binary64; but as an operand it is flagged
         // Approximate, and NumericRenderer.CombineCore (the one place the lane is chosen) lifts it to the SDIDI
         // (its shortest-round-trip decimal) beside fixed-point operands, so `13.2 + FUNCTION SQRT(16)` is 17.2 and not
         // the 17.1 a truncating store of 13.199999999999999 + 4.0 gives.
-        var value = new NumX(result, new Binary64Carrier(approximation));
+        var value = new NumX(result, carrier);
         if (!landing.Quantize)
             return value;
         // One landing for every function of the family, with no CODOMAIN clamp (a §15.x.4 clamp would be wrong).
@@ -269,10 +268,10 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // (NumericRenderer.StoreNode / EditedLandingNode / AlignNode read Binary64Carrier.Approximate). Landing the binary
         // expansion instead would store 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` where `COMPUTE R = 0 + FUNCTION EXP10(-6)`
         // stores 0.000001.
-        // A value derived from a float item lands by the item's exact binary value, through the landing `COMPUTE R = F`
-        // and `MOVE F` take: ABS (DN) of -2.5E+40 stores 73792 in its low five digits, not the 00000 of its 17-digit shortest decimal.
-        if (value.Carrier is not Binary64Carrier { Approximate: true })
-            return new NumX(K.FloatToScaled(value.Node, approximation: false, landing.Scale, landing.Mode, num.CheckedLanding), landing.Scale);
+        // A value derived from a float item lands through the landing `COMPUTE R = F` and `MOVE F` take: ABS (DN) of -2.5E+40 stores 73792 in its
+        // low five digits, not the 00000 of its 17-digit shortest decimal.
+        if (!carrier.Approximate)
+            return new NumX(K.FloatToScaled(value.Node, carrier.Kind, landing.Scale, landing.Mode, num.CheckedLanding), landing.Scale);
         return new NumX(Body(IntrinsicBody.FromDouble, result, Int(landing.Scale), K.Mode(landing.Mode), num.CheckedFlagNode), landing.Scale);
     }
 

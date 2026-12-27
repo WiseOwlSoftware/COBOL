@@ -49,6 +49,7 @@ public static class OmittedFormal
     /// <summary>The exception-name the reference raises for a formal of an element of <paramref name="kind"/>:
     /// the one (kind → name) table; the compiler's EC binder queries >>TURN for exactly this name, so the
     /// statement scope enables the flag the raise below tests.</summary>
+    /// <param name="kind">What owns the formal: a program, a function or a method.</param>
     public static string ConditionName(ActivatedElementKind kind) => kind switch
     {
         ActivatedElementKind.Program => "EC-PROGRAM-ARG-OMITTED",    // §2023:14.9.4.4 GR12
@@ -60,6 +61,10 @@ public static class OmittedFormal
     /// <summary>A reference to a formal whose storage is a field or local of the activated element (a program's
     /// group / redefined formal, every method formal): raise when the argument was omitted, then hand back the
     /// storage BY REFERENCE, so the one guard serves a read, a store and a member access alike.</summary>
+    /// <param name="storage">The field or local the formal is in.</param>
+    /// <param name="omitted">Whether the omitted-argument condition is true for it.</param>
+    /// <param name="kind">What owns the formal: a program, a function or a method.</param>
+    /// <param name="formal">The name of the formal, for the message.</param>
     [GeneratedCodeCallable]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ref T Ref<T>(ref T storage, bool omitted, ActivatedElementKind kind, string formal)
@@ -71,6 +76,10 @@ public static class OmittedFormal
     /// <summary>A reference to a carrier-resident formal (an elementary program / function formal whose every
     /// access is <c>carrier.Value</c>): the same guard over the carrier, which is returned for its
     /// <c>.Value</c>.</summary>
+    /// <param name="carrier">The carrier of the formal.</param>
+    /// <param name="omitted">Whether the omitted-argument condition is true for it.</param>
+    /// <param name="kind">What owns the formal: a program, a function or a method.</param>
+    /// <param name="formal">The name of the formal, for the message.</param>
     [GeneratedCodeCallable]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static TCarrier Carrier<TCarrier>(TCarrier carrier, bool omitted, ActivatedElementKind kind, string formal)
@@ -81,6 +90,8 @@ public static class OmittedFormal
 
     /// <summary>Raise the kind's condition through its <c>CheckedCondition</c>: each condition reads its own checking flag
     /// (<c>CheckedConditionTests</c>), so a raise with checking off records nothing and returns.</summary>
+    /// <param name="kind">What owns the formal: a program, a function or a method.</param>
+    /// <param name="formal">The name of the formal, for the message.</param>
     [GeneratedCodeCallable]
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void Raise(ActivatedElementKind kind, string formal)

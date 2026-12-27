@@ -25,6 +25,22 @@ public static class CopiedDefinition
     /// <summary>The digest of a carried definition: its source and every part of its compile state and resolutions except
     /// <c>FlagExtensions</c>, which only adds warnings (the compiler's <c>CompileState.BindsAs</c>). The compiler computes it from the
     /// record it read; <see cref="Verify"/> from the attribute the deployed class carries.</summary>
+    /// <param name="source">The text of the class definition.</param>
+    /// <param name="edition">The edition it is compiled at, as its year.</param>
+    /// <param name="permissive">Whether it is compiled under <c>--permissive</c>.</param>
+    /// <param name="signEncoding">How a zoned item carries its sign.</param>
+    /// <param name="numericDisplay">How DISPLAY writes a numeric item.</param>
+    /// <param name="cobolWordsMap">The <c>&gt;&gt;COBOL-WORDS</c> operations, as the lines that state them, or null for
+    /// none.</param>
+    /// <param name="directiveFolds">The directives in effect at the definition, as the lines that state them, or null for
+    /// none.</param>
+    /// <param name="compilationVariables">The compilation variables defined, as the <c>&gt;&gt;DEFINE</c> lines that state
+    /// them, or null for none.</param>
+    /// <param name="resolutionWords">The names the definition refers to, in order.</param>
+    /// <param name="resolutionIsInterface">Whether each of them is an interface; as many as
+    /// <paramref name="resolutionWords"/>.</param>
+    /// <param name="resolutionIdentities">What each of them resolved to; as many as
+    /// <paramref name="resolutionWords"/>.</param>
     public static string Digest(string source, int edition, bool permissive, SignEncoding signEncoding, RepositoryNumericDisplay numericDisplay,
         string? cobolWordsMap, string? directiveFolds, string? compilationVariables, IReadOnlyList<string> resolutionWords,
         IReadOnlyList<bool> resolutionIsInterface, IReadOnlyList<string> resolutionIdentities)
@@ -51,6 +67,8 @@ public static class CopiedDefinition
     /// <summary>Verify that <paramref name="copied"/>, the imported class's type as deployed, carries the definition whose
     /// <see cref="Digest"/> is <paramref name="digest"/>; else stop with no exception condition of its own, inside the type initializer
     /// that <c>RunUnit.FactoryObject</c> reports as the class's methods being unavailable.</summary>
+    /// <param name="copied">The type of the imported class in the module that is deployed.</param>
+    /// <param name="digest">The digest the subclass's module was compiled with.</param>
     [GeneratedCodeCallable]
     public static void Verify(Type copied, string digest)
     {

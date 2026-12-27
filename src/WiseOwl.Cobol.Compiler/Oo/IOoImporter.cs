@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// information in the external repository for the class" / "the interface"; §2023:10.1, §2023:10.6).
 /// The class table asks it for an identity, the externalized name a class- or interface-specifier states (<c>lit ?? word</c>,
 /// §2023:12.3.8.4 GR2), or the one <see cref="Declaring"/> finds for its word, after the group's own definitions have not claimed it and before the standard class BASE answers its name
-/// (<see cref="ExpansionNames.Specified"/>), and registers what it
-/// answers (<see cref="ObjectClassNames.ImportClass"/>, <see cref="ObjectClassNames.ImportInterface"/>). The one implementation is
+/// (<see cref="Binding.NameTables.ExpansionNames.Specified"/>), and registers what it
+/// answers (<see cref="Binding.NameTables.ObjectClassNames.ImportClass"/>, <see cref="Binding.NameTables.ObjectClassNames.ImportInterface"/>). The one implementation is
 /// <c>ImportedOoSymbols</c>, which reads the compiled assemblies of the search space; it is an interface because the table
 /// (<c>Compiler.Oo</c>) is built before the provider's binder-side collaborators exist and must not depend on them.
 /// </summary>
