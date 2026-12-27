@@ -23,6 +23,7 @@ namespace WiseOwl.Cobol.Runtime.Values.Text;
 /// cache of the one rule, never a second rule: <c>_fast</c> is filled by the same GR7 k3 arithmetic the closed
 /// form uses. A typical alphabet names only Latin-1 characters, so <c>_fast</c> is 256 ints.</para>
 /// </summary>
+[GeneratedCodeCallable]
 public abstract class LiteralPhraseCollation : CobolCollation
 {
     /// <summary>The number of characters in the native character set (D-N1: the 65,536 UTF-16 code units, for
@@ -60,6 +61,21 @@ public abstract class LiteralPhraseCollation : CobolCollation
             if (i < codes.Length && codes[i] == c) _fast[c] = positions[i++];
             else _fast[c] = nextFree + unspecified++;
         }
+    }
+
+    /// <summary>The values that <paramref name="runs"/> states. A THROUGH phrase gives adjacent characters adjacent positions, so a table that a
+    /// compiled program constructs is written as runs, and its size follows the ALPHABET clause and not the number of characters the clause covers.</summary>
+    /// <param name="runs">Three numbers for each run: its first value, what each further value adds to the one before, and how many values it has.</param>
+    [GeneratedCodeCallable]
+    public static ushort[] Values(params int[] runs)
+    {
+        ArgumentNullException.ThrowIfNull(runs);
+        int count = 0;
+        for (int r = 0; r < runs.Length; r += 3) count += runs[r + 2];
+        var values = new ushort[count];
+        for (int r = 0, at = 0; r < runs.Length; r += 3)
+            for (int i = 0; i < runs[r + 2]; i++) values[at++] = (ushort)(runs[r] + i * runs[r + 1]);
+        return values;
     }
 
     /// <inheritdoc/>

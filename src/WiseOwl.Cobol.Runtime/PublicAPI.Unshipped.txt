@@ -3927,6 +3927,7 @@ static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.FromCharacters(string? v) -> 
 static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.MoveSending(string? v) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.Selected(string! bits, int count) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.Store(string? value, int width, bool justifiedRight) -> string!
+static WiseOwl.Cobol.Runtime.Values.Text.LiteralPhraseCollation.Values(params int[]! runs) -> ushort[]!
 static WiseOwl.Cobol.Runtime.Values.Text.NationalImage.Bytes(string! s) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.NationalImage.FromStorage(string! image) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.NationalImage.ReadWindow(string? image, int startByte, int positions) -> string!

@@ -20,7 +20,7 @@ internal sealed class ContextSensitiveWordScreen(CobolParserCoreBase parser)
             && !parser.ErrorHandler.InErrorRecoveryMode(parser) && ContextWordConstruct(word) is { } construct
             && ResimulationWalk.TakesAsKeyword(parser, construct, word, t => ContextWordOf(t) is not null))
         {
-            // The speculative SLL pass reports nothing: it bails, and the authoritative pass reads the source again.
+            // The first pass reports nothing: it bails, and the authoritative pass reads the source again.
             if (parser.ErrorHandler is BailErrorStrategy) throw new ParseCanceledException();
             parser.NotifyParseError(word, new ParseError(Diagnostics.DiagnosticDescriptors.COBOL9600.Code, ContextWordIsKeywordMessage(word, entry)), null);
         }

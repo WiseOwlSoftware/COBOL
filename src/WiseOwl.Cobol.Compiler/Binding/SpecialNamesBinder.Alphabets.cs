@@ -26,8 +26,8 @@ public sealed partial class SpecialNamesBinder
     /// in the contained programs too, which reach this unit's field through its type.
     /// <para>A field, not an inline carrier, and that is a correctness-adjacent performance rule rather than a
     /// preference: a range test sits inside a WHEN pair that is re-analysed on every execution of the EVALUATE, and
-    /// rendering <c>new AlphanumericCollation(new ushort[256]{…}, …)</c> there would allocate a fresh 256-entry
-    /// table per evaluation. SORT / MERGE / the indexed-file key registrations render their alphabet inline because
+    /// constructing the <c>AlphanumericCollation</c> there would allocate its tables, one entry for each character specified,
+    /// at every evaluation. SORT / MERGE / the indexed-file key registrations render their alphabet inline because
     /// each of those runs once per statement; a WHEN does not. The carriers are made at bind, so the field exists
     /// before any body that names it is rendered.</para>
     /// <para>The carriers are the unit's fact set <see cref="DataBindState.RangeCollations"/>: this binder

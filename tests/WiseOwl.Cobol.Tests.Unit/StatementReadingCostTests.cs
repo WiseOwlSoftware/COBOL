@@ -10,8 +10,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// How far the parse of one long statement reads ahead: the terms of a sum are read once and not once for each sign, and a text past a limit of the compiler (COBOL9743) is refused where it
-/// passes the limit, whatever follows. The measure is the count of tokens the prediction consumes, never a time.
+/// How far the parse of one long statement, sentence or entry reads ahead: the terms of a sum are read once and not once for each sign, a list with a fault is read once and not once for each item, and a
+/// text past a limit of the compiler (COBOL9743) is refused where it passes the limit, whatever follows. The measure is the count of tokens the prediction consumes, never a time.
 /// </summary>
 public sealed class StatementReadingCostTests
 {
@@ -28,9 +28,9 @@ public sealed class StatementReadingCostTests
         public void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line, int charPositionInLine, string msg, RecognitionException e) => Messages.Add(msg);
     }
 
-    private static (int Consumed, int Tokens, List<string> Messages, int NameReadings) Parse(string statement)
+    private static (int Consumed, int Tokens, List<string> Messages, int NameReadings) Parse(string statement, string before = "")
     {
-        var lexer = new CobolLexer(new AntlrInputStream($"IDENTIFICATION DIVISION. PROGRAM-ID. P. PROCEDURE DIVISION. P-1. {statement}. STOP RUN."));
+        var lexer = new CobolLexer(new AntlrInputStream($"IDENTIFICATION DIVISION. PROGRAM-ID. P. {before} PROCEDURE DIVISION. P-1. {statement}. STOP RUN."));
         lexer.RemoveErrorListeners();
         var tokens = new CountingStream(lexer);
         var parser = CobolTokenStream.Parser(tokens, EditionInfo.Of(2023), CobolWordsMap.Empty);
@@ -184,5 +184,53 @@ public sealed class StatementReadingCostTests
         Assert.Equal(few.Messages, many.Messages);
         Assert.True(many.Consumed < 6 * many.Tokens, $"{many.Tokens} tokens of a nest of 80 were read as {many.Consumed}, {few.Tokens} of one of 10 as {few.Consumed}");
         Assert.Equal(few.NameReadings, many.NameReadings);
+    }
+
+    /// <summary>A program that is right but for one word in or after a long list, a long run of statements or a nest. No decision tells its alternatives apart before the fault, so one that read on to be
+    /// certain would read all that stands between, once for each item.</summary>
+    [Theory]
+    [InlineData("DATA DIVISION. WORKING-STORAGE SECTION. 01 C PIC 9(5). 88 CC VALUES", "1", "MOV 1 TO X .", "CONTINUE", "", "")]
+    [InlineData("DATA DIVISION. WORKING-STORAGE SECTION. 01 C PIC 9(5). 88 CC VALUES", "1 THRU 2", "MOV 1 TO X .", "CONTINUE", "", "")]
+    [InlineData("DATA DIVISION. WORKING-STORAGE SECTION. 01 T. 05 E PIC 9(5) OCCURS 9 VALUES", "5", "MOV 1 TO X .", "CONTINUE", "", "")]
+    [InlineData("ENVIRONMENT DIVISION. CONFIGURATION SECTION. SPECIAL-NAMES. CLASS KL IS", "\"a\"", "THRU .", "CONTINUE", "", "")]
+    [InlineData("ENVIRONMENT DIVISION. CONFIGURATION SECTION. SPECIAL-NAMES. ALPHABET ALF IS", "\"a\"", "THRU .", "CONTINUE", "", "")]
+    [InlineData("", "", "", "", "IF X = 1 DISPLAY \"a\" END-IF", "MOV 1 TO X")]
+    [InlineData("", "", "", "", "IF X = 1 ADD 1 TO X ON SIZE ERROR DISPLAY \"a\" MOVE 1 TO X END-ADD ELSE EVALUATE X WHEN 1 MOVE 2 TO X END-EVALUATE END-IF", "MOV 1 TO X")]
+    [InlineData("", "", "", "MOVE 1 TO", "E(X)", "FOO BAR 1")]
+    [InlineData("", "", "", "IF X = 1", "OR (X = 2 AND A = \"b\")", "MOV 1 TO X DISPLAY A")]
+    [InlineData("", "", "", "EVALUATE X", "WHEN 1", "MOV 1 TO X DISPLAY A END-EVALUATE")]
+    public void AListWithAFault_IsReadOnce_NotOncePerItem(string entry, string item, string itemsEnd, string statement, string part, string end)
+    {
+        (int Consumed, int Tokens, List<string> Messages, int NameReadings) Items(int count) => Parse(
+            statement + " " + string.Concat(Enumerable.Repeat(part + " ", count)) + end,
+            entry + " " + string.Concat(Enumerable.Repeat(item + " ", count)) + itemsEnd);
+        var (few, many) = (Items(20), Items(400));
+        Assert.NotEmpty(few.Messages);
+        Assert.Equal(few.Messages, many.Messages);
+        Assert.True(many.Consumed < 12 * many.Tokens, $"{many.Tokens} tokens of 400 items were read as {many.Consumed}, {few.Tokens} of 20 as {few.Consumed}");
+    }
+
+    /// <summary>The walk that says which token no reading of a list takes: the items after the first few stand where those stood, so they ask for no memory of their own.
+    /// The bytes allocated count the work, whatever else the machine does.</summary>
+    [Theory]
+    [InlineData(CobolParserCore.RULE_dataDescriptionEntry, "88 CC VALUES", "1")]
+    [InlineData(CobolParserCore.RULE_dataDescriptionEntry, "88 CC VALUES", "1 THRU 2")]
+    [InlineData(CobolParserCore.RULE_sentence, "MOVE 1 TO", "X")]
+    [InlineData(CobolParserCore.RULE_sentence, "CONTINUE", "IF X = 1 DISPLAY X END-IF")]
+    public void AWalkOverAList_StandsOnTheFramesOfOneItem(int rule, string head, string item)
+    {
+        var tokens = new CommonTokenStream(new CobolLexer(CharStreams.fromString($"{head} {string.Concat(Enumerable.Repeat(item + " ", 4000))}")));
+        tokens.Fill();
+        int[] types = [.. tokens.GetTokens().Where(t => t.Channel == Lexer.DefaultTokenChannel && t.Type != TokenConstants.EOF).Select(t => t.Type)];
+        long Walked(int count)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            var walk = new ReadingWalk(CobolParserCore._ATN.ruleToStartState[rule], ParserRuleContext.EmptyContext);
+            Assert.All(types.Take(count), type => Assert.True(walk.Over(type)));
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Walked(200);   // what the grammar's states reach is found once in a process
+        var (few, many) = (Walked(200), Walked(4000));
+        Assert.True(many < 3 * few, $"{many} bytes for 4000 tokens, {few} for 200");
     }
 }

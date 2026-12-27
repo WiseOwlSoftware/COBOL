@@ -980,7 +980,7 @@ changes are hygiene:
 3. **The SLL bail is caught narrowly** (`CobolTokenStream`): `ParseCanceledException` (thrown by
    `BailErrorStrategy`) and `RecognitionException`. A `NullReferenceException` or `InvalidOperationException` from a
    semantic predicate or lexer action propagates as an internal compiler error (surfaced by the driver's top-level
-   boundary, DESIGN-driver.md) instead of being retried under LL.
+   boundary, DESIGN-driver.md) instead of being retried.
 3a. **The ANTLR runtime is our fork's build of 4.13.2.** The tool jar is 4.13.2, and so is the C#
    runtime: `Antlr4.Runtime.Standard 4.13.2-wiseowl.2`, restored from the repo-local feed `nuget-feed/` (package source
    mapping in `nuget.config` sends that one package there), built from the fork WiseOwlSoftware/antlr4 = upstream
@@ -992,8 +992,7 @@ changes are hygiene:
    predicates (`{boolExprAhead()}?`) and the first parse pass is SLL; the grammar was NOT
    reshaped to avoid it. `nuget-feed/README.md` records the provenance, the rebuild and the way back to an upstream
    release.
-4. Keep the two-stage SLL→LL strategy verbatim (proven; the design does not touch the prediction pipeline).
-   `ZeroTokenRewriter`'s ALGORITHM is likewise untouched; §7 states what counts as an arithmetic parenthesis.
+4. The parse has two stages (§3.9). `ZeroTokenRewriter`'s ALGORITHM is untouched; §7 states what counts as an arithmetic parenthesis.
 
 ### 3.6 Preprocessor pipeline (namespace + one contract fix)
 
@@ -1589,21 +1588,26 @@ target:
 
 ### 3.9 Error recovery
 
-- The two-stage SLL(bail)→LL(recover) strategy stays.
+- **The parse has two stages, and both predict alike** (`CobolTokenStream.ParsePass`): the first stops at a fault and reports nothing, the second
+  recovers (`CobolErrorStrategy`) and reports. A correct source needs the first alone.
+- **A prediction does not read on to the end of the text it is asked about** (`GuessingPrediction`). ANTLR's full-context prediction caches nothing,
+  and where two alternatives match the same tokens it reads to the token that tells them apart, or to the end of the sentence, so a list of n items
+  or n statements in a sentence would be read n times. Both stages therefore predict without the context (SLL, from the shared DFA), or from
+  the next tokens (`Known`). That is a guess where the context matters: SLL answers the first alternative some text goes on after. When a parse stops at a token, `WasMisled`
+  asks one walk over the sentence (`ReadingWalk.Takes`, which follows every reading at once on one shared graph of stacks) whether any reading takes that token. Where none does, the fault is the text's. Where
+  one does, the last guess that leaves a reading past the token is found by halving, its decision is predicted in full context from then on, and the parse is made
+  again. Each round adds one decision of the grammar. The reports of the second stage are held until the parse that stands (`CobolParserCoreBase.HoldReports`).
+  The speculative readings of a sentence (`SpeculativeReadings.Reading`) predict the same way.
 - **Which program contains which is decided from the end markers, once per stream** (`CobolPrediction`, §2023:10.7.3 SR1): the
-  two readings of `nestedProgram*` differ only at the marker, so the full-context prediction would read the text to its end for every
-  contained program. The simulator answers that one decision itself in the full-context pass; every other
-  decision is ANTLR's, made again where a faulted statement ahead of it is set aside (`FaultedStatement`).
-- **A decision that one token or one pair of parentheses settles is not read ahead** (`CobolPrediction.Known`), so the text of a nest is
+  two readings of `nestedProgram*` differ only at the marker, so a prediction would read the text to its end for every
+  contained program. The simulator answers that one decision itself; every other
+  decision is made again where a faulted statement ahead of it is set aside (`FaultedStatement`).
+- **A decision that one token or one pair of parentheses settles is not read ahead** (`GuessingPrediction.Known`), so the text of a nest is
   read once and not once per level: a `+` or `-` after a term goes on with the sum; a verb after a statement goes on with the innermost
   block (§2023:14.5.3.3); parentheses after a name hold a reference modification where a colon stands between them outside any inner
-  pair, and subscripts or arguments otherwise; a name or a FUNCTION with such parentheses is an operand. The fast pass alone asks it: a
-  wrong answer there fails the pass, and the full-context pass decides. Parentheses that hold a relational or logical operator outside any
+  pair, and subscripts or arguments otherwise; a name or a FUNCTION with such parentheses is an operand. A wrong answer is
+  a guess like any other. Parentheses that hold a relational or logical operator outside any
   argument or subscript hold a condition.
-- **In the full-context pass a verb, a conditional phrase, an ELSE or a scope terminator is the innermost open statement's without reading
-  ahead** where the rest of the sentence can be read to its period (`CobolPrediction.IsTheInnermosts`, one `ResimulationWalk` for the decisions
-  up to there), and where the decision before it died at a fault further on that no statement is set aside for. The innermost reading takes
-  every text another one takes, so prediction would come to the same answer at the end of the sentence, once for each level of the nest.
 - **A sentence is read again for a reserved word only where a procedure-name may stand** (`ProcedureNameReadings.MayNameAProcedure`): every
   statement open around a fault offers its verb. `StatementReadingCostTests` counts the tokens and the readings.
 - ⛔ **Every fact the parse layer derives from the generated grammar has one home, `Parsing/ParserGrammarFacts.cs`.**
@@ -1619,12 +1623,8 @@ target:
   change in how one of those edges is treated is made once. `CobolErrorStrategy`, `AdmittedKinds`,
   the parser's predicate types, `ReservationGateRewriter` and `TokenRetypes` read the facts; the tests that sweep a fact
   read its observation member (`PeriodTerminatedUnits`, `ScopeTerminatorWords`).
-- ⛔ **The SLL pass carries NO error listener**. SLL is an APPROXIMATION of LL: it can fail on
-  input full LL prediction accepts, and when it fails the LL pass re-derives every diagnostic from token 0. A
-  listener attached across both passes therefore reported each real syntax error TWICE — once in ANTLR's own
-  wording (`BailErrorStrategy` inherits `DefaultErrorStrategy.ReportError`), once in `CobolErrorStrategy`'s —
-  and reported a FALSE error whenever SLL was merely the weaker predictor. `Frontend.Parse` now attaches
-  `CobolErrorListener` inside the LL retry only, so the authoritative pass is the only one that diagnoses.
+- ⛔ **The first stage carries NO error listener**: it can stop where a guess of the prediction misled it, and the second stage derives every
+  diagnostic from token 0. A listener attached across both would report each syntax error twice.
 - `CobolErrorStrategy` keeps its COBOL-intent heuristics (`GuessCobolIntent`) — these are genuinely
   useful and not duplicative. ⛔ **A hint states only what is true, and is keyed on token TYPES and the parser
   state, never on a word's spelling**: the "may not be supported" hints COBOL0101-0107 would fire on a
@@ -1822,8 +1822,8 @@ target:
   **A faulted statement that no scope terminator closes is set aside** (`FaultedStatement`), and the ledger has nothing to
   record of it. A decision far before a fault reads ahead to it (the block of a READ's AT END phrase, the ELSE of an IF), and a
   prediction that dies there makes its rule fail, or answers the alternative that ends the rule, although the source is right where
-  the decision is made; the statements around the fault would all be ended before it. So `CobolPrediction` raises each death in the
-  full-context pass where it happens, `CobolErrorStrategy.SetsAsideTheStatementOf` reports the fault, the statement is read as a
+  the decision is made; the statements around the fault would all be ended before it. So `CobolPrediction` raises each death
+  where it happens, `CobolErrorStrategy.SetsAsideTheStatementOf` reports the fault, the statement is read as a
   CONTINUE statement (`CobolParserCoreBase.SetAside`: its verb is retyped and the rest of it leaves the channel of the parse, both
   undone when the pass ends), and the decision is made again. A statement whose own rule fails is set aside by `Recover` the same way.
   The statement ends before the first period, verb, scope terminator or phrase word of a statement open around it, outside
@@ -1834,7 +1834,7 @@ target:
   several: a statement or a phrase is that of the innermost statement that may take it. So the parse meets the fault with the
   statements around it open, and names a word out of place the same way whatever the length of the block before it (a second
   ELSE, a WHEN after WHEN OTHER, a second FINALLY: COBOL2269). A walk over a construct that holds a faulted statement reads that
-  statement as CONTINUE (`ResimulationWalk.Over`).
+  statement as CONTINUE (`ResimulationWalk.Over`, which reads the text before its last token with `ReadingWalk`).
   A statement with a scope terminator (`ADD TO X ON SIZE ERROR …`) is not set aside, since its phrases hold statements whose faults
   are reported too; it stays the ledger's. Two readings cannot be told apart from the text: a verb or phrase word written as an
   operand after the fault ends the faulted statement, as the same word beginning the next statement or phrase does (the word at the
@@ -2923,7 +2923,7 @@ ends immediately before the next section or at the end of the procedure division
 in the SHAPE, never as alternatives of one loop (`(sectionDefinition | paragraphDefinition)*`): in that
 shape a paragraph after a section header can either stay in the section or close its loop and be the division's own,
 both derivations accept every token to the next section header or the end of the division, and full-context LL
-prediction, the pass every program whose SLL pass bails takes, scans that far at every paragraph header. The cost is
+prediction scans that far at every paragraph header. The cost is
 quadratic in a section's paragraphs (measured: a legal 400-paragraph section with one `SET p TO NULL`, 112 s; CCVS
 DB201A, 58 s; 6.8 s and 1.4 s in this shape). Here the continuations after a section's last paragraph (another section
 header, an end marker, a nested source unit, the end of input) differ from `paragraphName DOT` within the header's own
@@ -3128,7 +3128,7 @@ alternative-of-a-slot tokens. A test that reads a rule's shape from the grammar'
 - **The single SUPERSET-grammar model** (one grammar, no per-edition forks) — correct and cheapest for
   four-editions-in-one; edition legality is the `VersionConformancePass`'s job, and we remove duplication
   *around* the grammar, not the one-grammar model itself.
-- **The two-stage SLL→LL parse** — proven, subtle, and not a smell; untouched.
+- **The two stages of the parse** (§3.9) — proven, and not a smell.
 - **`ZeroTokenRewriter`'s algorithm** — untouched, but ⛔ **its INPUT vocabulary carries the rule.**
   The pass reads adjacency to `(` / `)` as
   proof that a figurative ZERO sits inside parenthesized arithmetic. An argument list is delimited by those same
