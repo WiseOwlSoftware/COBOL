@@ -410,7 +410,7 @@ cases ([§2023:8.8.4.4.4 GR3](../../../../standard/2023/clause-8-8/#8-8-4-4-4-gr
 **NUMERIC.** For an item of category numeric:
 
 - usage display or national: the item holds the digits 0 through 9, and an operational sign is present or absent as the
-  item's description says (the [SIGN clause](../../../../standard/2023/clause-13-18-52/#13-18-52-2) defines the valid signs);
+  item's description says (the [SIGN clause](../../data-division/sign-clause/) defines the valid signs);
 - a standard floating-point usage: the item holds a finite number;
 - any other usage: the item holds a valid representation for the usage, and its value is within the range of the
   PICTURE clause, if there is one.
