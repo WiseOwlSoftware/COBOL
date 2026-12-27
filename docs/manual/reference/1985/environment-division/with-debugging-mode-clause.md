@@ -43,7 +43,9 @@ The clause is written in the SOURCE-COMPUTER paragraph, whose general format is 
 With the clause in the SOURCE-COMPUTER paragraph of a program, every USE FOR DEBUGGING statement of the program is
 compiled ([§1985:XV.2.1.3 GR1](../../../../standard/1985/section-xv/#xv-2-1-3-gr1)). Without it, every USE FOR DEBUGGING statement and its debugging section are compiled
 as comment lines ([§1985:XV.2.1.3 GR2](../../../../standard/1985/section-xv/#xv-2-1-3-gr2)). The clause decides the debugging lines of the program in the same way
-([§1985:VI.4.3.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr4), [§1985:VI.4.3.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr5)).
+([§1985:VI.4.3.4 GR4](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr4), [§1985:VI.4.3.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr5)). Like every clause of the
+paragraph, it also applies to the programs contained within the program that specifies it
+([§1985:VI.4.3.4 GR1](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -69,7 +71,8 @@ declarative section, so a SORT or MERGE statement in one is refused, as in any d
 
 **D-DEBUG-PROGRAM-RULES**: with the clause in force, WiseOwl COBOL refuses each breach of the debugging sections'
 syntax rules ([§1985:XV.3.2.3 SR1](../../../../standard/1985/section-xv/#xv-3-2-3-sr1) and the rules after it): a debugging section after a declarative section that is
-not one, a reference from outside the debugging sections to a procedure inside them, a procedure-name named twice, and
+not one, a reference from outside the debugging sections to a procedure inside them, a USE FOR DEBUGGING statement that
+names such a procedure, a name written twice in USE FOR DEBUGGING statements, and
 ALL PROCEDURES written twice or beside a procedure-name.
 <!-- /hand:specifics -->
 

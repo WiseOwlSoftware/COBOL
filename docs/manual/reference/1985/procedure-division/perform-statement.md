@@ -144,8 +144,10 @@ statement, as if no PERFORM referred to it
   condition-1 is false, the set runs and the item is augmented by its BY value. With AFTER phrases, each inner item
   goes through a complete cycle (FROM, BY, UNTIL) for each value of the item before it. When an inner condition
   becomes true, the outer item is augmented first, the inner item is then reset to its FROM value, and the outer
-  condition is tested again. With TEST AFTER, the set runs before each test. The standard's figures 1 to 4 draw these
-  flows and are not meant to dictate an implementation.
+  condition is tested again. With TEST AFTER, the set runs before each test, and an item is augmented only when its
+  condition tests false. When an inner condition becomes true, the outer condition is tested first; if it is false, the
+  outer item is augmented, the inner item is reset to its FROM value and the set runs again. The standard's figures 1 to
+  4 draw these flows and are not meant to dictate an implementation.
 - In format 4, a change the set makes to a VARYING, AFTER, FROM or BY item affects the rest of the PERFORM. At the end,
   with TEST BEFORE, each AFTER item holds its FROM value and the VARYING item is one increment past its last setting
   (or holds its FROM value, if condition-1 was true at the start); with TEST AFTER, each item holds the value it had at
@@ -193,7 +195,8 @@ declaratives, both must be in the same declarative section
 declarative sections it causes to run, either procedures wholly in one or more non-independent segments or procedures
 wholly in a single independent segment
 ([§1985:VI.6.21.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr15)). A PERFORM in an independent segment
-may have either procedures wholly in non-independent segments or procedures wholly in its own independent segment
+may have, besides such declarative sections, either procedures wholly in one or more non-independent segments or
+procedures wholly in its own independent segment
 ([§1985:VI.6.21.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr16)).
 <!-- /hand:rules -->
 

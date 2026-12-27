@@ -76,7 +76,7 @@ the local time differential factor: the cases of [§1989:A.2.11.3 RV2](../../../
 Positions 18 and 19 report the true offset, even where it lies outside the ranges the standard prints. A zone at
 UTC+14:00 (Kiritimati) returns `+1400`, which breaks the 00 through 13 range of [§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1); clamping the
 value would misreport the offset, and `00000` would claim a facility the system has. This is documented non-support of
-that range, confined to offsets beyond +13:00 and -12:00 (determination **D-UTC-OFFSET**).
+that range, confined to offsets whose hours exceed 13 after `+` or 12 after `-` (determination **D-UTC-OFFSET**).
 
 The environment variable `WISEOWL_COBOL_CLOCK` pins the clock for a test run: an invariant-culture date and time such as
 `2026-06-10T14:30:45.67`, optionally with an offset such as `+02:30`. Without an offset the machine's local offset

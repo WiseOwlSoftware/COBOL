@@ -35,7 +35,9 @@ entry or in a record description entry of the Working-Storage Section ([§1985:X
 entry it is a level 01 entry (see the [data description entry](../data-description-entry/)).
 
 **Names.** In one program, the data-name of a level 01 entry with EXTERNAL is not the data-name of any other entry
-with EXTERNAL ([§1985:X.4.5.3 SR2](../../../../standard/1985/section-x/#x-4-5-3-sr2)).
+with EXTERNAL ([§1985:X.4.5.3 SR2](../../../../standard/1985/section-x/#x-4-5-3-sr2)). A level 01 entry with EXTERNAL, and each record description of a
+file whose file description entry has it, needs a data-name: FILLER is not enough
+([§1985:X.4.3.3 SR5](../../../../standard/1985/section-x/#x-4-3-3-sr5)).
 
 **No VALUE clause.** No entry that has EXTERNAL, or is subordinate to one that has it, has a VALUE clause. Condition-name
 entries of those items may have one ([§1985:X.4.5.3 SR3](../../../../standard/1985/section-x/#x-4-5-3-sr3)).
@@ -44,7 +46,8 @@ entries of those items may have one ([§1985:X.4.5.3 SR3](../../../../standard/1
 describes the record, and optionally redefines it, can access and process it ([§1985:X.4.5.4 GR1](../../../../standard/1985/section-x/#x-4-5-4-gr1)). Every program that
 describes the same external record uses the same record-name, and every description has the same number of standard
 data format characters. A program may also redefine the complete external record with a REDEFINES entry, and that
-redefinition need not be the same in other programs ([§1985:X.4.5.4 GR2](../../../../standard/1985/section-x/#x-4-5-4-gr2)).
+redefinition need not be the same in other programs ([§1985:X.4.5.4 GR2](../../../../standard/1985/section-x/#x-4-5-4-gr2)). The REDEFINES entry does not itself
+have EXTERNAL ([§1985:X.4.3.3 SR3](../../../../standard/1985/section-x/#x-4-3-3-sr3)).
 
 **External is not global.** EXTERNAL does not make the file-name or data-name a global name ([§1985:X.4.5.4 GR3](../../../../standard/1985/section-x/#x-4-5-4-gr3)): a
 contained program that uses the record describes it itself. For a name that contained programs share without

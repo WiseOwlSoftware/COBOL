@@ -119,7 +119,9 @@ Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides 
   80-character records. A line of up to 80 characters is one record. Every ACCEPT starts at a new line. When the input
   ends, the part of the receiver not yet filled is set to spaces.
 - **Conversion** (DOC-A.1-1): the device delivers characters. Input that is redirected from a file or a pipe is read
-  as UTF-8.
+  as UTF-8. An alphanumeric receiver stores the characters as they are. A numeric receiver stores the number they
+  write, so `-1.5` typed for a `PIC S9(3)V99` item stores −1.50. Only as many leftmost characters as the item's own size are
+  read, and text that is not a number, or no input at all, stores zero.
 <!-- /hand:specifics -->
 
 ## Editions

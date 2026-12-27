@@ -17,7 +17,7 @@ form the fixed portion, which behaves as if it were always in memory; sections n
 segments, which may overlay one another. The one effect a program can observe is that an independent segment is put back in
 its initial state, which undoes an ALTER inside it, when control falls through into it from a segment with another
 number, passes from a SORT or MERGE statement in another segment to an input or output procedure in it, or is
-transferred to it explicitly. Other implicit transfers, such as the later iterations of a PERFORM, and the
+transferred to it explicitly from a segment with another number. Other implicit transfers, such as the later iterations of a PERFORM, and the
 return from an EXIT PROGRAM statement find it in its last-used state.
 
 Segmentation was written for machines with small memories. COBOL-85 makes the Segmentation module an obsolete element,

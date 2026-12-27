@@ -49,6 +49,9 @@ alphabetic and alphanumeric items.
 - When the sending value is shorter, the value is aligned at the rightmost character position and the leftmost
   positions are filled with spaces.
 
+The clause does not affect a VALUE clause: `PIC X(6) JUSTIFIED VALUE "ABC"` starts with `ABC` at the left
+([§1985:VI.5.15.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-4-gr1)).
+
 When the clause is omitted, the standard alignment rules apply: alignment at the left, space fill or truncation on the
 right ([§1985:VI.5.6.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-6-4-gr2),
 [§1985:IV.4.3.6](../../../../standard/1985/section-iv/#iv-4-3-6)).

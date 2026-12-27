@@ -102,7 +102,8 @@ for, on whatever operating system and processor it runs. A program behaves the s
 written without a computer-name, or written with one.
 
 **DOC-A.1-127** (computer-name and configuration): a computer-name is accepted with any spelling that is a system-name
-and identifies no equipment configuration.
+and identifies no equipment configuration. At `--std 85` it must not be one of WiseOwl COBOL's implementor-names, such
+as `CONSOLE`, `DISK` or `PRINTER` ([COBOL7624](../../../../reference/diagnostics/cobol7624/)).
 <!-- /hand:specifics -->
 
 ## Editions

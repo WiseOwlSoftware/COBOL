@@ -165,18 +165,20 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 **D-FIXED-REWRITE-SIZE**: when a sequential file has a RECORD CONTAINS integer-1 CHARACTERS clause and the program
-rewrites through a record description shorter than integer-1, WiseOwl COBOL measures the record as integer-1
-characters, the file's one record size, space-filled as a WRITE fills it. The size test of
-[§1985:VII.4.5.4 GR10](../../../../standard/1985/section-vii/#vii-4-5-4-gr10) then passes and the REWRITE succeeds. A file with no RECORD clause is fixed at its largest
-record, and the same holds for it.
+rewrites through a record description shorter than integer-1, WiseOwl COBOL compares the size of that description with
+the record being replaced, which has integer-1 characters. The sizes differ, so by
+[§1985:VII.4.5.4 GR10](../../../../standard/1985/section-vii/#vii-4-5-4-gr10) the REWRITE is unsuccessful with
+status 44 and the record is unchanged. A file with no RECORD clause whose record descriptions all have a fixed size is
+fixed at its largest record, and the same holds for it. Rewrite such a file through a description as long as its record.
 
-**D-WRT1**: when the record written is longer than record-name-1, the standard leaves the extra character positions
-undefined. WiseOwl COBOL writes the record area's content in those positions, and a space where no record
-description of the file reaches.
+**D-WRT1**: a relative or indexed file with fixed-length records can be rewritten through a description shorter than its
+record, and the standard does not say what the character positions past record-name-1 receive. WiseOwl COBOL writes the
+record area's content in those positions, and a space where no record description of the file reaches.
 
 A REWRITE that fails with I-O status 43 or 44 is a logic error. The standard lets the implementor decide what happens
 after any USE procedure for such an error ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). WiseOwl COBOL continues the run unit at the end of
-the REWRITE statement (DOC-A.1-218).
+the REWRITE statement when the file has a FILE STATUS clause or a USE procedure applies (DOC-A.1-218). With neither, the
+run unit terminates abnormally (DOC-A.1-103).
 <!-- /hand:specifics -->
 
 ## Editions

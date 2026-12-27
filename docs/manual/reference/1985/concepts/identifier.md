@@ -18,7 +18,10 @@ and a reference modifier for a part of the item. A [function-identifier](../func
 identifier.
 
 Where a general format of a statement says *identifier*, any of these forms may be written, subject to the rules of
-that statement.
+that statement and to two limits on functions. A function-identifier cannot be a receiving operand
+([§1985:IV.4.3.8.3.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr3)), and
+one that references an integer or numeric function may be written only in an arithmetic expression
+([§1985:IV.4.3.8.3.3 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr4)).
 <!-- /hand:purpose -->
 
 ## Syntax

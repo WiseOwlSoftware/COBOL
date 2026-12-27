@@ -43,7 +43,7 @@ description entry that begins with the special level-number 77 ([§1985:VI.5.2.1
 things ([§1985:VI.5.2.1 p2](../../../../standard/1985/section-vi-5/#vi-5-2-1-p2)): the level-number 77; a data-name ([§1985:VI.5.2.1 SR2](../../../../standard/1985/section-vi-5/#vi-5-2-1-sr2)); and the PICTURE clause or
 the USAGE IS INDEX clause. Other clauses are optional.
 
-**Records.** Items that bear a definite hierarchical relationship to one another are grouped into records by the
+**Records.** Items that bear a definite hierarchical relationship to one another must be grouped into records by the
 rules for record descriptions. An item that is related to no other may be described as a record that is a single
 elementary item. Every clause that a record description in the File Section can use, a record description in the
 Working-Storage Section can use too ([§1985:VI.5.2.2 p1](../../../../standard/1985/section-vi-5/#vi-5-2-2-p1)).

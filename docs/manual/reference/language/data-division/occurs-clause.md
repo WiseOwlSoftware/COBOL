@@ -218,8 +218,9 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 - An index holds the occurrence number itself, not a byte offset, in a signed 64-bit integer. A value outside the table
   but inside that range is allowed (**DOC-A.1-128**).
-- A table has at most 1,073,741,823 (2^30 − 1) occurrences. A dynamic-capacity table has the same ceiling, also for
-  integer-4 and integer-5, and can stop growing earlier if memory runs out (**DOC-A.1-60**).
+- The size of a table is limited by the size of the item that contains it, at most 134,217,728 character positions
+  (**D-ITEM-SIZE**). A dynamic-capacity table has at most 1,073,741,823 (2^30 − 1) occurrences, also for integer-4 and
+  integer-5, and can stop growing earlier if memory runs out (**DOC-A.1-60**).
 - Checking for EC-BOUND-ODO is off by default. A program whose DEPENDING ON item is out of bounds then continues, with
   the number of occurrences the item holds limited to 0 through integer-2. With checking on, a group that holds its own
   DEPENDING ON item is also tested when it receives (**D-ODO-RECEIVING**).

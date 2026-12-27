@@ -121,13 +121,15 @@ suppression exclude each other, and zero suppression uses one replacement charac
   ([§1985:VI.5.9.5 GR6](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr6)).
 - *Floating insertion* uses a string of two or more currency symbols, `+` or `-`. Simple insertion characters inside or
   just after the string are part of it, and a floating currency string may be followed by one editing sign. The string
-  covers some or all of the leading digit positions left of the decimal point, or all digit positions. One floating
+  covers some or all of the leading digit positions left of the decimal point, or all digit positions, with at least
+  one floating character left of the decimal point. A floating `+` or `-` shows the sign as in fixed insertion. One floating
   character lands just before the first nonzero digit or the decimal point, whichever is farther left, and spaces fill
   the positions before it. If the string covers every digit position and the value is zero, the item is all spaces. The
   first character of the string holds no digit, so the receiving item needs one position more than the digits it shows
   ([§1985:VI.5.9.5 GR7](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr7)).
-- *Zero suppression* uses `Z` (replace with spaces) or `*` (replace with asterisks), never both. Leading zeros under
-  the symbols are replaced until the first nonzero digit or the decimal point; simple insertion characters inside or
+- *Zero suppression* uses `Z` (replace with spaces) or `*` (replace with asterisks), never both. The symbols
+  cover some or all of the leading digit positions left of the decimal point, or all digit positions: `ZZ9.99` and
+  `ZZZ.ZZ` are allowed, `ZZ9.ZZ` is not. Leading zeros under the symbols are replaced until the first nonzero digit or the decimal point; simple insertion characters inside or
   just after the string are replaced too. If the symbols cover every digit position and the value is zero, a `Z` item is
   all spaces and a `*` item is all asterisks except the decimal point
   ([§1985:VI.5.9.5 GR8](../../../../standard/1985/section-vi-5/#vi-5-9-5-gr8)).
