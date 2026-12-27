@@ -16,7 +16,7 @@
   issued. This is libcob `cob_unstring_into`, which scans `unstring_src->data` on every call. Measured (cobc 3.2.0 and
   this build agree): `UNSTRING REC DELIMITED BY "," INTO F2 B C TALLYING IN T`, with `F2` the second 4-byte field of
   `REC = "AAA,BBB,CCC"`, gives `REC=[AAA,AAA CCC] B=[AAA CCC] C=[zzz] T=02` (a snapshot would give `B=[BBB    ] C=[CCC]
-  T=03`). The decision "does a store reach this operand" is `StorageSharing.MayShare`, a conservative storage-overlap
+  T=03`). The decision "does a store reach this operand" is `StorageOverlap.MayShareStorage`, a conservative storage-overlap
   predicate (a false positive costs one redundant re-read and changes no result); an UNSTRING whose operands are
   provably disjoint emits no re-read. Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_sender` (same record,
   COUNT IN, REDEFINES) and `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_linkage` (by-reference aliasing), and held by

@@ -370,8 +370,8 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             (pending ??= []).Add(new PendingScreen(null, name, dref));
             return IndexCellOf(ix);   // keep reading: a null here would re-go to materialization and screen the operand twice
         }
-        // An integer constant-name in a subscript position substitutes its integer literal (ISO §2023:13.10.3 SR2 /
-        // §2023:13.10.4 GR1/GR3, a subscript is a literal position, §2023:8.4.2.3.2); its value is the position, read by the one
+        // An integer constant-name in a subscript position substitutes its integer literal (ISO §2023:13.10.4 GR1 and
+        // GR3; a subscript is a literal position, §2023:8.4.2.3.2, where §2023:13.10.3 SR2 admits the name); its value is the position, read by the one
         // integer-literal reader.
         var constant = qualifiers.Count == 0
             ? data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: true)?.Symbol : null;
@@ -527,10 +527,10 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             PositionItemRead.FormOf(item, position == SegmentPosition.Subscript ? PositionReadForm.Subscript : PositionReadForm.RefMod));
     }
 
-    /// <summary>An index-name reference as a position: its declaration's cell, or (for a failed reference whose
+    /// <summary>An index-name reference as a position: its declaration, or (for a failed reference whose
     /// error already fails the compile) an inert occurrence number, so the bind continues without a cascade.</summary>
     private static Position IndexCellOf(IndexRef ix) =>
-        ix.Decl is { } decl ? new PositionIndexCell(decl.Cell) : new PositionConstant(1);
+        ix.Decl is { } decl ? new PositionIndexCell(decl) : new PositionConstant(1);
 
     /// <summary>The fast path's admission test: may <paramref name="item"/> be read directly as an
     /// ordinal position (<see cref="PositionItemRead"/>), or must its position be materialized into the §2023:15.4

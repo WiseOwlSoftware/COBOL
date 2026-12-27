@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -195,7 +196,7 @@ internal static class VersionMatrixCatalogue
                 // The reference format the row's program is written in (kb/Work PB6033): free form unless the row
                 // says "fixed" — a row that exercises a fixed-form rule. Never the detector.
                 e.TryGetProperty("sourceFormat", out var sf) ? StatedFormat(e.GetProperty("id").GetString()!, sf.GetString()) : TestSourceFormat.Inline,
-                // The first edition whose archaic list names the construct (kb/Work PB7451).
+                // The first edition whose archaic list names the construct.
                 e.TryGetProperty("archaicIn", out var ar) && ar.ValueKind != JsonValueKind.Null ? ar.GetInt32() : null));
         }
 
@@ -204,7 +205,7 @@ internal static class VersionMatrixCatalogue
 
     /// <summary>A row's <c>sourceFormat</c>: <c>fixed</c> or <c>free</c>. Anything else, <c>auto</c> included, is a broken row.</summary>
     private static InitialReferenceFormat StatedFormat(string id, string? value) =>
-        InitialReferenceFormatOption.TryParse(value, out var format) && format is InitialReferenceFormat.Fixed or InitialReferenceFormat.Free
+        ClosedSetOption<InitialReferenceFormat>.TryParse(value, out var format) && format is InitialReferenceFormat.Fixed or InitialReferenceFormat.Free
             ? format
             : throw new InvalidOperationException($"construct row {id}: sourceFormat is fixed or free, not '{value}'");
 }
@@ -351,7 +352,7 @@ public abstract class VersionMatrixTestsBase<TSlot>
     /// <summary>The archaic/obsolete flag contract (P2.6, ISO §2023:4.2.12/§2023:4.2.13): an <c>obsoleteIn</c> or <c>archaicIn</c> row
     /// COMPILES throughout its availability window (the element remains conforming) and carries the FIXED
     /// 0903 band WARNING exactly at editions ≥ the earlier of the two, worded "archaic" until <c>obsoleteIn</c> and "obsolete" from it
-    /// (kb/Work PB7451) — never below (a 1985 obsolete element's obsoleteIn is 85, §1985:C.1). A DUAL row
+    /// — never below (a 1985 obsolete element's obsoleteIn is 85, §1985:C.1). A DUAL row
     /// (obsolete then later REMOVED — QUOTE→numeric: obsolete 2014 per Annex E.2 item 21, removed 2023) is
     /// bounded below its <c>removedIn</c>; the removal edge is the ValidAt/RemovedMatrix theories' job and
     /// carries the row's <c>expectDiagnostic</c> (0902), while the obsolete verdict's code is ALWAYS 0903

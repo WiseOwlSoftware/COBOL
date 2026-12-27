@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.57.2",
- "rule-digest": "511d91dc15cb",
+ "rule-digest": "ff14885c729a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupType; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportControlName",
  "test-ref": "conformance:cases/13.18.57-TYPE/pb1298_control_heading_or_page; conformance:cases/13.18.57-TYPE/pb1298-control-footing-or-page-not-in-format; conformance:cases/13.18.57-TYPE/FMT-13_18_57_2; conformance:cases/13.18.57-TYPE/report_type_every_spelling",

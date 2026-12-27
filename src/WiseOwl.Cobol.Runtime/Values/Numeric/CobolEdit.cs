@@ -965,7 +965,8 @@ public static class CobolEdit
     /// <summary>The run of spaces a blank landing wider than one position belongs to, read at the first symbol of
     /// its floating string (<paramref name="at"/>): a blank text cannot be told from the one-space suppressed
     /// positions around it by looking at one position, so the whole suppressed prefix is read at once. Returns the
-    /// physical characters the prefix occupies and the mask positions it covers (the last of them is the landing),
+    /// physical characters the prefix occupies and the mask positions it covers: up to the landing or, where every position
+    /// of the string is suppressed and the landing is its last one, through the suppressed positions right of the string (a Z) the run holds;
     /// or null when this is not the start of such a prefix: a nonblank landing follows the spaces (the per-position
     /// reads then answer), or the widths do not add up.</summary>
     private static (int Chars, int Positions)? BlankLandingRun(string image, int phys, int at, string pattern,
@@ -980,23 +981,16 @@ public static class CobolEdit
             // A nonblank landing follows the run: the suppressed positions before it are one space each and
             // the per-position reads answer, the landing itself included.
             if (LandsAt(image, phys, next, z.Neg) || LandsAt(image, phys, next, z.Pos)) return null;
-            // Otherwise the run is the string's whole suppressed prefix, and the last of its positions is the
-            // landing of the blank text (rule 6 a): every position is one space wide (a symbol embedded in the
-            // string, its own width) and the landing takes Width - 1 more. Walk the positions until they sum to it.
+            // Otherwise the run is the whole suppressed prefix and holds the landing of the blank text (rule 6 a), which takes
+            // Width - 1 characters more than its position: every other position is one space wide (a simple insertion symbol among them,
+            // its own width). The landing is the last position walked or, when the run outlasts the string, the string's last one, and
+            // the spaces past it are the suppressed positions to its right (a Z beside a FOR character-1, SR12b). Walk the positions until
+            // their widths account for the run exactly.
             int target = run - (z.Width - 1);
             int sum = 0;
-            for (int j = at; j < z.End && sum < target; j++)
+            for (int j = at; j < pattern.Length && sum < target; j++)
             {
                 sum += j > at && RuleFor(pattern[j], edits) is { Floating: false } r ? r.Width : 1;
-                if (sum == target) return (run, j - at + 1);
-            }
-            // The run outlasts the string: every position of the string is suppressed, the landing is its last
-            // position (rule 6 a: the rightmost suppressed one) and the spaces past it are the suppressed
-            // positions to its right (a Z beside a FOR character-1, SR12b), one space wide each
-            // (a simple insertion symbol among them, its own width). They must account for the run exactly.
-            for (int j = z.End; j < pattern.Length && sum < target; j++)
-            {
-                sum += RuleFor(pattern[j], edits) is { Floating: false } r ? r.Width : 1;
                 if (sum == target) return (run, j - at + 1);
             }
         }

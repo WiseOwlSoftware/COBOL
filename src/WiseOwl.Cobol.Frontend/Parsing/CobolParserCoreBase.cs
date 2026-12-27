@@ -25,6 +25,9 @@ public closed class CobolParserCoreBase : Parser
         ProcedureNames = new(this);
     }
 
+    /// <summary>Predict with <see cref="CobolPrediction"/> in place of the generated parser's simulator, through the same DFA.</summary>
+    internal void PredictAsCobol() => Interpreter = new CobolPrediction(this, Interpreter);
+
     /// <summary>The words read by their text.</summary>
     internal WordPredicates Words { get; }
 
@@ -160,7 +163,7 @@ public closed class CobolParserCoreBase : Parser
         _diagnosedErrors = 0;
         UnreportedParseError = null;
         _limits.Reset();
-        RestoreWordsReadAsNames();   // a new pass reads the source as written
+        RestoreWordsReread();   // a new pass reads the source as written
         _screenNames.Clear();
         Declared.Reset();
         EditionWords.Reset();
@@ -174,26 +177,41 @@ public closed class CobolParserCoreBase : Parser
     /// fault, one diagnostic: the report has named the word; what the source goes on to say (<c>RECEIVE = 1</c>, a condition
     /// whose whole left operand the word is) is parsed as written, and deleting the word could not repair it. The repair
     /// belongs to the pass that made it: the original type is kept and put back when the pass ends
-    /// (<see cref="RestoreWordsReadAsNames"/>), so the decision of the pass that follows (the gate's retype of a word the
+    /// (<see cref="RestoreWordsReread"/>), so the decision of the pass that follows (the gate's retype of a word the
     /// program declares, which looks for a keyword token) sees the source as written. False where the token cannot be retyped.</summary>
     internal bool ReadAsUserWord(IToken word)
     {
         if (word is not IWritableToken writable) return false;
-        (_readAsUserWord ??= []).Add((writable, word.Type));
+        (_reread ??= []).Add((writable, word.Type, word.Channel));
         writable.Type = CobolLexer.IDENTIFIER;
         return true;
     }
 
-    /// <summary>Put back the type of every word <see cref="ReadAsUserWord"/> retyped. Called when a pass ends
+    /// <summary>Put back the type and channel of every word <see cref="ReadAsUserWord"/> or <see cref="SetAside"/> changed. Called when a pass ends
     /// (<see cref="ReservationGateRewriter.ParseToFixpoint"/>) and when the parser is reset.</summary>
-    internal void RestoreWordsReadAsNames()
+    internal void RestoreWordsReread()
     {
-        if (_readAsUserWord is not { } repaired) return;
-        foreach (var (token, type) in repaired) token.Type = type;
-        _readAsUserWord = null;
+        if (_reread is not { } repaired) return;
+        foreach (var (token, type, channel) in repaired) (token.Type, token.Channel) = (type, channel);
+        _reread = null;
     }
 
-    private List<(IWritableToken Token, int Type)>? _readAsUserWord;
+    /// <summary>The words the parse reads otherwise than the source wrote them, with their own types and channels.</summary>
+    private List<(IWritableToken Token, int Type, int Channel)>? _reread;
+
+    /// <summary>Read <paramref name="statement"/> as a CONTINUE statement until the pass ends: its verb becomes the word, and the rest of
+    /// it no token of the parse.</summary>
+    internal void SetAside(FaultedStatement statement)
+    {
+        var stream = (ITokenStream)InputStream;
+        for (int i = statement.Verb.TokenIndex; i < statement.End; i++)
+        {
+            if (stream.Get(i) is not { Channel: TokenConstants.DefaultChannel } word || word is not IWritableToken writable) continue;
+            (_reread ??= []).Add((writable, word.Type, word.Channel));
+            if (i == statement.Verb.TokenIndex) writable.Type = CobolLexer.CONTINUE;
+            else writable.Channel = TokenConstants.HiddenChannel;
+        }
+    }
 
     /// <summary>The indexes of the tokens that begin their fixed-form line in area A, at an edition whose reference format has
     /// areas (<see cref="Preprocessor.FixedFormAreas.LineOpeningsInAreaA"/>), set by the front end beside

@@ -207,15 +207,17 @@ public static class FloatResultant
         return mag == 0 ? 0.0 : LandMagnitude(neg, new ExactMagnitude(mag, scale), mode, single, out outcome);
     }
 
-    /// <summary>An exact native value (<see cref="CobolExact"/>): an approximation as its binary64 (identity into a binary64 resultant, the one
-    /// rounding into a binary32 one), any other value as the magnitude its arbitrary-precision form writes out.</summary>
+    /// <summary>An exact native value (<see cref="CobolExact"/>): one that is a binary64 (a float item's content, an approximation) as that binary64
+    /// (identity into a binary64 resultant, the one rounding into a binary32 one; an infinity or a NaN transfers unchanged), a value of at most
+    /// 128 bits as every scaled value lands, and a wider one as the magnitude its arbitrary-precision form writes out.</summary>
     private static double LandExactValue(CobolExact v, CobolRounding mode, bool single, out Outcome outcome)
     {
-        if (v.TryApproximation(out double approximation)) return LandReal(approximation, mode, single, out outcome);
+        if (v.TryBinary64(out double binary64)) return LandReal(binary64, mode, single, out outcome);
         outcome = Outcome.Exact;
-        if (v.IsNonFinite(out double nonFinite)) return nonFinite;   // transfers unchanged, as LandReal's
         if (v.IsNaN) return double.NaN;
-        return v.Sign == 0 ? 0.0 : LandMagnitude(v.Sign < 0, v.BinaryMagnitude(), mode, single, out outcome);
+        return v.TryMagnitude(out UInt128 magnitude, out int scale)
+            ? LandExact(v.Sign < 0, magnitude, scale, mode, single, out outcome)
+            : LandMagnitude(v.Sign < 0, v.BinaryMagnitude(), mode, single, out outcome);
     }
 
     private static double LandMagnitude<T>(bool neg, in T x, CobolRounding mode, bool single, out Outcome outcome)

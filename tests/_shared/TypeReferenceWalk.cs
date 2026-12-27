@@ -44,7 +44,7 @@ internal readonly record struct MemberKey(string Type, string Member)
 /// authored — which an attribute test cannot see (the ANTLR parser carries <c>[GeneratedCode]</c> on its merged type
 /// although its hand partial makes it authored). A type's documents include its nested types' (a nested type is
 /// declared inside a declaration of its container, in the same document: the parser's hand partial declares only a
-/// member of its nested <c>CompilationUnitContext</c>), and a type with none at all is declared in its declaring type's.
+/// member of its nested <c>CompilationGroupContext</c>), and a type with none at all is declared in its declaring type's.
 /// </para>
 /// <para>
 /// <b>What a reference is.</b> Every type named by the base type, the interface implementations, the generic parameter

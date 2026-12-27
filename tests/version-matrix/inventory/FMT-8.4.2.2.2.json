@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.2.2.2",
- "rule-digest": "3f817a52f31f",
+ "rule-digest": "9eb084d04952",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ScreenFileNameOperand; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#CannotBeSubscripted; src/WiseOwl.Cobol.Compiler/Validation/ExpressionFormationPass.cs#OnDataReference",
  "test-ref": "conformance:cases/8.4.2.2-Qualification/qualified_unique_match; conformance:cases/8.4.2.2-Qualification/pb567_condition_name_qualification; conformance:cases/8.4.2.2-Qualification/pb919_index_name_qualified; conformance:cases/14.9.49-USE/pb365_report_group_qualified_85; conformance-test:LinageConformanceTests.QualifiedCounter_TwoLinageFiles; conformance:cases/8.4.3.1-Identifier/pb1455-subscript-before-qualifier; conformance:cases/8.4.3.1-Identifier/pb1455_qualified_subscripted_subscript; conformance:cases/8.4.2.2-Qualification/pb2040-open-qualified-file-name; conformance:cases/8.4.2.2-Qualification/pb2040-sort-using-qualified-file-name; conformance:cases/8.4.2.2-Qualification/qualified_record_key_name; conformance:cases/8.4.2.2-Qualification/pb466_procedure_name_uniqueness; conformance:cases/8.4.2.2-Qualification/screen_name_qualified_by_a_screen_name",

@@ -24,7 +24,9 @@ public sealed record ListingCrossReference(IReadOnlyList<ListingSymbol> Symbols,
 /// <param name="DataItem">The <see cref="ListingDataItem.Id"/> of its data map entry, when the data map holds it.</param>
 /// <param name="References">Its definition (<see cref="ListingUse.Defined"/>, absent for a name the standard declares implicitly) and
 /// every reference, by listing line and column.</param>
-/// <param name="Unreferenced">The name is defined and the program never references it.</param>
+/// <param name="Unreferenced">The name is defined and the program never references it; never true of a method-name or a property-name, whose
+/// method a statement can activate without writing the name (by the content of an identifier, or through the prototype or method it implements
+/// or overrides).</param>
 public sealed record ListingSymbol(int Id, string Name, ListingSymbolKind Kind, int? Program, int? DataItem,
     IReadOnlyList<ListingReference> References, bool Unreferenced);
 
@@ -43,12 +45,15 @@ public enum ListingUse
 {
     /// <summary>The declaration.</summary>
     Defined,
-    /// <summary>A reference at no position its statement stores into.</summary>
+    /// <summary>A reference at no position its statement stores into, and the operand of a clause that names an item no statement
+    /// stores into through the clause.</summary>
     Read,
-    /// <summary>A reference at a position its statement stores into, wholly or in part.</summary>
+    /// <summary>A reference at a position its statement stores into, wholly or in part (the screen-name of an ACCEPT or SET statement
+    /// included), and the operand of a clause that names an item statements store into (FILE STATUS, CRT STATUS, TO).</summary>
     Written,
     /// <summary>A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING
-    /// POINTER, ...).</summary>
+    /// POINTER, ...), and the operand of a clause that names an item statements read and store into (RELATIVE KEY, RECORD DEPENDING ON,
+    /// CURSOR, USING).</summary>
     Modified,
 }
 
@@ -109,6 +114,15 @@ public enum ListingSymbolKind
     FunctionPrototype,
     /// <summary>The DEBUG-ITEM special register or one of its members.</summary>
     DebugRegister,
+    /// <summary>The LINAGE-COUNTER of a file, or the LINE-COUNTER or PAGE-COUNTER of a report: its definition is the LINAGE clause or the
+    /// report description entry that describes it implicitly.</summary>
+    SpecialRegister,
+    /// <summary>The predefined object reference EXCEPTION-OBJECT.</summary>
+    PredefinedObject,
+    /// <summary>A record-key-name, defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause.</summary>
+    RecordKeyName,
+    /// <summary>A screen-name, defined by a screen description entry.</summary>
+    ScreenName,
     /// <summary>A type-name.</summary>
     TypeName,
     /// <summary>A named OCCURS DYNAMIC CAPACITY register.</summary>
@@ -117,6 +131,10 @@ public enum ListingSymbolKind
     ObjectClass,
     /// <summary>An interface-name.</summary>
     Interface,
+    /// <summary>A method-name. The literal of an INVOKE statement or of an inline method invocation refers to it.</summary>
+    Method,
+    /// <summary>A property-name a GET or SET PROPERTY method defines; an object property refers to it.</summary>
+    Property,
     /// <summary>A parameter-name of a parameterized class or interface definition.</summary>
     ParameterName,
     /// <summary>A library text a COPY statement names: its definition is none, each COPY statement that names it a reference.</summary>

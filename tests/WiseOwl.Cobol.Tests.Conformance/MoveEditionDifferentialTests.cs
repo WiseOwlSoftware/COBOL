@@ -27,11 +27,11 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// COBOL-2014 keeps it archaic except QUOTE, which it makes obsolete (§2014:F.1 item 2, §2014:F.2 item 3). An ALL literal is an
 /// alphanumeric figurative constant whatever the receiver (§2014:14.9.24.3 GR7, table 18), so the digit-only ALL to an integer is
 /// among them. Each draws the archaic-or-obsolete warning COBOL0903 at 2002 and 2014, and none at 85, whose obsolete list
-/// (§1985:p.XVII-81 to p.XVII-86) does not name it (kb/Work PB7315).</para>
+/// (§1985:p.XVII-81 to p.XVII-86) does not name it.</para>
 /// </summary>
 public sealed class MoveEditionDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol85 = new();   // dialect 85 (default)
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol85 = new(85);
 
     private static string Program(string id, string ws, string proc) => $"""
         IDENTIFICATION DIVISION.
@@ -534,7 +534,7 @@ public sealed class MoveEditionDifferentialTests
     /// at bind time for EVERY sender kind. Pinned (no legacy cross-check: the greenfield value matches the
     /// spec derivation; §2023:14.6.13.2 gives the deterministic NOT-NUMERIC verdict).</summary>
     [Fact]
-    public void RefModSlice_FigurativeAndLiteralSenders_PreserveCharacters()
+    public void ReferenceModifiedReceiver_KeepsTheCharactersOfFigurativeAndLiteralSenders()
         => AssertSpec(Program("MVRFM1", "01 N PIC 9(3) VALUE 123.\n01 M PIC 9(3) VALUE 456.", """
                 MOVE SPACE TO N (1:2).
                 DISPLAY "[" N "]".
@@ -546,7 +546,7 @@ public sealed class MoveEditionDifferentialTests
     /// <summary>The ref-mod receiver is ALPHANUMERIC (§2023:8.4.3.3.4), so a figurative MOVE into a slice is legal
     /// at EVERY edition — no 0902 even at 2023 strict (the SR5 exemption the gate honors).</summary>
     [Fact]
-    public void RefModSlice_FigurativeMove_Legal_At2023Strict()
+    public void ReferenceModifiedReceiver_AdmitsAFigurativeMove_At2023Strict()
     {
         var source = Program("MVRFM2", "01 N PIC 9(3) VALUE 123.", "    MOVE SPACE TO N (1:2).");
         var (ok, errors) = EditionHarness.Compile(source, 2023);

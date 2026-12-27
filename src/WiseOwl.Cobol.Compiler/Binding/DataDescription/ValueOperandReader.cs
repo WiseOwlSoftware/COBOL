@@ -242,8 +242,8 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
                     + "and a symbolic-character (ISO §2014:8.3.1.2.5.1 Format 7) stand where a literal stands, each written "));
     }
 
-    /// <summary>The raw literal text a VALUE-clause constant-name operand substitutes (§2023:13.10.3 SR2, a VALUE
-    /// operand is a literal position; §2023:13.10.4 GR1, "as if [the] literal were written"), or null when the
+    /// <summary>The raw literal text a VALUE-clause constant-name operand substitutes (§2023:13.10.4 GR1, "as if
+    /// literal-1 … were written"; a VALUE operand is a literal position, where §2023:13.10.3 SR2 admits the name), or null when the
     /// operand is not a bare constant-name reference. The raw-text form feeds the existing VALUE data path
     /// (ValidateValueCategory → ValueInitializer), which stores raw literal text and decodes at
     /// emit time, as <c>ConcatFolder</c>'s RawText does.</summary>

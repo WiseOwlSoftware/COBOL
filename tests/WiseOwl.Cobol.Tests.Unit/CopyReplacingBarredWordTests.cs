@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -23,7 +24,7 @@ public sealed class CopyReplacingBarredWordTests : IDisposable
     {
         File.WriteAllText(Path.Combine(_dir, "liba.cpy"), "DISPLAY \"OK\".\n");
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: level, permissive: permissive);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(level, permissive));
         ManipulatedText.Of($"COPY liba REPLACING {operand} BY DISPLAY.\n", copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level);
         return bag;

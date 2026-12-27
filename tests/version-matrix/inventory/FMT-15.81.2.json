@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.81.2",
- "rule-digest": "116ce7e72ba2",
+ "rule-digest": "ca04d97abfb3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance:cases/15.81.4-Returned-value-rule/pb9_reserved_intrinsic_names",

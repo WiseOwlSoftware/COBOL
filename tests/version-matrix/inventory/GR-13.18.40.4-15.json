@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-13.18.40.4-15",
- "rule-digest": "947b01eb52b6",
+ "rule-digest": "8027a7ac5f5d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Expand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateChecks.cs#FormatTest; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#ConformsToPicture; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#SimpleInsertionConforms; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateChecks.cs#PositionsOf",
  "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-format-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-edited-format; conformance:cases/14.9.50-VALIDATE/pb5577-validate-usage-format; conformance:cases/13.18.40-PICTURE/pb9111-validate-mixed-alphanumeric-positions",

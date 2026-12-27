@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.29.2",
- "rule-digest": "f6f2db223b18",
+ "rule-digest": "e361cb2a6f25",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#raiseStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#BindRaise; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoIdentifierBinder.cs#OoBindComputedObjectReference",
  "test-ref": "conformance-test:ExceptionConditionConformanceTests.Raise_Enabled_DeclarativeHandles_ResumeNextStatement_StatusPersists; conformance:cases/8.4.3.1-Identifier/pb1425_object_view; conformance:cases/8.4.3.4-Inline-method-invocation/pb1425_computed_object_reference_operands; conformance:cases/14.9.29-RAISE/FMT-14_9_29_2",

@@ -907,17 +907,13 @@ stringStatement
     ;
 
 // The general formats distinguish two sending shapes: `UNSTRING identifier-1` (§2023:14.9.48.2) is an identifier only, the one
-// sendingIdentifier; `STRING {identifier-1 | literal-1}` (§2023:14.9.43.2) and the delimiters are an identifier or a literal.
-strUnstrOperand
-    : sendingIdentifier | literal | figurativeConstant
-    ;
-
+// sendingIdentifier; `STRING {identifier-1 | literal-1}` (§2023:14.9.43.2) and the delimiters are the one sendingOperand.
 stringSendingPhrase
-    : strUnstrOperand delimitedByPhrase?
+    : sendingOperand delimitedByPhrase?
     ;
 
 delimitedByPhrase
-    : DELIMITED BY? (ALL)? (strUnstrOperand | SIZE)
+    : DELIMITED BY? (ALL)? (sendingOperand | SIZE)
     ;
 
 stringIntoPhrase
@@ -947,7 +943,7 @@ unstringDelimiterPhrase
     ;
 
 unstringDelimiterItem
-    : (ALL)? strUnstrOperand
+    : (ALL)? sendingOperand
     ;
 
 // One into, then the repeated receiver group. §2023:14.9.48.2 prints `INTO { identifier-4

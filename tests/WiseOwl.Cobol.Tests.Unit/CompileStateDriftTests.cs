@@ -30,7 +30,7 @@ public sealed class CompileStateDriftTests
     [Fact]
     public void TheStateAtALine_IsTheOptionsTheWordsTheFoldsAndTheVariables()
     {
-        var edition = new EditionContext(2014, permissive: true)
+        var edition = new EditionContext(EditionInfo.Of(2014, permissive: true))
             { SignEncoding = SignEncoding.Ascii, NumericDisplay = NumericDisplayForm.Digits, FlagExtensions = true };
         var words = new CobolWordsMap([new CobolWordsOp(CobolWordsAction.Equate, "DISPLAY", "SHOW", default),
             new CobolWordsOp(CobolWordsAction.Reserve, null, "FIDDLE", default)]);
@@ -48,7 +48,7 @@ public sealed class CompileStateDriftTests
         Assert.Equal(before with { DirectiveFolds = after.DirectiveFolds }, after);
     }
 
-    /// <summary>⛔ EVERY COMPILE OPTION THAT CHANGES HOW DATA IS STORED IS STATED BY THE MODULE (DESIGN-external-repository §15.4; kb/Work PB9175). Two modules
+    /// <summary>⛔ EVERY COMPILE OPTION THAT CHANGES HOW DATA IS STORED IS STATED BY THE MODULE (DESIGN-external-repository §15.4). Two modules
     /// of a run unit read each other's storage, so an option that chose another representation of an item than the source describes would let one read a wrong
     /// value: such an option is a fact <see cref="ModuleRepresentation"/> compares and the generated module registers. Each option is classified here once; a new
     /// one fails this test until it is, and the answer is "stored" exactly when two modules that differ in it alone hold different characters for one value.</summary>
@@ -138,14 +138,14 @@ public sealed class CompileStateDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontEnd = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = Level }).Parse(path, diags).Tree;
+            var frontEnd = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(Level) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var written = Assert.Single(frontEnd!.compilationGroup().SelectMany(g => g.classDefinition()));
+            var written = Assert.Single(frontEnd!.classDefinition());
             Assert.NotNull(written.environmentDivision());   // the case carries an ENVIRONMENT DIVISION, or it measured nothing
 
             string carried = SkeletonText.Of(written);
             var reParse = FragmentParse.ParseUnit(carried, EditionInfo.Of(Level), CobolWordsMap.Empty);
-            var reRead = Assert.Single(reParse!.compilationGroup().SelectMany(g => g.classDefinition()));
+            var reRead = Assert.Single(reParse!.classDefinition());
 
             Assert.Equal(GroupParseAgreementDriftTests.Shape(written), GroupParseAgreementDriftTests.Shape(reRead));
             Assert.Equal(carried, SkeletonText.Of(reRead));

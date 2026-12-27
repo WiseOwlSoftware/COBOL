@@ -69,7 +69,7 @@ public sealed class ListingSectionRenderingTests
 
     private static ListingDocument Document(IReadOnlyList<ListingSectionStatus> sections, ListingStatistics? statistics = null,
         IReadOnlyList<ListingOption>? options = null, ListingDataMap? dataMap = null, ListingObjectCodeMap? objectCode = null) => new(
-        new ListingHeader("30.0.0", 2023, "ISO/IEC 1989:2023", Instant, "/src/p.cob", ListingOutcome.Success, ListingParse.Parsed, Backend: null, BackendReason: null),
+        new ListingHeader("30.0.0", 2023, "ISO/IEC 1989:2023", Instant, "/src/p.cob", ListingOutcome.Success, ListingParse.Parsed, Backend: null),
         [new ListingFile(1, "/src/p.cob", ListingFileRole.Source, "00"), new ListingFile(2, "/src/lib/REC.cpy", ListingFileRole.Library, "00")],
         [new ListingInclusion(1, null, 1, 3, 3, "REC", null, 2, ListingInclusionOutcome.Found, false)],
         Lines,
@@ -88,13 +88,13 @@ public sealed class ListingSectionRenderingTests
         objectCode,
         sections);
 
-    private static ListingStatistics Statistics(ListingParseStatistics? parse) => new(
+    private static ListingStatistics Statistics(ListingParseStatistics? parse, ListingNameStatistics? names = null) => new(
         StatisticsSectionBuilder.Count(Lines),
         [new ListingFileStatistics(1, StatisticsSectionBuilder.Count(Lines.Where(l => l.File == 1))),
          new ListingFileStatistics(2, StatisticsSectionBuilder.Count(Lines.Where(l => l.File == 2)))],
         [new ListingSeverityCount(ListingSeverity.Error, 0), new ListingSeverityCount(ListingSeverity.Warning, 2),
          new ListingSeverityCount(ListingSeverity.Info, 0)],
-        parse);
+        parse, names);
 
     private static ListingSectionStatus Produced(ListingSection section) => new(section, true, null);
 
@@ -146,9 +146,9 @@ public sealed class ListingSectionRenderingTests
             "",
             "     6   12  Cobol.p.OUTER::__Dispatch  IL_002A-IL_0030",
             "             " + Lines[5].Text.TrimEnd(),
-        ], ObjectCodeText.CodeRows(map, Lines, 132));
+        ], ObjectCodeText.CodeRows(map, Lines, 132).Select(r => r.ToString()));
         // Without the source section the document holds no lines, and the rows name the line by its number alone.
-        Assert.Equal("     6   12  Cobol.p.OUTER::__Dispatch  IL_002A-IL_0030", ObjectCodeText.CodeRows(map, [], 132).Last());
+        Assert.Equal("     6   12  Cobol.p.OUTER::__Dispatch  IL_002A-IL_0030", ObjectCodeText.CodeRows(map, [], 132).Select(r => r.ToString()).Last());
     }
 
     /// <summary>A document asked for one section prints that section alone, its pages numbered from 1.</summary>
@@ -225,6 +225,30 @@ public sealed class ListingSectionRenderingTests
             "MOVE                          2  1 6",
             "STOP                          1  6",
         ], rows);
+    }
+
+    /// <summary>The names and references are printed between the diagnostics and the verbs: the kinds that have names, and every use.</summary>
+    [Fact]
+    public void TheStatistics_OfAListingWithACrossReference_PrintTheNamesAndTheReferences()
+    {
+        var statistics = Statistics(new ListingParseStatistics(1, 0, []), new ListingNameStatistics(5,
+            [new ListingNameCount(ListingSymbolKind.Data, 4), new ListingNameCount(ListingSymbolKind.Index, 0), new ListingNameCount(ListingSymbolKind.File, 1)],
+            2, 7, [new ListingUseCount(ListingUse.Read, 6), new ListingUseCount(ListingUse.Written, 1), new ListingUseCount(ListingUse.Modified, 0)]));
+        var rows = StatisticsText.Rows(statistics, Document([]).Files, ListingParse.Parsed, 132).ToList();
+        int names = rows.FindIndex(r => r.StartsWith("NAMES", StringComparison.Ordinal));
+        Assert.Equal(
+        [
+            "NAMES                         5",
+            "  DATA                        4",
+            "  FILE                        1",
+            "  never referenced            2",
+            "REFERENCES                    7",
+            "  read                        6",
+            "  written                     1",
+            "  modified                    0",
+        ], rows.GetRange(names, 8));
+        Assert.StartsWith("DIAGNOSTICS", rows[names - 2], StringComparison.Ordinal);
+        Assert.StartsWith("VERB", rows[names + 9], StringComparison.Ordinal);
     }
 
     /// <summary>A source that was not parsed has no programs, statements or verbs to count, and the statistics say so.</summary>

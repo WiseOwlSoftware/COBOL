@@ -368,9 +368,9 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
         WrittenSource.Of(ar));
 
     /// <summary>ISO §2023:8.8.4.12.3 SR1: a succeeding relation that omits its subject (or its subject and operator)
-    /// after a boolean relation condition (<see cref="AbbrevCarry.BooleanRelation"/>). Both consumers of the carry
-    /// (<see cref="BindAbbreviatedRelation"/> and the bare object of <see cref="BindSoleOperandCondition"/>) ask it
-    /// here, so the rule is reported once, in one wording. The abbreviation's object is still a reference
+    /// after a boolean relation condition (<see cref="AbbrevCarry.BooleanRelation"/>). Every reader of the carry, and the
+    /// standalone walk's <see cref="StandaloneInsertion"/>, asks it here, so the rule is reported once, in one wording. The
+    /// abbreviation's object is still a reference
     /// the program wrote, so <paramref name="bindObject"/> binds it first and its own faults (§2023:8.4.2.1, §2023:8.4.2.3.3 SR2 …)
     /// are indicated beside the refusal rather than hidden behind it.</summary>
     internal BoundCondition RefuseAbbreviationAfterBooleanRelation(string written, System.Func<BoundOperand> bindObject)

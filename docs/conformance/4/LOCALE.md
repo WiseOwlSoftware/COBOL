@@ -24,7 +24,11 @@ reallocated.
    > parentheses); the placement conventions (`*_cs_precedes`, `*_sep_by_space`, `*_sign_posn` — the latter two
    > reach COBOL only through §2023:8.2.1's ISO/IEC 9945:2009 clause-7 incorporation) are DERIVED AT RUNTIME from
    > `CurrencyPositivePattern`/`CurrencyNegativePattern` by a probing round-trip that THROWS on an unreproducible
-   > layout (this runtime accepts SEVENTEEN negative patterns, 0–16; the derived range is asserted against the
+   > layout; a picture WITHOUT the currency symbol includes no currency string (§2023:13.18.40.4 GR18), and
+   > because `*_sep_by_space` is defined relative to that string, every space it would write is dropped, the one between the
+   > sign and the value included (.NET pattern 16, `$- n`): the edited data is then the
+   > digits and the sign alone, right justified; a picture with the currency symbol keeps the locale's spaces even when the
+   > locale's currency string is empty (this runtime accepts SEVENTEEN negative patterns, 0–16; the derived range is asserted against the
    > runtime's accepted maximum by `MonetaryFactsTests`); seven POSIX placement renderings are unreachable from
    > .NET's patterns — a documented limit under §2023:8.2.1's own licence ("The format and implementation of locales
    > may differ from those specifications provided that logically-equivalent functionality is supported");
@@ -171,6 +175,11 @@ reallocated.
    > a position (L7); HIGH-VALUE is U+FFFF and LOW-VALUE U+0000 under a locale sequence. The NAMED form (`IS LOCALE
    > locale-name-2`) takes the sequence of THAT locale, resolved — and
    > EC-LOCALE-MISSING if unavailable — at use. See `src/WiseOwl.Cobol.Runtime/Collation/README.md` and the design's §4.4.
+   > Two settings a locale name can carry (`-u-` keys) are read as follows. `kn` (numeric ordering) orders a run of decimal
+   > digits by its whole numeric value, however long: UTS #35 states the order "by its numeric value", and ICU's split of a
+   > run past 254 digits, which puts a 255-digit number before a 254-digit one, is not followed. `kh` (Hiragana before
+   > Katakana at the fourth level) is deprecated in CLDR and ignored by ICU since release 53; it has no effect here
+   > either, and the resolved locale reports it as unsupported.
 
    > The locale conditions of an indexed file whose key sequence is locale based are the determination **D-KEY-LOCALE**
    > (section 3).

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.31.2",
- "rule-digest": "054116a054bf",
+ "rule-digest": "26202092210f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MessagingBinder.cs#BindReceive; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#messagingReceiveStatement",
  "test-ref": "conformance:wiseowl/cases/14.9.31-RECEIVE/pb3794_message_data_item_continue_phrase; conformance:wiseowl/cases/14.9.31-RECEIVE/pb4743-receive-syntax-rules-accepted; conformance:wiseowl/cases/14.9.31-RECEIVE/pb4743-receive-continue-message-not-received; conformance-test:MessagingSyntaxRuleTests.ContinueAfterMessage_NeedsTheWordReceived; conformance:wiseowl/cases/14.9.31-RECEIVE/w59_mcs_facility_witness; conformance:cases/14.9.31-RECEIVE/FMT-14_9_31_2; conformance:cases/14.9.31-RECEIVE/receive-without-giving; conformance-test:MessagingSyntaxRuleTests.ReceiveWithoutGiving_IsRefusedForThatWord",

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -52,6 +53,12 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
 
     /// <summary>The bound DATA DIVISION model.</summary>
     public DataBindResult Data { get; } = data;
+
+    private DataEmitter? _dataDivision;
+
+    /// <summary>The one DATA DIVISION emitter of the unit, built on first use: every reader of a VALUE recipe, a cell seed or a field shares
+    /// its <see cref="PhysicalModel"/> memo, so the storage forest is laid out once per unit.</summary>
+    public DataEmitter DataDivision => _dataDivision ??= new DataEmitter(this);
 
     /// <summary>The THROUGH range carriers as seen from this unit's type, its containers' included (<see cref="RangeCollationFields"/>).</summary>
     public RangeCollationFields RangeCollations { get; } = rangeCollations;

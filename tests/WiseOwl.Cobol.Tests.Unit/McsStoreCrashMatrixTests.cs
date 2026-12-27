@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Communication;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Tests.Unit.Store;
@@ -95,7 +96,7 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
 
     private sealed class Session : IDisposable
     {
-        internal Session(string directory) => Control = new MessageControlSession(MessageStore.OpenAt(directory, []));
+        internal Session(string directory, IHostMedium? devices = null) => Control = new MessageControlSession(MessageStore.OpenAt(directory, [], devices));
 
         internal MessageControlSession Control { get; }
 
@@ -199,6 +200,124 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
             Assert.True(from < 200, "the statement never completed");
         }
         Assert.True(refused, "the matrix refused no write");
+    }
+
+    /// <summary>The statements that transmit to a device: one whose file exists, one of two destinations, and two that create the file.</summary>
+    public static TheoryData<string> Transmitting() =>
+        ["send-to-a-device", "send-to-two-destinations", "send-from-an-input-output-cd", "enable-a-destination-that-moves-the-outbound"];
+
+    /// <summary>The run unit killed at each operation on a device file (its open, its write, its cut, the flush and the directory sync of a created one): no page of the store names what
+    /// the dead statement wrote, so the next run unit finds the state before the statement, the device cut to it (§6 "Devices").</summary>
+    [Theory]
+    [MemberData(nameof(Transmitting))]
+    public void RunUnitKilledAtEveryDeviceOperation_LeavesTheStateBefore(string name)
+    {
+        var run = Statements.Single(s => s.Name == name).Run;
+        var before = Reference(run, seeding: false).Before;
+        int killed = 0;
+        for (int target = 1; ; target++)
+        {
+            string directory = Prepared();
+            DyingPageMedium? dying = null;
+            var devices = new FaultHostMedium(FaultHostMedium.Fault.Die, target);
+            var previous = PageMediumObserver.Value;
+            PageMediumObserver.Value = medium => dying = new DyingPageMedium(medium);
+            try
+            {
+                using var s = new Session(directory, devices);
+                try { Assert.Equal("00", run(s.Control)); }
+                catch (FaultHostMedium.Death) { dying!.DieAfter = dying.Writes; }
+            }
+            finally
+            {
+                PageMediumObserver.Value = previous;
+            }
+            if (!devices.Fired) break;
+            killed++;
+            Probe(directory);
+            McsInspector.AssertCountsEqualARecount(directory);
+            Assert.Equal(before, McsInspector.Content(directory));
+        }
+        Assert.True(killed >= 3, $"the statement ran {killed} device operations");   // at least the open, the write and the cut
+    }
+
+    /// <summary>The host refusing an operation on a device file, once or from it on: the statement answers 92 and takes no action. The same run unit's retry delivers each message
+    /// once, over whatever a refused undo left past the committed end, and so does the state a fresh run unit finds when nobody retries (§6 "Status 92 takes no action", "Devices").</summary>
+    [Theory]
+    [MemberData(nameof(Transmitting))]
+    public void HostRefusingADeviceOperation_AnswersNoAction_AndARetryDeliversOnce(string name)
+    {
+        var run = Statements.Single(s => s.Name == name).Run;
+        var (before, after) = Reference(run, seeding: false);
+        foreach (bool everAfter in new[] { false, true })
+        foreach (bool retry in new[] { false, true })
+        {
+            int refused = 0;
+            for (int target = 1; ; target++)
+            {
+                string directory = Prepared();
+                int seen = 0;
+                bool refusing = true;
+                var devices = new FaultHostMedium
+                {
+                    BeforeOperation = operation =>
+                    {
+                        seen++;
+                        if (refusing && (everAfter ? seen >= target : seen == target)) throw new IOException("the test medium refused " + operation);
+                    },
+                };
+                string status;
+                using (var s = new Session(directory, devices))
+                {
+                    status = run(s.Control);
+                    if (seen >= target)
+                    {
+                        Assert.Equal("92", status);
+                        if (!everAfter) Assert.Equal(before, McsInspector.Content(directory));   // the undo ran
+                    }
+                    refusing = false;
+                    if (status == "92" && retry)
+                    {
+                        Assert.Equal("00", run(s.Control));
+                        Assert.Equal(after, McsInspector.Content(directory));
+                    }
+                }
+                Probe(directory);
+                McsInspector.AssertCountsEqualARecount(directory);
+                Assert.Equal(status == "00" || retry ? after : before, McsInspector.Content(directory));
+                if (status == "00") break;
+                refused++;
+            }
+            Assert.True(refused >= 3, $"the statement was refused at {refused} device operations");
+        }
+    }
+
+    /// <summary>A device longer than its committed end whose cut the host refuses: the run unit's first statement is not refused, because the next transmission writes over the tail
+    /// and cuts what is left of it, so the device holds the delivered output alone (§6 "Devices").</summary>
+    [Fact]
+    public void ARefusedCutOfADeadTail_RefusesNoStatement_AndTheNextTransmissionReplacesTheTail()
+    {
+        string directory = Prepared(), line = Environment.NewLine;
+        string device = System.IO.Path.Combine(directory, "DEV.out"), tail = new string('T', 200);
+        File.AppendAllText(device, tail);
+        bool refusing = true;
+        int refused = 0;
+        var devices = new FaultHostMedium
+        {
+            BeforeOperation = operation =>
+            {
+                if (!refusing) return;
+                refused++;
+                throw new IOException("the test medium refused " + operation);
+            },
+        };
+        using var s = new Session(directory, devices);
+        Assert.Equal("00", InputStatus(s.Control.AcceptMessageCount(InputArea("Q"))));
+        Assert.Equal(1, refused);
+        Assert.Equal("OLD" + line + tail, File.ReadAllText(device));
+        refusing = false;
+        Assert.Equal("00", Sent(s.Control, "DEV", "NEW"));
+        Assert.Equal("OLD" + line + "NEW" + line, File.ReadAllText(device));
     }
 
     /// <summary>§1985:XIV.2.2.4 GR31 fixes the SYMBOLIC TERMINAL at the first statement referencing the CD, and a statement the host refused (92 or 93) took no action, so it fixed none:
@@ -317,10 +436,13 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
     }
 
     /// <summary>A host that refuses the flush alone, from the nth sync on, under a run unit that meets an EXISTING store holding messages (§7): the fence of the writable open its first
-    /// statement runs, every promotion and the close are each the refused sync at some n. Each statement answers 00, 92 or 93; the messages the store held are whole after it, none lost
-    /// or duplicated, the counts true; and the next run unit uses the store.</summary>
-    [Fact]
-    public void HostRefusingEverySyncFromTheNth_OverAStoreHoldingMessages_KeepsThemWhole()
+    /// statement runs, the promotion of a seeding (when the definitions changed) and each sync of the close is the first refused one at some n. Each statement answers 00, 92 or 93; the
+    /// messages and the device output the store held are there once each; a SEND that answered 00 is there once and one that answered 92 is not; the counts are true; and the next run
+    /// unit uses the store.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HostRefusingEverySyncFromTheNth_OverAStoreHoldingMessages_KeepsThemWhole(bool seeding)
     {
         bool refused = false;
         using var fault = new MediumFault();
@@ -328,6 +450,7 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
         {
             string directory = Prepared();
             var before = Messages(directory);
+            Define(directory, seeding);
             var statuses = new List<string>();
             fault.RefuseSyncsFrom = from;
             using (var s = new Session(directory))
@@ -335,18 +458,28 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
                 statuses.Add(InputStatus(s.Control.AcceptMessageCount(InputArea("Q"))));
                 for (int i = 0; i < 40; i++) statuses.Add(Sent(s.Control, i % 2 == 0 ? "DQ" : "DEV", "N" + i));
             }
+            int refusedHere = fault.RefusedSyncs;
             fault.RefuseSyncsFrom = null;
             Assert.All(statuses, status => Assert.Contains(status, new[] { "00", "92", "93" }));
             McsInspector.AssertCountsEqualARecount(directory);
             var held = Messages(directory);
-            foreach (var (line, count) in before) Assert.True(held.GetValueOrDefault(line) >= count, $"sync refusal from {from} lost or tore '{line}'");
-            Probe(directory);
+            foreach (var (line, count) in before)
+                Assert.True(held.GetValueOrDefault(line) == count, $"sync refusal from {from}: '{line}' is held {held.GetValueOrDefault(line)} times, not {count}");
+            Probe(directory);                                            // cuts a refused statement's tail from the device
+            string[] delivered = File.ReadAllLines(System.IO.Path.Combine(directory, "DEV.out"));
+            Assert.Single(delivered, "OLD");
+            for (int i = 0; i < 40; i++)
+            {
+                int found = i % 2 == 0 ? held.Where(m => m.Key.EndsWith("=N" + i, StringComparison.Ordinal)).Sum(m => m.Value) : delivered.Count(l => l == "N" + i);
+                string status = statuses[i + 1];
+                Assert.True(status == "93" ? found <= 1 : found == (status == "00" ? 1 : 0), $"sync refusal from {from}: SEND {i} answered {status} and its message is there {found} times");
+            }
             using (var s = new Session(directory))
                 Assert.Equal("00", Sent(s.Control, "DEV", "AFTER"));
             McsInspector.AssertCountsEqualARecount(directory);
-            if (statuses.All(status => status == "00")) break;
+            if (refusedHere == 0) break;                                 // the run unit, its close included, made fewer than n syncs
             refused = true;
-            Assert.True(from < 200, "the statements never completed");
+            Assert.True(from < 200, "the run unit's syncs never ended");
         }
         Assert.True(refused, "the matrix refused no sync");
     }

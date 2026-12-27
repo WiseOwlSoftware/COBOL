@@ -97,7 +97,7 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
         }
     }
 
-    /// <summary>kb/Work PB827: an output operand that names a directory (`-o outdir`, which died with an unhandled IOException
+    /// <summary>An output operand that names a directory (`-o outdir`, which died with an unhandled IOException
     /// and later waited out ten rename attempts before blaming "another process"; `-o outdir/`, which reached the back end
     /// as an assembly with an empty name and exited 70, the status of a compiler defect), or whose directory cannot be
     /// created because a FILE stands at that path, is refused before the source is compiled: OutputNotWritable (exit 73),

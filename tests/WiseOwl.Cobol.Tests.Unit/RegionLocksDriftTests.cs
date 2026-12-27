@@ -502,7 +502,7 @@ public sealed class RegionLocksDriftTests
             SidecarLockFiles.RaceInjector.Value = null;
             Assert.Equal(RegionLockResult.Ok, a.Hold(Byte1, exclusive: false, wait: false));
             SidecarLockFiles.RaceInjector.Value = _ => true;
-            Assert.Equal(RegionLockResult.Unavailable, b.Hold(Byte1, exclusive: false, wait: false));
+            Assert.Equal(RegionLockResult.Unavailable, site.Endpoint().Hold(Byte1, exclusive: false, wait: false));   // a new endpoint: b keeps the file it released and need not publish
         }
         finally
         {
@@ -616,16 +616,16 @@ public sealed class RegionLocksDriftTests
         var a = site.Endpoint();
         var b = site.Endpoint();
         SidecarRegionLocks.ListingObserver.Value = own => { if (own is not null) throw new IOException("listing failed mid-enumeration"); };
-        try { Assert.Equal(RegionLockResult.Unavailable, a.Hold(Byte1, exclusive: true, wait)); }
+        try { Assert.Equal(RegionLockResult.Unavailable, a.Hold(Byte2, exclusive: true, wait)); }
         finally { SidecarRegionLocks.ListingObserver.Value = null; }
-        Assert.Equal(RegionLockResult.Ok, b.Hold(Byte1, exclusive: true, wait: false));
-        Assert.Equal(RegionLockResult.Held, a.HeldByAnother(Byte1));   // b alone holds it
+        Assert.Equal(RegionLockResult.Ok, b.Hold(Byte2, exclusive: true, wait: false));
+        Assert.Equal(RegionLockResult.Held, a.HeldByAnother(Byte2));   // b alone holds it
         Assert.Single(Directory.EnumerateFiles(Assert.Single(Directory.EnumerateDirectories(site.Directory))));
     }
 
     /// <summary>The names are a contract between run units (two runtime versions must find each other): a held byte is a
     /// file of the physical file's lock directory named <c>r</c>, the byte as 16 hex digits, the mode, and a GUID; the
-    /// directory goes with its last file.</summary>
+    /// directory goes with its last file, the store mutex's at the endpoint's end.</summary>
     [Fact]
     public void TheLockFileIsNamedByTheWireContract_AndTheDirectoryGoesWithItsLastFile()
     {
@@ -640,9 +640,9 @@ public sealed class RegionLocksDriftTests
         Assert.All(names, n => Assert.Matches(RegionFileName, n!));
         Assert.Equal($"r{Byte1:x16}-X-", names[0]![..20]);
         Assert.Equal($"r{Byte2:x16}-S-", names[1]![..20]);
-        a.Release(Byte1);
-        Assert.Single(Directory.EnumerateFiles(lockDir));
         a.Release(Byte2);
+        Assert.Single(Directory.EnumerateFiles(lockDir));
+        a.Dispose();
         Assert.Empty(Directory.EnumerateDirectories(site.Directory));
     }
 
@@ -660,7 +660,7 @@ public sealed class RegionLocksDriftTests
         Assert.Equal(RunUnitFileLock.Outcome.Refused,
             RunUnitFileLock.Take(SidecarColumnLockHost.Instance, site.File, FileSharing.AllOther, FileOpenMode.Input, out _));
         Assert.Equal(RegionLockResult.Ok, site.Endpoint().HeldByAnother(Byte2));
-        a.Release(Byte1);
+        a.Dispose();
         column!.Dispose();
         Assert.Empty(Directory.EnumerateDirectories(site.Directory));
     }
@@ -760,6 +760,43 @@ public sealed class RegionLocksDriftTests
         Assert.Equal(RegionLockResult.Ok, a.Hold(Byte1, exclusive: true, wait: true));
         Assert.Equal(RegionLockResult.Ok, b.Hold(Byte2, exclusive: true, wait: true));
         Assert.Equal(RegionLockResult.Held, a.Hold(Byte2, exclusive: true, wait: false));
+    }
+
+    /// <summary>The store mutex is held once per statement for the life of an endpoint, so the lock-file host publishes its file once and keeps it, held by no one, between statements;
+    /// a record's byte is retired when it is released, so the lock directory does not grow with the records a connector locks. The endpoint's end removes both.</summary>
+    [Fact]
+    public void TheLockFileHostKeepsTheStoreMutexFileBetweenStatementsAndNoRecordFile()
+    {
+        using var site = new Site(RegionHostKind.LockFiles);
+        string lockDir = SidecarLockFiles.LockDirectoryOf(site.File);
+        using var stream = new FileStream(site.File, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+        using var other = SidecarRegionLocks.Host.Open(stream.SafeFileHandle, site.File, writable: true);
+        int publications = 0;
+        using (var endpoint = SidecarRegionLocks.Host.Open(stream.SafeFileHandle, site.File, writable: true))
+        {
+            SidecarLockFiles.RaceInjector.Value = _ => { publications++; return false; };
+            try
+            {
+                for (int statement = 0; statement < 10; statement++)
+                {
+                    Assert.Equal(RegionLockResult.Ok, HostRegionLocks.HoldStoreMutex(endpoint));
+                    Assert.Equal(RegionLockResult.Held, other.HeldByAnother(HostRegionLocks.StoreMutexByte));
+                    endpoint.Release(HostRegionLocks.StoreMutexByte);
+                    Assert.Equal(RegionLockResult.Ok, other.HeldByAnother(HostRegionLocks.StoreMutexByte));
+                }
+                Assert.Equal(1, publications);
+                string kept = Assert.Single(Directory.GetFileSystemEntries(lockDir));
+                for (long record = 1; record <= 10; record++)
+                {
+                    long offset = HostRegionLocks.RecordLockByte("K" + record);
+                    Assert.Equal(RegionLockResult.Ok, endpoint.Hold(offset, exclusive: true, wait: false));
+                    endpoint.Release(offset);
+                }
+                Assert.Equal([kept], Directory.GetFileSystemEntries(lockDir));
+            }
+            finally { SidecarLockFiles.RaceInjector.Value = null; }
+        }
+        Assert.False(Directory.Exists(lockDir), "the endpoint's end removes its file and the lock directory");
     }
 
     /// <summary>A host that cannot put a lock beside the file — here a directory that is really a file — holds nothing

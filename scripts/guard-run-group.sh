@@ -27,7 +27,8 @@
 set -u
 
 ROOT="$1"; GROUP="$2"; TESTS="$3"
-OUT="$ROOT/tests/nist/output"
+# The directory guard-compile.sh wrote this run's programs to; the caller names it, and there is no default.
+OUT="${GUARD_COMPILED:?GUARD_COMPILED is not set: the caller names the directory of the compiled programs}"
 # The COBOL runtime the compiled programs bind to, `WiseOwl.Cobol.Runtime` (scripts/guard-compiler.sh selects it).
 # guard-fast.sh and scripts/guard-verify.sh's witnesses export GUARD_RUNTIME_DLL (a repo-relative path, selected by
 # guard_select_compiler); there is no default, because a default would be a second place the target framework lives.
@@ -53,7 +54,7 @@ mkdir -p "$CMP"
 trap 'rm -rf "$RUNS" "$CMP"' EXIT
 
 # THE RUN ENVIRONMENT is data, written once in tests/nist/run-environment.tsv, which NistRunner reads
-# too (NistRunEnvironment). This runner exports every variable the C# leg pins (COBOL_SWITCH_1, the default
+# too (NistRunEnvironment). This runner exports every variable the C# leg pins (WISEOWL_COBOL_SWITCH_1, the default
 # locales and the MCS directory), so a program that depends on the host's locale gets a verdict on both legs.
 #   guard_run_environment FILE RUN_DIR — export every NAME<TAB>VALUE line of FILE, {run-directory} in a VALUE taken as
 #   RUN_DIR; returns 1, saying why, when FILE is missing, a line is malformed or a name comes twice

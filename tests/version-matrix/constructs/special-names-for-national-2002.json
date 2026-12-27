@@ -8,6 +8,6 @@
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
- "vcr": "M2 national surface; W1.5 parse-layer mapping (DEVLOG 594)",
+ "vcr": "M2 national surface",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. W15L.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    ALPHABET AB1 FOR NATIONAL IS NATIVE.\nPROCEDURE DIVISION.\nMAIN.\n    STOP RUN.\n"
 }

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB7255: every test process has ONE temporary root of its own (<see cref="ScratchDirectory.Root"/>), which
+/// Every test process has ONE temporary root of its own (<see cref="ScratchDirectory.Root"/>), which
 /// <see cref="Path.GetTempPath"/> names in the process and in every process it starts, and the root goes when the process
 /// ends. The first fact holds it in this process; the next two start a child TEST HOST (<c>dotnet vstest</c> running that
 /// first fact alone) and read what it found: a host of its own makes its own root and removes it at exit, and a host this

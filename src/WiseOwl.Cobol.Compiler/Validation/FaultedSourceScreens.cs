@@ -21,7 +21,7 @@ internal static class FaultedSourceScreens
 {
     /// <summary>Screen <paramref name="tree"/>, reporting on <paramref name="edition"/>. <paramref name="reported"/> are the front end's
     /// diagnostics.</summary>
-    internal static void Run(CobolParserCore.CompilationUnitContext tree, EditionContext edition, IReadOnlyList<Diagnostic> reported)
+    internal static void Run(CobolParserCore.CompilationGroupContext tree, EditionContext edition, IReadOnlyList<Diagnostic> reported)
     {
         var faults = new ParseFaults(tree);
         var places = reported.Where(d => d.IsError).Select(PlaceOf).ToHashSet();

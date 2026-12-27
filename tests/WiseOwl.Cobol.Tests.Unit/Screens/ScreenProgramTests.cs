@@ -309,7 +309,7 @@ public sealed class ScreenProgramTests
     }
 
     /// <summary>AUTO "causes the cursor to be automatically moved to the next input field" when the last character of its field is keyed, and on a field with no
-    /// next field "successful completion with normal termination of the ACCEPT statement results" (§2023:13.18.3.3 GR4, GR5): four characters and no terminator
+    /// next field "successful completion with normal termination of the ACCEPT statement results" (§2023:13.18.3.3 GR5, GR5): four characters and no terminator
     /// fill both fields and end the statement with CRT status 0000.</summary>
     [Theory]
     [MemberData(nameof(BackEnds))]

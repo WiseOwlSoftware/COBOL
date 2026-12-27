@@ -445,7 +445,7 @@ public static class IntrinsicCatalog
         // CONCATENATE is not an ISO/IEC 1989 function and is intentionally absent from this catalog: the string
         // "CONCATENATE" occurs nowhere in ISO/IEC 1989:2023 (not in §15, the §2023:8.9 intrinsic-function-name list, or the
         // Annex E incompatibility, substitution, archaic and obsolete lists, where the removal of a 2002 function would
-        // appear). §2023:15.18 CONCAT is new in 2023 (Annex E.3 item 23 "has been added"). CONCATENATE is a vendor
+        // appear). §2023:15.18 CONCAT is new in 2023 (Annex E.3.3 item 23 "has been added"). CONCATENATE is a vendor
         // extension (Micro Focus / GnuCOBOL / ACUCOBOL), and a reference to it draws COBOL1501 ("not an intrinsic
         // function of ISO/IEC 1989").
 

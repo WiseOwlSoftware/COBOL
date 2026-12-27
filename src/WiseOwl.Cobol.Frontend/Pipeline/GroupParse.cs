@@ -27,7 +27,7 @@ internal sealed class GroupParse(FrontendOptions options)
     /// source listing and never an answer to hand on. <c>Tokens</c> is the stream the parse read, and <c>Offenders</c> its tokens the parse's
     /// errors stand at, for <see cref="EndPerformLocator"/>.
     /// </summary>
-    internal (CobolParserCore.CompilationUnitContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
+    internal (CobolParserCore.CompilationGroupContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
         IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings, IList<IToken> Tokens,
         IReadOnlyList<IToken> Offenders) LexAndParse(
         string text, string sourcePath, CobolWordsMap cobolWordsMap, DiagnosticBag diagnostics, FixedFormAreas areas,
@@ -42,7 +42,7 @@ internal sealed class GroupParse(FrontendOptions options)
         // boundaries) see the words the directive made. Primed before any tokenization. A no-op when the
         // group has no directive.
         var retypes = TokenRetypes.None with { CobolWords = cobolWordsMap };
-        var edition = EditionInfo.Of(options.DialectLevel, options.Permissive);
+        var edition = options.Edition;
         // A '(' after a reserved word is a subscript only if the program declares the word: the lexer
         // decides it at lex time, and under --permissive the only thing that tells the legacy table `B-OR (1)` from the
         // operator in `IF BZ B-OR (BW)` is whether the program declares B-OR, a finding of the PARSE. So the first
@@ -64,7 +64,7 @@ internal sealed class GroupParse(FrontendOptions options)
 
     /// <summary>One lex + parse of <paramref name="text"/> with <paramref name="retypes"/> priming the lexer (see
     /// <see cref="LexAndParse"/>), reporting into <paramref name="diagnostics"/>.</summary>
-    private (CobolParserCore.CompilationUnitContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
+    private (CobolParserCore.CompilationGroupContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
         IReadOnlyList<SourceTextSpan>? TextClasses, IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings, IList<IToken> Tokens,
         IReadOnlyList<IToken> Offenders) LexAndParseOnce(
         string text, string sourcePath, CobolWordsMap cobolWordsMap, TokenRetypes retypes, EditionInfo edition,
@@ -253,7 +253,7 @@ internal sealed class GroupParse(FrontendOptions options)
     /// <summary>The §2023:8.7.1 arithmetic operators' own separator context, decided from the characters beside each operator the
     /// PARSE tree found, and the §1985:VI.6.3 condition operators'. The tree-level twin of <see cref="ReportTokenScreens"/>, run by the main parse and by the
     /// as-source reading of a hidden debugging line.</summary>
-    internal static void ReportArithmeticOperatorScreen(string text, CobolParserCore.CompilationUnitContext tree, EditionInfo edition,
+    internal static void ReportArithmeticOperatorScreen(string text, CobolParserCore.CompilationGroupContext tree, EditionInfo edition,
         Action<ScreenViolation> report)
     {
         foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, tree, edition)) report(v);
@@ -282,7 +282,7 @@ internal sealed class GroupParse(FrontendOptions options)
     /// EXEC only the grammar can classify, and by <see cref="DebuggingLineSyntax"/> of the other reading of the debugging lines: one whole parse,
     /// the gate's loop included, of a copy of the
     /// stream (the loop retypes the tokens it is handed) into a bag nothing reads.</summary>
-    internal static (bool Clean, IToken? Offender, CobolParserCore.CompilationUnitContext Tree) ParseCopyOf(IList<IToken> tokens, TokenRetypes retypes, EditionInfo edition,
+    internal static (bool Clean, IToken? Offender, CobolParserCore.CompilationGroupContext Tree) ParseCopyOf(IList<IToken> tokens, TokenRetypes retypes, EditionInfo edition,
         CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas)
     {
         var copy = new CommonTokenStream(new ListTokenSource(tokens.Select(t => (IToken)new CommonToken(t)).ToList()));

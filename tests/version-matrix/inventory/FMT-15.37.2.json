@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.37.2",
- "rule-digest": "f4b5ab9a1927",
+ "rule-digest": "e37940b8f751",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgument; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#fnArgPhraseWord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FindStringBinder.cs#BindFindString",
  "test-ref": "conformance:cases/15.37-FIND-STRING/find_string_format_lattice; conformance-test:IntrinsicFunctionDifferentialTests.FindString_Anycase_FoldsCase_2023; conformance-test:IntrinsicFunctionDifferentialTests.FindString_Positions_2023; conformance:cases/15.37-FIND-STRING/pb7997-phrase-word-of-another-function",

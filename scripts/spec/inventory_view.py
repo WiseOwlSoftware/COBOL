@@ -262,8 +262,7 @@ def check() -> int:
                 d = lineage.band_drift(ed, v.rows, targets, schema)
                 line += (f"\n  band {ed.spelling}: {len(d.unstored)} rule(s) a KEPT chain reaches lack it, {len(d.unproven)} "
                          f"name it that no KEPT chain reaches, {len(d.unclassified)} rule(s) of {year} unclassified: the "
-                         f"stored {ed.spelling} leaves the bands when all three are 0 (--band-drift lists them; kb/Work "
-                         f"PB4996)")
+                         f"stored {ed.spelling} leaves the bands when all three are 0 (--band-drift lists them)")
         print(line)
     for f in findings[:40]:
         print(f"  ✗ {f}")

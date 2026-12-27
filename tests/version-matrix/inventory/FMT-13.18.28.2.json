@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.28.2",
- "rule-digest": "7c28ef9ae91f",
+ "rule-digest": "e622ce512129",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupIndicateClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupClause",
  "test-ref": "conformance:cases/13.18.28-GROUP-INDICATE/l1c12_group_indicate; conformance:cases/13.18.28-GROUP-INDICATE/FMT-13_18_28_2",

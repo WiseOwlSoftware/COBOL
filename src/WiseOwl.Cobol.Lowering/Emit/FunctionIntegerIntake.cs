@@ -2,7 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
 
 using static WiseOwl.Cobol.Lowering.Emit.FunctionNodes;
 
@@ -24,6 +26,7 @@ internal static class FunctionIntegerIntake
             NumX tested = site is { } f ? x with { Node = Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, f) } : x;
             return new NumX(Plain(IntrinsicBody.IntegerArgExact, NumericRenderer.ExactOperandNode(tested with { Carrier = new Binary64Carrier() })), new ExactCarrier(0));
         }
+        x = OnFormOfItsInteger(x);
         if (x.Carrier is WideCarrier)
         {
             EmitExpr wide = site is { } w ? Checked(IntrinsicBody.CheckedIntegerArgumentWide, x.Node, x.Scale, w) : x.Node;
@@ -34,6 +37,19 @@ internal static class FunctionIntegerIntake
         return x.Carrier is SdidiCarrier
             ? x with { Node = Plain(IntrinsicBody.IntegerArgUnboundedDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node), WithPrecision = null }
             : new NumX(IntegerIntake(x, wide: true, site), 0);
+    }
+
+    /// <summary>A fixed-point value on the exact form that holds it written out as an integer. A value at a negative scale (the item's trailing P
+    /// positions, or a product of such items) is an integer whose zeros its digit bound does not count, so the form that holds its unscaled digits
+    /// may not hold the integer: <c>AP * AP * E</c> of two <c>PIC 9(28)PPP</c> items and a 17-digit one is 73 digits at scale -6 and an integer of 79.
+    /// The value moves to the wide form past the <c>Int128</c> carrier's digits and to the run-time-scaled one, which writes no zero out, past the wide form's.</summary>
+    internal static NumX OnFormOfItsInteger(NumX x)
+    {
+        if (x.Scale >= 0 || x.Carrier is not (ScaledCarrier or UnsignedWideCarrier or WideCarrier)) return x;
+        int digits = NumericLanes.DigitBound(new ExactFacts(x.Carrier.Lane, x.Scale, x.Digits, null)) - x.Scale;
+        return digits > CobolWide.MaxDigits ? new NumX(NumericRenderer.ExactOperandNode(x), new ExactCarrier(0))
+            : digits > PicInfo.ScaledCarrierDigits && x.Carrier is not WideCarrier ? new NumX(NumericRenderer.WideOperand(x), new WideCarrier(x.Scale, Digits: digits + x.Scale))
+            : x;
     }
 
     /// <summary>The intake of a total integer argument whose value the <c>Int128</c> carrier may not hold: <paramref name="x"/>, an integer

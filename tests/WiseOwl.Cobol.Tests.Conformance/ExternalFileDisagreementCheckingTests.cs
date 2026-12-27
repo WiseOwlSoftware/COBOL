@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ TWO DESCRIPTIONS OF AN EXTERNAL FILE THAT DISAGREE ARE REFUSED UNLESS AN ACTIVATION CAN RAISE THE CONDITION THE DIFFERENCE IS (kb/Work PB9326).
+/// ⛔ TWO DESCRIPTIONS OF AN EXTERNAL FILE THAT DISAGREE ARE REFUSED UNLESS AN ACTIVATION CAN RAISE THE CONDITION THE DIFFERENCE IS.
 /// ISO §2023:14.8.4.1 has the check made when it "is enabled in both the activating and activated runtime elements"; §2023:14.6.13.1.3 lets the implementor refuse a group whose
 /// fatal condition the compiler detects and whose checking is not enabled. A group with checking in one half only would run with no condition and two organizations of
 /// one file, so it is refused; one with checking in both halves is compiled, and its CALL raises the condition (the suite's <c>suite23_ec_external_*</c> cases).

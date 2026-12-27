@@ -155,7 +155,7 @@ invokeTarget
 
 // `literal-1 | identifier-2` (§2023:14.9.23.2), identifier-2 in any identifier format.
 invokeMethodName
-    : literal
+    : litMethodName1=literal
     | sendingIdentifier
     ;
 
@@ -197,31 +197,20 @@ invokeUsing
 // BY CONTENT / BY VALUE operand) is an identifier too, and §2023:8.4.3.1.2 identifier FORMAT 9 is an identifier, so
 // the one `addressIdentifier` rule joins all four operand slots, exactly the four CALL's callArgument gives it.
 // ADDRESS is reserved and heads no other alternative, so each arm is unambiguous.
+//
+// The three phrases are CALL's rules, whose operand braces §2023:14.9.23.2 prints alike: `callByValue`'s literal arm is literal-2 of the
+// BY VALUE brace and the carrier of the predefined NULL object reference (§2023:8.4.3.7), and `callByReference`'s predefinedNull arm
+// lets InvokeBinder refuse it by §2023:14.9.23.3 SR9's name. Every other identifier-3 is a receiving operand (§2023:14.9.23.3 SR20: "If
+// identifier-3 does not reference an address-identifier, identifier-3 is a receiving operand").
+// SELF is identifier-5 (§2023:8.4.3.8, an identifier format that shall not be a receiving operand): it is an `arithmeticExpression`
+// primary, and the binder recovers it from a sole-primary expression as it recovers identifier-5.
+// An expression written with no BY is a legal argument (§2023:14.9.23.4 GR6a 2 makes it BY CONTENT); a keyword-less `N + 1` is one
+// argument, and the binder recovers a lone identifier from the expression (InvocationArg.OfInvokeArgument).
 invokeArgument
-    // BY optional (only VALUE is underlined). `literal` is the printed literal-2 of the BY VALUE brace
-    // and the carrier of the predefined NULL object reference (§2023:8.4.3.7, an identifier-5, which `figurativeConstant`
-    // spells): without it `USING BY VALUE NULL` was a parse error. The binder decides it.
-    : BY? VALUE (addressIdentifier | arithmeticExpression | literal)
-    // predefinedNull: admitted only so InvokeBinder refuses it by §2023:14.9.23.3 SR9's name, the CALL twin.
-    // Every other identifier-3 is a receiving operand (§2023:14.9.23.3 SR20: "If identifier-3 does not reference an
-    // address-identifier, identifier-3 is a receiving operand"), so the slot is `receivingIdentifier` and SELF, SUPER or
-    // an object-view written here is refused by its own §2023:8.4.3 rule, as for callByReference.
-    | BY? REFERENCE (addressIdentifier | predefinedNull | receivingIdentifier | OMITTED)
-    // SELF is identifier-5 (§2023:8.4.3.8, an identifier format whose only role bar is "shall not be a receiving
-    // operand"), so the BY CONTENT / BY VALUE braces and the keyword-less form admit it. It is an
-    // `arithmeticExpression` primary (the identifier tier, as an object-view is) and the binder
-    // recovers it from a sole-primary expression exactly as it recovers identifier-5. NULL rides `literal`.
-    | BY? CONTENT expressionArgument
+    : callByValue
+    | callByReference
+    | callByContent
     | OMITTED
-    // The keyword-less expression arms: the twin of `callArgument`'s. §2023:14.9.23.2 prints BY CONTENT
-    // and BY VALUE as OPTIONAL over {arithmetic-expression-1 | boolean-expression-1 | identifier-5 | literal-2}, so
-    // an expression written with no BY is a legal argument (§2023:14.9.23.4 GR6a 2 makes it BY CONTENT).
-    // A keyword-less `N + 1` is one argument, not a list (see `callArgument`).
-    // There is no bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, which the binder recovers
-    // from a sole-dataReference expression (InvocationArg.OfInvokeArgument's `Ref`, through SoleOperand.DataRef, the path BY CONTENT
-    // already takes), so nothing wins the ambiguity over the greedy expression. The `literal` arm is guarded by
-    // `numericExpressionAhead()` for the numeric literal the spine also subsumes (`5 + 1`). The address-identifier
-    // (§2023:14.9.23.3 SR9 / SR19, a sending operand whatever the mode) is the brace's first arm.
     | expressionArgument
     ;
 
@@ -320,5 +309,5 @@ inlineMethodInvocation
 // plain LPAREN, `O :: "F" (N, (A + B))` would read N (A + B) and `O :: "F" (N -1)` one subtraction, and inside a function's
 // arguments or a subscript the comma would be a token the list did not take.
 inlineInvocationSegment
-    : COLONCOLON (literal | refCobolWord1=cobolWord) (FNARG_LPAREN argumentList FNARG_RPAREN)?
+    : COLONCOLON (litMethodName1=literal | refCobolWord1=cobolWord) (FNARG_LPAREN argumentList FNARG_RPAREN)?
     ;

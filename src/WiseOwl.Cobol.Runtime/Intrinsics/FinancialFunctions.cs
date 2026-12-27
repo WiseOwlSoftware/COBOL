@@ -11,14 +11,22 @@ public static class FinancialFunctions
 {
     // ── ANNUITY (ISO §2023:15.9) ──────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The one §2023:15.9.3 AR2/r3 raise site (both carriers funnel here, the one-site-per-rule
-    /// discipline): a negative rate or a non-positive period count is an incorrect argument value, so
-    /// EC-ARGUMENT-FUNCTION per §2023:15.3 (documented default 0). Without these guards,
-    /// ANNUITY(-0.5 3) would return +0.0714 silently.</summary>
-    internal static long AnnuityDomain(double rate, double periods) =>
-        rate < 0
-            ? Exceptions.ExceptionState.ArgumentError($"ANNUITY argument-1 {rate} is not greater than or equal to zero ({Exceptions.ExceptionState.EditionRule("§1989:A.2.6.3 AR2", "§2023:15.9.3 AR2")})")
-            : Exceptions.ExceptionState.ArgumentError($"ANNUITY argument-2 {periods} is not a positive integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.6.3 AR3", "§2023:15.9.3 AR3")})");
+    /// <summary>Whether ANNUITY's arguments keep §2023:15.9.3 AR2 (the rate is not negative) and AR3 (the count of periods is positive; that it
+    /// is an integer is the §2023:15.3 type-6 position intake's). A breach raises EC-ARGUMENT-FUNCTION (§2023:15.3 AR14), and the caller
+    /// returns the documented default 0. Every carrier decides here: AR2 through the one argument-1 screen
+    /// (<see cref="NumericArguments.Admitted"/>), on the exact rate. A binary64 rate reaches <see cref="Annuity(double, double)"/> after the
+    /// same screen, which the generated code applies to it.</summary>
+    private static bool AnnuityDomain(CobolExact rate, CobolDec periods)
+    {
+        if (!NumericArguments.Admitted(rate, NumericArguments.ArgumentDomain.NonNegative, "ANNUITY", "§1989:A.2.6.3 AR2", "ISO §2023:15.9.3 AR2")) return false;
+        if (periods.Sig > 0 && !periods.IsNonFinite) return true;
+        PeriodsNotPositive(periods.ToDouble());
+        return false;
+    }
+
+    /// <summary>The breach of §2023:15.9.3 AR3, for every carrier of the count.</summary>
+    private static long PeriodsNotPositive(double periods) =>
+        Exceptions.ExceptionState.ArgumentError($"ANNUITY argument-2 {periods} is not a positive integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.6.3 AR3", "ISO §2023:15.9.3 AR3")})");
 
     /// <summary>ANNUITY (§2023:15.9.4): rate 0 ⇒ <c>1 / periods</c> (rule 1); else
     /// <c>rate / (1 − (1 + rate)^(−periods))</c> (rule 2). Domain: §2023:15.9.3 AR2 (rate ≥ 0) and r3
@@ -32,8 +40,11 @@ public static class FinancialFunctions
     /// precision, so the result is the ordinary §2023:15.4.1 approximation for every legal rate.</remarks>
     [GeneratedCodeCallable]
     public static double Annuity(double rate, double periods) =>
-        periods <= 0 || !double.IsFinite(periods) ? AnnuityDomain(rate, periods)          // r2 (rate ≥ 0) is the screen's
-        : rate == 0 ? 1d / periods : rate / -ExpMinusOne(-periods * NumericFunctions.LogOnePlus(rate));
+        periods <= 0 || !double.IsFinite(periods) ? PeriodsNotPositive(periods) : AnnuityValue(rate, periods);   // AR2 (rate ≥ 0) is the screen's
+
+    /// <summary>The value of <see cref="Annuity(double, double)"/> for arguments of its domain.</summary>
+    private static double AnnuityValue(double rate, double periods) =>
+        rate == 0 ? 1d / periods : rate / -ExpMinusOne(-periods * NumericFunctions.LogOnePlus(rate));
 
     /// <summary>§2023:15.9 ANNUITY of exact arguments: the value of the expression, formed in the decimal intermediate
     /// (<see cref="AnnuityExact"/>, which screens the domain), rounded once to the family's binary64. <c>ANNUITY (0.1 1)</c> is
@@ -53,7 +64,7 @@ public static class FinancialFunctions
     }
 
     /// <summary>§2023:15.9 ANNUITY: rate = 0 → 1/periods; else rate / (1 − (1 + rate)^(−periods)) (§2023:15.9.4 RV1a/r1b).
-    /// Domain per §2023:15.9.3 AR2/r3, through the same raise site as the double carrier (one site per rule).
+    /// Domain: §2023:15.9.3 AR2 and AR3 (<see cref="AnnuityDomain"/>).
     /// <para><paramref name="periods"/> is a <see cref="CobolDec"/> holding an integer: the SDIDI integer the §2023:15.3
     /// type-6 position intake already produced (<see cref="NumericArguments.IntegerArgUnboundedDec"/>), never narrowed to a native
     /// carrier. Argument-2 is a total integer argument: §2023:15.9.3 AR3 constrains it to "a positive
@@ -70,8 +81,12 @@ public static class FinancialFunctions
     [GeneratedCodeCallable]
     public static CobolDec AnnuityDec(DecArithmetic ar, CobolDec rate, CobolDec periods)
     {
-        if (rate.Sig < 0 || rate.IsNaN || periods.Sig <= 0 || periods.IsNonFinite)
-            return CobolDec.From(AnnuityDomain(rate.ToDouble(), periods.ToDouble()), 0);
+        return AnnuityDomain(CobolExact.FromDec(rate), periods) ? AnnuityOf(ar, rate, periods) : CobolDec.From(0, 0);
+    }
+
+    /// <summary>The value of <see cref="AnnuityDec"/> for arguments of its domain.</summary>
+    private static CobolDec AnnuityOf(DecArithmetic ar, CobolDec rate, CobolDec periods)
+    {
         CobolDec one = CobolDec.From(1, 0);
         if (rate.IsZero) return ar.Div(one, periods);
         CobolDec pow = ar.Pow(ar.Add(one, rate), CobolDec.Negate(periods));
@@ -80,8 +95,7 @@ public static class FinancialFunctions
 
     /// <summary>ANNUITY (§2023:15.9.4) with a rate that may be a nested selection of a float item (docs/conformance DOC-A.1-92b).
     /// Argument-1 is a number, so a nested <c>MAX (F M2)</c> returns F's binary64 content when F is the greatest, a run-time fact
-    /// (<see cref="CobolExact.TryBinary64"/>): the value is then <c>ANNUITY (F n)</c>'s binary64 (<see cref="Annuity(double, double)"/>, the
-    /// domain screen §2023:15.9.3 AR2/r3 through the same raise site as <see cref="AnnuityDec"/>), an approximation
+    /// (<see cref="CobolExact.TryBinary64"/>): the value is then <c>ANNUITY (F n)</c>'s binary64 (<see cref="Annuity(double, double)"/>), an approximation
     /// (<see cref="CobolExact.FromApproximation"/>: the floating-math family's value). Otherwise the 34-digit decimal evaluation, which takes
     /// <paramref name="periods"/> as the unbounded SDIDI integer the §2023:15.3 type-6 position intake left.
     /// <para>Native arithmetic approximates the expression's value (§2023:15.4.1); standard-decimal arithmetic equals the expression as its
@@ -91,24 +105,21 @@ public static class FinancialFunctions
     [GeneratedCodeCallable]
     public static CobolExact AnnuityExact(CobolRounding mode, CobolExact rate, CobolDec periods)
     {
-        if (!rate.TryBinary64(out double binaryRate))
-        {
-            CobolDec r = rate.Image;
-            return CobolExact.FromDec(r.Sig <= 0 || periods.Sig <= 0 || periods.IsNonFinite
-                ? AnnuityDec(DecArithmetic.Sdidi(mode), r, periods)      // the domain raise, and rule 1a's 1 / periods
-                : CobolDec.Div(r, DecPower.AnnuityDivisor(r, periods, mode), mode));
-        }
-        double n = periods.ToDouble();
-        return binaryRate < 0 || periods.Sig <= 0 || periods.IsNonFinite
-            ? CobolExact.From(AnnuityDomain(binaryRate, n), 0)
-            : CobolExact.FromApproximation(Annuity(binaryRate, n));
+        if (!AnnuityDomain(rate, periods)) return CobolExact.From(0, 0);
+        if (rate.TryBinary64(out double binaryRate)) return CobolExact.FromApproximation(AnnuityValue(binaryRate, periods.ToDouble()));
+        CobolDec r = rate.Image;
+        return CobolExact.FromDec(r.IsZero
+            ? AnnuityOf(DecArithmetic.Sdidi(mode), r, periods)      // rule 1a's 1 / periods
+            : CobolDec.Div(r, DecPower.AnnuityDivisor(r, periods, mode), mode));
     }
 
     // ── PRESENT-VALUE (ISO §2023:15.74) ───────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The one §2023:15.74.3 AR2 raise site (both carriers).</summary>
-    internal static long PresentValueDomain(double rate) =>
-        Exceptions.ExceptionState.ArgumentError($"PRESENT-VALUE argument-1 {rate} is not greater than -1 ({Exceptions.ExceptionState.EditionRule("§1989:A.2.34.3 AR2", "§2023:15.74.3 AR2")})");
+    /// <summary>Whether PRESENT-VALUE's rate keeps §2023:15.74.3 AR2 (greater than −1), decided on the exact rate by the one argument-1 screen
+    /// (<see cref="NumericArguments.Admitted"/>), which raises the breach. The rate of a list with a floating-point argument is screened by
+    /// the generated code before <see cref="PresentValueBase(double)"/>.</summary>
+    private static bool PresentValueDomain(CobolExact rate) =>
+        NumericArguments.Admitted(rate, NumericArguments.ArgumentDomain.AboveMinusOne, "PRESENT-VALUE", "§1989:A.2.34.3 AR2", "ISO §2023:15.74.3 AR2");
 
     /// <summary>PRESENT-VALUE (§2023:15.74.4): <c>Σ amountᵢ / (1 + rate)^i</c>, i = 1..n, over the discount base
     /// <c>1 + rate</c>, which the caller forms on the rate's exact carrier (<see cref="PresentValueBase(CobolDec?)"/>)
@@ -133,8 +144,7 @@ public static class FinancialFunctions
 
     /// <summary>§2023:15.74 PRESENT-VALUE of an all-exact argument list: §2023:15.74.4's Σ amountᵢ / (1 + rate)^i on the exact values
     /// (<see cref="PresentValueExact"/>), then narrowed. §2023:15.74.3 AR2 is decided where every native evaluation of this function
-    /// on exact arguments decides it (<see cref="PresentValueExact"/>'s exact test of the discount base, through the one
-    /// <see cref="PresentValueDomain"/> raise site, whose §2023:15.3 default 0 comes back unchanged) so a leading
+    /// on exact arguments decides it (<see cref="PresentValueExact"/>, through <see cref="PresentValueDomain"/>, whose §2023:15.3 default 0 comes back unchanged) so a leading
     /// table(ALL) rate needs no nullable element inside the enumerated <c>CobolExact[]</c>.</summary>
     [GeneratedCodeCallable]
     public static double PresentValue(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
@@ -157,13 +167,12 @@ public static class FinancialFunctions
 
     /// <summary>§2023:15.74 PRESENT-VALUE under STANDARD-DECIMAL: Σ argument-2ₖ / (1 + argument-1)^k, k = 1…n (§2023:15.74.4 RV1), each term
     /// on the SDIDI; the native value is <see cref="PresentValueExact"/>'s.
-    /// Domain per §2023:15.74.3 AR2 (rate &gt; −1), through the same raise site as the double carrier.</summary>
+    /// Domain: §2023:15.74.3 AR2 (<see cref="PresentValueDomain"/>).</summary>
     [GeneratedCodeCallable]
     public static CobolDec PresentValueDec(DecArithmetic ar, CobolDec rate, params ReadOnlySpan<CobolDec> amounts)
     {
         IntrinsicArguments.RequireArguments(amounts.Length, "PRESENT-VALUE");
-        if (CobolDec.Compare(rate, CobolDec.From(-1, 0)) <= 0)
-            return CobolDec.From(PresentValueDomain(rate.ToDouble()), 0);
+        if (!PresentValueDomain(CobolExact.FromDec(rate))) return CobolDec.From(0, 0);
         CobolDec baseFactor = ar.Add(CobolDec.From(1, 0), rate);
         CobolDec acc = CobolDec.From(0, 0);
         for (int k = 0; k < amounts.Length; k++)
@@ -174,8 +183,8 @@ public static class FinancialFunctions
     /// <summary>PRESENT-VALUE (§2023:15.74.4 RV1) of the exact arguments, divided once: <c>Σ aₖ / (1 + rate)^k</c>, k = 1…n,
     /// with the discount base written as the reduced fraction <c>1 + rate = p / q</c> and the amounts aligned to their common scale t
     /// as integers Aₖ, is <c>Σ Aₖ·q^k·p^(n−k) / (10^t·p^n)</c>: one numerator (Horner, <c>Nₖ = Nₖ₋₁·p + Aₖ·q^k</c>) and one
-    /// denominator on the wide form, rounded once. §2023:15.74.3 AR2 (rate &gt; −1, so p &gt; 0) is screened on the exact rate through the one
-    /// raise site (<see cref="PresentValueDomain"/>). The 34-digit term quotients of <see cref="PresentValueDec"/> would answer
+    /// denominator on the wide form, rounded once. §2023:15.74.3 AR2 (rate &gt; −1, so p &gt; 0) is screened on the exact rate
+    /// (<see cref="PresentValueDomain"/>). The 34-digit term quotients of <see cref="PresentValueDec"/> would answer
     /// PRESENT-VALUE (0, P, 1 − P) = 0 for 1 and PRESENT-VALUE (3, 10^33 + 1, −4·10^33) = 0.3 for 0.25. A discount whose powers leave
     /// the wide form (many periods at a rate of many places) takes the same identity on the arbitrary-precision form (<see cref="PresentValueBig"/>).
     /// <para>A binary64 rate or amount (<see cref="StatisticalFunctions.TryBinary64Args"/>; docs/conformance DOC-A.1-92b) takes the binary64 body
@@ -185,8 +194,8 @@ public static class FinancialFunctions
     public static CobolExact PresentValueExact(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
     {
         IntrinsicArguments.RequireArguments(amounts.Length, "PRESENT-VALUE");
+        if (!PresentValueDomain(rate)) return CobolExact.From(0, 0);
         CobolExact discount = CobolExact.Add(CobolExact.From(1, 0), rate);   // 1 + rate, exact
-        if (discount.Sign <= 0) return CobolExact.From(PresentValueDomain(rate.Image.ToDouble()), 0);   // §2023:15.74.3 AR2
         if (StatisticalFunctions.TryBinary64Args([rate, .. amounts], out double[] doubles, out bool floatContent)) return StatisticalFunctions.Binary64Result(PresentValue(discount.AsBinary64(), doubles.AsSpan(1)), floatContent, floatFamily: true);
         return CobolExact.FromDec(TryPresentValue(rate, amounts, mode, out CobolDec value) ? value : PresentValueBig(discount, amounts, mode));
     }

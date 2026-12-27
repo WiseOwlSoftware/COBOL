@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.19.2",
- "rule-digest": "e92d8bc7c09b",
+ "rule-digest": "dc07b6b53417",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement",
  "test-ref": "conformance:cases/14.9.19-IF/pb396-if-empty-consequent; unit:RequiredImperativeStatementDriftTests.AnEmptyRequiredImperative_IsRejected; unit:RequiredImperativeStatementDriftTests.NoGrammarRule_AdmitsAnEmptyStatementBlock; conformance-test:GeneralFormatViolationTests.AStatementOutsideItsGeneralFormat_IsRefused; conformance:cases/14.9.19-IF/FMT-14_9_19_2; conformance:cases/14.9.19-IF/pb7604-if-next-sentence-with-end-if",

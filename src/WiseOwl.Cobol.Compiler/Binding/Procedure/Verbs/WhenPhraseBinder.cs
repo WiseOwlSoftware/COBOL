@@ -239,11 +239,17 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
     /// checks, because every further diagnostic the pair would draw is the same mistake read a second time
     /// (<c>EVALUATE BW WHEN TRUE</c> over a wide boolean item would otherwise draw COBOL1634 and then COBOL2318
     /// "'TRUE' is used as a condition" about the very object the table had just refused). The object's operands are not the pair's:
-    /// the caller still binds them standalone (<see cref="BindObjectOperandsStandalone"/>).</para></summary>
-    private bool ScreenPairing(in EvaluatePairing pair, Core.EvaluateWhenItemContext item)
+    /// they are bound standalone here (<see cref="BindObjectOperandsStandalone"/>).</para>
+    /// <para>A bare word that identifies nothing has no row of Table 15: declared, it could be the condition-name the pair needs. The
+    /// resolver's report (§2023:8.4.2.1, "a statement shall contain a reference that uniquely identifies that resource") is then the
+    /// pair's one error.</para></summary>
+    private bool ScreenPairing(in EvaluatePairing pair, EvaluateSubjectBinder.SubjectSlot slot, Core.EvaluateWhenItemContext item,
+        OperandEvaluationWindow.PendingMark mark)
     {
         if (pair.Subject is not { } s || pair.Object is not { } o) return true;
         if (EvaluateOperandCombinations.IsPermitted(s, o, ctx.Edition.Edition.Year)) return true;
+        BindObjectOperandsStandalone(item, pair.ObjectBare, mark);
+        if (IdentifiesNothing(BareOperand(item)) || IdentifiesNothing(slot.BareValueOperand)) return false;
         // §1985 has no Table 15: SR6 b asks that a condition, TRUE or FALSE selection object correspond to a conditional
         // expression or TRUE or FALSE subject, and SR6 a that any other object be a valid operand for comparison to its subject.
         string rule85 = o is EvaluateObjectOperand.Condition or EvaluateObjectOperand.TrueOrFalse
@@ -252,6 +258,11 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
             EvaluateOperandCombinations.Label(s), WrittenSource.Of(item), EvaluateOperandCombinations.Label(o), rule85);
         return false;
     }
+
+    /// <summary>Whether <paramref name="bare"/> is a reference the resolver has reported for identifying no data item.</summary>
+    private bool IdentifiesNothing(Core.ValueOperandContext? bare) =>
+        ConditionBinder.ConditionOperandExpression(bare) is { } expr && SoleOperand.DataRef(expr) is { } dref
+        && ctx.Refs.WasDiagnosed(dref) && ctx.Refs.NamedItem(dref) is null;
 
     /// <summary>ISO §2023:14.9.13.3 SR2: "The number of selection objects within each set of selection objects shall
     /// be equal to the number of selection subjects." A syntax rule, so a compile-time diagnostic (§2023:4.2.2), and
@@ -338,13 +349,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
         // SR9: a variable-length group is §2023:8.5.1.12.1's: "a group item whose data description has at least one
         // dynamic-length elementary item or dynamic-capacity table as a subordinate item". Not an
         // occurs-depending group, whose size is its maximum: through the one definition
-        // (RecordTree.HasVariableLengthSubordinate) so this screen cannot drift from the REDEFINES, VALUE
+        // (VariableLengthCompatibility.IsVariableLength) so this screen cannot drift from the REDEFINES, VALUE
         // and report screens that ask the same question.
         for (int end = 0; end < 2; end++)
         {
             using var atEnd = ctx.Edition.At(range.valueOperand(end));
             if ((end == 0 ? lo : hi) is not BoundFieldOperand { Place.Item: { IsGroup: true } item }) continue;
-            if (!RecordTree.HasVariableLengthSubordinate(item)) continue;
+            if (!VariableLengthCompatibility.IsVariableLength(item)) continue;
             ok = false;
             ctx.Edition.Error(DiagnosticArms.EvaluateRangeOperandInvalid.OperandRangeExpressionReferencesVariableLength,
                 end == 0 ? "first" : "second", WrittenSource.Of(range), item.DisplayName);
@@ -423,13 +434,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
         // An invalid pair ends the pair's checks: one Table 15 diagnostic, not that and every secondary one the same
         // pair would draw (the SR7 a) relation checkpoint, a TRUE/FALSE word bound as a condition). The pair's value is
         // moot (the compile has failed) so it is the constant false.
-        // It does not end the OBJECT's own: the object's operands still draw their own reference and
-        // expression faults (§2023:4.2.2), bound standalone by their own row.
-        if (!ScreenPairing(pair, item))
-        {
-            BindObjectOperandsStandalone(item, pair.ObjectBare, classifyMark);
-            return Constant(false);
-        }
+        // It does not end the OBJECT's own reference and expression faults (§2023:4.2.2), which the screen has drawn.
+        if (!ScreenPairing(pair, slot, item, classifyMark)) return Constant(false);
         if (item.ANY() is not null) return Constant(true);   // GR4 a) 1.: the word ANY is true
 
         bool subjTrue = subject.booleanLiteral()?.TRUE_() is not null;

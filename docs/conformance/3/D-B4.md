@@ -36,8 +36,9 @@
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3570_floating_literal_group_move`,
   `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3570_numeric_literal_group_formal`,
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3613_numeric_function_group_move`,
-  `conformance:wiseowl/cases/14.9.25-MOVE/pb3613_numeric_function_group_move_comma` and
-  `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3613_numeric_function_group_formal`.
+  `conformance:wiseowl/cases/14.9.25-MOVE/pb3613_numeric_function_group_move_comma`,
+  `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3613_numeric_function_group_formal` and
+  `conformance:wiseowl/cases/14.2-Procedure-division-structure/user-function-group-formal-takes-a-function-value`.
   **A CALL whose formal the activating element cannot see sends the SAME digits** (a prototype whose program is
   compiled apart): it does not
   cut an SDIDI value (a numeric function that returned one, or a STANDARD-DECIMAL expression) to the receiver-less 6 fraction

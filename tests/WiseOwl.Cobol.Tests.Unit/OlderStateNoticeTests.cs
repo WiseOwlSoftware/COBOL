@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// AN OPEN THAT GIVES UP STATEMENTS SAYS SO (kb/Work PB9214). A run unit died before its CLOSE, page 2 names its last WRITE and a page of that WRITE does not verify: what
+/// AN OPEN THAT GIVES UP STATEMENTS SAYS SO. A run unit died before its CLOSE, page 2 names its last WRITE and a page of that WRITE does not verify: what
 /// a power failure leaves of a write it interrupted. The OPEN adopts the last sync point (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.2) and is successful, and no I-O status
 /// says that a WRITE answered '00' is gone, so standard error does, once for the file: the OPEN that can write makes the older state the file.
 /// </summary>

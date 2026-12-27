@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Runtime;
+
 namespace WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
@@ -10,10 +12,8 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// boolean values are the same iff same length AND same bits), distinct from the runtime §2023:8.8.4.2.2 relation
 /// which right-extends the shorter operand.
 ///
-/// The fold operators mirror the runtime <see cref="T:WiseOwl.Cobol.Runtime.CobolBool"/> kernel exactly (the proven
-/// §2023:8.8.2 implementation; the algorithm, not the code, is shared): a binary op combines positionwise left-to-right, right-zero-extending the shorter operand, result
-/// length = the larger operand (rules 9/10); zero-length combines to zero-length (rule 9 NOTE 2); <see cref="Not"/>
-/// preserves length; a shift preserves the first operand's length (rule 8).
+/// The fold operators are the runtime's own (<see cref="CobolBool"/>, the one §2023:8.8.2 kernel), so a <c>&gt;&gt;IF</c> or a constant
+/// entry gives a boolean expression the value the running program gives it: this type is the value alone.
 ///
 /// A compile-time (directive) boolean operand is always a concrete boolean literal, §2023:7.3.7.2 SR1 admits only
 /// boolean literals, and §2023:7.3.3 SR10 bars the figurative constants (<c>ZERO</c> / <c>ALL "literal"</c>) that the
@@ -32,79 +32,41 @@ public sealed class BitString : IEquatable<BitString>
 
     public int Length => Bits.Length;
 
-    private static char Bit(string s, int i) => i < s.Length && s[i] == '1' ? '1' : '0';
-
     /// <summary>Unary <c>B-NOT</c> (§2023:8.8.2 rule 7b, 1st): complement every position, length preserved.</summary>
-    public BitString Not()
-    {
-        var arr = Bits.ToCharArray();
-        for (int i = 0; i < arr.Length; i++) arr[i] = arr[i] == '1' ? '0' : '1';
-        return new BitString(new string(arr));
-    }
+    public BitString Not() => Of(CobolBool.Not(Bits));
 
     /// <summary>A binary boolean op (<c>'&amp;'</c> B-AND / <c>'^'</c> B-XOR / <c>'|'</c> B-OR, §2023:8.8.2 rules 9/10)
     /// combining <paramref name="left"/> and <paramref name="right"/> positionwise, the shorter right-zero-extended;
     /// result length = the larger operand; two zero-length operands ⇒ zero-length (rule 9 NOTE 2).</summary>
-    public static BitString Combine(BitString left, char op, BitString right)
+    public static BitString Combine(BitString left, char op, BitString right) => Of(op switch
     {
-        string a = left.Bits, b = right.Bits;
-        int n = Math.Max(a.Length, b.Length);
-        if (n == 0) return Of("");
-        var arr = new char[n];
-        for (int i = 0; i < n; i++)
-        {
-            char x = Bit(a, i), y = Bit(b, i);
-            bool bit = op switch { '&' => x == '1' && y == '1', '^' => x != y, _ => x == '1' || y == '1' };
-            arr[i] = bit ? '1' : '0';
-        }
-        return Of(new string(arr));
-    }
+        '&' => CobolBool.And(left.Bits, right.Bits),
+        '^' => CobolBool.Xor(left.Bits, right.Bits),
+        _ => CobolBool.Or(left.Bits, right.Bits),
+    });
 
     /// <summary>A boolean shift/rotate (§2023:8.8.2 GR8): <paramref name="count"/> positions, logical (zero-fill) or
     /// <paramref name="circular"/> (rotate), <paramref name="left"/> or right. Result length = this value's length.
     /// A count == 0 is identity; a logical shift by ≥ the length yields all zeros; a circular shift is periodic in
-    /// the length. Mirrors <c>CobolBool.Shift</c>.</summary>
-    public BitString Shift(long count, bool circular, bool left)
+    /// the length.</summary>
+    public BitString Shift(long count, bool circular, bool left) => Of((circular, left) switch
     {
-        string v = Bits;
-        int n = v.Length;
-        if (n == 0 || count <= 0) return Of(v);
-        if (circular) { count %= n; if (count == 0) return Of(v); }
-        else if (count >= n) return Of(new string('0', n));
-        var arr = v.ToCharArray();
-        for (long it = 0; it < count; it++)
-        {
-            if (left)
-            {
-                char first = arr[0];
-                for (int i = 0; i < n - 1; i++) arr[i] = arr[i + 1];
-                arr[n - 1] = circular ? first : '0';
-            }
-            else
-            {
-                char last = arr[n - 1];
-                for (int i = n - 1; i > 0; i--) arr[i] = arr[i - 1];
-                arr[0] = circular ? last : '0';
-            }
-        }
-        return Of(new string(arr));
-    }
+        (false, true) => CobolBool.ShiftLeft(Bits, count),
+        (false, false) => CobolBool.ShiftRight(Bits, count),
+        (true, true) => CobolBool.ShiftLeftCircular(Bits, count),
+        (true, false) => CobolBool.ShiftRightCircular(Bits, count),
+    });
 
     /// <summary>The truth value of a boolean value used as a simple boolean condition (§2023:8.8.4.3.4 GR1, true iff the
     /// value is boolean 1). SR1 (length 1) is checked by the caller; this defensively tests position 1.</summary>
-    public bool IsTrue => Bits.Length > 0 && Bits[0] == '1';
+    public bool IsTrue => CobolBool.IsTrue(Bits);
 
     /// <summary>Boolean-RELATION equality (§2023:8.8.4.2.8 GR2): a positionwise value comparison, the shorter operand
     /// right-extended with boolean zeros; two zero-length values are equal. This is the equality a cce / EVALUATE
     /// boolean relation uses (§2023:7.3.8.3 GR2's unequal-length⇒unequal length-sensitivity is for operands that are
-    /// "not numeric or boolean"): distinct from <see cref="Equals(BitString)"/>. The run time's twin is
-    /// <c>CobolString.Compare</c> with a boolean zero as the extension character.</summary>
-    public static bool EqualExtended(BitString a, BitString b)
-    {
-        int n = Math.Max(a.Length, b.Length);
-        for (int i = 0; i < n; i++) if (Bit(a.Bits, i) != Bit(b.Bits, i)) return false;
-        return true;
-    }
+    /// "not numeric or boolean"): distinct from <see cref="Equals(BitString)"/>. The comparison is the run time's,
+    /// <see cref="CobolString.Compare(string?, string?, char)"/> with a boolean zero as the extension character.</summary>
+    public static bool EqualExtended(BitString a, BitString b) => CobolString.Compare(a.Bits, b.Bits, '0') == 0;
 
     // Length-sensitive value equality (§2023:7.3.11.3 SR2 redefinition, two DEFINE values are "the same" iff same
     // length AND same bits): unequal length ⇒ not equal. (A boolean RELATION uses EqualExtended instead.)

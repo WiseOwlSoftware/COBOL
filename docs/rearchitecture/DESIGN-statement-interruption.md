@@ -247,8 +247,8 @@ RESUME AT NEXT STATEMENT and a WHEN phrase in a GENERATE or TERMINATE; whether a
 | PB7951 | a slice's length in a CALL argument | not affected: not an interruption defect |
 | PB810 | a reading of the text for status 46 | not affected: an adjudication; the matrix would record it |
 
-Totals over 17: impossible at S1, 1. Caught by the matrix at S2 and made impossible only by the later steps, 5
-(PB8013, PB8201, PB8121, PB8040, PB7912). Caught by the matrix only, 2. Caught at build, 0: none of the seventeen was a
+Totals over 17: impossible at S1, 1. Caught by the matrix at S2 and made impossible only by the later steps, 5.
+Caught by the matrix only, 2. Caught at build, 0: none of the seventeen was a
 statement that forgot to declare something. Not affected, 9.
 
 Of the eight that are affected, five are about when an operand is identified or when a status is stored relative to
@@ -467,7 +467,7 @@ range check of its subscripts included, so the check of `I(X2)` is in the first 
 
 `CALL "P" USING BY CONTENT E(F(1)) BY REFERENCE B(F(2)) ON EXCEPTION ... NOT ON EXCEPTION ...`
 
-Steps: `I(E) I(B)` (B has role `Receiving`: the identification references the element, PB8040), `Op(activate)`.
+Steps: `I(E) I(B)` (B has role `Receiving`: the identification references the element), `Op(activate)`.
 `Positive = Exception` claims the activation's own conditions (EC-PROGRAM-NOT-FOUND and its siblings) and not the
 arguments'. F(2) raises a nonfatal condition: P is not called at any edition, handled or not, and both phrases are skipped
 (§2023:14.9.4.4 GR3a, §2014:14.9.4.3 GR3a, §2002:14.8.4.3 GR3a), so the completion of `I` in a CALL is "ends the statement", as it is with a SIZE ERROR phrase. A condition P propagates is raised in `Op`: the applicable statement is the
@@ -585,7 +585,7 @@ Order: S1, S2, S3, S4, S5; then S6 and S7 only on evidence. S4 can precede S3.
    alternative, expectations copied from output, lies in the same places and also where the matrix has cells.
 5. *"Run-time raises are CLR exceptions thrown from deep inside a body. No step list sees inside a body."* Correct.
    PB8044 and PB7911 are that class and the table says "matrix only" or "not affected". The design does not claim them.
-6. *"The handler's side has as many defects (PB8080, PB8101, PB8071) and is not in the design."* Correct. Normal
+6. *"The handler's side has as many defects and is not in the design."* Correct. Normal
    completion of a declarative, GLOBAL declaratives and the span of SORT are rules about the handler and the run unit.
    They need their own table of the same kind as section 2.4; this document does not design it.
 7. *"Ordinary programs."* Nothing is emitted for a statement without `BoundEcChecked`, before or after. The profile is

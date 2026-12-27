@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A LIBRARY TEXT WHOSE STATEMENTS HAVE NO CODE (kb/Work PB8563). COPY incorporates the text where it is written (§2023:7.2.3.1), and CONTINUE is a
+/// ⛔ A LIBRARY TEXT WHOSE STATEMENTS HAVE NO CODE. COPY incorporates the text where it is written (§2023:7.2.3.1), and CONTINUE is a
 /// no-operation statement (§2023:14.9.9.1), so the program runs as it does without the text. No code is that file's, so the debug information names it nowhere,
 /// whichever back end writes the program.
 /// </summary>

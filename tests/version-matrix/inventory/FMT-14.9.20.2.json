@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.20.2",
- "rule-digest": "cc7a2ea6888b",
+ "rule-digest": "ee8447eaa046",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeCategory; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeCategoryName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeCategoryToValue; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeDefaultPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeStatement; src/WiseOwl.Cobol.Model/Binding/Bound/BoundInitialize.cs#InitializeCategory; src/WiseOwl.Cobol.Model/Binding/Bound/BoundInitialize.cs#InitializeCategorySet; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/InitializeRules.cs#CheckInitializeValueChoicePresent",
  "test-ref": "conformance:cases/14.9.20-INITIALIZE/pb415_initialize_category_set; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_replacing_set_form; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_national_group_sender; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_function_pointer; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_multi_category_85; conformance:cases/14.9.20-INITIALIZE/pb415-initialize-value-bare-choice; conformance:cases/14.9.20-INITIALIZE/pb415-initialize-category-national-85; conformance:cases/14.9.20-INITIALIZE/pb415-initialize-category-repeated-word; conformance:cases/14.9.11-DISPLAY/initialize_phrases; conformance:cases/14.9.20-INITIALIZE/initialize-message-tag",

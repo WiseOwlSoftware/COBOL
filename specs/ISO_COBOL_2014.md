@@ -8097,8 +8097,7 @@ The following is the list of reserved words:
 | CF | DISPLAY | FLOAT-BINARY-32 |
 | CH | DIVIDE | FLOAT-BINARY-64 |
 | CHARACTER | DIVISION | FLOAT-BINARY-128 |
-
-FLOAT-DECIMAL-16
+|  |  | FLOAT-DECIMAL-16 |
 
 ## Page 192
 
@@ -8110,56 +8109,56 @@ FLOAT-DECIMAL-16
 | FLOAT-NOT-A-NUMBER | LEFT |  |
 | FLOAT-NOT-A-NUMBER-QUIET | LENGTH | PACKED-DECIMAL |
 | FLOAT-NOT-A-NUMBER-SIGNALING | LESS | PAGE |
-|  | LIMIT | PAGE-COUNTER |
-| FLOAT-SHORT | LIMITS | PERFORM |
-| FOOTING | LINAGE | PF |
-| FOR | LINAGE-COUNTER | PH |
-| FORMAT | LINE | PIC |
-| FREE | LINE-COUNTER | PICTURE |
-| FROM | LINES | PLUS |
-| FUNCTION | LINKAGE | POINTER |
-| FUNCTION-ID | LOCAL-STORAGE | POSITIVE |
-| FUNCTION-POINTER | LOCALE | PRESENT |
-|  | LOCK | PRINTING |
-| GENERATE | LOW-VALUE | PROCEDURE |
-| GET | LOW-VALUES | PROGRAM |
-| GIVING |  | PROGRAM-ID |
-| GLOBAL | MERGE | PROGRAM-POINTER |
-| GO | METHOD | PROPERTY |
-| GOBACK | METHOD-ID | PROTOTYPE |
-| GREATER | MINUS |  |
-| GROUP | MODE | QUOTE |
-| GROUP-USAGE | MOVE | QUOTES |
-|  | MULTIPLY |  |
-| HEADING |  | RAISE |
-| HIGH-VALUE | NATIONAL | RAISING |
-| HIGH-VALUES | NATIONAL-EDITED | RANDOM |
-|  | NATIVE | RD |
-| I-O | NEAREST-TO-ZERO | READ |
-| I-O-CONTROL | NEGATIVE | RECORD |
-| IDENTIFICATION | NESTED | RECORDS |
-| IF | NEXT | REDEFINES |
-| IN | NO | REEL |
-| IN-ARITHMETIC-RANGE | NOT | REFERENCE |
-| INDEX | NULL | RELATIVE |
-| INDEXED | NUMBER | RELEASE |
-| INDICATE | NUMERIC | REMAINDER |
-| INHERITS | NUMERIC-EDITED | REMOVAL |
-| INITIAL |  | RENAMES |
-| INITIALIZE | OBJECT | REPLACE |
-| INITIATE | OBJECT-COMPUTER | REPLACING |
-| INPUT | OBJECT-REFERENCE | REPORT |
-| INPUT-OUTPUT | OCCURS | REPORTING |
-| INSPECT | OF | REPORTS |
-| INTERFACE | OFF | REPOSITORY |
-| INTERFACE-ID | OMITTED | RESERVE |
-| INTO | ON | RESET |
-| INVALID | OPEN | RESUME |
-| INVOKE | OPTIONAL | RETRY |
-| IS | OPTIONS | RETURN |
-|  | OR | RETURNING |
-| JUST | ORDER |  |
-| JUSTIFIED | ORGANIZATION |  |
+| FLOAT-SHORT | LIMIT | PAGE-COUNTER |
+| FOOTING | LIMITS | PERFORM |
+| FOR | LINAGE | PF |
+| FORMAT | LINAGE-COUNTER | PH |
+| FREE | LINE | PIC |
+| FROM | LINE-COUNTER | PICTURE |
+| FUNCTION | LINES | PLUS |
+| FUNCTION-ID | LINKAGE | POINTER |
+| FUNCTION-POINTER | LOCAL-STORAGE | POSITIVE |
+|  | LOCALE | PRESENT |
+| GENERATE | LOCK | PRINTING |
+| GET | LOW-VALUE | PROCEDURE |
+| GIVING | LOW-VALUES | PROGRAM |
+| GLOBAL |  | PROGRAM-ID |
+| GO | MERGE | PROGRAM-POINTER |
+| GOBACK | METHOD | PROPERTY |
+| GREATER | METHOD-ID | PROTOTYPE |
+| GROUP | MINUS |  |
+| GROUP-USAGE | MODE | QUOTE |
+|  | MOVE | QUOTES |
+| HEADING | MULTIPLY |  |
+| HIGH-VALUE |  | RAISE |
+| HIGH-VALUES | NATIONAL | RAISING |
+|  | NATIONAL-EDITED | RANDOM |
+| I-O | NATIVE | RD |
+| I-O-CONTROL | NEAREST-TO-ZERO | READ |
+| IDENTIFICATION | NEGATIVE | RECORD |
+| IF | NESTED | RECORDS |
+| IN | NEXT | REDEFINES |
+| IN-ARITHMETIC-RANGE | NO | REEL |
+| INDEX | NOT | REFERENCE |
+| INDEXED | NULL | RELATIVE |
+| INDICATE | NUMBER | RELEASE |
+| INHERITS | NUMERIC | REMAINDER |
+| INITIAL | NUMERIC-EDITED | REMOVAL |
+| INITIALIZE |  | RENAMES |
+| INITIATE | OBJECT | REPLACE |
+| INPUT | OBJECT-COMPUTER | REPLACING |
+| INPUT-OUTPUT | OBJECT-REFERENCE | REPORT |
+| INSPECT | OCCURS | REPORTING |
+| INTERFACE | OF | REPORTS |
+| INTERFACE-ID | OFF | REPOSITORY |
+| INTO | OMITTED | RESERVE |
+| INVALID | ON | RESET |
+| INVOKE | OPEN | RESUME |
+| IS | OPTIONAL | RETRY |
+|  | OPTIONS | RETURN |
+| JUST | OR | RETURNING |
+| JUSTIFIED | ORDER |  |
+|  | ORGANIZATION |  |
 
 ## Page 193
 
@@ -35579,8 +35578,10 @@ The following examples summarize permissible date and time formats, and the form
 | Extended calendar date | YYYY-MM-DD | 1995-02-15 |
 | Basic ordinal date | YYYYDDD | 1995046 |
 | Extended ordinal date | YYYY-DDD | 1995-046 |
-| Basic week date | YYYYWwwD | 1995W063 |
-| Extended week date | YYYY-Www-D | 1995-W06-3 |
+| Basic week date | YYYYWwwD | 1995W073 |
+| Extended week date | YYYY-Www-D | 1995-W07-3 |
+
+> ⚠ **CORRECTED — see the Errata (C4).** The standard prints `1995W063` and `1995-W06-3` in the two week-date rows of this table (page 907): the week before the one that holds February 15, 1995, by 15.3.1.1.6. Corrected to `1995W073` and `1995-W07-3`.
 
 | Integer-seconds<br>time formats | Formats | Values |
 |---|---|---|
@@ -35626,7 +35627,9 @@ The FORMATTED-TIME function accepts three arguments – a literal that is a vali
 
 ###### D.29.4.6 FORMATTED-DATETIME function
 
-The FORMATTED-DATETIME function is a combination of the FORMATTED-DATE and FORMATTED-TIME functions. It accepts four arguments – a literal that is a valid combined date and time format; a value in integer date form; a value in standard numeric time form; and an optional offset parameter (see the FORMATTED-TIME function) – and returns a combined date and time in the specified format. For example, given as the first argument the format "YYMMDDThhmmss.ss+hhmm", as the second argument the value 143951, as the third argument the value 18867.812479168304, and as the fourth argument the value +300, the returned value would be "19950215T05142781+0500".
+The FORMATTED-DATETIME function is a combination of the FORMATTED-DATE and FORMATTED-TIME functions. It accepts four arguments – a literal that is a valid combined date and time format; a value in integer date form; a value in standard numeric time form; and an optional offset parameter (see the FORMATTED-TIME function) – and returns a combined date and time in the specified format. For example, given as the first argument the format "YYYYMMDDThhmmss.ss+hhmm", as the second argument the value 143951, as the third argument the value 18867.812479168304, and as the fourth argument the value +300, the returned value would be "19950215T05142781+0500".
+
+> ⚠ **CORRECTED — see the Errata (C5).** The standard prints `the format "YYMMDDThhmmss.ss+hhmm"` in this example (page 908): `YYMMDD` is no date format of 15.3.1.1, and the returned value it gives begins with a four-digit year. Corrected to `the format "YYYYMMDDThhmmss.ss+hhmm"`.
 
 ###### D.29.4.7 INTEGER-OF-FORMATTED-DATE function
 
@@ -39260,3 +39263,25 @@ LOCALE-TIME-FROM-SECONDS. ISO/IEC 1989:2023 repeats the misprint in its own tabl
 Read on the rendered page (printed folio 758). BINARY-EXTENDED appears nowhere else in the standard: neither the USAGE clause's
 general format nor a word list has it. 13.18.60.3 general rule 11 names the same four usages with BINARY-DOUBLE in that place, as do
 the corresponding items of ISO/IEC 1989:2002 (B.3 item 4) and ISO/IEC 1989:2023 (A.3 item 16).
+
+### C4 · page 907 · D.29.4.1, examples of date formats · `1995W063`, `1995-W06-3` → `1995W073`, `1995-W07-3`
+
+| | |
+|---|---|
+| **Printed** | `1995W063`, `1995-W06-3` |
+| **This transcription** | `1995W073`, `1995-W07-3` |
+
+Read on the page (printed folio 883). The example's date is Wednesday, February 15, 1995. 15.3.1.1.6 makes the first week of a
+year the week that includes January 4, a Wednesday in 1995, so week 01 begins on Monday, January 2 and February 15 is the
+third day of week 07. Annex D is informative and the rule governs. ISO/IEC 1989:2023 prints the same two values.
+
+### C5 · page 908 · D.29.4.6, example of FORMATTED-DATETIME · `YYMMDDThhmmss.ss+hhmm` → `YYYYMMDDThhmmss.ss+hhmm`
+
+| | |
+|---|---|
+| **Printed** | `the format "YYMMDDThhmmss.ss+hhmm"` |
+| **This transcription** | `the format "YYYYMMDDThhmmss.ss+hhmm"` |
+
+Read on the page (printed folio 884). The basic calendar date format contains eight characters (15.3.1.1.1), so the printed
+string is no combined date and time format, while the value the example returns, `19950215T05142781+0500`, is the one the
+corrected format gives. ISO/IEC 1989:2023 prints the same string.

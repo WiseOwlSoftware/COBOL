@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.7.2",
- "rule-digest": "ad93e19003ad",
+ "rule-digest": "9ff07a5fdfb4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
  "test-ref": "conformance:cases/11.7-METHOD-ID/oo_override_final; conformance:cases/11.7-METHOD-ID/oo_property_methods; conformance:cases/8.3.2.2-User-defined-words/pb303_as_module_name_and_invoke; conformance:cases/11.7-METHOD-ID/pb1449_interface_property; conformance:cases/11.7-METHOD-ID/pb1449-set-property-prototype-two-using; conformance:cases/11.3-CLASS-ID/FMT-11_3_2; conformance:cases/11.7-METHOD-ID/FMT-11_7_2-property-override-final",

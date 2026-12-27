@@ -7,6 +7,7 @@ using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.ScreenSection;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -66,7 +67,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
                 WrittenSource.Of(accept.receivingIdentifier()), WrittenSource.Of(source), format);
             return null;
         }
-        if (ScreenNameOf(accept.receivingIdentifier().dataReference(), accept.receivingIdentifier(), "ACCEPT", $"{format} Format 3") is not { } item)
+        if (ScreenNameOf(accept.receivingIdentifier().dataReference(), accept.receivingIdentifier(), "ACCEPT", $"{format} Format 3", SymbolUse.Written) is not { } item)
             return null;
 
         // SR4: a group that holds output items shall hold an input item.
@@ -156,7 +157,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
                 WrittenSource.Of(second ?? beyondFormat!), format);
             return null;
         }
-        if (ScreenNameOf(first as Core.DataReferenceContext, first!, "DISPLAY", $"{format} Format 2") is not { } item)
+        if (ScreenNameOf(first as Core.DataReferenceContext, first!, "DISPLAY", $"{format} Format 2", SymbolUse.Read) is not { } item)
             return null;
         if (Position(display.screenPositionPhrase(), "DISPLAY", DiagnosticCatalog.DisplayScreenPositionOperand, DisplayPositionRule,
                 "Identifier-2 and identifier-3") is not { } position)
@@ -170,7 +171,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
     public BoundStatement BindSetAttribute(Core.SetScreenAttributeStatementContext set)
     {
         string format = SetAttributeRule.Format(ctx.Edition.Edition) + " Format 6";
-        if (ScreenNameOf(set.dataReference(), set.dataReference(), "SET ATTRIBUTE", format) is not { } item)
+        if (ScreenNameOf(set.dataReference(), set.dataReference(), "SET ATTRIBUTE", format, SymbolUse.Written) is not { } item)
             return BoundRejected.Reported(ctx.Edition);
         var changes = new List<ScreenAttributeChange>();
         var seen = ScreenAttributes.None;
@@ -215,8 +216,11 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
         : ScreenAttributes.Underline;
 
     /// <summary>The entry that screen-name-1 names, or null after the report. <paramref name="reference"/> is the operand when it is
-    /// written as a data reference; <paramref name="written"/> is the operand whatever it is.</summary>
-    private ScreenItemModel? ScreenNameOf(Core.DataReferenceContext? reference, ParserRuleContext written, string statement, string format)
+    /// written as a data reference; <paramref name="written"/> is the operand whatever it is. The reference is recorded with
+    /// <paramref name="use"/>: ACCEPT transfers what the operator enters out of the screen item (§2023:14.9.1.4 GR22), DISPLAY shows it, and
+    /// SET turns its attributes on or off (§2023:14.9.39.4 GR11).</summary>
+    private ScreenItemModel? ScreenNameOf(Core.DataReferenceContext? reference, ParserRuleContext written, string statement, string format,
+        SymbolUse use)
     {
         using var _ = ctx.Edition.At(written);
         string text = WrittenSource.Of(written);
@@ -237,9 +241,16 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
         // level-number (§2023:13.18.33.3 SR6), is bound to no record: the statement is the consequence of that report.
         if (found.Count == 0 && ctx.Data.Symbols.DataNames.RefusedScreenDeclarationOf(name.Name) is { } refused
             && ctx.Edition.NoteCauseReportedAtEntry(refused)) return null;
+        if (found is [var named])
+        {
+            var entries = ctx.Data.Symbols.Entries;
+            WrittenReference occurrence = reference;
+            entries.Record(entries.EntryOf(named), occurrence, report: true);
+            entries.Use(reference.Start, use);
+            return named;
+        }
         return found.Count switch
         {
-            1 => found[0],
             0 => Refuse("no entry of the SCREEN SECTION has this name"),
             _ => Refuse($"{found.Count} entries of the SCREEN SECTION have this name, so the reference is not unique and needs qualification"),
         };

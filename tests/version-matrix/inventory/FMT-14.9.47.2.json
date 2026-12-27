@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.47.2",
- "rule-digest": "f79baf0cbc09",
+ "rule-digest": "a616bb95760f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#unlockStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#BindUnlock; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckUnlockStatement",
  "test-ref": "conformance:cases/9.1.13.9-File-sharing-conflict-condition-with-unsuccessful/file_sharing; conformance:cases/14.9.6-CLOSE/file_sharing_seq; conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_read_gate; conformance:cases/14.9.47-UNLOCK/unlock_below_2002; conformance:cases/14.9.47-UNLOCK/pb236-unlock-undeclared-file-unreached; conformance:cases/14.9.47-UNLOCK/FMT-14_9_47_2",

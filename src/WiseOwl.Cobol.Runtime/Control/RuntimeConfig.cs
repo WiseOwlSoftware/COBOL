@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="RuntimeConfig"/>. <see cref="CurrentValue"/> is the only thing here that touches the process, and it
 /// only reads.
 /// </summary>
-/// <param name="Name">The variable name (<c>WISEOWL_COBOL_USER_LOCALE</c>), or the family pattern (<c>COBOL_&lt;SWITCH-NAME&gt;</c>) when <see cref="IsPattern"/>.</param>
+/// <param name="Name">The variable name (<c>WISEOWL_COBOL_USER_LOCALE</c>), or the family pattern (<c>WISEOWL_COBOL_&lt;SWITCH-NAME&gt;</c>) when <see cref="IsPattern"/>.</param>
 /// <param name="Subsystem">Which subsystem reads it ("locale", "collation", "clock", "debug", "communication", "messaging", "terminal",
 /// "files" or "switches").</param>
 /// <param name="Purpose">What it configures, in one sentence.</param>
@@ -56,7 +56,7 @@ public sealed record ConfigEntry(string Name, string Subsystem, string Purpose, 
 /// and reads the environment (no stale entry).
 /// <para>Every entry references the declaring constant (<see cref="LocaleState.UserDefaultVariable"/>,
 /// <see cref="CacheConfig.SizeVariable"/>, …), so renaming a variable without updating the registry does not
-/// compile. The one family whose names are computed, the external switches' <c>COBOL_&lt;SWITCH-NAME&gt;</c>
+/// compile. The one family whose names are computed, the external switches' <c>WISEOWL_COBOL_&lt;SWITCH-NAME&gt;</c>
 /// (<see cref="SwitchStore.VariableNameFor"/>), is a pattern entry.</para>
 /// <para>The runtime is dependency-free and stays so: there is no appsettings file, no configuration framework
 /// and no second source of these values; the environment is the facility ISO/IEC 1989:2023 leaves to the
@@ -121,6 +121,10 @@ public static class RuntimeConfig
             "what the MCS scheduled the run unit for: the names a CD with the INITIAL clause holds before the first procedure division statement",
             "a queue's levels separated by '/', or a terminal's name; unset = the run unit was not scheduled by the MCS, and the names are spaces",
             typeof(Communication.MessageStore), "Communication/MessageStore.cs"),
+        new(Communication.MessageBackstop.Variable, "communication",
+            "how long a RECEIVE that waits for data lets pass without a wake-up from the run unit that sends before it asks the message control system again; no result depends on it",
+            "a number of seconds from 1 to 86400, or infinite (case-insensitive); unset or blank = 30; any other value stops the run",
+            typeof(Communication.MessageBackstop), "Communication/MessageBell.cs"),
         new(Mcs.McsSocketDirectory.RuntimeDirectoryVariable, "communication",
             "the base of the messaging facilities' socket directory on Unix; an operating-system variable, read and never set by the runtime",
             "an absolute directory that exists and leaves room for the longest socket entry; unset, relative, missing or too long = /tmp",
@@ -188,7 +192,7 @@ public static class RuntimeConfig
 
         // ── external switches (Control/SwitchStore.cs, the one computed family) ──
         new(SwitchStore.Prefix + "<SWITCH-NAME>", "switches",
-            "the initial status of an implementor-defined external switch named in SPECIAL-NAMES (ISO/IEC 1989:2023 §2023:12.3.7.4 GR4, implementor-defined item 191): SWITCH-1 reads COBOL_SWITCH_1 (hyphens become underscores, upper-cased; SwitchStore.VariableNameFor)",
+            "the initial status of an implementor-defined external switch named in SPECIAL-NAMES (ISO/IEC 1989:2023 §2023:12.3.7.4 GR4, implementor-defined item 191): SWITCH-1 reads WISEOWL_COBOL_SWITCH_1 (hyphens become underscores, upper-cased; SwitchStore.VariableNameFor)",
             "ON | 1 | TRUE (case-insensitive) = on; anything else, empty or unset = off; read once, at the switch's first interrogation in the run unit, then SET governs; the switch-names are SWITCH-0 … SWITCH-36 and UPSI-0 … UPSI-7 (SwitchStore.Names)",
             typeof(SwitchStore), "Control/SwitchStore.cs", IsPattern: true) { FamilyMember = SwitchStore.IsVariableName },
     ];

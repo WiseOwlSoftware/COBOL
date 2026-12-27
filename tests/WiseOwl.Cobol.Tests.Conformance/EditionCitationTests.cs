@@ -545,7 +545,7 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain(". .'", error.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>kb/Work PB7482: the SPECIAL-NAMES clauses are written in the sequence the edition's OWN general format
+    /// <summary>The SPECIAL-NAMES clauses are written in the sequence the edition's OWN general format
     /// prints, since no syntax rule of the paragraph frees it — §1985:IV.2.1 "Clauses must be written in the sequence given
     /// in the general formats"; §2002:5.1, §2014:5.2 and §2023:5.2.1 "shall be written in the compilation group in the
     /// sequence given in the general format, unless otherwise specified by the rules of that format". The 1985

@@ -29,7 +29,7 @@ public static class ObjectCodeText
     /// <summary>The object code's rows: for each stretch of a statement's code in listing order, a row naming its listing line, column,
     /// method and IL range, followed by the statement's line as written when the document holds the source section, then one row per
     /// IL instruction (its offset, name and operand), indented under it.</summary>
-    public static IEnumerable<string> CodeRows(ListingObjectCodeMap map, IReadOnlyList<ListingLine> lines, int width)
+    public static IEnumerable<RowText> CodeRows(ListingObjectCodeMap map, IReadOnlyList<ListingLine> lines, int width)
     {
         var methods = map.Methods.ToDictionary(m => m.Id);
         var text = lines.ToDictionary(l => l.Number, l => l.Text);
@@ -46,16 +46,13 @@ public static class ObjectCodeText
             var regions = methods[range.Method].Regions;
             foreach (var line in CodeLines(range))
             {
-                // One string per line: the row is made indented, and cut only when it is wider than the page.
+                // An instruction's row has no string of its own (RowText) unless it is wider than the page and is cut.
                 int indent = InstructionIndent + RegionIndent * line.Depth;
                 if (line.Instruction is { } instruction)
                 {
-                    string pad = Spaces(indent);
-                    string row = instruction.Operand is { } operand
-                        ? string.Create(CultureInfo.InvariantCulture, $"{pad}{new IlOffset(instruction.Offset)}  {instruction.OpCode,-12} {operand}")
-                        : string.Create(CultureInfo.InvariantCulture, $"{pad}{new IlOffset(instruction.Offset)}  {instruction.OpCode}");
+                    var row = new RowText(instruction, indent);
                     if (row.Length <= width) yield return row;
-                    else foreach (string piece in TextListingRenderer.Indented(row[indent..], indent, indent + OperandIndent, width)) yield return piece;
+                    else foreach (string piece in TextListingRenderer.Indented(row.ToString()[indent..], indent, indent + OperandIndent, width)) yield return piece;
                 }
                 else foreach (string piece in TextListingRenderer.Indented(RegionText(line.Mark!, regions), indent, indent, width)) yield return piece;
             }
@@ -67,11 +64,6 @@ public static class ObjectCodeText
 
     /// <summary>Where an instruction row's continuation starts, past its own indent: under its operand.</summary>
     private const int OperandIndent = 23;
-
-    /// <summary><paramref name="count"/> spaces, made once per count for the depths a listing reaches.</summary>
-    private static string Spaces(int count) => count < s_spaces.Length ? s_spaces[count] : new string(' ', count);
-
-    private static readonly string[] s_spaces = [.. Enumerable.Range(0, 64).Select(n => new string(' ', n))];
 
     /// <summary>The columns each level of exception-handling nesting indents a line of the object code by.</summary>
     public const int RegionIndent = 2;
@@ -166,6 +158,12 @@ public readonly record struct ObjectCodeLine(int Depth, ListingInstruction? Inst
 /// <param name="Offset">The offset in its method's IL body.</param>
 public readonly record struct IlOffset(int Offset) : ISpanFormattable
 {
+    /// <summary>The most characters an offset takes: the prefix and eight digits.</summary>
+    internal const int MaxLength = 11;
+
+    /// <summary>How many characters the offset takes.</summary>
+    internal int Length => 3 + Math.Max(4, (32 - System.Numerics.BitOperations.LeadingZeroCount((uint)Offset) + 3) / 4);
+
     /// <inheritdoc/>
     public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
         destination.TryWrite(CultureInfo.InvariantCulture, $"IL_{Offset:X4}", out charsWritten);

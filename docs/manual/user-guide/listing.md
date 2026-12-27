@@ -46,7 +46,7 @@ The listing is made of sections, each starting a page, in this order:
 | Source | `source` | every line of the source and of each library text, with the diagnostics under their lines and the `>>DISPLAY` output (below) |
 | Program map | `programs` | every program, its kind, the listing lines it spans, and the programs nested in it; for each program the compiler bound, its COMMON, INITIAL, RECURSIVE and PROTOTYPE attributes, the name it is externalized as, and the .NET type it became |
 | Data map | `data-map` | every data item, condition-name, index-name, constant, report, CD and file of every program, class and method, in the order written, with its level, offset, length, usage, picture and the .NET field it became; and, in the source section, each data description line's offset, length and usage in the right margin |
-| Statistics | `statistics` | the lines by kind and by file, the programs, the statements, the diagnostics by severity, and each verb with its count and lines |
+| Statistics | `statistics` | the lines by kind and by file, the programs, the statements, the diagnostics by severity, and each verb with its count and lines, and with `xref` the names and references |
 | Cross-reference | `xref` | every name the program declares, with the line it is defined on and every line that references it, each reference marked written (`W`) or modified (`M`) when the statement stores into it, a name never referenced flagged `UNREFERENCED`, and the library texts the COPY statements name; then the PERFORM graph and the CALL graph; and, in the source section, a statement line's right margin lists the lines that define the names it uses (`DEF 12 15`) |
 | Object-code map | `object-map` | each COBOL statement's object code: the .NET method that holds it and its IL offset range, read from the assembly the compilation wrote and its PDB (below) |
 | Object code | `object-code` | under each COBOL statement, its IL instructions, decoded from the assembly (below) |
@@ -69,16 +69,16 @@ source                  specified  prog.cob
 ...
 --listing-sections      default    standard
 ...
---backend               default    csharp (auto: no construct family is lowered to IL yet)
+--backend               default    csharp
 compiler                host       30.0.0
 .NET                    host       .NET 11.0.0
 ```
 
 `default` means the option has the compiler's own default value (`--std` is `2023` by default, so `--std 85` is
 `specified`), `specified` that it was given another value, and `host` a fact of the compiler or the machine it ran on.
-The `--backend` row names the back end that made the assembly. Under `auto` it says so and gives the reason when that is not the IL
-writer; when the compilation stopped before a back end ran, the row holds the option's value. The JSON and HTML listings have the same
-row, and their header names the back end (`backend` and `backendReason` in the JSON) whichever sections you ask for.
+The `--backend` row names the back end of the compilation; `auto` is a name for the default, so the row then says `csharp`. The JSON and
+HTML listings have the same row, and their header names the back end that made the assembly (`backend` in the JSON) whichever sections
+you ask for.
 
 The program map lists each program in source order, a nested program indented under the program that contains it:
 
@@ -93,7 +93,8 @@ The statistics count each line of the listing by kind (source, comment, blank, .
 comment-entry line of a replaced DATE-COMPILED paragraph), for the whole listing and for each file; a library text copied
 twice counts twice. They count the programs and the statements (a statement nested in another counts too), the diagnostics
 by severity, and list each verb, as written (`GO` for GO TO), with the number of statements it begins and the listing line
-of each:
+of each. When the listing also has the cross-reference (`xref`), they count its names by kind, the names never referenced, and
+the references by use (read, written, modified). A listing without a cross-reference has no such counts:
 
 ```text
 VERB                      COUNT  LINES
@@ -484,8 +485,27 @@ The bar at the top links to each section and holds a filter: type text to show o
 ## The cross-reference
 
 With `xref` in the sections, the listing holds every name the program declares: data items, condition-names, index-names,
-constants, files, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
-interfaces, and each library text a COPY statement names. Each row gives the name's kind, the listing line it is defined on and
+constants, files, record-key-names, screen-names, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
+interfaces, and each library text a COPY statement names. A LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER the program refers to
+is listed as a `REGISTER` defined on the line of the LINAGE clause or report description entry that describes it, and
+EXCEPTION-OBJECT as an `OBJECT` with no definition line.
+
+A method-name is listed as a `METHOD` and the property-name of a GET or SET PROPERTY method as a `PROPERTY`; the property of a PROPERTY
+clause is its data item. A method the source does not define, such as `New` of the class BASE, has no definition line. The references are
+the ones the compiler resolves: an INVOKE through a universal object reference, or one that names its method by an identifier, finds the
+method at run time and is not listed, so no method or property is flagged `UNREFERENCED`, nor a data item with a PROPERTY clause.
+
+Every word a REPOSITORY entry declares (a class, interface, program, function or property) has a row of its own, defined at that entry. The
+references in the scope of the entry are listed there, and the entry's line is a reference in the row of the class, interface, program, function or
+property it names. After `CLASS BOXY AS "BOX"`, the uses of `BOXY` are under `BOXY`, and the class externalized as `BOX` shows the line of the
+entry. A PROPERTY entry whose property more than one class or interface of the paragraph has refers to none of them.
+
+A parameterized class or interface is defined by its CLASS-ID or INTERFACE-ID, and each expansion by the REPOSITORY entry whose EXPANDS phrase
+creates it. A name declared inside a parameterized definition has one row, with the references made through every expansion. Where the meaning of
+a reference inside the definition depends on the actual parameter, such as an INVOKE through an object described with the
+parameter-name, the listing shows what it means in the first expansion. The data map lists the items of each expansion.
+
+Each row gives the name's kind, the listing line it is defined on and
 every line that references it, sorted by name:
 
 ```
@@ -496,7 +516,10 @@ every line that references it, sorted by name:
 ```
 
 A reference marked `W` is a position its statement stores into (MOVE's receiving operand, STRING's INTO); one marked `M` is read
-and stored (ADD's TO operand, SUBTRACT's FROM operand, a STRING POINTER); an unmarked one is read. A name defined and never
+and stored (ADD's TO operand, SUBTRACT's FROM operand, a STRING POINTER); an unmarked one is read. The operand of a clause is marked by
+what the statements do with its item: `W` for FILE STATUS, CRT STATUS and a screen item's TO, `M` for RELATIVE KEY, RECORD DEPENDING ON,
+a report's CONTROL, CURSOR and a screen item's USING. A screen-name (`SCREEN`) is marked `W` in ACCEPT and in SET ATTRIBUTE and unmarked in
+DISPLAY. A name defined and never
 referenced is flagged `UNREFERENCED`. Under the table, the PERFORM graph lists each procedure a PERFORM names, from the procedure
 the PERFORM is written in, and the CALL graph each program or function a statement activates by name.
 
@@ -505,8 +528,8 @@ In the source section, the right margin of a line that references names and decl
 link the definition and each reference to its line, so a name leads to its definition and the definition's row leads back to every use. A name the standard declares implicitly (no definition line) links to its row of the cross-reference instead. The names are links only when the page holds the cross-reference (`--listing-sections xref` or `all`). The JSON listing carries every reference with its line, column, length, use and verb.
 
 A reference is recorded where the compiler identifies the name, so it is exactly what the compiler bound: a name the compiler did
-not bind (a statement it refused) has no reference. Two uses are not yet classified: the cell of an index-name (SET index-name UP
-BY, a VARYING index) is listed as read, and a whole table a SORT or INITIALIZE stores into is listed as read.
+not bind (a statement it refused) has no reference. Under `--permissive` an ambiguous reference is one to the first declaration, which is
+the one the compiled program uses.
 
 ## Later additions
 

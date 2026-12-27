@@ -30,7 +30,7 @@ public static class ArgumentConformance
     /// what remains is the group rules of §2023:14.8.2.2 and the class-pointer paragraph's "of the same type", which 3 e)'s
     /// clause identity does not prove: two pointers restricted alike under two type-names have the same USAGE clause
     /// (<see cref="RestrictedPointerTypeViolation"/>). GR7 c)'s own ANY LENGTH ban is not a relation of a pair:
-    /// it bans the bound method's description whatever its arguments (an OMITTED one included, which §2023:9.3.6 3 b) exempts
+    /// it bans the bound method's description whatever its arguments (an OMITTED one included, which §2023:9.3.6 3) b) exempts
     /// from further checking), and only for a universal receiver, so the universal switch raises it unconditionally for
     /// such a method (<c>UniversalInvocation.Binds</c>) and the typed lane, which it does not govern, never meets it.</summary>
     [GeneratedCodeCallable]
@@ -365,10 +365,10 @@ public static class ArgumentConformance
     /// BY CONTENT paragraph is never reached; its two alternatives name the same two invocations). The compile-time lane
     /// asks the same rule of a typed invocation (<c>OoConformance.ActiveClassFormalMismatch</c>).
     /// <para>Asked only for an ACTIVE-CLASS formal of an object-reference argument that was supplied: an OMITTED argument
-    /// has no description to conform (§2023:9.3.6 3 b)), and an argument of another shape never matched
+    /// has no description to conform (§2023:9.3.6 3) b)), and an argument of another shape never matched
     /// (<see cref="ActivationMatch.Matches"/>). A separate relation, like
     /// <see cref="ReturningConformance.ActiveClassReturningViolation"/>, because the invocation proceeds when no
-    /// checking is enabled: the match (§2023:9.3.6 3 d) 4./5.) has already required the argument to be an object of the class
+    /// checking is enabled: the match (§2023:9.3.6 3) d) 4./5.) has already required the argument to be an object of the class
     /// the method runs on, so a typed formal never holds an object it cannot. Null when it does not apply.</para></summary>
     public static string? ActiveClassFormalViolation(ActivationDescription argument, ActivationDescription formal,
         ConformanceClauses? clauses = null) =>

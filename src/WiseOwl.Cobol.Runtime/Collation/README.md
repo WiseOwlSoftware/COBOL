@@ -156,7 +156,7 @@ A locale's order is built in TWO layers over the root table — never a mutation
    together with the settings the rules declare
    (`CollationOptions`). This is the primary source: Spanish ñ, Danish æ ø å + caseFirst, Czech ch, Vietnamese tone
    marks, Russian Cyrillic-first, Chinese pinyin … 135 locale files, cross-checked against the host's ICU.
-2. **A `.tailor` file** for the tag or its language (`TailoringRules`, format below) — the SITE-OVERRIDE layer:
+2. **A `.tailor` file** for the tag or a parent of it in the CLDR chain (`TailoringRules`, format below) — the SITE-OVERRIDE layer:
    numeric weights in the root scale, applied on top through `table.WithTailoring(rules)` (translated through the
    CLDR-tailored table's `WeightMap`s when it renumbered). The shipped `es-ES` / `es` files reproduce the CLDR
    derivation (a drift test keeps them in agreement); `en-US` / `fr-FR` are header-only ("the root order is
@@ -181,7 +181,9 @@ U+00E6         [23EC0 0020 0004] [0000 011F 0004] [24530 0020 0004]
 ```
 
 To place X immediately after Y at the primary level, give X a primary between `Lookup(Y).Primary` and the next
-root primary (any of the 15 free values); the shipped `es.tailor` shows the derivation from CLDR's `&N<ñ<<<Ñ`.
+root primary (any of the free values, which leave out the one just below the digit zero's primary, the lead of a number
+under numeric ordering, and no `U+0030` line may move the digit zero onto a primary whose preceding value another
+character carries); the shipped `es.tailor` shows the derivation from CLDR's `&N<ñ<<<Ñ`.
 An entry REPLACES the whole element sequence of its code point / contraction. **Canonical closure is automatic** —
 the same step a CLDR collation goes through (`CollationTable.Rebuild`): a tailored key whose NFD is a different
 sequence (a precomposed `ñ`; a contraction keyed `á + U+0323`) also maps that NFD spelling, and every precomposed

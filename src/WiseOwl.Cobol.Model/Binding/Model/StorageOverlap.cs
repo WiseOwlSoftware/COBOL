@@ -17,7 +17,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// subscripts of the same item included); both reach the same storage through REDEFINES (explicit, or the file
 /// section's implicit redefinition of one record area); or a reference that no declaration pins to its own
 /// storage, a LINKAGE item, which the caller's actual arguments may alias, or a BASED item, which a pointer
-/// places anywhere.</para>
+/// places anywhere. A synthesized temporary (<see cref="DataItem.IsCompilerTemp"/>) owns storage no other reference
+/// names, so it shares with nothing.</para>
+/// <para>The exact question a rule that refuses a statement asks is another: <see cref="StorageSharing.IsRecordAreaOf"/>.</para>
 /// </summary>
 public static class StorageOverlap
 {
@@ -47,6 +49,7 @@ public static class StorageOverlap
 
     private static bool MayShareStorage(DataItem a, DataItem b)
     {
+        if (a.IsCompilerTemp || b.IsCompilerTemp) return ReferenceEquals(a, b);
         var pathA = PathFromRoot(a);
         var pathB = PathFromRoot(b);
         if (IsUnpinned(pathA[0]) || IsUnpinned(pathB[0])) return true;

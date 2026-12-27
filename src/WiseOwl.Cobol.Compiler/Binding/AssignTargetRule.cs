@@ -105,6 +105,7 @@ internal static class AssignTargetRule
             var folded = ConcatFolder.Fold(ce, edition, env);
             if (folded.Category != PicCategory.Alphanumeric) { Report(edition, nn, DiagnosticArms.AssignLiteralShape.Literal1AlphanumericLiteralConcatenationExpression.With(WrittenSource.Of(nn),
                 Rule1985Of(file))); return ""; }
+            if (folded.NoValue) return "";   // LiteralScreen reports the operand that breaks its own format
             value = folded.Value;
         }
         else if (nn.predefinedNull() is not null)
@@ -132,6 +133,7 @@ internal static class AssignTargetRule
                     Rule1985Of(file)));
                 return "";
             }
+            if (CobolLiteral.HasNoValue(literal.Written)) return "";   // LiteralScreen's report
             value = literal.Value;
         }
         if (value.Length == 0) { Report(edition, nn, DiagnosticArms.AssignLiteralShape.Literal1NotZeroLengthLiteral.With(WrittenSource.Of(nn))); return ""; }

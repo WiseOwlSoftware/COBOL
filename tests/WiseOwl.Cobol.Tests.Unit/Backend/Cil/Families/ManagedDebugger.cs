@@ -19,9 +19,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 internal sealed record DebugStop(string Method, int IlOffset, int BreakpointOffset, IReadOnlyDictionary<string, object> Fields, int Hits);
 
 /// <summary>
-/// ⛔ A REAL DEBUGGER ENGINE OVER A COMPILED PROGRAM (kb/Work PB7250): the CLR's own debugging API, ICorDebug, the engine Visual Studio, vsdbg and netcoredbg drive,
+/// ⛔ A REAL DEBUGGER ENGINE OVER A COMPILED PROGRAM: the CLR's own debugging API, ICorDebug, the engine Visual Studio, vsdbg and netcoredbg drive,
 /// reached through <c>dbgshim</c> (the Microsoft.Diagnostics.DbgShim package's native library for the host's runtime identifier) and the ClrDebug wrappers, which marshal
-/// the interfaces by source-generated COM and so run on Windows and Linux alike (kb/Work PB7250, "Decision: the debugger engine"). A session does what a person at a debugger does:
+/// the interfaces by source-generated COM and so run on Windows and Linux alike ("Decision: the debugger engine"). A session does what a person at a debugger does:
 /// <list type="number">
 /// <item>launches <c>dotnet program.dll</c> suspended, registers for the runtime's start-up, resumes it, and attaches when the runtime starts;</item>
 /// <item>compiles the program's module unoptimized, as a debugger does for the user's code by default;</item>

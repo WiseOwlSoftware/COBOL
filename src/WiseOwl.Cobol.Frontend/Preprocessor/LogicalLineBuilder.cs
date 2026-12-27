@@ -736,7 +736,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             }
             else if (readsComments && CobolSourceText.CommentIndicatorAt(text, i))
                 return new ScanStop(ScanStopKind.Comment, i);
-            else if (text[i] == '>' && i + 1 < text.Length && text[i + 1] == '>' && DirectiveAfterText(text, i))
+            else if (CompilerDirectiveLine.IndicatorAt(text, i) && DirectiveAfterText(text, i))
                 return new ScanStop(ScanStopKind.Directive, i);
             else i++;
         }

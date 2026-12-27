@@ -21,7 +21,7 @@ public static class ValidationSchedule
     /// the screens are written below; <paramref name="directiveSites"/> are the front end's directive sites
     /// (<see cref="DirectiveResults.DirectiveSites"/>). <paramref name="whenNames"/> takes part in the walk and reports nothing: it gathers what the binder asks
     /// before it binds, so that no walk of its own is made for it.</summary>
-    internal static void Screen(CobolParserCore.CompilationUnitContext tree, EditionContext edition, IReadOnlyList<DirectiveSite> directiveSites, WhenPhraseNames whenNames)
+    internal static void Screen(CobolParserCore.CompilationGroupContext tree, EditionContext edition, IReadOnlyList<DirectiveSite> directiveSites, WhenPhraseNames whenNames)
     {
         // The level-number screen (ISO §2023:13.18.33.3): run first, before any binding. It is a pure syntax rule
         // (a token plus the entry's section ancestry) and needs nothing the binder produces, while a level-number

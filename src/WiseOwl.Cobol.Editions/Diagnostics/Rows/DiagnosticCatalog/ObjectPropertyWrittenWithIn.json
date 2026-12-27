@@ -1,0 +1,35 @@
+{
+  "name": "ObjectPropertyWrittenWithIn",
+  "code": "COBOL2913",
+  "id": "object-property-written-with-in",
+  "severity": "error",
+  "title": [
+    "An object property is written with IN between the property-name and the object. Its general format (§2023:8.4.3.9.2) prints the word OF ",
+    "there; IN is another word for OF in a qualified name only (§2023:8.4.2.2.3 SR3)."
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": "COBOL2913: an object property written with IN, where its general format prints OF (§2023:8.4.3.9.2).",
+  "arms": [
+    {
+      "name": "WrittenWithIn",
+      "template": [
+        "'{0}': an object property is written '{1} OF {2}'. Its general format prints OF ({cite0}), and IN is another word for ",
+        "OF only in a qualified name ({cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.4.2.9.1",
+          "later": "§2023:8.4.3.9.2",
+          "y2002": "§2002:8.4.2.9.1",
+          "y2014": "§2014:8.4.2.9.1"
+        },
+        {
+          "y1985": "§2002:8.4.1.1.2 SR3",
+          "later": "§2023:8.4.2.2.3 SR3",
+          "y2002": "§2002:8.4.1.1.2 SR3",
+          "y2014": "§2014:8.4.1.1.2 SR3"
+        }
+      ]
+    }
+  ]
+}

@@ -86,7 +86,7 @@ internal sealed class IntrinsicRenderer
         // §2023:15.50.4 RV2 / r3 in national or alphanumeric character positions (Length). It is the item DISPLAY shows (FunctionValueField, DOC-A.1-92), so its length is read from that field
         // and never from a width of ours; the argument's value only fills the field, so a binary64 argument (SQRT) is no reason to
         // leave this arm for the float lane below. The binder sends every such argument here (LengthBinder.FunctionResultLength).
-        if (sig.Id is IntrinsicFunction.Length or IntrinsicFunction.ByteLength && FunctionDeviceText.IsNumericFunctionResult(ic.Args[0]))
+        if (sig.Id is IntrinsicFunction.Length or IntrinsicFunction.ByteLength && IntegerArgumentRules.NumericFunctionResult(ic.Args[0]) is not null)
             return new NumX(new FunctionDeviceText(_num).Length(ic.Args[0], bytes: sig.Id is IntrinsicFunction.ByteLength), 0);
         // A string-class function result in a numeric context reaches here only under --permissive (the binder's
         // §2023:8.8.1.1 screen rejects it under strict conformance): the permissive leniency (docs/conformance D-RELCLASS), the same

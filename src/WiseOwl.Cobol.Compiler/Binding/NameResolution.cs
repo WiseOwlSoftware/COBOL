@@ -27,12 +27,9 @@ internal enum IndexRefOutcome
 }
 
 /// <summary>The outcome of <see cref="ResolveIndexName"/>.</summary>
-internal readonly record struct IndexRef(IndexRefOutcome Outcome, IndexDeclaration? Decl)
-{
-    /// <summary>The C# read of the reference: the declaration's cell, or (for a failed reference whose error
-    /// already fails the compile) an inert occurrence number, so the bind continues without a cascade.</summary>
-    public string Cell => Decl?.Cell ?? "1";
-}
+/// <param name="Outcome">Whether the reference names an index-name, and whether it identifies one.</param>
+/// <param name="Decl">The declaration a <see cref="IndexRefOutcome.Resolved"/> reference identifies, else null.</param>
+internal readonly record struct IndexRef(IndexRefOutcome Outcome, IndexDeclaration? Decl);
 
 /// <summary>
 /// <b>Qualification: the name a data reference writes, resolved over the symbols</b> (ISO §2023:8.4.2.2).
@@ -403,7 +400,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// <summary>The one resolution of a written index-name reference, <c>index-name-1 [OF|IN qualifier] …</c>
     /// (ISO §2023:8.4.2.2.2 Format 3), for every position that admits one: a subscript (the position walk) and the
     /// identifier positions of SET, PERFORM / SEARCH VARYING and the relation condition (through
-    /// <c>OperandBinder.IndexFieldOf</c>). A lookup of the bare spelling in a
+    /// <c>OperandBinder.IsIndexName</c>). A lookup of the bare spelling in a
     /// <c>name → cell</c> map would call a qualified reference "not defined" and read a duplicated one silently from the
     /// cell the two tables shared.
     /// <para>The candidate set is the symbol table's (<see cref="SymbolTable.IdentifyIndexName"/>);

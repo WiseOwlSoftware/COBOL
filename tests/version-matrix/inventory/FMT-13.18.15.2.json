@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.15.2",
- "rule-digest": "9bce506df09c",
+ "rule-digest": "1a8793fa5c8e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantRecordClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/DataConstructGate.cs#CheckConstantRecordClause",
  "test-ref": "conformance:cases/13.18.15-CONSTANT-RECORD/constant_record; conformance:cases/13.18.15-CONSTANT-RECORD/constant-record-below-2014",

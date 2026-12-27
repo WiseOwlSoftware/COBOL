@@ -264,9 +264,9 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                 // reported where the OCCURS clause is bound; nothing further to say here.
                 if (keyItems[i] is not { } tk) return BoundRejected.Reported(ctx.Edition);
                 if (Inadmissible(tk) is { } tkRefusal) return tkRefusal;
-                if (TableSortKey(table, storage, outer, specKeys[i].Descending, tk) is not { } k)
+                if (TableSortKeys(table, storage, outer, specKeys[i].Descending, tk) is not { } k)
                     return TableSortKeyUnsupported(specKeys[i].Written);
-                keys.Add(k);
+                keys.AddRange(k);
             }
         }
         foreach (var phrase in s.sortKeyPhrase())
@@ -277,7 +277,8 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
             {
                 // GR23: data-name-1 omitted: the table element itself is the key data item.
                 if (Inadmissible(table) is { } elementRefusal) return elementRefusal;
-                keys.Add(new BoundTableSortKey(desc, [], table));
+                if (TableSortKeys(table, storage, outer, desc, table) is not { } wholeElement) return TableSortKeyUnsupported(table.DisplayName);
+                keys.AddRange(wholeElement);
                 continue;
             }
             foreach (var dref in drefs)
@@ -326,10 +327,11 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                 // ("the national collating sequence that applies to the comparison of key data items of class
                 // national"), resolved by GR5a/GR5b like its alphanumeric twin. The comparator selects on the key's
                 // class, so both formats sort a national key under the national sequence.
-                if (TableSortKey(table, storage, outer, desc, key) is not { } k) return TableSortKeyUnsupported(kn);
+                if (TableSortKeys(table, storage, outer, desc, key) is not { } k) return TableSortKeyUnsupported(kn);
                 // The key as written, in every current occurrence: an operand the statement explicitly references.
                 if (ctx.Refs.WholeTable(key, outer, dref.Start) is not { } writtenKey) return TableSortKeyUnsupported(kn);
-                keys.Add(k with { Written = writtenKey });
+                keys.Add(k[0] with { Written = writtenKey });
+                keys.AddRange(k.Skip(1));
             }
         }
 
@@ -347,7 +349,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                 _ => null,
             } is { } windowOuter)
             foreach (var k in keys)
-                if (ctx.Refs.Places.ResolveItemAt(k.Key, [.. windowOuter, new PositionConstant(1)]) is null)
+                if (ctx.Refs.Places.ResolveItemAt(k.Key, [.. windowOuter, .. k.PositionsAt(new PositionConstant(1))]) is null)
                     return new BoundUnsupported($"SORT table key '{k.Key.DisplayName}': "
                         + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
 
@@ -485,6 +487,22 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
             ctx.Edition.Edition.CiteRule("§1985:XI.4.3.2", "§2023:14.9.34.2", y2002: "§2002:14.8.32.1", y2014: "§2014:14.9.32.1"));
         if (intoRefused) return BoundRejected.Reported(ctx.Edition);
         return new BoundReturn(file, area, into, atEnd, notAtEnd, _phrases.SortVaryingOf(file));
+    }
+
+    /// <summary>The keys the key data item <paramref name="key"/> is compared by (<see cref="SortKeyElements"/>), one for each item, or null when
+    /// one of them cannot be built (<see cref="TableSortKey"/>).</summary>
+    private List<BoundTableSortKey>? TableSortKeys(DataItem table, TableSortStorage storage, IReadOnlyList<Position> outer, bool descending, DataItem key)
+    {
+        var keys = new List<BoundTableSortKey>();
+        foreach (var (item, occurrences) in SortKeyElements.Of(key))
+        {
+            var built = occurrences.Count == 0 ? TableSortKey(table, storage, outer, descending, item)
+                // an occurrence of a table inside the element is read through its window, in every storage form
+                : new BoundTableSortKey(descending, storage is TableSortStorage.SharedArea ? [] : null, item) { InnerOccurrences = occurrences };
+            if (built is null) return null;
+            keys.Add(built);
+        }
+        return keys;
     }
 
     /// <summary>One Format-2 key over <paramref name="key"/>: the one construction both key sources share (the

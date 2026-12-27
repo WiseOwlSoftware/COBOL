@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.7.2",
- "rule-digest": "e90f6e9c6e4f",
+ "rule-digest": "66f1c9bf2c32",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#linkageSection; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage",
  "test-ref": "conformance:cases/13.7-Linkage-section/pb1252_linkage_section_four_entry_kinds; conformance:cases/13.7-Linkage-section/pb1252-linkage-entry-using-phrase; conformance:cases/13.7-Linkage-section/FMT-13_7_2",

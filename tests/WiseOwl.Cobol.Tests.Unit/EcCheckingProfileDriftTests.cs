@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -66,7 +67,7 @@ public sealed class EcCheckingProfileDriftTests
         string[] names = [ExceptionCatalog.EcAll, "EC-USER", "EC-I-O", "EC-SIZE", "EC-DATA", "EC-BOUND",
                           "EC-SIZE-OVERFLOW", "EC-USER-Q", "EC-RAISING", "EC-RAISING-NOT-SPECIFIED"];
         if (dialectLevel >= 2023) names = [.. names, "EC-I-O-WARNING"];
-        var edition = new EditionContext(dialectLevel);
+        var edition = new EditionContext(EditionInfo.Of(dialectLevel));
         var level3 = ExceptionCatalog.Level3Rows.Select(r => r.Name).Concat(["EC-USER-Q", "EC-USER-Z"]).ToList();
         Assert.NotEmpty(level3);   // a vacuous agreement is not agreement (feedback_green_gates_arent_evidence)
 

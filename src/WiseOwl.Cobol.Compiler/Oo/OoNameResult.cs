@@ -42,7 +42,7 @@ public readonly record struct OoNameResult(OoClassSymbol? Class, OoInterfaceSymb
 {
     public bool Ok => Class is not null || Interface is not null;
 
-    /// <summary>The symbol-table entry the resolved name's declaration made (the class's, the interface's, or the parameter-name's),
+    /// <summary>The symbol-table entry the resolved name's declaration made (its specifier's, or the class's or interface's own, or the parameter-name's),
     /// set by <c>ObjectClassNames.Lookup</c> for
     /// every answer that is <see cref="Ok"/> or <see cref="IsFormal"/>; none for no answer.</summary>
     internal SymbolId Entry { get; init; }

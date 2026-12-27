@@ -5,7 +5,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
-/// <summary>⛔ A DAMAGED META PAGE NEVER OPENS AN OLDER STORE (kb/Work PB9214; docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6
+/// <summary>⛔ A DAMAGED META PAGE NEVER OPENS AN OLDER STORE (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6
 /// R6 step 1, <see cref="MetaSlots"/>): one of the three meta pages may be lost with nothing lost, and two unreadable are
 /// §2023:9.1.13.6 GR1's '30', <i>"A permanent error exists and no further information is available concerning the
 /// input-output operation"</i> — never the older slot's state, which for a file loaded and closed once is the EMPTY store. The

@@ -9,8 +9,9 @@ and the G words where Amendment 2's FUNCTION is inserted. This is that check, so
 at the gate (`verify_publishable.py` calls `check` for every edition that has a row in `LISTS`; the gate's SPEC
 CORRECTIONS audits run it).
 
-THE RULES, each read from the printed lists themselves (1985: PDF pages 191 and 192, folios IV-45 and IV-46; 2023: PDF
-pages 235 to 237, printed 205 to 207):
+THE RULES, each read from the printed lists themselves (1985: PDF pages 191 and 192, folios IV-45 and IV-46; 2002: PDF
+pages 160 to 163, printed 138 to 141; 2014: PDF pages 191 to 194, printed 167 to 170; 2023: PDF pages 235 to 237, printed
+205 to 207):
 
   1. ORDER. Each word is greater than the word before it, character by character, where a hyphen and a digit sort
      before a letter: `END` precedes `END-ADD`, `DEBUG-SUB-3` precedes `DEBUGGING`, and `I-O`, `I-O-CONTROL` precede
@@ -22,12 +23,9 @@ pages 235 to 237, printed 205 to 207):
   3. THE SPECIAL-CHARACTER WORDS (`+`, `>=`, ...) close the list: no word follows one. An entry that is neither a
      word in capital letters nor a special-character word (2023 printed `i-O`, its Addendum's C15) is refused.
   4. LETTER GROUPS (an edition whose row says `gaps`). The printed columns leave one blank line where the initial
-     letter changes and none anywhere else. A transcription that keeps the columns (1985: one table per page, read
-     down each column) keeps the blanks, so inside a column two neighbours share their initial letter and a blank
+     letter changes and none anywhere else. A transcription that keeps the columns (1985, 2002 and 2014: one table per
+     page, read down each column) keeps the blanks, so inside a column two neighbours share their initial letter and a blank
      separates two groups. The blank cells that only fill a column to the table's height are not entries.
-
-WHICH EDITIONS. 1985 and 2023 have a row. 2002 has none: its list waits for the reconciliation of the 2002
-transcription, and `check` says so instead of passing silently.
 
     python scripts/spec/reserved_word_order.py [--edition 1985|2002|2014|2023]
     python scripts/spec/reserved_word_order.py --self-test        # planted lists: no transcription, no PDF
@@ -62,36 +60,40 @@ class WordList:
     kept: dict[tuple[str, str], str]            # rule 2: (word, the word printed after it) -> why it is kept
 
 
-def _columns_1985(lines: list[str]) -> list[Column]:
-    """The tables between the heading of Section IV paragraph 8 and Section V, each read down its columns. A table's
-    first two lines are its empty header row and the delimiter row; a cell is unescaped to the characters printed."""
-    start = next((i for i, line in enumerate(lines) if line.startswith("## 8. <u>COBOL RESERVED WORDS</u>")), None)
-    if start is None:
-        raise LookupError("the heading `## 8. <u>COBOL RESERVED WORDS</u>` is missing")
-    end = next((i for i in range(start + 1, len(lines)) if re.match(r"# (?:<u>)?SECTION V\b", lines[i])), None)
-    if end is None:
-        raise LookupError("the heading of Section V, which closes the list, is missing")
-    tables: list[list[list[str]]] = []
-    inside = False
-    for line in lines[start:end]:
-        if not line.startswith("|"):
-            inside = False
-            continue
-        if not inside:
-            tables.append([])
-            inside = True
-        tables[-1].append([_unescape(cell.strip()) for cell in line.strip().strip("|").split("|")])
-    columns: list[Column] = []
-    for table in tables:
-        rows = table[2:]
-        if widths := {len(row) for row in rows} - {len(table[0])}:
-            raise LookupError(f"a row of the list's table has {sorted(widths)} cells, its header {len(table[0])}")
-        for c in range(len(table[0])):
-            column = [row[c] for row in rows]
-            while column and not column[-1]:
-                column.pop()                    # the cells that fill a shorter column to the table's height
-            columns.append(column)
-    return columns
+def _table_columns(heading: str, after: str, header_is_entries: bool) -> Callable[[list[str]], list[Column]]:
+    """The reader of a list that is one table per printed page: the tables between the line that opens with `heading` and
+    the next line that matches `after`, each read down its columns. A table's delimiter row is no entry; its header row
+    holds the first printed entries where `header_is_entries` says so, and is empty otherwise. A cell is unescaped to the
+    characters printed."""
+    def read(lines: list[str]) -> list[Column]:
+        start = next((i for i, line in enumerate(lines) if line.startswith(heading)), None)
+        if start is None:
+            raise LookupError(f"the heading `{heading}` is missing")
+        end = next((i for i in range(start + 1, len(lines)) if re.match(after, lines[i])), None)
+        if end is None:
+            raise LookupError("the heading of what follows the list, which closes it, is missing")
+        tables: list[list[list[str]]] = []
+        inside = False
+        for line in lines[start:end]:
+            if not line.startswith("|"):
+                inside = False
+                continue
+            if not inside:
+                tables.append([])
+                inside = True
+            tables[-1].append([_unescape(cell.strip()) for cell in line.strip().strip("|").split("|")])
+        columns: list[Column] = []
+        for table in tables:
+            rows = (table[:1] if header_is_entries else []) + table[2:]
+            if widths := {len(row) for row in rows} - {len(table[0])}:
+                raise LookupError(f"a row of the list's table has {sorted(widths)} cells, its header {len(table[0])}")
+            for c in range(len(table[0])):
+                column = [row[c] for row in rows]
+                while column and not column[-1]:
+                    column.pop()                # the cells that fill a shorter column to the table's height
+                columns.append(column)
+        return columns
+    return read
 
 
 def _unescape(cell: str) -> str:
@@ -121,7 +123,12 @@ def _columns_2023(lines: list[str]) -> list[Column]:
 
 #: ⛔ ONE ROW PER EDITION WHOSE LIST HAS BEEN SWEPT against its rendered pages. A new edition is a reader and a row.
 LISTS: dict[int, WordList] = {
-    1985: WordList(_columns_1985, gaps=True, kept={}),
+    1985: WordList(_table_columns("## 8. <u>COBOL RESERVED WORDS</u>", r"# (?:<u>)?SECTION V\b", False), gaps=True, kept={}),
+    2002: WordList(_table_columns("#### 8.9 Reserved words", r"#### 8\.10 ", False), gaps=True, kept={}),
+    2014: WordList(_table_columns("#### 8.9 Reserved words", r"#### 8\.10 ", True), gaps=True, kept={
+        ("FARTHEST-FROM-ZERO", "FALSE"): "as printed; the 2023 Addendum, C16, corrects the same slip",
+        ("FLOAT-BINARY-64", "FLOAT-BINARY-128"): "the FLOAT- words are ordered by width (the 2023 Addendum, C16)",
+    }),
     2023: WordList(_columns_2023, gaps=False, kept={
         ("B-SHIFT-R", "B-SHIFT-LC"): "the two shifts, then their circular forms (the 2023 Addendum, C16)",
         ("FLOAT-BINARY-64", "FLOAT-BINARY-128"): "the FLOAT- words are ordered by width (the 2023 Addendum, C16)",
@@ -200,7 +207,7 @@ def check(text: str, edition: int) -> list[str]:
     says its list has not been swept."""
     if edition not in LISTS:
         return [f"the {edition} reserved-word list has no row in reserved_word_order.LISTS: it has not been swept "
-                "against its rendered pages (kb/Work PB5060)"]
+                "against its rendered pages"]
     row = LISTS[edition]
     try:
         columns = row.read(text.splitlines())
@@ -262,7 +269,7 @@ def self_test() -> int:
     expect("a word after a special-character word is refused",
            any("close the list" in f for f in check(text_1985(table(["ZERO", "", "+", "", "ZEROS"])), 1985)))
     lost_gap = text_1985(table(["FROM", "FUNCTION", "GENERATE", "GIVING"]))
-    expect("a lost blank between two letter groups is refused (FUNCTION, GENERATE: what PB5060 found)",
+    expect("a lost blank between two letter groups is refused (FUNCTION, GENERATE)",
            check(lost_gap, 1985) == ["no blank line stands between FUNCTION and GENERATE: one separates two letter groups"])
     expect("a blank inside a letter group and a doubled blank between two groups are refused",
            len(check(text_1985(table(["FOR", "", "FROM"])), 1985)) == 1
@@ -297,8 +304,14 @@ def self_test() -> int:
            len(check(text_2023(*kept_2023[:7], "END-RECEIVE", "END-READ", *kept_2023[7:]), 2023)) == 1)
     expect("a kept pair that is no longer adjacent is refused, each once",
            len(check(text_2023("B-SHIFT-R", "B-SHIFT-RC", "FLOAT-BINARY-128"), 2023)) == 2)
-    expect("an edition with no row is a finding that names the register note, never a pass",
-           len(check(good, 2002)) == 1 and "PB5060" in check(good, 2002)[0])
+    text_iso = "\n".join(["#### 8.9 Reserved words", "", table(["ADD", "ALL", "", "BY"], ["CF", "", "DATA"]), "",
+                          "#### 8.10 Context-sensitive words", "", "| NOT | A | LIST |"]) + "\n"
+    expect("the 2002 reader takes no entry from a table's empty header row", check(text_iso, 2002) == []
+           and LISTS[2002].read(text_iso.splitlines()) == [["ADD", "ALL", "", "BY"], ["CF", "", "DATA"]])
+    first_row = "\n".join(["#### 8.9 Reserved words", "", "| ADD | DATA |", "|---|---|", "| ALL | DE |", "", "#### 8.10 Next"]) + "\n"
+    expect("the 2014 reader takes the first entries from the header row",
+           LISTS[2014].read(first_row.splitlines()) == [["ADD", "ALL"], ["DATA", "DE"]])
+    expect("an edition with no row is a finding, never a pass", len(check(good, 1974)) == 1)
     expect("every row's kept pairs are against the order, so none excuses a pair the rule already passes",
            all(not before < after for row in LISTS.values() for before, after in row.kept))
     print(f"=== RESERVED WORD ORDER SELF-TEST: {'FAIL - ' + str(len(failures)) if failures else 'PASS'} ===")

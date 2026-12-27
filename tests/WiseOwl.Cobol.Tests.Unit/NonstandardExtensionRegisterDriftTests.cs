@@ -63,11 +63,11 @@ public sealed class NonstandardExtensionRegisterDriftTests
         foreach (var row in Rows.Where(r => r.Spellings.Count > 0))
             foreach (string spelling in row.Spellings)
             {
-                var on = new EditionContext(2023) { FlagExtensions = true };
+                var on = new EditionContext(EditionInfo.Of(2023)) { FlagExtensions = true };
                 UsageKeywords.ParseUsage(spelling, on, "data item 'T'");
                 Assert.True(on.Warnings.Any(w => w.Contains("COBOL2894") && w.Contains(spelling)),
                     $"{spelling} ({row.Id}) was not flagged: [{string.Join(" | ", on.Warnings)}]");
-                var off = new EditionContext(2023);
+                var off = new EditionContext(EditionInfo.Of(2023));
                 UsageKeywords.ParseUsage(spelling, off, "data item 'T'");
                 Assert.Empty(off.Warnings);
             }
@@ -93,7 +93,7 @@ public sealed class NonstandardExtensionRegisterDriftTests
     [Fact]
     public void ARowThatIsNotFlaggable_IsRefusedBytheSeam_NotSilentlyIgnored()
     {
-        var ed = new EditionContext(2023) { FlagExtensions = true };
+        var ed = new EditionContext(EditionInfo.Of(2023)) { FlagExtensions = true };
         foreach (string id in new[] { ExtensionIds.SourceFormatAuto, ExtensionIds.VendorStatementWords })
             Assert.Throws<InvalidOperationException>(() => ed.Extension(id, "x"));
         Assert.Throws<ArgumentException>(() => ed.Extension("no-such-extension", "x"));

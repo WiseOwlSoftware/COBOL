@@ -117,7 +117,7 @@ internal static class OoExpansion
     /// definition "shall be defined in the same REPOSITORY paragraph", and §2023:12.3.8.3 SR6 b requires information in the external
     /// repository for a class a group does not define), or null when there is no repository.</param>
     /// <param name="inputs">The compile-time inputs of the group, from which the state a skeleton is published under is read.</param>
-    public static Result Expand(Core.CompilationUnitContext tree,
+    public static Result Expand(Core.CompilationGroupContext tree,
         IReadOnlyList<Core.ClassDefinitionContext> classes, IReadOnlyList<Core.InterfaceDefinitionContext> interfaces,
         EditionContext edition, CobolWordsMap words, IOoImporter? importer, CompileInputs inputs)
     {
@@ -179,6 +179,7 @@ internal static class OoExpansion
         foreach (var e in entries)
             if (NamesOwnSkeleton(e) is null && Validate(e) is { } x)
             {
+                names.DeclareExpands(e, x.Of);
                 if (names.DeclareExpansion(x) is not { } prior) order.Add(x);
                 else if (!SameDefinition(prior.Of, x.Of) || !prior.ActualIdentities.SequenceEqual(x.ActualIdentities, Runtime.ExternalizedNames.Comparer))
                 {
@@ -442,8 +443,8 @@ internal static class OoExpansion
             var wordsMap = CobolWordsDirectiveProcessor.ReadRecorded(state.CobolWordsMap);
             var unit = wordsMap is null ? null : FragmentParse.ParseUnit(carried.Source, EditionInfo.Of(state.Edition, state.Permissive), wordsMap);
             ParserRuleContext? definition = isInterface
-                ? unit?.compilationGroup().SelectMany(g => g.interfaceDefinition()).FirstOrDefault(d => d.ooParameterName().Length > 0)
-                : unit?.compilationGroup().SelectMany(g => g.classDefinition()).FirstOrDefault(d => d.classIdParagraph().ooParameterName().Length > 0);
+                ? unit?.interfaceDefinition().FirstOrDefault(d => d.ooParameterName().Length > 0)
+                : unit?.classDefinition().FirstOrDefault(d => d.classIdParagraph().ooParameterName().Length > 0);
             if (definition is null)
             {
                 edition.Error(DiagnosticArms.ExpandsPhraseInvalid.ParameterizedPublishesDoesNotParseFrom,
@@ -552,6 +553,11 @@ internal static class OoExpansion
             for (int i = n.ChildCount - 1; i >= 0; i--) stack.Push(n.GetChild(i));
         }
     }
+
+    /// <summary>The words of the parameterized <paramref name="definition"/> that refer to one of its <paramref name="formals"/>: each
+    /// occurrence an expansion replaces, and the word of the class-specifier or interface-specifier that says which of the two it is.</summary>
+    internal static IEnumerable<IToken> FormalReferences(ParserRuleContext definition, Core.OoParameterNameContext[] formals) =>
+        UserWordOccurrences(definition, formals).Where(t => ExpansionNames.IsFormal(formals, t.GetText())).Select(t => t.Symbol);
 
     /// <summary>The REPOSITORY entry whose declared class-name or interface-name is the terminal <paramref name="t"/>, or null.</summary>
     private static Core.RepositoryEntryContext? FormalSpecifierName(ITerminalNode t) =>

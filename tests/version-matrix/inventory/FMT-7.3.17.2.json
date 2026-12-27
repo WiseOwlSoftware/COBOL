@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.3.17.2",
- "rule-digest": "51955fd91648",
+ "rule-digest": "952222053e71",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Editions/DirectiveOperandSyntax.cs#DirectiveOperandSyntax",
  "test-ref": "unit:CompilerDirectiveCatalogDriftTests.EveryClosedOperandDirective_DiagnosesAMalformedOperand; unit:CompilerDirectiveCatalogDriftTests.EveryClosedOperandDirective_AcceptsAConformingOperand; conformance:cases/7.3.17-LEAP-SECOND/FMT-7_3_17_2; conformance:cases/7.3.17-LEAP-SECOND/leap_second_bare_is_on",

@@ -113,6 +113,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
             carry.Reset();
             return bound;
         }
+        if (p.booleanLiteral() is { } truthWord && carry.RefusedOperands.Contains(truthWord))
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{WrittenSource.Of(truthWord)}'");
         // The one alternative left is `booleanLiteral`: the WORDS TRUE and FALSE. They are no condition
         // (§2023:8.8.4.2.1's list of the simple conditions has no member that is a bare truth word) and they are
         // written only as an EVALUATE selection subject or selection object (§2023:14.9.13.3 SR7b; GR3 f), GR4 a) 4.).
@@ -268,6 +270,24 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         }
         ReportNotACondition(text, what ?? "a literal, a figurative constant, a function reference or an arithmetic expression");
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{text}'");
+    }
+
+    /// <summary>Whether <paramref name="dref"/>, a word that is no declared condition-name, names nothing, with the fault reported:
+    /// the resolver's COBOL1639, or the refusal of the entry that would declare it. "A statement shall contain a reference that uniquely
+    /// identifies that resource" (ISO §2023:8.4.2.1) comes before any rule about what kind of resource the position admits, so a screen that
+    /// refuses the operand for its kind asks this first and adds no report of its own when the answer is true. False, with nothing
+    /// reported, when the word names a declaration of any class or a function.</summary>
+    internal bool ReportedAsNamingNothing(Core.DataReferenceContext dref)
+    {
+        if (WrittenQualifiedName.Of(dref) is not { } written) return false;   // a register is identified by its reserved word
+        if (ctx.Refs.NamedItem(dref) is { } item) return item.LevelRefused && ctx.Edition.NoteCauseReportedAtEntry(item);
+        if (host.Alter.SwitchCondOf(dref) is not null || host.SendingId.NamesTemporary(dref)
+            || (dref.dataReferenceSuffix().Length == 0 && ctx.Mnemonics.TryPeek(dref.cobolWord(), out _))
+            || (ctx.Data.Symbols.Declared.OtherThanData(written.Name, written.QualifierWords, ctx.ActiveScope) is { DeclarationRefused: false }
+                && ctx.Data.Symbols.DataNames.RefusedScreenDeclarationOf(written.Name) is null))
+            return false;
+        _ = ctx.Refs.Resolve(dref);
+        return ctx.Refs.WasDiagnosed(dref);
     }
 
     /// <summary>The one wording of "this operand is written where a condition is required" (COBOL2318). Every
@@ -510,7 +530,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         // more than one) is genuine ambiguity. Strict: report
         // and bind the first anyway (the compile already fails; no caller fallback runs a different reading).
         // --permissive: the traditional first match, warned.
-        var matches = ctx.Symbols.IdentifyConditionName(written, report: true);
+        var matches = ctx.Symbols.IdentifyConditionName(written);
         // The NEGATIVE side of §2023:13.16.3 SR23: no condition-name of this spelling is subordinate to
         // the written qualifiers, so this reference names no condition-name. It is not reported here because the
         // same word may still be a DATA-name those qualifiers do reach; the caller falls through to the data
@@ -522,6 +542,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         // The register has one lookup, which judges the written reference
         // (ReferenceResolver.CapacityRegisterFor, already weighed against a nearer condition-name), so it is asked here.
         if (CapacityRegisterHides(dref, matches)) return null;
+        ctx.Symbols.RecordConditionName(matches, written);
         // A condition-name takes no reference modifier. §2023:8.4.4.2 prints condition-name-1,
         // qualified and subscripted (§2023:8.4.2.3.2 Format 2), and §2023:8.8.4.5.2 condition-name-1 alone; §2023:8.4.3.3.3 SR5 admits
         // reference modification only where "an identifier referencing a data item of class alphanumeric, boolean,
@@ -542,10 +563,10 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         // ambiguity is one fact about one reference, not one per asker.
         // A switch condition-name declared in the 88's own source element is one more candidate: it is
         // the same type of user-defined word as a level-88 (§2023:8.3.2.2.4) and takes no qualifier, so an unqualified
-        // reference to a spelling both declare is non-unique (§2023:8.4.2.2.1 1, §2023:8.4.2.2.3 SR1), the 88 must not win silently
+        // reference to a spelling both declare is non-unique (§2023:8.4.2.2.1 1), §2023:8.4.2.2.3 SR1), the 88 must not win silently
         // (NC211A), or `IF S-ON` would read the level-88 for an OFF switch. A qualified reference names the
         // 88 alone (SR5). "The same element" is a tier (a container's switch beside a container's GLOBAL 88 is the same
-        // pair), and an 88 of a nearer element is the item the reference names (§2023:8.4.6.2.1 3 a,
+        // pair), and an 88 of a nearer element is the item the reference names (§2023:8.4.6.2.1 3) a,
         // §2023:8.4.6.1): both in the one predicate.
         bool switchCompetes = ctx.Data.Uniqueness.SwitchConditionCompetes(dref, matches);
         // At COBOL-85 a data item of the tier is one more candidate: condition-names, data-names and record-names

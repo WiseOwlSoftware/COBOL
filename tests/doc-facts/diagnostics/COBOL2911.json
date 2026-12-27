@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2911",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "object-property-without-set",
+      "severity": "error",
+      "title": "An object property is used as a receiving item and its class has no set property method for it: \"If the object property is used as a receiving item, a set property method shall exist for property-name-1\" (§2023:8.4.3.9.3 SR4). A PROPERTY clause with the phrase WITH NO SET defines none.",
+      "rule": "ISO §2023:8.4.3.9.3 SR4",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

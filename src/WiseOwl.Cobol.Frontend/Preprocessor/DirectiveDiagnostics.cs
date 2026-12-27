@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// keeps its own code; the §2023:7.3.11.3 SR2 redefinition is COBOL1618. <see cref="At"/> is set before each directive
 /// (the source origin of the directive line, the copybook's own file and line when the directive
 /// is inside copied text, never an index into the text being rendered).</summary>
-internal sealed class DirectiveDiagnostics(DiagnosticBag? bag, string? sourcePath, EditionInfo edition) : ICtDiagnostics
+internal sealed class DirectiveDiagnostics(DiagnosticBag bag, string? sourcePath, EditionInfo edition) : ICtDiagnostics
 {
     /// <summary>The words a <c>&gt;&gt;COBOL-WORDS</c> directive of a compiled branch has named so far, upper-case. Such a
     /// directive may de-reserve a word (UNDEFINE, SUBSTITUTE; §2023:7.3.10.4 GR3, GR4), and it is resolved only after
@@ -48,7 +48,7 @@ internal sealed class DirectiveDiagnostics(DiagnosticBag? bag, string? sourcePat
     {
         string upper = CobolNames.UpperFold(name);
         var severity = EditionSeverityPolicy.For(ReservedWordSet.Default.UserWordVerdictAt(upper, edition.Year), edition);
-        bag?.Report(EditionCodes.ReservedWord, severity,
+        bag.Report(EditionCodes.ReservedWord, severity,
             ReservedWordSet.UserWordViolationMessage(name, CobolWordsMap.Empty, edition.Year) + $": {where} writes it as a "
             + "compilation-variable-name, which is a user-defined word ("
             + edition.CiteRuleFrom2002("§2002:8.3.1.1.1.5", "§2023:8.3.2.2.3", y2014: "§2014:8.3.1.1.1.4") + ")", OperandAt(name), default);
@@ -88,7 +88,7 @@ internal sealed class DirectiveDiagnostics(DiagnosticBag? bag, string? sourcePat
 
     /// <summary>COBOL2650: a compilation-variable-name that is a §2023:8.12 compiler-directive word.</summary>
     public void DirectiveWordAsName(string name, string where, int edition, CompilerDirectiveWords.Site site) =>
-        bag?.ReportError(DiagnosticCatalog.DirectiveWordAsName.Code,
+        bag.ReportError(DiagnosticCatalog.DirectiveWordAsName.Code,
             $"'{name}' is a compiler-directive word ({EditionInfo.Designated(CompilerDirectiveWords.TableCitation(edition))}) and shall not be used as a "
             + $"compilation-variable-name in {where} ({EditionInfo.Designated(CompilerDirectiveWords.Citation(edition, site))})", OperandAt(name), default);
 
@@ -153,14 +153,14 @@ internal sealed class DirectiveDiagnostics(DiagnosticBag? bag, string? sourcePat
     public void CompilationVariableName(string name)
     {
         foreach (var (code, violation, flag) in CobolWordRule.UserDefinedWordViolations(name, "compilation-variable-name", edition))
-            bag?.Report(code, DiagnosticSeverity.Error, violation, OperandAt(name), default, flag);
+            bag.Report(code, DiagnosticSeverity.Error, violation, OperandAt(name), default, flag);
     }
 
     /// <summary>A report at the directive.</summary>
     public void Emit(string code, string message) =>
-        bag?.ReportError(code, message, At, default);
+        bag.ReportError(code, message, At, default);
 
     /// <summary>A report about the word <paramref name="about"/> of the operand, at that word; at the directive for an empty one.</summary>
     private void Emit(string about, string code, string message) =>
-        bag?.ReportError(code, message, about.Length == 0 ? At : OperandAt(about), default);
+        bag.ReportError(code, message, about.Length == 0 ? At : OperandAt(about), default);
 }

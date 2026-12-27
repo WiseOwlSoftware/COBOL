@@ -11,10 +11,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// A message states the source and the rule as they are at the edition in force: it cites that edition's own rule, in
-/// that edition's terms, and names what the source wrote (kb/Work PB7377, PB7388, PB7772). Each row compiles one program at one
+/// that edition's terms, and names what the source wrote. Each row compiles one program at one
 /// edition and asks that the code's message carries the edition's citation or wording and not the other edition's. A COMP
 /// item is named USAGE COMPUTATIONAL at every edition: COMPUTATIONAL is its own usage, which COMP abbreviates
-/// (§2023:13.18.60.3 SR6, §1985:VI.5.14.3 SR4), whatever representation the implementor gives it (kb/Work PB7421).
+/// (§2023:13.18.60.3 SR6, §1985:VI.5.14.3 SR4), whatever representation the implementor gives it.
 /// </summary>
 public sealed class EditionMessageTextTests
 {
@@ -351,7 +351,7 @@ public sealed class EditionMessageTextTests
         // COBOL1927 (§1985:VI.5.14.3 SR2, §2023:13.18.60.3 SR2): the group's usage is named as the group declares it.
         { nameof(PackedUnderCompGroup), 85, "COBOL1927", "contradicts the USAGE COMPUTATIONAL", "USAGE BINARY" },
         { nameof(PackedUnderCompGroup), 2023, "COBOL1927", "contradicts the USAGE COMPUTATIONAL", "USAGE BINARY" },
-        // ⛔ A MESSAGE NEVER SENDS A PROGRAM TO A FACILITY ITS EDITION LACKS (kb/Work PB7772). COBOL2670: the REF-MOD-ZERO-LENGTH
+        // ⛔ A MESSAGE NEVER SENDS A PROGRAM TO A FACILITY ITS EDITION LACKS. COBOL2670: the REF-MOD-ZERO-LENGTH
         // directive begins in 2023 (§2023:7.3.23); before it GR5c has no exception.
         { nameof(RefModZeroLength), 85, "COBOL2670", "§1985:IV.4.3.8.4.4 GR4b)", "REF-MOD-ZERO-LENGTH" },
         { nameof(RefModZeroLength), 2002, "COBOL2670", "§2002:8.4.2.3.3 GR5c)", "REF-MOD-ZERO-LENGTH" },
@@ -427,7 +427,7 @@ public sealed class EditionMessageTextTests
     private const string Head = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB9231U.\n";
     private const string Stop = "       PROCEDURE DIVISION.\n       MAIN-P.\n           STOP RUN.\n";
 
-    /// <summary>⛔ A MESSAGE SPEAKS OF THE EDITION IN FORCE (kb/Work PB9231): it names what is wrong by the edition's own rule and words. A word
+    /// <summary>⛔ A MESSAGE SPEAKS OF THE EDITION IN FORCE: it names what is wrong by the edition's own rule and words. A word
     /// of a later edition is reported as that and draws no second message about the phrase it stands in for (READ PREVIOUS, §2002:14.8.29.2
     /// SR6); an index-name is no function-identifier (§1985:VI.6.15.3 SR1); a redefinition across a lower level-number cites the rule that
     /// forbids it (§1985:VI.5.10.3 SR10); the first sentence of a declarative section cites the edition's own USE rule.</summary>

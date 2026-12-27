@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.7.2",
- "rule-digest": "53a270c9e136",
+ "rule-digest": "324011efe7a2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindCommitRollback; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#commitFacilityStatement",
  "test-ref": "conformance:cases/14.9.7-COMMIT/pb137_commit_inert",

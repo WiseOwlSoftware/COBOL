@@ -56,8 +56,10 @@ internal static class AlgebraicRanges
                     => ("3.4028235E+38", "1.401298464324817070923729583289916E-45"),
                 Usage.FloatDecimal16 or Usage.FloatDecimal34
                     => ("79228162514264337593543950335", "1E-28"),
-                // binary64 carrier: COMP-2 / FLOAT-LONG / FLOAT-EXTENDED / FLOAT-BINARY-64 / -128
-                _ => ("1.7976931348623157E+308", "4.940656458412465441765687928682214E-324"),
+                // binary64 carrier (PicInfo.IsNotProvided declines FLOAT-BINARY-128)
+                Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 or Usage.FloatBinary128
+                    => ("1.7976931348623157E+308", "4.940656458412465441765687928682214E-324"),
+                _ => throw new ArgumentOutOfRangeException(nameof(pic), pic.Usage, "no carrier extremes for this floating-point usage"),
             };
             return new AlgebraicRange(max, "-" + max, min, Zero: "0");
         }

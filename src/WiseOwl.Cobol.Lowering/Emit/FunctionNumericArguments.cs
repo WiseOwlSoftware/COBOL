@@ -248,14 +248,15 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// manufactured (§2023:15.3 has no incorrect argument to key on). A function whose value depends on the integer, MOD,
     /// RANDOM's seed, ANNUITY's periods, BOOLEAN-OF-INTEGER's bit configuration, never takes it.</para>
     /// <para>INTAKE(integral), the operand as an integer on the <c>Int128</c> carrier: a fixed-point carrier through
-    /// <see cref="FunctionIntegerIntake.AsIntWide"/>, a binary64 or an SDIDI one integrality-tested (DOC-A.1-124) and clamped past the
+    /// <see cref="FunctionIntegerIntake.AsIntWide"/>, one whose integer that carrier may not hold (<see cref="FunctionIntegerIntake.OnFormOfItsInteger"/>)
+    /// through its SDIDI, a binary64 or an SDIDI one integrality-tested (DOC-A.1-124) and clamped past the
     /// carrier. The SDIDI needs the clamp as much as binary64 does: its integer reaches far past <c>Int128</c>, and
     /// <c>TEST-DATE-YYYYMMDD(10 ** 40)</c> under STANDARD-DECIMAL was a fatal EC-SIZE-OVERFLOW through the wide landing,
     /// where §2023:15.90.4 RV1a answers 1.</para>
     /// </remarks>
     internal EmitExpr IntArgWideSaturating(BoundIntrinsicCall ic, int i, long refused = FunctionIntegerIntake.RefusedBySign)
     {
-        NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i));
+        NumX x = NumericRenderer.LowerWide(FunctionIntegerIntake.OnFormOfItsInteger(num.AsNum(ic.Args[i], ReceiverFor(ic, i))));
         var site = FunctionIntegerIntake.UndecidedIntegerSite(ic, i);
         return x.Carrier is Binary64Carrier ? Plain(IntrinsicBody.IntegerArgSaturatingReal, site is { } r ? FunctionIntegerIntake.Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, r) : x.Node, Lng(refused))
             : x.Carrier is SdidiCarrier ? Plain(IntrinsicBody.IntegerArgSaturatingDec, site is { } d ? FunctionIntegerIntake.Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node, Lng(refused))

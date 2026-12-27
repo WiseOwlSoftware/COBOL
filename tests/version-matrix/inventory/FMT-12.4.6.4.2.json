@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.6.4.2",
- "rule-digest": "ef1242cdad87",
+ "rule-digest": "c0b0fbf50b9b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sameClause; src/WiseOwl.Cobol.Compiler/Binding/IoControlBinder.cs#ScreenSameOperands",
  "test-ref": "conformance:cases/12.4.6.4-SAME/pb1087-same-one-file; conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal",

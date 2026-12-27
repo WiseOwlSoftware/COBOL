@@ -25,7 +25,7 @@ public static class DeviceNumber
     /// (<c>long</c>, <c>ulong</c> and <c>Int128</c> carriers all bind here). A binary-capacity item
     /// (COMP-5, BINARY-CHAR … BINARY-DOUBLE) holds any value of its container, past its PICTURE's digit count, so it
     /// shows the container's digits (<see cref="DeviceDigits"/>) and a value is never cut to the picture.</summary>
-    /// <param name="commaMode">The unit's decimal separator: <c>,</c> under DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14a),
+    /// <param name="commaMode">The unit's decimal separator: <c>,</c> under DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14),
     /// else <c>.</c>.</param>
     [GeneratedCodeCallable]
     public static string DisplayDecimal(Int128 unscaled, in NumProfile receiver, bool commaMode) =>
@@ -72,11 +72,11 @@ public static class DeviceNumber
     /// required between the device and the data item referenced by identifier-1 is defined by the implementor";
     /// docs/conformance DOC-A.1-1). It converts the characters an ACCEPT of a fixed-point numeric item transferred
     /// (<paramref name="window"/>: the item's own size in characters, whatever its usage, <c>AcceptSource.DeviceNumeric</c>;
-    /// §2023:14.9.1.4 GR4b) to the item's unscaled value, exactly as GnuCOBOL 3.2.0 does
-    /// (measured):
+    /// §2023:14.9.1.4 GR4b) to the item's unscaled value, one conversion for every usage, the one GnuCOBOL 3.2.0 makes for a
+    /// DISPLAY item (measured):
     /// <list type="bullet">
     ///   <item>leading spaces, then an optional sign (<c>+</c> or <c>-</c>; an unsigned item drops it), then the number:
-    ///         digits, one decimal separator (the program's, a comma under DECIMAL-POINT IS COMMA, §2023:12.3.7.4 GR14a),
+    ///         digits, one decimal separator (the program's, a comma under DECIMAL-POINT IS COMMA, §2023:12.3.7.4 GR14),
     ///         with spaces and the other separator character skipped wherever they stand;</item>
     ///   <item>a character that is none of those makes the whole text invalid and the value zero: a trailing sign
     ///         (<c>12.5-</c>), a second separator, a letter. No exception is set (§2023:14.6.13.2: undefined content);</item>
@@ -86,13 +86,9 @@ public static class DeviceNumber
     ///         reduced to the PICTURE's digit count here, a binary-capacity item's container excepted: it keeps every digit its
     ///         container holds and the value wraps to the container (<see cref="FixedPointStore.WrapBinary"/>, DOC-A.1-208), as GnuCOBOL's does.
     ///         The characters ahead of the last integer digit dropped are skipped unexamined, a non-digit among them
-    ///         included (<c>Y123</c> into <c>PIC 9(2)V99</c> is 23.00, <c>1Y23</c> is invalid); an item
-    ///         stored as characters drops what passes its own integer positions, a binary or packed one converts through a
-    ///         <see cref="DeviceReadDigits"/>-digit intermediate, so a non-digit ahead of its surplus is skipped only past
-    ///         that many integer digits;</item>
-    ///   <item>an item whose characters are the window (<see cref="NumericByteForm.Zoned"/>, DISPLAY and NATIONAL) is read
-    ///         only until its last digit position is filled, so whatever follows is never examined (<c>12.50CR</c> into
-    ///         <c>PIC 9(5)V99</c> is 12.50); a binary or packed item is read through to the end of its window, so the same <c>CR</c>, inside its window, is invalid.</item>
+    ///         included (<c>Y123</c> into <c>PIC 9(2)V99</c> is 23.00, <c>1Y23</c> is invalid);</item>
+    ///   <item>the text is read only until the item's last digit position is filled, so whatever follows is never examined
+    ///         (<c>12.50CR</c> into <c>PIC 9(5)V99</c> is 12.50).</item>
     /// </list>
     /// A P-scaled item is read by value: <c>PIC 9(3)PP</c> given 1200 holds 12 (its digits are the hundreds), and a
     /// packed <c>PIC PP9(3)</c> given .00123 holds 123 (a DISPLAY one is cut by its three-character window first).</summary>
@@ -109,25 +105,20 @@ public static class DeviceNumber
         if (i < n && window[i] is '+' or '-') { negative = window[i] == '-'; i++; }
 
         bool binaryCapacity = receiver.Truncation == NumericTruncation.BinaryCapacity;
-        bool characterForm = receiver.ByteForm == NumericByteForm.Zoned;
         int scale = receiver.FractionDigits;
         int digits = binaryCapacity ? DeviceReadDigits : Math.Min(receiver.Digits, DeviceReadDigits);
         int fractionCap = Math.Max(scale, 0);
         int integerCap = Math.Min(Math.Max(digits - scale, 0), DeviceReadDigits);
 
-        // The integer digits the text carries: every digit before the first separator, junk or not. The first-stage
-        // conversion holds only so many of them (readCap): an item stored as characters converts into itself, so its
-        // own integer positions; a binary or packed one converts through a DeviceReadDigits-wide intermediate, so a
-        // surplus past its PICTURE is cut by the second stage (the value reduction below), not here. The surplus of the
-        // first stage (count - readCap) is dropped from the front of the run, never from its end, and the characters
-        // that stand ahead of the last dropped digit are skipped unexamined, a non-digit among them included
-        // (GnuCOBOL 3.2.0's cob_move_alphanum_to_display, which advances over characters until that many digits are
-        // consumed; measured: `Y123` into PIC 9(2)V99 holds 23.00, where `1Y23` is invalid).
-        int readCap = characterForm ? integerCap : DeviceReadDigits;
+        // The integer digits the text carries: every digit before the first separator, junk or not. The surplus past the item's
+        // integer positions is dropped from the front of the run, never from its end, and the characters that stand ahead of
+        // the last dropped digit are skipped unexamined, a non-digit among them included (GnuCOBOL 3.2.0's
+        // cob_move_alphanum_to_display, which advances over characters until that many digits are consumed; measured: `Y123`
+        // into PIC 9(2)V99 holds 23.00, where `1Y23` is invalid).
         int count = 0;
         for (int k = i; k < n && window[k] != point; k++)
             if (char.IsAsciiDigit(window[k])) count++;
-        int skip = Math.Max(0, count - readCap);
+        int skip = Math.Max(0, count - integerCap);
         for (int dropped = 0; dropped < skip; i++)
             if (char.IsAsciiDigit(window[i])) dropped++;
 
@@ -136,8 +127,8 @@ public static class DeviceNumber
         bool pointSeen = false;
         for (; i < n; i++)
         {
-            // The last digit position is filled: a character item stops here and the rest of the window is ignored.
-            if (characterForm && integerRead == count && fractionRead == fractionCap) break;
+            // The last digit position is filled: the rest of the window is ignored.
+            if (integerRead == count && fractionRead == fractionCap) break;
             char c = window[i];
             if (char.IsAsciiDigit(c))
             {
@@ -161,10 +152,8 @@ public static class DeviceNumber
             else if (c != ' ' && c != group) return 0;
         }
 
-        // The unscaled value: the integer digits cut to the item's integer positions (the high-order end of a surplus
-        // a binary or packed item's wider first stage let through), then at the scale plus the fraction padded to the
-        // scale, then the store's high-order truncation to the item's digits.
-        integer %= Pow10.AsWide(integerCap);
+        // The unscaled value: the integer at the scale plus the fraction padded to the scale, then the store's high-order truncation to
+        // the item's digits.
         Int128 value;
         if (scale >= 0)
         {
@@ -229,7 +218,7 @@ public static class DeviceNumber
     /// is <c>00000012.5</c>, <c>FUNCTION NUMVAL("0.000000001")</c> is <c>.000000001</c>.
     /// </summary>
     /// <param name="value">The exact returned value (an SDIDI, which carries any scale the value has).</param>
-    /// <param name="commaMode">The unit's decimal separator (§2023:12.3.7.4 GR14a).</param>
+    /// <param name="commaMode">The unit's decimal separator (§2023:12.3.7.4 GR14).</param>
     [GeneratedCodeCallable]
     public static string DeviceFunctionText(CobolDec value, bool commaMode) =>
         DeviceFunctionText(value, signedItem: value.Sig < 0, commaMode);

@@ -7,7 +7,7 @@
  "introducedIn": 85,
  "removedIn": 2023,
  "expectDiagnostic": "COBOL0902",
- "vcr": "VCR row 4 (E.2 item 1 bullet 4); W3 preprocessor threading (DEVLOG 598)",
+ "vcr": "VCR row 4 (E.2 item 1 bullet 4)",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMCR1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\nCOPY VMCR1BK REPLACING KWRD BY K-NEW.\n01 W PIC 9 VALUE 5.\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY W K-NEW.\n    STOP RUN.\n",
  "copybooks": {
   "VMCR1BK.cpy": "01 KWRD PIC X VALUE \"K\".\n"

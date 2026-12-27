@@ -4,7 +4,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
-/// <summary>The scan the conformance host runs over every image an IL back end writes (<see cref="IlUnstoredLocals"/>, kb/Work PB8590) finds the local a method loads and never stores, and accepts one
+/// <summary>The scan the conformance host runs over every image an IL back end writes (<see cref="IlUnstoredLocals"/>) finds the local a method loads and never stores, and accepts one
 /// stored after it is loaded and one whose address is taken: ILVerify accepts all three.</summary>
 public sealed class IlUnstoredLocalsTests
 {

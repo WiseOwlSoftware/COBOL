@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.37.2",
- "rule-digest": "7033c50b1c68",
+ "rule-digest": "66b942961bb4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportNextGroupClause",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control",

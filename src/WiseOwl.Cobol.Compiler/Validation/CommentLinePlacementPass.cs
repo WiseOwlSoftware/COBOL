@@ -38,13 +38,13 @@ internal static class CommentLinePlacementPass
 {
     /// <summary>Name, under <c>--flag-extensions</c>, the comment lines written before each program's IDENTIFICATION DIVISION
     /// header of <paramref name="tree"/>, where the edition's text does not allow them there.</summary>
-    internal static void Run(Core.CompilationUnitContext tree, EditionContext edition)
+    internal static void Run(Core.CompilationGroupContext tree, EditionContext edition)
     {
         if (!edition.FlagExtensions || edition.Areas is not { } areas
             || !NonstandardExtensionRegister.Get(ExtensionIds.CommentLineBeforeIdentificationHeader).IsExtensionAt(edition.DialectLevel))
             return;
         int after = 0;   // the last source line of the previous unit of the compilation group
-        foreach (var unit in tree.compilationGroup().SelectMany(g => g.children?.OfType<ParserRuleContext>() ?? []))
+        foreach (var unit in tree.children?.OfType<ParserRuleContext>() ?? [])
         {
             if (unit.Start is { } header && SourceLineAtOrBefore(edition, header.Line) is { } before)
                 Screen(edition, areas, from: after + 1, to: before.Line - 1, header);

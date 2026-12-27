@@ -49,8 +49,9 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             Screen(binder, file);
         }
         // §2023:13.18.51.4 GR2: a SELECT WHEN clause in the working-storage, local-storage or linkage section has no effect, but its
-        // condition-name is a name, and a name that names nothing is refused wherever it is written.
-        foreach (var root in binder.State.Forest.Roots)
+        // condition-name is a name, and a name that names nothing is refused wherever it is written. A type declaration's clause has none
+        // either: the TYPE clause does not copy it (§2023:13.18.57.4 GR1).
+        foreach (var root in binder.State.Forest.Roots.Concat(binder.Forests.AllTypeDecls()))
             if (root.SelectWhen is { IsOther: false } sw && !inFiles.Contains(root))
             {
                 using var _ = binder.Edition.At(sw.At);

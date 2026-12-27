@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// value is transferred as) lives here and nowhere else.
 /// </summary>
 internal sealed class DisplayDirective(DirectiveEvaluator evaluator, DirectiveFragmentScreen screen, DirectiveDiagnostics diag,
-    CompilationInputs inputs, DiagnosticBag? bag, TextStageTrace trace)
+    CompilationInputs inputs, DiagnosticBag bag, TextStageTrace trace)
 {
     /// <summary>Process one <c>&gt;&gt;DISPLAY</c> line's operand text: parse it (§2023:7.3.12.2), evaluate each operand in
     /// order (§2023:7.3.12.4 GR4), resolve the destinations (GR5, GR6), and, when nothing is wrong and every PARAMETER value

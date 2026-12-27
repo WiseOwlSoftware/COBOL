@@ -70,7 +70,7 @@ internal static class ItemDescriptions
         if (ItemCategory.IsGroupItem(item))
         {
             // §2023:8.5.2.1: "an alphanumeric group item has class and category alphanumeric". A group carries none of the
-            // §2023:9.3.6 3 e) clauses, so its Clauses are empty: two groups match whatever their sizes, and a group never
+            // §2023:9.3.6 3) e) clauses, so its Clauses are empty: two groups match whatever their sizes, and a group never
             // matches an elementary item (whose PICTURE is a clause the group lacks).
             if (item.CurrentExtentImageCapable)
                 return new ActivationDescription

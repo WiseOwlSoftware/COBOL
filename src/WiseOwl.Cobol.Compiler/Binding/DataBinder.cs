@@ -78,7 +78,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>The targeted-edition context (digit caps, bind-time rejection diagnostics). Defaults to the
     /// latest edition for direct test construction; <c>CompilerDriver</c> always supplies the CLI's
     /// <c>--std</c>.</summary>
-    public EditionContext Edition { get; } = edition ?? new EditionContext(2023);
+    public EditionContext Edition { get; } = edition ?? new EditionContext(EditionInfo.Latest);
 
     /// <summary>The group's compile-time <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> resolution (ISO §2023:7.3.23): queried by
     /// <see cref="ReferenceResolver"/> when it builds a reference-modification Place, to set
@@ -596,6 +596,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
             State.MarkProduced(pass.Produces);
         }
+        Constants.RecordReferencesToOpenDescriptions();
     }
 
     // ── FILE-CONTROL clause operands + FILE SECTION (the SELECT entry is FileControlBinder; ISO §2023:12.4.5 / §2023:13.18) ─────────────────────────────────
@@ -685,12 +686,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         foreach (var item in Forests.ClauseResolutionForest())
             if (item.Pic is { RestrictedPrototypeName: not null } pic)
+            {
                 item.RestrictedPrototype = pic.Category switch
                 {
                     PicCategory.ProgramPointer => Symbols.Prototypes.RestrictedProgramPrototypeOf(item),
                     PicCategory.FunctionPointer => Symbols.Prototypes.RestrictedFunctionPrototypeOf(item),
                     _ => null,
                 };
+                if (item.Written?.Get<WrittenUsageClause>() is { } usage) Symbols.Prototypes.RecordRestrictingPrototype(pic, usage.RestrictionAt);
+            }
     }
 
     /// <summary>Every restricted PROGRAM- or FUNCTION-pointer this forest declares whose prototype resolved, for the

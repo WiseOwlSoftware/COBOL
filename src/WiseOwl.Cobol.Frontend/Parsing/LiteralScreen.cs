@@ -45,7 +45,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// keyword-omitted intrinsic argument, re-parsed from text the version pass never walks, so a malformed <c>X"4"</c> would
 /// decode to the empty string in silence. A
 /// literal is one token whichever rule consumes it, so the check sits on the token: every literal the lexer
-/// produced is screened here exactly once, and a new grammar position that admits a literal needs no arm.</para>
+/// produced is screened here, and a new grammar position that admits a literal needs no arm.</para>
 /// <para>Two lexings, one body. A compiler-directive operand (<c>&gt;&gt;DEFINE X AS …</c>,
 /// <c>&gt;&gt;IF</c>, <c>&gt;&gt;EVALUATE</c>, <c>&gt;&gt;WHEN</c>, <c>&gt;&gt;DISPLAY</c>) is lexed apart from the unit
 /// (<see cref="DirectiveExpressionFragment"/>), so the unit-tree walk never reaches its literals. The screen therefore

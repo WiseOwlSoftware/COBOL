@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.3.3.6.2",
- "rule-digest": "11f4a32bad96",
+ "rule-digest": "b832b61aa228",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant",
  "test-ref": "conformance:cases/8.3.3.6-Figurative-constant-values/pb71_all_national_boolean_figurative; conformance:cases/8.3.3.6-Figurative-constant-values/figurative_every_word",

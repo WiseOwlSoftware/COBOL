@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.64.2",
- "rule-digest": "56e79a468599",
+ "rule-digest": "5ff7f5a64eb3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#RepeatsAnArgument",
  "test-ref": "unit:IntrinsicRepeatedArgumentDriftTests.RepeatsAnArgument_IsExactly_TheFormatsEllipsis; conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.64-MOD-function/FMT-15_64_2",

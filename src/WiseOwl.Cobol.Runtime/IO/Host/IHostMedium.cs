@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// The host medium a RUN unit's sequential files and their transaction journals are written through:
+/// The host medium a RUN unit's sequential files, their transaction journals and its message devices are written through:
 /// the roles of <see cref="HostFile"/> that change a
 /// file or a name (the connector's own read and write handles, the bookkeeping handle, the journal's transient files, the
 /// lock directory, its holders and its entry mutex, the removal of a file and the sync of a directory) made instance-scoped
@@ -36,6 +36,9 @@ internal interface IHostMedium
     /// <summary><see cref="HostFile.OpenRerunDevice"/>: the device of a RERUN clause's integer-1 RECORDS form, opened to append one
     /// rerun point.</summary>
     FileStream OpenRerunDevice(string hostPath);
+
+    /// <summary><see cref="HostFile.OpenMessageDevice"/>: the file of a message device, opened to write a statement's messages or to cut it.</summary>
+    FileStream OpenMessageDevice(string hostPath, FileMode mode);
 
     /// <summary>Remove the physical file <paramref name="hostPath"/> (a DELETE FILE, a rollback of a creation). Throws what
     /// <see cref="File.Delete"/> throws: a removal the host refuses is the statement's to report.</summary>

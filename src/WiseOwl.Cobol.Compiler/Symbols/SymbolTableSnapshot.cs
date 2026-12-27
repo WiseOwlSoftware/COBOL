@@ -88,6 +88,18 @@ internal enum NameClass
     /// DEBUG-CONTENTS), implicitly described when a debugging section is active (§1985:XV.3.2.4 GR10: "DEBUG-ITEM has the following implicit
     /// description"). The standard declares the names, so the entries stand at no position of the source.</summary>
     DebugRegister,
+    /// <summary>A register the description of a file or a report describes implicitly: the LINAGE-COUNTER of a file with a LINAGE clause
+    /// (§2023:13.18.34.4 GR7), whose entry stands at that clause, and the LINE-COUNTER and PAGE-COUNTER of a report (§2023:8.4.3.15), whose
+    /// entries stand at its report description entry. A register is entered where its first reference is identified, so one the program never
+    /// names is no entry.</summary>
+    SpecialRegister,
+    /// <summary>The predefined object reference EXCEPTION-OBJECT (§2023:8.4.3.6), entered where its first reference is identified. The
+    /// standard describes it, so its entry stands at no position.</summary>
+    PredefinedObject,
+    /// <summary>A record-key-name (§2023:8.3.2.2.24), defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause.</summary>
+    RecordKeyName,
+    /// <summary>A screen-name (a screen description entry with a name, §2023:13.17). It is no data-name: its entry stands at the word.</summary>
+    ScreenName,
     /// <summary>A type-name (a TYPEDEF entry, §2023:13.18.58), named where a TYPE clause or a function argument writes it.
     /// The type declaration's entry is its type-name's, listed by the data map where it is written.</summary>
     TypeName,
@@ -100,6 +112,13 @@ internal enum NameClass
     ObjectClass,
     /// <summary>An interface-name: an interface definition's INTERFACE-ID name or an imported interface (§2023:8.4.6.4).</summary>
     Interface,
+    /// <summary>A method-name: a METHOD-ID's of a class or interface definition (§2023:11.7), or a method of the standard class BASE or of
+    /// an imported class, whose entry stands at no position. The literal of an INVOKE statement or of an inline method invocation refers to
+    /// the method the binder selects for the described object.</summary>
+    Method,
+    /// <summary>A property-name a GET or SET PROPERTY method defines (§2023:11.7.2), one entry for the two. The property-name of a PROPERTY
+    /// clause is its data item's, class <see cref="Data"/>.</summary>
+    Property,
     /// <summary>A parameter-name of a parameterized class or interface definition (§2023:11.3.2, §2023:11.6.2 <c>USING
     /// parameter-name-1</c>), written where an object-class-name or interface-name is permitted.</summary>
     ParameterName,
@@ -123,20 +142,26 @@ internal readonly record struct SymbolPosition(int Line, int Column)
 /// asked for the cross-reference (<c>EditionContext.RecordsReferences</c>).</param>
 /// <param name="Fold">The name's Annex C fold (the standard's equality of two spellings, <c>CobolNames.UpperFold</c>): the key the
 /// cross-reference sorts by, made by the binder, which alone compares names.</param>
+/// <param name="Repeats">For a name of an expansion of a parameterized definition whose word an earlier expansion declared, the id of the
+/// earlier one's entry: the text of the definition is written once and every expansion declares its names (ISO §2023:12.3.8.4 GR5, GR8).
+/// Null for every other entry.</param>
 internal sealed record SymbolEntry(int Id, NameClass Class, string Name, SymbolPosition DeclaredAt, SymbolAttributes Attributes,
-    IReadOnlyList<SymbolOccurrence> Occurrences, string Fold);
+    IReadOnlyList<SymbolOccurrence> Occurrences, string Fold, int? Repeats);
 
 /// <summary>How an occurrence uses its name: the store kind of the position it is written at.</summary>
 internal enum SymbolUse
 {
     /// <summary>The declaration (an entry's own position; no occurrence carries it).</summary>
     Defined,
-    /// <summary>A reference at no store position of its statement, or outside every statement.</summary>
+    /// <summary>A reference at no store position of its statement, and the operand of a clause that names an item no statement stores
+    /// into through the clause.</summary>
     Read,
-    /// <summary>A reference at a store position of kind <c>Write</c> or <c>WriteInPart</c>.</summary>
+    /// <summary>A reference at a store position of kind <c>Write</c> or <c>WriteInPart</c>; the screen-name of an ACCEPT or SET statement;
+    /// the operand of a clause that names an item statements store into (FILE STATUS, CRT STATUS, TO).</summary>
     Written,
     /// <summary>A reference at a store position of kind <c>ReadWrite</c> (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING
-    /// POINTER, ...).</summary>
+    /// POINTER, ...); the operand of a clause that names an item statements read and store into (RELATIVE KEY, RECORD DEPENDING ON,
+    /// CURSOR, USING).</summary>
     Modified,
 }
 
@@ -154,7 +179,7 @@ internal sealed record SymbolOccurrence(SymbolPosition At, int Length, SymbolUse
 internal closed record SymbolAttributes;
 
 /// <summary>The attributes of an entry whose class no view of the listing reads attributes of (a procedure-name, a configuration-section
-/// name, a prototype-name, a DEBUG-ITEM register, a VARYING counter, an object-class-name, interface-name or parameter-name): the entry is
+/// name, a prototype-name, a register, a VARYING counter, an object-class-name, interface-name or parameter-name): the entry is
 /// its class, name and position, which the cross-reference joins its occurrences to.</summary>
 internal sealed record NameAttributes : SymbolAttributes
 {
@@ -212,10 +237,11 @@ internal enum DataSection { File, WorkingStorage, LocalStorage, Linkage, Communi
 /// null for every other item.</param>
 /// <param name="CapacityOf">For the implicit register a CAPACITY IN phrase names (ISO §2023:13.18.38.3 SR30), the entry id of the
 /// table whose capacity it is, else null.</param>
+/// <param name="Property">The entry has a PROPERTY clause, which defines the property methods of its name (ISO §2023:13.18.42.4 GR1).</param>
 internal sealed record DataAttributes(int Level, int? Parent, DataSection Section, string? Usage, string? Picture, string Category,
     int? OccursMin, int? OccursMax, int? DependingOn, IReadOnlyList<int> Indexes, int? Redefines, int? RenamesFrom, int? RenamesThru,
     bool Global, bool External, bool Based, int? Offset, int? Length, int? Bytes, string? NativeField, string? NativeType,
-    bool TypeDeclaration, bool Implicit, DynamicCapacityAttributes? DynamicCapacity, int? CapacityOf) : SymbolAttributes;
+    bool TypeDeclaration, bool Implicit, DynamicCapacityAttributes? DynamicCapacity, int? CapacityOf, bool Property) : SymbolAttributes;
 
 /// <summary>The phrases of a Format 4 OCCURS clause (ISO §2023:13.18.38), each as the entry writes it.</summary>
 /// <param name="From">integer-4, the minimum capacity of the table (§2023:13.18.38.4 GR16: "If integer-4 is absent, a value of zero is

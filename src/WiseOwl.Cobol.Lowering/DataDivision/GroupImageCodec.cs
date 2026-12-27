@@ -171,7 +171,7 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
     /// (<see cref="VarPartKind.OdoTable"/>, flattened in place). <c>default</c> for a group without one.</summary>
     private OdoTail RecordOdo(DataItem group) =>
         RecordTree.OdoTableBeneath(group) is not { } t ? default
-        : !RecordTree.HasVariableLengthSubordinate(t)
+        : !VariableLengthCompatibility.IsVariableLength(t)
             ? OdoModel.FixedImageTail(OdoModel.ImageHolder(group, t), t)
         : new OdoTail(VarFixedWidth(t), RecordLayout.Occurrences(t), VarComponentCount(t));
 

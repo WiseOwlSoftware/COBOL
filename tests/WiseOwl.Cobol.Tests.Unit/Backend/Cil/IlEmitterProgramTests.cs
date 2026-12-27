@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
 /// ⛔ A COBOL PROGRAM'S EMIT TREE, PRINTED AS IL: a program of the pilot's constructs (elementary DISPLAY data, MOVE, DISPLAY, STOP RUN) lowers
-/// to a module of nodes only, which <see cref="Admission"/> admits because the pilot's families are Converted (kb/Work PB6939), and
+/// to a module of nodes only, which <see cref="Admission"/> admits because the pilot's families are Converted, and
 /// <see cref="IlEmitter"/> prints for each IL writer: the image verifies, runs, and writes what the Roslyn image of the same program writes. The DISPLAY after STOP RUN is
 /// no IL (C# compiles no unreachable statement).
 /// </summary>
@@ -38,20 +38,12 @@ public sealed class IlEmitterProgramTests : WiseOwlCobolTestBase
         """;
 
     [Fact]
-    public void ThePilotProgram_IsNodesOnly_TakenByAnExplicitBackEnd_AndByAutoOnceEveryFamilyIsLowered()
+    public void ThePilotProgram_IsNodesOnly_AndTheIlEmitterTakesIt()
     {
         EmitModule module = EmitTreeLoweringTests.Lowered(Source, 2023);
         Assert.Empty(EmitTreeChecker.Check(module));
-        AdmissionResult explicitly = Admission.Decide(module, AdmissionPolicy.Explicit);
-        Assert.True(explicitly.Admitted, string.Join("\n", explicitly.Reasons));
-        // auto declines while a family its nodes come from is not Lowered, naming a construct family, and takes it once every family is
-        EmitFamilyStatuses none = EmitFamilies.All.Aggregate(EmitFamilyStatuses.Current, static (t, row) => t.With(row.Family, EmitFamilyStatus.Converted));
-        AdmissionResult before = Admission.Decide(module, AdmissionPolicy.Auto, none);
-        Assert.False(before.Admitted);
-        Assert.All(before.Reasons, r => Assert.True(r.Family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions, r.Text));
-        EmitFamilyStatuses all = EmitFamilies.All.Aggregate(EmitFamilyStatuses.Current, static (t, row) => t.With(row.Family, EmitFamilyStatus.Lowered));
-        AdmissionResult after = Admission.Decide(module, AdmissionPolicy.Auto, all);
-        Assert.True(after.Admitted, string.Join("\n", after.Reasons));
+        AdmissionResult admission = Admission.Decide(module);
+        Assert.True(admission.Admitted, string.Join("\n", admission.Reasons));
     }
 
     [Theory]

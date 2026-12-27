@@ -640,6 +640,9 @@ public sealed class MessageTagIntroductionGateTests
     [Theory]
     [InlineData("CALL \"SUBN\" AS NESTED USING N", "")]
     [InlineData("CALL \"SU\" & \"BN\" AS NESTED USING N", "")]
+    [InlineData("CALL X\"5355424E\" AS NESTED USING N", "")]
+    [InlineData("CALL N\"SUBN\" AS NESTED USING N", "")]
+    [InlineData("CALL SUBNAME AS NESTED USING N", "")]
     [InlineData("CALL \"SUBN\" AS SUBN USING N", "PROGRAM SUBN.")]
     [InlineData("CALL SUBN USING N", "PROGRAM SUBN.")]
     public void AFormatTwoCallToAMessageTagFormal_IsTheGateAloneBelowTheIntroduction(string call, string repository)
@@ -672,6 +675,7 @@ public sealed class MessageTagIntroductionGateTests
                 DATA DIVISION.
                 WORKING-STORAGE SECTION.
                 01 N PIC 9(4) VALUE 7.
+                01 SUBNAME CONSTANT AS "SUBN".
                 PROCEDURE DIVISION.
                 MAIN-P.
                     {call}.
@@ -695,7 +699,7 @@ public sealed class MessageTagIntroductionGateTests
 
     /// <summary>The note's arm 2 from the other side: a group's message-tag usage handed to a leaf that wrote a
     /// PICTURE is refused as a MESSAGE-TAG usage, and never as a floating-point one. Below COBOL-2023 the usage is no usage
-    /// of the edition, so its gate is the one report and §2023:13.16.3 SR8 is not asked (kb/Work PB7430).</summary>
+    /// of the edition, so its gate is the one report and §2023:13.16.3 SR8 is not asked.</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]

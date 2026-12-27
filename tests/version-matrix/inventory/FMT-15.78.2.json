@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.78.2",
- "rule-digest": "a892b2daf323",
+ "rule-digest": "774b4d1809fa",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgList; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionName; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance-test:IntrinsicFunctionDifferentialTests.StringFamily_PinnedToSpec; conformance:cases/15.78-REVERSE-function/FMT-15_78_2",

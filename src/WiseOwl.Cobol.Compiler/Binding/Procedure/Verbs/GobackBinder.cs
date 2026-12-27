@@ -60,7 +60,8 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
         if (status is null && source is not null && returningMove is null)
             status = host.TerminationStatus.ReturningAsStatus(source);
         if (p.Raising is { } raising)
-            return host.Raising.EcBindRaising(raising, g.Start.Line, EcRaiseSite.Goback) is { } r
+            return host.Raising.EcBindRaising(raising, g.Start.Line, ctx.Enclosing.SourceElement is SourceElementKind.FunctionDefinition or SourceElementKind.FunctionPrototype
+                    ? EcRaiseSite.GobackInFunction : EcRaiseSite.Goback) is { } r
                 ? new BoundGoback(source, r, status) { ReturningMove = returningMove }
                 : new BoundUnsupported("GOBACK RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
         return new BoundGoback(source, null, status) { ReturningMove = returningMove };

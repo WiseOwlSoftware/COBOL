@@ -32,7 +32,7 @@ Semantics (§2023:7.3.10.4 GRs):
 - **RESERVE lit6** (GR5): lit6 **shall not be used as a user-defined word**. It stays usable as a system-name: GR5 bars the
   user-defined words alone, and §2023:7.3.10.1 names the prohibition of "specified user-defined names" apart from the change of
   the reserved words, whose rule (§2023:8.3.2.1 SR1) is the one that bars a system-name too. Annex D.12.5's "creates a new
-  reserved word" is informative (kb/Work PB8028).
+  reserved word" is informative.
 - GR6: `>>COBOL-WORDS` does **not** affect compiler-directing statements or directives. The directing statements are
   exactly COPY and REPLACE (§2023:7.2.2.2; `CobolWordsMap.CompilerDirectingStatementWords`, the one owner of the pair), and the
   stage order of §2023:7.2.1 agrees: COPY is found in Step 1, COPY REPLACING applies in Step 2, REPLACE in Step 3, and the
@@ -43,7 +43,7 @@ Semantics (§2023:7.3.10.4 GRs):
   apply to what COPY brings in and to what REPLACE writes. The directive itself is legal over these words (SR3 admits any
   reserved word as literal-1). A synonym of COPY or REPLACE therefore **begins no statement**: `CPY BOOK.` after
   `EQUATE "COPY" WITH "CPY"` is not a COPY statement, and the syntax error it draws is the user's.
-  `CobolErrorListener.NoteDirectingStatementSynonym` names the directive and GR6 beside it (COBOL6085, a warning at the
+  `SyntaxErrorCauseNotes` names the directive and GR6 beside it (COBOL6085, a warning at the
   directive, once per directive; `CobolWordsMap.DirectingStatementSynonymOf` finds the directive), and
   `CobolErrorStrategy`'s "a period may be missing" guess is not made when the word before the faulting token is such a synonym.
 
@@ -134,7 +134,7 @@ supplies the line, through the line map) and, for SUBSTITUTE, the literal-5 that
 COBOL1501 ("not an intrinsic function of ISO/IEC 1989") stays for a name that is no intrinsic function at all.
 The parse-layer twin is COBOL5926: a withdrawn VERB written as a verb (`UNDEFINE "DISPLAY"` then
 `DISPLAY "X"`) is a user-defined word, the statement is no statement, and the syntax error stands; where the withdrawn
-word is the offending token or the one before it, `CobolErrorListener.NoteWithdrawnWord` reports a warning at the
+word is the offending token or the one before it, `SyntaxErrorCauseNotes.NoteWithdrawnWord` reports a warning at the
 directive (`RemovedBy`, `CobolWordsOp.At` through the line map) naming it as the likely cause, once per directive, as
 the margin-R note (COBOL5788) names a cut beside the error it may explain.
 
@@ -249,7 +249,7 @@ is the user-word token type.
   `BeforeFirstCompilationUnit` placement — for the directive and for a PUSH/POP naming it (§2023:7.3.20.3 SR2, §2023:7.3.22.3
   SR2): a site after that line ⇒ COBOL2652. The site stage cannot judge it on
   the raw text, because it runs before the directive stage and so before any synonym exists.
-- **Operand reading (§2023:8.3.5 2, 5)** — the separator comma and semicolon (each followed by a space) are read as the space they
+- **Operand reading (§2023:8.3.5 2), 5)** — the separator comma and semicolon (each followed by a space) are read as the space they
   stand for ONCE, by the directive-line parse (`CompilerDirectiveLine.SeparatorsAsSpaces`), for every directive operand, so
   `>>COBOL-WORDS EQUATE "DISPLAY", WITH "SHOW"` and `>>TURN EC-SIZE; CHECKING ON` are the space-only spellings (a comma or
   semicolon ending the operand stays: §2023:7.3.3 SR3/SR4 allow only spaces and an inline comment after a directive). The
@@ -311,7 +311,7 @@ parse, the same diagnostic, nothing applied and no timeline read (a compilation-
 by its shape, unless it is a reserved word; SR5 uniqueness counts the directives of the structured compilation group, and it and the
 DEFINE lookup belong to the directive that is compiled). The check-only entry returns the operation, which holds the written words alone;
 `OmittedDirectives` keeps it with its position, `FrontendResult.OmittedCobolWords` carries it to the compiler, and
-`CobolWordsCategoryPass.RunOmitted` asks SR3 and SR4 of it by the body that asks them of the map (kb/Work PB8237).
+`CobolWordsCategoryPass.RunOmitted` asks SR3 and SR4 of it by the body that asks them of the map.
 `StageOperandChecks` registers one entry per owner stage and the driver asks it in an omitted branch.
 
 ## §6 Hazards & resolutions

@@ -380,6 +380,24 @@ public static class ConditionalPhraseAssociation
                 && (f.ProvedBy.Count == 0 || f.ProvedBy.Any(s => Writes(owner, s, facts))));
     }
 
+    /// <summary>Whether <paramref name="statement"/>, a statement of <paramref name="rule"/> the recovery left before its end, may take
+    /// the phrase at token <paramref name="first"/> beside the conditional phrases the parse read of it and those at the tokens
+    /// <paramref name="taken"/>, which the recovery gave it: "If all permitted occurrences of a phrase have already been specified for a
+    /// given statement, a subsequent occurrence of that phrase is not syntactically associated with that statement" (§2023:14.5.3.3
+    /// GR4). What else the statement wrote selects no format here, since the fault cut it short. True for a token that opens no
+    /// conditional phrase: this rule says nothing of ELSE and WHEN.</summary>
+    internal static bool TakesAnother(RuleContext statement, int rule, ITokenStream stream, IEnumerable<int> taken, int first)
+    {
+        if (KindAt(stream, first) is not { } next || !Owners.TryGetValue(rule, out var formats)) return true;
+        var written = new HashSet<ConditionalPhraseKind>();
+        foreach (var phrase in (statement as ParserRuleContext)?.GetRuleContexts<Core.ConditionalPhrasesContext>()
+                     .SelectMany(p => p.conditionalPhrase()) ?? [])
+            if (phrase.Start is { } start && KindAt(stream, start.TokenIndex) is { } kind) written.Add(kind);
+        foreach (int index in taken)
+            if (KindAt(stream, index) is { } kind) written.Add(kind);
+        return !written.Contains(next) && formats.Any(f => f.Phrases.Contains(next) && written.All(f.Phrases.Contains));
+    }
+
     /// <summary>The owner's formats (at any edition) that print <paramref name="next"/> beside every phrase in
     /// <paramref name="written"/> and print every selector the owner wrote.</summary>
     private static IEnumerable<Format> AdmittingFormats(Core.ConditionalPhrasesContext phrases,
@@ -413,9 +431,10 @@ public static class ConditionalPhraseAssociation
         return null;
     }
 
-    /// <summary>Whether some general format of the owning rule, at some edition, prints the phrase <paramref name="kind"/>.</summary>
+    /// <summary>Whether some general format of the rule, at some edition, prints the phrase <paramref name="kind"/>; false for a rule
+    /// that owns no conditional phrase.</summary>
     public static bool Prints(int ownerRule, ConditionalPhraseKind kind) =>
-        FormatsOf(ownerRule).Any(f => f.Phrases.Contains(kind));
+        Owners.TryGetValue(ownerRule, out var formats) && formats.Any(f => f.Phrases.Contains(kind));
 
     /// <summary>A written phrase that follows a phrase its general format prints after it: <paramref name="Phrase"/> is
     /// the late one (<paramref name="Kind"/>), <paramref name="PrintedAfter"/> the phrase written before it that the

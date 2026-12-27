@@ -24,7 +24,8 @@ internal sealed class BoundUnit
     /// <summary>The name externalized to the operating environment: the <c>AS</c> phrase's literal-1 when the
     /// identification division specifies one, else <see cref="Name"/> (ISO §2023:11.10.4 GR1 "Literal-1, if
     /// specified, is the name of the program that is externalized to the operating environment"; §2023:11.5.4 GR1/GR2
-    /// for a function; §2023:8.3.2.2 2) is the rule that makes the two distinct). This is what a reference by a
+    /// for a function; §2023:8.3.2.2 makes the two distinct: with an AS phrase, "the content of the literal specified in that AS
+    /// phrase is a name that is externalized to the operating environment"). This is what a reference by a
     /// literal resolves against, and §2023:8.3.2.2 makes that exhaustive: "Externalized names shall be referenced
     /// in a source element only: 1) in the AS phrase in a repository paragraph entry, 2) in the AS phrase in
     /// an EXTERNAL clause, 3) as program-name in a CALL statement, 4) as program-name in a CANCEL statement,
@@ -102,8 +103,9 @@ internal sealed class BoundUnit
 
     /// <summary>The run-unit-unique registry key, the program table's containment path id (§2023:8.4.6.3, the scope of
     /// program-names), formed by the run-time table's own two formers: an outermost unit's is rooted at its externalized
-    /// name, which alone identifies it in a run unit (§2023:8.3.2.2 2), so two separately compiled modules declaring the same
-    /// program-name never share one. A run-time datum, never C# text.</summary>
+    /// name, which alone identifies it in a run unit (§2023:8.3.2.2 GRL2.1 externalizes the "program-names of outermost programs",
+    /// and "when two or more source elements identify something with the same externalized name, they refer to the same
+    /// instance"), so two outermost programs of different externalized names never share one. A run-time datum, never C# text.</summary>
     public string RegistryKey => Parent is null
         ? WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(ExternalizedName)
         : WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(Parent.RegistryKey, Name);

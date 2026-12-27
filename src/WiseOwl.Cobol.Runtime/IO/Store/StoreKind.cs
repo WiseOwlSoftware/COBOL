@@ -8,8 +8,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// no file, has no record frames or keys, and so carries no <see cref="FixedFileAttributes"/>. The engine is one for every
 /// kind (pages, ledger, statement, adoption rule); only the meta page's layout of the kind differs.
 /// <para>A message store is never a file of §2023:9.1.6's organizations: <see cref="MetaPage.Describes"/> answers
-/// <see cref="StoreFormat.Message"/> for it, so a COBOL OPEN of the path answers '39' (§2023:14.9.27.4 GR10's conflict), and
-/// <see cref="PagedFile.Open"/> refuses a store of the other family.</para></summary>
+/// <see cref="StoreFormat.Message"/> for it, so an OPEN of the path that validates what it finds, a RELATIVE or INDEXED OPEN other than
+/// OUTPUT or a sequential OPEN I-O or EXTEND, answers '39' (§2023:14.9.27.4 GR10's conflict); a sequential OPEN INPUT reads bytes and OPEN
+/// OUTPUT replaces the file, as for any other file. <see cref="PagedFile.Open"/> refuses a store of the other family.</para></summary>
 internal sealed record StoreKind
 {
     private StoreKind(FixedFileAttributes? file) => File = file;

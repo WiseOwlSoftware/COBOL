@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.9.2",
- "rule-digest": "0f602a4583d1",
+ "rule-digest": "e2280b415097",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#continueStatement",
  "test-ref": "conformance:cases/14.9.9-CONTINUE/continue_after; conformance-test:VersionMatrixTests.Construct_MatchesEditionExpectation; conformance:cases/14.9.9-CONTINUE/continue_after_expression",

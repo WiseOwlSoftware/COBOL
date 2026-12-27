@@ -3,7 +3,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>A float item's infinity on the exact native carrier (PB8253): it is ordered and selected as its binary64 (§2023:15.59.4 RV1 returns "the content of the
+/// <summary>A float item's infinity on the exact native carrier: it is ordered and selected as its binary64 (§2023:15.59.4 RV1 returns "the content of the
 /// argument-1"), an operation over it is a binary64 one, its SDIDI image is the infinity too (<see cref="CobolDec"/>), and only the standard-decimal lift
 /// (§2023:8.8.1.5.2 GR2) and an operation of two finite operands that leaves the range (§2023:14.7.5 case 5) raise EC-SIZE-OVERFLOW.</summary>
 public class CobolExactInfinityTests

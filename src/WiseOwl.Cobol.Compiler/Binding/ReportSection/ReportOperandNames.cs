@@ -138,7 +138,7 @@ internal sealed class ReportOperandNames(DataBinder host, ReportScope scope) : R
     private IEnumerable<Core.SubscriptPartContext> SubscriptPartsOfReference(Core.DataReferenceContext dref) =>
         dref.cobolWord()?.GetText() is { } baseWord && (_d.Symbols.DataNames.DeclaresOwnDataName(baseWord) || IsReportSectionOnlyName(baseWord))
             ? dref.dataReferenceSuffix().SelectMany(static suffix =>
-                suffix.subscriptPart() is { } direct ? [direct] : suffix.qualification()?.subscriptPart() ?? [])
+                suffix.subscriptPart() is { } direct ? new[] { direct } : [])
             : [];
 
     private static IEnumerable<string> SubscriptIdentifiers(Antlr4.Runtime.Tree.IParseTree node) =>

@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>What a message says is so: it stands where the fault is, it cites the rule the program breaks in the edition compiled, and the way out it
-/// names compiles (kb/Work PB9222, PB9223, PB9224).</summary>
+/// names compiles.</summary>
 public sealed class DiagnosticTruthTests
 {
     private static (IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, bool Ok) Compile(string source, int edition, bool permissive = false)

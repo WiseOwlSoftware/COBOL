@@ -800,7 +800,7 @@ def self_test(schema) -> int:
            not erased({**said, "notes": "Rewritten."}) and not erased({**said, "notes": f"{prose} {mark}"}))
     verify("statements: a verdict or editions emptied is a loss",
            erased({**said, "verdict": ""}) == ["verdict"] and erased({**said, "editions": ""}) == ["editions"])
-    deriving = {**said, "notes": "", "derivation": "owner-signed", "test-ref": ""}
+    deriving = {**said, "notes": "", "derivation": "signed", "test-ref": ""}
     spec_ref = next((r for r in refs if schema.is_spec_derived(r)), None)
     verify("statements: a derivation emptied is a loss, unless the row no longer stands on it",
            erased({**deriving, "derivation": ""}, deriving) == ["derivation"]

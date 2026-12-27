@@ -19,11 +19,10 @@ internal static class PartwiseAreas
     internal const int LeastPositions = 100;
 
     /// <summary>Give each item of <paramref name="references"/>, which <paramref name="data"/>'s source element declares, an area of its own when it can have one. An elementary item
-    /// that is only read by parts stays a string, whose slice costs the slice. An outer item is claimed before one inside it, which is then a view of the outer's area. A table is
-    /// claimed with the group it fills (<see cref="Filled"/>).</summary>
+    /// that is only read by parts stays a string, whose slice costs the slice. An outer item is claimed before one inside it, which is then a view of the outer's area.</summary>
     public static void Claim(DataBinder data, IEnumerable<(DataItem Item, bool Stored)> references)
     {
-        foreach (var item in references.Where(static r => r.Stored || r.Item.IsGroup).Select(static r => Filled(r.Item)).Distinct().OrderBy(Depth))
+        foreach (var item in references.Where(static r => r.Stored || r.Item.IsGroup).Select(static r => r.Item).Distinct().OrderBy(Depth))
         {
             if (!CanHold(item)) continue;
             var cls = new RedefinesClass { Canonical = item };
@@ -34,14 +33,6 @@ internal static class PartwiseAreas
         }
     }
 
-    /// <summary>What has the area of <paramref name="item"/>: the item, or, where it is a table of long elements, the group that holds nothing else, whose one area then holds every
-    /// element. Beside other items a table keeps its elements as strings, because each of those items would become a view for the sake of the table.</summary>
-    private static DataItem Filled(DataItem item)
-    {
-        while (item is { IsTable: true, Parent: { Children.Count: 1 } group } && RecordLayout.ExactByteWidth(item) >= LeastPositions) item = group;
-        return item;
-    }
-
     private static int Depth(DataItem item)
     {
         int depth = 0;
@@ -49,24 +40,31 @@ internal static class PartwiseAreas
         return depth;
     }
 
-    /// <summary>Whether <paramref name="item"/> is long enough (<see cref="LeastPositions"/>) and can be the one member of a class: characters of its element's own storage, in no class and itself no table, and not under a
-    /// strongly-typed group, whose content is its leaves' values.</summary>
+    /// <summary>Whether <paramref name="item"/> is long enough (<see cref="LeastPositions"/>) and can be the one member of a class: characters or bits of its element's own storage,
+    /// in no class, and not in a strongly-typed group whose content crosses as its leaves. A fixed table has one area for its occurrences, whatever stands beside it: the items
+    /// beside it stay as they are. An occurs-depending table keeps its elements, whose count is that of the moment.</summary>
     private static bool CanHold(DataItem item) =>
-        item is { Class: null, IsTable: false, IsCompilerTemp: false, IsBased: false }
+        item is { Class: null, IsDynamicTable: false, IsCompilerTemp: false, IsBased: false }
         && item.Root.RootSection is EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.File
-        && (item.IsGroup ? IsGroupOfCharacters(item) : IsCharacters(item))
-        && RecordLayout.OccupiedBytes(item) >= LeastPositions && !StrongTypeModel.IsStronglyTyped(item);
+        && !RecordTree.HasOdoOnOrBeneath(item)
+        && (item.IsGroup ? IsGroupOfCharacters(item) : IsCharacters(item) || IsBits(item))
+        && RecordLayout.ExactByteWidth(item) >= LeastPositions
+        && !(StrongTypeModel.StrongRoot(item) is { } strong && ActivationCrossing.LeafCarried(strong));
 
-    /// <summary>An elementary item whose value is its characters: alphanumeric, national, or boolean in usage display or national. The positions of a boolean item of usage bit are
-    /// not characters of an area, and each read of the whole item would unpack them.</summary>
+    /// <summary>An elementary item whose value is its characters: alphanumeric, national, or boolean in usage display or national.</summary>
     private static bool IsCharacters(DataItem item) =>
         item is { IsElementary: true, IsDynamicLength: false, IsAnyLength: false, Pic: { Category: PicCategory.Alphanumeric, Usage: Usage.Display }
             or { Category: PicCategory.National, Usage: Usage.National } or { Category: PicCategory.Boolean, Usage: Usage.Display or Usage.National } };
 
+    /// <summary>A boolean item of usage bit, whose positions are bits of the area. It is held by itself: a group with bit items is not one of characters
+    /// (<see cref="IsGroupOfCharacters"/>), and a table of them is packed with the bits beside it.</summary>
+    private static bool IsBits(DataItem item) => item is { IsElementary: true, IsTable: false, IsAnyLength: false, Pic: { Category: PicCategory.Boolean, Usage: Usage.Bit } };
+
     /// <summary>A group that is its characters whatever holds them: each elementary item under it is characters, or is in an area already with the entries that redefine it. A
-    /// number held as its value is not taken into an area, where each reference to it would convert it.</summary>
+    /// number is not taken into an area, where each reference to it converts it: measured, an ADD to a number in an area takes two to four times as long as to one held as its
+    /// value, and a program refers to its numbers far more often than it stores a group part by part.</summary>
     private static bool IsGroupOfCharacters(DataItem group) =>
-        group is { IsAsIfElementary: false } && !RecordTree.HasOdoOnOrBeneath(group)
+        group is { IsAsIfElementary: false }
         && RecordTree.DescendantsOf(group).All(static d => !d.IsDynamicTable
             && (d.Class is null or { Tier: RedefinesTier.StringCanonical, IsCellBacked: false })
             && (d.IsGroup ? !d.IsAsIfElementary : d.Class is not null || IsCharacters(d)));

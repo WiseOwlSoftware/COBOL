@@ -276,9 +276,9 @@ public sealed class AreaPlacementPassTests
         var result = Check(edition, source);
         Assert.False(result.Success);
         Assert.Collection(result.Diagnostics.Errors(),
+            e => Assert.Contains($"(5,21): error COBOL1941: 'FOO' is not a clause of the data description entry for 'W-A' — the {format} Format 1", e.ToString()),
             e => Assert.Contains($"(6,21): error COBOL1941: unexpected 'BAR'. 'BAR' is not a clause of the data description entry for 'W-X' — the {format} Format 1", e.ToString()),
-            e => Assert.Contains("(7,8): error COBOL0307: missing token before '01'. A period may be missing", e.ToString()),
-            e => Assert.Contains($"(5,21): error COBOL1941: 'FOO' is not a clause of the data description entry for 'W-A' — the {format} Format 1", e.ToString()));
+            e => Assert.Contains("(7,8): error COBOL0307: missing token before '01'. A period may be missing", e.ToString()));
     }
 
     /// <summary>⛔ THE PROCEDURE DIVISION'S TWIN. "The paragraph header or paragraph-name starts in area A"

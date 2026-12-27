@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.30.2",
- "rule-digest": "ab07b0e7e719",
+ "rule-digest": "8d891d094f77",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readLockContentionPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordLockPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readAdvancingOnLock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readIgnoringLock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readKey; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead",
  "test-ref": "conformance:cases/14.9.30-READ/pb331_read_lock_brackets; conformance:cases/14.9.30-READ/pb331-read-key-before-lock; conformance:cases/14.9.30-READ/pb331-read-two-from-one-lock-bracket; conformance:cases/14.9.30-READ/pb331-write-ignoring-lock; conformance:cases/14.9.30-READ/pb331-rewrite-ignoring-lock; conformance:cases/14.9.30-READ/pb331-read-record-word-twice; conformance:cases/14.9.30-READ/pb2728-read-file-unprinted; conformance:cases/14.9.30-READ/read_lock_phrases_run_every_format; conformance:cases/14.9.30-READ/pb7959-read-not-word",

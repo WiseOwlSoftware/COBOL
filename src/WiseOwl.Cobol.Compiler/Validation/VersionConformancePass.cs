@@ -73,7 +73,7 @@ internal sealed class VersionConformancePass
         //    repository included. ──
         foreach (var text in group.Texts)
             new ConformanceWalk(edition, sink, reservedWords, group.Session.CobolWords, group.Session.Edition.ClientWritten,
-                (text as CobolParserCore.CompilationUnitContext)?.DebuggingModeUnits ?? DebuggingModeUnits.None).VisitPositioned(text);
+                (text as CobolParserCore.CompilationGroupContext)?.DebuggingModeUnits ?? DebuggingModeUnits.None).VisitPositioned(text);
         // A COPY STATEMENT's text-name and library-name reach no tree (the preprocessor consumes the statement), so the walk above never
         // asks the reserved-word rule of them: the preprocessor's own record of them is asked here, once.
         // The edition's own table, never the group's composed one: "A COBOL-WORDS directive does not affect any Compiler directing
@@ -323,7 +323,7 @@ internal sealed class VersionConformancePass
                             $"RD '{report.DisplayName}' printable item '{field.PrintItem.DisplayName}'");
             // SUM counters (§2023:13.18.54) analyze their PICTURE for the counter scale (GR1) in a distinct Analyze call off
             // both the forest and the printable-item walk (ReportOperandBinder.BindSumClause), so an external-float /
-            // national-edited SUM-counter picture carries its 0900 here on ReportSumModel.SkeletonGate. Fires once per SUM ENTRY (ReportSumFamily,
+            // national-edited SUM-counter picture carries its 0900 here on ReportSumFamily.SkeletonGate. Fires once per SUM ENTRY (ReportSumFamily,
             // the PICTURE is the entry's, whatever its occurrences), so a NON-printable SUM gets its
             // one 0900, and a printable SUM (also a print item, gated above) gets both.
             foreach (var family in report.SumFamilies)

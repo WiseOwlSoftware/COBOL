@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -10,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB6340: an INVOKE RETURNING operand the receiving chokepoint refuses draws that one diagnostic. Identifier-4 that names nothing is
+/// An INVOKE RETURNING operand the receiving chokepoint refuses draws that one diagnostic. Identifier-4 that names nothing is
 /// §2023:8.4.2.2.3 SR1's undefined reference, which the resolver reports; through a typed receiver it drew a second error, COBOL0828 ("the receiving
 /// identifier is not resolvable to storage"), which blamed §2023:14.8.3 conformance, and through a universal receiver COBOL0866, which blamed
 /// §2023:14.9.23.3 SR6/SR7. Neither rule is broken by an undefined name. The NULL receiver and the standard-class arms already reported once.
@@ -72,9 +73,9 @@ public sealed class InvokeReturningRefusalTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialect }).Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(dialect) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var edition = new EditionContext(dialect);
+            var edition = new EditionContext(EditionInfo.Of(dialect));
             new CompilationGroupBinder().Bind(tree!, edition);
             return [.. edition.Diagnostics.Select(d => d.ToString())];
         }

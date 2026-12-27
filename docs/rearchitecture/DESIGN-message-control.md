@@ -244,6 +244,7 @@ recommends fatal). Every Table 13 description is placed:
 | Message-tag size, contents, alignment | §2023:13.18.60.4 GR9; A.1 item 212 | none | unknown | the slot rule of DOC-A.1-210, -214 and -217 (D-SLOT), §4.2; a determination, not an owner question | new DOC-A.1-212 row |
 | EC-MCS-IMP's fatality | Table 13 (Imp) | fatal flag 0 for every -IMP name | unknown | Q4 | DOC-A.1-100: under Q4's recommendation its "each is FATAL" stands and "the implementation itself sets only EC-PROGRAM-IMP" names EC-MCS-IMP too |
 | Argument conformance of a message tag | §2023:14.8.2.3.2 | none | unknown | the pointer rule (§2.3) | new D-MCS-ARG |
+| A message tag as a sort key of a table SORT | §2023:14.9.40.3 SR14 c), which lists only "boolean, object, or pointer"; §2023:8.8.4.2.14 (a comparison and no order) | none | unknown | refused with the code of the file forms (COBOL1757), for a key is ordered | new D-MCS-SORTKEY |
 | NULL's content | §2023:8.4.3.10.4 GR4 | none | unknown | `MessageTag.Null`, no party | DOC-A.1-125 extended |
 | Naming and finding a server; activation | §2023:14.9.38.3 SR2, GR5; §2023:14.9.31.4 GR1 | none | unknown | Q3 | new D-MCS-SERVER |
 | Transport between run units | §2023:3.118: "implementor-defined system that sends and receives messages exchanged between run units" | none | unknown | peer AF_UNIX stream sockets between the run units of one user on one machine (§5) | new D-MCS-TRANSPORT |
@@ -358,11 +359,12 @@ then requires RETURNING (COBOL1850). Format 2's data-name-2 resolves; Format 1's
 "the name of a message server run unit", no data item). The screens, in order:
 
 1. The name shape of every data-name operand (`DataNameOperands.ScreenDataNameShape`, COBOL2024), as today.
-2. SEND SR1: literal-1 is alphanumeric or national.
+2. SEND SR1: literal-1 is alphanumeric or national. A constant-name after TO is screened as literal-1 (§2023:13.10.4 GR1).
 3. SEND SR4, RECEIVE SR1: RETURNING data-name-1, TO data-name-2 and RECEIVE data-name-1 are message-tag items.
 4. RECEIVE SR3: data-name-2 is an integer numeric item.
-5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`RecordTree.SelfAndDescendantsOf`) asks for each
-   forbidden clause (`MessagingBinder.ForbiddenClause`). A depending-on item outside identifier-1 is found from the
+5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`RecordTree.SubordinatesOf`) asks for each
+   forbidden clause (`MessagingBinder.ForbiddenClause`). A reference-modified identifier-1 asks only the own entry of its base item
+   (§2023:8.4.3.3.4 GR5, GR6), and a function or method value has no data description entry and is not walked. A depending-on item outside identifier-1 is found from the
    table's `OccursSpec` (`Binding/Model/OdoModel.cs`). RECEIVE's CONSTANT RECORD arm is the receiving funnel's, not the
    walk's: a RECEIVE writes identifier-1, so `ResolveReceiving` has already
    refused every item of a CONSTANT RECORD (COBOL1548, §2023:13.18.15.3 SR2) before the walk sees a place, and an arm in the
@@ -516,6 +518,12 @@ The facility's entries under `<S>` are:
 | `n/<r>` | the notify socket of a requestor that activates a server (§5.4.5) |
 | `start/<N>.lock` | the activation lock (§5.4.5), a regular file; where the region-lock host is `SidecarRegionLocks` (macOS, any other Unix, and Linux when `OfdRegionLocks.Available` is false) it adds its lock directory `start/.wolk-<16 hex digits>/` beside it (`SidecarLockFiles.LockDirectoryOf`) |
 
+A folder exists while something is in it. `McsSocketDirectory.PublishIn` makes the folders an entry needs and creates the entry; a run unit
+that ends deletes its own entries and then every folder that is empty, `<S>` included (`McsSocketDirectory.RetireEmptyFolders`), so an MCS nobody uses
+leaves nothing behind. The two can meet: a folder that goes between its creation and the entry's makes the publication fail, and
+`PublishIn` makes the folders again and repeats it, at most 8 times. A listing of a folder that goes meanwhile finds nobody. What a killed run unit
+leaves stays: its entry is deleted by whoever is refused at it (§5.4.1), and its folders by the next run unit that ends.
+
 `<N>` spells a server name (Q3: trailing spaces removed, upper-cased). A name that matches `[A-Z0-9-]{1,14}` is spelled
 as itself; any other is `_` followed by 13 characters, the RFC 4648 base32 of the first 8 bytes of the SHA-256 of the
 name's UTF-8 bytes, no padding. `_` lies outside the kept alphabet, so a hashed spelling never equals a kept one. Two
@@ -665,6 +673,8 @@ A requestor that activates a name opens `start/<N>.lock` and holds `HostRegionLo
 region map) exclusively, waiting, through `HostRegionLocks.Open(handle, path, writable: true)`. On Linux and Windows the
 byte is an open-file-description or `LockFileEx` lock on the file; elsewhere (macOS, any other Unix, and Linux when
 `OfdRegionLocks.Available` is false) `HostRegionLocks` hands out `SidecarRegionLocks`, whose lock files live in the `.wolk-` directory beside `start/<N>.lock` (§5.1).
+The holder deletes the file before it releases the byte, so the name can reach another file than the one a waiter then holds; the waiter
+compares the two (`HostFileIdentity`) and takes the lock again when they differ, so two requestors never hold the one lock at once.
 It never relies on a `FileShare.None` open: on Unix that is a `flock` that `SafeFileHandle.Unix.cs` calls "only advisory
 locking" and drops when the file system answers ENOTSUP or EACCES. An `Unavailable` answer is EC-MCS-IMP. Holding the
 lock, the requestor enumerates again, binds and listens at `n/<r>`, and launches `start` in the MCS directory with
@@ -781,7 +791,10 @@ to the enumeration. `MaxPathBytes` came with S0.
   canonical form, from which the identity is computed, resolves every symbolic link on the path, walking from the root
   and resolving each existing component with `FileSystemInfo.ResolveLinkTarget(returnFinalTarget: true)`, and on
   Windows is then upper-cased with `ToUpperInvariant`, because Windows file systems compare names without regard to case
-  by default. So two spellings of one directory name one MCS. That this walk matches the OS's own resolution is not
+  by default. So two spellings of one directory name one MCS, a Windows 8.3 short name included (`Path.GetFullPath` expands
+  it). The canonical form keeps the case of every other host: on macOS, whose volumes also compare names without regard to case by default,
+  two spellings that differ by case are two MCSs to the 2023 facility. Only a listing of every directory on the path could tell them
+  alike, and WiseOwl COBOL claims no support for macOS, so the path is hashed as it is written. That this walk matches the OS's own resolution is not
   verified from documentation here; `McsResolutionTests` witnesses a link in a middle and in the final component, and a
   case variant on Windows. The identity `<h>` is the first 16 lower-case hex digits of the SHA-256 of the canonical
   form's UTF-8 bytes. `Resolve` returns a `McsDirectory` carrying `Path`, `Canonical` and `Identity`; the last two are

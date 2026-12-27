@@ -113,6 +113,8 @@ public sealed class PlaceTreeTests
         return (new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", new HashSet<string>(staticRoots).Contains, profileOwners, new HashSet<string>(), new HashSet<string>(), [], new HashSet<string>()), b, new CSharpExprPrinter("P"), scope);
     }
 
+    private static IndexDeclaration IndexNamed(string cell) => new("IX", new DataItem { Level = 5, CobolName = "E", ClrName = "E" }, cell);
+
     /// <summary>⛔ A CONTAINED PROGRAM'S GLOBAL BRIDGE IS A BY-REFERENCE PROPERTY, NEVER A FIELD (kb/Work PB6902; §2023:13.18.27.4 GR2: the storage stays the container's): a member
     /// the unit's class bridges is the variable its getter returns, so the checker sees the property the class declares, and it prints as the member's name, as a field does.</summary>
     [Fact]
@@ -121,16 +123,16 @@ public sealed class PlaceTreeTests
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Set);
         var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string> { "_IX_2" }, new HashSet<string>(), [], new HashSet<string>());
-        var bridged = Assert.IsType<DerefPlace>(tree.IndexCellPlace("_IX_2"));
+        var bridged = Assert.IsType<DerefPlace>(tree.IndexCellPlace(IndexNamed("_IX_2")));
         var getter = Assert.IsType<MethodRef>(Assert.IsType<Call>(bridged.ByRef).Target);
         Assert.Equal(("get__IX_2", MethodRole.Getter, false), (getter.Name, getter.Role, getter.IsStatic));
         Assert.Equal(new ByRefType(new PrimitiveType(Primitive.Int64), EmitRefKind.Ref), getter.ReturnType);
-        Assert.IsType<FieldPlace>(tree.IndexCellPlace("_IX_3"));
+        Assert.IsType<FieldPlace>(tree.IndexCellPlace(IndexNamed("_IX_3")));
         var printer = new CSharpExprPrinter("P");
-        Assert.Equal(("_IX_2", "_IX_3"), (printer.Print(bridged), printer.Print(tree.IndexCellPlace("_IX_3"))));
+        Assert.Equal(("_IX_2", "_IX_3"), (printer.Print(bridged), printer.Print(tree.IndexCellPlace(IndexNamed("_IX_3")))));
     }
 
-    /// <summary>⛔ A VIEW READS AND STORES ITS OWN POSITIONS THROUGH THE CELL OR THE FIELD THAT HOLDS ITS AREA (kb/Work PB9227, PB9240; §2023:13.18.44.4 GR1): the statement names the holder
+    /// <summary>⛔ A VIEW READS AND STORES ITS OWN POSITIONS THROUGH THE CELL OR THE FIELD THAT HOLDS ITS AREA (§2023:13.18.44.4 GR1): the statement names the holder
     /// and the window, never the area's whole image, in each coding a window has.</summary>
     [Theory]
     [InlineData(PicCategory.Alphanumeric, "_scell_A.Window(3, 2)", "_scell_A.StoreWindow(3, 2, \"XY\");",

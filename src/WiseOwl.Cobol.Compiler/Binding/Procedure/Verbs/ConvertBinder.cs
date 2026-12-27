@@ -20,7 +20,7 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
     /// reserved words, the rest §2023:8.10 context-sensitive words that arrive as bare names and stay legal as
     /// argument-1's own data-name). The operand binds ordinarily; the format words ride the node's
     /// <c>Convert*</c> init-properties. The argument/SR rules (§2023:15.19.3) are enforced here (COBOL1514); the
-    /// result category (§2023:15.19.1) is National for a NAT destination, Alphanumeric otherwise.</summary>
+    /// result type (§2023:15.19.1) is National for a NAT destination, Alphanumeric otherwise.</summary>
     internal BoundExpr BindConvert(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         // §2023:15.19.2: ( argument-1 source-format destination-format ), a positional walk, not an order-free
@@ -77,7 +77,7 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT");
         }
         // §2023:15.19.1's table: the destination-format keyword, which no argument writes, selects the result type.
-        return tail.PhraseCall(sig, operands, ConvertFormatRules, dst == 3 ? PicCategory.National : PicCategory.Alphanumeric)
+        return tail.PhraseCall(sig, operands, ConvertFormatRules, dst == 3 ? IntrinsicType.National : IntrinsicType.Alphanumeric)
             with { ConvertSource = src, ConvertDest = dst, ConvertDestHex = hex };
 
         // The §2023:15.19.3 rules that read the screened operands and the format keywords.
@@ -122,7 +122,7 @@ internal sealed class ConvertBinder(BinderContext ctx, IntrinsicArgumentBinder a
                 if (src == 3 && u is not Usage.National)
                     ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.NatSourceFormatReadsArgument1, UsageFamilies.UsageWord(u),
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR6"));
-                if (src == 2 && u is not (Usage.Display or Usage.National))
+                if (src == 2 && !UsageFamilies.IsDisplayOrNational(u))
                     ctx.Edition.Error(DiagnosticArms.ConvertFunctionRule.HexSourceFormatTakesArgument1, UsageFamilies.UsageWord(u),
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4"));
                 // r7: ANY takes any usage except the address-holding ones; "it is not necessary for the contents

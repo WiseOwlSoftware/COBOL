@@ -73,6 +73,8 @@ public static class TextListingRenderer
 
         public IEnumerable<ListingRow> Rows(IEnumerable<string> rows) => rows.Select(r => new ListingRow(r, false, _firstProgram));
 
+        private IEnumerable<ListingRow> Rows(IEnumerable<RowText> rows) => rows.Select(r => new ListingRow(r, false, _firstProgram));
+
         public IEnumerable<ListingRow> Source() => SourceRows(document, request);
 
         public IEnumerable<ListingRow> Programs() => Rows(ProgramMapText.Rows(document.Programs, document.Header.Parse, Width));

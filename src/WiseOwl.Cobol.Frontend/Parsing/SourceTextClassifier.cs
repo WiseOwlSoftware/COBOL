@@ -31,12 +31,12 @@ internal static class SourceTextClassifier
         CobolLexer.NATLIT => SourceTextClass.NationalLiteral,
         CobolLexer.BOOLLIT => SourceTextClass.BooleanLiteral,
         CobolLexer.INTEGERLIT or CobolLexer.DECIMALLIT or CobolLexer.FLOATLIT or CobolLexer.COMMA_FLOATLIT
-            or CobolLexer.SIGNED_INTEGERLIT or CobolLexer.SIGNED_DECIMALLIT or CobolLexer.FN_SIGNED_INTEGERLIT
-            or CobolLexer.FN_SIGNED_DECIMALLIT or CobolLexer.FN_SIGNED_COMMA_DECIMALLIT or CobolLexer.FN_SIGNED_FLOATLIT
-            or CobolLexer.FN_SIGNED_COMMA_FLOATLIT => SourceTextClass.NumericLiteral,
+            or CobolLexer.SIGNED_INTEGERLIT or CobolLexer.SIGNED_DECIMALLIT or CobolLexer.LIST_SIGNED_INTEGERLIT
+            or CobolLexer.LIST_SIGNED_DECIMALLIT or CobolLexer.LIST_SIGNED_COMMA_DECIMALLIT or CobolLexer.LIST_SIGNED_FLOATLIT
+            or CobolLexer.LIST_SIGNED_COMMA_FLOATLIT => SourceTextClass.NumericLiteral,
         CobolLexer.PIC_STRING => SourceTextClass.Picture,
         CobolParserCore.ZERO_ARITH => SourceTextClass.FigurativeConstant,
-        CobolLexer.DOT or CobolLexer.COMMA or CobolLexer.SEMICOLON or CobolLexer.FNARG_SEPARATOR or CobolLexer.LPAREN
+        CobolLexer.DOT or CobolLexer.COMMA or CobolLexer.SEMICOLON or CobolLexer.LIST_SEPARATOR or CobolLexer.LPAREN
             or CobolLexer.RPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_LPAREN
             or CobolLexer.REF_RPAREN or CobolLexer.COLON => SourceTextClass.Separator,
         // The space is a separator too (§2023:8.3.5), but the lexer skips it, so no stretch of text is classed by it.

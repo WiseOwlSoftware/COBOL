@@ -25,7 +25,7 @@ internal static class RotatingRealRuns
 
     /// <summary>The counter: the commit's first-parent count (<c>git rev-list --count --first-parent HEAD</c>), never a clock or a random
     /// source; it advances by one per commit of a branch and per landing on main. A checkout without git has no counter, and a shallow one
-    /// counts the commits it was given (1 for every commit, so one sample for ever): on both the test fails, naming it (kb/Work PB9761).</summary>
+    /// counts the commits it was given (1 for every commit, so one sample for ever): on both the test fails, naming it.</summary>
     internal static long CommitCounter()
     {
         ProcessObservation shallow = Git("rev-parse", "--is-shallow-repository");

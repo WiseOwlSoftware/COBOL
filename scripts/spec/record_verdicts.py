@@ -258,8 +258,7 @@ def _spelling_error(ref: str, schema, root: pathlib.Path) -> str | None:
     """Why a test-ref whose form names a repository file (`Schema.ref_path`) names none, spelled exactly as the tree
     spells it, or None. Every component is compared with the directory's own entry names, so a reference a
     case-insensitive file system resolves (`8.8.4.1.1@2002-Relation-conditions` for the suite's
-    `8.8.4.1.1@2002-RELATION-CONDITIONS`) is refused on Windows as Linux would (kb/Work PB7511: 61 2002 rows carried
-    such references, which `lineage_reads.py --check` reported as naming no case)."""
+    `8.8.4.1.1@2002-RELATION-CONDITIONS`) is refused on Windows as Linux would."""
     rel = schema.ref_path(ref)
     if rel is None:
         return None
@@ -474,7 +473,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
                        f"code-location(s) — it is computed from the rule-id, never chosen")
 
         # ⛔ A DERIVATION IS THE OWNER'S ALTERNATIVE TO §1(c)'s TEST, AND IT IS CHECKED, NOT TRUSTED.
-        # admits an owner-signed determination in docs/CONFORMANCE.md §8 in place of
+        # admits a signed determination in docs/CONFORMANCE.md §8 in place of
         # a spec-derived test-ref, for a rule that carries no observable obligation — and its second stated cost
         # is that the determination be CHECKABLE, "or the GAP metric becomes cheaper to move than the work it
         # stands for". The bounds live in ONE predicate (`Derivation.refusals`) that `Schema.state_for` also

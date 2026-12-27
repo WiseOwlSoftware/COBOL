@@ -53,6 +53,20 @@ public sealed class DocumentedFactsDriftTests
         [.. commands.SelectMany(c => c.Options.Where(o => !o.Hidden)).SelectMany(o => o.Aliases.Append(o.Name))
             .Where(n => n.StartsWith("--", StringComparison.Ordinal))];
 
+    /// <summary>The options of a compile as the command-line reference lists them, in the order `--help` prints them: the name, the
+    /// other spellings, the value's name (bracketed when the value may be left out) and the help text. The help and version
+    /// options of System.CommandLine are left out: their text follows the host's UI culture.</summary>
+    private static JsonArray CompileOptionRows() =>
+        new([.. Program.BuildParser().Command.Options
+            .Where(o => !o.Hidden && o is not System.CommandLine.Help.HelpOption && o is not VersionOption)
+            .Select(o => (JsonNode?)new JsonObject
+            {
+                ["name"] = o.Name,
+                ["aliases"] = new JsonArray([.. o.Aliases.Order(StringComparer.Ordinal).Select(a => (JsonNode?)JsonValue.Create(a))]),
+                ["value"] = o.HelpName is not { } help ? "" : o.Arity.MinimumNumberOfValues == 0 ? $"[{help}]" : $"<{help}>",
+                ["help"] = o.Description,
+            })]);
+
     /// <summary>Every environment variable the product reads: the runtime's registry, and every constant of a product assembly that
     /// names one, so a variable the compiler gains is here with no list to extend.</summary>
     private static IEnumerable<string> EnvironmentVariables() =>
@@ -87,7 +101,8 @@ public sealed class DocumentedFactsDriftTests
             })
             .OrderBy(o => o.ToJsonString(), StringComparer.Ordinal);
         var compile = LongOptions([Program.BuildParser().Command]);
-        var verbs = LongOptions([DiagnosticHelp.BuildParser(), .. Program.BuildCheckBatchParser().Subcommands, .. Program.BuildPointsBatchParser().Subcommands]);
+        var verbs = LongOptions([DiagnosticHelp.BuildParser(), .. Program.BuildCheckBatchParser().Subcommands, .. Program.BuildPointsBatchParser().Subcommands,
+            .. McsCommand.BuildParser().Subcommands.SelectMany(c => c.Subcommands)]);
         var codes = DiagnosticCatalog.All.Select(d => d.Code)
             .Concat(typeof(FrontendDescriptors).GetFields().Where(f => f.FieldType == typeof(FrontendDescriptor)).Select(f => ((FrontendDescriptor)f.GetValue(null)!).Code))
             .Concat(TestRepo.ConstructRows().Select(c => c.GetProperty("diagnosticCode").GetString()!));
@@ -117,6 +132,8 @@ public sealed class DocumentedFactsDriftTests
             ["allocatedDiagnosticCodes"] = Strings(codes),
             ["cliOptions"] = Strings(compile),
             ["cliVerbOptions"] = Strings(verbs.Except(compile)),
+            // docs/manual/reference/command-line.md (scripts/docs/ref_compiler.py).
+            ["cliOptionReference"] = CompileOptionRows(),
             ["cliExitStatuses"] = new JsonArray([.. Program.ExitStatuses.Select(s => (JsonNode?)JsonValue.Create(s))]),
             ["environmentVariables"] = Strings(EnvironmentVariables()),
             // The design documents' CobolSort calls and the binder design's OperandPositions table.

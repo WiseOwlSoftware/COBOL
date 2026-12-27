@@ -73,7 +73,7 @@ internal static class GroupMove
             GroupMoveArm.AlignedLeaves => AlignedLeaves(tree, route.Pairs!),
             GroupMoveArm.Image => PlaceIdentification.SenderFirst(b, senderFirst, sender, target, GroupImage(tree, chars, sender, target.Item.ByteWidth), StringType,
                 value => tree.Places.WriteGroupImage(target, value, fromFile: true))!,
-            GroupMoveArm.Island => EmitText.LoudStmt(b, IslandReason(target.Item)),
+            GroupMoveArm.Island => throw ImagelessGroup.Unbound(target.Item, "MOVE to group"),
             GroupMoveArm.VariableLength => VariableLength(ctx, tree, target, sender, senderFirst),
             _ => throw new InvalidOperationException($"GroupMoveRoute arm {route.Arm} has no store"),
         };
@@ -111,12 +111,6 @@ internal static class GroupMove
         })!;
     }
 
-    /// <summary>The message of the loud statement for a group MOVE into <paramref name="receiver"/>, a group with no character image (<see cref="GroupMoveArm.Island"/>).</summary>
-    internal static string IslandReason(DataItem receiver) => ImagelessGroup.Reason(receiver, "MOVE to group");
-
-    /// <summary>The message of the loud statement for a group MOVE into the elementary <paramref name="receiver"/>, an operand with no character image.</summary>
-    internal static string ElementaryIslandReason(DataItem receiver) => ImagelessGroup.Reason(receiver, "group MOVE into");
-
     /// <summary>An elementary receiver of a group MOVE that is the Tier-C island: an operand with no character image (<see cref="Place.ImageCapable"/>, the operand's
     /// capability), neither a reference-modified slice nor a dynamic-length item, which <see cref="BuildToElementary"/> stores before it asks.</summary>
     internal static bool IsElementaryIsland(Place target) => target switch
@@ -133,7 +127,7 @@ internal static class GroupMove
         var b = tree.Builder;
         var places = tree.Places;
         using var family = b.Family(EmitFamily.Move);
-        if (IsElementaryIsland(target)) return EmitText.LoudStmt(b, ElementaryIslandReason(target.Item));
+        if (IsElementaryIsland(target)) throw ImagelessGroup.Unbound(target.Item, "group MOVE into");
         var image = SenderImage(tree, chars, sender);
         // A reference-modified receiver is §2023:8.4.3.3.4 GR6's elementary item of a run-time length: its storage takes the image through the slice's own store, never a fit
         // to identifier-1's width.

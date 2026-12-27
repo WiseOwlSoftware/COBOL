@@ -22,8 +22,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// rounds to 34 significant digits, binary64 to 53 bits, the Int128 and exact lanes keep every digit. The review found an argument
 /// the classifier showed exact under native arithmetic while a cancelled numeric function had moved the generated code onto the
 /// SDIDI, which rounded it: <c>MOD ((Y * 100 - (SQRT (N) - SQRT (N) + X * 10.25)) * 4, 1000)</c> printed 40 for 41. Both now ask
-/// <see cref="NumericLanes.Combine"/>: <c>NumericRenderer.CombineCore</c> dispatches on it, and the classifier reads the leaves through the bind-time carrier
-/// prediction <c>FunctionValueLane.LaneOf</c>.</para>
+/// <see cref="NumericLanes.Combine"/>: <c>NumericRenderer.CombineCore</c> dispatches on it, and the classifier reads the leaves through
+/// <c>NumericLanes.LaneOf</c>, whose call arm records the function's bind-time carrier (<c>FunctionValueLane.Of</c>).</para>
 /// <para><see cref="EveryOperandKindBesideEveryPartner_TakesTheLaneTheClassifierPredicts"/> pins the two for every operand kind the
 /// classifier admits as a term (an item, a floating-point literal within the Int128 lane and past it on either side, a floating-point item, a numeric function, an
 /// integer function, an exact power, an SDIDI-valued function, powers over P-scaled exponents of 9P and 99P and over an exponent that
@@ -206,7 +206,8 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
     /// Int128 lane at scale 2 with 8 digits; PIC 9(19) beside PIC 9V9(30) aligns to 49 digits and takes the run-time-scaled exact form;
     /// two PIC 9(21) operands multiply to a 42-digit wide value; an operand of no stated bound is
     /// counted at its 39-digit carrier, so its product with a 39-digit bound is 78 digits, past the wide form; 1 / 3
-    /// under a scale-2 receiver is the nested quotient at 2 + the guard digits; and A ** 3 of PIC S9(5)V99 is wide at scale 6, 21 digits.</summary>
+    /// under a scale-2 receiver is the nested quotient at 2 + the guard digits; and A ** 3 of PIC S9(5)V99 has 21 digits at scale 6 and
+    /// stays on the Int128 lane, which holds 38, while A ** 6 has 42 at scale 12 and is wide.</summary>
     [Fact]
     public void TheDigitLaw_GivesItsDocumentedAnswers()
     {
@@ -217,7 +218,8 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         Assert.Equal(ExactFacts.RunTimeScaled, NumericLanes.Product(Fx(0, 0), Fx(0, 39)));
         int w = WiseOwl.Cobol.Runtime.CobolNum.NestedQuotientScale(2, 0);
         Assert.Equal(new ExactFacts(NumericLane.Scaled, w, 1 + w, 0), NumericLanes.NestedQuotient(Fx(0, 1), Fx(0, 1), receiverScale: 2));
-        Assert.Equal(new ExactFacts(NumericLane.Wide, 6, 21, null), NumericLanes.LiteralPower(Fx(2, 7), 3));
+        Assert.Equal(new ExactFacts(NumericLane.Scaled, 6, 21, null), NumericLanes.LiteralPower(Fx(2, 7), 3));
+        Assert.Equal(new ExactFacts(NumericLane.Wide, 12, 42, null), NumericLanes.LiteralPower(Fx(2, 7), 6));
         Assert.Null(NumericLanes.LiteralPower(Fx(0, 0), 3));
     }
 

@@ -21,10 +21,8 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
 
-    private DataEmitter? _data;
-
-    /// <summary>The VALUE recipe's home, built on first use (the shape <c>SetEmitter</c> and <c>ReportWriterEmitter</c> take).</summary>
-    private DataEmitter Data => _data ??= new DataEmitter(ctx);
+    /// <summary>The VALUE recipe's home.</summary>
+    private DataEmitter Data => ctx.DataDivision;
 
     private EmitBuilder B => dispatch.Builder;
 

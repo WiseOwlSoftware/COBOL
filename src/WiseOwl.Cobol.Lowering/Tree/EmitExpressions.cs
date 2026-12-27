@@ -323,7 +323,7 @@ public enum LogicalOp
 
 /// <summary>A short-circuit logical operator over two or more <c>bool</c>s, evaluated left to right until one decides: <c>a || b || c</c>. One node holds a whole chain of
 /// one operator (<see cref="EmitBuilder.Logical(LogicalOp, EmitExpr, EmitExpr)"/> flattens a chain as it builds it), so a condition of many terms (a condition-name of
-/// hundreds of values, ISO §2023:8.8.4.1.4) is a flat list and never a tree as deep as it has terms, which every walk of the tree would recurse through.</summary>
+/// hundreds of values, ISO §2023:8.8.4.5) is a flat list and never a tree as deep as it has terms, which every walk of the tree would recurse through.</summary>
 public sealed record Logical(LogicalOp Op, ImmutableArray<EmitExpr> Operands) : EmitExpr
 {
     /// <inheritdoc/>

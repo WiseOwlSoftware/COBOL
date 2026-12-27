@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The run-time part of the ISO rule chains (kb/Work PB7733): what a source line cites, a clause named without its edition,
+"""The run-time part of the ISO rule chains: what a source line cites, a clause named without its edition,
 and the audit's refusal of a citation with no counterpart and of an arm that is wrong."""
 import json
 import sys

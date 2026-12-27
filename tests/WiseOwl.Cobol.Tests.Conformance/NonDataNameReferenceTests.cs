@@ -220,8 +220,8 @@ public sealed class NonDataNameReferenceTests
         EditionHarness.AssertHasDiagnostic(errors, expected);
     }
 
-    /// <summary>A reference to a constant-name whose entry was refused is that one fault's consequence and adds nothing
-    /// (kb/Work PB7440): never a constant-name in a data-item position, and never a refusal without a diagnostic (COBOL2362);
+    /// <summary>A reference to a constant-name whose entry was refused is that one fault's consequence and adds nothing:
+    /// never a constant-name in a data-item position, and never a refusal without a diagnostic (COBOL2362);
     /// a clause operand naming it adds nothing to the entry's own error either.</summary>
     [Fact]
     public void AReferenceToARefusedConstant_AddsNothingToTheEntrysError()

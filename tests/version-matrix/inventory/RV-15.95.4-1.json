@@ -1,6 +1,6 @@
 {
  "rule-id": "RV-15.95.4-1",
- "rule-digest": "01b885f2cf9e",
+ "rule-digest": "259734ef7cce",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/NumvalFunctions.cs#NvfScan",
  "test-ref": "conformance:cases/15.95.4-Returned-value-rule/pb256_test_numval_f_spaces; conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_standard_decimal; conformance:cases/15.95.4-Returned-value-rule/pb121_test_numval_f_positions; conformance:cases/15.95.4-Returned-value-rule/pb121_test_numval_f_capacity; conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_leg_c_and_national; conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_mode_flags; conformance:cases/15.95.4-Returned-value-rule/pb256-standard-binary-test-numval-f; conformance:cases/15.93.4-Returned-value-rule/test_validators_below_2002; unit:TestNumvalFPositionTests.Native_PositionLegs; unit:TestNumvalFPositionTests.StandardDecimal_CapacityLeg; conformance-test:IntrinsicFunctionDifferentialTests.TestNumvalF_Positions_2014; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan",

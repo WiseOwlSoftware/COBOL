@@ -56,6 +56,7 @@ internal static class ObjectCodeMapReader
 
         var methods = new List<ObjectMethod>();
         var names = new Dictionary<int, string>();   // each token's text, once for the assembly
+        var documents = new Dictionary<DocumentHandle, string>();   // each document's path, once for the assembly
         var points = new List<ObjectSequencePoint>();
         foreach (var handle in metadata.MethodDefinitions)
         {
@@ -77,7 +78,8 @@ internal static class ObjectCodeMapReader
             {
                 var point = visible[i];
                 int end = i + 1 < visible.Count ? visible[i + 1].Offset : il.Length;
-                string document = SourceDocuments.PathOf(debug.GetString(debug.GetDocument(point.Document).Name), documentRoot);
+                if (!documents.TryGetValue(point.Document, out string? document))
+                    documents[point.Document] = document = SourceDocuments.PathOf(debug.GetString(debug.GetDocument(point.Document).Name), documentRoot);
                 points.Add(new ObjectSequencePoint(method, point.Offset, end, document, point.StartLine, point.StartColumn,
                     point.EndLine, point.EndColumn, decoded is null ? null : (IReadOnlyList<ListingInstruction>)Stretch(decoded, ref next, point.Offset, end)));
             }

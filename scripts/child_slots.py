@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""child_slots.py — ⛔ THE HOST-WIDE CHILD BUDGET (kb/Work PB6807): ONE counting semaphore per machine over the leaf child
+"""child_slots.py — ⛔ THE HOST-WIDE CHILD BUDGET: ONE counting semaphore per machine over the leaf child
 processes the test assemblies and `conformance-suite/harness/run.py` start, sized to the processors.
 
     python scripts/child_slots.py run [--label TEXT] -- <command>   # hold one slot around a command

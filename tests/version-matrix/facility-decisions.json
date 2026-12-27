@@ -99,18 +99,6 @@
   "14.9.38": {
    "facility": "construct:async-messaging-2023",
    "why": "the SEND statement of 14.9.38 is the asynchronous messaging of 2023, the construct async-messaging"
-  },
-  "FMT-8.4.3.11.2": {
-   "facility": "none",
-   "why": "the row's band is 85, before the construct it is filed under (address-identifier-2002, from 2002); the stored band is the finding (the 85 token the lineage has not yet reached, kb/Work PB4996), so no facility is named until the band or the window is settled"
-  },
-  "FMT-8.8.4.8.2": {
-   "facility": "none",
-   "why": "the row's band is 85, before the construct it is filed under (omitted-arguments-2002, from 2002); the stored band is the finding (the 85 token the lineage has not yet reached, kb/Work PB4996), so no facility is named until the band or the window is settled"
-  },
-  "GR-11.9.10.4-3": {
-   "facility": "none",
-   "why": "the row's band is 2002, before the construct it is filed under (options-initialize-2023, from 2023); the stored band is the finding (the 85 token the lineage has not yet reached, kb/Work PB4996), so no facility is named until the band or the window is settled"
   }
  }
 }

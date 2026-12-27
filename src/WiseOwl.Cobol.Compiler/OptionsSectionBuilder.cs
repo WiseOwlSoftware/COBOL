@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Listing;
 
 namespace WiseOwl.Cobol.Compiler;
@@ -57,11 +58,11 @@ internal static class OptionsSectionBuilder
             $"{o.Edition.Year} ({o.Edition.StandardName})")),
         new(EditionPermissive, "--permissive", o => OnOff(o.Edition.Permissive)),
         new(nameof(CompilerDriver.Options.CopyPaths), "--copy", o => List(o.CopyPaths)),
-        new(nameof(CompilerDriver.Options.SignEncoding), "--sign-encoding", o => o.SignEncoding.ToString().ToLowerInvariant()),
+        new(nameof(CompilerDriver.Options.SignEncoding), "--sign-encoding", o => ClosedSetOption<Runtime.SignEncoding>.SpellingOf(o.SignEncoding)),
         new(nameof(CompilerDriver.Options.NumericDisplay), "--numeric-display",
-            o => Binding.Model.NumericDisplayFormOption.OptionSpellings[(int)o.NumericDisplay]),
+            o => ClosedSetOption<Binding.Model.NumericDisplayForm>.SpellingOf(o.NumericDisplay)),
         new(nameof(CompilerDriver.Options.SourceFormat), "--source-format",
-            o => Frontend.Preprocessor.InitialReferenceFormatOption.OptionSpellings[(int)o.SourceFormat]),
+            o => ClosedSetOption<Frontend.Preprocessor.InitialReferenceFormat>.SpellingOf(o.SourceFormat)),
         new(nameof(CompilerDriver.Options.FlagExtensions), "--flag-extensions", o => OnOff(o.FlagExtensions)),
         new(nameof(CompilerDriver.Options.Suppress), "--suppress",
             o => o.Suppress is { Count: > 0 } names ? string.Join(",", names) : "none"),
@@ -90,9 +91,8 @@ internal static class OptionsSectionBuilder
     /// <summary>The options section of a compilation of <paramref name="options"/>: every row of the table, each
     /// <see cref="ListingOptionOrigin.Default"/> when its value is spelled as the default's is; then the back end, the compiler and the
     /// host. The back end is no property of the options, since the host composes it and hands it to the driver:
-    /// <paramref name="selected"/> is the one composed, <paramref name="used"/> the one that produced or refused the assembly (null when
-    /// none ran) and <paramref name="reason"/> why <c>auto</c> did not write IL.</summary>
-    public static IReadOnlyList<ListingOption> Build(CompilerDriver.Options options, BackendId selected, BackendId? used, string? reason)
+    /// <paramref name="backend"/> is the one composed.</summary>
+    public static IReadOnlyList<ListingOption> Build(CompilerDriver.Options options, BackendId backend)
     {
         var rows = new List<ListingOption>(Table.Count + RequestTable.Count + 5);
         foreach (var row in Table)
@@ -108,8 +108,8 @@ internal static class OptionsSectionBuilder
                 rows.Add(new ListingOption(row.Name, value,
                     value == row.Value(RequestDefaults) ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
             }
-        rows.Add(new ListingOption("--backend", BackendNames.Describe(selected, used, reason),
-            selected == BackendId.Auto ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
+        rows.Add(new ListingOption("--backend", BackendNames.Of(backend),
+            backend == BackendNames.Default ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
         rows.Add(new ListingOption("compiler", Listing.ListingBuilder.CompilerVersion, ListingOptionOrigin.Host));
         rows.Add(new ListingOption("runtime", Listing.ListingBuilder.VersionOf(typeof(Runtime.SignEncoding).Assembly), ListingOptionOrigin.Host));
         rows.Add(new ListingOption(".NET", RuntimeInformation.FrameworkDescription, ListingOptionOrigin.Host));

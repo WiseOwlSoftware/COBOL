@@ -93,8 +93,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             ? file.Records[0] : null;
 
     /// <summary>An SD RECORD that holds managed slots: the one record description of a sort-merge file,
-    /// a fixed-size strongly-typed group (§2023:13.18.60.3 SR14 confines a message tag, object reference or pointer to one) with a
-    /// message-tag, object-reference or pointer leaf. Such a group has no character image that reads back
+    /// a fixed-size strongly-typed group (§2023:13.18.60.3 SR14 confines a message tag or pointer to one) with a
+    /// message-tag or pointer leaf (the file section admits no object reference, §2023:13.18.60.3 SR15). Such a group has no character image that reads back
     /// (<see cref="ImageCapability.extension(DataItem).IsImageCapable"/>), so the store carries the record as its one-way transfer image (the
     /// positions the keys are windows over) beside its leaf vector (<see cref="ActivationCrossing.LeafCarried"/>), the
     /// carrier the managed slots of D-SLOT (DOC-A.1-210) ride in everywhere else. Two record descriptions would share one area by the
@@ -155,11 +155,6 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             if (Model.RecordLayout.OffsetInRecord(root, item) is null)
                 return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyKeyDataNames.With(WrittenSource.Of(dref),
                     SortKeyAdmission.Clause(rules, ctx.Edition.Edition)));
-            // The class is the operand's, and it is asked once. §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5
-            // select the collating sequence by the KEY's class, so the key descriptor carries the class rather
-            // than a single "numeric?" bit, and it reads OperandPic, the one operand-category reader, so a
-            // national or bit GROUP key is the national / boolean operand §2023:13.18.29.4 GR2b/GR1b makes it.
-            CollatingClass cls = CollatingSelection.Of(item.OperandPic);
             // The window is in bytes. OffsetInRecord above walks the PHYSICAL codec
             // layout (§2023:14.9.40.3 SR6e's "same character positions" over the record image, whose basis is bytes)
             // so the length must be the key's BYTE extent too. ByteWidth IS ImageWidth for every leaf kind but
@@ -200,9 +195,23 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             // usage is described, so the decode must match the representation exactly, CobolSort's column
             // builder dispatches on the profile's ByteForm (a float key's raw big-endian IEEE bytes would
             // order every negative after every positive, so it takes the algebraic double lane).
-            keys.Add(new BoundSortMergeKey(descending, win.Offset, len, item.ImageUnit, cls,
-                cls is CollatingClass.Numeric ? item : null,
-                win.FollowsVariable ? ctx.Refs.Places.ResolveItem(root) : null, kp));
+            // A strongly-typed group key is compared by its elementary items (SortKeyElements), each one a key with its own window and class.
+            Place? written = kp;
+            foreach (var (element, occurrences) in SortKeyElements.Of(item))
+            {
+                int width = ReferenceEquals(element, item) ? len : element.ByteWidth;
+                if (Model.FileKeyMatching.KeyWindowOf(root, element, width, occurrences) is not { } at)
+                    throw new InvalidOperationException($"the elementary item '{element.CobolName}' of the key '{item.CobolName}' has no position in its record");
+                // The class is the operand's, and it is asked once. §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5
+                // select the collating sequence by the KEY's class, so the key descriptor carries the class rather
+                // than a single "numeric?" bit, and it reads OperandPic, the one operand-category reader, so a
+                // national or bit GROUP key is the national / boolean operand §2023:13.18.29.4 GR2b/GR1b makes it.
+                CollatingClass cls = CollatingSelection.Of(element.OperandPic);
+                keys.Add(new BoundSortMergeKey(descending, at.Offset, width, element.ImageUnit, cls,
+                    cls is CollatingClass.Numeric ? element : null,
+                    at.FollowsVariable ? ctx.Refs.Places.ResolveItem(root) : null, written));
+                written = null;   // the statement names the key once
+            }
         }
         return true;
 

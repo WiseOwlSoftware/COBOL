@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -25,7 +26,7 @@ internal static class ManipulatedText
     /// <summary>A text that names no library text.</summary>
     public static string Of(string text, IReadOnlySet<string>? leaveDirectives = null, DiagnosticBag? diagnostics = null,
         string? sourcePath = null, int dialectLevel = 2023, bool permissive = false) =>
-        Of(text, new CopyProcessor([], diagnostics ?? new DiagnosticBag(), dialectLevel, permissive), leaveDirectives, diagnostics, sourcePath,
+        Of(text, new CopyProcessor([], diagnostics ?? new DiagnosticBag(), EditionInfo.Of(dialectLevel, permissive)), leaveDirectives, diagnostics, sourcePath,
             dialectLevel, permissive);
 
     public static string Of(string text, CopyProcessor copyProcessor, IReadOnlySet<string>? leaveDirectives, DiagnosticBag? diagnostics,
@@ -35,6 +36,7 @@ internal static class ManipulatedText
 
     public static MappedText Mapped(MappedText text, CopyProcessor copyProcessor, IReadOnlySet<string>? leaveDirectives,
         DiagnosticBag? diagnostics, string? sourcePath, int dialectLevel, bool permissive = false, CompilationInputs? inputs = null) =>
-        TextManipulationDriver.Manipulate(text, copyProcessor, leaveDirectives, diagnostics, sourcePath, dialectLevel, permissive, inputs,
+        TextManipulationDriver.Manipulate(text, copyProcessor, leaveDirectives, diagnostics ?? new DiagnosticBag(), sourcePath,
+            EditionInfo.Of(dialectLevel, permissive), inputs,
             implicitOps: []).Text;
 }

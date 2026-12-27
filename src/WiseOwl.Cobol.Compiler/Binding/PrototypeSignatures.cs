@@ -280,7 +280,7 @@ internal static class PrototypeSignatures
     /// <item>a strongly-typed group, its §2023:8.5.3.1 type identity;</item>
     /// <item>a variable-length or an alphanumeric group, its shape and length (with the layout, which settles §2023:8.5.1.12's
     /// compatibility: two identical layouts are compatible);</item>
-    /// <item>any other, a restricted class pointer included, ANY LENGTH, the category, its SYNCHRONIZED clause, the §2023:9.3.6 3 e) clause identity
+    /// <item>any other, a restricted class pointer included, ANY LENGTH, the category, its SYNCHRONIZED clause, the §2023:9.3.6 3) e) clause identity
     /// (a pointer's TO phrase by the prototype or type it names, never what it may contain), a typed
     /// restricted pointer's type declaration (<c>PointerTypeOf</c>, §2023:8.13) and the LOCALE external identification.</item>
     /// </list>

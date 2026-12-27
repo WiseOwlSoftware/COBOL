@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A PART OF A NATIONAL VIEW IS READ, STORED, STRUNG INTO AND UNSTRUNG WHERE IT STANDS, AND COSTS THE PART (kb/Work PB9245; ISO §2023:8.4.3.3.4 GR5, §2023:14.9.43.4 GR7,
+/// ⛔ A PART OF A NATIONAL VIEW IS READ, STORED, STRUNG INTO AND UNSTRUNG WHERE IT STANDS, AND COSTS THE PART (ISO §2023:8.4.3.3.4 GR5, §2023:14.9.43.4 GR7,
 /// §2023:14.9.48.4 GR11). Each operation on an area is held to what the string kernels answer of the view's characters, from every byte an item can start at, over the characters
 /// whose bytes are not their own codes; the codec that takes eight positions at a time is held to the one-position rule of D-N1 (two bytes, the high-order one first); and the
 /// cost is counted in bytes allocated, never timed.

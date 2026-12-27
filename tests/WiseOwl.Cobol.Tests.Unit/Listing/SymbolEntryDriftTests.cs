@@ -97,7 +97,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         "       CONFIGURATION SECTION.",
         "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS ALPHA-A.",
         "       SPECIAL-NAMES.",
-        // §2023:12.3.7.2's sequence, which §2023:5.2.1 binds (kb/Work PB7482).
+        // §2023:12.3.7.2's sequence, which §2023:5.2.1 binds.
         "           ALPHABET ALPHA-A IS NATIVE",
         "           ALPHABET NAT-A FOR NATIONAL IS UTF-16",
         "           CLASS HEXDIG IS \"0\" THRU \"9\" \"A\" THRU \"F\"",
@@ -337,8 +337,13 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         AssertEntry(symbols, ProgramOo, NameClass.Interface, "IFACE", line: 2);
         AssertEntry(symbols, ProgramOo, NameClass.ObjectClass, "ACLASS", line: 5);
         AssertEntry(symbols, ProgramOo, NameClass.ParameterName, "ELEM", line: 17);   // the definition is bound as itself
-        var standardBase = Assert.Single(symbols.Entries, e => e.Class == NameClass.ObjectClass && e.Name == "BASE");
-        Assert.False(standardBase.DeclaredAt.IsSet);   // declared by the standard, entered when the group first names it
+        // Each class- or interface-specifier's word is an entry (§2023:12.3.8.2).
+        AssertEntry(symbols, ProgramOo, NameClass.Interface, "IFACE", line: 10);
+        var bases = symbols.Entries.Where(e => e.Class == NameClass.ObjectClass && e.Name == "BASE").ToList();
+        Assert.Equal([9, 21], bases.Where(e => e.DeclaredAt.IsSet).Select(e => e.DeclaredAt.Line));
+        // The standard declares BASE; it is entered once, when the group first names it, and the specifiers refer to it.
+        var standardBase = Assert.Single(bases, e => !e.DeclaredAt.IsSet);
+        Assert.Equal([9, 21], standardBase.Occurrences.Select(o => o.At.Line).Order());
     }
 
     // ---- every identification answers the RIGHT entry ------------------------------------------------------------------------
@@ -405,7 +410,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var record = entries.IdentifyDataName(WrittenOf(bind, 57, "IN-REC"), report: false).Single;
         Assert.NotNull(record);
         AssertEntryIs(bind, entries.DataNames.DataEntryOf(record), NameClass.Data, "IN-REC", 40, "01");
-        var condition = Assert.Single(entries.IdentifyConditionName(WrittenOf(bind, 55, "N-ZERO"), report: false));
+        var condition = Assert.Single(entries.IdentifyConditionName(WrittenOf(bind, 55, "N-ZERO")));
         AssertEntryIs(bind, entries.DataNames.DataEntryOf(condition), NameClass.Condition, "N-ZERO", 51, "88");
 
         var copy = entries.IdentifyDataName(new WrittenQualifiedName(new CommonToken(1, "T-A"), []), report: false).Single;
@@ -479,10 +484,9 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var bind = BindLive(ProgramOo, 2023);
         var names = bind.Binder.Session.OoClasses.Names;
         var iface = Word(bind, 13, "IFACE");
-        AssertEntryIs(bind, names.Lookup(iface, iface, OoNameWant.Interface).Entry, NameClass.Interface, "IFACE", 2);
+        AssertEntryIs(bind, names.Lookup(iface, iface, OoNameWant.Interface).Entry, NameClass.Interface, "IFACE", 10);   // its specifier's word
         var standardBase = Word(bind, 5, "BASE");
-        var baseEntry = bind.Entries[names.Lookup(standardBase, standardBase, OoNameWant.Class).Entry];
-        Assert.Equal((NameClass.ObjectClass, "BASE", false), (baseEntry.Class, baseEntry.Name, baseEntry.At.IsSet));
+        AssertEntryIs(bind, names.Lookup(standardBase, standardBase, OoNameWant.Class).Entry, NameClass.ObjectClass, "BASE", 9);
         var formal = Word(bind, 22, "ELEM");
         AssertEntryIs(bind, names.Lookup(formal, formal, OoNameWant.Class).Entry, NameClass.ParameterName, "ELEM", 17);
     }
@@ -589,7 +593,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
 
     /// <summary>A clean bind of a planted program, kept live: the finished snapshot, the parse tree, the bound units and the binder
     /// whose session holds each element's <see cref="SymbolTable"/> and the group's entries.</summary>
-    private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationUnitContext Tree,
+    private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationGroupContext Tree,
         BoundCompilation Compilation, CompilationGroupBinder Binder)
     {
         /// <summary>The compilation group's entries (one store, <c>SourceElementScopes.Entries</c>).</summary>
@@ -611,7 +615,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var tree = parsed.Tree;
         Assert.True(tree is not null, string.Join("\n", bag.Diagnostics));
         var binder = new CompilationGroupBinder();
-        var context = new EditionContext(edition, false) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
+        var context = new EditionContext(EditionInfo.Of(edition, false)) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
         var compilation = binder.Bind(tree, context, parsed.Directives);
         Assert.False(context.HasErrors, string.Join("\n", context.Diagnostics));
         return new(source, Assert.IsType<SymbolTableSnapshot>(binder.Symbols), tree, compilation, binder);

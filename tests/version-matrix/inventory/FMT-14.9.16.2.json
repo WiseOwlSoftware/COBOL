@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.16.2",
- "rule-digest": "94fc90b7939e",
+ "rule-digest": "990662132714",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#generateStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
  "test-ref": "conformance:cases/14.9.16-GENERATE/l1c12_generate_detail_and_summary; conformance:cases/14.9.16-GENERATE/pb5775-generate-homonym; conformance:cases/14.9.16-GENERATE/FMT-14_9_16_2",

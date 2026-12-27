@@ -4,7 +4,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>COBOL7353 names the statement it refuses (kb/Work PB8139). The rule about a bit item in the FROM phrase of a WRITE or REWRITE with
+/// <summary>COBOL7353 names the statement it refuses. The rule about a bit item in the FROM phrase of a WRITE or REWRITE with
 /// the FILE phrase is each statement's own (§2023:14.9.51.3 SR9 and §2023:14.9.35.3 SR7, with their 2002 and 2014 twins), and neither
 /// statement passes an item by reference.</summary>
 public sealed class FilePhraseBitAlignmentMessageTests

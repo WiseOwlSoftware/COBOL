@@ -549,7 +549,9 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
             return (RecordKeyNameUse.Refused, 0);
         names = names.Plus(ctx.Data.Symbols.IdentifyDataName(written, ctx.Data.ActiveScope)
             .Select(KeyNameReading (i) => new KeyNameReading.DataName(i)));
-        return ctx.Data.Uniqueness.UniqueOrReportAmbiguous(names, face, written.Written, out _) switch
+        var named = ctx.Data.Uniqueness.UniqueOrReportAmbiguous(names, face, written.Written, out _);
+        if (named is KeyNameReading.RecordKeyName key) ctx.Data.Symbols.Files.RecordRecordKeyName(key, written);
+        return named switch
         {
             KeyNameReading.RecordKeyName rk when ReferenceEquals(rk.File, file) => (RecordKeyNameUse.ThisFile, rk.KeyIndex),
             KeyNameReading.RecordKeyName => (RecordKeyNameUse.OtherFile, 0),

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.32.2",
- "rule-digest": "3a48207c6387",
+ "rule-digest": "c53b7e0ab1f5",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#releaseStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveRecordName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordFromPhrase; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckRecordFromPhrase",
  "test-ref": "conformance:cases/14.9.32-RELEASE/pb347-release-refmod-record; conformance:cases/14.9.32-RELEASE/pb347_record_name_identity; conformance:cases/14.9.32-RELEASE/pb347_record_name_identity_85; conformance:cases/14.9.32-RELEASE/pb2650-release-from-literal-85; conformance:cases/14.9.35-REWRITE/pb2650_from_literal",

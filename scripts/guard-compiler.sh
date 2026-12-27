@@ -93,8 +93,8 @@ guard_announce_compiler() {
 
 # ── Self-test: prove the watchdog REFUSES (feedback_green_gates_arent_evidence) ────────────────────────────
 # A check that has never been shown to fail is not evidence — and this one exists precisely because a gate
-# silently measured the wrong compiler for months. Run from scripts/guard-verify.sh's self-test, which the
-# battery runs (phase 2a) before it believes any guard output.
+# silently measured the wrong compiler for months. It is part of scripts/guard-verify.sh's self-test, which
+# scripts/guard-fast.sh runs before it believes any guard output.
 guard_compiler_self_test() {
     local root rc=0 d out
     root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

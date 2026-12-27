@@ -97,9 +97,10 @@ internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBindCon
             written += " " + WrittenSource.Of(seg);
             // literal-1 as written, or spelled by a constant-name (§2023:13.10.3 SR2): a word that names no
             // literal-alias is no literal at all, and takes the same refusal.
-            string? segmentMethod = seg.cobolWord() is { } methodWord
-                ? host.Literal.LiteralAliasOf(methodWord) is { } alias ? host.InvokeOperand.OoMethodNameOf(alias) : null
-                : host.InvokeOperand.OoMethodNameOf(seg.literal());
+            var segmentAlias = seg.cobolWord() is { } methodWord ? host.Literal.LiteralAliasOf(methodWord) : null;
+            string? segmentMethod = segmentAlias is { } alias ? host.InvokeOperand.OoMethodNameOf(alias) : host.InvokeOperand.OoMethodNameOf(seg.literal());
+            if (host.InvokeOperand.MethodLiteralHasNoValue(seg.literal(), segmentAlias))
+                return BoundFailure.Carry<BoundExprError>("inline method invocation method name", unbuilt: false);
             if (segmentMethod is not { Length: > 0 } methodName)
             {
                 ctx.Edition.Error(DiagnosticArms.InlineInvocationReceiver.Literal1MethodNameNonZero, WrittenSource.Of(seg));

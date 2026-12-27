@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class SignedAlphanumericMoveDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new();
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(85);
 
     /// <summary>Assert WiseOwl COBOL produces the SPEC-DERIVED <paramref name="expected"/> (ISO §2023:14.9.25.4).</summary>
     private static void AssertSpec(string source, string expected)

@@ -10,8 +10,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// ⛔ AN IL IMAGE DEBUGS AS THE C# BACK END'S DOES (kb/Work PB7250). The C# back end's image is the comparison: what a debugger reads of it, Roslyn wrote, and a program
-/// compiled by default (<c>auto</c>) must debug the same whichever back end it was handed to. For each admitted witness, the srm and the cecil image against the C# one:
+/// ⛔ AN IL IMAGE DEBUGS AS THE C# BACK END'S DOES. The C# back end's image is the comparison: what a debugger reads of it, Roslyn wrote, and a program
+/// compiled by default must debug the same whichever back end it was handed to. For each admitted witness, the srm and the cecil image against the C# one:
 /// <list type="bullet">
 /// <item>the assembly's <c>DebuggableAttribute</c> is the C# image's: the same constructor and the same value (the JIT's optimization and sequence-point modes);</item>
 /// <item>the portable PDB's ImportScope table is the C# PDB's: the same chain of scopes, each with the same imports (a namespace by its name, an alias by its name and the
@@ -39,7 +39,7 @@ public sealed partial class CilDebugInfoTests
     private static partial Regex DisplayLocal();
 
     /// <summary>The accepted witnesses, by name.</summary>
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.All.Select(w => w.Name)];
 
     [Theory]
     [MemberData(nameof(Witnesses))]

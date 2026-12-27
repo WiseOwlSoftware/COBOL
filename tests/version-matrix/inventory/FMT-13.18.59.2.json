@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.59.2",
- "rule-digest": "917bd2d7e98f",
+ "rule-digest": "9f4f5ca9cdb9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenUnderlineClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-underline",

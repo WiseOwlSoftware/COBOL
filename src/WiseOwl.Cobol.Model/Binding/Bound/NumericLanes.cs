@@ -228,15 +228,16 @@ internal static partial class NumericLanes
     }
 
     /// <summary>An exact base raised to a literal integer exponent <paramref name="n"/> at a compile-time scale (<c>NumericRenderer.Power</c>): for n ≥ 1 over a base on the Int128 lane or the wide form whose digit bound is stated and whose power's
-    /// bound (base digits × n) fits the wide form, the base itself for n = 1 and otherwise the wide value at scale base scale × n, digit
-    /// bound base digits × n and precision base precision × n; null for every other power, which the run-time-scaled exact form takes.</summary>
+    /// bound (base digits × n) fits the wide form, the base itself for n = 1 and otherwise the value at scale base scale × n, digit
+    /// bound base digits × n and precision base precision × n, on the lane <see cref="Product"/> gives the same product; null for every other power, which the run-time-scaled exact form takes.</summary>
     internal static ExactFacts? LiteralPower(ExactFacts @base, Int128 n)
     {
         if (n < 1 || @base.Digits <= 0 || @base.Lane is not (NumericLane.Scaled or NumericLane.Wide)
             || (long)@base.Digits * (long)n > CobolWide.MaxDigits) return null;
         if (n == 1) return @base;
         int k = (int)n;
-        return new(NumericLane.Wide, @base.Scale * k, @base.Digits * k, @base.Precision is null ? null : @base.FractionPrecision * k);
+        var lane = @base.Lane == NumericLane.Wide || @base.Digits * k > PicInfo.ScaledCarrierDigits ? NumericLane.Wide : NumericLane.Scaled;
+        return new(lane, @base.Scale * k, @base.Digits * k, @base.Precision is null ? null : @base.FractionPrecision * k);
     }
 }
 

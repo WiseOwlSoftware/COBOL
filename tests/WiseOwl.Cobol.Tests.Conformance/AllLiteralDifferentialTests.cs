@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class AllLiteralDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new();
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(85);
 
     private static void AssertSpec(string source, string expected)
     {

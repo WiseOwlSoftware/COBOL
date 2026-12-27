@@ -25,6 +25,17 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// <summary>The last length phrase read has no value because the description it measures is refused: that refusal is the one report.</summary>
     internal bool RestsOnRefusedDescription { get; private set; }
 
+    /// <summary>The operands measured in a description still open, each with the scope it is written in: the item each names, a subordinate a
+    /// TYPE or SAME AS clause supplies or a level-66 item, is declared only when that description is complete.</summary>
+    private readonly List<(WrittenQualifiedName Name, Scope Scope)> _namedInOpenDescriptions = [];
+
+    /// <summary>Record the reference each operand measured in an open description makes, once every data item it can name is declared.</summary>
+    internal void RecordReferencesToOpenDescriptions()
+    {
+        foreach (var (name, scope) in _namedInOpenDescriptions) owner.Symbols.IdentifyDataName(name, scope, report: true);
+        _namedInOpenDescriptions.Clear();
+    }
+
     private T? OfRefusedDescription<T>() where T : class
     {
         RestsOnRefusedDescription = true;
@@ -101,7 +112,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             // FNARG_ paren can occur without a FUNCTION, which is no literal).
             if (LiteralSubscriptsRequired
                 && toks.Any(t => t.Type is not (Core.INTEGERLIT or Core.REF_LPAREN or Core.REF_RPAREN
-                    or Core.LPAREN or Core.RPAREN or Core.FNARG_SEPARATOR or Core.COMMA)
+                    or Core.LPAREN or Core.RPAREN or Core.LIST_SEPARATOR or Core.COMMA)
                 && !(WrittenListReader.IsNameToken(t) && IsIntegerConstant(t))))
             {
                 owner.Edition.Error(DiagnosticArms.ConstantEntryRule.AllSubscriptsOperandLiterals, where, phrase);
@@ -166,7 +177,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                         frames.Push(frames.Count != 0 ? frames.Peek() with { Own = false } : new SubscriptFrame(null, Own: false));
                         continue;
                     case Core.FNARG_RPAREN or Core.REF_RPAREN or Core.RPAREN: if (frames.Count != 0) frames.Pop(); continue;
-                    case Core.FNARG_SEPARATOR or Core.COMMA:
+                    case Core.LIST_SEPARATOR or Core.COMMA:
                         if (frames.Count != 0 && frames.Peek() is { Own: true, Function: not null }) frames.Push(frames.Pop().NextArgument());
                         continue;
                 }
@@ -175,10 +186,11 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 bool topLevel = frames.Count != 0 && frames.Peek().TopLevel;
                 if (!WrittenListReader.IsNameToken(t) || (i > 0 && written2[i - 1].Type is Core.FUNCTION)) continue;
                 var head = new WrittenQualifiedName(t, []);
-                if (owner.Symbols.IdentifyDataName(head, report: false).Count != 0
+                bool qualifies = i > 0 && written2[i - 1].Type is Core.OF or Core.IN;   // a qualifier is part of the reference it qualifies
+                if (owner.Symbols.IdentifyDataName(head, report: !qualifies).Count != 0
                     || resolver.Names.ResolveIndexName(head, t).Outcome is not IndexRefOutcome.NotAnIndexName)
                     continue;
-                var constant = owner.Symbols.Identify(WrittenWord.Of(t), NameClasses.Constant, report: false)?.Symbol;
+                var constant = owner.Symbols.Identify(WrittenWord.Of(t), NameClasses.Constant, report: !qualifies)?.Symbol;
                 if (constant is null)
                     owner.Edition.Error(DiagnosticArms.ConstantEntryRule.SubscriptNamesNoDataItemIndex, where, phrase, written, t.Text);
                 else if (function is not null)
@@ -323,6 +335,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             // A level-66 item of the record being described, whose entry follows every other of the record.
             if (unresolvedHere() && owner.Demand.RenamesOfOpenRecord(baseName, qualifiers) is { } renames)
             {
+                if (reference is { } alias) _namedInOpenDescriptions.Add((alias, owner.ActiveScope));
                 var clause = renames.Clause;
                 if (WrittenQualifiedName.Of(clause.dataReference(0)) is not { } from) return OfRefusedDescription<DataItem>();
                 WrittenDataName? thru = null;
@@ -342,6 +355,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             var found = outlines.Select(o => (Item: o.ItemNamed(OperandOf(supplied), out var place), Place: place)).Where(static f => f.Item is not null).ToList();
             if (found is [var one])
             {
+                _namedInOpenDescriptions.Add((supplied, owner.ActiveScope));
                 supply = one.Place;
                 return one.Item;
             }

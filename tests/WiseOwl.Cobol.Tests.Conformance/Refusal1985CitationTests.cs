@@ -160,7 +160,7 @@ public sealed class Refusal1985CitationTests
     /// the edition lacks, and the compiler does not crash (exit 70) on it. The boolean item is refused where it is declared,
     /// by its gate alone (COBOL0900, boolean data): COBOL-85 has no picture symbol 1 (§1985:VI.5.9.3 SR2), so the item is a
     /// refused description with no category, and §1985:VI.6.8.3 SR1 ("Identifier-1 must reference either an elementary
-    /// numeric item or an elementary numeric edited item") has no subject to judge (kb/Work PB7360, PB7430). A right side
+    /// numeric item or an elementary numeric edited item") has no subject to judge. A right side
     /// that 1985 refuses on its own (a nonnumeric literal or figurative in an arithmetic expression, §1985:VI.6.2.1 p2:
     /// "must represent either numeric elementary items or numeric literals") and a boolean function (the 2002 function it
     /// is) are still refused by 1985's own rule, which <paramref name="cite"/> names; an empty <paramref name="cite"/> is the

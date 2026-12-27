@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.29.2",
- "rule-digest": "34dcb555ac24",
+ "rule-digest": "9856e44fc4cb",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#groupUsageClause",
  "test-ref": "conformance:cases/13.16-Data-description/pb79_group_usage_national; conformance:cases/13.16-Data-description/pb79_group_usage_bit; conformance:cases/13.18.29-GROUP-USAGE/pb79-group-usage-85",

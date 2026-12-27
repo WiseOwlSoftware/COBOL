@@ -115,6 +115,19 @@ internal sealed class PrototypeNames(ElementEntries entries)
         _programSpecifiers.TryAdd(NameKeys.Key(specifier.Name), specifier);
     }
 
+    /// <summary>Record that the word of a program-specifier or function-specifier, written at the REPOSITORY entry
+    /// <paramref name="specifier"/>, refers to the definition or prototype <paramref name="unit"/> of the compilation group, which it names;
+    /// nothing for a specifier in the text of a definition the external repository publishes.</summary>
+    internal void RecordSpecified(ParserRuleContext specifier, BoundUnit unit)
+    {
+        var entry = (Frontend.Parsing.CobolParserCore.RepositoryEntryContext)specifier;
+        var word = (entry.programPrototypeName() ?? (ParserRuleContext)entry.functionName(0)).Start;
+        if (word is not Frontend.Common.ExpansionToken { Region.IsRepositoryText: true }) entries.Record(entries.EntryOf(unit), word, report: true);
+    }
+
+    /// <summary>The definition containing this source element that <paramref name="word"/> names (<see cref="NamesContainingDefinition"/>).</summary>
+    internal BoundUnit ContainingDefinition(string word) => _containingDefinitions[NameKeys.Key(word)];
+
     /// <summary>Record that the specifier of <paramref name="word"/>, written at the REPOSITORY entry <paramref name="entry"/>,
     /// registers no prototype, and why; the first reason stays.</summary>
     internal void RefuseProgramSpecifier(string word, ProgramSpecifierRefusal why, ParserRuleContext entry) =>
@@ -190,6 +203,17 @@ internal sealed class PrototypeNames(ElementEntries entries)
         pointer.Pic is { Category: PicCategory.ProgramPointer, RestrictedPrototypeName: { } name } && ProgramPrototypeNamed(NameKeys.Key(name)) is { } program
             ? program.Restriction
             : null;
+
+    /// <summary>Record the reference the TO phrase of a restricted pointer writes, at <paramref name="at"/>, to the prototype it names in
+    /// this element's table.</summary>
+    internal void RecordRestrictingPrototype(PicInfo pointer, Editions.DiagnosticCursor at)
+    {
+        if (!entries.RecordsReferences || at.Line == 0 || pointer.RestrictedPrototypeName is not { } name) return;
+        var key = NameKeys.Key(name);
+        var entry = pointer.Category is PicCategory.FunctionPointer ? FunctionPrototypeNamed(key).Id
+            : ProgramPrototypeNamed(key) is { } program ? entries.EntryOf(program) : default;
+        entries.Record(entry, NameKeys.PositionOf(at), name.Length);
+    }
 
     /// <summary>The signature of the program-prototype a restricted program-pointer <paramref name="pointer"/> names in its USAGE TO
     /// phrase: the prototype resolved where the item was declared (<see cref="DataItem.RestrictedPrototype"/>, which the temporary of a returned

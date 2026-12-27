@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.14.2",
- "rule-digest": "2383d4924015",
+ "rule-digest": "14eac77b3ba1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#exitStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#raisingPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcBindRaising; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ControlFlowConstructGate.cs#CheckExitStatement",
  "test-ref": "conformance-test:GobackGeneralFormatTests.TheWordEXCEPTIONAfterLAST_IsOptionalOnBothVerbs; conformance-test:GobackGeneralFormatTests.TheTerseRaisingLast_IsAcceptedAtEveryEditionThatHasThePhrase; conformance-test:GobackGeneralFormatTests.TheTerseRaisingLast_DrawsThePhrasesOwnEditionGateAt85; unit:PrintedFormatAlternativeDriftTests.EveryPrintedLastExceptionSpelling_MakesTheSecondExceptionOptional; conformance:cases/14.9.14-EXIT/exit_leaves_when_from_any_nesting; conformance:cases/14.9.14-EXIT/exit_perform_cycle; conformance:cases/14.9.14-EXIT/l1_exit_format1_common_endpoint; conformance:cases/14.9.14-EXIT/l1_exit_raising_ecuser_listed; conformance:cases/14.9.14-EXIT/SR-14_9_14_3-5",

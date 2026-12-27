@@ -244,13 +244,13 @@ internal static class ActivationClauses
     /// assembly that publishes it), so a program- or function-pointer's restriction is
     /// always its signature class and a pair is the same exactly when the classes are (there is no
     /// "no compile-time signature" arm). The identity rules, §2023:14.8.2.3.2's "of the same type"
-    /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3 e) and §2023:14.8.3.3, compare the TO
+    /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3) e) and §2023:14.8.3.3, compare the TO
     /// phrase by the prototype it names and never ask a signature.</summary>
     private static bool SamePointerRestriction(string a, string b, ConformanceClauses clauses) => TypeIdentityText.Same(a, b, clauses);
 
     /// <summary>An object-reference description as the §2023:14.9.39 Format 5 table reads it. An ACTIVE-CLASS description
     /// names its containing class through its class facts (the first of <see cref="ActivationDescription.ObjectClasses"/>),
-    /// since the class is not part of the description's §2023:9.3.6 3 d) identity (<see cref="ActivationDescription.ObjectName"/>
+    /// since the class is not part of the description's §2023:9.3.6 3) d) identity (<see cref="ActivationDescription.ObjectName"/>
     /// is null for it).</summary>
     internal static ObjectReferenceOperand ObjectOperand(ActivationDescription d) =>
         new(d.ObjectKind,

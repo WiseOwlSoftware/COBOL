@@ -6,7 +6,7 @@
   connection, a read pump on the thread pool). The socket directory is `<base>/wiseowl-mcs-<uid>/<h>/` on Unix (`<base>` is
   `$XDG_RUNTIME_DIR` when it exists and leaves room for the longest entry, else `/tmp`) and
   `Path.GetTempPath()` + `wiseowl-mcs\<h>\` on Windows, where `<h>` is the identity of the MCS directory
-  (`WISEOWL_COBOL_MCS`); a server's listener is `s/<name>/<run id>` and a requestor's pending bell `p/<name>/<run id>`. A
+  (`WISEOWL_COBOL_MCS`), whose spelling may differ by a symbolic link and, on Windows, by case or a short name, and on every other host has to have the same case; a server's listener is `s/<name>/<run id>` and a requestor's pending bell `p/<name>/<run id>`. A
   listener is bound, listens and is only then renamed to its final name, so a file under `s/` or `p/` always belonged to a
   listening socket and a connect that is refused means its owner has ended: whoever is refused deletes the file. A run unit
   that is killed reaches its partners as an ended stream, never as silence. A run unit serves a name when

@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>InvocationArgumentVerdicts.ByReferenceArgumentVerdict</c>) asks <see cref="ActivationMatch.MatchViolation"/> and the same
 /// <c>ParameterViolation</c> over the SAME descriptions (<see cref="ActivationDescriptions"/>), so the typed lane RUNS the
 /// method exactly when the universal lane does. What it REFUSES is SR5c's conformance alone: a conforming argument that
-/// does not match compiles and raises EC-OO-METHOD, the universal lane's answer (kb/Work PB7491). A typed
+/// does not match compiles and raises EC-OO-METHOD, the universal lane's answer. A typed
 /// lane with its own comparator — a hand-written reference-modification arm and <c>OoConformance.DescriptionMismatch</c>
 /// — would give the two lanes opposite verdicts: a slice into an equal-length <c>PIC X(5)</c> would run on one and raise
 /// EC-OO-METHOD on the other, a slice into a smaller group formal the reverse.
@@ -37,7 +37,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 {
     private static DataItem Item(string picture, Usage usage = Usage.Display, bool anyLength = false)
     {
-        var pic = PictureAnalyzer.Analyze(picture, usage, new EditionContext(2023), "data item 'P'");
+        var pic = PictureAnalyzer.Analyze(picture, usage, new EditionContext(EditionInfo.Of(2023)), "data item 'P'");
         Assert.False(pic.IsRecovery, $"PIC {picture} did not analyze");
         return new DataItem
         {
@@ -199,7 +199,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 
     private const string Group4 = "       01 LF.\n          05 LF1 PIC X(4).";
 
-    /// <summary>The verdicts for a reference-modified argument, typed column (ISO §2023:9.3.6 3 c) / 3 e), §2023:14.8.2.2 SR1, §2023:9.3.6 4 d),
+    /// <summary>The verdicts for a reference-modified argument, typed column (ISO §2023:9.3.6 3) c) / 3 e), §2023:14.8.2.2 SR1, §2023:9.3.6 4) d),
     /// §2023:14.8.2.3.2 "Additionally" d); docs/CONFORMANCE.md D-RM1).</summary>
     [Theory]
     [InlineData("       01 LF PIC X(5).", "X(1:5)", true)]            // 3 e): the slice is described as PIC X(5) is (D-RM1)
@@ -214,7 +214,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     [InlineData(Group4, "X(1:N)", true)]                               // rule 1 on the maximum extent, 10
     [InlineData(Group4, "X(7:N)", true)]                               // maximum extent 4 = 4
     [InlineData(Group4, "X(8:N)", false)]                              // maximum extent 3 < 4
-    [InlineData(Group4, "X", true)]                                    // 3 e) no match, but SR1 conforms: legal, EC-OO-METHOD (PB7491)
+    [InlineData(Group4, "X", true)]                                    // 3 e) no match, but SR1 conforms: legal, EC-OO-METHOD
     [InlineData("       01 LF PIC X(5).", "BY CONTENT X(1:5)", true)] // 4 d): a valid MOVE
     [InlineData(Group4, "BY CONTENT X(2:6)", true)]                    // 4 d): a MOVE into a group
     [InlineData("       01 LF PIC X ANY LENGTH.", "Y", true)]          // d): the length is considered to match
@@ -228,7 +228,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
     public void AReferenceModifiedArgument_CompilesToItsVerdict(string formal, string argument, bool accepted) =>
         Assert.Equal(accepted, TypedLaneAccepts(formal, argument));
 
-    /// <summary>⛔ A CONFORMING ARGUMENT THAT DOES NOT MATCH IS LEGAL AND ADVISED (kb/Work PB7491): §2023:14.8.2.1 sends a pair with a group
+    /// <summary>⛔ A CONFORMING ARGUMENT THAT DOES NOT MATCH IS LEGAL AND ADVISED: §2023:14.8.2.1 sends a pair with a group
     /// on either side to §2023:14.8.2.2, whose rule 1 admits an alphanumeric group opposite an elementary alphanumeric item of no fewer
     /// bytes (SR5c holds), while §2023:9.3.6 match rule 3 e)'s clause identity never matches them, so the statement raises
     /// EC-OO-METHOD each time it runs. The compile succeeds with COBOL9508, which names the clause 3 e) finds different; a pair

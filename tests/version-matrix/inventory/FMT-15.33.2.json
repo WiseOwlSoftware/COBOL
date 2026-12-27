@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.33.2",
- "rule-digest": "527c60876330",
+ "rule-digest": "62bcd8e61563",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inspectStatement",
  "test-ref": "conformance:cases/15.30.3-Returned-value-rules/pb63_exception_location_procedure_field; conformance-test:ExceptionConditionConformanceTests.Raise_CheckingOff_Nonfatal_ActsAsContinue",

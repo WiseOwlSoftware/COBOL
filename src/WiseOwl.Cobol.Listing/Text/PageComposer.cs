@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Listing.Text;
 /// heading names the program of the page's first row that has one (§1985:VI.3.3.4 GR1, §1985:X.3.1.4 GR1).</param>
 /// <remarks>A value: a listing of every section prints tens of thousands of rows (the object code), each passing through the
 /// paginator once.</remarks>
-public readonly record struct ListingRow(string Text, bool PageBreakBefore, string? Program);
+public readonly record struct ListingRow(RowText Text, bool PageBreakBefore, string? Program);
 
 /// <summary>
 /// The one paginator of the text listing: it turns rows into pages. A page starts before a
@@ -60,9 +60,9 @@ public static class PageComposer
         return number - firstPage;
     }
 
-    private static void WriteLine(TextWriter writer, string line)
+    private static void WriteLine(TextWriter writer, RowText line)
     {
-        writer.Write(line.AsSpan().TrimEnd(' '));
+        line.WriteTo(writer);
         writer.Write('\n');
     }
 }

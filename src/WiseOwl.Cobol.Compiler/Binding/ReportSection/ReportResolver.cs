@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Symbols;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
@@ -131,7 +132,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                   + $"characters it occupies in every logical record ({Edition.Edition.CiteFrom2002("§2002:13.16.12.3 GR2", "§2023:13.18.12.4 GR2", y2014: "§2014:13.18.12.3 GR2")}) are not a fixed number"
             : RecordTree.OdoTableBeneath(item) is { } odo
                 ? $"is a group with the occurs-depending-on table '{odo.DisplayName}' subordinate to it"
-            : item.IsGroup && RecordTree.HasVariableLengthSubordinate(item)
+            : VariableLengthCompatibility.IsVariableLength(item)
                 ? "is a variable-length group"
             : item.IsDynamicLength || item.IsDynamicTable
                 ? "is a dynamic-length elementary item"
@@ -328,9 +329,9 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                     }
                     // The prior control is stored in the control data item before a control footing is printed, so a CAPACITY
                     // register, which only a SET statement may store into, is no control data item.
-                    else if (ctl.Item is { } stored && _d.DataNameOperands.StoredCapacityRegisterRefused(stored, $"RD '{model.DisplayName}': CONTROL operand '{op}'",
-                                 "a control break stores the prior value in the control data item ("
-                                 + Edition.Edition.CiteRule("§2014:13.18.16.3 GR4a", "§2023:13.18.16.4 GR4a", y2002: "§2002:13.16.15.3 GR4a", y2014: "§2014:13.18.16.3 GR4a") + ")"))
+                    else if (ctl.Item is { } stored && _d.DataNameOperands.StoredCapacityRegisterRefused(stored, op.Operand, $"RD '{model.DisplayName}': CONTROL operand '{op}'",
+                                 new(SymbolUse.Modified, "a control break stores the prior value in the control data item ("
+                                 + Edition.Edition.CiteRule("§2014:13.18.16.3 GR4a", "§2023:13.18.16.4 GR4a", y2002: "§2002:13.16.15.3 GR4a", y2014: "§2014:13.18.16.3 GR4a") + ")")))
                         ctl.Item = null;
                     // COBOL-2002 names an OCCURS item by its subscripted reference (§2002:8.4.1.2.2 SR5), so its SR3-equivalent
                     // is the written subscripts' own rules, asked by the one clause-operand reader, which binds a subscript of any
@@ -584,9 +585,11 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     /// </list></summary>
     private int ControlLevelOf(ReportModel model, ReportControlRef operand)
     {
+        // Identified first, so the reference is one to its item whichever arm answers the level.
+        var identified = _d.Symbols.IdentifyDataName(operand.Operand, Model.Scope.Program).Single;
         for (int i = 0; i < model.Controls.Count; i++)
             if (model.Controls[i].Operand is { } c && c.SameOperandAs(operand)) return i;
-        if (_d.Symbols.IdentifyDataName(operand.Operand, Model.Scope.Program).Single is not { } named) return -1;
+        if (identified is not { } named) return -1;
         for (int i = 0; i < model.Controls.Count; i++)
             if (model.Controls[i] is { Item: { } item, Operand: { } c } && ReferenceEquals(item, named)
                 && c.RefModStart == operand.RefModStart && c.RefModLength == operand.RefModLength

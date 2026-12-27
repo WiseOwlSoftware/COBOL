@@ -146,7 +146,7 @@ PROCEDURE DIVISION.
     }
 
     // The other half — legal source the compiler has not built still compiles and announces itself — has no legal exemplar
-    // left: its last one, INSPECT … FOR ALL LINAGE-COUNTER, is built (kb/Work PB7370), and
+    // left: its last one, INSPECT … FOR ALL LINAGE-COUNTER, is built, and
     // StatementDeferralAnnounceDriftTests keeps the account of that sweep.
 
     private static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings) Compile(string source)

@@ -76,7 +76,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     internal IntrinsicRenderer Intrinsics => _intrinsics ??= new IntrinsicRenderer(ctx, this);
     private IntrinsicRenderer? _intrinsics;
 
-    /// <summary>The emitting unit's own DECIMAL-POINT IS COMMA mode (§2023:12.3.7.4 GR14 a; a contained program inherits it,
+    /// <summary>The emitting unit's own DECIMAL-POINT IS COMMA mode (§2023:12.3.7.4 GR14; a contained program inherits it,
     /// §2023:12.3.4 GR1), for what the unit itself evaluates and spells, never for an item's PICTURE (that is
     /// <c>PicInfo.DecimalPointIsComma</c>, and <c>DecimalPointModeDriftTests</c> holds the line): the
     /// literal-form text image of a numeric function's returned value.</summary>
@@ -468,7 +468,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         public NumX Visit(BoundIndexRef n)
     {
         using var scope = Numeric();
-        return new(K.B.Load(ctx.RequiredTree("an index read").Places.IndexCellPlace(n.IndexField)), new ScaledCarrier(0, Digits: PicInfo.LongDigitBound));   // an index is its 1-based occurrence number (§2023:3.5)
+        return new(K.B.Load(ctx.RequiredTree("an index read").Places.IndexCellPlace(n.Index)), new ScaledCarrier(0, Digits: PicInfo.LongDigitBound));   // an index is its 1-based occurrence number (§2023:3.5)
     }
     // The LINAGE-COUNTER register (ISO §2023:8.4.3.14.4 GR1): an unsigned INTEGER read from the file connector,
     // runtime-sourced (only the I-O control system modifies it, §2023:13.18.34.4 GR7b), scale 0.
@@ -661,7 +661,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// consumer, does. Rendering the inner expression here instead would silently drop the activations and read
     /// an uninitialized result temporary; a site that legitimately wants this window must call the consumer.
     /// </summary>
-    public NumX Visit(BoundUdfEvaluatedExpr n) => LoudNum("a PERFORM VARYING per-evaluation operand window rendered outside its setting/augmenting operation "
+    public NumX Visit(BoundPerEvaluationExpr n) => LoudNum("a PERFORM VARYING per-evaluation operand window rendered outside its setting/augmenting operation "
         + "(ISO §2023:14.9.28.4 GR12) — the activations must be emitted at the operation");
 
     // ── IBoundOperandVisitor<NumX> ───────────────────────────────────────────────────────────────────────────
@@ -1838,8 +1838,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // silently. One exact power for every base shape, so a function's value
         // never depends on the shape of its receiver or operand (§2023:15.4; `A ** 2` under DISPLAY and under COMPUTE).
         //   · A literal exponent n ≥ 1 has the compile-time result scale (base scale × n) and digit bound (base digits × n), so while
-        //     that bound fits the exact wide lane the power is a WideCarrier (settled once at the public entry, like a nested
-        //     product): `A ** 2` is `A * A` by construction, rounded once at the receiver. An INTEGER base is scale 0 for ANY
+        //     that bound fits an exact lane the power is a value of it, the Int128 lane or the wide one as the same product's
+        //     (a wide one is settled once at the public entry, like a nested product): `A ** 2` is `A * A` by construction, rounded once at the receiver. An INTEGER base is scale 0 for ANY
         //     exponent, so its result scale is known without the exponent's value.
         //   · Every other integer exponent (a data item, a negative or zero literal, a bound past the wide lane though the VALUE may
         //     fit, as `2 ** 130`) cannot land at a compile-time scale: §2023:8.8.1.2's reciprocal for a negative exponent is not an
@@ -1855,8 +1855,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             e = new NumX(AlignNode(e, 0), 0);
             // A literal exponent at a compile-time scale: the one exact-lane digit law's (NumericLanes.LiteralPower).
             if (literalExponent is { } n && NumericLanes.LiteralPower(b.Carrier.Facts, n) is { } literal)
-                return n == 1
-                    ? b
+                return n == 1 ? b
+                    : literal.Lane == NumericLane.Scaled ? new NumX(K.Pow(b.Node, (int)n), new ScaledCarrier(literal.Scale, Digits: literal.Digits, Precision: literal.Precision))
                     : new NumX(K.WidePow(WideOperand(b), (int)n), new WideCarrier(literal.Scale, Digits: literal.Digits, Precision: literal.Precision));
             return new NumX(K.ExactPow(ExactOperandNode(b), e.Node), new ExactCarrier());
         }
@@ -1872,7 +1872,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // A receiver-less exponentiation keeps the binary64 result for the same reason the float-intrinsic family
         // does: §2023:8.8.1.2 already makes this an implementor-defined approximation computed in double, and
         // with no receiver there is no scale to quantize to (a stand-in scale would saturate, so that `IF 10 ** 30 =
-        // 10 ** 31` would be TRUE). A fixed-point receiver still quantizes, at the capacity-capped working scale.
+        // 10 ** 31` would be TRUE). A fixed-point receiver still quantizes, at the resultant identifier's own scale.
         // Both arms screen §2023:8.8.1.2 rule 6: `CobolPower.Binary64`, not a bare `System.Math.Pow`. The rule
         // is a general rule of arithmetic-expression evaluation and binds native `**` exactly as it binds the
         // SDIDI one, which `CobolDec.Pow` above honours.
@@ -1950,9 +1950,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// "checked", never the modular low-order digits a store may use, because a value-semantics consumer has no
     /// capacity check downstream); a float under a STANDARD mode is converted in first (§2023:8.8.1.5.1, the mode
     /// beats the float branch) and lands the same way. A float under NATIVE
-    /// arithmetic stays binary64, the consumer's own float arm applies (every consumer has one: the intrinsic
-    /// argument intake, <c>SetNodes</c>' landing, <c>PtrEmitter</c>, <c>CallArgumentRenderer</c>'s BY VALUE arm; none uses a fixed lane that
-    /// truncates a float sender at a working scale).
+    /// arithmetic stays binary64, and the consumer's own float arm applies: every consumer of this method has one, and none uses a
+    /// fixed lane that truncates a float sender at a working scale.
     /// <para><c>A ** 2</c> is an SDIDI intermediate under native arithmetic, as is every STANDARD-DECIMAL expression, so every
     /// consumer that read <c>x.Expr</c> as a native carrier, <c>(long)(x.Expr)</c> in the pointer and CALL BY
     /// VALUE emitters, the sign condition's <c>x.Expr &gt; 0</c> (NIST NC250A), the INVOKE BY CONTENT store,

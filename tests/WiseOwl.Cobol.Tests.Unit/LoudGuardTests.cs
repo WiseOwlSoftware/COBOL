@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
@@ -23,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class LoudGuardTests
 {
-    private static EditionContext Ed(int level) => new(level);
+    private static EditionContext Ed(int level) => new(EditionInfo.Of(level));
 
     // ── ParseUsage: the implemented set still maps cleanly (zero-regression, ISO §2023:13.18.60) ────────────────
 
@@ -94,7 +95,7 @@ public sealed class LoudGuardTests
     /// design D21. Its introduction gate (COBOL0900 below 2002) is the post-bind
     /// <c>VersionConformancePass</c> GateData enumerator's, so <c>Analyze</c> at 85 emits NO picture-layer diagnostic. Below
     /// 2002 the form is no PICTURE of the edition, so none of its shape rules is asked (a malformed exponent is silent too)
-    /// and the description binds as a refused one naming its gate, which <c>PicInfo.ConstructId</c> answers (kb/Work PB7430);
+    /// and the description binds as a refused one naming its gate, which <c>PicInfo.ConstructId</c> answers;
     /// from 2002 the form is classified. The 0900 firing is verified in <c>EditionGateAloneTests</c> + the version matrix.</summary>
     [Fact]
     public void Analyze_FloatEdited_At85_IsRefusedByItsGateSilently()

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.Exceptions;
@@ -18,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class TurnStateTests
 {
     private static TurnState Build(params TurnEvent[] events) =>
-        TurnState.Build(events, new EditionContext(2023));
+        TurnState.Build(events, new EditionContext(EditionInfo.Of(2023)));
 
     [Fact]   // GR2: EC-ALL covers every exception-name…
     public void EcAll_EnablesAnyLevel3Name()
@@ -47,7 +48,7 @@ public sealed class TurnStateTests
     }
 
     /// <summary>§2023:14.9.28.4 GR14: the implicit TURN enables what is "not enabled for imperative-statement-1 by a TURN directive", so of a level-2 name of which one exception is turned
-    /// off, that one is enabled and the others keep the TURN directive's LOCATION (kb/Work PB9228).</summary>
+    /// off, that one is enabled and the others keep the TURN directive's LOCATION.</summary>
     [Fact]
     public void AnImplicitTurn_EnablesTheMissingNamesOfAPartlyEnabledFamily()
     {
@@ -61,8 +62,7 @@ public sealed class TurnStateTests
         Assert.False(imp1.WithLocation("EC-BOUND-SUBSCRIPT", null, 10));
     }
 
-    /// <summary>Two exception-checking PERFORMs that begin on one line: the inner statement has both implicit TURNs, and the handler of the inner has neither (GR14's TURN OFF ALL)
-    /// (kb/Work PB9228).</summary>
+    /// <summary>Two exception-checking PERFORMs that begin on one line: the inner statement has both implicit TURNs, and the handler of the inner has neither (GR14's TURN OFF ALL).</summary>
     [Fact]
     public void NestedImplicitTurnsOfOneLine_HoldTogether()
     {
@@ -76,7 +76,7 @@ public sealed class TurnStateTests
         Assert.False(handler.Enabled("EC-SIZE-OVERFLOW", null, 10));
     }
 
-    /// <summary>What a compilation group can enable counts the names of the WHEN phrases as it counts those of the TURN directives; an unnamed exception stays out (kb/Work PB9228).</summary>
+    /// <summary>What a compilation group can enable counts the names of the WHEN phrases as it counts those of the TURN directives; an unnamed exception stays out.</summary>
     [Theory]
     [InlineData("EC-ALL", true, true, true)]
     [InlineData("EC-BOUND", true, false, false)]
@@ -98,7 +98,7 @@ public sealed class TurnStateTests
     /// <summary>A hierarchy name expands to the exception-names of the edition the group is compiled for (§2002:7.2.19.3 GR2/GR3
     /// over §2002:14.5.12.1's list; §2014:7.3.20.3 GR3 over §2014:14.6.12.1's): the EC-DATA level-3 names of 2002 are
     /// CONVERSION, IMP, INCOMPATIBLE and PTR-NULL, and §2014 adds NOT-FINITE and OVERFLOW; EC-BOUND-OVERFLOW and
-    /// EC-I-O-RECORD-CONTENT are later names too. The compile-time fold and the run-time profile answer alike (kb/Work PB7675).</summary>
+    /// EC-I-O-RECORD-CONTENT are later names too. The compile-time fold and the run-time profile answer alike.</summary>
     [Theory]
     [InlineData(2002, "EC-DATA", "EC-DATA-INCOMPATIBLE", true)]
     [InlineData(2002, "EC-DATA", "EC-DATA-CONVERSION", true)]
@@ -116,7 +116,7 @@ public sealed class TurnStateTests
     [InlineData(2023, "EC-DATA", "EC-DATA-OVERFLOW", true)]
     public void HierarchyName_ExpandsToTheEditionsOwnNames(int dialectLevel, string directive, string level3, bool covered)
     {
-        var ts = TurnState.Build([new TurnEvent(5, [(directive, null)], On: true, WithLocation: false)], new EditionContext(dialectLevel));
+        var ts = TurnState.Build([new TurnEvent(5, [(directive, null)], On: true, WithLocation: false)], new EditionContext(EditionInfo.Of(dialectLevel)));
         Assert.Equal(covered, ts.Enabled(level3, null, 10));
         Assert.Equal(covered, ts.ProfileAt(10).Enabled(level3));
         Assert.Equal(covered, EcCheckingProfile.Of(ts.ProfileAt(10).Encoded).Enabled(level3));   // the wire form keeps the edition
@@ -166,7 +166,7 @@ public sealed class TurnStateTests
     }
 
     /// <summary>§2023:14.9.28.4 GR14: a WHEN phrase that names an open mode names no exception-name, so it enables EC-I-O for the files in that mode alone, and what the mode is the
-    /// run time knows (kb/Work PB9242). A directive that enables the name, or turns it off nearer to the statement, decides for every mode.</summary>
+    /// run time knows. A directive that enables the name, or turns it off nearer to the statement, decides for every mode.</summary>
     [Fact]
     public void ImplicitEnable_OfAnOpenMode_EnablesNoFileWhateverItsMode()
     {
@@ -206,7 +206,7 @@ public sealed class TurnStateTests
              // the fold unresolved is a broken hand-off, never a user error, so it throws and reports no COBOL0711.
     public void UnresolvedName_IsABrokenHandOff()
     {
-        var edition = new EditionContext(2023);
+        var edition = new EditionContext(EditionInfo.Of(2023));
         Assert.Throws<InvalidOperationException>(() => TurnState.Build(
             [new TurnEvent(5, [("EC-NOT-A-NAME", null)], On: true, WithLocation: false)], edition));
         Assert.Empty(edition.Diagnostics);

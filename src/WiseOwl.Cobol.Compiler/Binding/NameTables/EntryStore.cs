@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -20,7 +21,8 @@ internal readonly record struct SymbolId(int Value)
 
 /// <summary>A candidate set an identification may answer instead of one symbol (a report-section name that reaches several entries,
 /// a CAPACITY register several tables name, a procedure-name several procedures carry): the entry of each candidate, in the order of
-/// its candidates. An occurrence is recorded for the listing only when the set has exactly one member.</summary>
+/// its candidates. An occurrence is recorded for the listing when the set references one entry
+/// (<see cref="ElementEntries.ReferencedEntry"/>).</summary>
 internal interface ICandidateEntries
 {
     /// <summary>Each candidate's entry, in the order of the candidates.</summary>
@@ -82,6 +84,35 @@ internal sealed class EntryStore
         _external.Add(name, id);
         return id;
     }
+
+    // The registers the program's references named, one entry per register of each file or report description entry.
+    private readonly Dictionary<(SymbolId Owner, SpecialRegister Register), SymbolId> _registers = [];
+
+    /// <summary>The entry of the <paramref name="register"/> that the description of <paramref name="owner"/> (a file with a LINAGE clause,
+    /// §2023:13.18.34.4 GR7, or a report, §2023:8.4.3.15) describes implicitly at <paramref name="at"/>, made where its first reference
+    /// is identified: it is the owner's element's, whichever element refers to it.</summary>
+    internal SymbolId Register(SymbolId owner, SpecialRegister register, SymbolPosition at)
+    {
+        if (!owner.IsSet) return default;
+        if (_registers.TryGetValue((owner, register), out var known)) return known;
+        string name = register switch
+        {
+            SpecialRegister.LinageCounter => "LINAGE-COUNTER",
+            SpecialRegister.LineCounter => "LINE-COUNTER",
+            SpecialRegister.PageCounter => "PAGE-COUNTER",
+            _ => throw new ArgumentOutOfRangeException(nameof(register), register, "no register"),
+        };
+        var id = Enter(this[owner].Element, NameClass.SpecialRegister, name, at, new object());
+        _registers.Add((owner, register), id);
+        return id;
+    }
+
+    private SymbolId _exceptionObject;
+
+    /// <summary>The entry of the predefined object reference EXCEPTION-OBJECT (§2023:8.4.3.6), made where its first reference is
+    /// identified: the run unit has one, no source element describes it, and it stands at no position.</summary>
+    internal SymbolId ExceptionObject =>
+        _exceptionObject.IsSet ? _exceptionObject : _exceptionObject = Enter(null, NameClass.PredefinedObject, "EXCEPTION-OBJECT", default, new object());
 
     /// <summary>The entry the declaration of <paramref name="symbol"/> made, or none.</summary>
     internal SymbolId IdOf(object symbol) => _bySymbol.GetValueOrDefault(symbol);
@@ -168,6 +199,14 @@ internal sealed class EntryStore
         return id;
     }
 
+    /// <summary>Say how the reference written at <paramref name="at"/> uses its name where no store position of its statement does: a
+    /// screen-name, which names no data item, and the operand of a clause whose item the statements of its file or screen store into.
+    /// The statement's classification keeps it (<see cref="Classify"/>).</summary>
+    internal void Use(SymbolPosition at, SymbolUse use)
+    {
+        if (OccurrenceAt(at) is { IsSet: true } id) _occurrences![id.Value - 1].Use = use;
+    }
+
     /// <summary>The occurrence recorded at <paramref name="at"/>, or none.</summary>
     internal OccurrenceId OccurrenceAt(SymbolPosition at) =>
         _byPosition is not null && _byPosition.TryGetValue(at, out var id) ? id : default;
@@ -237,7 +276,7 @@ internal sealed class EntryStore
     /// <paramref name="mark"/> and not yet classified (a nested statement classified its own first) is
     /// <paramref name="statement"/>'s, written in it with its <paramref name="verb"/>; an occurrence whose linked place stands at
     /// one of <paramref name="storePositions"/> takes that position's kind (<c>Write</c> and <c>WriteInPart</c> written,
-    /// <c>ReadWrite</c> modified), and every other is read.
+    /// <c>ReadWrite</c> modified), and every other keeps the use it was recorded with (<see cref="Use"/>), read unless said.
     /// </summary>
     internal void Classify(int mark, WiseOwl.Cobol.Editions.DiagnosticCursor statement, string verb,
         IEnumerable<(object Site, StoreKind Kind)> storePositions)
@@ -272,7 +311,7 @@ internal sealed class EntryStore
                 _unpaired.Add((NameKeys.PositionOf(statement), verb, site switch
                 {
                     Place place => place.NamedItem?.CobolName ?? place.GetType().Name,
-                    SetIndexTarget index => index.IndexField,
+                    SetIndexTarget index => index.Index?.DisplayName ?? "an index-name that identifies no declaration",
                     _ => site.GetType().Name,
                 }));
     }

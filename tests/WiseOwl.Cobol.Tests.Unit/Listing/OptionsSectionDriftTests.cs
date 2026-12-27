@@ -52,9 +52,9 @@ public sealed class OptionsSectionDriftTests
         Assert.Equal(names.Length, names.Distinct(StringComparer.Ordinal).Count());
     }
 
-    /// <summary>The options section of a compilation under <c>auto</c> that no back end ran for.</summary>
+    /// <summary>The options section of a compilation by the default back end.</summary>
     private static IReadOnlyList<ListingOption> Build(CompilerDriver.Options options) =>
-        OptionsSectionBuilder.Build(options, BackendId.Auto, used: null, reason: null);
+        OptionsSectionBuilder.Build(options, BackendNames.Default);
 
     /// <summary>The library's defaults: every row default but the source (it has no default) and the listing itself (a listing
     /// section exists only when one was asked for), then the back end, the compiler, the runtime, .NET and the operating system.</summary>
@@ -73,19 +73,14 @@ public sealed class OptionsSectionDriftTests
         Assert.Equal("2023 (ISO/IEC 1989:2023)", rows.Single(r => r.Name == "--std").Value);
     }
 
-    /// <summary>The <c>--backend</c> row says the back end the compilation used: the one a user named, or the one <c>auto</c> chose
-    /// and why it is not an IL writer; a compilation that stopped before its back end ran says the selection.</summary>
+    /// <summary>The <c>--backend</c> row says the back end the host composed, <c>default</c> when it is the one a compilation uses when none is named.</summary>
     [Theory]
-    [InlineData(BackendId.Auto, BackendId.CSharp, "a reason", "csharp (auto: a reason)", ListingOptionOrigin.Default)]
-    [InlineData(BackendId.Auto, BackendId.CilCecil, null, "cecil (auto)", ListingOptionOrigin.Default)]
-    [InlineData(BackendId.Auto, null, null, "auto", ListingOptionOrigin.Default)]
-    [InlineData(BackendId.CSharp, BackendId.CSharp, null, "csharp", ListingOptionOrigin.Specified)]
-    [InlineData(BackendId.CilSrm, BackendId.CilSrm, null, "srm", ListingOptionOrigin.Specified)]
-    [InlineData(BackendId.CilSrm, null, null, "srm", ListingOptionOrigin.Specified)]
-    public void TheBackendRow_SaysTheBackEndUsed(BackendId selected, BackendId? used, string? reason, string value, ListingOptionOrigin origin)
+    [InlineData(BackendId.CSharp, "csharp", ListingOptionOrigin.Default)]
+    [InlineData(BackendId.CilSrm, "srm", ListingOptionOrigin.Specified)]
+    [InlineData(BackendId.CilCecil, "cecil", ListingOptionOrigin.Specified)]
+    public void TheBackendRow_SaysTheBackEnd(BackendId backend, string value, ListingOptionOrigin origin)
     {
-        var row = Assert.Single(OptionsSectionBuilder.Build(new CompilerDriver.Options(Source, EditionInfo.Latest), selected, used, reason),
-            r => r.Name == "--backend");
+        var row = Assert.Single(OptionsSectionBuilder.Build(new CompilerDriver.Options(Source, EditionInfo.Latest), backend), r => r.Name == "--backend");
         Assert.Equal((value, origin), (row.Value, row.Origin));
     }
 

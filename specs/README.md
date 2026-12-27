@@ -45,6 +45,10 @@ Preface. Defects that are doubtful rather than clear are transcribed AS PRINTED 
 from the Addendum, listed in the Addendum but referenced nowhere, flagged without quoting the printed form and naming
 the printed page, or listed without its printed page. It runs in every gate and in CI.
 
+A change of a general format is checked against the printed page with `scripts/spec/sweep_figures.py --check --edition <year>`,
+which regenerates every figure of the edition from the licensed PDF (submodule `specs-private`) and names each that
+differs. CI has no PDF, so the person who changes a figure runs it.
+
 `ANSI_COBOL_1985.md` follows the same convention (kb/Work PB4972). Its closing section is the **Errata**, because the
 1985 text already has an Addendum of its own (Amendment 1's Addendum 1). Its flags say `see the Errata (Cn)` and name
 the PDF page, the `## Page N` heading of that file, with the printed folio after it. The 1985 text is also kept current

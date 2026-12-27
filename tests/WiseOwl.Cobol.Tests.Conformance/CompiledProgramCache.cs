@@ -48,13 +48,13 @@ internal static class CompiledProgramCache
     internal const string MaxMbVariable = "WISEOWL_COBOL_COMPILE_CACHE_MAX_MB";
 
     /// <summary>The back end a compile through the cache uses when the caller names none: the one the command line selects without <c>--backend</c> (kb/Work PB6855,
-    /// <c>BackendSelection</c>): <c>WISEOWL_COBOL_BACKEND</c> when it is set, else auto. A value that names no back end fails the host loudly, as it fails the command line, so
+    /// <c>BackendSelection</c>): <c>WISEOWL_COBOL_BACKEND</c> when it is set, else the default. A value that names no back end fails the host loudly, as it fails the command line, so
     /// the in-process compile and the command <c>run.py</c> builds (RunnerReplay) read the one variable the same way.</summary>
     internal static BackendId DefaultBackend { get; } =
         BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
 
     /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    private const int FormatVersion = 9;   // 2: an entry carries the compilation's own output; 3: whether the assembly is a library; 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11); 6: each record's catalog descriptor, so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
+    private const int FormatVersion = 10;
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
     internal static bool Enabled { get; } =
@@ -75,7 +75,7 @@ internal static class CompiledProgramCache
 
     private static readonly AsyncLocal<bool> s_cold = new();
 
-    /// <summary>Whether a cold compile also asks the back end that prints C# (csharp, or auto, the default) for the emit tree file (<c>--emit-tree</c>, kb/Work PB6848), which the
+    /// <summary>Whether a cold compile also asks the C# back end for the emit tree file (<c>--emit-tree</c>, kb/Work PB6848), which the
     /// architecture oracle hashes as its TreeHash (kb/Work PB6856). Only a cold scope sets it, so nothing stored or replayed ever carries
     /// the file and the entry layout is unchanged.</summary>
     private static readonly AsyncLocal<bool> s_emitTree = new();
@@ -164,7 +164,7 @@ internal static class CompiledProgramCache
     /// <summary><paramref name="result"/>, when every name of a data item that a bound statement of <paramref name="options"/>'s program writes
     /// was recorded by its bind. The rules that list where a data item may be referenced explicitly (§2023:13.18.60.3 SR8-SR10) are asked of
     /// that record (<c>ExplicitReferenceRules</c>), so a binder that finds an item and records nothing lets the reference pass in silence. Asked
-    /// of every compile this assembly makes, so a case that reaches such a binder fails, naming the reference (kb/Work PB9354).</summary>
+    /// of every compile this assembly makes, so a case that reaches such a binder fails, naming the reference.</summary>
     private static CompilerDriver.Result Recorded(CompilerDriver.Result result, List<string> unrecorded, CompilerDriver.Options options) =>
         unrecorded.Count == 0 ? result : throw new InvalidOperationException(
             $"the bind of {options.SourcePath} recorded nothing for {unrecorded.Count} written name(s) of a data item, so no rule of where "
@@ -174,12 +174,11 @@ internal static class CompiledProgramCache
     private static CompilerDriver.Result CompileWith(CompilerDriver.Options options, BackendId? backend)
     {
         BackendId chosen = backend ?? DefaultBackend;
-        // The emit tree (Cold(emitTree: true), the architecture oracle's TreeHash, kb/Work PB6856) is written by the back ends that lower through it: csharp, and
-        // auto, which is the cache's default (kb/Work PB6855) and prints by C# from the same tree. An explicit IL back end has none to write.
-        return Stored(CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp or BackendId.Auto)), chosen);
+        // The emit tree (Cold(emitTree: true), the architecture oracle's TreeHash, kb/Work PB6856) is written by the C# back end only.
+        return Stored(CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp)), chosen);
     }
 
-    /// <summary><paramref name="result"/>, when the image an IL back end wrote for it reads no local it never stores (<see cref="IlUnstoredLocals"/>, kb/Work PB8590). A program that does computes with a
+    /// <summary><paramref name="result"/>, when the image an IL back end wrote for it reads no local it never stores (<see cref="IlUnstoredLocals"/>). A program that does computes with a
     /// zero or a null, so its case fails here, naming the method, whether or not its expected output shows the value.</summary>
     private static CompilerDriver.Result Stored(CompilerDriver.Result result, BackendId backend)
     {
@@ -194,7 +193,7 @@ internal static class CompiledProgramCache
     /// would leave the back end unkeyed, and a back-end change would replay programs it does not emit. Only the SELECTED back
     /// end is walked: a change to another back end does not reach this one's output, so it does not miss here.</summary>
     private static Assembly[] ClosureRoots(BackendId backend) =>
-        [typeof(CompilerDriver).Assembly, .. Backends.Create(backend).ClosureAssemblies];
+        [typeof(CompilerDriver).Assembly, Backends.Create(backend).GetType().Assembly];
 
     /// <summary>Place an in-memory program at a path that is STABLE across runs, so its compilation can hit. A
     /// harness that writes its source into a fresh random directory gets a different <c>SourcePath</c> — a
@@ -481,7 +480,8 @@ internal static class CompiledProgramCache
             foreach (var read in entry.Reads)
                 if (!File.Exists(read.Path) || Sha256Hex(CompilationInputs.ReadShared(read.Path)) != read.Sha256) return null;
             foreach (var probe in entry.Probes)
-                if ((probe.IsDirectory ? Directory.Exists(probe.Path) : File.Exists(probe.Path)) != probe.Exists) return null;
+                if ((probe.IsDirectory ? Directory.Exists(probe.Path) : File.Exists(probe.Path)) != probe.Exists
+                    || probe.EntryName is { } entryName && CompilationInputs.EntryName(probe.Path) != entryName) return null;
             foreach (var env in entry.Environment)
                 if (System.Environment.GetEnvironmentVariable(env.Name) != env.Value) return null;
 

@@ -11,6 +11,8 @@ cobol --explain <code>
 cobol check-batch <manifest>
 cobol points-batch <manifest> --frames <rules> --operands <rules> [--flat <rules>]
 cobol serve
+cobol mcs status [--mcs <directory>]
+cobol mcs reset [--mcs <directory>]
 ```
 
 `cobol` compiles one COBOL compilation group, the source file named by `<source>`, to a .NET assembly. The default
@@ -19,36 +21,10 @@ the form `--output=out.dll`.
 
 ## Options
 
-| Option | Effect |
-|---|---|
-| `-o`, `--output <out.dll>` | the output assembly path |
-| `--run` | runs the program after a successful compile and returns its exit status |
-| `--std <85\|2002\|2014\|2023>` | the ISO edition to compile for (default 2023, or 85 with `--nist`); see [Editions](../editions/) |
-| `--permissive` | accepts a construct the chosen edition removed, with a warning in place of the error; see [Editions](../editions/) |
-| `--flag-extensions` | warns (COBOL2894) at every use of a nonstandard extension the compiler accepts; see [Editions](../editions/) |
-| `--suppress <NAME>` | does not report a warning (repeatable): `NAME` is a diagnostic code (`COBOL2187`), a diagnostic id or a suppress key (`recognized-not-implemented`); an error is never suppressed, and a name no diagnostic has is refused |
-| `--conformance-checking <on\|off>` | whether the compilation checks the conformance rules for parameters, returning items and interfaces (ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3), each violation a compile-time error (default `on`); `off` asks none of them, so the program compiles and the standard defines no result for a nonconforming activation; an INVOKE still locates its method when it runs, so an argument that does not match the method's parameter raises EC-OO-METHOD, and the compiler warns of it |
-| `--timings` | prints a per-phase timing table to standard error after the compile: wall time, JIT time and JIT-compiled method count for preprocess, lex/parse, bind, validate, lower, print C#, Roslyn compile, Roslyn emit, write and listing, then each bind pass's time, then a `back end:` line naming the back end that produced the assembly and, when `auto` chose it, why it was not the IL writer |
-| `--source-format <fixed\|free\|auto>` | the reference format the source starts in (default `fixed`); see [Source format and COPY libraries](../source-format/) |
-| `--copy <DIR>` | a directory searched for COPY library text; repeat the option for several |
-| `--sign-encoding <ibm\|ascii>` | how DISPLAY stores the sign of a signed item whose sign is not SEPARATE (default `ibm`) |
-| `--numeric-display <decimal\|digits>` | how DISPLAY shows, and ACCEPT reads, a numeric item (default `decimal`) |
-| `--backend <auto\|csharp\|srm\|cecil>` | the back end that generates the assembly (default `auto`, which is `csharp` today; the variable `WISEOWL_COBOL_BACKEND` sets the default when the option is absent): `csharp` writes C# and compiles it with Roslyn, `srm` and `cecil` write the .NET intermediate language directly, with System.Reflection.Metadata and with Mono.Cecil, and write no `.g.cs`. They refuse by name a program that uses a construct they do not compile yet (diagnostic `CIL0001`, exit status 69); see [Choosing a back end](#choosing-a-back-end) |
-| `--emit-csharp` | writes the generated C#, `<out>.g.cs`, beside the assembly. `auto` and `csharp` write it with or without the option; with `srm` and `cecil` the option is a usage error |
-| `--repository-update <on\|off>` | whether the assembly carries the signatures other compilations bind against (default `on`) |
-| `--repository <DIR>` | a directory of compiled assemblies searched for a program or function the REPOSITORY paragraph names and the compilation group does not define (repeatable; default: the output directory) — see [Separately compiled units](../../separately-compiled-units/) |
-| `--reference <FILE.dll>` | a compiled assembly searched after the `--repository` directories (repeatable) |
-| `--repository-check <on\|off>` | whether a unit whose signature differs from the repository's information is flagged with a warning (default `on`) |
-| `--repository-definitions <on\|off>` | whether each published class that is not FINAL carries its definition (its source text after COPY and REPLACE), so that a later compilation can inherit it beside another imported class (default `off`); a class with a compiler directive written inside it is published without it, with warning COBOL9437 |
-| `--listing [on\|off]` | writes the source listing `<out>.lst` (a bare `--listing` is `on`); default `on` at `--std 85`, `off` at the later editions — see [The source listing](../listing/) |
-| `--listing-output <BASE>` | writes the listing to `BASE.lst` (and `BASE.lst.json` with `--listing-format json`, `BASE.lst.html` with `--listing-format html`), or with `-` to standard output in the one format requested (implies a listing) |
-| `--listing-format text\|json\|html` | a listing format to write, repeatable: `text` (`BASE.lst`, the default), `json` (`BASE.lst.json`, the versioned JSON listing with its published schema) or `html` (`BASE.lst.html`, the hyperlinked page; implies a listing) — see [The source listing](../listing/) |
-| `--listing-sections <LIST>` | the listing's sections, a comma list of `source`, `programs`, `diagnostics`, `options`, `statistics`, `data-map`, `xref`, `object-map`, `object-code`, `standard` and `all` (default `standard`, every section but `data-map`, `xref`, `object-map` and `object-code`; implies a listing) — see [The source listing](../listing/) |
-| `--listing-page-length <N>` | listing lines per page, the heading included (default 60; `0` paginates only at page-eject lines and new programs) |
-| `--listing-page-width <N>` | listing columns per page, 100 to 255 (default 132) |
-| `--nist [NAME]` | the placeholder preprocessing the NIST CCVS test programs need; for running that suite, not for application code. `NAME` is the test's name (default: the source file's name without its extension). The option makes 85 the default edition, so a listing is written by default too |
-| `--version` | prints the compiler's version |
-| `-?`, `-h`, `--help` | prints the options |
+The [command-line reference](../../reference/command-line/) lists every option with its help text; `cobol --help` prints
+the same. The options that change what a compiled program means are `--std` and `--permissive` (see
+[Editions](../editions/)), `--source-format` and `--copy` (see [Source format and COPY libraries](../source-format/)),
+and the two representation options below.
 
 ### Choosing a back end
 
@@ -57,15 +33,17 @@ runtime library and produces the same output for a program it compiles.
 
 | `--backend` | How the assembly is made |
 |---|---|
-| `auto` (default) | the compiler picks per program: while no construct family is lowered to IL it is exactly `csharp`; later it writes IL for a program every construct of which the IL emitter owns, else C#. Which IL writer `auto` uses is decided by measurement; today it is Cecil. The `--timings` line and the `--backend` row of the listing's options section name the back end it chose and, when that is not the IL writer, why (this is never an error) |
-| `csharp` | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
+| `auto` | the default back end, which is `csharp` |
+| `csharp` (default) | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
 | `srm` | the compiler writes the intermediate language directly with System.Reflection.Metadata; no C# and no `.g.cs` |
 | `cecil` | the same with Mono.Cecil |
 
-`srm` and `cecil` compile the constructs they have been built for. A program that uses any other construct is refused:
-no file is written, each construct is reported once as `CIL0001`, naming the back end and the construct, and the exit
-status is 69. Nothing is compiled another way; recompile with `--backend csharp`. A value other than the four names is
-a usage error that lists them.
+The `--timings` line and the listing name the back end that a compilation used.
+
+Every back end compiles every program. A program that `srm` or `cecil` could not compile would be refused: no file is
+written, each construct is reported once as `CIL0001`, naming the back end and the construct, and the exit status is 69.
+Nothing is compiled another way; recompile with `--backend csharp`. A value other than the four names is a usage error
+that lists them.
 
 ### The representation options
 
@@ -121,11 +99,13 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, or the source is missing or written twice. The command prints what is wrong and the options, and compiles nothing |
 | 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
-| 66 | the source file was not found |
-| 69 | the selected back end does not compile a construct the program uses yet (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it |
+| 66 | the source file was not found; or `cobol mcs` was given a directory that does not exist |
+| 69 | the selected back end does not compile a construct the program uses (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it |
 | 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 72 | the compiler's own files are not whole: its runtime library or a reference assembly is missing or damaged. The message names the file; install the compiler again |
 | 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
+| 74 | `cobol mcs`: the store `mcs.store` cannot be read or written, or its file system cannot lock it |
+| 75 | `cobol mcs reset`: a program has the message control system open, so nothing was changed; try again when it has ended |
 
 With `--run` the status is the program's own: the value of the `STATUS n` of a `STOP RUN` (or of a main program's
 `GOBACK` in COBOL 2023), whether `WITH ERROR` or `WITH NORMAL` precedes it; 1 for `WITH ERROR` with no status and for
@@ -141,6 +121,20 @@ The variables that set a default for the command or change a compiled program's 
 the page's address, and exits 0. The code is read without regard to case, and a bare number is a `COBOL` code:
 `cobol --explain 1639` prints the page of `COBOL1639`. The page is the one the compiler was built with, so it describes
 the diagnostic this compiler reports. A code that has no page prints a message naming it and exits 64.
+
+## mcs
+
+`cobol mcs status` prints what the message control system of the [communication facility](../communication/) holds: whether
+the store was seeded from the `mcs.json` that is there now, every queue, source, destination and terminal with its state and
+its messages, the length of every device's output, and every `RECEIVE` that waits. It waits for a statement of a running
+program to end, and changes nothing.
+
+`cobol mcs reset` empties the store, so that the next program starts from `mcs.json` again, and deletes the sockets that
+programs which were killed left behind. It is refused, with status 75, while a program has the message control system open. The
+`.out` files are kept: the next message to a device follows what its file holds.
+
+Both use the directory `--mcs` names, else the one the variable `WISEOWL_COBOL_MCS` names, else the current directory. They serve
+the communication facility of COBOL 1985 and 2002; the servers of COBOL 2023's `SEND` and `RECEIVE` keep no store.
 
 ## check-batch
 

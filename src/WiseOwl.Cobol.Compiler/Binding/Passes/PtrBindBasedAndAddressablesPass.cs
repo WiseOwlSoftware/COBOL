@@ -95,9 +95,8 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
                 .Select(t => (t.Written, Method: (OoMethodSymbol?)null, Contained: true)));
         foreach (var (written, method, contained) in targets)
         {
-            // An unqualified head takes the first candidate (a duplicate-name mis-force is
-            // loud-caught at the SET bind's cell check); a qualified head resolves through the one §2023:8.4.2.2
-            // qualification machinery so the RIGHT record is forced. Inside a METHOD both lookups run in the
+            // A head several items answer takes the first candidate (a duplicate-name mis-force is
+            // loud-caught at the SET bind's cell check). Inside a METHOD the lookup runs in the
             // method's own scope (§2023:11.7.4 GR5, a method-local name shadows object data and was never in the
             // unit-wide maps), exactly as the SET bind will resolve it.
             DataItem? hit = ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: true);
@@ -207,8 +206,8 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// that declares it, so a container's local record that shares a name with a GLOBAL one is not a candidate: asking
     /// the whole container scope would take the local one (candidate 0, or one of two) and drop it as not global, so the
     /// global record would never be put on a cell and the contained <c>SET P TO ADDRESS OF X</c> would be refused with a
-    /// false reason. A qualified head resolves through the one §2023:8.4.2.2 qualification machinery, which the written
-    /// qualifiers already narrow to the record they name.</para>
+    /// false reason. The qualifiers of a qualified head narrow the candidates to the record they name (§2023:8.4.2.2).</para>
+    /// <para>The question records no reference: the statement's own bind identifies the operand, and its occurrence is that statement's.</para>
     /// <para>A head that names a container's GLOBAL item is not this unit's to claim. The containers' GLOBAL names are
     /// visible here before this pass runs (<see cref="DataBinder.InheritContainerGlobalData"/>, at the end of the declaration half),
     /// but the storage they name is the container's (§2023:13.18.27.4 GR2), and the container claims it from
@@ -219,19 +218,9 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     private static DataItem? ResolveStorageClaimHead(DataBinder binder, WrittenQualifiedName written, OoMethodSymbol? method, bool contained,
         bool firstOfSeveral)
     {
-        var scope = ScopeOf(method);
-        DataItem? hit;
-        if (written.QualifierWords.Count == 0)
-        {
-            var candidates = binder.Symbols.IdentifyDataName(written, scope, report: false);
-            if (contained) candidates = candidates.Where(c => binder.Linkage.GlobalRoots.Contains(c.Root));
-            hit = candidates.ItemCount == 1 || (firstOfSeveral && candidates.ItemCount > 0) ? candidates.FirstWhere(static _ => true) : null;
-        }
-        else
-        {
-            using (binder.Procedure.ActiveMethodScope.Enter(method?.DataScope))
-                hit = new ReferenceResolver(binder, site: null).Names.DataItemNamed(written);
-        }
+        var candidates = binder.Symbols.IdentifyDataName(written, ScopeOf(method), report: false);
+        if (contained) candidates = candidates.Where(c => binder.Linkage.GlobalRoots.Contains(c.Root));
+        var hit = candidates.ItemCount == 1 || (firstOfSeveral && candidates.ItemCount > 0) ? candidates.FirstWhere(static _ => true) : null;
         return hit is not null && binder.State.Forest.DeclaringDepth(hit) == 0 ? hit : null;
     }
 

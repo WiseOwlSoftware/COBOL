@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.32.2",
- "rule-digest": "653b71429ad7",
+ "rule-digest": "64818bb56087",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#justifiedClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry",
  "test-ref": "conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_spellings; conformance:cases/13.18.32-JUSTIFIED/FMT-13_18_32_2",

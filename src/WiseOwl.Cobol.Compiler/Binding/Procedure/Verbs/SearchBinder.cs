@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Frozen;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -62,6 +63,10 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         return table;
     }
 
+    /// <summary>What the WHEN phrases say about the enclosing occurrence of a nested table: the occurrence their first reference to the table
+    /// names, or null, and whether a WHEN condition has an error, in which case null does not mean that no phrase names one.</summary>
+    private readonly record struct WhenOccurrence(EnclosingOccurrence? Named, bool ConditionInError);
+
     /// <summary>The access path of a dynamic-capacity table's instance, for the scan bound and the EC-FLOW-SEARCH
     /// bracket (ISO §2023:8.5.1.9.1, §2023:14.9.39.4 GR31): null for every other table, whose bound is a number
     /// the declaration holds. The enclosing occurrences are identifier-1's own subscripts when it wrote them, else the
@@ -70,17 +75,19 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
     /// none. A nested table no phrase subscripts has no occurrence to bound the scan, which is reported
     /// (<see cref="SearchRules.SearchNestedDynamicWithoutOccurrence"/>) rather than guessed.</summary>
     private bool DynamicTablePath(Core.DataReferenceContext dref, string verb, DataItem table,
-        IReadOnlyList<Position>? written, EnclosingOccurrence? fromWhens, out AccessPath? path,
+        IReadOnlyList<Position>? written, WhenOccurrence whens, out AccessPath? path,
         out IReadOnlyList<BoundStatement> prelude, out BoundStatement bail)
     {
         bail = null!;
         path = null;
         prelude = [];
         if (!table.IsDynamicTable) return true;
+        var fromWhens = whens.Named;
         IReadOnlyList<Position>? enclosing = written ?? fromWhens?.Subscripts ?? (table.SubscriptArity == 1 ? [] : null);
         if (enclosing is null)
         {
-            _rules.SearchNestedDynamicWithoutOccurrence(verb, dref, table);
+            // A WHEN operand in error may be the reference that was to name the occurrence.
+            if (!whens.ConditionInError) _rules.SearchNestedDynamicWithoutOccurrence(verb, dref, table);
             bail = BoundRejected.Reported(ctx.Edition);
             return false;
         }
@@ -157,9 +164,11 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
     /// (<see cref="StatementBinder.IsNextSentenceArm"/>).</summary>
     /// <param name="table">identifier-1's table; when it is a dynamic-capacity table nested under other tables the
     /// WHEN conditions are bound for the occurrence they name (<see cref="EnclosingOccurrenceReading"/>).</param>
-    private (List<BoundStatement>? AtEnd, List<BoundSearchWhen> Whens, EnclosingOccurrence? WhenEnclosing) Phrases(
+    /// <param name="refused">The WHEN operands the Format 2 rules refused (<see cref="SearchAllFormat2Rules.Check"/>), empty in Format 1.</param>
+    private (List<BoundStatement>? AtEnd, List<BoundSearchWhen> Whens, WhenOccurrence WhenEnclosing) Phrases(
         string verb, DataItem table, Core.ConditionalPhrasesContext phrases, ITerminalNode? endSearch,
-        IReadOnlyList<(Core.ConditionContext Cond, Core.StatementBlockContext Arm)> whens)
+        IReadOnlyList<(Core.ConditionContext Cond, Core.StatementBlockContext Arm)> whens,
+        IReadOnlySet<Antlr4.Runtime.ParserRuleContext> refused)
     {
         _rules.CheckSearchEndSearchNextSentence(verb, endSearch, whens.Select(w => w.Arm));
         var (atEnd, _) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.AtEnd, b => host.Statements.BindBlocks([b]));
@@ -172,18 +181,22 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         // occurrence's capacity, and every nested table's whole-table operand (WrittenTable) is that occurrence's.
         bool nested = table.SubscriptArity > 1;
         EnclosingOccurrence? whenEnclosing = null;
+        bool inError = refused.Count > 0;
         var bound = whens.Select(w =>
             {
                 var udfMark = host.Window.Mark;
                 BoundCondition condition;
                 var occurrence = new EnclosingOccurrenceReading(table);
-                using (ctx.Resolving(nested ? ctx.Refs.Naming(occurrence) : ctx.Refs)) condition = host.Cond.BindCondition(w.Cond);
+                int errors = ctx.Edition.ErrorCount;
+                using (ctx.Resolving(nested ? ctx.Refs.Naming(occurrence) : ctx.Refs))
+                    condition = host.Cond.BindCondition(w.Cond, new AbbrevCarry { RefusedOperands = refused });
+                inError |= ctx.Edition.ErrorCount != errors;
                 whenEnclosing ??= occurrence.Named;   // the first WHEN phrase that references the table names the occurrence
                 var cond = host.Window.AttachPerEvaluation(condition, udfMark);
                 return new BoundSearchWhen(cond, host.Statements.BindBlocks([w.Arm]));
             })
             .ToList();
-        return (atEnd, bound, whenEnclosing);
+        return (atEnd, bound, new(whenEnclosing, inError));
     }
 
     /// <summary>Bind a serial SEARCH (ISO §2023:14.9.37 Format 1). identifier-1 is resolved and screened by
@@ -197,7 +210,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         using var atTable = ctx.Edition.At(s.dataReference());
         if (Identifier1(s.dataReference(), "SEARCH", out var bail, out var written) is not { } table) return bail;
 
-        string searchIx = table.Indexes[0].Cell;   // the table's own first declaration
+        var searchIndex = table.Indexes[0];   // the table's own first declaration
         BoundSetTarget? also = null;
         SetIndexTarget? varyingIndex = null;
         bool varyingRefused = false;   // the WHEN phrases are bound all the same, so each reports its own fault
@@ -213,7 +226,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
             using var atVarying = ctx.Edition.At(v);
             if (host.Operand.IndexTargetOf(v) is { } vix)
             {
-                if (table.Indexes.Any(d => d.Cell == vix.IndexField)) (searchIx, varyingIndex) = (vix.IndexField, vix);   // same table (GR3 c) 1.)
+                if (vix.Index is { } own && table.Indexes.Contains(own)) (searchIndex, varyingIndex) = (own, vix);   // same table (GR3 c) 1.)
                 else also = vix;                                                                                      // other table (GR3 c) 2.)
             }
             else if (host.Receiving.ResolveReceiving(v) is { } p)                                       // data item (GR3 b)
@@ -243,12 +256,12 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         }
 
         var (atEnd, whens, whenEnclosing) = Phrases("SEARCH", table, s.conditionalPhrases(), s.END_SEARCH(),
-            [.. s.searchWhenClause().Select(wc => (wc.condition(), wc.statementBlock()))]);
+            [.. s.searchWhenClause().Select(wc => (wc.condition(), wc.statementBlock()))], FrozenSet<Antlr4.Runtime.ParserRuleContext>.Empty);
         if (varyingRefused) return BoundRejected.Reported(ctx.Edition);
         if (!DynamicTablePath(s.dataReference(), "SEARCH", table, written, whenEnclosing, out var dynTable, out var prelude, out bail))
             return bail;
-        if (WrittenTable("SEARCH", table, written, whenEnclosing, s.dataReference().Start, out bail) is not { } whole) return bail;
-        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(searchIx, whole, also, atEnd, whens, Borrowed(written, whenEnclosing), ReferenceOf(table, written),
+        if (WrittenTable("SEARCH", table, written, whenEnclosing.Named, s.dataReference().Start, out bail) is not { } whole) return bail;
+        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(searchIndex, whole, also, atEnd, whens, Borrowed(written, whenEnclosing.Named), ReferenceOf(table, written),
             DynTable: dynTable,   // EC-FLOW-SEARCH bracket (§2023:14.9.39.4 GR31)
             // §2023:14.9.37.4 GR4: an out-of-range initial index (SEARCH-INDEX) / a scan advancing off the end (NO-MATCH)
             // sets the nonfatal range EC when checking is enabled at the statement's line.
@@ -259,24 +272,12 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
             VaryingIndex: varyingIndex)));
     }
 
-    /// <summary>Bind <c>SEARCH ALL</c> (ISO §2023:14.9.37 Format 2, the ordered-table search form). The initial index
-    /// setting is ignored and this implementation scans from occurrence 1; both are inside the latitude
-    /// §2023:14.9.37.4 GR9 grants ("A non serial type of search operation MAY take place. The initial setting of the
-    /// search index is ignored. Its setting is varied during the search operation in a manner specified by the
-    /// implementor") so a serial probe is one permitted technique, not a concession.
-    /// <para>The latitude is the technique, not the range. The same rule's next sentence ("At no time is it
-    /// set to a value that exceeds the value that corresponds to the last element of the table or is less than
-    /// the value that corresponds to the first element of the table") is a hard bound on whatever technique is
-    /// chosen, and it is why <c>SearchEmitter.AllScan</c> is a separate lowering from the Format-1
-    /// serial scan rather than the same loop under a flag.</para>
-    /// <para>The conformance argument for the technique does not rest on syntax rule 7. SR7 requires only that the OCCURS clause carry a KEY phrase: a requirement on the data
-    /// description entry, saying nothing about how the data is ordered at run time. The proposition a search
-    /// technique would need is §2023:14.9.37.4 GR5a) ("The contents of each key data item referenced in the WHEN
-    /// phrase shall be sequenced in the table according to the ASCENDING or DESCENDING phrase"), and that is a
-    /// condition the PROGRAM shall satisfy, never a guarantee the compiler may rely on: GR6 exists precisely to
-    /// define behaviour when it is false, and GR6 a) 2. ends "It is undefined which of these alternatives
-    /// occurs". A serial scan over unsequenced data therefore lands inside GR6 a)'s first alternative, which is
-    /// an outcome the standard explicitly allows. The technique needs no syntax rule at all.</para>
+    /// <summary>Bind <c>SEARCH ALL</c> (ISO §2023:14.9.37 Format 2, the ordered-table search form), whose initial index setting is ignored
+    /// and whose technique is the implementor's (§2023:14.9.37.4 GR9: "A non serial type of search operation may take place"): a binary
+    /// search over the keys the WHEN phrase tests (<see cref="BoundSearch.KeyTests"/>, <c>SearchEmitter.AllScan</c>).
+    /// <para>It relies on §2023:14.9.37.4 GR5 a) ("The contents of each key data item referenced in the WHEN phrase shall be sequenced in the
+    /// table according to the ASCENDING or DESCENDING phrase"), a condition the program shall satisfy. Where the program does not, GR6
+    /// admits both answers the search can give: a setting that satisfies the whole WHEN phrase, or an unsuccessful search.</para>
     /// <para>SR7-SR13 are screened by <see cref="SearchAllFormat2Rules"/> (the one Format-2 operand model,
     /// COBOL1964-1966); bound onto the same <see cref="BoundSearch"/> node with <c>IsAll</c>, which selects the
     /// Format-2 lowering.</para></summary>
@@ -289,22 +290,24 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         // bind, so a violation is reported against the source's own operands rather than after whatever the
         // general condition binder made of them; the bind proceeds either way (§2023:4.2.2 ¶2, the indication is at
         // compile time, and one compile reports every violation it can see).
-        new SearchAllFormat2Rules(ctx.Data, ctx.Refs, ctx.Phrases, host.Cond).Check(s, table);
+        // An operand refused here is reported once: the bind passes it over.
+        var refused = new SearchAllFormat2Rules(ctx.Data, ctx.Refs, ctx.Phrases, host.Cond).Check(s, table, out var keyTests);
 
         // Format 2 prints exactly one when phrase (its ellipsis is on the AND bracket), and the
         // grammar spells that, so there is one arm.
         var wc = s.searchAllWhenClause();
         var (atEnd, whens, whenEnclosing) = Phrases("SEARCH ALL", table, s.conditionalPhrases(), s.END_SEARCH(),
-            [(wc.condition(), wc.statementBlock())]);
+            [(wc.condition(), wc.statementBlock())], refused);
         if (!DynamicTablePath(s.dataReference(), "SEARCH ALL", table, written, whenEnclosing, out var dynTable, out var prelude, out bail))
             return bail;
-        if (WrittenTable("SEARCH ALL", table, written, whenEnclosing, s.dataReference().Start, out bail) is not { } whole) return bail;
-        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(table.Indexes[0].Cell, whole,
-            AlsoVaried: null, atEnd, whens, Borrowed(written, whenEnclosing), ReferenceOf(table, written), IsAll: true,
+        if (WrittenTable("SEARCH ALL", table, written, whenEnclosing.Named, s.dataReference().Start, out bail) is not { } whole) return bail;
+        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(table.Indexes[0], whole,
+            AlsoVaried: null, atEnd, whens, Borrowed(written, whenEnclosing.Named), ReferenceOf(table, written), IsAll: true,
             DynTable: dynTable,   // EC-FLOW-SEARCH bracket (§2023:14.9.39.4 GR31)
-            // SEARCH ALL forces the index to 1 (GR9 ignores the initial setting) so SEARCH-INDEX can never arise;
-            // only an unsuccessful scan (incl. an empty table) sets EC-RANGE-SEARCH-NO-MATCH.
+            // SEARCH ALL ignores the initial setting (GR9), so SEARCH-INDEX can never arise;
+            // only an unsuccessful search (incl. an empty table) sets EC-RANGE-SEARCH-NO-MATCH.
             CheckSearchIndex: false,
-            CheckSearchNoMatch: ctx.EcState.Turn.Enabled("EC-RANGE-SEARCH-NO-MATCH", null, s.Start.Line))));
+            CheckSearchNoMatch: ctx.EcState.Turn.Enabled("EC-RANGE-SEARCH-NO-MATCH", null, s.Start.Line),
+            KeyTests: keyTests)));
     }
 }

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.97.2",
- "rule-digest": "993889ff393e",
+ "rule-digest": "d9578b7f140d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/LocaleFunctionBinder.cs#HasLocalePhrase; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase; conformance:cases/15.3-Arguments/pb64t5-case-phrase-name-undeclared; conformance-test:LocaleDispositionTests.CaseFunctionLocalePhrase_IsLive; conformance-test:LocaleDispositionTests.SupportedFunctions_WithoutLocale_StillWork; conformance:cases/15.97.2-General-format/pb4311-case-locale-phrase-below-2014",

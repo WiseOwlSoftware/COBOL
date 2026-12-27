@@ -371,16 +371,16 @@ public static class CobolWordsDirectiveProcessor
         while (i < s.Length)
         {
             if (CobolSpace.IsSeparator(s[i])) { i++; continue; }
-            if (s[i] is '"' or '\'')
+            if (CobolSourceText.IsQuotationSymbol(s[i]))
             {
                 i = ReadQuoted(s, i, prefix: "", toks);
                 continue;
             }
             // a bareword; if it butts directly against a quote, it is a literal prefix (X"…", N"…", …)
             int start = i;
-            while (i < s.Length && !CobolSpace.IsSeparator(s[i]) && s[i] is not ('"' or '\'')) i++;
+            while (i < s.Length && !CobolSpace.IsSeparator(s[i]) && !CobolSourceText.IsQuotationSymbol(s[i])) i++;
             string word = s[start..i];
-            if (i < s.Length && s[i] is '"' or '\'')
+            if (i < s.Length && CobolSourceText.IsQuotationSymbol(s[i]))
                 i = ReadQuoted(s, i, prefix: word, toks);
             else
                 toks.Add(new Tok(word, IsLiteral: false, Prefix: ""));
@@ -398,24 +398,16 @@ public static class CobolWordsDirectiveProcessor
     /// the same refusal.</summary>
     private static int ReadQuoted(string s, int q, string prefix, List<Tok> toks)
     {
-        char quote = s[q];
-        var content = new System.Text.StringBuilder();
-        int j = q + 1;
-        for (; j < s.Length; j++)
-        {
-            if (s[j] != quote) { content.Append(s[j]); continue; }
-            if (j + 1 < s.Length && s[j + 1] == quote) { content.Append(quote); j++; continue; }
-            break;
-        }
+        string content = CobolSourceText.LiteralContent(s, q, out int j);
         if (j >= s.Length)
         {
-            toks.Add(new Tok(content.ToString(), IsLiteral: true, Prefix: prefix,
+            toks.Add(new Tok(content, IsLiteral: true, Prefix: prefix,
                 Defect: "it has no closing quotation symbol (ISO §2023:8.3.5 5))"));
             return j;
         }
         j++;   // step past the closing quote
         bool separated = j >= s.Length || CobolSpace.IsSeparator(s[j]);
-        toks.Add(new Tok(content.ToString(), IsLiteral: true, Prefix: prefix,
+        toks.Add(new Tok(content, IsLiteral: true, Prefix: prefix,
             Defect: separated ? null
                 : $"its closing quotation symbol is followed by '{s[j]}', and a separator space (or a comma or semicolon "
                   + "followed by one, and more of the operand) shall come next (ISO §2023:8.3.5 2), 5))"));

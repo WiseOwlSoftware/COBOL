@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.3.15.2",
- "rule-digest": "bf4880254e17",
+ "rule-digest": "243684d9614f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#TryParse; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#Process",
  "test-ref": "unit:FlagDirectiveTests.Parse_AllAndOn_AreTheDefaults_WhenOmitted; unit:FlagDirectiveTests.Parse_RepeatedAlternative_IsError; unit:FlagDirectiveTests.Parse_OnOffNotLast_IsError; unit:FlagDirectiveTests.Compile_Flag14_DefaultedBraces_SelectTheRightOptions; conformance:cases/7.3.15-FLAG-14/pb1374_flag14_defaults; conformance:cases/7.3.15-FLAG-14/pb1374-flag14-option-repeated",

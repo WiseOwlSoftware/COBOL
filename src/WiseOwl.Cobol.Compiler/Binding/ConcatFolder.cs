@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -191,8 +192,8 @@ internal static class ConcatFolder
                 + $"({report?.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})", report);
             return new Folded(PicCategory.Alphanumeric, k.Text);
         }
-        if (CobolLiteral.IsZeroLength(k.RawText)) ReportZeroLength(WrittenSource.Of(fig), report);
-        return new Folded(k.Category, k.Text);
+        if (k.IsZeroLength) ReportZeroLength(WrittenSource.Of(fig), report);
+        return k.Literal;
     }
 
     private static void ReportNumeric(string what, EditionContext? report) =>
@@ -206,7 +207,7 @@ internal static class ConcatFolder
     /// to nothing too, and is LiteralScreen's COBOL1635, not SR2. A constant-name is its literal (§2023:13.10.4
     /// GR1); a figurative constant is one character (§2023:8.3.3.6.4 GR3a).</summary>
     private static bool IsZeroLengthOperand(Core.ConcatOperandContext op, LiteralEnvironment env) =>
-        op.cobolWord() is { } word ? env.Constant(word) is { } k && CobolLiteral.IsZeroLength(k.RawText)
+        op.cobolWord() is { } word ? env.Constant(word) is { IsZeroLength: true }
         : op.figurativeConstant() is null && CobolLiteral.IsZeroLength(op.GetText());
 
     /// <summary>§2023:8.3.3.6.3 SR2's second sentence: literal-1 "shall be neither a figurative constant nor a zero-length
@@ -222,7 +223,7 @@ internal static class ConcatFolder
     /// runs into a sink of its own, so a name table hands no <see cref="EditionContext"/> to a callee.</summary>
     public static Folded? FoldOrNull(Core.ConcatenationExpressionContext ctx, LiteralEnvironment env)
     {
-        var sink = new EditionContext(2023);
+        var sink = new EditionContext(EditionInfo.Latest);
         var folded = Fold(ctx, sink, env);
         return sink.HasErrors ? null : folded;
     }
@@ -316,7 +317,8 @@ internal static class ConcatFolder
             leftAllFigurative &= right.Class is null;
         }
         return new Folded(left ?? PicCategory.Alphanumeric, sb.ToString())
-            { NoValue = ops.Any(op => op.quotedLiteral() is { } q && CobolLiteral.HasNoValue(q.GetText())) };
+            { NoValue = ops.Any(op => op.quotedLiteral() is { } q ? CobolLiteral.HasNoValue(q.GetText())
+                : op.cobolWord() is { } word && env.Constant(word) is { NoValue: true }) };
     }
 
     /// <summary>Classify one operand, reporting the rules that belong to the operand alone (an ALL figurative, a word
@@ -356,7 +358,7 @@ internal static class ConcatFolder
             return Term.Refusal("NULL");
         }
         string word = op.cobolWord().GetText();
-        // §2023:13.10.3 SR2: a constant-name stands for its literal, "as if [the] literal were written" (§2023:13.10.4 GR1).
+        // A constant-name stands for its literal, "as if literal-1 … were written" (§2023:13.10.4 GR1).
         if (env.Constant(op.cobolWord()) is { } k)
         {
             if (k.Category is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)

@@ -20,7 +20,7 @@
     "leftmost and rightmost symbols, in that order (ISO §2023:13.18.40.3 SR25, second sentence)."
   ],
   "comment": [
-    "COBOL1984 and COBOL1985 judge the extended editing sign control symbols as a set (ISO §2023:13.18.40.3 SR25 and ",
+    "COBOL1984 and COBOL2914 judge the extended editing sign control symbols as a set (ISO §2023:13.18.40.3 SR25 and ",
     "SR24, each second sentence). Both rules are stated over the whole list of EDITING phrases, so neither can be asked ",
     "while validating one phrase. The first sentence of each rule needs no code of its own: the precedence table ",
     "(Table 10, COBOL1935) carries it."

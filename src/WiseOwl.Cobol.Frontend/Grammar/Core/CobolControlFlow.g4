@@ -16,16 +16,11 @@ options {
 // ==========================================
 
 performStatement
-    // Out-of-line: explicit forms to avoid greedy "PERFORM target" swallowing options
-    : PERFORM refProcedureName1=procedureName performTimes                                       // PERFORM para N TIMES
-    | PERFORM refProcedureName2=procedureName performUntil                                       // PERFORM para UNTIL cond
-    | PERFORM refProcedureName3=procedureName performVarying                                     // PERFORM para VARYING ...
-    | PERFORM refProcedureName4=procedureName (THRU | THROUGH) refProcedureName5=procedureName performOptions?     // PERFORM para THRU para [options]
     // Inline forms: Formats 2 and 3 are one inline alternative, so no lookahead across formats is needed:
     //   with at least one WHEN it is Format 3 (exception-checking, §2023:14.9.28.2 Format 3), enforced at bind
     //   (COBOL1597); with no WHEN it is Format 2 (inline). With neither performInlineHead nor a WHEN it is the
     //   bare-block inline PERFORM; performInlineHead = performOptions+ is the inline PERFORM with loop control.
-    // Must precede the simple `PERFORM procedureName` below: `PERFORM LOCATION …` is genuinely ambiguous
+    // Must precede the out-of-line `PERFORM procedureName` below: `PERFORM LOCATION …` is genuinely ambiguous
     // (LOCATION is a cobolWord ⇒ a valid out-of-line target), and only the inline arm's trailing END_PERFORM
     // disambiguates, so it is tried first; a period-terminated `PERFORM LOCATION.` has no END_PERFORM and
     // correctly falls through to the out-of-line alternative (the continuity invariant).
@@ -35,12 +30,14 @@ performStatement
     // [ FINALLY … ] END-PERFORM`. §2023:5.2.6.2 licenses omission only inside brackets, so the body is required in
     // both: `statementBlock`, not `statementBlock*` (which would let `PERFORM UNTIL cond END-PERFORM` with no
     // body compile to a loop whose condition the body cannot change).
-    // PERFORM_INLINE is a PERFORM whose next word is reserved here and names no procedure (InlinePerformReading): the alternatives
-    // that take a procedure-name do not take it, so an unclosed PERFORM around it cannot borrow its END-PERFORM.
-    | (PERFORM | PERFORM_INLINE) performInlineHead? statementBlock
+    // PERFORM_INLINE is a PERFORM whose next word is reserved here and names no procedure (InlinePerformReading): the alternative
+    // that takes a procedure-name does not take it, so an unclosed PERFORM around it cannot borrow its END-PERFORM.
+    : (PERFORM | PERFORM_INLINE) performInlineHead? statementBlock
         performWhenPhrase* performWhenOther? performWhenCommon? performFinally?
       END_PERFORM
-    | PERFORM refProcedureName6=procedureName                                                    // PERFORM para (simple, out-of-line)
+    // Out-of-line: Format 1 (§2023:14.9.28.2), `PERFORM procedure-name-1 [THROUGH procedure-name-2] [times|until|varying]`. The loop
+    // phrase is a list as in the inline head, so PerformBinder names a second one (COBOL2117).
+    | PERFORM refProcedureName1=procedureName ((THRU | THROUGH) refProcedureName2=procedureName)? performOptions*
     ;
 
 // The inline head: Format-2 loop control (TIMES/UNTIL/VARYING) OR the Format-3 [WITH] LOCATION phrase.
@@ -49,7 +46,7 @@ performStatement
 // (§2023:14.9.28.2 Format 2, rendered from the printed page 683/PDF 713), and Format 3 prints
 // no loop-control phrase at all. The head stays a list here (the grammar parses a superset), so the
 // binder still sees a second phrase and can name the format it violates (COBOL2117 / COBOL2118 in
-// PerformBinder.CheckInlineHeadCardinality) instead of the programmer getting a bare
+// PerformBinder.CheckLoopControlPhrases) instead of the programmer getting a bare
 // `COBOL0001 no viable alternative`. It is spelled `performOptions performOptions*` (one required element plus
 // a superset tail) rather than `performOptions+`, so the cardinality the format prints is legible in the
 // grammar itself. A binder that read only the first phrase would silently drop the rest, which is why

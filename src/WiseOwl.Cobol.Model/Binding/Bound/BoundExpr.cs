@@ -97,9 +97,11 @@ public sealed record BoundNegate(BoundExpr Operand) : BoundExpr;
 /// §2023:8.8.1.2 GR6c (<c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>).</summary>
 public sealed record BoundPower(BoundExpr Base, BoundExpr Exp, bool NegativeBaseRealRoots) : BoundExpr;
 
-/// <summary>An INDEXED BY index-name read as its 1-based occurrence number (the C# <c>long</c> index field).
+/// <summary>An INDEXED BY index-name read as its 1-based occurrence number.
 /// Valid in SET senders, SEARCH, relation conditions, and subscripts (ISO §2023:13.18.38).</summary>
-public sealed record BoundIndexRef(string IndexField) : BoundExpr;
+/// <param name="Index">The declaration the reference identifies; null for a reference whose resolution failed: the error is reported,
+/// and the node keeps the index-name shape for the screens that follow.</param>
+public sealed record BoundIndexRef(IndexDeclaration? Index) : BoundExpr;
 
 /// <summary>The LINAGE-COUNTER special register of <paramref name="File"/> (ISO §2023:8.4.3.14): a read-only unsigned
 /// integer the I-O control system alone modifies (§2023:13.18.34.4 GR7b), the current line within the page body. It is
@@ -182,26 +184,26 @@ public sealed record BoundExprError : BoundExpr, IBoundErrorNode<BoundExprError>
     static BoundExprError IBoundErrorNode<BoundExprError>.Of(BoundFailure failure) => new(failure);
 }
 
-/// <summary>The expression twin of <see cref="BoundUdfEvaluated"/>: an operand carrying the function
-/// <paramref name="Activations"/> its <paramref name="Inner"/> expression consumes, for an operand window the
+/// <summary>The expression twin of <see cref="BoundPerEvaluation"/>: an operand carrying the evaluation
+/// <paramref name="Steps"/> its <paramref name="Inner"/> expression consumes, for an operand window the
 /// statement evaluates repeatedly: each activation runs once per evaluation of that window, not once per
 /// statement (ISO §2023:8.4.3.2.4 GR1/GR6a "the value … is determined when the function is referenced at runtime";
 /// §2023:8.8.4.13 GR2). The windows that produce it today are §2023:14.9.28.4 GR12's: "Item identification for
 /// identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and index-name-4 is done each time the
 /// content … is used in a setting or augmenting operation", a PERFORM VARYING BY operand (per augment) and an
 /// AFTER level's FROM operand (per outer-augment re-initialization).
-/// <para>The consumer emits the activations as statements, it does not render an IIFE. <see cref="BoundUdfEvaluated"/>
+/// <para>The consumer emits the activations as statements, it does not render an IIFE. <see cref="BoundPerEvaluation"/>
 /// must be an immediately-invoked <c>Func&lt;bool&gt;</c> because a condition sits in a C# loop header where no
 /// statement can precede it per iteration; the set/augment windows ARE statement positions, so the consumer
 /// (<c>ControlFlowEmitter.RenderPerEvaluation</c>) emits each activation through the one statement emitter
 /// immediately before the operation that reads the value: once per operation. Either way every step is an
 /// <see cref="BoundStatement.OperandEvaluation"/>, and a RESUME for a condition it raises or propagates leaves
 /// through the carrying statement's <see cref="BoundActivationSite"/>.</para>
-/// <para>Like its condition twin, <paramref name="Activations"/> is <see cref="BoundStatement"/> so it carries
-/// both pending pre-op kinds: a user-function activation and a §2023:15.4 function-bearing-subscript temporary
-/// store. A rendering site that does not own the window fails loud rather than dropping the
+/// <para>Like its condition twin, <paramref name="Steps"/> is <see cref="BoundStatement"/> so it carries
+/// every pending pre-op kind: a user-function activation, a §2023:15.4 function-bearing-subscript temporary
+/// store and the GET of an object property. A rendering site that does not own the window fails loud rather than dropping the
 /// activations (<c>NumericRenderer.Visit</c>).</para></summary>
-public sealed record BoundUdfEvaluatedExpr(IReadOnlyList<BoundStatement> Activations, BoundExpr Inner) : BoundExpr;
+public sealed record BoundPerEvaluationExpr(IReadOnlyList<BoundStatement> Steps, BoundExpr Inner) : BoundExpr;
 
 /// <summary>A resolved intrinsic-function call (ISO §15): the catalog row (already
 /// category-resolved for the polymorphic MAX/MIN families) plus the typed bound arguments, table(ALL) expanded,
@@ -227,7 +229,8 @@ public sealed record BoundIntrinsicCall(
     {
         get => _resultType
             ?? throw new InvalidOperationException($"FUNCTION {Sig.Name} was bound without the arithmetic in force, so its type is undecided");
-        // The type of a call whose arguments were refused, which no reading of them gives (IntrinsicResultType.KnownWithRefusedArguments).
+        // The type no reading of the arguments gives: a phrase's (CONVERT's destination format, §2023:15.19.1), or that of a call whose
+        // arguments were refused (IntrinsicResultType.KnownWithRefusedArguments).
         internal init => _resultType = value;
     }
 

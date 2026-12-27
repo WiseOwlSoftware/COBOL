@@ -122,7 +122,7 @@ public sealed class CobolBigExactFormTests
         Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(-3.0), CobolExact.From(-3, 0)));
         Assert.Equal(0, CobolExact.Compare(CobolExact.FromBinary64(0.0), CobolExact.From(0, 0)));
         Assert.True(double.IsNaN(CobolExact.FromBinary64(double.NaN).ToDouble()));   // a NaN stays one: it is no size error
-        Assert.True(double.IsPositiveInfinity(CobolExact.FromBinary64(double.PositiveInfinity).ToDouble()));   // and so does an infinity, on its SDIDI image too (PB8253)
+        Assert.True(double.IsPositiveInfinity(CobolExact.FromBinary64(double.PositiveInfinity).ToDouble()));   // and so does an infinity, on its SDIDI image too
         Assert.True(double.IsPositiveInfinity(CobolExact.FromBinary64(double.PositiveInfinity).Image.ToDouble()));
     }
 

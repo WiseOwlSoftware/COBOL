@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.36.2",
- "rule-digest": "7c4731199004",
+ "rule-digest": "52e7424c795c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs",
  "test-ref": "conformance:cases/15.7-ABS/pb40_integer_argument_positions",

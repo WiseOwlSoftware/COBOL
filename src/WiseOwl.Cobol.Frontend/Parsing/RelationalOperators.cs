@@ -16,7 +16,8 @@ public static class RelationalOperators
     /// alternative set of §2023:8.8.4.2.2 Format 1 and nothing wider, so each alternative leads with
     /// one relation token (<c>=</c>, <c>&lt;&gt;</c>, <c>&lt;=</c>, <c>&gt;=</c>, <c>&lt;</c>, <c>&gt;</c>, <c>EQUAL</c>,
     /// <c>GREATER</c> or <c>LESS</c>; the last two take <c>OR EQUAL</c> in their extended forms), and a <c>NOT</c>
-    /// only before the first six; the fold is total over that set. A node with no relation token is not a <c>comparisonOperator</c> the
+    /// only before <c>=</c>, <c>&gt;</c>, <c>&lt;</c>, <c>EQUAL</c>, <c>GREATER</c> or <c>LESS</c> (never before <c>&lt;&gt;</c>,
+    /// <c>&lt;=</c>, <c>&gt;=</c> or an OR EQUAL form); the fold is total over that set. A node with no relation token is not a <c>comparisonOperator</c> the
     /// grammar admits, so it throws rather than answer a relation nobody wrote.</summary>
     public static RelationalOperator Of(CobolParserCore.ComparisonOperatorContext op)
     {

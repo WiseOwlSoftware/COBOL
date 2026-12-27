@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
@@ -21,7 +22,7 @@ public sealed class SignBesideBlankWhenZero85Tests
 {
     private static (PicInfo Pic, EditionContext Ed) Analyze(int edition, string picture, SignSpec? sign)
     {
-        var ed = new EditionContext(edition);
+        var ed = new EditionContext(EditionInfo.Of(edition));
         return (PictureAnalyzer.Analyze(picture, Usage.Display, ed, "data item 'T'", sign, blankWhenZero: true), ed);
     }
 

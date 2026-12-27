@@ -37,7 +37,7 @@ public sealed class SeparatorRuleTests
     [InlineData("MOVE 1 TO N; M.\n")]
     [InlineData("MOVE 1,5 TO N.\n")]                  // DECIMAL-POINT IS COMMA's decimal point (§2023:12.3.7.4 GR14a)
     [InlineData("MOVE ,5 TO N.\n")]
-    [InlineData("MOVE A(1, 2) TO N.\n")]              // inside a subscript list (FNARG_SEPARATOR)
+    [InlineData("MOVE A(1, 2) TO N.\n")]              // inside a subscript list (LIST_SEPARATOR)
     [InlineData("MOVE 1 TO N,\n")]                    // an end of line is a space to the lexer
     // Rule 3 — a period followed by a space or by the end of the text.
     [InlineData("DISPLAY N. DISPLAY M.")]

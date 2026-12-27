@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// An operand refused by the rule it breaks draws that rule's message alone: the statement or entry that holds it adds no
-/// message about an operand it never had (kb/Work PB7831). Each program breaks one rule once, and the test asserts the exact
+/// message about an operand it never had. Each program breaks one rule once, and the test asserts the exact
 /// error codes in report order, so a second check of the same operand fails it.
 /// </summary>
 public sealed partial class RefusedOperandSecondMessageTests
@@ -106,7 +106,7 @@ public sealed partial class RefusedOperandSecondMessageTests
 
     /// <summary>§2023:13.15.3 SR16: a PRESENT WHEN condition shall not reference another report section data item. ITEM-A is also a
     /// WORKING-STORAGE item, and its qualifier makes the reference one to the report's: the message names the reference, not the
-    /// qualifier (kb/Work PB7832).</summary>
+    /// qualifier.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]
@@ -140,4 +140,47 @@ public sealed partial class RefusedOperandSecondMessageTests
         Assert.Equal("COBOL1559", Assert.Single(errors).Code);
         Assert.Contains("the report section data item 'ITEM-A OF DL'", errors[0].Message);
     }
+
+    /// <summary>A numeric literal past the digit capacity (31 digits, §2023:8.3.3.3.2; 18 at COBOL-85, §1985:IV.4.2.2.2.2) is
+    /// reported once, by the capacity's own code, wherever it is written: in a constant entry, as an operand of its arithmetic
+    /// expression, and in a DEFINE directive. A literal within the capacity draws nothing.</summary>
+    [Theory]
+    [InlineData(2002, "1234567890123456789")]
+    [InlineData(2023, "1234567890123456789")]
+    [InlineData(2002, "12345678901234567890123456789012", "COBOL0801")]
+    [InlineData(2023, "12345678901234567890123456789012", "COBOL0801")]
+    public void ALiteralPastTheDigitCapacity_IsReportedOnce(int edition, string literal, params string[] codes)
+    {
+        AssertCodes($"01  C CONSTANT AS {literal}.", "");
+        AssertCodes($"01  C CONSTANT AS {literal} - 1.", "");
+        AssertCodes("", $">>DEFINE D AS {literal}");
+
+        void AssertCodes(string entry, string directive) => Assert.Equal(codes, EditionHarness.GetDiagnostics($"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. DIGITS.
+            {directive}
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            {entry}
+            01  X PIC 9.
+            PROCEDURE DIVISION.
+                GOBACK.
+            """, edition).Select(d => d.Code));
+    }
+
+    /// <summary>The diagnostics of a source that does not parse stand in source order, whichever stage found each: the category
+    /// rule of a COBOL-WORDS directive (§2023:7.3.10.3 SR3) before the syntax error of the line after it.</summary>
+    [Fact]
+    public void AFaultOfADirective_StandsBeforeTheSyntaxErrorAfterIt() => Assert.Equal(["COBOL1623", "COBOL5506"],
+        EditionHarness.GetDiagnostics("""
+            >>COBOL-WORDS EQUATE "FOOBAR" WITH "ZORG"
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. ORDERED.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01  X PIC 9.
+            PROCEDURE DIVISION.
+                MOVE TO X.
+                GOBACK.
+            """, 2023).Select(d => d.Code));
 }

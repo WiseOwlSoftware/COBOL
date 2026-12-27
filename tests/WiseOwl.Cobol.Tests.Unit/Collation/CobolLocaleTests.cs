@@ -308,7 +308,7 @@ public sealed class CobolLocaleTests
             Assert.False(CobolClass.IsAlphabetic("ab cd", tr));                         // GR3 b1: space is not alpha
             Assert.True(CobolClass.IsAlphabetic("ab cd", (LocaleFacts?)null));         // b2 names space
             Assert.True(CobolClass.IsAlphabeticUpper("\u0130I", tr));
-            // what LOWER-CASE changes is uppercase in the locale's LC_CTYPE, and alphabetic (§2023:15.57.4 RV1; PB9016):
+            // what LOWER-CASE changes is uppercase in the locale's LC_CTYPE, and alphabetic (§2023:15.57.4 RV1):
             // the Roman numeral eight and the circled letter A are no Unicode letters
             Assert.True(CobolClass.IsAlphabeticUpper("\u2167\u24B6", tr));
             Assert.True(CobolClass.IsAlphabeticLower("\u2177\u24D0", tr));

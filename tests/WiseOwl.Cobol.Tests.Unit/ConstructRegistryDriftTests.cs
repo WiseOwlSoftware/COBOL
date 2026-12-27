@@ -33,7 +33,7 @@ public sealed class ConstructRegistryDriftTests
                 if (edition >= e.IntroducedIn || edition == 85 && e.Rule1985 is not null || edition == 2002 && e.Rule2002 is not null
                     || e.Window.StatusAt(edition) != ConstructAvailability.NotYetIntroduced) continue;
                 asked++;
-                var below = new EditionContext(edition);
+                var below = new EditionContext(EditionInfo.Of(edition));
                 ConstructRegistry.Check(below.Edition, below, id, "the probe");
                 string message = Assert.Single(below.Diagnostics);
                 if (!message.Contains($"§{e.IntroducedIn}:", StringComparison.Ordinal)
@@ -52,7 +52,7 @@ public sealed class ConstructRegistryDriftTests
     [InlineData("allocate-2002", 85, "§2002:14.8.3")]
     public void ARefusal_NamesTheClauseOfTheIntroducingEdition(string id, int edition, string clause)
     {
-        var below = new EditionContext(edition);
+        var below = new EditionContext(EditionInfo.Of(edition));
         ConstructRegistry.Check(below.Edition, below, id, "the probe");
         Assert.Contains(clause, Assert.Single(below.Diagnostics));
     }
@@ -84,12 +84,12 @@ public sealed class ConstructRegistryDriftTests
                 + (row.TryGetProperty("description", out var d) ? d.GetString() : "");
             if (e.Window.StatusAt(85) != ConstructAvailability.NotYetIntroduced || !relaxation.IsMatch(text)) continue;
             asked++;
-            var at85 = new EditionContext(85);
+            var at85 = new EditionContext(EditionInfo.Of(85));
             ConstructRegistry.Check(at85.Edition, at85, id, "the probe");
             string message = Assert.Single(at85.Diagnostics, m => m.Contains(e.DiagnosticCode, StringComparison.Ordinal)
                 || m.Contains("COBOL09", StringComparison.Ordinal));
             if (!message.Contains("§1985:", StringComparison.Ordinal)) missing.Add($"{id}: {message}");
-            var at2002 = new EditionContext(2002);
+            var at2002 = new EditionContext(EditionInfo.Of(2002));
             ConstructRegistry.Check(at2002.Edition, at2002, id, "the probe");
             if (e.Rule1985 is { } own && e.Window.StatusAt(2002) == ConstructAvailability.NotYetIntroduced)
                 Assert.DoesNotContain(at2002.Diagnostics, m => m.Contains(own, StringComparison.Ordinal));
@@ -117,7 +117,7 @@ public sealed class ConstructRegistryDriftTests
     [InlineData("word-length-63-2023", 2014, "§2014:8.3.1.1", "§2023:")]
     public void ARelaxationRow_CitesTheRuleOfTheEditionInForce(string id, int edition, string rule, string later)
     {
-        var below = new EditionContext(edition);
+        var below = new EditionContext(EditionInfo.Of(edition));
         ConstructRegistry.Check(below.Edition, below, id, "the probe");
         string message = Assert.Single(below.Diagnostics);
         Assert.Contains(rule, message);
@@ -131,20 +131,20 @@ public sealed class ConstructRegistryDriftTests
         // EditionContext IS the IDiagnosticSink; its EditionInfo is the targeted edition (P2.4 sink-based Check).
         foreach (bool permissive in new[] { false, true })
         {
-            var ed = new EditionContext(85, permissive);
+            var ed = new EditionContext(EditionInfo.Of(85, permissive));
             ConstructRegistry.Check(ed.Edition, ed, "delete-file-2023", "statement in paragraph M");
             Assert.True(ed.HasErrors, $"introduction gate must fail (permissive={permissive})");
             Assert.Contains(ed.Diagnostics, d => d.Contains("COBOL0900") && d.Contains("COBOL-2023"));
         }
 
         // Available → silent.
-        var ok = new EditionContext(2023);
+        var ok = new EditionContext(EditionInfo.Of(2023));
         ConstructRegistry.Check(ok.Edition, ok, "allocate-2002", "statement");
         Assert.False(ok.HasErrors);
         Assert.Empty(ok.Warnings);
 
         // Unregistered id → programming error, loud.
-        var bad = new EditionContext(2023);
+        var bad = new EditionContext(EditionInfo.Of(2023));
         Assert.Throws<ArgumentException>(() => ConstructRegistry.Check(bad.Edition, bad, "no-such-id", "x"));
     }
 }

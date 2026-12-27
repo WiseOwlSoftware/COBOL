@@ -13,7 +13,7 @@ using static WiseOwl.Cobol.Tests.Unit.Backend.Cil.IlFixtures;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
-/// ⛔ A TYPE THE RUNTIME WOULD NOT LOAD FAILS THE COMPILE ON THE IL PATH (kb/Work PB7483; <see cref="IlTypeLoadRules"/>). Before the rules, a lowering defect that
+/// ⛔ A TYPE THE RUNTIME WOULD NOT LOAD FAILS THE COMPILE ON THE IL PATH (<see cref="IlTypeLoadRules"/>). Before the rules, a lowering defect that
 /// left an interface member without an implementation passed both CIL writers and the program died at its first use of the type with a <c>TypeLoadException</c>
 /// and no output, where Roslyn refuses the same tree (CS0738). Each refusal below is a type the CLR refuses to load, for the reason ECMA-335 states; each
 /// acceptance is a type both writers write and the CLR loads and runs, so the rules refuse nothing the loader accepts.

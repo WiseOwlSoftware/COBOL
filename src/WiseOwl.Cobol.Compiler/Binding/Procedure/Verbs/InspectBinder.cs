@@ -87,7 +87,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
         // Both lanes, deliberately: identifier-1 is an identifier slot, so there is no occurrence-number
         // coercion to offer under --permissive (the two lanes of §2023:13.18.38.3 SR7 are written down at
         // OperandBinder.ScreenIndexNameOperand and PositionBinder.IndexNameInPositionError).
-        if (host.Operand.IndexFieldOf(dref1) is not null)
+        if (host.Operand.IsIndexName(dref1))
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.IndexNameContext.InspectIdentifier1IndexNameNot,
                 WrittenSource.Of(dref1), ctx.Edition.Edition.AdmitsIndexNameOnly());

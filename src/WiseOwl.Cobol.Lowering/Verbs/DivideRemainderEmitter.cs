@@ -178,10 +178,12 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
 
     /// <summary>The quotient of <see cref="EmitDivideRemainder"/> for the standard-decimal lane, for a
     /// floating-point identifier-3 in every mode, and for a native-lane sender that is a binary64 (a
-    /// FLOAT-LONG item, a float function's returned value) or an SDIDI value (a NUMVAL value): the
+    /// FLOAT-LONG item, a float function's returned value), an SDIDI value (a NUMVAL value) or an exact value on the wide or
+    /// run-time-scaled form: the
     /// quotient is the same division the statement without REMAINDER performs, <see cref="ArithmeticEmitter.FinalQuotient"/> as the final
     /// transfer into identifier-3 (§2023:14.9.12.4 GR1: under standard-decimal, "the result of the arithmetic expression
-    /// (dividend / divisor)"), and the subsidiary quotient is that quotient truncated into identifier-3's shape
+    /// (dividend / divisor)"), and the subsidiary quotient is that quotient truncated into identifier-3's shape, except that an exact wide sender beside a
+    /// fixed-point identifier-3 forms it from the exact operands (<see cref="TakesExactSubsidiary"/>)
     /// (§2023:14.9.12.4 GR6c): "a subsidiary quotient is developed that is signed and derived from the quotient by
     /// truncation of digits at the least significant end and that has the same number of digits and the same decimal
     /// point location as the data item referenced by identifier-3" (<see cref="SubsidiaryShapeOf"/>). A quotient on the
@@ -226,7 +228,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         // The subsidiary quotient of an exact wide sender is formed from the exact operands (GR6 c) and GR7). The final
         // transfer's quotient is held to the SDIDI's 34 digits, so truncating that at identifier-3's scale would keep 34 digits of a quotient
         // that has more: `DIVIDE FUNCTION ABS (A * A * A + 7) BY 1000 GIVING R REMAINDER R2` (a 42-digit quotient, a size error at R with
-        // the remainder still stored, DOC-A.1-70) has the remainder 6, not 99999999994. The subsidiary quotient is the exact
+        // the remainder still stored, DOC-A.1-70) has the remainder 6, which a quotient cut to 34 digits would not give. The subsidiary quotient is the exact
         // quotient truncated at the scale (every integer digit), an exact value, so `subsidiary × divisor` (a 45-digit product of a
         // 15-digit quotient and a 30-digit divisor, or 42 digits and 1000) and the dividend's subtraction keep every digit, as GnuCOBOL's
         // cob_div_quotient / cob_div_remainder do (the implementor's latitude of §2023:8.8.1.3).

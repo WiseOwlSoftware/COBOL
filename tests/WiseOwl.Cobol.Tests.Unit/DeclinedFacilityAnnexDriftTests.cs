@@ -117,4 +117,20 @@ public sealed class DeclinedFacilityAnnexDriftTests
             "declined-facility descriptor(s) whose annex contradicts the conformance registers:\n"
             + string.Join("\n", disagree));
     }
+
+    /// <summary>A diagnostic that says an element of Annex A.3 or A.4 is not provided is a decline, and says so as data: its message
+    /// names the annex, so its descriptor carries it.</summary>
+    [Fact]
+    public void EveryDescriptorThatNamesItsAnnexItem_CarriesTheAnnex()
+    {
+        var missing = DiagnosticCatalog.All
+            .Where(d => d.Severity == DiagnosticSeverity.Error || d.Annex != DeclinedAnnex.None)
+            .Where(d => Names(d, "A.3") && !d.Annex.HasFlag(DeclinedAnnex.A3) || Names(d, "A.4") && !d.Annex.HasFlag(DeclinedAnnex.A4))
+            .Select(d => $"{d.Code} ({d.Id}) names an item of the annex and carries Annex {d.Annex}: {d.Title}")
+            .ToList();
+        Assert.True(missing.Count == 0, string.Join("\n", missing));
+
+        static bool Names(DiagnosticDescriptor d, string annex) =>
+            Regex.IsMatch(d.Title, "Annex " + Regex.Escape(annex) + @"(\.\d+)? items? \d", RegexOptions.CultureInvariant);
+    }
 }

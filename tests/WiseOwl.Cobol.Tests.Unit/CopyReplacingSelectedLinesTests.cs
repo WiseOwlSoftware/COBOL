@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -8,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// COPY REPLACING compares the lines conditional compilation has selected, and no others (kb/Work PB7902; determination
+/// COPY REPLACING compares the lines conditional compilation has selected, and no others (determination
 /// D-FALSE-PATH-NOT-COMPARED): §2023:7.2.1 step 1 lets the lines of a false path "be omitted from the expanded compilation
 /// group", before step 2 replaces, and §2023:7.3.16.4 GR3 omits them from the resultant text; §2002:7.1 and §2014:7.2 are the
 /// same. What the compiled program does is the conformance cases'; these tests ask what the stage keeps beside the text:
@@ -24,9 +25,9 @@ public sealed class CopyReplacingSelectedLinesTests : WiseOwlCobolTestBase
         File.WriteAllText(Path.Combine(TempDir, "SEL.cpy"), ">>SOURCE FORMAT IS FREE\n" + library);
         var bag = new DiagnosticBag();
         var trace = listing ? new TextStageTrace() : TextStageTrace.None;
-        var copy = new CopyProcessor([TempDir], bag, dialectLevel: edition, permissive: false, trace: trace);
+        var copy = new CopyProcessor([TempDir], bag, EditionInfo.Of(edition, false), trace: trace);
         var result = TextManipulationDriver.Manipulate(MappedText.Identity(text, "t.cob"), copy,
-            WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob", edition, permissive: false, inputs: null,
+            WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob", EditionInfo.Of(edition), inputs: null,
             implicitOps: []);
         return (result, bag, trace);
     }

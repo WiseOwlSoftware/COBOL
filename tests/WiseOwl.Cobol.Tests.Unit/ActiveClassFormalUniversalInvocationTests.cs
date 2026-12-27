@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// object-class-name or with an object reference described with that object-class-name and the ONLY phrase" (4 b)); a
 /// universal invoking reference is none of them. §2023:14.9.23.4 GR7c makes the violation EC-OO-UNIVERSAL when checking is
 /// enabled in both the activated method and the activating runtime element. The run-time lane does not ask only
-/// §2023:9.3.6 3 d) 4./5. (the argument's VALUE, <see cref="ActivationMatch.Matches"/>): it asks rule 4 too.
+/// §2023:9.3.6 3) d) 4./5. (the argument's VALUE, <see cref="ActivationMatch.Matches"/>): it asks rule 4 too.
 /// </summary>
 public sealed class ActiveClassFormalUniversalInvocationTests
 {
@@ -52,12 +52,12 @@ public sealed class ActiveClassFormalUniversalInvocationTests
     [Fact]
     public void ARelationOfOtherPairs_IsSilent()
     {
-        // Not ACTIVE-CLASS: §2023:14.8.2.3.2 rules 1-3, ParameterViolation's (and §2023:9.3.6 3 d) 1.-3.'s match).
+        // Not ACTIVE-CLASS: §2023:14.8.2.3.2 rules 1-3, ParameterViolation's (and §2023:9.3.6 3) d) 1.-3.'s match).
         Assert.Null(ArgumentConformance.ActiveClassFormalViolation(
             Described(ObjectReferenceKind.Universal), Described(ObjectReferenceKind.Universal)));
         Assert.Null(ArgumentConformance.ActiveClassFormalViolation(
             Described(ObjectReferenceKind.ObjectClass, "P"), Described(ObjectReferenceKind.ObjectClass, "P")));
-        // An OMITTED argument has no description to conform (§2023:9.3.6 3 b)); an argument of another shape never matched.
+        // An OMITTED argument has no description to conform (§2023:9.3.6 3) b)); an argument of another shape never matched.
         Assert.Null(ArgumentConformance.ActiveClassFormalViolation(
             new ActivationDescription { Shape = ActivationShape.Omitted }, ActiveFormal));
         Assert.Null(ArgumentConformance.ActiveClassFormalViolation(

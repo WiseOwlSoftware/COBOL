@@ -95,10 +95,19 @@ public sealed record TextDisplayTransfer(int? Inclusion, int Line, string Text);
 /// REPLACING.</param>
 public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin, int ResultantLine);
 
+/// <summary>The words of one COPY or REPLACE statement as its parse read them. The statement leaves the text before the lexer reads it,
+/// so this is the listing's only reading of its words.</summary>
+/// <param name="Text">The statement as written, from its keyword to its last word read, each line with its origin.</param>
+/// <param name="Inclusions">Per line of <paramref name="Text"/>, the inclusion whose library text holds it, or null for the source
+/// text.</param>
+/// <param name="Words">The words, in the coordinates of <paramref name="Text"/>.</param>
+public sealed record TextStatementRead(MappedText Text, IReadOnlyList<int?> Inclusions, IReadOnlyList<SourceTextSpan> Words);
+
 /// <summary>
 /// The text stages' trace for the source listing: what the text
 /// stages did, recorded at the one place each acts, so the listing never re-derives a fact from text. One trace per run of
-/// the text stages, created beside that run's <c>DiagnosticBag</c>. It records the inclusions and, where the stages
+/// the text stages, created beside that run's <c>DiagnosticBag</c>. It records the inclusions, the words of each COPY and REPLACE
+/// statement and, where the stages
 /// act on them, the LISTING state's changes, the PAGE directives, the DISPLAY transfers to the listing and the
 /// lines a replacing action changed. The run whose diagnostics are the compilation's is the run the listing reads
 /// (<c>FrontendResult.Listed.Trace</c>).
@@ -143,6 +152,7 @@ public class TextStageTrace
     private readonly List<TextDisplayTransfer> _displays = [];
     private readonly List<TextReplacedLine> _replaced = [];
     private readonly List<(int OutputLine, SourceOrigin Origin)> _replacedInOutput = [];
+    private readonly List<TextStatementRead> _statements = [];
 
     /// <summary>Whether this trace records (false only for <see cref="None"/>).</summary>
     public virtual bool Records => true;
@@ -163,6 +173,9 @@ public class TextStageTrace
     /// <summary>Every physical line a replacing action matched on, in the order met.</summary>
     public IReadOnlyList<TextReplacedLine> ReplacedLines => _replaced;
 
+    /// <summary>Every COPY and REPLACE statement read, in the order met.</summary>
+    public IReadOnlyList<TextStatementRead> Statements => _statements;
+
     /// <summary>The inclusion whose library text the stages are now processing, or null for the source text.</summary>
     private int? Current => _open.TryPeek(out var open) ? open.Id : null;
 
@@ -176,6 +189,36 @@ public class TextStageTrace
             textName, libraryName, file, outcome, suppress);
         _inclusions.Add(open);
         _open.Push(open);
+    }
+
+    /// <summary>A COPY statement of the text now processed was read as <paramref name="words"/>, positions of
+    /// <paramref name="text"/> (<c>CopyProcessor.ResolveOneCopy</c>, before the statement's own inclusion begins).</summary>
+    internal virtual void CopyStatementRead(MappedText text, List<StatementWord> words)
+    {
+        int? inclusion = Current;
+        Read(text, words, _ => inclusion);
+    }
+
+    /// <summary>A REPLACE statement was read as <paramref name="words"/>, positions of <paramref name="output"/>, the
+    /// text-manipulation driver's output frame (<c>ReplaceStatementProcessor.ApplyReplaceStatements</c>). A line of it stands in the
+    /// innermost inclusion placed around it.</summary>
+    internal virtual void ReplaceStatementRead(MappedText output, List<StatementWord> words) =>
+        Read(output, words, line => _inclusions
+            .Where(o => o.OutputFirst >= 0 && line >= o.OutputFirst && line < o.OutputFirst + o.OutputCount)
+            .MaxBy(o => o.Depth)?.Id);
+
+    private void Read(MappedText text, List<StatementWord> words, Func<int, int?> inclusionOf)
+    {
+        int start = words[0].Start;
+        int first = text.LineIndexAt(start);
+        var written = text.Slice(start, words[^1].End - start);
+        var spans = new SourceTextSpan[words.Count];
+        for (int i = 0; i < spans.Length; i++)
+        {
+            int at = words[i].Start - start, line = written.LineIndexAt(at);
+            spans[i] = new SourceTextSpan(line + 1, at - written.LineStart(line), words[i].End - words[i].Start, words[i].Class);
+        }
+        _statements.Add(new TextStatementRead(written, [.. Enumerable.Range(first, written.Lines.Length).Select(inclusionOf)], spans));
     }
 
     /// <summary>The REPLACING phrase of the inclusion now open matched on physical <paramref name="origin"/> of its library text
@@ -261,6 +304,8 @@ public class TextStageTrace
         public override bool Records => false;
         internal override void BeginInclusion(int depth, SourceOrigin copyFirst, SourceOrigin copyLast, string textName,
             string? libraryName, string? file, TextInclusionOutcome outcome, bool suppress) => throw NotRecording();
+        internal override void CopyStatementRead(MappedText text, List<StatementWord> words) => throw NotRecording();
+        internal override void ReplaceStatementRead(MappedText output, List<StatementWord> words) => throw NotRecording();
         internal override void ReplacedByCopy(SourceOrigin origin) => throw NotRecording();
         internal override void MoveNestedInclusions(Func<int, int> replacedLine) => throw NotRecording();
         internal override void PlaceInclusion(int outputFirst, int lineCount) => throw NotRecording();

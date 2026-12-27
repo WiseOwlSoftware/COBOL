@@ -78,7 +78,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBindContext h
                         name, farthest ? "FARTHEST-FROM-ZERO" : "NEAREST-TO-ZERO", negative ? "NEGATIVE" : "POSITIVE");
                 }
                 // SR31 a) (§2014:14.9.35.2 SR31b): the receiver's positive and negative extremes differ in magnitude, the two's-
-                // complement containers (§2023:13.18.60.4 GR12 / DOC-A.1-208), so "the value farthest away from zero permitted
+                // complement containers (§2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5), so "the value farthest away from zero permitted
                 // by the specifications of identifier-14" (GR32 a) does not name one value, and the SIGN phrase
                 // resolves it. Measured on the range itself, never on a usage list, so any description
                 // with the same asymmetry inherits the rule.

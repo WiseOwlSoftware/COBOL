@@ -163,7 +163,7 @@ internal sealed class ValidationClauseScope(BinderContext ctx, StatementBindCont
     }
 
     /// <summary>A VARYING clause's arithmetic-expression, bound in the scope of the element that declares <paramref name="item"/>'s entry with
-    /// <paramref name="scope"/>'s counters nameable; a function it activates is carried as its own evaluation (<see cref="BoundUdfEvaluatedExpr"/>), as
+    /// <paramref name="scope"/>'s counters nameable; a function it activates is carried as its own evaluation (<see cref="BoundPerEvaluationExpr"/>), as
     /// it is evaluated at each occurrence of each stage (§2023:13.18.64.4 GR3). Null when its binding was refused (reported).</summary>
     public BoundExpr? BindCounterExpr(Core.ArithmeticExpressionContext e, DataItem item, IReadOnlyList<VaryingCounterModel> scope)
     {

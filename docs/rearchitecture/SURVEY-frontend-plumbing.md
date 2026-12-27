@@ -136,10 +136,8 @@ renames are caught by the compiler (constants), but rule-name renames and gramma
 it **silently**. `CobolErrorStrategy` couples to grammar the same way (`IsInRule(ruleStack, "moveStatement")`
 `:128`, etc.) but there the coupling is inherent to the heuristic and lower-risk.
 
-**Stringly-typed diagnostic round-trip.** `ParseErrorDiagnoses.BuildMessage` formats `[{code}] {msg}`
-(`:95`); `CobolErrorListener.SyntaxError` then string-parses the `[code]` back out (`:41-49`). A
-structured `Diagnostic` is decomposed to a string and re-parsed across a single call boundary —
-avoidable if the strategy handed the descriptor through.
+**Typed diagnostic hand-off.** `ParseErrorReport.BuildMessage` returns a typed `ParseError`, which
+`CobolErrorListener.SyntaxError` takes as it is; no code is formatted into a string and parsed back.
 
 **Mutable state.** Mostly well-contained: `CopyProcessor._nonPseudoTextFlagged` (`:22`) and
 `EditionGates._col7Flagged/_wordFlagged` (`:122`) are "once-per-compilation" latches; `DiagnosticBag`

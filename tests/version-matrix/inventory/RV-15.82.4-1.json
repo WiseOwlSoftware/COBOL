@@ -1,6 +1,6 @@
 {
  "rule-id": "RV-15.82.4-1",
- "rule-digest": "a8dd2a8ea866",
+ "rule-digest": "df8f9344a0f2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/Binary64FunctionRenderer.cs#RenderFloat; src/WiseOwl.Cobol.Lowering/Emit/FunctionRecipe.cs#Binary64Intake; src/WiseOwl.Cobol.Runtime/Intrinsics/TrigonometricFunctions.cs#Sin; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Intrinsics/QuarterTurnReduction.cs#ReduceQuarterTurns; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericArguments.cs#OfExact",
  "test-ref": "conformance:cases/15.82.3-Argument-rule/l1_sin_format_value; conformance:cases/15.20.4-Returned-value-rule/pb999_log_trig_decimal_range; unit:WholeRangeBodiesDriftTests.Trig_ReducesTheExactArgumentModuloTwoPi; unit:InverseTwoPiDigitsDriftTests.TheDigitString_IsOneOverTwoPi; conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument; conformance:cases/15.20.4-Returned-value-rule/pb1041_exp_and_wide_exact_argument; unit:WholeRangeBodiesDriftTests.EveryExactIntakeArm_AnswersForTheExactArgument; conformance:cases/15.34.4-Returned-value-rules/pb8316_one_argument_value_one_result; unit:WholeRangeBodiesDriftTests.ABinary64Value_HasOneResult_OnEveryCarrier",

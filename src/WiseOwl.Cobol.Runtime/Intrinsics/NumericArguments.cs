@@ -36,7 +36,7 @@ public static class NumericArguments
     /// <c>Int128</c>-typed expression would not do: <c>RoslynBackend</c> sets no <c>checkOverflow</c>, so that cast wraps
     /// modulo 2⁶⁴, silently, and before the function's own range guard can see the value.
     /// <para>
-    /// The guard inside <c>DateTimeFunctions.IntegerOfDay</c> (§2023:15.5.2, 1601..9999 / 1..366) is correct but
+    /// The guard inside <c>DateTimeFunctions.IntegerOfDay</c> (§2023:15.5.2; a year above 1600, at most 9999 from 2002, and a day 1..366) is correct but
     /// would be unreachable behind a bare cast: <c>FUNCTION INTEGER-OF-DAY(P * 100 + 62)</c> with <c>P PIC 9(18) VALUE 184467440737115466</c>
     /// evaluates 18446744073711546662, which is 2⁶⁴ + 1995046, so the cast would deliver 1995046 and the function
     /// would answer 143951, a plausible date, from an argument nineteen orders of magnitude away, with NO
@@ -481,12 +481,24 @@ public static class NumericArguments
     [GeneratedCodeCallable]
     public static CobolExact? DomainExactAdmitted(CobolExact value, ArgumentDomain domain, string function, string rule)
     {
-        if (value.TryBinary64(out double d) ? AdmitsReal(d, domain)
-            : Admits(domain, CobolExact.Compare(value, MinusOneExact), value.Sign, CobolExact.Compare(value, OneExact)))
-            return value;
+        if (AdmitsExact(value, domain)) return value;
         DomainViolation(domain, function, rule);
         return null;
     }
+
+    /// <summary>The same screen for a body that screens its own exact argument-1 (ANNUITY and PRESENT-VALUE, whose lead stays one element of
+    /// the exact argument list): whether the value is admitted, after the condition is raised for one that is not. The body supplies the rule of
+    /// each edition (<see cref="Exceptions.ExceptionState.EditionRule"/>), read only for a breach.</summary>
+    internal static bool Admitted(CobolExact value, ArgumentDomain domain, string function, string rule1985, string later)
+    {
+        if (AdmitsExact(value, domain)) return true;
+        DomainViolation(domain, function, Exceptions.ExceptionState.EditionRule(rule1985, later));
+        return false;
+    }
+
+    private static bool AdmitsExact(CobolExact value, ArgumentDomain domain) =>
+        value.TryBinary64(out double d) ? AdmitsReal(d, domain)
+            : Admits(domain, CobolExact.Compare(value, MinusOneExact), value.Sign, CobolExact.Compare(value, OneExact));
 
     private static bool AdmitsDec(CobolDec value, ArgumentDomain domain) =>
         Admits(domain, Math.Sign(CobolDec.Compare(value, MinusOneDec)), Math.Sign(value.Sig.CompareTo(Int128.Zero)),

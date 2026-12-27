@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.38.2",
- "rule-digest": "30617374202f",
+ "rule-digest": "c9da9168643d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MessagingBinder.cs#BindSend; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MessagingBinder.cs#ClassifySend; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#messagingSendStatement",
  "test-ref": "conformance:wiseowl/cases/14.9.38-SEND/pb4743-send-syntax-rules-accepted; conformance:wiseowl/cases/14.9.38-SEND/pb4090-send-format1-server-name-returning; conformance:wiseowl/cases/14.9.38-SEND/pb4118-send-names-and-identifiers-accepted; conformance-test:SendFormatClassificationTests.ANonTagToName_IsFormat1_AndNeedsReturning; conformance:wiseowl/cases/14.9.31-RECEIVE/w59_mcs_facility_witness; conformance:cases/14.9.38-SEND/FMT-14_9_38_2",

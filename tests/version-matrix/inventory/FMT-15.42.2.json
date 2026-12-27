@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.42.2",
- "rule-digest": "7a375760eb9f",
+ "rule-digest": "6744f796569b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
  "test-ref": "conformance:cases/15.42.3-Argument-rule/l1_integer_family_notes; conformance:cases/15.42-FRACTION-PART/l1-fraction-part-arity; conformance:cases/15.7.4-Returned-value-rule/pb2_float_argument_exact_family",

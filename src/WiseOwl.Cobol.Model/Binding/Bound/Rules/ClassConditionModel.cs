@@ -112,7 +112,7 @@ internal static class ClassConditionModel
             var item = f.Place.Item;
             if (ItemCategory.IsIndexMessageTagObjectOrPointer(item))
                 return edition.Choose("an index data item", $"a data item of class {classes}");
-            if (item.IsGroup && RecordTree.HasVariableLengthSubordinate(item))
+            if (VariableLengthCompatibility.IsVariableLength(item))
                 return "a variable-length group";
         }
         return OperandClass.ClassOf(op) is Table2Class.Index or Table2Class.MessageTag or Table2Class.Object or Table2Class.Pointer

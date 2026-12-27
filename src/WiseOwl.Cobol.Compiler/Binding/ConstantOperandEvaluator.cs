@@ -103,7 +103,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         {
             // A concatenation is "equivalent to a literal" (§2023:8.8.3.3 GR3), never one written literal token.
             var folded = ConcatFolder.Fold(ce, owner.Edition, owner.LiteralEnv);
-            return new ConstantDef(name, folded.Category, folded.Value, null, isGlobal, folded.RawText, spec, WrittenLiteral: null);
+            return new ConstantDef(name, folded.Category, folded.Value, null, isGlobal, folded.RawText, spec, WrittenLiteral: null) { NoValue = folded.NoValue };
         }
         if (nn.figurativeConstant() is not null)
         {
@@ -121,7 +121,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
             return null;
         }
         var token = LiteralTokenValue(nn, where);
-        return new ConstantDef(name, token.Category, token.Value, null, isGlobal, token.RawText, spec, nn.GetText());
+        return new ConstantDef(name, token.Category, token.Value, null, isGlobal, token.RawText, spec, nn.GetText()) { NoValue = token.NoValue };
     }
 
     /// <summary>The class, category and value of a nonnumeric literal written as one literal token: an alphanumeric,
@@ -165,7 +165,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
             n.IsInteger ? CtNumeric.ToIntegerText(n.Value) : null, isGlobal, n.Literal, spec, WrittenLiteral: null);
     }
 
-    /// <summary>The value of a bare constant-name (§2023:7.3.6.2 SR1b / §2023:13.10.3 SR2 substitution), or null when the
+    /// <summary>The value of a bare constant-name (§2023:7.3.6.2 SR1b; substituted by §2023:13.10.4 GR1), or null when the
     /// name is not a currently-defined constant: the shared compile-time evaluator's name-resolution callback.
     /// The CONSTANT-entry arithmetic path uses only the NUMERIC case (§2023:7.3.6.2 SR1b), so a non-numeric constant
     /// resolves to null and is rejected there, and so does a floating-point constant (§2023:7.3.6.2 SR1b, its

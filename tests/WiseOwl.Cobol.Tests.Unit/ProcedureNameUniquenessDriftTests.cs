@@ -87,7 +87,7 @@ public sealed class ProcedureNameUniquenessDriftTests
         Assert.Empty(errors);
     }
 
-    /// <summary>kb/Work PB7372 — §2023:8.4.2.2.3 SR7 (§1985:IV.4.3.8.1 SRL2.6): "If explicitly referenced, a paragraph-name shall
+    /// <summary>§2023:8.4.2.2.3 SR7 (§1985:IV.4.3.8.1 SRL2.6): "If explicitly referenced, a paragraph-name shall
     /// not be duplicated within a section". The rule is conditioned on the reference, not on where it stands, so a reference
     /// from ANOTHER section to a name whose every declaration lies in one section breaks SR7 (COBOL2122, "rename"), and no
     /// qualifier repairs it: `IN TOTALS` names the section both declarations share. With one more declaration in another section

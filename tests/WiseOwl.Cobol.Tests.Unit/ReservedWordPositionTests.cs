@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Validation.EditionGates;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -31,7 +32,7 @@ public sealed class ReservedWordPositionTests : WiseOwlCobolTestBase
         string path = Path.Combine(TempDir, "pos.cob");
         File.WriteAllText(path, source);
         var bag = new DiagnosticBag();
-        var tree = new WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver(new WiseOwl.Cobol.Frontend.Pipeline.FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialectLevel }).Parse(path, bag).Tree;
+        var tree = new WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver(new WiseOwl.Cobol.Frontend.Pipeline.FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(dialectLevel) }).Parse(path, bag).Tree;
         Assert.True(tree is not null && !bag.HasErrors,
             $"snippet must parse: {string.Join("; ", bag.Diagnostics.Select(d => d.ToString()))}");
         var hits = new List<CobolParserCore.CobolWordContext>();

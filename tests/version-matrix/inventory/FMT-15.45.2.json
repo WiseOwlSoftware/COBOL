@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.45.2",
- "rule-digest": "002c59dc15ef",
+ "rule-digest": "ec77543833cb",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#BindArgOperand; src/WiseOwl.Cobol.Frontend/Parsing/BooleanExpressionLookahead.cs#AtExpression",
  "test-ref": "conformance:cases/15.2-Types-of-functions/pb65_boolean_expression_argument; conformance:cases/15.2-Types-of-functions/intrinsics_boolean_conv; conformance:cases/8.8.4.2-Simple-relation-conditions/pb8050_boolean_argument_in_numeric_operand",

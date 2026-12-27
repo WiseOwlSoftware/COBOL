@@ -72,7 +72,7 @@ look identical to the geometry, and p66 was a false positive a trusting sweep wo
 correct page. And a table's horizontal ROW BORDER is indistinguishable from an underline, so every cell in a
 bordered row reads as underlined.
 
-⛔ **The checker can be the thing that is wrong.** `audit_underlining.py`'s first run reported two OVERMARKED
+⛔ **The checker can be the thing that is wrong.** The first run of an underline audit reported two OVERMARKED
 defects (`IN` p322, `TO` p673) — both false. `figure_extract.py` was excluding horizontal rules under 9 pt as
 bracket feet, and a two-letter word's underline is 8.4–8.9 pt, so it mis-read every two-letter required word in
 the standard. It was accusing a CORRECT transcription, and acting on it would have stripped real underlining out

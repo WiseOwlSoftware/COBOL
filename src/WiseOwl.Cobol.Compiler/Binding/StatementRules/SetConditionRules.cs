@@ -67,7 +67,7 @@ internal sealed class SetConditionRules(DataBinder data)
     private string? WrongCategoryOf(string name, IReadOnlyList<string> qualifiers, DeclarationFact? declared, bool isProcedureName)
     {
         if (isProcedureName) return "a procedure-name (a paragraph-name or section-name)";
-        if ((declared ?? data.Symbols.Declared.NearestDeclaration(name, qualifiers)) is { } fact)
+        if ((declared ?? data.Symbols.Declared.NearestDeclaration(name, qualifiers, data.ActiveScope)) is { } fact)
             return fact.ClassPhrase(data.Edition.Edition);
         return data.Symbols.DeclaresConfigurationName(NameClasses.SymbolicCharacter, name)
             ? "a symbolic-character (a SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph)" : null;

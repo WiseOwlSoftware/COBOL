@@ -234,6 +234,36 @@ public sealed class CobolDecBinary64ConversionTests
         }
     }
 
+    /// <summary>The round-to-odd significand is the exact expansion's first 38 digits, made odd where a nonzero digit was cut, at every
+    /// binary order of magnitude: each power of two (the subnormal ones included), its neighbours, and the largest value.</summary>
+    [Fact]
+    public void RoundToOdd_IsTheExpansionsFirstThirtyEightDigits_AtEveryPowerOfTwo()
+    {
+        BigInteger limit = BigInteger.Pow(10, 38);
+        for (int k = -1074; k <= 1023; k++)
+            foreach (double d in new[] { Math.ScaleB(1.0, k), -Math.BitIncrement(Math.ScaleB(1.0, k)), Math.BitDecrement(Math.ScaleB(1.0, k)) })
+            {
+                if (d == 0) continue;
+                CobolDec odd = CobolDec.FromBinary64ToOdd(d);
+                BigInteger kept = BigInteger.Abs((BigInteger)odd.Sig);
+                Assert.True(kept < limit && Math.Sign(d) == Int128.Sign(odd.Sig), $"{d:R}");
+                // |d| = m x 2^e against kept x 10^Exp, both sides cleared of their negative powers.
+                long bits = BitConverter.DoubleToInt64Bits(Math.Abs(d));
+                int e = (int)(bits >> 52);
+                BigInteger left = (bits & 0xF_FFFF_FFFF_FFFFL) | (e == 0 ? 0 : 1L << 52), unit = BigInteger.One;
+                e = Math.Max(e, 1) - 1075;
+                if (e >= 0) left <<= e; else unit <<= -e;
+                if (odd.Exp >= 0) unit *= BigInteger.Pow(10, odd.Exp); else left *= BigInteger.Pow(10, -odd.Exp);
+                BigInteger cut = BigInteger.DivRem(left, unit, out BigInteger rest);
+                if (rest.IsZero) Assert.Equal(cut, kept);
+                else
+                {
+                    Assert.False(kept.IsEven, $"{d:R}: an inexact value has an odd last digit");
+                    Assert.True(kept == (cut.IsEven ? cut + 1 : cut) && kept * 10 >= limit, $"{d:R}");
+                }
+            }
+    }
+
     // ── The approximation lift keeps the shortest round-trip decimal ─────────────────────────────────────────────
 
     [Theory]

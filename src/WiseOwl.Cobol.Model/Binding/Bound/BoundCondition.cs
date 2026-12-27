@@ -45,6 +45,10 @@ public sealed record BoundBooleanCondition(BoundBoolExpr Expr) : BoundCondition;
 /// <summary>A level-88 condition-name membership test over its (already-resolved) conditional variable place.</summary>
 public sealed record BoundCondition88(Place Parent, Condition88 Condition, bool CheckRangeInvalid = false) : BoundCondition, IBoundImplicitOperands
 {
+    /// <summary>The relation of the conditional variable to a single value of the condition-name. A condition-name condition is
+    /// equality (§2023:8.8.4.5.3); SEARCH ALL asks on which side of the value a key lies (<see cref="SearchKeyTest.Relate"/>).</summary>
+    public RelationalOperator Relation { get; init; } = RelationalOperator.Equal;
+
     /// <summary>A condition-name reference names the condition-name, not its conditional variable, which the test reads on the statement's
     /// behalf (X3.23-1985 USE FOR DEBUGGING general rule 5: "explicitly references").</summary>
     public IEnumerable<object> ImplicitOperands => [Parent];
@@ -147,10 +151,9 @@ public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<Bound
 /// C# condition text evaluates, including inside loop headers and short-circuited <c>&amp;&amp;</c>/<c>||</c>
 /// chains. This is the one deliberate exception to the "side-effect-free predicate tree" contract above; the
 /// activations are the same lowering the hoist uses (one mechanism).
-/// <para><paramref name="Activations"/> is <see cref="BoundStatement"/>, not <see cref="BoundCallProgram"/>,
-/// because the statement-pending list it drains from carries both pre-op kinds (see
+/// <para><paramref name="Steps"/> is <see cref="BoundStatement"/>, not <see cref="BoundCallProgram"/>,
+/// because the statement-pending list it drains from carries every pre-op kind (see
 /// <c>ProcedureBindState.PendingPreOps</c>): a user-function activation, and the §2023:15.4 temporary store of a
-/// subscript that contains a function. The window rule is identical for both (§2023:8.8.4.13 GR2 governs "functions",
-/// not one spelling of them), so both use the same machinery.</para></summary>
-public sealed record BoundUdfEvaluated(IReadOnlyList<BoundStatement> Activations, BoundCondition Inner)
+/// subscript that contains a function, and the GET of an object property. The window rule is identical for all of them, so they use the same machinery.</para></summary>
+public sealed record BoundPerEvaluation(IReadOnlyList<BoundStatement> Steps, BoundCondition Inner)
     : BoundCondition;

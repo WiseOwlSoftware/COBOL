@@ -79,7 +79,7 @@ and, once the manual carries it, links that chapter.
 | 3. Language reference | `reference/1985/` | generated frame, hand-written entries (§4.2) |
 | 4. Diagnostics reference | `reference/diagnostics/` | generated frame, hand-written cause and example (§4.5) |
 | 5. Runtime reference | file status, exception conditions, run-time errors, the `WISEOWL_COBOL_*` variables | to come (§4.4) |
-| 6. Conformance and editions | the conformance statement, the edition matrix, `user-guide/editions.md` | §4.4 |
+| 6. Conformance and editions | the conformance statement, `reference/editions.md`, `reference/command-line.md`, `user-guide/editions.md` | §4.4 |
 | 7. Migrating | `migrating.md` | hand-written (§4.6) |
 
 The appendices of §4.3 are the standard's own text, which every part links.
@@ -150,14 +150,16 @@ it.
 
 ### §4.4 Conformance, editions and the runtime reference
 
-Generated, each by one generator from the source it names:
-- *Conformance statement* (§2023:4.2.5, §2023:4.2.6, §2023:4.2.10) — from `docs/CONFORMANCE.md` §2–§5, §7 and the
-  traceability inventory: the implementor-defined register, processor-dependent dispositions, optional-module (A.4)
-  claims, documented non-support with its warning codes, and the limits.
-- *Edition matrix* (§2023:4.2.12, §2023:4.2.13) — from `constructs/` + `VERSION_CHANGE_REFERENCE.md`: per construct, the
-  introducing edition, archaic/obsolete status, and what `--std` does with it.
-- *Command-line reference* — from `CliOptions` (one source for `--help` and the page).
-- *Runtime reference* — the file status values, the exception conditions, the run-time errors and the
+- *Conformance statement* (§2023:4.2.5, §2023:4.2.6, §2023:4.2.10) is one document, `docs/CONFORMANCE.md`, rendered
+  from `docs/conformance/` and carried by every package. The manual points to it and holds no second copy.
+- *Edition matrix* (§2023:4.2.12, §2023:4.2.13), `reference/editions.md`: per construct, the introducing edition, the
+  removing edition, archaic or obsolete status and the diagnostic, written by `scripts/docs/ref_compiler.py` from
+  `tests/version-matrix/constructs/`. The elements the catalogue lists and the compiler does not provide are named in the
+  page's hand region.
+- *Command-line reference*, `reference/command-line.md`: written by the same generator from the `cliOptionReference` fact,
+  which `DocumentedFactsDriftTests` holds equal to the options and help texts of `cobol --help`; a hand region per option
+  adds what the help text leaves to the manual.
+- *Runtime reference* (to come): the file status values, the exception conditions, the run-time errors and the
   `WISEOWL_COBOL_*` variables, from the runtime's own tables; and the runtime API from its XML documentation comments.
 
 ### §4.5 The diagnostics reference and `cobol --explain`
@@ -188,9 +190,8 @@ record, the listing and every other reader of a diagnostic see the code and mess
   files, exit statuses; `editions.md`: `--std 85|2002|2014|2023`, `--permissive`, archaic/obsolete warnings,
   `--flag-extensions`; `source-format.md`: reference format (fixed / free / `>>SOURCE`), COPY libraries and search;
   `run-units.md`: run units and STOP RUN under a .NET host (R48); `locale-and-collation.md` (A.4.9); `exceptions.md`;
-  `files.md`: the basics of file handling (the *File types* chapter below is the full account). `command-line.md`'s
-  option table is superseded by the generated command-line reference when that lands; the page then keeps the
-  concepts and links the reference.
+  `files.md`: the basics of file handling (the *File types* chapter below is the full account). `command-line.md` holds
+  the concepts and links the generated command-line reference for the options.
 - *File types* (owner decision) — the implementation and support of each file kind, per
   organization: sequential, line sequential, relative, indexed, sort-merge and report files. For each it gives the
   access modes and statements per edition, the on-disk format, the limits (DOC-A.1-107 and the other DOC-A.1 rows),

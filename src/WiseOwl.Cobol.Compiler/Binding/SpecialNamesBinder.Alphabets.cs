@@ -11,7 +11,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
 
 /// <summary>The ALPHABET clause and the alphabet-name facilities (ISO §2023:12.3.7.2 ALPHABET, §2023:12.3.7.3 SR14-SR16, §2023:12.3.7.4 GR7; the THROUGH range's IN phrase, §2023:14.9.13.3 SR3).
 /// A partial of <see cref="SpecialNamesBinder"/>.</summary>
@@ -557,13 +556,13 @@ public sealed partial class SpecialNamesBinder
     /// here, never the sequence being defined. SPACE, QUOTE and ZERO are their §2023:8.3.3.6 characters.
     /// <para>Null for any other word, which is then not an operand at all. Both native sequences answer HIGH-VALUE
     /// U+FFFF.</para></summary>
-    private static string? AlphabetFigurative(string word) => CobolNames.UpperFold(word) switch
+    private static string? AlphabetFigurative(string word) => FigurativeConstants.KindOf(word) switch
     {
-        "HIGH-VALUE" or "HIGH-VALUES" => WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue.ToString(),
-        "LOW-VALUE" or "LOW-VALUES" => WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue.ToString(),
-        "SPACE" or "SPACES" => " ",
-        "QUOTE" or "QUOTES" => "\"",
-        "ZERO" or "ZEROS" or "ZEROES" => "0",
+        'H' => WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue.ToString(),
+        'L' => WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue.ToString(),
+        'S' => " ",
+        'Q' => "\"",
+        'Z' => "0",
         _ => null,
     };
 

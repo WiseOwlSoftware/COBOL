@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.5.2",
- "rule-digest": "c8ef3b5b5340",
+ "rule-digest": "a992d43a8bf9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#ObjectView; src/WiseOwl.Cobol.Compiler/Binding/CompilerTemps.cs#ForObjectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReferenceAtom; src/WiseOwl.Cobol.Lowering/Verbs/ObjectReferenceEmitter.cs#EmitObjectView; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ObjectViewBinder.cs#OoBindObjectView",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1425_object_view; conformance:cases/8.4.3.5-Object-view/pb1425-object-view-interface-phrase; conformance:cases/8.4.3.5-Object-view/pb1425-object-view-below-2002; conformance:cases/8.4.3.5-Object-view/FMT-8_4_3_5_2",

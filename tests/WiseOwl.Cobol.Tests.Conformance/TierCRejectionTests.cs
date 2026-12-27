@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// occurrence-number image; <c>DisplayIndexGroup_RendersVerbatimBytes</c> pins THAT working behavior below). The
 /// island's remaining boundaries are the VARIABLE-LENGTH group (the primary lock fixture) and a POINTER/OBJECT-CLASS
 /// leaf (every NUMERIC kind is in; the pointer/object categories have the ONE-WAY transfer image, and
-/// <c>DisplayPointerGroup_RendersPlaceholderPositions</c>/<c>MovePointerGroup_SendsPlaceholderPositions</c> pin it
+/// <c>DisplayPointerGroup_RendersThePointerImage</c>/<c>MovePointerGroup_SendsThePointerImage</c> pin it
 /// WORKING). DISPLAY of a COMPOSABLE variable-length group is NOT here: it renders the documented A.1 item-57
 /// format (<c>conformance:cases/14.9.11-DISPLAY/pb164_vlg_display</c>, including tables of variable-length elements, struct-resident or
 /// cell-backed). A file or sort RECORD holding an OCCURS DEPENDING table of them is written and read back too
@@ -115,14 +115,39 @@ public sealed class TierCRejectionTests
     /// escapes so this file holds no NUL byte (<c>NulByteDriftTests</c>).</summary>
     private static readonly string NullImage = new((char)0, 8);
 
-    // The two names below say "placeholder positions", the old name of the pointer leaf's 8 positions. They are
-    // witnesses of traceability-inventory rows, which merge and never lose a witness (record_verdicts.py), so the names
-    // stay and the assertions say what the positions hold.
-    [Fact] public void DisplayPointerGroup_RendersPlaceholderPositions() =>
+    [Fact] public void DisplayPointerGroup_RendersThePointerImage() =>
         Assert.Equal("[abc" + NullImage + "]", PointerGroupRun("    DISPLAY \"[\" WS-GP \"]\"."));
 
-    [Fact] public void MovePointerGroup_SendsPlaceholderPositions() =>
+    [Fact] public void MovePointerGroup_SendsThePointerImage() =>
         Assert.Equal("[abc" + NullImage + "  ]", PointerGroupRun("    MOVE WS-GP TO WS-DST. DISPLAY \"[\" WS-DST \"]\"."));
+
+    /// <summary>A strongly-typed key group with a pointer leaf has no order (§2023:8.8.4.2.3 SR4: it "may be compared only for equality or
+    /// inequality"), and SORT compares keys by the rules of a relation condition (§2023:14.9.40.4 GR19): refused at each edition with strong types.</summary>
+    [Theory, InlineData(2002), InlineData(2014), InlineData(2023)]
+    public void SortKeyGroupWithPointerLeaf_BindRejected(int edition)
+    {
+        var (ok, _, detail) = new WiseOwlCobolCompiler(edition).CompileAndRun("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. TIERCRE6.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 TT IS TYPEDEF STRONG.
+               05 TB OCCURS 2.
+                  10 TK.
+                     15 TA PIC X.
+                     15 TP USAGE POINTER.
+                  10 TV PIC 9.
+            01 G TYPE TT.
+            PROCEDURE DIVISION.
+            MAIN-P.
+                SORT TB ON ASCENDING KEY TK.
+                SORT TB ON ASCENDING KEY TV.
+                STOP RUN.
+            """);
+        Assert.False(ok);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(detail, "compared only for equality or inequality"));
+        Assert.Contains("SORT key 'TK'", detail);
+    }
 
     /// <summary>The R40 leg, pinned WORKING: an INDEX-leaf group displays its verbatim content — the leaf's
     /// occurrence number as 8 big-endian two's-complement bytes (the R40 pin; A.1 items 56 + 211). SET (one

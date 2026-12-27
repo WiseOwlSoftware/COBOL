@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// A FILE WHOSE NAME IS A SYMBOLIC LINK TO A FILE THAT DOES NOT EXIST (kb/Work PB9216). The physical file is the one at the end of the link, and it is
+/// A FILE WHOSE NAME IS A SYMBOLIC LINK TO A FILE THAT DOES NOT EXIST. The physical file is the one at the end of the link, and it is
 /// not present: OPEN INPUT, I-O and EXTEND are '35' (§2023:9.1.13.6 GR5) and '05' for an OPTIONAL file (§2023:14.9.27.4, Table 18), and an OPEN that
 /// creates the file creates that one and leaves the link. DELETE FILE of it is the successful '05' of an absent file (§2023:14.9.10.4 GR14).
 /// </summary>

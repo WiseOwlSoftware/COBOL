@@ -23,7 +23,7 @@ internal static class ListingBuilder
 {
     /// <summary>Build the listing of a compilation that read its source (<see cref="ListingFacts.Frontend"/> is set) and
     /// reached <paramref name="outcome"/>.</summary>
-    public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome, string? backend, string? backendReason)
+    public static ListingDocument Build(ListingFacts facts, ListingOutcome outcome, string? backend)
     {
         var frontend = facts.Frontend ?? throw new InvalidOperationException("no listing without source text");
         // The compilation's one instant: the emitter's WHEN-COMPILED, if it ran, captured it first.
@@ -102,7 +102,7 @@ internal static class ListingBuilder
 
         var edition = facts.Edition;
         var header = new ListingHeader(CompilerVersion, edition.Year, edition.StandardName, instant, frontend.SourcePath, outcome,
-            ParseOf(units), backend, backendReason);
+            ParseOf(units), backend);
         return new ListingDocument(header, files, copyLines,
             wanted.Contains(ListingSection.Source) ? lines : [],
             programs,
@@ -111,7 +111,7 @@ internal static class ListingBuilder
             wanted.Contains(ListingSection.Source) ? displays : [],
             wanted.Contains(ListingSection.Options) ? facts.Options : [],
             wanted.Contains(ListingSection.Statistics)
-                ? StatisticsSectionBuilder.Build(lines, files, diagnostics, programs, units, index) : null,
+                ? StatisticsSectionBuilder.Build(lines, files, diagnostics, programs, units, crossReference, index) : null,
             dataMap?.Map,
             crossReference,
             objectCode,

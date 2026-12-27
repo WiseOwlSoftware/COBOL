@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.15.2",
- "rule-digest": "878711d8c517",
+ "rule-digest": "5a7034895e39",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindFree; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#FREE; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#freeStatement",
  "test-ref": "conformance:cases/14.9.15-FREE/l1c10_free_multi_operand_arms; conformance:cases/14.9.15-FREE/FMT-14_9_15_2",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.60.2",
- "rule-digest": "891510aef82f",
+ "rule-digest": "68f24a19b72f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Lowering/Emit/FunctionArgumentLists.cs#ArgArray; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#AllArgs; src/WiseOwl.Cobol.Model/Binding/Model/Place.cs#TableAllPlace",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb62_all_subscript_runtime_ranges",

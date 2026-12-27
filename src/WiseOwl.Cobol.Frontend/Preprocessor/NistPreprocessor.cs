@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 ///   XXXXX073, SPECIAL-NAMES WRITE ADVANCING feature-name (→ CSP)
 ///   XXXXX070, RECORD DELIMITER clause implementor-name (→ BINARY-SEQUENTIAL)
 ///   XXXXX058, Control card file ASSIGN target
-///   XXXXX068, OBJECT-COMPUTER MEMORY SIZE value (obsolete clause)
+///   XXXXX067, XXXXX068, OBJECT-COMPUTER MEMORY SIZE value (obsolete clause)
 ///   XXXXX069, Implementor's own ADDITIONAL FILE DESCRIPTION clause, DELETED
 ///   XXXXX081, Non-COBOL characters string value
 ///   XXXXX030-043, The MCS's symbolic names and passwords of the CM module (tests/nist/data/mcs.json defines them)
@@ -235,7 +235,9 @@ public static partial class NistPreprocessor
         // XXXXX083: OBJECT-COMPUTER
         source = Literal(source, "XXXXX083", "DOTNET");
 
-        // XXXXX068: MEMORY SIZE value (obsolete COBOL-74 clause, semantically inert)
+        // XXXXX067, XXXXX068: the integer of a MEMORY SIZE clause (an obsolete element of COBOL-85, inert here), the first
+        // with WORDS (OBNC1M)
+        source = Literal(source, "XXXXX067", "65535");
         source = Literal(source, "XXXXX068", "65535");
 
         // ── Data/FD clauses ──

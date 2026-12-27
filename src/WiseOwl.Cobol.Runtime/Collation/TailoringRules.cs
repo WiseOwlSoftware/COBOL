@@ -15,7 +15,8 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// a root primary is the source value shifted left by <see cref="CollationTable.PrimaryShift"/>, so the values strictly
 /// between two adjacent root primaries are free for a tailoring, except the one just below the digit zero's primary:
 /// that value is the lead of a number under numeric ordering and <see cref="CollationTable.WithTailoring"/> refuses a
-/// primary weight at it, naming the line):</para>
+/// primary weight at it, naming the line. It refuses, for the same reason, a <c>U+0030</c> line that moves the digit
+/// zero onto a primary whose preceding value another character carries):</para>
 /// <code>
 /// @version 17.0.0                 # optional: refused when it differs from the base table's UCA version
 /// @locale es-ES                   # optional: names the tailoring

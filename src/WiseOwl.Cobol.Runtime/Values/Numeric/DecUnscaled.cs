@@ -46,16 +46,22 @@ internal static class DecUnscaled
     /// <c>FloatResultant</c> and the divide kernels all read this.</summary>
     public static UInt128 UAbs(Int128 v) => v < 0 ? (UInt128)(-v) : (UInt128)v;
 
-    /// <summary>Drop the digits of <paramref name="hi"/>:<paramref name="lo"/> beyond 34 (<see cref="DropDigits"/>), raising
-    /// <paramref name="exp"/> by the count: the digit phase of <see cref="CobolDec.Round34Wide"/>.</summary>
-    public static (UInt128 Hi, UInt128 Lo) DropTo34(UInt128 hi, UInt128 lo, ref int exp, ref int roundDigit, ref bool sticky)
+    /// <summary>Drop the digits of <paramref name="hi"/>:<paramref name="lo"/> beyond 34 (<see cref="DropTo"/>): the digit phase of
+    /// <see cref="CobolDec.Round34Wide"/>.</summary>
+    public static (UInt128 Hi, UInt128 Lo) DropTo34(UInt128 hi, UInt128 lo, ref int exp, ref int roundDigit, ref bool sticky) =>
+        DropTo(34, hi, lo, ref exp, ref roundDigit, ref sticky);
+
+    /// <summary>Drop the digits of <paramref name="hi"/>:<paramref name="lo"/> beyond <paramref name="kept"/> of them, at most 38
+    /// (<see cref="DropDigits"/>), raising <paramref name="exp"/> by the count.</summary>
+    public static (UInt128 Hi, UInt128 Lo) DropTo(int kept, UInt128 hi, UInt128 lo, ref int exp, ref int roundDigit, ref bool sticky)
     {
-        while (hi != 0 || lo >= (UInt128)Limit34)
+        UInt128 limit = (UInt128)Pow10.AsWide(kept);
+        while (hi != 0 || lo >= limit)
         {
             // A magnitude of b bits has at least ⌊(b − 1)·log10 2⌋ + 1 digits (0.30102 < log10 2), so dropping that many
-            // beyond 34 never drops past the 34-digit significand; the loop drops the rest, if any, on its next turn.
+            // beyond the kept ones never drops past the significand; the loop drops the rest, if any, on its next turn.
             int bits = hi != 0 ? 256 - (int)UInt128.LeadingZeroCount(hi) : 128 - (int)UInt128.LeadingZeroCount(lo);
-            int excess = Math.Max(1, (int)((bits - 1) * 30102L / 100000) + 1 - 34);
+            int excess = Math.Max(1, (int)((bits - 1) * 30102L / 100000) + 1 - kept);
             (hi, lo) = DropDigits(hi, lo, excess, ref roundDigit, ref sticky);
             exp += excess;
         }

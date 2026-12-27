@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.11.2",
- "rule-digest": "cc54e124ae42",
+ "rule-digest": "2520773a1359",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidationClauseScreen.cs#ScreenEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateClassClause",
  "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage; conformance:wiseowl/cases/13.18.11-CLASS/pb3831-validate-class-boolean; conformance:cases/13.18.11-CLASS/validate_class_every_operand",

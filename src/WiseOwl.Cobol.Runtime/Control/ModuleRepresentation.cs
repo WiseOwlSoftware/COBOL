@@ -27,7 +27,10 @@ public static class ModuleRepresentation
     /// <param name="otherEncoding">The other side's convention.</param>
     public static string? Conflict(SignEncoding encoding, string other, SignEncoding otherEncoding) =>
         encoding == otherEncoding ? null
-        : $"it was compiled with --sign-encoding {ZonedSign.OptionSpelling(encoding)} and {other} with --sign-encoding {ZonedSign.OptionSpelling(otherEncoding)}, "
+        : $"it was compiled with --sign-encoding {Spelling(encoding)} and {other} with --sign-encoding {Spelling(otherEncoding)}, "
           + "and each holds a signed item whose sign shares a character position with a digit, which the other would read as another value; "
           + "compile both with one --sign-encoding";
+
+    /// <summary>The convention as <c>--sign-encoding</c> spells it.</summary>
+    private static string Spelling(SignEncoding encoding) => encoding.ToString().ToLowerInvariant();
 }

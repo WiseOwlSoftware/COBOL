@@ -66,7 +66,7 @@ internal static class IntegralExpression
         // scale-0 integers by construction (their node docs).
         BoundIndexRef or BoundVaryingCounterRef or BoundOdoExtent or BoundPositionRead => true,
         BoundPower pw => ProvablyIntegral(pw.Base) && IsIntegerPower(pw.Base, pw.Exp, ProvablyIntegral(pw.Exp)),
-        BoundUdfEvaluatedExpr udf => ProvablyIntegral(udf.Inner),
+        BoundPerEvaluationExpr udf => ProvablyIntegral(udf.Inner),
         BoundHeldValue held => ProvablyIntegral(held.Source),
         // Not proven: a literal the fold cannot read, an item that is no numeric item, a quotient (the fold took the
         // literal ones), an operand already refused, and any node kind added later.
@@ -181,7 +181,7 @@ internal static class IntegralExpression
                 return bv.Pow((int)ev.Numerator);
             // The fold reads literals only: every other kind is no literal, and null is "not a constant", never a value.
             case BoundBinary or BoundPower or BoundNumRef or BoundIntrinsicCall or BoundIndexRef or BoundLinageCounterRef
-                or BoundReportCounterRef or BoundVaryingCounterRef or BoundOdoExtent or BoundPositionRead or BoundExprError or BoundUdfEvaluatedExpr
+                or BoundReportCounterRef or BoundVaryingCounterRef or BoundOdoExtent or BoundPositionRead or BoundExprError or BoundPerEvaluationExpr
                 or BoundHeldValue:
             default:
                 return null;

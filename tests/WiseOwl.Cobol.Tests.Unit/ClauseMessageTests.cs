@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>What a message about a data division clause names: the position of the clause it is about, the entry by a word of
-/// COBOL, and the operand and the symbol as the source writes them (kb/Work PB7939).</summary>
+/// COBOL, and the operand and the symbol as the source writes them.</summary>
 public sealed class ClauseMessageTests
 {
     /// <summary>An operand that is no condition is reported at the operand, in a PRESENT WHEN clause as in an IF.</summary>

@@ -58,6 +58,10 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
     /// when every roster is complete.</summary>
     private readonly List<(Core.RepositoryEntryContext Entry, string Word, string? Externalized)> _propertySpecifiers = [];
 
+    /// <summary>Declare the word of a class-specifier, interface-specifier or property-specifier
+    /// (<see cref="ObjectClassNames.DeclareSpecifier"/>); nothing for another specifier.</summary>
+    internal void DeclareSpecifier(Core.RepositoryEntryContext entry) => table.Names.DeclareSpecifier(entry);
+
     /// <summary>Record a REPOSITORY <c>PROPERTY</c> specifier for <see cref="CheckPropertySpecifiers"/>; the same entry, seen by
     /// the source elements that inherit it (§2023:12.3.4 GR1), is recorded once.</summary>
     internal void DeferPropertySpecifier(Core.RepositoryEntryContext entry, string word, string? externalized)
@@ -70,7 +74,8 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
     /// REPOSITORY paragraph" and "b) … for the property property-name-1" otherwise, a class (a definition of the group or an import,
     /// base chain and implemented interfaces included) or an interface (its inherited ones included) of this paragraph with an accessor
     /// of the property <c>literal-4 ?? word</c>. None is REPO-1 at the specifier,
-    /// reported through <paramref name="report"/>, which is handed the text of what was searched.</summary>
+    /// reported through <paramref name="report"/>, which is handed the text of what was searched. The word of a specifier refers to the property
+    /// when one definition of the paragraph has it.</summary>
     internal void CheckPropertySpecifiers(Action<Core.RepositoryEntryContext, string, string?> report)
     {
         foreach (var (entry, word, externalized) in _propertySpecifiers)
@@ -78,6 +83,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
             string identity = externalized ?? word;
             var scope = elements.RepositoryScopeFor(entry);
             bool found = false;
+            var having = new HashSet<OoMethodSymbol>();
             foreach (var other in (entry.Parent as Core.RepositoryParagraphContext)?.repositoryEntry() ?? [])
             {
                 // A parameterized definition's own paragraph declares its formals (§2023:11.3.3 SR8): which class or interface each
@@ -86,21 +92,28 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
                     || other.interfaceName() is { } formalInterface && other.INTERFACE() is not null && scope.IsFormal(formalInterface.GetText()))
                     found = true;
                 // A class or interface that was refused, or whose INHERITS clause was, may be the one that has the property: the refusal is there.
-                else if ((other.CLASS() is not null || other.INTERFACE() is not null) && table.Names.ResolveSpecifier(other) is var (cls, ifc)
-                    && (cls is null && ifc is null || cls is { LineageUndecided: true } || ifc is { ClosureUndecided: true }
-                        || cls is not null && ClassHasProperty(cls, identity)
-                        || ifc is not null && ObjectClassNames.AccessorAmong(table.Names.AllPrototypes(ifc), identity) != '\0'))
-                    found = true;
+                else if ((other.CLASS() is not null || other.INTERFACE() is not null))
+                {
+                    var (cls, ifc) = table.Names.ResolveSpecifier(other);
+                    var accessor = cls is not null ? AccessorOf(cls, identity)
+                        : ifc is not null ? ObjectClassNames.AccessorAmong(table.Names.AllPrototypes(ifc), identity) : null;
+                    if (accessor is not null) having.Add(accessor);
+                    if (accessor is not null || cls is null && ifc is null || cls is { LineageUndecided: true } || ifc is { ClosureUndecided: true })
+                        found = true;
+                }
             }
             if (!found) report(entry, word, externalized);
+            table.Names.RecordSpecifiedProperty(entry, having.Count == 1 ? having.Single() : null);
         }
     }
 
-    private bool ClassHasProperty(OoClassSymbol cls, string property)
+    /// <summary>The first accessor of <paramref name="property"/> that <paramref name="cls"/> has: a class's of its lineage, nearest first, else
+    /// a prototype of an interface it implements; null when it has none.</summary>
+    private OoMethodSymbol? AccessorOf(OoClassSymbol cls, string property)
     {
         foreach (var c in cls.Lineage())
-            if (ObjectClassNames.AccessorAmong(c.Methods.Concat(c.FactoryMethods), property) != '\0') return true;
+            if (ObjectClassNames.AccessorAmong(c.Methods.Concat(c.FactoryMethods), property) is { } own) return own;
         return ObjectReferenceFacts.ImplementsClosure(cls, factory: false).Concat(ObjectReferenceFacts.ImplementsClosure(cls, factory: true))
-            .Any(i => ObjectClassNames.AccessorAmong(table.Names.AllPrototypes(i), property) != '\0');
+            .Select(i => ObjectClassNames.AccessorAmong(table.Names.AllPrototypes(i), property)).FirstOrDefault(static m => m is not null);
     }
 }

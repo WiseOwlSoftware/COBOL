@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>One mistake gives one message, and a second mistake beside it gives its own (kb/Work PB9120 to PB9127). Each program here states its
+/// <summary>One mistake gives one message, and a second mistake beside it gives its own. Each program here states its
 /// whole list of messages, as <c>code@line</c>, for the refusals whose consequences reach another entry, another statement or another source unit.
 /// <see cref="RefusedOperandSweepTests"/> holds the statements that name a refused item.</summary>
 public sealed class RefusalConsequenceTests

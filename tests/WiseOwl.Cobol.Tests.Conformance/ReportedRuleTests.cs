@@ -27,7 +27,7 @@ public sealed class ReportedRuleTests
                    STOP RUN.
         """;
 
-    /// <summary>kb/Work PB7382 — a second EXTERNAL record of one name in ONE program breaks §1985:X.4.5.3 SR2 (§2023:13.18.22.3
+    /// <summary>A second EXTERNAL record of one name in ONE program breaks §1985:X.4.5.3 SR2 (§2023:13.18.22.3
     /// SR2), COBOL2159, and that alone: the agreement rule COBOL7735 enforces is written about "two or more programs" of a run
     /// unit (§1985:X.4.5.4 GR2), and there is one program here. (COBOL-2023 leaves the agreement to the run time.)</summary>
     [Theory]
@@ -89,7 +89,7 @@ public sealed class ReportedRuleTests
                    STOP RUN.
         """;
 
-    /// <summary>kb/Work PB7384 — the class condition that tests an alphabet-name is COBOL-2002 (§2002:F.2
+    /// <summary>The class condition that tests an alphabet-name is COBOL-2002 (§2002:F.2
     /// item 16; §1985:VI.6.3.1.2 prints NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER and class-name only), so at
     /// COBOL-85 its edition gate (COBOL0900) is the one report and §2023:8.8.4.4.3 SR3's usage rule is not asked; from 2002 the
     /// binary operand breaks SR3 (COBOL2202), alone.</summary>
@@ -117,7 +117,7 @@ public sealed class ReportedRuleTests
                    STOP RUN.
         """;
 
-    /// <summary>kb/Work PB7375 — the BLOCK CONTAINS and format 3 RECORD CONTAINS pairs at COBOL-85. The 1985 text orders neither
+    /// <summary>The BLOCK CONTAINS and format 3 RECORD CONTAINS pairs at COBOL-85. The 1985 text orders neither
     /// by a syntax rule, but its general rules name what the integers are: "they refer to the minimum and maximum size of the
     /// physical record, respectively" (§1985:VII.3.3.3 GR4), and "integer-4 and integer-5 refer to the minimum number of
     /// characters in the smallest size data record and the maximum number of characters in the largest size data record"

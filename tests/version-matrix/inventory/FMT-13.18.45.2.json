@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.45.2",
- "rule-digest": "b02ac495ba0e",
+ "rule-digest": "86ae7a4b14ff",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#renamesClause; src/WiseOwl.Cobol.Compiler/Binding/LevelNumberRules.cs#EntryNameObligation",
  "test-ref": "conformance:cases/13.16-Data-description/l1_renames_through_thru; conformance:cases/14.9.25-MOVE/pb430_gr4_no_conversion; conformance:cases/13.16-Data-description/pb849-renames-entry-has-no-name",

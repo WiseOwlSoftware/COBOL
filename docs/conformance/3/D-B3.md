@@ -12,7 +12,8 @@
   gave every argument screen (a boolean literal passes CONCAT's display-usage screen), and the same usage a boolean
   item written without USAGE BIT has (§2023:13.18.60.4 GR7); the alternative, packing the literal as bits, would make one
   literal two usages. A zero-length boolean literal is not affected: GR3 makes it the figurative ZERO before the sender
-  is asked. CONVERT with the source format ANY reads the same storage (§2023:15.19.3 AR7, §2023:15.19.4 RV2): `FUNCTION CONVERT(B"101" ANY ANUM
+  is asked. GnuCOBOL 3.2 gives no guidance: it reads `B"..."` as a binary numeric literal, not as a boolean literal (the MOVE above deposits `102`), so the
+  choice rests on the standard's description of the literal. CONVERT with the source format ANY reads the same storage (§2023:15.19.3 AR7, §2023:15.19.4 RV2): `FUNCTION CONVERT(B"101" ANY ANUM
   HEX)` is 313031, and so is a boolean expression of several operands (`B1 B-AND B2`), for which §2023:8.8.2 states no usage, while a
   boolean function's value and a USAGE BIT item give the packed byte A0 (`conformance:cases/15.19-CONVERT-function/pb7986_convert_any_function_storage`,
   `conformance:wiseowl/cases/15.19-CONVERT-function/pb7986_convert_any_value_storage`). Written once, in `StorageImage.GroupMoveSender`, which every group-move sender channel (MOVE, an

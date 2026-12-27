@@ -203,13 +203,15 @@ internal static class IntegerArgumentRules
     /// carrying <see cref="BoundNumericLiteral.FunctionType"/> and its function; and the run-time <c>LENGTH</c> /
     /// <c>BYTE-LENGTH</c> of a variable-length group is the binder's <see cref="BoundBinary"/> sum marked
     /// <see cref="BoundComputedOperand.FunctionValue"/> (an INTEGER function's value, §2023:15.50.4 / §2023:15.14.4, the same reading
-    /// <c>IsIntegerOperand</c> makes). Null for every other operand, and for a function of a string class.</summary>
+    /// <c>IsIntegerOperand</c> makes). A function's value the statement holds in a local (<see cref="BoundHeldValue"/>) is the
+    /// value it was computed from. Null for every other operand, and for a function of a string class.</summary>
     public static (IntrinsicFunction? Function, string Name, IntrinsicType Type)? NumericFunctionResult(BoundOperand op) => op switch
     {
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } ic } => (ic.Sig.Id, ic.Sig.Name, ic.ResultType),
         BoundNumericLiteral { FunctionValue: true, FunctionType: { } type, FoldedFunction: { } folded } => (folded, IntrinsicFunctionNames.NameOf(folded), type),
         // A parenthesized function-identifier is the computed operand over its call, folded or not (EnclosedOperand).
         BoundComputedOperand { Expr: BoundNumLiteral { FunctionValue: true, FunctionType: { } type, FoldedFunction: { } folded } } => (folded, IntrinsicFunctionNames.NameOf(folded), type),
+        BoundComputedOperand { FunctionValue: true, Expr: BoundHeldValue held } holder => NumericFunctionResult(holder with { Expr = held.Source }),
         BoundComputedOperand { FunctionValue: true, Expr: BoundBinary } => (null, "LENGTH or BYTE-LENGTH of a variable-length group", IntrinsicType.Integer),
         _ => null,
     };

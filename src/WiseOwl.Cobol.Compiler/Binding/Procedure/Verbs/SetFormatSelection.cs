@@ -305,7 +305,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
         // §2023:8.4.3.15.4 GR1), so they are classified by what they are, never by the probe below.
         if (dref.Register() != SpecialRegister.None) return SetOperandKind.IntegerItem;               // SR1
         if (ctx.Refs.CapacityRegisterFor(dref, report: false) is not null) return SetOperandKind.CapacityRegister;   // SR29
-        if (host.Operand.IndexFieldOf(dref) is not null) return SetOperandKind.IndexName;                // §2023:13.18.38.3 SR7
+        if (host.Operand.IsIndexName(dref)) return SetOperandKind.IndexName;                // §2023:13.18.38.3 SR7
         if (ctx.Refs.Probe(dref) is not { } sniff) return SetOperandKind.Unclassified;
         return KindOfItem(sniff.Item, sniff.OperandCategory);
     }

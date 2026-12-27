@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// cleanly and <c>AS +5</c> displays '+5'. It does not hold the evaluator's normalized text ('1.5', '5'):
 /// every reference would re-check that as a literal, and '1.5' is refused under the comma mode.</para>
 /// <paramref name="IntegerText"/> is the constant's value as a canonical integer (no '+', no separator) when the
-/// constant is an integer (§2023:13.10.3 SR2, an integer literal-1, or GR3-GR6), else null: the form the integer
+/// constant is an integer (an integer literal-1, §2023:13.10.4 GR1, or GR3-GR6), else null: the form the integer
 /// positions read (an OCCURS bound, a PICTURE repetition, a subscript). <paramref name="RawText"/> is the
 /// equivalent literal as raw source text (re-quoted per class): the currency of the text-plumbed paths (the
 /// DATA-division VALUE capture), mirroring <c>ConcatFolder.Folded.RawText</c>. <paramref name="Specification"/>
@@ -35,6 +35,16 @@ public sealed record ConstantDef(
     string Name, PicCategory Category, string Text, string? IntegerText, bool IsGlobal, string RawText,
     string Specification, string? WrittenLiteral)
 {
+    /// <summary>Literal-1, or a literal its concatenation expression writes, breaks its own format (<see cref="CobolLiteral.HasNoValue"/>), so the
+    /// constant has no value: <c>LiteralScreen</c> reports it at the entry, and no reference judges its length.</summary>
+    public bool NoValue { get; init; }
+
+    /// <summary>The nonnumeric literal the constant stands for (§2023:13.10.4 GR1), as a written one reads.</summary>
+    internal ConcatFolder.Folded Literal => new(Category, Text) { NoValue = NoValue };
+
+    /// <summary>The constant stands for a zero-length literal.</summary>
+    public bool IsZeroLength => Category is not PicCategory.Numeric && Text.Length == 0 && !NoValue;
+
     /// <summary>What a diagnostic names as the literal the constant stands for: literal-1 as written when it is one
     /// literal token, else the entry's specification.</summary>
     public string StandsFor => WrittenLiteral ?? Specification;

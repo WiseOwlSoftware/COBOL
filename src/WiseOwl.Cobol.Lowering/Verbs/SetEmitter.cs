@@ -17,13 +17,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, PtrEmitter ptr, MoveEmitter move,
     ReceiverBracketEmitter brackets, DebugTriggerEmitter debug)
 {
-    /// <summary>The DATA DIVISION emitter of this unit, built once on first use, the SET lane reaches it for
-    /// exactly one thing: <see cref="DataEmitter.ValueOf"/>, the one §2023:13.18.63 VALUE recipe §2023:14.9.39.4 GR6
-    /// places a level-88 literal by. Lazy and cached for the same reason the report lane's twin
-    /// is (<see cref="ReportLineEmitter"/>): a DataEmitter builds a PhysicalModel and its four collaborators,
-    /// and a program with no <c>SET condition-name</c> must not pay for one.</summary>
-    private DataEmitter? _data;
-    private DataEmitter Data => _data ??= new DataEmitter(ctx);
+    /// <summary>The DATA DIVISION emitter of this unit, which the SET lane reaches for exactly one thing:
+    /// <see cref="DataEmitter.ValueOf"/>, the one §2023:13.18.63 VALUE recipe §2023:14.9.39.4 GR6 places a level-88 literal by.</summary>
+    private DataEmitter Data => ctx.DataDivision;
 
     /// <summary><c>SET … TO value</c> (ISO §2023:14.9.39 Format 1): the sender is evaluated once through the one SET
     /// amount landing (GR2, "the value of the sending operand is determined once"), then each receiver takes it

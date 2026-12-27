@@ -84,8 +84,8 @@ public closed record Position
     /// 1) b) makes the subscript "the result of the evaluation of arithmetic-expression-1", the expression's value,
     /// not a 64-bit machine product that wraps, so an expression whose worst case does not fit the host's
     /// <c>long</c> is not a shape this carrier may render. The worst case is a compile-time digit bound: a
-    /// literal is its own magnitude, an item read is the largest value its PICTURE can hold
-    /// (<c>10^digits − 1</c>, widened by trailing P positions), and an operator composes its operands' bounds
+    /// literal is its own magnitude, an item read is the largest value of the digits its storage can hold
+    /// (<c>PicInfo.UnscaledDigitBound</c>, widened by trailing P positions), and an operator composes its operands' bounds
     /// (<c>+ -</c> add them, <c>*</c> multiplies them). Narrow operands (the ordinary <c>T(I + 1)</c>) keep the
     /// <c>long</c> fast path; a position that answers true is bound through the one expression binder instead
     /// (<c>PositionBinder.MaterializePosition</c>), whose intermediate rule is the arithmetic statements'
@@ -113,7 +113,7 @@ public closed record Position
                 // Trailing P positions scale the value the subscript reads by 10^P on top of the unscaled magnitude.
                 bound = DigitsBound(read.Form == PositionReadForm.Digits
                     ? pic.Length
-                    : Math.Max(pic.UnscaledDigitBound, pic.Digits) + pic.TrailingPScaling);
+                    : pic.UnscaledDigitBound + pic.TrailingPScaling);
                 return false;
             case PositionGroup g:
                 return Bound(g.Inner, out bound);
@@ -166,9 +166,8 @@ public sealed record PositionConstant(long Value) : Position;
 /// (<see cref="Position.Int32Literal"/> is null).</summary>
 public sealed record PositionWideConstant(Int128 Value) : Position;
 
-/// <summary>An index-name used as a position: its occurrence cell (<see cref="IndexDeclaration.Cell"/>, a C# member
-/// name, the index-name's storage, never an expression).</summary>
-public sealed record PositionIndexCell(string Cell) : Position;
+/// <summary>An index-name used as a position: the occurrence number the cell of <paramref name="Index"/> holds.</summary>
+public sealed record PositionIndexCell(IndexDeclaration Index) : Position;
 
 /// <summary>How a data item is read as an ordinal position: the overload of the runtime position read.</summary>
 public enum PositionReadForm
@@ -224,7 +223,7 @@ public sealed record PositionBinary(Position Left, PositionOperator Op, Position
 public sealed record PositionNegate(Position Operand) : Position;
 
 /// <summary>A position that runs steps each time it is read: the position twin of
-/// <c>BoundUdfEvaluatedExpr</c>. A clause operand's subscript is evaluated where its clause identifies the operand
+/// <c>BoundPerEvaluationExpr</c>. A clause operand's subscript is evaluated where its clause identifies the operand
 /// (§2002:14.5.4 for FILE STATUS and RELATIVE KEY, a LINAGE operand at each page, a CONTROL at each control break, an
 /// OCCURS DEPENDING ON object at each reference to its table), and that is no statement the subscript was written in. A
 /// subscript the direct walk cannot read (a function, a division, a power: the §2023:15.4 temporary) therefore carries the

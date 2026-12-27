@@ -181,8 +181,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 **Implementor-names** (DOC-A.1-189, DOC-A.1-191): the device names are `CONSOLE` (standard input for ACCEPT and
 standard output for DISPLAY), `SYSIN` (standard input), `SYSOUT` (standard output) and `SYSERR` (standard error). The
 switches are `SWITCH-0` to `SWITCH-36` and `UPSI-0` to `UPSI-7`, and the SET statement may reference every one. A
-switch is shared by the whole run unit. Its initial status comes from the environment variable `COBOL_` followed by
-the switch name with hyphens as underscores (`SWITCH-1` is `COBOL_SWITCH_1`): `ON`, `1` or `TRUE`, in any case, mean
+switch is shared by the whole run unit. Its initial status comes from the environment variable `WISEOWL_COBOL_` followed by
+the switch name with hyphens as underscores (`SWITCH-1` is `WISEOWL_COBOL_SWITCH_1`): `ON`, `1` or `TRUE`, in any case, mean
 on, and anything else or no variable means off. Any other implementor-name is refused
 ([COBOL2241](../../../../reference/diagnostics/cobol2241/)), and so are ON STATUS and OFF STATUS on a device.
 

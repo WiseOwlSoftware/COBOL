@@ -33,11 +33,11 @@ public static class MarginRCutScreen
     public static IReadOnlyList<Diagnostic> Warnings(IEnumerable<IToken> tokens, IParseTree tree, IMarginRCutLocator cuts, IReadOnlyList<Diagnostic> reported, EditionInfo edition)
     {
         var warnings = new List<Diagnostic>();
-        var commentEntries = CommentEntryTokens.Of(tree);
+        HashSet<int>? commentEntries = null;   // a walk of the whole tree, made for the first cut token: the ordinary program has none
         foreach (var token in tokens)
         {
             if (token.Channel != TokenConstants.DefaultChannel || token.Type == TokenConstants.EOF
-                || token.StopIndex < token.StartIndex || commentEntries.Contains(token.TokenIndex))
+                || token.StopIndex < token.StartIndex)
                 continue;
             // A token continued across lines (ISO §2023:6.3.5) is one token of the resultant line whose characters stand on
             // several physical lines, and any segment may end at margin R: every character is asked about, not only the last.
@@ -45,6 +45,7 @@ public static class MarginRCutScreen
             {
                 if (cuts.MarginRCutAt(token.Line, token.Column + offset) is not { EndsAtMarginR: true } cut)
                     continue;
+                if ((commentEntries ??= CommentEntryTokens.Of(tree)).Contains(token.TokenIndex)) break;
                 var at = cut.CutLocation;
                 if (Holds(reported, DiagnosticCatalog.ProgramTextPastMarginR.Code, at)
                     || Holds(warnings, DiagnosticCatalog.TokenCutAtMarginR.Code, at)) continue;

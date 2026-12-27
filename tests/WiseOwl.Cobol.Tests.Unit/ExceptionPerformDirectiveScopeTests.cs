@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -85,7 +86,7 @@ public sealed class ExceptionPerformDirectiveScopeTests
                        END-PERFORM
                        DISPLAY "AFTER"
             """);
-        var turn = TurnState.Build(d.TurnEvents, new EditionContext(2023));
+        var turn = TurnState.Build(d.TurnEvents, new EditionContext(EditionInfo.Of(2023)));
         Assert.True(turn.Enabled("EC-SIZE-OVERFLOW", null, Line("HANDLER")));
         Assert.False(turn.Enabled("EC-SIZE-OVERFLOW", null, Line("AFTER")));
     }
@@ -234,7 +235,7 @@ public sealed class ExceptionPerformDirectiveScopeTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 });
+            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(2023) });
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));

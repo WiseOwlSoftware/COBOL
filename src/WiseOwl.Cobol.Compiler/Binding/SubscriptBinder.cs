@@ -42,7 +42,7 @@ internal readonly record struct IndexUse(IToken Token, IndexDeclaration Decl);
 /// <see cref="Position"/> per subscript (a subscript is an arithmetic expression, an index-name with an optional relative
 /// integer, or ALL, §2023:8.4.2.3.2), screens the rules a subscript list is held to (SR2 and SR3's count, SR4's index-name
 /// association, SR5's "each table element reference shall be subscripted", SR6's ALL) and the subscript's own shape
-/// (<see cref="ScreenIndexNameSubscriptShape"/>), and binds each position through the one position binder a reference
+/// (<see cref="RefusesIndexNameSubscriptShape"/>), and binds each position through the one position binder a reference
 /// modifier's bounds share (<see cref="PositionBinder"/>: §2023:8.4.3.3.3 SR4 gives both the
 /// arithmetic-expression operand form). The written list itself is read by <see cref="WrittenListReader"/>.
 /// </summary>
@@ -71,6 +71,11 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
                     : subject is TableSubject.None && ScreenSubscriptArity(reference, item, 0))
                 ? RefResolution.Refused(reference.Text) : null;
         if (ScreenEmptyParentheses(reference, subCtx))   // §2023:8.4.2.3.2 / §2023:8.4.3.3.2
+            return RefResolution.Refused(reference.Text);
+        // §2023:8.4.2.3.3 SR2 before the list is read: an item that is no table element takes no subscript, so what its subscripts say is not
+        // judged. SR4 in particular speaks of "the hierarchy of the table being referenced", and here no table is.
+        if (subject is TableSubject.None && item.SubscriptArity == 0
+            && ScreenSubscriptArity(reference, item, subCtx.subscriptList()!.subscriptItem().Length))
             return RefResolution.Refused(reference.Text);
         if (!refs.Probing && ScreenAllOfConditionName(reference, item, subCtx))   // §2023:8.4.2.3.3 SR7
             return RefResolution.Refused(reference.Text);
@@ -235,7 +240,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     }
 
     /// <summary>The written subscripts as an identity: the words of <paramref name="reference"/>'s subscript group, upper-cased (§2002:8.1.2)
-    /// and separated by one space, a comma dropped as the separator it is (§2002:8.1.3.4); empty when none is written. Where a rule
+    /// and separated by one space, a comma dropped as the separator it is (§2002:8.3.2 SR2); empty when none is written. Where a rule
     /// asks whether two references name the same element and a subscript is evaluated at run time, two references written with the same
     /// subscripts in the same words name the same element (the CONTROL footing's operand, §2002:13.16.55.2 SR10; the START key,
     /// §2002:14.8.37.2 SR5).</summary>
@@ -333,7 +338,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// A position that is no arithmetic expression has no such shape and goes straight to the position binder.</summary>
     private Position? BindSubscript(PositionSegment segment, List<IndexUse>? indexNames, out bool deferred)
     {
-        if (segment.Operand?.arithmeticExpression() is { } expr) ScreenIndexNameSubscriptShape(expr);
+        // An index-name refused as an operand of an arithmetic expression is no index-name-1, so SR4 does not judge it. --permissive accepts it
+        // and computes its occurrence number, and there SR4 still holds.
+        if (segment.Operand?.arithmeticExpression() is { } expr && RefusesIndexNameSubscriptShape(expr) && !data.Edition.Permissive) indexNames = null;
         return refs.Positions.BindPosition(segment, SegmentPosition.Subscript, out deferred, indexNames);
     }
 
@@ -394,18 +401,24 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// and <c>T ((IX))</c> are refused (<see cref="IndexNameInArithmeticSubscriptError"/>). The 1985 edition's shape gate
     /// (<c>ExpressionConstructGate.CheckSubscriptPart</c>) already refuses every one of them, so this asks only where the 2002 subscript is.
     /// The screen runs on the written position, ahead of the direct walk and the materialization route, so both reach one verdict.
-    /// Names inside a function argument or a nested subscript belong to that reference's own position.</summary>
-    private void ScreenIndexNameSubscriptShape(Core.ArithmeticExpressionContext expr)
+    /// Names inside a function argument or a nested subscript belong to that reference's own position. Returns whether an index-name stands
+    /// where the format has none.</summary>
+    private bool RefusesIndexNameSubscriptShape(Core.ArithmeticExpressionContext expr)
     {
-        if (refs.Probing || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.SubscriptArithmeticExpression2002)) return;
+        if (refs.Probing) return false;   // a probe never diagnoses
+        bool arithmeticSubscript = ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.SubscriptArithmeticExpression2002);
         if (IndexNameSubscriptForm(expr) is { } form)
         {
-            if (form.Integer is { } integer && FirstIndexNameOperand(form.Name) is not null) ScreenIntegerAfterIndexName(expr, integer);
-            return;
+            if (arithmeticSubscript && form.Integer is { } integer && FirstIndexNameOperand(form.Name) is not null) ScreenIntegerAfterIndexName(expr, integer);
+            return false;
         }
-        if (FirstIndexNameOperand(expr) is not { } dref || !refs.ReportOnce(dref)) return;
-        using var _ = data.Edition.At(dref);
-        IndexNameInArithmeticSubscriptError(WrittenSource.Of(dref), WrittenSource.Of(expr));
+        if (FirstIndexNameOperand(expr) is not { } dref) return false;
+        if (arithmeticSubscript && refs.ReportOnce(dref))
+        {
+            using var _ = data.Edition.At(dref);
+            IndexNameInArithmeticSubscriptError(WrittenSource.Of(dref), WrittenSource.Of(expr));
+        }
+        return true;
     }
 
     /// <summary>The name and the integer-1 of <c>name</c> and <c>name {+|-} integer-1</c>, the two shapes whose name may be an

@@ -34,7 +34,7 @@ internal sealed class FileRegistration(FileRegistry registry)
         }
         registry.Enter(cobolName, new SequentialConnector(CobolFile.ResolveHostPath(assignTarget), recordWidth,
             lineSequential, varyMin, varyMax)
-        { IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), Edition = edition, Area = { RecordMax = recordMax }, Transactions = registry.Transactions.Sequential, AdvancingDeclared = printFile });
+        { IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), Edition = edition, Area = { RecordMax = recordMax }, Transactions = registry.Transactions.Journals, AdvancingDeclared = printFile });
     }
 
     /// <summary>Register a SELECTed REPORT FILE (§2023:9.1.22; a file description entry with REPORT IS and, legally, no
@@ -48,14 +48,15 @@ internal sealed class FileRegistration(FileRegistry registry)
     {
         if (FileRegistryKey.IsExternal(cobolName) && registry.Connectors.ContainsKey(cobolName))
             return;   // the run-unit EXTERNAL connector already exists (§2023:13.18.22.4 GR4a)
-        // lineSequential: false is deliberate for every report file, whatever ORGANIZATION it names (docs/conformance
-        // DOC-A.1-159): the report writer's line end is the host newline either way, so the
-        // connector never takes the line sequential arm and a print line holding a character above U+00FF is refused
-        // with '91' (§2023:9.1.13.11), never the '71' of §2023:14.9.51.4 GR23, which is a line sequential file's WRITE rule.
+        // The two arguments answer two questions, whatever ORGANIZATION the file names (docs/conformance DOC-A.1-159).
+        // recordDescribed: false makes the line end the host newline (SequentialConnector.SelectLineEnd).
+        // lineSequential: false keeps the connector off the line sequential arm of the WRITE rules, so a print line
+        // holding a character above U+00FF is refused with '91' (§2023:9.1.13.11), never the '71' of
+        // §2023:14.9.51.4 GR23, which is a line sequential file's WRITE rule.
         // The value is not observable: GENERATE sets no FILE STATUS item and runs no USE procedure (§2023:9.1.13.1).
         registry.Enter(cobolName, new SequentialConnector(CobolFile.ResolveHostPath(assignTarget), lineWidth,
             lineSequential: false, recordDescribed: false)
-        { IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), Edition = edition, Transactions = registry.Transactions.Sequential });
+        { IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), Edition = edition, Transactions = registry.Transactions.Journals });
     }
 
     /// <summary>Register a SELECTed RELATIVE file (§2023:12.4.5.13; <paramref name="relativeKeyDigits"/> drives the
@@ -70,7 +71,7 @@ internal sealed class FileRegistration(FileRegistry registry)
             accessMode, relativeKeyDigits, varyMin, varyMax)
         {
             IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), SharedStores = registry.Stores,
-            KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Sequential,
+            KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Journals,
         });
     }
 
@@ -93,7 +94,7 @@ internal sealed class FileRegistration(FileRegistry registry)
             accessMode, primeKey, varyMin, varyMax, primeCollation, primeNational)
         {
             IsOptional = optional, SelectName = selectName ?? FileRegistry.KeyTail(cobolName), SharedStores = registry.Stores,
-            KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Sequential,
+            KeyCheck = KeyCheck, Edition = edition, KeptSink = kept => registry.Transactions.Keep(cobolName, kept), Transactions = registry.Transactions.Journals,
         });
     }
 
@@ -119,10 +120,7 @@ internal sealed class FileRegistration(FileRegistry registry)
     /// escape from it (docs/conformance row <c>DOC-A.1-129</c>).
     /// With it off, the key table leaves §2023:14.9.27.4 GR10's validated set for the run and the organization,
     /// record type and record sizes stay in it.
-    /// <para><c>WISEOWL_COBOL_</c>, never <c>COBOL_</c>: <see cref="SwitchStore.Prefix"/> is <c>COBOL_</c>, so a
-    /// <c>COBOL_KEYCHECK</c> would fall inside the §2023:12.3.7 external-switch family that
-    /// <see cref="RuntimeConfig"/> registers as a pattern. It belongs with <see cref="SystemClock.PinVariable"/>
-    /// in the <c>WISEOWL_COBOL_</c> family, and <see cref="RuntimeConfig"/> lists it like every other variable the
+    /// <para><see cref="RuntimeConfig"/> lists it like every other variable the
     /// runtime reads (<c>RuntimeConfigTests</c> refuses an unregistered one).</para></summary>
     public const string KeyCheckVariable = "WISEOWL_COBOL_KEYCHECK";
 

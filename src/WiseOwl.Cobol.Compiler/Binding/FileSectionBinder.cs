@@ -546,11 +546,12 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
             _linageWritten.Add(operand, d!);
             return operand;
         }
+        using var clause = Edition.At(lc);
         file.Linage = new LinageInfo(
             Operand(lc.dataReference(), lc.integerLiteral()),
             lc.linageFootingPhrase() is { } f ? Operand(f.dataReference(), f.integerLiteral()) : null,
             lc.linageLinesAtTopPhrase() is { } t ? Operand(t.dataReference(), t.integerLiteral()) : null,
-            lc.linageLinesAtBottomPhrase() is { } b ? Operand(b.dataReference(), b.integerLiteral()) : null);
+            lc.linageLinesAtBottomPhrase() is { } b ? Operand(b.dataReference(), b.integerLiteral()) : null) { At = Edition.Cursor };
     }
 
     /// <summary>The one linker of each file's implicitly shared record area, §2023:13.18.33.4 GR3: "Multiple level 1

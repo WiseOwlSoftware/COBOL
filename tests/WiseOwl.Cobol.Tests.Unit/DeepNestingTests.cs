@@ -53,6 +53,56 @@ public sealed class DeepNestingTests : WiseOwlCobolTestBase
         Assert.Equal(16 - 8, deep - shallow);   // one more classification per added nesting level — linear, not doubling
     }
 
+    /// <summary>The storage forest is laid out once per unit, however many statements and sections ask for a VALUE recipe, a seed or a
+    /// field: a report item's VALUE, SET condition-name TO TRUE, INITIALIZE TO VALUE and a LOCAL-STORAGE record share one model.</summary>
+    [Fact]
+    public void AUnitWithEveryReaderOfTheDataDivision_LaysItOutOnce()
+    {
+        const string source = """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. ONEMODEL.
+            ENVIRONMENT DIVISION.
+            INPUT-OUTPUT SECTION.
+            FILE-CONTROL.
+                SELECT PRT ASSIGN TO "onemodel.prt".
+            DATA DIVISION.
+            FILE SECTION.
+            FD PRT REPORT IS RPT.
+            WORKING-STORAGE SECTION.
+            01 ST PIC X VALUE "N".
+               88 DONE VALUE "Y".
+            LOCAL-STORAGE SECTION.
+            01 LS.
+               05 LN PIC 9(3) VALUE 7.
+            REPORT SECTION.
+            RD RPT.
+            01 DTL TYPE DETAIL LINE PLUS 1.
+               05 COLUMN 1 PIC X(3) VALUE "ABC".
+            PROCEDURE DIVISION.
+            MAIN.
+                OPEN OUTPUT PRT
+                INITIATE RPT
+                GENERATE DTL
+                TERMINATE RPT
+                CLOSE PRT
+                SET DONE TO TRUE
+                INITIALIZE LS ALL TO VALUE
+                STOP RUN.
+            """;
+        string srcPath = Path.Combine(TempDir, "onemodel.cob");
+        File.WriteAllText(srcPath, source);
+        var models = new List<PhysicalModel>();
+        PhysicalModel.Observer.Value = models.Add;   // AsyncLocal: only this test's own compilation reports here
+        try
+        {
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, "onemodel.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.True(result.Success, $"compile failed: {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
+        }
+        finally { PhysicalModel.Observer.Value = null; }
+
+        Assert.Single(models);
+    }
+
     /// <summary>Compile a chain of <paramref name="depth"/> nested variable-length groups and return how many groups the
     /// image codec classified.</summary>
     private int VarPartsBuildsAt(int depth)

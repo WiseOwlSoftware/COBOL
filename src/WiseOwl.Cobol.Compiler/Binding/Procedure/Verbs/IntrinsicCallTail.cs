@@ -28,7 +28,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     internal BoundExpr TypedCall(BoundIntrinsicCall call, bool screened)
     {
         if (!screened && !call.Args.Any(IsRefusedOperand)) return call;
-        return IntrinsicResultType.KnownWithRefusedArguments(call.Sig, call.Args, call.Arithmetic) is not { } known
+        return IntrinsicResultType.KnownWithRefusedArguments(call) is not { } known
             ? BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {call.Sig.Name} arguments")
             : known == call.ResultType ? call
             : call with { ResultType = known };
@@ -63,18 +63,17 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
     /// (<see cref="CheckArgumentClasses"/>), the phrase's own rules that read screened operands
     /// (<paramref name="screenedRules"/>: SUBSTITUTE's zero-length argument-2, CONVERT's §2023:15.19.3 format rules,
     /// NUMVAL-C's currency content and injection), and the §15.x.1 result type (<see cref="IntrinsicResultType.Resolve"/>),
-    /// unless the phrase itself selects the type (<paramref name="category"/>: CONVERT's destination-format, the
+    /// unless the phrase itself selects the type (<paramref name="phraseType"/>: CONVERT's destination-format, the
     /// §2023:15.19.1 table the arguments cannot answer). The caller adds its phrase facts with a <c>with</c>.
     /// <para>Every arm returns through this one node, so the class screen is applied in one place and no arm hard-codes a category
     /// (a national argument-1 would otherwise move into PIC X unrefused).</para></summary>
     internal BoundIntrinsicCall PhraseCall(IntrinsicSig sig, List<BoundOperand> operands, Action? screenedRules = null,
-        PicCategory? category = null)
+        IntrinsicType? phraseType = null)
     {
         CheckArgumentClasses(sig, operands);
         screenedRules?.Invoke();
-        return new BoundIntrinsicCall(sig, operands,
-            category ?? IntrinsicSig.CategoryOf(IntrinsicResultType.Resolve(sig, operands, ctx.Options.Arithmetic)))
-            { Arithmetic = ctx.Options.Arithmetic };
+        IntrinsicType type = phraseType ?? IntrinsicResultType.Resolve(sig, operands, ctx.Options.Arithmetic);
+        return new BoundIntrinsicCall(sig, operands, IntrinsicSig.CategoryOf(type)) { ResultType = type, Arithmetic = ctx.Options.Arithmetic };
     }
 
     /// <summary>
@@ -273,7 +272,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             };
             if (numeric is { Usage: var nUsage, Signed: var nSigned, Scale: var nScale })
             {
-                if (nUsage is not (Usage.Display or Usage.National))
+                if (!UsageFamilies.IsDisplayOrNational(nUsage))
                 {
                     report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentNumericItemUsage.With(schema.NumberOf(i), UsageFamilies.UsageWord(nUsage),
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
@@ -297,13 +296,12 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3")), a);
                     continue;
                 }
-                // An unsigned integer literal satisfies r3 and goes on to r2's usage family below: a numeric literal's implied
-                // usage is DISPLAY (ISO §2023:9.3.6 GRL4.3, "the implied usage is DISPLAY"), so it is refused
-                // beside a national argument like a numeric display item.
+                // An unsigned integer literal satisfies r3 and goes on to r2's usage family below: a numeric literal is never
+                // of usage national, so beside a national argument r2 refuses it like a numeric display item.
             }
             // r2: the usage family.
             if ((a is BoundNumericLiteral ? Usage.Display : OperandUsage.StaticUsageOf(a)) is not { } u) continue;   // fail open
-            if (u is not (Usage.Display or Usage.National))
+            if (!UsageFamilies.IsDisplayOrNational(u))
                 report(DiagnosticArms.IntrinsicArgumentClass.FunctionConcatArgumentUsageRequiresEvery.With(schema.NumberOf(i), UsageFamilies.UsageWord(u),
                     IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR2")), a);
             else if (anyNational && u is Usage.Display)

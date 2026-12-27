@@ -132,7 +132,6 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
             if (s.propertyObject() is { } po) { if (suffixSeen) return po; continue; }
             if (s.qualification() is not { } q) { suffixSeen = true; continue; }
             if (suffixSeen) return EndsInAlphabetPhrase(ctx, q) ? null : q;
-            suffixSeen = q.subscriptPart().Length > 0 || q.refModPart().Length > 0;
         }
         return null;
     }
@@ -143,7 +142,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     /// The parser reads it as one more qualifier; the binder takes it as the phrase (<c>WhenPhraseBinder.BindRangeHigh</c>).</summary>
     private static bool EndsInAlphabetPhrase(CobolParserCore.DataReferenceContext ctx, CobolParserCore.QualificationContext written)
     {
-        if (written.IN() is null || written.Stop != ctx.Stop || written.subscriptPart().Length > 0 || written.refModPart().Length > 0) return false;
+        if (written.IN() is null || written.Stop != ctx.Stop) return false;
         var enclosing = ctx.Parent;
         while (enclosing is not (null or CobolParserCore.ValueRangeContext or CobolParserCore.DataReferenceContext)) enclosing = enclosing.Parent;
         return enclosing is CobolParserCore.ValueRangeContext range && range.cobolWord() is null

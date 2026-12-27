@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.71.2",
- "rule-digest": "43fec38df76f",
+ "rule-digest": "7b2eeebaca33",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall",
  "test-ref": "conformance:cases/15.75.3-Argument-rules/pb1_intrinsic_formats",

@@ -134,7 +134,7 @@ public static class NumericText
     /// the scaled value, and never the exponent (a literal with a large exponent must not become thousands of characters);
     /// cobc 3.2.0 does the same for a literal.</para></summary>
     /// <param name="text">A numeric value's text: an optional sign, digits with at most one decimal separator ('.' or ',',
-    /// the program's DECIMAL-POINT mode, §2023:12.3.7.4 GR14a, and an optional exponent.</param>
+    /// the program's DECIMAL-POINT mode, §2023:12.3.7.4 GR14, and an optional exponent.</param>
     [GeneratedCodeCallable]
     public static string GroupDigits(string text)
     {

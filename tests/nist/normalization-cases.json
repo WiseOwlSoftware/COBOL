@@ -1,7 +1,7 @@
 {
   "$comment": [
-    "THE ONE TABLE OF THE NIST ACCEPTANCE BASIS (kb/Work PB5460): the comparison normalization of a CCVS report, applied",
-    "identically to the golden and to what the program printed. The rule exists in two languages by nature:",
+    "THE ONE TABLE OF THE NIST ACCEPTANCE BASIS (kb/Work PB5460): the comparison normalization of a CCVS report and of the",
+    "console output graded beside one, applied identically to the golden and to what the program printed. The rule exists in two languages by nature:",
     "scripts/guard-verdict.sh (guard_normalize_into, the CLI guard) and NistRunner.Normalize",
     "(tests/WiseOwl.Cobol.Tests.Conformance/NistRunner.cs, the in-process gate). BOTH are held to every case below:",
     "NistWrittenFilesTests.TheAcceptanceBasis_MapsEveryParityCaseToItsStatedResult (C#) and the parity witness of",
@@ -41,6 +41,8 @@
     {"name": "leading empty lines stay", "input": "\n\nA", "normalized": "\n\nA"},
     {"name": "an inner line of spaces becomes empty and stays", "input": "A\n   \nB", "normalized": "A\n\nB"},
     {"name": "the COMPUTED= operand is masked", "input": " COMPUTED=  123456789  OK  \n", "normalized": " COMPUTED=  XXXXXXXXX  OK"},
+    {"name": "every COMPUTED= operand of a line is masked", "input": "COMPUTED=  12  COMPUTED=  345\n", "normalized": "COMPUTED=  XXXXXXXXX  COMPUTED=  XXXXXXXXX"},
+    {"name": "a nul is a character", "input": "A\u0000B \u0000\n", "normalized": "A\u0000B \u0000"},
     {"name": "a COMPUTED= with no operand at a line's end keeps no padding", "input": "COMPUTED=  \n", "normalized": "COMPUTED="}
   ]
 }

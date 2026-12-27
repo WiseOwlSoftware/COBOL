@@ -61,7 +61,7 @@ public sealed class TestNumvalScannerTests
     }
 
     [Theory]
-    // A space after a decimal point no digit precedes (kb/Work PB7654). At 85 and 2002 the figure alone admits spaces and its
+    // A space after a decimal point no digit precedes. At 85 and 2002 the figure alone admits spaces and its
     // ". digit" alternative puts the digit straight after the point (§2002:15.54.2 AR1), so the space is the first character in
     // error (§2002:15.75.3 RV1b). From 2014 NUMVAL ignores an embedded space before the first digit (§2014:15.62.2 AR2), so
     // " . 5" conforms and " +." followed by spaces is incomplete (LENGTH+1); a space after the first digit stays in error.

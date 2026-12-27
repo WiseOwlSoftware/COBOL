@@ -144,7 +144,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Contains("COBOL2686", Codes(bag));
     }
 
-    /// <summary>§2023:6.2.3.2 SR5 bars the floating indicator with "a fixed LITERAL continuation indicator" (kb/Work PB7780). A hyphen that
+    /// <summary>§2023:6.2.3.2 SR5 bars the floating indicator with "a fixed LITERAL continuation indicator". A hyphen that
     /// continues a COBOL word, a separator, or the text after a literal that closed at margin R continues no literal
     /// (§2023:6.5 GR6b "otherwise"), so a literal written on its line may end in the floating indicator.</summary>
     [Theory]
@@ -197,7 +197,7 @@ public sealed class LogicalLineBuilderTests
     public void MultipleCharacterToken_SplitAcrossTheJoin_IsDiagnosed(string src, string code)
         => Assert.Contains(code, Codes(Normalize(src, InitialReferenceFormat.Fixed, 2002).Bag));
 
-    [Theory] // What a hyphen continuation breaks (kb/Work PB7946). §2002:6.2.4: "A COBOL word, literal, or picture character-string may be
+    [Theory] // What a hyphen continuation breaks. §2002:6.2.4: "A COBOL word, literal, or picture character-string may be
              // broken", a word archaic (§2002:G.1 item 1); §2023:6.3.5 has no such sentence. An opening delimiter, never.
     [InlineData("MOVE X", "\"41\" TO A.", "COBOL2688", "COBOL2688")]   // an opening delimiter: §2023:8.3.5 SR5
     [InlineData("MOVE BX", "'41' TO A.", "COBOL2688", "COBOL2688")]

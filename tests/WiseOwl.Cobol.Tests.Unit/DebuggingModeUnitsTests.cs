@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -20,14 +21,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class DebuggingModeUnitsTests
 {
-    private static CobolParserCore.CompilationUnitContext Parse(string source, int level)
+    private static CobolParserCore.CompilationGroupContext Parse(string source, int level)
     {
         string path = Path.Combine(Path.GetTempPath(), "dbgmode_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
         File.WriteAllText(path, source);
         try
         {
             var diags = new DiagnosticBag();
-            var result = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }).Parse(path, diags);
+            var result = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(level) }).Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             return result.Tree ?? throw new InvalidOperationException("no tree");
         }

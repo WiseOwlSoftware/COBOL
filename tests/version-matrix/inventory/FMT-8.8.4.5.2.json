@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.8.4.5.2",
- "rule-digest": "43f36a811b71",
+ "rule-digest": "311962fb5450",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ConditionNameEntryBinder.cs; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#Condition88",
  "test-ref": "conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms",

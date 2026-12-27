@@ -153,8 +153,14 @@ internal static class StatementRaiseDeclarations
     internal static readonly string[] ActivationSiteNames =
         [.. ProgramNames, .. ExternalConditions.Names, .. FunctionActivationNames, .. OoInvokeNames];
 
-    /// <summary>The EC-I-O family, once per file <see cref="IoStatements.IoFilesOf"/> names.</summary>
-    internal static readonly FileRaise IoRaise = new(IoStatements.IoFilesOf, IoNames);
+    /// <summary>The EC-I-O family, once per file the statement operates on: <see cref="IoStatements.IoFilesOf"/> without the files of another
+    /// element's clause, whose refusal has its own row (<see cref="ForeignRefusalRaise"/>).</summary>
+    internal static readonly FileRaise IoRaise = new(s => s is BoundCommitRollback cr ? cr.Files : IoStatements.IoFilesOf(s), IoNames);
+
+    /// <summary>The one condition the refusal of another element's file raises at a COMMIT or ROLLBACK (I-O status 30), once per such file
+    /// this element can name: the name the row of the unnamed foreign file declares, so the two checkings differ only where a directive that
+    /// names the file makes them (<c>SequentialIoEmitter.ForeignFileCheckedApart</c>).</summary>
+    internal static readonly FileRaise ForeignRefusalRaise = new(s => s is BoundCommitRollback cr ? cr.ForeignFiles : [], ["EC-I-O-PERMANENT-ERROR"]);
 
     /// <summary>The locale conditions an input-output statement on a file with a locale-based key sequence sets itself
     /// (<see cref="ExceptionCatalog.KeySequenceMaskNames"/>): the connector answers each with an unsuccessful I-O status, which
@@ -164,7 +170,7 @@ internal static class StatementRaiseDeclarations
     /// (<c>EcState.IoChecksFor</c>) then carries the names; TURN names no file for them (§2023:7.3.25.3), so
     /// their checking is that of the directive that names none.</summary>
     internal static readonly FileRaise KeySequenceRaise =
-        new(s => IoStatements.IoFilesOf(s).Where(f => f.OrdersKeysByLocale), ExceptionCatalog.KeySequenceMaskNames);
+        new(s => IoRaise.FilesOf(s).Where(f => f.OrdersKeysByLocale), ExceptionCatalog.KeySequenceMaskNames);
 
     /// <summary>The statement-shape declarations: one row per node kind that raises through its own shape. A row is the
     /// precise form (the raise site is a precondition of the engine call the node emits, so the guard binds exactly
@@ -325,13 +331,12 @@ internal static class StatementRaiseDeclarations
         // returned value according to the rules specified in the function definition … the EC-ARGUMENT-FUNCTION exception
         // condition is set to exist", with no statement-kind qualification, and the families that ride the same inline
         // intrinsic call are the same shape: EC-ORDER-NOT-SUPPORTED (fatal, §2023:15.85.4 RV2, FUNCTION STANDARD-COMPARE),
-        // EC-DATA-CONVERSION (nonfatal, §2023:15.19.4 RV1/r3, FUNCTION CONVERT's substitution character) and EC-LOCALE-INVALID
-        // (§2023:8.2.1, the LOCALE intrinsics over incomplete locale content). The intrinsic renders inline inside an
+        // and EC-LOCALE-INVALID (§2023:8.2.1, the LOCALE intrinsics over incomplete locale content). EC-DATA-CONVERSION (FUNCTION CONVERT's
+        // substitution character, §2023:15.19.4 RV1) needs no row here: AmbientRaises declares it for every statement. The intrinsic renders inline inside an
         // arbitrary expression, so the statement's guard wraps the statement and the raise site consults the flag; a guard
         // around a statement whose argument is valid is a no-op.
         (PartHasIntrinsic, "EC-ARGUMENT-FUNCTION"),
         (PartHasIntrinsic, "EC-ORDER-NOT-SUPPORTED"),
-        (PartHasIntrinsic, "EC-DATA-CONVERSION"),
         (PartHasIntrinsic, "EC-LOCALE-INVALID"),
     ];
 
@@ -379,8 +384,7 @@ internal static class StatementRaiseDeclarations
         // may hold a UTF-16 code unit with no one-byte image, and every read of the storage image the item shares through
         // a REDEFINES (a bit, national, binary, packed or floating-point view; CobolBits / NumericImage, through
         // StorageByte.ImageByte) substitutes '?' and records the condition. The read renders inline into whichever verb
-        // reaches the view, so no node kind identifies it; the intrinsic-bearing arm (CONVERT's byte legs) stays an
-        // OperandRaises row.
+        // reaches the view, so no node kind identifies it; this row also covers CONVERT's byte legs.
         new("EC-DATA-CONVERSION"),
         // EC-BOUND-OVERFLOW (nonfatal, §2023:8.5.1.9.6 GR1): a dynamic-capacity table's implicit growth past its expected
         // capacity (CobolDynTable.RefReceiving) records the last exception status while checking is enabled.
@@ -473,6 +477,9 @@ internal static class StatementRaiseDeclarations
         foreach (var file in IoRaise.FilesOf(node))
             foreach (string n in IoRaise.Names)
                 yield return (n, file);
+        foreach (var file in ForeignRefusalRaise.FilesOf(node))
+            foreach (string n in ForeignRefusalRaise.Names)
+                yield return (n, file);
         foreach (var file in KeySequenceRaise.FilesOf(node))
             foreach (string n in KeySequenceRaise.Names)
                 yield return (n, file);
@@ -490,6 +497,7 @@ internal static class StatementRaiseDeclarations
     internal static IReadOnlySet<string> AllDeclaredNames { get; } = new HashSet<string>(
         NodeKindRaises.SelectMany(r => r.Names)
             .Concat(IoRaise.Names)
+            .Concat(ForeignRefusalRaise.Names)
             .Concat(ActivationSiteNames)
             .Concat(OperandRaises.Select(r => r.Name))
             .Concat(SizeNames)

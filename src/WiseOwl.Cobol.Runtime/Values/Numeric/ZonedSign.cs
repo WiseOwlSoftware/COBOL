@@ -107,40 +107,4 @@ public static class ZonedSign
     /// which is the caller's half of n)1.a.</summary>
     public static bool IsSignCharacter(SignEncoding encoding, char c) =>
         c is >= '0' and <= '9' || TryUnpunch(encoding, c, out _, out _);
-
-    /// <summary>The accepted spellings of <c>--sign-encoding</c>, in enum order: derived from the enum's own member
-    /// names lower-cased, so a convention added to <see cref="SignEncoding"/> brings its spelling, its help text and
-    /// its acceptance with it rather than needing three hand-kept lists.</summary>
-    public static IReadOnlyList<string> OptionSpellings { get; } = BuildSpellings();
-
-    /// <summary>The spelling of <paramref name="encoding"/> on the command line.</summary>
-    internal static string OptionSpelling(SignEncoding encoding) => OptionSpellings[(int)encoding];
-
-    private static string[] BuildSpellings()
-    {
-        string[] names = Enum.GetNames<SignEncoding>();
-        var spellings = new string[names.Length];
-        for (int i = 0; i < names.Length; i++) spellings[i] = names[i].ToLowerInvariant();
-        return spellings;
-    }
-
-    /// <summary>The one mapping between an option's text and a convention: used by the CLI's
-    /// <c>--sign-encoding</c> validator, by its resolver, and by the conformance corpus's per-golden
-    /// <c>*&gt; options:</c> header, so those three can never disagree about what <c>ascii</c> means.
-    /// Case-insensitive; a numeric spelling is refused (<c>Enum.TryParse</c> alone would accept <c>"1"</c>, which
-    /// is an internal ordinal and not part of the option's contract).</summary>
-    public static bool TryParseOption(string? text, out SignEncoding encoding)
-    {
-        encoding = SignEncoding.Ibm;
-        if (text is null) return false;
-        string[] names = Enum.GetNames<SignEncoding>();
-        SignEncoding[] values = Enum.GetValues<SignEncoding>();
-        for (int i = 0; i < names.Length; i++)
-        {
-            if (!string.Equals(names[i], text, StringComparison.OrdinalIgnoreCase)) continue;   // not a COBOL word: the text of a --sign-encoding option
-            encoding = values[i];
-            return true;
-        }
-        return false;
-    }
 }

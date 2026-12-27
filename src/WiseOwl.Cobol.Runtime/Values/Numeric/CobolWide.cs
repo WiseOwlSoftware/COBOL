@@ -84,8 +84,8 @@ public readonly struct CobolWide
 
     /// <summary>An SDIDI value as a wide value at the scale it is written at, exactly: <paramref name="value"/> =
     /// <c>Sig × 10^Exp</c> is the wide <paramref name="wide"/> at <paramref name="scale"/> = −Exp, or, for a positive exponent, the
-    /// integer <c>Sig × 10^Exp</c> at scale 0. False when that integer is past the 256-bit range (the value is then larger in magnitude
-    /// than every wide value, which is all a comparison needs to know).</summary>
+    /// integer <c>Sig × 10^Exp</c> at scale 0. False when that integer is past the 256-bit range. That does not order
+    /// the value against a wide one: a wide value at a negative scale can be larger still (<see cref="CobolExact.Compare"/>).</summary>
     internal static bool TryFrom(CobolDec value, out CobolWide wide, out int scale)
     {
         scale = value.Exp < 0 ? -value.Exp : 0;

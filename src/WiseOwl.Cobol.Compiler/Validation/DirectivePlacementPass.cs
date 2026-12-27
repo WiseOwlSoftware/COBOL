@@ -50,7 +50,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// </summary>
 internal static class DirectivePlacementPass
 {
-    public static void Run(CobolParserCore.CompilationUnitContext tree, IReadOnlyList<DirectiveSite> sites,
+    public static void Run(CobolParserCore.CompilationGroupContext tree, IReadOnlyList<DirectiveSite> sites,
         WiseOwl.Cobol.Compiler.Binding.EditionContext sink)
     {
         List<(DirectiveSite Site, ConstructDialectStatus? Named, bool BetweenClauses, DirectivePlacement? Placement)>? judged = null;
@@ -155,14 +155,13 @@ internal static class DirectivePlacementPass
 
     /// <summary>Each top-level compilation unit's first and last token index, and whether it ends with an END
     /// marker (a class or interface always does; a program only with its END PROGRAM header).</summary>
-    private static List<(int Start, int Stop, bool Closed)> TopLevelUnits(CobolParserCore.CompilationUnitContext tree)
+    private static List<(int Start, int Stop, bool Closed)> TopLevelUnits(CobolParserCore.CompilationGroupContext tree)
     {
         var units = new List<(int, int, bool)>();
-        foreach (var group in tree.compilationGroup())
-            for (int i = 0; i < group.ChildCount; i++)
-                if (group.GetChild(i) is ParserRuleContext u)
-                    units.Add((u.Start.TokenIndex, u.Stop.TokenIndex,
-                        u is not CobolParserCore.ProgramUnitContext p || p.endProgramHeader() is not null));
+        for (int i = 0; i < tree.ChildCount; i++)
+            if (tree.GetChild(i) is ParserRuleContext u)
+                units.Add((u.Start.TokenIndex, u.Stop.TokenIndex,
+                    u is not CobolParserCore.ProgramUnitContext p || p.endProgramHeader() is not null));
         return units;
     }
 

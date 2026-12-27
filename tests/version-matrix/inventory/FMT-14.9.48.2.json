@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.48.2",
- "rule-digest": "21ad0933d607",
+ "rule-digest": "311a7d521c3f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#unstringStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#unstringIntoPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#unstringDelimiterPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb1183-unstring-into-repeated; conformance:cases/14.9.48-UNSTRING/l1c35_unstring_receiving_operands; conformance:cases/14.9.48-UNSTRING/FMT-14_9_48_2",

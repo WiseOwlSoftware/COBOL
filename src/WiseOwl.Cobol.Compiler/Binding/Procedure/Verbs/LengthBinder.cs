@@ -330,7 +330,7 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
     /// <see cref="HasDynamicLengthLeaf"/>/<see cref="HasDynamicCapacityTable"/> stay: they serve
     /// <see cref="HasRuntimeLength"/>, which answers a layout question, not the §2023:8.5.1.12.1 classification.</para></summary>
     internal static bool IsVariableLengthGroup(DataItem g) =>
-        RecordTree.HasVariableLengthSubordinate(g);
+        VariableLengthCompatibility.IsVariableLength(g);
 
     /// <summary>Is this group's length a runtime value, an OCCURS DEPENDING table (§2023:15.50.4 RV4b / §2023:15.14.4 RV2b),
     /// or a dynamic-length elementary item or dynamic-capacity table (r7 / r6, the §2023:8.5.1.12.1 variable-length

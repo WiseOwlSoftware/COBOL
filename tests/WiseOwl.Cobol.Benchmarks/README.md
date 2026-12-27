@@ -358,6 +358,22 @@ scaling curve.
 
 ### The listing's cost (DESIGN-listing.md section 9)
 
+`dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --allocations` prints the budget's rows in allocated bytes: for
+each program and listing, the smallest number of bytes the whole process allocates for one full compile, of twelve after ten warm-ups.
+Other work on the host changes a time and not this number, so the budget is read here and not from the clock. (Build
+`src/WiseOwl.Cobol.Cli` in Release first: the programs' paths come from its build.) One Windows host, Release:
+
+| Program | None | Text | TextAndJson | All | Text over None | TextAndJson over None | All over None |
+|---|---|---|---|---|---|---|---|
+| IX113A | 189.41 MB | 197.78 MB | 204.07 MB | 226.72 MB | +4.4 % | +7.7 % | +19.7 % |
+| NC105A | 132.64 MB | 137.33 MB | 137.74 MB | 157.98 MB | +3.5 % | +3.9 % | +19.1 % |
+| NC218A | 105.64 MB | 111.37 MB | 111.05 MB | 130.70 MB | +5.4 % | +5.1 % | +23.7 % |
+| SM201A | 38.95 MB | 41.05 MB | 41.28 MB | 48.23 MB | +5.4 % | +6.0 % | +23.9 % |
+
+Every row is inside its budget: the standard listing at most 10 % over no listing, every section in every format at most 25 %. The
+object code is the largest part of `All`, and its rows are formatted into the file without a string each (`RowText`; `RowTextTests` holds
+that a row allocates nothing). The tables below are the benchmark's own runs at each step of the listing's construction.
+
 `CompileBenchmarks` takes `Listing` = `None` (no listing: the path every caller that asks for none takes) and `Text` (the
 paginated text listing written beside the assembly). Its witness: `Text` wrote a listing of every source line, `None` wrote
 none. Measured, Release, one Windows host, the parent commit (`eb507bc720`, no `Listing` parameter) and the

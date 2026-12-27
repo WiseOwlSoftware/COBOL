@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.9.48.4-11",
- "rule-digest": "db4ab5d65bf0",
+ "rule-digest": "93c7871b03b4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/CompilerTemps.cs#ForExaminedCharacters; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#ExaminationSize; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring; src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#CharacterPositions",
  "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size; conformance:cases/14.9.48-UNSTRING/pb979_unstring_any_length_national; conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers; conformance:cases/14.9.48-UNSTRING/pb5777_unstring_odo_group_receiver_current_extent",

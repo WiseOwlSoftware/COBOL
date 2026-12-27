@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>What the boundary IS belongs to the implementor, and docs/CONFORMANCE.md DOC-A.1-108 states it: the capacity of the host medium, answered at the WRITE with status 34 (§1985:VII.1.3.5 GRL2.3 b: "A permanent error exists because of a boundary violation; an attempt is made to
 /// write beyond the externally defined boundaries of a sequential file"). The one host medium that is full by construction is Linux's <c>/dev/full</c>, as in
 /// <see cref="ReportLineRefusalConformanceTests"/>; a host without it reports the test as skipped (<see cref="FullMediumTheoryAttribute"/>). On Windows the boundary that needs no full medium is the largest file of
-/// a volume (<see cref="LargestFile"/>, kb/Work PB9190), which OPEN EXTEND starts at.</para>
+/// a volume (<see cref="LargestFile"/>), which OPEN EXTEND starts at.</para>
 /// <para>COBOL-2002 names the value: "the execution of the WRITE statement is unsuccessful and the I-O status value of the write file connector is set to '34'"
 /// (§2002:14.8.47.3 GR19; §2002:9.1.12.5 GR3). COBOL-2014 says the same: §2014:14.9.47.3 GR20, "the I-O status value of the write file
 /// connector is set to '34'", and §2014:9.1.12.5 GR3, a boundary violation is "an attempt is made to write outside the

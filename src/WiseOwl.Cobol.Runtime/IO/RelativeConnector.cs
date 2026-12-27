@@ -289,7 +289,7 @@ internal sealed class RelativeConnector : KeyedConnector
     {
         image = Area.BlankRecordArea();
         if (ReadOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);            // '47' §2023:14.9.30.4 GR2
-        if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3 b)
+        if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3) b)
         if (_st.Get(_pendingKey, out var value) != StoreStatus.Ok)
             return Unsuccessful(FileStatusCode.PermanentError);            // a torn page: '30' §2023:9.1.13.6 GR1
         if (value is null) return Unsuccessful(FileStatusCode.RecordNotFound);   // '23' §2023:9.1.13.5 3a
@@ -342,7 +342,7 @@ internal sealed class RelativeConnector : KeyedConnector
         // in the extend mode is illegal source (§2023:14.9.27.3 SR2) but a reachable runtime state, and Table 20
         // leaves its WRITE cell blank, §2023:9.1.13.7 item 8 b) is what it must answer, not GR29 a)'s append.
         bool sequentialRelease = Access == FileAccessMode.Sequential;
-        // '48' §2023:9.1.13.7 8 a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
+        // '48' §2023:9.1.13.7 8) a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
         if (WriteOpenModeGuard(sequentialRelease) is { } notOpen) return Status = notOpen;
         if (RecordRulesFailure(image, length, out string rec) is { } badRecord)
             return Status = badRecord;                                     // '44' §2023:14.9.51.4 GR14, then '91'

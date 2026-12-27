@@ -1,3 +1,4 @@
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
@@ -22,15 +23,15 @@ public sealed class RefusalNodeDriftTests
     [Fact]
     public void Refused_WithNoErrorRecorded_FailsTheCompile_Unbuilt_DoesNot()
     {
-        var refused = new EditionContext(2023);
+        var refused = new EditionContext(EditionInfo.Of(2023));
         BoundFailure.Refused<BoundOperandError>(refused, "probe operand");
         Assert.Contains(refused.Diagnostics, d => d.Contains("COBOL2362", StringComparison.Ordinal));
 
-        var unbuilt = new EditionContext(2023);
+        var unbuilt = new EditionContext(EditionInfo.Of(2023));
         BoundFailure.Unbuilt<BoundExprError>(unbuilt, "probe shape");
         Assert.Empty(unbuilt.Diagnostics);
 
-        var reported = new EditionContext(2023);
+        var reported = new EditionContext(EditionInfo.Of(2023));
         reported.Error("COBOL1757", "the rule the source broke");
         BoundFailure.Refused<BoundBoolError>(reported, "probe boolean");
         BoundRejected.Reported(reported);

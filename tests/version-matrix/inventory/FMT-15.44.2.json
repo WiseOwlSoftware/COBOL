@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.44.2",
- "rule-digest": "f4df9095acef",
+ "rule-digest": "0baaf26f4e1d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#BindPosition",
  "test-ref": "conformance:cases/15.44.3-Argument-rule/l1_integer_floor_85; conformance:cases/15.42.3-Argument-rule/l1_integer_family_notes; conformance:cases/15.44-INTEGER/l1-integer-arity",

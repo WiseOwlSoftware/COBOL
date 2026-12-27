@@ -49,8 +49,8 @@ public enum DebugCause
 /// <summary>
 /// The X3.23-1985 <c>DEBUG-ITEM</c> special register (the '85 debug module). It is implicitly described (no DATA
 /// DIVISION entry) and referenced only inside debugging declaratives. Its members are string-imaged fixed-width
-/// fields; the compiler resolves a DEBUG-* reference to a read-only view over this object (a
-/// <c>DebugRegisterPlace</c>), so MOVE / DISPLAY of a member "just work". The debug trigger the pc dispatcher
+/// fields; the compiler resolves a DEBUG-* reference to a view over this object (a <c>DebugRegisterPlace</c>), read and
+/// written like any other place. The debug trigger the pc dispatcher
 /// injects at a subject procedure's entry space-fills the whole register then sets the members for the triggering
 /// occurrence (<see cref="Populate"/>) before it runs the declarative body.
 /// <para>Layout (the X3.23-1985 implicit description, DEBUG-SUB-n is S9(4) SIGN LEADING SEPARATE, five
@@ -238,7 +238,7 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
         DebugCause.SortOutput => "SORT OUTPUT",
         DebugCause.MergeOutput => "MERGE OUTPUT",
         DebugCause.UseProcedure => "USE PROCEDURE",
-        _ => "",   // Transfer: SPACES (a plain PERFORM / GO TO transfer)
+        _ => "",   // Transfer: SPACES (a GO TO transfer)
     };
 
     /// <summary>Fit a string to an exact width: pad with spaces (left- or right-justified) or truncate.</summary>

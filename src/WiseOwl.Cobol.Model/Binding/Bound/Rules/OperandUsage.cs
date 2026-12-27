@@ -75,8 +75,8 @@ internal static class OperandUsage
     /// <see langword="null"/> when the operand is not one. A function reaches a verb binder in three shapes, the
     /// runtime call (<see cref="BoundIntrinsicCall"/>), an arithmetic tree it was lowered to (FUNCTION LENGTH of a
     /// variable-length group, <see cref="BoundComputedOperand.FunctionValue"/>) and a literal it was folded to at bind
-    /// (FUNCTION LENGTH of a fixed item, <see cref="BoundNumericLiteral.FunctionValue"/>), and only the first carries
-    /// its type, so the other two answer numeric, the only category the folds and the lowering produce.</summary>
+    /// (FUNCTION LENGTH of a fixed item, <see cref="BoundNumericLiteral.FunctionValue"/>). The call answers its own
+    /// category; the other two answer numeric, the only category the folds and the lowering produce.</summary>
     public static PicCategory? FunctionIdentifierCategory(BoundOperand op) => op switch
     {
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } => ic.ResultCategory,
@@ -97,7 +97,7 @@ internal static class OperandUsage
         category = default;
         if (FunctionIdentifierCategory(op) is not { } result) return false;
         category = result;
-        return IntrinsicSig.ImplicitUsageOf(result) is not (Usage.Display or Usage.National);
+        return IntrinsicSig.ImplicitUsageOf(result) is not { } usage || !UsageFamilies.IsDisplayOrNational(usage);
     }
 
     /// <summary>The words that say why a function-identifier of <paramref name="category"/> is not usage display or

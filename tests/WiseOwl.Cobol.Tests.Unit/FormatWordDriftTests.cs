@@ -72,7 +72,7 @@ public sealed class FormatWordDriftTests
 
     /// <summary>Violations in one parsed program: every IDENTIFIER <c>cobolWord</c> whose spelling is a tokenless
     /// §2023:8.9-reserved word the program's edition reserves, and that is not a non-positional use.</summary>
-    private static IEnumerable<string> Violations(CobolParserCore.CompilationUnitContext tree, FrontendResult fe,
+    private static IEnumerable<string> Violations(CobolParserCore.CompilationGroupContext tree, FrontendResult fe,
         int edition, HashSet<string> words, string label)
     {
         var reserved = ReservedWordSet.Compose(fe.Directives.CobolWordsMap);
@@ -86,9 +86,9 @@ public sealed class FormatWordDriftTests
         }
     }
 
-    private static (CobolParserCore.CompilationUnitContext? Tree, FrontendResult Fe) Parse(string path, int edition, InitialReferenceFormat format)
+    private static (CobolParserCore.CompilationGroupContext? Tree, FrontendResult Fe) Parse(string path, int edition, InitialReferenceFormat format)
     {
-        var fe = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition,
+        var fe = new FrontendDriver(new FrontendOptions { InitialFormat = format, Edition = EditionInfo.Of(edition),
             CopySearchPaths = [Path.GetDirectoryName(path)!] });
         var parsed = fe.Parse(path, new DiagnosticBag());
         return (parsed.Tree, parsed);
@@ -98,7 +98,7 @@ public sealed class FormatWordDriftTests
     private static List<(string Name, string Path, InitialReferenceFormat Format)> EnabledPositives(string edition) =>
         [.. SuiteManifest.Manifest.Editions[edition].Values.Where(t => t.Expect == "accept" && t.Translates)
             .OrderBy(t => t.Id, StringComparer.Ordinal).Select(t => (t.Id, SuiteSource.PathOf(t),
-                InitialReferenceFormatOption.TryParse(t.SourceFormat, out var format) ? format
+                ClosedSetOption<InitialReferenceFormat>.TryParse(t.SourceFormat, out var format) ? format
                     : throw new InvalidOperationException($"{t.Id}: source-format '{t.SourceFormat}'")))];
 
     /// <summary>⛔ THE OBLIGATION. In every ENABLED positive golden that writes a tokenless §2023:8.9-reserved word, each

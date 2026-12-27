@@ -59,26 +59,28 @@ internal readonly record struct InvocationArg(
     /// (CallArgumentModes.CarriedAfter), so never thread a carried mode through this reader.</para></summary>
     public static InvocationArg OfInvokeArgument(Core.InvokeArgumentContext a)
     {
-        bool keywordLess = a.VALUE() is null && a.REFERENCE() is null && a.CONTENT() is null;
-        // BY CONTENT and the keyword-less arms write the one `expressionArgument` brace; BY VALUE and BY
-        // REFERENCE write their own operands on this node. The alternatives are exclusive, so each shape is read from
-        // whichever holds it.
-        var operand = a.expressionArgument();
-        var arith = a.arithmeticExpression() ?? operand?.arithmeticExpression();
-        var literal = a.literal() ?? operand?.literal();
-        var address = a.addressIdentifier() ?? operand?.addressIdentifier();
+        var byValue = a.callByValue();
+        var byReference = a.callByReference();
+        var byContent = a.callByContent();
+        bool keywordLess = byValue is null && byReference is null && byContent is null;
+        // The alternatives are exclusive, so each shape is read from whichever phrase holds it.
+        var operand = a.expressionArgument() ?? byContent?.expressionArgument();
+        var arith = byValue?.arithmeticExpression() ?? operand?.arithmeticExpression();
+        var literal = byValue?.literal() ?? operand?.literal();
+        var address = byValue?.addressIdentifier() ?? byReference?.addressIdentifier() ?? operand?.addressIdentifier();
+        bool omitted = a.OMITTED() is not null || byReference?.OMITTED() is not null;
         // A keyword-less identifier arrives inside an expression node: the grammar has no
         // bare `dataReference` arm, so that `USING N + 1` is one expression, the sole-identifier reduction (ISO
         // §2023:14.9.4.4 GR8's INVOKE twin) happens here, once, for every consumer of the argument (the typed path and the
         // universal path alike), and it is what `Ref` has always meant.
         // A BY REFERENCE receivingIdentifier that is no data reference never gets here: OoBindInvoke refuses it first.
-        var reference = a.receivingIdentifier()?.dataReference() ?? (keywordLess ? SoleOperand.DataRef(arith) : null);
+        var reference = byReference?.receivingIdentifier()?.dataReference() ?? (keywordLess ? SoleOperand.DataRef(arith) : null);
         // SELF is identifier-5 under BY CONTENT, BY VALUE or no phrase, and it arrives as the sole
         // primary of the expression arm (the identifier tier): recovered here, once, like `Ref`.
         bool self = IsSoleSelf(arith);
         return new(
-            a.VALUE() is not null, a.REFERENCE() is not null, a.CONTENT() is not null, Omitted: a.OMITTED() is not null,
-            Expression: keywordLess && reference is null && literal is null && a.OMITTED() is null
+            byValue is not null, byReference is not null, byContent is not null, Omitted: omitted,
+            Expression: keywordLess && reference is null && literal is null && !omitted
                 && address is null && !self,
             operand?.booleanExpression(), arith, literal, reference, address, self);
     }

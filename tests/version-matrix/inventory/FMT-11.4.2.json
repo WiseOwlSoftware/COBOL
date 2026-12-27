@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.4.2",
- "rule-digest": "ac11e003ee2f",
+ "rule-digest": "680a1f11f7c2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#implementsClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classDefinition",
  "test-ref": "conformance:cases/11.4-FACTORY/oo_implements_repeated; conformance:cases/11.4-FACTORY/FMT-11_4_2",

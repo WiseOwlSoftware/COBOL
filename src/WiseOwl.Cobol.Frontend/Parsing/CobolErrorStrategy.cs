@@ -102,7 +102,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var at = cut ?? new OffendingPosition(recognizer, token, IsPredictionFailedAt(e, token));
         if (cut is not null) kind = ErrorKind.InputMismatch;
         at.LeftStatementPrintingTheToken = () => _ledger.NameOfALeftStatementPrinting(recognizer, token);
-        if (Reported(at)) return;
+        if (Reported(at))
+        {
+            // The fault re-met from outside the statement that holds it: the prediction closed that statement before the fault.
+            if (RecoveryLedger.StandsInAStatementList(recognizer)) _ledger.NoteLeftAtTheEndOf(recognizer, recognizer.Context);
+            return;
+        }
         // An embedded precompiler block the parse cannot take here is the block's own fault, which its reading reports
         // (EmbeddedBlockReading.Report), never a second one naming its text.
         if (token.Type == CobolParserCore.EMBEDDED_BLOCK) return;
@@ -262,7 +267,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// words or system-names") is what keeps <c>DISPLAY CONSTANT.</c> at --std 2002 from degrading to "unexpected
     /// 'CONSTANT'", and <c>MOVE CONTINUE TO W-X.</c> from a COBOL0001 and a COBOL2269 at TO.
     /// <para>But where §2023:8.9 reserves the word the token is its keyword, and the rule is broken only by a use of it as a
-    /// user-defined word. Three readings of the source say it is not used so:
+    /// user-defined word. Four readings of the source say it is not used so:
     /// <list type="bullet">
     /// <item>the token is an explicit scope terminator no open statement owns (<see cref="ScopeTerminatorOwnership.UnownedScopeTerminator"/>, hint
     /// 13's COBOL0306, read from the ATN), written where a statement may end (<see cref="OffendingPosition.AStatementMayEndBefore"/>). ISO §2023:14.5.3.2: "The
@@ -282,6 +287,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// (<c>ADD 1 TO.</c>) where the word read as a name would not let the source go on; its own fault is not lost to a
     /// COBOL0901 that consumed the verb. A statement that parses only as a prefix, stopping at a token no
     /// statement is followed by (<c>GOBACK</c> in <c>MOVE GOBACK TO W-X</c>), is an operand.</item>
+    /// <item>the word is a phrase word that a statement open around it prints after a statement it holds, written where the statement
+    /// before it may end: the second FINALLY of <c>FINALLY DISPLAY "C" FINALLY DISPLAY "B" END-PERFORM</c> is the keyword of a phrase
+    /// written twice (hint 0h), though the DISPLAY would take another operand.</item>
     /// </list>
     /// So END-ACCEPT, END-DISPLAY, END-RECEIVE and END-SEND, gated because some edition leaves them free, draw at an edition
     /// that reserves them what every other terminator draws, after a statement and at the start of a sentence alike: the
@@ -307,6 +315,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (isTheLocaleName) return violation;
         // No terminator ends a statement where an entry's name is due: END-IF there is a reserved word written as a name.
         if (!at.EntryNameIsDue && ScopeTerminatorOwnership.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not null && at.AStatementMayEndBefore())
+            return null;
+        if (at.AStatementMayEndBefore() && at.OpenRules() is { } around
+            && around.Select(parser.GetRuleIndex).Any(rule => ParserGrammarFacts.IsStatementRule(rule)
+                && ParserGrammarFacts.TokensAfterANestedStatement(rule).Contains(at.Token.Type)))
             return null;
         // A verb that is its sentence's only word (`FREE.`) is a use of the word as a name only where a procedure reference
         // elsewhere shows one; with none it is the verb's statement lacking its operand, whose own report stands
@@ -449,6 +461,35 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             ? parser.ProcedureNames.PeriodOfAnIncompleteVerbSentence(word)
             : null;
 
+    /// <summary>A prediction died inside a statement that begins after the decision. The fault is reported, and the statement is set aside
+    /// (<see cref="FaultedStatement"/>), so the decision is made again and no rule fails: true. False where the recovery has the
+    /// fault, reported or not: a report given here is not given again, since the error condition it began lasts until the recovery.</summary>
+    internal bool SetsAsideTheStatementOf(CobolParserCoreBase parser, NoViableAltException died)
+    {
+        // The rule of the statement itself has no other alternative to give: its recovery sets it aside.
+        if (InErrorRecoveryMode(parser) || FaultedStatementOf(parser, died) is not { } statement
+            || FaultedStatement.IsTheParsersOwn(parser, statement.Verb))
+            return false;
+        int left = _ledger.Count;
+        ReportError(parser, died);
+        if (_fault.ReparsedFromItsStart) return false;
+        _ledger.ForgetFrom(left);   // the statements the report took for ended are open
+        SetAside(parser, statement);
+        return true;
+    }
+
+    private static FaultedStatement? FaultedStatementOf(CobolParserCoreBase parser, NoViableAltException died)
+        => died.StartToken is { } start && died.OffendingToken is { } dead && dead.TokenIndex > start.TokenIndex
+            ? FaultedStatement.Around(parser, start, dead) : null;
+
+    /// <summary>Sets the statement aside. The error condition ends with it, and what follows it has its own reports.</summary>
+    private void SetAside(CobolParserCoreBase parser, FaultedStatement statement)
+    {
+        parser.SetAside(statement);
+        _fault = new() { Covered = (statement.Verb.TokenIndex, statement.End - 1) };
+        ReportMatch(parser);
+    }
+
     /// <summary>A residue refused where its prediction failed is consumed as one run. When the 0g arm
     /// names the decision's first token as a closed format's residue (<see cref="ClosedFormatResidues.ClosedFormatResidue"/> with
     /// <c>predictionFailedAt</c>: a word a text-predicated clause refused, or a reserved word such as the CHARACTER of
@@ -477,6 +518,13 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         _discardedUnitTail = false;   // a loop recovery (Sync) discards without a Recover to finish it: never carry its mark over
         var input = (ITokenStream)recognizer.InputStream;
+        if (!_fault.ReparsedFromItsStart && recognizer is CobolParserCoreBase parser && e is NoViableAltException died
+            && FaultedStatementOf(parser, died) is { } statement && FaultedStatement.IsTheParsersOwn(parser, statement.Verb))
+        {
+            SetAside(parser, statement);
+            parser.Consume();
+            return;
+        }
         if (e is NoViableAltException { OffendingToken: { } word } && IsPredictionFailedAt(e, word)
             && input.LT(1).TokenIndex == word.TokenIndex
             && ClosedFormatResidues.ClosedFormatResidue(recognizer, new OffendingPosition(recognizer, word), predictionFailedAt: true) is { } residue)
@@ -494,6 +542,15 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             if (!ParserGrammarFacts.ClosedByATerminator(recognizer.Context.RuleIndex)
                 && ParserGrammarFacts.TerminatedStatementOpenedBy(start.Type) is { } opened)
                 _ledger.NoteLeft(recognizer, opened, start.TokenIndex, recognizer.Context, e.OffendingToken);
+            // A conditional phrase whose imperative statement holds the fault: the phrase is written, and its statement is left before
+            // its end. The words of the phrase go with its first, so the ON of a NOT ON SIZE ERROR begins no phrase of its own.
+            if (recognizer.Context.RuleIndex == CobolParserCore.RULE_conditionalPhrases
+                && RecoveryLedger.OwningStatement(recognizer, recognizer.Context) is { Start: { } phraseOwnerStart } phraseOwner)
+            {
+                _ledger.NoteLeft(recognizer, phraseOwner.RuleIndex, phraseOwnerStart.TokenIndex, phraseOwner, e.OffendingToken);
+                _ledger.NotePhrase(phraseOwner, start.TokenIndex);
+                while (input.LT(1).TokenIndex < dead.TokenIndex && !ParserGrammarFacts.StatementOpeners.Contains(input.LA(1))) recognizer.Consume();
+            }
         }
         // The rule returns after this recovery: a statement an explicit scope terminator closes is left before its end.
         if (!_fault.ReparsedFromItsStart && recognizer.Context.Start is { } begun)
@@ -690,7 +747,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (set.Contains(input.LA(1)) && IsReportedReservedOperand(input.LT(1))) recognizer.Consume();
         for (int ttype = input.LA(1);
              ttype != TokenConstants.EOF
-             && !(set.Contains(ttype) && (within is null || within.Contains(ttype) || around!.Resumes(input)))
+             && !StopsAt(ttype)
              && discard?.Resumes(input) != true
              && !(_nextEntryFrom is { } after && ANamedEntryBegins(recognizer, after));
              ttype = input.LA(1))
@@ -709,6 +766,21 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 ttype = input.LA(1);
             }
             while (depth > 0 && ttype != TokenConstants.EOF && ttype != CobolLexer.DOT);
+        }
+
+        // A phrase word of a statement around the fault ends the faulted statement, whether or not the statement may take another
+        // (BeginsAPhraseAround); a word that looks like one and begins none is the fault's tail. A sentence that recovers is itself
+        // the outermost list, and none is left around it to go on with the phrase. A word after a NOT, an ON or an
+        // AT continues the phrase that word began, which was refused there.
+        bool StopsAt(int ttype)
+        {
+            if (ConditionalPhrases.KindAhead(input) is not null
+                && TokenSpan.PreviousDefault(input, input.LT(1).TokenIndex)?.Type is CobolLexer.NOT or CobolLexer.ON or CobolLexer.AT)
+                return false;
+            if (discard is null && recognizer.Context.RuleIndex != CobolParserCore.RULE_sentence && BeginsAPhraseAround(recognizer) is { } phrase
+                && (phrase || !TheStatementGoesOnWith(recognizer, ttype)))
+                return phrase;
+            return set.Contains(ttype) && (within is null || within.Contains(ttype) || around!.Resumes(input));
         }
     }
 
@@ -738,7 +810,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// asks after the report (<see cref="IsReportedReservedOperand"/>): the same decision, so a word the report calls a
     /// misplaced keyword (a stray scope terminator, a phrase word where no user-defined word can stand, or
     /// the next statement's verb) is never deleted as a refused name.</summary>
-    private static bool IsReservedOperand(Parser recognizer, IToken token)
+    internal static bool IsReservedOperand(Parser recognizer, IToken token)
         => ReservedWordUse(recognizer, new OffendingPosition(recognizer, token)) is not null;
 
     /// <summary>A word slot is a decision among its words, never a token the recovery conjures. <c>cobolWord</c>
@@ -880,7 +952,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// (<c>dataDescriptionClause*</c>, <c>sortMergeDescriptionClause+</c>, a paragraph's entry loop) the base
     /// <see cref="DefaultErrorStrategy.Sync"/> lets a token it cannot place pass, because the rule's follow might take
     /// it: the list is exited, and the error surfaces later at the entry's period (<c>SD SF RECORD 80 EXTERNAL.</c>) or
-    /// several rules up (<c>SPECIAL-NAMES. GLOBAL.</c> failed in <c>compilationUnit</c>), where nothing remembers that
+    /// several rules up (<c>SPECIAL-NAMES. GLOBAL.</c> failed in <c>compilationGroup</c>), where nothing remembers that
     /// the list was the place. So at a state whose closure reaches the error production, a reserved word (or a literal
     /// the production does not open with: in the data division's form, one that begins with an unsigned integer)
     /// that no path can take here (it is outside the full-context LL(1) set, so the parse fails at this token whatever
@@ -895,9 +967,15 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // and the decision then syncs on what follows them, as the precompiler writes it.
         while (!InErrorRecoveryMode(recognizer) && SkipsEmbeddedBlock(recognizer)) { }
         if (!InErrorRecoveryMode(recognizer)) SkipsBareVerbSentences(recognizer);
+        if (InErrorRecoveryMode(recognizer) && APhraseFollowsTheFaultedStatement(recognizer)) ReportMatch(recognizer);
         if (_ledger.HasLeft)
         {
-            _ledger.EndsLeftStatementsAtAContainingStatementsPhrase(recognizer);
+            if (_ledger.TakesThePhraseAhead(recognizer) is { } statementAt)
+            {
+                ReportMatch(recognizer);
+                while (((ITokenStream)recognizer.InputStream).LT(1).TokenIndex < statementAt) recognizer.Consume();
+                return;
+            }
             if (_ledger.TakesTheTerminatorAhead(recognizer))
             {
                 ReportMatch(recognizer);
@@ -917,6 +995,47 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             && SingleTokenDeletion(recognizer) is not null)
             return;
         base.Sync(recognizer);
+    }
+
+    /// <summary>Has the recovery of a statement ended at a phrase of a statement around it (<see cref="BeginsAPhraseAround"/>)? The
+    /// faulted statement is over there: "the next phrase of any containing statement" ends it (ISO §2023:14.5.3.3 GR4b), so the
+    /// error condition ends with it, and the word is read on its own. A statement that may take the phrase takes it. One that has
+    /// every permitted occurrence of it does not (<c>IF A ADD 1 TO X NOT ON SIZE ERROR MOVE TO X NOT ON SIZE ERROR DISPLAY "B"
+    /// END-IF.</c>), and the word is a second fault with its own report. While the error condition lasted that report would be
+    /// withheld and each open statement left without a record, so the END-IF would draw a false COBOL0306. A word the last report
+    /// covered is that fault's own.</summary>
+    private bool APhraseFollowsTheFaultedStatement(Parser recognizer)
+        => RecoveryLedger.StandsInAStatementList(recognizer)
+           && ((ITokenStream)recognizer.InputStream).LT(1).TokenIndex > _fault.Covered.Through
+           && BeginsAPhraseAround(recognizer) == true;
+
+    /// <summary>Does the token ahead begin a conditional phrase of a statement open around the parser, or of one the recovery left,
+    /// spent already or not? Null for a token no such phrase begins with. ON, AT, NOT and the
+    /// keyword of a conditional phrase begin one only as that phrase (<see cref="ConditionalPhrases.KindAhead"/>), and only for a
+    /// statement whose format prints it (<see cref="ConditionalPhraseAssociation.Prints"/>): false anywhere else, where the word is
+    /// the faulted statement's tail (the ON of <c>MOVE TO X ON A</c>, an AT END where no READ is open), although the one rule of the
+    /// conditional phrases puts it in the recovery set of every statement that has such phrases.</summary>
+    private bool? BeginsAPhraseAround(Parser recognizer)
+    {
+        var stream = (ITokenStream)recognizer.InputStream;
+        int word = stream.LA(1);
+        var kind = ConditionalPhrases.KindAhead(stream);
+        if (kind is null && word is (CobolLexer.NOT or CobolLexer.ON or CobolLexer.AT)) return false;
+        if (kind is not { } phrase) return null;
+        for (RuleContext? c = recognizer.Context; c is not null; c = c.Parent)
+            if (ConditionalPhraseAssociation.Prints(c.RuleIndex, phrase)) return true;
+        return _ledger.HoldsAStatementPrinting(recognizer, stream.LT(1), phrase);
+    }
+
+    /// <summary>Does the statement the parser is in take the token ahead itself, in the rule it stands in or in one that goes on
+    /// when that rule returns?</summary>
+    private static bool TheStatementGoesOnWith(Parser recognizer, int word)
+    {
+        var atn = recognizer.Atn;
+        if (atn.NextTokens(atn.states[recognizer.State]).Contains(word)) return true;
+        for (RuleContext? c = recognizer.Context; c is { RuleIndex: not CobolParserCore.RULE_statement, invokingState: >= 0 }; c = c.Parent)
+            if (atn.NextTokens(((RuleTransition)atn.states[c.invokingState].Transition(0)).followState).Contains(word)) return true;
+        return false;
     }
 
     /// <summary>A superset-parsed separator period recovers like a required one. The paragraphs

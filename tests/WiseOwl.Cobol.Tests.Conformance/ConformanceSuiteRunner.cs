@@ -407,7 +407,7 @@ internal static partial class ConformanceSuiteRunner
     private static CompilerDriver.Options Options(string source, string dll, string edition, string sourceFormat,
         bool flag, IReadOnlyDictionary<string, string> wiseOwlOptions)
     {
-        if (!InitialReferenceFormatOption.TryParse(sourceFormat, out InitialReferenceFormat format))
+        if (!ClosedSetOption<InitialReferenceFormat>.TryParse(sourceFormat, out InitialReferenceFormat format))
             throw new SuiteHarnessException($"source-format '{sourceFormat}' is not one of fixed, free");
         // No listing, though the command writes one by default where the edition requires it (§1985:IV.7.1): a listing's heading reads the
         // compile clock, and a compilation that reads the clock is never stored (CompiledProgramCache.Cacheability), so the default listing
@@ -452,14 +452,14 @@ internal static partial class ConformanceSuiteRunner
         {
             options = key switch
             {
-                "sign-encoding" => WiseOwl.Cobol.Runtime.ZonedSign.TryParseOption(value, out var encoding)
+                "sign-encoding" => ClosedSetOption<WiseOwl.Cobol.Runtime.SignEncoding>.TryParse(value, out var encoding)
                     ? options with { SignEncoding = encoding }
                     : throw new SuiteHarnessException($"sign-encoding '{value}' is not one of "
-                        + string.Join(", ", WiseOwl.Cobol.Runtime.ZonedSign.OptionSpellings)),
-                "numeric-display" => WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayFormOption.TryParse(value, out var form)
+                        + string.Join(", ", ClosedSetOption<WiseOwl.Cobol.Runtime.SignEncoding>.Spellings)),
+                "numeric-display" => ClosedSetOption<WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm>.TryParse(value, out var form)
                     ? options with { NumericDisplay = form }
                     : throw new SuiteHarnessException($"numeric-display '{value}' is not one of "
-                        + string.Join(", ", WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayFormOption.OptionSpellings)),
+                        + string.Join(", ", ClosedSetOption<WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm>.Spellings)),
                 "flag-extensions" => options with { FlagExtensions = options.FlagExtensions || value == "on" },
                 "repository-update" => options with { RepositoryUpdate = value == "on" },
                 "repository-check" => options with { RepositoryCheck = value == "on" },
@@ -524,8 +524,7 @@ internal static partial class ConformanceSuiteRunner
     /// <c>run.py</c>'s <c>difference()</c>, both held to <c>conformance-suite/harness/normalization-fixture.json</c>
     /// (<see cref="OutputComparisonTests"/>). <see cref="OutputComparison.Exact"/>: the two texts are equal.
     /// <see cref="OutputComparison.ResultLines"/>: each line of the expected output that is not blank is found, in the order of the
-    /// file, as a whole run of printed characters between two controls of the terminal, the spaces at its two ends apart
-    /// (kb/Work PB9019).</summary>
+    /// file, as a whole run of printed characters between two controls of the terminal, the spaces at its two ends apart.</summary>
     internal static string? Difference(string expected, string actual, string expectedPath,
         OutputComparison comparison = OutputComparison.Exact, string what = "the output")
     {

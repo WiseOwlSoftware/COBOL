@@ -23,6 +23,8 @@ internal sealed class HostMedium : IHostMedium
 
     public FileStream OpenRerunDevice(string hostPath) => HostFile.OpenRerunDevice(hostPath);
 
+    public FileStream OpenMessageDevice(string hostPath, FileMode mode) => HostFile.OpenMessageDevice(hostPath, mode);
+
     public void DeleteFile(string hostPath) => File.Delete(hostPath);
 
     public void SyncDirectory(string directory) => HostFile.SyncDirectory(directory);

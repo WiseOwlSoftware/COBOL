@@ -17,10 +17,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A KEYED CLOSE THAT ANSWERS '30', THROUGH A COMPILED PROGRAM (review w1118-a5 lead R2-L1; the owner's
 /// standing rule, MANDATORY-PRACTICES I11: the exception paths of file I/O are tested as fully as its success paths). The
 /// keyed store engine answers a CLOSE §2023:9.1.13.6 GR1's '30' — <i>"A permanent error exists and no further information
-/// is available concerning the input-output operation"</i> — in two ways (docs/rearchitecture/DESIGN-runtime-library.md
-/// 2.2.1.16): the PROMOTION of a writable connector that changed the file is refused (2.2.1.6 R5), or the last writable
+/// is available concerning the input-output operation"</i> — in three ways (docs/rearchitecture/DESIGN-runtime-library.md
+/// 2.2.1.16): the PROMOTION of a writable connector that changed the file is refused, at its slot read or at a page write (2.2.1.6 R5), the last writable
 /// connector's CLOSE re-adopts the store for the INPUT sibling it leaves open and the host refuses that re-adoption's read
-/// (2.2.1.7; <c>KeyedConnector.CloseCore</c>). The unit cases (<see cref="StoreCoherenceTests"/>,
+/// (2.2.1.7; <c>KeyedConnector.CloseCore</c>), or a CLOSE that owes no promotion is refused its one sync. The unit cases (<see cref="StoreCoherenceTests"/>,
 /// <see cref="KeyedStoreReloadFailureDriftTests"/>) see only the connector's status; these run the program, so the
 /// emitted transfer of control — the USE procedure, the FILE STATUS item and whether the run unit continues — is checked
 /// for each refusal, in both organizations, in every combination of a USE procedure and a FILE STATUS clause, and with
@@ -31,10 +31,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// async flow: the program is therefore activated in THIS process, through its generated .NET host entry (the module's
 /// <c>Call</c>, DESIGN-external-repository §4.3), whose run unit is the flow's own (<see cref="RunUnit.Current"/>). The
 /// program writes its trace into its one BY REFERENCE formal, which the entry decodes in a <c>finally</c>, so the trace
-/// up to an abnormal termination reaches the test too. The seam refuses one read of committed slot A, the first that
-/// follows the OPEN I-O's two (its adoption and its fence's promotion): the CLOSE's promotion reads both slots, and a
-/// reader's adoption reads all three meta pages, so that read is the CLOSE's (<see cref="Probe"/> measures it through the
-/// registry, on a copy of the same file, before the program runs).</para>
+/// up to an abnormal termination reaches the test too. For the first two the seam refuses one read of committed slot A, the
+/// first that follows the OPEN I-O's two (its adoption and its fence's promotion): the CLOSE's promotion reads both slots,
+/// and a reader's adoption reads all three meta pages, so that read is the CLOSE's. For the page write it refuses the write
+/// that follows those of the OPEN and the WRITE, which <see cref="WritesBeforeTheClose"/> counts on a copy; for the sync, the first
+/// that follows the OPEN I-O's (its fence's). <see cref="Probe"/> measures each through the registry, on a copy of the same
+/// file, before the program runs.</para>
 ///
 /// <para><b>Every expected value is derived from the rules, not observed.</b> §2023:14.9.6.4 GR4: <i>"The execution of the
 /// CLOSE statement causes the value of the I-O status associated with file-name-1 to be updated as specified in 9.1.13,
@@ -60,14 +62,18 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
 {
-    /// <summary>Which read of the CLOSE the host refuses.</summary>
+    /// <summary>Which operation of the CLOSE the host refuses.</summary>
     public enum Refusal
     {
         /// <summary>The writer changed the file, so its CLOSE promotes (2.2.1.6 R5), and the promotion's slot read is refused.</summary>
         Promotion,
+        /// <summary>The same promotion, and its first page write is refused.</summary>
+        PageWrite,
         /// <summary>The writer leaves an INPUT sibling open, so its CLOSE re-adopts the store for it (2.2.1.7), and the
         /// re-adoption's first read is refused.</summary>
         ReAdoption,
+        /// <summary>The writer changed nothing, so its CLOSE owes no promotion (2.2.1.7), and its one sync is refused.</summary>
+        Sync,
     }
 
     /// <summary>What covers the writer's statements: a USE procedure, a FILE STATUS clause, both, neither; or, with EC-I-O
@@ -115,6 +121,71 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
             page == MetaPage.SlotA && ++seen == nth ? new IOException("refused by the host (test)") : null);
     }
 
+    /// <summary>A medium that refuses the first sync that follows the <paramref name="made"/> the run unit has made, and no other operation.</summary>
+    private static Func<IPageMedium, IPageMedium> RefusingTheSyncAfter(int made)
+    {
+        int seen = 0;
+        return inner => new RefusingPageMedium(inner, sync: () => seen++ == made ? new IOException("refused by the host (test)") : null);
+    }
+
+    /// <summary>The medium that refuses the operation <paramref name="refusal"/> names. The syncs an OPEN I-O of the file makes are counted, on a
+    /// copy of it.</summary>
+    private Func<IPageMedium, IPageMedium> Refusing(Refusal refusal, string host, FileOrg org)
+    {
+        if (refusal == Refusal.PageWrite) return RefusingTheNthWrite(WritesBeforeTheClose(host, org) + 1);
+        if (refusal != Refusal.Sync) return RefusingTheNthSlotARead(RefusedSlotARead);
+        string copy = NewFile(Path.GetFileNameWithoutExtension(host) + "-syncs");
+        File.Copy(host, copy, overwrite: true);
+        var reg = new FileRegistry();
+        FileHarness.Register(reg, "W", copy, org);
+        int syncs = 0;
+        PageMediumObserver.Value = inner => new RefusingPageMedium(inner, sync: () => { syncs++; return null; });
+        try
+        {
+            reg.OpenStatic("W", FileOpenMode.IO);
+            Assert.Equal("00", reg.Status("W"));
+            int opened = syncs;
+            reg.Close("W");
+            Assert.Equal("00", reg.Status("W"));
+            Assert.Equal(opened + 1, syncs);                             // the CLOSE that owes no promotion makes one sync
+            return RefusingTheSyncAfter(opened);
+        }
+        finally { PageMediumObserver.Value = null; }
+    }
+
+    /// <summary>A medium that refuses the <paramref name="nth"/> page write the run unit makes, and no other operation.</summary>
+    private static Func<IPageMedium, IPageMedium> RefusingTheNthWrite(int nth)
+    {
+        int seen = 0;
+        return inner => new RefusingPageMedium(inner, write: _ => ++seen == nth ? new IOException("refused by the host (test)") : null);
+    }
+
+    /// <summary>The page writes of the OPEN I-O and the WRITE before the CLOSE, counted through the registry on a copy of the file.</summary>
+    private int WritesBeforeTheClose(string host, FileOrg org)
+    {
+        string copy = NewFile(Path.GetFileNameWithoutExtension(host) + "-count");
+        File.Copy(host, copy, overwrite: true);
+        var reg = new FileRegistry();
+        FileHarness.Register(reg, "W", copy, org);
+        int writes = 0;
+        PageMediumObserver.Value = inner => new RefusingPageMedium(inner, write: _ =>
+        {
+            writes++;
+            return null;
+        });
+        try
+        {
+            reg.OpenStatic("W", FileOpenMode.IO);
+            Assert.Equal("00", FileHarness.Write(reg, "W", org, 3, "CCCC"));
+            int before = writes;
+            reg.Close("W");
+            Assert.Equal("00", reg.Status("W"));
+            Assert.True(writes > before, "the CLOSE writes no page, so none can be refused");
+            return before;
+        }
+        finally { PageMediumObserver.Value = null; }
+    }
+
     private string NewFile(string tag) => Path.Combine(TempDir, $"{tag}.dat");
 
     /// <summary>The file with the records 0001AAAA and 0002BBBB (relative record numbers 1 and 2), written and CLOSEd
@@ -135,13 +206,14 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
         var reg = new FileRegistry();
         FileHarness.Register(reg, "W", copy, org);
         FileHarness.Register(reg, "R", copy, org);
-        PageMediumObserver.Value = RefusingTheNthSlotARead(RefusedSlotARead);
+        var refusing = Refusing(refusal, host, org);
+        PageMediumObserver.Value = refusing;
         try
         {
             reg.OpenStatic("W", FileOpenMode.IO);
             Assert.Equal("00", reg.Status("W"));
-            if (refusal == Refusal.Promotion) Assert.Equal("00", FileHarness.Write(reg, "W", org, 3, "CCCC"));
-            else
+            if (refusal is Refusal.Promotion or Refusal.PageWrite) Assert.Equal("00", FileHarness.Write(reg, "W", org, 3, "CCCC"));
+            else if (refusal == Refusal.ReAdoption)
             {
                 reg.OpenStatic("R", FileOpenMode.Input);
                 Assert.Equal("00", reg.Status("R"));
@@ -164,7 +236,7 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
         string ReaderAt(int n) => org == FileOrg.Relative ? $"MOVE {n} TO RK." : $"MOVE \"000{n}\" TO KRK.";
         string Note(string what, string status, string? record = null) =>
             $"STRING \"{what} \" {status}{(record is null ? "" : $" \" \" {record}")} \";\" DELIMITED BY SIZE INTO LG WITH POINTER P.";
-        string body = refusal == Refusal.Promotion
+        string body = refusal is Refusal.Promotion or Refusal.PageWrite
             ? $"""
                 OPEN I-O KW.
                 {Note("OPEN", "FS")}
@@ -180,6 +252,26 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
                 {WriterAt(3)}
                 READ KW.
                 {Note("READ", "FS", "KWR")}
+                CLOSE KW.
+                {Note("CLOSE2", "FS")}
+                GOBACK.
+            """
+            : refusal == Refusal.Sync
+            ? $"""
+                OPEN I-O KW.
+                {Note("OPEN", "FS")}
+                MOVE "0002" TO KWK.
+                {WriterAt(2)}
+                READ KW.
+                {Note("READ", "FS", "KWR")}
+                CLOSE KW.
+                {Note("CLOSE", "FS")}
+                OPEN I-O KW.
+                {Note("REOPEN", "FS")}
+                MOVE "0001" TO KWK.
+                {WriterAt(1)}
+                READ KW.
+                {Note("READ1", "FS", "KWR")}
                 CLOSE KW.
                 {Note("CLOSE2", "FS")}
                 GOBACK.
@@ -254,7 +346,7 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
 
     /// <summary>Compile the program and activate it through its host entry in a flow of its own, over the refusing
     /// medium: its trace (one entry per statement) and the run unit's ending, if it ended.</summary>
-    private (string[] trace, RunUnitEndedException? ended) Run(string id, string source)
+    private (string[] trace, RunUnitEndedException? ended) Run(string id, string source, Func<IPageMedium, IPageMedium> refusing)
     {
         string src = Path.Combine(TempDir, $"{id}.cob"), dll = Path.Combine(TempDir, $"{id}.dll");
         File.WriteAllText(src, source);
@@ -269,7 +361,7 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
         // The run unit and the medium seam are both per async flow (RunUnit.Current, PageMediumObserver).
         Task.Run(() =>
         {
-            PageMediumObserver.Value = RefusingTheNthSlotARead(RefusedSlotARead);
+            PageMediumObserver.Value = refusing;
             try { entry(ref trace); }
             catch (RunUnitEndedException e) { ended = e; }
             finally { PageMediumObserver.Value = null; }
@@ -293,14 +385,22 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
     {
         bool fileStatus = HasFileStatus(cover);
         string ok = fileStatus ? "00" : "--", failed = fileStatus ? "30" : "--";
-        var before = refusal == Refusal.Promotion ? new[] { $"OPEN {ok}", $"WRITE {ok}" } : [$"OPEN {ok}", "ROPEN 00"];
+        string[] before = refusal switch
+        {
+            Refusal.Promotion or Refusal.PageWrite => [$"OPEN {ok}", $"WRITE {ok}"],
+            Refusal.ReAdoption => [$"OPEN {ok}", "ROPEN 00"],
+            _ => [$"OPEN {ok}", $"READ {ok} 0002BBBB"],
+        };
         // The declarative runs before the run unit's fate is decided (§2023:9.1.13.1; §2023:14.6.13.1.3 rules 3 and 5).
         string[] use = DeclarativeRuns(cover) ? [$"USE {failed}"] : [];
         if (!Continues(cover)) return [.. before, .. use];
         string[] close = [.. use, $"CLOSE {failed}"];
-        string[] after = refusal == Refusal.Promotion
-            ? [$"REOPEN {ok}", $"READ {ok} 0003CCCC", $"CLOSE2 {ok}"]
-            : ["RREAD 00 0001AAAA", $"REOPEN {ok}", $"WRITE {ok}", $"CLOSE2 {ok}", "RREAD3 00 0003CCCC", "RCLOSE 00"];
+        string[] after = refusal switch
+        {
+            Refusal.Promotion or Refusal.PageWrite => [$"REOPEN {ok}", $"READ {ok} 0003CCCC", $"CLOSE2 {ok}"],
+            Refusal.ReAdoption => ["RREAD 00 0001AAAA", $"REOPEN {ok}", $"WRITE {ok}", $"CLOSE2 {ok}", "RREAD3 00 0003CCCC", "RCLOSE 00"],
+            _ => [$"REOPEN {ok}", $"READ1 {ok} 0001AAAA", $"CLOSE2 {ok}"],
+        };
         return [.. before, .. close, .. after];
     }
 
@@ -309,10 +409,10 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
     public void A_keyed_close_that_answers_30_runs_the_use_procedure_stores_the_status_and_continues_or_terminates_by_the_rule(
         FileOrg org, Refusal refusal, Cover cover)
     {
-        string id = $"KC{(org == FileOrg.Relative ? "R" : "I")}{(refusal == Refusal.Promotion ? "P" : "A")}{(int)cover}";
+        string id = $"KC{(org == FileOrg.Relative ? "R" : "I")}{refusal switch { Refusal.Promotion => "P", Refusal.PageWrite => "W", Refusal.ReAdoption => "A", _ => "S" }}{(int)cover}";
         string host = Seeded(id, org);
         Probe(host, org, refusal);
-        var (trace, ended) = Run(id, Program(id, host, org, refusal, cover));
+        var (trace, ended) = Run(id, Program(id, host, org, refusal, cover), Refusing(refusal, host, org));
         Assert.Equal(Expected(refusal, cover), trace);
         if (Continues(cover))
         {
@@ -387,7 +487,7 @@ public sealed class KeyedClosePermanentErrorWitnessTests : WiseOwlCobolTestBase
                 {Note("READ")}
                 GOBACK.
             """;
-        var (trace, ended) = Run(id, source);
+        var (trace, ended) = Run(id, source, Refusing(Refusal.Promotion, host, org));
         Assert.Equal(["OPEN 00", "WRITE 00", "USE 30", "CLOSE 30", "READ 47"], trace);
         Assert.Null(ended);
     }

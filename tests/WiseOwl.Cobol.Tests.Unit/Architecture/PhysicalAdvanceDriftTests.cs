@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
@@ -39,7 +40,7 @@ public sealed class PhysicalAdvanceDriftTests
 
     private static DataItem Leaf(string name, string picture)
     {
-        var pic = PictureAnalyzer.Analyze(picture, Usage.Display, new EditionContext(2023), $"data item '{name}'",
+        var pic = PictureAnalyzer.Analyze(picture, Usage.Display, new EditionContext(EditionInfo.Of(2023)), $"data item '{name}'",
             currencies: new Dictionary<char, CurrencyDefinition>(), decimalPointIsComma: false);
         Assert.False(pic.IsRecovery, $"PIC {picture} did not analyze");
         return new DataItem { Level = 5, CobolName = name, ClrName = name, Pic = pic, PictureText = picture };

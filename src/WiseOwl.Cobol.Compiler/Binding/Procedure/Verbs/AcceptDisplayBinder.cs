@@ -49,7 +49,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // An index-NAME receiver: not an identifier at all (ISO §2023:8.4.3.1.2, an index-name is none of the
         // identifier formats), and §2023:13.18.38.3 SR7 closes the contexts that may reference one. The context
         // diagnostic (COBOL1637), not the §2023:8.4.2.1 undefined report the demanding resolve would produce.
-        if (ac.receivingIdentifier().dataReference() is { } dref && host.Operand.IndexFieldOf(dref) is not null)
+        if (ac.receivingIdentifier().dataReference() is { } dref && host.Operand.IsIndexName(dref))
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.IndexNameContext.AcceptReceiverIndexNameIndexName,
                 WrittenSource.Of(dref));
@@ -92,7 +92,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
 
         // SR6: "Neither identifier-1 nor identifier-2 shall reference a variable-length group" (§2023:8.5.1.12,
         // a group with a DYNAMIC LENGTH elementary item or dynamic-capacity table subordinate at any depth).
-        if (rItem.IsGroup && RecordTree.HasVariableLengthSubordinate(rItem))
+        if (VariableLengthCompatibility.IsVariableLength(rItem))
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.AcceptVariableLengthGroup.AcceptReceiverReferencesVariableLengthGroup,
                 rItem.DisplayName);

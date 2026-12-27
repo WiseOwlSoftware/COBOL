@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Listing.Text;
 public static class StatisticsText
 {
     /// <summary>The statistics section's rows: the lines by kind, then each file's lines, then
-    /// the programs, statements and diagnostics by severity, then each verb with its count and its listing lines (IBM's
+    /// the programs, statements and diagnostics by severity, the names and references when the listing has a cross-reference, then each verb with its count and its listing lines (IBM's
     /// VBREF). A count shows only the line kinds that have lines; the model holds every kind. After a parse that recovered from a
     /// syntax error (<paramref name="parseOutcome"/>) the statement count says it holds only the statements the recovery kept.</summary>
     public static IEnumerable<string> Rows(ListingStatistics statistics, IReadOnlyList<ListingFile> files, ListingParse parseOutcome, int width)
@@ -39,6 +39,14 @@ public static class StatisticsText
         }
         else yield return NotParsedNote;
         yield return TextListingRenderer.Columns((DiagnosticsLabel, StatisticNameWidth)) + DiagnosticCountsText(statistics);
+        if (statistics.Names is { } names)
+        {
+            yield return "";
+            yield return TextListingRenderer.Columns((NamesLabel, StatisticNameWidth)) + CountText(names.Names);
+            foreach (var (name, count) in NameCountsOf(names)) yield return TextListingRenderer.Columns(("  " + name, StatisticNameWidth)) + CountText(count);
+            yield return TextListingRenderer.Columns((ReferencesLabel, StatisticNameWidth)) + CountText(names.References);
+            foreach (var (name, count) in UseCountsOf(names)) yield return TextListingRenderer.Columns(("  " + name, StatisticNameWidth)) + CountText(count);
+        }
         if (statistics.Parse is not { } verbs) yield break;
         yield return "";
         yield return TextListingRenderer.Columns((VerbHeadings[0], StatisticNameWidth)) + VerbHeadings[1].PadLeft(CountWidth) + "  " + VerbHeadings[2];
@@ -54,6 +62,22 @@ public static class StatisticsText
         counts.Kinds.Where(k => k.Count > 0).Select(k => (LineKindWord(k.Kind), k.Count))
             .Append(("omitted", counts.Omitted)).Append(("copied", counts.Copied)).Append(("not listed", counts.Unlisted));
 
+    /// <summary>The named counts of the names: each kind that has names, by the word the cross-reference prints, then the names never
+    /// referenced.</summary>
+    public static IEnumerable<(string Name, int Count)> NameCountsOf(ListingNameStatistics names) =>
+        names.Kinds.Where(k => k.Count > 0).Select(k => (CrossReferenceText.KindWord(k.Kind), k.Count))
+            .Append(("never referenced", names.Unreferenced));
+
+    /// <summary>The named counts of the references: each use, zero included.</summary>
+    public static IEnumerable<(string Name, int Count)> UseCountsOf(ListingNameStatistics names) =>
+        names.Uses.Select(u => (u.Use switch
+        {
+            ListingUse.Read => "read",
+            ListingUse.Written => "written",
+            ListingUse.Modified => "modified",
+            _ => throw new ArgumentOutOfRangeException(nameof(names), u.Use, "no use of a reference"),
+        }, u.Count));
+
     /// <summary>One count of lines' named counts as both renderers print them on one row: <c>name n</c>, separated by commas.</summary>
     public static string CountsText(ListingLineCounts counts) =>
         string.Join(", ", CountsOf(counts).Select(c => string.Create(CultureInfo.InvariantCulture, $"{c.Name} {c.Count}")));
@@ -63,10 +87,10 @@ public static class StatisticsText
         string.Join("   ", statistics.Diagnostics.Select(d =>
             string.Create(CultureInfo.InvariantCulture, $"{TextListingRenderer.SeverityWord(d.Severity)} {d.Count}")));
 
-    /// <summary>The labels of the statistics' counts: all the lines, the files' lines, the programs, the statements and the
-    /// diagnostics.</summary>
+    /// <summary>The labels of the statistics' counts: all the lines, the files' lines, the programs, the statements, the
+    /// diagnostics, the names and the references to them.</summary>
     public const string LinesLabel = "LINES", FilesTitle = "FILES", ProgramsLabel = "PROGRAMS", StatementsLabel = "STATEMENTS",
-        DiagnosticsLabel = "DIAGNOSTICS";
+        DiagnosticsLabel = "DIAGNOSTICS", NamesLabel = "NAMES", ReferencesLabel = "REFERENCES";
 
     /// <summary>The verb table's headings: the verb, its count and its listing lines.</summary>
     public static readonly IReadOnlyList<string> VerbHeadings = ["VERB", "COUNT", "LINES"];

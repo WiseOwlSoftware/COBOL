@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.23.2",
- "rule-digest": "49f902bbfb77",
+ "rule-digest": "0512f0fc9f1e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvocationArg.cs#OfInvokeArgument",
  "test-ref": "conformance:cases/14.9.23-INVOKE/pb1135_invoke_keywordless_expression_argument; conformance:cases/14.9.23-INVOKE/pb5465_invoke_by_phrase_not_transitive; conformance:cases/14.9.23-INVOKE/pb8442_argument_unary_operator_literal",

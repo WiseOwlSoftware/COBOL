@@ -65,6 +65,10 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     {
         // The entry stands at the file control entry (FileModel.EntryAt; none for the model an FD or SD with no SELECT synthesizes).
         entries.Enter(NameClass.File, file.CobolName, NameKeys.PositionOf(file.EntryAt), file, file.WrittenName);
+        // record-key-name-1 stands where its SOURCE phrase defines it, inside the entry (§2023:8.3.2.2.24).
+        if (file.RecordKeySource is { } prime) entries.Enter(NameClass.RecordKeyName, prime.Name, NameKeys.PositionOf(file.RecordKeyAt), prime);
+        foreach (var clause in file.AlternateKeyNames)
+            if (clause.Source is { } alternate) entries.Enter(NameClass.RecordKeyName, alternate.Name, NameKeys.PositionOf(clause.At), alternate);
         files.Declare(file);
         _ownFiles[NameKeys.Key(name)] = file;
         if (selected) _selectedFiles[NameKeys.Key(name)] = file;
@@ -250,6 +254,15 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
             if (file.AlternateKeys[i].Key is { IsSourceForm: true } alt && NameKeys.Key(alt.RecordKeyName!) == key)
                 named.Add(new KeyNameReading.RecordKeyName(file, i));
         return new(named);
+    }
+
+    /// <summary>Record the reference <paramref name="written"/> to the record-key-name <paramref name="key"/>, once the caller's
+    /// uniqueness verdict chose it.</summary>
+    internal void RecordRecordKeyName(KeyNameReading.RecordKeyName key, WrittenDataName written)
+    {
+        if (!entries.RecordsReferences || written.Line == 0) return;
+        var source = key.KeyIndex < 0 ? key.File.RecordKeySource : key.File.AlternateKeys[key.KeyIndex].Clause.Source;
+        entries.Record(entries.EntryOf(source!), new SymbolPosition(written.Line, written.Column), written.Length);
     }
 
     /// <summary>Whether a key clause of <paramref name="file"/>'s entry that did not resolve (an operand referencing nothing

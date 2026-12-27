@@ -58,14 +58,7 @@
           ]
         },
         "backend": {
-          "description": "The back end that produced (or refused) the assembly, by the name --backend spells: the one auto chose, else the one the command line named; null when the compilation stopped before a back end ran.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "backendReason": {
-          "description": "Why auto did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not choose.",
+          "description": "The back end that produced (or refused) the assembly, by the name --backend spells; null when the compilation stopped before a back end ran.",
           "type": [
             "string",
             "null"
@@ -354,7 +347,7 @@
                   "type": "integer"
                 },
                 "use": {
-                  "description": "How it uses the name. Defined: The declaration. Read: A reference at no position its statement stores into. Written: A reference at a position its statement stores into, wholly or in part. Modified: A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING POINTER, ...).",
+                  "description": "How it uses the name. Defined: The declaration. Read: A reference at no position its statement stores into, and the operand of a clause that names an item no statement stores into through the clause. Written: A reference at a position its statement stores into, wholly or in part (the screen-name of an ACCEPT or SET statement included), and the operand of a clause that names an item statements store into (FILE STATUS, CRT STATUS, TO). Modified: A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING POINTER, ...), and the operand of a clause that names an item statements read and store into (RELATIVE KEY, RECORD DEPENDING ON, CURSOR, USING).",
                   "enum": [
                     "Defined",
                     "Read",
@@ -387,7 +380,7 @@
                   "type": "integer"
                 },
                 "class": {
-                  "description": "What the compiler read the stretch as. SequenceArea: The sequence number area of a fixed-form line, positions 1 to 6. Indicator: The indicator area of a fixed-form line, position 7, when it holds an indicator. IdentificationArea: The text of a fixed-form line past margin R, which the compiler ignores (the identification area). Comment: A comment: the text of a comment line, an inline comment, or a debugging line read as a comment. CommentEntry: A comment-entry of an identification division paragraph. Directive: A compiler directive line. ReservedWord: A reserved word of the edition in force. ContextWord: A word read as a keyword that the edition in force does not reserve: a context-sensitive word in its context, a word a general format recognizes by its spelling, or a later edition's keyword. FunctionName: An intrinsic-function-name or the function-name a FUNCTION reference names. UserWord: A user-defined word or a system-name: a word read as a name. LevelNumber: A level-number. AlphanumericLiteral: An alphanumeric literal, hexadecimal ones included. NationalLiteral: A national literal. BooleanLiteral: A boolean literal. NumericLiteral: A numeric literal. FigurativeConstant: A figurative constant, and the ALL that prefixes one. Picture: A picture character-string. Separator: A separator other than the space: the period, comma, semicolon, parentheses and colon. Operator: An arithmetic, relational, concatenation or invocation operator. EmbeddedText: The text of an embedded precompiler block (EXEC ... END-EXEC). Unrecognized: A character no lexical rule reads, which the compiler reports.",
+                  "description": "What the compiler read the stretch as. SequenceArea: The sequence number area of a fixed-form line, positions 1 to 6. Indicator: The indicator area of a fixed-form line, position 7, when it holds an indicator. IdentificationArea: The text of a fixed-form line past margin R, which the compiler ignores (the identification area). Comment: A comment: the text of a comment line, an inline comment, or a debugging line read as a comment. CommentEntry: A comment-entry of an identification division paragraph. Directive: A compiler directive line. ReservedWord: A reserved word of the edition in force. ContextWord: A word read as a keyword that the edition in force does not reserve: a context-sensitive word in its context, a word a general format recognizes by its spelling, or a later edition's keyword. FunctionName: An intrinsic-function-name or the function-name a FUNCTION reference names. UserWord: A user-defined word or a system-name: a word read as a name. LevelNumber: A level-number. AlphanumericLiteral: An alphanumeric literal, hexadecimal ones included. NationalLiteral: A national literal. BooleanLiteral: A boolean literal. NumericLiteral: A numeric literal. FigurativeConstant: A figurative constant, and the ALL that prefixes one. Picture: A picture character-string. Separator: A separator other than the space: the period, comma, semicolon, parentheses, colon and pseudo-text delimiter. Operator: An arithmetic, relational, concatenation or invocation operator. EmbeddedText: The text of an embedded precompiler block (EXEC ... END-EXEC). PseudoText: A character-string of the pseudo-text, or of another operand of the REPLACING phrase, of a COPY or REPLACE statement: text the compiler compares or puts in place of other text. Unrecognized: A character no lexical rule reads, which the compiler reports.",
                   "enum": [
                     "SequenceArea",
                     "Indicator",
@@ -409,6 +402,7 @@
                     "Separator",
                     "Operator",
                     "EmbeddedText",
+                    "PseudoText",
                     "Unrecognized"
                   ]
                 }
@@ -962,6 +956,123 @@
             "statements",
             "verbs"
           ]
+        },
+        "names": {
+          "description": "The names and their references, counted from the cross-reference, or null when the listing holds none.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "names": {
+              "description": "The symbols of the cross-reference (Symbols).",
+              "type": "integer"
+            },
+            "kinds": {
+              "description": "The symbols of each kind, every kind once, in the order of ListingSymbolKind.",
+              "type": "array",
+              "items": {
+                "description": "The names of one kind.",
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. Program: A program-name or a user-function-name. Data: A data-name of a data description entry, a level-66 entry included. Condition: A condition-name. Index: An index-name. Constant: A constant-name. File: A file-name. Report: A report-name. CommunicationDescription: A cd-name. Procedure: A paragraph-name or a section-name. SwitchCondition: A SPECIAL-NAMES switch-status condition-name. ClassName: A class-name of a CLASS clause. Alphabet: An alphabet-name of an alphanumeric ALPHABET clause. NationalAlphabet: An alphabet-name of an ALPHABET … FOR NATIONAL clause. SymbolicCharacter: A symbolic-character. OrderingName: An ordering-name. DynamicLengthStructure: A dynamic-length-structure-name. Locale: A locale-name. Mnemonic: A mnemonic-name. ReportGroup: The data-name of a report group, as a reference that names a report group uses it. SumCounter: A sum counter. ReportVarying: A report VARYING counter. ReportEntry: A report entry named before the report section binds. ReportSumOperand: A SUM clause's data-name-1. ProgramPrototype: A program-prototype-name. ExternalProgram: A program no source element of the compilation group defines, named by the literal of a CALL or CANCEL. FunctionPrototype: A function-prototype-name. DebugRegister: The DEBUG-ITEM special register or one of its members. SpecialRegister: The LINAGE-COUNTER of a file, or the LINE-COUNTER or PAGE-COUNTER of a report: its definition is the LINAGE clause or the report description entry that describes it implicitly. PredefinedObject: The predefined object reference EXCEPTION-OBJECT. RecordKeyName: A record-key-name, defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause. ScreenName: A screen-name, defined by a screen description entry. TypeName: A type-name. CapacityRegister: A named OCCURS DYNAMIC CAPACITY register. ObjectClass: An object-class-name. Interface: An interface-name. Method: A method-name. The literal of an INVOKE statement or of an inline method invocation refers to it. Property: A property-name a GET or SET PROPERTY method defines; an object property refers to it. ParameterName: A parameter-name of a parameterized class or interface definition. CopyMember: A library text a COPY statement names: its definition is none, each COPY statement that names it a reference.",
+                    "enum": [
+                      "Program",
+                      "Data",
+                      "Condition",
+                      "Index",
+                      "Constant",
+                      "File",
+                      "Report",
+                      "CommunicationDescription",
+                      "Procedure",
+                      "SwitchCondition",
+                      "ClassName",
+                      "Alphabet",
+                      "NationalAlphabet",
+                      "SymbolicCharacter",
+                      "OrderingName",
+                      "DynamicLengthStructure",
+                      "Locale",
+                      "Mnemonic",
+                      "ReportGroup",
+                      "SumCounter",
+                      "ReportVarying",
+                      "ReportEntry",
+                      "ReportSumOperand",
+                      "ProgramPrototype",
+                      "ExternalProgram",
+                      "FunctionPrototype",
+                      "DebugRegister",
+                      "SpecialRegister",
+                      "PredefinedObject",
+                      "RecordKeyName",
+                      "ScreenName",
+                      "TypeName",
+                      "CapacityRegister",
+                      "ObjectClass",
+                      "Interface",
+                      "Method",
+                      "Property",
+                      "ParameterName",
+                      "CopyMember"
+                    ]
+                  },
+                  "count": {
+                    "description": "The names of that kind.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "count"
+                ]
+              }
+            },
+            "unreferenced": {
+              "description": "The names the program never references (Unreferenced).",
+              "type": "integer"
+            },
+            "references": {
+              "description": "Every reference to them, their definitions not counted.",
+              "type": "integer"
+            },
+            "uses": {
+              "description": "Those references by use, every use but the definition once, in the order of ListingUse.",
+              "type": "array",
+              "items": {
+                "description": "The references of one use.",
+                "type": "object",
+                "properties": {
+                  "use": {
+                    "description": "The use. Defined: The declaration. Read: A reference at no position its statement stores into, and the operand of a clause that names an item no statement stores into through the clause. Written: A reference at a position its statement stores into, wholly or in part (the screen-name of an ACCEPT or SET statement included), and the operand of a clause that names an item statements store into (FILE STATUS, CRT STATUS, TO). Modified: A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING POINTER, ...), and the operand of a clause that names an item statements read and store into (RELATIVE KEY, RECORD DEPENDING ON, CURSOR, USING).",
+                    "enum": [
+                      "Defined",
+                      "Read",
+                      "Written",
+                      "Modified"
+                    ]
+                  },
+                  "count": {
+                    "description": "The references that use their name so.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "use",
+                  "count"
+                ]
+              }
+            }
+          },
+          "required": [
+            "names",
+            "kinds",
+            "unreferenced",
+            "references",
+            "uses"
+          ]
         }
       },
       "required": [
@@ -1425,7 +1536,7 @@
                 "type": "string"
               },
               "kind": {
-                "description": "What the name names. Program: A program-name or a user-function-name. Data: A data-name of a data description entry, a level-66 entry included. Condition: A condition-name. Index: An index-name. Constant: A constant-name. File: A file-name. Report: A report-name. CommunicationDescription: A cd-name. Procedure: A paragraph-name or a section-name. SwitchCondition: A SPECIAL-NAMES switch-status condition-name. ClassName: A class-name of a CLASS clause. Alphabet: An alphabet-name of an alphanumeric ALPHABET clause. NationalAlphabet: An alphabet-name of an ALPHABET … FOR NATIONAL clause. SymbolicCharacter: A symbolic-character. OrderingName: An ordering-name. DynamicLengthStructure: A dynamic-length-structure-name. Locale: A locale-name. Mnemonic: A mnemonic-name. ReportGroup: The data-name of a report group, as a reference that names a report group uses it. SumCounter: A sum counter. ReportVarying: A report VARYING counter. ReportEntry: A report entry named before the report section binds. ReportSumOperand: A SUM clause's data-name-1. ProgramPrototype: A program-prototype-name. ExternalProgram: A program no source element of the compilation group defines, named by the literal of a CALL or CANCEL. FunctionPrototype: A function-prototype-name. DebugRegister: The DEBUG-ITEM special register or one of its members. TypeName: A type-name. CapacityRegister: A named OCCURS DYNAMIC CAPACITY register. ObjectClass: An object-class-name. Interface: An interface-name. ParameterName: A parameter-name of a parameterized class or interface definition. CopyMember: A library text a COPY statement names: its definition is none, each COPY statement that names it a reference.",
+                "description": "What the name names. Program: A program-name or a user-function-name. Data: A data-name of a data description entry, a level-66 entry included. Condition: A condition-name. Index: An index-name. Constant: A constant-name. File: A file-name. Report: A report-name. CommunicationDescription: A cd-name. Procedure: A paragraph-name or a section-name. SwitchCondition: A SPECIAL-NAMES switch-status condition-name. ClassName: A class-name of a CLASS clause. Alphabet: An alphabet-name of an alphanumeric ALPHABET clause. NationalAlphabet: An alphabet-name of an ALPHABET … FOR NATIONAL clause. SymbolicCharacter: A symbolic-character. OrderingName: An ordering-name. DynamicLengthStructure: A dynamic-length-structure-name. Locale: A locale-name. Mnemonic: A mnemonic-name. ReportGroup: The data-name of a report group, as a reference that names a report group uses it. SumCounter: A sum counter. ReportVarying: A report VARYING counter. ReportEntry: A report entry named before the report section binds. ReportSumOperand: A SUM clause's data-name-1. ProgramPrototype: A program-prototype-name. ExternalProgram: A program no source element of the compilation group defines, named by the literal of a CALL or CANCEL. FunctionPrototype: A function-prototype-name. DebugRegister: The DEBUG-ITEM special register or one of its members. SpecialRegister: The LINAGE-COUNTER of a file, or the LINE-COUNTER or PAGE-COUNTER of a report: its definition is the LINAGE clause or the report description entry that describes it implicitly. PredefinedObject: The predefined object reference EXCEPTION-OBJECT. RecordKeyName: A record-key-name, defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause. ScreenName: A screen-name, defined by a screen description entry. TypeName: A type-name. CapacityRegister: A named OCCURS DYNAMIC CAPACITY register. ObjectClass: An object-class-name. Interface: An interface-name. Method: A method-name. The literal of an INVOKE statement or of an inline method invocation refers to it. Property: A property-name a GET or SET PROPERTY method defines; an object property refers to it. ParameterName: A parameter-name of a parameterized class or interface definition. CopyMember: A library text a COPY statement names: its definition is none, each COPY statement that names it a reference.",
                 "enum": [
                   "Program",
                   "Data",
@@ -1454,10 +1565,16 @@
                   "ExternalProgram",
                   "FunctionPrototype",
                   "DebugRegister",
+                  "SpecialRegister",
+                  "PredefinedObject",
+                  "RecordKeyName",
+                  "ScreenName",
                   "TypeName",
                   "CapacityRegister",
                   "ObjectClass",
                   "Interface",
+                  "Method",
+                  "Property",
                   "ParameterName",
                   "CopyMember"
                 ]
@@ -1506,7 +1623,7 @@
                       "type": "integer"
                     },
                     "use": {
-                      "description": "How it uses the name. Defined: The declaration. Read: A reference at no position its statement stores into. Written: A reference at a position its statement stores into, wholly or in part. Modified: A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING POINTER, ...).",
+                      "description": "How it uses the name. Defined: The declaration. Read: A reference at no position its statement stores into, and the operand of a clause that names an item no statement stores into through the clause. Written: A reference at a position its statement stores into, wholly or in part (the screen-name of an ACCEPT or SET statement included), and the operand of a clause that names an item statements store into (FILE STATUS, CRT STATUS, TO). Modified: A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING POINTER, ...), and the operand of a clause that names an item statements read and store into (RELATIVE KEY, RECORD DEPENDING ON, CURSOR, USING).",
                       "enum": [
                         "Defined",
                         "Read",
@@ -1530,7 +1647,7 @@
                 }
               },
               "unreferenced": {
-                "description": "The name is defined and the program never references it.",
+                "description": "The name is defined and the program never references it; never true of a method-name or a property-name, whose method a statement can activate without writing the name (by the content of an identifier, or through the prototype or method it implements or overrides).",
                 "type": "boolean"
               }
             },

@@ -189,11 +189,8 @@ public static class CompilerDriver
         /// host loads it and calls its host entries, and nothing launches it.</summary>
         public bool Library { get; init; }
 
-        /// <summary>The back end that produced (or refused) the assembly: the one a composite chose (<c>auto</c>; <see cref="BackendArtifact.Chosen"/>), else the one the host composed. Null when no back end ran.</summary>
+        /// <summary>The back end that produced (or refused) the assembly: the one the host composed. Null when no back end ran.</summary>
         public BackendId? Backend { get; init; }
-
-        /// <summary>Why <c>auto</c> chose <see cref="Backend"/> and not the IL writer (<see cref="BackendArtifact.ChosenReason"/>); null when it did not decline.</summary>
-        public string? BackendReason { get; init; }
 
         /// <summary>The compilation's ambient inputs: every file it read, every path it probed
         /// (found or not), every environment variable a directive consulted, and whether it read the clock. With
@@ -210,7 +207,7 @@ public static class CompilerDriver
         /// every outcome the front end ran for; the CLI writes them before the diagnostics.</summary>
         public IReadOnlyList<Frontend.Diagnostics.CompileOutputLine> CompileOutput { get; init; } = [];
 
-        /// <summary>Every diagnostic of the compilation, in the order each phase reported: the front
+        /// <summary>Every diagnostic of the compilation, in the order of the source (<see cref="DiagnosticOrder.BySource"/>): the front
         /// end's, the binder's, each expansion's own compilation's (located at its EXPANDS entry) and the backend's, errors and warnings
         /// alike, then the faults of the command line and of the host (<see cref="Diagnostic.OfTheHost"/>: the source file is missing, an
         /// output was refused), which name no source and which the listing leaves out. A non-failing edition diagnostic (an obsolete or
@@ -251,10 +248,10 @@ public static class CompilerDriver
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list
         facts.DepositDiagnostics([.. result.Diagnostics.Where(d => !d.IsOfTheHost)]);   // every return carries them
         if (request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options))
-            facts.DepositOptions(OptionsSectionBuilder.Build(options, backend.Id, result.Backend, result.BackendReason));
+            facts.DepositOptions(OptionsSectionBuilder.Build(options, backend.Id));
         using var listingSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Listing);
         if (WiseOwl.Cobol.Compiler.Listing.ListingWriter.Write(facts, ListingOutcomeOf(result.Status),
-            result.Backend is { } used ? BackendNames.Of(used) : null, result.BackendReason) is not { } written) return result;
+            result.Backend is { } used ? BackendNames.Of(used) : null) is not { } written) return result;
         return result with
         {
             // A listing is an output the user asked for: the host's refusal of one fails a compilation that had succeeded, as its refusal
@@ -297,9 +294,8 @@ public static class CompilerDriver
         {
             Inputs = inputs,
             NistTestName = options.NistTestName,
-            DialectLevel = options.Edition.Year,
+            Edition = options.Edition,
             // The preprocessor-level removal gates honor the same severity axis.
-            Permissive = options.Edition.Permissive,
             InitialFormat = options.SourceFormat,   // §2023:7.3.24.3 GR2 fixed by default
             RecordsListing = recordsListing,   // No listing, no listing work
             CopySearchPaths = copyPaths,
@@ -343,7 +339,7 @@ public static class CompilerDriver
         // group's compile-time TurnState.
         // The edition sink of a bind: the program's own, and a check sink for a bind whose only output is its diagnostics (the other
         // reading of the debugging lines, OtherDebuggingReadingCheck), which publishes nothing and records nothing for a listing.
-        Binding.EditionContext NewEdition(bool check) => new(options.Edition.Year, options.Edition.Permissive)
+        Binding.EditionContext NewEdition(bool check) => new(options.Edition)
             {
                 // Bind-time diagnostics and the bound tree's user-facing lines (DEBUG-LINE,
                 // EXCEPTION-LOCATION) name the file and line the user edits, through the frontend's origin map.
@@ -388,14 +384,18 @@ public static class CompilerDriver
         // edition's sink and go on to the bind.
         Validation.CobolWordsCategoryPass.Run(parsed.Directives.CobolWordsMap, edition);
         Validation.CobolWordsCategoryPass.RunOmitted(parsed.OmittedCobolWords, diagnostics);
-        // The records of the diagnostics reported so far, and of <later> (an expansion's own compilation, the backend): the one list
-        // every return below carries as Result.Diagnostics.
-        Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) => [.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []];
+        // The records of the diagnostics reported so far, and of <later> (an expansion's own compilation, the backend), in the order of
+        // the source: the one list every return below carries as Result.Diagnostics.
+        Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) =>
+            DiagnosticOrder.BySource([.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []]);
         if (tree is null || diagnostics.HasErrors)
         {
             if ((tree ?? parsed.RecoveredTree) is { } refused) Validation.FaultedSourceScreens.Run(refused, edition, diagnostics.Diagnostics);
+            // The directive stage's verdict and the screens' reports are found after the parse, and at one position each stands before
+            // the parse error it can explain.
+            diagnostics.AddBeforeEffects(edition.Records, from: 0);
             return new Result(Outcome.FrontendError, "", null)
-                { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
+                { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = DiagnosticOrder.BySource(diagnostics.Diagnostics) };
         }
         // The external repository (ISO §2023:8.13): the --repository directories, else the
         // output directory, then the --reference assemblies; the output itself is never resolved against.
@@ -468,7 +468,7 @@ public static class CompilerDriver
                     {
                         Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                         Diagnostics = Reported([.. expansion.Diagnostics, .. artifact.Diagnostics.Errors()]),
-                        Backend = artifact.Chosen ?? backend.Id, BackendReason = artifact.ChosenReason,
+                        Backend = backend.Id,
                     };
 
             // The listing's object-code map reads the assembly and its PDB, which the backend names.
@@ -477,7 +477,7 @@ public static class CompilerDriver
             {
                 Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                 Library = artifact.Library, Diagnostics = Reported(expansion.Diagnostics),
-                Backend = artifact.Chosen ?? backend.Id, BackendReason = artifact.ChosenReason,
+                Backend = backend.Id,
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

@@ -963,7 +963,6 @@
     "COBOL1982",
     "COBOL1983",
     "COBOL1984",
-    "COBOL1985",
     "COBOL1994",
     "COBOL1995",
     "COBOL1997",
@@ -1223,7 +1222,11 @@
     "COBOL2897",
     "COBOL2900",
     "COBOL2904",
+    "COBOL2910",
+    "COBOL2911",
     "COBOL2912",
+    "COBOL2913",
+    "COBOL2914",
     "COBOL2915",
     "COBOL2918",
     "COBOL2921",
@@ -1512,7 +1515,168 @@
     "--explain",
     "--flat",
     "--frames",
+    "--mcs",
     "--operands"
+  ],
+  "cliOptionReference": [
+    {
+      "name": "-o",
+      "aliases": [
+        "--output"
+      ],
+      "value": "<out.dll>",
+      "help": "Output assembly path (default: the source path with a .dll extension)."
+    },
+    {
+      "name": "--nist",
+      "aliases": [],
+      "value": "[NAME]",
+      "help": "Enable NIST CCVS placeholder preprocessing; the optional test name defaults to the source file's base name."
+    },
+    {
+      "name": "--std",
+      "aliases": [],
+      "value": "<YEAR>",
+      "help": "Target ISO edition: 85, 2002, 2014, or 2023 (default: 2023, or 85 with --nist)."
+    },
+    {
+      "name": "--permissive",
+      "aliases": [],
+      "value": "",
+      "help": "Accept constructs the targeted edition removed, warning instead of rejecting (the migration mode; orthogonal to --std/--nist)."
+    },
+    {
+      "name": "--copy",
+      "aliases": [],
+      "value": "<DIR>",
+      "help": "A COPY library-text search directory (repeatable), searched in order after the current working directory; the source file's own directory is searched only when named here."
+    },
+    {
+      "name": "--run",
+      "aliases": [],
+      "value": "",
+      "help": "Run the compiled assembly after a successful compile."
+    },
+    {
+      "name": "--sign-encoding",
+      "aliases": [],
+      "value": "<ibm|ascii>",
+      "help": "DISPLAY operational-sign convention for a signed item whose sign is not SEPARATE: ibm (default — {A-I / }J-R, IBM / Micro Focus compatible) or ascii (plain digits / p-y)."
+    },
+    {
+      "name": "--numeric-display",
+      "aliases": [],
+      "value": "<decimal|digits>",
+      "help": "How DISPLAY shows, and ACCEPT reads, a numeric item: decimal (default — the decimal point and a leading +/-, 00012.50 and -00012.50) or digits (the digit image, 0001250 and 000125}, ACCEPT's digit window — see --sign-encoding)."
+    },
+    {
+      "name": "--source-format",
+      "aliases": [],
+      "value": "<fixed|free|auto>",
+      "help": "Reference format the source starts in, before any >>SOURCE FORMAT directive: fixed (default — ISO 7.3.24.3), free, or auto (detect fixed or free form from the text's layout)."
+    },
+    {
+      "name": "--backend",
+      "aliases": [],
+      "value": "<auto|csharp|srm|cecil>",
+      "help": "The back end that generates the assembly, one of auto, csharp, srm, cecil (default: auto, which is csharp; csharp is C# compiled by Roslyn; srm and cecil write CIL directly). Without the option the environment variable WISEOWL_COBOL_BACKEND selects it. An explicit srm or cecil refuses, by name, a program it does not compile (exit 69)."
+    },
+    {
+      "name": "--emit-csharp",
+      "aliases": [],
+      "value": "",
+      "help": "Write the generated C# beside the assembly as BASE.g.cs. The C# back end always does; srm and cecil write no C#."
+    },
+    {
+      "name": "--flag-extensions",
+      "aliases": [],
+      "value": "",
+      "help": "Warn (COBOL2894) at every use of a nonstandard extension this compiler accepts — a construct ISO/IEC 1989 does not define (ISO 4.2.10). WiseOwl COBOL's conformance statement, section 3.2, lists them."
+    },
+    {
+      "name": "--suppress",
+      "aliases": [],
+      "value": "<NAME>",
+      "help": "Do not report a warning (repeatable): NAME is a diagnostic code (COBOL2187), a diagnostic id or a suppress key (recognized-not-implemented), as the diagnostics reference lists them. An error is never suppressed."
+    },
+    {
+      "name": "--conformance-checking",
+      "aliases": [],
+      "value": "<on|off>",
+      "help": "Whether the compilation checks the conformance rules for parameters, returning items and interfaces (ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3): on (default — a violation is a compile-time error) or off (no such check at compile time)."
+    },
+    {
+      "name": "--timings",
+      "aliases": [],
+      "value": "",
+      "help": "Print a per-phase timing table (preprocess, lex/parse, bind, validate, C# emit, Roslyn compile and emit, write, listing) and each bind pass's time to standard error after the compile."
+    },
+    {
+      "name": "--repository-update",
+      "aliases": [],
+      "value": "<on|off>",
+      "help": "Whether the compilation updates the external repository (ISO 8.13): on (default — the module carries every unit's signature, so a later compilation can bind against it) or off (the module runs and is found by name, but carries no signatures)."
+    },
+    {
+      "name": "--repository",
+      "aliases": [],
+      "value": "<DIR>",
+      "help": "An external repository directory (repeatable), searched in order for a program or function a REPOSITORY paragraph names and this compilation group does not define (ISO 8.13, 12.3.8.4); default: the output directory."
+    },
+    {
+      "name": "--reference",
+      "aliases": [],
+      "value": "<FILE.dll>",
+      "help": "A compiled WiseOwl COBOL assembly (repeatable) searched, in order, after the --repository directories."
+    },
+    {
+      "name": "--repository-check",
+      "aliases": [],
+      "value": "<on|off>",
+      "help": "Whether the compilation flags a program or function whose signature differs from the information the external repository holds for it (ISO 8.13): on (default — a warning naming the entry and the first difference) or off."
+    },
+    {
+      "name": "--repository-definitions",
+      "aliases": [],
+      "value": "<on|off>",
+      "help": "Whether each published class that is not FINAL carries its definition (its source text after COPY and REPLACE), so that a later compilation can inherit it beside another imported class: on, or off (default)."
+    },
+    {
+      "name": "--listing",
+      "aliases": [],
+      "value": "[on|off]",
+      "help": "Produce a source listing (BASE.lst): on (bare --listing) or off. Default: on at --std 85, off at 2002, 2014 and 2023."
+    },
+    {
+      "name": "--listing-output",
+      "aliases": [],
+      "value": "<BASE>",
+      "help": "Where the listing goes: BASE plus each format's extension; - writes the one format requested to standard output (default: the output assembly's path without its extension). Implies --listing on."
+    },
+    {
+      "name": "--listing-format",
+      "aliases": [],
+      "value": "<text|json|html>",
+      "help": "A listing format to write (text|json|html): text is BASE.lst, json is BASE.lst.json (the versioned JSON document, with its published schema), html is BASE.lst.html (the hyperlinked page). Repeatable; default text. Implies --listing on."
+    },
+    {
+      "name": "--listing-sections",
+      "aliases": [],
+      "value": "<LIST>",
+      "help": "The listing's sections, a comma list of source,programs,diagnostics,options,statistics,data-map,xref,object-map,object-code,standard,all (default standard, which is source,programs,diagnostics,options,statistics). Implies --listing on."
+    },
+    {
+      "name": "--listing-page-length",
+      "aliases": [],
+      "value": "<N>",
+      "help": "Listing lines per page, the heading included; 0 starts a page only where a section, a page-eject line or a program does (default 60). Implies --listing on."
+    },
+    {
+      "name": "--listing-page-width",
+      "aliases": [],
+      "value": "<N>",
+      "help": "Listing columns, 100 to 255 (default 132). Implies --listing on."
+    }
   ],
   "cliExitStatuses": [
     0,
@@ -1523,12 +1687,14 @@
     69,
     70,
     72,
-    73
+    73,
+    74,
+    75
   ],
   "environmentVariables": [
-    "COBOL_<SWITCH-NAME>",
     "NO_COLOR",
     "TERM",
+    "WISEOWL_COBOL_<SWITCH-NAME>",
     "WISEOWL_COBOL_BACKEND",
     "WISEOWL_COBOL_CLDR_DIR",
     "WISEOWL_COBOL_CLOCK",
@@ -1540,6 +1706,7 @@
     "WISEOWL_COBOL_IO_TRACE",
     "WISEOWL_COBOL_KEYCHECK",
     "WISEOWL_COBOL_MCS",
+    "WISEOWL_COBOL_MCS_BACKSTOP",
     "WISEOWL_COBOL_MCS_LOG",
     "WISEOWL_COBOL_MCS_NOTIFY",
     "WISEOWL_COBOL_MCS_SCHEDULED",

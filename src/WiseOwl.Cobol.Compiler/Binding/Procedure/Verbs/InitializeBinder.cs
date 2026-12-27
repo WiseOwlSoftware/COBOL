@@ -437,12 +437,11 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
     /// <para>In a Tier-B class (a REDEFINES area, an EXTERNAL or BASED record, a LINKAGE area) the filler is bytes of the
     /// class's backing (<see cref="BitLayout.WindowFillersOf"/>), received through the class's view cursor like any other bit
     /// member. A table pad is N - 1 FILLER items, not one (§2023:8.5.1.6.3: each stretch of
-    /// positions that advances the next occurrence to its boundary is "a filler elementary bit data item"):
-    /// both lanes receive them in one loop over the gaps, never one statement per gap, so a sender that is not the same for
-    /// any length (a REPLACING BOOLEAN operand; the ZEROES default fills any length alike) reaches each gap as the
-    /// elementary item it is. In a class the loop is the table's own occurrence displacement; in the record-struct lane,
-    /// whose pad is one stored string of every gap back to back, the gap's own reference-modified place
-    /// (<see cref="PadGapPlace"/>).</para></summary>
+    /// positions that advances the next occurrence to its boundary is "a filler elementary bit data item"),
+    /// so a sender that is not the same for any length (a REPLACING BOOLEAN operand; the ZEROES default fills any length
+    /// alike) reaches each gap as the elementary item it is. In a class one loop over the gaps is the table's own occurrence
+    /// displacement; in the record-struct lane, whose pad is one stored string of every gap back to back, the first gap is
+    /// stored through its positions of that string (<see cref="PadPositions"/>) and copied to the others.</para></summary>
     private void ExpandImplicitFillers(PlaceCursor cur, DataItem group, in InitializeSpec spec, List<InitializeAction> actions)
     {
         var qualification = Qualify(InitializeCategory.Boolean, effectiveValue: null, spec);
@@ -479,10 +478,19 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
             if (filler.Kind is BitFillerKind.TablePad && qualification is InitializeQualification.ViaReplacing)
             {
                 int gapBits = BitLayout.StrideBits(filler.Subject) - BitLayout.WidthBits(filler.Subject);
-                var gapVar = NextLoopVar();
+                var pad = fillerCur.ToPlace();
                 if (ElementaryAction(fillerCur, item, InitializeCategory.Boolean, spec, effectiveValue: null,
-                        receiver: PadGapPlace(fillerCur.ToPlace(), gapVar, gapBits)) is { } gapAction)
-                    actions.Add(new InitializeLoop(gapVar, new AllCount.Fixed(filler.Subject.Occurs!.Value - 1), [gapAction]));
+                        receiver: PadPositions(pad, 1, gapBits)) is not { } firstGap) continue;
+                actions.Add(firstGap);
+                // Every other gap receives the same sending operand, so it holds what the first one holds: the filled positions
+                // are copied after themselves until the pad is full. A store rebuilds the pad's whole string, so one store per
+                // gap would make the statement quadratic in the occurrence count.
+                int all = gapBits * (filler.Subject.Occurs!.Value - 1);
+                for (int filled = gapBits; filled < all; filled *= 2)
+                {
+                    int more = Math.Min(filled, all - filled);
+                    actions.Add(new InitializeStore(new BoundMove(new BoundFieldOperand(PadPositions(pad, 1, more)), [PadPositions(pad, filled + 1, more)])));
+                }
                 continue;
             }
             if (ElementaryAction(fillerCur, item, InitializeCategory.Boolean, spec, effectiveValue: null) is { } action)
@@ -490,16 +498,10 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
         }
     }
 
-    /// <summary>Gap <paramref name="loopVar"/> (1-based) of a stored table pad: the <paramref name="gapBits"/> boolean positions
-    /// that start at <c>(loopVar - 1) * gapBits + 1</c> of the pad string (§2023:8.4.3.3.4 GR5a: a reference-modified bit item is
-    /// counted in bit positions), the elementary bit item §2023:8.5.1.6.3 describes between two occurrences.</summary>
-    private static Place PadGapPlace(Place pad, MethodLocal loopVar, int gapBits)
-    {
-        var before = new PositionBinary(new PositionLocal(loopVar, AsLong: true), PositionOperator.Subtract, new PositionConstant(1));
-        var offset = new PositionBinary(new PositionGroup(before), PositionOperator.Multiply, new PositionConstant(gapBits));
-        return new RefModPlace(pad, new PositionBinary(new PositionGroup(offset), PositionOperator.Add, new PositionConstant(1)),
-            new PositionConstant(gapBits));
-    }
+    /// <summary>The <paramref name="bits"/> boolean positions of a stored table pad that start at <paramref name="start"/> (§2023:8.4.3.3.4 GR5a: a
+    /// reference-modified bit item is counted in bit positions).</summary>
+    private static Place PadPositions(Place pad, int start, int bits) =>
+        new RefModPlace(pad, new PositionConstant(start), new PositionConstant(bits));
 
     // ── GR5c (qualification) and GR6 (sender), which are two rules ────
 
@@ -605,7 +607,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
     /// GR5c leaves it unchanged. <paramref name="effectiveValue"/> is the VALUE-clause literal applying to that
     /// occurrence (<see cref="DataItem.ValueAt"/>).</summary>
     /// <param name="receiver">The place the sender is stored into when it is not the cursor's own (a gap of a stored
-    /// table pad, <see cref="PadGapPlace"/>); null for the cursor's.</param>
+    /// table pad, <see cref="PadPositions"/>); null for the cursor's.</param>
     private InitializeAction? ElementaryAction(PlaceCursor cur, DataItem item, InitializeCategory cat,
         in InitializeSpec spec, string? effectiveValue, Place? receiver = null)
     {
@@ -684,8 +686,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
     /// alignment. §2023:13.18.63.4 GR7: "initialization is not affected by a JUSTIFIED clause and no editing takes
     /// place"; GR8: BLANK WHEN ZERO "has no effect on initialization" for an alphanumeric or national literal;
     /// §2023:13.18.63.3 SR11 for the editing characters. Every other receiver's MOVE of the literal is its initial value,
-    /// and takes the sender <see cref="InitializeValueOperand"/> builds. A dynamic-length item is JUSTIFIED-free and
-    /// never edited (§2023:8.6.4), so it stays on the MOVE arm whose D-DL1 length rule it needs.</summary>
+    /// and takes the sender <see cref="InitializeValueOperand"/> builds. A dynamic-length item is never JUSTIFIED
+    /// (§2023:13.18.32.3 SR4) and never edited (§2023:13.18.19.3 SR1), so it stays on the MOVE arm whose D-DL1 length rule it needs.</summary>
     private static bool ValueIsNotAMoveResult(DataItem item, InitializeCategory cat) =>
         cat is InitializeCategory.AlphanumericEdited or InitializeCategory.NationalEdited
             or InitializeCategory.NumericEdited

@@ -60,7 +60,7 @@ public sealed class EditionFlagDriftTests
                     if (expected is null) continue;
                     flagged++;
                     // The binder's sink records the same flag on the diagnostic it records.
-                    var context = new EditionContext(year, permissive);
+                    var context = new EditionContext(EditionInfo.Of(year, permissive));
                     ConstructRegistry.Check(context.Edition, context, row.Id, "here");
                     Assert.Equal(expected, Assert.Single(context.Records).Flag);
                 }
@@ -75,13 +75,13 @@ public sealed class EditionFlagDriftTests
         foreach (var row in flaggable)
             foreach (int year in EditionInfo.All.ToArray())
             {
-                var context = new EditionContext(year) { FlagExtensions = true };
+                var context = new EditionContext(EditionInfo.Of(year)) { FlagExtensions = true };
                 context.Extension(row, "the use");
                 // A row an edition's text defines (NonstandardExtension.StandardFrom) is no extension there and draws no flag.
                 if (!row.IsExtensionAt(year)) { Assert.Empty(context.Records); continue; }
                 var record = Assert.Single(context.Records);
                 Assert.Equal(new EditionFlag(EditionFlagKind.Extension, row.Id, row.Display, year), record.Flag);
-                var quiet = new EditionContext(year);
+                var quiet = new EditionContext(EditionInfo.Of(year));
                 quiet.Extension(row, "the use");
                 Assert.Empty(quiet.Records);
             }

@@ -200,7 +200,7 @@ public sealed class SourceLineMapTests : IDisposable
     {
         Copybook("three.cpy", "01 C1 PIC X.\n01 C2 PIC X.\n01 C3 PIC X.\n");
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(2023, false));
         var main = MappedText.Identity("01 A PIC X.\nCOPY three.\n01 B PIC X.\n", "t.cob");
         var m = ManipulatedText.Mapped(main, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
@@ -222,7 +222,7 @@ public sealed class SourceLineMapTests : IDisposable
     {
         // REPLACE is Step 3 of the merged text-manipulation driver (ISO §2023:7.2.1), run over the expanded group.
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(2023, false));
         var m = ManipulatedText.Mapped(
             MappedText.Identity("01 A PIC X.\nREPLACE ==A== BY ==B==.\n01 C PIC X.\n01 A PIC X.\n", "t.cob"),
             copy, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
@@ -239,7 +239,7 @@ public sealed class SourceLineMapTests : IDisposable
     [Fact]
     public void EditionContext_StampsTheCursorThroughTheMap_AndTheStartOfTheTextWithoutOne()
     {
-        var ed = new EditionContext(2023)
+        var ed = new EditionContext(EditionInfo.Of(2023))
         {
             SourceFile = "main.cob",
             LineMap = new SourceLineMap([new(new SourceOrigin("main.cob", 1)), new(new SourceOrigin("main.cob", 2)), new(new SourceOrigin("lib.cpy", 7)), new(new SourceOrigin("main.cob", 4))]),
@@ -274,7 +274,7 @@ public sealed class SourceLineMapTests : IDisposable
     [Fact]
     public void SourceLineOf_MapsAndFallsBackToIdentity()
     {
-        var ed = new EditionContext(2023) { SourceFile = "m.cob" };
+        var ed = new EditionContext(EditionInfo.Of(2023)) { SourceFile = "m.cob" };
         Assert.Equal(12, ed.SourceLineOf(12));                       // no map: identity
         ed.LineMap = new SourceLineMap([new(new SourceOrigin("m.cob", 1)), new(new SourceOrigin("m.cob", 5))]);
         Assert.Equal(5, ed.SourceLineOf(2));

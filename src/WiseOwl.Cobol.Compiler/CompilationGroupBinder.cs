@@ -67,7 +67,7 @@ internal sealed class CompilationGroupBinder
     /// null/empty means the GR1 default, EC-ALL CHECKING OFF.</summary>
     /// <param name="repository">The external repository the group's specifiers resolve against when the group cannot
     /// answer them (ISO §2023:12.3.8.4 GR10c / GR11 c)); none when null.</param>
-    public BoundCompilation Bind(CobolParserCore.CompilationUnitContext tree, EditionContext edition,
+    public BoundCompilation Bind(CobolParserCore.CompilationGroupContext tree, EditionContext edition,
         DirectiveResults? directives = null, RepositorySearchSpace? repository = null, ExpansionIdentity? publishAs = null)
     {
         // The frontend's directive outputs travel as one record; absent ⇒ every directive's default.
@@ -98,6 +98,7 @@ internal sealed class CompilationGroupBinder
         // prototype ahead of it stands in (GroupRepositoryProvider).
         foreach (var unit in units) UnitDataBinder.Bind(unit, session);
         CompilationGroupRules.CheckPropertySpecifiers(session.RepositoryAnswers, edition);
+        session.OoClasses.Names.RecordSpecifiers();   // every REPOSITORY specifier has its answer
         // The group's REPOSITORY resolution tables (§2023:12.3.8.4 GR10 / GR11), built once every DATA division is
         // bound and before the first body: a CLASS definition's REPOSITORY reaches its methods (§2023:12.3.4 GR1, "apply
         // to each directly or indirectly contained source unit"), so every user-function reference in a method finds its table.
@@ -150,7 +151,7 @@ internal sealed class CompilationGroupBinder
         foreach (var region in table.CopyRegions) edition.WithdrawWarningsOf(region);
         // The group's own classes, without the copy sources (OoClassTable.CopySources): only those are listed, placed, published and emitted as types.
         List<OoClassUnit> groupClasses = [.. classes.Where(c => c.Symbol.CopyOf is null)];
-        if (edition.RecordsSymbols) Symbols = SymbolTableFinish.Of(units, groupClasses, interfaceData, session.Binders, session.Elements.Entries,
+        if (edition.RecordsSymbols) Symbols = SymbolTableFinish.Of(units, groupClasses, interfaceData, session.Binders, session.Sources, session.Elements.Entries,
             edition.RecordsNames);
         CheckNoSilentRefusal(ctx, edition);
 
@@ -180,7 +181,7 @@ internal sealed class CompilationGroupBinder
     }
 
     /// <summary>Collect the group's source units and make the session every binder of the bind is seeded from.</summary>
-    private static (BindSession Session, SourceUnitForest Forest, CompileInputs Inputs) OpenSession(CobolParserCore.CompilationUnitContext tree,
+    private static (BindSession Session, SourceUnitForest Forest, CompileInputs Inputs) OpenSession(CobolParserCore.CompilationGroupContext tree,
         EditionContext edition, DirectiveResults directives, WhenPhraseNames whenNames, RepositorySearchSpace searchSpace, bool expansionAssembly)
     {
         // The group's compile-time TurnState (ISO §2023:7.3.25), built BEFORE binding so every unit's

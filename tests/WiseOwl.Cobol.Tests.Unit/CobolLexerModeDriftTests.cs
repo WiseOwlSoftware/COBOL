@@ -93,7 +93,7 @@ public sealed class CobolLexerModeDriftTests
     }
 
     /// <summary>ISO §2023:8.3.5 1)/2) INSIDE a reference paren: the space and the comma-plus-space separate
-    /// subscripts, so the lexer keeps the §2023:8.3.5 SR2 separator as FNARG_SEPARATOR and retypes a sign that follows a
+    /// subscripts, so the lexer keeps the §2023:8.3.5 SR2 separator as LIST_SEPARATOR and retypes a sign that follows a
     /// separator and touches its digits as the literal's own sign (§2023:8.3.3.3.2) — `T (I -1)` is two subscripts — while
     /// a space-surrounded sign stays the operator (§2023:8.7.1) — `T (I - 1)` is one. Outside every list region nothing
     /// changes: the same `I -1` after COMPUTE is the subtraction it always was.</summary>
@@ -102,8 +102,8 @@ public sealed class CobolLexerModeDriftTests
     [InlineData("MOVE T (I -1.5) TO X", "SIGNED_DECIMALLIT")]
     [InlineData("MOVE T (I - 1) TO X", "MINUS")]
     [InlineData("MOVE T (I+1) TO X", "PLUS")]   // I-1 would be one word (a hyphenated data-name)
-    [InlineData("MOVE T (I, J) TO X", "FNARG_SEPARATOR")]
-    [InlineData("MOVE T (I; J) TO X", "FNARG_SEPARATOR")]
+    [InlineData("MOVE T (I, J) TO X", "LIST_SEPARATOR")]
+    [InlineData("MOVE T (I; J) TO X", "LIST_SEPARATOR")]
     [InlineData("COMPUTE X = I -1", "MINUS")]
     [InlineData("COMPUTE X = (I -1)", "MINUS")]
     public void ReferenceParen_IsAListRegion(string src, string expected)
@@ -126,16 +126,16 @@ public sealed class CobolLexerModeDriftTests
     [InlineData("MOVE T (I, + 1) TO X", "REF_LPAREN IDENTIFIER PLUS INTEGERLIT REF_RPAREN")]
     [InlineData("MOVE T (I, * 2) TO X", "REF_LPAREN IDENTIFIER STAR INTEGERLIT REF_RPAREN")]
     [InlineData("MOVE T (I **, 2) TO X", "REF_LPAREN IDENTIFIER POWER INTEGERLIT REF_RPAREN")]
-    [InlineData("MOVE T (I, , J) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER REF_RPAREN")]
-    [InlineData("MOVE T (I, -1) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR SIGNED_INTEGERLIT REF_RPAREN")]
-    [InlineData("MOVE T (I, (J)) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR LPAREN IDENTIFIER RPAREN REF_RPAREN")]
+    [InlineData("MOVE T (I, , J) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (I, -1) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR SIGNED_INTEGERLIT REF_RPAREN")]
+    [InlineData("MOVE T (I, (J)) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR LPAREN IDENTIFIER RPAREN REF_RPAREN")]
     [InlineData("MOVE T (2:, 2) TO X", "REF_LPAREN INTEGERLIT COLON INTEGERLIT REF_RPAREN")]
     [InlineData("MOVE T (E OF, G) TO X", "REF_LPAREN IDENTIFIER OF IDENTIFIER REF_RPAREN")]
     [InlineData("MOVE T (E, OF G) TO X", "REF_LPAREN IDENTIFIER OF IDENTIFIER REF_RPAREN")]
     [InlineData("MOVE T (E, in G) TO X", "REF_LPAREN IDENTIFIER IN IDENTIFIER REF_RPAREN")]
-    [InlineData("MOVE T (E, OFX) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER REF_RPAREN")]
-    [InlineData("MOVE T (E, INDEX-1) TO X", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER REF_RPAREN")]
-    [InlineData("COMPUTE N = FUNCTION MAX (A, B-NOT B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR B_NOT IDENTIFIER FNARG_RPAREN")]
+    [InlineData("MOVE T (E, OFX) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (E, INDEX-1) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER REF_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX (A, B-NOT B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR B_NOT IDENTIFIER FNARG_RPAREN")]
     [InlineData("COMPUTE N = FUNCTION MAX (, A B)", "FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN")]
     [InlineData("COMPUTE N = FUNCTION MAX ((, A) B)", "FNARG_LPAREN LPAREN IDENTIFIER RPAREN IDENTIFIER FNARG_RPAREN")]
     public void ListSeparator_IsKeptOnlyBetweenTwoItems(string src, string expectedRegion)
@@ -150,14 +150,14 @@ public sealed class CobolLexerModeDriftTests
     /// constant-name by §2023:13.10.3 SR2, a concatenation by §2023:8.8.3.3 GR3), so inside another list its separators are its own
     /// (§2023:8.3.5 SR2) and a sign that touches its digits is a literal's. A '(' after any later token is not the invocation's.</summary>
     [Theory]
-    [InlineData("COMPUTE N = O :: \"M\" (A, B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: \"M\" (A, B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
     [InlineData("COMPUTE N = O :: \"M\" (A -1)", "FNARG_LPAREN IDENTIFIER SIGNED_INTEGERLIT FNARG_RPAREN")]
-    [InlineData("COMPUTE N = O :: K (A; B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
-    [InlineData("COMPUTE N = O :: \"M\" & \"N\" (A, B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
-    [InlineData("COMPUTE N = O :: K & \"N\" & K (A, B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
-    [InlineData("MOVE T (O :: \"M\" (A, B)) TO N", "REF_LPAREN IDENTIFIER COLONCOLON STRINGLIT FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN REF_RPAREN")]
-    [InlineData("MOVE FUNCTION F (O :: K (A, B), C) TO N", "FNARG_LPAREN IDENTIFIER COLONCOLON IDENTIFIER FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
-    [InlineData("IF O :: \"M\" = T (I, J)", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER REF_RPAREN")]
+    [InlineData("COMPUTE N = O :: K (A; B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: \"M\" & \"N\" (A, B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: K & \"N\" & K (A, B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("MOVE T (O :: \"M\" (A, B)) TO N", "REF_LPAREN IDENTIFIER COLONCOLON STRINGLIT FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN REF_RPAREN")]
+    [InlineData("MOVE FUNCTION F (O :: K (A, B), C) TO N", "FNARG_LPAREN IDENTIFIER COLONCOLON IDENTIFIER FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("IF O :: \"M\" = T (I, J)", "REF_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER REF_RPAREN")]
     public void InlineInvocationList_IsAListRegion(string src, string expectedRegion) => ListSeparator_IsKeptOnlyBetweenTwoItems(src, expectedRegion);
 
     /// <summary>Every token after which an operand must follow drops a separator written after it, in a list region —
@@ -174,7 +174,7 @@ public sealed class CobolLexerModeDriftTests
         string[] names = TokenNames($"MOVE T (I {written}, J) TO X");
         int at = Array.IndexOf(names, token);
         Assert.True(at > 0, $"'{written}' did not lex as {token}: {string.Join(' ', names)}");
-        Assert.NotEqual("FNARG_SEPARATOR", names[at + 1]);
+        Assert.NotEqual("LIST_SEPARATOR", names[at + 1]);
     }
 
     /// <summary>The twin of the test above, BEFORE the word: a separator written before a
@@ -201,7 +201,7 @@ public sealed class CobolLexerModeDriftTests
     [InlineData("COMPUTE N = FUNCTION MIN(-1,5 2)", "FNARG_LPAREN SIGNED_DECIMALLIT INTEGERLIT FNARG_RPAREN")]
     [InlineData("COMPUTE N = FUNCTION MAX(+1,5)", "FNARG_LPAREN SIGNED_DECIMALLIT FNARG_RPAREN")]
     [InlineData("COMPUTE N = FUNCTION MIN(-,5 1)", "FNARG_LPAREN SIGNED_DECIMALLIT INTEGERLIT FNARG_RPAREN")]
-    [InlineData("COMPUTE N = FUNCTION MIN(3, -1,5)", "FNARG_LPAREN INTEGERLIT FNARG_SEPARATOR SIGNED_DECIMALLIT FNARG_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MIN(3, -1,5)", "FNARG_LPAREN INTEGERLIT LIST_SEPARATOR SIGNED_DECIMALLIT FNARG_RPAREN")]
     [InlineData("COMPUTE N = 2 -1,5", "INTEGERLIT MINUS INTEGERLIT COMMA INTEGERLIT")]
     public void SignedCommaDecimal_IsOneTokenInAListRegionOnly(string src, string expectedTail)
     {

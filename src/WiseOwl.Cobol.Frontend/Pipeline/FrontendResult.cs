@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// §1985:IV.4.2.2.1.1).</param>
 /// <param name="Listed">What the source listing reads of the pass (<see cref="ListedPass"/>).</param>
 public sealed record FrontendResult(
-    CobolParserCore.CompilationUnitContext? Tree,
+    CobolParserCore.CompilationGroupContext? Tree,
     SourceLineMap LineMap,
     DirectiveResults Directives,
     FixedFormAreas Areas,
@@ -52,7 +52,7 @@ public sealed record FrontendResult(
 
     /// <summary>The tree the parser recovered of a source it refused (<see cref="Tree"/> is null), or null. It holds the faults
     /// (<see cref="ParseFaults"/>), so only a screen that passes over them reads it, and it is never bound.</summary>
-    public CobolParserCore.CompilationUnitContext? RecoveredTree { get; init; }
+    public CobolParserCore.CompilationGroupContext? RecoveredTree { get; init; }
 
     /// <summary>The result of a source whose text was never read: no tree and every fact at its empty value.</summary>
     public static FrontendResult None { get; } = new(null, SourceLineMap.Identity("<source>", 0), DirectiveResults.None, FixedFormAreas.None, [],
@@ -86,4 +86,4 @@ public sealed record ListedPass(
 /// WITH DEBUGGING MODE read as comment lines, or those of a unit without the mode read as source. <paramref name="Tree"/> is the
 /// whole group parsed under that reading; <paramref name="Lines"/> are the debugging lines it reads differently, each the first
 /// token of its line (the place a COBOL7061 names).</summary>
-public sealed record OtherDebuggingReading(CobolParserCore.CompilationUnitContext Tree, IReadOnlyList<Antlr4.Runtime.IToken> Lines);
+public sealed record OtherDebuggingReading(CobolParserCore.CompilationGroupContext Tree, IReadOnlyList<Antlr4.Runtime.IToken> Lines);

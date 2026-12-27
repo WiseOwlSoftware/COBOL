@@ -316,7 +316,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     };
 
     /// <summary>Bind one report-clause condition as its own per-evaluation window (see <see cref="BindReportGroupClauses"/>):
-    /// the steps it registers ride the condition as a <see cref="BoundUdfEvaluated"/>, so they run each time the group's
+    /// the steps it registers ride the condition as a <see cref="BoundPerEvaluation"/>, so they run each time the group's
     /// presence probe evaluates it, and a condition that registered none is returned unchanged.</summary>
     private BoundCondition PerEvaluation(Func<BoundCondition> bind)
     {
@@ -325,7 +325,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     }
 
     /// <summary>The expression twin of <see cref="PerEvaluation(Func{BoundCondition})"/>: a SUM addend and a VARYING
-    /// FROM / BY: the steps ride the expression as a <see cref="BoundUdfEvaluatedExpr"/>, which the report emitter
+    /// FROM / BY: the steps ride the expression as a <see cref="BoundPerEvaluationExpr"/>, which the report emitter
     /// runs at the addition or the counter setting that reads the value.</summary>
     private BoundExpr PerEvaluation(Func<BoundExpr> bind)
     {
@@ -416,7 +416,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             ctx.Edition.Error(DiagnosticArms.ReportSumDataNameRule.EntryDataName1SumClause, report.DisplayName, o.Family.Name);
         // The SOURCE operand's own steps run again at the rolled addition: GR6 adds "the value of the
         // operand" when the entry's group is processed, which is an evaluation of its own.
-        return value is not null && o.Source?.Steps is { } steps ? new BoundUdfEvaluatedExpr(steps, value) : value;
+        return value is not null && o.Source?.Steps is { } steps ? new BoundPerEvaluationExpr(steps, value) : value;
     }
 
     /// <summary>A bound SOURCE operand as the number an ADD adds, or null when it is no number: a numeric item, a numeric
@@ -436,8 +436,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     private static BoundExpr? RawNumber(string raw)
     {
         string text = raw.Trim();
-        if (CobolNames.Same(text, "ZERO") || CobolNames.Same(text, "ZEROS")
-            || CobolNames.Same(text, "ZEROES")) return new BoundNumLiteral("0");
+        if (FigurativeConstants.KindOf(text) is 'Z') return new BoundNumLiteral("0");
         return text.Length > 0 && text.All(c => char.IsAsciiDigit(c) || c is '.' or '+' or '-') ? new BoundNumLiteral(text) : null;
     }
 
@@ -780,6 +779,6 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// the sending side, because both directions ask <see cref="CounterResolver.ReportOf"/>.</summary>
     public Place? CounterPlace(Core.DataReferenceContext dref) =>
         ctx.Refs.Counters.ReportOf(dref) is { } report
-            ? new ReportPageCounterPlace(report.CsIndex, report.PageCounterRegister, ctx.Data.State.Reports.Depth(report))
+            ? ctx.Refs.Linked(new ReportPageCounterPlace(report.CsIndex, report.PageCounterRegister, ctx.Data.State.Reports.Depth(report)), dref.Start)
             : null;
 }

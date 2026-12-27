@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.40.2",
- "rule-digest": "615df9827cab",
+ "rule-digest": "329db43a4cda",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sortStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sortKeyPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sortCollatingPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#collatingForPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sortDuplicatesPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
  "test-ref": "conformance:cases/14.9.40-SORT/pb1175_table_sort_shared_storage; conformance:cases/8.4.2.3-Subscripts/pb1055_table_sort_nested_subject; conformance:cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving; conformance:cases/14.9.24-MERGE/pb1139_sort_collating_word_optional; conformance:cases/14.9.40-SORT/FMT-14_9_40_2",

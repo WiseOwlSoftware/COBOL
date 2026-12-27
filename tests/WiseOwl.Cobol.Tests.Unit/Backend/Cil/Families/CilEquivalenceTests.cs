@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 public sealed class CilEquivalenceTests
 {
     /// <summary>The accepted witnesses, by name.</summary>
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.All.Select(w => w.Name)];
 
     [Theory]
     [MemberData(nameof(Witnesses))]
@@ -26,7 +26,7 @@ public sealed class CilEquivalenceTests
         AssertRuns(witness, CilWitness.All);
     }
 
-    /// <summary>The same witnesses with their bodies divided over several methods as a large program's are (kb/Work PB8298, <see cref="WiseOwl.Cobol.Lowering.Tree.BodyDivision"/>), under a bound that moves
+    /// <summary>The same witnesses with their bodies divided over several methods as a large program's are (<see cref="WiseOwl.Cobol.Lowering.Tree.BodyDivision"/>), under a bound that moves
     /// all but the smallest runs of statements: no statement of any family changes its meaning in a part. The C# printer and one IL writer read the one divided tree.</summary>
     [Theory]
     [MemberData(nameof(Witnesses))]

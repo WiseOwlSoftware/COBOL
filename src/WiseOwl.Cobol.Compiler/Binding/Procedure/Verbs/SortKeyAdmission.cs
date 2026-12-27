@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -100,11 +101,17 @@ internal static class SortKeyAdmission
                 : DiagnosticArms.StatementOperandRule.KeyDataItemsNotClassBooleanMessage).With(verb,
                 name, cls, clause);
 
+        // A strongly-typed group (a group beneath one is one, §2023:8.5.3.3) with an element of an unordered class has no place in an ordering:
+        // the keys are ordered by the rules for comparison of operands in a relation condition (§2023:14.9.40.4 GR8), and
+        // §2023:8.8.4.2.3 SR4 lets such a group "be compared only for equality or inequality".
+        if (StrongTypeModel.IsStrongGroup(key) && RelationConditionRules.ContainsNonOrderableLeaf(key))
+            return DiagnosticArms.StatementOperandRule.StronglyTypedKeyHasNoOrder.With(verb, name, clause);
+
         // SR6 d) / SR14 d): the key's shape, its length must not vary.
         string? shape = null;
         if (key.IsDynamicLength)
             shape = rules == SortKeyRules.TableSort ? null : "a dynamic-length elementary item";   // SR14 d) names groups only
-        else if (key.IsGroup && RecordTree.HasVariableLengthSubordinate(key))
+        else if (VariableLengthCompatibility.IsVariableLength(key))
             shape = edition.CiteFrom2014("a variable-length group (ISO §2014:8.5.1.9)", "a variable-length group (ISO §2023:8.5.1.12.1)");
         else if (key.IsGroup && RecordTree.DescendantsOf(key).Any(d => d.OccursSpec is { Depending: not null }))
             shape = edition.Cite("an occurs-depending group item (a group item that contains a variable occurrence data item)",

@@ -53,13 +53,13 @@ public sealed class PropertyObjectReportTests
         """;
 
     /// <summary>LK is in no USING phrase, so no statement may reference it (§2023:13.7.3 SR4): COBOL2746. HX is another table's index-name (§2023:8.4.2.3.3 SR4): COBOL1961.
-    /// The format of a property prints OF alone (§2023:8.4.3.9.2): COBOL0843.</summary>
+    /// The format of a property prints OF alone (§2023:8.4.3.9.2): COBOL2913.</summary>
     [Theory]
     [InlineData("SET NEXT-O OF LK TO O", "COBOL2746")]
     [InlineData("SET O TO NEXT-O OF LK", "COBOL2746")]
     [InlineData("MOVE X TO O-PROP OF LK", "COBOL2746")]
     [InlineData("SET NEXT-O OF TB OF G (HX) TO O", "COBOL1961")]
-    [InlineData("SET NEXT-O IN LK TO O", "COBOL2746", "COBOL0843")]
+    [InlineData("SET NEXT-O IN LK TO O", "COBOL2746", "COBOL2913")]
     public void AFaultOfThePropertysObject_IsReportedOnce(string statement, params string[] codes)
     {
         var (ok, diagnostics) = EditionHarness.Compile(string.Format(Source, statement), 2023);

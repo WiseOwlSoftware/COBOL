@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.3.10.2",
- "rule-digest": "365b22efc1ea",
+ "rule-digest": "9426c17aa564",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CobolWordsDirectiveProcessor.cs#TryParseOption; src/WiseOwl.Cobol.Frontend/Preprocessor/CobolWordsDirectiveProcessor.cs#TryBinary; src/WiseOwl.Cobol.Frontend/Preprocessor/CobolWordsDirectiveProcessor.cs#TryUnary; src/WiseOwl.Cobol.Editions/CompilerDirectiveLine.cs#SeparatorsAsSpaces",
  "test-ref": "unit:CobolWordsDirectiveTests.Malformed_Emits1623_AndCollectsNoOp; unit:CobolWordsDirectiveTests.SeparatorCommaOrSemicolon_IsASeparatorSpace; unit:CobolWordsDirectiveTests.CommaOrSemicolonThatSeparatesNothing_IsMalformed1623; unit:DirectiveOperandSeparatorTests.SeparatorsAsSpaces_ReadsTheSeparatorsOutsideLiterals; conformance:cases/7.3.10-COBOL-WORDS/pb1373_cobol_words_separators_header_populations",

@@ -659,19 +659,27 @@ internal readonly struct CobolBig
     internal CobolDec ToDec(CobolRounding mode, bool jam)
     {
         if (Value.IsZero) return CobolDec.Zero(-(long)Scale);
-        BigInteger magnitude = BigInteger.Abs(Value);
-        int digits = Digits(magnitude);
-        bool sticky = false;
-        long exp = -(long)Scale;
         // 35 digits are kept (the 34 of the image and the round digit) because CobolDec.Round34Wide reads the round digit from the one
         // digit it drops itself: cut to exactly 34 here, the digit is gone and a nearest mode never rounds up.
-        if (digits > 35)
+        var (significand, exponent, sticky) = LeadingDigits(35);
+        return CobolDec.Round34Wide(0, DecUnscaled.UAbs(significand), Value.Sign < 0, exponent, mode, sticky, jam);
+    }
+
+    /// <summary>The leading <paramref name="kept"/> digits (at most 38) of the value: the signed significand (the whole of a shorter value), the power
+    /// of ten of its last digit, and whether any digit below it is nonzero.</summary>
+    internal (Int128 Significand, int Exponent, bool Sticky) LeadingDigits(int kept)
+    {
+        BigInteger magnitude = BigInteger.Abs(Value);
+        int excess = Digits(magnitude) - kept;
+        bool sticky = false;
+        long exponent = -(long)Scale;
+        if (excess > 0)
         {
-            magnitude = BigInteger.DivRem(magnitude, Pow10(digits - 35), out BigInteger dropped);
+            magnitude = BigInteger.DivRem(magnitude, Pow10(excess), out BigInteger dropped);
             sticky = !dropped.IsZero;
-            exp += digits - 35;
+            exponent += excess;
         }
-        return CobolDec.Round34Wide(0, (UInt128)magnitude, Value.Sign < 0, (int)Math.Clamp(exp, int.MinValue, int.MaxValue), mode, sticky, jam);
+        return ((Int128)(Value.Sign < 0 ? -magnitude : magnitude), (int)Math.Clamp(exponent, int.MinValue, int.MaxValue), sticky);
     }
 
     /// <summary>The final transfer (<see cref="CobolWide.ToUnscaled"/>'s rule over this form): moved to <paramref name="toScale"/> and

@@ -194,7 +194,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBindCo
         if (OperandClass.ClassOfPlace(p) is Table2Class.Pointer or Table2Class.Object) return false;
         // §2023:8.4.3.3.4 GR6: a slice keeps identifier-1's USAGE and loses category numeric (GR6 c), so only SR2's
         // usage alternative can admit it.
-        if (p is RefModPlace) return usage is Usage.Display or Usage.National;
+        if (p is RefModPlace) return UsageFamilies.IsDisplayOrNational(usage);
         // An INTEGER data item (any usage, BINARY, PACKED, COMP-5 …) is the first alternative. A group has no
         // operand PICTURE, so it can only ever reach the usage alternative below, which is where §2023:8.5.2.1 put it.
         // An integer BY VALUE, not by spelling: a P-scaled item (PIC 99P COMP, scale below 0) holds
@@ -203,7 +203,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBindCo
             && NumericLanes.IsIntegerByValue(NumericLane.Scaled, integer.Scale)) return true;
         // …or a data item WITH USAGE DISPLAY OR NATIONAL, whatever its category (this is the alternative that
         // makes `WS-CODE PIC X(3)` legal, and the one the arithmetic funnel could not express).
-        return usage is Usage.Display or Usage.National;
+        return UsageFamilies.IsDisplayOrNational(usage);
     }
 
     /// <summary>A numeric literal is an INTEGER when it carries no decimal separator and no exponent

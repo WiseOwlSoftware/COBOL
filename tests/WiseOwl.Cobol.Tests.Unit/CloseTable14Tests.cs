@@ -150,7 +150,7 @@ public sealed class CloseTable14Tests
     /// sequential OPEN can name answers (a) <see cref="PhysicalFileCategory.NonUnit"/>. The moment one answers
     /// (b) or (c) — a medium that DOES permit rewinding — the first assertion below throws instead of reporting
     /// '07', because <c>OpenStatement.NoRewindPhraseEffect</c> refuses a category it has no rule for; the row
-    /// must then be re-adjudicated rather than inherit its closure, exactly as the owner-signed determination for
+    /// must then be re-adjudicated rather than inherit its closure, exactly as the signed determination for
     /// the CLOSE twin (§2023:14.9.6.4 GR3e.1, carried in row <c>GR-14.9.6.4-3</c>'s notes) says.
     /// </para></summary>
     [Fact]

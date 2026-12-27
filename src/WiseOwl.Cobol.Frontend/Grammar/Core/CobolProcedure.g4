@@ -346,9 +346,9 @@ messagingSendStatement
     // audit reads the next line and reports END-SEND as decided:
     // audit:required-word END-SEND decided-by MessagingBinder.ScreenSendRequiredPhrases
     // the two formats stay one rule on purpose: the name after TO is a message-server-name-1
-    // in Format 1 and a message-tag data-name-2 in Format 2 (§2023:14.9.38.3 SR2, SR4), both a bare word, and which it is
-    // is a fact about its declaration, which no parse alternative can read, so splitting the rule per format would
-    // still leave `SEND TO name FROM x` to the binder. MessagingBinder.ClassifySend assigns the format once;
+    // in Format 1 and a message-tag data-name-2 in Format 2 (§2023:14.9.38.3 SR2, SR4). A qualified name is a data-name-2;
+    // which of the two a bare word is, is a fact about its declaration, which no parse alternative can read, so splitting the
+    // rule per format would still leave `SEND TO name FROM x` to the binder. MessagingBinder.ClassifySend assigns the format once;
     // a phrase of each format in one statement is COBOL5488 and a Format 1 without RETURNING is COBOL1850.
     : SEND TO? (literal | refDataReference1=dataReference) FROM sendingIdentifier
       (RETURNING refDataReference2=dataReference)?
@@ -1108,11 +1108,10 @@ acceptSource
 // printed Format 2 has them; which DISPLAY a phrase belongs to is ConditionalPhraseAssociation's
 // §2023:14.5.3.3 decision, where the operand arms written here (a literal, a function-identifier, an inline invocation, a
 // second operand) and UPON / NO ADVANCING are the selectors that rule Format 2 out.
-// The operand SET is `sendingOperand`'s, written inline on purpose. Naming the rule parses every
-// legal DISPLAY identically, but it moves the error-recovery boundary: `DISPLAY COLUMN.` / `DISPLAY COLS.` (a data
-// item named by a word the edition reserves) then count one to three more syntax errors on the way to the §2023:8.9
-// funnel's named diagnostic. A unification that changes a parse is not a unification, so the set stays here until
-// that recovery is settled; SendingOperandDriftTests names this rule as its one recorded exemption.
+// The operand SET is `sendingOperand`'s, written inline: the conditional-phrase selectors read each operand's kind one level below
+// the statement, and naming the rule moves the error-recovery boundary, so `DISPLAY COLUMN.` / `DISPLAY COLS.` (a data item named by
+// a word the edition reserves) count one to three more syntax errors on the way to the §2023:8.9 funnel's named diagnostic.
+// SendingOperandDriftTests names this rule as its one recorded exemption.
 // Its arms keep sendingIdentifier's order: dataReference before objectView (`P OF U AS C` is the property P of the view).
 displayStatement
     : DISPLAY (inlineMethodInvocation | addressIdentifier | refDataReference1=dataReference | objectView | selfAndSuper | literal | functionCall)

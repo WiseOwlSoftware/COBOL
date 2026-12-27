@@ -43,7 +43,7 @@ internal sealed class ExpressionConstructGate(ConformanceWalk walk) : ConstructG
     /// and is no subscript list.</para></summary>
     private void CheckSubscriptPart(CobolParserCore.SubscriptPartContext ctx)
     {
-        if (ctx.Parent is CobolParserCore.DataReferenceSuffixContext or CobolParserCore.QualificationContext
+        if (ctx.Parent is CobolParserCore.DataReferenceSuffixContext
             && ctx.subscriptList() is { } list)
             foreach (var item in list.subscriptItem())
                 if (!Cobol85OperandForms.IsSubscript(item))

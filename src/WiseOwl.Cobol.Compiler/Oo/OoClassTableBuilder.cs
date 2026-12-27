@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
 
@@ -35,6 +36,12 @@ internal static class OoClassTableBuilder
         var expansionNames = expanded.Names;
         var table = new OoClassTable(elements, expanded.Names, importer, sources, expanded.Skeletons);
         var usedCsNames = new HashSet<ClrTypeName>();
+        foreach (var definition in parameterizedInterfaces ?? [])
+            table.Names.DeclareParameterized(definition, NameClass.Interface, definition.interfaceName(0), definition.ooParameterName(),
+                definition.interfaceName() is [_, .., var end] ? end : null);
+        foreach (var definition in parameterizedClasses ?? [])
+            table.Names.DeclareParameterized(definition, NameClass.ObjectClass, definition.classIdParagraph().className(0),
+                definition.classIdParagraph().ooParameterName(), definition.endClassHeader()?.className());
 
         // §2023:11.3.3 SR1 / §2023:11.6.3 SR1 / §2023:11.7.3 SR1: the AS phrase's literal, screened by the one screen
         // every AS site shares, which knows that §2023:11.3.3 SR1 omits the zero-length exclusion. Absent, or on a
@@ -76,7 +83,7 @@ internal static class OoClassTableBuilder
                 edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateInterfaceDefinitionInterfaceDefinitionsWithin, iname);
                 continue;
             }
-            table.Names.DeclareInterface(isym, ictx.interfaceName(0).Start);
+            table.Names.DeclareInterface(isym, sources.NameOf(isym).Start, ictx.interfaceName() is [_, .., var end] ? end : null);
             table.AddInterface(isym);
             // The END INTERFACE and END METHOD names are §2023:10.7.3 SR6 / SR5, asked by Validation.EndMarkerPass.
             AddPrototypes(isym);
@@ -92,7 +99,6 @@ internal static class OoClassTableBuilder
             var isym = NewInterfaceSymbol(ictx);
             AddPrototypes(isym);
             table.AddParameterized(isym);
-            table.Names.DeclareParameterNames(ictx.ooParameterName());   // bound as itself: its formals are entries
         }
 
         // The name the table holds a definition under: its word, or an expansion's name in the group (ExpansionNames.GroupNameOf).
@@ -190,6 +196,7 @@ internal static class OoClassTableBuilder
                     m.environmentDivision(), m.dataDivision(), pd, methodPrototype: true, edition);
                 var proto = MethodHeader(m, owner: null, isFactory: false);
                 sources.Add(proto, m);
+                if (MethodWordNode(m) is { } prototypeWord) table.Names.DeclareMethod(isym, proto, prototypeWord, m.refMethodName1);
                 if (!isym.TryAddPrototype(proto))
                     edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
                         $"interface '{iname}': a second method prototype named '{pname}'");
@@ -258,7 +265,7 @@ internal static class OoClassTableBuilder
                 edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DefinedBothClassInterfaceTwoKinds, name);
                 continue;
             }
-            if (!table.Names.TryDeclareClass(sym, id.className(0).Start) || !usedCsNames.Add(csName))
+            if (!table.Names.TryDeclareClass(sym, sources.NameOf(sym).Start, ctx.endClassHeader()?.className()) || !usedCsNames.Add(csName))
             {
                 edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateClassDefinitionObjectClassDefinitions, name,
                     edition.Edition.ObjectClassName);
@@ -320,6 +327,7 @@ internal static class OoClassTableBuilder
                     using var atMethod = edition.At(m);
                     var method = MethodHeader(m, sym, isFactory);
                     sources.Add(method, m);
+                    if (MethodWordNode(m) is { } methodWord) table.Names.DeclareMethod(sym, method, methodWord, m.refMethodName1);
                     if (!(isFactory ? sym.TryAddFactoryMethod(method) : sym.TryAddMethod(method)))
                         edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
                             $"class '{sym.DisplayName}': a second {(isFactory ? "factory " : "")}method named '{method.DisplayName}'");
@@ -459,7 +467,7 @@ internal static class OoClassTableBuilder
             // read from the repository is (OoExpansion), it is bound at the line of the INHERITS clause that asks for the copy, the line
             // every directive fold of the group reads it at, and every diagnostic about it is reported there, naming the copy.
             var region = new DiagnosticRegion($"copy of {imported.DisplayName}", new DiagnosticCursor(clause.Start.Line, clause.Start.Column));
-            var ctx = recorded?.compilationGroup().SelectMany(g => g.classDefinition()).FirstOrDefault() is { } written
+            var ctx = recorded?.classDefinition().FirstOrDefault() is { } written
                 ? FragmentParse.ParseTokens([.. OoExpansion.Terminals(written).Select(t => new ExpansionToken(t, region) { Line = clause.Start.Line })],
                     edition.Edition, inputs.Words, p => p.classDefinition())
                 : null;
@@ -519,7 +527,6 @@ internal static class OoClassTableBuilder
                     sym = NewClassSymbol(skeleton);
                     AddMethods(sym);
                     table.AddParameterized(sym);
-                    table.Names.DeclareParameterNames(id.ooParameterName());   // bound as itself: its formals are entries
                 }
             ScreenInheritsNames(id, name, edition);
             var writtenBases = id.className().Skip(1).ToList();

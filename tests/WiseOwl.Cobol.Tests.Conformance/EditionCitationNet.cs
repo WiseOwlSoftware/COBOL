@@ -78,7 +78,7 @@ public static class EditionCitationNet
 
     private static IEnumerable<string> ClausesOf(string text) => Clause2023.Matches(text).Select(m => m.Groups[1].Value);
 
-    /// <summary>The 2023 twin of <see cref="MisRecorded"/> (kb/Work PB9337): the lines that cite 2023 clauses, none of which the code's
+    /// <summary>The 2023 twin of <see cref="MisRecorded"/>: the lines that cite 2023 clauses, none of which the code's
     /// descriptors name, so the page of the code and the message name different rules. A clause stands for its subdivisions, on either side: a
     /// family whose rules are one for each function records §2023:15. A code that no rule stands behind (<see cref="NoRule"/>) is not asked.</summary>
     public static IReadOnlyList<string> MisRecordedAt2023(IEnumerable<string> diagnostics) =>
@@ -112,7 +112,7 @@ public static class EditionCitationNet
     private static readonly Regex After2014Citation = new(@"§(2023):|ISO/IEC 1989:(2023)\b", RegexOptions.Compiled);
 
     /// <summary>Whether a rendered diagnostic compiled at <paramref name="edition"/> (2002 or 2014) cites a later edition's rule at
-    /// all, beside its own edition's or alone (the 2002 and 2014 directions of the PB4950 rule, kb/Work PB7540: P2.3a's "never
+    /// all, beside its own edition's or alone (the 2002 and 2014 directions of the PB4950 rule: P2.3a's "never
     /// half in one edition's numbers"). An edition gate names the edition it targets ("(targeting COBOL-2002)") and is not
     /// asked.</summary>
     public static bool CitesALaterEditionAt(string diagnostic, string edition) => edition switch

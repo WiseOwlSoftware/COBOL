@@ -533,6 +533,13 @@ internal static class HostFile
     internal static FileStream OpenRerunDevice(string hostPath) =>
         new(hostPath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
 
+    /// <summary>The eighth role: the file of a message device (DESIGN-communication-facility §6 "Devices"), which a statement of the MCS opens, positions, writes and closes. Every run
+    /// unit of the MCS may hold it at once, so it is <see cref="FileShare.ReadWrite"/>, and the store mutex orders their writes. It is unbuffered and
+    /// <see cref="FileOptions.WriteThrough"/> (<c>FILE_FLAG_WRITE_THROUGH</c> on Windows, <c>O_SYNC</c> elsewhere): a write returns once its bytes and the size change it makes are on
+    /// the medium.</summary>
+    internal static FileStream OpenMessageDevice(string hostPath, FileMode mode) =>
+        new(hostPath, mode, FileAccess.Write, FileShare.ReadWrite, bufferSize: 1, FileOptions.WriteThrough);
+
     /// <summary>The directory sync:
     /// make the creations and removals of names in <paramref name="directory"/> durable,
     /// so that a file created and synced is not absent after a power loss and a file removed does not return. .NET has no

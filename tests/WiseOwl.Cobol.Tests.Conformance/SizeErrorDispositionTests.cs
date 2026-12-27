@@ -276,6 +276,40 @@ public sealed class SizeErrorDispositionTests
         Assert.Equal(verdict, stdout.Trim());
     }
 
+    /// <summary>The same statement with a receiver whose capacity is its binary container's, in both value lanes: it keeps its value like
+    /// any other (docs/CONFORMANCE.md DOC-A.1-70). X holds 99; 99 + 200 and 99 * 50 are past two digits and past one byte, 99 - 90 fits.</summary>
+    [Theory]
+    [InlineData("NATIVE", "PIC 99 COMP-5", "ADD 200 TO X", "99-")]
+    [InlineData("NATIVE", "PIC 99 COMP-5", "MULTIPLY 50 BY X", "99-")]
+    [InlineData("NATIVE", "PIC 99 COMP-5", "SUBTRACT 90 FROM X", " 9N")]
+    [InlineData("STANDARD-DECIMAL", "PIC 99 COMP-5", "ADD 200 TO X", "99-")]
+    [InlineData("STANDARD-DECIMAL", "PIC 99 COMP-5", "COMPUTE X = X * 50", "99-")]
+    [InlineData("STANDARD-DECIMAL", "PIC 99 COMP-5", "SUBTRACT 90 FROM X", " 9N")]
+    [InlineData("NATIVE", "USAGE BINARY-CHAR UNSIGNED", "ADD 200 TO X", "99-")]
+    [InlineData("STANDARD-DECIMAL", "USAGE BINARY-CHAR UNSIGNED", "ADD 200 TO X", "99-")]
+    public void NotSizeErrorAlone_CheckingOff_LeavesABinaryReceiver(string arithmetic, string description, string statement, string verdict)
+    {
+        var (exit, stdout, _) = Run($$"""
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NSEBIN.
+               OPTIONS.
+                   ARITHMETIC IS {{arithmetic}}.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 X  {{description}} VALUE 99.
+               01 F  PIC X VALUE "-".
+               01 V  PIC Z9.
+               PROCEDURE DIVISION.
+               MAIN-P.
+                   {{statement}} NOT ON SIZE ERROR MOVE "N" TO F END-{{statement[..statement.IndexOf(' ')]}}.
+                   MOVE X TO V.
+                   DISPLAY V F.
+                   STOP RUN.
+            """);
+        Assert.Equal(0, exit);
+        Assert.Equal(verdict, stdout.TrimEnd());
+    }
+
     /// <summary>ROUNDED MODE IS PROHIBITED in a statement with NO SIZE ERROR phrase and checking off.
     /// §2023:14.7.4.3 GR7: "If the PROHIBITED phrase is specified, and the arithmetic value cannot be represented exactly
     /// in the resultant identifier, the EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition
@@ -283,7 +317,7 @@ public sealed class SizeErrorDispositionTests
     /// (§2023:14.6.13.1.3 GR8, DOC-A.1-70; GnuCOBOL 3.2 prints the same, but for the 150, of which it stores 50). Every receiver usage and category, every final
     /// transfer (a lone value, an outermost quotient and product, an in-place sum, a float sender), both value lanes:
     /// the receiver holds 7 before the statement, keeps it on a value it cannot represent (an inexact one, or an exact one past
-    /// its digits, kb/Work PB8252), and lands the others; the run continues to the DISPLAY. Expected values are
+    /// its digits), and lands the others; the run continues to the DISPLAY. Expected values are
     /// computed from the rule: 1.5, 10/3, 1.5 × 1.5 = 2.25, 7 + 1.5 = 8.5, 150.5 and 1.25 (into Z9.9) are inexact; 2.0
     /// and 1.5 × 2 = 3 are exact; 150 is past PIC 99.</summary>
     [Theory]
@@ -607,7 +641,7 @@ public sealed class SizeErrorDispositionTests
 
     /// <summary>A selecting function whose arguments have no common scale within the native carrier returns the content of the
     /// selected argument (§2023:15.59.4 r1): the largest 31-digit integer beside an item with nine decimal places is compared as it
-    /// is, with no size error, because the value the condition needs is representable (kb/Work PB7930).</summary>
+    /// is, with no size error, because the value the condition needs is representable.</summary>
     [Fact]
     public void NativeSelectionWithNoCommonScale_IsCompared()
     {

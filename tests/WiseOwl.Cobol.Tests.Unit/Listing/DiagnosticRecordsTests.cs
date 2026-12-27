@@ -29,7 +29,7 @@ public sealed class DiagnosticRecordsTests
     public void AnErrorAndAWarning_AreRecords_AndTheChannelsRenderThem()
     {
         var map = Map();
-        var edition = new EditionContext(2023) { LineMap = map, SourceFile = "a.cob" };
+        var edition = new EditionContext(EditionInfo.Of(2023)) { LineMap = map, SourceFile = "a.cob" };
         using (edition.Sink.At(new DiagnosticCursor(2, 4)))
         {
             edition.Error("COBOL0001", "an error");

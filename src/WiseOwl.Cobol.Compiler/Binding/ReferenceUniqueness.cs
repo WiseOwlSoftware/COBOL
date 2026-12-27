@@ -46,7 +46,7 @@ internal sealed class ReferenceUniqueness(DataBinder data)
         ambiguityReported = false;
         if (candidates.Count <= 1) return candidates.Single;
         ambiguityReported = true;
-        T? verdict = Edition.Permissive ? candidates.FirstDeclaredForPermissive : null;
+        T? verdict = Referenced(candidates);
         if (!report) return verdict;
         // One verdict for every name class §2023:8.4.2.2.3 SR1 covers: only the words differ.
         string what = wording?.What
@@ -73,6 +73,13 @@ internal sealed class ReferenceUniqueness(DataBinder data)
             Edition.Warning(DiagnosticArms.UndefinedReference.PermissiveResolvesFirstDeclaration.For(code), message.In(Edition.Edition));
         return verdict;
     }
+
+    /// <summary>The declaration a written reference with these <paramref name="candidates"/> references: the one there is, under
+    /// <c>--permissive</c> the first-declared of several, else none. <see cref="UniqueOrReportAmbiguous{T}"/> answers and reports it, and
+    /// the symbol table's identification funnels record the reference's occurrence as one of it. Pure: it reports nothing.</summary>
+    internal T? Referenced<T>(NameCandidates<T> candidates) where T : class =>
+        candidates.Count <= 1 ? candidates.Single
+            : Edition.Permissive && candidates.ItemCount > 0 ? candidates.FirstDeclaredForPermissive : null;
 
     /// <summary>The written form of a qualified data-name, for a diagnostic: <c>K OF G OF R</c>.</summary>
     internal static string WrittenQualified(string name, IReadOnlyList<string> quals) =>

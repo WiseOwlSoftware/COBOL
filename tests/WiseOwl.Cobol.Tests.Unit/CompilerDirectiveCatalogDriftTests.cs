@@ -600,7 +600,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     }
 
     /// <summary>A directive whose operand breaks a rule of the directive's own clause is refused in an omitted branch by the codes a
-    /// compiled branch gives it (kb/Work PB8237; §2023:7.2.1, §2014:7.2, §2002:7.1): the rules of literals (§2023:7.3.3 SR10), of compile-time
+    /// compiled branch gives it (§2023:7.2.1, §2014:7.2, §2002:7.1): the rules of literals (§2023:7.3.3 SR10), of compile-time
     /// arithmetic and boolean expressions (§2023:7.3.6.2, §2023:7.3.7.2), of constant conditional expressions (§2023:7.3.8.2), of EVALUATE
     /// (§2023:7.3.13.3 SR11, SR12) and of DISPLAY (§2023:7.3.12). ZN is a numeric compilation variable of the text around, whose value an
     /// omitted branch does not read.</summary>

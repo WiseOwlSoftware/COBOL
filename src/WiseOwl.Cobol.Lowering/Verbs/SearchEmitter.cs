@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -72,7 +73,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     private Frame Of(EmitBuilder b, BoundSearch s, int id, Func<EmitExpr>? capacity)
     {
         var tree = ctx.RequiredTree("SearchEmitter: a SEARCH");
-        var cell = tree.Places.IndexCellPlace(s.IndexField);
+        var cell = tree.Places.IndexCellPlace(s.SearchIndex);
         Func<EmitExpr> bound = capacity ?? (() => tree.Places.OccurrenceCount(s.Occurrences));
         return new Frame(b, id, () => b.Load(cell), value => b.Do(b.Store(cell, value)), bound);
     }
@@ -159,7 +160,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     /// with it (GR3 b)/c)) the VARYING operand: an index data item "incremented by the same amount as, and at the
     /// same time as, the search index", an integer data item "incremented by the value one at the same time".
     /// GR3 c) 1., VARYING an index OF THIS TABLE, makes that index the search index itself, so it is the
-    /// <c>IndexField</c> here and no separate augment exists.</item>
+    /// <c>SearchIndex</c> here and no separate augment exists.</item>
     /// <item>Advance-then-test is the rule's own order and is licensed here only: "The process is then repeated
     /// using the new index setting unless the new value for the search index corresponds to a table element
     /// outside the permissible range of occurrence values, in which case the search operation is unsuccessful,
@@ -193,33 +194,51 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         list.Add(b.Goto(probe));
     }
 
-    /// <summary>FORMAT 2 (<c>SEARCH ALL</c>): ISO §2023:14.9.37.4 GR9, the search whose index the standard bounds.
+    /// <summary>FORMAT 2 (<c>SEARCH ALL</c>): ISO §2023:14.9.37.4 GR9, a binary search of the table by the keys its WHEN phrase tests.
     /// <list type="number">
-    /// <item>"The initial setting of the search index is ignored" - the scan's first probe is occurrence 1
-    /// whatever the program left there, so a SET before the statement cannot change the outcome.</item>
-    /// <item>"Its setting is varied during the search operation in a manner specified by the implementor": the
-    /// technique is latitude (GR9 opens "A non serial type of search operation may take place", a permission, not
-    /// a requirement), and this implementation probes the occurrences in order.</item>
-    /// <item>the range bound is not latitude. "At no time is it set to a value that exceeds the value that
-    /// corresponds to the last element of the table or is less than the value that corresponds to the first
-    /// element of the table" - unconditional, and binding on the unsuccessful exit too, since GR1 b) 1. makes the
-    /// AT END phrase part of this statement's execution and a subscript written there reads through the search
-    /// index. So the bound is tested BEFORE the advance: the index moves only onto an occurrence that exists.</item>
+    /// <item>"The initial setting of the search index is ignored", and "Its setting is varied during the search operation in a manner
+    /// specified by the implementor": each probe sets the index to the middle of the occurrences not yet excluded.</item>
+    /// <item>The WHEN phrase is evaluated at the probe, and only a phrase that is true as a whole ends the search as successful, whatever the
+    /// order of the table (GR6 a) 1. and b), GR9). When it is not true, the first key in the order of significance whose content differs from the value sought
+    /// (<see cref="BoundSearch.KeyTests"/>) says on which side of the element the sought one lies: after it when the key is ASCENDING and
+    /// less, or DESCENDING and greater. The comparison is the WHEN phrase's own with another relation, so the search orders the keys by the
+    /// rules that decide the equality.</item>
+    /// <item>"At no time is it set to a value that exceeds the value that corresponds to the last element of the table or is less than the
+    /// value that corresponds to the first element of the table", binding on the unsuccessful exit too, since GR1 b) 1. makes the
+    /// AT END phrase part of this statement's execution and a subscript written there reads through the search index. A probe is made
+    /// only at an occurrence between the two bounds, which stay in the table.</item>
     /// <item>An empty table (an occurs-depending or DYNAMIC current count of 0) has no permissible setting at all,
-    /// so no probe is made: the search is unsuccessful at once with the index at 1, and GR9's bound (worded over
-    /// a first and a last element) has no occurrence to name.</item></list>
-    /// Format 2 has no VARYING phrase (§2023:14.9.37.2 Format 2), so <c>AlsoVaried</c> is null by construction and
+    /// so no probe is made: the search is unsuccessful at once with the index at 1.</item></list>
+    /// The number of occurrences is read once, at the start. Format 2 has no VARYING phrase (§2023:14.9.37.2 Format 2), so <c>AlsoVaried</c> is null by construction and
     /// nothing is varied in step; Format 2 also cannot raise EC-RANGE-SEARCH-INDEX, because GR9 leaves it no
     /// initial setting to reject.</summary>
     private void AllScan(BoundSearch s, Frame f, ImmutableArray<EmitStmt>.Builder list, LabelRef probe, Func<EmitExpr, string, bool, EmitStmt> unsuccessful)
     {
         var b = f.B;
-        list.Add(f.SetIndex(b.Constant(Long, 1L)));
-        list.Add(unsuccessful(b.Binary(BinaryOp.Greater, f.Index(), f.Bound()), "EC-RANGE-SEARCH-NO-MATCH", s.CheckSearchNoMatch));
+        if (s.KeyTests is not { Count: > 0 } keys) throw new InvalidOperationException("a SEARCH ALL whose WHEN phrase tests no key reached the lowering");
+        var tests = SearchKeyTest.TestsOf(s.Whens[0].Condition);
+        var low = b.NewLocal(NameStems.SearchLow.At(f.Id), Long);
+        var high = b.NewLocal(NameStems.SearchHigh.At(f.Id), Long);
+        EmitExpr One() => b.Constant(Long, 1L);
+        EmitExpr Low() => b.Load(b.LocalAt(low));
+        EmitExpr High() => b.Load(b.LocalAt(high));
+        list.Add(f.SetIndex(One()));
+        list.Add(b.LocalDecl(low, One()));
+        list.Add(b.LocalDecl(high, f.Bound()));
         list.Add(b.Label(probe));
+        list.Add(unsuccessful(b.Binary(BinaryOp.Greater, Low(), High()), "EC-RANGE-SEARCH-NO-MATCH", s.CheckSearchNoMatch));
+        list.Add(f.SetIndex(b.Binary(BinaryOp.Add, Low(), b.Binary(BinaryOp.Divide, b.Binary(BinaryOp.Subtract, High(), Low()), b.Constant(Long, 2L)))));
         list.AddRange(Whens(s, f));
-        list.Add(unsuccessful(b.Binary(BinaryOp.GreaterOrEqual, f.Index(), f.Bound()), "EC-RANGE-SEARCH-NO-MATCH", s.CheckSearchNoMatch));
-        list.Add(f.SetIndex(b.Binary(BinaryOp.Add, f.Index(), b.Constant(Long, 1L))));
+        // A key is above the element's side of the value or below it; the last key tested is on one of the two, the phrase being false.
+        EmitStmt After() => b.Do(b.Store(b.LocalAt(low), b.Binary(BinaryOp.Add, f.Index(), One())));
+        EmitStmt Before() => b.Do(b.Store(b.LocalAt(high), b.Binary(BinaryOp.Subtract, f.Index(), One())));
+        EmitExpr Is(SearchKeyTest key, RelationalOperator ascending, RelationalOperator descending) =>
+            cond.Node(SearchKeyTest.Relate(tests[key.Test], key.Descending ? descending : ascending));
+        var side = b.If(Is(keys[^1], RelationalOperator.Less, RelationalOperator.Greater), b.Block(After()), b.Block(Before()));
+        for (int k = keys.Count - 2; k >= 0; k--)
+            side = b.If(Is(keys[k], RelationalOperator.Less, RelationalOperator.Greater), b.Block(After()),
+                b.Block(b.If(Is(keys[k], RelationalOperator.Greater, RelationalOperator.Less), b.Block(Before()), b.Block(side))));
+        list.Add(side);
         list.Add(b.Goto(probe));
     }
 

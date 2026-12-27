@@ -67,14 +67,12 @@ public static partial class DiagnosticCatalog
         + "so a method-name is defined once per definition. "
         + "See the conformance statement, section 5.");
 
-    /// <summary>COBOL0843: object property reference rule.</summary>
-    public static readonly DiagnosticDescriptor ObjectPropertyReferenceRule = new(
-        "COBOL0843", "object-property-reference-rule", DiagnosticSeverity.Error,
-        "An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 \"Property-name-1 shall be an object property "
-        + "specified in the REPOSITORY paragraph\"; SR2: \"Identifier-1 shall be an object reference\"; SR3, as a sending item, needs a get property method; SR4: \"If the object "
-        + "property is used as a receiving item, a set property method shall exist for property-name-1\". Its general format (§2023:8.4.3.9.2) "
-        + "writes the property-name, the word OF and the object: IN does not stand for OF there.",
-        "ISO §2023:8.4.3.9.3 SR1, SR2, SR3, SR4 / §2023:8.4.3.9.2 / §2023:8.4.2.2.3 SR3 / §2023:12.3.8",
+    /// <summary>COBOL0843: an object property the REPOSITORY paragraph does not specify (§2023:8.4.3.9.3 SR1).</summary>
+    public static readonly DiagnosticDescriptor ObjectPropertyNotInRepository = new(
+        "COBOL0843", "object-property-not-in-repository", DiagnosticSeverity.Error,
+        "An object property (property-name OF object) is used in a source element whose REPOSITORY paragraph does not specify it: \"Property-name-1 "
+        + "shall be an object property specified in the REPOSITORY paragraph\" (§2023:8.4.3.9.3 SR1).",
+        "ISO §2023:8.4.3.9.3 SR1 / §2023:12.3.8",
         No1985Rule: No1985Oo);
 
     /// <summary>COBOL0844: an operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric (§2023:8.8.1.1).</summary>
@@ -569,7 +567,7 @@ public static partial class DiagnosticCatalog
         + "names neither a detail report group nor a report (§2023:14.9.16.3 SR1 / SR2), or a table-SORT key "
         + "described with, or subordinate to, an OCCURS inside data-name-2 (§2023:14.9.40.3 SR14e). Rejected at "
         + "bind — the statement is not run.",
-        "ISO §2023:8.4.3.3.4 GR6 / §1985:VI.6.4.3 GR3 / §2023:5.2.4 / §2023:8.4.3.3.3 SR5 / §2023:13.18.27.3 SR1b / §2023:12.3.7 / §2023:8.4.4.1 / §2023:14.9.39.3 SR5, SR6 / §2023:14.9.32.3 SR1 / §2023:14.9.34.3 SR1 / §2023:14.9.22.3 SR3 / §2023:13.10.3 SR2 / §2023:14.9.16.3 SR1 / §2014:14.9.35.2 SR31a / §2023:14.9.40.4 GR20 / §2023:14.9.40.3 SR4, SR8, SR9, SR14a, SR14e, SR15 / §2023:14.9.43.3 SR2 / §2023:14.9.24.3 SR2, SR7, SR9, SR10 / §2023:14.9.24.2 / §1985:VI.6.7.3 SR1 / §2023:8.3.2.3.11 / §2023:14.9.40.2 Format 1 / §2023:8.8.4.2.14 / §1985:IV.4.3.3 / §2023:12.4.5.5.2 SR1"
+        "ISO §2023:8.4.3.3.4 GR6 / §1985:VI.6.4.3 GR3 / §2023:5.2.4 / §2023:8.4.3.3.3 SR5 / §2023:13.18.27.3 SR1b / §2023:12.3.7 / §2023:8.4.4.1 / §2023:14.9.39.3 SR5, SR6 / §2023:14.9.32.3 SR1 / §2023:14.9.34.3 SR1 / §2023:14.9.22.3 SR3 / §2023:13.10.3 SR2 / §2023:14.9.16.3 SR1 / §2014:14.9.35.2 SR31a / §2023:14.9.40.4 GR20 / §2023:14.9.40.3 SR4, SR8, SR9, SR14a, SR14e, SR15 / §2023:14.9.43.3 SR2 / §2023:14.9.24.3 SR2, SR7, SR9, SR10 / §2023:14.9.24.2 / §1985:VI.6.7.3 SR1 / §2023:8.3.2.3.11 / §2023:14.9.40.2 Format 1 / §2023:8.8.4.2.3 SR4 / §2023:8.8.4.2.14 / §1985:IV.4.3.3 / §2023:12.4.5.5.2 SR1"
         + " / §2023:14.9 (the general format and the syntax rules of each statement) / §2023:13.18.60.3",
         Rule1985: "§1985:IV.4.2.2.1.2 / §1985:IV.4.2.2.2.1 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.4.4 GR2 / §1985:IX.2.4.3 SR1 / §1985:IX.4.6.3 SR2 / §1985:IX.4.9.3 SR2 / §1985:VI.4.5.4 GR2 / §1985:VI.5.14.3 SR5 / §1985:VI.6.18.3 SR3 / §1985:VI.6.19.3 SR3 / §1985:VI.6.22.2 / §1985:VI.6.22.3 SR3 / §1985:VI.6.23.3 SR5 / §1985:VI.6.23.3 SR6 / §1985:VI.6.25.3 SR1 / §1985:VI.6.26.3 SR1 / §1985:VI.6.4.3 GR3 / §1985:VI.6.6.3 SR1 / §1985:VI.6.7.3 SR1 / §1985:VII.4.5.3 SR2 / §1985:VII.4.7.3 SR2 / §1985:VIII.2.4.3 SR4 / §1985:VIII.4.6.3 SR2 / §1985:VIII.4.9.3 SR2 / §1985:X.1.3.8.2 GR3a / §1985:XI.4.1.2 / §1985:XI.4.1.3 SR10 / §1985:XI.4.1.3 SR11 / §1985:XI.4.1.3 SR2 / §1985:XI.4.1.3 SR3 / §1985:XI.4.1.3 SR4 / §1985:XI.4.1.3 SR5 / §1985:XI.4.1.3 SR7 / §1985:XI.4.1.3 SR8 / §1985:XI.4.2.3 SR1 / §1985:XI.4.3.3 SR2 / §1985:XI.4.4.2 / §1985:XI.4.4.3 SR10 / §1985:XI.4.4.3 SR2 / §1985:XI.4.4.3 SR3 / §1985:XI.4.4.3 SR4 / §1985:XI.4.4.3 SR6 / §1985:XI.4.4.3 SR8 / §1985:XI.4.4.3 SR9 / §1985:XIII.4.3.3 SR1 / §1985:XIII.4.4.3 SR1 / §1985:XIII.4.7.3 SR1");
 
@@ -1591,10 +1589,34 @@ public static partial class DiagnosticCatalog
         "ISO §2023:8.4.3.14.1 / §2023:8.4.3.14.3 SR1",
         Rule1985: "§1985:VII.1.3.7");
 
+    /// <summary>COBOL2910: an object property read, whose class has no get property method for it (§2023:8.4.3.9.3 SR3).</summary>
+    public static readonly DiagnosticDescriptor ObjectPropertyWithoutGet = new(
+        "COBOL2910", "object-property-without-get", DiagnosticSeverity.Error,
+        "An object property is used as a sending item and its class has no get property method for it: \"If the object property is used as a "
+        + "sending item, a get property method shall exist for property-name-1\" (§2023:8.4.3.9.3 SR3). A PROPERTY clause with the phrase WITH NO GET defines none.",
+        "ISO §2023:8.4.3.9.3 SR3",
+        No1985Rule: No1985Oo);
+
+    /// <summary>COBOL2911: an object property stored into, whose class has no set property method for it (§2023:8.4.3.9.3 SR4).</summary>
+    public static readonly DiagnosticDescriptor ObjectPropertyWithoutSet = new(
+        "COBOL2911", "object-property-without-set", DiagnosticSeverity.Error,
+        "An object property is used as a receiving item and its class has no set property method for it: \"If the object property is used as a "
+        + "receiving item, a set property method shall exist for property-name-1\" (§2023:8.4.3.9.3 SR4). A PROPERTY clause with the phrase WITH NO SET defines none.",
+        "ISO §2023:8.4.3.9.3 SR4",
+        No1985Rule: No1985Oo);
+
+    /// <summary>COBOL2913: an object property written with IN, where its general format prints OF (§2023:8.4.3.9.2).</summary>
+    public static readonly DiagnosticDescriptor ObjectPropertyWrittenWithIn = new(
+        "COBOL2913", "object-property-written-with-in", DiagnosticSeverity.Error,
+        "An object property is written with IN between the property-name and the object. Its general format (§2023:8.4.3.9.2) prints the word OF "
+        + "there; IN is another word for OF in a qualified name only (§2023:8.4.2.2.3 SR3).",
+        "ISO §2023:8.4.3.9.2 / §2023:8.4.2.2.3 SR3",
+        No1985Rule: No1985Oo);
+
     /// <summary>COBOL2918: the object of an object-property identifier (§2023:8.4.3.1.2 Format 7's identifier-3) is no
-    /// object reference that names a class or an interface: a universal object reference, the predefined NULL, or a
-    /// computed identifier (an object-view, a function-identifier) whose item is not an object reference.
-    /// The other object-property reference rules (§2023:8.4.3.9.3 SR1, SR3, SR4) are reported as COBOL0843.</summary>
+    /// object reference that names a class or an interface: an item of another category, a universal object reference, the predefined NULL, or a
+    /// computed identifier (an object-view, a function-identifier) whose item is not an object reference (§2023:8.4.3.9.3 SR2).
+    /// The rules of the property itself have their own codes: SR1 COBOL0843, SR3 COBOL2910, SR4 COBOL2911.</summary>
     public static readonly DiagnosticDescriptor PropertyObject = new(
         "COBOL2918", "property-object", DiagnosticSeverity.Error,
         "The object of an object-property reference (property-name OF identifier) selects the class whose get or set "

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.16.2",
- "rule-digest": "ede9a823bd66",
+ "rule-digest": "7e67601c980e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionName; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog",
  "test-ref": "conformance:cases/15.16.4-Returned-value-rules/char_national; conformance:cases/15.16-CHAR-NATIONAL-function/FMT-15_16_2",

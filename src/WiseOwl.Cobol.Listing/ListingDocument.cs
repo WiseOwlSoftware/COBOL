@@ -102,10 +102,9 @@ public enum ListingOutcome
 /// <param name="Parse">Whether the source was parsed, and whether the parse had to recover from a syntax error: the program
 /// map and the statistics' programs, statements and verbs are read off the parse, so after a recovery they hold only what the
 /// recovery kept.</param>
-/// <param name="Backend">The back end that produced (or refused) the assembly, by the name <c>--backend</c> spells: the one <c>auto</c> chose, else the one the command line named; null when the compilation stopped before a back end ran.</param>
-/// <param name="BackendReason">Why <c>auto</c> did not choose the IL writer (a declined admission is a reason, never a diagnostic); null when it chose IL or did not choose.</param>
+/// <param name="Backend">The back end that produced (or refused) the assembly, by the name <c>--backend</c> spells; null when the compilation stopped before a back end ran.</param>
 public sealed record ListingHeader(string CompilerVersion, int Edition, string EditionName, DateTimeOffset CompiledAt,
-    string MainSource, ListingOutcome Outcome, ListingParse Parse, string? Backend, string? BackendReason);
+    string MainSource, ListingOutcome Outcome, ListingParse Parse, string? Backend);
 
 /// <summary>What the parse made of the source.</summary>
 public enum ListingParse
@@ -317,12 +316,15 @@ public enum ListingSpanClass
     FigurativeConstant,
     /// <summary>A picture character-string.</summary>
     Picture,
-    /// <summary>A separator other than the space: the period, comma, semicolon, parentheses and colon.</summary>
+    /// <summary>A separator other than the space: the period, comma, semicolon, parentheses, colon and pseudo-text delimiter.</summary>
     Separator,
     /// <summary>An arithmetic, relational, concatenation or invocation operator.</summary>
     Operator,
     /// <summary>The text of an embedded precompiler block (EXEC ... END-EXEC).</summary>
     EmbeddedText,
+    /// <summary>A character-string of the pseudo-text, or of another operand of the REPLACING phrase, of a COPY or REPLACE statement:
+    /// text the compiler compares or puts in place of other text.</summary>
+    PseudoText,
     /// <summary>A character no lexical rule reads, which the compiler reports.</summary>
     Unrecognized,
 }

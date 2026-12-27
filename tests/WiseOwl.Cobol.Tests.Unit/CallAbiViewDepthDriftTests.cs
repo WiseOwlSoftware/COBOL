@@ -51,6 +51,24 @@ public sealed class CallAbiViewDepthDriftTests
         Assert.Equal("ABCDEF", root.Value);
     }
 
+    /// <summary>A reference-modified part of a formal is an item of its own (ISO §2023:8.4.3.3.4 GR5) in the storage of the argument, so passing on a part at every
+    /// activation is a view of the argument's cell and never of the previous activation's view.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PartOfAFormalPassedOn_StaysOneViewOfTheArgumentsCell(bool national)
+    {
+        var cell = new StorageCell(national ? NationalImage.Bytes("-ABCD-") : "-ABCD-");
+        var carrier = national ? cell.NationalCarrier(0, 6) : cell.Carrier(1, 6);
+        carrier = TextViews.SliceCarrier(carrier, 2, 4, false);
+        for (int level = 0; level < Levels; level++)
+            carrier = TextViews.SliceCarrier(CobolArgAdapt.Text([Pass(carrier)], 0, 4, null, () => "    "), 1, 4, false);
+        Assert.Same(cell, Assert.IsType<CellCharacters>(carrier.Characters).Cell);
+        Assert.Equal("ABCD", carrier.Value);
+        carrier.Value = "WXYZ";
+        Assert.Equal("-WXYZ-", national ? cell.NationalWindow(0, 6) : cell.Window(1, 6));
+    }
+
     /// <summary>The composed window equals the stack of windows it replaces: for every pair of widths a window of a
     /// window reads and stores exactly what the two-deep chain did (the closed form in <see cref="TextViews"/>).</summary>
     [Theory]

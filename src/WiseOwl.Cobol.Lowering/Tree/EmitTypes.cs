@@ -74,7 +74,7 @@ public sealed record RuntimeType(TypeRef Type) : EmitType;
 public sealed record ModuleType(string QualifiedName, bool OfAnotherModule = false) : EmitType;
 
 /// <summary>A reference type annotated as possibly null where it stands as a type argument (<c>CobolTable.Fill&lt;Account?&gt;</c>, the delegate of the lambda that returns it): metadata (<c>NullableAttribute</c>) the C# printer
-/// states and an IL emitter drops, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
+/// spells and the IL emitter writes as the attribute, no part of a signature, so it is the one place a type carries <see cref="Nullability"/>, a type argument having no declaration to hold it. It stands only as a type argument of a
 /// <see cref="GenericInstance"/> or a <see cref="MethodInstance"/>, or as the element of an <see cref="ArrayType"/> (<c>CobolVarGroup[]?[]</c>, a published record's table of object references),
 /// and only over a reference type.</summary>
 public sealed record NullableType(EmitType Inner) : EmitType;

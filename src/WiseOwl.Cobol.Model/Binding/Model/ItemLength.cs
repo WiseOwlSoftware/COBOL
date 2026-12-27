@@ -88,7 +88,7 @@ internal static class ItemLength
     /// it (<c>CobolStandardData.Image</c>).</summary>
     internal static IReadOnlyList<StandardPart>? StandardLayout(DataItem group)
     {
-        if (!group.IsGroup || RecordTree.HasVariableLengthSubordinate(group) || group.HasBitDescendant) return null;
+        if (!group.IsGroup || VariableLengthCompatibility.IsVariableLength(group) || group.HasBitDescendant) return null;
         var parts = PartsOf(group, RecordLayout.OffsetsInGroupWithEveryIndexOne(group));
         return parts.Any(ConvertsSomething) ? parts : null;
 

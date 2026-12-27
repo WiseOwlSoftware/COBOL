@@ -151,6 +151,12 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
         LiteralCharacters.OfCharacterClass(host.Literal.AliasOperand(alias)) is { } name
             ? CobolNames.EditionSpelling(name, ctx.Edition.Edition.Year) : null;
 
+    /// <summary>Whether literal-1, as written or spelled by a constant-name, breaks its own format and so denotes no value
+    /// (<see cref="BoundStringLiteral.NoValue"/>): it names no method, and <c>LiteralScreen</c>'s report is its one report.</summary>
+    internal bool MethodLiteralHasNoValue(Core.LiteralContext? lit, LiteralOperandBinder.LiteralAlias? alias) =>
+        (alias is { } spelled ? host.Literal.AliasOperand(spelled) : host.Literal.PeekNonNumericLiteralOperand(lit?.nonNumericLiteral()))
+            is BoundStringLiteral { NoValue: true } or BoundAllLiteral { NoValue: true };
+
     /// <summary>The literal's decoded value, before <see cref="OoMethodNameOf"/> writes it in the edition's spelling.</summary>
     private string? OoMethodNameValueOf(Core.LiteralContext? lit, bool probe)
     {

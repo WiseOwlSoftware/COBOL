@@ -492,7 +492,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     /// <summary>⛔ A CHILD PROCESS DOES NOT INHERIT THE LOCK (the <c>O_CLOEXEC</c> guard of <c>OfdRegionLocks.Open</c>, and
     /// a handle that is not inheritable on Windows). A run unit that starts a program — <c>CALL "SYSTEM"</c> in
     /// COBOL — does it with the file open; were the descriptor inherited, the child would hold the lock through the
-    /// parent's CLOSE and §2023:9.1.15 GR3's <i>"removed by an explicit or implicit CLOSE"</i> would be false for as long as
+    /// parent's CLOSE and §2023:9.1.15 p8's <i>"removed by an explicit or implicit CLOSE"</i> would be false for as long as
     /// the child lived. The holder here is this test process, a run unit in its own right through
     /// <see cref="FileRegistry"/>; the child is started FROM it while it holds, and outlives the CLOSE.</summary>
     [Fact]

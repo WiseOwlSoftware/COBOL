@@ -145,4 +145,38 @@ public sealed class SetFormat4OperandRefusalTests
             if (Sr7(other) != Sr7(edition)) EditionHarness.AssertNoDiagnostic(errors, Sr7(other));
         EditionHarness.AssertNoDiagnostic(errors, "COBOL0900: SET condition-name TO FALSE");
     }
+
+    /// <summary>A method's own data item is what its word names there, though the object declares the word as a condition-name: "the use of
+    /// that word in this method refers to the declaration in this method. The declaration in the containing object definition is inaccessible to
+    /// this method" (§2023:11.7.4 GR5). The refusal says data item, never condition-name.</summary>
+    [Fact]
+    public void InAMethod_TheOperandIsTheMethodsOwnDeclaration()
+    {
+        const string source = """
+                   IDENTIFICATION DIVISION.
+                   CLASS-ID. SF4MTHC INHERITS FROM BASE.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS BASE.
+                   OBJECT.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 S1 PIC X VALUE "Z".
+                      88 BAR VALUE "Z".
+                   PROCEDURE DIVISION.
+                   METHOD-ID. M.
+                   DATA DIVISION.
+                   LOCAL-STORAGE SECTION.
+                   01 BAR PIC X VALUE "A".
+                   PROCEDURE DIVISION.
+                       SET BAR TO TRUE.
+                   END METHOD M.
+                   END OBJECT.
+                   END CLASS SF4MTHC.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, 2023);
+        Assert.False(ok);
+        EditionHarness.AssertHasDiagnostic(errors, "SET 'BAR' TO TRUE — 'BAR' is a data item, not a condition-name");
+    }
 }

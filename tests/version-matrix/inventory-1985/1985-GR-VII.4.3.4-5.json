@@ -16,7 +16,7 @@
    "GR-9.1.13.7-1"
   ],
   "bridge": true,
-  "reason": "1985 GR5: each subsequent OPEN of 'that same file' must follow a CLOSE, and 'file' is 'the physical file regardless of the file-name used in the COBOL program' (§1985:II.2), so the OPEN of a physical file another file-name of the run unit holds open is status 41, 'An OPEN statement is attempted for a file in the open mode' (§1985:VII.1.3.5). 2023 keys 41 to the file connector (§2023:14.9.27.4 GR2 'The file connector referenced by file-name-1 shall not be open'; §2023:9.1.13.7 GR1 'attempted for a file connector in an open mode') and arbitrates another connector's OPEN by the sharing facility (§2023:9.1.15, Table 19; 00 or 61). The re-OPEN of one file-name behaves the same in both editions; the OPEN through a second file-name does not (kb/Work PB6161, PB6165).",
+  "reason": "1985 GR5: each subsequent OPEN of 'that same file' must follow a CLOSE, and 'file' is 'the physical file regardless of the file-name used in the COBOL program' (§1985:II.2), so the OPEN of a physical file another file-name of the run unit holds open is status 41, 'An OPEN statement is attempted for a file in the open mode' (§1985:VII.1.3.5). 2023 keys 41 to the file connector (§2023:14.9.27.4 GR2 'The file connector referenced by file-name-1 shall not be open'; §2023:9.1.13.7 GR1 'attempted for a file connector in an open mode') and arbitrates another connector's OPEN by the sharing facility (§2023:9.1.15, Table 19; 00 or 61). The re-OPEN of one file-name behaves the same in both editions; the OPEN through a second file-name does not.",
   "source": "kb/Work PB6165 (PB6161 review, 2026-11-24)",
   "digests": {
    "GR-14.9.27.4-2": "0caffb8d51d0",

@@ -197,21 +197,14 @@ internal static class NistOutputs
         return written;
     }
 
-    /// <summary>A console's text on the acceptance basis, exactly <c>guard-verdict.sh</c>'s
-    /// <c>tr -d '\r' | sed 's/ *$//'</c> inside <c>$(...)</c>: carriage returns dropped, each line's trailing spaces
-    /// stripped, trailing newlines dropped. A console's line ends are the HOST's, and a stdout of only blanks and
-    /// newlines printed nothing (it is no written file and needs no golden). One rule in both arms: the C# arm does not
-    /// compare the console byte-for-byte in <see cref="Canonical"/>'s form, which would disagree with the shell.</summary>
-    internal static string StdoutBasis(string stdout) =>
-        string.Join('\n', stdout.Replace("\r", "").Split('\n').Select(line => line.TrimEnd(' '))).TrimEnd('\n');
-
     /// <summary>Add the program's console output to <paramref name="written"/> as <see cref="StdoutName"/> when it
-    /// printed anything on the acceptance basis (<see cref="StdoutBasis"/>). The caller decides whether the console
+    /// printed anything on the acceptance basis (<see cref="NistRunner.Normalize"/>): a stdout of only blanks and newlines
+    /// printed nothing, is no written file and needs no golden. The caller decides whether the console
     /// is a file to grade: beside a print file it is, and after an abnormal end (no report) it is; a DISPLAY-only
     /// program's console output IS its report and never comes through here.</summary>
     internal static void AddStdout(IDictionary<string, byte[]> written, string stdout)
     {
-        if (StdoutBasis(stdout).Length > 0) written[StdoutName] = Encoding.UTF8.GetBytes(stdout);
+        if (NistRunner.Normalize(stdout).Length > 0) written[StdoutName] = Encoding.UTF8.GetBytes(stdout);
     }
 
     /// <summary>True for a file that holds only TEXT: horizontal tab, line feed, form feed, carriage return and the
@@ -239,10 +232,10 @@ internal static class NistOutputs
     }
 
     /// <summary>The form the file called <paramref name="name"/> is compared in: the console output
-    /// (<see cref="StdoutName"/>) on the acceptance basis (<see cref="StdoutBasis"/>, as the shell arm compares it),
-    /// every other file in its <see cref="Canonical"/> form.</summary>
+    /// (<see cref="StdoutName"/>) on the acceptance basis (<see cref="NistRunner.Normalize"/>, as the shell arm compares it:
+    /// a console's line ends are the host's), every other file in its <see cref="Canonical"/> form.</summary>
     internal static byte[] Comparable(string name, byte[] bytes) =>
-        name == StdoutName ? Encoding.UTF8.GetBytes(StdoutBasis(Encoding.UTF8.GetString(bytes))) : Canonical(bytes);
+        name == StdoutName ? Encoding.UTF8.GetBytes(NistRunner.Normalize(Encoding.UTF8.GetString(bytes))) : Canonical(bytes);
 
     /// <summary>Compare what a program wrote with its goldens in <paramref name="goldenDir"/>; every problem, empty
     /// when the two sets are equal and every file is identical in its <see cref="Comparable"/> form (the console on

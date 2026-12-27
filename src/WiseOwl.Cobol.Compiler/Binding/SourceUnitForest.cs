@@ -31,7 +31,7 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
     /// into a synthetic <c>programUnit</c> context (identical child shape) so the per-unit binders consume one
     /// context type.</summary>
     public static SourceUnitForest Collect(
-        Core.CompilationUnitContext tree, EditionContext edition, CompileInputs inputs, IOoImporter importer, bool expansionAssembly)
+        Core.CompilationGroupContext tree, EditionContext edition, CompileInputs inputs, IOoImporter importer, bool expansionAssembly)
     {
         var variables = inputs.Variables;
         var all = new List<BoundUnit>();
@@ -40,14 +40,11 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
         var classDefs = new List<Core.ClassDefinitionContext>();
         var ifaceDefs = new List<Core.InterfaceDefinitionContext>();
 
-        foreach (var group in tree.compilationGroup())
-        {
-            PrototypeUnitRules.ScreenOrder(group, edition);   // §2023:10.6.2 SR1
-            classDefs.AddRange(group.classDefinition());
-            ifaceDefs.AddRange(group.interfaceDefinition());   // §2023:11.6: collected, never silently dropped
-            foreach (var pu in group.programUnit())
-                CollectProgram(pu, null);
-        }
+        PrototypeUnitRules.ScreenOrder(tree, edition);   // §2023:10.6.2 SR1
+        classDefs.AddRange(tree.classDefinition());
+        ifaceDefs.AddRange(tree.interfaceDefinition());   // §2023:11.6: collected, never silently dropped
+        foreach (var pu in tree.programUnit())
+            CollectProgram(pu, null);
         // §2023:9.3.12 / §2023:9.3.13: a parameterized definition is a skeleton, never a class; each
         // REPOSITORY EXPANDS phrase creates one, and from here on an expansion is an ordinary definition.
         var expanded = OoExpansion.Expand(tree, classDefs, ifaceDefs, edition, inputs.Words, importer, inputs);

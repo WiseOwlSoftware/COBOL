@@ -75,7 +75,7 @@ public sealed class ReferenceInErrorDiagnosticTests : WiseOwlCobolTestBase
     [InlineData("SET NEXT-O OF NEXT-O OF TB OF G (1 2) TO O.", "COBOL2097")]
     [InlineData("SET NEXT-O OF DUP TO O.", "COBOL1639")]                // §2023:8.4.2.2: not unique
     [InlineData("SET NEXT-O OF NOPE TO O.", "COBOL1639")]
-    [InlineData("SET NEXT-O OF X TO O.", "COBOL0843")]                  // §2023:8.4.3.9.3 SR2: no object reference
+    [InlineData("SET NEXT-O OF X TO O.", "COBOL2918")]                  // §2023:8.4.3.9.3 SR2: no object reference
     [InlineData("INVOKE TB OF G (1 2) \"M\".", "COBOL2097")]
     [InlineData("SET O TO TB OF G (1 2).", "COBOL2097")]
     [InlineData("EVALUATE \"c\" WHEN \"z\" THRU X (1:1) IN NOAL CONTINUE END-EVALUATE.", "COBOL1997")]   // §2023:14.9.13.3 SR3

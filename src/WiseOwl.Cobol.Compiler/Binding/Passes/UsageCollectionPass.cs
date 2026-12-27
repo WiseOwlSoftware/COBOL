@@ -194,11 +194,10 @@ internal static class UsageCollectionPass
             P(n.Area);
             if (n.Into is { } into) P(into);
             // The MCS's characters are stored into an elementary receiver as they are: RECEIVE transfers the
-            // message "to the receiving character positions" (§1985:XIV.3.5.4 GR3) and the CD's area takes the image the MCS
-            // returns, none of it a numeric value, so `RECEIVE … INTO K-NUM` (or its reference-modified slice) over `PIC 9(4)
+            // message "to the receiving character positions" (§1985:XIV.3.5.4 GR3), and the message is no numeric value, so `RECEIVE … INTO K-NUM` (or its reference-modified slice) over `PIC 9(4)
             // VALUE 1234` with the message AB holds AB34, which no native numeric carrier does (it would keep the digits: 0034).
-            // The item stores its character image, a character channel exactly as STRING's identifier-3 is.
-            Channel(n.Area);
+            // The item stores its character image, a character channel exactly as STRING's identifier-3 is. The CD's area is a
+            // group (or a view of one), whose status items take the image the MCS returns as members of the group.
             Channel(n.Into);
             Op(n.Key);
             Op(n.Text);

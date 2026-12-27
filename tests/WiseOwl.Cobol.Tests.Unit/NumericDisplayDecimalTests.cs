@@ -186,10 +186,9 @@ public sealed class NumericDisplayDecimalTests
         Reads(0, ".      ", spic52);
     }
 
-    /// <summary>A character-form item stops reading when its last digit position is filled, so what follows is never
-    /// examined; a binary or packed item is read to the end of its window, so the same trailing text inside the window is invalid there.</summary>
+    /// <summary>The text is read until the item's last digit position is filled, so what follows is never examined, in every usage.</summary>
     [Fact]
-    public void Accept_stops_a_character_item_at_its_last_position_and_reads_a_binary_item_whole()
+    public void Accept_stops_at_the_items_last_position()
     {
         NumProfile pic52 = Zoned(7, 2);
         Reads(1250, "12.50CR", pic52);                  // both fraction positions filled: "CR" is never read
@@ -197,8 +196,9 @@ public sealed class NumericDisplayDecimalTests
         Reads(12, "12x", Zoned(3, 0, true));            // PIC S9(3) window 3: "12x" fills two digits and the zero fill is the third
         Reads(0, "1x2", Zoned(3, 0, true));
         Reads(125, "12.5CR", Zoned(7, 1));              // PIC 9(6)V9: one fraction position, filled by the 5
-        Reads(0, "12.50CR", Binary(5, 2, false, NumericTruncation.DigitCount, 4));   // PIC 9(3)V99 COMP: the window is the text itself
-        Reads(0, "12x", Packed(7, 2, true));
+        Reads(1250, "12.50CR", Binary(5, 2, false, NumericTruncation.DigitCount, 4));   // PIC 9(3)V99 COMP
+        Reads(1250, "12.50CR", Packed(7, 2, true));
+        Reads(0, "12x", Packed(7, 2, true));            // the fraction is not filled yet: the x is invalid
         Reads(1250, "12.50", Binary(5, 2, false, NumericTruncation.DigitCount, 4));
         Reads(-1250, "-00012.50", Binary(5, 2, true, NumericTruncation.DigitCount, 4));   // not cut at 5 characters
     }
@@ -215,9 +215,7 @@ public sealed class NumericDisplayDecimalTests
     /// <summary>The characters ahead of the last dropped high-order integer digit are skipped unexamined,
     /// a non-digit among them included (GnuCOBOL 3.2.0's cob_move_alphanum_to_display advances over characters until the
     /// surplus digits are consumed, measured), so `Y123` into PIC 9(2)V99 holds 23.00. A non-digit AFTER the
-    /// last dropped digit is invalid as ever. A character item converts into itself, so its first stage holds its own
-    /// integer positions; a binary or packed item converts through a 38-digit intermediate, so its surplus is dropped
-    /// by the second stage and a non-digit ahead of it is skipped only past 38 integer digits.</summary>
+    /// last dropped digit is invalid as ever.</summary>
     [Fact]
     public void Accept_skips_a_non_digit_that_stands_ahead_of_a_dropped_high_order_digit()
     {
@@ -231,17 +229,30 @@ public sealed class NumericDisplayDecimalTests
         Reads(200, "Y12", Zoned(3, 2));                  // PIC 9V99: count 2 > 1 position, so "Y1" is skipped and 2 remains
     }
 
-    [Fact]
-    public void Accept_skips_a_non_digit_ahead_of_a_dropped_digit_in_a_binary_item_only_past_its_wide_first_stage()
+    /// <summary>docs/conformance DOC-A.1-1: a line converts to one value whatever the usage of the item, valid and invalid text alike.</summary>
+    [Theory]
+    [InlineData("12.5")]
+    [InlineData("-12.50")]
+    [InlineData("12.50CR")]
+    [InlineData("12.5CR")]
+    [InlineData("12CR")]
+    [InlineData("X1234")]
+    [InlineData("1Y234")]
+    [InlineData("1234567890")]
+    [InlineData("X123456789012345678901234567890123456789")]
+    [InlineData("1.2.3")]
+    [InlineData("  12 345,6.789")]
+    [InlineData("")]
+    public void Accept_converts_one_text_to_one_value_whatever_the_usage(string text)
     {
-        const string digits38 = "12345678901234567890123456789012345678";
-        NumProfile comp = Binary(5, 2, true, NumericTruncation.DigitCount, 4);     // PIC S9(3)V99 COMP
-        Reads(0, "X" + digits38, comp);                  // 38 integer digits fit the first stage: the X is invalid
-        Reads(0, "12X345", comp);
-        Reads(67800, "X9" + digits38, comp);             // 39: "X9" is skipped, the low-order 678 remains
-        Reads(67850, "Y9" + digits38 + ".5", comp);
-        Reads(67850, "Y9" + digits38 + ".5", Packed(5, 2, true));                  // PIC S9(3)V99 COMP-3
-        Reads(4567850, "Y9" + digits38 + ".5", Packed(7, 2, true));                // PIC S9(5)V99 COMP-3 keeps five
+        foreach (bool signed in new[] { false, true })
+            foreach (int scale in new[] { 0, 2, 5, 7, -2 })
+            {
+                Int128 display = DeviceNumber.ParseDeviceDecimal(text, Zoned(5, scale, signed), commaMode: false);
+                Reads(display, text, Binary(5, scale, signed, NumericTruncation.DigitCount, 4));
+                Reads(display, text, Packed(5, scale, signed));
+            }
+        Reads(67800, "X9" + "12345678901234567890123456789012345678", Binary(5, 2, true, NumericTruncation.DigitCount, 4));   // the low-order 678 remains
     }
 
     [Fact]

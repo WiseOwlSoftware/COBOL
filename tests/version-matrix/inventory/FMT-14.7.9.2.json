@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.7.9.2",
- "rule-digest": "614c868d9983",
+ "rule-digest": "5f1d1a8cd529",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#PreviousTokenCouldBeDataName",
  "test-ref": "conformance:cases/14.7.9-RETRY/w73a_retry_parenthesized_count; conformance:cases/14.7.9-RETRY/l1m8_rewrite_format_phrases",

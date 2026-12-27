@@ -7101,7 +7101,7 @@
     },
     {
      "unit": "p5",
-     "digest": "d68c7da5829e",
+     "digest": "3b8c1898f355",
      "order": 0,
      "disposition": "GR"
     },
@@ -21358,7 +21358,7 @@
     },
     {
      "unit": "T21.67",
-     "digest": "2dcc39e8629e",
+     "digest": "3c6aba3db277",
      "order": 0,
      "disposition": "RV",
      "refuted": "docs/rearchitecture/spec-dispositions-2023/23u-13-refute.jsonl"

@@ -17,9 +17,9 @@
   "bridge": true,
   "source": "adjudicate-712/slice-02",
   "digests": {
-   "FMT-13.18.10.2": "80e87404b097",
+   "FMT-13.18.10.2": "e475a55d177b",
    "SR-13.18.10.3-1": "fcfef0a2e846",
-   "FMT-13.4.5.2": "b75b09e44e69"
+   "FMT-13.4.5.2": "152adc8fc7ec"
   }
  }
 }

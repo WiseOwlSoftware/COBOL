@@ -24,7 +24,7 @@ public sealed class JsonListingWriterTests
     /// <summary>A document holding every member of every record, each nullable member once present and once absent, so a
     /// property the writer or the reader mishandles has a value here to be lost.</summary>
     internal static ListingDocument EveryMember() => new(
-        new ListingHeader("30.0.0", 85, "COBOL-85", Instant, "main.cob", ListingOutcome.BindError, ListingParse.Parsed, Backend: "csharp", BackendReason: "no construct family is lowered to IL yet"),
+        new ListingHeader("30.0.0", 85, "COBOL-85", Instant, "main.cob", ListingOutcome.BindError, ListingParse.Parsed, Backend: "csharp"),
         [new ListingFile(1, "main.cob", ListingFileRole.Source, new string('a', 64)),
          new ListingFile(2, "lib/REC.cpy", ListingFileRole.Library, new string('b', 64))],
         [new ListingInclusion(1, null, 1, 2, 2, "REC", "LIB", 2, ListingInclusionOutcome.Found, false),
@@ -59,7 +59,8 @@ public sealed class JsonListingWriterTests
             new ListingLineCounts(4, [new ListingKindCount(ListingLineKind.Source, 3), new ListingKindCount(ListingLineKind.PageEjectComment, 1)], 1, 1, 1),
             [new ListingFileStatistics(1, new ListingLineCounts(3, [new ListingKindCount(ListingLineKind.Source, 3)], 0, 0, 0))],
             [new ListingSeverityCount(ListingSeverity.Error, 1), new ListingSeverityCount(ListingSeverity.Warning, 1)],
-            new ListingParseStatistics(2, 3, [new ListingVerb("MOVE", 2, [4, 4]), new ListingVerb("STOP", 1, [])])),
+            new ListingParseStatistics(2, 3, [new ListingVerb("MOVE", 2, [4, 4]), new ListingVerb("STOP", 1, [])]),
+            new ListingNameStatistics(2, [new ListingNameCount(ListingSymbolKind.Data, 2)], 1, 3, [new ListingUseCount(ListingUse.Read, 3)])),
         new ListingDataMap(
             [new ListingDataItem(1, ListingDataItemKind.Data, "REC", 0, 1, 8, 1, null, "WORKING-STORAGE", null, null, "GROUP", 1, 3, 2,
                 [3], null, null, null, true, false, true, 0, 15, 15, "REC", "_T_1[]", [], false, false, null, null),

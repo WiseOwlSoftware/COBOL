@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// Builds a bound condition as an emit-tree boolean expression: relational
 /// comparisons (numeric scale-aligned, or alphanumeric via <c>CobolString.Compare</c>), logical AND/OR/XOR/NOT,
 /// level-88 membership over the conditional variable, and sign conditions. An unbound condition fails loud.
-/// One deliberate exception to side-effect freedom: <see cref="BoundUdfEvaluated"/>, a per-evaluation
+/// One deliberate exception to side-effect freedom: <see cref="BoundPerEvaluation"/>, a per-evaluation
 /// user-function window, is a <c>Func&lt;bool&gt;</c> lambda called at once, whose body runs the
 /// activations then returns the inner predicate, so the activation executes exactly when (and only when) the
 /// containing condition evaluates (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2, loop headers re-evaluate it per
@@ -48,7 +48,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     {
         using var scope = Scope();
         // Each simple condition is a unit of evaluation, where it is reached; a selection subject and its object are two.
-        if (c is BoundLogical or BoundNot or BoundUdfEvaluated or BoundRelational { LeftIsSubject: true }) return c.Accept(this);
+        if (c is BoundLogical or BoundNot or BoundPerEvaluation or BoundRelational { LeftIsSubject: true }) return c.Accept(this);
         using var unit = num.OpenUnit();
         return unit.Evaluated(c.Accept(this));
     }
@@ -101,7 +101,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         public bool Visit(BoundNegate n) => true;
         public bool Visit(BoundPower n) => true;
         public bool Visit(BoundIntrinsicCall n) => n.Args.Any(a => a.Accept(this));
-        public bool Visit(BoundUdfEvaluatedExpr n) => false;   // a value an earlier activation produced (no 1985 form)
+        public bool Visit(BoundPerEvaluationExpr n) => false;   // a value an earlier activation produced (no 1985 form)
         public bool Visit(BoundHeldValue n) => false;   // a value an earlier step computed
         public bool Visit(BoundNumLiteral n) => false;
         public bool Visit(BoundNumRef n) => false;
@@ -230,7 +230,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     // A per-evaluation user-function window (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2): the activations run each
     // time this condition evaluates, a lambda called at once, so a while-header re-runs them per iteration and a
     // short-circuited &&/|| operand position skips them exactly when COBOL's rule 1 skips the operand.
-    public EmitExpr Visit(BoundUdfEvaluated n) => Window(Steps(n.Activations), Node(n.Inner));   // the steps are lowered first: the condition reads the values they hold
+    public EmitExpr Visit(BoundPerEvaluation n) => Window(Steps(n.Steps), Node(n.Inner));   // the steps are lowered first: the condition reads the values they hold
 
     /// <summary><paramref name="test"/> evaluated after <paramref name="steps"/>, both each time the condition is reached. A value a step holds
     /// (<see cref="BoundHoldValue"/>) is in a local of this window.</summary>
@@ -253,7 +253,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     /// statement's <c>BoundActivationSite</c> (never by a <c>goto</c>) and it can run inside the lambda.</para></summary>
     private ImmutableArray<EmitStmt> PreOps(BoundStatement s) => statements.EmitStatement(s).Statements;
 
-    /// <summary>Operand-evaluation steps as statements, in order, through the one statement emitter (<see cref="PreOps"/>): the steps a per-evaluation window (<see cref="Visit(BoundUdfEvaluated)"/>)
+    /// <summary>Operand-evaluation steps as statements, in order, through the one statement emitter (<see cref="PreOps"/>): the steps a per-evaluation window (<see cref="Visit(BoundPerEvaluation)"/>)
     /// runs, and every report-section clause operand the report section evaluates in a compose, a presence probe, a sum addition, a VARYING setting or a CODE read
     /// (<c>ReportClauseEmitter.Steps</c>), one emission, never a second. Each step is a statement, so its operands are units of its own: a step that stands in a condition whose
     /// unit is open (the high end of a range, evaluated after the subject and the low end) is no part of that unit.</summary>
@@ -392,7 +392,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
             return VarGroupOperand(only, "a variable-length group tested for spaces", "a fixed-length group tested for spaces") is var (gc, gs)
                 ? K.Against0(r.Op, K.VarGroupCompare(gc, ctx.Atoms.RefNode(K.B, gs), K.B.Load(K.B.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty)),
                     ctx.Atoms.RefNode(K.B, gs), null))
-                : K.Loud(new PrimitiveType(Primitive.Boolean), ImagelessGroup.Reason(only.Item, "the §2023:13.18.17.4 GR1 spaces test of"));
+                : throw ImagelessGroup.Unbound(only.Item, "the §2023:13.18.17.4 GR1 spaces test of");
         if (r.Left is not BoundFieldOperand { Place: var lp } || r.Right is not BoundFieldOperand { Place: var rp })
             return K.Loud(new PrimitiveType(Primitive.Boolean), "a variable-length group compared with an operand that is not a group");
         var left = VarGroupOperand(lp, "a compared variable-length group",
@@ -400,8 +400,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         var right = VarGroupOperand(rp, "a compared variable-length group",
                         "a fixed-length group compared with a variable-length group");
         if (left is not var (lc, ls) || right is not var (rc, rs))
-            return K.Loud(new PrimitiveType(Primitive.Boolean), ImagelessGroup.Reason((left is null ? lp : rp).Item,
-                "the §2023:8.8.4.2.17 comparison of"));
+            throw ImagelessGroup.Unbound((left is null ? lp : rp).Item, "the §2023:8.8.4.2.17 comparison of");
         // The sequence is the pair's, from the one pair reader, for two groups, the
         // alphanumeric program collating sequence §2023:8.8.4.2.7 names.
         var (leftCat, rightCat) = RelationCategories(r.Left, r.Right);

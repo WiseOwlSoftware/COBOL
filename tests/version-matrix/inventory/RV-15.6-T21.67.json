@@ -1,6 +1,6 @@
 {
  "rule-id": "RV-15.6-T21.67",
- "rule-digest": "7001088844e9",
+ "rule-digest": "8aa5ded15a5b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.73.3-Returned-value-rules/l1_pi_format_native",

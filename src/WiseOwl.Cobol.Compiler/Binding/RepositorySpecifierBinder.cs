@@ -48,11 +48,12 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
             // Every specifier's `[ AS literal-n ]` (§2023:12.3.8.2) is screened here, once, §2023:12.3.8.3 SR2 (the literal's
             // class) and SR1 (a repeated name shall be specified identically), by BindSpecifierExternalizedName;
             // what each externalized name resolves to is its consumer's.
+            _d.RepositoryAnswers?.DeclareSpecifier(re);
             if (re.PROPERTY() is not null && re.propertyName() is { } pn)
             {
                 specifierWords.Add((pn, pn.GetText(), UserWordKind.PropertyName));
                 string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText());
-                Symbols.Properties.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
+                Symbols.Properties.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText(), re);   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
                 // §2023:12.3.8.3 SR16: checked once every class's roster is complete (RepositorySpecifierAnswers.CheckPropertySpecifiers, run by CompilationGroupBinder).
                 // A refused literal-4 (reported by SR2) leaves nothing to search for: the word is not the name the source gave,
                 // so a REPO-1 sentence over it would say what the source never said.

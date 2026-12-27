@@ -345,7 +345,7 @@ public sealed class StandardCompareTests
     /// <summary>The §2023:12.3.7.2 general format brackets the ORDER TABLE clause WITHOUT the ellipsis its repeatable
     /// neighbours carry (CLASS, CURRENCY, LOCALE, the switch entry, SYMBOLIC CHARACTERS), so a second clause is a
     /// form violation — measured against the printed format, not assumed from the singular wording of GR17 — and it
-    /// draws ONE diagnostic, the repeated-element code COBOL2423 (§2023:5.2.6.2, §2023:5.2.7; kb/Work PB7390).</summary>
+    /// draws ONE diagnostic, the repeated-element code COBOL2423 (§2023:5.2.6.2, §2023:5.2.7).</summary>
     [Fact]
     public void ASecondOrderTableClause_IsRejectedOnce()
     {

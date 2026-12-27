@@ -99,7 +99,7 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
     /// <summary>Whether the declaring element's screen bound <paramref name="condition"/> for <paramref name="item"/> (two entries of one type share the
     /// written condition, and each names its own members), the condition-2 of a GLOBAL entry's PRESENT WHEN clause
     /// (§2002:13.16.39), the condition-1 of its INVALID clause (§2002:13.16.29) or of the WHEN phrase of a content-validation entry that follows it
-    /// (§2002:13.16.61), and to what: a <see cref="BoundUdfEvaluated"/> when it activates a function or a method, whose activations run at each
+    /// (§2002:13.16.61), and to what: a <see cref="BoundPerEvaluation"/> when it activates a function or a method, whose activations run at each
     /// evaluation. A program the declaring one contains evaluates the condition as bound here, with the VARYING counters it establishes for
     /// the entry (<see cref="CountersOf"/>) and the default values its statement holds (<c>ValidateBinder.BindWhen</c>). False when the screen did
     /// not bind it (it refused it, under the failed compile).</summary>

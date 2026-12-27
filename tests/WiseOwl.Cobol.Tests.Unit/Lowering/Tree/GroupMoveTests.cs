@@ -184,7 +184,7 @@ public sealed class GroupMoveTests
                END PROGRAM GMRUNW.
         """;
 
-    /// <summary>⛔ A group MOVE into a receiver whose width is a run-time value is one Move statement node (kb/Work PB6894, PB6878): a dynamic-length receiver takes the
+    /// <summary>⛔ A group MOVE into a receiver whose width is a run-time value is one Move statement node (kb/Work PB6894): a dynamic-length receiver takes the
     /// sending image whole as its new content (§2023:8.5.1.10.4: "the new value becomes the content of the item"), a national one decoding its pairs from it; a national or
     /// usage-bit slice decodes its positions from the image fitted to the bytes its run-time length occupies (§2023:14.9.25.4 GR4: "there is no conversion of data from one
     /// form of internal representation to another"; §2023:8.4.3.3.4 GR6: "an elementary data item without the JUSTIFIED clause"), an omitted length running to the end of

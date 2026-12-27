@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// ⛔ A DEBUGGER STOPS AT A COBOL STATEMENT AND EVALUATES A COBOL ITEM BY NAME, IN EVERY BACK END'S IMAGE (kb/Work PB7250). The program runs under the CLR's debugging
+/// ⛔ A DEBUGGER STOPS AT A COBOL STATEMENT AND EVALUATES A COBOL ITEM BY NAME, IN EVERY BACK END'S IMAGE. The program runs under the CLR's debugging
 /// engine (<see cref="ManagedDebugger"/>), a breakpoint at the source line of a statement stops it before the statement runs, and the items the statements before it
 /// changed are read there by their names, as fields of the program's object. The C# back end's image is the control; srm's and cecil's must stop at the same statement in
 /// the same method and show the same values.

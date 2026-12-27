@@ -204,7 +204,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                 // qualification): its own answer stands.
                 if (refs.Resolve(identifier3) is { Place: null } unidentified) return (null, unidentified);
                 if (refs.ReportOnce(reference))
-                    data.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.NotObjectReferenceObjectPropertyOne, name, objWritten);
+                    data.Edition.Error(DiagnosticArms.PropertyObject.ObjectNotObjectReference, name, objWritten);
                 return (null, Refusal());
             }
             // The roster is identifier-3's description as resolved: for a view of a qualified item (`A OF G AS C`) that
@@ -286,14 +286,16 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         if (objRef is not null && reference.FirstQualifierByIn)
         {
             if (refs.ReportOnce(reference))
-                data.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.ObjectPropertyWrittenGeneralFormatPrints, reference.Text,
+                data.Edition.Error(DiagnosticArms.ObjectPropertyWrittenWithIn.WrittenWithIn, reference.Text,
                     name, objWritten);
             return (null, Refusal());
         }
 
         if (!data.Symbols.Properties.DeclaresPropertySpecifier(name))
-            data.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.ObjectPropertyReferenceRequiresPropertySpecifier, name,
+            data.Edition.Error(DiagnosticArms.ObjectPropertyNotInRepository.RequiresPropertySpecifier, name,
                 objWritten);
+
+        if (reference.Head is { } propertyName) table.Names.RecordMethod(get ?? set!, propertyName.Start, data.Symbols.Properties.SpecifierOf(name));
 
         // identifier-3's own evaluation (a view's conformance check, a function's activation, a subscript's) travels
         // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude). The one pre-op hand-off outside the

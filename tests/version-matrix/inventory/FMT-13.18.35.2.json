@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.35.2",
- "rule-digest": "4ba49e43a45a",
+ "rule-digest": "18671a9d3bb8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportLineClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportLineOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportRelativeSign; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenLineClause",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb1001_line_next_page; unit:ReportClauseKeywordPrefixTests.LinePrefix_ParsesExactlyWhenPrinted; conformance:cases/13.18.35-LINE/pb1221-line-prefix-not-printed; conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes; conformance:cases/13.18.35-LINE/FMT-13_18_35_2; conformance:cases/13.18.35-LINE/pb7608-report-synonym-spellings",

@@ -165,7 +165,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// <summary>The switch-status condition a bare unsubscripted reference names (ISO §2023:8.8.4.6; §2023:8.4.4.2 Format 1
     /// SR1, the condition-name shall be associated with a switch-name in SPECIAL-NAMES), else null. The caller
     /// must have tried level-88 resolution FIRST (<see cref="ConditionBinder.ConditionOf"/>): it counts a switch
-    /// this element declares as a candidate beside the level-88s and refuses the non-unique pair (§2023:8.4.2.2.1 1,
+    /// this element declares as a candidate beside the level-88s and refuses the non-unique pair (§2023:8.4.2.2.1 1),
     /// §2023:8.4.2.2.3 SR1), and a switch only a container declared yields to the level-88 below.
     /// <para>A switch-status condition-name a containing element declares yields to the referring element's own item
     /// of that spelling (§2023:8.4.6.1: "a source element's reference to such a name, even when it is a different type of
