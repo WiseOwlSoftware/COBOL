@@ -38,9 +38,7 @@
   character is appended"` → OK 17) c)); (3) a record sequential REWRITE whose record-name-1 is shorter than the
   record it replaces is unsuccessful, `'44'` (§2023:14.9.35.4 GR16), so no byte is sent; (4) an out-of-line
   record-name-1 (D-FRA: a variable-length group, a dynamic-length or pointer-class record) has no window over the
-  area, so it is sent at its own image and the positions past it are spaces; (5) a record of a file with a FORMAT clause whose OCCURS
-  DEPENDING ON data item has no fixed place in the record (it is outside the record, or run-time subscripts name it) is sent at its own image, because its length is what says how many occurrences are formatted: the
-  record on the medium is its items and no other byte. The predicate is
+  area, so it is sent at its own image and the positions past it are spaces. The predicate is
   `FileModel.TransfersPastRecord`, asked by the one image helper `ReleasedRecordEmitter.SentRecordImage` for the
   sequential and the keyed WRITE and REWRITE emitters; the runtime's `RecordArea.Stored` cuts the image to the
   transferred length or pads it, unchanged. **The area is read WHOLE** (`ReleasedRecordEmitter.RecordAreaSendImage`): when the widest record holds an OCCURS DEPENDING ON table, that table's DEPENDING item sizes that

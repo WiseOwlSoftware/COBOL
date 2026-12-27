@@ -58,8 +58,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             io.Registration.LinageArg(b, wr.File), AdvanceArg(b, wr),
             extents ?? b.Constant(types[8], null),
             b.Constant(types[9], FileModel.IsNationalRecord(wr.Record.Item)), b.Constant(types[10], entry),
-            ReleasedRecordEmitter.ImplicitRecordArg(b, write, 11, wr.File, wr.Record),
-            io.Registration.OwnRecordEntry(wr.File, wr.Record) is { } own ? b.Constant(types[12], own) : b.Omitted(write, 12))));
+            ReleasedRecordEmitter.ImplicitRecordArg(b, write, 11, wr.File, wr.Record))));
         body.AddRange(io.Released.EndReleasedRecord(wr.File, wr.Record, released, Length()));
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase. Taken here, before
         // the FILE STATUS store and the USE hook, for the same reason the end-of-page flag is read in the `if`

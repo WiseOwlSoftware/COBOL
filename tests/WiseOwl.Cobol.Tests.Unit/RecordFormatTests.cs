@@ -541,7 +541,7 @@ public sealed class RecordFormatTests
             Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
             Assert.Equal(image, restored);
             // A line sequential record loses the spaces at its end.
-            Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external.TrimEnd(' '), out string trimmed));
+            Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external.TrimEnd(' '), out string trimmed, spacesLost: true));
             Assert.Equal(image, trimmed);
         }
     }
@@ -574,88 +574,87 @@ public sealed class RecordFormatTests
     {
         // §2002:13.16.36.3 GR7: the count's value is the number of occurrences; §2002:13.16.22.3 GR3, GR9, GR11.
         var format = new RecordFormat(RecordFormatKinds.Character, [TableDependingOnItsCount()], -1);
-        string image = Image(2, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2)) + new string((char)0, 2);
+        string image = Image(2, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2));
         Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
         Assert.Equal(1 + 2 + 2, external.Length);   // the third occurrence is not on the medium
 
         Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
-        Assert.Equal(image[..5], restored);   // the record area's record ends with the last occurrence it has
+        Assert.Equal(image, restored);   // the record area's record ends with the last occurrence it has
     }
 
-    [Fact]
-    public void OccursDependingOn_HoldsTheCountWithinTheTablesBounds()
-    {
-        var format = new RecordFormat(RecordFormatKinds.Character, [TableDependingOnItsCount(min: 2)], -1);
-        string image = Image(0, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2)) + Image(33, Zoned(2));
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string below));
-        Assert.Equal(1 + 2 + 2, below.Length);   // 0 occurrences is below the minimum of 2
-        image = Image(9, Zoned(1)) + image[1..];
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string above));
-        Assert.Equal(1 + 2 + 2 + 2, above.Length);   // 9 occurrences is above the maximum of 3
-    }
-
-    /// <summary>A plan of one DISPLAY digit and a table of 0 to 3 occurrences of two digits, whose number of occurrences the length of a record says.</summary>
-    private static RecordPlan CountedByLength(Func<string, int>? occurrences)
+    /// <summary>A plan of one DISPLAY digit and a table of 0 to 3 occurrences of two digits, whose DEPENDING ON data item has no place in the record.</summary>
+    private static RecordPlan CountedByLength()
     {
         RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 1 + 2 * (k - 1), 2, Zoned(2)) { Guard = new RecordGuard(-1, 0, default, 0, 3, k) };
-        return new RecordPlan(7, new RecordStep(RecordStepKind.Zoned, 0, 1, Zoned(1)), Occurrence(1), Occurrence(2), Occurrence(3)) { Occurrences = occurrences };
+        return new RecordPlan(7, new RecordStep(RecordStepKind.Zoned, 0, 1, Zoned(1)), Occurrence(1), Occurrence(2), Occurrence(3));
     }
 
-    [Fact]
-    public void OccursDependingOn_ACountWithNoFixedPlace_IsTheLengthOfTheEntrysOwnRecord_AndNothingIsEvaluated()
+    [Theory]
+    [InlineData(1)]   // fewer occurrences than the record has
+    [InlineData(2)]
+    [InlineData(3)]   // more
+    public void ARecordWritten_HasTheBytesOfItsImage_WhateverTheCountSays(int count)
     {
-        // §2002:13.16.36.3 GR8: the part of the table used is the one "at the start of the operation", which gave the record its length.
-        var format = new RecordFormat(RecordFormatKinds.Character, [CountedByLength(_ => throw new InvalidOperationException("evaluated a second time"))], -1);
-        string image = Image(7, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2));
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external, ownEntry: 0));
-        Assert.Equal(1 + 2 * 2, external.Length);
-
-        // A READ restores what the record holds, whatever the program's items say.
-        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
-        Assert.Equal(image, restored);
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image[..1], out external, ownEntry: 0));
-        Assert.Equal(1, external.Length);
+        // §2023:13.18.43.4 GR13: the RECORD clause gives the record its size; §2023:14.9.40.4 GR15 b: a sorted record's is "regardless of the content of the data item referenced
+        // by the DEPENDING ON phrase".
+        string image = Image(count, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2));
+        foreach (var plan in new[] { CountedByLength(), TableDependingOnItsCount() })
+        {
+            var format = new RecordFormat(RecordFormatKinds.Character, [plan], -1);
+            Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+            Assert.Equal(image, external);
+            Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+            Assert.Equal(image, restored);
+            Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image[..1], out external));
+            Assert.Equal(1, external.Length);
+            Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image[..2], out external));
+            Assert.Equal(1 + 2, external.Length);   // the number the record ends in is written with all its digits
+            Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image + "33XY", out external));
+            Assert.Equal(image + "33XY", external);
+        }
     }
 
-    [Fact]
-    public void OccursDependingOn_ACountWithNoFixedPlace_IsEvaluatedOnceOverTheImage_ForARecordThatIsNotTheEntrysOwn()
+    [Theory]
+    [InlineData(RecordFormatKinds.Character)]
+    [InlineData(RecordFormatKinds.None)]
+    public void ARecordReadThatIsLongerThanItsEntry_KeepsTheBytesPastIt(RecordFormatKinds kinds)
     {
-        var asked = new List<string>();
-        var format = new RecordFormat(RecordFormatKinds.Character, [CountedByLength(image => { asked.Add(image); return 1; })], -1);
-        string image = Image(7, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2));
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
-        Assert.Equal(1 + 2, external.Length);
-        Assert.Equal([image], asked);
-    }
-
-    [Fact]
-    public void OccursDependingOn_ARecordLongerThanTheTablesMaximum_IsNoRecordOfTheEntry_UnlessTheTranslationKeepsSizes()
-    {
-        var formatted = new RecordFormat(RecordFormatKinds.Character, [CountedByLength(null)], -1);
-        Assert.Equal(RecordFormat.Failure.NotRepresentable, formatted.ToInternal("711223344", out _));
-
-        // §2023:13.18.13.4 GR4: with no FORMAT clause the bytes past the entry are the record's own, and stay.
-        var converted = new RecordFormat(RecordFormatKinds.None, [CountedByLength(null)], -1);
-        Assert.Equal(RecordFormat.Failure.None, converted.ToInternal("7112233XY", out string restored));
+        // §2002:14.8.29.3 GR13: such a READ is successful; the file's maximum size, not the table's, is where the connector truncates the record.
+        var format = new RecordFormat(kinds, [CountedByLength()], -1);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal("7112233XY", out string restored));
         Assert.Equal("7112233XY", restored);
+    }
+
+    [Theory]
+    [InlineData("+1+02+345", 7, 3)]    // the text of the second number is whole, that of the third is not
+    [InlineData("+1+02", 7, 3)]
+    [InlineData("+1+0", 7, 1)]
+    [InlineData("+", 7, 0)]
+    public void ARecordReadThatIsShorterThanItsEntry_HasTheItemsWhoseTextIsWhole(string external, int width, int held)
+    {
+        // §2002:14.8.29.3 GR13: "the portion of the record area that is to the right of the last valid character read is undefined"; the READ is successful.
+        var format = new RecordFormat(RecordFormatKinds.Character, [new RecordPlan(width, new RecordStep(RecordStepKind.Zoned, 0, 1, Zoned(1, signed: true)),
+            new RecordStep(RecordStepKind.Zoned, 1, 2, Zoned(2, signed: true)), new RecordStep(RecordStepKind.Zoned, 3, 4, Zoned(4, signed: true)))], -1);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+        Assert.Equal(held, restored.Length);
     }
 }
 
-/// <summary>The three steps of a record's translation as <c>SequentialConnector.ExternalRecord</c> and <c>InternalRecord</c> take them.</summary>
+/// <summary>The steps of a record's translation as <c>SequentialConnector.ExternalRecord</c> and <c>InternalRecord</c> take them.</summary>
 file static class TranslatedRecord
 {
     public static RecordFormat.Failure ToExternal(this RecordFormat format, string image, out string external, int namedEntry = RecordFormat.BySelectWhen,
-        string? operandEntry = null, int ownEntry = RecordFormat.NoSelection)
+        string? operandEntry = null)
     {
         external = "";
         return format.EntryToWrite(image, namedEntry, operandEntry) is not { } entry ? RecordFormat.Failure.NoRecordSelected
-            : format.ToExternal(entry, image, format.OccurrencesToWrite(entry, image, ownEntry), out external);
+            : format.ToExternal(entry, image, out external);
     }
 
-    public static RecordFormat.Failure ToInternal(this RecordFormat format, string external, out string image, string? operandEntry = null)
+    public static RecordFormat.Failure ToInternal(this RecordFormat format, string external, out string image, string? operandEntry = null, bool spacesLost = false)
     {
         image = "";
         return format.EntryRead(external, operandEntry, out var entry) is not RecordFormat.Failure.None and var refused ? refused
-            : format.ToInternal(entry, external, out image);
+            : format.ToInternal(entry, external, spacesLost, out image);
     }
 }

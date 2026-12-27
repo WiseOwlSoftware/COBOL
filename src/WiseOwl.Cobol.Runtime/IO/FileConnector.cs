@@ -224,10 +224,6 @@ internal abstract class FileConnector
     /// statement and cleared when it ends, like <see cref="CommitGate"/>.</summary>
     internal int NamedRecordEntry { get; set; } = RecordFormat.BySelectWhen;
 
-    /// <summary>The record description entry whose own record, at its current size, the WRITE now executing sends, or <see cref="RecordFormat.NoSelection"/>
-    /// (<see cref="RecordFormat.OccurrencesToWrite"/>). Set by the registry around the statement and cleared when it ends, like <see cref="CommitGate"/>.</summary>
-    internal int OwnRecordEntry { get; set; } = RecordFormat.NoSelection;
-
     /// <summary>The FILE phrase's implicit RECORD, as the program sent it: identifier-1 or the runtime representation of literal-1
     /// (ISO §2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9), or null when the statement about to execute names a record of the file. Two sizes
     /// rule a statement with the FILE phrase, each by its own rule. The number of bytes in the record written is the content of
