@@ -50,6 +50,11 @@ internal sealed class AbbrevCarry
     /// expanded). Cleared, like the subject and the operator, when a complete non-relational simple condition
     /// ends the insertion.</summary>
     public bool BooleanRelation;
+    /// <summary>The operands of the condition that a rule of the statement's own format refused before the condition binds, each with
+    /// its report made or its cause reported at an entry (<c>SearchAllFormat2Rules.Check</c>, whose Format 2 admits less than
+    /// §2023:8.8.4 does). Such an operand is not bound: a second report of it would cite the rule of another format. Empty for every condition
+    /// whose operands §2023:8.8.4 alone governs, and not cleared by <see cref="Reset"/>.</summary>
+    public IReadOnlySet<Antlr4.Runtime.ParserRuleContext> RefusedOperands { get; init; } = System.Collections.Frozen.FrozenSet<Antlr4.Runtime.ParserRuleContext>.Empty;
     public void Reset() { StateSubject(null, null, null); Op = null; BooleanRelation = false; }
 
     /// <summary>Record the subject a relation states. <paramref name="evaluateAgain"/> is given when binding it registered

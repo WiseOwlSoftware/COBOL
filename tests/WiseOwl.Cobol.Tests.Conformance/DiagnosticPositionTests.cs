@@ -269,7 +269,7 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "       PROCEDURE DIVISION.\n           SEARCH ALL E WHEN\n               " + condition + "\n               CONTINUE\n           END-SEARCH.\n           STOP RUN.\n");
         var (ok, lines) = Compile("searchreg.cob");
         Assert.False(ok);
-        string refusal = Assert.Single(lines, d => d.Code == code).ToString();
+        string refusal = Assert.Single(lines).ToString();
         Assert.Contains($"searchreg.cob(17,16): error {code}", refusal);
         Assert.Contains(text, refusal);
     }
