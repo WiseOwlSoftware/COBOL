@@ -1320,11 +1320,9 @@ public sealed class FileModel
     /// <para>(0) The statement's record is one of the file's. The implicit record of a <c>WRITE FILE</c> / <c>REWRITE FILE</c>
     /// (§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9) is the FROM operand under its own description, an item that
     /// overlays nothing in the area, so there is no area content to send past it: the statement sends that item's image and
-    /// the runtime pads it as it pads any short record.</para>
-    /// <para>Nor does it where the length of record-name-1 is what says how many occurrences the FORMAT clause writes (<see cref="RecordPlans.CountByLength"/>): the record on the
-    /// medium is then the occurrences record-name-1 has, and the bytes past them are the fill of a formatted record.</para></summary>
+    /// the runtime pads it as it pads any short record.</para></summary>
     public bool TransfersPastRecord(DataItem record) =>
-        HoldsRecord(record) && !(Format is not null && RecordPlans.CountByLength(record) is not null) && Organization != FileOrganization.LineSequential && !RecordLayout.IsOutOfLineRecord(record)
+        HoldsRecord(record) && Organization != FileOrganization.LineSequential && !RecordLayout.IsOutOfLineRecord(record)
         && AreaRecord is { } area
         && (Model.RecordLayout.PhysicalWidth(area) > Model.RecordLayout.PhysicalWidth(record) || RecordTree.HasOdoBeneath(record))
         && (Varying?.DependingOperand is not null || !RecordSizeVaries || ReleaseFloor(record) is not null);
