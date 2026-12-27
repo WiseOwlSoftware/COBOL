@@ -74,7 +74,7 @@ The conformance statement records these entries for this entry's rules:
 - **Report file** (DOC-A.1-159): each printed line is one record of plain text, one byte per column, followed by the
   host's newline, or by a form feed when the next line begins a new page.
 - **RESUME in a USE BEFORE REPORTING declarative** (**D-RESUME-BEFORE-REPORTING**): it ends the implicit TERMINATE that
-  performed the declarative.
+  performed the declarative, and the report stays active.
 <!-- /hand:specifics -->
 
 ## Editions

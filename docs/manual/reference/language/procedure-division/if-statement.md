@@ -77,7 +77,8 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL implements the IF statement as the standard defines it, with no implementor choices.
+WiseOwl COBOL implements the IF statement as the standard defines it, with no implementor choices. NEXT SENTENCE draws the
+warning [COBOL0903](../../../../reference/diagnostics/cobol0903/), because it is archaic.
 <!-- /hand:specifics -->
 
 ## Editions

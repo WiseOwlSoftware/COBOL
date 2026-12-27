@@ -116,8 +116,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-STR1**: WiseOwl COBOL reads a sending operand when its transfer begins, so a program that lets operands overlap
-gets no guarantee of a result.
+**D-STR1**: when operands overlap, WiseOwl COBOL reads each sending operand when its own transfer begins. A sending
+operand that shares storage with identifier-3 therefore supplies what the earlier transfers wrote there.
 
 **D-DL2**: a dynamic-length receiving item has its maximum size for STRING.
 

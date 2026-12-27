@@ -134,6 +134,7 @@ For COBOL-85, see [ADD statement](../../../../reference/1985/procedure-division/
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
+- With `--std 2002`, ROUNDED takes no MODE IS phrase ([§2002:14.8.2.1](../../../../standard/2002/clause-14-8-2/#14-8-2-1)). The phrase is new in COBOL 2014.
 - With `--std 2014` and `--std 2002`, you can also write ARITHMETIC IS STANDARD, and the results of ADD then equal the
   same arithmetic expressions ([§2014:14.9.2.3 GR1](../../../../standard/2014/clause-14-9-2/#14-9-2-3-gr1), [§2002:14.8.2.3 GR1](../../../../standard/2002/clause-14-8-2/#14-8-2-3-gr1)). The 2014 edition calls the clause obsolete, and
   COBOL 2023 removed it.

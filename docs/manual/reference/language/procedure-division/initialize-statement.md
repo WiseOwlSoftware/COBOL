@@ -66,8 +66,6 @@ where category-name is:
 ╰ │ <u>PROGRAM-POINTER</u>     │ ╯
 </pre>
 
-> **Figure notes (5.2.6.4 choice indicators).** The bars just inside the BRACE are choice indicators: **one or more** of the thirteen category names shall be specified, each **at most once**, **in any order**. Every one of the thirteen words is underlined (required word) in the printed figure.
-
 The bars inside the braces of category-name are choice indicators: name one or more of the categories, each at most
 once, in any order.
 <!-- /hand:syntax -->
@@ -162,8 +160,7 @@ The conformance statement records these entries for this entry's rules:
   starts (D-ODO1).
 - **Dynamic-length items.** The length becomes zero only where the default applies. TO VALUE restores the VALUE clause
   and REPLACING stores its value (D-DL1).
-- **Message tags.** WiseOwl COBOL does not support the message control system, so the MESSAGE-TAG category has no
-  use (MCS).
+- **Message tags.** WiseOwl COBOL provides the message control system (MCS), so message-tag items can be initialized.
 <!-- /hand:specifics -->
 
 ## Editions

@@ -96,7 +96,9 @@ items after GIVING. Format 3 counts each pair of corresponding items on its own 
   identifier-5 ([§2023:14.9.44.4 GR3](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr3)).
 
 With standard-decimal or standard-binary arithmetic, each result equals the matching arithmetic expression, such as
-`(d - (a + b + c))` for format 2 ([§2023:14.9.44.4 GR1](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr1), [§2023:14.9.44.4 GR2](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr2), [§2023:14.9.44.4 GR3](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr3)).
+`(d - (a + b + c))` for format 2 ([§2023:14.9.44.4 GR1](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr1), [§2023:14.9.44.4 GR2](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr2), [§2023:14.9.44.4 GR3](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr3)). The expression that
+the standard prints for format 3 has its two operands the other way around, against the
+rule's own first sentence; WiseOwl COBOL follows that sentence.
 
 **Which pairs SUBTRACT CORRESPONDING takes.** The pairs are selected by the rules of the CORRESPONDING phrase
 ([§2023:14.7.6](../../../../standard/2023/clause-14-7/#14-7-6)). The result is the same as a separate SUBTRACT statement for each pair ([§2023:14.9.44.4 GR5](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr5)).

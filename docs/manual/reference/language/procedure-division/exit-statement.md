@@ -70,7 +70,7 @@ on compilation or execution ([§2023:14.9.14.4 GR1](../../../../standard/2023/cl
 
 ### EXIT PROGRAM
 
-**Where it can appear.** Only in a program procedure division ([§2023:14.9.14.3 SR7](../../../../standard/2023/clause-14-9-14/#14-9-14-3-sr7)). No EXIT statement may appear in a declarative
+**Where it can appear.** Only in a program procedure division ([§2023:14.9.14.3 SR7](../../../../standard/2023/clause-14-9-14/#14-9-14-3-sr7)). It may not appear in a declarative
 procedure whose USE statement has the GLOBAL phrase ([§2023:14.9.14.3 SR2](../../../../standard/2023/clause-14-9-14/#14-9-14-3-sr2)).
 
 **In a program that no element called**, EXIT PROGRAM acts as CONTINUE, and no exception condition is raised, even with
@@ -78,7 +78,7 @@ RAISING ([§2023:14.9.14.4 GR2](../../../../standard/2023/clause-14-9-14/#14-9-1
 
 **In a called program**, it returns control to the caller. The rule refers to the general rules of GOBACK ([§2023:14.9.14.4 GR3](../../../../standard/2023/clause-14-9-14/#14-9-14-4-gr3)):
 the program terminates and execution continues after the CALL statement ([§2023:14.9.18.4 GR2](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr2)). With the RAISING phrase, an exception
-condition is raised in the activating element ([§2023:14.9.18.4 GR1](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr1)).
+condition is raised in the activating element, if that element checks for the condition ([§2023:14.9.18.4 GR1](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr1)).
 
 **The RAISING phrase.**
 
@@ -142,8 +142,9 @@ For COBOL-85, see [EXIT statement](../../../../reference/1985/procedure-division
   ([§2014:14.9.13.1](../../../../standard/2014/clause-14-9-13/#14-9-13-1),
   [§2002:14.8.13.1](../../../../standard/2002/clause-14-8-13/#14-8-13-1)). COBOL 2023 removed them. With `--std 2023`,
   EXIT FUNCTION or EXIT METHOD draws COBOL0902; write GOBACK.
-- COBOL 2002 and 2014 set the EC-FLOW-GLOBAL-EXIT exception condition when an EXIT statement runs in the range of a
-  declarative procedure whose USE statement has GLOBAL
+- COBOL 2002 and 2014 set the EC-FLOW-GLOBAL-EXIT exception condition when an EXIT PROGRAM, EXIT METHOD or EXIT
+  FUNCTION runs in the range of a declarative procedure of the same program, method or function whose USE statement has
+  GLOBAL
   ([§2014:14.9.13.3 GR2](../../../../standard/2014/clause-14-9-13/#14-9-13-3-gr2),
   [§2002:14.8.13.3 GR2](../../../../standard/2002/clause-14-8-13/#14-8-13-3-gr2)). COBOL 2023 has no rule that sets it,
   and WiseOwl COBOL never raises it at `--std 2023` (D-GLOBAL-EXIT).
