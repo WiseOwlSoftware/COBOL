@@ -20,8 +20,8 @@
   - *A decimal that a COMPUTE stored in the item.* A MOVE to a floating-point item stores the nearest value. A COMPUTE whose whole expression is one fixed-point literal or item has the exact value of it as its result, which is truncated to the format
     without ROUNDED (§2023:14.7.4.3 GR2 and GR10). `COMPUTE L = 0.1` stores the binary64 below 0.1, 0.09999999999999999, and `MOVE L TO R` then stores .0 into PIC V9 and .09 into PIC V99. `COMPUTE L ROUNDED = 0.1` and `MOVE 0.1 TO L` store the
     nearest value, which comes back as .1. An operation whose resultant is a FLOAT-LONG item is evaluated in binary64, which rounds to the nearest value, so `COMPUTE L = 0.1 + 0`, `COMPUTE L = 1 / 10`, `ADD 0.1 0 GIVING L` and
-    `DIVIDE 1 BY 10 GIVING L` store the binary64 nearest 0.1 with and without ROUNDED. A FLOAT-SHORT resultant takes that binary64 truncated, or rounded, to its own format. A sum or difference of fixed-point operands is formed exactly, and then
-    truncated, for a COMPUTE that also names a fixed-point resultant (A.1 item 123), and by ADD and SUBTRACT for a FLOAT-BINARY resultant (§2023:14.9.2.4 GR4).
+    `DIVIDE 1 BY 10 GIVING L` store the binary64 nearest 0.1 with and without ROUNDED. A FLOAT-SHORT resultant takes that binary64 truncated, or rounded, to its own format. An ADD or SUBTRACT of fixed-point operands forms
+    the sum exactly for a FLOAT-BINARY resultant, and then truncates it (§2023:14.9.2.4 GR4).
   - *A FLOAT-SHORT item inside a larger expression.* The format that holds the value decides its decimal. A FLOAT-SHORT or COMP-1 item holding 0.29 stores .29 by MOVE, by `COMPUTE R = S`, and as the value of ABS, MAX, MIN, an odd-count MEDIAN
     and a change of sign over such items, which return an item's content. As an operand of a larger expression it is widened to binary64 exactly, and the binary64
     result is converted: `COMPUTE R = S + 0` is the decimal of 0.28999999165534973 and stores .28, and so do `ADD S TO R`, `FUNCTION SUM (S)`, `DIVIDE S BY 1 GIVING R` and a report's SUM counter over S. Widening is exact because a MOVE of a
@@ -33,8 +33,8 @@
   fixed-point numeric-edited receiver, a function whose value is a binary floating-point one, the arguments of CALL, INVOKE and a function call, a report's SUM counter, CONTINUE AFTER. So `MOVE F TO R` and
   the native `COMPUTE R = F` agree for every F. A floating-point numeric-edited receiver takes the exact value of every sender (§2023:14.6.8.4 GR1; D-FLOAT-EDITED-RECEIVER).
   A selection among arguments of several of these usages (MAX, MIN, MEDIAN) returns the content of one of them, and that argument's own usage decides: `FUNCTION MAX (L B)` is the shortest decimal when the FLOAT-LONG item is
-  selected and the exact value when the FLOAT-BINARY one is. **The other resultants of an ADD or SUBTRACT do not change what one resultant takes**: the statement forms its sum for the fixed-point, the
-  floating-point edited and the binary floating-point resultants it has, each from operands evaluated once (§2023:14.7.7 GR4).
+  selected and the exact value when the FLOAT-BINARY one is. **The other resultants of a statement do not change what one resultant takes**: ADD, SUBTRACT and COMPUTE form the value for the
+  fixed-point, the floating-point edited and the binary floating-point resultants they have, each from operands evaluated once (§2023:14.7.7 GR4; A.1 item 123).
   An approximation (the value of SIN, SQRT, EXP10 and the other functions that have no exact value) is converted by its shortest decimal in every receiver (D-FLOAT-TO-SDIDI).
   **ROUNDED MODE IS PROHIBITED** (§2023:14.7.4.3 GR7) asks whether the receiver holds the chosen value exactly: a COMP-2 0.1 is stored into PIC 9V9, a FLOAT-BINARY-64 0.1 and 0.1 + 0.2 =
   0.30000000000000004 are EC-SIZE-TRUNCATION with the receiver unchanged.
@@ -44,5 +44,6 @@
   a 16-byte COMP-5 receiver, whose capacity is the whole carrier, takes the size error too.
   Pinned by `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_amounts_come_back_whole`, `conformance:wiseowl/cases/14.7.4-ROUNDED/rounded_modes_round_the_decimal_of_a_float`,
   `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_through_a_wide_item_keeps_the_amount`, `conformance:wiseowl/cases/14.9.2-ADD/add_float_binary_to_float_long_exact`,
-  `conformance:wiseowl/cases/14.9.2-ADD/sum_result_does_not_depend_on_other_resultants`, `conformance:wiseowl/cases/15.59.4-Returned-value-rules/selection_lands_by_the_kind_of_the_selected_item`,
+  `conformance:wiseowl/cases/14.9.2-ADD/sum_result_does_not_depend_on_other_resultants`,
+  `conformance:wiseowl/cases/14.7.7-Arithmetic-statements/compute_result_does_not_depend_on_other_resultants`, `conformance:wiseowl/cases/15.59.4-Returned-value-rules/selection_lands_by_the_kind_of_the_selected_item`,
   `2002|2014|conformance:cases/_unassigned/pb623_float_landing_exact_2023`, `conformance:cases/12.3.6-OBJECT-COMPUTER/pb77_move_past_the_carrier` and `CarrierLandingFormTests`.

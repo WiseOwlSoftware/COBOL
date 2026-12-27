@@ -55,7 +55,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
             Quotients quotients;
             if (num.StandardDecimal || shape.Form != SubsidiaryForm.FixedPoint)
             {
-                run.AddRange(arith.DivideOperands(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var heldDividend, out var heldDivisor));
+                run.AddRange(arith.OperandsInOrder(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var heldDividend, out var heldDivisor));
                 run.Add(arith.Snapshot(heldDividend, out heldDividend));
                 run.Add(arith.Snapshot(heldDivisor, out heldDivisor));
                 run.AddRange(CarriedSubsidiaryQuotient(d, heldDividend, heldDivisor, ise, shape, out quotients));
@@ -154,7 +154,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         // A sender that is an exact wide value (a FUNCTION whose value passed the Int128 carrier) keeps every
         // digit and goes to the carried arm with the SDIDI and binary64 senders: the quotient is the final transfer's, the
         // exact quotient (NumericRenderer.ExactFinalQuotient), and the remainder is formed from the exact back-multiply.
-        var steps = arith.DivideOperands(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var dividendX, out var divisorX);
+        var steps = arith.OperandsInOrder(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var dividendX, out var divisorX);
         if (dividendX.Carrier is Binary64Carrier or SdidiCarrier or WideCarrier or ExactCarrier || divisorX.Carrier is Binary64Carrier or SdidiCarrier or WideCarrier or ExactCarrier)
         {
             var heldDividend = arith.Snapshot(dividendX, out var carriedDividend);

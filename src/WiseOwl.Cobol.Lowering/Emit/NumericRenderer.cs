@@ -464,7 +464,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         var converted = K.DecLiftRounded(literal.Node, literal.Scale, IntermediateModeNode);
         return new NumX(StandardIntermediate ? K.DecToSidi(converted, IntermediateModeNode) : converted, new SdidiCarrier(precision));
     }
-    public NumX Visit(BoundNumRef n) => FieldNum(n.Place);
+    public NumX Visit(BoundNumRef n) => ItemOnce(n, n.Place);
         public NumX Visit(BoundIndexRef n)
     {
         using var scope = Numeric();
@@ -612,7 +612,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <summary>A FUNCTION call (ISO §15). In an arithmetic statement with a SIZE ERROR phrase its evaluation is item identification, which the phrase does not cover
     /// (§2023:14.7.5 p2): it is evaluated ahead of the statement, as an operand: its landing in a resultant is the statement's own arithmetic, so it is not evaluated as the
     /// final transfer (<see cref="Outermost"/>). Its value past its carrier is a size error whichever names the line enables (<c>SizeErrorScope.Identified</c> disposes of it).</summary>
-    public NumX Visit(BoundIntrinsicCall n)
+    public NumX Visit(BoundIntrinsicCall n) => _once is { } once ? FunctionOnce(n, once) : FunctionReference(n);
+
+    private NumX FunctionReference(BoundIntrinsicCall n)
     {
         if (ecState.SizeScope is not { Identification: { } phase } shape) return FunctionOperand(n);
         var saved = _rcv;
@@ -624,8 +626,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             ecState.SizeScope = null;
             _rcv = _rcv with { Checks = SizeChecks.All };
             _outermost = false;
+            if (_once is not null) _once.Ahead = phase.Hold;
             try { return ValueOf(n); }
-            finally { ecState.SizeScope = shape; _rcv = saved; _outermost = outer; }
+            finally
+            {
+                (ecState.SizeScope, _rcv, _outermost) = (shape, saved, outer);
+                if (_once is not null) _once.Ahead = null;
+            }
         });
     }
 
@@ -667,7 +674,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     // ── IBoundOperandVisitor<NumX> ───────────────────────────────────────────────────────────────────────────
     public NumX Visit(BoundNumericLiteral n) =>   // the same rendering as the expression arm
         n.Carrier is { } carrier ? CarrierLiteral(n.Text, carrier, n.FunctionValue) : LiteralNum(n.Text, moved: _sending == SendingRef.MoveToNumeric);
-    public NumX Visit(BoundFieldOperand n) => FieldNum(n.Place);
+    public NumX Visit(BoundFieldOperand n) => ItemOnce(n, n.Place);
     public NumX Visit(BoundComputedOperand n)
     {
         // An operand-wrapped expression is a nested operand, never the final transfer (see the

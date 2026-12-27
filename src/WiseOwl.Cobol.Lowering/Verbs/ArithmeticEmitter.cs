@@ -68,10 +68,14 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     private Func<Receiver, NumX> InitialSum(IReadOnlyList<Receiver> targets, IReadOnlyList<BoundExpr> operands, NumericRenderer.SumForm form,
         Func<IReadOnlyList<Receiver>, ReceiverContext> contextOf, ImmutableArray<EmitStmt>.Builder run)
     {
-        var families = targets.GroupBy(FamilyOf).Select(g => (Family: g.Key, Targets: g.ToList())).ToList();
+        // An operand that is a function of an operation has a value for each context the resultants give it (DependsOnResultant); every other has one.
+        bool byContext = operands.Any(o => num.DependsOnResultant(o, scaleOnly: false));
+        (SumResultants Resultants, bool StandardFloat, ReceiverContext Context) KindOf(Receiver r) =>
+            (FamilyOf(r).Resultants, FamilyOf(r).StandardFloat, byContext ? contextOf([r]) : default);
+        var families = targets.GroupBy(KindOf).Select(g => (Kind: g.Key, Targets: g.ToList())).ToList();
         if (families.Count == 1)
         {
-            NumX value = num.Sum(operands, form, contextOf(targets), families[0].Family.Resultants);
+            NumX value = num.Sum(operands, form, contextOf(targets), families[0].Kind.Resultants);
             // The operand sum is the one initial evaluation (ISO §2023:14.7.7 GR4 + NOTE 3): with several receivers it
             // must be materialized, or a receiver that aliases an operand (ADD A TO B A C) would poison the
             // receivers stored after it when the inlined expression re-reads the field, and with one receiver that
@@ -80,23 +84,19 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             if (MaterializesInitialEvaluation(targets)) run.Add(Snapshot(value, out value));
             return _ => value;
         }
-        var reads = num.SumOperands(operands, contextOf(targets), out var steps);
-        run.AddRange(steps);
-        for (int i = 0; i < reads.Length; i++)
+        using var once = num.EvaluateOperandsOnce();
+        NumX[] sums = [.. families.Select(f => num.Sum(operands, form, contextOf(f.Targets), f.Kind.Resultants))];
+        run.AddRange(once.Steps(sums));
+        for (int i = 0; i < sums.Length; i++)
         {
-            run.Add(Snapshot(reads[i].Value, out var held));
-            reads[i] = reads[i] with { Value = held };
+            run.Add(Snapshot(sums[i], out var sum));
+            sums[i] = sum;
         }
-        var sums = new Dictionary<(SumResultants, bool), NumX>();
-        foreach (var (family, members) in families)
-        {
-            run.Add(Snapshot(form(num, reads, contextOf(members), family.Resultants), out var sum));
-            sums.Add(family, sum);
-        }
-        return r => sums[FamilyOf(r)];
+        var formed = families.Select((f, i) => (f.Kind, Sum: sums[i])).ToDictionary(f => f.Kind, f => f.Sum);
+        return r => formed[KindOf(r)];
     }
 
-    /// <summary>The family of a resultant of a sum, and whether its usage is a standard floating-point one.</summary>
+    /// <summary>The family of a resultant, and whether its usage is a standard floating-point one.</summary>
     private static (SumResultants Resultants, bool StandardFloat) FamilyOf(Receiver r) => r.Place.Item.Pic switch
     {
         { IsFloat: true } pic => (SumResultants.BinaryFloat, pic.FloatContentKind == FloatKind.Standard),
@@ -167,20 +167,14 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     public ImmutableArray<EmitStmt> EmitMultiplyGiving(IReadOnlyList<Receiver> targets, BoundExpr a, BoundExpr b, SizeErrorPhrase? sizeErr)
         => scope.EmitArith(sizeErr, ise =>
         {
+            if (targets.Count > 1) return EmitFinalOperation(targets, a, '*', b, rightFirst: false, ise);
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
-            // Operand sub-expressions render for the whole receiver set (the widest scale, Real only when every receiver is float), as EmitDivide's operands do.
-            var opRcv = targets.Count == 1 ? RcvFor(targets[0], ise) : SetRcv(targets, ise);
-            NumX ax, bx;
-            using (var unit = num.OpenUnit())
-            {
-                (ax, bx) = (num.Render(a, opRcv, keepWide: true), num.Render(b, opRcv, keepWide: true));   // every digit into the product
-                run.AddRange(unit.Steps(ref ax, ref bx));
-            }
+            var r = targets[0];
+            run.AddRange(OperandsInOrder(a, b, rightFirst: false, RcvFor(r, ise), out var ax, out var bx));   // every digit into the product
             if (MaterializesInitialEvaluation(targets)) { run.Add(Snapshot(ax, out ax)); run.Add(Snapshot(bx, out bx)); }
             run.AddRange(SizeErrorOfInitialEvaluation(targets, ax, '*', bx, ise));
-            foreach (var r in targets)
-                run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
-                    store.StoreNodes(at, num.Combine(ax, "*", bx, RcvFor(r, ise), outermost: true), r.Rounding)));
+            run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
+                store.StoreNodes(at, num.Combine(ax, "*", bx, RcvFor(r, ise), outermost: true), r.Rounding)));
             return run.ToImmutable();
         });
 
@@ -189,6 +183,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     public ImmutableArray<EmitStmt> EmitDivide(IReadOnlyList<Receiver> targets, BoundExpr? dividend, BoundExpr divisor, bool divisorFirst, SizeErrorPhrase? sizeErr)
         => scope.EmitArith(sizeErr, ise =>
         {
+            if (dividend is not null && targets.Count > 1) return EmitFinalOperation(targets, dividend, '/', divisor, divisorFirst, ise);
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
             // The senders are identified/evaluated once (ISO §2023:14.9.12.4 GR5 → §2023:14.7.7 GR4 + NOTE 3): with several
             // receivers both operands are materialized, so a receiver that aliases the dividend or the divisor
@@ -206,7 +201,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             }
             else
             {
-                run.AddRange(DivideOperands(dividend, divisor, divisorFirst, opRcv, out var dividendRead, out divisorX));
+                run.AddRange(OperandsInOrder(dividend, divisor, divisorFirst, opRcv, out var dividendRead, out divisorX));
                 if (MaterializesInitialEvaluation(targets))
                 {
                     run.Add(Snapshot(dividendRead, out dividendRead));
@@ -227,22 +222,83 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             return run.ToImmutable();
         });
 
-    /// <summary>The operands of a DIVIDE that names both, rendered in the order written. The statements that read them evaluate the dividend and then the divisor; the
-    /// answer is the steps that evaluate an operand before that, where a program can tell (<see cref="OperandUnit"/>).</summary>
-    internal ImmutableArray<EmitStmt> DivideOperands(BoundExpr dividend, BoundExpr divisor, bool divisorFirst, in ReceiverContext rcv, out NumX dividendX, out NumX divisorX)
+    /// <summary>A product or a quotient stored in several resultants: MULTIPLY and DIVIDE with GIVING, and a COMPUTE whose expression is one. The operation is each resultant's
+    /// final transfer, rendered at that resultant's scale and ROUNDED mode from operands that are identified and evaluated once and materialized (§2023:14.7.7 GR4 + NOTE 3).
+    /// The operands keep every digit: an exact wide one (a nested product past the Int128 carrier) is held as itself and the operation's own arm takes it exact.</summary>
+    /// <param name="rightFirst">The right operand is the one written first (DIVIDE INTO).</param>
+    private ImmutableArray<EmitStmt> EmitFinalOperation(IReadOnlyList<Receiver> targets, BoundExpr left, char op, BoundExpr right, bool rightFirst, bool ise)
     {
-        using var unit = num.OpenUnit();
-        if (divisorFirst)
+        var run = ImmutableArray.CreateBuilder<EmitStmt>();
+        Func<Receiver, (NumX Left, NumX Right)> operandsOf;
+        if (FormedByKind(targets, rightFirst ? [right, left] : [left, right], ise, run) is { } formed)
         {
-            divisorX = num.Render(divisor, rcv, keepWide: true);
-            dividendX = num.Render(dividend, rcv, keepWide: true);
+            operandsOf = r => formed(r).Values is var v && rightFirst ? (v[1], v[0]) : (v[0], v[1]);
+            foreach (var kind in targets.GroupBy(r => formed(r).Set))
+                run.AddRange(SizeErrorOfInitialEvaluation([.. kind], operandsOf(kind.First()).Left, op, operandsOf(kind.First()).Right, ise));
         }
         else
         {
-            dividendX = num.Render(dividend, rcv, keepWide: true);
-            divisorX = num.Render(divisor, rcv, keepWide: true);
+            run.AddRange(OperandsInOrder(left, right, rightFirst, SetRcv(targets, ise), out var x, out var y));
+            run.Add(Snapshot(x, out x));
+            run.Add(Snapshot(y, out y));
+            run.AddRange(SizeErrorOfInitialEvaluation(targets, x, op, y, ise));
+            var operands = (x, y);
+            operandsOf = _ => operands;
         }
-        return unit.Steps(ref dividendX, ref divisorX);
+        foreach (var r in targets)
+        {
+            var (x, y) = operandsOf(r);
+            run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
+                store.StoreNodes(at, num.Combine(x, op.ToString(), y, RcvFor(r, ise), outermost: true), r.Rounding)));
+        }
+        return run.ToImmutable();
+    }
+
+    /// <summary>The <paramref name="parts"/> of a statement's initial evaluation, given in the order written, formed for each kind of its resultants: fixed-point,
+    /// floating-point edited and binary floating-point (<see cref="FamilyOf"/>), and fixed-point ones of different scales where a quotient reads the scale. Null
+    /// where the resultants are of one kind or no part depends on it (<see cref="NumericRenderer.DependsOnResultant"/>). The operands are evaluated once,
+    /// and every part of every kind is formed from them and held before the first resultant is stored (§2023:14.7.7 GR4). The value of the expression is the one
+    /// "stored … into each data item referenced by identifier-1" (§2023:14.9.8.4 GR2), and native arithmetic forms it by a technique that the resultant chooses
+    /// (docs/conformance DOC-A.1-123): each takes what it takes where it stands alone, so no resultant changes another's.</summary>
+    private Func<Receiver, (ReceiverContext Set, NumX[] Values)>? FormedByKind(IReadOnlyList<Receiver> targets, BoundExpr[] parts, bool ise, ImmutableArray<EmitStmt>.Builder run)
+    {
+        bool byKind = parts.Any(p => num.DependsOnResultant(p, scaleOnly: false));
+        bool byScale = parts.Any(p => num.DependsOnResultant(p, scaleOnly: true));
+        if (!byKind) return null;
+        (SumResultants, int) KindOf(Receiver r) =>
+            (FamilyOf(r).Resultants, byScale && FamilyOf(r).Resultants == SumResultants.FixedPoint ? RcvFor(r, ise).Scale : 0);
+        var kinds = targets.GroupBy(KindOf).ToList();
+        if (kinds.Count == 1) return null;
+        using var once = num.EvaluateOperandsOnce();
+        var sets = kinds.ConvertAll(k => SetRcv([.. k], ise));
+        NumX[] values = [.. sets.SelectMany(set => parts.Select(p => num.Render(p, set, keepWide: true)))];
+        run.AddRange(once.Steps(values));
+        for (int i = 0; i < values.Length; i++)
+        {
+            run.Add(Snapshot(values[i], out var held));
+            values[i] = held;
+        }
+        var formed = kinds.Select((k, i) => (k.Key, Value: (sets[i], values.AsSpan(i * parts.Length, parts.Length).ToArray()))).ToDictionary(k => k.Key, k => k.Value);
+        return r => formed[KindOf(r)];
+    }
+
+    /// <summary>The two operands of a statement's product or quotient, rendered in the order written (<paramref name="rightFirst"/>: the right one is written first, as DIVIDE
+    /// INTO's divisor is). The statements that read them evaluate the left and then the right; the answer is the steps that evaluate an operand before that, where a program can
+    /// tell (<see cref="OperandUnit"/>).</summary>
+    internal ImmutableArray<EmitStmt> OperandsInOrder(BoundExpr left, BoundExpr right, bool rightFirst, in ReceiverContext rcv, out NumX leftX, out NumX rightX)
+    {
+        using var unit = num.OpenUnit();
+        if (rightFirst)
+        {
+            rightX = num.Render(right, rcv, keepWide: true);
+            leftX = num.Render(left, rcv, keepWide: true);
+        }
+        else
+        {
+            leftX = num.Render(left, rcv, keepWide: true);
+            rightX = num.Render(right, rcv, keepWide: true);
+        }
+        return unit.Steps(ref leftX, ref rightX);
     }
 
     /// <summary>The one former of a DIVIDE quotient as the final transfer into a resultant (ISO §2023:14.9.12.4 1) and 5) b) /
@@ -289,32 +345,21 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
             if (c.Targets.Count > 1)
             {
-                // One initial evaluation (§2023:14.7.7 GR4 + NOTE 3): the RHS renders once (at the widest receiver
-                // scale so no receiver-visible digit is lost) is materialized, and every receiver stores from the
-                // temp with its own ROUNDED mode. Real only when every target is float.
-                var rcv = SetRcv(c.Targets, ise);
+                // One initial evaluation (§2023:14.7.7 GR4 + NOTE 3), materialized: every receiver stores from the temp with its own ROUNDED mode. Its
+                // operands are evaluated once. An expression whose value depends on the kind of the receiver is formed for each kind there is (FormedByKind).
                 // A product or quotient at the root of the RHS is each receiver's final transfer, so it renders per
                 // receiver like MULTIPLY GIVING's and DIVIDE GIVING's, from operands that are still evaluated once: a root quotient
                 // rendered once for the set would be truncated at the widest fixed receiver's scale plus guard digits.
                 if (c.Rhs is BoundBinary { Op: '*' or '/' } root)
+                    return EmitFinalOperation(c.Targets, root.Left, root.Op, root.Right, rightFirst: false, ise);
+                if (FormedByKind(c.Targets, [c.Rhs], ise, run) is { } formed)
                 {
-                    string rootOp = root.Op.ToString();
-                    // The root's operands keep every digit: an exact wide operand (a nested product past the Int128 carrier) is
-                    // snapshotted as itself (keepWide) and the root operation's own arm takes it exact.
-                    NumX ax, bx;
-                    using (var unit = num.OpenUnit())
-                    {
-                        (ax, bx) = (num.Render(root.Left, rcv, keepWide: true), num.Render(root.Right, rcv, keepWide: true));
-                        run.AddRange(unit.Steps(ref ax, ref bx));
-                    }
-                    run.Add(Snapshot(ax, out ax));
-                    run.Add(Snapshot(bx, out bx));
-                    run.AddRange(SizeErrorOfInitialEvaluation(c.Targets, ax, root.Op, bx, ise));
                     foreach (var r in c.Targets)
                         run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
-                            store.StoreNodes(at, num.Combine(ax, rootOp, bx, RcvFor(r, ise), outermost: true), r.Rounding)));
+                            store.StoreNodes(at, num.SettleOfSet(formed(r).Values[0], c.Rhs, formed(r).Set, RcvFor(r, ise)), r.Rounding)));
                     return run.ToImmutable();
                 }
+                var rcv = SetRcv(c.Targets, ise);
                 // An exact wide value is snapshotted as itself and settled per receiver, at that receiver's scale and with its mode.
                 run.Add(Snapshot(num.Render(c.Rhs, rcv, keepWide: true), out var v));
                 foreach (var r in c.Targets)

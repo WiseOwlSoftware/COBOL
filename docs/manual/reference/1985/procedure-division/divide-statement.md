@@ -149,6 +149,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
 - **D-SET-SIZE-TRUNCATION** (determination): SET SIZE OF — "truncated to the nearest integer" ([§2023:14.9.39.4 GR37](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr37) second sentence) is TRUNCATION TOWARD ZERO
 - **DOC-A.1-1** (Annex A.1, implementor-defined): ACCEPT statement — conversion of data
+- **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item
 - **DOC-A.1-179** (Annex A.1, implementor-defined): Size error condition — whether the intermediate data item's value range is checked
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 - **DOC-A.1-81** (Annex A.1, implementor-defined): Floating-point numeric item — alignment when used as a receiving operand

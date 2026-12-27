@@ -38,17 +38,6 @@ internal sealed partial class NumericRenderer
         return unit.Evaluated(form(this, ReadOperands(operands, rcv), rcv, resultants));
     }
 
-    /// <summary>The operands of a sum evaluated once, in the order written, for a statement that forms it for resultants of several families: each is a value the statement
-    /// holds, and <paramref name="steps"/> evaluate what has to be evaluated before the first of them.</summary>
-    public SumRead[] SumOperands(IReadOnlyList<BoundExpr> operands, in ReceiverContext rcv, out System.Collections.Immutable.ImmutableArray<Tree.EmitStmt> steps)
-    {
-        using var unit = OpenUnit();
-        SumRead[] reads = ReadOperands(operands, rcv);
-        var values = Array.ConvertAll(reads, r => r.Value);
-        steps = unit.Steps(values);
-        return [.. reads.Select((r, i) => r with { Value = values[i] })];
-    }
-
     /// <summary>What an ADD or SUBTRACT makes of its operands as they were read (<see cref="Total"/>, <see cref="Remainder"/>).</summary>
     public delegate NumX SumForm(NumericRenderer num, IReadOnlyList<SumRead> operands, in ReceiverContext rcv, SumResultants resultants);
 

@@ -1169,6 +1169,12 @@ or an operation of it with a FLOAT-LONG operand is of that kind. The value is ch
 fixed-point resultants, exactly for the floating-point edited ones and as itself for the binary floating-point ones. The operands are evaluated once and every sum is held before the
 first store, so what a resultant takes does not depend on the others.
 
+**AN EXPRESSION IS FORMED FOR EACH KIND OF RESULTANT** (`ArithmeticEmitter.FormedByKind`): COMPUTE, and MULTIPLY and DIVIDE with GIVING, render the expression, or the two operands of its root product
+or quotient, once for each kind of resultant they have (`SumResultants`, and the scale of a fixed-point one where a nested quotient reads it), and only where a part of it depends on
+the kind (`NumericRenderer.DependsOnResultant`: an operation, or a function of one). `NumericRenderer.EvaluateOperandsOnce` makes the renders share their operands: each item reference, each function of items and literals and
+FUNCTION RANDOM is evaluated into a local by the first render and read by the others, and a function of an operation is formed for each kind from such operands. A statement whose
+resultants are of one kind, or whose expression is one operand or one product or quotient of two, renders its operands once for the set.
+
 **THE CARRIER DECIDES ONLY THE FORM.** `CobolFloat.TryExactScaled(v, scale, mode, out landed)` is
 the ONE definition of the exact value at a scale: a finite double is ±man·2^exp exactly, so v·10^scale = ±man·5^scale·2^(exp+scale) — one
 `Int128` multiply (`Pow10.FiveAsWide`, 10^n's odd cofactor) and one shift or one `RoundDiv`, allocation-free and
