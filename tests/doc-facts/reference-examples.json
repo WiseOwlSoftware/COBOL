@@ -9757,6 +9757,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol9821_1",
+      "page": "docs/manual/reference/diagnostics/cobol9821.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EDITVAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE PIC ZZ9.99 VALUE 12.\n       01  LIMIT-SHOWN PIC ZZ9.99 VALUE \" 12.00\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"[\" PRICE \"]\"\n           DISPLAY \"[\" LIMIT-SHOWN \"]\"\n           STOP RUN.\n",
+      "expected": "[ 12.00]\n[ 12.00]\n",
+      "clean": true
+    },
+    {
       "name": "reference_language_compiler-directing_call-convention-directive_0",
       "page": "docs/manual/reference/language/compiler-directing/call-convention-directive.md",
       "edition": 2023,
@@ -13067,15 +13076,6 @@
       "format": "free",
       "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. EDWORDS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 COMMIT  PIC 9 VALUE 1.\n01 XOR     PIC 9 VALUE 2.\n01 RECEIVE PIC 9 VALUE 3.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    DISPLAY COMMIT XOR RECEIVE\n    STOP RUN.\n",
       "expected": "123\n"
-    },
-    {
-      "name": "reference_diagnostics_cobol9821_1",
-      "page": "docs/manual/reference/diagnostics/cobol9821.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EDITVAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE PIC ZZ9.99 VALUE 12.\n       01  LIMIT-SHOWN PIC ZZ9.99 VALUE \" 12.00\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"[\" PRICE \"]\"\n           DISPLAY \"[\" LIMIT-SHOWN \"]\"\n           STOP RUN.\n",
-      "expected": "[ 12.00]\n[ 12.00]\n",
-      "clean": true
     }
   ],
   "diagnostic_examples": [
@@ -24927,6 +24927,19 @@
         {
           "code": "COBOL9820",
           "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9821_0",
+      "page": "docs/manual/reference/diagnostics/cobol9821.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EDITVAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  PRICE PIC ZZ9.99 VALUE \"12\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"[\" PRICE \"]\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9821",
+          "severity": "warning"
         }
       ]
     }
