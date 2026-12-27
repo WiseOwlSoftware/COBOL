@@ -916,6 +916,12 @@ public enum DialectBehavior
     /// (<see cref="ActiveClassRaisingAgreesOnFactory"/>); its GOBACK rule names the class and its superclasses and not the FACTORY phrase
     /// (§2014:14.9.17.2 SR4c), and the disagreement raises EC-OO-EXCEPTION at run time (§2014:14.6.12.1.4 item 1).</summary>
     ActiveClassGobackRaisingAgreesOnFactory = 105,
+
+    /// <summary>§2014:11.6.2 SR6: "A given interface-name shall not appear more than once in an INHERITS clause" (§2023:11.6.3 SR6 the same).
+    /// COBOL-2002 has that rule for the class names of a CLASS-ID paragraph only (§2002:11.2.2 SR8); its INTERFACE-ID paragraph has none
+    /// (§2002:11.5.2 ends at SR5), so at <c>--std 2002</c> <c>INHERITS FROM A A</c> is accepted and inherits A once, which is all a second
+    /// mention of one interface can say (§2002:11.5.3 GR2). The consumer is <c>OoClassTableBuilder.Build</c>.</summary>
+    InterfaceNameAppearsOnceInInheritsClause = 106,
 }
 
 /// <summary>
@@ -1415,6 +1421,10 @@ public static class DialectBehaviors
             "a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on the FACTORY "
             + "phrase only from COBOL-2023; before, the disagreement is accepted and the statement raises EC-OO-EXCEPTION instead "
             + "of the object"),
+        new(DialectBehavior.InterfaceNameAppearsOnceInInheritsClause, "interface-name-appears-once-in-inherits-clause", 2014,
+            "7.163", "§2014:11.6.2 SR6", "§2002:11.5.3 GR2",
+            "a given interface-name shall not appear more than once in the INHERITS clause of an INTERFACE-ID paragraph only from "
+            + "COBOL-2014; at COBOL-2002 a repeated interface-name is accepted and the interface is inherited once"),
     ];
 
     static DialectBehaviors()

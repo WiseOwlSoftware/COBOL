@@ -14,6 +14,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 using Core = CobolParserCore;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The pass-1 build of a compilation group's class table and its structural screens:
@@ -304,6 +305,8 @@ internal static class OoClassTableBuilder
         // Interface INHERITS resolution + cycle check (§2023:11.6.3 SR2/SR3/SR6). The INHERITS clause of a parameterized
         // interface is asked too: nothing resolves to a skeleton, so it cannot close a cycle, and a
         // base written as one of its parameter-names resolves as a formal, which each expansion's own clause answers.
+        // A repeated interface-name is refused from COBOL-2014 (§2014:11.6.2 SR6); COBOL-2002 has no such rule and the second mention adds nothing.
+        bool nameOnce = DialectBehaviors.IsActive(DialectBehavior.InterfaceNameAppearsOnceInInheritsClause, edition.DialectLevel);
         foreach (var isym in table.InterfaceDefinitions)
         {
             // §2023:11.6.3 SR6: "A given interface-name shall not appear more than once in an INHERITS clause", the rule is
@@ -322,7 +325,8 @@ internal static class OoClassTableBuilder
                 // (ScreenInheritsNames): a repeated name that resolves to nothing is the repetition, reported once.
                 if (repeated[k])
                 {
-                    edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromNamesMoreThanOnce, isym.DisplayName, inh);
+                    if (nameOnce)
+                        edition.Error(DiagnosticArms.InheritsClauseRule.InheritsFromNamesMoreThanOnce, isym.DisplayName, inh);
                     continue;
                 }
                 // §2023:11.6.3 SR2: "Interface-name-2 shall be the name of an interface specified in the REPOSITORY
@@ -619,7 +623,7 @@ internal static class OoClassTableBuilder
     /// definition (a parameterized one included): ISO §2023:11.3.3 SR7, "A given class name shall not appear more than once
     /// in an INHERITS clause". Several distinct names are multiple inheritance, which every edition with
     /// classes provides (§2002:9.3.9): the links resolve in <c>Build</c>. The names compare as written words
-    /// (§2023:8.3.2.2, case-insensitively), the reading the interface twin (§2023:11.6.3 SR6) takes.</summary>
+    /// (§2023:8.3.2.2, case-insensitively), the reading the interface twin (§2023:11.6.3 SR6, from COBOL-2014) takes.</summary>
     private static void ScreenInheritsNames(Core.ClassIdParagraphContext id, string name, EditionContext edition)
     {
         var inherits = id.className().Skip(1).ToList();

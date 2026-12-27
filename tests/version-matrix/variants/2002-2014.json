@@ -2464,6 +2464,33 @@
    ]
   },
   {
+   "id": "VCR-7.163",
+   "sources": [
+    "VCR-7.163"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "An interface-name appears once in an INHERITS clause",
+   "rows-older": [
+    "2002-GR-11.5.3-2"
+   ],
+   "rows-newer": [
+    "2014-SR-11.6.2-6"
+   ],
+   "quotes-older": [
+    [
+     "§2002:11.5.3 GR2",
+     "The INHERITS clause specifies the names of interfaces that are inherited by interface-name-1 according to 9.3.10, Interface inheritance."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2014:11.6.2 SR6",
+     "A given interface-name shall not appear more than once in an INHERITS clause."
+    ]
+   ]
+  },
+  {
    "id": "VCR-7.130",
    "sources": [
     "VCR-7.130"

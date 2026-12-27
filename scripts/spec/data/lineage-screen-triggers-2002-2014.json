@@ -371,6 +371,13 @@
    "why": "§2002:15.54.2 AR1 and TEST-NUMVAL",
    "source": "VCR-7.147"
   },
+  "interface-name-appears-once-in-inherits-clause": {
+   "sections": [
+    "11.5.2"
+   ],
+   "why": "§2002:11.5.2",
+   "source": "VCR-7.163"
+  },
   "parameter-name-appears-once-in-using-clause": {
    "sections": [
     "11.2.2",

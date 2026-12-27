@@ -12,17 +12,17 @@
   "specs/ISO_COBOL_2014.md": "daa9b69f401609b2",
   "docs/rearchitecture/spec-rule-catalog-2002.json": "05c4d796e320594c",
   "docs/rearchitecture/spec-rule-catalog-2014.json": "f212a4447d12d533",
-  "scripts/spec/data/lineage-screen-triggers-2002-2014.json": "e4b56dc5a10e5710",
-  "tests/version-matrix/variants/2002-2014.json": "8f85b2ad4d229541"
+  "scripts/spec/data/lineage-screen-triggers-2002-2014.json": "2487e48f1cd42bfd",
+  "tests/version-matrix/variants/2002-2014.json": "e53854e41a9bc2b7"
  },
  "counts": {
   "rules": 5455,
-  "continued": 3118,
-  "owed": 2337,
+  "continued": 3117,
+  "owed": 2338,
   "owed, no older rule of the same words": 1525,
   "flagged ambiguous": 16,
   "flagged construct": 27,
-  "flagged register": 6,
+  "flagged register": 7,
   "flagged definition-changed": 0,
   "flagged definition-dropped": 18,
   "flagged alphabetic-operand": 37,
@@ -499,7 +499,6 @@
   "2014-SR-11.6.2-4": "2002-SR-11.5.2-4",
   "2014-SR-11.6.2-5": "2002-SR-11.5.2-5",
   "2014-GR-11.6.3-1": "2002-GR-11.5.3-1",
-  "2014-GR-11.6.3-2": "2002-GR-11.5.3-2",
   "2014-GR-11.6.3-4": "2002-GR-11.5.3-4",
   "2014-SR-11.7.2-2": "2002-SR-11.6.2-2",
   "2014-SR-11.7.2-5": "2002-SR-11.6.2-5",
@@ -5124,6 +5123,14 @@
   "2014-SR-11.6.2-7": {
    "counterpart-2002": [],
    "flags": {}
+  },
+  "2014-GR-11.6.3-2": {
+   "counterpart-2002": [
+    "2002-GR-11.5.3-2"
+   ],
+   "flags": {
+    "register": "VCR-7.163"
+   }
   },
   "2014-GR-11.6.3-3": {
    "counterpart-2002": [

@@ -855,7 +855,7 @@
    "cross-reference": "8.2"
   },
   "2002-FMT-11.5.1": {
-   "behaviour-switch": "parameter-name-appears-once-in-using-clause"
+   "behaviour-switch": "interface-name-appears-once-in-inherits-clause, parameter-name-appears-once-in-using-clause"
   },
   "2002-FMT-13.16.18.1": {
    "communication-reach": "clause 13.16.18 is reached by the 2002 communication section (Annex A, the CD entry)"
@@ -997,16 +997,16 @@
   },
   "2002-GR-11.5.3-1": {
    "definition-changed": "interface | of an object",
-   "behaviour-switch": "parameter-name-appears-once-in-using-clause"
+   "behaviour-switch": "interface-name-appears-once-in-inherits-clause, parameter-name-appears-once-in-using-clause"
   },
   "2002-GR-11.5.3-2": {
    "definition-changed": "interface | of an object",
    "cross-reference": "9.3.10",
-   "behaviour-switch": "parameter-name-appears-once-in-using-clause"
+   "behaviour-switch": "interface-name-appears-once-in-inherits-clause, parameter-name-appears-once-in-using-clause"
   },
   "2002-GR-11.5.3-3": {
    "definition-changed": "interface | of an object",
-   "behaviour-switch": "parameter-name-appears-once-in-using-clause"
+   "behaviour-switch": "interface-name-appears-once-in-inherits-clause, parameter-name-appears-once-in-using-clause"
   },
   "2002-GR-11.6.3-1": {
    "absent-from-2014": "its whole text is not in the 2014 transcription",
@@ -3970,19 +3970,19 @@
   },
   "2002-SR-11.5.2-2": {
    "definition-changed": "interface | of an object",
-   "behaviour-switch": "parameter-name-appears-once-in-using-clause"
+   "behaviour-switch": "interface-name-appears-once-in-inherits-clause, parameter-name-appears-once-in-using-clause"
   },
   "2002-SR-11.5.2-3": {
-   "behaviour-switch": "parameter-name-appears-once-in-using-clause"
+   "behaviour-switch": "interface-name-appears-once-in-inherits-clause, parameter-name-appears-once-in-using-clause"
   },
   "2002-SR-11.5.2-4": {
    "definition-changed": "interface | of an object",
-   "behaviour-switch": "parameter-name-appears-once-in-using-clause"
+   "behaviour-switch": "interface-name-appears-once-in-inherits-clause, parameter-name-appears-once-in-using-clause"
   },
   "2002-SR-11.5.2-5": {
    "definition-changed": "interface | of an object",
    "definition-dropped": "method (newer: 9.3.4)",
-   "behaviour-switch": "parameter-name-appears-once-in-using-clause"
+   "behaviour-switch": "interface-name-appears-once-in-inherits-clause, parameter-name-appears-once-in-using-clause"
   },
   "2002-SR-11.6.2-2": {
    "definition-dropped": "method (newer: 9.3.4)"

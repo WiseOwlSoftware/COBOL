@@ -14,7 +14,7 @@
   methods of one name in one definition: SR4 b) speaks of an INHERITED prototype. SR9 ("a method-name inherited or implemented by the
   containing definition") and §2023:9.3.10 ("The inheriting interface shall always conform to each of the inherited interfaces") ask it to conform to the inherited one
   (COBOL0829). SR9 goes on to speak of a "factory or instance definition"; WiseOwl COBOL asks it of an interface definition too, because
-  the interface shall conform whichever definition implements it. COBOL 2002 compares the names (§2002:11.6.2 SR4 b)). (3) **SR6.** The rule is about the WRITTEN interface-name (a case variant is the same
+  the interface shall conform whichever definition implements it. COBOL 2002 compares the names (§2002:11.6.2 SR4 b)). (3) **SR6.** The rule is of COBOL 2014 and later; COBOL 2002 has none for an interface (§2002:11.5.2), so a name written twice is accepted there and its interface is inherited once. It is about the WRITTEN interface-name (a case variant is the same
   word, §2023:8.1.3.2 GR3). Two different REPOSITORY names for one externalized interface (§2023:12.3.8.3: `INTERFACE
   ALX AS "EXT-ALI"` and `INTERFACE ALY AS "EXT-ALI"`) are two interface-names, no sentence of the standard forbids them,
   and the inheriting interface has ONE base — the generated C# interface names it once. This follows the
@@ -25,4 +25,5 @@
   `conformance:cases/11.7-METHOD-ID/interface_prototype_of_another_signature`,
   `conformance:cases/11.7-METHOD-ID/interface_prototype_returns_a_subclass`,
   `conformance:cases/11.6-INTERFACE-ID/interfaces_whose_prototypes_have_other_signatures`,
-  `conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-same-name-twice`. -->
+  `conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-same-name-twice`,
+  `conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/interface_name_twice_in_the_inherits_clause`. -->
