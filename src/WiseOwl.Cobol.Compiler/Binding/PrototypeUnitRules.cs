@@ -104,12 +104,19 @@ internal static class PrototypeUnitRules
 
     /// <summary>§2023:10.6.2 SR1: "Within a compilation group, function-prototypes and program-prototypes shall precede
     /// all other types of source units." Walked over the group's children in source order, so a class or
-    /// interface definition counts as an "other type" exactly like a program or function definition.</summary>
+    /// interface definition counts as an "other type" exactly like a program or function definition. A compilation of several sources
+    /// asks it of each (<see cref="EditionContext.Sources"/>): their order is the compiler's, not the programmer's.</summary>
     internal static void ScreenOrder(Core.CompilationGroupContext group, EditionContext edition)
     {
         bool sawOther = false;
+        int source = 0;
         foreach (var child in group.children ?? [])
         {
+            while (source < edition.Sources.Count && child is ParserRuleContext { Start.Line: var line } && edition.Sources[source].FirstLine <= line)
+            {
+                sawOther = false;
+                source++;
+            }
             if (child is Core.ProgramUnitContext unit
                 && unit.identificationDivision()?.identificationBody() is { } id
                 && (id.programIdParagraph()?.prototypePhrase() ?? id.functionIdParagraph()?.prototypePhrase()) is { } tail)

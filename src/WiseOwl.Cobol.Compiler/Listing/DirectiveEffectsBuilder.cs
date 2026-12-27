@@ -75,6 +75,9 @@ internal static class DirectiveEffectsBuilder
                     throw new ArgumentOutOfRangeException(nameof(trace), change.Cause, "a LISTING state change with no placement");
             }
         }
+        // §2023:7.3.18.3 GR1's initial state holds again at the first line of each further source, whatever the one before it left.
+        foreach (var source in inclusions.Where(i => i.IsSource))
+            if (index.Of(source.Id, 1) is { } first) states.Add((first, true));
         // Stable: two changes that govern from the same line act in the order the driver made them.
         var ordered = states.Select((s, n) => (s, n)).OrderBy(p => p.s.From).ThenBy(p => p.n).Select(p => p.s).ToList();
         var pages = trace.PageDirectives.Select(p => At(index, p.Inclusion, p.Line, "PAGE directive")).ToHashSet();

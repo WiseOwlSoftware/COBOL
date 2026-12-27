@@ -76,6 +76,11 @@ public sealed class CompileStateDriftTests
             [nameof(CompilerDriver.Options.Suppress)] = "reports",
             [nameof(CompilerDriver.Options.ConformanceChecking)] = "reports",
             [nameof(CompilerDriver.Options.RepositoryDefinitions)] = "publishes source text",
+            [nameof(CompilerDriver.Options.AdditionalSourcePaths)] = "names files",
+            [nameof(CompilerDriver.Options.MainProgram)] = "names the program that starts the run unit",
+            [nameof(CompilerDriver.Options.Library)] = "leaves the module without a program that starts",
+            [nameof(CompilerDriver.Options.WarningsAsErrors)] = "reports",
+            [nameof(CompilerDriver.Options.WarningsNotAsErrors)] = "reports",
         };
         var options = typeof(CompilerDriver.Options).GetConstructors().Single(c => c.GetParameters().Length > 1).GetParameters().Select(p => p.Name!).Order(StringComparer.Ordinal);
         Assert.Equal(options, stored.Concat(otherwise.Keys).Order(StringComparer.Ordinal));

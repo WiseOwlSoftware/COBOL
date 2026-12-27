@@ -37,4 +37,20 @@ public sealed class FrontendDriver(FrontendOptions options)
         if (SourceTextFindings.Read(options.Inputs, sourcePath, diagnostics, options.Edition) is not { } raw) return FrontendResult.None;
         return new ImplicitOpFixedPoint(options, new TextStages(options), new GroupParse(options)).Run(raw, sourcePath, diagnostics);
     }
+
+    /// <summary>Preprocess and parse the sources of one compilation. One source is <see cref="Parse(string, DiagnosticBag)"/>; several
+    /// are each parsed by it and then joined into one compilation group (<see cref="SourceJoin"/>).</summary>
+    public FrontendResult Parse(IReadOnlyList<string> sourcePaths, DiagnosticBag diagnostics)
+    {
+        if (sourcePaths is [var only]) return Parse(only, diagnostics);
+        var parts = new List<SourceJoin.Part>();
+        bool unread = false;
+        for (int i = 0; i < sourcePaths.Count; i++)
+        {
+            var parsed = Parse(sourcePaths[i], diagnostics);
+            if (ReferenceEquals(parsed, FrontendResult.None)) unread = true;
+            else parts.Add(new SourceJoin.Part(sourcePaths[i], i, parsed));
+        }
+        return parts.Count == 0 ? FrontendResult.None : new SourceJoin(options).Join(parts, unread, diagnostics);
+    }
 }

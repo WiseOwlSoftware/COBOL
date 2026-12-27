@@ -107,8 +107,10 @@ internal sealed class ListingFacts(ListingRequest request, CompilationInputs inp
     public void DepositFrontend(Frontend.Pipeline.FrontendResult parsed)
     {
         var listed = parsed.Listed;
-        if (!listed.ReferenceFormats.ContainsKey(SourcePath)) return;
-        Frontend = new FrontendFacts(SourcePath, listed.ReferenceFormats, listed.Trace, listed.UnitFacts,
+        // The first source of the listing is the one the joined text begins with; the others follow it (TextInclusion.IsSource).
+        string source = parsed.Sources is [var first, ..] ? first.Path : SourcePath;
+        if (!listed.ReferenceFormats.ContainsKey(source)) return;
+        Frontend = new FrontendFacts(source, listed.ReferenceFormats, listed.Trace, listed.UnitFacts,
             parsed.LineMap, listed.ResultantText, listed.TextClasses);
     }
 }

@@ -45,7 +45,7 @@ internal static class ObjectCodeMapReader
     /// statements, does not end a stretch), decoded when <paramref name="instructions"/>. A document the PDB names relative to the
     /// document root (<c>BackendOptions.DocumentRoot</c>: the main source's directory) is resolved against
     /// <paramref name="documentRoot"/> by the one decider (<see cref="SourceDocuments.PathOf"/>).</summary>
-    public static ObjectCodeFacts Read(string assembly, string pdb, bool instructions, string documentRoot)
+    public static ObjectCodeFacts Read(string assembly, string pdb, bool instructions, string? documentRoot)
     {
         using var peStream = File.OpenRead(assembly);   // not a compilation input: the compilation's own output
         using var pe = new PEReader(peStream);

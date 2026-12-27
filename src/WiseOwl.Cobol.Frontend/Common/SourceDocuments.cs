@@ -16,6 +16,23 @@ public static class SourceDocuments
     /// path.</summary>
     public static string RootOf(string sourcePath) => Path.GetDirectoryName(Path.GetFullPath(sourcePath))!;
 
+    /// <summary>The document root of a compilation of several sources: the deepest directory that holds them all, whatever their order. Sources
+    /// that share none (two volumes) have no root, and a PDB names them by their full paths.</summary>
+    public static string? RootOf(IReadOnlyList<string> sourcePaths)
+    {
+        string? root = RootOf(sourcePaths[0]);
+        foreach (string source in sourcePaths.Skip(1))
+        {
+            string directory = RootOf(source);
+            while (root is not null && !Holds(root, directory)) root = Path.GetDirectoryName(root);
+        }
+        return root;
+    }
+
+    private static bool Holds(string directory, string other) =>
+        Path.GetRelativePath(directory, other) is var way && !Path.IsPathRooted(way) && way != ".."
+        && !way.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+
     /// <summary>The name a PDB gives <paramref name="file"/>: its path relative to <paramref name="root"/> with '/' separators, or its full
     /// path when there is no root. A line directive's file name has no escapes, so a path holding a quotation mark or a line end cannot
     /// be written; such a file is named with each of them replaced by an underscore, keeping its sequence points at a name no file has

@@ -1,0 +1,75 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Frontend.Diagnostics;
+
+namespace WiseOwl.Cobol.Cli;
+
+/// <summary>
+/// What a build tool needs of a compilation, as one JSON document (<c>--build-report FILE</c>): what the compilation depended on, what it wrote
+/// and what it found. The MSBuild task of <c>WiseOwl.COBOL.Sdk</c> reads it. The document is written for every compilation that began, a refused one
+/// included, so its absence says that the compiler itself failed.
+/// </summary>
+/// <param name="Version">The version of this document's shape.</param>
+/// <param name="Compiler">The compiler's version.</param>
+/// <param name="ExitCode">The exit status the command ends with.</param>
+/// <param name="Library">Whether the assembly has no main program.</param>
+/// <param name="FilesRead">Every source and copybook read, by full path.</param>
+/// <param name="NotFound">Every file and directory looked for in vain, by full path: the compilation may change when one of them comes to be.</param>
+/// <param name="Environment">Every environment variable a directive read, with its value.</param>
+/// <param name="Outputs">Every file written, by full path.</param>
+/// <param name="Diagnostics">Every diagnostic, in the order of the source.</param>
+internal sealed record BuildReport(int Version, string Compiler, int ExitCode, bool Library, IReadOnlyList<string> FilesRead, IReadOnlyList<string> NotFound,
+    IReadOnlyList<BuildReport.EnvironmentValue> Environment, IReadOnlyList<string> Outputs, IReadOnlyList<BuildReport.Entry> Diagnostics)
+{
+    /// <summary>The version of the shape this compiler writes.</summary>
+    internal const int CurrentVersion = 1;
+
+    /// <summary>An environment variable a directive read; no value when it was not set.</summary>
+    internal sealed record EnvironmentValue(string Name, string? Value);
+
+    /// <summary>One diagnostic.</summary>
+    /// <param name="Severity"><c>error</c>, <c>warning</c> or <c>info</c>.</param>
+    /// <param name="Code">Its code; empty for a fault of the command line or of the host.</param>
+    /// <param name="Message">Its text.</param>
+    /// <param name="File">The full path of the file it is about, or null.</param>
+    /// <param name="Line">The 1-based line, or 0 for none.</param>
+    /// <param name="Column">The 1-based column, or 0 for none.</param>
+    /// <param name="Help">The address of its reference page, or null when it has none.</param>
+    internal sealed record Entry(string Severity, string Code, string Message, string? File, int Line, int Column, string? Help);
+
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        WriteIndented = true,
+    };
+
+    /// <summary>The report of <paramref name="result"/>, which ends the command with <paramref name="exitCode"/>.</summary>
+    internal static BuildReport Of(CompilerDriver.Result result, int exitCode) => new(
+        CurrentVersion,
+        typeof(BuildReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion,
+        exitCode,
+        result.Library,
+        [.. result.Inputs.FilesRead.Select(Path.GetFullPath).Distinct()],
+        [.. result.Inputs.Probes.Where(p => !p.Exists).Select(p => Path.GetFullPath(p.Path)).Distinct()],
+        [.. result.Inputs.EnvironmentReads.Select(e => new EnvironmentValue(e.Name, e.Value)).Distinct()],
+        [.. result.OutputFiles.Select(Path.GetFullPath).Distinct()],
+        [.. result.Diagnostics.Select(EntryOf)]);
+
+    /// <summary>Write the report to <paramref name="path"/>, whose directory is made when it is not there, as the assembly's is.</summary>
+    internal void Write(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        using var stream = File.Create(path);
+        JsonSerializer.Serialize(stream, this, Json);
+    }
+
+    private static Entry EntryOf(Diagnostic d) => new(
+        Diagnostic.SeverityWord(d.Severity), d.Code, d.Message,
+        d.Location is { } at ? Path.GetFullPath(at.FileName) : null, d.Location?.Line + 1 ?? 0, d.Location?.Column + 1 ?? 0,
+        DiagnosticHelp.HasPage(d.Code) ? DiagnosticHelp.UrlOf(d.Code) : null);
+}

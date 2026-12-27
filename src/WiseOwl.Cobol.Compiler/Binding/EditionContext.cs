@@ -117,6 +117,10 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// <summary>The main source file: the identity origin when no <see cref="LineMap"/> is set.</summary>
     public string SourceFile { get; set; } = "<source>";
 
+    /// <summary>The sources of a compilation of several, in the order of the joined text; none for a compilation of one
+    /// (<see cref="Frontend.Pipeline.FrontendResult.Sources"/>).</summary>
+    public IReadOnlyList<Frontend.Pipeline.SourcePart> Sources { get; init; } = [];
+
     /// <summary>Where each token of the unit being bound stands with respect to the areas of a fixed-form line; the driver sets it from the frontend (<c>FrontendResult.Areas</c>), beside <see cref="LineMap"/>, whose map it
     /// composes. Null = no source text was read (a unit-test bind without a frontend), so no position has an area.</summary>
     public Frontend.Preprocessor.FixedFormAreas? Areas { get; set; }

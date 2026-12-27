@@ -67,8 +67,10 @@ internal sealed class CompilationGroupBinder
     /// null/empty means the GR1 default, EC-ALL CHECKING OFF.</summary>
     /// <param name="repository">The external repository the group's specifiers resolve against when the group cannot
     /// answer them (ISO §2023:12.3.8.4 GR10c / GR11 c)); none when null.</param>
+    /// <param name="main">Which program is the main one; the first of the text when null.</param>
     public BoundCompilation Bind(CobolParserCore.CompilationGroupContext tree, EditionContext edition,
-        DirectiveResults? directives = null, RepositorySearchSpace? repository = null, ExpansionIdentity? publishAs = null)
+        DirectiveResults? directives = null, RepositorySearchSpace? repository = null, ExpansionIdentity? publishAs = null,
+        MainProgramRule? main = null)
     {
         // The frontend's directive outputs travel as one record; absent ⇒ every directive's default.
         // §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL around every exception-checking PERFORM's handlers are
@@ -177,7 +179,8 @@ internal sealed class CompilationGroupBinder
         return new BoundCompilation(units, groupClasses, table.Interfaces, interfaceData, ooAdapters,
             new ImportedTypes(table.ImportedClasses, table.ImportedInterfaces), ecActive,
             UsesFiles(units, classes), edition.DialectLevel, edition.SignEncoding, expansions,
-            entryUnits, publishes, interfaceRecords, [.. classes.Where(c => c.Symbol.CopyOf is not null)]);
+            entryUnits, publishes, interfaceRecords, [.. classes.Where(c => c.Symbol.CopyOf is not null)],
+            (main ?? MainProgramRule.FirstProgram).Select(units));
     }
 
     /// <summary>Collect the group's source units and make the session every binder of the bind is seeded from.</summary>

@@ -15,12 +15,37 @@ Every option of `cobol <source> [options]`, in the order `cobol --help` prints t
 `-o <out.dll>`, `--output <out.dll>`
 
 <!-- generated:output -->
-Output assembly path (default: the source path with a .dll extension).
+Output assembly path (default: the first source's path with a .dll extension).
 <!-- /generated:output -->
 
 <!-- hand:output -->
 The default is the source path with the extension `.dll`. The companion files are written beside the assembly; see [Output files](../../user-guide/command-line/#output-files).
 <!-- /hand:output -->
+
+### --main
+
+`--main <NAME>`
+
+<!-- generated:main -->
+The program the assembly starts, by its PROGRAM-ID (default: the first program of the first source that has one).
+<!-- /generated:main -->
+
+<!-- hand:main -->
+The name is compared without regard to case, with the program's `PROGRAM-ID` name and with its externalized name. A name no source defines is
+refused, and the message lists the programs there are. See [Several sources](../../user-guide/command-line/#several-sources).
+<!-- /hand:main -->
+
+### --library
+
+`--library`
+
+<!-- generated:library -->
+Make a library: the assembly starts no program, and its programs are called.
+<!-- /generated:library -->
+
+<!-- hand:library -->
+Sources that define no program make a library without the option.
+<!-- /hand:library -->
 
 ### --nist
 
@@ -166,6 +191,30 @@ Do not report a warning (repeatable): NAME is a diagnostic code (COBOL2187), a d
 A name that no diagnostic has is refused.
 <!-- /hand:suppress -->
 
+### --warning-as-error
+
+`--warning-as-error <NAME>`
+
+<!-- generated:warning-as-error -->
+Treat a warning as an error (repeatable): NAME is a name --suppress takes, or all for every warning.
+<!-- /generated:warning-as-error -->
+
+<!-- hand:warning-as-error -->
+A compilation with such a warning writes no assembly and exits with status 65.
+<!-- /hand:warning-as-error -->
+
+### --warning-not-as-error
+
+`--warning-not-as-error <NAME>`
+
+<!-- generated:warning-not-as-error -->
+Keep a warning a warning whatever --warning-as-error names (repeatable).
+<!-- /generated:warning-not-as-error -->
+
+<!-- hand:warning-not-as-error -->
+The names are the ones `--suppress` takes.
+<!-- /hand:warning-not-as-error -->
+
 ### --conformance-checking
 
 `--conformance-checking <on|off>`
@@ -189,6 +238,21 @@ Print a per-phase timing table (preprocess, lex/parse, bind, validate, C# emit, 
 <!-- hand:timings -->
 The table gives wall time, JIT time and the number of JIT-compiled methods for each phase (preprocess, lex/parse, bind, validate, lower, print C#, Roslyn compile, Roslyn emit, write and listing), then the time of each bind pass, then a `back end:` line that names the back end that produced the assembly and, when `auto` chose it, why it was not the IL writer.
 <!-- /hand:timings -->
+
+### --build-report
+
+`--build-report <FILE>`
+
+<!-- generated:build-report -->
+Write what the compilation read, wrote and found to FILE as JSON, for a build tool.
+<!-- /generated:build-report -->
+
+<!-- hand:build-report -->
+The document has the members `version` (1), `compiler`, `exitCode`, `library`, `filesRead` (every source and copybook), `notFound` (every
+file and directory looked for in vain), `environment` (every variable a directive read, with its value), `outputs` (every file written) and
+`diagnostics` (each with `severity`, `code`, `message`, `file`, `line`, `column` and `help`). Paths are full paths, and lines and columns
+count from 1. It is written for a refused compilation too, but not for a command line the command refuses.
+<!-- /hand:build-report -->
 
 ### --repository-update
 

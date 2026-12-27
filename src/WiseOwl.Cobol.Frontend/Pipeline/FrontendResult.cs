@@ -50,6 +50,10 @@ public sealed record FrontendResult(
     /// beside those of <see cref="DirectiveResults.CobolWordsMap"/>.</summary>
     public IReadOnlyList<OmittedCobolWords> OmittedCobolWords { get; init; } = [];
 
+    /// <summary>The sources of a compilation of several (<see cref="SourceJoin"/>), in the order their texts stand in the joined one; empty for
+    /// a compilation of one.</summary>
+    public IReadOnlyList<SourcePart> Sources { get; init; } = [];
+
     /// <summary>The tree the parser recovered of a source it refused (<see cref="Tree"/> is null), or null. It holds the faults
     /// (<see cref="ParseFaults"/>), so only a screen that passes over them reads it, and it is never bound.</summary>
     public CobolParserCore.CompilationGroupContext? RecoveredTree { get; init; }
@@ -58,6 +62,12 @@ public sealed record FrontendResult(
     public static FrontendResult None { get; } = new(null, SourceLineMap.Identity("<source>", 0), DirectiveResults.None, FixedFormAreas.None, [],
         ListedPass.None);
 }
+
+/// <summary>One source of a compilation of several: where its text begins in the joined one.</summary>
+/// <param name="Path">The file.</param>
+/// <param name="Given">Its 0-based place in the list the compilation was given, which says what program is the main one.</param>
+/// <param name="FirstLine">The 1-based resultant line its text begins on.</param>
+public sealed record SourcePart(string Path, int Given, int FirstLine);
 
 /// <summary>What the source listing reads of one pass of the text stages and its parse, taken from the
 /// same pass as the <see cref="FrontendResult.LineMap"/> it sits beside.</summary>
