@@ -60,6 +60,7 @@ public sealed class LocaleStateTests
         var st = new LocaleState();
         st.SetFromLocale(LocaleCategorySet.Collate, "es-ES");
         var p = st.Save(userDefault: false);                                                 // GR26
+        Assert.Same(p, st.Save(userDefault: false));                                         // one snapshot for each distinct content, however often it is saved
         Assert.False(p.IsNull);
         Assert.Same(st, p.Owner);
         Assert.Equal("es-ES", p.Value.Collate);

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>ENTRY-CONVENTION IS entry-convention-name-1</c>, whose meaning is implementor-defined, §2002:11.8.5.3 GR2). At 2002
 /// COBOL is the one entry-convention-name this implementation defines (docs/CONFORMANCE.md 2002-DOC-B.1-44 shares
 /// DOC-A.1-64), the convention 2014 made the format's COBOL alternative (§2023:11.9.7.4 GR2), so
-/// <c>ENTRY-CONVENTION IS COBOL</c> is accepted from 2002 with no edition diagnostic (kb/Work PB7267), and any other
+/// <c>ENTRY-CONVENTION IS COBOL</c> is accepted from 2002 with no edition diagnostic, and any other
 /// name draws the COBOL2385 refusal of §2023:11.9.7.4 GR3 alone. The conformance tests pin each code's presence; this
 /// pins the ABSENCE of a false one, which a refusal test cannot.</summary>
 public sealed class EntryConventionGateTests

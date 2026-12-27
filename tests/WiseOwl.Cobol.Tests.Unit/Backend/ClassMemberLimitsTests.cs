@@ -19,7 +19,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend;
 
-/// <summary>A class of the generated program with more members than the .NET runtime loads (kb/Work PB8470; <see cref="ClassMemberLimits"/>): every back end refuses the program with COBOL9741, and
+/// <summary>A class of the generated program with more members than the.NET runtime loads (<see cref="ClassMemberLimits"/>): every back end refuses the program with COBOL9741, and
 /// writes no assembly. The programs are small and the limits smaller, since one past the runtime's own limits takes minutes to compile; the runtime's own numbers are asked of the runtime.</summary>
 public sealed class ClassMemberLimitsTests
 {

@@ -40,5 +40,5 @@ checked that the statement is never reached, `--suppress statement-not-implement
 <!-- hand:example -->
 <!-- example: none: compiler defect PB7370; see kb/Work -->
 The statement this warning names today, an INSPECT that searches for `LINAGE-COUNTER OF file`, crashes the compiler when
-the statement can be reached (PB7370), so the page shows no example until that is fixed.
+the statement can be reached, so the page shows no example until that is fixed.
 <!-- /hand:example -->

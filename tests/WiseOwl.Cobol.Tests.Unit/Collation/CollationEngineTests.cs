@@ -247,7 +247,7 @@ public sealed class CollationEngineTests
         Less(Root, "a-b", "ab");                                // the hyphen keeps its own (low) primary
     }
 
-    /// <summary>⛔ A LOCALE'S ORDERING TABLE HAS THE DUCET'S VARIABLES (kb/Work PB7767): an ORDER TABLE that names a locale is a tailoring
+    /// <summary>⛔ A LOCALE'S ORDERING TABLE HAS THE DUCET'S VARIABLES: an ORDER TABLE that names a locale is a tailoring
     /// of the CLDR root, and for every single character of <c>data/unicode/allkeys.txt</c>, the DUCET of the root's version, the text of
     /// that character is equal to the empty text at level 3 exactly where the DUCET marks its elements variable (<c>*</c>) or
     /// ignorable (UTS #10 Table 12: an ignorable after a variable is dropped with it). The CLDR root's own marking, which the

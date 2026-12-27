@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// THE WITNESSES OF THE CIL BACK ENDS (kb/Work PB6834 P6, PB6939): the lead's probes, and one program per shape of the Converted families the
+/// THE WITNESSES OF THE CIL BACK ENDS : the lead's probes, and one program per shape of the Converted families the
 /// IL emitter emits (<see cref="Admitted"/>). Each expected output is COMPUTED FROM THE RULE ITS
 /// <see cref="CilWitnessProgram.Rule"/> cites, worked in the comment above it, never copied from a run; every citation
 /// was checked with <c>scripts/spec/cite.py --check</c>.
@@ -2316,7 +2316,7 @@ internal static class CilWitnesses
         "TG:ABCD\nLA=wxyzEFGHIJ\nTG:EFGH\nLA=wxyzwxyzIJ\nG=wxyzwxyzIJ\n");
 
     /// <summary>oocopygroup: two classes that inherit the same two in either order, one of which has a group in its object data and in a method's LOCAL-STORAGE SECTION, so the
-    /// structs of the class carried as a second superclass are declared in its copy too (kb/Work PB7815). Each activation of VIAG has its VALUEs (§2023:14.6.2.3.3) and stores
+    /// structs of the class carried as a second superclass are declared in its copy too. Each activation of VIAG has its VALUEs (§2023:14.6.2.3.3) and stores
     /// 3 into the second occurrence; each object has its own copy of the inherited data (§2023:9.3.9): O1 counts 11, 12, and O2 11.</summary>
     public static readonly CilWitnessProgram GroupsOfASecondSuperclass = new("oocopygroup", 2023, Fixed("""
         IDENTIFICATION DIVISION.
@@ -2987,7 +2987,7 @@ internal static class CilWitnesses
         END CLASS OLC.
         """), "§2023:13.18.42.4 GR1, §2023:13.18.42.4 GR2, §2023:11.7.3 SR3, §2023:9.3.6", "D=9\nC=1\nC=5\nD=9\n");
 
-    /// <summary>Statements that have no code (kb/Work PB8563): CONTINUE is "a no-operation statement" (§2023:14.9.9.1) and EXIT serves only to give a
+    /// <summary>Statements that have no code: CONTINUE is "a no-operation statement" (§2023:14.9.9.1) and EXIT serves only to give a
     /// procedure-name to a point in the program (§2023:14.9.14.4 GR1), first, last and alone in a paragraph and in each branch of a statement that holds them. The
     /// program displays <c>A</c>, then <c>B</c> from the ELSE branch, and <c>C</c>; neither statement has a sequence point, since no code is its own.</summary>
     public static readonly CilWitnessProgram StatementsWithNoCode = new("statements-with-no-code", 2023, Fixed("""

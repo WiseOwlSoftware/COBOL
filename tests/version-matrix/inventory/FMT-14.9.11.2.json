@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.11.2",
- "rule-digest": "e7a76487b792",
+ "rule-digest": "9a9587f2b6d9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#ConditionalPhraseAssociation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#displayStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ScreenStatementBinder.cs#BindDisplay",
  "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_format1_elements; conformance:cases/14.9.11-DISPLAY/l1_display_standard_device; conformance-test:VersionMatrixTests.Construct_MatchesEditionExpectation; conformance-test:DisplayUponTests.Upon_OutputDevices_And_Default_GoToStdout; conformance-test:DataDisplayDifferentialTests.Display_FullFieldWidth; conformance:cases/14.9.11-DISPLAY/pb2499-display-mnemonic-subscript; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-GR-14_8_10_3-13; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-GR-14_8_10_3-14; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/scr-fmt-display-screen-short-forms; conformance:cases/14.9.11-DISPLAY/display_screen_at_integers",

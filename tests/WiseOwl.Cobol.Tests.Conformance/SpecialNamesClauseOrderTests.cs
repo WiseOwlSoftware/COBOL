@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⛔ A SPECIAL-NAMES CLAUSE THAT REFERENCES A NAME ANOTHER CLAUSE DECLARES binds in DEPENDENCY order, never source
 /// order. Every pair here is written BOTH ways round: the format's order compiles, and the reverse order, which
-/// §2023:5.2.1 refuses (COBOL2987, kb/Work PB7482), draws that ONE diagnostic and no failed reference — so a reference
+/// §2023:5.2.1 refuses (COBOL2987), draws that ONE diagnostic and no failed reference — so a reference
 /// resolved during the source-order walk is caught the first time its declaring clause comes second.
 /// <para>The pair that was broken is the one ISO/IEC 1989:2023 makes a forward reference in every conforming
 /// program: §2023:12.3.7.2 prints alphabet-name-clause BEFORE the LOCALE clause and §2023:5.2.1 requires "the sequence given

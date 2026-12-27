@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.4.2",
- "rule-digest": "370fedb1ca53",
+ "rule-digest": "aa382f67bd61",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#inlineMethodInvocation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#inlineInvocationSegment; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#argument; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs#IsEmptyInlineArgumentList; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InlineInvocationBinder.cs#OoBindInlineInvocation",
  "test-ref": "conformance:cases/8.4.3.1-Identifier/pb428_inline_method_invocation; conformance:cases/8.4.3.4-Inline-method-invocation/pb1430_operator_separator_spaces; conformance:cases/8.4.3.1-Identifier/pb1430-inline-invocation-empty-arguments; conformance:cases/8.4.3.4-Inline-method-invocation/pb1430-invocation-operator-spacing; unit:InlineMethodInvocationOperandDriftTests.TheRuleMatchesThePrintedGeneralFormat; conformance:cases/8.4.3.4-Inline-method-invocation/FMT-8_4_3_4_2; conformance:cases/14.9.23-INVOKE/pb8442_argument_unary_operator_literal",

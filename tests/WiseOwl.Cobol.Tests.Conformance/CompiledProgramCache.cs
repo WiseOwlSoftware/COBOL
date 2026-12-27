@@ -54,7 +54,7 @@ internal static class CompiledProgramCache
         BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
 
     /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    private const int FormatVersion = 9;   // 2: an entry carries the compilation's own output; 3: whether the assembly is a library; 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11); 6: each record's catalog descriptor, so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
+    private const int FormatVersion = 10;
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
     internal static bool Enabled { get; } =
@@ -164,7 +164,7 @@ internal static class CompiledProgramCache
     /// <summary><paramref name="result"/>, when every name of a data item that a bound statement of <paramref name="options"/>'s program writes
     /// was recorded by its bind. The rules that list where a data item may be referenced explicitly (§2023:13.18.60.3 SR8-SR10) are asked of
     /// that record (<c>ExplicitReferenceRules</c>), so a binder that finds an item and records nothing lets the reference pass in silence. Asked
-    /// of every compile this assembly makes, so a case that reaches such a binder fails, naming the reference (kb/Work PB9354).</summary>
+    /// of every compile this assembly makes, so a case that reaches such a binder fails, naming the reference.</summary>
     private static CompilerDriver.Result Recorded(CompilerDriver.Result result, List<string> unrecorded, CompilerDriver.Options options) =>
         unrecorded.Count == 0 ? result : throw new InvalidOperationException(
             $"the bind of {options.SourcePath} recorded nothing for {unrecorded.Count} written name(s) of a data item, so no rule of where "
@@ -179,7 +179,7 @@ internal static class CompiledProgramCache
         return Stored(CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp or BackendId.Auto)), chosen);
     }
 
-    /// <summary><paramref name="result"/>, when the image an IL back end wrote for it reads no local it never stores (<see cref="IlUnstoredLocals"/>, kb/Work PB8590). A program that does computes with a
+    /// <summary><paramref name="result"/>, when the image an IL back end wrote for it reads no local it never stores (<see cref="IlUnstoredLocals"/>). A program that does computes with a
     /// zero or a null, so its case fails here, naming the method, whether or not its expected output shows the value.</summary>
     private static CompilerDriver.Result Stored(CompilerDriver.Result result, BackendId backend)
     {
@@ -481,7 +481,8 @@ internal static class CompiledProgramCache
             foreach (var read in entry.Reads)
                 if (!File.Exists(read.Path) || Sha256Hex(CompilationInputs.ReadShared(read.Path)) != read.Sha256) return null;
             foreach (var probe in entry.Probes)
-                if ((probe.IsDirectory ? Directory.Exists(probe.Path) : File.Exists(probe.Path)) != probe.Exists) return null;
+                if ((probe.IsDirectory ? Directory.Exists(probe.Path) : File.Exists(probe.Path)) != probe.Exists
+                    || probe.EntryName is { } entryName && CompilationInputs.EntryName(probe.Path) != entryName) return null;
             foreach (var env in entry.Environment)
                 if (System.Environment.GetEnvironmentVariable(env.Name) != env.Value) return null;
 

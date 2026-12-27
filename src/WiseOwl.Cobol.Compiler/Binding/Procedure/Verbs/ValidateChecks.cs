@@ -109,7 +109,7 @@ internal static class ValidateChecks
                     entries = new BoundLogical(LogicalOperator.Or, [new BoundNot(anyApplies), inSet]);
                 }
                 // The conditions above may ask a WHEN twice; the functions it activates run once, ahead of them all.
-                all.Add(Activations.Count == 0 ? entries : new BoundUdfEvaluated(Activations, entries));
+                all.Add(Activations.Count == 0 ? entries : new BoundPerEvaluation(Activations, entries));
             }
             return all.Count == 1 ? all[0] : new BoundLogical(LogicalOperator.And, all);
         }

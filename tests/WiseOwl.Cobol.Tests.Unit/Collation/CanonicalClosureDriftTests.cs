@@ -37,8 +37,6 @@ public sealed class CanonicalClosureDriftTests
     public static IEnumerable<object[]> Tables()
     {
         yield return ["root"];
-        foreach (string tag in new[] { "vi", "sv", "da", "cs", "hu", "es", "de-u-co-phonebk", "fr-CA", "ja" })
-            yield return ["cldr:" + tag];
         yield return ["tailor"];
         yield return ["cldr:es+tailor"];
         yield return ["cldr:vi+tailor"];
@@ -54,9 +52,36 @@ public sealed class CanonicalClosureDriftTests
 
     [Theory]
     [MemberData(nameof(Tables))]
-    public void EveryDecomposableCodePoint_CollatesEqualToItsNfd(string which)
+    public void EveryDecomposableCodePoint_CollatesEqualToItsNfd(string which) => AssertClosed(which, Build(which));
+
+    /// <summary>The locales of the embedded CLDR pack: whatever it ships is held, so a new tailoring needs no line here.</summary>
+    public static IEnumerable<object[]> PackLocales() => CldrLocaleLoader.PackLocales.Select(name => new object[] { name });
+
+    /// <summary>The collation types the pack ships are all built by <see cref="EveryCollationOfThePack_IsCanonicallyClosed"/>; this holds that
+    /// the enumeration reaches them.</summary>
+    [Fact]
+    public void ThePackShipsTailorings()
     {
-        var table = Build(which);
+        int tailored = CldrLocaleLoader.PackLocales.Sum(name => CldrLocaleLoader.LoadExact(name)!.Collations.Count(c => c.RuleCount > 0));
+        Assert.True(tailored > 100, $"only {tailored} tailored collations enumerated");
+        foreach (string name in new[] { "ko", "sr", "mk", "cu" }) Assert.Contains(name, CldrLocaleLoader.PackLocales);
+    }
+
+    [Theory]
+    [MemberData(nameof(PackLocales))]
+    public void EveryCollationOfThePack_IsCanonicallyClosed(string locale)
+    {
+        CldrLocaleData data = CldrLocaleLoader.LoadExact(locale)!;
+        foreach (CldrCollation collation in data.Collations)
+        {
+            if (collation.RuleCount == 0 && collation.Imports.Count == 0) continue;   // the root order
+            string name = $"{locale}/{collation.Type}";
+            AssertClosed(name, CldrTailoringBuilder.Build(new CldrCollationSelection(CldrLocaleTag.Parse(locale), data, collation, collation.Type, []), name).Table);
+        }
+    }
+
+    private static void AssertClosed(string which, CollationTable table)
+    {
         var collator = new Collator(table, AllLevels);
         var apart = new List<string>();
         int checkedCount = 0;

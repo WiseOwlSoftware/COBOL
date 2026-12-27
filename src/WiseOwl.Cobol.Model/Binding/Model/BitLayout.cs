@@ -146,18 +146,16 @@ internal static class BitLayout
         var list = new List<DataItem>();
         foreach (var s in siblings)
             if (s.RedefinesTargetName is null) list.Add(s);
-        var start = new Dictionary<DataItem, IReadOnlyList<DataItem>>(ReferenceEqualityComparer.Instance);
-        var inRun = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
+        var runOf = new Dictionary<DataItem, IReadOnlyList<DataItem>>(ReferenceEqualityComparer.Instance);
         for (int i = 0; i < list.Count; i++)
         {
-            if (!RunMember(list[i]) || inRun.Contains(list[i])) continue;
+            if (!RunMember(list[i]) || runOf.ContainsKey(list[i])) continue;
             var run = new List<DataItem> { list[i] };
             for (int j = i + 1; j < list.Count && RunMember(list[j]) && SharesByteWith(list[j - 1], list[j]); j++)
                 run.Add(list[j]);
-            foreach (var m in run) inRun.Add(m);
-            start[list[i]] = run;
+            foreach (var m in run) runOf[m] = run;
         }
-        return new BitRunMap(start, inRun);
+        return new BitRunMap(runOf);
     }
 
     /// <summary>A §2023:8.5.1.6.3 run member: "an elementary bit data item or bit group item of the same level":
@@ -766,24 +764,23 @@ internal sealed record BitFiller(BitFillerKind Kind, DataItem Subject, string Cl
 /// occurrences of <paramref name="Subject"/>, which is where a cursor that indexes the table and then takes the item stands.</summary>
 internal sealed record WindowFiller(DataItem Subject, DataItem Item, int Gaps);
 
-/// <summary>The §2023:8.5.1.6.3 bit runs of one sibling list, see <see cref="BitLayout.RunsOf"/>. A run is keyed by
-/// the member that leads it; every member of a run (leader included) answers true to
+/// <summary>The §2023:8.5.1.6.3 bit runs of one sibling list, see <see cref="BitLayout.RunsOf"/>: every member of a run
+/// maps to the run, whose first member leads it. Every member of a run (leader included) answers true to
 /// <see cref="IsInRun"/>, so a composer emits the run's whole slice at the leader and nothing at the
 /// continuations, exactly as <c>PhysicalModel.Physical.BitRun</c> / <c>Width 0</c> express it.</summary>
-internal sealed class BitRunMap(IReadOnlyDictionary<DataItem, IReadOnlyList<DataItem>> start, IReadOnlySet<DataItem> inRun)
+internal sealed class BitRunMap(IReadOnlyDictionary<DataItem, IReadOnlyList<DataItem>> runOf)
 {
     /// <summary>The map of a sibling list with no <c>USAGE BIT</c> member: shared, because that is nearly every
     /// sibling list in nearly every program and the answer carries no state.</summary>
     public static readonly BitRunMap Empty =
-        new(new Dictionary<DataItem, IReadOnlyList<DataItem>>(), new HashSet<DataItem>());
+        new(new Dictionary<DataItem, IReadOnlyList<DataItem>>());
 
     /// <summary>The run this item leads, or null when it leads none (a continuation, or not a bit member).</summary>
-    public IReadOnlyList<DataItem>? RunLedBy(DataItem item) => start.TryGetValue(item, out var r) ? r : null;
+    public IReadOnlyList<DataItem>? RunLedBy(DataItem item) => RunOf(item) is { } run && ReferenceEquals(run[0], item) ? run : null;
 
     /// <summary>The run this item belongs to, as its leader or as a continuation, or null when it is in none.</summary>
-    public IReadOnlyList<DataItem>? RunOf(DataItem item) =>
-        !inRun.Contains(item) ? null : start.Values.First(r => r.Contains(item, ReferenceEqualityComparer.Instance));
+    public IReadOnlyList<DataItem>? RunOf(DataItem item) => runOf.GetValueOrDefault(item);
 
     /// <summary>True when this item belongs to a run, as its leader or as a continuation.</summary>
-    public bool IsInRun(DataItem item) => inRun.Contains(item);
+    public bool IsInRun(DataItem item) => runOf.ContainsKey(item);
 }

@@ -108,7 +108,7 @@ internal static class ClauseSubjectRules
                         ? $"is numeric but PICTURE {pictureText} has no 'S'"
                         : $"is of category {ItemCategory.CategoryName(pic)} (PICTURE {pictureText})");
         // SR2: the usage of the elementary subject, written or inherited (§2023:13.18.60.4 GR1).
-        if (pic.Usage is not (Usage.Display or Usage.National))
+        if (!UsageFamilies.IsDisplayOrNational(pic.Usage))
             return (reportGroup
                 ? DiagnosticArms.SignClauseSubject.UsageElementaryItemSignClauseSpecified
                 : DiagnosticArms.SignClauseSubject.UsageElementaryItemSignClauseSpecifiedDisplay).With(where,

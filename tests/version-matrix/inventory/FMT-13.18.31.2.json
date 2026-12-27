@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.31.2",
- "rule-digest": "04f559948ce4",
+ "rule-digest": "9d740badf062",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Parsing/LookaheadPredicates.cs#contentValidationPhraseHere",
  "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage; conformance:cases/13.18.31-INVALID/pb5577-invalid-clause-below-2002",

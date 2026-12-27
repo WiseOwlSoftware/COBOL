@@ -18,8 +18,8 @@ internal sealed class ReportClauseEmitter(EmitContext ctx, ConditionRenderer con
 
     /// <summary>A REPORT clause operand's steps run at each evaluation. The binder drains each clause
     /// operand's operand-evaluation steps (a function activation, a §2023:15.4 subscript temporary store) into the operand
-    /// itself (<c>ReportWriterBinder.BindReportGroupClauses</c>): a condition as a <see cref="BoundUdfEvaluated"/>, which
-    /// is its own per-evaluation window; an expression as a <see cref="BoundUdfEvaluatedExpr"/> (<see cref="StepsOf"/> /
+    /// itself (<c>ReportWriterBinder.BindReportGroupClauses</c>): a condition as a <see cref="BoundPerEvaluation"/>, which
+    /// is its own per-evaluation window; an expression as a <see cref="BoundPerEvaluationExpr"/> (<see cref="StepsOf"/> /
     /// <see cref="InnerOf"/>); a SOURCE operand and a CODE place beside the value. Every site that evaluates one places
     /// its steps immediately before, through the one statement emitter (<see cref="ConditionRenderer.Steps"/>).</summary>
     public ImmutableArray<EmitStmt> Steps(IReadOnlyList<BoundStatement>? steps) => steps is null ? [] : cond.Steps(steps);
@@ -46,11 +46,11 @@ internal sealed class ReportClauseEmitter(EmitContext ctx, ConditionRenderer con
     }
 
     /// <summary>The steps an expression carrier holds (<see cref="Steps"/>), or null.</summary>
-    public static IReadOnlyList<BoundStatement>? StepsOf(BoundExpr? e) => (e as BoundUdfEvaluatedExpr)?.Activations;
+    public static IReadOnlyList<BoundStatement>? StepsOf(BoundExpr? e) => (e as BoundPerEvaluationExpr)?.Steps;
 
     /// <summary>The value an expression carrier holds, without its steps (<see cref="Steps"/>).</summary>
     [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(e))]
-    public static BoundExpr? InnerOf(BoundExpr? e) => e is BoundUdfEvaluatedExpr u ? u.Inner : e;
+    public static BoundExpr? InnerOf(BoundExpr? e) => e is BoundPerEvaluationExpr u ? u.Inner : e;
 
     /// <summary>The presenting statement's EC-SIZE checking governs the REPORT compose. §2023:7.3.25.4 GR6
     /// enables checking "for the procedure division statements and procedure division headers that follow in the

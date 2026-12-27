@@ -91,21 +91,19 @@ internal sealed class TextManipulationRun
     // The targeted edition, which the compiler-directive introduction/removal gate below reads.
     // The severity axis rides along because a removed directive is an error strict /
     // a warning permissive (EditionSeverityPolicy), while an unintroduced one is an error on both.
-    private readonly int _dialectLevel;
     private readonly EditionInfo _edition;
-    private readonly DiagnosticBag? _bag;
+    private readonly DiagnosticBag _bag;
     private readonly OmittedDirectives _omittedDirectives;
 
     /// <summary>The well-formed COBOL-WORDS directives met in omitted branches.</summary>
     public IReadOnlyList<OmittedCobolWords> OmittedCobolWords => _omittedDirectives.CobolWords;
 
-    public TextManipulationRun(IReadOnlySet<string>? leaveDirectives, DiagnosticBag? diagnostics, string? sourcePath,
-        CopyProcessor copy, int dialectLevel, bool permissive, CompilationInputs? inputs, IReadOnlyList<KeyedDirectiveOp> implicitOps)
+    public TextManipulationRun(IReadOnlySet<string>? leaveDirectives, DiagnosticBag diagnostics, string? sourcePath,
+        CopyProcessor copy, EditionInfo edition, CompilationInputs? inputs, IReadOnlyList<KeyedDirectiveOp> implicitOps)
     {
         _implicitOps = implicitOps;
         _leave = leaveDirectives ?? new HashSet<string>(CobolKeywords.Comparer);
-        _dialectLevel = dialectLevel;
-        _edition = EditionInfo.Of(dialectLevel, permissive);
+        _edition = edition;
         _bag = diagnostics;
         _copy = copy;
         _trace = copy.Trace;
@@ -185,8 +183,7 @@ internal sealed class TextManipulationRun
         void JudgeOmitted()
         {
             if (omitted.Count == 0) return;
-            if (_bag is not null)
-                FalsePathSyntax.Check(new MappedText(string.Join('\n', omitted), omittedOrigins.ToArray()), _copy, _edition, _bag);
+            FalsePathSyntax.Check(new MappedText(string.Join('\n', omitted), omittedOrigins.ToArray()), _copy, _edition, _bag);
             omitted.Clear();
             omittedOrigins.Clear();
         }
@@ -280,7 +277,7 @@ internal sealed class TextManipulationRun
             bool changesState = false;
             bool emitting = _selection.Emitting;
             var (keyword, rest) = SplitDirective(trimmed);
-            int reportedBefore = _bag?.Diagnostics.Count ?? 0;
+            int reportedBefore = _bag.Diagnostics.Count;
             JudgeDirective(keyword, rest, emitting);
             string emit = "";   // directives are consumed by default (output blank line)
             switch (keyword)
@@ -376,7 +373,7 @@ internal sealed class TextManipulationRun
             // The literals of the operand and the separators beside them, for every directive and in every branch: the operand is
             // read by a parser that skips spaces, so a missing one never stops it. Asked last, of a line nothing else refused: a
             // separator the directive could not be read without (>>DEFINE V AS"X") is already the reported fault.
-            if (_bag is not null && CompilerDirectiveCatalog.IsDirective(keyword) && !_bag.Diagnostics.Skip(reportedBefore).Any(d => d.IsError))
+            if (CompilerDirectiveCatalog.IsDirective(keyword) && !_bag.Diagnostics.Skip(reportedBefore).Any(d => d.IsError))
                 foreach (var v in InitialTextLiterals.OfDirectiveLine(line, keyword, _edition))
                     _bag.Report(v.Code, v.Severity, v.Message, origin.Locate(v.At), default, v.Flag);
             _encounters.Add(new StateEncounter(_renderBase + output.Count, changesState));
@@ -415,7 +412,6 @@ internal sealed class TextManipulationRun
     /// </summary>
     private void JudgeDirective(string keyword, string rest, bool emitting)
     {
-        if (_bag is null) return;
         var sink = new BagSink(_bag, _diag.At);
         if (emitting || (_edition.HasCompilerDirectives && !CompilerDirectiveCatalog.IsInForce(keyword, _edition)))
             CompilerDirectiveCatalog.Check(keyword, _edition, sink);
@@ -430,7 +426,7 @@ internal sealed class TextManipulationRun
         CompilerDirectiveCatalog.CheckOperand(keyword, rest, _edition, _diag.Position.OperandSink(_bag));
         // The directives a downstream stage parses never reach that stage from an omitted branch (the line is
         // consumed below), so the stage's own syntax-only entry asks their operand here.
-        if (!emitting) StageOperandChecks.CheckOmitted(keyword, rest, _dialectLevel, _bag, _diag.Position, _omittedDirectives);
+        if (!emitting) StageOperandChecks.CheckOmitted(keyword, rest, _edition.Year, _bag, _diag.Position, _omittedDirectives);
     }
 
     /// <summary>Expand the library text of one resolved COPY statement through the same driver at <paramref name="depth"/>: its own

@@ -137,7 +137,7 @@ internal sealed class DataForests(DataBinder data)
                 if (_d.Symbols.IdentifyDataName(written, report: false).Single is { } item) yield return item;
                 else if (_d.Symbols.IdentifyIndexName(written, report: false) is { Single: { } index })
                     yield return index.Table;
-                else if (_d.Symbols.IdentifyConditionName(written, report: false) is [var condition])
+                else if (_d.Symbols.IdentifyConditionName(written) is [var condition])
                     yield return condition.Parent;   // a condition-name tests its conditional variable
                 i = last;
             }

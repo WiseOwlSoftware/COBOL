@@ -108,6 +108,7 @@ public static class CobolTokenStream
         // reading its source on demand would show them an end where the text goes on.
         if (tokens is BufferedTokenStream onDemand) onDemand.Fill();
         var parser = new CobolParserCore(tokens) { Edition = edition, CobolWords = words };
+        parser.PredictContainedPrograms();
         parser.RemoveErrorListeners();
         if (errors is not null) parser.AddErrorListener(errors);
         if (IReadingObserver.Current.Value is { } observer) parser.AddParseListener(observer.ParseListener(parser));
@@ -124,7 +125,7 @@ public static class CobolTokenStream
     /// authoritative pass, which alone reports to <paramref name="listener"/> and <paramref name="witness"/>.</summary>
     /// <param name="listener">The reading's diagnosing listener, or null for a reading that only asks whether the text parses.</param>
     /// <param name="witness">The gate's offender witness for this pass.</param>
-    private static CobolParserCore.CompilationUnitContext ParsePass(CobolParserCore parser, ITokenStream tokens,
+    private static CobolParserCore.CompilationGroupContext ParsePass(CobolParserCore parser, ITokenStream tokens,
         IAntlrErrorListener<IToken>? listener, IAntlrErrorListener<IToken> witness)
     {
         tokens.Seek(0);
@@ -140,7 +141,7 @@ public static class CobolTokenStream
         {
             parser.Interpreter.PredictionMode = PredictionMode.SLL;
             parser.ErrorHandler = new BailErrorStrategy();
-            return parser.compilationUnit();
+            return parser.compilationGroup();
         }
         catch (Exception e) when (e is ParseCanceledException or RecognitionException)
         {
@@ -154,13 +155,13 @@ public static class CobolTokenStream
             parser.ErrorHandler = new CobolErrorStrategy();
             if (listener is not null) parser.AddErrorListener(listener);
             parser.AddErrorListener(witness);
-            return parser.compilationUnit();
+            return parser.compilationGroup();
         }
     }
 
     /// <summary><see cref="ParsePass"/> of a text that passes no limit of the compiler (<see cref="SourceLimits"/>). One that does is refused with COBOL9743 and has no tree: what
     /// stands after the limit was not read, so nothing else is reported of it.</summary>
-    internal static CobolParserCore.CompilationUnitContext ParseWithinLimits(CobolParserCore parser, ITokenStream tokens,
+    internal static CobolParserCore.CompilationGroupContext ParseWithinLimits(CobolParserCore parser, ITokenStream tokens,
         IAntlrErrorListener<IToken>? listener, IAntlrErrorListener<IToken> witness)
     {
         try { return ParsePass(parser, tokens, listener, witness); }
@@ -172,7 +173,7 @@ public static class CobolTokenStream
             parser.AddErrorListener(witness);
             parser.NotifyParseError(limit.At, new ParseError(Diagnostics.DiagnosticDescriptors.COBOL9743.Code,
                 Diagnostics.DiagnosticDescriptors.COBOL9743.Format(limit.Message)), null);
-            return new CobolParserCore.CompilationUnitContext(null, -1) { Start = limit.At, Stop = limit.At };
+            return new CobolParserCore.CompilationGroupContext(null, -1) { Start = limit.At, Stop = limit.At };
         }
     }
 
@@ -182,7 +183,7 @@ public static class CobolTokenStream
     /// with them. Each attempt declares at least one more word of a finite set, so the loop ends; nearly every text is
     /// parsed once. Answers the last attempt's result.</summary>
     /// <param name="attempt">One lex and parse under the retypes it is given; answers its result and the retypes its parse
-    /// found (<c>CompilationUnitContext.TokenRetypes</c>).</param>
+    /// found (<c>CompilationGroupContext.TokenRetypes</c>).</param>
     public static T UntilLexStable<T>(TokenRetypes retypes, EditionInfo edition, Func<TokenRetypes, (T Result, TokenRetypes Found)> attempt)
     {
         while (true)

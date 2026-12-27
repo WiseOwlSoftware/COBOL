@@ -38,12 +38,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// is <see cref="Editions.EditionSeverityPolicy"/>, which <see cref="Report"/> bridges back onto these channels.</item>
 /// </list>
 /// </remarks>
-public sealed class EditionContext(int dialectLevel, bool permissive = false) : IDiagnosticSink, IRefusalLedger
+public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefusalLedger
 {
     /// <summary>The immutable edition value: the single source of the dialect year + the permissive axis.
-    /// Built by <see cref="Editions.EditionInfo.Of(int, bool)"/>, so a <paramref name="dialectLevel"/> outside
-    /// <see cref="Editions.EditionInfo.All"/> is refused here, where the context is made.</summary>
-    public EditionInfo Edition { get; } = EditionInfo.Of(dialectLevel, permissive);
+    /// It is one of <see cref="Editions.EditionInfo.All"/>'s: <see cref="Editions.EditionInfo.Of(int, bool)"/> makes no other.</summary>
+    public EditionInfo Edition { get; } = edition;
 
     /// <summary>This context AS the structured report channel handed to
     /// <see cref="Editions.ConstructRegistry.Check"/> (it bridges to this context's diagnostic channels via
@@ -90,6 +89,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
 
     /// <summary>True when any failing diagnostic has been recorded (the CompilerDriver fail-fast gate).</summary>
     public bool HasErrors => _errorCount > 0;
+
+    /// <summary>How many errors stand so far: two readings around a bind say whether that bind reported one.</summary>
+    internal int ErrorCount => _errorCount;
 
     /// <summary>The fixed-point digit capacity of the targeted edition: 18 at COBOL-85, 31 at 2002+ (ISO
     /// §2023:8.3.3.3.2 fixed-point literals 1-31 digits; the §2023:14.7 composite-of-operands rules; PICTURE digit

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.39.2",
- "rule-digest": "9c165a2a1d1c",
+ "rule-digest": "29c53fc5707e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageWidth; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageSubclause",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width; conformance:cases/13.18.14-COLUMN/pb1059_page_width_only; conformance:cases/13.18.39-PAGE/pb1059_page_last_control_heading; conformance:cases/13.18.39-PAGE/pb1059-page-phrase-without-limit; conformance:cases/13.18.39-PAGE/pb3751_page_limit_optional_words; conformance:cases/13.18.39-PAGE/pb3751-page-limit-mixed-alternatives; conformance-test:OptionalWordSubsetDriftTests.EveryOptionalWordSubset_CompilesAndRunsIdentically",

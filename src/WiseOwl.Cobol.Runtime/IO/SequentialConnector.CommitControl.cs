@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// A sequential file under apply COMMIT. §2023:9.1.18.2:
 /// <i>"Apart from sort-merge files and report writer files, any type of file on a mass storage device may be specified"</i>,
 /// record sequential, line sequential and the print stream alike, so a covered connector's changes are its run
-/// unit's transaction on the physical file (<see cref="SequentialJournal"/>, owned by the registry's
-/// <see cref="SequentialTransactions"/>), which COMMIT makes permanent and which ROLLBACK, the unconditional ROLLBACK of a fatal
+/// unit's transaction on the physical file (<see cref="FileJournal"/>, owned by the registry's
+/// <see cref="FileJournals"/>), which COMMIT makes permanent and which ROLLBACK, the unconditional ROLLBACK of a fatal
 /// exception (§2023:14.6.13.1.3 GR8) and an abnormal termination undo.
 /// <para><b>The kept handle.</b> A covered connector takes one read-write host handle at its first OPEN after
 /// the last COMMIT or ROLLBACK and keeps it, across its CLOSE (§2023:14.9.6.4 GR9: <i>"Except when the file is specified in an APPLY
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// append), a REWRITE overwrites in place (<see cref="JournalImage"/> journals the record it replaces), an OPEN OUTPUT of an
 /// existing file truncates and a DELETE FILE removes it (both first capture the whole file: <see cref="BeginCoveredOpen"/>,
 /// <c>DeleteFileStatement.Execute</c>), and a creation begins a transaction with no file at its start
-/// (<see cref="SequentialJournal.StartState.Absent"/>).</para>
+/// (<see cref="FileJournal.StartState.Absent"/>).</para>
 /// </summary>
 internal sealed partial class SequentialConnector : IJournalData
 {
@@ -63,7 +63,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// twin, <c>KeyedConnector.RetireWhatWasKeptOfAnotherFile</c>, asks the same two cases). A kept handle adopted on an absent path
     /// would write the program's records to the unlinked file, where no reader of the path sees them. Unlike
     /// the keyed connector's kept state, nothing of the transaction lives in the handle: the journal is the registry's
-    /// (<see cref="SequentialTransactions"/>), so there is nothing to retire to it.</remarks>
+    /// (<see cref="FileJournals"/>), so there is nothing to retire to it.</remarks>
     private protected override void RetireWhatWasKeptOfAnotherFile(FilePresence presence)
     {
         if (!HoldsKeptHandle) return;
@@ -73,7 +73,7 @@ internal sealed partial class SequentialConnector : IJournalData
     }
 
     /// <inheritdoc/>
-    /// <remarks>Nothing of the transaction lives in the handle (the journal is the registry's, <see cref="SequentialTransactions"/>),
+    /// <remarks>Nothing of the transaction lives in the handle (the journal is the registry's, <see cref="FileJournals"/>),
     /// so taking it back (<see cref="TakeHeld"/>, with the access and share mode it had) restores the file lock that its share mode
     /// expresses, and the Table 19 one is resumed beside it. An OPEN the probe let take its own handle leaves the
     /// kept state without one (<see cref="HeldStream"/> takes a new handle).</remarks>
@@ -104,10 +104,10 @@ internal sealed partial class SequentialConnector : IJournalData
     }
 
     /// <summary>The covered OPEN's journal step, under the entry mutex: an OPEN OUTPUT of an existing file begins the
-    /// transaction if none stands (<see cref="SequentialJournal.StartState.Present"/>) and captures the file while the transaction
+    /// transaction if none stands (<see cref="FileJournal.StartState.Present"/>) and captures the file while the transaction
     /// is in its base phase (not yet replaced); the truncation is the writer's, after the capture (<see cref="HeldWriteStream"/>).
     /// An OPEN that creates the file (OUTPUT of an absent file, EXTEND or I-O of an absent OPTIONAL one) begins the transaction
-    /// with no file at its start (<see cref="SequentialJournal.StartState.Absent"/>). Throws
+    /// with no file at its start (<see cref="FileJournal.StartState.Absent"/>). Throws
     /// on a refusal: the OPEN answers '30' with the file unaffected. A journal this OPEN begins is <see cref="FileConnector._begunByOpen"/>
     /// until the OPEN ends, withdrawn by an unsuccessful one that did not change the file (<see cref="AbandonOpen"/>).</summary>
     private void BeginCoveredOpen(FileOpenMode mode, bool exists)
@@ -116,11 +116,11 @@ internal sealed partial class SequentialConnector : IJournalData
         if (exists)
         {
             if (mode is not FileOpenMode.Output) return;
-            journal ??= _begunByOpen = Transactions.Begin(HostPath, SequentialJournal.StartState.Present);
-            journal.Capture(SequentialJournal.CaptureVerb.OpenOutput, HeldStream(FileMode.Open));
+            journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Present);
+            journal.Capture(FileJournal.CaptureVerb.OpenOutput, HeldStream(FileMode.Open));
         }
         else if (mode is FileOpenMode.Output || IsOptional && mode is FileOpenMode.Extend or FileOpenMode.IO)
-            journal ??= _begunByOpen = Transactions.Begin(HostPath, SequentialJournal.StartState.Absent);
+            journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Absent);
     }
 
     // ── The kept handle ─────────────────────────────────────────────────────────────────────────────────────────
@@ -279,14 +279,14 @@ internal sealed partial class SequentialConnector : IJournalData
     }
 
     /// <summary>Every live transaction holds the end of the file, so every holding meets a WRITE.</summary>
-    private static readonly Func<SequentialJournal.Holding, bool> EveryHolding = static _ => true;
+    private static readonly Func<FileJournal.Holding, bool> EveryHolding = static _ => true;
 
     /// <summary>The covered WRITE's first change, under the entry mutex its lock test holds (<see cref="JournalAppend"/>): the
     /// transaction begins and its <c>L</c> is read at this first append. Always null (no I-O status of its own); throws on a
     /// refusal of the journal write (the statement answers '30').</summary>
     private string? BeginAppending()
     {
-        var journal = Transactions.Begin(HostPath, SequentialJournal.StartState.Present);
+        var journal = Transactions.Begin(HostPath, FileJournal.StartState.Present);
         _writer!.Flush();
         journal.NoteFirstAppend(_held!.Length);
         return null;
@@ -317,14 +317,14 @@ internal sealed partial class SequentialConnector : IJournalData
     {
         release = null;
         bool sharing = HostFile.AdmitsAnotherWriter(HostShare);
-        bool HoldsTheRecord(SequentialJournal.Holding h) => h.HoldsRecordAt(anchor);
+        bool HoldsTheRecord(FileJournal.Holding h) => h.HoldsRecordAt(anchor);
         if (!CommitControlled) return sharing ? UncoveredChangeGuard(HoldsTheRecord, out release) : null;
         var journal = Journal;
         if (journal is null)
         {
             return JournalLockTest(null, HoldsTheRecord, underMutex: true, () =>
             {
-                Transactions.Begin(HostPath, SequentialJournal.StartState.Present);
+                Transactions.Begin(HostPath, FileJournal.StartState.Present);
                 return null;
             });
         }
@@ -383,9 +383,9 @@ internal sealed partial class SequentialConnector : IJournalData
 
     /// <summary>The journal arm of the lock test, under the statement's RETRY phrase (a holding that is held refuses with '51';
     /// §2023:14.7.9.3 GR4b: a record operation conflict is attempted again as GR1 to GR3 specify, and an attempt the
-    /// holder permits makes the statement successful). Each attempt is one entry step (<see cref="SequentialJournal.Enter"/>,
+    /// holder permits makes the statement successful). Each attempt is one entry step (<see cref="FileJournal.Enter"/>,
     /// <paramref name="ownId"/> the connector's own transaction, which it never meets): a dead owner's transaction is settled,
-    /// and a live one's holding that <paramref name="held"/> picks refuses the attempt (<see cref="SequentialJournal.Holdings.Conflict"/>:
+    /// and a live one's holding that <paramref name="held"/> picks refuses the attempt (<see cref="FileJournal.Holdings.Conflict"/>:
     /// one of the run unit's own transactions, met through a connector no APPLY COMMIT names, is not waited for). With
     /// <paramref name="underMutex"/> the attempt holds the entry mutex (and <paramref name="proceed"/>, the first change, runs
     /// under it, so no other transaction begins between the test and the change) and gives it back before any wait, so a
@@ -393,7 +393,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// FOREVER's '52' for the run unit's own holding), the status <paramref name="proceed"/> answered when the first change was
     /// refused (no conflict, so no RETRY), or null when the statement proceeds; throws on
     /// a refusal of the journal write (the statement answers '30').</summary>
-    private string? JournalLockTest(int? ownId, Func<SequentialJournal.Holding, bool> held, bool underMutex, Func<string?>? proceed = null) =>
+    private string? JournalLockTest(int? ownId, Func<FileJournal.Holding, bool> held, bool underMutex, Func<string?>? proceed = null) =>
         JournalLockTest(ownId, held, underMutex ? EntryMutexUse.ForTheAttempt : EntryMutexUse.None, proceed, out _);
 
     /// <summary>How one attempt of the journal lock test holds the entry mutex.</summary>
@@ -410,7 +410,7 @@ internal sealed partial class SequentialConnector : IJournalData
         UntilTheRelease,
     }
 
-    private string? JournalLockTest(int? ownId, Func<SequentialJournal.Holding, bool> held, EntryMutexUse use, Func<string?>? proceed,
+    private string? JournalLockTest(int? ownId, Func<FileJournal.Holding, bool> held, EntryMutexUse use, Func<string?>? proceed,
         out IDisposable? kept)
     {
         int? runUnitsOwn = Transactions.Of(HostPath)?.Id;
@@ -428,7 +428,7 @@ internal sealed partial class SequentialConnector : IJournalData
             IDisposable? lease = use == EntryMutexUse.UntilTheRelease && mutex is not null ? _entryLease : mutex;
             try
             {
-                if (SequentialJournal.Enter(Medium, HostPath, ownId, mutex).Conflict(held, runUnitsOwn) is { } conflict) return conflict;
+                if (FileJournal.Enter(Medium, HostPath, ownId, mutex).Conflict(held, runUnitsOwn) is { } conflict) return conflict;
                 if (proceed?.Invoke() is { } refused) return RetryAttempt.InRunUnit(refused);   // a refusal that is no conflict: the statement's own status
                 if (use == EntryMutexUse.UntilTheRelease) (keep, lease) = (lease, null);
                 return RetryAttempt.InRunUnit(FileStatusCode.Success);
@@ -449,7 +449,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// Under the mutex a transaction begins either before the test, which then meets its END holding ('51', the RETRY phrase
     /// applying), or after the release, whose bytes its L then counts. A REWRITE is the same step: a transaction that begins
     /// before its release cannot image the record ahead of this connector's bytes, so its rollback never writes the change away.</summary>
-    private string? UncoveredChangeGuard(Func<SequentialJournal.Holding, bool> held, out IDisposable? release) =>
+    private string? UncoveredChangeGuard(Func<FileJournal.Holding, bool> held, out IDisposable? release) =>
         JournalLockTest(null, held, EntryMutexUse.UntilTheRelease, proceed: null, out release);
 
     /// <summary>The entry mutex of an uncovered change, through the endpoint this connector keeps for its life.
@@ -528,7 +528,7 @@ internal sealed partial class SequentialConnector : IJournalData
     }
 
     /// <inheritdoc/>
-    /// <remarks>The file is about to be removed (a creation rolled back, <see cref="SequentialJournal.StartState.Absent"/>). The OPEN that created it was executed since the
+    /// <remarks>The file is about to be removed (a creation rolled back, <see cref="FileJournal.StartState.Absent"/>). The OPEN that created it was executed since the
     /// last COMMIT, so the connector is closed by now (<see cref="FileConnector.OpenedSinceTheCommit"/>) and gives back everything
     /// its CLOSE kept: a handle, or a Table 19 column the host publishes through one, refuses the removal.</remarks>
     void IJournalData.Release()

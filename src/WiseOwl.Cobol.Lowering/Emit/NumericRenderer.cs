@@ -76,7 +76,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     internal IntrinsicRenderer Intrinsics => _intrinsics ??= new IntrinsicRenderer(ctx, this);
     private IntrinsicRenderer? _intrinsics;
 
-    /// <summary>The emitting unit's own DECIMAL-POINT IS COMMA mode (§2023:12.3.7.4 GR14 a; a contained program inherits it,
+    /// <summary>The emitting unit's own DECIMAL-POINT IS COMMA mode (§2023:12.3.7.4 GR14; a contained program inherits it,
     /// §2023:12.3.4 GR1), for what the unit itself evaluates and spells, never for an item's PICTURE (that is
     /// <c>PicInfo.DecimalPointIsComma</c>, and <c>DecimalPointModeDriftTests</c> holds the line): the
     /// literal-form text image of a numeric function's returned value.</summary>
@@ -661,7 +661,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// consumer, does. Rendering the inner expression here instead would silently drop the activations and read
     /// an uninitialized result temporary; a site that legitimately wants this window must call the consumer.
     /// </summary>
-    public NumX Visit(BoundUdfEvaluatedExpr n) => LoudNum("a PERFORM VARYING per-evaluation operand window rendered outside its setting/augmenting operation "
+    public NumX Visit(BoundPerEvaluationExpr n) => LoudNum("a PERFORM VARYING per-evaluation operand window rendered outside its setting/augmenting operation "
         + "(ISO §2023:14.9.28.4 GR12) — the activations must be emitted at the operation");
 
     // ── IBoundOperandVisitor<NumX> ───────────────────────────────────────────────────────────────────────────
@@ -1872,7 +1872,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // A receiver-less exponentiation keeps the binary64 result for the same reason the float-intrinsic family
         // does: §2023:8.8.1.2 already makes this an implementor-defined approximation computed in double, and
         // with no receiver there is no scale to quantize to (a stand-in scale would saturate, so that `IF 10 ** 30 =
-        // 10 ** 31` would be TRUE). A fixed-point receiver still quantizes, at the capacity-capped working scale.
+        // 10 ** 31` would be TRUE). A fixed-point receiver still quantizes, at the resultant identifier's own scale.
         // Both arms screen §2023:8.8.1.2 rule 6: `CobolPower.Binary64`, not a bare `System.Math.Pow`. The rule
         // is a general rule of arithmetic-expression evaluation and binds native `**` exactly as it binds the
         // SDIDI one, which `CobolDec.Pow` above honours.
@@ -1950,9 +1950,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// "checked", never the modular low-order digits a store may use, because a value-semantics consumer has no
     /// capacity check downstream); a float under a STANDARD mode is converted in first (§2023:8.8.1.5.1, the mode
     /// beats the float branch) and lands the same way. A float under NATIVE
-    /// arithmetic stays binary64, the consumer's own float arm applies (every consumer has one: the intrinsic
-    /// argument intake, <c>SetNodes</c>' landing, <c>PtrEmitter</c>, <c>CallArgumentRenderer</c>'s BY VALUE arm; none uses a fixed lane that
-    /// truncates a float sender at a working scale).
+    /// arithmetic stays binary64, and the consumer's own float arm applies: every consumer of this method has one, and none uses a
+    /// fixed lane that truncates a float sender at a working scale.
     /// <para><c>A ** 2</c> is an SDIDI intermediate under native arithmetic, as is every STANDARD-DECIMAL expression, so every
     /// consumer that read <c>x.Expr</c> as a native carrier, <c>(long)(x.Expr)</c> in the pointer and CALL BY
     /// VALUE emitters, the sign condition's <c>x.Expr &gt; 0</c> (NIST NC250A), the INVOKE BY CONTENT store,

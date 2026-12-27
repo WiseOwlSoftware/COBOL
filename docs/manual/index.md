@@ -20,9 +20,12 @@ answered.
 | install the compiler | [Install](install/) |
 | compile and run a first program | [Getting started](getting-started/) |
 | use the `cobol` command, its options and its editions | [User guide](user-guide/command-line/) |
+| look up a command-line option | [Command-line reference](reference/command-line/) |
+| see what each edition introduces, removes or calls obsolete | [Edition matrix](reference/editions/) |
 | change how the compiler or a compiled program runs, without compiling again | [Environment variables](user-guide/environment-variables/) |
 | look up a language element, its rules and what WiseOwl COBOL does with them | [COBOL-85 language reference](reference/1985/) |
 | understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
+| choose a file organization, or look up an I-O status | [File types](user-guide/file-types/) |
 | understand floating-point items in arithmetic, and get exact results | [Floating-point items](user-guide/floating-point/) |
 | show a screen and read what an operator types into it | [Screens](user-guide/screens/) |
 | know how long an expression may be and how deep statements may nest | [Limits of the compiler](user-guide/limits/) |
@@ -40,7 +43,7 @@ answered.
 | 4.2.5 | Implementor-defined language elements | the conformance statement, section 7 (Annex A.1 register); each [language reference](reference/1985/) entry's *WiseOwl COBOL specifics* |
 | 4.2.6 | Processor-dependent language elements | the conformance statement, sections 2 and 4 |
 | 4.2.10 | Nonstandard extensions | the conformance statement, section 3.2; [Editions](user-guide/editions/) for `--flag-extensions` |
-| 4.2.12, 4.2.13 | Archaic and obsolete elements | [Editions](user-guide/editions/) |
+| 4.2.12, 4.2.13 | Archaic and obsolete elements | [Edition matrix](reference/editions/#archaic-and-obsolete); [Editions](user-guide/editions/) |
 
 The conformance statement records every choice the standard leaves to the implementor and what WiseOwl COBOL does
 with it. It is a document of its own, not a chapter of this manual: every WiseOwl COBOL package holds it, as the file

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -93,9 +94,9 @@ public sealed class MethodSelectionScopeDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }).Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(2002) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var bound = new CompilationGroupBinder().Bind(tree!, new EditionContext(2002));
+            var bound = new CompilationGroupBinder().Bind(tree!, new EditionContext(EditionInfo.Of(2002)));
             return RoslynBackend.Render(bound, "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }

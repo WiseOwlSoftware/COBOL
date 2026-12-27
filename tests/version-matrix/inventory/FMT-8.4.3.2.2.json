@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.2.2",
- "rule-digest": "f8c1698aef9f",
+ "rule-digest": "7e0af21a798d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#subscriptPart",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb969_empty_argument_list; conformance:cases/8.4.3.2-Function-identifier/pb969_function_pointer_empty_arguments; conformance:cases/8.4.3.2-Function-identifier/pb969-empty-parentheses-on-data-item; conformance:cases/8.4.3.2-Function-identifier/FMT-8_4_3_2_2",

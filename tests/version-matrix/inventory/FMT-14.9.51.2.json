@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.51.2",
- "rule-digest": "6d9bc893e63f",
+ "rule-digest": "35e15c0515ab",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindAdvancing; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#MnemonicOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordFromPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ResolveWriteRecord; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckRecordFromPhrase; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckWriteStatement",
  "test-ref": "conformance:cases/14.9.51-WRITE/pb1189-advancing-mnemonic-lines; conformance:cases/14.9.51-WRITE/pb2499-write-mnemonic-subscript; conformance:cases/14.9.51-WRITE/pb2499-write-mnemonic-refmod; conformance:cases/14.9.51-WRITE/pb2499-write-mnemonic-qualified; conformance:cases/14.9.51-WRITE/pb2650-write-from-literal-85; conformance:cases/14.9.35-REWRITE/pb2650_from_literal; conformance:cases/14.9.51-WRITE/pb5579_write_file_sequential; conformance:cases/14.9.51-WRITE/pb5579_write_file_indexed_relative",

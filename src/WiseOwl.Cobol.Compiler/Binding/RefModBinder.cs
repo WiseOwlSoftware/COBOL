@@ -187,7 +187,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     {
         if (item.IsGroup)
             return StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item"
-                : RecordTree.HasVariableLengthSubordinate(item)
+                : VariableLengthCompatibility.IsVariableLength(item)
                     ? $"a variable-length group item ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12")} — a dynamic-length item or a dynamic-capacity table is subordinate to it)"
                 : null;
         // A leaf subordinate to a strongly-typed group (its own class/category still decides bullets 1-4).
@@ -217,6 +217,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>What §2023:8.4.3.3.3 SR1 admits of the numeric items, as a refusal says it.</summary>
     private static string AdmittedUsages(EditionInfo edition) => "SR1 admits usage "
         + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only", y2002: "DISPLAY or NATIONAL only", y2014: "DISPLAY or NATIONAL only");
+
+    /// <summary>Refuse the reference modification of LINAGE-COUNTER at COBOL-85, whose general format modifies data-name-1 or a function
+    /// (§1985:IV.4.3.8.4.2): the reserved word of a special register is neither.</summary>
+    internal void RefuseLinageCounter(Core.DataReferenceContext counter) =>
+        data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, WrittenSource.Of(counter),
+            "a special register, which is no data-name,");
 
     /// <summary>Refuse the reference modification of LINE-COUNTER or PAGE-COUNTER. §2023:8.4.3.3.3 SR1 admits a numeric item of usage
     /// display or national, and the counters are unsigned binary integers (<see cref="PicInfo.ReportCounterItem"/>): the standard gives
@@ -265,7 +271,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// has no size the program declared (<see cref="RecordTree.HasRefusedDescription"/>), so its reference is not screened.</summary>
     internal static int? FixedPositionCount(DataItem item) =>
         item.IsDynamicLength || item.IsAnyLength || RecordTree.HasOdoOnOrBeneath(item) || item.IsDynamicTable
-        || RecordTree.HasVariableLengthSubordinate(item) || RecordTree.HasRefusedDescription(item)
+        || VariableLengthCompatibility.IsVariableLength(item) || RecordTree.HasRefusedDescription(item)
             ? null
             : RefModPlace.PositionCount(item);
 

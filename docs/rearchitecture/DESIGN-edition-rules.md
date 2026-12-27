@@ -46,13 +46,13 @@ text says so.
 
 | Mechanism | Where | Size | States | What forces agreement with the others |
 |---|---|---|---|---|
-| Construct row | `tests/version-matrix/constructs/`, generated into `Constructs.g.cs` and `ConstructRegistry.g.cs` | 347 rows; 53 `ConstructRegistry.Check` sites in 29 files; 102 availability questions in 55 files | the window (introduced, removed, obsolete, archaic), a display name, the code, four free-text citation fields | `ConstructRegistryDriftTests` (generated file equals the rows); `VersionMatrixTests` (each row's probe is refused and accepted where the window says). The citation fields are prose (PB787) |
+| Construct row | `tests/version-matrix/constructs/`, generated into `Constructs.g.cs` and `ConstructRegistry.g.cs` | 347 rows; 53 `ConstructRegistry.Check` sites in 29 files; 102 availability questions in 55 files | the window (introduced, removed, obsolete, archaic), a display name, the code, four free-text citation fields | `ConstructRegistryDriftTests` (generated file equals the rows); `VersionMatrixTests` (each row's probe is refused and accepted where the window says). The citation fields are prose |
 | `EditionWindow` in other catalogs | `IntrinsicSig.Window`, `EcInfo.IntroducedIn` (through `ExceptionNameRule.Window`) | 2 catalogs | the window of a function, of an exception-name | one type, `EditionWindow.VerdictAt` |
 | `DialectBehavior` | `src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs` | 106 members; 144 `IsActive` sites in 86 files, 36 of them within six lines of a report | one year at which a rule changed, a title, two citation strings | nothing ties the row's year to the citations written in the two arms of the `if` at the site |
 | Named `EditionInfo` predicate | `EditionInfo.cs` and its files by area, `EditionInfo.Source.cs`, `.DataDivision.cs`, `.Files.cs`, `.Procedure.cs` | 78 `bool` properties | a year comparison with a name, the text of each side cited in the comment | nothing |
 | Raw year comparison | nowhere outside `WiseOwl.Cobol.Editions` and the run time's `DialectBehaviors` and `IsoCitations` | none | a condition | `EditionComparisonAnalyzer` (WOCA0010) refuses one |
 | Grammar predicate | `Grammar/Core/*.g4` | 2 uses: `editionHasRetryPhrase()`, `editionHasExceptionCheckingPerform()` | a parse that depends on the edition, by construct row | the ledger in `DESIGN-version-conformance-pipeline.md` §2.3 |
-| `EditionPlace` | `Frontend/Parsing/EditionPlace.cs` | 34 rows | a place (rule, token) where the edition's format prints no such word, by construct | the construct id is a generated constant; the place is written by hand (PB7959) |
+| `EditionPlace` | `Frontend/Parsing/EditionPlace.cs` | 34 rows | a place (rule, token) where the edition's format prints no such word, by construct | the construct id is a generated constant; the place is written by hand |
 | Word tables | `reserved-words.json`, `context-sensitive-words.json`, `cobol-words.json`, generated into `ReservedWords.Table.cs` and others | 459 reserved words with one column per edition; 91 context-sensitive words with one `introduced` year | whether a word is reserved or context-sensitive in an edition | generated from the JSON; the two tables are separate files joined by spelling |
 | Citation chosen at the site | `EditionInfo.Cite`, `CiteRule`, `CiteFrom2002`, `CiteRuleFrom2002`, `CiteFrom2014`, `CiteRuleFrom2014`, `CiteByChain`, `CiteRuleByChain`, `CiteRemoved2014`, `CiteRuleRemoved2014` | 1,686 calls in 245 files (1,524 in the compiler, 146 in the front end) | up to four citation strings, by position | `EditionCiteAnalyzer` (a string chosen by edition goes through `Cite`); `EditionCiteSlotAnalyzer` (a `§2002:` string sits in the slot 2002 reads); `audit_code_citations.py` (each citation names a clause that exists; its AGREEMENT check holds the 2002 and 2014 citations to the same-words chain, the sites of one 2023 rule to one counterpart each, and lists the differences the texts justify in `scripts/spec/data/cite-agreement.json`). Where the words differ, nothing checks that the four name the same rule |
 | Citation rewritten in the message | `EditionInfo.CitingInForce`, `RuleChains.Iso.g.cs` (9,245 lines: 2,881 rules and 1,317 clauses for 2002, 3,569 and 1,448 for 2014), `RuleChains.g.cs` (788 rules for 1985); `IsoCitations` is the run time's twin | every diagnostic record | at 2002 and 2014, each `§2023:` citation in the finished message text becomes the edition's own when the same words stand there | `iso_rule_chains.py --check`, `rule_chains.py --check`. A message with a citation the chain cannot derive is left unchanged, and only a test that draws that message sees it |
@@ -502,7 +502,7 @@ context-sensitive word of the LOCK ON phrase from 2002. Today it is a row in eac
 table it is one row: `{ "word": "MULTIPLE", "85": "reserved", "2002": { "context": "LOCK ON phrase" }, "2014": …,
 "2023": … }`. The lexer's word set and the user-word verdict read that row.
 
-**A syntax error that must name only what the edition prints.** `CLOSE F1 WITH REWIND` at 2023 (PB7959). The words
+**A syntax error that must name only what the edition prints.** `CLOSE F1 WITH REWIND` at 2023. The words
 offered come from the parser's expected set, filtered by `EditionPlace` through construct availability; that stays.
 What changes is the citation: the description-technique rule ("the elements of a general format are written in the
 sequence it prints them") is a rule entry with a form per numbering of clause 5, and the statement's general format
@@ -595,7 +595,7 @@ to how many defects each area yields.
 - **Shared helpers.** A helper that reports for several statements takes the `Rule` from its caller. A wrong
   argument is still possible; the subject test is the net.
 - **Findings that speak of the edition.** A finding can still say something untrue of an edition ("takes 0..1
-  arguments", PB8222). The finding is code and is not checked.
+  arguments"). The finding is code and is not checked.
 - **Two homes during migration.** Between steps 3 and 7 a converted area uses the store and an unconverted one uses
   `Cite`. The `§` analyzer is on per directory, so the boundary is visible in the build.
 

@@ -142,7 +142,7 @@ public static class WordCharacterScreen
                 Close();
                 return;
             }
-            if (_chain.Count > 0 && (token.StartIndex < 0 || token.StartIndex != _chain[^1].Token.StopIndex + 1)) Close();
+            if (_chain.Count > 0 && (token.StartIndex < 0 || !TokenSpan.Abut(_chain[^1].Token, token))) Close();
             _chain.Add((token, isOperator));
         }
 
@@ -241,8 +241,8 @@ public static class WordCharacterScreen
             if (token.Channel != Lexer.DefaultTokenChannel) continue;
             if (token.Type == CobolLexer.MINUS)
             {
-                if ((i > 0 && tokens[i - 1].StopIndex + 1 == token.StartIndex)
-                    || (i + 1 < tokens.Count && tokens[i + 1].StartIndex == token.StopIndex + 1))
+                if ((i > 0 && TokenSpan.Abut(tokens[i - 1], token))
+                    || (i + 1 < tokens.Count && TokenSpan.Abut(token, tokens[i + 1])))
                     return true;
             }
             else if (IsCandidate(token, out _)) return true;

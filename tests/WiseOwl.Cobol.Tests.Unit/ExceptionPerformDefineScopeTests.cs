@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
@@ -241,7 +242,7 @@ public sealed class ExceptionPerformDefineScopeTests
             File.WriteAllText(path, source);
             if (copybook is not null) File.WriteAllText(Path.Combine(dir, "PB1066CB.cpy"), copybook + "\n");
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023, CopySearchPaths = [dir] });
+            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(2023), CopySearchPaths = [dir] });
             var tree = frontend.Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);

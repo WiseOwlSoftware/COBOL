@@ -95,8 +95,9 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         // refused by default: Format2OnlySpellingOf names every alternative.
         // A NULL the edition does not have is an undeclared user word, wherever the argument writes it.
         // §2023:8.9 reserves NULL from COBOL-2002 only, so at 85 the token names no declared item and the verdict is
-        // the §2023:8.4.2.1 undefined reference every other NULL position draws: asked BEFORE the Format-1 narrowing and the
-        // BY REFERENCE NULL screen below, which word a predefined address the edition does not have.
+        // the §2023:8.4.2.1 undefined reference every other NULL position draws, not the Format-1 narrowing's or the
+        // BY REFERENCE NULL screen's, which word a predefined address the edition does not have. Format2OnlySpellingOf asks
+        // the same question, so the judgement COBOL-85 makes up front (RefusedUpFront) leaves the argument to this verdict too.
         if (spellings.IsUndeclaredNullWord(a, bareArg))
         {
             using var atNull = ctx.Edition.At(a.Stop);   // the word is the last of each form of the argument

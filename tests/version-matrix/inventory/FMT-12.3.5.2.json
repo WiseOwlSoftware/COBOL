@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.3.5.2",
- "rule-digest": "f4e91fe1a6b6",
+ "rule-digest": "eee545c9fc35",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#sourceComputerParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#debuggingModeClause; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/EnvironmentConstructGate.cs#CheckDebuggingModeClause",
  "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name; conformance:cases/12.3.5-SOURCE-COMPUTER/pb830-source-computer-unrecognized-clause; conformance:cases/12.3.5-SOURCE-COMPUTER/pb830_computer_paragraph_clauses_85; conformance:cases/12.3.5-SOURCE-COMPUTER/pb5795_computer_name_spelled_as_device_name",

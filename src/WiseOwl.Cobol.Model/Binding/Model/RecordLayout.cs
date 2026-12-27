@@ -587,7 +587,7 @@ internal static class RecordLayout
     /// variable-length group (§2023:8.5.1.12.1). The subset of <see cref="IsOutOfLineRecord"/> that makes the implied
     /// RECORD clause Format 2 (<see cref="FileModel.ImpliesVariableFormat"/>).</summary>
     public static bool IsVariableLengthRecord(DataItem record) =>
-        record.IsDynamicLength || (record.IsGroup && RecordTree.HasVariableLengthSubordinate(record));
+        record.IsDynamicLength || VariableLengthCompatibility.IsVariableLength(record);
 
     /// <summary>The maximum byte size of one record description (ISO §2023:13.18.43.4 GR8b): "The maximum number of
     /// table elements described in the record is used in the summation above to determine the maximum number of

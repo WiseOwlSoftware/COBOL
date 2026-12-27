@@ -2,7 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Buffers;
 using System.Collections.Frozen;
+using System.Security.Cryptography;
 using System.Text.Json.Nodes;
+using WiseOwl.Cobol.Runtime.Mcs;
 
 namespace WiseOwl.Cobol.Runtime.Communication;
 
@@ -243,4 +245,12 @@ internal sealed class MessageDefinitions
 
 /// <summary>The <c>mcs.json</c> a run unit read: its parsed JSON (seeding dates the seed messages when it runs), the SHA-256 of its bytes (<c>Meta</c>'s hash) and the
 /// definitions built from it.</summary>
-internal sealed record DefinitionFile(JsonObject Json, byte[] Hash, MessageDefinitions Parsed);
+internal sealed record DefinitionFile(JsonObject Json, byte[] Hash, MessageDefinitions Parsed)
+{
+    /// <summary>The definitions of the MCS directory <paramref name="root"/>, or null when it has no <c>mcs.json</c>. A file that cannot be used throws what
+    /// <see cref="MessageStore.IsUnusable"/> lists: a definition is refused here, once, and not when the store is seeded.</summary>
+    internal static DefinitionFile? Read(string root) =>
+        McsDefinitionsFile.Read(root) is { } file
+            ? new DefinitionFile(file.Root, SHA256.HashData(file.Bytes), MessageDefinitions.Parse(file.Root, DateTimeOffset.UnixEpoch))
+            : null;
+}

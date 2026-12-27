@@ -242,8 +242,8 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         return device.IsRecovery ? null : Temporary(device, "__SCR-DEV-", "__scrDev", tag, justified: false, blankWhenZero: false);
     }
 
-    /// <summary>The literal of the VALUE clause: the one written, or the one a constant-name stands for (§2023:13.10.3 SR2,
-    /// §2023:13.10.4 GR1).</summary>
+    /// <summary>The literal of the VALUE clause: the one written, or the one a constant-name stands for (§2023:13.10.4
+    /// GR1).</summary>
     private BoundOperand? ValueLiteral(Core.ValueClauseOperandContext value) =>
         value.nonNumericLiteral() is { } quoted ? host.Literal.NonNumericLiteralOperand(quoted)
         : ctx.Data.ScreenValueWord(value) is { } word && host.Literal.LiteralAliasOf(word) is { } alias ? host.Literal.AliasOperand(alias)
@@ -351,7 +351,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
                 clause, SectionRule(clause));
             return false;
         }
-        if (!Edition.Edition.ScreenOperandRulesOf2014 || described is not { IsGroup: true } || !RecordTree.HasVariableLengthSubordinate(described)) return true;
+        if (!Edition.Edition.ScreenOperandRulesOf2014 || described is null || !VariableLengthCompatibility.IsVariableLength(described)) return true;
         Edition.Error(clause == "FROM"
             ? DiagnosticArms.ScreenOperandItem.IdentifierClauseVariableLengthGroup
             : clause == "TO"

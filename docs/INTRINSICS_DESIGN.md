@@ -195,7 +195,7 @@ ACCEPT/DISPLAY SYSTEM SOURCES — WiseOwl.Cobol.Runtime.CobolSystem with an inje
      public static string TimeHHMMSScc()=> Clock.Now.ToString("HHmmss") + Cs(Clock.Now);
      public static long DayOfWeek()     => ((long)Clock.Now.DayOfWeek + 6) % 7 + 1;  // 1=Mon..7=Sun
      /* DAY (yyDDD), DateYYYYMMDD, DayYYYYDDD likewise */ }
-  // ACCEPT X FROM DATE  → X = CobolString.Store(CobolSystem.DateYYMMDD(), width)  (or numeric Store if X is numeric)
+  // ACCEPT X FROM DATE  → X = CobolString.Store(<image of AcceptSource.Date()>, width)  (or numeric Store if X is numeric)
   // DISPLAY A B UPON SYSERR → System.Console.Error.WriteLine(imageA + imageB)
 
 THE RECIPE TABLE. How each of the 94 functions is lowered is one table, `Lowering/Emit/FunctionRecipes.cs`: a total switch from
@@ -269,7 +269,7 @@ extraction (DESIGN-architecture-review §8.3 (3)).
 ### FUNCTION argument shapes: table(ALL) expansion, optional trailing args (e.g. RANDOM seed), and variadic statistical functions — REAL argument parse trees (P7 Step 12).
 
 FUNCTION arguments parse through the grammar (`functionArgList` — the lexer suppresses the SUBSCRIPT push after
-`FUNCTION functionName`, keeps the §2023:8.3.5 comma/semicolon separator as `FNARG_SEPARATOR`, and lexes
+`FUNCTION functionName`, keeps the §2023:8.3.5 comma/semicolon separator as `LIST_SEPARATOR`, and lexes
 sign-adjacent-after-separator literals as `SIGNED_*` per §2023:8.7.1/§2023:8.3.3.3.2, so `MAX(A -4)` is two arguments and
 `MAX(A - 4)` one). Each argument binds via `BindArgOperand` — non-numeric literals stay categorized literal
 operands, a sole data reference stays a `BoundFieldOperand`, anything arithmetic goes through the ONE
@@ -855,11 +855,10 @@ moves are MOVEs), a value held for the several receivers of a MOVE (`BoundHeldVa
 evaluated once for a set of resultants with a floating-point one in it (`ReceiverContext.FloatInSet`) keep the significance of their
 arguments too. A MOVE differs from the COMPUTE only in the one rounding of an exact value: to the nearest, where a COMPUTE without
 ROUNDED truncates. ⛔ A
-function discontinuous at the exact value now takes, under a floating-point receiver, the value a fixed-point receiver's arithmetic gives
-the same argument (the coordinator's ruling): COBOL truncates a non-terminating quotient in decimal, so `A / 3 * 3` is
-6.99999 under main's own fixed receivers, `REM (A / 3 * 3, 7)` 6.99999, `INTEGER (A / 3 * 3)` 6 and `FRACTION-PART (A / 3 * 3)` .99999
-there; under COMP-2 the branch's REM is 7 (6.99...9 on the SDIDI, landing by nearest) and INTEGER 6, where main's 0 and 7 came from
-binary64 rounding 7/3 * 3 back to 7, the very evaluation the SDIDI lane removes;
+function discontinuous at the exact value takes, under a floating-point receiver, the value a fixed-point receiver's arithmetic gives
+the same argument: COBOL truncates a non-terminating quotient in decimal, so with A = 7 `A / 3 * 3` is 6.99999 under a fixed-point
+receiver, `REM (A / 3 * 3, 7)` 6.99999, `INTEGER (A / 3 * 3)` 6 and `FRACTION-PART (A / 3 * 3)` .99999; under COMP-2 REM is 7
+(6.99...9 on the SDIDI, landing by nearest) and INTEGER 6, never the 0 and 7 that binary64 arithmetic, which rounds 7/3 * 3 back to 7, gives;
 an SDIDI or wide argument is routed to the same native bodies by `RenderNum`'s native
 Dec arm, which returns the value on the SDIDI. Every variadic Float catalog row is a member. Witnessed by `conformance-suite/cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list`.
 
@@ -880,7 +879,7 @@ value "an implementor-defined approximation of the value of that expression"; CL
 GnuCOBOL 3.2.0, which evaluates the three from the exact arguments. So each function's `…Exact` body forms it on the
 256-bit wide form and rounds it ONCE: VARIANCE as `(n·Σdᵢ² − (Σdᵢ)²) / n²` over the arguments aligned to their common
 scale and shifted by the first (dᵢ = Xᵢ − X₁, so the deviations stay small exactly where the expression cancels),
-divided by `CobolWide.TryQuotientDec` (the one quotient rule MEAN's `MeanWide` divides by); STANDARD-DEVIATION as SQRT of
+divided by `CobolWide.QuotientDec` (the quotient MEAN's `MeanWide` takes, through `SumWide(…).QuotientDec`); STANDARD-DEVIATION as SQRT of
 that (`SqrtDec`, §2023:15.86.4 RV1); PRESENT-VALUE as one numerator over `p^n`, with `1 + rate = p / q` reduced. Work past the
 wide form's 77 digits (an argument at an extreme SDIDI exponent, many periods at a rate of many places) is the SDIDI body
 over the arguments' images, DOC-A.1-123's determination past 77 digits. Under a standard arithmetic mode the SDIDI bodies

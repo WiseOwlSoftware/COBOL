@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -17,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// published record structs and the repository record's decoder read, so this pins each row of the table over BOUND
 /// descriptions (the binder's own PICTURE and USAGE analysis, never a hand-built <see cref="PicInfo"/>): a fixed-point
 /// item by its capacity discipline — a PICTURE's digits for DISPLAY, a binary item's whole container when its
-/// truncation is by capacity (§2023:13.18.60.4 GR12 / DOC-A.1-208; kb/Work R10) — a floating-point item by its carrier, the character
+/// truncation is by capacity (§2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5; kb/Work R10) — a floating-point item by its carrier, the character
 /// classes as <see cref="string"/>, the pointer and object classes as their runtime carriers, and a group as its
 /// published record struct. The expected types are derived from each storage's range: a signed 8-byte container's
 /// [-2^63, 2^63) is <c>long</c>'s, an unsigned one's [0, 2^64) needs <c>Int128</c>, an unsigned 16-byte one's [0, 2^128)
@@ -42,10 +43,10 @@ public sealed class HostSurfaceTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }).Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(2023) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
-            var bound = new CompilationGroupBinder().Bind(tree!, new EditionContext(2023));
+            var bound = new CompilationGroupBinder().Bind(tree!, new EditionContext(EditionInfo.Of(2023)));
             return bound.Units[0].Data;
         }
         finally { FileHarness.TryDelete(path); }

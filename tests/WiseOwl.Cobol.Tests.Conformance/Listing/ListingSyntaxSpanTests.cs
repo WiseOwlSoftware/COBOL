@@ -160,6 +160,93 @@ public sealed class ListingSyntaxSpanTests : IDisposable
         Assert.DoesNotContain(copies[1].Spans, s => s.Column == copies[1].Text.IndexOf("SYN-FIELD", StringComparison.Ordinal) + 1);
     }
 
+    // The text stages read these statements and take them out of the text (§2023:7.2.3.4 GR6, §2023:7.2.4.1), so the lexer reads none of
+    // their words. TXTREC holds REPLACE statements of its own, and is copied twice.
+    private const string Statements2023 = """
+        000100 IDENTIFICATION DIVISION.
+        000200 PROGRAM-ID. TXT23.
+        000300 DATA DIVISION.
+        000400 WORKING-STORAGE SECTION.
+        000500     COPY TXTREC OF "LIB1" SUPPRESS PRINTING.
+        000600     REPLACE ==PT-A== BY ==PT-B==, LEADING ==OLD-== BY
+        000700         ==NEW-== ==N"x"== BY ==B"1" 7==.
+        000800 01  OLD-ITEM PIC X.
+        000900     REPLACE LAST OFF.
+        001000     COPY TXTREC REPLACING ==PIC 9(2)== BY ==PIC X(2)==
+        001100         ==TXT-FIELD== BY ==TXT-OTHER==.
+        001200 PROCEDURE DIVISION.
+        001300     GOBACK.
+        """;
+
+    private const string TxtRec = """
+               REPLACE ==WAS== BY ==IS==.
+               01  TXT-FIELD PIC 9(2).
+               REPLACE OFF.
+        """;
+
+    /// <summary>Every character of the program text of <paramref name="line"/> that is no space is in a span.</summary>
+    private static void IsClassedWhole(ListingLine line)
+    {
+        for (int i = 7; i < line.Text.Length; i++)
+            Assert.True(line.Text[i] == ' ' || line.Spans.Any(s => s.Column <= i + 1 && i + 1 < s.Column + s.Length),
+                $"line {line.FileLine}, column {i + 1}: '{line.Text[i]}' of \"{line.Text}\" is in no span");
+    }
+
+    [Fact]
+    public void TheWordsOfACopyAndAReplaceStatement_AreWhatTheirGeneralFormatsReadThemAs()
+    {
+        File.WriteAllText(Path.Combine(_dir, "TXTREC.cpy"), TxtRec);
+        File.WriteAllText(Path.Combine(Directory.CreateDirectory(Path.Combine(_dir, "LIB1")).FullName, "TXTREC.cpy"), TxtRec);
+        var listing = Compile("txt23", Statements2023, 2023);
+        // §2023:7.2.3.2: COPY text-name-1 OF literal-2 SUPPRESS PRINTING; §2023:8.9 reserves COPY, OF, SUPPRESS and PRINTING.
+        var copy = Line(listing, 5);
+        foreach (string word in new[] { "COPY", "OF", "SUPPRESS", "PRINTING" }) HasSpan(copy, word, ListingSpanClass.ReservedWord);
+        HasSpan(copy, "TXTREC", ListingSpanClass.UserWord);
+        HasSpan(copy, "\"LIB1\"", ListingSpanClass.AlphanumericLiteral);
+        // §2023:7.2.4.2; the pseudo-text delimiter is a separator (§2023:8.3.5 SR6), and a literal in pseudo-text a literal.
+        var replace = Line(listing, 6);
+        foreach (string word in new[] { "REPLACE", "BY", "LEADING" }) HasSpan(replace, word, ListingSpanClass.ReservedWord);
+        foreach (string word in new[] { "PT-A", "PT-B", "OLD-" }) HasSpan(replace, word, ListingSpanClass.PseudoText);
+        HasSpan(replace, "==", ListingSpanClass.Separator);
+        HasSpan(replace, ",", ListingSpanClass.Separator);
+        HasSpan(Line(listing, 7), "NEW-", ListingSpanClass.PseudoText);
+        HasSpan(Line(listing, 7), "N\"x\"", ListingSpanClass.NationalLiteral);
+        HasSpan(Line(listing, 7), "B\"1\"", ListingSpanClass.BooleanLiteral);
+        HasSpan(Line(listing, 9), "LAST", ListingSpanClass.ReservedWord);
+        HasSpan(Line(listing, 9), "OFF", ListingSpanClass.ReservedWord);
+        foreach (int line in new[] { 5, 6, 7, 9, 10, 11 }) IsClassedWhole(Line(listing, line));
+        // The statements a library text holds, in each block it was copied to.
+        Assert.Equal(2, listing.Inclusions.Count);
+        foreach (var inclusion in listing.Inclusions)
+        {
+            HasSpan(Line(listing, 1, inclusion.Id), "WAS", ListingSpanClass.PseudoText);
+            IsClassedWhole(Line(listing, 1, inclusion.Id));
+            HasSpan(Line(listing, 3, inclusion.Id), "OFF", ListingSpanClass.ReservedWord);
+        }
+    }
+
+    private const string Continued85 = """
+        000100 IDENTIFICATION DIVISION.
+        000200 PROGRAM-ID. CON85.
+        000300     REPLACE ==OLD-NA
+        000400-    ME== BY ==NEW-NAME==.
+        000500 PROCEDURE DIVISION.
+        000600 P-1.
+        000700     STOP RUN.
+        """;
+
+    [Fact]
+    public void AWordOfPseudoTextContinuedOntoTheNextLine_IsClassedOnBothLines()
+    {
+        // §1985:IV.7.2.2: "the first nonblank character in area B of the current line is the successor of the last nonblank
+        // character of the preceding line".
+        var listing = Compile("con85", Continued85, 85);
+        HasSpan(Line(listing, 3), "OLD-NA", ListingSpanClass.PseudoText);
+        HasSpan(Line(listing, 4), "ME", ListingSpanClass.PseudoText);
+        IsClassedWhole(Line(listing, 3));
+        IsClassedWhole(Line(listing, 4));
+    }
+
     // A REPLACE whose pseudo-text names DIVISION leaves the division of the lines after it unknown to the logical conversion, which
     // CARRIES their comment-entry candidates to the resolver (docs/CONFORMANCE.md D-CE2).
     private const string Carried85 = """

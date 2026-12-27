@@ -297,9 +297,8 @@ public static class CompilerDriver
         {
             Inputs = inputs,
             NistTestName = options.NistTestName,
-            DialectLevel = options.Edition.Year,
+            Edition = options.Edition,
             // The preprocessor-level removal gates honor the same severity axis.
-            Permissive = options.Edition.Permissive,
             InitialFormat = options.SourceFormat,   // §2023:7.3.24.3 GR2 fixed by default
             RecordsListing = recordsListing,   // No listing, no listing work
             CopySearchPaths = copyPaths,
@@ -343,7 +342,7 @@ public static class CompilerDriver
         // group's compile-time TurnState.
         // The edition sink of a bind: the program's own, and a check sink for a bind whose only output is its diagnostics (the other
         // reading of the debugging lines, OtherDebuggingReadingCheck), which publishes nothing and records nothing for a listing.
-        Binding.EditionContext NewEdition(bool check) => new(options.Edition.Year, options.Edition.Permissive)
+        Binding.EditionContext NewEdition(bool check) => new(options.Edition)
             {
                 // Bind-time diagnostics and the bound tree's user-facing lines (DEBUG-LINE,
                 // EXCEPTION-LOCATION) name the file and line the user edits, through the frontend's origin map.
@@ -394,8 +393,11 @@ public static class CompilerDriver
         if (tree is null || diagnostics.HasErrors)
         {
             if ((tree ?? parsed.RecoveredTree) is { } refused) Validation.FaultedSourceScreens.Run(refused, edition, diagnostics.Diagnostics);
+            // The directive stage's verdict and the screens' reports stand among the parse's by source position: each is found after
+            // the parse, and names a place the reader meets before the errors it can explain.
+            diagnostics.AddBeforeEffects(edition.Records, from: 0);
             return new Result(Outcome.FrontendError, "", null)
-                { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
+                { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = [.. diagnostics.Diagnostics] };
         }
         // The external repository (ISO §2023:8.13): the --repository directories, else the
         // output directory, then the --reference assemblies; the output itself is never resolved against.

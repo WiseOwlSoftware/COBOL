@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 /// §2023:8.4.3.3.2's omitted, bracketed length (the slice then runs to the rightmost position, §2023:8.4.3.3.4 GR5c).</param>
 /// <param name="Subscript">The subscripts written on the operand, as the identity of the written reference: integer literals by value
 /// (<c>1, 2</c>), any other form by its words, upper-cased and separated by one space (§2023:8.2: COBOL words are case-insensitive;
-/// a comma is a separator, §2002:8.3.3.4); empty when none. COBOL-2002 admits them (§2002:5.1.3, §2002:13.16.15.2 SR3 "may be
+/// a comma is a separator, §2002:8.3.2 SR2); empty when none. COBOL-2002 admits them (§2002:5.1.3, §2002:13.16.15.2 SR3 "may be
 /// qualified" with the operand's subscription), 2014 and later refuse them (§2014:13.18.16.2 SR3), so a non-empty text is a 2002 operand.</param>
 public sealed record ReportControlRef(
     WrittenDataName Operand, string Subscript, int? RefModStart, int? RefModLength)

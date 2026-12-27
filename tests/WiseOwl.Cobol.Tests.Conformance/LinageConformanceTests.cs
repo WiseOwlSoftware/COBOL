@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class LinageConformanceTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new();
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(85);
 
     /// <summary>Compile-and-run on the greenfield compiler; assert the spec-derived stdout.</summary>
     private static void AssertSpec(string source, string expected)

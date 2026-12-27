@@ -78,7 +78,7 @@ public sealed class FileBoundaryTests : IDisposable
         c.Close();   // its own final flush is refused too: §2023:9.1.13.6 GR1's '30' through Close's catch
     }
 
-    /// <summary>The same rule on Windows, at the largest file of an NTFS volume, which refuses the write with ERROR_INVALID_PARAMETER (kb/Work PB9190): the WRITE is '34' when the file has the largest size
+    /// <summary>The same rule on Windows, at the largest file of an NTFS volume, which refuses the write with ERROR_INVALID_PARAMETER: the WRITE is '34' when the file has the largest size
     /// already, and when the refused bytes begin below it and end past it. The file has the records that were answered '00' and no part of the refused one.</summary>
     [LargestFileTheory]
     [InlineData(false, 0)]

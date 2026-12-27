@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -10,7 +11,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>⛔ A REFUSED CLAUSE OR ENTRY OF A FILE OR REPORT DESCRIPTION DRAWS NO FALSE SECOND REPORT (kb/Work PB9356). A rule that asks what
+/// <summary>⛔ A REFUSED CLAUSE OR ENTRY OF A FILE OR REPORT DESCRIPTION DRAWS NO FALSE SECOND REPORT. A rule that asks what
 /// the program WROTE (is the report named in a REPORT clause, does the file have a LINAGE clause, is the record in a file
 /// description entry, is the file described in an SD) answers from what the binder BOUND, and a refused clause or entry is not
 /// bound, so the program would be told that it lacks what it has. Each program has exactly one fault, and the whole list of its
@@ -145,9 +146,9 @@ public sealed class RefusedDescriptionFollowOnTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = year }).Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(year) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, $"{kind} at {year}: {string.Join("\n", diags.Diagnostics)}");
-            var edition = new EditionContext(year);
+            var edition = new EditionContext(EditionInfo.Of(year));
             new CompilationGroupBinder().Bind(tree!, edition);
             return [.. edition.Diagnostics.Concat(edition.Warnings).Select(d => Regex.Match(d, @"\((\d+),\d+\).*?(COBOL\d{4})", RegexOptions.Singleline) is { Success: true } m
                 ? $"{m.Groups[2].Value}@{m.Groups[1].Value}" : d)];

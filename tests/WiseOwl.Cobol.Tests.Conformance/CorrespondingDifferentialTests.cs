@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class CorrespondingDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new();
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(85);
 
     private static readonly WiseOwlCobolCompiler WiseOwlCobol2023 = new(2023);
 

@@ -362,7 +362,7 @@ def main() -> int:
             stateless = root / f"stateless-{year}.json"
             code, out = run(["change-batch", "--edition", year, "--out", str(stateless)], fake)
             check(f"change-batch --edition {year} with no --state is refused by name, and writes nothing: a record "
-                  "follows only from a read decision (kb/Work PB5589)",
+                  "follows only from a read decision",
                   isinstance(code, str) and "needs --state" in code and not stateless.exists())
         import lineage_reads  # noqa: PLC0415  (the read records)
         import lineage_screen  # noqa: PLC0415  (the flags a decision answers)
@@ -372,7 +372,7 @@ def main() -> int:
         said = {"flag": detail, "answer": "the 2002 rule governs format 1 alone, as its counterpart does"}
         check("a record for a flagged pair whose decision answers no flag is refused, by rule and trigger; one that "
               "answers it, for the flag's detail, stands; an answer to a trigger that flags nothing is refused "
-              "(kb/Work PB5589, PB5597)",
+              "(kb/Work PB5597)",
               len(lineage_screen.unanswered([rec], flagged)) == 1 and "band-formats" in lineage_screen.unanswered([rec], flagged)[0]
               and lineage_screen.unanswered([{**rec, "next": {**rec["next"], "answers": {"band-formats": said}}}],
                                             flagged) == []

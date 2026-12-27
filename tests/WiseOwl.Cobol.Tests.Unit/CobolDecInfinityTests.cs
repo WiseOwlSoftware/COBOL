@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The infinities of standard-decimal arithmetic (kb/Work PB9790). §2023:8.8.1.5.3 and §2014:8.8.1.5.2 perform the four operations as ISO/IEC 60559
+/// The infinities of standard-decimal arithmetic. §2023:8.8.1.5.3 and §2014:8.8.1.5.2 perform the four operations as ISO/IEC 60559
 /// specifies them, and Clause 6 of that standard is their arithmetic over an infinity, which decimal128 contains. A combination that signals the 'invalid
 /// operation' state (infinity - infinity, infinity * 0, infinity / infinity) is EC-DATA-INCOMPATIBLE (§2023:8.8.1.5.1, §2014:8.8.1.5), no size error, and
 /// unchecked a quiet NaN. Native arithmetic has the same results and signals nothing.

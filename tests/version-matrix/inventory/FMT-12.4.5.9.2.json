@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.9.2",
- "rule-digest": "add7e65d9745",
+ "rule-digest": "6701788ed9f0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#lockModeClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#lockOnPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#multipleKeyword; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapLockMode",
  "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/pb755-lock-on-omitted; conformance:cases/12.4.5.9-LOCK-MODE/pb755_lock_on_multiple_records; conformance:cases/12.4.5.9-LOCK-MODE/pb695_lock_mode_optional_words; conformance:cases/12.4.5.9-LOCK-MODE/pb3794_multiple_data_item_lock_on_multiple",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.63.2",
- "rule-digest": "a67b2abeed65",
+ "rule-digest": "1750db958f50",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#valueClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#valueClauseFalsePhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#valueClauseTablePhrase; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ValueClauseReader.cs#CheckValueConnective; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/ValueOperandReader.cs#RangeAlphabetPhraseOf",
  "test-ref": "conformance:cases/13.18.63-VALUE/pb502_value_range_in_alphabet; conformance:cases/13.18.63-VALUE/pb695_value_false_optional_words; conformance:cases/13.18.63-VALUE/pb455_set_false_group_length; conformance:cases/13.18.63-VALUE/pb559-value-connective-crossed; conformance:cases/13.18.63-VALUE/pb559-value-format1-values; conformance:cases/13.18.63-VALUE/pb890-value-alphabet-without-through; conformance-test:ValueFormat2Tests.GluedMultiLiteral_Rejected1585; conformance:cases/13.18.63-VALUE/pb983_range_alphabet_in_optional; unit:TrailingInPhraseDriftTests.RangeAlphabetPhrase_InIsOptional_InEveryFormatThatPrintsIt",

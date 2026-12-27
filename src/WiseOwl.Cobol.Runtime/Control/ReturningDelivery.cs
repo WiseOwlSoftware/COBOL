@@ -262,7 +262,7 @@ internal static class ReturningDelivery
         a.Cell.StoreArea(a.Offset, source.Cell.CopyArea(source.Offset, width, source.DynBase, components), a.DynBase, components);
     }
 
-    /// <summary>Data-pointer RETURNING delivery (§2023:14.2.3 GR7 over a USAGE POINTER
+    /// <summary>Data-pointer RETURNING delivery (§2023:14.2.3 GR6 over a USAGE POINTER
     /// item; without it, legal source would draw CS1503 because no overload matches the carrier type).</summary>
     internal static void StoreReturn(CobolArg? ret, ManagedPointer value)
     {
@@ -293,7 +293,7 @@ internal static class ReturningDelivery
     }
 
     /// <summary>Message-tag RETURNING delivery (§2023:14.2.2 SR5 admits a level-01 or -77 linkage item of
-    /// any usage as the RETURNING item, §2023:14.2.3 GR7 delivers it). A <see cref="MessageTag"/> is a readonly identity struct that
+    /// any usage as the RETURNING item, §2023:14.2.3 GR6 delivers it). A <see cref="MessageTag"/> is a readonly identity struct that
     /// crosses by value like the program-pointer twin above; without this overload the generated <c>StoreReturn(__ret, L_RES)</c>
     /// would bind only to the object-reference generic and draw CS0315.</summary>
     internal static void StoreReturn(CobolArg? ret, MessageTag value)

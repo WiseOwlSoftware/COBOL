@@ -180,8 +180,8 @@ public sealed class DebuggingLineRewriterTests
         Assert.Equal(expected, DebuggingLineRewriter.Rewrite(stream, DebuggingLinePlacement.AfterObjectComputer).MisplacedLines.Count);
     }
 
-    /// <summary>§2002:6.2.7: "A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER paragraph"
-    /// (kb/Work PB7450): at 2002 the boundary is that paragraph's end, so a line between SOURCE-COMPUTER and OBJECT-COMPUTER, which
+    /// <summary>§2002:6.2.7: "A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER paragraph":
+    /// at 2002 the boundary is that paragraph's end, so a line between SOURCE-COMPUTER and OBJECT-COMPUTER, which
     /// COBOL-85 refuses, is in its place; a line before SOURCE-COMPUTER, or in a unit with none before its Data or Procedure
     /// Division, is named; the empty form ends at the next paragraph or the INPUT-OUTPUT SECTION.</summary>
     [Theory]

@@ -39,13 +39,13 @@ internal static class UsageKeywords
             // non-conforming). Documented non-support: rejected with an error (never a silent wrong
             // representation). The member flows through so the 2014 introduction gate still fires below 2014.
             case Usage.FloatBinary128:
-                edition.Error(DiagnosticArms.FloatUsageUnsupported.UsageFloatBinary128Binary128Processor, where, ieee60559);
+                edition.NotProvided(DiagnosticArms.FloatUsageUnsupported.UsageFloatBinary128Binary128Processor, where, ieee60559);
                 break;
             case Usage.FloatDecimal16:
-                edition.Error(DiagnosticArms.FloatUsageUnsupported.UsageFloatDecimal16Decimal64Processor, where, ieee60559);
+                edition.NotProvided(DiagnosticArms.FloatUsageUnsupported.UsageFloatDecimal16Decimal64Processor, where, ieee60559);
                 break;
             case Usage.FloatDecimal34:
-                edition.Error(DiagnosticArms.FloatUsageUnsupported.UsageFloatDecimal34Decimal128Processor, where, ieee60559);
+                edition.NotProvided(DiagnosticArms.FloatUsageUnsupported.UsageFloatDecimal34Decimal128Processor, where, ieee60559);
                 break;
         }
         return usage;

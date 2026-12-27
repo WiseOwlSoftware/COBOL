@@ -19,7 +19,7 @@ public static class LiteralTokens
 
     /// <summary>Every token type that is a floating-point numeric literal (ISO §2023:8.3.3.3.3): the dot-decimal
     /// <c>FLOATLIT</c> and its DECIMAL-POINT IS COMMA twin <c>COMMA_FLOATLIT</c>. The sign-adjacent lexer twins
-    /// (<c>FN_SIGNED_FLOATLIT</c>, <c>FN_SIGNED_COMMA_FLOATLIT</c>) are retyped to these two by the lexer action
+    /// (<c>LIST_SIGNED_FLOATLIT</c>, <c>LIST_SIGNED_COMMA_FLOATLIT</c>) are retyped to these two by the lexer action
     /// <c>OnSignedLiteral</c>, so the parser, and the screen, only ever see these. Read by <c>LiteralScreen</c> for the
     /// literal FORMAT's edition gate (the floating-point-literal-2002 construct); a separate set from
     /// <see cref="Types"/> because those are the delimited literals, whose length, grouping, repertoire and separation

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.14.2",
- "rule-digest": "8af75d870eff",
+ "rule-digest": "d7d60e7b2519",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportColumnOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenColumnClause; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ReportWriterConstructGate.cs#CheckReportColumnClause",
  "test-ref": "conformance:cases/13.18.14-COLUMN/pb1220_column_alignment; conformance:cases/13.18.14-COLUMN/pb1220-column-alignment-at-85; conformance:cases/13.18.14-COLUMN/FMT-13_18_14_2",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.45.2",
- "rule-digest": "f1bc0758c498",
+ "rule-digest": "90d901192bcb",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#suppressStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindStatement",
  "test-ref": "conformance:cases/13.18.16-CONTROL/rw_suppress; conformance:cases/14.9.45-SUPPRESS/fmt_14_9_45_2_suppress_without_printing",

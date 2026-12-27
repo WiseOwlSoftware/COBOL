@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.35.2",
- "rule-digest": "5828fce20c76",
+ "rule-digest": "1f7a266ad7d2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#BindArgOperand",
  "test-ref": "conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/exp_standard_decimal_eae",

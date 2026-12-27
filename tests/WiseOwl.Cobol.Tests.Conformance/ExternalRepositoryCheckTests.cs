@@ -242,7 +242,7 @@ public sealed class ExternalRepositoryCheckTests
     };
 
     /// <summary>"The type of the source unit - program, function, class, or interface" is information the repository holds (§2002:8.13,
-    /// §2014:8.13, §2023:8.13), so a unit of one kind under the name an entry gives another is flagged (kb/Work PB7947).</summary>
+    /// §2014:8.13, §2023:8.13), so a unit of one kind under the name an entry gives another is flagged.</summary>
     [Theory]
     [InlineData(2002, "program", "function prototype")]
     [InlineData(2002, "function", "program")]

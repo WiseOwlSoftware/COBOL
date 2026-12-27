@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
@@ -18,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// forms according to the rules for the MOVE statement" — is the only rule that admits a numeric literal on a
 /// numeric-edited subject, and Annex E.3.3 item 43 dates it as a COBOL-2023 addition. Format 3, the condition-name
 /// VALUE, is not in its list: a condition-name over a numeric-edited item writes the edited image (SR7) at every
-/// edition, and a numeric literal there is refused at every edition (kb/Work PB7278).</para>
+/// edition, and a numeric literal there is refused at every edition.</para>
 ///
 /// <para><b>Why a property and not only a golden.</b> The rule was written down TWICE — its literal-FORM half in
 /// <c>ValueLiteralScreen.ValidateValueCategory</c>, which the item VALUE, the level-88 set and the group VALUE all funnel
@@ -54,7 +55,7 @@ public sealed class NumericEditedValueEditionGateDriftTests
     {
         // A floating-point edited subject is itself a COBOL-2002 construct: at 85 its PICTURE's own gate refuses the entry
         // alone (VersionConformancePass, which this data-binder harness does not run), and no VALUE rule is asked of it
-        // (kb/Work PB7430; EditionGateAloneTests). Its numeric literal is measured where the subject exists.
+        // (EditionGateAloneTests). Its numeric literal is measured where the subject exists.
         int[] editions = label.Contains("float-edited", StringComparison.Ordinal) ? [2002, 2014] : [85, 2002, 2014];
         foreach (int edition in editions)
             Assert.True(Bind(label + edition, src, edition).Any(d => d.Contains("COBOL0900", StringComparison.Ordinal)),
@@ -75,7 +76,7 @@ public sealed class NumericEditedValueEditionGateDriftTests
     /// <summary>Format 3 is not in SR6's list, and no earlier edition admits the numeric literal either
     /// (§2014:13.18.63.2 SR4, §2002:13.16.61.2 SR4, §1985:VI.5.15.4 GR1b), so a condition-name's numeric literal over a
     /// numeric-edited conditional variable is refused at EVERY edition, once, by the literal-class diagnostic and not by
-    /// the edition gate (kb/Work PB7278).</summary>
+    /// the edition gate.</summary>
     [Theory]
     [InlineData("FORMAT3-condition-name", "       01  X  PIC ZZ9.99.\r\n           88  X-TEN  VALUE 10.\r\n")]
     [InlineData("FORMAT3-condition-name-zero", "       01  X  PIC ZZ9.\r\n           88  X-ZERO  VALUE 0.\r\n")]
@@ -143,11 +144,11 @@ public sealed class NumericEditedValueEditionGateDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline }).Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(85) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
-            var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();
-            var binder = new DataBinder(new EditionContext(edition));
+            var program = tree!.programUnit().First();
+            var binder = new DataBinder(new EditionContext(EditionInfo.Of(edition)));
             binder.Bind(program);
             return binder.Edition.Diagnostics.ToList();
         }

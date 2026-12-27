@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.64.2",
- "rule-digest": "18bf1d5f59f0",
+ "rule-digest": "92bf055bb2c2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#VaryingInteger; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportVaryingClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateVaryingClause; src/WiseOwl.Cobol.Lowering/Verbs/ReportVaryingEmitter.cs#VaryValue",
  "test-ref": "conformance:cases/13.18.64-VARYING/pb1305_report_varying_expression; conformance:cases/13.18.64-VARYING/pb1305_report_varying_standard_decimal; conformance:cases/13.18.64-VARYING/pb1305-report-varying-85; conformance:cases/13.18.64-VARYING/pb5577-validate-varying; conformance:cases/13.18.64-VARYING/pb5577-validate-varying-below-2002; conformance:cases/13.18.64-VARYING/pb4550_report_varying_after_source",

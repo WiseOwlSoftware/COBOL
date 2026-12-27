@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A REFERENCE THROUGH A VIEW OF A STORAGE AREA COSTS THE VIEW, NEVER THE AREA (kb/Work PB9227, PB9240). The cost is counted, not
+/// ⛔ A REFERENCE THROUGH A VIEW OF A STORAGE AREA COSTS THE VIEW, NEVER THE AREA. The cost is counted, not
 /// timed: <see cref="CharacterArea.AreaCopies"/> is how many times the thread copied a whole area, and storing into every element
 /// of a table, or into every slice of an item, copies it once whatever the number of elements. The other tests hold the area's rules to
 /// the ones of the string kernels (<see cref="CobolString.Window(string?, int, int)"/>, <see cref="CobolString.WindowInto"/>,

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.9.2",
- "rule-digest": "29d5373df01b",
+ "rule-digest": "730cad02565b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenSection; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindSection",
  "test-ref": "conformance:cases/13.8@2002-Screen-section/scr-fmt-screen-section; conformance:cases/13.9-Screen-section/pb4306-screen-section-constant-entry",

@@ -103,7 +103,7 @@ public sealed class SectionDifferentialTests
     [Fact]
     public void UnqualifiedDuplicate_ResolvesWithinOwnSection()
     {
-        var (ok, output, detail) = new WiseOwlCobolCompiler().CompileAndRun(Program("01 WS-N PIC 9 VALUE 0.", """
+        var (ok, output, detail) = new WiseOwlCobolCompiler(85).CompileAndRun(Program("01 WS-N PIC 9 VALUE 0.", """
             MAIN-SECT SECTION.
             MAIN-PARA.
                 PERFORM CALLER OF SECT-TWO.

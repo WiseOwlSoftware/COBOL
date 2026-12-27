@@ -11,10 +11,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// implementation, such as precompilers"), and this implementation has none. The block drew
 /// <c>COBOL0001: cannot parse construct near 'SQL'</c>, the message of a typo, and a block in WORKING-STORAGE or at the
 /// head of a paragraph's sentences failed in a decision so high in the parse that its recovery lost the rest of the
-/// program. <c>CobolErrorStrategy</c> now refuses the block with COBOL5818 at its EXEC: at a decision where the parse
-/// cannot read the block as COBOL, the block becomes one token (<c>EmbeddedBlockReading</c>), a statement where a
-/// statement may begin and nothing elsewhere, and the pass is run again so every prediction sees it; at a syntax error
-/// inside a block the decision read, the report covers the block and the recovery consumes it whole. Like
+/// program. <c>EmbeddedBlockReading</c> makes each block one token before the parse, so every prediction sees it: a statement
+/// where a statement may begin, consumed as nothing elsewhere (<c>CobolErrorStrategy</c>), and refused once with COBOL5818 at
+/// its EXEC. Like
 /// <see cref="ParseRecoveryDeletionTests"/>, these assert the COUNT. Where EXEC, SQL and END-EXEC are the program's own
 /// data items, nothing is refused: the conformance case <c>pb4341-exec-is-a-user-word</c> compiles and runs that program
 /// at all four editions.
@@ -25,8 +24,7 @@ public sealed class EmbeddedPrecompilerBlockTests
 
     /// <summary>A block where a sentence, a statement or an entry would stand: one COBOL5818 at the EXEC, naming the
     /// embedded language, and nothing else. The DELETE row is a word of the SQL text that is also a COBOL verb, which
-    /// must not resume the parse as a statement; the MOVE row is the second arm (the block read as the receiving list
-    /// until the SQL text's SELECT failed). ⛔ The rows from the IF ... ELSE on are a block that is the only statement of a
+    /// must not resume the parse as a statement; in the MOVE row the block stands where the receiving operand is due. ⛔ The rows from the IF ... ELSE on are a block that is the only statement of a
     /// construct's branch which the recovery consumed as nothing, so the construct lacked its
     /// statement (ISO §2023:14.9.19.3 SR1)) and drew a false COBOL0306 at END-IF, a false COBOL2073 at WHEN OTHER (after
     /// <c>WHEN 1</c>, whose prediction read "1 IS EXEC" as a class condition), or lost the blocks after it.</summary>

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.10.2",
- "rule-digest": "80e87404b097",
+ "rule-digest": "e475a55d177b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blockContainsClause; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs#Slots",
  "test-ref": "conformance:cases/13.18.10-BLOCK-CONTAINS/l1c02_block_contains_forms; conformance:cases/13.18.10-BLOCK-CONTAINS/FMT-13_18_10_2",

@@ -37,6 +37,7 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
         using var family = b.Family(EmitFamily.SortAndMerge);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         if (rl.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // GR4 a): the bound implicit MOVE
+        if (seqIo.Released.AreaCountTest(rl.File, rl.Record) is { } test) body.Add(test);
         // a record holding managed slots (a message tag, object reference or pointer) has no character
         // image that reads back, so it is sent as its one-way transfer image (the positions the keys are windows over, the
         // slots' reserved placeholders in their places) beside its leaf vector, which carries the slots themselves.

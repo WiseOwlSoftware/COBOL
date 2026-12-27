@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.47.2",
- "rule-digest": "b1f342ea759e",
+ "rule-digest": "5aa9246fdc1b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#RepeatsAnArgument",
  "test-ref": "unit:IntrinsicRepeatedArgumentDriftTests.RepeatsAnArgument_IsExactly_TheFormatsEllipsis; conformance-test:IntrinsicFunctionDifferentialTests.IntegerDateForm_Epoch_PinnedToSpec; conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.47-INTEGER-OF-DAY-function/FMT-15_47_2",

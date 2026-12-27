@@ -181,9 +181,9 @@ clear of what it holds where no other row's word stands in the way. `restyle` as
 drawing (`compare` empty) and refuses what it cannot derive: a box drawn as a full rectangle (rule 9 draws sides
 only) and the batch's arrows. Those, and a drawing the page shows wrong, are the refuter's own, `neither`.
 
-**The figure audits on a scan**. `--check` holds every figure of a scanned edition to the measured
-page, so the audits that check a vector page's underlines, structure and words (`audit_underlining`,
-`audit_figure_structure`, `audit_figure_text`) have no scan arm: on a scan they refuse, naming `spec_pdf.scan_check`.
+**One check of a figure**. `sweep_figures.py --check [--edition Y]` holds every figure of an edition to its printed page:
+underlines, brackets, braces, choice bars and words. It reads the licensed PDF, so CI does not run it; a change of a
+general format in a transcription runs it before the commit.
 `audit_grammar_optional_words` checks the grammar against the figures, which nothing else does, so on a scan it reads
 the decided figures in the transcription (`figure_options.read_drawn`) instead of the PDF's vector layer.
 

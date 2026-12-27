@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.3.23.2",
- "rule-digest": "efe586d4f729",
+ "rule-digest": "3d637b3ba147",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/RefModZeroLengthDirectiveProcessor.cs#Process; src/WiseOwl.Cobol.Editions/DirectiveOperandSyntax.cs#DirectiveOperandSyntax",
  "test-ref": "conformance:cases/7.3.23-REF-MOD-ZERO-LENGTH/ref-mod-zero-length-malformed; unit:CompilerDirectiveCatalogDriftTests.EveryClosedOperandDirective_DiagnosesAMalformedOperand; unit:CompilerDirectiveCatalogDriftTests.EveryClosedOperandDirective_AcceptsAConformingOperand; conformance:cases/7.3.23-REF-MOD-ZERO-LENGTH/FMT-7_3_23_2",

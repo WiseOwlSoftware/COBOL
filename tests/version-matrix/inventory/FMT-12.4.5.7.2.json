@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.7.2",
- "rule-digest": "675f8e443d15",
+ "rule-digest": "69dc727bb9d0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileCollatingSequenceClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#collatingForPhrase; src/WiseOwl.Cobol.Compiler/Binding/ChoiceIndicators.cs#ForPhrasePair; src/WiseOwl.Cobol.Compiler/Binding/ChoiceIndicators.cs#AlphabetPair; src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#CaptureFileCollating; src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#CollatingKeyNamed; src/WiseOwl.Cobol.Compiler/Binding/FileCollatingResolver.cs#ResolveFileCollating",
  "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1075_collating_qualified_key; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/l1-file-collating-key-subscripted; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1075-file-collating-for-repeated; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1075-program-collating-for-repeated; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1075-sort-collating-for-repeated; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1075-code-set-for-repeated; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb1075-character-classification-for-repeated; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/FMT-12_4_5_7_2",

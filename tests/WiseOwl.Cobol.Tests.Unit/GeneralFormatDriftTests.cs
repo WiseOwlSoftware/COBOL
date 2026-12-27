@@ -38,7 +38,7 @@ public sealed class GeneralFormatDriftTests : WiseOwlCobolTestBase
 
     /// <summary>The one citation, per edition: the 1985 subclauses at COBOL-85, joined where each I-O module prints its own,
     /// and each later edition's own subclause, designated (the 2023 one at COBOL-85 for a format COBOL-85 lacks). The 2002 and
-    /// 2014 subclauses are those editions' "General format" headings (§2002:12.2.6.1, §2014:12.3.6.1; kb/Work PB7377).</summary>
+    /// 2014 subclauses are those editions' "General format" headings (§2002:12.2.6.1, §2014:12.3.6.1).</summary>
     [Fact]
     public void TheCitation_IsTheEditionsOwnSubclause()
     {

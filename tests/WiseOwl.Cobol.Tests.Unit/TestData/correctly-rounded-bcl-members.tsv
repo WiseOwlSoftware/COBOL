@@ -103,6 +103,7 @@ System.Numerics.BigInteger::System.Numerics.BigInteger op_Subtraction(System.Num
 System.Numerics.BigInteger::System.Numerics.BigInteger op_UnaryNegation(System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::System.Numerics.BigInteger Pow(System.Numerics.BigInteger, Int32)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::System.String ToString(System.IFormatProvider)	the text of a value or of a raise (culture-fixed or a message): it computes no binary64 result
+System.Numerics.BigInteger::System.Int128 op_Explicit(System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::System.UInt128 op_Explicit(System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BitOperations::Int32 TrailingZeroCount(Int64)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Object::Void .ctor()	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
@@ -146,11 +147,13 @@ System.String::System.String Substring(Int32)	a text, span, array, tuple, nullab
 System.String::System.String ToUpperInvariant()	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Text.StringBuilder::System.Text.StringBuilder Append(System.String)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
 System.Text.StringBuilder::Void .ctor(Int32)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
+System.UInt128::Boolean TryFormat(System.Span`1[System.Char], Int32 ByRef, System.ReadOnlySpan`1[System.Char], System.IFormatProvider)	the text of a value or of a raise (culture-fixed or a message): it computes no binary64 result
 System.UInt128::Boolean op_Equality(System.UInt128, System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::Boolean op_GreaterThanOrEqual(System.UInt128, System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::Boolean op_Inequality(System.UInt128, System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::Boolean op_LessThan(System.UInt128, System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::Boolean op_LessThanOrEqual(System.UInt128, System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.UInt128::Boolean op_GreaterThan(System.UInt128, System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::Int32 op_Explicit(System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::Int64 op_Explicit(System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::System.Int128 op_Explicit(System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
@@ -169,6 +172,8 @@ System.UInt128::System.UInt128 op_Modulus(System.UInt128, System.UInt128)	intege
 System.UInt128::System.UInt128 op_Multiply(System.UInt128, System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::System.UInt128 op_RightShift(System.UInt128, Int32)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::System.UInt128 op_Subtraction(System.UInt128, System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.UInt128::System.UInt128 TrailingZeroCount(System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.UInt128::System.UInt128 get_One()	integer constant: exact, no floating-point library behind it
 System.UInt128::System.ValueTuple`2[System.UInt128,System.UInt128] DivRem(System.UInt128, System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::UInt64 op_Explicit(System.UInt128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.ValueTuple`2::Void .ctor(T1, T2)	a text, span, array, tuple, nullable or exception container operation: moves values, computes none
@@ -178,6 +183,9 @@ System.Array::Void Sort[Double](Double[])	a sort of doubles by their own total o
 System.Int128::System.Int128 Clamp(System.Int128, System.Int128, System.Int128)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::Boolean get_IsEven()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::Boolean get_IsOne()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.Numerics.BigInteger::Boolean op_Inequality(System.Numerics.BigInteger, System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.Numerics.BigInteger::Boolean op_LessThanOrEqual(System.Numerics.BigInteger, System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.Numerics.BigInteger::Int32 Compare(System.Numerics.BigInteger, System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::System.Numerics.BigInteger get_MinusOne()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Numerics.BigInteger::System.Numerics.BigInteger op_Modulus(System.Numerics.BigInteger, System.Numerics.BigInteger)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.UInt128::System.UInt128 get_Zero()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
@@ -188,6 +196,9 @@ System.UInt64::Boolean TryFormat(System.Span`1[System.Char], Int32 ByRef, System
 System.Int128::System.Int128 Parse(System.String, System.IFormatProvider)	parsing a digit-only literal under the invariant provider (the walk requires the provider to be loaded from CultureInfo.InvariantCulture): exact integer, no floating-point library behind it
 System.Int128::System.Int128 get_MaxValue()	integer constant: exact, no floating-point library behind it
 System.Int128::System.Int128 get_MinValue()	integer constant: exact, no floating-point library behind it
+System.Int128::System.Int128 op_LeftShift(System.Int128, Int32)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.Int128::System.Int128 op_RightShift(System.Int128, Int32)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
+System.Int128::System.Int128 get_One()	integer, big-integer or bit arithmetic: exact, no floating-point library behind it
 System.Runtime.CompilerServices.RuntimeHelpers::Void InitializeArray(System.Array, System.RuntimeFieldHandle)	copies the constant bytes of a static array initializer: a data copy, computes none
 System.Math::Double ScaleB(Double, Int32)	scaling a binary64 by a power of two (IEC 60559 5.3.3 scaleB): exact unless the result leaves the finite range, and the bodies scale 1.0 by a constant
 System.Math::Int64 Abs(Int64)	integer, big-integer or bit arithmetic: exact, no floating-point library behind it

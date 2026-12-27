@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 // REPORT SECTION rules (ISO 1989:2023 §2023:13.14 report description entry / §2023:13.15 report group description
-// entry; clauses §2023:13.18.12 CODE, .14 COLUMN, .16 CONTROL, .29 GROUP-USAGE, .35 LINE, .37 NEXT GROUP,
+// entry; clauses §2023:13.18.12 CODE, .14 COLUMN, .16 CONTROL, .28 GROUP INDICATE, .35 LINE, .37 NEXT GROUP,
 // .39 PAGE, .41 PRESENT WHEN, .53 SOURCE, .54 SUM, .57 TYPE, .64 VARYING).
 // The COBOL-85 surface plus the 2002 additions (PRESENT WHEN, VARYING, the multiple/relative COLUMN and
 // multiple LINE operand forms): superset parse; the 2002 forms are introduction-gated post-bind by

@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class DataDisplayDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new();
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(85);
 
     /// <summary>Compile + run <paramref name="source"/> on both engines; assert identical stdout (NIST basis).</summary>
     private static void AssertMatchesGolden(string source) => DifferentialGolden.Assert(source);

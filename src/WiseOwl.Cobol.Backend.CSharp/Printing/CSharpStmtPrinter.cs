@@ -139,7 +139,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     private static string ForInit(For n, CSharpExprPrinter expressions) => $"{CSharpTypeText.Of(n.Init[0].Local.Type)} "
         + string.Join(", ", n.Init.Select(d => d.Local.Name + (d.Init is { } value ? " = " + expressions.Target(value) : "")));
 
-    /// <summary><c>do { … } while (condition);</c>: the body runs once before the first test (the PERFORM ... TEST AFTER loop, §2023:14.9.28.4 GR10b).</summary>
+    /// <summary><c>do { … } while (condition);</c>: the body runs once before the first test (the PERFORM ... TEST AFTER loop, §2023:14.9.28.4 GR10).</summary>
     bool IEmitStmtVisitor<bool>.Visit(DoWhile n)
     {
         writer.Line("do");

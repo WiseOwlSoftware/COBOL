@@ -1,6 +1,6 @@
 - **D-RESUME-BEFORE-REPORTING — a RESUME in a USE BEFORE REPORTING declarative ends the GENERATE or the implicit TERMINATE that
   performed it, at COBOL-2002, COBOL-2014 and COBOL-2023; nothing after the declarative is performed (§2002:14.8.31.3 GR2, GR3,
-  §2002:14.8.45.3 GR9, PB7601)**: the declarative is "implicitly performed on each occasion that the named report group is
+  §2002:14.8.45.3 GR9)**: the declarative is "implicitly performed on each occasion that the named report group is
   processed" (§2002:14.8.45.3 GR9, §2014:14.9.45.3 GR9, §2023:14.9.49.4 GR9), so the GENERATE or TERMINATE is the statement executing
   when control went to it. At COBOL-2002, RESUME AT NEXT STATEMENT transfers control to "an implicit CONTINUE statement that
   immediately follows the end of the statement that was executing when control was transferred to the declarative"

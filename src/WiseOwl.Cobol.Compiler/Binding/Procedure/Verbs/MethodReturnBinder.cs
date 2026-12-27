@@ -29,7 +29,7 @@ internal sealed class MethodReturnBinder(BinderContext ctx, StatementBindContext
         if (p.Returning is not null)
             return new BoundUnsupported("GOBACK with a RETURNING/GIVING phrase inside a method "
                 + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.17.3 GR4", "§2023:14.9.18.4 GR4", y2014: "§2014:14.9.17.3 GR4")} returns the METHOD's RETURNING item — an activation-result form)");
-        return new BoundMethodReturn(OoBindMethodRaising(p.Raising, EcRaiseSite.Goback));
+        return new BoundMethodReturn(OoBindMethodRaising(p.Raising, EcRaiseSite.GobackInMethod));
     }
 
     /// <summary>Bind a method-context RAISING phrase (§2023:14.9.18.4 GR1b, staged before the MethodReturn

@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
-/// A file at, or just below, the largest size its Windows volume allows, which a test writes past (kb/Work PB9190; §2023:9.1.13.6 GR3). The file is sparse, so it takes no space, and it is on an
+/// A file at, or just below, the largest size its Windows volume allows, which a test writes past (§2023:9.1.13.6 GR3). The file is sparse, so it takes no space, and it is on an
 /// NTFS volume: a ReFS file of its own largest size takes minutes to delete. <see cref="Dispose"/> deletes it with its directory. A test that uses it is marked
 /// <see cref="LargestFileFactAttribute"/> or <see cref="LargestFileTheoryAttribute"/>, so that a host with no NTFS volume to write to reports it as skipped.
 /// </summary>

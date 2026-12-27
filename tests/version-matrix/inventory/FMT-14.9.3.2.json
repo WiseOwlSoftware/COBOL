@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.3.2",
- "rule-digest": "0de3a4296e8c",
+ "rule-digest": "eda2a4bbe67f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#allocateStatement",
  "test-ref": "conformance:cases/14.9.3-ALLOCATE/allocate_initialized; conformance:cases/14.9.3-ALLOCATE/pointer_alloc; conformance:cases/14.9.3-ALLOCATE/allocate-non-based; conformance:cases/14.9.3-ALLOCATE/FMT-14_9_3_2; conformance:cases/14.9.3-ALLOCATE/allocate-chars-no-returning",

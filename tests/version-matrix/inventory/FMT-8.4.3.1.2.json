@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.1.2",
- "rule-digest": "866d69f98ec7",
+ "rule-digest": "405f23af5832",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#inlineMethodInvocation; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#addressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#propertyObject",
  "test-ref": "conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image; conformance:cases/8.4.3.1-Identifier/pb1425_object_property_identifier; conformance:cases/8.4.3.1-Identifier/pb1425_object_view; conformance:cases/8.4.3.1-Identifier/pb1425_predefined_object_operands; conformance:cases/8.4.3.1-Identifier/FMT-8_4_3_1_2",

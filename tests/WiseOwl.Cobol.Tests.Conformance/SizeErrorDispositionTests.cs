@@ -317,7 +317,7 @@ public sealed class SizeErrorDispositionTests
     /// (§2023:14.6.13.1.3 GR8, DOC-A.1-70; GnuCOBOL 3.2 prints the same, but for the 150, of which it stores 50). Every receiver usage and category, every final
     /// transfer (a lone value, an outermost quotient and product, an in-place sum, a float sender), both value lanes:
     /// the receiver holds 7 before the statement, keeps it on a value it cannot represent (an inexact one, or an exact one past
-    /// its digits, kb/Work PB8252), and lands the others; the run continues to the DISPLAY. Expected values are
+    /// its digits), and lands the others; the run continues to the DISPLAY. Expected values are
     /// computed from the rule: 1.5, 10/3, 1.5 × 1.5 = 2.25, 7 + 1.5 = 8.5, 150.5 and 1.25 (into Z9.9) are inexact; 2.0
     /// and 1.5 × 2 = 3 are exact; 150 is past PIC 99.</summary>
     [Theory]
@@ -641,7 +641,7 @@ public sealed class SizeErrorDispositionTests
 
     /// <summary>A selecting function whose arguments have no common scale within the native carrier returns the content of the
     /// selected argument (§2023:15.59.4 r1): the largest 31-digit integer beside an item with nine decimal places is compared as it
-    /// is, with no size error, because the value the condition needs is representable (kb/Work PB7930).</summary>
+    /// is, with no size error, because the value the condition needs is representable.</summary>
     [Fact]
     public void NativeSelectionWithNoCommonScale_IsCompared()
     {

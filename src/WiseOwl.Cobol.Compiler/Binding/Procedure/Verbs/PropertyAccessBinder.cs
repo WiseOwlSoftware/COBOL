@@ -17,7 +17,7 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
     /// GR1 (pure sending) = prepend the get-invoke; GR2 (write-only receiving) = append the set-invoke, get
     /// not invoked; GR3 (read-modify-write) = both around one temp. SR3/SR4 (the needed
     /// accessor must exist, on the instance or factory roster per the reference form) are checked here, against
-    /// the classified need, both COBOL0843. The classification is total: a non-nullable answer from an exhaustive
+    /// the classified need, COBOL2910 and COBOL2911. The classification is total: a non-nullable answer from an exhaustive
     /// visitor, so a new bound statement cannot compile without deciding each Place's polarity, and nothing here
     /// guesses whether a side-effecting accessor runs.
     /// <para>One object per receiving reference. A receiving property's identifier-3 is evaluated once,
@@ -94,7 +94,7 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
             if (needSet)
             {
                 if (op.Set is null)
-                    ctx.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.ObjectPropertyReferenceReceivingOperandClass, where);
+                    ctx.Edition.Error(DiagnosticArms.ObjectPropertyWithoutSet.ReceivingOperandWithoutSet, where);
                 else
                     close.AddRange(IdentifiedSteps(host.MethodSearch.WithAccessorInvocation(op, new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
@@ -134,7 +134,7 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
     {
         if (op.Get is null)
         {
-            ctx.Edition.Error(DiagnosticArms.ObjectPropertyReferenceRule.ObjectPropertyReferenceSendingOperandClass, op.PropName,
+            ctx.Edition.Error(DiagnosticArms.ObjectPropertyWithoutGet.SendingOperandWithoutGet, op.PropName,
                 op.ReceiverName);
             return null;
         }

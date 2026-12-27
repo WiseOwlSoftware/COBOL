@@ -1,5 +1,5 @@
 - **D-FACTORY-INSTANCE-METHOD-NAMES — a factory method and an instance method of one class may share a method-name
-  (kb/Work PB7659).** This entry speaks for 2002, 2014 and 2023. A class's factory definition and its instance
+ .** This entry speaks for 2002, 2014 and 2023. A class's factory definition and its instance
   definition each hold their own set of method-names: two methods of one name in the same half are refused (COBOL0822),
   and a factory method and an instance method of one name in one class are accepted and are two methods. The
   sentence "The methods declared in a class definition shall have unique method-names within that class definition"

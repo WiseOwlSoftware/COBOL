@@ -58,7 +58,7 @@ internal static class CilWitness
     /// <summary>The file a witness's repository module is compiled to, in the witness's directory (<see cref="CilWitnessProgram.Repository"/>).</summary>
     public const string RepositoryAssemblyFile = "repository.dll";
 
-    /// <summary>⛔ A REFUSAL NAMES EXACTLY THE WITNESS'S PENDING FAMILIES (kb/Work PB6939): <paramref name="c"/> is refused
+    /// <summary>⛔ A REFUSAL NAMES EXACTLY THE WITNESS'S PENDING FAMILIES: <paramref name="c"/> is refused
     /// (<see cref="CompilerDriver.Outcome.BackendRefused"/>) with <see cref="CilBackend.RefusalCode"/> errors only, each naming one family of
     /// <paramref name="pending"/> (a node of it below Converted; <see cref="EmitFamily.None"/> for a node built outside every family scope), every family of the list named by one, and no
     /// assembly or PDB of the witness's own written. A conversion that admits a statement, or a regression that refuses one, changes the set and fails here until
@@ -166,7 +166,7 @@ internal sealed record CilWitnessProgram(string Name, int Edition, string Source
     /// <summary>The source's reference format: fixed, as the lead's probes are written.</summary>
     public InitialReferenceFormat Format { get; init; } = InitialReferenceFormat.Fixed;
 
-    /// <summary>The families the IL emitter refuses the witness in the name of (kb/Work PB6939): a node of one below Converted, or a statement of one still recorded
+    /// <summary>The families the IL emitter refuses the witness in the name of: a node of one below Converted, or a statement of one still recorded
     /// as text. Exactly these are named (<see cref="CilWitness.AssertRefusedNaming"/>), so the list changes with each conversion that touches the witness, and a
     /// witness whose list empties joins every test of <see cref="CilWitnesses.Admitted"/>. Empty for a witness the IL emitter takes.</summary>
     public IReadOnlyList<EmitFamily> Pending { get; init; } = [];

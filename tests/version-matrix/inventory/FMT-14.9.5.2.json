@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.5.2",
- "rule-digest": "1d87e439a708",
+ "rule-digest": "c1e17069b17d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#cancelTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CancelBinder.cs#BindCancel",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb237_program_prototype; conformance:cases/13.5-Working-storage-section/recursive_ws; conformance:cases/14.9.5-CANCEL/FMT-14_9_5_2",

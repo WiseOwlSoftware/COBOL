@@ -63,6 +63,23 @@ public sealed class SetLocaleDispositionTests
         EditionHarness.AssertHasDiagnostic(errors, code);
     }
 
+    /// <summary>The report of a repeated category shows every category of the statement as it is written, those after the
+    /// repeated one too, names that one, and stands at its second place (§2023:5.2.6.4: "any single alternative shall be
+    /// specified only once").</summary>
+    [Theory]
+    [InlineData("SET LOCALE LC_TIME LC_TIME TO FR.", "SET LOCALE LC_TIME LC_TIME: the category LC_TIME ", 35)]
+    [InlineData("SET LOCALE LC_TIME lc_time LC_COLLATE TO FR.", "SET LOCALE LC_TIME lc_time LC_COLLATE: the category LC_TIME ", 35)]
+    [InlineData("SET LOCALE LC_ALL LC_COLLATE LC_ALL TO FR.", "SET LOCALE LC_ALL LC_COLLATE LC_ALL: the category LC_ALL ", 45)]
+    public void SetLocale_ARepeatedCategory_IsReportedInTheWrittenList(string stmt, string message, int column)
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull(Header + $"\n               {stmt}\n               STOP RUN.\n", 2023);
+        Assert.False(ok);
+        var error = Assert.Single(errors);
+        Assert.Equal("COBOL1666", error.Code);
+        Assert.StartsWith(message, error.Message, StringComparison.Ordinal);
+        Assert.Contains($"(12,{column}): error COBOL1666", error.ToString(), StringComparison.Ordinal);
+    }
+
     /// <summary>The two formats are 2002 introductions (construct rows set-locale-2002 / set-save-locale-2002): below
     /// 2002 the LC_ shapes — which have no '85 reading — draw the introduction diagnostic, not an undefined-name error.</summary>
     [Theory]

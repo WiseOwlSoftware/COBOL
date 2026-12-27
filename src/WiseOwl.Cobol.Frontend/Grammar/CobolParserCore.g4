@@ -40,12 +40,9 @@ import CobolIdentification, CobolEnvironment, CobolData, CobolProcedure, CobolEx
 // edit cobol-words.json and re-run the generator.
 
 // --- top level ---
-compilationUnit
-    : compilationGroup* EOF
-    ;
-
+// The source text is the compilation group and each alternative one compilation unit (§2023:3.40, §2023:3.41).
 compilationGroup
-    : (programUnit | classDefinition | interfaceDefinition)+   // OO/2002 rules live in Core/CobolOO.g4; introduction-gated post-bind by OoConstructGate.CheckClassDefinition / OoConstructGate.CheckInterfaceDefinition
+    : (programUnit | classDefinition | interfaceDefinition)* EOF   // OO/2002 rules live in Core/CobolOO.g4; introduction-gated post-bind by OoConstructGate.CheckClassDefinition / OoConstructGate.CheckInterfaceDefinition
     ;
 
 programUnit

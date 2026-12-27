@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
 using Antlr4.Runtime.Misc;
@@ -40,14 +41,14 @@ public sealed class PointerUsageOperandDriftTests
 {
     private const string NL = "\n";
 
-    private static (CobolParserCore.CompilationUnitContext? Tree, DiagnosticBag Diags) Parse(string src, int edition)
+    private static (CobolParserCore.CompilationGroupContext? Tree, DiagnosticBag Diags) Parse(string src, int edition)
     {
         string path = Path.Combine(Path.GetTempPath(), "cn_ptr_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
         File.WriteAllText(path, src);
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(edition) }).Parse(path, diags).Tree;
             return (tree, diags);
         }
         finally { FileHarness.TryDelete(path); }

@@ -129,10 +129,10 @@ DONE
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0843](../../../../reference/diagnostics/cobol0843/) (error): An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 "Property-name-1 shall be an object property…
 - [COBOL2046](../../../../reference/diagnostics/cobol2046/) (error): §2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail.
 - [COBOL2145](../../../../reference/diagnostics/cobol2145/) (error): A reference to a sum counter does not identify exactly one counter.
 - [COBOL2576](../../../../reference/diagnostics/cobol2576/) (error): NULL is written where ISO §2023:8.4.3.10.3 syntax rule 1 does not admit it.
+- [COBOL2913](../../../../reference/diagnostics/cobol2913/) (error): An object property is written with IN between the property-name and the object.
 <!-- /generated:diagnostics -->
 
 ## Proven by

@@ -44,7 +44,14 @@ internal sealed class ListingLineIndex
     public int? Of(int line, SourceOrigin origin)
     {
         if (line < 1 || line >= _innermost.Length) return null;
-        int inclusion = _innermost[line];
+        return Within(_innermost[line], origin);
+    }
+
+    /// <summary>The listing line of physical <paramref name="origin"/> in the text of <paramref name="innermost"/> (null: the source)
+    /// or, when that is another file, in the nearest text around it that is the origin's file.</summary>
+    public int? Within(int? innermost, SourceOrigin origin)
+    {
+        int inclusion = innermost ?? 0;
         // A line inside an inclusion's range whose origin is another file (a framing line of a nested COPY) belongs to the
         // nearest enclosing text that is that file.
         while (inclusion != 0 && _inclusions[inclusion].File != origin.File) inclusion = _inclusions[inclusion].Parent ?? 0;

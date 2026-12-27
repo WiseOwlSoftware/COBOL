@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.3.2",
- "rule-digest": "d15666092e9b",
+ "rule-digest": "258b9ab7f3d0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveLine.cs#TryParse; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#Find; src/WiseOwl.Cobol.Frontend/Preprocessor/TextManipulationRun.cs#Render",
  "test-ref": "conformance:cases/7.3-Compiler-directives/FMT-7_3_2",

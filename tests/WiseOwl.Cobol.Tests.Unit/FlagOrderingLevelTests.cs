@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// STANDARD-COMPARE's ordering level is argument-4 whether or not ordering-name-1 is written before it (§2002:15.69; kb/Work PB8153), so
+/// STANDARD-COMPARE's ordering level is argument-4 whether or not ordering-name-1 is written before it (§2002:15.69), so
 /// <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> flags a level of a native usage in both forms (§2002:7.2.12.3 GR2).
 /// </summary>
 public sealed class FlagOrderingLevelTests : WiseOwlCobolTestBase

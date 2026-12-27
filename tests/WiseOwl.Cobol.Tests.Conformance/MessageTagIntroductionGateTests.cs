@@ -699,7 +699,7 @@ public sealed class MessageTagIntroductionGateTests
 
     /// <summary>The note's arm 2 from the other side: a group's message-tag usage handed to a leaf that wrote a
     /// PICTURE is refused as a MESSAGE-TAG usage, and never as a floating-point one. Below COBOL-2023 the usage is no usage
-    /// of the edition, so its gate is the one report and §2023:13.16.3 SR8 is not asked (kb/Work PB7430).</summary>
+    /// of the edition, so its gate is the one report and §2023:13.16.3 SR8 is not asked.</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2002)]

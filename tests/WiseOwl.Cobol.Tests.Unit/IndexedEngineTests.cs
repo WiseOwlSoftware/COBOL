@@ -283,7 +283,7 @@ public sealed class IndexedEngineTests
             Assert.Equal("02", Write(b, "B", FileOrg.Indexed, 3, "AAAA"));       // released third — B's mint follows A's
             Assert.Equal("22", Write(b, "B", FileOrg.Indexed, 4, "ZZZZ"));       // §2023:14.9.51.4 GR42b: the prime key A wrote exists
             Assert.Equal("00", Delete(b, "B", FileOrg.Indexed, 2));
-            Assert.Equal("23", ReadKey(a, "A", -1, Rec(2, "    "), out _));   // §2023:9.1.13.5 3 a): B deleted it
+            Assert.Equal("23", ReadKey(a, "A", -1, Rec(2, "    "), out _));   // §2023:9.1.13.5 3) a): B deleted it
             Assert.Equal("00", ReadKey(a, "A", 0, Rec(0, "AAAA"), out string first));   // GR32: the FIRST released
             Assert.Equal("0001AAAA", first);
             // A's walk of AAAA's duplicates, with B releasing one more between A's reads.
@@ -481,7 +481,7 @@ public sealed class IndexedEngineTests
                 string started = r.Start(-1, op, key.PadRight(8), StartKeyLength.OfWidth(length));
                 Assert.Equal(first is null ? "23" : "00", started);
                 string next = r.ReadNext(out string image);
-                if (first is null) Assert.Equal("46", next);   // §2023:9.1.13.7 6 a): no valid next record
+                if (first is null) Assert.Equal("46", next);   // §2023:9.1.13.7 6) a): no valid next record
                 else Assert.Equal(first, image[..4]);
             }
             // Duplicates of DDDD were released AB20, AA10, AB10: NEXT enters at the first released, PREVIOUS at the last.
@@ -530,7 +530,7 @@ public sealed class IndexedEngineTests
 
             Assert.Equal("00", c.Open(FileOpenMode.IO));
             Assert.Equal("00", c.Rewrite("0001AAAAXXXXCCCC"));
-            Assert.Equal("02", c.Rewrite("0001AAAABBBBCCCC"));   // §2023:9.1.13.2 2 c): the change CREATED a duplicate
+            Assert.Equal("02", c.Rewrite("0001AAAABBBBCCCC"));   // §2023:9.1.13.2 2) c): the change CREATED a duplicate
             Assert.Equal("00", c.Close());
             var after = Trees(host);
 

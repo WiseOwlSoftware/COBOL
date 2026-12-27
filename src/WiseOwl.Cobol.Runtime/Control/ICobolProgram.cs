@@ -14,7 +14,7 @@ public interface ICobolProgram : INonfatalSelector
 {
     /// <summary>Activate as a CALLed program: map <paramref name="args"/> positionally onto the LINKAGE formals
     /// (ISO §2023:14.2.3 GR2, correspondence is positional, never by name), run, and deliver the RETURNING value (if
-    /// any) through <paramref name="returning"/> (§2023:14.2.3 GR7).</summary>
+    /// any) through <paramref name="returning"/> (§2023:14.2.3 GR6).</summary>
     [GeneratedCodeCallable]
     void Call(CobolArg[] args, CobolArg? returning);
 

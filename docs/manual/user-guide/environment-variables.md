@@ -95,8 +95,9 @@ A program that shows a screen reads these when it executes its first ACCEPT or D
 | Variable | What it sets | Values |
 |---|---|---|
 | `WISEOWL_COBOL_MCS` | the directory of the message control system | a directory path; the default is the current directory |
+| `WISEOWL_COBOL_MCS_BACKSTOP` | how long a `RECEIVE` of the communication facility waits before it looks for data again without a wake-up from the sender | a number of seconds from 1 to 86400, or `infinite`; the default is 30 |
 | `WISEOWL_COBOL_MCS_SERVER` | the server name whose requests this run unit receives | a name; unset, the run unit is not a server |
 | `WISEOWL_COBOL_MCS_SCHEDULED` | the names a CD with the INITIAL clause holds when the program starts; the process that starts the program sets it | the levels of a queue, separated by `/`, or the name of a terminal; unset, the names are spaces |
 | `WISEOWL_COBOL_MCS_NOTIFY` | how a server tells the program that started it that it is ready; the runtime sets it, and you do not | the path of a socket |
 | `WISEOWL_COBOL_MCS_LOG` | where a server that a program started writes its output; the runtime sets it, and you do not | a file path |
-| `XDG_RUNTIME_DIR` | on Linux and macOS, the directory that holds the sockets of the messaging facility; the operating system sets it | a directory path; `/tmp` when it is unset, does not exist or is too long |
+| `XDG_RUNTIME_DIR` | on Linux and macOS, the directory that holds the sockets of the two facilities; the operating system sets it | a directory path; `/tmp` when it is unset, does not exist or is too long |

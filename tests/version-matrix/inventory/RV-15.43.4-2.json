@@ -1,6 +1,6 @@
 {
  "rule-id": "RV-15.43.4-2",
- "rule-digest": "ecae6fdbba90",
+ "rule-digest": "11f87fd3587b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AlgebraicLimitBinder.cs#BindAlgebraicFold",
  "test-ref": "conformance:cases/15.43.4-Returned-value-rules/l1_highest_algebraic_note_table; conformance:cases/15.43.4-Returned-value-rules/highest_lowest_algebraic; conformance:cases/15.43-HIGHEST-ALGEBRAIC-function/pb4525_highest_lowest_algebraic_scaling",

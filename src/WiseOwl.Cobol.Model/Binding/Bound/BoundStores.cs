@@ -47,7 +47,7 @@ internal enum StoreView
 /// generated <see cref="IBoundStatementVisitor{T}"/>, so a new bound-statement leaf is a
 /// compile error here, and its answer is a non-nullable <see cref="StoreKind"/>: every leaf classifies every
 /// Place it carries, so there is no "outside the taxonomy" answer for a caller to stage (a leaf
-/// that answered null would let the property desugar turn it into COBOL0843, refusing an object or
+/// that answered null would let the property desugar turn it into COBOL2911, refusing an object or
 /// pointer property in every SET format although §2023:8.4.3.9.3 SR5/SR6 admit it wherever a data item of its
 /// description may stand).
 /// </summary>

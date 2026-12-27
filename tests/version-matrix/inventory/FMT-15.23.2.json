@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.23.2",
- "rule-digest": "6abe5bfd4026",
+ "rule-digest": "3ef6641fed3e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#TryGet; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallTail.cs#CheckArgumentClasses",
  "test-ref": "conformance:cases/15.23.4-Returned-value-rule/intrinsics_date_window; conformance:cases/15.23-DATE-TO-YYYYMMDD-function/FMT-15_23_2",

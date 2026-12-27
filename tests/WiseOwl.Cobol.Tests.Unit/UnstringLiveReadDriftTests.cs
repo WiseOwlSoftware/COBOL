@@ -120,7 +120,7 @@ public sealed class UnstringLiveReadDriftTests
         Assert.Matches(SenderReread, cs);
     }
 
-    /// <summary>A sender examined where it stands (kb/Work PB9245: a long item that statements store into by parts) is taken again after the stores that can reach it, as a string is
+    /// <summary>A sender examined where it stands (a long item that statements store into by parts) is taken again after the stores that can reach it, as a string is
     /// read again, and is taken once when none can.</summary>
     [Theory]
     [InlineData("R1", 1)]

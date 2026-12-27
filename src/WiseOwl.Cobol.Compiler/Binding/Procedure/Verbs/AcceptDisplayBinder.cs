@@ -92,7 +92,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
 
         // SR6: "Neither identifier-1 nor identifier-2 shall reference a variable-length group" (§2023:8.5.1.12,
         // a group with a DYNAMIC LENGTH elementary item or dynamic-capacity table subordinate at any depth).
-        if (rItem.IsGroup && RecordTree.HasVariableLengthSubordinate(rItem))
+        if (VariableLengthCompatibility.IsVariableLength(rItem))
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.AcceptVariableLengthGroup.AcceptReceiverReferencesVariableLengthGroup,
                 rItem.DisplayName);

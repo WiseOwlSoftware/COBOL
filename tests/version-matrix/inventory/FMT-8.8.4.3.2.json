@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.8.4.3.2",
- "rule-digest": "27d8fdce9204",
+ "rule-digest": "b10ded63a2e9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/BareOperandAnalysis.cs; src/WiseOwl.Cobol.Frontend/Expressions/BooleanOperatorTokens.cs#BooleanOperatorTokens; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#Unparenthesized; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindPrimaryBoolean; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#HasBoolOp; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindSimpleBooleanCondition; src/WiseOwl.Cobol.Frontend/Parsing/BooleanExpressionLookahead.cs#AtRelation",
  "test-ref": "conformance:cases/8.8.2-Boolean-expressions/pb1412_shift_only_boolean_conditions; conformance:cases/8.8.4.3-Simple-boolean-condition/pb1464_parenthesized_boolean_operands; conformance:cases/8.8.4.2-Simple-relation-conditions/boolean_ops; unit:BooleanOperatorTokenDriftTests.EveryLexerOperatorToken_IsClassified_AndNothingElseIs; conformance:cases/8.8.4.3-Simple-boolean-condition/pb8050_bnot_before_a_function_identifier; conformance:cases/8.8.2-Boolean-expressions/pb8050_operand_a_word_or_an_invocation_begins",

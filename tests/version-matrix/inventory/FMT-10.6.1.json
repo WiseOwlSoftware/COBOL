@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-10.6.1",
- "rule-digest": "985639fb1dfa",
+ "rule-digest": "3c102fe5fdbe",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#endProgramHeader; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#commonProgramAttribute",
  "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb1507_source_unit_shapes_legal; conformance:cases/10.6-COBOL-compilation-group/pb1507-function-in-program; conformance:cases/10.6-COBOL-compilation-group/pb1507-program-in-function; conformance:cases/10.6-COBOL-compilation-group/pb1507-function-without-end-marker; conformance:cases/10.6-COBOL-compilation-group/pb1507-end-function-closes-program; conformance:cases/10.6-COBOL-compilation-group/pb1507-contained-program-without-procedure-division; conformance:cases/10.6-COBOL-compilation-group/FMT-10_6_1",

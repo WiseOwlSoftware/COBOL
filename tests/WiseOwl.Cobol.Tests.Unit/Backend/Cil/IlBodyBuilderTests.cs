@@ -366,7 +366,7 @@ public sealed class IlBodyBuilderTests
 
     /// <summary>Scopes are listed start ascending, then longest first (the portable PDB's LocalScope order); a scope that
     /// names no local is not written, though it encloses one that does (Roslyn writes a block's scope only when the block
-    /// declares a local, kb/Work PB7250), and a written scope's parent is its nearest written encloser.</summary>
+    /// declares a local), and a written scope's parent is its nearest written encloser.</summary>
     [Fact]
     public void Scopes_AreOrderedAndEmptyOnesDropped()
     {
@@ -393,7 +393,7 @@ public sealed class IlBodyBuilderTests
             body.Scopes.Select(s => (s.Start, s.End, s.Parent, string.Join(",", s.Locals.Select(l => l.Name)))));
     }
 
-    /// <summary>A scope that holds no instruction is not written, though it names a local (a block that declares a local and prints no code, kb/Work PB7250): the local is
+    /// <summary>A scope that holds no instruction is not written, though it names a local (a block that declares a local and prints no code): the local is
     /// live at no instruction, so no stop can show it. It stays a slot of the body.</summary>
     [Fact]
     public void AScopeWithNoInstruction_IsNotWritten()

@@ -5,9 +5,9 @@
     python scripts/spec/extract_annex_a2.py --check      # exit 1 if the committed artifact differs from the spec
     python scripts/spec/extract_annex_a2.py --self-test  # prove every check here can FAIL
 
-WHY THIS EXISTS. `DESIGN-spec-conformance-review.md` §1.1 (owner decision `kb/Work/PB386`) admits an
-owner-signed DERIVATION in place of §1(c)'s spec-derived test for a rule that carries no observable obligation,
-and the FIRST of its three arms is mechanical: the rule is on Annex A.2's list, which the standard states is the
+WHY THIS EXISTS. `DESIGN-spec-conformance-review.md` §1.1 (owner decision `kb/Work/PB386`) admits a
+signed DERIVATION in place of §1(c)'s spec-derived test for a rule that carries no observable obligation,
+and the FIRST of its arms is mechanical: the rule is on Annex A.2's list, which the standard states is the
 list of "the COBOL language elements within this Working Draft International Standard that are explicitly
 undefined" (`cite.py --check A.2` OK), and §2023:4.4 GR2 then makes a run unit that reaches such a situation a
 CONFORMING run unit. "Mechanically checkable" means the checker must be able to answer *does A.2 item n cover

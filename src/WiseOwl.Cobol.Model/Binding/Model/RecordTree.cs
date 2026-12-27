@@ -85,7 +85,7 @@ public static class RecordTree
     /// <paramref name="g"/> (the one walk, <see cref="OdoTableBeneath"/>): a record of this shape needs a count source to be read back
     /// when it does not state its own (<c>PlaceTree.WriteVarGroupContiguous</c>).</summary>
     internal static bool HasOdoTableOfVariableLengthElements(DataItem g) =>
-        OdoTableBeneath(g) is { IsGroup: true } table && HasVariableLengthSubordinate(table);
+        OdoTableBeneath(g) is { } table && VariableLengthCompatibility.IsVariableLength(table);
 
     /// <summary>The OCCURS DEPENDING table that is <paramref name="c"/> itself or lies beneath it (<see cref="OdoTableBeneath"/>),
     /// or null.</summary>

@@ -86,7 +86,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// during each stage" (§2023:13.18.64.4 GR3), and that evaluation is observable when an expression activates a function (§2023:8.4.3.2.4 GR1) or can raise
     /// EC-VALIDATE-VARYING (GR6), a noninteger value ends the statement unsuccessfully whatever the elements' own checks.</summary>
     private bool EvaluatesCounters(ValidateLoop l) =>
-        l.Counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr || _raisesVarying && (c.From is not null || c.By is not null));
+        l.Counters.Any(c => c.From is BoundPerEvaluationExpr || c.By is BoundPerEvaluationExpr || _raisesVarying && (c.From is not null || c.By is not null));
 
     /// <summary>The statement that puts back the record a statement filled with spaces for its stages (§2023:14.9.50.4 GR8), before anything outside the statement
     /// can read it: stage five's declaratives, a raise of EC-VALIDATE-VARYING, the statement's end; null when the statement fills none.</summary>
@@ -349,7 +349,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         return [b.Commented(b.If(invalid, b.Block(Flag(indicator, InvalidOnContent))), why)];
     }
 
-    /// <summary>Stage four for one element: its INVALID clauses' relation, asked only while the occurrence is still valid (§2023:13.18.31.4 GR2; GR5).</summary>
+    /// <summary>Stage four for one element: its INVALID clauses' relation, asked only while the occurrence is still valid (§2023:13.18.31.4 GR2).</summary>
     private ImmutableArray<EmitStmt> RelationCheck(ValidateElement e, Dictionary<ValidateElement, Local> indicators, Dictionary<ValidateElement, Held> stillValid,
         HashSet<ValidateElement> looped)
     {
@@ -628,9 +628,9 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         if ((first ? c.From : c.By) is not { } e)
             return [Land(WideOf(b.Constant(Int, 1)), $"VARYING {c.Name}: no {phrase} phrase ({rule})")];
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (e is BoundUdfEvaluatedExpr carried)
+        if (e is BoundPerEvaluationExpr carried)
         {
-            run.AddRange(Steps(carried.Activations));
+            run.AddRange(Steps(carried.Steps));
             e = carried.Inner;
         }
         NumX x = num.Render(e, ReceiverContext.None);

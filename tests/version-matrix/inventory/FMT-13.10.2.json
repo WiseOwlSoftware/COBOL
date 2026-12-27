@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.10.2",
- "rule-digest": "5048b4f3efbc",
+ "rule-digest": "c35e084ce2b7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantEntryBody; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantValue; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantEntry; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#BindConstantEntry; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#WrittenSpecification",
  "test-ref": "conformance:cases/13.10-Constant/pb1225_constant_optional_words; conformance:cases/13.10-Constant/pb1225-constant-without-as-at-85; conformance:cases/13.2-Data-division-structure/pb1226_report_section_constant; conformance:cases/13.10-Constant/pb1227_constant_byte_length; conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable",

@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
@@ -413,6 +412,12 @@ public sealed class ReferenceResolver
         // to BoundLinageCounterRef / BoundReportCounterRef (StatementBinder.ReportWriter.cs). The early return is
         // load-bearing for the qualified form (`LINAGE-COUNTER OF file`, `LINE-COUNTER OF report`): there
         // the leading word is the FILE-/report-name qualifier and would otherwise mis-resolve here as a base data-name.
+        // LINAGE-COUNTER under a reference modifier is a character item and no register value: its place meets the
+        // reference-modification tail like the DEBUG-ITEM members' below.
+        if (reference.Whole is { } modified && modified.Register() is SpecialRegister.LinageCounter && reference.IsReferenceModified)
+            return RefMods.ScreenRefModCount(reference.RefModCount, reference.Node, reference.Text) && Counters.ModifiedLinageCounter(modified) is { } counter
+                ? new Identified(null, counter.RegisterItem, [], counter)
+                : Ends(Refused());
         if (reference.Whole?.Register() is not (null or SpecialRegister.None)) return Ends(Deferred(DeferredShape.UnroutedSpecialRegister));
         // No base word outside a special register is a parse-error recovery node: the parser reported it.
         if (reference.Head is null) return Ends(Refused());
@@ -439,7 +444,11 @@ public sealed class ReferenceResolver
         // The receiving half of SR1 is screened at the one receiving chokepoint (ReceivingOperandBinder.ResolveReceiving);
         // this arm is what makes the sending half legal source rather than a typo.
         // The predicate is <see cref="IsExceptionObjectRegister"/>: the one answer every caller asks for.
-        if (IsExceptionObjectRegister(reference)) return Ends(Resolved(new ExceptionObjectPlace(_data.State.Implicit.ExceptionObjectRegister)));
+        if (IsExceptionObjectRegister(reference))
+        {
+            _data.Symbols.Entries.RecordExceptionObject(reference, report);
+            return Ends(Resolved(new ExceptionObjectPlace(_data.State.Implicit.ExceptionObjectRegister)));
+        }
 
         // The X3.23-1985 DEBUG-ITEM special register / member: an IMPLICITLY-defined read-only
         // view over the program-instance __dbgItem, not in ByName, so resolved here (before ordinary name lookup) to
@@ -557,20 +566,17 @@ public sealed class ReferenceResolver
     /// every resolution reads the <see cref="WrittenReference"/> it makes, and the §2023:8.4.2.2 lookup and every shape rule are
     /// predicates over that.
     /// <para>Mirrors the grammar exactly: <c>dataReference : cobolWord dataReferenceSuffix*</c> with
-    /// <c>dataReferenceSuffix : subscriptPart | refModPart | qualification | propertyObject</c>, and <c>qualification</c> carrying
-    /// its own <c>(subscriptPart | refModPart)*</c> tail.</para></summary>
+    /// <c>dataReferenceSuffix : subscriptPart | refModPart | qualification | propertyObject</c>. A counter register takes
+    /// <c>refModPart*</c> alone.</para></summary>
     internal static WrittenReference ReadWritten(Core.DataReferenceContext dref)
     {
+        if (dref.refModPart() is { Length: > 0 } ofRegister) return new WrittenReference(dref, [.. ofRegister.Select(static m => new WrittenPart(m))]);
         if (dref.ChildCount < 2 || dref.dataReferenceSuffix() is not { Length: > 0 } suffixes) return new WrittenReference(dref, null);
         var parts = new List<WrittenPart>(suffixes.Length);
         foreach (var suffix in suffixes)
         {
             if (suffix.qualification() is { } q)
-            {
                 parts.Add(new WrittenPart(q.cobolWord(), ByIn: q.IN() is not null));
-                foreach (var child in q.children)
-                    if (child is Core.SubscriptPartContext or Core.RefModPartContext) parts.Add(new WrittenPart((ParserRuleContext)child));
-            }
             else if (suffix.propertyObject() is { } po)
             {
                 parts.Add(new WrittenPart(po));
@@ -818,7 +824,7 @@ public sealed class ReferenceResolver
         // The word is identified before its text is read: a token's text is a new string at each read, and every data reference
         // asks this arm first.
         if (reference.Head is not { } word
-            || _data.Symbols.Identify(word, NameClasses.CapacityRegister, report) is not { Symbol: { Tables: var tables } })
+            || _data.Symbols.Identify(word, NameClasses.CapacityRegister, report: false) is not { Symbol: { Tables: var tables } })
             return null;
         string name = word.GetText();
         // The nearest declaring element's reached registers, or the nearest register at all when the qualifiers reach none, so the
@@ -826,6 +832,9 @@ public sealed class ReferenceResolver
         if (_data.Symbols.NearestCapacityRegister(tables, name, reference.Qualifiers) is not { } nearest
             || nearest.Table.OccursSpec?.CapacityRegister is not { } reg) return null;
         var (table, reached) = nearest;
+        // The reference is one to the register it reaches, whatever else is wrong with it.
+        if (_data.Uniqueness.Referenced(new NameCandidates<DataItem>(reached))?.OccursSpec?.CapacityRegister is { } referenced)
+            _data.Symbols.Entries.Record(_data.Symbols.Entries.EntryOf(referenced), word, report);
         var place = CapacityRegisterPlaceOf(table);
         var fault =
               reference.SubscriptGroup is not null                     ? CapacityRefFault.Subscripted

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.8.2",
- "rule-digest": "dc7b76b90b03",
+ "rule-digest": "4a4265ddf93a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantEntry",
  "test-ref": "conformance:cases/13.2-Data-division-structure/pb1226_report_section_constant; conformance:cases/13.2-Data-division-structure/pb1226-rd-without-report-group; conformance:cases/13.2-Data-division-structure/pb1226-rd-constant-entry-only; conformance:cases/13.8-Report-section/pb1226-report-section-constant-below-2002; conformance:cases/13.8-Report-section/FMT-13_8_2",

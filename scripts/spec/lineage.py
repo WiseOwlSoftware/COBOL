@@ -125,7 +125,7 @@ def next_errors(row: dict[str, Any], ed: Edition, schema: Schema, targets: dict[
                                  and all(isinstance(k, str) and answer_shaped(v) for k, v in nxt["answers"].items())):
         errs.append("next.answers maps each flag of the lineage screen (a trigger's name) to the flag it answers and why "
                     "the decision holds ({\"flag\": the flag's detail, \"answer\": a non-empty sentence}: a changed flag "
-                    "needs a new answer, kb/Work PB5597), and is omitted when the pair is flagged by none (kb/Work PB5589)")
+                    "needs a new answer, kb/Work PB5597), and is omitted when the pair is flagged by none")
     if kind is None:
         return errs
     if kind.to and not to:
@@ -513,7 +513,7 @@ def self_test() -> int:
            {"band-formats": {"flag": "", "answer": "x"}}, {"band-formats": {"flag": "d", "answer": " "}},
            {"band-formats": {"flag": "d", "answer": "x", "extra": 1}})),
        "a record's answers to the lineage screen's flags map each trigger to the flag's detail and a sentence "
-       "(kb/Work PB5589, PB5597)")
+       "(kb/Work PB5597)")
     ok(errs(dict(row(), verdict="CONFORMS")) == [],
        "a KEPT rule may hold a verdict of its own: its record says how the next edition continues it, not who judges it")
     moved = {**targets, "SR-13.18.38.3-1": dict(targets["SR-13.18.38.3-1"], **{"rule-digest": "d-other"})}

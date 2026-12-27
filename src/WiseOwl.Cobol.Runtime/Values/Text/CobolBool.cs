@@ -115,24 +115,10 @@ public static class CobolBool
         if (n == 0 || k <= 0) return v;
         if (circular) { k %= n; if (k == 0) return v; }
         else if (k >= n) return new string('0', n);
-        var edit = new ImageEdit(v);   // the one copy-on-write edit
-        var arr = edit.Buffer;
-        for (long it = 0; it < k; it++)
-        {
-            if (left)
-            {
-                char first = arr[0];
-                for (int i = 0; i < n - 1; i++) arr[i] = arr[i + 1];
-                arr[n - 1] = circular ? first : '0';
-            }
-            else
-            {
-                char last = arr[n - 1];
-                for (int i = n - 1; i > 0; i--) arr[i] = arr[i - 1];
-                arr[0] = circular ? last : '0';
-            }
-        }
-        return edit.ToImage();
+        int moved = (int)k;   // less than the length: k positions leave one end, and the other end takes them back or takes zeros
+        return left
+            ? string.Concat(v.AsSpan(moved), circular ? v.AsSpan(0, moved) : new string('0', moved))
+            : string.Concat(circular ? v.AsSpan(n - moved) : new string('0', moved), v.AsSpan(0, n - moved));
     }
 
     /// <summary>Determination D-B5 (docs/conformance/3): the characters a boolean data item

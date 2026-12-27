@@ -77,7 +77,7 @@ public sealed class Table20WriteOpenModeTests
         return n;
     }
 
-    // Table 20, Random × WRITE × Extend — blank; §2023:9.1.13.7 8 b) → '48'. The record must NOT be released:
+    // Table 20, Random × WRITE × Extend — blank; §2023:9.1.13.7 8) b) → '48'. The record must NOT be released:
     // the sequential branch must not append it at the highest RRN + 1 and report '00'.
     [Theory]
     [InlineData(RandomAccess)]

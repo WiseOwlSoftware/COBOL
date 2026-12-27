@@ -428,10 +428,10 @@ def conformance_sections() -> frozenset[str]:
 #: (`#DOC-A.1-<n>`, `#DRV-{rule-id}`), is a pattern a tool fills in, never a citation.
 CONFORMANCE_CITE = re.compile(r"CONFORMANCE\.md,? §([0-9]+(?:\.[0-9]+)*)|CONFORMANCE\.md#([A-Za-z0-9._-]++)(?![<{])")
 
-#: The work register's note bodies are not the CONFORMANCE arm's population, nor RESOLVE's designator-form check's: a note's
+#: The bodies of the work register's notes and of the GnuCOBOL records are not the CONFORMANCE arm's population, nor RESOLVE's designator-form check's: a note's
 #: prose is its owner's history (CLAUDE.md rule 8: a filed note is edited only by its owner), what it named then is not a
 #: pointer a reader follows now, and a note REPORTS the wrong spellings it is about.
-REGISTER_HISTORY = "kb/Work/"
+REGISTER_HISTORY = ("kb/Work/", "kb/GnuCOBOL/")
 
 
 @functools.lru_cache(maxsize=None)
@@ -1662,8 +1662,8 @@ def conformance_self_test() -> bool:
         print(f"  {'ok  ' if got == want else 'FAIL'} CONFORMANCE gives {want} on {line[:70]}"
               + ("" if got == want else f"  (got {got})"))
         ok &= got == want
-    held = conformance_findings(REGISTER_HISTORY + "PB1.md", [CONFORMANCE_SELF_TEST[0][0]], sections, keys)
-    print(f"  {'ok  ' if not held else 'FAIL'} CONFORMANCE reads no work-register note")
+    held = [f for at in REGISTER_HISTORY for f in conformance_findings(at + "PB1.md", [CONFORMANCE_SELF_TEST[0][0]], sections, keys)]
+    print(f"  {'ok  ' if not held else 'FAIL'} CONFORMANCE reads no note or record of a register")
     return ok and not held
 
 

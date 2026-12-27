@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE DRIFT TEST kb/Work R10 (F74) DEMANDED: the HIGHEST/LOWEST-ALGEBRAIC fold and the runtime's
-/// BinaryCapacity discipline are ONE rule — "the item owns its full container range" (§2023:13.18.60.4 GR12 / DOC-A.1-208;
+/// BinaryCapacity discipline are ONE rule — "the item owns its full container range" (§2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5;
 /// §2023:15.43.4 RV2 / §2023:15.58.4 RV2 make the fold exactly that range's ends). The fold does not carry its own
 /// hand-maintained usage list beside <c>PicInfo.Truncation</c>'s (the two runtime
 /// halves <c>WrapBinary</c>/<c>InBinaryRange</c> would then disagree with both at the 16-byte tier: modulus 2^128 computed
@@ -59,7 +59,7 @@ public sealed class AlgebraicFoldContainerAgreementTests
 
     // ── 2. Fold bound == runtime acceptance boundary, for every container tier ─────────────────────────────
     // The fold computes 2^(bits−1)−1 / −2^(bits−1) signed and 2^bits−1 / 0 unsigned from PicInfo.StorageWidth
-    // (§2023:13.18.60.4 GR12 / DOC-A.1-208); the runtime's TryStore must accept exactly that range. Each row derives bits the
+    // (§2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5); the runtime's TryStore must accept exactly that range. Each row derives bits the
     // same way the fold does and probes the boundary from BOTH sides where a wider carrier can express it.
 
     public static TheoryData<Usage, int, bool> Containers()

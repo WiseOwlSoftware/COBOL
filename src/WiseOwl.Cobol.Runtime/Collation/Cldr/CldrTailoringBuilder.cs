@@ -296,7 +296,8 @@ public static partial class CldrTailoringBuilder
                 ces = withPrefix;
             }
             else _prefixed.Remove(key);
-            if (!_tailored.ContainsKey(key)) _tailoredOrder.Add(key);
+            if (_tailored.ContainsKey(key)) _tailoredOrder.Remove(key);   // the last rule to place a string, in any canonically equivalent spelling, is the one that holds
+            _tailoredOrder.Add(key);
             _tailored[key] = ces;
             _built.Map(key, ces);
         }

@@ -21,8 +21,8 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// file still went straight into the machine's temp directory: <c>FileHarness.Tmp</c>'s <c>file-&lt;tag&gt;-&lt;guid&gt;.dat</c>
 /// (the Unit and Conformance file tests, the NIST file programs), the runtime's <c>.wolk-&lt;hex&gt;</c> lock directory beside
 /// a data file that a fault-injecting test leaves for the next run unit to settle, a compiled program's own temporary
-/// files, a harness script's. One host's temp directory held 42.6 GB, about 37 GB of it test leftovers older than a day
-/// (kb/Work PB7255). It is the C# twin of the Python self-tests' <c>rmtree(ignore_errors=True)</c> that
+/// files, a harness script's. One host's temp directory held 42.6 GB, about 37 GB of it test leftovers older than a day.
+/// It is the C# twin of the Python self-tests' <c>rmtree(ignore_errors=True)</c> that
 /// <c>scripts/scratch_repo.py</c>'s <c>remove_tree</c> and <c>scratch_dir</c> replaced, and this class follows the same rules.</para>
 ///
 /// <para><b>The mechanism.</b>

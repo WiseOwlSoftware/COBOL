@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -26,7 +27,7 @@ public sealed class DirectiveWithinStatementTests : IDisposable
     {
         File.WriteAllText(Path.Combine(_dir, "cb1.cpy"), " DISPLAY \"CB1\".\n");
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(2023, false));
         string text = ManipulatedText.Of(mainText, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (text, bag);
@@ -100,7 +101,7 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, "cb1.cpy"), " DISPLAY \"CB1\".\n");
         if (copybook is not null) File.WriteAllText(Path.Combine(_dir, "cb2.cpy"), copybook);
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(2023, false));
         var converted = LogicalLineConverter.NormalizeToFreeFormMapped(fixedFormText, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", true, out var formats);
         copy.RegisterReferenceFormat("t.cob", formats);
         var text = ManipulatedText.Mapped(converted, copy,

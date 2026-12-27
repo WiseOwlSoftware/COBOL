@@ -297,6 +297,9 @@ public sealed class ClosedFormatReservedWordTests
         // INSIDE the run: the run's own loop decides between continuing with BAR and ending before a clause opening at BAR.
         { "object-computer-segment-limit-shape-in-run", 85, "       OBJECT-COMPUTER. XYZ FOO BAR IS 12.\n",
           "COBOL1970", "'BAR' is not a clause of the OBJECT-COMPUTER paragraph" },
+        // The run holds an unsigned integer, which the environment division's form of the refusal takes with the word.
+        { "object-computer-segment-limit-shape-after-an-integer", 85, "       OBJECT-COMPUTER. XYZ FOO 5 IS 12.\n",
+          "COBOL1970", "'FOO' is not a clause of the OBJECT-COMPUTER paragraph" },
         // CHARACTER CLASSIFICATION's CHARACTER is optional and its CLASSIFICATION text-predicated: a reserved word the arm
         // already named, whose residue drew a second refusal at IS ("not a paragraph of the CONFIGURATION SECTION").
         { "object-computer-character-shape", 2023, "       OBJECT-COMPUTER. XYZ CHARACTER FOO IS X.\n",
@@ -324,11 +327,13 @@ public sealed class ClosedFormatReservedWordTests
     /// description entry's format, and the recovery stops at the entry's period: the NEXT entry's error is still
     /// reported, in its own entry.</summary>
     [Theory]
-    [InlineData(85)]
-    [InlineData(2023)]
-    public void WordRefusedByThePictureLocalePhrase_IsRefusedInItsEntry_AndTheNextEntryStillChecked(int edition)
+    [InlineData(85, "FOO")]
+    [InlineData(2023, "FOO")]
+    [InlineData(85, "FOO 5")]
+    [InlineData(2023, "FOO 5")]
+    public void WordRefusedByThePictureLocalePhrase_IsRefusedInItsEntry_AndTheNextEntryStillChecked(int edition, string run)
     {
-        var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X FOO SIZE 3.\n"
+        var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X " + run + " SIZE 3.\n"
             + "       01 W-Y PIC X BLOCK.\n" + Proc, edition);
         Assert.True(errors.Count == 2, $"expected exactly two diagnostics, got:\n{string.Join("\n", errors)}");
         Assert.Contains("error COBOL1941: ", errors[0].ToString());
@@ -630,8 +635,8 @@ public sealed class ClosedFormatReservedWordTests
 
     /// <summary>⛔ A HEADER WRITTEN AFTER A LEVEL-NUMBER IS NEVER A NAME AND A CLAUSE. SECTION and DIVISION
     /// close a header, and no format follows a data-name with either. Where a period lets the header follow, the fault is
-    /// that period (ISO §2023:13.16.2 ends the entry with one), one report, with no cascade from a swallowed header:
-    /// the second-report rows prove the recovery resumes in the procedure division. Where none does, the report is the plain
+    /// that period (ISO §2023:13.16.2 ends the entry with one), one report, with no cascade from a swallowed header
+    /// (<see cref="AFaultAfterTheHeader_IsTheSecondReport"/> shows that the parse goes on after it). Where none does, the report is the plain
     /// one at the word it fails, as after a complete entry. PROCEDURE is reserved at every edition (§2023:8.3.2.1 SR1), so it
     /// names no entry whatever follows it.</summary>
     [Theory]
@@ -679,6 +684,21 @@ public sealed class ClosedFormatReservedWordTests
     {
         var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + rest, 2023);
         Assert.Contains("error " + diagnostic, errors[0].ToString());
+    }
+
+    /// <summary>The file control entry's run ended by a header is named too: by the DATA DIVISION header, and by the I-O-CONTROL
+    /// paragraph header, which is a word and a period. The entry lacks its period too, which is the
+    /// second report, and the only one of an entry with no foreign word.</summary>
+    [Theory]
+    [InlineData(" VALEU\n", "COBOL1970: unexpected 'VALEU'. 'VALEU' is not a clause of the file control entry for 'F'", "COBOL0312: unexpected 'DATA'")]
+    [InlineData(" VALEU\n       I-O-CONTROL.\n", "COBOL1970: unexpected 'VALEU'. 'VALEU' is not a clause of the file control entry for 'F'", "COBOL0312: unexpected 'I-O-CONTROL'")]
+    [InlineData("\n", "COBOL0312: unexpected 'DATA'")]
+    public void AFileControlRunEndedByAHeader_IsNamed(string rest, params string[] diagnostics)
+    {
+        var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT F ASSIGN TO \"X\" ORGANIZATION SEQUENTIAL"
+            + rest + "       DATA DIVISION.\n       FILE SECTION.\n       FD F.\n       01 R PIC X.\n" + Proc, 2023);
+        Assert.True(errors.Count == diagnostics.Length, $"expected {diagnostics.Length} diagnostics, got:\n{string.Join("\n", errors)}");
+        for (int i = 0; i < diagnostics.Length; i++) Assert.Contains("error " + diagnostics[i], errors[i].ToString());
     }
 
     /// <summary>⛔ THE FAULT AFTER THE HEADER DOES NOT UNWRITE THE PERIOD BEFORE IT: the

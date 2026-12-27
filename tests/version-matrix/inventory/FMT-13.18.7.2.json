@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.7.2",
- "rule-digest": "5569722adf65",
+ "rule-digest": "b10a16413773",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenBlankClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/13.16.7@2002-BLANK-clause/scr-fmt-blank",

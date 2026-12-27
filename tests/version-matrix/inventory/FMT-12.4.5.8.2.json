@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.8.2",
- "rule-digest": "e6095ecf1b9f",
+ "rule-digest": "f37010b20730",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileStatusClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOperands.cs#ClauseDataName; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOperands.cs#ResolveClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ResolveFiles",
  "test-ref": "conformance-test:ClauseOperandQualificationSpecTests.FileStatusOperand_QualifiedByItsGroup_UsesThatGroupsItem; conformance:cases/12.4.5.8-FILE-STATUS/FMT-12_4_5_8_2",

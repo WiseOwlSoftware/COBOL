@@ -334,7 +334,7 @@ BODIES 6 A 4 B 4
 - [COBOL1597](../../../../reference/diagnostics/cobol1597/) (error): An exception-checking (Format-3) PERFORM specifies no WHEN phrase.
 - [COBOL1646](../../../../reference/diagnostics/cobol1646/) (error): The PERFORM … TIMES count is not an integer.
 - [COBOL2073](../../../../reference/diagnostics/cobol2073/) (error): A WHEN OTHER phrase is repeated or precedes a WHEN phrase.
-- [COBOL2117](../../../../reference/diagnostics/cobol2117/) (error): An inline PERFORM statement specifies more than one loop-control phrase.
+- [COBOL2117](../../../../reference/diagnostics/cobol2117/) (error): A PERFORM statement specifies more than one loop-control phrase.
 - [COBOL2118](../../../../reference/diagnostics/cobol2118/) (error): An exception-checking PERFORM statement (one with a WHEN, WHEN OTHER, WHEN COMMON or FINALLY phrase, or a [WITH]…
 - [COBOL2119](../../../../reference/diagnostics/cobol2119/) (error): A PERFORM VARYING FROM or BY operand is not one of the alternatives the ISO §2023:14.9.28.2 varying-phrase prints in…
 - [COBOL2120](../../../../reference/diagnostics/cobol2120/) (error): A PERFORM VARYING operand violates one of the ISO §2023:14.9.28.3 operand syntax rules.

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.7.2",
- "rule-digest": "d56dd92a0740",
+ "rule-digest": "34fcb50207f2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InvocationArgumentBinder.cs#InvocationArgumentBinder.Bind",
  "test-ref": "conformance:cases/8.4.3.7-NULL-object-reference/pb1137_invoke_argument_forms; conformance:cases/8.4.3.7-NULL-object-reference/FMT-8_4_3_7_2",

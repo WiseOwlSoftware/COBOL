@@ -232,7 +232,7 @@ public sealed class StopGobackExitCodeTests
         Assert.Equal(expectedExit, exit);
     }
 
-    /// <summary>⛔ EVERY CATEGORY OF DATA ITEM §2023:14.9.42.3 SR2 ADMITS IS A STATUS, a boolean item among them (kb/Work PB8137): "an integer
+    /// <summary>⛔ EVERY CATEGORY OF DATA ITEM §2023:14.9.42.3 SR2 ADMITS IS A STATUS, a boolean item among them: "an integer
     /// data item or a data item with usage display or usage national" (§2002:14.8.38.2 SR2, §2014:14.9.38.2 SR2 and, for GOBACK,
     /// §2023:14.9.18.3 SR6 say the same) names no category but the first. The contents are passed to the operating system
     /// (§2002:14.8.38.3 GR5, §2014:14.9.38.3 GR5, §2023:14.9.42.4 GR5, §2023:14.9.18.4 GR10), and by docs/CONFORMANCE.md DOC-A.1-192 (2) a non-numeric
@@ -340,7 +340,8 @@ public sealed class StopGobackExitCodeTests
     /// <summary>⛔ A CALLED PROGRAM'S <c>GOBACK RETURNING x</c> WITH NO HEADER ITEM HAS NO RESULT TO HAND OVER.
     /// §2023:14.9.18.4 GR2's activation result exists only for a header RETURNING phrase, and a status is inert
     /// in a called program (GR3 confines it to a program "not under the control of a calling runtime element"). The
-    /// activator continues and the run unit's exit status is the MAIN program's.</summary>
+    /// activator continues and the run unit's exit status is the MAIN program's. The main program ends with a STOP RUN that names
+    /// no status, so a status the callee set would be the one the run unit ends with.</summary>
     [Fact]
     public void CalledGobackReturningWithoutAHeaderItem_IsInert_AndTheMainProgramsStatusStands()
     {
@@ -351,7 +352,7 @@ public sealed class StopGobackExitCodeTests
             MAIN.
                 CALL "PB4335CALLEE".
                 DISPLAY "back".
-                GOBACK WITH ERROR STATUS 6.
+                STOP RUN.
             END PROGRAM PB4335CALLER.
             IDENTIFICATION DIVISION.
             PROGRAM-ID. PB4335CALLEE.
@@ -365,7 +366,7 @@ public sealed class StopGobackExitCodeTests
             """;
         var (exit, stdout, detail) = new WiseOwlCobolCompiler(2023).CompileAndRunExit(src);
         Assert.True(stdout == "back", detail);
-        Assert.Equal(6, exit);
+        Assert.Equal(0, exit);
     }
 
     /// <summary>
@@ -419,40 +420,16 @@ public sealed class StopGobackExitCodeTests
         DocFacts.Load("manual-exit-examples.json").GetProperty("examples").EnumerateArray()
             .Select(e => new object[] { e.GetProperty("proc").GetString()!, e.GetProperty("pageSpan").GetString()!, e.GetProperty("exit").GetInt32() });
 
-    /// <summary>⛔ THE USER MANUAL'S EXIT STATUS EXAMPLES ARE THE PRODUCT'S.
-    /// <c>docs/manual/user-guide/run-units.md</c> once said <c>--run</c> exits with "the value of STOP RUN WITH ERROR
-    /// STATUS n, 1 for an abnormal termination, 0 otherwise", which is wrong for <c>WITH NORMAL STATUS 4</c> (exit 4)
-    /// and for <c>WITH ERROR</c> alone (exit 1). Each example the page prints is run here and must also be on the
-    /// page, so neither the page nor DOC-A.1-192's mapping can move without the other.</summary>
+    /// <summary>Each exit status the run-units page of the user manual states for a statement is the one the program ends with. The page's
+    /// side, that it prints the statement with that number, is <c>scripts/docchecks/manual.py</c> (<c>exit_example_findings</c>).</summary>
     [Theory]
     [MemberData(nameof(ManualExitExamples))]
     public void TheManualsExitStatusExamples_AreWhatTheProgramExitsWith(string proc, string pageSpan, int expectedExit)
     {
-        // The page's side (it prints each pageSpan) is scripts/docchecks/manual.py (exit_example_findings): no compiler
-        // test opens the Markdown. The examples are tests/doc-facts/manual-exit-examples.json.
-        Assert.NotEmpty(pageSpan);
-        var (exit, stdout, _) =new WiseOwlCobolCompiler(2023).CompileAndRunExit(Prog("PB1610EXIT", proc));
+        // The program of TerminationStatus_SetsProcessExitCode, so a statement both name is compiled once.
+        var (exit, stdout, _) = new WiseOwlCobolCompiler(2023).CompileAndRunExit(Prog("SGEXIT", proc));
         Assert.Equal("ran", stdout);
-        Assert.Equal(expectedExit, exit);
-    }
-
-    /// <summary>⛔ THE EMIT FLOOR FOR THE CARRIER WIDENING. <c>TerminationStatus.Value</c> became a
-    /// <c>BoundOperand</c>, and the numeric arm must keep producing the SAME generated C# — otherwise every
-    /// existing STOP-RUN-STATUS program's emitted text drifts on a fix that was supposed to only WIDEN
-    /// acceptance. It holds by construction (<c>Visit(BoundNumericLiteral)</c> and <c>Visit(BoundNumLiteral)</c>
-    /// both reduce to <c>EmitText.UnscaledLit</c> for an integer literal; <c>Visit(BoundFieldOperand)</c> and
-    /// <c>Visit(BoundNumRef)</c> are the same <c>FieldNum(Place)</c>), and this asserts the observable rather
-    /// than the construction: the four shapes that compiled before still produce their exact exit codes.</summary>
-    [Theory]
-    [InlineData("STOP RUN WITH ERROR STATUS 42.", 42)]
-    [InlineData("STOP RUN WITH NORMAL STATUS 7.", 7)]
-    [InlineData("STOP RUN WITH ERROR STATUS WS-CODE.", 13)]
-    [InlineData("GOBACK WITH ERROR STATUS 5.", 5)]
-    public void NumericStatusArm_IsUnchangedByTheOperandCarrier(string proc, int expectedExit)
-    {
-        var (exit, stdout, _) = new WiseOwlCobolCompiler(2023).CompileAndRunExit(Prog("PB169FLOOR", proc));
-        Assert.Equal("ran", stdout);
-        Assert.Equal(expectedExit, exit);
+        Assert.True(expectedExit == exit, $"{pageSpan}: the program ends with {exit}");
     }
 
     /// <summary>

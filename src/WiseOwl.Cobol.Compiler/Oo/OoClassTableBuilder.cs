@@ -76,7 +76,7 @@ internal static class OoClassTableBuilder
                 edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateInterfaceDefinitionInterfaceDefinitionsWithin, iname);
                 continue;
             }
-            table.Names.DeclareInterface(isym, ictx.interfaceName(0).Start);
+            table.Names.DeclareInterface(isym, ictx.interfaceName(0).Start, ictx.interfaceName() is [_, .., var end] ? end : null);
             table.AddInterface(isym);
             // The END INTERFACE and END METHOD names are §2023:10.7.3 SR6 / SR5, asked by Validation.EndMarkerPass.
             AddPrototypes(isym);
@@ -258,7 +258,7 @@ internal static class OoClassTableBuilder
                 edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DefinedBothClassInterfaceTwoKinds, name);
                 continue;
             }
-            if (!table.Names.TryDeclareClass(sym, id.className(0).Start) || !usedCsNames.Add(csName))
+            if (!table.Names.TryDeclareClass(sym, id.className(0).Start, ctx.endClassHeader()?.className()) || !usedCsNames.Add(csName))
             {
                 edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateClassDefinitionObjectClassDefinitions, name,
                     edition.Edition.ObjectClassName);
@@ -459,7 +459,7 @@ internal static class OoClassTableBuilder
             // read from the repository is (OoExpansion), it is bound at the line of the INHERITS clause that asks for the copy, the line
             // every directive fold of the group reads it at, and every diagnostic about it is reported there, naming the copy.
             var region = new DiagnosticRegion($"copy of {imported.DisplayName}", new DiagnosticCursor(clause.Start.Line, clause.Start.Column));
-            var ctx = recorded?.compilationGroup().SelectMany(g => g.classDefinition()).FirstOrDefault() is { } written
+            var ctx = recorded?.classDefinition().FirstOrDefault() is { } written
                 ? FragmentParse.ParseTokens([.. OoExpansion.Terminals(written).Select(t => new ExpansionToken(t, region) { Line = clause.Start.Line })],
                     edition.Edition, inputs.Words, p => p.classDefinition())
                 : null;

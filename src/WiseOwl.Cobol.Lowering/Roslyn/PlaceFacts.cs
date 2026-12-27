@@ -36,7 +36,7 @@ internal static class PlaceFacts
         RedefViewPlace v => v.Backing,
         // The leaves of a level-66 alias are items of one record, none subject to an OCCURS clause (§2023:13.18.45.3 SR3), so any of them states the record's root.
         RenamesPlace n => n.Leaves.Select(StoragePath).FirstOrDefault(p => p is not null),
-        CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => null,
+        CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or LinageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => null,
     };
 
     /// <summary>The path of the innermost dynamic-capacity table element <paramref name="place"/> is or lies in, ending at that element's <see cref="DynTableSegment"/>, or null

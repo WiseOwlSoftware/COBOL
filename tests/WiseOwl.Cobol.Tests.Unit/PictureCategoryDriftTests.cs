@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
@@ -53,7 +54,7 @@ public sealed class PictureCategoryDriftTests
 
     private static (PicInfo Pic, string[] Diagnostics) Analyze(string picture, bool blankWhenZero = false)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         PicInfo pic = PictureAnalyzer.Analyze(picture, Usage.Display, ed, "data item 'T'",
             blankWhenZero: blankWhenZero);
         return (pic, ed.Diagnostics.ToArray());
@@ -64,7 +65,7 @@ public sealed class PictureCategoryDriftTests
     /// so.</summary>
     private static string Expand(string picture)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         Assert.True(PictureCharacterString.TryExpandRepeats(picture, ed, "data item 'T'", isCurrencySymbol: c => c == '$', decimalPointIsComma: false,
             out string expanded),
             $"PIC {picture} was accepted by Analyze but its repetition factors do not expand");
@@ -208,7 +209,7 @@ public sealed class PictureCategoryDriftTests
     private static (PicInfo Pic, string[] Diagnostics) AnalyzeEditing(string picture, bool forForm, int literalWidth,
         bool decimalPointIsComma)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         string text = new string(':', literalWidth);
         var literal = new EditLiteral(text, EditLiteralClass.Alphanumeric);
         var phrase = forForm
@@ -329,7 +330,7 @@ public sealed class PictureCategoryDriftTests
         foreach (string picture in shapes)
             Compare("plain", picture, (p, dpc) =>
             {
-                var ed = new EditionContext(2023);
+                var ed = new EditionContext(EditionInfo.Of(2023));
                 return (PictureAnalyzer.Analyze(p, Usage.Display, ed, "data item 'T'", decimalPointIsComma: dpc),
                     ed.Diagnostics.ToArray());
             });

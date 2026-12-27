@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.3.8.2",
- "rule-digest": "9edb60d0d826",
+ "rule-digest": "ef6d23c3f5de",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenParagraphPeriods; src/WiseOwl.Cobol.Compiler/Binding/RepositorySpecifierBinder.cs#BindSpecifierExternalizedName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#repositoryEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#externalizedNamePhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#expandsPhrase; src/WiseOwl.Cobol.Compiler/Binding/RepositorySpecifierBinder.cs#ScreenIntrinsicFunctionName",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase; conformance:cases/8.3.2.2-User-defined-words/pb237_program_prototype; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/12.3.8-REPOSITORY/pb974-repository-class-as-zero-length; conformance:cases/12.3.8-REPOSITORY/pb2727-repository-period-per-specifier; conformance:cases/12.3.8-REPOSITORY/pb2727-repository-period-missing; conformance:cases/12.3.7-SPECIAL-NAMES/pb2727_paragraph_single_period; conformance:cases/12.3.8-REPOSITORY/FMT-12_3_8_2; conformance:cases/12.3.8-REPOSITORY/pb7658-repository-intrinsic-name-of-no-function; conformance:cases/12.3.8-REPOSITORY/pb7658_repository_intrinsic_2014_name",

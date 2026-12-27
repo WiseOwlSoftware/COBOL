@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// <remarks>
 /// This is the WiseOwl COBOL front-end (assembly <c>WiseOwl.Cobol.Frontend</c>): the source preprocessor
 /// (reference-format normalization, conditional compilation, COPY expansion, NIST placeholder substitution) and
-/// the ANTLR lexer/parser. The parse tree it returns (<see cref="CobolParserCore.CompilationUnitContext"/>) is a
+/// the ANTLR lexer/parser. The parse tree it returns (<see cref="CobolParserCore.CompilationGroupContext"/>) is a
 /// pure syntactic artifact, no semantic analysis, storage layout, or emission is involved. It is consumed,
 /// unchanged, by the WiseOwl COBOL pipeline.
 /// <para>
@@ -25,15 +25,16 @@ public sealed class FrontendDriver(FrontendOptions options)
 {
     /// <summary>
     /// Preprocess and parse a COBOL source file. Returns the one immutable <see cref="FrontendResult"/> of the parse, its tree
-    /// (<see langword="null"/> if a fatal syntax error was reported, collected into <paramref name="diagnostics"/>) and every
-    /// fact of the pass beside it, from every exit: an arm cannot set half of it.
+    /// and every fact of the pass beside it, from every exit: an arm cannot set half of it. The tree is <see langword="null"/> where a
+    /// fatal syntax error was reported, and where the source has no text to parse: a file whose byte-order mark names an encoding its
+    /// content is not well-formed in (COBOL5434), found before any parse. The reason is in <paramref name="diagnostics"/>, never in
+    /// the null.
     /// </summary>
     public FrontendResult Parse(string sourcePath, DiagnosticBag diagnostics)
     {
         // The bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked file that is not well-formed in its
         // encoding is COBOL5434 and ends the compilation here, an unmarked non-UTF-8 file is read as ISO/IEC 8859-1 with COBOL5435.
-        if (SourceTextFindings.Read(options.Inputs, sourcePath, diagnostics,
-            Editions.EditionInfo.Of(options.DialectLevel, options.Permissive)) is not { } raw) return FrontendResult.None;
+        if (SourceTextFindings.Read(options.Inputs, sourcePath, diagnostics, options.Edition) is not { } raw) return FrontendResult.None;
         return new ImplicitOpFixedPoint(options, new TextStages(options), new GroupParse(options)).Run(raw, sourcePath, diagnostics);
     }
 }

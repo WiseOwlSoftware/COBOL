@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// declares a paragraph PBK is legal, and the same program that ALSO uses PBK as the inherited type uses one word as
 /// two types in its own source element: refused COBOL2692, exactly as the flat program that declares both is. Where the
 /// position admits an identifier too (the symbolic-character's), §2023:8.4.6.1 decides first: the reference "is to the item
-/// which that source element describes", the paragraph, which is no data item (COBOL1639, kb/Work PB7945).
+/// which that source element describes", the paragraph, which is no data item (COBOL1639).
 /// </summary>
 /// <remarks>
 /// One row per type §2023:8.4.6.1 lists as declared in a configuration section, each at the first edition that has it.

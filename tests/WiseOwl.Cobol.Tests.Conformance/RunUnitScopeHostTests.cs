@@ -306,6 +306,198 @@ public sealed class RunUnitScopeHostTests
             "C1 OF N1\n" +
             "Z N1 A06 T100000000 X41 BZ P1 F1 S00", RunUnderHost("HSTAT", StaticItems, edition, "HSTATHOST", StaticItemsHost));
 
+    /// <summary>A program that uses each kind of state a run unit owns: an external switch, an external record, the RANDOM sequence, the locale, an indexed file, a sort file,
+    /// allocated storage, factory data and static items. It returns the number of the last rule that does not hold, else 0.
+    /// The SPECIAL-NAMES paragraph has its clauses in the order of the edition's general format: the switch first at 2002, the locales first from 2014 on.</summary>
+    private static string EachKindOfState(int edition) => $$"""
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. HMANY.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               SPECIAL-NAMES.
+                   {{(edition == 2002 ? Switch : Locales)}}
+                   {{(edition == 2002 ? Locales : Switch)}}.
+               REPOSITORY.
+                   CLASS HMANYC.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT WF ASSIGN USING WNAME ORGANIZATION INDEXED
+                     ACCESS DYNAMIC RECORD KEY WK FILE STATUS FS.
+                   SELECT SRT ASSIGN "SRT".
+               DATA DIVISION.
+               FILE SECTION.
+               FD  WF.
+               01  WR.
+                   05 WK PIC X(4).
+                   05 WV PIC 9(8).
+               SD  SRT.
+               01  SR.
+                   05 SK PIC 9(4).
+                   05 SV PIC 9(8).
+               WORKING-STORAGE SECTION.
+               01  WNAME PIC X(40).
+               01  FS PIC XX.
+               01  I PIC 9(4).
+               01  K PIC 9(4).
+               01  N PIC 9(4).
+               01  EOF PIC 9.
+               01  CALLS PIC 9 VALUE 0.
+               01  EXT-A PIC 9(4) EXTERNAL.
+               01  R1 PIC 9V9(9).
+               01  R2 PIC 9V9(9).
+               01  R3 PIC 9V9(9).
+               01  D1 PIC X(24).
+               01  D2 PIC X(24).
+               01  P USAGE POINTER.
+               01  AREA-1 PIC 9(4) BASED.
+               LINKAGE SECTION.
+               01  ID1 PIC 9(4).
+               01  RES PIC 9(2).
+               PROCEDURE DIVISION USING ID1 RETURNING RES.
+               P1.
+                   MOVE 0 TO RES.
+                   ADD 1 TO CALLS.
+                   IF CALLS NOT = 1 MOVE 1 TO RES.
+                   IF SW1-ON MOVE 2 TO RES.
+                   SET SW1 TO ON.
+                   MOVE ID1 TO EXT-A.
+                   IF FUNCTION MOD (ID1, 2) = 0
+                       SET LOCALE LC_ALL TO LDE
+                   ELSE
+                       SET LOCALE LC_ALL TO LEN
+                   END-IF.
+                   MOVE FUNCTION LOCALE-DATE ("20260203") TO D1.
+                   COMPUTE R1 = FUNCTION RANDOM (ID1).
+                   ALLOCATE AREA-1 RETURNING P.
+                   MOVE ID1 TO AREA-1.
+                   STRING "hmany" ID1 ".dat" DELIMITED BY SIZE INTO WNAME.
+                   OPEN OUTPUT WF.
+                   PERFORM VARYING I FROM 1 BY 1 UNTIL I > 40
+                       COMPUTE K = FUNCTION MOD (I * 7, 41)
+                       MOVE K TO WK
+                       COMPUTE WV = ID1 * 1000 + K
+                       WRITE WR
+                       IF FS NOT = "00" MOVE 3 TO RES END-IF
+                   END-PERFORM.
+                   CLOSE WF.
+                   OPEN INPUT WF.
+                   MOVE "0005" TO WK.
+                   READ WF KEY IS WK.
+                   IF FS NOT = "00" OR WV NOT = ID1 * 1000 + 5
+                       MOVE 4 TO RES.
+                   CLOSE WF.
+                   SORT SRT ON ASCENDING KEY SK
+                     INPUT PROCEDURE INP OUTPUT PROCEDURE OUTP.
+                   COMPUTE R2 = FUNCTION RANDOM.
+                   COMPUTE R3 = FUNCTION RANDOM (ID1).
+                   IF R3 NOT = R1 MOVE 7 TO RES.
+                   COMPUTE R3 = FUNCTION RANDOM.
+                   IF R3 NOT = R2 MOVE 8 TO RES.
+                   MOVE FUNCTION LOCALE-DATE ("20260203") TO D2.
+                   IF D2 NOT = D1 MOVE 9 TO RES.
+                   IF EXT-A NOT = ID1 MOVE 10 TO RES.
+                   IF AREA-1 NOT = ID1 MOVE 11 TO RES.
+                   INVOKE HMANYC "BUMP" RETURNING N.
+                   IF N NOT = 1 MOVE 12 TO RES.
+                   GOBACK.
+               INP.
+                   PERFORM VARYING I FROM 50 BY -1 UNTIL I = 0
+                       MOVE I TO SK
+                       COMPUTE SV = ID1 * 1000 + I
+                       RELEASE SR
+                   END-PERFORM.
+               OUTP.
+                   MOVE 0 TO EOF.
+                   MOVE 0 TO I.
+                   PERFORM UNTIL EOF = 1
+                       RETURN SRT
+                         AT END MOVE 1 TO EOF
+                         NOT AT END
+                           ADD 1 TO I
+                           IF SK NOT = I OR SV NOT = ID1 * 1000 + I
+                               MOVE 5 TO RES
+                           END-IF
+                       END-RETURN
+                   END-PERFORM.
+                   IF I NOT = 50 MOVE 6 TO RES.
+               END PROGRAM HMANY.
+
+               IDENTIFICATION DIVISION.
+               CLASS-ID. HMANYC.
+               IDENTIFICATION DIVISION.
+               FACTORY.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01  CNT PIC 9(4) VALUE 0.
+               PROCEDURE DIVISION.
+               METHOD-ID. BUMP.
+               DATA DIVISION.
+               LINKAGE SECTION.
+               01  R PIC 9(4).
+               PROCEDURE DIVISION RETURNING R.
+                   ADD 1 TO CNT.
+                   MOVE CNT TO R.
+               END METHOD BUMP.
+               END FACTORY.
+               IDENTIFICATION DIVISION.
+               OBJECT.
+               END OBJECT.
+               END CLASS HMANYC.
+        """;
+
+    private const string Locales = """LOCALE LDE IS "de-DE" LOCALE LEN IS "en-US" """;
+    private const string Switch = "SWITCH-1 IS SW1 ON STATUS IS SW1-ON";
+
+    /// <summary>The host: 24 run units, each on a thread of its own, start together, so that the first use of the program and of the runtime is concurrent too.</summary>
+    private const string EachKindOfStateHost = """
+        using System;
+        using System.Threading;
+        using WiseOwl.Cobol.Runtime;
+
+        public static class HManyHost
+        {
+            public static int Main()
+            {
+                const int Units = 24;
+                var results = new string[Units];
+                using var start = new Barrier(Units);
+                var threads = new Thread[Units];
+                for (int u = 0; u < Units; u++)
+                {
+                    int unit = u;
+                    threads[u] = new Thread(() =>
+                    {
+                        start.SignalAndWait();
+                        try
+                        {
+                            RunUnit.Run(_ =>
+                            {
+                                long id = unit + 1;
+                                results[unit] = Cobol.HMANY.HMANY.Call(ref id).ToString();
+                            });
+                        }
+                        catch (Exception e) { results[unit] = e.ToString(); }
+                    });
+                    threads[u].Start();
+                }
+                foreach (var thread in threads) thread.Join();
+                Console.WriteLine(string.Join(" ", results));
+                return 0;
+            }
+        }
+        """;
+
+    /// <summary>§2023:14.6.1: a run unit is "an independent entity that may be executed without communicating with, or being coordinated with, any other run unit", so 24 run
+    /// units active together each find what they alone made: their static items in the initial state (1, §2023:14.6.2.3.2), the external switch off (2, §2023:12.3.7.4 GR4), their
+    /// file and its records (3 and 4), the records they released in the order of the key (5 and 6), the RANDOM sequence of their own seed (7 and 8, §2023:15.75.4 RV2), the locale
+    /// they set (9, §2023:14.6.6), their copy of the external record (10, §2023:8.6.7), the storage they allocated (11) and their own factory object (12, §2023:9.3.14.2). Each returns 0.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ManyRunUnitsActiveTogether_ShareNoStateOfARunUnit(int edition) =>
+        Assert.Equal(string.Join(" ", Enumerable.Repeat("0", 24)), RunUnderHost("HMANY", EachKindOfState(edition), edition, "HMANYHOST", EachKindOfStateHost));
+
     /// <summary>Compile <paramref name="source"/> as the module <paramref name="program"/> and the C# <paramref name="host"/> over it, run the host, and return its standard output
     /// (asserting a clean exit).</summary>
     private static string RunUnderHost(string program, string source, int edition, string hostName, string host)

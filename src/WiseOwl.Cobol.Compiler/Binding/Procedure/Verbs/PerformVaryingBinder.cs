@@ -190,7 +190,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
         // FROM and BY print an identifier, not an arithmetic expression, so a numeric or integer function there is the COBOL-85
         // placement rule's (§1985:IV.4.3.8.3.3 SR4; IntrinsicBinder.ScreenIdentifierPlacement).
         if (soleFunction is not null)
-            host.Intrinsic.ScreenIdentifierPlacement(soleFunction, e is BoundUdfEvaluatedExpr window ? window.Inner : e);
+            host.Intrinsic.ScreenIdentifierPlacement(soleFunction, e is BoundPerEvaluationExpr window ? window.Inner : e);
         // Only a sole primary or one signed literal is a member of the brace group (§2023:8.8.1.1, §2023:8.3.3.3.2 SR2):
         // the binder drops grouping parentheses and a separated unary sign, so Classify sees only the BoundNumRef or literal
         // underneath and would admit `BY (FUNCTION TWO)`, `BY + FUNCTION TWO` or `FROM + (1)` as the identifier or literal
@@ -213,9 +213,9 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
         }
         // The §2023:5.5 SR2 integer test reads the function value through its operand twin, so the LENGTH sum is the integer function
         // value it is (IntrinsicBinder.OperandOf marks it FunctionValue) and not the unmarked BoundBinary of an expression.
-        // The per-evaluation carrier (BoundUdfEvaluatedExpr, the GR12 window's function activations) is transparent to the
+        // The per-evaluation carrier (BoundPerEvaluationExpr, the GR12 window's function activations) is transparent to the
         // TYPE as Classify makes it transparent to the KIND: the integer test reads the value the carrier wraps.
-        var valued = e is BoundUdfEvaluatedExpr carrier ? carrier.Inner : e;
+        var valued = e is BoundPerEvaluationExpr carrier ? carrier.Inner : e;
         bool isInteger = functionIdentifier
             ? OperandClass.IsIntegerOperand(IntrinsicBinder.OperandOf(valued, functionValue: true))
             : OperandClass.IsIntegerOperand(valued);
@@ -232,7 +232,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
     /// not an identifier.</para></summary>
     private static (VaryingOperandKind Kind, CobolDec? Literal) Classify(BoundExpr e) => e switch
     {
-        BoundUdfEvaluatedExpr w => Classify(w.Inner),   // the per-evaluation carrier is transparent to the KIND
+        BoundPerEvaluationExpr w => Classify(w.Inner),   // the per-evaluation carrier is transparent to the KIND
         BoundNumLiteral l => (VaryingOperandKind.Literal, ParseLiteral(l.Text)),
         BoundNegate n when Classify(n.Operand) is (VaryingOperandKind.Literal, var v) =>
             (VaryingOperandKind.Literal, v is { } value ? CobolDec.Negate(value) : null),

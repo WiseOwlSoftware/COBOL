@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.82.2",
- "rule-digest": "8351ee2fb1f4",
+ "rule-digest": "2d62dcfba533",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance:cases/15.82.3-Argument-rule/l1_sin_format_value; conformance:cases/15.82-SIN/l1-sin-two-arguments",

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Editions;
 /// <param name="Introduced">The first edition (2002, 2014 or 2023) whose general formats print the word as a keyword:
 /// the edition of its first §2023:8.10 listing, from the 2002 list and Annex E.3.3 item 13 of the 2023
 /// standard (as <c>scripts/gen-reserved-words.ps1</c> derives it). A diagnostic names the word as expected only from this
-/// edition on (<see cref="ReservedWords.AdmitsAsKeyword"/>); before it §2023:8.3.2.1 1 makes the word a user-defined one.</param>
+/// edition on (<see cref="ReservedWords.AdmitsAsKeyword"/>); before it §2023:8.3.2.1 1) makes the word a user-defined one.</param>
 public sealed record ContextSensitiveWordEntry(string Word, string Context, int Introduced);
 
 /// <summary>

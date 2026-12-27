@@ -50,11 +50,9 @@ internal static class EndMarkerPass
         Core.IdentificationDivisionContext Id, Core.NestedProgramContext[] Nested, Core.EndProgramHeaderContext? End);
 
     /// <summary>Screen every end marker in the group's raw parse tree.</summary>
-    internal static void Run(Core.CompilationUnitContext tree, EditionContext edition)
+    internal static void Run(Core.CompilationGroupContext tree, EditionContext edition)
     {
-        var units = tree.compilationGroup()
-            .SelectMany(g => g.children?.OfType<ParserRuleContext>() ?? [])
-            .ToList();
+        var units = (tree.children?.OfType<ParserRuleContext>() ?? []).ToList();
         // Consecutive program units are read as one text: a program without its marker may contain the ones written after it, and
         // the grammar cannot tell.
         var programs = new List<ProgramShape>();

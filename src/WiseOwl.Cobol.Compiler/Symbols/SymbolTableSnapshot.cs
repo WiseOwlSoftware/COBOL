@@ -88,6 +88,16 @@ internal enum NameClass
     /// DEBUG-CONTENTS), implicitly described when a debugging section is active (§1985:XV.3.2.4 GR10: "DEBUG-ITEM has the following implicit
     /// description"). The standard declares the names, so the entries stand at no position of the source.</summary>
     DebugRegister,
+    /// <summary>A register the description of a file or a report describes implicitly: the LINAGE-COUNTER of a file with a LINAGE clause
+    /// (§2023:13.18.34.4 GR7), whose entry stands at that clause, and the LINE-COUNTER and PAGE-COUNTER of a report (§2023:8.4.3.15), whose
+    /// entries stand at its report description entry. A register is entered where its first reference is identified, so one the program never
+    /// names is no entry.</summary>
+    SpecialRegister,
+    /// <summary>The predefined object reference EXCEPTION-OBJECT (§2023:8.4.3.6), entered where its first reference is identified. The
+    /// standard describes it, so its entry stands at no position.</summary>
+    PredefinedObject,
+    /// <summary>A record-key-name (§2023:8.3.2.2.24), defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause.</summary>
+    RecordKeyName,
     /// <summary>A type-name (a TYPEDEF entry, §2023:13.18.58), named where a TYPE clause or a function argument writes it.
     /// The type declaration's entry is its type-name's, listed by the data map where it is written.</summary>
     TypeName,
@@ -154,7 +164,7 @@ internal sealed record SymbolOccurrence(SymbolPosition At, int Length, SymbolUse
 internal closed record SymbolAttributes;
 
 /// <summary>The attributes of an entry whose class no view of the listing reads attributes of (a procedure-name, a configuration-section
-/// name, a prototype-name, a DEBUG-ITEM register, a VARYING counter, an object-class-name, interface-name or parameter-name): the entry is
+/// name, a prototype-name, a register, a VARYING counter, an object-class-name, interface-name or parameter-name): the entry is
 /// its class, name and position, which the cross-reference joins its occurrences to.</summary>
 internal sealed record NameAttributes : SymbolAttributes
 {

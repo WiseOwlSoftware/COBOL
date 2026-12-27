@@ -9326,14 +9326,14 @@
     },
     {
      "unit": "T1",
-     "digest": "c9bc99c30c5a",
+     "digest": "465340a51aae",
      "order": 0,
      "disposition": "SR",
      "why": "The reserved words: none may be written as a user-defined word."
     },
     {
      "unit": "T2",
-     "digest": "197e68d7379d",
+     "digest": "e5297766bf90",
      "order": 0,
      "disposition": "SR",
      "why": "The reserved words: none may be written as a user-defined word."

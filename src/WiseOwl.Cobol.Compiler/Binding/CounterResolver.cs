@@ -1,9 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -24,7 +28,8 @@ using WiseOwl.Cobol.Editions;
 /// <para>The other counters of the report writer, the LINAGE-COUNTER of the I-O control system (§2023:8.4.3.14) and a report's
 /// LINE-COUNTER and PAGE-COUNTER (§2023:8.4.3.15), are runtime-sourced registers, never a Place: the identification step stops
 /// at them (<c>SpecialRegister</c>, <see cref="DeferredShape.UnroutedSpecialRegister"/>) and the statement binder routes
-/// them to <c>BoundLinageCounterRef</c> / <c>BoundReportCounterRef</c>, so this type holds no arm for them.</para>
+/// them to <c>BoundLinageCounterRef</c> / <c>BoundReportCounterRef</c>, so this type holds no arm for them. LINAGE-COUNTER under a
+/// reference modifier is a Place: the modifier applies to the register's characters, which a <see cref="LinageCounterPlace"/> gives.</para>
 /// </summary>
 internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
 {
@@ -59,7 +64,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         if (!refs.RefMods.ScreenRefModCount(reference.RefModCount, reference.Node, name)) return RefResolution.Refused(reference.Text);
         if (refs.Subscripts.ReadSubscripts(reference, family.Register, out var indexExprs) is { } refusal)
             return refusal;
-        var counter = SumCounterPlace(rep, family, indexExprs);
+        var counter = refs.Linked(SumCounterPlace(rep, family, indexExprs), reference.Node.Start)!;
         if (!reference.IsReferenceModified) return RefResolution.Resolved(counter, "");
         // A reference-modified counter takes the one reference-modification tail, after its
         // subscripts like every item: §2023:8.4.3.3.3 SR1 admits "a numeric data item of usage display or national", and the
@@ -106,7 +111,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // element declares hides a same-named counter of a container's GLOBAL report; only candidates of the nearest
         // declaring element can be ambiguous. Both are the one lookup's (SymbolTable.IdentifySumCounter), which reads
         // the written name and its qualifiers from the reference and the enclosing report from its site.
-        if (data.Symbols.IdentifySumCounter(reference, report, refs.ReportSite.Report)?.Symbol
+        if (data.Symbols.IdentifySumCounter(reference, refs.ReportSite.Report)?.Symbol
             is not { Hits: var matches }) return null;
         var written = reference.Name;
         string name = written.Name;
@@ -158,9 +163,10 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             var families = matches.Select(m => m.Family).ToList();
             var counters = new NameCandidates<ReportSumFamily>(families);
             bool reportIt = report && counters.Count > 1 && refs.ReportOnce(reference);
-            return data.Uniqueness.UniqueOrReportAmbiguous(counters, "", reference.Text, out _, reportIt,
-                    reportIt ? AmbiguityWording.SumCounters(data.Edition.Edition, families) : null)
-                is { } family ? matches.First(m => ReferenceEquals(m.Family, family)) : null;
+            if (data.Uniqueness.UniqueOrReportAmbiguous(counters, "", reference.Text, out _, reportIt,
+                    reportIt ? AmbiguityWording.SumCounters(data.Edition.Edition, families) : null) is not { } family) return null;
+            data.Symbols.RecordSumCounter(family, reference, report);
+            return matches.First(m => ReferenceEquals(m.Family, family));
         }
         // Counters AND ordinary items of the tier: the set is the ordinary items with the counters counted beside them as REPORT
         // SECTION entries, in the order of declaration (the report section follows every section that declares an ordinary item),
@@ -185,8 +191,15 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// <c>LINAGE_COUNTER counterQualifier?</c> the qualifier's word is the file-name. Unqualified, the
     /// register resolves only when exactly one file has a LINAGE clause, with several, qualification is
     /// required (§2023:8.4.2.2.3 SR8). Null (the caller binds a loud error) for no/an ambiguous match,
-    /// with a bind-time diagnostic naming the rule.</summary>
+    /// with a bind-time diagnostic naming the rule. The reference is recorded as one to that file's register.</summary>
     internal FileModel? LinageFileOf(Core.DataReferenceContext dref)
+    {
+        var file = LinageCounterFileOf(dref);
+        if (file?.Linage is { } linage) data.Symbols.Entries.RecordRegister(file, SpecialRegister.LinageCounter, linage.At, dref);
+        return file;
+    }
+
+    private FileModel? LinageCounterFileOf(Core.DataReferenceContext dref)
     {
         // §2023:8.4.3.14.3 SR1: "LINAGE-COUNTER may be referenced only in procedure division statements". The report
         // section's clause expressions (SOURCE, PRESENT WHEN, SUM, VARYING) bind through this binder with the report in
@@ -257,13 +270,36 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         return null;
     }
 
+    /// <summary>The place of LINAGE-COUNTER under a reference modifier, or null when the reference is refused, having reported it. Its file is
+    /// resolved as every reference to the register is (<see cref="LinageFileOf"/>). §2023:8.4.3.3.3 SR1 (§2002:8.4.2.3.2, §2014:8.4.2.3.2) admits
+    /// any identifier that references a numeric item of usage display, and the register's implicit description is one. COBOL-85
+    /// modifies a data-name (§1985:IV.4.3.8.4.2), which a special register is not.</summary>
+    internal LinageCounterPlace? ModifiedLinageCounter(Core.DataReferenceContext dref)
+    {
+        if (LinageFileOf(dref) is not { } file) return null;
+        if (!data.Edition.Edition.ReferenceModificationTakesAnyIdentifier)
+        {
+            refs.RefMods.RefuseLinageCounter(dref);
+            return null;
+        }
+        file.LinageCounterRegister ??= new DataItem
+        {
+            Level = 49,
+            CobolName = "LINAGE-COUNTER",
+            ClrName = "__linageCounter",
+            Pic = AlgebraicRanges.CounterRegisterDescription(new BoundLinageCounterRef(file)),
+            Uid = data.TakeUid(),
+        };
+        return new LinageCounterPlace(file, file.LinageCounterRegister);
+    }
+
     /// <summary>What the counter qualifier <paramref name="q"/> IS declared as when it is a visible name of a kind other than
     /// <paramref name="qualifyingKind"/>, the one kind that may qualify the counter, or null when no such name is visible (the fault is then
     /// the name's scope, the GLOBAL explanation). One question, whichever kind the caller wants: the name set's ranking of every class
     /// (<see cref="Declarations.NearestDeclaration"/>, as declared, so a class added to the set is covered with no arm here) and then
     /// the procedure-names, which are a disjoint set of their own (§1985:IV.4.2.2.1.1).</summary>
     private string? DeclaredAsOtherThan(Core.CobolWordContext q, DeclarationKind qualifyingKind) =>
-        data.Symbols.Declared.NearestDeclaration(q.GetText(), []) is { } fact
+        data.Symbols.Declared.NearestDeclaration(q.GetText(), [], data.ActiveScope) is { } fact
             ? fact.Kind == qualifyingKind ? null : fact.ClassPhrase(data.Edition.Edition)
             : data.Symbols.DeclaresProcedureName(q.GetText()) ? "a procedure-name (a paragraph-name or section-name)" : null;
 
@@ -288,13 +324,19 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// is ambiguous. Written once so a program cannot be told the qualification rule on one side of a statement
     /// and a different one on the other.
     /// <para>A reference modifier is refused here for the same reason: the counters are binary integers
-    /// (<see cref="PicInfo.ReportCounterItem"/>), and §2023:8.4.3.3.3 SR1 admits a numeric item of usage display or national only.</para></summary>
+    /// (<see cref="PicInfo.ReportCounterItem"/>), and §2023:8.4.3.3.3 SR1 admits a numeric item of usage display or national only.
+    /// The reference is recorded as one to that report's register.</para></summary>
     internal ReportModel? ReportOf(Core.DataReferenceContext dref)
     {
         var report = CounterReportOf(dref);
-        if (report is null || dref.refModPart().Length == 0) return report;
-        refs.RefMods.RefuseReportCounter(dref);
-        return null;
+        if (report is null) return null;
+        if (dref.refModPart().Length > 0)
+        {
+            refs.RefMods.RefuseReportCounter(dref);
+            return null;
+        }
+        data.Symbols.Entries.RecordRegister(report, dref.Register(), report.At, dref);
+        return report;
     }
 
     private ReportModel? CounterReportOf(Core.DataReferenceContext dref)

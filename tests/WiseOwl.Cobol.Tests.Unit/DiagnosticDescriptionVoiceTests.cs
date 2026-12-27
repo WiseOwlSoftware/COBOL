@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// rule, and for a declined element the description is the message itself. So each states the rule and what draws the
 /// code, in the current state: no work-register note, no compiler type or member, no source line, no design-document
 /// pointer, no account of what the compiler used to do, no maintainer marker, and another diagnostic named by its code
-/// rather than its descriptor name (kb/Work PB7376).
+/// rather than its descriptor name.
 /// Maintainer prose belongs in the descriptor's doc comment, which is not published.
 /// </summary>
 public sealed partial class DiagnosticDescriptionVoiceTests

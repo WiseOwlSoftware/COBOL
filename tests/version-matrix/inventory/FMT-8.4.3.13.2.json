@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.13.2",
- "rule-digest": "b428a808e3ec",
+ "rule-digest": "84083e4ec0b1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#programAddressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#addressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setProgramAddressStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#AddressNameOfIdentifier",
  "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/pb549_program_address_identifier; conformance:cases/8.4.3.13-Program-address-identifier/pb1452_program_address_identifier_operands; conformance:cases/8.4.3.13-Program-address-identifier/FMT-8_4_3_13_2; conformance:cases/8.4.3.13-Program-address-identifier/pb8066-program-address-numeric-literal",

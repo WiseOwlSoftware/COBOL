@@ -15,7 +15,7 @@
   "reason": "1985 forbids NEXT SENTENCE with END-IF in a syntax rule; 2023 forbids it by its general formats: Format 1 (delimited) ends in END-IF and takes statements only, and Format 2 (historic), which takes NEXT SENTENCE, has no END-IF. The same source is refused at every edition.",
   "source": "kb/Work PB7604",
   "digests": {
-   "FMT-14.9.19.2": "e92d8bc7c09b"
+   "FMT-14.9.19.2": "dc07b6b53417"
   }
  }
 }

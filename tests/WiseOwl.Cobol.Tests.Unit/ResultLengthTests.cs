@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The arithmetic of <see cref="ResultLength"/> (kb/Work PB9174): the occurrences the activating element's table has in use, from what the activated element said of its own
+/// The arithmetic of <see cref="ResultLength"/>: the occurrences the activating element's table has in use, from what the activated element said of its own
 /// (ISO §2023:14.6.5, §2023:13.18.38.4 GR7 and GR8 a). The asking table has 1 to 5 occurrences of 8 bits unless a case says otherwise.
 /// </summary>
 public sealed class ResultLengthTests

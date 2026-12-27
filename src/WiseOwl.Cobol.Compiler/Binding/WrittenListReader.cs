@@ -142,10 +142,7 @@ internal static class WrittenListReader
                 {
                     Core.SubscriptPartContext? paren = suffix.subscriptPart();
                     if (suffix.qualification() is { } q)
-                    {
                         (qualifiers ??= []).Add(q.cobolWord().Start);
-                        if (q.subscriptPart() is [var own, ..]) paren = own;
-                    }
                     if (paren is null) continue;
                     // §2023:8.4.2.3.2 hangs the list off the whole qualified name: the qualifiers written before it. The first list
                     // decides; what follows it is that list's own reading.

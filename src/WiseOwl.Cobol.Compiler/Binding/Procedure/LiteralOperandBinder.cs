@@ -289,8 +289,7 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
             ? k.Category switch
             {
                 PicCategory.Numeric => NumericLiteralOperand(k.Text),
-                PicCategory.National or PicCategory.Boolean => ConcatFolder.StringLiteral(new(k.Category, k.Text), ctx.Edition),
-                _ => new BoundStringLiteral(k.Text),
+                _ => ConcatFolder.StringLiteral(k.Literal, ctx.Edition),
             }
             : SymbolicOperand(alias.Symbolic!.Value);
 

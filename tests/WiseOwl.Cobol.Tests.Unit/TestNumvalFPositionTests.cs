@@ -108,7 +108,7 @@ public sealed class TestNumvalFPositionTests
         Assert.Equal(expected, NumvalFunctions.TestNumvalF(text, exponentDigits: 3, embeddedSpacesIgnored: false));
 
     [Theory]
-    // A space after a decimal point no digit precedes (kb/Work PB7654). At 2002 the figure's ". digit" alternative puts the
+    // A space after a decimal point no digit precedes. At 2002 the figure's ". digit" alternative puts the
     // digit straight after the point (§2002:15.56.2 AR1), so the space is the first character in error (§2002:15.77.3 RV1b);
     // text that ends at the point is RV1c's incomplete leg, LENGTH+1.
     [InlineData(" . 5", 3)]

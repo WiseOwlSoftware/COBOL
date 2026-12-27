@@ -151,10 +151,9 @@ public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<Bound
 /// C# condition text evaluates, including inside loop headers and short-circuited <c>&amp;&amp;</c>/<c>||</c>
 /// chains. This is the one deliberate exception to the "side-effect-free predicate tree" contract above; the
 /// activations are the same lowering the hoist uses (one mechanism).
-/// <para><paramref name="Activations"/> is <see cref="BoundStatement"/>, not <see cref="BoundCallProgram"/>,
-/// because the statement-pending list it drains from carries both pre-op kinds (see
+/// <para><paramref name="Steps"/> is <see cref="BoundStatement"/>, not <see cref="BoundCallProgram"/>,
+/// because the statement-pending list it drains from carries every pre-op kind (see
 /// <c>ProcedureBindState.PendingPreOps</c>): a user-function activation, and the §2023:15.4 temporary store of a
-/// subscript that contains a function. The window rule is identical for both (§2023:8.8.4.13 GR2 governs "functions",
-/// not one spelling of them), so both use the same machinery.</para></summary>
-public sealed record BoundUdfEvaluated(IReadOnlyList<BoundStatement> Activations, BoundCondition Inner)
+/// subscript that contains a function, and the GET of an object property. The window rule is identical for all of them, so they use the same machinery.</para></summary>
+public sealed record BoundPerEvaluation(IReadOnlyList<BoundStatement> Steps, BoundCondition Inner)
     : BoundCondition;

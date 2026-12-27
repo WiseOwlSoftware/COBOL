@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ AN ABBREVIATED COMBINED RELATION CONDITION IS ITS EXPANSION (kb/Work PB7432). §2002:8.8.4.2.4.3 GR1 /
+/// ⛔ AN ABBREVIATED COMBINED RELATION CONDITION IS ITS EXPANSION. §2002:8.8.4.2.4.3 GR1 /
 /// §2023:8.8.4.12.4 GR1: "The effect of using abbreviations is as if the last preceding stated subject were inserted in place
 /// of the omitted subject, and the last stated relational operator were inserted in place of the omitted relational
 /// operator." So every rule a relation enforces (class and category compatibility, the index, pointer and object-reference

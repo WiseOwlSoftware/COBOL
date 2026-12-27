@@ -620,7 +620,7 @@ internal sealed class IndexedConnector : KeyedConnector
         image = Area.BlankRecordArea();
         if (ReadOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);            // '47' §2023:14.9.30.4 GR2
         _refKey = keyIndex;                                                // GR30/GR31
-        if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3 b)
+        if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3) b)
         byte[]? value = KeyBytes(AreaKey(keyedRecordImage, areaExtents, keyIndex));
         if (value is not null && ReadKeyUnordered(keyIndex, value) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
         if (FindRandom(keyIndex, value, out var selected) != StoreStatus.Ok)   // §2023:14.9.30.4 GR32 + §2023:12.4.5.6.4 GR6: the one copy
@@ -732,7 +732,7 @@ internal sealed class IndexedConnector : KeyedConnector
         // in the extend mode is illegal source (§2023:14.9.27.3 SR2) but a reachable runtime state, and Table 20
         // leaves its WRITE cell blank, item 8 b) is what it must answer, not GR38's append.
         bool sequentialRelease = Access == FileAccessMode.Sequential;
-        // '48' §2023:9.1.13.7 8 a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
+        // '48' §2023:9.1.13.7 8) a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
         if (WriteOpenModeGuard(sequentialRelease) is { } notOpen) return Status = notOpen;
         // After the open mode, before the keys (DOC-A.1-104): GR3's '48' is stated before GR14's '44'. Testing the
         // record first would answer '44' for a short record written through a connector open INPUT, where REWRITE
@@ -793,7 +793,7 @@ internal sealed class IndexedConnector : KeyedConnector
     /// random/dynamic an existing prime ('23', GR23/GR25b); a no-DUPLICATES alternate conflict with another
     /// record → '22' (GR25c); a changed alternate key, and only a changed one, GR24 a), repositions the record
     /// last in that key's duplicate set (GR24 b: it takes a fresh release ordinal under that key alone); a
-    /// duplicate key value created under a permitted-duplicates alternate → '02' (§2023:9.1.13.2 2 c). A replacing record whose
+    /// duplicate key value created under a permitted-duplicates alternate → '02' (§2023:9.1.13.2 2) c). A replacing record whose
     /// pages would take the store past the boundary of the physical file → '24' (§2023:9.1.13.5 GR4); a medium that refuses
     /// them → '30'.</summary>
     /// <param name="extents">The replacing record's extent table (D-FRA (v)), replaced with it.</param>
@@ -830,7 +830,7 @@ internal sealed class IndexedConnector : KeyedConnector
             if (now is not null && KeyUnordered(i, now) is { } unorderedAlternate) return unorderedAlternate;   // '9A' §2023:8.8.4.2.11
             byte[]? old = AlternateValue(target.Image, target.Extents, i);
             // The one definition of "this REWRITE changed alternate key i" that GR24 a)/b), GR24's SUPPRESS WHEN
-            // sub-rules and §2023:9.1.13.2 2 c) all key off. §2023:14.9.35.4 GR24's closing sentence, "The comparison used for
+            // sub-rules and §2023:9.1.13.2 2) c) all key off. §2023:14.9.35.4 GR24's closing sentence, "The comparison used for
             // determining changes to the key is based on the collating sequence for the file according to the rules
             // for a relation condition", makes it the key's order, not a byte compare; entering OR leaving
             // suppression is a change of its own (GR24's two SUPPRESS WHEN sub-rules both reposition).
@@ -841,7 +841,7 @@ internal sealed class IndexedConnector : KeyedConnector
             if (now is null) continue;
             if (Duplicates(i, now, self: prime, out bool exists) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
             if (exists && !_alts[i].Dups) return Status = FileStatusCode.DuplicateKey;          // '22' GR25c
-            // §2023:9.1.13.2 2 c), '02' is "the record just written CREATED a duplicate key value": a key whose
+            // §2023:9.1.13.2 2) c), '02' is "the record just written CREATED a duplicate key value": a key whose
             // value and suppression state this REWRITE did not change duplicated before the statement ran too,
             // so it created nothing.
             if (exists && changed) duplicateAlt = true;

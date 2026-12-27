@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class FileIoDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new();
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(85);
 
     /// <summary>For the cases whose OBSERVATION needs a COBOL-2023 construct — today the line-sequential
     /// read-back of a print stream. The BEHAVIOR under test is edition-invariant.</summary>

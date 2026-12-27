@@ -321,7 +321,7 @@ not admitted moves with it in the same change (its closure); a reference no move
 or resolver instance, a validation pass, a preprocessor type) is cut by an Extract note first, and that note is in the
 move's `blocked_by`. A move that would add a pair the list neither allows nor tolerates is ordered after the Extract
 that removes the cause, so no step adds a tolerated pair and none is left at the end. The closure rule applies to every
-note that moves a member across a layer; `StatementBinder` is in `Binding/Procedure/` with the procedure binders (PB2347), so
+note that moves a member across a layer; `StatementBinder` is in `Binding/Procedure/` with the procedure binders, so
 no `compiler.bound → frontend.*` row remains; and `BoundUnit`, `OoClassUnit`, `BoundCompilation` and
 `DataBindResult`, which hold bound nodes, are in `compiler.bound`, so no `compiler.model → compiler.bound` row remains.
 
@@ -982,7 +982,7 @@ the clone pairs `StorageFormPass` re-syncs), `Binding/OoPendingPropertyOp.cs` (t
 written by `RouteStaticUnitStorage`, the StaticStorageRouted pass, which takes them with it.
 The boundary: no `DataBinder.Oo*` partial or member beyond the door; one maker of
 the OO binder; one constructor of a compiler temporary. `StatementBinder`'s reads of `OoDataBinder` and
-`CompilerTemps` are inside its own layer since it moved to `Binding/Procedure/` (PB2347).
+`CompilerTemps` are inside its own layer since it moved to `Binding/Procedure/`.
 
 **(2) `WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog`**, with its twins `WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticDescriptors`
 (the front end's descriptors, of a second record `(Code, MessageTemplate)`) and `WiseOwl.Cobol.Editions.EditionCodes` (the four codes of
@@ -1231,7 +1231,7 @@ small ones. `BoundFailure.cs` holds the error node's contract. The leaves of `Bo
 exception-condition statements), `BoundOperandEvaluation.cs` (activation sites and receiver brackets), and `BoundCall.cs`, `BoundSort.cs` and their like. The program shell is
 `BoundProgram.cs`, the debugging targets `BoundDebug.cs`. A new leaf goes to its family's file.
 Also in `Bound/` and not nodes, and staying there: the bound-tree computations `BoundStores`, `BoundReferences`, `MoveClassifier` and `MoveOverlap`, which read
-the tree and the model alone and which nodes, `DebugTriggerPlanner` and the emitters ask (§8.1; PB2391). A rule table that names no node is the model's:
+the tree and the model alone and which nodes, `DebugTriggerPlanner` and the emitters ask (§8.1). A rule table that names no node is the model's:
 `ImplicitMovePhrase`, `IntoPhraseRules` and `EcFeatures` are in `Binding/Model/`.
 
 **(9) The runtime catalogue: `RuntimeRefs` and `RuntimeMembers`.** No lowering spells a runtime member as text. `RuntimeMembersGenerator`
@@ -1775,7 +1775,7 @@ A difference in output is a `kind: defect` lead, never part of the change. Each 
    *As built:* `ReportGroupBuild` and `ReportRepetitionFrame` are top-level in `ReportSection/ReportGroupBuild.cs`; `ReportGroupBuild.Present(target, ownCond, inScope,
    fromDepth)` is the one writer, with `PresentCountersOf` (private) and `VaryingUsesOf` (internal, which the walk also asks), and `GuardsHere` is private.
    `IReportPresence` (`Binding/Bound/Reports/IReportPresence.cs`) is implemented by `ReportLineModel`, `ReportSumModel`, `ReportFieldModel` and `ReportItemOccurrence`. The four
-   recipes it replaced (kb/Work PB6674) differed only in the field's depth slice and its own condition (dropped when the field opened a line), which `fromDepth`
+   recipes it replaced differed only in the field's depth slice and its own condition (dropped when the field opened a line), which `fromDepth`
    and the caller's argument carry; the oracle is IDENTICAL over 26217 cases.
 9. `ReportOperandBinder`.
    *As built:* `ReportOperandBinder` holds the seventeen members kb/Work PB6699 names; it takes the driver's `_controls` and `Screens`, and the driver builds it on
@@ -1849,7 +1849,7 @@ concerns that share no member: the statements that end or transfer control, one 
 status), whose rules are two statements' ("If literal-1 is numeric, it shall be an integer", §2023:14.9.42.3 SR3; "Identifier-2
 shall reference an integer data item or a data item with usage display or usage national", §2023:14.9.18.3 SR6) and whose second
 asker is `GobackBinder`; and the PERFORM statement (`BindPerform`, `PerformNameRule`,
-`CheckUntilExitPlacement`, `BindPerformControl`, `CountOperand`, and `CheckInlineHeadCardinality` with `PhraseName`), with the
+`CheckUntilExitPlacement`, `BindPerformControl`, `CountOperand`, and `CheckLoopControlPhrases` with `PhraseName`), with the
 VARYING phrase as the partial: the induction levels, the operand positions (`VaryingSlot`) with the brace group and the
 evaluation window of each ("Item identification for identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and
 index-name-4 is done each time", §2023:14.9.28.4 GR12) and the operand rules ("If an index-name is specified in the VARYING or
@@ -1863,10 +1863,10 @@ STOP, CONTINUE, GO TO, EXIT and IF.
 `PerformBinder.BindPerform(Core.PerformStatementContext)` → `BoundStatement`. Each is constructed over (`BinderContext`,
 `StatementBindContext`) as every verb binder is, and no member of `ControlFlowBinder` forwards to one.
 *Order:* the VARYING phrase, then the termination status, then the statement, the third after `StatementBinder`'s move out
-of `Binding/Bound/` (PB2347), so its composition root names the new collaborators inside its own layer. Every moved member
+of `Binding/Bound/`, so its composition root names the new collaborators inside its own layer. Every moved member
 keeps its name. The inventory code-locations that name a moved member are re-pointed with it. The termination-status members
 read only `ctx`, `host` and each other.
-*Extracted* (kb/Work PB7052, PB7053, PB7054): `StatementBindContext` composes `PerformBinder` (`Perform`, its PERFORM arm's
+*Extracted*: `StatementBindContext` composes `PerformBinder` (`Perform`, its PERFORM arm's
 binder) and `TerminationStatusBinder` (`TerminationStatus`, which `ControlFlowBinder.BindStop` and `GobackBinder` ask);
 `PerformBinder` composes `PerformVaryingBinder`; no caller reaches a binder through `ControlFlowBinder`, which keeps STOP,
 CONTINUE, GO TO, EXIT and IF.
@@ -1929,15 +1929,15 @@ dispatch.
 `DispatchEmitter`. `EmitFamilies` names the moved members by file and changes with them.
 *Order:* `ProgramClassRefs` first, because the debug runner and the USE machinery both call `BoundedDispatch`; then the debug
 members and the USE machinery, in either order.
-*In flight:* the emit-tree conversion of the dispatcher (kb/Work PB6906, PB6907). It closes doors and moves no responsibility
+*In flight:* the emit-tree conversion of the dispatcher (kb/Work PB6906). It closes doors and moves no responsibility
 named here; if it lands the debug members' statement-level half (`DebugTriggerEmitter`) and this half in one family, the
 target is that family's type and the note says so.
-*As built (step 1, kb/Work PB7072):* `ProgramClassRefs` is a primary-constructor type over `DispatchState`, `UnitEmitters.ClassRefs`;
+*As built (step 1):* `ProgramClassRefs` is a primary-constructor type over `DispatchState`, `UnitEmitters.ClassRefs`;
 its shorthand and primitive types (`Int`, `Bool`, `Void`, `Str`) are static, imported by `using static` where nodes are built. The
 signature is stated once, in the static `DispatchMethod(ModuleType, bool segmentEntry)`: the instance form passes
 `DispatchState.SegmentEntry`, and `DispatchState.DispatchCallNodes`, the statement emitters' bounded call, which cannot hold the
 type built over it, calls the static form.
-*As built (step 2, kb/Work PB7058):* `DebugRunnerEmitter(EmitContext, ProgramClassRefs)` is `UnitEmitters.DebugRunner`, handed to
+*As built (step 2):* `DebugRunnerEmitter(EmitContext, ProgramClassRefs)` is `UnitEmitters.DebugRunner`, handed to
 `DispatchEmitter`; `Runner` returns all three runners (`__RunDebug`, `__DebugReady`, `__RunDebugRef`), and its members are built in
 the ProgramShell scope `EmitDispatcher` opens, so their origins are unchanged. Its own field names are two, `DebugItemField` (which
 `PlaceTree.DebugRead` reads, no longer a literal of its own) and `DebugStartedField` (which the dispatcher's `__Activate` writes):
@@ -2178,14 +2178,14 @@ carries its order and blockers):
 | `Binding.Procedure.EvaluateBinder` | subjects and objects (`Subject`), WHEN phrases | `EvaluateSubjectBinder`; `WhenPhraseBinder` (`EvaluateBinder` keeps the statement, `EvaluateOperands` the one bare-operand classification and operand bind both sides share) | EvaluateOperandCombinations (existing) pairs subjects and objects |
 | `CodeGen.SortEmitter` | the phases of SORT and MERGE, the implicit USING and GIVING transfers, RELEASE and RETURN, keys and collations, the table SORT | `SortEmitter`; `SortTransferEmitter`; `ReleaseReturnEmitter`; `SortKeyEmitter`; `TableSortEmitter` | **extracted**, with a correction to the plan: `MergeEmitter` and `SortProcedureEmitter` are no types, because SORT format 1 and MERGE share the whole frame (association, FILE-OPEN tests, `Init`, the statement body with its termination landing) and an INPUT or OUTPUT PROCEDURE is one bounded dispatch of it, so `SortEmitter.EmitSort` and `EmitMerge` are two phase lists over one frame; the size was in the transfers: `SortTransferEmitter.EmitInputFile`, `EmitInputClose`, `EmitGivingFile` and the disposition table `RuleFor`; `ReleaseReturnEmitter.EmitRelease`, `EmitReturn`; `SortKeyEmitter.Keys`, `Weights`; `TableSortEmitter.EmitTableSort` |
 | `Validation.FlagConformancePass` | the directive-axis flags | `FlagConformancePass` (the one walk, the source elements, FLAG-02 and the statement rules of FLAG-14); `ValueClauseFlagRules`; `FileStatusFlagRules`; `Flag85Rules`; `NativeArithmeticFlagRules` | `FlagContext`: the `FlagState` fold, `ResolvedOperands`, the element's procedure state and the one report |
-| `Binding.Procedure.SortBinder` | SORT and MERGE (`Sort`) | `SortBinder` (SORT, RELEASE, RETURN); `MergeBinder` (MERGE); `SortMergePhraseBinder` (the KEY, COLLATING, USING, GIVING and procedure phrases and the file screens both verbs state, once) — **landed** (PB2341, PB2347) | SortKeyAdmission (existing) |
+| `Binding.Procedure.SortBinder` | SORT and MERGE (`Sort`) | `SortBinder` (SORT, RELEASE, RETURN); `MergeBinder` (MERGE); `SortMergePhraseBinder` (the KEY, COLLATING, USING, GIVING and procedure phrases and the file screens both verbs state, once) — **landed** | SortKeyAdmission (existing) |
 | `Runtime.IO.IndexedConnector` | random and sequential access over an unindexed store  | KeyIndex; the connector keeps the access modes | KeyIndex: find, insert, remove and ordered scan by key |
 | `CodeGen.ReportWriterEmitter` | the report section (engines, groups, clauses) and the statements that drive it | `ReportWriterEmitter`; `ReportSectionEmitter`; `ReportLineEmitter`; `ReportPresenceEmitter`; `ReportVaryingEmitter`; `ReportControlEmitter`; `ReportSumEmitter`; `ReportClauseEmitter` | **extracted**: `ReportWriterEmitter` keeps INITIATE, GENERATE, TERMINATE, SUPPRESS and the USE BEFORE REPORTING selectors; `ReportSectionEmitter.EmitReportMembers` and `EmitReportConstruction` declare and build the engines and groups; and, a correction to the plan, one type per clause in place of one `ReportGroupEmitter`: `ReportLineEmitter.Compose`, `ReportPresenceEmitter.PlanOf` and `PresenceProbe`, `ReportVaryingEmitter.VaryingCounters`, `ReportControlEmitter.Control`, `ReportSumEmitter.Sums` and `CrossEngineAdditions`, over `ReportClauseEmitter` (`Steps`, `WithoutValue`, `UnderPresentingChecking`: the ONE rule of a clause operand's evaluation, which all five apply) |
 | `CodeGen.MoveEmitter` | the MOVE statement (receivers, overlap stores, zero-length routing, the GR9 group move, element moves); the one elementary MOVE conversion (`Convert`) that INITIALIZE, Report Writer, INVOKE and CALL share; the §2023:14.2.3 GR9 record a MOVE fills at the activation boundary | `MoveEmitter` (the statement; it takes the converter by constructor); `ElementaryMoveConverter` (Convert, CharacterStore, AllLiteralNumber, SendersSign, RaisingImage, SenderContext, GroupSenderImage, SendingCharacters, FillNumber, IsNumericOperand; its `ctx` and `NumericRenderer` the only collaborators, and the implicit COMPUTE's rounding and raising an explicit option of `Convert`); `MovedRecordBuilder` (RecordValue, MovedRecord, EditedValue) | ElementaryMoveConverter.Convert(source, receiver description, width, transfer options); MovedRecordBuilder.RecordValue / MovedRecord(record, sending) |
 | `Binding.Procedure.InitializeBinder` | categories (`InitializeCategories` in `Bound/` is a rule table), REPLACING | the INITIALIZE category rows as data; `ReplacingPhraseBinder` (`InitializeCategories` holds the item and slice category rows, `ReplacingPhraseBinder` the REPLACING phrase and its SR3/SR4/SR6 screens) | InitializeCategories (existing rows) and ReplacingPhraseBinder.Bind(ctx) → the REPLACING phrase node |
 | `Binding.Procedure.ProcedureTableBuilder` | pc indices and ranges; the procedure-name scope | `ProcedureTableBuilder`; `ProcedureScopeRecorder` (landed, as two named by what they record: `UseStatementBinder`, a USE statement's trigger scope with the SR7/SR8/SR9/SR14 repeat screens, and `DebugDeclarativeResolver`, the USE FOR DEBUGGING subjects and targets; the table keeps the pc space, sections, declarative scopes and procedure-name resolution) | the procedure table it returns (pc index → range), unchanged |
 | `Runtime.CobolDate` | calendar arithmetic, FORMATTED-* rendering, parsing | `DateTimeFunctions`; `DateTimeFormat`; `DateTimeFormatter`; `DateTimeParser`; `NumericTimeForm` | the emitted entries are on `DateTimeFunctions` (3); the others are internal |
-| `Binding.Procedure.StatementBinder` | composition root; the statement funnel and its dispatch; the pc space of a procedure division; the statement site; the clause operands' subscripts; the message-tag gate question | **landed** (PB2347), all in Binding/Procedure: `StatementBindContext` (the composition root: one instance of every binder, and the unit facts only they read); `StatementBinder` (`BindStatement`, its dispatch, nested blocks, implicit statements); `ProcedureDivisionBinder` (a program's and a method roster's one pc space); `StatementSite` (the one `IStatementSite`: the position temporary, the occurs-depending pin); `ClauseOccurrenceBinder`; `GatedMessageTagScreen` | `StatementBindContext`, passed to the verb binders beside `BinderContext`: `BinderContext` answers what is in scope and where binding stands, `StatementBindContext` who binds what. A binder that asks no other binder takes `BinderContext` alone |
+| `Binding.Procedure.StatementBinder` | composition root; the statement funnel and its dispatch; the pc space of a procedure division; the statement site; the clause operands' subscripts; the message-tag gate question | **landed**, all in Binding/Procedure: `StatementBindContext` (the composition root: one instance of every binder, and the unit facts only they read); `StatementBinder` (`BindStatement`, its dispatch, nested blocks, implicit statements); `ProcedureDivisionBinder` (a program's and a method roster's one pc space); `StatementSite` (the one `IStatementSite`: the position temporary, the occurs-depending pin); `ClauseOccurrenceBinder`; `GatedMessageTagScreen` | `StatementBindContext`, passed to the verb binders beside `BinderContext`: `BinderContext` answers what is in scope and where binding stands, `StatementBindContext` who binds what. A binder that asks no other binder takes `BinderContext` alone |
 | `CodeGen.Emit.OperandText` | the operand character text (`AsString` and its two visitors, `AsTransferString`, the 1985 comparison temporaries); the record-area channel; the storage-representation codec; DISPLAY's device form | `OperandText` (the character text); `RecordAreaImage` (with `AreaUse`) beside the input-output, sort, messaging, communication and debug emitters; `StorageImage` (the storage bytes, the group-move sender, the representation-by-usage codec); `DisplayDeviceText` beside `FunctionDeviceText`, the one home of DISPLAY's §2023:14.9.11.4 GR1 device form | RecordAreaImage.Of / Extents / SendImage / SendExtents / CurrentRecord (a Place or the bound current record, an `AreaUse`); StorageImage.Of(Place, context, transfer) and StorageImage.GroupMoveSender(BoundOperand, NumericRenderer, context); DisplayDeviceText.Of(operand, renderer, form, context), which reaches the field text through the one entry `OperandText.FieldDeviceImage`. Landed; a non-zoned windowed leaf's text decodes through NumericRenderer.WindowedNum, the one windowed reader |
 | `Frontend.Pipeline.FrontendDriver` (landed: `FrontendResult`, `FrontendOptions`, `ImplicitOpFixedPoint`, `TextStages`, `GroupParse`, `DebuggingLineSyntax`) | six concerns, each now its own type: the §2023:14.9.28.4 GR14 implicit-op fixed point (`ImplicitOpFixedPoint`: `Run`, `SpeculationBound`; `EndPerformLocator`: `Read`; `OpenStatements`: `Follow`), the comment-entry fixed point and the text stages (`TextStages`: `Run`, `Normalize`, `Preprocess`, `LeftDirectives`), the lex-and-parse stage with the post-lex screens (`GroupParse`: `LexAndParse`, `LexAndParseOnce`, `NewParser`, `ParseCopyOf`, `ReportTokenScreens`), the §1985:VI.7.3 debugging-line both-ways rules (`DebuggingLineSyntax`: `ReportMisplaced`, `ReportBreakingTheProgram`, `ReportBreakingTheProgramAsSource`), the options (`FrontendOptions`) and the listing capture; its output was eleven mutable last-parsed-source properties set unevenly on three exit arms | step 1 (landed): `FrontendResult` (Tree or null, `LineMap`, `Directives`, `Areas`, `CopyNames`, `ListedPass`) returned from every exit of `Parse`, beside the one decision `DebuggingModeUnits` the tree carries (`DebuggingLineRewriter` decides WITH DEBUGGING MODE once, the binder's slice and `ProcedureTableBuilder.DeclCollectSection` read it); step 2 (landed, one extraction per commit): `FrontendOptions` (the one immutable options record: the six former init properties and `CopySearchPaths`, replacing `AddCopySearchPath`), then `DebuggingLineSyntax`, `GroupParse`, `TextStages`, `ImplicitOpFixedPoint` (in dependency order, so no forwarder stood between them); `FrontendDriver` keeps only the composition | `FrontendDriver(FrontendOptions).Parse(path, diagnostics)` returns `FrontendResult`; `ImplicitOpFixedPoint` is constructed over the options, a `TextStages` and a `GroupParse` and called by `Parse`, with no member of `FrontendDriver` forwarding to any of them |
 
@@ -2436,7 +2436,7 @@ measured check (kb/Work PB6168):
 3. The `[BoundNode]` visitors stay. Their dispatch (a) is already exhaustive by generation, and converting the visitors
    to switches is a separate change that a measured need must justify.
 
-**The numeric carrier is closed (kb/Work PB2411).** A rendered value (`NumX`) is a node and its `NumCarrier`: `ScaledCarrier`, `UnsignedWideCarrier`,
+**The numeric carrier is closed.** A rendered value (`NumX`) is a node and its `NumCarrier`: `ScaledCarrier`, `UnsignedWideCarrier`,
 `WideCarrier`, `ExactCarrier`, `SdidiCarrier` or `Binary64Carrier`, each with the facts it has and no others (a scale and a digit bound on the first three, a precision
 where the operands' differs or is known, `Approximate` on binary64 alone). A value on two carriers is not representable, and a dispatch over the carriers is a
 total switch, so a missing arm is a compile error (the defect class of PB2: one rule corrected in one arm). ⛔ The cases ARE the bound layer's

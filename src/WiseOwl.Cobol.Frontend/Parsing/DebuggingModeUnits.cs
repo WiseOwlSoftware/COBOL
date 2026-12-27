@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the same decision in the lines, the sections and the declarative binder.
 /// <para>A unit is named by the character offset of its header token (<c>PROGRAM-ID</c>, <c>FUNCTION-ID</c>, <c>CLASS-ID</c>,
 /// <c>INTERFACE-ID</c>, <c>METHOD-ID</c>) in the text the parse read; blanking a debugging line's carrier keeps every offset.
-/// Carried on the tree beside <see cref="TokenRetypes"/> (<c>CompilationUnitContext.DebuggingModeUnits</c>).</para></summary>
+/// Carried on the tree beside <see cref="TokenRetypes"/> (<c>CompilationGroupContext.DebuggingModeUnits</c>).</para></summary>
 public sealed record DebuggingModeUnits(IReadOnlySet<int> HeaderOffsets)
 {
     /// <summary>No unit is in the mode.</summary>

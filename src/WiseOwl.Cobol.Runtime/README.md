@@ -80,7 +80,7 @@ keys whole texts.
         ▼  CldrTailoringBuilder.Build: rules → weights (insertions, renumbering, reordering, case bits) +
         │  CollationOptions (strength, alternate/maxVariable, caseFirst, backwards); CollationTable.Rebuild closes it
         │  canonically (the one table-building step both front-ends use)
-        ▼  TailoringSearch.ForLocale (a .tailor for the tag or its language — the site override) → WithTailoring
+        ▼  TailoringSearch.ForLocale (a .tailor for the tag or a parent of it in the CLDR chain — the site override) → WithTailoring
         ▼
    ResolvedLocaleCollation (table · options · what came from where · Unsupported · Notes · IsAvailable · Collator) — cached per canonical tag (LocaleTag)
         │

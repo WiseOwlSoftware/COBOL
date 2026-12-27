@@ -226,10 +226,10 @@ program that writes a second file is graded with no change anywhere.
   because a line sequential file ends its records with the host's newline (DOC-A.1-114; ISO §2023:12.4.5.10.3 GR2, "an
   implementor-defined line delimiter") — RW101A to RW104A's report files are CR LF on Windows and LF on Linux, and the
   goldens hold LF — while a lone CR is record data and still counts, and a BINARY file is never normalized, so a
-  newline translation in a record file is a difference. And `(stdout)` is compared on the acceptance basis (the
-  console's line ends are the host's too: carriage returns dropped, per-line trailing spaces stripped, trailing
-  newlines ignored, and a console of only blanks printed nothing and is no written file). `NistOutputs.Canonical`,
-  `NistOutputs.StdoutBasis` and `guard-verdict.sh#guard_canonical_into` are the one rule in its two arms.
+  newline translation in a record file is a difference. And `(stdout)` is compared on the acceptance basis the report is
+  compared on (`NistRunner.Normalize` and `guard-verdict.sh#guard_normalize_into`; the console's line ends are the host's too, and
+  a console of only blanks printed nothing and is no written file). `NistOutputs.Canonical` and
+  `guard-verdict.sh#guard_canonical_into` are the one rule for a written file in its two arms.
   `guard_files_apply` has its own failure modes, each a `FILES NO-VERDICT` and never a pass or a difference: a missing
   run directory or marker, a `find` that fails, a canonicalization that fails.
 - **The population includes the 15 guard-asserted `pending` rows.** `OBSQ1A` and `SQ106A` … `SQ227A` have a golden and
@@ -423,6 +423,9 @@ golden-adding change red once the suite crossed it.
 - **A row is the smallest unit of work the theory can judge alone.** The share check balances rows, so it balances time only
   when rows cost about the same: the optional-word sweep's row is one SPELLING, not a whole format (a format of seven
   optional words is 128 compiles, 41–59 s).
+- **The check is of row counts, never of measured time.** `PartitionCoverageTests` (Unit and Conformance) runs the audit. A limit on a
+  partition's time would be a stopwatch in a test, and it would fail on a loaded host with nothing wrong. The stride interleaves the
+  rows, so an even share of rows is an even share of the cost unless the slicing is broken, and that is what the count shows.
 - **The partition classes are written, not generated.** The count changes only with the host, and the suite's rows exist
   only at test time (`SuiteManifest` runs `generate.py` in the test process), while xUnit v2 makes a collection of a
   compile-time class.
@@ -651,9 +654,9 @@ scaling probe), never by assuming.
   `q.hasSemanticContext`), so every token that REACHED a predicate recomputed under `lock (dfa.states)`. That is a PRODUCT
   defect (the `cobol` CLI paid it serially, any parallel host paid the lock), fixed in `CobolLexer.g4` by removing the
   predicates from the lexer's hot paths rather than by sharding processes (which would route around the defect):
-  `FNARG_SEPARATOR` and `DEFINED` match the same text as their fallback, so an ACTION picks the outcome (`DEFINED` is a
+  `LIST_SEPARATOR` and `DEFINED` match the same text as their fallback, so an ACTION picks the outcome (`DEFINED` is a
   virtual token that `IDENTIFIER`'s action retypes when the directive expression is primed; DESIGN-frontend-grammar.md
-  §3.3e); the four `FN_SIGNED_*` rules stay unconditional default-mode rules whose action (`OnSignedLiteral`) keeps the
+  §3.3e); the four `LIST_SIGNED_*` rules stay unconditional default-mode rules whose action (`OnSignedLiteral`) keeps the
   signed literal where `SignedLiteralCanStart()` holds, and otherwise cuts the token back to its sign and re-seeks. Actions
   do not suppress DFA edges: after one warm-up pass, no ASCII character of a re-lex leaves the cached DFA, and `s0` is
   non-null for every mode, so a predicate on a common prefix of the lexer's hot paths is a defect wherever in the rule it
@@ -865,7 +868,7 @@ downloads the crossgen2 pack and the two runtime packs once. A no-op `dotnet bui
 back to back on the shared host) takes a median of 5.38 s with every step under a record, against 6.21 s with crossgen's
 alone: no hook calls in it.
 
-#### 3.17.4 Sources in the tree, views rendered (kb/Work PB3025, PB3026, PB3029)
+#### 3.17.4 Sources in the tree, views rendered (kb/Work PB3025)
 
 A change adds or edits files that are ITS OWN; anything derived is rendered on demand and not committed, so two changes
 collide only where they edit the same source.

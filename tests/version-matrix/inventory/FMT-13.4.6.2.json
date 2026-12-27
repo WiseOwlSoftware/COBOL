@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.4.6.2",
- "rule-digest": "41f3cfda5605",
+ "rule-digest": "17e1109d9314",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Frontend/Cst/ClosedFormats.cs#ByContext; src/WiseOwl.Cobol.Compiler/Binding/FileResolver.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#Refuse",
  "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/pb829-sd-unrecognized-clause; conformance:cases/11.2-Identification-division-structure/pb829_closed_formats_legal; unit:ClosedFormatDriftTests.EveryContextCarryingTheErrorProduction_HasAClosedFormatRow; conformance:cases/13.18.43-RECORD/pb5810-record-depending-table-element-indexed; conformance:cases/13.18.43-RECORD/pb5810_record_depending_elementary_relative",

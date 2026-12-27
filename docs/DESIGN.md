@@ -211,12 +211,12 @@ only by its generic factories: `Refused<T>` (the source is wrong; the site repor
 a statement that bound a refusal and drew no error fails the compile with the internal COBOL2362 (a refused
 condition keeps COBOL2319), and a statement that drew no error announces its `BoundUnsupported` or its first
 unbuilt operand as the COBOL1756 warning, and a statement whose operand is unbuilt then BECOMES the `BoundUnsupported`
-deferral of that operand, so no verb emitter meets an unbuilt operand's error node (kb/Work PB7370: a reached INSPECT
+deferral of that operand, so no verb emitter meets an unbuilt operand's error node (a reached INSPECT
 over one crashed lowering). ⛔ **THE RESOLVER'S ANSWER IS CLOSED.**
 `ReferenceResolver.Resolve` / `ResolveForItem` (and `OperandBinder.ResolveSending`) return a `RefResolution` —
 exactly one of `Place`, `Reported` (the resolver reported the rule: an undefined name, a subscript screen, something in
 a subscript position that is not a subscript — COBOL2363; a reference to a declaration refused at its entry reports
-nothing more and answers through the refusal ledger, `EditionContext.NoteCauseReportedAtEntry`, kb/Work PB7440) or
+nothing more and answers through the refusal ledger, `EditionContext.NoteCauseReportedAtEntry`) or
 `Deferred` (a legal shape not built, named by one `DeferredShape` census member). The resolver puts every deferral on
 the unbuilt ledger before any caller sees it, so a caller that drops the answer cannot make it silent, and a caller
 builds its node FROM the answer (`Refusal` / `OperandError` / `ExprError` / `BoolError`; `PlaceOrReported` where the
@@ -332,7 +332,7 @@ abstract record Place { DataItem Item; PicInfo Pic; /* structural core: accessor
 // MemberPlace(path)        Read = path                Write = $"{path} = {rhs};"
 // RefModPlace(inner,s,l)   Read = CobolString.RefMod(inner.Read(), s, l)
 //                          Write = { var t=inner.Read(); inner.Write(CobolString.SpliceInto(t,s,l,rhs)); }
-// Condition88Place(parent, valueset)   Read = CobolCond.In(parent.Read(), …)   Write(true) = set parent to value
+// Condition88Place(parent, valueset)   Read = parent.Read() compared with each value or range   Write(true) = set parent to value
 ```
 
 One resolver — `ReferenceResolver.Resolve(DataReferenceContext) → Place` — is the single entry point for every operand.
@@ -578,7 +578,7 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
   (§2023:13.18.44.4 GR1 gives them one storage). **This is the dominant real case and covers the ENTIRE NIST path**
   (incl. SAME RECORD AREA / multi-01 FD classes with COMP leaves), and since the Step D arm-1 dissolution it also
   covers every MIXED-USAGE pun — float, COMP-5 and INDEX included.
-  <br>⛔ **ONE FORM OF STORAGE FOR EVERY CLASS: `CharacterArea`** (kb/Work PB9240), whatever the class's size and wherever
+  <br>⛔ **ONE FORM OF STORAGE FOR EVERY CLASS: `CharacterArea`**, whatever the class's size and wherever
   it stands: a program's field, a method's local, a static, or a member of a record struct. A view's read copies its own
   positions and its store writes them in place, so a loop over a redefined table is linear in the table; the area's image
   as one string is composed when a statement takes the whole area and is kept until the next store; a store of the whole
@@ -586,16 +586,22 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
   The struct holds a reference to its characters, so ⛔ **an area is never copied as a value**: a record's content crosses by
   its image or its leaves, and the tree checker refuses a load of an area (rule B24, `DESIGN-emit-tree.md`).
   <br>**A long item that statements treat part by part has an area of its own.** `PartwiseAreas` makes the one member of a
-  class of: an alphanumeric, national or boolean item (usage display or national) of `LeastPositions` (100) or more bytes
-  that a statement stores a slice of or strings into; a group of such items that a statement slices, strings into or
-  unstrings; and the group that a table of such elements fills alone. A part is then read and stored where it stands
-  (§2023:8.4.3.3.4 GR5: the slice is a subset of the item; §2023:14.9.43.4 GR7), by the kernels `PlaceTree.ViewInPlace` picks
-  for the view's coding, and an UNSTRING examines its sender there (`UnstringSender`). A formal reaches the argument's
-  area through its carrier (`TextViews`). The statements are read before they bind (`StorageClaimScan`), as for ADDRESS OF,
-  because the storage form is settled before a place is built. The number is measured: below it, copying the item costs no
-  more than keeping the area. A national item in an area is its bytes, so a move of the whole item decodes them. Bit items,
-  a table beside other items, a group that holds a number, strongly-typed members and a dynamic-length receiver of a STRING
-  are stored into through a copy (kb/Work PB9245).
+  class of: an alphanumeric, national or boolean item, or a fixed table of them, of `LeastPositions` (100) or more bytes that a
+  statement stores a slice of or strings into; and a group of alphanumeric, national and boolean characters that a statement
+  slices, strings into or unstrings. What stands beside the item keeps its own form. A part is then read and stored where it
+  stands (§2023:8.4.3.3.4 GR5: the slice is a subset of the item; §2023:14.9.43.4 GR7), by the kernels `PlaceTree.ViewInPlace`
+  picks for the view's coding (characters, national positions, bits), and an UNSTRING examines its sender there
+  (`UnstringSender`). A formal reaches the argument's area through its carrier (`TextViews`). The statements are read before
+  they bind (`StorageClaimScan`), as for ADDRESS OF, because the storage form is settled before a place is built. The number is
+  measured: below it, copying the item costs no more than keeping the area. A national item in an area is its bytes, so a move
+  of the whole item decodes them; a bit item stored by one bit and then moved whole costs what it costs as a string.
+  <br>Four receivers are stored into through a copy of the whole, a cost and never another result. **A group that holds a
+  number**: an area would convert the number at each reference, and an ADD to a number in an area takes two to four times as
+  long as to one held as its value, so ordinary programs would pay for a store that few make. The items of such a group that
+  are characters have areas of their own when they are stored by parts, so a program that builds a long text in one of them
+  pays only for the parts. **A dynamic-length receiver**: its value is a string of the moment's length; a program that builds
+  a long value by many STRINGs builds it in a fixed-length item and moves it. **An occurs-depending table** and **a member of a
+  strongly-typed group that holds a pointer or an object reference**, whose content crosses element by element.
 - ~~**C — ByteCanonical**~~ — **DELETED (Step D).** The tier was reserved for puns observing a
   representation with "no fixed character image cross-view" (float, COMP-5, INDEX) and was to become a class-scoped
   `byte[]` canonical. It never needed to exist: once every numeric usage had a pinned `NumericByteForm`, those puns
@@ -842,7 +848,7 @@ battle-tested 364-NIST oracle; .NET format strings — can't express floating in
   fraction; an unsigned receiver stores the magnitude (§2023:14.9.25.4 GR6d.2 b.; watch `long.MinValue`).
 - Comparisons align scales then compare the `Int128` unscaled values; `+0 == −0`.
 - IS NUMERIC on a typed numeric field folds to `true` (it can't hold non-digits) UNLESS the field aliases external
-  bytes (REDEFINES/file/ACCEPT) — then validate the char image (`CobolNum.IsNumericClass(image, profile)`).
+  bytes (REDEFINES/file/ACCEPT) — then validate the char image (`NumericImage.IsNumericImage(image, profile)`).
 - ON SIZE ERROR is two-phase (ISO §2023:14.7.5 rule 4): (a) intermediate-evaluation error → no receiver changes; (b) per-
   receiver store error → only THAT receiver unchanged; the phrase fires if ANY failed (generated C# accumulates a
   `bool __sizeErr`). A COBOL-85 statement without the phrase continues past a size error (§1985:VI.6.4.2 p3) and nothing reads its outcome, so it emits no flag: each receiver's own try with two empty catches, and an outer try only when the statement evaluates something outside a receiver's try (a materialized initial evaluation: the outer `Try` opens at the first statement that is not a receiver's own guarded store, `Verbs/SizeErrorScope.cs`). The flag is declared where a store reads it: a SIZE ERROR phrase, EC-SIZE checking, a REMAINDER store, an object-property accessor's SET, a debugging section for a receiver's item.
@@ -856,11 +862,11 @@ battle-tested 364-NIST oracle; .NET format strings — can't express floating in
 ### 7.1 Representation + the runtime class
 
 Alphanumeric/national elementary items are `string` at rest; every mutating op takes the value in and returns the new
-value; the emitter assigns ONCE: `FIELD = CobolStrings.InspectReplace(FIELD, …);`. **A new
-`WiseOwl.Cobol.Runtime.CobolStrings`** holds the ported INSPECT/STRING/UNSTRING algorithms (mined verbatim from the legacy
+value; the emitter assigns ONCE: `FIELD = CobolInspect.Replace(FIELD, …);`. **`CobolInspect`
+and `CobolStringOps`** (`WiseOwl.Cobol.Runtime`) hold the INSPECT/STRING/UNSTRING algorithms (mined verbatim from the legacy
 `InspectRuntime`/`StorageArea` — proven over 364 NIST tests; only the I/O type changes from `(byte[],offset,len)` to
 `string`). *(Rejected: `Span<char>` mutable view — `System.String` is immutable; a byte[] scratch — reintroduces the
-banned substrate.)* See §14.8 for the `CobolString` vs `CobolStrings` roster split.
+banned substrate.)* See §14.8 for the `CobolString` and `CobolInspect`/`CobolStringOps` roster split.
 
 ### 7.2 The C# mappings
 
@@ -1296,7 +1302,7 @@ stateful runtime + emitted guards that appear ONLY when a program uses the featu
   `DispatchResult` the raise site reads (`Normal` fell off the end, `ResumeNext` RESUME NEXT STATEMENT, `NoHandler` none,
   `HandledNonfatal` handled nonfatal, `≥0` RESUME AT pc — the conditions deep-dive's "declarative dispatch-result protocol").
 - The exception-checking **PERFORM…WHEN** form (M2) is the one place a real C# `try/catch` is used; RAISE/RESUME and
-  fatal/nonfatal termination are runtime calls (`CobolException.Raise`; an unhandled fatal EC → `CobolFatalException`
+  fatal/nonfatal termination are runtime calls (`ExceptionState.Set` and the declarative dispatch; an unhandled fatal EC → `CobolFatalException`
   caught at `Main` → nonzero exit).
 
 ### 11.3 EC runtime
@@ -1353,6 +1359,20 @@ which never sees the sibling module's parse tree), and the one boundary that IS 
 run unit has ended; a host that embeds a run unit (its generated host entries, inside or outside `RunUnit.Run`) never has its own exit
 code rewritten and receives an ended run unit's status in `RunUnitEndedException` (DOC-A.1-167). A cross-subsystem contract (§14/§15); the DISTINCT RETURNING/GIVING activation
 result does not feed it — decision 20.
+
+**What the runtime keeps per process.** Run-unit state is on the `RunUnit` object and nowhere else, so any number of run units run in one process, together or in
+turn; one run unit executes on one logical thread, and its members take no lock (the manual's run-units page states the contract to a host). A static of the
+runtime is one of four things, and each is safe under concurrent use:
+- a cache of a pure function of its key: the collators, order vectors and tailoring tables, the locale, monetary and time facts, date-time formats, checking
+  profiles, group geometries and the metadata of module files (concurrent or weak tables);
+- an identity that has to differ between run units: the bases of pointer images (`PointerImage`), the blocks of message tags (`SlotImageTable`), the collation
+  generation;
+- a record of what the process has: the modules loaded and those stood in for (`ModuleStandIns`, `SiblingAssemblies`), the run units that owe an ending at
+  process exit, the open `RecordWriter`s an interrupt releases, the encoding of the standard streams, the notices already written, the session of each terminal;
+- a scratch cell of the thread, read before the thread does anything else (`CobolTable`'s discarded slot), or the thread's own stack floors (`ActivationStack`).
+
+Generated code has only `static readonly` profiles and tables; every COBOL item is in an object of the run unit. `RunUnitStateDriftTests` holds that a new run unit
+is fresh in each member, and `RunUnitScopeHostTests` that run units active together share nothing.
 
 ### 12.3 Smaller surfaces
 
@@ -1484,9 +1504,8 @@ The generated C# calls a small set of runtime classes (the roster is settled in 
 | `DeviceNumber` | the form a device shows: `DisplayDecimal`, `ParseDeviceDecimal`, `DeviceFunctionText` |
 | `CobolEdit` | numeric-edited formatting (`Format(value, scale, EditMask)`) |
 | `CobolString` | single-string ops: `Store`, `Compare`, `RefMod`, `SpliceInto` |
-| `CobolStrings` | multi-operand INSPECT/STRING/UNSTRING (`InspectTally`/`InspectReplace`/`InspectConvert`/`StringInto`/`UnstringExtract`) |
+| `CobolInspect`, `CobolStringOps` | multi-operand INSPECT (`Tally`/`Replace`/`Convert`) and STRING/UNSTRING (`StringTransfer`/`UnstringExtract`) |
 | `CobolClass` | class-condition predicates (`IsNumeric`/`IsAlphabetic`/`IsAlphabeticUpper`/`IsUserClass`) |
-| `CobolCond` | condition-name membership (`In`) |
 | `NumericFunctions` … `DateTimeFunctions` (`Intrinsics/`) | the FUNCTION library, one type per family |
 | `CobolSystem` | ACCEPT/DISPLAY system sources (injectable clock) |
 | `ManagedPointer`/`ManagedRef<T>` | the ONE managed-reference carrier (§9.1 / §14.2) |
@@ -1509,7 +1528,7 @@ named**.
 
 `Place` (§3.3) is the universal typed-lvalue. `Place.Read()` / `Place.Write(rhs)` are consumed identically by:
 **MOVE** (`dst.Write(srcImage)`), **arithmetic** (`receiver.Write(FixedPointStore.TryStore(...))`), **INSPECT/STRING/
-UNSTRING** (`field.Write(CobolStrings.…(field.Read(), …))`), **files** (`READ INTO` = `Read()` + a typed group MOVE;
+UNSTRING** (`field.Write(CobolInspect.…(field.Read(), …))`), **files** (`READ INTO` = `Read()` + a typed group MOVE;
 `WRITE FROM` = a MOVE + `Write()`), and **CALL/INVOKE BY REFERENCE** (`ManagedRef.OverField(place.Read, place.Write)`).
 **Named losers:** string-ops' `StringLvalue` and the idea of a separate per-verb lvalue are SUPERSEDED — `StringLvalue`
 IS a `Place`. The legacy `IrLocation(Area,Offset,Length)` is rejected (it IS the byte substrate).
@@ -1672,11 +1691,11 @@ emitter calls it; there is no second checked-store.
 
 ### 14.8 Runtime class roster (settled — §13)
 
-`CobolString` = single-string (Store/Compare/RefMod/SpliceInto); `CobolStrings` = multi-operand INSPECT/STRING/
+`CobolString` = single-string (Store/Compare/RefMod/SpliceInto); `CobolInspect` and `CobolStringOps` = multi-operand INSPECT and STRING/
 UNSTRING. **Named loser:** the data-model design's `CobolString.RefMod/SpliceInto` and the string-ops design's
-`CobolStrings.RefMod` — RefMod/SpliceInto live on `CobolString` (single-string); the multi-operand verbs live on
-`CobolStrings`. Numeric store on `FixedPointStore`, numeric images on `NumericImage` and `ZonedImage`; edited formatting on `CobolEdit`; class predicates on `CobolClass`;
-88-membership on `CobolCond`.
+a `RefMod` beside the multi-operand verbs — RefMod/SpliceInto live on `CobolString` (single-string); the multi-operand verbs live on
+`CobolInspect` and `CobolStringOps`. Numeric store on `FixedPointStore`, numeric images on `NumericImage` and `ZonedImage`; edited formatting on `CobolEdit`; class predicates on `CobolClass`;
+88-membership is the comparison of the conditional variable with each value or range.
 
 ### 14.9 Figurative HIGH-VALUE/LOW-VALUE + the byte↔char codepage (settled)
 
@@ -1824,8 +1843,8 @@ legacy (a slice of NC).
 - MOVE (incl. JUSTIFIED, numeric↔alphanumeric image), arithmetic (the `CobolInt` engine + `TryStore`, ROUNDED, ON
   SIZE ERROR two-phase §6.6), IF/EVALUATE (pure conditions §11, fully-parenthesized short-circuit), DISPLAY/ACCEPT
   (system sources §12.3 with the injectable clock), inline PERFORM (real loops §5).
-- `CobolStrings` INSPECT/STRING/UNSTRING + `CobolString.RefMod`/`SpliceInto` (§7); `CobolClass` class conditions;
-  `CobolCond` 88-membership; `CobolEdit` numeric-edited.
+- `CobolInspect` and `CobolStringOps` INSPECT/STRING/UNSTRING + `CobolString.RefMod`/`SpliceInto` (§7); `CobolClass` class conditions;
+  `CobolEdit` numeric-edited.
 **Checkpoint:** the bulk of NC (the arithmetic/MOVE/IF/EVALUATE/PERFORM-inline/INSPECT/STRING NIST programs) green.
 
 ### G4 — Control-flow engine (the PC dispatcher)
@@ -1960,7 +1979,7 @@ src/WiseOwl.Cobol.Compiler/
   Lowering/        (G3/G4: the C#-oriented model — control-flow normalization, CORR expansion, etc.; mirrors legacy Lowering/)
   Emit/            EmissionContext.cs, CSharpProgramEmitter.cs, + one emitter per statement-family (see §2)
     Numerics/      NumericExprRenderer.cs (the NumX machinery), ScaleMath.cs
-    Conditions/    ConditionRenderer.cs, ComparisonRenderer.cs
+    Conditions/    ConditionRenderer.cs
   Lowering/               (the emitters and the emit tree, src/WiseOwl.Cobol.Lowering)
   Backend.CSharp/         CSharpDirectiveWriter.cs, CSharpPrinter.cs, RoslynBackend.cs, ReferenceAssemblies.cs, RuntimeConfigWriter.cs
   CompilerDriver.cs                  (the library entry: source path → result; what Program.Main calls)
@@ -2099,7 +2118,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     over fewer characters than the native set — STANDARD-1 / STANDARD-2 (ISO/IEC 646, GR7 c) and the ASCII code-name — has
     128 positions in native order: it needs no comparison carrier (`ConfigurationSlice.Collating` is null), but its
     extent is its own (`ConfigurationSlice.CollatingSequence`, `AlphabetDef.BoundedIdentityPositions`), so HIGH-VALUE is
-    U+007F and CHAR's argument is bounded at 128 (§2023:15.15.3 AR2; kb/Work PB7655). The custom-`ALPHABET`
+    U+007F and CHAR's argument is bounded at 128 (§2023:15.15.3 AR2). The custom-`ALPHABET`
     subsystem is LIVE in BOTH classes (§2023:12.3.7.2 two-branch format, the FOR phrase in its ISO position between the
     name and IS; a FOR phrase written after the definition — once an accepted "historical superset" on ALPHABET and a
     bare parse error on CLASS — is the grammar's `misplacedSpecialNamesForPhrase` error production, refused by name

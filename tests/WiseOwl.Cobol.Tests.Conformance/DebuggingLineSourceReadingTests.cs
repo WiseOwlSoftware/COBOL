@@ -37,7 +37,7 @@ public sealed class DebuggingLineSourceReadingTests
     /// <summary>§1985:VI.7.3: "The content of a debugging line must be such that a syntactically correct program is formed with or
     /// without the debugging lines being considered as comment lines." Under WITH DEBUGGING MODE the D line completes `ADD 1`; read as a
     /// comment it leaves `ADD 1`, which no format of the ADD statement admits (§1985:VI.6.6.2; the binder's COBOL1689). The grammar
-    /// parses that reading, so only the binder's syntax rules find it: COBOL7061 once, at the D line, naming COBOL1689 (kb/Work PB7393).
+    /// parses that reading, so only the binder's syntax rules find it: COBOL7061 once, at the D line, naming COBOL1689.
     /// COBOL 2002 has no such rule, and the program as written is complete: no error there.</summary>
     [Theory]
     [InlineData(85)]

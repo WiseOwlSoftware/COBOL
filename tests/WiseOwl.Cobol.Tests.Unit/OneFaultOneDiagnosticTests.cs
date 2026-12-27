@@ -110,7 +110,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            STOP RUN.
 """ },
         { "context-word-as-a-name", 2014, "(6,28) COBOL9600", null! },
-        // kb/Work PB7380 — §2023:7.2.4.4 GR9 / §1985:XII.3.4 GR5: the produced REPLACE statement is reported and left out, with
+        // §2023:7.2.4.4 GR9 / §1985:XII.3.4 GR5: the produced REPLACE statement is reported and left out, with
         // its period, so the parser does not refuse it again (it drew COBOL0001 "unexpected 'REPLACE'" after COBOL2574).
         { "replace-produces-replace", 85, "(7,8) COBOL2574", """
        IDENTIFICATION DIVISION.
@@ -140,7 +140,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            DISPLAY TOTAL
            STOP RUN.
 """ },
-        // kb/Work PB9840 — the replacement completes the word COPY with the text beside it, and the statement is left out the same way.
+        // The replacement completes the word COPY with the text beside it, and the statement is left out the same way.
         { "replace-joins-copy", 85, "(6,14) COBOL2574", """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REPNEST3.
@@ -151,7 +151,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            STOP RUN.
 """ },
         { "replace-joins-copy", 2023, "(6,14) COBOL2574", null! },
-        // kb/Work PB7386 — §2023:8.3.5 rule 2 / §1985:IV.4.2.1 SR2: a comma no space follows is no separator, reported once
+        // §2023:8.3.5 rule 2 / §1985:IV.4.2.1 SR2: a comma no space follows is no separator, reported once
         // (it drew COBOL5506 "expected an integer literal" after COBOL2631).
         { "comma-without-space", 85, "(11,21) COBOL2631;(12,22) COBOL2631", """
        IDENTIFICATION DIVISION.
@@ -169,7 +169,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            STOP RUN.
 """ },
         { "comma-without-space", 2023, "(11,21) COBOL2631;(12,22) COBOL2631", null! },
-        // kb/Work PB7374 — §2023:12.3.2 / §1985:VI.4.2: the misspelled header is named, not its entry's first word.
+        // §2023:12.3.2 / §1985:VI.4.2: the misspelled header is named, not its entry's first word.
         { "misspelled-special-names-with-entry", 2002, "(5,8) COBOL1971", """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BADPARA.
@@ -195,7 +195,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            DISPLAY "STARTED"
            STOP RUN.
 """ },
-        // kb/Work PB7385 — §2023:7.2.3.3 SR5 / §1985:IV.4.2.2.1.1: a numeric literal names no library text, and nothing is
+        // §2023:7.2.3.3 SR5 / §1985:IV.4.2.2.1.1: a numeric literal names no library text, and nothing is
         // searched for (it drew COBOL3620 "copybook '123' not found").
         { "copy-numeric-literal", 85, "(5,17) COBOL2450", """
        IDENTIFICATION DIVISION.
@@ -207,7 +207,7 @@ public sealed partial class OneFaultOneDiagnosticTests
            STOP RUN.
 """ },
         { "copy-numeric-literal", 2023, "(5,17) COBOL2450", null! },
-        // kb/Work PB7420 — §2023:8.3.2.1 SR1 / §2023:8.3.2.2.3: a reserved word is no compilation-variable-name. The DEFINE is
+        // §2023:8.3.2.1 SR1 / §2023:8.3.2.2.3: a reserved word is no compilation-variable-name. The DEFINE is
         // refused where it is written, and the >>IF that names the refused variable adds nothing (it drew COBOL1619
         // "malformed compile-time expression" and the DEFINE drew nothing).
         { "define-reserved-word", 2023, "(1,17) COBOL0901", """

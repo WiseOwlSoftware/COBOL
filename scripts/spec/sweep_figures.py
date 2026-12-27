@@ -666,7 +666,7 @@ def held_verdicts(edition: int, every: list[Drawn]) -> dict[tuple[int, int], Ver
     """`edition`'s verdicts keyed by (page, figure), each held to the block of `every` it names: THE loader of a reader
     that applies a verdict to a block by its page and ordinal (`points.figures`, the optional-word audit). A verdict
     that names another block is FATAL, never applied: the page's running head that left its `<pre>` left the verdict
-    on it naming the page's general format, which the catalog then read as `not-a-format` (kb/Work PB7497)."""
+    on it naming the page's general format, which the catalog then read as `not-a-format`."""
     verdicts = load_verdicts(verdicts_dir(edition))
     if (problems := identity_problems(every, verdicts)):
         sys.exit(f"FATAL: {len(problems)} {edition} figure verdict(s) no longer name their block; re-key them to the "
@@ -894,7 +894,7 @@ def self_test() -> int:
             stale_rc = identity_check(1985, drawn_page)
             (root / "p200-0.json").write_text(json.dumps(dict(stale, drawn_lines=list(drawn_rows))), encoding="utf-8", newline="\n")
             current_rc = identity_check(1985, drawn_page)
-            # PB7497: the running head leaves its `<pre>` (a plain line, as the printed page sets it), so the general
+            # The running head leaves its `<pre>` (a plain line, as the printed page sets it), so the general
             # format becomes figure 0 of its page and the head's `not-a-format` verdict names it: a reader of verdicts
             # refuses it, never applies it.
             head = {"page": 368, "figure": 0, "drawn_lines": ["Nucleus - UNSTRING"], "decided": NOT_A_FORMAT,
@@ -1088,8 +1088,12 @@ def main() -> int:
             # A DOCUMENTED CORRECTION outranks the printed page. Where the transcription deliberately departs
             # from the standard it says so in place and lists the change in the Addendum, so regenerating from
             # the page would silently revert it — 12.3.6.2 corrects the standard's `locae-name-1` under C3.
+            # A correction of an underline alone keeps the words (C2: 14.9.9.2 prints CONTINUE without one).
             near = chr(10).join(lines[max(a - 3, 0):min(b + 8, len(lines))])
-            if have != want and documented.search(near):
+            drawn = [l for l in lines[a:b] if not l.startswith(("<pre", "</pre>"))]
+            underline_only = drawn != body and [re.sub("</?u>", "", l) for l in drawn] == [
+                re.sub("</?u>", "", l) for l in body]
+            if (have != want or underline_only) and documented.search(near):
                 stats["documented_correction"] += 1
                 continue
             if have != want:

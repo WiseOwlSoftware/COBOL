@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.49.2",
- "rule-digest": "84ee6f5417ad",
+ "rule-digest": "8a1f375aaa8f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useOnTarget; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#exceptionSelectionOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#openMode; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionSelectionOperands.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
  "test-ref": "conformance:cases/14.9.49-USE/pb332_use_optional_words; conformance:cases/14.9.49-USE/pb332_use_ec_after_optional; conformance:cases/14.9.49-USE/pb332-use-format1-needs-exception-or-error; conformance:cases/14.9.49-USE/pb365_use_eo_interface_two_pass; conformance:cases/14.9.49-USE/pb365_report_group_qualified; conformance-test:OptionalWordSubsetDriftTests.EveryOptionalWordSubset_CompilesAndRunsIdentically; conformance:cases/14.9.49-USE/pb5775-use-before-reporting-homonym",

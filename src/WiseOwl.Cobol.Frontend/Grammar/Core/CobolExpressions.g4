@@ -673,10 +673,10 @@ reservedIntrinsicArgFn
     ;
 
 // Arguments separate by space (no token, plain juxtaposition) or by the §2023:8.3.5 comma/semicolon-plus-space
-// separator, which inside an argument region survives as FNARG_SEPARATOR so a following '(' reads as a
+// separator, which inside an argument region survives as LIST_SEPARATOR so a following '(' reads as a
 // parenthesized argument, never as a subscript of the previous argument's data-name.
 functionArgList
-    : functionArgument (FNARG_SEPARATOR? functionArgument)*
+    : functionArgument (LIST_SEPARATOR? functionArgument)*
     ;
 
 // One function argument (§2023:8.4.3.2.3 SR8 + the §15 per-function phrase words). The phrase-keyword alternative
@@ -717,7 +717,7 @@ fnArgPhraseWord
 
 // ── Compile-time directive-expression fragments (ISO §2023:7.3.6 arithmetic / §2023:7.3.7 boolean / §2023:7.3.8 constant-
 // conditional-expression). Isolated fragment entry rules: reachable only from the frontend's directive-expression
-// re-parse (referenced by nothing in compilationUnit, so ZERO blast radius
+// re-parse (referenced by nothing in compilationGroup, so ZERO blast radius
 // on the main parse). They reuse the existing operand sub-rules (arithmeticExpression / booleanExpression /
 // nonNumericLiteral / comparisonOperator / cobolWord), no duplicated expression grammar. The lexer is primed with
 // PrimeDirectiveExpr() so DEFINED is a token and every '(' groups. Evaluated by the one shared
@@ -815,10 +815,10 @@ intrinsicKeywordName
 
 // The in-line method invocation's arguments (CobolOO.g4): juxtaposed like every COBOL argument list. Its parentheses
 // are a list region of the lexer (FNARG_LPAREN / FNARG_RPAREN), so the §2023:8.3.5 SR2 separator arrives as
-// FNARG_SEPARATOR, alone and inside another list alike, exactly as in functionArgList; a bare COMMA (no space after
+// LIST_SEPARATOR, alone and inside another list alike, exactly as in functionArgList; a bare COMMA (no space after
 // it, so no separator) parses so SeparatorRule names it (COBOL2631), as in subscriptList.
 argumentList
-    : argument ((FNARG_SEPARATOR | COMMA)? argument)*
+    : argument ((LIST_SEPARATOR | COMMA)? argument)*
     ;
 
 // The argument forms are the printed ones. §2023:8.4.3.4.2's brace group (rendered from the canonical PDF page 163,
@@ -1088,8 +1088,9 @@ dataReference
     // LINAGE-COUNTER special register (ISO §2023:8.4.3.14): a read-only unsigned integer holding the
     // current line within the page body of a LINAGE file, optionally qualified by file-name when more
     // than one LINAGE file exists. Listed first so the distinct LINAGE_COUNTER token is recognized as
-    // the register rather than a data name.
-    : LINAGE_COUNTER counterQualifier?
+    // the register rather than a data name. Its implicit description is a numeric item of usage DISPLAY, so it may be
+    // reference-modified (ISO §2023:8.4.3.3.3 SR1).
+    : LINAGE_COUNTER counterQualifier? refModPart*
     // LINE-COUNTER / PAGE-COUNTER special registers (ISO §2023:8.4.3.15/§13.x): read-only counters the Report
     // Writer Control System maintains per report, optionally qualified by report-name. Listed before the
     // generic data-name alternative so the distinct tokens are recognized as registers, not data names. The reference
@@ -1109,7 +1110,7 @@ counterQualifier
 
 // The suffix ORDER is a superset parse. The standard prints every qualifier BEFORE the
 // subscripts (§2023:8.4.2.3.2 Format 1 `qualified-data-name-1 [ ( subscript … ) ]`) and the reference modifier after the
-// whole identifier (§2023:8.4.3.1.2 Format 3), but this loop and `qualification`'s own tail admit `E (1) OF T` too, so
+// whole identifier (§2023:8.4.3.1.2 Format 3), but this loop admits `E (1) OF T` too, so
 // the refusal can name the rule: ExpressionFormationPass.OnDataReference refuses it (COBOL2776) at every
 // edition, since no edition prints it. A grammar that refused it would leave `OF T` dangling as a bare parse error.
 dataReferenceSuffix
@@ -1120,7 +1121,7 @@ dataReferenceSuffix
     ;
 
 qualification
-    : (OF | IN) qualCobolWord1=cobolWord (subscriptPart | refModPart)*
+    : (OF | IN) qualCobolWord1=cobolWord
     ;
 
 // The object of an object property when it is not a DATA NAME. §2023:8.4.3.1.2 Format 7 is
@@ -1142,7 +1143,7 @@ propertyObject
 // OnDefaultLParen), and between them sit the ordinary DEFAULT-mode tokens, so the subscripts are parse nodes.
 // ISO §2023:8.4.2.3.2: `qualified-data-name-1 [ ( subscript … ) ]`, a subscript being ALL, arithmetic-expression-1 or
 // `index-name-1 [{+|-} integer-1]` (the last is an arithmetic expression too). §2023:8.3.5 SR1/SR2 make the space, and the
-// comma or semicolon followed by a space, the separators between them, the lexer keeps the second as FNARG_SEPARATOR
+// comma or semicolon followed by a space, the separators between them, the lexer keeps the second as LIST_SEPARATOR
 // inside the list region and the first is juxtaposition, exactly the shape functionArgList has. A sign touching its
 // digits after a separator is a signed literal (the list region's SIGNED_* retype), so `T (I -1)` is two subscripts and
 // `T (I - 1)` one (§2023:8.7.1).
@@ -1164,7 +1165,7 @@ subscriptPart
     ;
 
 subscriptList
-    : subscriptItem ((FNARG_SEPARATOR | COMMA)? subscriptItem)*
+    : subscriptItem ((LIST_SEPARATOR | COMMA)? subscriptItem)*
     ;
 
 // ALL is §2023:8.4.2.3.3 SR6's subscript (an intrinsic argument's `table (ALL)`, a SORT table's rightmost subscript); the

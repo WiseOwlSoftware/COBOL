@@ -18,10 +18,9 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// (<see cref="ReplaceStatementProcessor"/>) uses.
 /// </summary>
 public sealed class CopyProcessor(
-    IEnumerable<string>? searchPaths = null,
-    DiagnosticBag? diagnostics = null,
-    int dialectLevel = 85,
-    bool permissive = false,
+    IEnumerable<string> searchPaths,
+    DiagnosticBag diagnostics,
+    EditionInfo edition,
     CompilationInputs? inputs = null,
     bool ccvsIndicators = false,   // the --nist column-7 conventions for library text too
     ImplicitFormatOps? implicitFormatOps = null,   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in library text
@@ -50,8 +49,8 @@ public sealed class CopyProcessor(
     /// (<see cref="ConstructRegistry.VerdictAt"/>).</summary>
     private void OnNonPseudoTextOperand(MappedText mapped, int pos)
     {
-        if (_nonPseudoTextFlagged || _diagnostics is null
-            || ConstructRegistry.VerdictAt(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyReplacingNonPseudoTextRemoved2023)
+        if (_nonPseudoTextFlagged
+            || ConstructRegistry.VerdictAt(Edition, Constructs.CopyReplacingNonPseudoTextRemoved2023)
                 is not { } verdict) return;
         _nonPseudoTextFlagged = true;
         var loc = mapped.LocateAt(pos);   // the source position
@@ -71,11 +70,11 @@ public sealed class CopyProcessor(
     /// <see cref="OnNonPseudoTextOperand"/> reports, so a removal verdict here is that report's and is not made twice.</summary>
     private void OnIdentifierOperand(MappedText mapped, int pos)
     {
-        if (_identifierOperandFlagged || _diagnostics is null
-            || ConstructRegistry.VerdictAt(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyReplacingIdentifierArchaic2002)
+        if (_identifierOperandFlagged
+            || ConstructRegistry.VerdictAt(Edition, Constructs.CopyReplacingIdentifierArchaic2002)
                 is not { Availability: ConstructAvailability.Archaic } verdict) return;
         _identifierOperandFlagged = true;
-        var edition = EditionInfo.Of(dialectLevel, permissive);
+        var edition = Edition;
         var loc = mapped.LocateAt(pos);
         _diagnostics.Report(verdict, "an identifier as a COPY REPLACING operand (text-1 or text-2: qualified, subscripted, "
             + "reference-modified or a function-identifier) is archaic ("
@@ -87,15 +86,14 @@ public sealed class CopyProcessor(
     /// <summary>Maximum COPY nesting depth to prevent infinite recursion.</summary>
     private const int MaxCopyDepth = 20;
 
-    // Diagnostic plumbing. Optional so a unit test can construct a CopyProcessor without a bag; when
-    // absent, nothing is reported.
-    private readonly DiagnosticBag? _diagnostics = diagnostics;
+    // Every fault of a COPY statement and of library text is reported here: a processor without a bag would lose it.
+    private readonly DiagnosticBag _diagnostics = diagnostics;
 
     /// <summary>The reference-format diagnostics library text is converted with: the compilation's one
     /// instance when the caller passes it, else this processor's own, built from its edition, so library text is always
     /// read under the edition the processor claims, never under a conversion without one.</summary>
     private readonly ReferenceFormatDiagnostics _referenceFormatGates =
-        referenceFormatGates ?? new ReferenceFormatDiagnostics(dialectLevel, permissive, diagnostics ?? new DiagnosticBag());
+        referenceFormatGates ?? new ReferenceFormatDiagnostics(edition.Year, edition.Permissive, diagnostics);
 
     /// <summary>The reference format each text was read in, by file: the compilation group's, which
     /// the caller registers after normalizing it, and each library text's, registered as it is normalized, so a
@@ -150,9 +148,9 @@ public sealed class CopyProcessor(
     /// <summary>Report at a source origin: the file and physical line the text at a position came
     /// from, never an ordinal of the text being processed.</summary>
     private void Report(DiagnosticDescriptor descriptor, SourceLocation at, params object[] args)
-        => _diagnostics?.Report(descriptor, at, TextSpan.Empty, args);
+        => _diagnostics.Report(descriptor, at, TextSpan.Empty, args);
 
-    private EditionInfo Edition => EditionInfo.Of(dialectLevel, permissive);
+    private EditionInfo Edition { get; } = edition;
 
     /// <summary>The rule of a COPY statement inside library text in the edition in force. From COBOL-2002 one general rule forbids a statement
     /// that copies itself and asks for the nesting of at least 5 levels; COBOL-85 admits no COPY statement in library text at all.</summary>
@@ -201,6 +199,7 @@ public sealed class CopyProcessor(
 
         var statement = ParseCopyStatement(mapped, copyIdx);
         afterCopy = statement.End;
+        if (Trace.Records) Trace.CopyStatementRead(mapped, statement.Words!);
         if (statement.TextName.Value is not { } libraryName)
             return new OneCopyResult(CopyOutcome.NotFound, TextCarrier.CopyNote.Text + "statement not processed — see its diagnostic", null);
         // §1985:IV.4.2.2.1.1: the names written as words are user-defined words of the program; the binder asks the rule of them.
@@ -215,9 +214,9 @@ public sealed class CopyProcessor(
         // (GR10, the outer-REPLACING arm of the same rule, is checked below once the library text is read).
         // Not at COBOL-85, where no COPY statement may stand in library text at all (§1985:XII.2.4 GR12): the outer statement's
         // edition gate (CopyNestedLibraryText2002, below) is that refusal, and a second one would cite a 2023 rule.
-        if (inLibraryText && statement.ReplacingAt is { } nestedReplacing && ConstructRegistry.IsAvailable(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyNestedLibraryText2002))
-            _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
-                $"COPY {libraryName} REPLACING is written inside library text — ISO " + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13") + $": \"If the REPLACING "
+        if (inLibraryText && statement.ReplacingAt is { } nestedReplacing && ConstructRegistry.IsAvailable(Edition, Constructs.CopyNestedLibraryText2002))
+            _diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
+                $"COPY {libraryName} REPLACING is written inside library text — ISO " + Edition.CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13") + $": \"If the REPLACING "
                 + "phrase is not specified, the library text may contain a COPY statement that does not include a "
                 + "REPLACING phrase\". Move the REPLACING phrase to the outermost COPY, or flatten the copybook.",
                 mapped.LocateAt(nestedReplacing), default);
@@ -237,10 +236,11 @@ public sealed class CopyProcessor(
                     : Edition.CiteRule("§1985:XII.2.4 GR2", "§2023:7.2.3.4 GR2", y2002: "§2002:7.1.2.3 GR2", y2014: "§2014:7.2.2.3 GR2"));
             return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{named} — library text not found", null, TextName: libraryName, LibraryName: qualifier, Suppress: statement.Suppress);
         }
-        if (!alreadyIncluded.Add(copybookPath))
+        if (!alreadyIncluded.Add(Path.GetFullPath(copybookPath)))
         {
             // ISO §2023:7.2.3.4 GR12: "The library text being copied shall not cause the processing of a COPY statement
-            // that directly or indirectly copies itself."
+            // that directly or indirectly copies itself." The set holds full paths, so a text reached through another spelling of
+            // its directory (lib/BOOK, lib\BOOK, lib/../lib/BOOK) is the same text.
             Report(DiagnosticDescriptors.COBOL3621, atTextName, libraryName, LibraryTextCopyRule);
             return new OneCopyResult(CopyOutcome.Circular, $"{TextCarrier.CopyNote.Text}{libraryName} — circular include skipped", null, TextName: libraryName, LibraryName: qualifier, Suppress: statement.Suppress);
         }
@@ -252,13 +252,13 @@ public sealed class CopyProcessor(
         bool? copyFixed = _referenceFormats.TryGetValue(copyLine.File, out var copyFormats) ? copyFormats.LibraryTextDefaultAt(copyLine.Line) : null;
         // The library text's bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked
         // file not well-formed in its encoding is COBOL5434 (reported there), and the COPY draws no second diagnostic.
-        if (_locator.ReadLibraryText(copybookPath, _diagnostics, EditionInfo.Of(dialectLevel, permissive)) is not { } libraryText)
+        if (_locator.ReadLibraryText(copybookPath, _diagnostics, Edition) is not { } libraryText)
         {
-            alreadyIncluded.Remove(copybookPath);   // nothing was included, so a later COPY of it is no circular include
+            alreadyIncluded.Remove(Path.GetFullPath(copybookPath));   // nothing was included, so a later COPY of it is no circular include
             return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{libraryName} — library text malformed for its byte-order mark", null, TextName: libraryName, LibraryName: qualifier, Suppress: statement.Suppress);
         }
 
-        var edition = EditionInfo.Of(dialectLevel, permissive);
+        var edition = Edition;
         var normalizedMapped = NormalizeCopybookMapped(libraryText, copybookPath, copyFixed, standsInIdentificationDivision,
             ParagraphWordAsReplaced(statement.Replacements, edition));
         // What the text saved and restored, for the text after the COPY statement: the stack is the compilation group's.
@@ -296,18 +296,17 @@ public sealed class CopyProcessor(
             statement.Suppress, statement.Replacements, _inclusions);
         if (libraryHoldsCopy && !ConstructRegistry.IsAvailable(edition, Constructs.CopyNestedLibraryText2002))
         {
-            if (_diagnostics is not null
-                && FindStatementKeyword(Replace(resolved, normalizedMapped, report: false).Text, 0, "COPY", edition) >= 0)
+            if (FindStatementKeyword(Replace(resolved, normalizedMapped, report: false).Text, 0, "COPY", edition) >= 0)
                 ConstructRegistry.Check(edition, new BagSink(_diagnostics, atTextName), Constructs.CopyNestedLibraryText2002,
                     $"COPY {libraryName} — §1985:XII.2.4 GR12: \"The text produced as a result of the complete processing "
                     + "of a COPY statement must not contain a COPY statement\"");
         }
         else if (statement.ReplacingAt is { } replacing && libraryHoldsCopy)
-            _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
+            _diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
                 $"COPY {libraryName} REPLACING: the library text contains a COPY statement — ISO §2023:7.2.3.4 "
                 + "GR10 forbids the combination (\"If the REPLACING phrase is specified, the library text "
                 + "shall not contain a COPY statement\"); nesting is permitted only without REPLACING "
-                + "(" + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13")
+                + "(" + Edition.CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13")
                 + "). Flatten the copybook, or drop the REPLACING phrase.",
                 mapped.LocateAt(replacing), default);
         return resolved;
@@ -319,7 +318,7 @@ public sealed class CopyProcessor(
     /// <paramref name="onMatch"/> is told the offset in <paramref name="libraryText"/> of each match (the listing's record).
     /// With <paramref name="report"/> false the action only answers what it does (<see cref="LineMap"/>).</summary>
     internal MappedText Replace(in OneCopyResult copy, MappedText libraryText, bool report, Action<int>? onMatch = null)
-        => ApplyReplacements(libraryText, copy.Replacements ?? [], CopyResultRule, EditionInfo.Of(dialectLevel, permissive),
+        => ApplyReplacements(libraryText, copy.Replacements ?? [], CopyResultRule, Edition,
             TextCarrier.DebugLine.IsLine(libraryText.Text), report ? _diagnostics : null, _referenceFormats, onMatch);
 
     /// <summary>The spelling the REPLACING phrase of a COPY statement gives a word of its library text, for the reader of that text to
@@ -348,10 +347,10 @@ public sealed class CopyProcessor(
     /// <paramref name="libraryName"/> names (<see cref="CopyTextLocator.FindCopybook"/>).</summary>
     private void CountLibraries(string textName, string? libraryName, bool libraryAvailable, SourceLocation at)
     {
-        var edition = EditionInfo.Of(dialectLevel, permissive);
-        if (_diagnostics is not { } diagnostics || ConstructRegistry.IsAvailable(edition, Constructs.CopyUnqualifiedTextName2002))
+        var edition = Edition;
+        if (ConstructRegistry.IsAvailable(edition, Constructs.CopyUnqualifiedTextName2002))
             return;
-        void Refuse(SourceLocation copy, string name) => ConstructRegistry.Check(edition, new BagSink(diagnostics, copy),
+        void Refuse(SourceLocation copy, string name) => ConstructRegistry.Check(edition, new BagSink(_diagnostics, copy),
             Constructs.CopyUnqualifiedTextName2002, $"COPY {name} names no library while the library {_namedLibrary} is "
             + "also available — §1985:XII.2.3 SR1: \"If more than one COBOL library is available during compilation, "
             + "text-name-1 must be qualified by library-name-1\"");
@@ -376,9 +375,9 @@ public sealed class CopyProcessor(
     /// <summary>A parsed COPY statement: text-name-1 or literal-1 (without a value when the statement names no
     /// usable library text), library-name-1 or literal-2 (null when the statement has no OF/IN), where
     /// the REPLACING phrase is written, null when it is not (§2023:7.2.3.4 GR10 turns on that, not on how many operands parsed), its operands,
-    /// and the position just past the statement's separator period.</summary>
+    /// the position just past the statement's separator period, and its words as read when a listing asks.</summary>
     private readonly record struct CopyStatement(CopyName TextName, CopyName? LibraryName, bool Suppress, int? ReplacingAt,
-        List<Replacement> Replacements, int End);
+        List<Replacement> Replacements, int End, List<StatementWord>? Words);
 
     /// <summary>Parse the COPY statement at <paramref name="copyIdx"/> in its §2023:7.2.3.2 general-format order, over
     /// §2023:7.2.2.5 text-words: <c>COPY {text-name-1 | literal-1} [{OF | IN} {library-name-1 | literal-2}]
@@ -390,9 +389,10 @@ public sealed class CopyProcessor(
     /// <see cref="GateCopyPhrase"/>.</summary>
     private CopyStatement ParseCopyStatement(MappedText mapped, int copyIdx)
     {
-        var edition = EditionInfo.Of(dialectLevel, permissive);
+        var edition = Edition;
         var c = new StatementCursor(mapped, copyIdx + "COPY".Length, _diagnostics, "COPY",
-            edition.Cite("§1985:XII.2.2", "§2023:7.2.3.2", y2002: "§2002:7.1.2.1", y2014: "§2014:7.2.2.1"), _referenceFormats, edition);
+            edition.Cite("§1985:XII.2.2", "§2023:7.2.3.2", y2002: "§2002:7.1.2.1", y2014: "§2014:7.2.2.1"), _referenceFormats, edition,
+            recordsWords: Trace.Records);
 
         var textName = ReadCopyName(mapped, c, "text-name-1 or literal-1");
         CopyName? libraryName = null;
@@ -423,7 +423,7 @@ public sealed class CopyProcessor(
             c.Advance(w);
             // The removed non-pseudo-text operand gate runs as the operands are read (COPY only: REPLACE is not in the E.2 removal).
             ParseReplacingOperands(c, replacements,
-                new OperandScreen(CopyOperandRules, _diagnostics, mapped, EditionInfo.Of(dialectLevel, permissive)),
+                new OperandScreen(CopyOperandRules, _diagnostics, mapped, Edition),
                 nonPseudoText: p => OnNonPseudoTextOperand(mapped, p),
                 nestedCopy: p => ReportPlacement(mapped.LocateAt(p), "a COPY statement is written inside the "
                     + "REPLACING phrase of another COPY statement — " + NestedCopyRule),
@@ -436,7 +436,7 @@ public sealed class CopyProcessor(
             c.MarkError();
         }
         c.ExpectSeparatorPeriod();
-        return new CopyStatement(textName, libraryName, suppress, replacingAt, replacements, c.Pos);
+        return new CopyStatement(textName, libraryName, suppress, replacingAt, replacements, c.Pos, c.Words);
     }
 
     /// <summary>The edition gate of the COPY statement's own phrases, the introduction gate (COBOL0900 below the
@@ -448,8 +448,7 @@ public sealed class CopyProcessor(
     /// at the phrase's source position.</summary>
     private void GateCopyPhrase(MappedText mapped, int at, string construct, string what)
     {
-        if (_diagnostics is null) return;
-        ConstructRegistry.Check(EditionInfo.Of(dialectLevel, permissive), new BagSink(_diagnostics, mapped.LocateAt(at)),
+        ConstructRegistry.Check(Edition, new BagSink(_diagnostics, mapped.LocateAt(at)),
             construct, what);
     }
 
@@ -461,13 +460,12 @@ public sealed class CopyProcessor(
     /// at the word's source position. A name written as a literal is no word, and its value is the library's business.</summary>
     private void ScreenCopyWord(MappedText mapped, string word, int at)
     {
-        if (_diagnostics is null) return;
         var sink = new BagSink(_diagnostics, mapped.LocateAt(at));
-        Parsing.WordCharacterScreen.CheckWord(word, EditionInfo.Of(dialectLevel, permissive), sink);
-        if (CobolWordRule.LengthViolation(word, dialectLevel) is { } length)
+        Parsing.WordCharacterScreen.CheckWord(word, Edition, sink);
+        if (CobolWordRule.LengthViolation(word, Edition.Year) is { } length)
             sink.Report(new EditionDiagnostic(Editions.Diagnostics.DiagnosticCatalog.WordLengthExceeded.Code,
                 DiagnosticSeverity.Error, Editions.Diagnostics.DiagnosticCatalog.WordLengthExceeded.Id, length, "",
-                EditionInfo.Of(dialectLevel).Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1",
+                Edition.Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1",
                     y2002: "ISO §2002:8.3.1.1",
                     y2014: "ISO §2014:8.3.1.1")));
     }
@@ -515,7 +513,7 @@ public sealed class CopyProcessor(
     private CopyName ReadCopyName(MappedText mapped, StatementCursor c, string operand)
     {
         void LiteralForm(int at, string message)
-            => _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyLiteralForm.Code,
+            => _diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyLiteralForm.Code,
                 $"COPY {operand}: {message}", mapped.LocateAt(at), default);
 
         if (!c.TryPeek(out var w))
@@ -535,7 +533,7 @@ public sealed class CopyProcessor(
             c.Error(w.Start, $"{operand} is missing — found '{w.Value}'");
             return new CopyName(null, IsWord: false, w.Start);
         }
-        c.Advance(w);
+        c.Advance(w, SourceTextClass.UserWord);
 
         string? name;
         bool isWord = false;
@@ -556,7 +554,7 @@ public sealed class CopyProcessor(
         else if (FigurativeConstantWords.Contains(w.Value))
         {
             LiteralForm(w.Start, $"the figurative constant {w.Value.ToUpperInvariant()} names no library text — "
-                + EditionInfo.Of(dialectLevel, permissive).Cite(
+                + Edition.Cite(
                     "text-name-1 and library-name-1 are user-defined words (§1985:IV.4.2.2.1.1), and \"Reserved words form "
                     + "disjoint sets with user-defined words, system-names, and function-names\" (§1985:IV.4.2.2.1 SR1a)",
                     "§2023:7.2.3.3 SR4: \"A concatenation expression or figurative constant shall not be specified for "
@@ -574,7 +572,7 @@ public sealed class CopyProcessor(
             // A numeric literal names no library text, so nothing is searched for. From COBOL-2002 the format admits literal-1 beside text-name-1, so a character-string of
             // digits is that literal (§2023:8.3.3.3.2), which SR5 requires to be alphanumeric; at COBOL-85 text-name-1 and
             // library-name-1 are user-defined words, which hold at least one alphabetic character.
-            var edition = EditionInfo.Of(dialectLevel, permissive);
+            var edition = Edition;
             LiteralForm(w.Start, $"{w.Value} is a numeric literal, which names no library text — " + edition.Cite(
                 "text-name-1 and library-name-1 are user-defined words, and \"all user-defined words must contain at least one "
                 + "alphabetic character\" (§1985:IV.4.2.2.1.1)",
@@ -583,11 +581,11 @@ public sealed class CopyProcessor(
                 y2014: NumericLiteralOperand("§2014:8.3.1.2.2.1", "§2014:7.2.2.2 SR5")));
             name = null;
         }
-        else if (EditionInfo.Of(dialectLevel).CopyNamesAreUserDefinedWords && !w.Value.Any(CobolCharacterRepertoire.IsLetter))
+        else if (Edition.CopyNamesAreUserDefinedWords && !w.Value.Any(CobolCharacterRepertoire.IsLetter))
         {
             // At COBOL-85 text-name-1 and library-name-1 are user-defined words (§1985:IV.4.2.2.1.1 lists both), so one with no
             // letter is none. From COBOL-2002 both are system-names, COBOL words with no letter rule (§2023:8.3.2.3.1).
-            _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.UserWordWithoutLetter.Code,
+            _diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.UserWordWithoutLetter.Code,
                 $"COPY {operand}: '{w.Value}' contains no letter, so it is no text-name or library-name — \"all user-defined words "
                 + "must contain at least one alphabetic character\" (§1985:IV.4.2.2.1.1)",
                 mapped.LocateAt(w.Start), default);
@@ -602,7 +600,7 @@ public sealed class CopyProcessor(
 
         if (c.TryPeek(out var amp) && amp.IsWord("&"))
         {
-            LiteralForm(amp.Start, "a concatenation expression names no library text — " + EditionInfo.Of(dialectLevel, permissive).Cite(
+            LiteralForm(amp.Start, "a concatenation expression names no library text — " + Edition.Cite(
                 "§1985:XII.2.2: the COPY statement names its library text by text-name-1, a user-defined word",
                 "§2023:7.2.3.3 SR4: \"A "
                 + "concatenation expression or figurative constant shall not be specified for literal-1, or literal-2\"",
@@ -612,10 +610,10 @@ public sealed class CopyProcessor(
                 + "literal-1, literal-2, literal-3, or literal-4\""));
             while (c.TryPeek(out amp) && amp.IsWord("&"))
             {
-                c.Advance(amp);
+                c.Advance(amp, SourceTextClass.Operator);
                 if (c.TryPeek(out var operandWord) && operandWord.Kind is TextWordKind.Literal or TextWordKind.CharacterString
                     && !IsCopyPhraseWord(operandWord))
-                    c.Advance(operandWord);
+                    c.Advance(operandWord, SourceTextClass.UserWord);
             }
             return new CopyName(null, IsWord: false, w.Start);
         }
@@ -624,7 +622,7 @@ public sealed class CopyProcessor(
 
     /// <summary>The rule that a COPY statement does not stand within a COPY statement, in the edition in force:
     /// §1985:XII.2.3 SR7 at COBOL-85, §2023:7.2.3.3 SR1 from 2002.</summary>
-    private string NestedCopyRule => EditionInfo.Of(dialectLevel, permissive).Cite(
+    private string NestedCopyRule => Edition.Cite(
         "§1985:XII.2.3 SR7: \"a COPY statement must not occur within a COPY statement\"",
         "§2023:7.2.3.3 SR1: \"a COPY statement shall not appear within a COPY statement\"",
         y2002: "§2002:7.1.2.2 SR1: \"a COPY statement shall not appear within a COPY statement\"",
@@ -632,7 +630,7 @@ public sealed class CopyProcessor(
 
     /// <summary>The rule that a COPY statement is preceded by a space, in the edition in force:
     /// §1985:XII.2.3 SR2 at COBOL-85, §2023:7.2.3.3 SR2 from 2002.</summary>
-    private string CopyPrecedingRule => EditionInfo.Of(dialectLevel, permissive).Cite(
+    private string CopyPrecedingRule => Edition.Cite(
         "§1985:XII.2.3 SR2: \"The COPY statement must be preceded by a space and terminated by the separator period\"",
         "§2023:7.2.3.3 SR2: \"A COPY statement shall be preceded by a space except when it is the first statement in a compilation group\"",
         y2002: "§2002:7.1.2.2 SR2: \"A COPY statement shall be preceded by a space except when it is the first statement in a compilation group\"",
@@ -640,7 +638,7 @@ public sealed class CopyProcessor(
 
     /// <summary>Report a §2023:7.2.3.3 SR1 / SR2 placement violation (COBOL2451) at a source position.</summary>
     private void ReportPlacement(SourceLocation at, string message)
-        => _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyStatementPlacement.Code,
+        => _diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyStatementPlacement.Code,
             message, at, default);
 
     /// <summary>Expand every COPY statement in <paramref name="mapped"/> one level (no recursion into the copybook):
@@ -678,7 +676,7 @@ public sealed class CopyProcessor(
         int pos = 0;
         while (pos < text.Length)
         {
-            int copyIdx = FindStatementKeyword(text, pos, "COPY", EditionInfo.Of(dialectLevel, permissive), glued => ReportPlacement(mapped.LocateAt(glued),
+            int copyIdx = FindStatementKeyword(text, pos, "COPY", Edition, glued => ReportPlacement(mapped.LocateAt(glued),
                 "COPY is glued to the character-string before it (no space follows the period, comma or semicolon), "
                 + "so it forms no COPY statement — " + CopyPrecedingRule));
             if (copyIdx < 0)
@@ -707,7 +705,7 @@ public sealed class CopyProcessor(
             if (one.Outcome == CopyOutcome.Found)
             {
                 w.NewLine(copyLine);
-                DivisionCursor LibraryCursor() => new(standsInIdentification, EditionInfo.Of(dialectLevel, permissive).HasCompilerDirectives);   // the library text starts where the COPY stands
+                DivisionCursor LibraryCursor() => new(standsInIdentification, Edition.HasCompilerDirectives);   // the library text starts where the COPY stands
                 var library = LibraryCursor();
                 var processed = expandCopybook(one, depth + 1, w.LineCount, library);   // CC + nested COPY + REPLACING on the copybook
                 // The driver read the library text as written; the text after the COPY stands in the division the replaced text ends in.
@@ -723,7 +721,7 @@ public sealed class CopyProcessor(
                 // debugging line is still a debugging line.
                 if (afterCopy < text.Length && TextCarrier.DebugLine.HoldsLineAt(text, afterCopy) && !RestOfLineBlank(text, afterCopy))
                     w.Append(TextCarrier.DebugLine.Text.AsSpan(), copyLine);
-                alreadyIncluded.Remove(one.CopybookPath!);
+                alreadyIncluded.Remove(Path.GetFullPath(one.CopybookPath!));
             }
             else
             {
@@ -752,7 +750,7 @@ public sealed class CopyProcessor(
     {
         var spans = new List<(int Start, int End)>();
         string text = mapped.Text;
-        var edition = EditionInfo.Of(dialectLevel, permissive);
+        var edition = Edition;
         for (int pos = 0; pos < text.Length;)
         {
             int copyIdx = FindStatementKeyword(text, pos, "COPY", edition, glued => ReportPlacement(mapped.LocateAt(glued),

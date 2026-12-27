@@ -131,7 +131,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                   + $"characters it occupies in every logical record ({Edition.Edition.CiteFrom2002("§2002:13.16.12.3 GR2", "§2023:13.18.12.4 GR2", y2014: "§2014:13.18.12.3 GR2")}) are not a fixed number"
             : RecordTree.OdoTableBeneath(item) is { } odo
                 ? $"is a group with the occurs-depending-on table '{odo.DisplayName}' subordinate to it"
-            : item.IsGroup && RecordTree.HasVariableLengthSubordinate(item)
+            : VariableLengthCompatibility.IsVariableLength(item)
                 ? "is a variable-length group"
             : item.IsDynamicLength || item.IsDynamicTable
                 ? "is a dynamic-length elementary item"
@@ -584,9 +584,11 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     /// </list></summary>
     private int ControlLevelOf(ReportModel model, ReportControlRef operand)
     {
+        // Identified first, so the reference is one to its item whichever arm answers the level.
+        var identified = _d.Symbols.IdentifyDataName(operand.Operand, Model.Scope.Program).Single;
         for (int i = 0; i < model.Controls.Count; i++)
             if (model.Controls[i].Operand is { } c && c.SameOperandAs(operand)) return i;
-        if (_d.Symbols.IdentifyDataName(operand.Operand, Model.Scope.Program).Single is not { } named) return -1;
+        if (identified is not { } named) return -1;
         for (int i = 0; i < model.Controls.Count; i++)
             if (model.Controls[i] is { Item: { } item, Operand: { } c } && ReferenceEquals(item, named)
                 && c.RefModStart == operand.RefModStart && c.RefModLength == operand.RefModLength

@@ -27,7 +27,7 @@ internal sealed partial class RecordStructEmitter
     private static readonly ArrayType LeafVector = new(NullableObject);
 
     /// <summary>The leaf-vector pair of one record struct: <c>AsLeaves()</c> gives each PHYSICAL field an entry
-    /// in declaration order, an elementary field in the form <see cref="LeafEntry"/> states (an object reference as the reference, a number as its storage image), a fixed table of
+    /// in declaration order, then each stored implicit filler an entry (a string of boolean positions, §2023:8.5.1.6.3), an elementary field in the form <see cref="LeafEntry"/> states (an object reference as the reference, a number as its storage image), a fixed table of
     /// elementary items as an array of those, a nested group by its own vector, a table of groups as an array of their
     /// vectors, a dynamic-capacity table as an array of its CURRENT occurrences in the same element forms,
     /// and <c>WithLeaves</c> returns this struct with every field made from such a vector. Two record structs of one

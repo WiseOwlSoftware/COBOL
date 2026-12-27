@@ -128,7 +128,7 @@ public sealed partial class DataBinder
     /// AS phrases read before this bind. Only one word is a name: a reference of several tokens is no constant.</summary>
     internal ConstantReading ReadConstant(Antlr4.Runtime.ParserRuleContext written) =>
         Symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k
-            ? ConstantReading.Of(new ConcatFolder.Folded(k.Category, k.Text))
+            ? ConstantReading.Of(k.Literal)
         : Symbols.Constants.IsFailedConstant(written) ? ConstantReading.Refused
         : ConstantReading.NotAConstant;
 }

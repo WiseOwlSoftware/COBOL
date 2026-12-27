@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.10.2",
- "rule-digest": "03687bb856b0",
+ "rule-digest": "e6c76b3da7d5",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationType; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckOrganizationClause",
  "test-ref": "conformance:cases/12.4.5.10-ORGANIZATION/pb706_organization_record_sequential; conformance:cases/12.4.5.10-ORGANIZATION/pb706-record-sequential-below-2023; conformance:cases/9.1.13.2-Successful-completion/pb329_line_sequential_charset_2023; conformance:cases/12.4.5.10-ORGANIZATION/pb688-line-sequential-below-2023",

@@ -144,9 +144,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// This is the manner the program's other arithmetic reads a float item in, a MOVE and a native landing truncate or
     /// round the exact value at the receiver's scale (<see cref="CobolFloat.TryExactScaled"/>), so
     /// <c>COMPUTE D = F</c>, <c>COMPUTE D = F + 0</c> and <c>MOVE F TO D</c> agree on one value. An infinite operand is the SDIDI's infinity (<see cref="SdidiInfinity"/>), a NaN operand its quiet NaN (<see cref="NaN"/>).
-    /// <para>The digits come from the runtime's exact formatter (<c>"E766"</c>: .NET renders every digit of the double, not
-    /// a rounding of it). The first 38 become the significand (an <see cref="Int128"/> holds them), the rest only the
-    /// sticky bit, and <see cref="Round34"/> (the funnel every other lift ends in) does the rounding, so ties, PROHIBITED
+    /// <para>The digits are the exact expansion's (<see cref="CobolExact.LeadingDigits"/>). The first 38 become the significand (an
+    /// <see cref="Int128"/> holds them), the rest only the sticky bit, and <see cref="Round34"/> (the funnel every other lift ends in) does the rounding, so ties, PROHIBITED
     /// and the range clamp are decided in one place.</para></summary>
     [GeneratedCodeCallable]
     public static CobolDec FromBinary64(double d, CobolRounding mode)
@@ -154,15 +153,14 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         if (double.IsNaN(d)) return NaN;
         if (double.IsInfinity(d)) return SdidiInfinity(d);
         if (d == 0) return new CobolDec(0, 0);
-        var (sig, exp, sticky) = ExactDigits(d);
-        // An exact expansion is held at the fewest places that carry it (0.5 is 5 × 10^-1, 12345 is 12345 × 10^0): the
-        // formatter's trailing zeros are padding, not places the value has, and the SDIDI's text image
-        // (DISPLAY FUNCTION ABS (F)) and its precision (FractionDigits) read the exponent.
+        var (sig, exp, sticky) = CobolExact.LeadingDigits(d, ExactKeptDigits);
+        // An exact expansion is held at the fewest places that carry it (0.5 is 5 × 10^-1, 12345 is 12345 × 10^0), which the
+        // SDIDI's text image (DISPLAY FUNCTION ABS (F)) and its precision (FractionDigits) read from the exponent.
         if (!sticky) (sig, exp) = DecUnscaled.StripTrailingZeros(sig, exp, int.MaxValue);
         return Round34(sig, exp, sticky, mode);
     }
 
-    /// <summary>A binary64's exact value as a round-to-odd <see cref="Int128"/> significand of 38 digits:
+    /// <summary>A binary64's exact value as a round-to-odd <see cref="Int128"/> significand of at most 38 digits:
     /// the first 38 digits of the expansion, made odd when anything nonzero was dropped, so a consumer that rounds to at
     /// most 36 digits itself, in any §2023:14.7.4.3 mode, and asks whether the value was exact (rule 7, PROHIBITED), sees the
     /// double's own value on the same side of every boundary: the lowering argument <see cref="FromWideToOdd"/> and
@@ -175,7 +173,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         if (double.IsNaN(d)) return NaN;
         if (double.IsInfinity(d)) return Infinite(d);
         if (d == 0) return new CobolDec(0, 0);
-        var (sig, exp, sticky) = ExactDigits(d);
+        var (sig, exp, sticky) = CobolExact.LeadingDigits(d, ExactKeptDigits);
         if (sticky && sig % 2 == 0) sig += sig < 0 ? -1 : 1;
         return new CobolDec(sig, exp);
     }
@@ -186,43 +184,10 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     [GeneratedCodeCallable]
     public static CobolDec FromNativeApproximation(double d) => double.IsInfinity(d) ? Infinite(d) : FromApproximation(d);
 
-    /// <summary>The exact expansion of a finite nonzero binary64, split at <see cref="ExactKeptDigits"/> digits: the signed
-    /// 38-digit significand, the power of ten of its last digit, and whether any digit below it is nonzero. The one reader
-    /// of the runtime's exact formatter, so <see cref="FromBinary64"/> and <see cref="FromBinary64ToOdd"/> cannot
-    /// disagree about the digits.</summary>
-    private static (Int128 Sig, int Exp, bool Sticky) ExactDigits(double d)
-    {
-        Span<char> text = stackalloc char[ExactTextLength];
-        if (!double.Abs(d).TryFormat(text, out int length, ExactFormat, System.Globalization.CultureInfo.InvariantCulture))
-            throw new InvalidOperationException("a binary64's exact decimal expansion did not fit its buffer");
-        text = text[..length];
-        // d.ddd…E±xxx: the digits without their point, and the power of ten of the leading one.
-        int e = text.IndexOf('E');
-        int exp10 = int.Parse(text[(e + 1)..], System.Globalization.NumberStyles.AllowLeadingSign,
-            System.Globalization.CultureInfo.InvariantCulture);
-        Int128 sig = 0;
-        bool sticky = false;
-        int kept = 0;
-        for (int i = 0; i < e; i++)
-        {
-            if (text[i] == '.') continue;
-            if (kept < ExactKeptDigits) { sig = sig * 10 + (text[i] - '0'); kept++; }
-            else sticky |= text[i] != '0';
-        }
-        return (d < 0 ? -sig : sig, exp10 - (ExactKeptDigits - 1), sticky);
-    }
-
     /// <summary>The digits of a binary64's exact expansion that <see cref="FromBinary64"/> keeps as the significand: the
     /// most a signed 128-bit carrier always holds (10^38 &lt; 2^127), four past the SDIDI's 34, so the round digit and the
     /// tie test are in the significand and everything below it is one sticky bit.</summary>
     private const int ExactKeptDigits = 38;
-
-    /// <summary>The exact formatter's precision: 766 digits after the leading one, 767 significant digits, the most any
-    /// binary64 has, so the text is the value itself and never a rounding of it. Its length is the point, 767 digits and
-    /// <c>E-324</c>, with room.</summary>
-    private const string ExactFormat = "E766";
-
-    private const int ExactTextLength = 780;
 
     /// <summary>Lift a binary64 that is an implementor-defined approximation, not a data item's content, a §2023:15.4.1
     /// function's returned value (the prose family, the non-integer power, STANDARD-DEVIATION's root), which the standard
@@ -651,8 +616,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
         // performs division as ISO/IEC 60559:2020 5.4.1 does, whose exact result takes the exponent nearest the preferred
         // one that the format holds, the dividend's less the divisor's (the zero dividend above), and only an inexact
         // quotient fills the 34 digits. The pre-scale gives q 34-36 digits whatever the value, so without this `6 / 3` is
-        // 2000…0E-33 and DISPLAY, a function's places (CobolDecWithPrecision.Own) and the working scale of a quotient nested
-        // over it all read 33 places the value does not have. A zero remainder makes the quotient exact; a nonzero one, or
+        // 2000…0E-33, and a function's places (CobolDecWithPrecision.Own) and the working scale of a quotient nested
+        // over it read 33 places the value does not have. A zero remainder makes the quotient exact; a nonzero one, or
         // a nonzero digit Round34Wide drops, keeps all 34 digits.
         if (rem == 0) q = DecUnscaled.ToPreferredExponent(q, ref exp, a.Exp - b.Exp);
 

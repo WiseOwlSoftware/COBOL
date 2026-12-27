@@ -42,9 +42,10 @@ witnesses() {
     local FR="$d/root" BIN="$d/bin"
     # The runtime the group runner copies beside a program before running it. The guard's default
     # compiler is WiseOwl COBOL, so the default runtime is WiseOwl.Cobol.Runtime; the witnesses stub that path.
-    mkdir -p "$FR/tests/nist/output" "$FR/tests/nist/valid" "$FR/tests/nist/data" \
+    mkdir -p "$d/compiled" "$FR/tests/nist/valid" "$FR/tests/nist/data" \
              "$FR/$(dirname "$GUARD_RUNTIME_DLL")" "$BIN"
     printf 'stub\n' > "$FR/$GUARD_RUNTIME_DLL"
+    local -x GUARD_COMPILED="$d/compiled"
     # The NIST run environment the runner reads: the REAL file, so the witness below holds it.
     cp "$ROOT/tests/nist/run-environment.tsv" "$FR/tests/nist/run-environment.tsv"
 
@@ -110,9 +111,9 @@ SHIM
     # program of WITNESS_GROUP); with DLL=yes every witness program is compiled, so a predecessor can run.
     run_case() {
         local case_name="$1" wrc="$2" werr="$3" wdiff="$4" dll="${5:-yes}"
-        rm -rf "$FR/tests/nist/output"; mkdir -p "$FR/tests/nist/output"
+        rm -rf "$d/compiled"; mkdir -p "$d/compiled"
         if [ "$dll" = "yes" ]; then
-            local prog; for prog in WT001A WT002A WT003A; do printf 'stub\n' > "$FR/tests/nist/output/$prog.dll"; done
+            local prog; for prog in WT001A WT002A WT003A; do printf 'stub\n' > "$d/compiled/$prog.dll"; done
         fi
         GUARD_FORENSICS="$d/forensics" \
         GUARD_CORPUS_TSV="${WITNESS_CORPUS:-$FR/tests/nist/corpus.tsv}" \
@@ -123,9 +124,9 @@ SHIM
     }
     # compile_case CRC CLOG_TEXT -> the compile arm, with no .dll at all
     compile_case() {
-        rm -rf "$FR/tests/nist/output"; mkdir -p "$FR/tests/nist/output"
-        if [ -n "$1" ]; then printf '%s\n' "$1" > "$FR/tests/nist/output/WT001A.compile.rc"; fi
-        printf '%s' "$2" > "$FR/tests/nist/output/WT001A.compile.log"
+        rm -rf "$d/compiled"; mkdir -p "$d/compiled"
+        if [ -n "$1" ]; then printf '%s\n' "$1" > "$d/compiled/WT001A.compile.rc"; fi
+        printf '%s' "$2" > "$d/compiled/WT001A.compile.log"
         GUARD_FORENSICS="$d/forensics" PATH="$BIN:$PATH" \
             bash "$GROUP_RUNNER" "$FR" gW "WT001A" 2>>"$d/stderr.txt"
     }
@@ -328,11 +329,11 @@ SHIM
     # steer the predecessor's run, the consumer's own run is clean and its report correct.
     chain_case() {
         local pdll="$1" pcrc="$2" plog="$3"
-        rm -rf "$FR/tests/nist/output"; mkdir -p "$FR/tests/nist/output"
-        printf 'stub\n' > "$FR/tests/nist/output/WT002A.dll"
-        if [ "$pdll" = "yes" ]; then printf 'stub\n' > "$FR/tests/nist/output/WT001A.dll"; fi
-        if [ -n "$pcrc" ]; then printf '%s\n' "$pcrc" > "$FR/tests/nist/output/WT001A.compile.rc"; fi
-        if [ -n "$plog" ]; then printf '%s\n' "$plog" > "$FR/tests/nist/output/WT001A.compile.log"; fi
+        rm -rf "$d/compiled"; mkdir -p "$d/compiled"
+        printf 'stub\n' > "$d/compiled/WT002A.dll"
+        if [ "$pdll" = "yes" ]; then printf 'stub\n' > "$d/compiled/WT001A.dll"; fi
+        if [ -n "$pcrc" ]; then printf '%s\n' "$pcrc" > "$d/compiled/WT001A.compile.rc"; fi
+        if [ -n "$plog" ]; then printf '%s\n' "$plog" > "$d/compiled/WT001A.compile.log"; fi
         GUARD_CORPUS_TSV="$d/chain.tsv" GUARD_FORENSICS="$d/forensics" PATH="$BIN:$PATH" \
         WITNESS_CASE=correct WITNESS_VALID="$FR/tests/nist/valid" \
             bash "$GROUP_RUNNER" "$FR" gW "WT002A" 2>>"$d/stderr.txt"
@@ -348,7 +349,7 @@ SHIM
          "WT002A: RUN NO-VERDICT (declared predecessor WT001A rc=1 with NO diagnostic" \
          "$(WITNESS_RC_WT001A=1 chain_case yes '' '')"
     want "a predecessor that times out is a RUN NO-VERDICT naming it" \
-         "WT002A: RUN NO-VERDICT (declared predecessor WT001A timeout/kill after 120s, rc=124)" \
+         "WT002A: RUN NO-VERDICT (declared predecessor WT001A timeout/kill after ${GUARD_RUN_TIMEOUT:-120}s, rc=124)" \
          "$(WITNESS_RC_WT001A=124 chain_case yes '' '')"
     want "a predecessor killed by a signal is a RUN NO-VERDICT naming it" \
          "WT002A: RUN NO-VERDICT (declared predecessor WT001A killed by signal 11)" \

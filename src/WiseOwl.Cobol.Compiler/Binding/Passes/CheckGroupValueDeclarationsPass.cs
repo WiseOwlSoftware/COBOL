@@ -357,7 +357,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// subordinate item") not an occurs-depending group, whose size is its maximum.</summary>
     internal static string? Sr1SubjectShape(EditionInfo edition, DataItem item) =>
         StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item (ISO §2023:8.5.3)"
-        : RecordTree.HasVariableLengthSubordinate(item)
+        : VariableLengthCompatibility.IsVariableLength(item)
             ? $"a variable-length group ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")} — a dynamic-length elementary item or a "
               + "dynamic-capacity table is subordinate to it)"
         : null;

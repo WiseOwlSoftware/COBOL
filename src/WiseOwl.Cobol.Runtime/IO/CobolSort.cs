@@ -261,7 +261,7 @@ public static class CobolSort
     /// <param name="extents">The record's extent table when a variable-length group record is released
     /// (determination D-FRA (v)), it travels with the record through the sort, as a file frame
     /// carries it.</param>
-    /// <param name="slots">The managed-slot values of a record that holds a message tag, an object reference or a pointer
+    /// <param name="slots">The managed-slot values of a record that holds a message tag or a pointer
     /// (the group's leaf vector), they have no place in the record's characters, so
     /// they travel with the record beside them and <see cref="LastReturnedSlots"/> gives them back. Null for every other
     /// record.</param>
@@ -538,7 +538,7 @@ public static class CobolSort
     public static RecordExtents? LastReturnedExtents(string name) => Get(name).LastReturnedExtents;
 
     /// <summary>The managed-slot values the most recently RETURNed record was released with: what the
-    /// record area's slot leaves take, since a message tag, object reference or pointer has no character image to
+    /// record area's slot leaves take, since a message tag or pointer has no character image to
     /// carry them. Null when the record held none.</summary>
     [GeneratedCodeCallable]
     public static object?[]? LastReturnedSlots(string name) => Get(name).LastReturnedSlots;

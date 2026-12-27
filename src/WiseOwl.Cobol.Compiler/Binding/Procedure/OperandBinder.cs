@@ -91,12 +91,12 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     /// <summary>The one classifier of a bare DATA reference: the special forms a <c>dataReference</c> may
     /// denote, asked in this one precedence, else the resolved place. <see cref="FieldOperand"/> and <see cref="ArithmeticExpressionBinder.RefExpr"/>
     /// project its answer; neither asks a form itself. A probe that matches binds or reports, so the order is the rule: a keyword-omitted function (§2023:8.4.3.2.3 SR2) before the LINAGE-COUNTER
-    /// register (§2023:8.4.3.14), the report writer's LINE-COUNTER / PAGE-COUNTER (§2023:8.4.3.15) and VARYING counter
+    /// register (§2023:8.4.3.14; under a reference modifier the reference resolver's place, like every modified identifier), the report writer's LINE-COUNTER / PAGE-COUNTER (§2023:8.4.3.15) and VARYING counter
     /// (§2023:13.18.64.3 SR2) ahead of name resolution, then an index-name (§2023:13.18.38), then a constant-name or
     /// symbolic-character that stands for a literal, and only then the reference resolver.</summary>
     internal BareDataReference ClassifyBareReference(WrittenReference reference) =>
         host.Intrinsic.KeywordOmittedFunction(reference) is { } kof ? new BareDataReference.KeywordOmittedFunction(kof)
-        : reference.Whole is { } linage && linage.LINAGE_COUNTER() is not null ? new BareDataReference.LinageCounter(ctx.Refs.Counters.LinageFileOf(linage), reference.Text)
+        : reference.Whole is { } linage && linage.LINAGE_COUNTER() is not null && !reference.IsReferenceModified ? new BareDataReference.LinageCounter(ctx.Refs.Counters.LinageFileOf(linage), reference.Text)
         : reference.Whole is { } whole && host.Rw.CounterExpr(whole) is { } rcx ? new BareDataReference.ReportRegister(rcx)
         : host.Rw.VaryingExpr(reference) is { } rvx ? new BareDataReference.ReportRegister(rvx)
         : IndexFieldOf(reference) is { } ix ? new BareDataReference.IndexName(ix)

@@ -29,7 +29,7 @@ This script does the placement from the records, never by hand:
 A run that places a case ends with `conformance-suite/harness/bring_current.py` (scratch beside `--batch`): a placed or
 replaced case is an input of the status readings and of GnuCOBOL's measured population, recorded again there, so the
 tree it leaves passes `generate.py --check` (a caller that places several files passes `--defer-current` to each and
-runs `bring_current.py` once, after the last); `clear.py` then judges each placed test's portability (kb/Work PB7511).
+runs `bring_current.py` once, after the last); `clear.py` then judges each placed test's portability.
 
 Each witness is first judged again on THIS build through the harness (`run_drafts.harness_run`, `run_drafts.judge`: the
 one judge of a draft); one that does not match is not placed. A placed witness is ONE test of the rule, in the folder
@@ -1013,7 +1013,7 @@ def main(argv: list[str] | None = None) -> int:
               "the last file")
     elif summary["placed"]:
         # A placed or replaced case is an input of the status readings and of GnuCOBOL's measured population: they are
-        # recorded again before anything else reads the tree (kb/Work PB7511), then each placed test waits for clear.py.
+        # recorded again before anything else reads the tree, then each placed test waits for clear.py.
         return subprocess.run([sys.executable, str(REPO / "conformance-suite" / "harness" / "bring_current.py"),
                                "--scratch", str(a.batch.parent / "bring-current"), "--cobol", str(a.cobol)]).returncode
     return 0

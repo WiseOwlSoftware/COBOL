@@ -1,0 +1,35 @@
+{
+  "name": "ObjectPropertyNotInRepository",
+  "code": "COBOL0843",
+  "id": "object-property-not-in-repository",
+  "severity": "error",
+  "title": [
+    "An object property (property-name OF object) is used in a source element whose REPOSITORY paragraph does not specify it: \"Property-name-1 ",
+    "shall be an object property specified in the REPOSITORY paragraph\" (§2023:8.4.3.9.3 SR1)."
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": "COBOL0843: an object property the REPOSITORY paragraph does not specify (§2023:8.4.3.9.3 SR1).",
+  "arms": [
+    {
+      "name": "RequiresPropertySpecifier",
+      "template": [
+        "the object-property reference '{0}' OF '{1}' requires a PROPERTY specifier in the REPOSITORY paragraph ({rule0}; ",
+        "{cite1})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.9.3 SR1",
+          "later": "§2023:8.4.3.9.3 SR1",
+          "y2002": "§2002:8.4.2.9.2 SR1",
+          "y2014": "§2014:8.4.2.9.2 SR1"
+        },
+        {
+          "y1985": "§2023:12.3.8",
+          "later": "§2023:12.3.8",
+          "y2002": "§2002:12.2.7",
+          "y2014": "§2014:12.3.7"
+        }
+      ]
+    }
+  ]
+}

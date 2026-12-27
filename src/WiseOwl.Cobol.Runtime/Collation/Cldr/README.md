@@ -148,8 +148,8 @@ disagreements except the pairs a documented CLDR release change explains (Latvia
 
 **Not implemented** (reported per collation in `CldrCollation.Unsupported` / `ResolvedLocaleCollation.Unsupported`, never
 silently dropped): `hiraganaQ` only. CLDR's `bcp47/collation.xml` marks the key `deprecated="true"` ("Hiragana to be
-sorted before all non-variable on quaternary level"), ICU 53+ ignores it, and doing it needs the Script property
-(Hiragana is not a block), which the pinned data lacks: an owner question.
+sorted before all non-variable on quaternary level"), no collation of the pack asks for it, and ICU 53+ ignores it, so a
+program moved here from ICU sees the order it had. The setting is declined for those reasons and stays reported.
 
 **Settings and ICU.** `caseLevel` at primary strength agrees with the host ICU (.NET reaches it as
 `CompareOptions.IgnoreNonSpace`), `numericOrdering` with .NET's `CompareOptions.NumericOrdering` over 20,000 random
@@ -161,7 +161,7 @@ numeric value"), where ICU splits it into 254-digit numbers and orders a 255-dig
 
 `LocaleCollationResolver.ResolveLocale(tag)` (cached per canonical tag, `Globalization/LocaleTag`: any spelling of a locale is
 one key) = `CldrLocaleLoader.ResolveCollation(tag)` → `CldrTailoringBuilder.Build` over the root table
-→ then `TailoringSearch.ForLocale(baseTag)` (a `.tailor` for the tag or its language — site override) layered on top
+→ then `TailoringSearch.ForLocale(baseTag)` (a `.tailor` for the tag or a parent of it in the CLDR chain — site override) layered on top
 via `CollationTable.WithTailoring` → a `ResolvedLocaleCollation` (table, options, the CLDR selection, the tailoring,
 `Unsupported`, `Notes`, whether the locale is available, and its collator, each decided once). `LocaleCollationResolver`'s
 `IsKnownLocale`, `TryGetOrderingTable` (an `ORDER TABLE` literal may name a locale) and

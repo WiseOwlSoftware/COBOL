@@ -34,6 +34,10 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
     /// <summary>The compiler-directive indicator (§2023:6.2.3.1).</summary>
     public const string Indicator = ">>";
 
+    /// <summary>Whether the compiler-directive indicator stands at <paramref name="pos"/> of <paramref name="text"/>.</summary>
+    public static bool IndicatorAt(ReadOnlySpan<char> text, int pos) =>
+        pos + 1 < text.Length && text[pos] == '>' && text[pos + 1] == '>';
+
     /// <summary>
     /// Parse <paramref name="line"/> as a compiler-directive line. Returns false when the line is not one,
     /// which is the common case, so the cheap tests come first and nothing is allocated on the way out.
@@ -52,8 +56,8 @@ public readonly record struct CompilerDirectiveLine(string Word, string Operand)
         ReadOnlySpan<char> s = line;
 
         int i = IndicatorIndex(s);
-        if (i + 1 >= s.Length || s[i] != '>' || s[i + 1] != '>') return false;
-        i += 2;
+        if (!IndicatorAt(s, i)) return false;
+        i += Indicator.Length;
         while (i < s.Length && s[i] == ' ') i++;   // SR5: the space after the indicator is optional
 
         int wordStart = i;

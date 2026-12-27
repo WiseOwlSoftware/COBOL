@@ -97,7 +97,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         "       CONFIGURATION SECTION.",
         "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS ALPHA-A.",
         "       SPECIAL-NAMES.",
-        // §2023:12.3.7.2's sequence, which §2023:5.2.1 binds (kb/Work PB7482).
+        // §2023:12.3.7.2's sequence, which §2023:5.2.1 binds.
         "           ALPHABET ALPHA-A IS NATIVE",
         "           ALPHABET NAT-A FOR NATIONAL IS UTF-16",
         "           CLASS HEXDIG IS \"0\" THRU \"9\" \"A\" THRU \"F\"",
@@ -405,7 +405,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var record = entries.IdentifyDataName(WrittenOf(bind, 57, "IN-REC"), report: false).Single;
         Assert.NotNull(record);
         AssertEntryIs(bind, entries.DataNames.DataEntryOf(record), NameClass.Data, "IN-REC", 40, "01");
-        var condition = Assert.Single(entries.IdentifyConditionName(WrittenOf(bind, 55, "N-ZERO"), report: false));
+        var condition = Assert.Single(entries.IdentifyConditionName(WrittenOf(bind, 55, "N-ZERO")));
         AssertEntryIs(bind, entries.DataNames.DataEntryOf(condition), NameClass.Condition, "N-ZERO", 51, "88");
 
         var copy = entries.IdentifyDataName(new WrittenQualifiedName(new CommonToken(1, "T-A"), []), report: false).Single;
@@ -589,7 +589,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
 
     /// <summary>A clean bind of a planted program, kept live: the finished snapshot, the parse tree, the bound units and the binder
     /// whose session holds each element's <see cref="SymbolTable"/> and the group's entries.</summary>
-    private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationUnitContext Tree,
+    private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationGroupContext Tree,
         BoundCompilation Compilation, CompilationGroupBinder Binder)
     {
         /// <summary>The compilation group's entries (one store, <c>SourceElementScopes.Entries</c>).</summary>
@@ -611,7 +611,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var tree = parsed.Tree;
         Assert.True(tree is not null, string.Join("\n", bag.Diagnostics));
         var binder = new CompilationGroupBinder();
-        var context = new EditionContext(edition, false) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
+        var context = new EditionContext(EditionInfo.Of(edition, false)) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
         var compilation = binder.Bind(tree, context, parsed.Directives);
         Assert.False(context.HasErrors, string.Join("\n", context.Diagnostics));
         return new(source, Assert.IsType<SymbolTableSnapshot>(binder.Symbols), tree, compilation, binder);

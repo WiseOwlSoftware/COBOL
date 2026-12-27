@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The rule a message about an argument of TEST-NUMVAL-C cites (kb/Work PB8152). §2023:15.94.3 AR1 and §2014:15.87.2 AR1 import the argument
+/// The rule a message about an argument of TEST-NUMVAL-C cites. §2023:15.94.3 AR1 and §2014:15.87.2 AR1 import the argument
 /// rules of NUMVAL-C, so the citation names the import and the imported rule; §2002:15.76.2 imports nothing and states rules of its own (AR1 the
 /// class of argument-1, AR2 the class of argument-2, AR3 locale-name-1), so the citation names them alone.
 /// </summary>

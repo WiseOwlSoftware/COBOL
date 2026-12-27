@@ -248,7 +248,7 @@ FINAL 002
 ## Proven by
 
 <!-- generated:proven-by -->
-110 conformance-suite test(s) name a rule of this entry in their header:
+112 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/w85_pb7024_debug_level2_forms`
 - `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb4919_use_debugging_without_for_85`
@@ -329,6 +329,7 @@ FINAL 002
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-qualifiers-are-no-references-85`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-sections-apart-85`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-sections-apart-85-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb4903-debug-item-group`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb4978_debug_all_subscript_85`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb5136-debug-empty-section-subject-85`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb5217_debug_contents_odo_area`
@@ -360,4 +361,5 @@ FINAL 002
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7035_debugging_sum_counter`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7175_debugging_cd_name_switch_free`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7196_debugging_all_references_words`
+- `conformance-suite/wiseowl/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/linage-counter-reference-modified-as-a-debugging-subject`
 <!-- /generated:proven-by -->

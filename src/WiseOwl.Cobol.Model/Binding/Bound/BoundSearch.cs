@@ -20,7 +20,7 @@ public readonly record struct SearchKeyTest(int Test, bool Descending)
     public static IReadOnlyList<BoundCondition> TestsOf(BoundCondition when) => when switch
     {
         BoundLogical { Op: LogicalOperator.And } and => [.. and.Operands.SelectMany(TestsOf)],
-        BoundUdfEvaluated window => [.. TestsOf(window.Inner).Select(test => new BoundUdfEvaluated(window.Activations, test))],
+        BoundPerEvaluation window => [.. TestsOf(window.Inner).Select(test => new BoundPerEvaluation(window.Steps, test))],
         _ => [when],
     };
 
@@ -28,7 +28,7 @@ public readonly record struct SearchKeyTest(int Test, bool Descending)
     /// content against the value sought, by the rules the equality itself is evaluated by (§2023:14.9.37.4 GR2).</summary>
     public static BoundCondition Relate(BoundCondition test, RelationalOperator relation) => test switch
     {
-        BoundUdfEvaluated window => window with { Inner = Relate(window.Inner, relation) },
+        BoundPerEvaluation window => window with { Inner = Relate(window.Inner, relation) },
         BoundRelational equal => equal with { Op = relation },
         BoundCondition88 named => named with { Relation = relation },
         _ => throw new InvalidOperationException($"a SEARCH ALL WHEN phrase holds a {test.GetType().Name}, which compares no key"),

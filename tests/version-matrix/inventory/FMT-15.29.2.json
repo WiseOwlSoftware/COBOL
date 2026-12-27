@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.29.2",
- "rule-digest": "e20787b38ebe",
+ "rule-digest": "9ad2c97bbac1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ExceptionFileBinder.cs#BindExceptionFileArg",
  "test-ref": "conformance:cases/15.31.3-Returned-value-rules/exception_file_n; conformance:cases/15.29-EXCEPTION-FILE-N-function/FMT-15_29_2",

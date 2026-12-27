@@ -4,7 +4,7 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckCodeSetRecordItemsPass.cs#CheckCodeSetReportItems; src/WiseOwl.Cobol.Model/Binding/Model/FileModel.cs#WrittenRecords",
  "test-ref": "conformance:cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-XIII_3_2_4-3; conformance:cases/VII.3.4@1985-CODE-SET-CLAUSE/pb5202-report-code-set-signed-item-refused",
- "notes": "CONFORMS since kb/Work PB5202. §1985:XIII.3.2.4 GR3 gives every clause of a report file's description entry except REPORT its Sequential I-O presentation. The held adjudication (kb/Work PB4996 set 5) found every other clause bound with its sequential rules and only SR1's item screen of the CODE-SET clause missing, because CheckCodeSetRecordItemsPass.Run walked FileModel.WrittenRecords, which a report file has none of (§1985:XIII.3.2.3 SR4). Run now also screens the printable items of the reports the file's REPORT clause names at --std 85 (CheckCodeSetReportItems): a signed report item without SIGN IS SEPARATE is refused COBOL1672.",
+ "notes": "CONFORMS since kb/Work PB5202. §1985:XIII.3.2.4 GR3 gives every clause of a report file's description entry except REPORT its Sequential I-O presentation. The held adjudication found every other clause bound with its sequential rules and only SR1's item screen of the CODE-SET clause missing, because CheckCodeSetRecordItemsPass.Run walked FileModel.WrittenRecords, which a report file has none of (§1985:XIII.3.2.3 SR4). Run now also screens the printable items of the reports the file's REPORT clause names at --std 85 (CheckCodeSetReportItems): a signed report item without SIGN IS SEPARATE is refused COBOL1672.",
  "next": {
   "kind": "CHANGED",
   "edition": 2023,
@@ -19,7 +19,7 @@
   "reason": "1985 GR3: every clause of the report FD except REPORT is as presented in Sequential I-O; the 1985 report FD (§1985:XIII.3.2.2) lists BLOCK, RECORD, LABEL RECORDS, VALUE OF and CODE-SET. 2023 §2023:13.4.5.2 'Format 3 (report)' (§2023:13.4.5.3 SR8 'Format 3 is the file description entry for a report file') shares only BLOCK CONTAINS (§2023:13.18.10.4 GR1), the record clause (§2023:13.18.43.4 GR1) and CODE-SET (§2023:13.18.13.4 GR1) with the sequential FD. LABEL RECORDS and VALUE OF, which this rule gave their sequential meaning in a report FD, are gone: a 1985 report FD writing them is refused. A case removed, so CHANGED.",
   "source": "adjudicate-712-r2/slice-11",
   "digests": {
-   "FMT-13.4.5.2": "b75b09e44e69",
+   "FMT-13.4.5.2": "152adc8fc7ec",
    "SR-13.4.5.3-8": "f62781c2bcd6",
    "GR-13.18.10.4-1": "d48f15b329e2",
    "GR-13.18.43.4-1": "61cca5b6d730",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.54.2",
- "rule-digest": "c4e9ee14dfd3",
+ "rule-digest": "a13124e021f2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportSumClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportSumGroup; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSumClause",
  "test-ref": "conformance:cases/13.18.54-SUM/pb1295-sum-reset-between-groups; conformance:cases/13.18.54-SUM/pb1295-sum-rounded-between-groups; conformance:cases/13.18.54-SUM/pb1295_report_sum_groups_then_reset_rounded; conformance:cases/13.18.54-SUM/pb4552_report_sum_upon_reset_rounded",

@@ -29,31 +29,10 @@ public static partial class DiagnosticArms
             new ArmCitation("§2002:8.4.5.3 / §2002:8.3.1.1.1", "§2023:8.4.6.4 / §2023:8.3.2.2", "§2002:8.4.5.3 / §2002:8.3.1.1.1", "§2014:8.4.5.3 / §2014:8.3.1.1.1"));
     }
 
-    /// <summary>The messages of <see cref="DiagnosticCatalog.ObjectPropertyReferenceRule"/>.</summary>
-    public static class ObjectPropertyReferenceRule
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ObjectPropertyNotInRepository"/>.</summary>
+    public static class ObjectPropertyNotInRepository
     {
-        public static readonly DiagnosticArm ObjectPropertyReferenceReceivingOperandClass = new(DiagnosticCatalog.ObjectPropertyReferenceRule,
-            "the object-property reference {0} is a RECEIVING operand but the class has no SET property method ({rule0} — WITH NO "
-            + "SET, or no accessor defined)",
-            new ArmCitation("§2023:8.4.3.9.3 SR4", "§2023:8.4.3.9.3 SR4", "§2002:8.4.2.9.2 SR4", "§2014:8.4.2.9.2 SR4"));
-
-        public static readonly DiagnosticArm ObjectPropertyReferenceSendingOperandClass = new(DiagnosticCatalog.ObjectPropertyReferenceRule,
-            "the object-property reference '{0}' OF '{1}' is a SENDING operand but the class has no GET property method ({rule0} — "
-            + "WITH NO GET, or no accessor defined)",
-            new ArmCitation("§2023:8.4.3.9.3 SR3", "§2023:8.4.3.9.3 SR3", "§2002:8.4.2.9.2 SR3", "§2014:8.4.2.9.2 SR3"));
-
-        public static readonly DiagnosticArm NotObjectReferenceObjectPropertyOne = new(DiagnosticCatalog.ObjectPropertyReferenceRule,
-            "the object-property reference '{0}' OF '{1}': '{1}' is not an object reference, and the object of a property shall be "
-            + "one ({rule0})",
-            new ArmCitation("§2023:8.4.3.9.3 SR2", "§2023:8.4.3.9.3 SR2", null, null));
-
-        public static readonly DiagnosticArm ObjectPropertyWrittenGeneralFormatPrints = new(DiagnosticCatalog.ObjectPropertyReferenceRule,
-            "'{0}': an object property is written '{1} OF {2}'. Its general format prints OF ({cite0}), and IN is another word for "
-            + "OF only in a qualified name ({cite1})",
-            new ArmCitation("§2002:8.4.2.9.1", "§2023:8.4.3.9.2", "§2002:8.4.2.9.1", "§2014:8.4.2.9.1"),
-            new ArmCitation("§2002:8.4.1.1.2 SR3", "§2023:8.4.2.2.3 SR3", "§2002:8.4.1.1.2 SR3", "§2014:8.4.1.1.2 SR3"));
-
-        public static readonly DiagnosticArm ObjectPropertyReferenceRequiresPropertySpecifier = new(DiagnosticCatalog.ObjectPropertyReferenceRule,
+        public static readonly DiagnosticArm RequiresPropertySpecifier = new(DiagnosticCatalog.ObjectPropertyNotInRepository,
             "the object-property reference '{0}' OF '{1}' requires a PROPERTY specifier in the REPOSITORY paragraph ({rule0}; "
             + "{cite1})",
             new ArmCitation("§2023:8.4.3.9.3 SR1", "§2023:8.4.3.9.3 SR1", "§2002:8.4.2.9.2 SR1", "§2014:8.4.2.9.2 SR1"),
@@ -2214,9 +2193,42 @@ public static partial class DiagnosticArms
             new ArmCitation("\"LINAGE-COUNTER may be referenced only in Procedure Division statements\" (§1985:VII.1.3.7)", "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)", "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2002:8.4.2.13.2 SR1)", "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2014:8.4.2.14.2 SR1)"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ObjectPropertyWithoutGet"/>.</summary>
+    public static class ObjectPropertyWithoutGet
+    {
+        public static readonly DiagnosticArm SendingOperandWithoutGet = new(DiagnosticCatalog.ObjectPropertyWithoutGet,
+            "the object-property reference '{0}' OF '{1}' is a SENDING operand but the class has no GET property method ({rule0} — "
+            + "WITH NO GET, or no accessor defined)",
+            new ArmCitation("§2023:8.4.3.9.3 SR3", "§2023:8.4.3.9.3 SR3", "§2002:8.4.2.9.2 SR3", "§2014:8.4.2.9.2 SR3"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ObjectPropertyWithoutSet"/>.</summary>
+    public static class ObjectPropertyWithoutSet
+    {
+        public static readonly DiagnosticArm ReceivingOperandWithoutSet = new(DiagnosticCatalog.ObjectPropertyWithoutSet,
+            "the object-property reference {0} is a RECEIVING operand but the class has no SET property method ({rule0} — WITH NO "
+            + "SET, or no accessor defined)",
+            new ArmCitation("§2023:8.4.3.9.3 SR4", "§2023:8.4.3.9.3 SR4", "§2002:8.4.2.9.2 SR4", "§2014:8.4.2.9.2 SR4"));
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ObjectPropertyWrittenWithIn"/>.</summary>
+    public static class ObjectPropertyWrittenWithIn
+    {
+        public static readonly DiagnosticArm WrittenWithIn = new(DiagnosticCatalog.ObjectPropertyWrittenWithIn,
+            "'{0}': an object property is written '{1} OF {2}'. Its general format prints OF ({cite0}), and IN is another word for "
+            + "OF only in a qualified name ({cite1})",
+            new ArmCitation("§2002:8.4.2.9.1", "§2023:8.4.3.9.2", "§2002:8.4.2.9.1", "§2014:8.4.2.9.1"),
+            new ArmCitation("§2002:8.4.1.1.2 SR3", "§2023:8.4.2.2.3 SR3", "§2002:8.4.1.1.2 SR3", "§2014:8.4.1.1.2 SR3"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.PropertyObject"/>.</summary>
     public static class PropertyObject
     {
+        public static readonly DiagnosticArm ObjectNotObjectReference = new(DiagnosticCatalog.PropertyObject,
+            "the object-property reference '{0}' OF '{1}': '{1}' is not an object reference, and the object of a property shall be "
+            + "one ({rule0})",
+            new ArmCitation("§2023:8.4.3.9.3 SR2", "§2023:8.4.3.9.3 SR2", null, null));
+
         public static readonly DiagnosticArm ObjectNotPredefinedObjectReferenceNull = new(DiagnosticCatalog.PropertyObject,
             "'{0}': its object shall not be the predefined object reference NULL ({rule0})",
             new ArmCitation("§2023:8.4.3.9.3 SR2", "§2023:8.4.3.9.3 SR2", null, null));

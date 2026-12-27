@@ -46,7 +46,7 @@ internal static class DebuggingLineSyntax
     /// (<see cref="ReportBreakingTheProgramAsSource"/> handles the lines of a unit without the mode, reading them as source.)
     /// A program that then fails to parse is COBOL7061 at the last debugging line
     /// before the first syntax error (the one whose change left what the error found), or at the first when none precedes it.</summary>
-    internal static OtherDebuggingReading? ReportBreakingTheProgram(CobolParserCore.CompilationUnitContext tree, IList<IToken> tokens,
+    internal static OtherDebuggingReading? ReportBreakingTheProgram(CobolParserCore.CompilationGroupContext tree, IList<IToken> tokens,
         List<IToken> sourceLines, TokenRetypes retypes,
         EditionInfo edition, CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas, DiagnosticBag diagnostics)
     {
@@ -70,8 +70,8 @@ internal static class DebuggingLineSyntax
     /// class). <paramref name="wholeTree"/> when the parse just made was of the whole stream, else <paramref name="stream"/>
     /// parsed whole now. It carries the units' WITH DEBUGGING MODE as the main tree does: the reading changes which lines are
     /// source, not which units are in the mode.</summary>
-    private static OtherDebuggingReading OtherReading(CobolParserCore.CompilationUnitContext tree,
-        CobolParserCore.CompilationUnitContext? wholeTree, IList<IToken> stream, List<IToken> lines, TokenRetypes retypes,
+    private static OtherDebuggingReading OtherReading(CobolParserCore.CompilationGroupContext tree,
+        CobolParserCore.CompilationGroupContext? wholeTree, IList<IToken> stream, List<IToken> lines, TokenRetypes retypes,
         EditionInfo edition, CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas)
     {
         var other = wholeTree ?? GroupParse.ParseCopyOf(stream, retypes, edition, cobolWordsMap, sourcePath, areas).Tree;
@@ -96,7 +96,7 @@ internal static class DebuggingLineSyntax
     /// (<see cref="DebuggingLineRewriter.WithCarriersBlanked"/>), and a program that then fails to parse is COBOL7061 at the last
     /// hidden line before the first syntax error, or at the first when none precedes it. A source that holds an embedded
     /// precompiler block is not asked: its parse is not the program's.</summary>
-    internal static OtherDebuggingReading? ReportBreakingTheProgramAsSource(CobolParserCore.CompilationUnitContext tree, string text,
+    internal static OtherDebuggingReading? ReportBreakingTheProgramAsSource(CobolParserCore.CompilationGroupContext tree, string text,
         List<IToken> sourceLines, List<IToken> hiddenLines, TokenRetypes retypes, EditionInfo edition, CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas,
         DiagnosticBag diagnostics)
     {

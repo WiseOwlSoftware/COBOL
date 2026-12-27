@@ -218,7 +218,7 @@ public static class ItemCategory
     public static bool IsDisplayOrNationalUsage(DataItem item) =>
         GroupKindsOf(item).HasFlag(GroupKinds.StronglyTyped)
             ? UsageOutsideDisplayOrNational(item) is null
-            : UsageOf(item) is Usage.Display or Usage.National;
+            : UsageOf(item) is { } usage && UsageFamilies.IsDisplayOrNational(usage);
 
     /// <summary>
     /// The item whose usage keeps <paramref name="item"/> from being <i>"described implicitly or explicitly as
@@ -236,11 +236,11 @@ public static class ItemCategory
     public static DataItem? UsageOutsideDisplayOrNational(DataItem item)
     {
         if (!GroupKindsOf(item).HasFlag(GroupKinds.StronglyTyped))
-            return UsageOf(item) is { } usage && usage is not (Usage.Display or Usage.National) ? item : null;
+            return UsageOf(item) is { } usage && !UsageFamilies.IsDisplayOrNational(usage) ? item : null;
         foreach (var child in item.StorageChildren)
         {
             var outside = child.IsGroup ? UsageOutsideDisplayOrNational(child)
-                : child.Pic is { Usage: not (Usage.Display or Usage.National) } ? child : null;
+                : child.Pic is { } pic && !UsageFamilies.IsDisplayOrNational(pic.Usage) ? child : null;
             if (outside is not null) return outside;
         }
         return null;

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.58.2",
- "rule-digest": "14ee29114801",
+ "rule-digest": "191a06b24f40",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#typedefClause; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/DataConstructGate.cs#CheckTypedefClause",
  "test-ref": "conformance:cases/13.18.58-TYPEDEF/l1c34_typedef_format_spellings; conformance:cases/13.18.58-TYPEDEF/FMT-13_18_58_2",

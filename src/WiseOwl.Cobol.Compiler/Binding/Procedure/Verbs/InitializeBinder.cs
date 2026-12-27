@@ -686,8 +686,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
     /// alignment. §2023:13.18.63.4 GR7: "initialization is not affected by a JUSTIFIED clause and no editing takes
     /// place"; GR8: BLANK WHEN ZERO "has no effect on initialization" for an alphanumeric or national literal;
     /// §2023:13.18.63.3 SR11 for the editing characters. Every other receiver's MOVE of the literal is its initial value,
-    /// and takes the sender <see cref="InitializeValueOperand"/> builds. A dynamic-length item is JUSTIFIED-free and
-    /// never edited (§2023:8.6.4), so it stays on the MOVE arm whose D-DL1 length rule it needs.</summary>
+    /// and takes the sender <see cref="InitializeValueOperand"/> builds. A dynamic-length item is never JUSTIFIED
+    /// (§2023:13.18.32.3 SR4) and never edited (§2023:13.18.19.3 SR1), so it stays on the MOVE arm whose D-DL1 length rule it needs.</summary>
     private static bool ValueIsNotAMoveResult(DataItem item, InitializeCategory cat) =>
         cat is InitializeCategory.AlphanumericEdited or InitializeCategory.NationalEdited
             or InitializeCategory.NumericEdited

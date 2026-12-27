@@ -16,18 +16,16 @@ public static class SourceTextFindings
     /// <paramref name="diagnostics"/>: a file read as ISO/IEC 8859-1 draws the warning COBOL5435 and a marked file that is not
     /// well-formed in its encoding draws the error COBOL5434, each naming the file and the byte offset, at the start of that
     /// file. Returns null for the malformed file (its error is reported) and the text otherwise. The rule a finding cites is
-    /// <paramref name="edition"/>'s; the bag's own is used when none is given.</summary>
-    public static string? Read(CompilationInputs inputs, string path, DiagnosticBag? diagnostics, Editions.EditionInfo? edition = null)
+    /// <paramref name="edition"/>'s.</summary>
+    public static string? Read(CompilationInputs inputs, string path, DiagnosticBag diagnostics, Editions.EditionInfo edition)
     {
         var decoded = inputs.ReadSourceText(path);
         // The location names the file; the finding is once per file per bag, so a library text copied many times is one
         // finding and not one per COPY.
         var at = new SourceLocation(path, 0, 0, 0);
-        // A text stage's bag carries no edition of its own, so its caller names it.
-        var cited = edition ?? diagnostics?.Edition ?? Editions.EditionInfo.Latest;
-        string rule = cited.CiteRuleFrom2002("§2002:8.1.2.1 GR1", "§2023:8.1.3.2 GR1", y2014: "§2014:8.1.2.1 GR1")
+        string rule = edition.CiteRuleFrom2002("§2002:8.1.2.1 GR1", "§2023:8.1.3.2 GR1", y2014: "§2014:8.1.2.1 GR1")
             // The item of the implementor-defined list, under each edition's own number.
-            + $" ({cited.Choose("Annex B.1 item 23", "Annex A.1 item 25", y2002: "Annex B.1 item 23", y2014: "Annex A.1 item 25")})";
+            + $" ({edition.Choose("Annex B.1 item 23", "Annex A.1 item 25", y2002: "Annex B.1 item 23", y2014: "Annex A.1 item 25")})";
         switch (decoded.Reading)
         {
             case SourceTextReading.Malformed:
@@ -49,10 +47,10 @@ public static class SourceTextFindings
         return decoded.Text;
     }
 
-    private static void ReportOnce(DiagnosticBag? diagnostics, string code, DiagnosticSeverity severity, string message,
+    private static void ReportOnce(DiagnosticBag diagnostics, string code, DiagnosticSeverity severity, string message,
         SourceLocation at)
     {
-        if (diagnostics is not null && !diagnostics.Diagnostics.Any(d => d.Code == code && d.Location?.FileName == at.FileName))
+        if (!diagnostics.Diagnostics.Any(d => d.Code == code && d.Location?.FileName == at.FileName))
             diagnostics.Report(code, severity, message, at, default);
     }
 }

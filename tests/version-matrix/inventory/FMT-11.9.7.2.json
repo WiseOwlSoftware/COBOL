@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.9.7.2",
- "rule-digest": "58d91e8c57a0",
+ "rule-digest": "4e53cc03f9ce",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ScreenEntryConvention; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#entryConventionClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#entryConventionName",
  "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/pb232_entry_convention_cobol; conformance:cases/11.9.7-ENTRY-CONVENTION/FMT-11_9_7_2",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.37.2",
- "rule-digest": "9cbf28da6367",
+ "rule-digest": "459c57a27f38",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/SearchAllFormat2Rules.cs#TryPrimary; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock",
  "test-ref": "conformance:cases/14.9.37-SEARCH/pb446-search-all-key-phrase; conformance:cases/14.9.37-SEARCH/pb446-search-all-second-when; conformance:cases/14.9.37-SEARCH/pb446-search-at-end-next-sentence; conformance:cases/14.9.37-SEARCH/pb446-search-when-next-sentence-mixed; conformance:cases/14.9.37-SEARCH/pb909-search-not-at-end; conformance:cases/14.9.37-SEARCH/pb909-search-all-not-at-end; conformance:cases/14.9.37-SEARCH/pb444_search_next_sentence; unit:SearchGeneralFormatShapeTests.ShapeNoFormatPrints_IsRefusedAtCompileTime; unit:SearchGeneralFormatShapeTests.ConformingSpelling_Compiles; unit:SearchGeneralFormatShapeTests.SearchGrammar_SpellsThePrintedFormats; conformance:cases/14.9.37-SEARCH/pb351-search-when-conditional; conformance:cases/14.9.34-RETURN/pb351_delimited_conditional_operand; conformance:cases/14.9.37-SEARCH/pb5773-search-all-when-parenthesized-relation; conformance:cases/14.9.37-SEARCH/pb5773-search-all-when-parenthesized-condition-name; conformance:cases/14.9.37-SEARCH/FMT-14_9_37_2",

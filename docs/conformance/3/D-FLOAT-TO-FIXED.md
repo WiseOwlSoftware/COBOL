@@ -7,7 +7,7 @@
   always a terminating decimal, so "the value" is never in doubt: a COMP-2 holding 8.2 holds
   8.199999999999999289457264239899814128875732421875 and moves **8.1** into PIC 9V9; one holding 1.15 moves 1.14
   into PIC 9V99; one holding 0.1 moves .1000000000000000055 into PIC V9(19); **past the carrier the same expansion
-  keeps supplying the low-order digits** (`CobolFloat.LowOrderDigits` — a COMP-2 holding 1.0E+40, whose exact value
+  keeps supplying the low-order digits** (`CobolBig.LowOrderDigitsOfBinary64` — a COMP-2 holding 1.0E+40, whose exact value
   is 10000000000000000303786028427003666890752, moves 90752 into PIC 9(5); an in-carrier 1.0E+25 moves its exact
   69664) — never a saturation sentinel, which has no capacity check downstream in a MOVE and would store ITS low
   digits (884105727 / 03715). A non-finite value reaching a fixed-point landing with checking off (NaN, ±Infinity —

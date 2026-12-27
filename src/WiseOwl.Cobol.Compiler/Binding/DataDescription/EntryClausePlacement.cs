@@ -194,7 +194,7 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
     /// <summary>BASED beside REDEFINES (§2023:13.16.3 SR3: mutually exclusive): the flag is cleared, so the item binds as ordinary storage under
     /// an already-failed compile. §2023:13.16.3 SR16 (level 1 or 77, in the linkage, working-storage or local-storage section) and SR5 (beside
     /// EXTERNAL) are rows of the clause-placement table.
-    /// <para>A VALUE clause on a BASED entry is legal (its data seeds ALLOCATE … INITIALIZED per §2023:14.9.3 GR7's TO-VALUE leg); without
+    /// <para>A VALUE clause on a BASED entry is legal (its data seeds ALLOCATE … INITIALIZED per §2023:14.9.3.4 GR7's TO-VALUE leg); without
     /// INITIALIZED the allocated content is undefined (GR8), so the space-filled cell is conformant.</para></summary>
     internal void ScreenBasedRedefines(EntryClauses clauses)
     {

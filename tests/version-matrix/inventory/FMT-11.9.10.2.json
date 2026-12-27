@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.9.10.2",
- "rule-digest": "6cb850260819",
+ "rule-digest": "3b708f3bd94f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#InitializeOf; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#SectionsOf; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#SectionOf; src/WiseOwl.Cobol.Compiler/Binding/ChoiceIndicators.cs#AtMostOnce; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#optionsInitializeClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#optionsInitializeTarget; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#optionsInitializeFill",
  "test-ref": "conformance:cases/11.9.10-INITIALIZE/pb1508-options-initialize-section-repeated; conformance:cases/11.9-OPTIONS/pb1508_options_printed_sequence",

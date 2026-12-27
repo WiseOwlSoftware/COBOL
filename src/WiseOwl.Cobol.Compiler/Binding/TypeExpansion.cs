@@ -36,8 +36,8 @@ internal sealed class TypeExpansion(DataBinder data)
     /// starts.</summary>
     private readonly HashSet<DataItem> _composing = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Complete one TYPE declaration as a declaration: its own chained TYPE clause
-    /// (<c>01 TT TYPEDEF TYPE T.</c>), then every TYPE and SAME AS reference among its members, in source order,
+    /// <summary>Complete one TYPE declaration as a declaration: every TYPE and SAME AS reference of the declaration itself
+    /// (a chained <c>01 TT TYPEDEF TYPE T.</c>) and of its members, in source order,
     /// so the template a storage item copies is the whole description and no copy ever re-expands anything.
     /// Returns false when the declaration is still in progress: the caller's TYPE clause is then part of this
     /// declaration's own description, directly or through another declaration, which is the recursion

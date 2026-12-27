@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.39.2",
- "rule-digest": "5f1180e5809e",
+ "rule-digest": "9ed34c99418a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall",
  "test-ref": "conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.39-FORMATTED-DATE/l1-formatted-date-no-function-word; conformance:cases/15.39-FORMATTED-DATE/l1-formatted-date-one-argument",

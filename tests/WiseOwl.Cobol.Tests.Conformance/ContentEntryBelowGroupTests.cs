@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The VALUE clause of a group and the VALUE clauses below it, for each pair of formats (kb/Work PB9838). ISO §2023:13.18.63.3 SR13:
+/// The VALUE clause of a group and the VALUE clauses below it, for each pair of formats. ISO §2023:13.18.63.3 SR13:
 /// "The VALUE clause shall not be specified at subordinate levels within this group." It is a rule of format 1, and SR36 applies it to
 /// format 5, the content-validation entry; SR24 does not apply it to format 3, the condition-name. §2002:13.16.61.2 SR11 and
 /// §2014:13.18.63.2 SR12 state it for formats 1 and 2 alone. The conformance suite holds the refusals and their controls; this class

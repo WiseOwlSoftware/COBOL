@@ -31,11 +31,11 @@ using Core = CobolParserCore;
 /// activation can change it (<see cref="OperandOrder"/>). A hoist is exact only where the reference is unconditionally
 /// evaluated exactly once per statement execution; every conditionally- or repeatedly-evaluated CONDITION
 /// window (a PERFORM UNTIL/VARYING UNTIL condition, a SEARCH WHEN, an EVALUATE object term, a non-first
-/// AND, OR or XOR operand) instead drains its suffix into a per-evaluation <see cref="BoundUdfEvaluated"/> wrapper
+/// AND, OR or XOR operand) instead drains its suffix into a per-evaluation <see cref="BoundPerEvaluation"/> wrapper
 /// (<see cref="OperandEvaluationWindow.AttachPerEvaluation(BoundCondition, OperandEvaluationWindow.PendingMark)"/>, §2023:8.8.4.13 GR2 "if and when the conditions containing them are
 /// evaluated"); every repeatedly-evaluated operand window, a PERFORM VARYING BY operand and an AFTER level's
 /// FROM operand, §2023:14.9.28.4 GR12's "each time … is used in a setting or augmenting operation", drains its
-/// suffix into the expression twin <see cref="BoundUdfEvaluatedExpr"/>. An EVALUATE selection subject binds once for
+/// suffix into the expression twin <see cref="BoundPerEvaluationExpr"/>. An EVALUATE selection subject binds once for
 /// the statement, a <b>value</b> subject's value materialized into §2023:14.9.25.4 GR1's intermediate result item, a
 /// <b>condition</b> subject's truth value into a one-position boolean intermediate (§2023:14.9.13.4 GR3e), and a
 /// partial-expression object splices that one value in rather than re-binding the subject, so the statement

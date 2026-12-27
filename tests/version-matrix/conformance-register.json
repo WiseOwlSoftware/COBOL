@@ -5254,6 +5254,7 @@
   "D-85-SPACE-CLASS",
   "D-85-TERMINATE-BREAK",
   "D-85-USE-FILE-NAME-SCOPE",
+  "D-2002-GOBACK-RAISING",
   "D-ACTIVE-CLASS-MATCH",
   "D-ADDRNF",
   "D-ALGEBRAIC-EXTREME-VALUE",
@@ -5325,6 +5326,7 @@
   "D-FLOAT-TO-SDIDI",
   "D-FLOAT-UNDERFLOW",
   "D-FNUSE",
+  "D-FORMATTED-SECONDS",
   "D-FRA",
   "D-FUNCTION-ADDRESS-POSITION",
   "D-FUNCTION-NOT-ACTIVATED",
@@ -5420,6 +5422,7 @@
   "D-RW2",
   "D-RW3",
   "D-RW-85",
+  "D-RW-ABSENT-OCCURRENCE-STEP",
   "D-RW-GROUP-INDICATE",
   "D-RW-NEXT-GROUP-SUM-SIZE-CONTROL",
   "D-RW-OR-PAGE-REPEATED-HEADING",
@@ -9450,6 +9453,13 @@
    "names": "the physical-file category set is closed at the two `PhysicalFileCategory` values any connector can report — `SequentialConnector` answers (a) Non-unit and `RelativeConnector`/`IndexedConnector` answer (d), so no medium permits rewinding",
    "signature": "owner: 2026-09-03",
    "refuter": "—"
+  },
+  {
+   "key": "DRV-GR-14.9.27.4-19",
+   "arm": "unpopulatable-antecedent",
+   "names": "no supported physical file has reels or units: connectors report only the non-unit and non-sequential categories",
+   "signature": "claude: 2026-12-26",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2023-volume-pointer.jsonl"
   },
   {
    "key": "DRV-GR-14.9.28.4-2",

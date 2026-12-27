@@ -171,7 +171,7 @@ public static class ReservationGateRewriter
 
     /// <summary>The answer of <see cref="ParseToFixpoint"/>: the last round's tree, its <c>TokenRetypes</c> set, and the
     /// offending tokens of that round's syntax errors in report order (empty when it parsed clean).</summary>
-    public readonly record struct GatedParse(CobolParserCore.CompilationUnitContext Tree, IReadOnlyList<IToken> Offenders);
+    public readonly record struct GatedParse(CobolParserCore.CompilationGroupContext Tree, IReadOnlyList<IToken> Offenders);
 
     /// <summary>Feeds each syntax error's offending token to the gate's second witness
     /// (<see cref="EditionWordPredicates.NoteGatedOffender"/>, the parser holds that set) and keeps the tokens for the

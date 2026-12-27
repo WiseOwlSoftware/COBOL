@@ -44,7 +44,9 @@
   "described implicitly or explicitly" and the registers' implicit usage is binary. **Reference modification follows it too**:
   §2023:8.4.3.3.3 SR1 admits "a numeric data item of usage display or national", so `PAGE-COUNTER (1:2)` and `LINE-COUNTER (1:2)` are
   refused (COBOL1647) as sender, as receiver and in a SOURCE clause. A program that wants the digits moves the counter to an item of
-  usage display. **§2023:14.9.25.3 SR8 does not reach the
+  usage display. `LINAGE-COUNTER (2:1)` is admitted from COBOL-2002 on, over the digits of `9(d)`, and like the register itself
+  only as a sending operand (§2023:8.4.3.14.3 SR2, COBOL2026). COBOL-85 modifies a data-name (§1985:IV.4.3.8.4.2), a user-defined
+  word, so it refuses the special register (COBOL1647). **§2023:14.9.25.3 SR8 does not reach the
   registers**: it keys on "a data item described with usage binary-char, binary-short, binary-long, or binary-double" —
   a USAGE clause a program wrote — and §2023:8.4.3.15.4 GR1 gives the counters no usage clause, only the category numeric and
   the unsigned-integer shape the implementor pins above; so `MOVE PAGE-COUNTER TO` an alphanumeric item is judged by
@@ -55,6 +57,8 @@
   `CounterRegisterByteLength` / `CounterRegisterIsUsageDisplay` / `IsCounterRegister` are the one reader every consumer
   asks (`OperandText.AsString`, `OperandClass.IsIntegerOperand`, `RelationComparability`, the STRING / UNSTRING
   and INSPECT binders, the LENGTH / BYTE-LENGTH folds). Witnesses: `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`,
-  `conformance:cases/_unassigned/algebraic_counter_registers`, `wiseowl:cases/8.4.3.15-Report-counters/pb1746_report_counter_description`,
+  `conformance:cases/_unassigned/algebraic_counter_registers`, `wiseowl:cases/8.4.3.15-Report-counters/highest_algebraic_of_the_counter_registers`,
+  `wiseowl:cases/8.4.3.15-Report-counters/pb1746_report_counter_description`,
   `wiseowl:cases/8.4.3.15-Report-counters/pb1746_page_counter_advance_wraps` and the `pb1746-*`, `pb9101-*`,
+  `wiseowl:cases/8.4.3.14-LINAGE-COUNTER/linage-counter-reference-modified`, the `linage-counter-reference-modified-*`,
   `page-counter-reference-modified-*` and `line-counter-reference-modified-in-source-clause` refusals.

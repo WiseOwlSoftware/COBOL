@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>A refusal of a function-identifier, an arithmetic or boolean expression or an address-identifier stands at the operand its rule is about,
-/// not at the statement (kb/Work PB9225). Every statement here is written over lines so that the operand at fault begins one, and a place is
+/// not at the statement. Every statement here is written over lines so that the operand at fault begins one, and a place is
 /// <c>code@line,column</c> within the statement.</summary>
 public sealed class ExpressionOperandPositionTests
 {
@@ -117,6 +117,10 @@ public sealed class ExpressionOperandPositionTests
     [InlineData("IF PP = ADDRESS OF PROGRAM\nNOSUCH CONTINUE END-IF", "COBOL2157@2,1")]
     [InlineData("SET FP TO ADDRESS OF FUNCTION\nN", "COBOL1960@2,1")]
     [InlineData("GO TO P1 P2 DEPENDING ON\nX", "COBOL2324@2,1")]
+    [InlineData("SET PP TO\nSELF", "COBOL0869@2,1")]                                                      // SELF is no program-pointer (§2023:14.9.39.3 SR21)
+    [InlineData("SET FP TO\nSELF", "COBOL0869@2,1")]                                                      // nor a function-pointer (SR20)
+    [InlineData("STOP RUN WITH ERROR STATUS\nIX", "COBOL1637@2,1")]                                       // an index-name (§2023:13.18.38.3 SR7)
+    [InlineData("GOBACK WITH NORMAL STATUS\nIX", "COBOL1637@2,1")]
     [InlineData("SEARCH ALL K WHEN K1 (KX) = 1 AND\nK3 (KX) = 3 CONTINUE", "COBOL1965@2,1")]             // K3 requires K2 (§2023:14.9.37.3 SR11)
     [InlineData("SEARCH ALL K WHEN K1 (KX) = 1 AND\nC3 (KX) CONTINUE", "COBOL1965@2,1")]
     [InlineData("INITIALIZE GP REPLACING DATA-POINTER DATA BY\nRP", "COBOL0869@2,1")]                      // the implicit SET (§2023:14.9.20.4 GR4)

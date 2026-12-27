@@ -260,6 +260,15 @@ public static class HtmlListingRenderer
             Cell(page, StatisticsText.DiagnosticsLabel);
             Cell(page, StatisticsText.DiagnosticCountsText(statistics));
             page.Write("</tr>\n</tbody>\n</table>\n");
+            if (statistics.Names is { } names)
+            {
+                page.Write("<table>\n<tbody>\n");
+                Count(StatisticsText.NamesLabel, names.Names);
+                foreach (var (name, count) in StatisticsText.NameCountsOf(names)) Count(name, count, "sub");
+                Count(StatisticsText.ReferencesLabel, names.References);
+                foreach (var (name, count) in StatisticsText.UseCountsOf(names)) Count(name, count, "sub");
+                page.Write("</tbody>\n</table>\n");
+            }
             if (statistics.Parse is not { } verbs) return page;
             Head(page, StatisticsText.VerbHeadings);
             foreach (var verb in verbs.Verbs)
@@ -543,6 +552,7 @@ public static class HtmlListingRenderer
         .s-picture { color: var(--syn-picture); } .s-separator, .s-operator { color: var(--syn-punct); }
         .s-comment, .s-commententry { color: var(--syn-comment); font-style: italic; } .s-directive { color: var(--syn-directive); }
         .s-sequencearea, .s-identificationarea { color: var(--syn-area); } .s-indicator { color: var(--syn-indicator); font-weight: 600; }
+        .s-pseudotext { color: var(--syn-string); font-style: italic; }
         .s-embeddedtext { color: var(--syn-area); font-style: italic; }
         .s-unrecognized { color: var(--err); text-decoration: underline wavy; }
         .pb { border-top: 1px dashed var(--rule); }

@@ -195,10 +195,9 @@ public static class ArithmeticFormationRules
     /// stream indices, never on <c>GetText()</c>, which concatenates a node's tokens with the whitespace stripped
     /// so <c>- 5</c> and <c>-5</c> read back alike. <see cref="SignIsPartOfLiteral"/> asks it of an arithmetic
     /// operand; <c>LiteralScreen</c> asks it of every signed literal slot (<c>signedNumericLiteral</c>,
-    /// <c>signedIntegerLiteral</c>, the error production's <c>residueOpening</c>) and <c>SignedIntegerLiteral.Read</c> of the
-    /// one it reads.</summary>
-    public static bool SignAbuts(IToken sign, IToken first) =>
-        first.Line == sign.Line && first.StartIndex == sign.StopIndex + 1;
+    /// <c>signedIntegerLiteral</c>, the error production's <c>residueOpening</c>), <c>SignedIntegerLiteral.Read</c> of the
+    /// one it reads and <c>ZeroTokenRewriter</c> of the sign after a ZERO.</summary>
+    public static bool SignAbuts(IToken sign, IToken first) => TokenSpan.Abut(sign, first);
 
     /// <summary>§2023:8.3.3.3.2 SR2 as written, for every diagnostic that cites it, in the words and the citation of the
     /// edition in force: COBOL-85 states it as "A literal must not contain more than one sign character"

@@ -25,25 +25,27 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 internal sealed class McsStore : IDisposable
 {
     private readonly string _root;
+    private readonly IHostMedium _devices;
     private readonly FileStream _stream;
     private readonly SafeFileHandle _handle;
     private readonly RegionLocks _regions;
     private PagedFile? _file;
 
     /// <summary>This session's run unit id: the owner of the partly received messages it holds (<see cref="McsTables.PutPartialReceive"/>), alive for as long as the session holds
-    /// <see cref="HostRegionLocks.McsRunUnitLivenessByte"/>; 0 when the host let it take none (<see cref="DrawRunUnit"/>), and every statement then answers 92.</summary>
+    /// <see cref="HostRegionLocks.OwnerLivenessByte"/>; 0 when the host let it take none (<see cref="DrawRunUnit"/>), and every statement then answers 92.</summary>
     private readonly ulong _runUnit;
 
     /// <summary>Whether the run unit's first statement has landed: it seeds a new or changed store and cuts each device to its committed end.</summary>
     private bool _prepared;
 
-    private McsStore(string root, FileStream stream)
+    private McsStore(string root, FileStream stream, IHostMedium devices)
     {
         _root = root;
+        _devices = devices;
         _stream = stream;
         _handle = stream.SafeFileHandle;
         _regions = HostRegionLocks.Open(_handle, stream.Name, writable: true);
-        _regions.Hold(HostRegionLocks.McsPresenceByte, exclusive: false, wait: false);
+        _regions.Hold(HostRegionLocks.McsPresenceByte, exclusive: false, wait: true);   // it waits only for a reset (McsOperator.Reset), whose one exclusive hold is short: a session that went on without the byte would be invisible to the next one
         _runUnit = DrawRunUnit(_regions);
     }
 
@@ -62,7 +64,7 @@ internal sealed class McsStore : IDisposable
         {
             ulong id = BitConverter.ToUInt64(RandomNumberGenerator.GetBytes(sizeof(ulong))) & ((1UL << 60) - 1);
             if (id == 0) continue;
-            switch (regions.Hold(HostRegionLocks.McsRunUnitLivenessByte(id), exclusive: true, wait: false))
+            switch (regions.Hold(HostRegionLocks.OwnerLivenessByte(id), exclusive: true, wait: false))
             {
                 case RegionLockResult.Ok: return id;
                 case RegionLockResult.Unavailable: return 0;
@@ -73,23 +75,25 @@ internal sealed class McsStore : IDisposable
 
     /// <summary>Whether the run unit <paramref name="owner"/> is still alive: its liveness byte is held by another endpoint. A host that cannot tell is read as alive, so nothing is dropped on a guess.</summary>
     private bool OwnerIsAlive(ulong owner) =>
-        owner == _runUnit || _regions.HeldByAnother(HostRegionLocks.McsRunUnitLivenessByte(owner)) != RegionLockResult.Ok;
+        owner == _runUnit || _regions.HeldByAnother(HostRegionLocks.OwnerLivenessByte(owner)) != RegionLockResult.Ok;
 
     /// <summary>The session's store of the MCS directory <paramref name="root"/>: <c>mcs.store</c> opened, created when absent, and shared with every other run unit's handle.
-    /// Throws what the host throws for a file it refuses, which <see cref="MessageStore"/> answers with status 92.</summary>
-    internal static McsStore Open(string root) =>
-        new(root, HostFile.OpenConnectorStore(Path.Combine(root, MessageStore.StoreFile), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite));
+    /// Throws what the host throws for a file it refuses, which <see cref="MessageStore"/> answers with status 92. Every change to a device file goes through
+    /// <paramref name="devices"/>, as every change to the store goes through <see cref="Medium"/>.</summary>
+    internal static McsStore Open(string root, IHostMedium devices) =>
+        new(root, HostFile.OpenConnectorStore(Path.Combine(root, MessageStore.StoreFile), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite), devices);
 
     /// <summary>The engine's medium over the session's handle, through the one fault seam of the engine's media (<see cref="PageMediumObserver"/>).</summary>
     private IPageMedium Medium() => PageMediumObserver.Observe(new HandlePageMedium(_handle));
 
-    /// <summary>One statement's transaction. Returns the action's status key, or the 9x this store reports instead of acting: 92 (no action) and 93 (the outcome is not known).</summary>
-    internal string Statement(DefinitionFile definitions, Func<MessageStoreState, string> action)
+    /// <summary>One statement's transaction. Returns the action's status key, or the 9x this store reports instead of acting: 92 (no action) and 93 (the outcome is not known).
+    /// <paramref name="rings"/> takes the run units the caller rings now that the mutex is released: a statement that did not land may add some too, because a ring decides nothing.</summary>
+    internal string Statement(DefinitionFile definitions, Func<MessageStoreState, string> action, List<McsWait> rings)
     {
         if (_runUnit == 0 || HostRegionLocks.HoldStoreMutex(_regions) != RegionLockResult.Ok) return MessageStore.StoreRefused;
         try
         {
-            return Held(definitions, action);
+            return Held(definitions, action, rings);
         }
         finally
         {
@@ -98,7 +102,7 @@ internal sealed class McsStore : IDisposable
     }
 
     /// <summary>The statement, the store mutex held.</summary>
-    private string Held(DefinitionFile definitions, Func<MessageStoreState, string> action)
+    private string Held(DefinitionFile definitions, Func<MessageStoreState, string> action, List<McsWait> rings)
     {
         if (!Enter()) return MessageStore.StoreRefused;
         var file = _file!;
@@ -106,12 +110,13 @@ internal sealed class McsStore : IDisposable
         var before = file.Meta.PrimeRoot;
         string? status = null;
         List<Written> written = [];
+        McsTables? tables = null;
         try
         {
-            var tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, before));
+            tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, before));
             if (!_prepared)
             {
-                tables = Prepare(file, tables, definitions);
+                tables = Prepare(file, tables, definitions, rings);
                 claimed = file.LastClaim;
                 before = file.Meta.PrimeRoot;
             }
@@ -125,6 +130,7 @@ internal sealed class McsStore : IDisposable
                 tables.FlushMeta();
                 if (StatementLanding.Complete(file, [new TreeChange(tables.Tree, TreeChange.PrimeRoot)]) != StoreStatus.Ok)
                     throw new McsRefusalException("the store did not land the statement");
+                rings.AddRange(tables.Rung);
             }
             _prepared = true;
             return status;
@@ -133,6 +139,7 @@ internal sealed class McsStore : IDisposable
         {
             string answer = Refused(file, claimed, before, status);
             if (answer == MessageStore.StoreRefused) CutBack(written);
+            else if (tables is not null) rings.AddRange(tables.Rung);
             return answer;
         }
     }
@@ -180,7 +187,7 @@ internal sealed class McsStore : IDisposable
     /// a device file sees a dead statement's tail only until then. A file at or below its committed end is never opened for write. The cut is best effort like <see cref="CutBack"/>:
     /// the positional protocol of <see cref="Transmit"/> does not depend on it, so a device the host refuses to cut never refuses a statement that does not transmit to it.
     /// Returns the tables on the tree as seeding left it.</summary>
-    private McsTables Prepare(PagedFile file, McsTables tables, DefinitionFile definitions)
+    private McsTables Prepare(PagedFile file, McsTables tables, DefinitionFile definitions, List<McsWait> rings)
     {
         if (tables.Meta is not { } meta || !meta.DefinitionsHash.AsSpan().SequenceEqual(definitions.Hash))
         {
@@ -201,6 +208,7 @@ internal sealed class McsStore : IDisposable
             tables.FlushMeta();
             if (StatementLanding.Complete(file, [new TreeChange(tables.Tree, TreeChange.PrimeRoot)]) != StoreStatus.Ok)
                 throw new McsRefusalException("the store did not land the seeding");
+            rings.AddRange(tables.Rung);
             if (file.Promote() != StoreStatus.Ok)
                 throw new McsRefusalException("the store did not promote the seeding");
             tables = new McsTables(new PagedTree(file, KeyOrders.Ordinal, file.Meta.PrimeRoot));
@@ -216,26 +224,34 @@ internal sealed class McsStore : IDisposable
         try
         {
             if (!File.Exists(path) || HostFile.LengthOf(path) <= end) return;
-            using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
-            RandomAccess.SetLength(handle, end);
+            Cut(path, end);
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
     }
 
-    private string DeviceFile(string device) => Path.Combine(_root, device + ".out");
+    private void Cut(string path, long end)
+    {
+        using var stream = _devices.OpenMessageDevice(path, FileMode.Open);
+        stream.SetLength(end);
+    }
+
+    private string DeviceFile(string device) => DeviceFile(_root, device);
+
+    /// <summary>The file of the device <paramref name="device"/> in the MCS directory <paramref name="root"/>.</summary>
+    internal static string DeviceFile(string root, string device) => Path.Combine(root, device + ".out");
 
     /// <summary>A device is the file <c>&lt;device&gt;.out</c>, oriented to variable-length messages (A.2.6.3 GR2), so vertical positioning "is not applicable" and the
     /// MCS ignores it (GR12). Each device's messages are written positionally at its committed end, <c>DeviceEnds</c>, and the file's length is set to the end of what was
     /// written, so any tail a dead or refused statement left past the committed end is overwritten or cut; the write is durable when it returns, which orders it before page 2;
     /// and the committed end moves in the same store statement.
-    /// <para>The barrier is a write-through write, not a flush per statement: the device is opened <see cref="FileOptions.WriteThrough"/>
-    /// (<c>FILE_FLAG_WRITE_THROUGH</c> on Windows, <c>O_SYNC</c> elsewhere), so the write returns once its bytes and the size change it makes are on the medium
+    /// <para>The barrier is a write-through write, not a flush per statement: the device is opened write-through
+    /// (<see cref="HostFile.OpenMessageDevice"/>), so the write returns once its bytes and the size change it makes are on the medium
     /// ("A write-through request via FILE_FLAG_WRITE_THROUGH also causes NTFS to flush any metadata changes ... that result from processing the request", CreateFile,
     /// "Caching Behavior"). A <c>FlushFileBuffers</c> after each write would instead ask the volume to flush its whole write cache, which can cost from a few
-    /// to hundreds of milliseconds a call, paid on every send (hundreds of sends in a program such as CM102M). The cut that <see cref="RandomAccess.SetLength"/> makes when a dead tail was longer is not
-    /// written through and needs not be: a tail a power loss keeps lies past the committed end, which the next run unit's first statement cuts. A device the statement
-    /// creates is also flushed and its directory synced once (<see cref="HostFile.SyncDirectory"/>): the creation of an empty file's name is metadata a write-through
+    /// to hundreds of milliseconds a call, paid on every send (hundreds of sends in a program such as CM102M). The cut that <see cref="FileStream.SetLength"/> makes when a dead tail was longer
+    /// needs no barrier: a tail a power loss keeps lies past the committed end, which the next run unit's first statement cuts. A device the statement
+    /// creates is also flushed and its directory synced once (<see cref="IHostMedium.SyncDirectory"/>): the creation of an empty file's name is metadata a write-through
     /// write is not documented to carry, and the committed end must never name bytes of a file a power loss can take away.</para></summary>
     private void Transmit(McsTables tables, IReadOnlyList<(string Device, StoredMessage Message)> transmissions, List<Written> written)
     {
@@ -249,13 +265,14 @@ internal sealed class McsStore : IDisposable
             string? row = CommittedRow(tables, device);
             long end = Math.Min(row is null ? length : tables.DeviceEnd(row)!.Value, length);   // a file shorter than its committed end was changed outside the MCS; a device with no row (a run unit holding definitions a later seeding retired) keeps what its file holds, as seeding does
             written.Add(new Written(device, end, existed));
-            using (var handle = File.OpenHandle(file, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite, FileOptions.WriteThrough))
+            using (var stream = _devices.OpenMessageDevice(file, FileMode.OpenOrCreate))
             {
-                RandomAccess.Write(handle, text, end);
-                RandomAccess.SetLength(handle, end + text.Length);
-                if (!existed) RandomAccess.FlushToDisk(handle);
+                stream.Position = end;
+                stream.Write(text);
+                stream.SetLength(end + text.Length);
+                if (!existed) stream.Flush(flushToDisk: true);
             }
-            if (!existed) HostFile.SyncDirectory(_root);
+            if (!existed) _devices.SyncDirectory(_root);
             if (row is not null) tables.SetDeviceEnd(row, end + text.Length);   // a retired device gets no row back: seeding retired it, and a row it recreated would claim a file another row owns
         }
     }
@@ -286,11 +303,10 @@ internal sealed class McsStore : IDisposable
             {
                 if (!existed)
                 {
-                    File.Delete(DeviceFile(device));
+                    _devices.DeleteFile(DeviceFile(device));
                     continue;
                 }
-                using var handle = File.OpenHandle(DeviceFile(device), FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
-                RandomAccess.SetLength(handle, end);
+                Cut(DeviceFile(device), end);
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

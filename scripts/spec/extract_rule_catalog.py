@@ -88,8 +88,12 @@ ANY_HEADING = re.compile(r"^#{1,6}\s+\S")
 # renderings. Keying `has_diagram` on those two alone left it False on all 322 FMT rows once the diagrams moved to
 # <pre> — a field that could never report the one thing it names (kb/Work PB1536).
 FMT_DIAGRAM = re.compile(r"<pre\b|^[\s>]*```|\$\$", re.M)
-# The numbered-and-named format label of a multi-format construct ("Format 1 (replacing):"), §2023:5.2.1.
-FMT_LABEL = re.compile(r"^\s*Format\s+\d+", re.M)
+# The numbered-and-named format label of a multi-format construct ("Format 1 (replacing):"), §2023:5.2.1; the
+# transcription sets some of them bold (§2023:8.7.5.1).
+FMT_LABEL = re.compile(r"^\s*(?:\*\*)?Format\s+\d+", re.M)
+# The transcription's own link target of the clause that FOLLOWS a general format: it stands at the end of the format's
+# lines, before the next heading, and is no text of the format.
+NEXT_ANCHOR = re.compile(r"(?:\s*<a id=\"section-[^\"]*\"></a>)+\s*$")
 # PAGE-BREAK FURNITURE. At every printed page boundary the transcription injects a running header, and it is
 # emitted AS A HEADING — inside rule blocks. Treating it as a block terminator truncates every rule block that
 # spans a page break (it cost 896 rules when first tried). Skip it instead. Three transcribed shapes, the same
@@ -630,7 +634,9 @@ class IsoEdition:
     edition_rows: bool
     #: The normative annexes, whose text holds units as the body's clauses do (decision PB5448: 2023's Annexes A to C;
     #: 2002's A to D, each headed "(normative)"). The body's normative region is clause 6 on: clauses 1 to 3 (2002: 1
-    #: and 2) are front matter and terms, and 4 and 5 (2002: 3 to 5) the frame, which enters by direct citation.
+    #: and 2) are front matter and terms, and 4 and 5 (2002: 3 to 5) the frame, which enters by direct citation. The
+    #: conformance clause (4 of 2023) states what the implementation documents and warns of; the conformance statement
+    #: (docs/conformance/, sections 1, 2, 4 and 5) answers it, and the tests of the elements it names hold the warnings.
     normative_annexes: str = ""
     #: The clause of the intrinsic functions, where a rule is an argument or a returned-value rule (§2023:5.3.1).
     function_clause: str = "15"
@@ -1384,7 +1390,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
                 break
             if not PAGE.match(line):
                 body.append(line)
-        text = "\n".join(body).strip()
+        text = NEXT_ANCHOR.sub("", "\n".join(body)).strip()
         has_diagram = bool(FMT_DIAGRAM.search(text))
         labels = len(FMT_LABEL.findall(text))
         if not has_diagram and not labels:
@@ -1406,7 +1412,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
             "formats": labels or 1,
             "has_diagram": has_diagram,
             "has_figure_notes": "Figure notes" in text,
-            "text": re.sub(r"\s+", " ", text)[:4000],
+            "text": re.sub(r"\s+", " ", text),
         }
         if ed.edition_rows:
             row["page"] = pages[at]
@@ -2208,6 +2214,15 @@ def self_test() -> int:
               extract(ed, annex.splitlines(), {}, annexed, set(), standing, cite=False).rules if r["section"] == "A"]
         ok(a1 == [("2002-GR-A-p1", "§2002:A p1", 640)],
            f"an annex's own unit is a row on its page, though the annex's title is no numbered heading (kb/Work PB5456: {a1})")
+        # A general format's row holds its whole text, counts a bold label, and ends before the next clause's link target.
+        long_tail = "word " * 1000 + "last-word"
+        shown = (typed + "\n###### 14.8.91.1 General format\n\n**Format 1 (first):**\n\n<pre>\nFIRST " + long_tail
+                 + "\n</pre>\n\nFormat 2 (second):\n\n<pre>\nSECOND\n</pre>\n\n<a id=\"section-14-8-91-2\"></a>\n"
+                 "\n###### 14.8.91.2 Syntax rules\n\n1\\) A rule shall stand here.\n")
+        fmt = next(r for r in extract(ed, shown.splitlines(), {}, admitted_unit, set(), standing, cite=False).rules
+                   if r["id"] == "2002-FMT-14.8.91.1")
+        ok(fmt["formats"] == 2 and "last-word" in fmt["text"] and fmt["text"].endswith("SECOND </pre>"),
+           f"a general format's row is whole, with both labels and no link target ({fmt['formats']}, {fmt['text'][-40:]!r})")
         # The units are the text no row holds. A typed block's LEAD-IN is a unit and its numbered rules
         # are not; a unit with no disposition entry is refused (fatal under --check) until a regeneration enters it
         # pending, and a pending unit makes no row.

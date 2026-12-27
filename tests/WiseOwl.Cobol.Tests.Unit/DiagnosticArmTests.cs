@@ -52,7 +52,7 @@ public sealed class DiagnosticArmTests
 
     private static void AssertReported((Editions.Diagnostics.DiagnosticDescriptor Descriptor, DiagnosticSeverity Severity, string Message) expected, int year, Action<EditionContext> report)
     {
-        var context = new EditionContext(year);
+        var context = new EditionContext(EditionInfo.Of(year));
         report(context);
         var reported = Assert.Single(context.Records);
         Assert.Equal((expected.Descriptor.Code, expected.Severity, expected.Message, expected.Descriptor),

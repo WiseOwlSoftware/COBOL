@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.36.2",
- "rule-digest": "c51802a375c0",
+ "rule-digest": "3489b5403748",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenLowlightClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-lowlight",

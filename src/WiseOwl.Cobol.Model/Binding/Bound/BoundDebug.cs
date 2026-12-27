@@ -25,7 +25,13 @@ public sealed record BoundDebugSubject(
     int SectionStartPc,
     int SectionEndPc,
     bool IsSection = false,
-    int SubjectEndPc = -1);
+    int SubjectEndPc = -1)
+{
+    /// <summary>Whether one of <paramref name="subjects"/> lies in the declaratives portion, which precedes
+    /// <paramref name="entryPc"/>: a USE procedure, whose execution a statement causes (§1985:XV.3.2.4 GR21), so each
+    /// statement carries the DEBUG-LINE that cause reports (<see cref="BoundStatement.DebugLine"/>).</summary>
+    public static bool AnyUseProcedure(IReadOnlyList<BoundDebugSubject> subjects, int entryPc) => subjects.Any(s => s.SubjectPc < entryPc);
+}
 
 /// <summary>The kind of a <see cref="BoundDebugTarget"/> (X3.23-1985 USE FOR DEBUGGING general format).</summary>
 public enum DebugTargetKind

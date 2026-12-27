@@ -4,7 +4,7 @@ using System.Reflection.PortableExecutable;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
-/// <summary>⛔ THE LOCALS AN IMAGE READS AND NEVER STORES (kb/Work PB8590). A method that loads a local no instruction of it stores, and whose address none takes, reads the zero value
+/// <summary>⛔ THE LOCALS AN IMAGE READS AND NEVER STORES. A method that loads a local no instruction of it stores, and whose address none takes, reads the zero value
 /// <c>localsinit</c> gives it (ECMA-335 II.25.4.4): the verifier accepts it, and the program computes with a zero or a null where the source gave a value. It is what a variable of one method named in
 /// another's body becomes when the closure conversion left it out, and no program of either compiler means it: C#'s definite assignment refuses such a read, and the lowering declares each
 /// local where it stores it. The conformance host scans every image an IL back end writes (<c>CompiledProgramCache.CompileCold</c>).</summary>

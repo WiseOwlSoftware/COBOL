@@ -67,7 +67,7 @@ public sealed record ValidateDefault(Place Held, IReadOnlyList<BoundStatement> R
 /// <summary>One counter of a table's VARYING clause as one VALIDATE statement establishes it (§2023:13.18.64.4 GR3): <see cref="Counter"/> the local
 /// every reference to it reads (<see cref="BoundVaryingCounterRef"/>), named by the backend; <see cref="From"/> arithmetic-expression-1, moved to it for
 /// the first occurrence (null: 1, GR3 a); <see cref="By"/> arithmetic-expression-2, added to it for each later occurrence (null: 1, GR3 b). Each
-/// expression is bound for the statement, with the functions it activates carried as its own evaluation (<see cref="BoundUdfEvaluatedExpr"/>), since
+/// expression is bound for the statement, with the functions it activates carried as its own evaluation (<see cref="BoundPerEvaluationExpr"/>), since
 /// it is evaluated at each occurrence of each stage. A noninteger value is EC-VALIDATE-VARYING (GR6). <see cref="Name"/> is data-name-1, for a
 /// message.</summary>
 public sealed record ValidateCounter(MethodLocal Counter, string Name, BoundExpr? From, BoundExpr? By);

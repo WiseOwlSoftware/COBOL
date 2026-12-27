@@ -19,9 +19,9 @@ public closed record BoundOperand
     /// §2023:8.8.1.2 GR1 makes a parenthesized value "a single operand", not the data item. The expression binder drops grouping
     /// parentheses, so <c>(FUNCTION ABS(I2))</c> and <c>(LINAGE-COUNTER)</c> carry the same tree as the function-identifier and the
     /// register written sole, and <c>(B1)</c> the same field operand as <c>B1</c>; a screen that must tell identifier-1 from an
-    /// expression (a class condition's subject, §2023:8.8.4.4.2) asks this, never the tree's shape. Set only by
-    /// <c>RelationConditionBinder.CompoundOperand</c>, <c>BooleanExpressionBinder.EnclosedBooleanOperand</c> and EVALUATE's boolean-expression
-    /// subject (<c>EvaluateSubjectBinder.BindSubjectValue</c>), the wrappers of an expression operand.</summary>
+    /// expression (a class condition's subject, §2023:8.8.4.4.2) asks this, never the tree's shape. The wrappers of an expression
+    /// operand set it where they bind one, and an operand that stands for a written one (a held value, an EVALUATE subject's
+    /// intermediate) takes the written operand's.</summary>
     public bool ExpressionAsWritten { get; init; }
 
     /// <summary>Where the source writes it (<c>WrittenPositions</c>); unset for a node the compiler made.</summary>

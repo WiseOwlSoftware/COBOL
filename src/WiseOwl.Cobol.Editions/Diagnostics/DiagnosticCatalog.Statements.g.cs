@@ -530,9 +530,9 @@ public static partial class DiagnosticCatalog
         + "§2023:14.9.4.3 SR22: \"If identifier-4 or its corresponding formal parameter is specified with a BY VALUE "
         + "phrase, identifier-4 shall be of class numeric, object, or pointer.\" An alphanumeric, national or "
         + "boolean operand is therefore rejected — GnuCOBOL accepts one as an extension, assuming BY CONTENT, "
-        + "which is a different passing mode and not what the source asked for. --permissive accepts it with a "
-        + "warning. CLASS, not category (§2023:8.5.2.1 Table 2): a numeric-edited item is class ALPHANUMERIC when "
-        + "its usage is display, so it is excluded however numeric it looks.",
+        + "which is a different passing mode and not what the source asked for. CLASS, not category (§2023:8.5.2.1 "
+        + "Table 2): a numeric-edited item is class ALPHANUMERIC when its usage is display, so it is excluded "
+        + "however numeric it looks.",
         "ISO §2023:14.9.4.3 SR22 / §2023:8.5.2.1 Table 2",
         No1985Rule: No1985Arguments);
 
@@ -1402,19 +1402,18 @@ public static partial class DiagnosticCatalog
     // language elements for which support is claimed", and a construct the general format does not print is
     // neither. So they are refused at every edition and every strictness. Format 3 itself is 2023-only and is gated
     // separately by COBOL0900.
-    /// <summary>COBOL2117: an inline PERFORM carries more than one loop-control phrase. §2023:14.9.28.2 Format 2
-    /// prints one pair of square brackets over three stacked alternatives (times-phrase / until-phrase /
-    /// varying-phrase), so at most one may be written. The grammar parses the head as a list and the binder binds only its
-    /// first phrase, so without this diagnostic the later phrases would be silently dropped:
+    /// <summary>COBOL2117: a PERFORM carries more than one loop-control phrase. §2023:14.9.28.2 Formats 1 and 2
+    /// print one pair of square brackets over three stacked alternatives (times-phrase / until-phrase /
+    /// varying-phrase), so at most one may be written. The grammar parses the phrases as a list and the binder binds only
+    /// the first, so without this diagnostic the later phrases would be silently dropped:
     /// <c>PERFORM 3 TIMES UNTIL X &gt; 100</c> would run three times.</summary>
-    public static readonly DiagnosticDescriptor PerformInlineHeadMultipleControlPhrases = new(
-        "COBOL2117", "perform-inline-head-multiple-control-phrases", DiagnosticSeverity.Error,
-        "An inline PERFORM statement specifies more than one loop-control phrase. The ISO §2023:14.9.28.2 Format 2 "
-        + "general format is PERFORM [ times-phrase | until-phrase | varying-phrase ] imperative-statement-1 "
-        + "END-PERFORM: one bracket over three stacked alternatives, which admits at most one of them. A "
-        + "varying-phrase already carries its own UNTIL condition; to iterate a fixed count under a further "
-        + "condition, nest one inline PERFORM inside another.",
-        "ISO §2023:14.9.28.2 Format 2"
+    public static readonly DiagnosticDescriptor PerformMultipleControlPhrases = new(
+        "COBOL2117", "perform-multiple-control-phrases", DiagnosticSeverity.Error,
+        "A PERFORM statement specifies more than one loop-control phrase. The ISO §2023:14.9.28.2 Format 1 and "
+        + "Format 2 general formats print [ times-phrase | until-phrase | varying-phrase ]: one bracket over three "
+        + "stacked alternatives, which admits at most one of them. A varying-phrase already carries its own UNTIL "
+        + "condition; to iterate a fixed count under a further condition, nest one PERFORM inside another.",
+        "ISO §2023:14.9.28.2"
         + " / §2023:4.2.2",
         Rule1985: "§1985:VI.6.21.2");
 
@@ -1984,7 +1983,7 @@ public static partial class DiagnosticCatalog
         "COBOL4268", "invoke-by-value-literal-not-numeric", DiagnosticSeverity.Error,
         "ISO §2023:14.9.23.3 syntax rule 16: \"If literal-2 or its corresponding formal parameter is specified with the BY "
         + "VALUE phrase, literal-2 shall be a numeric literal.\" A constant-name or symbolic-character that stands for a "
-        + "nonnumeric literal is that literal (§2023:13.10.3 SR2). The predicate is the one the CALL statement's "
+        + "nonnumeric literal is that literal (§2023:13.10.4 GR1). The predicate is the one the CALL statement's "
         + "§2023:14.9.4.3 SR23 asks.",
         "ISO §2023:14.9.23.3 SR16",
         No1985Rule: No1985Oo);

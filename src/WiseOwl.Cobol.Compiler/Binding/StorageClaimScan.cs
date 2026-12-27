@@ -254,7 +254,7 @@ internal sealed class StorageClaimScan
         {
             bool strung = reference.Parent is Core.ReceivingIdentifierContext { Parent: Core.StringIntoPhraseContext };
             bool unstrung = reference.Parent is Core.SendingIdentifierContext { Parent: Core.UnstringStatementContext };
-            if (!strung && !unstrung && !reference.dataReferenceSuffix().Any(static s => s.refModPart() is not null || s.qualification()?.refModPart().Length > 0)) return;
+            if (!strung && !unstrung && !reference.dataReferenceSuffix().Any(static s => s.refModPart() is not null)) return;
             bool stored = reference.Parent is Core.ReceivingIdentifierContext
                 || reference.Parent is Core.SendingIdentifierContext { Parent: Core.InspectStatementContext inspect }
                     && (inspect.inspectReplacingPhrase() is not null || inspect.inspectConvertingPhrase() is not null);

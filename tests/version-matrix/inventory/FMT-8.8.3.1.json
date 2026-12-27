@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.8.3.1",
- "rule-digest": "40ce57a61c30",
+ "rule-digest": "619d49dbee1a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#concatOperand; src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/LiteralEnvironment.cs",
  "test-ref": "conformance:cases/8.8.3-Concatenation-expressions/literal_concat; conformance:cases/8.8.3-Concatenation-expressions/pb1406-concat-operand-not-literal; conformance:cases/8.8.3-Concatenation-expressions/concat_below_2002; conformance:cases/8.8.3-Concatenation-expressions/pb1406_concat_word_operands; conformance:cases/8.8.3-Concatenation-expressions/FMT-8_8_3_1",

@@ -71,7 +71,7 @@ public sealed record UserFunctionSignature(
 public sealed record ProgramSpecifier(string Name, string ExternalizedName, bool ByLiteral, Antlr4.Runtime.ParserRuleContext At);
 
 /// <summary>Why a written program-specifier registers no program prototype although it declares its word:
-/// the one fact <c>ConfigurationSlice.WhyNoPrototype</c> reads to name the right refusal. The third route, no provider answers it
+/// the one fact <c>PrototypeNames.WhyNoPrototype</c> reads to name the right refusal. The third route, no provider answers it
 /// (COBOL5962 at the specifier, §2023:12.3.8.3 SR14), has no member: it is the specifier having a row and no entry here.</summary>
 internal enum ProgramSpecifierRefusal
 {

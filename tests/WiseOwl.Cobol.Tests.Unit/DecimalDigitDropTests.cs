@@ -120,7 +120,7 @@ public sealed class DecimalDigitDropTests
             else kept = v * BigInteger.Pow(10, -shift);
             Int128? expected = raises ? null
                 : kept <= max ? (Int128)(negative ? -kept : kept)
-                : checkedTransfer || mode is CobolRounding.Prohibited ? null   // §2023:14.7.4.3 rule 7: past the carrier is not exact either (kb/Work PB8252)
+                : checkedTransfer || mode is CobolRounding.Prohibited ? null   // §2023:14.7.4.3 rule 7: past the carrier is not exact either
                 : (Int128)(negative ? -(kept % ten38) : kept % ten38);
 
             var (hi, lo) = Split(v);

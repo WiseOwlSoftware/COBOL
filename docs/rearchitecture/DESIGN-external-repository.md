@@ -106,7 +106,7 @@ pointer leaf across the boundary; no leaf vector is on the program ABI (§21).
 10. **Mechanisms:** `--repository-update on|off` (default `on`), `--repository-check on|off` (default `on`;
     compares the previous build of this output AND every published prototype/definition of the same name in the
     search space), `--repository-definitions on|off` (default `off`: whether a published class that is not FINAL
-    carries its definition, so a later module may copy it, kb/Work PB6969), `--repository DIR`, `--reference FILE.dll` (§9).
+    carries its definition, so a later module may copy it), `--repository DIR`, `--reference FILE.dll` (§9).
     A skeleton always carries its source (an expansion cannot be built without it); a class carries its own only
     when its publisher asks, because the carried definition is the publisher's source text. A module that copies an
     imported class into a subclass of several superclasses binds that definition again as the copy's source and records
@@ -867,7 +867,8 @@ internal sealed record StructureRecord(int Index, string Name, RepositoryPrefix 
 /// Every prototype carries its signature: none is resolved without one (§8).
 internal sealed record PrototypeRecord(int Index, RepositoryUnitKind Kind, string ExternalizedName,
     RecordList<FormalRecord> Formals, DescriptionRecord? Returning);
-internal sealed record ExpansionIdentity(string DefinitionIdentity, RecordList<string> ActualIdentities, string Key, RecordList<string> Parts, bool OwnAssembly);
+internal sealed record ExpansionIdentity(string DefinitionIdentity, RecordList<string> ActualIdentities, string Key, RecordList<string> Parts,
+    RecordList<string> Homes, bool OwnAssembly);
 internal sealed record ResolutionRecord(string Word, bool IsInterface, string Identity);
 /// A definition another compilation binds again (a skeleton's expansion, §10.5; a copy of an imported class, OO_DESIGN):
 /// its post-text-manipulation source, its own REPOSITORY's class and interface resolutions, and the state it was compiled under.
@@ -1170,7 +1171,7 @@ the group.
   program with the same signature as that identified by the specified program-prototype-name" (`cite.py --check` OK,
   25)), and GR26 is its function-pointer twin, so the SET relation (and the rules that send to it) admits two pointers
   restricted to two differently named prototypes of one signature. Every other relation —
-  §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3 e), §2023:14.8.3.3, §2023:8.5.3.1's type-declaration equivalence, the pair-mode
+  §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3) e), §2023:14.8.3.3, §2023:8.5.3.1's type-declaration equivalence, the pair-mode
   conformance of §2023:9.3.8.2.3 rules 3 and 6 and the signature itself (§2023:8.13 "the description of the
   parameters", §2023:13.7.3 SR2) — compares the USAGE clause's TO phrase by the prototype it NAMES, its folded
   externalized name (`PointerRestrictions.NamedRestriction`; docs/CONFORMANCE.md D-RP1). So the §2023:8.5.3.1
@@ -1375,7 +1376,8 @@ is split once, by what each half needs:
   located build's MVID (`FindInFile(..., replacedBuild)`): the per-process facts are keyed on length and last write time, and a
   same-length replacement written inside one tick of the file system's clock keeps both, so cached facts of a build the caller has
   proved gone are read again from the file, never answered from (`RepositoryRelocateTests` checks the same-tick
-  case by setting the stamp back). A file replaced a second time meanwhile is reported unreadable (REPO-3), to be compiled again.
+  case by setting the stamp back). A file replaced a second time meanwhile is reported unreadable (REPO-3), to be compiled again; so is a re-located file that
+  no longer carries the unit, is a managed assembly with no `CobolRepository` record, or has passed 256 MiB.
   **For programs, functions and prototypes:** `RepositoryReader.Read(RepositoryIndex)` returns
   every unit's record in the index's order, or a typed `RepositoryReadFailure` (`OtherSchemaVersion` for REPO-7,
   `NoSignatures` for REPO-8, `Malformed` with the reader's words for REPO-4: an argument of another type, an index naming
@@ -1984,11 +1986,11 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
     the pre-bind screens (level numbers, integer operands, procedure formats, end markers, areas, directive placement) run before any
     expansion exists; they are error-only, and the published skeleton passed them under the same state. Every other walk
     is on `Texts`. The frontend's two token screens (`LiteralScreen`, `WordCharacterScreen`) are screens of the text too:
-   the binder driver runs each over every member of `Texts`, and they position a report by
+   `ValidationSchedule` runs each over every member of `Texts`, and they position a report by
     `ExpansionToken.CursorOf(token)`, the one token-to-cursor rule (in the frontend, beside the screens; `DiagnosticCursorAt.At` asks it
     too), so a repository text's report is printed at its entry naming the expansion and the group can withdraw it. The COBOL-2023
-    removal of a word character, a warning under `--permissive`, is the report of this kind that exists: placement (a) printed it from the
-    expansion's own compilation and placement (b) printed nothing, because the screen walked the written tree alone. The word screen's
+    removal of a word character, a warning under `--permissive`, is the report of this kind that exists: both placements print it, placement (a) from the
+    expansion's own compilation and placement (b) because the screen walks every member of `Texts`. The word screen's
     once-per-word rule is per text, each member a walk of its own (`WordCharacterScreen.RunOnTree` builds its set per call). The literal
     screen's gates are introductions and its rules errors, which the published skeleton passed under the same state, so it reports nothing of
     such a text today and asks it so that the next warning-severity gate needs no site. Every screen of the text skips the tokens the client wrote into it, asked
@@ -2268,7 +2270,7 @@ when the provider is built (an existence probe per named place, no listing).
 |---|---|---|---|
 | REPO-1 | Error | a specifier (or an EXPANDS definition; a CLASS specifier since slice 8 step 1) that neither the group, the repository nor the CLR provider answers — "… names no {kind}: not {group alternatives}, and no information exists for it in the external repository (searched: …)" | §2023:12.3.8.3 SR6/SR9/SR14/SR16; SR10 only when none of its three alternatives nor §2023:8.4.6.7's word holds (§8.3) |
 | REPO-2 | Warning | a later different entry of the chosen `kind:name` whose record differs; another assembly of one directory that carries the chosen program or function; a same-name different-triple expansion elsewhere in the search space | §2023:8.13 ¶4; §2023:9.3.12 |
-| REPO-3 | Error | a named or scanned entry unreadable as a managed PE | §2023:8.13 |
+| REPO-3 | Error | a named or scanned entry unreadable as a managed PE, with no `CobolRepository` record or over 256 MiB, or a file replaced during the compilation by a build that does not carry the unit | §2023:8.13 |
 | REPO-4 | Error | a malformed or oversized record / index | §2023:8.13 |
 | REPO-5 | Error | a description the codec cannot rebuild | §2023:8.13 |
 | REPO-6 | Error | two needed class/interface/expansion assemblies with one assembly simple name, or whose one-segment namespaces coincide (§4.5) | §8.6 |
@@ -2299,7 +2301,7 @@ for content the validity rule refuses, and R48's run-unit-ended exception at the
 (anything else is REPO-4). The compiler loads no repository entry (r6-meta).
 
 ### 15.2 Limits
-Files > 256 MiB skipped (listed in REPO-1's tail); > 65,536 description rows, a skeleton source > 16 MiB or an index >
+Files > 256 MiB skipped by the search (listed in REPO-1's tail; REPO-3 where the compilation loads such a file as an entry it located); > 65,536 description rows, a skeleton source > 16 MiB or an index >
 65,536 units → REPO-4; no recursion, no reparse points; `Path.GetFullPath` canonicalization. The caps on what is READ
 (rows, source size, index size) land with the reader in slice 4 (`RepositoryIndex.Read`, `RepositoryReader`, as typed
 outcomes, §14); the file-size skip and the directory rules land with the locator in slice 5.

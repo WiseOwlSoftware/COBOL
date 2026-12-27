@@ -357,6 +357,11 @@ def _diagnostic_findings(root: Path) -> list[str]:
     return ref_diagnostics.findings(root)
 
 
+def _compiler_findings(root: Path) -> list[str]:
+    import ref_compiler
+    return ref_compiler.findings(root)
+
+
 @functools.lru_cache(maxsize=None)
 def _standard_pages(root: Path) -> dict[str, str]:
     return standard_pages(root)
@@ -375,6 +380,7 @@ def _citations(root: Path) -> list[str]:
 CHECKS = (
     Check("REFERENCE 1985 PAGES are the generator's, every catalog rule on exactly one", _language_findings),
     Check("REFERENCE DIAGNOSTIC PAGES are the generator's, one per code", _diagnostic_findings),
+    Check("REFERENCE COMMAND-LINE and EDITION MATRIX pages are the generator's", _compiler_findings),
     Check("REFERENCE LINKS reach a page and an anchor",
           lambda r: link_findings(_reference_pages(r), _manual_pages(r), _standard_anchors(r))),
     Check("STANDARD APPENDIX LINKS reach a page and an anchor",
@@ -394,10 +400,11 @@ class _Verdict:
 
 def _generator_self_tests() -> list[str]:
     """The generators' own self-tests: the page format, the appendix and its anchors, the two references."""
+    import ref_compiler
     import ref_diagnostics
     import ref_language_85
     out: list[str] = []
-    for module in (ref_pages, ref_standard, ref_diagnostics, ref_language_85):
+    for module in (ref_pages, ref_standard, ref_compiler, ref_diagnostics, ref_language_85):
         out += [f"{module.__name__}: {f}" for f in module.self_test()]
     return out
 

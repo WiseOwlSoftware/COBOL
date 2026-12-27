@@ -158,9 +158,6 @@ public static class ProgramRegistry
         => RunUnit.Current.Programs.Register(path, name, parentPath, initial, common, recursive, factory,
             staticReset, formalCount, requiredCount, argMismatchChecking, isFunction, externalizedName, returning, formals, signature);
 
-    /// <inheritdoc cref="ProgramTable.RunMain"/>
-    public static void RunMain(string path) => RunUnit.Current.Programs.RunMain(path);
-
     /// <inheritdoc cref="ProgramTable.RunModule"/>
     [GeneratedCodeCallable]
     public static void RunModule(Action ensureRegistered, string mainPath)
@@ -302,16 +299,16 @@ public static class ProgramRegistry
 
     /// <inheritdoc cref="ProgramTable.CallPointer"/>
     [GeneratedCodeCallable]
-    public static void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args,
+    public static void CallPointer(ProgramPointer target, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false, string[]? programSpecifiers = null,
         bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null,
         string? recursiveCallRule = null, string? pointerNullRule = null)
-        => RunUnit.Current.Programs.CallPointer(target, callerPath, args, returning, siteArgMismatchChecking,
+        => RunUnit.Current.Programs.CallPointer(target, args, returning, siteArgMismatchChecking,
             programSpecifiers, siteSizeTruncationChecking, notFoundRule, resourcesRule, recursiveCallRule, pointerNullRule);
 
     /// <inheritdoc cref="ProgramTable.CallFunctionPointer"/>
     [GeneratedCodeCallable]
-    public static void CallFunctionPointer(FunctionPointer target, string callerPath, CobolArg[] args,
+    public static void CallFunctionPointer(FunctionPointer target, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false)
-        => RunUnit.Current.Programs.CallFunctionPointer(target, callerPath, args, returning, siteArgMismatchChecking);
+        => RunUnit.Current.Programs.CallFunctionPointer(target, args, returning, siteArgMismatchChecking);
 }

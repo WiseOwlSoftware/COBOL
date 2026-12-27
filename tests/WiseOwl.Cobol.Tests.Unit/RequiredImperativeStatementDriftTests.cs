@@ -374,15 +374,15 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>⛔ THE COMPLEMENT: THE SAME FORMAT-3 STATEMENT WITH EVERY BODY WRITTEN COMPILES, so the rows
-    /// above cannot pass because Format 3 is refused outright. Compiled, not run: the exception-checking PERFORM's
-    /// runtime is staged work and this table asserts only that the printed format is accepted.</summary>
+    /// above cannot pass because Format 3 is refused outright. No exception is raised, so only imperative-statement-1 and
+    /// the FINALLY phrase are executed.</summary>
     [Fact]
     public void TheFormat3Statement_WithEveryBodyWritten_IsAccepted()
     {
-        var (ok, _, detail) = CompileAndRun(Program("PB911F3OK", "           PERFORM DISPLAY \"A\" WHEN EC-ALL DISPLAY \"B\" "
+        var (ok, stdout, detail) = CompileAndRun(Program("PB911F3OK", "           PERFORM DISPLAY \"A\" WHEN EC-ALL DISPLAY \"B\" "
             + "WHEN OTHER EXCEPTION DISPLAY \"C\" WHEN COMMON DISPLAY \"D\" FINALLY DISPLAY \"E\" END-PERFORM"), 2023);
-        Assert.DoesNotContain("COBOL2072", detail, StringComparison.Ordinal);
-        Assert.True(ok || !Codes(detail).Contains("COBOL0001"), detail);
+        Assert.True(ok, detail);
+        Assert.Equal("A\nE", stdout.ReplaceLineEndings("\n"));
     }
 
     /// <summary>⛔ THE COMPLEMENT, so the guard above cannot be satisfied by rejecting the construct outright:

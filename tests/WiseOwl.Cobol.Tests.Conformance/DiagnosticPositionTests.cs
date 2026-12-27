@@ -214,8 +214,8 @@ public sealed class DiagnosticPositionTests : IDisposable
     /// index-name reference stands at that word, not only the edition gate — the ISO §2023:8.4.2.2.3 SR6 "not defined"
     /// (the qualifier names no table declaring the index-name), the SR1 ambiguity (two tables declare the same index-name,
     /// the bare reference names neither), and the §2023:13.7.3 SR4e refusal of a linkage table's index-name. Default
-    /// edition, so the 2002 gate is silent and the position under test is the resolution diagnostic's own. The statement
-    /// under test starts on line 13 at column 12, so a report at (13,12) is the statement's position.</summary>
+    /// edition, so the 2002 gate is silent and the position under test is the resolution diagnostic's own. Every statement
+    /// here starts at column 12, so a report at column 12 of the reference's line is a statement's position.</summary>
     [Theory]
     [InlineData("           SET IX OF W TO 2", 13, 16, "is not defined")]                                      // SR6: the qualifier names no table of IX
     [InlineData("           SEARCH E VARYING IX OF W\n               WHEN E (1) = \"A\" CONTINUE\n           END-SEARCH", 13, 29, "is not defined")]
@@ -231,7 +231,65 @@ public sealed class DiagnosticPositionTests : IDisposable
         var (ok, lines) = Compile("pb4485r.cob");
         Assert.False(ok);
         Assert.Contains(lines, d => d.ToString().Contains($"pb4485r.cob({line},{column}): error COBOL1639") && d.ToString().Contains(text));
-        Assert.DoesNotContain(lines, d => d.ToString().Contains("pb4485r.cob(13,12): error COBOL1639"));   // the statement first token
+        Assert.DoesNotContain(lines, d => d.ToString().Contains($"pb4485r.cob({line},12): error COBOL1639"));   // the statement's first token
+    }
+
+    /// <summary>SELF is defined only within a method definition (§2023:8.4.3.8.3 SR1), so as an argument of an INVOKE in a program it is
+    /// refused, and the refusal stands at the word SELF on its own line.</summary>
+    [Fact]
+    public void SelfAsAnArgumentOutsideAMethod_IsRefusedAtTheWord()
+    {
+        Write("selfarg.cob",
+            "       IDENTIFICATION DIVISION.\n       CLASS-ID. SELFARGC INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n"
+            + "       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       FACTORY.\n       PROCEDURE DIVISION.\n"
+            + "       IDENTIFICATION DIVISION.\n       METHOD-ID. TAKE.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01 O USAGE OBJECT REFERENCE.\n"
+            + "       PROCEDURE DIVISION USING O.\n           GOBACK.\n       END METHOD TAKE.\n       END FACTORY.\n       END CLASS SELFARGC.\n"
+            + "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SELFARGP.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n"
+            + "       REPOSITORY.\n           CLASS SELFARGC.\n       PROCEDURE DIVISION.\n           INVOKE SELFARGC \"TAKE\" USING BY CONTENT\n               SELF.\n"
+            + "           STOP RUN.\n       END PROGRAM SELFARGP.\n");
+        var (ok, lines) = Compile("selfarg.cob");
+        Assert.False(ok);
+        string refusal = Assert.Single(lines, d => d.Code == "COBOL0828").ToString();
+        Assert.Contains("selfarg.cob(28,16): error COBOL0828", refusal);
+        Assert.Contains("SELF is defined only within a method definition", refusal);
+    }
+
+    /// <summary>A counter register in the WHEN phrase of SEARCH ALL is neither a condition-name (Format 2, §2023:14.9.37.2) nor a data-name of
+    /// the KEY phrase (§2023:14.9.37.3 SR8), and each refusal names the register as it is written, never its qualifier F alone.</summary>
+    [Theory]
+    [InlineData("LINAGE-COUNTER OF F", "COBOL1757", "'LINAGE-COUNTER OF F' is not a condition-name")]
+    [InlineData("LINAGE-COUNTER OF F = 1", "COBOL1965", "'LINAGE-COUNTER OF F' is not referenced in the KEY phrase")]
+    [InlineData("LINAGE-COUNTER = 1", "COBOL1965", "'LINAGE-COUNTER' is not referenced in the KEY phrase")]
+    public void ACounterRegisterInASearchAllWhenPhrase_IsNamedAsWritten(string condition, string code, string text)
+    {
+        Write("searchreg.cob",
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SRCHREG.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n"
+            + "           SELECT F ASSIGN TO \"searchreg.txt\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD F LINAGE IS 10 LINES.\n       01 R PIC X(10).\n"
+            + "       WORKING-STORAGE SECTION.\n       01 T.\n          05 E OCCURS 3 ASCENDING KEY IS K INDEXED BY IX.\n             10 K PIC 9.\n"
+            + "       PROCEDURE DIVISION.\n           SEARCH ALL E WHEN\n               " + condition + "\n               CONTINUE\n           END-SEARCH.\n           STOP RUN.\n");
+        var (ok, lines) = Compile("searchreg.cob");
+        Assert.False(ok);
+        string refusal = Assert.Single(lines).ToString();
+        Assert.Contains($"searchreg.cob(17,16): error {code}", refusal);
+        Assert.Contains(text, refusal);
+    }
+
+    /// <summary>A VALUE literal of the wrong class in a type declaration breaks §2023:13.18.63.3 SR7 where it is written, so it is refused once, at
+    /// the declaration, however many entries use the type: none, one or two.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("       01 A TYPE NT.\n")]
+    [InlineData("       01 A TYPE NT.\n       01 G.\n          05 B TYPE NT.\n")]
+    public void AValueLiteralOfATypeDeclaration_IsRefusedOnceAtTheDeclaration(string users)
+    {
+        Write("typeval.cob",
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TYPEVAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
+            + "       01 NT TYPEDEF PIC ZZ9 USAGE NATIONAL VALUE \"ABC\".\n" + users + "       PROCEDURE DIVISION.\n           STOP RUN.\n");
+        var (ok, lines) = Compile("typeval.cob");
+        Assert.False(ok);
+        string refusal = Assert.Single(lines, d => d.ToString().Contains("error")).ToString();
+        Assert.Contains("typeval.cob(5,", refusal);
+        Assert.Contains("error COBOL5984", refusal);
     }
 
     [Fact] // the §2023:13.7.3 SR4e refusal of a linkage table's index-name stands at the word
@@ -778,7 +836,7 @@ public sealed class DiagnosticPositionTests : IDisposable
     [Fact] // no bind-stage diagnostic lacks a position: with no construct positioned it is located at the start of the text
     public void ADiagnosticWithNoConstructPositioned_IsLocatedAtTheStartOfTheText()
     {
-        var ed = new EditionContext(2023) { SourceFile = "x.cob" };
+        var ed = new EditionContext(EditionInfo.Of(2023)) { SourceFile = "x.cob" };
         ed.Error("COBOL0000", "about the unit as a whole");
         ed.Warning("COBOL0903", "about the unit as a whole");
         Assert.All(ed.Records, r => Assert.NotNull(r.Location));

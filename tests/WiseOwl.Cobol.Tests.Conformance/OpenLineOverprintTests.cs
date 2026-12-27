@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class OpenLineOverprintTests
 {
-    private static readonly WiseOwlCobolCompiler Cn85 = new();
+    private static readonly WiseOwlCobolCompiler Cn85 = new(85);
     private static readonly WiseOwlCobolCompiler Cn2023 = new(2023);
     private const string LineSequentialOrg = "\n        ORGANIZATION IS LINE SEQUENTIAL";
 

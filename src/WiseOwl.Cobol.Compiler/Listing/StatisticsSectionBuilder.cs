@@ -9,21 +9,45 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 /// The statistics section: the lines by kind and by file, counted from the finished lines; the
 /// diagnostics by severity, counted from the diagnostics the compilation reported; and, when the source was parsed, the programs,
 /// the statements and each verb with every listing line a statement of it begins on, read off the parse tree
-/// (<see cref="SourceUnitFacts.Statements"/>) and placed through the one index (<see cref="ListingLineIndex"/>). It counts every
+/// (<see cref="SourceUnitFacts.Statements"/>) and placed through the one index (<see cref="ListingLineIndex"/>). The names and their
+/// references are counted from the cross-reference, when the listing holds it. It counts every
 /// line of the listing whether or not the source section is asked for, and holds no timing.
 /// </summary>
 internal static class StatisticsSectionBuilder
 {
     public static ListingStatistics Build(IReadOnlyList<ListingLine> lines, IReadOnlyList<ListingFile> files,
         IReadOnlyList<ListingDiagnostic> diagnostics, IReadOnlyList<ListingProgram> programs, SourceUnitFacts? units,
-        ListingLineIndex index)
+        ListingCrossReference? crossReference, ListingLineIndex index)
     {
         var byFile = lines.ToLookup(l => l.File);
         return new ListingStatistics(
             Count(lines),
             [.. files.Select(f => new ListingFileStatistics(f.Id, Count(byFile[f.Id])))],
             [.. Enum.GetValues<ListingSeverity>().Select(s => new ListingSeverityCount(s, diagnostics.Count(d => d.Severity == s)))],
-            units is null ? null : new ListingParseStatistics(programs.Count, units.Statements.Count, Verbs(units.Statements, index)));
+            units is null ? null : new ListingParseStatistics(programs.Count, units.Statements.Count, Verbs(units.Statements, index)),
+            crossReference is null ? null : NamesOf(crossReference.Symbols));
+    }
+
+    /// <summary>The counts of the cross-reference's <paramref name="symbols"/>: every kind and every use but the definition once.</summary>
+    internal static ListingNameStatistics NamesOf(IReadOnlyList<ListingSymbol> symbols)
+    {
+        var kinds = new Dictionary<ListingSymbolKind, int>();
+        var uses = new Dictionary<ListingUse, int>();
+        int unreferenced = 0, references = 0;
+        foreach (var symbol in symbols)
+        {
+            kinds[symbol.Kind] = kinds.GetValueOrDefault(symbol.Kind) + 1;
+            if (symbol.Unreferenced) unreferenced++;
+            foreach (var reference in symbol.References)
+                if (reference.Use != ListingUse.Defined)
+                {
+                    references++;
+                    uses[reference.Use] = uses.GetValueOrDefault(reference.Use) + 1;
+                }
+        }
+        return new ListingNameStatistics(symbols.Count,
+            [.. Enum.GetValues<ListingSymbolKind>().Select(k => new ListingNameCount(k, kinds.GetValueOrDefault(k)))], unreferenced, references,
+            [.. Enum.GetValues<ListingUse>().Where(static u => u != ListingUse.Defined).Select(u => new ListingUseCount(u, uses.GetValueOrDefault(u)))]);
     }
 
     /// <summary>The counts of <paramref name="lines"/>: every kind once, in the order of <see cref="ListingLineKind"/>.</summary>

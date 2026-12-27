@@ -230,8 +230,8 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // value are defined by the implementor", WiseOwl COBOL's determination is that the §2023:15.4.1 float family's
         // returned value is a binary64, and the quantization exists only to land it in a fixed-point receiver,
         // whose scale is what defines the quantization. With no receiver there is no scale to quantize to, and a
-        // stand-in scale would be wrong, because FromDouble saturates: `IF FUNCTION EXP10(30) = FUNCTION EXP10(31)`
-        // would be true (both sides saturating to the same Int128.MaxValue).
+        // stand-in scale would be wrong: `IF FUNCTION EXP10(39) = FUNCTION EXP10(40)` would have no values to compare, because
+        // FromDouble's carrier holds neither (the checked landing raises, the unchecked one keeps the low-order digits).
         // Every consumer of a receiver-less numeric has a Real arm and is more correct on it: a relation
         // compares natively (§2023:8.8.4.2.4, "comparison proceeds by the rules of native arithmetic", the same arm a
         // COMP-2 operand takes), the text channel renders through the one CobolFloat.Display a float item uses
@@ -260,8 +260,8 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // the bound (ACOS(-1) ROUNDED into 9V9999 is 3.1416) and a rounded value the receiver cannot hold is a size
         // error (RANDOM ROUNDED into V9(4)). A clamp would cut those back to 3.1415 and 0.9999 for a bare reference only:
         // `FUNCTION ACOS(-1) + 0` lands 3.1416, the nested arm above, and so does standard-decimal.
-        // The quantizer's landing form past the carrier is the STATEMENT's: saturate under ON SIZE
-        // ERROR / EC-SIZE checking (the capacity check raises), the low-order digits for the no-phrase store.
+        // The quantizer's landing form past the carrier is the STATEMENT's: the size error (EC-SIZE-TRUNCATION) under
+        // ON SIZE ERROR / EC-SIZE checking; for the no-phrase store the low-order digits, and zero for an infinity.
         // The value it lands is the approximation's, the same one the operand lift and the receiver-less landings read:
         // FromDouble takes the binary64's shortest round-trip decimal (CobolDec.FromApproximation),
         // as the `Approximate: true` NumX of the keep-the-binary64 arm above does when a store or an alignment lands it

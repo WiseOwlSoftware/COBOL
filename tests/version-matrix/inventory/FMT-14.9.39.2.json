@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.39.2",
- "rule-digest": "7e3880298603",
+ "rule-digest": "fd6b4c8bdacf",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setSwitchPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setToStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setToReceiver; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setToSender",
  "test-ref": "conformance:cases/14.9.39-SET/pb450_set_format7_receiving_list; conformance:cases/14.9.39-SET/pb450-set-address-second-operand-below-2002; conformance:cases/14.9.39-SET/pb450-set-format7-second-receiver-not-pointer; conformance:cases/14.9.39-SET/pb450_set_outer_repetition; conformance:cases/14.9.39-SET/pb450_set_condition_mixed_groups; conformance:cases/14.9.39-SET/pb2499-set-mnemonic-subscript; conformance:cases/14.9.39-SET/pb2499-set-mnemonic-refmod; conformance:cases/14.9.39-SET/pb2499-set-mnemonic-qualified; conformance:cases/14.9.39-SET/pb7865-set-index-up-by-index-name; conformance:cases/14.9.39-SET/pb4555_set_index_to_expression",

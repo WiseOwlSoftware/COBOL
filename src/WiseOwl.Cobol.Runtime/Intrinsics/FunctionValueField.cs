@@ -325,7 +325,7 @@ public readonly struct FunctionValueField
     }
 
     /// <summary>The characters DISPLAY writes for this temporary. <paramref name="commaMode"/> is the unit's decimal separator
-    /// (§2023:12.3.7.4 GR14a); a binary64 image keeps its period, as a floating-point item's does.</summary>
+    /// (§2023:12.3.7.4 GR14); a binary64 image keeps its period, as a floating-point item's does.</summary>
     [GeneratedCodeCallable]
     public string DeviceText(bool commaMode) => _shape switch
     {

@@ -3,13 +3,10 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Net.Sockets;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using WiseOwl.Cobol.Runtime.Mcs;
 using WiseOwl.Cobol.Runtime.Messaging;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -80,13 +77,7 @@ public sealed class ServerActivationTests(ServerActivationTests.ServerProgram se
 
         public ServerProgram()
         {
-            Dll = Path.Combine(_root, "server.dll");
-            var compilation = CSharpCompilation.Create("server", [CSharpSyntaxTree.ParseText(Source)],
-                AssemblyPackager.ReferenceAssemblyPaths.Select(p => (MetadataReference)MetadataReference.CreateFromFile(p)),
-                new CSharpCompilationOptions(OutputKind.ConsoleApplication, nullableContextOptions: NullableContextOptions.Enable));
-            var emit = compilation.Emit(Dll);
-            Assert.True(emit.Success, string.Join("\n", emit.Diagnostics));
-            AssemblyPackager.Package(Dll, library: false);         // the runtimeconfig.json that makes it launchable by `dotnet`
+            Dll = ChildProgram.Build(_root, "server", Source);
         }
 
         public void Dispose() => ScratchDirectory.Remove(_root);

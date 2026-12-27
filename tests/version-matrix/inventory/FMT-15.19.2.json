@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.19.2",
- "rule-digest": "0e9b929219bb",
+ "rule-digest": "75042bdd8d13",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConvertBinder.cs#BindConvert; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance-test:IntrinsicFunctionDifferentialTests.Convert_Formats_2023; conformance-test:IntrinsicFunctionDifferentialTests.Convert_ArgumentRuleViolations_1514; conformance:cases/15.3-Arguments/intrinsics_convert",

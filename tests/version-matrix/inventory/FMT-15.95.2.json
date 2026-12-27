@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.95.2",
- "rule-digest": "fb02e8c00aaa",
+ "rule-digest": "bc83f2127ffa",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance-test:IntrinsicFunctionDifferentialTests.TestNumvalF_Positions_2014",

@@ -426,10 +426,10 @@ internal sealed class OffendingPosition
             var stream = (ITokenStream)_recognizer.InputStream;
             var minus = Token.Type == CobolLexer.MINUS ? Token : TokenSpan.PreviousDefault(stream, Token.TokenIndex);
             if (minus is not { Type: CobolLexer.MINUS } || TokenSpan.PreviousDefault(stream, minus.TokenIndex) is not { } word
-                || word.StopIndex + 1 != minus.StartIndex || !WordCharacterScreen.IsWordCharacters(word))
+                || !TokenSpan.Abut(word, minus) || !WordCharacterScreen.IsWordCharacters(word))
                 return false;
             var after = TokenSpan.NextDefault(stream, minus.TokenIndex);
-            return after is null || after.StartIndex != minus.StopIndex + 1 || !WordCharacterScreen.IsWordCharacters(after);
+            return after is null || !TokenSpan.Abut(minus, after) || !WordCharacterScreen.IsWordCharacters(after);
         }
     }
 
@@ -615,10 +615,15 @@ internal sealed class OffendingPosition
     /// IF's condition, which the MOVE follows, so the IF has not ended and the MOVE has.</para></summary>
     public string? StatementThatEndedBefore()
     {
+        // After a recovery no construct ends just before the token: the word can only repeat a phrase of a statement it left.
+        string? RepeatsAPhraseOfALeftStatement() => AStatementMayEndBefore() ? LeftStatementPrintingTheToken?.Invoke() : null;
         if (ClosedJustBefore() is not var (closed, previous, walk)
-            || StatementEndingAt(closed, previous) is not { } ended
-            || walk.Consume(Token.Type))
-            return null;
+            || StatementEndingAt(closed, previous) is not { } ended)
+            return RepeatsAPhraseOfALeftStatement();
+        // The walk evaluates no predicate, so every statement with conditional phrases takes the words of any.
+        if (walk.Consume(Token.Type))
+            return ConditionalPhraseAssociation.PhraseAt((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is null
+                ? null : RepeatsAPhraseOfALeftStatement();
         for (ParserRuleContext? c = ended; c is not null; c = c.Parent as ParserRuleContext)
             if (ParserGrammarFacts.IsStatementRule(c.RuleIndex) && ParserGrammarFacts.TokensAfterANestedStatement(c.RuleIndex).Contains(Token.Type))
                 return StatementNames.Of(c);

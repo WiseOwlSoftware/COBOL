@@ -556,7 +556,7 @@ internal sealed class ReportEntryScreens(DataBinder host, ReportScope scope) : R
     /// never passed a clause. One rule, one message, two positions, never two spellings of the rule.</summary>
     internal void ScreenReportUsage(Usage usage, string reportName, string? entryName, string? written)
     {
-        if (usage is Usage.Display or Usage.National) return;
+        if (UsageFamilies.IsDisplayOrNational(usage)) return;
         Edition.Error(DiagnosticArms.ReportUsageNotDisplayOrNational.UsageNotAdmittedHereOnlyDisplay, reportName, entryName ?? "FILLER",
             written is null ? "" : $" ({written})", UsageFamilies.UsageWord(usage));
     }

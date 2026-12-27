@@ -66,7 +66,7 @@
   and RECORD VARYING … DEPENDING ON). **Two DYNAMIC LENGTH clauses name the same structure when the structures have
   the same DEFINITION** — the PREFIXED phrase, DELIMITED and the physical structure, never the
   dynamic-length-structure-name (DESIGN-external-repository §6.4). The rules that ask for "the same …
-  DYNAMIC LENGTH … clauses" (§2023:8.5.3.1, §2023:9.3.6 3 e), §2023:14.8.2.3.2 rule 2, §2023:14.8.3.3) compare two descriptions that may
+  DYNAMIC LENGTH … clauses" (§2023:8.5.3.1, §2023:9.3.6 3) e), §2023:14.8.2.3.2 rule 2, §2023:14.8.3.3) compare two descriptions that may
   have been compiled in two source elements, and a structure-name is a word of its own element's SPECIAL-NAMES
   paragraph: two separately compiled programs name one layout two ways, and the layout is what the clause makes the
   item. `DynamicLengthStructure.DefinitionKey` is the one key every such relation compares. Witnessed by

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The report of an abnormal run-unit termination names the statement at fault: its source file, line and column, the source element that holds
-/// it, and the statements that activated that element (kb/Work PB9226). ISO §2023:14.6.12 has the operating system "indicate an abnormal
+/// it, and the statements that activated that element. ISO §2023:14.6.12 has the operating system "indicate an abnormal
 /// termination", and leaves its form to the implementor; the places are those the programs below are written at. Every program runs from each back
 /// end's assembly, in code the CLR compiled for speed too.
 /// </summary>

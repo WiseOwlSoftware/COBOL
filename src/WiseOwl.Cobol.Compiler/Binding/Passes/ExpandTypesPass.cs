@@ -56,7 +56,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     public void Run(DataBinder binder)
     {
         // The TYPE declarations first, each completed as a declaration. Every TYPE and SAME AS
-        // reference among a template's members is expanded in the template itself, once, before any storage item copies
+        // reference of a template and of its members is expanded in the template itself, once, before any storage item copies
         // it, so the rules whose subject is the declaration are asked of the declaration, §2023:13.18.58.3 SR2's
         // recursion ("The description of the subject of the entry, including its subordinate items, shall not
         // contain a TYPE clause that directly or indirectly references this type definition") and §2023:13.18.57.3
@@ -71,7 +71,11 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
         // the pending mark: a constant's length phrase may have expanded an entry already.
         foreach (var written in binder.Forests.DeclaredForest())
             if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
+            {
                 decl.ReferencedByTypeClause = true;
+                var clause = written.Written!.Get<WrittenTypeClause>()!;
+                binder.Symbols.Types.RecordTypeName(decl, clause.TypeName, clause.TypeNameAt);
+            }
         RecordContainedReferences(binder);
         foreach (var template in binder.Forests.AllTypeDecls().ToList())
             binder.Expansion.ExpandTemplate(template);
@@ -155,6 +159,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
             if (binder.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.RestrictedPointer) is { } decl)
             {
                 item.Pic = item.Pic with { RestrictedTypeDecl = decl };
+                if (item.Written?.Get<WrittenUsageClause>() is { } usage) binder.Symbols.Types.RecordTypeName(decl, typeName, usage.RestrictionAt);
                 continue;
             }
             // The refused word restricts nothing, so no later rule compares the pointer's type with an operand's.

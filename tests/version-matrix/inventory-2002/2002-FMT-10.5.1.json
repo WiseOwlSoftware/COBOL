@@ -1,6 +1,6 @@
 {
  "rule-id": "2002-FMT-10.5.1",
- "rule-digest": "79a537b5f92b",
+ "rule-digest": "7b61d332a32a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#SourceUnitShape",
  "test-ref": "conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/2002-FMT-10_5_1; conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/2002-GR-10_5_3-1; conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/10.7-End-markers/pb988_end_markers",

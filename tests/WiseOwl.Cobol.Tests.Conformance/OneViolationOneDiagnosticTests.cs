@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// One mistake draws one diagnostic, under the code of the rule it breaks (kb/Work PB7390 to PB7397, found writing the
+/// One mistake draws one diagnostic, under the code of the rule it breaks (found writing the
 /// diagnostics reference). Each program below breaks ONE rule once; the test asserts the exact set of error codes the
 /// compile reports, so a second check reporting the same violation, a cascade at a later reference, a crash, or the
 /// wrong rule's code each fails it. The expected code is the one whose rule the program breaks, cited at each test.
@@ -45,6 +45,59 @@ public sealed partial class OneViolationOneDiagnosticTests
             STOP RUN.
         """, edition, "COBOL2423");
 
+    /// <summary>The same literal where a name is written: "literal-1 shall not be a zero-length literal" is no rule X"ABC" breaks, in the
+    /// externalized name of a program (§2023:11.10.3 SR1), the file of an ASSIGN clause (§2023:12.4.5.2 SR4) and the method of an INVOKE
+    /// statement (§2023:14.9.23.3 SR2) or an inline invocation (§2023:8.4.3.4.3 SR3). §2023:8.3.3.2.3 SR6 is the one rule broken.</summary>
+    [Theory]
+    [InlineData(" AS X\"ABC\"", "\"F.DAT\"", "\"NEW\"", "\"M\"")]
+    [InlineData("", "X\"ABC\"", "\"NEW\"", "\"M\"")]
+    [InlineData("", "\"F.DAT\"", "X\"ABC\"", "\"M\"")]
+    [InlineData("", "\"F.DAT\"", "\"NEW\"", "X\"ABC\"")]
+    [InlineData("", "\"F.DAT\"", "\"NEW\"", "BADNAME")]
+    public void AMalformedLiteralWhereANameIsWritten_IsNoZeroLengthLiteral(string asPhrase, string file, string method, string inline)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            AssertOnly($"""
+                IDENTIFICATION DIVISION.
+                CLASS-ID. BADNAMEC INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01  R PIC X.
+                PROCEDURE DIVISION RETURNING R.
+                    MOVE "A" TO R.
+                END METHOD M.
+                END OBJECT.
+                END CLASS BADNAMEC.
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. BADNAMEP{asPhrase}.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BADNAMEC.
+                INPUT-OUTPUT SECTION.
+                FILE-CONTROL.
+                    SELECT F ASSIGN TO {file}.
+                DATA DIVISION.
+                FILE SECTION.
+                FD  F.
+                01  F-REC PIC X.
+                WORKING-STORAGE SECTION.
+                01  O USAGE OBJECT REFERENCE BADNAMEC.
+                {(inline == "BADNAME" ? "01  BADNAME CONSTANT AS X\"ABC\"." : "")}
+                PROCEDURE DIVISION.
+                    INVOKE BADNAMEC {method} RETURNING O
+                    DISPLAY O :: {inline}
+                    STOP RUN.
+                """, edition, "COBOL1635");
+    }
+
     /// <summary>A hexadecimal literal whose content is no hexadecimal digit, or no whole number of digit groups, denotes no value
     /// (§2023:8.3.3.2.3 SR5 and SR6, §2023:8.3.3.5.3 SR4), so no rule about the length of an argument or an operand is decided for it: X"GG" is
     /// no argument "of zero length" (§2023:15.70.3 AR1) and NX"00G1" is no zero-length literal (§2023:15.59.3 AR3).</summary>
@@ -56,6 +109,8 @@ public sealed partial class OneViolationOneDiagnosticTests
     [InlineData("DISPLAY FUNCTION ORD(X\"GG\" & X\"4142\")", "COBOL2630")]
     [InlineData("INSPECT W TALLYING N FOR ALL X\"GG\"", "COBOL2630")]
     [InlineData("STRING W DELIMITED BY X\"GG\" INTO W2", "COBOL2630")]
+    [InlineData("CALL X\"GG\"", "COBOL2630")]
+    [InlineData("CANCEL X\"4\"", "COBOL1635")]
     public void AMalformedLiteral_HasNoLengthToJudge(string statement, string code)
     {
         foreach (int edition in new[] { 2002, 2014, 2023 })
@@ -201,7 +256,7 @@ public sealed partial class OneViolationOneDiagnosticTests
     /// <summary>§2023:11.7.3 SR6 (a get property method has no USING parameters and a single RETURNING phrase) and SR7 (a
     /// set property method has a single USING parameter and no RETURNING phrase). The header is reported once, as
     /// COBOL2790 at its METHOD-ID; the client's sending and receiving references to the property are its consequence, so
-    /// the compile neither crashes (it read the missing RETURNING item, kb/Work PB7391) nor reports them again.</summary>
+    /// the compile neither crashes (it read the missing RETURNING item) nor reports them again.</summary>
     [Theory]
     [InlineData("GET", "USING LS-BALANCE", 2002)]
     [InlineData("GET", "USING LS-BALANCE", 2023)]
@@ -215,7 +270,7 @@ public sealed partial class OneViolationOneDiagnosticTests
     /// specify neither a symbolic-character figurative constant nor a zero-length literal." A symbolic-character as
     /// literal-9 (ORDER TABLE) is COBOL5988, never "names no constant entry" (COBOL5987), whichever clause is written
     /// first. §2023:12.3.7.2 prints the symbolic-characters-clause before ORDER TABLE and §2023:5.2.1 binds that sequence,
-    /// so the reverse order draws COBOL2987 too, at the clause written late (kb/Work PB7482), and still COBOL5988.</summary>
+    /// so the reverse order draws COBOL2987 too, at the clause written late, and still COBOL5988.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -363,7 +418,7 @@ public sealed partial class OneViolationOneDiagnosticTests
     public void AReadWithoutIntoOfAPermittedRecordLessEntry_IsSr3c(int edition) =>
         AssertOnly(RecordLessRead(""), edition, "COBOL3983");
 
-    // ── A REFERENCE TO A REFUSED DECLARATION (kb/Work PB7440) ─────────────────────────────────────────────────────────
+    // ── A REFERENCE TO A REFUSED DECLARATION ─────────────────────────────────────────────────────────
     // The declaration breaks one rule and draws its error; each later reference to the name is that error's consequence
     // and reports nothing (no per-reference cascade, no COBOL2362 internal net). Every program references the refused
     // name more than once, in a sending and a receiving position, so a per-reference report cannot hide.

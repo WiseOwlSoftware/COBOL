@@ -1,5 +1,5 @@
 - **D-NONCONFORMING-ACTIVATION — under `--conformance-checking off` an activation whose argument or returning item does not
-  conform crosses by the MOVE (§2023:4.2.2, §2023:14.2.3 GR9, §2023:9.3.6, kb/Work PB7520, PB7521)**: the suboption of
+  conform crosses by the MOVE (§2023:4.2.2, §2023:14.2.3 GR9, §2023:9.3.6)**: the suboption of
   §2023:4.2.2 suppresses the compile-time check of "the set of conformance rules specified in 14.8.2, Parameters and 14.8.3,
   Returning items, and in 9.3.8.2.3" (`cite.py --check "§2023:4.2.2"` → OK). It does not change what the run unit does with
   the activation, and the standard defines no result for one that does not conform. A typed INVOKE still locates its method

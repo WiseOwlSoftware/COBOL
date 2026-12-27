@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -30,7 +31,7 @@ public sealed class CopyWithinReplacingPhraseTests : IDisposable
     private (string Text, DiagnosticBag Bag) Run(string source, int edition, bool permissive = false)
     {
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: edition, permissive: permissive);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(edition, permissive));
         string text = ManipulatedText.Of(source, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
         return (text, bag);

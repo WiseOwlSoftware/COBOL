@@ -17,7 +17,7 @@
 # prompts disabled". `claude --cloud` attaches ONE repository; the claude.ai/code page attaches both ("+" beside the
 # repo chip, or the link https://claude.ai/code?repositories=WiseOwlSoftware/COBOL,BrentRector/COBOL-private).
 #
-# What the VM lacks that this repo needs, every one at the version toolchain.env names (kb/Work PB4007: CI and every
+# What the VM lacks that this repo needs, every one at the version toolchain.env names (CI and every
 # host run the same, latest versions), installed the way CI installs it (scripts/install-tool.sh's block below):
 #   * the .NET SDK — the version CI builds with (global.json's 11.0.100 and rollForward latestMinor accept it)
 #   * the JDK      — the Frontend's ANTLR generation (the image's own java 21 stays behind it on PATH)
@@ -45,8 +45,7 @@ SETUP_LOG=/var/log/wiseowl-cobol-setup-env.log
 exec > >(tee "$SETUP_LOG") 2>&1
 
 log() { echo "[setup-env] $*"; }
-# The installers' downloads and logs: a directory of this run's own, never fixed names in the machine-wide /tmp (kb/Work
-# PB2922). Each failure prints its log's tail above, so the directory goes when the script ends.
+# The installers' downloads and logs: a directory of this run's own, never fixed names in the machine-wide /tmp. Each failure prints its log's tail above, so the directory goes when the script ends.
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/setup-env.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 

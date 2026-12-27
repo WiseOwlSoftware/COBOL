@@ -1,6 +1,6 @@
 {
  "id": "end-receive-as-user-word",
- "description": "The word END-RECEIVE as a user-defined word — the THIRD re-reserved communication word (discovered mechanically, DEVLOG 585; the recall-based classification knew only two): same interval as RECEIVE, user-definable at 2014 only (kb/Work PB656).",
+ "description": "The word END-RECEIVE as a user-defined word — the third re-reserved communication word: same interval as RECEIVE, user-definable at 2014 only (kb/Work PB656).",
  "display": "the word END-RECEIVE as a user-defined word",
  "diagnosticCode": "COBOL0901",
  "citation": "§2023:8.9: a reserved word of the COBOL-85 and COBOL-2002 communication facility, a user-defined word in COBOL-2014, and reserved again from COBOL-2023, as RECEIVE is",

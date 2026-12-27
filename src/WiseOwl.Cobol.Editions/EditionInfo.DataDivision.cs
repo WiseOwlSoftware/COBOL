@@ -89,6 +89,10 @@ public readonly partial record struct EditionInfo
     /// file section.</summary>
     public bool LinageCounterIsTemporary => Year >= 2002;
 
+    /// <summary>Whether reference modification takes every identifier that references an admitted item (§2002:8.4.2.3.1; §2014:8.4.2.3.1;
+    /// §2023:8.4.3.3.2). COBOL-85 modifies a data-name or a function (§1985:IV.4.3.8.4.2), and a special register is neither.</summary>
+    public bool ReferenceModificationTakesAnyIdentifier => Year >= 2002;
+
     /// <summary>Whether the LINAGE-COUNTER a source element names is chosen among all the LINAGE files it can reference (§2014:8.4.1.1.2 SR8;
     /// §2023:8.4.2.2.3 SR8). Before COBOL-2014 it is the counter of the nearest program that describes such a file
     /// (§1985:X.1.3.8.2 GR3b.1).</summary>

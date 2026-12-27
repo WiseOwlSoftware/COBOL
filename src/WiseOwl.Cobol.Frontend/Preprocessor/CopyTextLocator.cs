@@ -11,13 +11,13 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// it knows nothing of the COPY statement's syntax or its REPLACING phrase.
 /// <para>Every probe and read goes through the compilation's ambient-input gateway <paramref name="inputs"/>,
 /// so the record names each library text the group incorporated and each candidate that was not there.</para></summary>
-internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, CompilationInputs inputs)
+internal sealed class CopyTextLocator(IEnumerable<string> searchPaths, CompilationInputs inputs)
 {
     /// <summary>The text of the library text at <paramref name="copybookPath"/> (a path <see cref="FindCopybook"/>
     /// returned), read through <see cref="SourceTextFindings.Read"/>, the one funnel the main source is read by too; null
     /// when a marked file is not well-formed in its encoding, which that read reports (COBOL5434; A.1 items 25 and
     /// 26).</summary>
-    internal string? ReadLibraryText(string copybookPath, DiagnosticBag? diagnostics, Editions.EditionInfo edition)
+    internal string? ReadLibraryText(string copybookPath, DiagnosticBag diagnostics, Editions.EditionInfo edition)
         => SourceTextFindings.Read(inputs, copybookPath, diagnostics, edition);
 
     /// <summary>The suffixes tried, in order, after a text-name as spelled (the DOC-A.1-40 determination,
@@ -25,7 +25,7 @@ internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, Compilat
     private static readonly string[] CopybookSuffixes = [".CPY", ".CBL", ".COB", ".cpy", ".cbl", ".cob"];
 
     /// <summary>The configured search paths, fixed at construction (<see cref="LibraryPlaces"/>).</summary>
-    private readonly string[] _searchPaths = [.. searchPaths ?? []];
+    private readonly string[] _searchPaths = [.. searchPaths];
 
     /// <summary>The places searched for library text, in order, the default COBOL library of the DOC-A.1-40
     /// determination (§2023:7.2.3.4 GR3 "The implementor defines the mechanism for identifying the default COBOL

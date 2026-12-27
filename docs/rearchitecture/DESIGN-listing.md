@@ -161,7 +161,7 @@ are the header.
 | Data map, file map | the symbol table's data, index, condition, constant and file entries (attributes) |
 | Cross-reference | the symbol table's entries and their occurrences |
 | Program map | the symbol table's program entries, joined to the source's program ranges |
-| Statistics and verb counts | the source (lines, verbs) and the symbol table (counts of names and uses) |
+| Statistics and verb counts | the source (lines, verbs) and the cross-reference (counts of names and uses, when the listing holds it) |
 | Object-code map | the PDB's sequence points, placed by source position |
 | Options, header | the compilation's options and timestamp |
 
@@ -1844,7 +1844,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       rule, not a name rule, some path of which BEGINS with a direct slot (a transition into a name rule or an
       alternative-of-a-slot token): its head. That is `procedureName` (every path) and `dataReference` (its `cobolWord`
       alternative; the LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER alternatives begin with the register's token, which
-      is no slot: a register reference is covered by the planted programs, below), and 36 rules in all (beside 21 name rules). "Begins" counts a
+      no label marks: the occurrence check demands the register's occurrence at that token), and 36 rules in all (beside 21 name rules). "Begins" counts a
       direct slot only, so a rule whose paths begin with a transition into a reference rule (`recordName : dataReference`)
       is not one, and its uses need no label: the closure does not climb to the statements.
     - **An alternative of a slot** is a one-element alternative of a block one of whose other alternatives is one
@@ -1961,9 +1961,30 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
   - *No listing asked, no listing work (review round 1).* Every identification funnel records a data-name or condition-name through
     `SymbolTable.RecordData`, which asks the entry (`DataEntryOf`, which throws for a candidate that has none) only when the group records
     references.
-  - *What is not built (section 11):* the LINAGE-COUNTER, LINE-COUNTER,
-    PAGE-COUNTER and EXCEPTION-OBJECT registers have no entry, so their references record nothing; the statistics' counts of names and uses (section 4.1's table); a `--permissive` ambiguous reference records
-    no occurrence; the occurrence check's corpus is the NIST programs.
+  - *The registers.* A reference to LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER records an occurrence where the one resolution of a
+    counter answers its file or report (`CounterResolver.LinageFileOf`, `ReportOf`). The register's entry (class `SpecialRegister`) is made
+    at its first reference (`EntryStore.Register`), one per register of each file or report, so a register the program never names is no
+    symbol. It belongs to the element that describes the file or report, and stands at the LINAGE clause (§2023:13.18.34.4 GR7) or the
+    report description entry. The receiving PAGE-COUNTER's place is linked, so a store into it is written or modified. EXCEPTION-OBJECT
+    has one entry in the group (class `PredefinedObject`) at no position, since the standard describes it.
+  - *An ambiguous reference under `--permissive`* records an occurrence of the declaration it references, the first
+    (`ReferenceUniqueness.Referenced`, which the ambiguity verdict and the identification funnels both ask). A sum counter's and a
+    condition-name's occurrence is recorded where their binder has decided that no nearer or rival name takes the reference
+    (`RecordSumCounter`, `RecordConditionName`), and a CAPACITY register's once its qualifiers have chosen the register.
+  - *The clause operands and end markers of the later editions.* The type-name of a TYPE clause and of a restricted data-pointer, and
+    the prototype-name of a restricted program-pointer or function-pointer, record where the name is resolved, at the position the entry's
+    clause keeps (`WrittenTypeClause.TypeNameAt`, `WrittenUsageClause.RestrictionAt`). A report group's control operand records whichever
+    arm answers its level. END CLASS and END INTERFACE are references to the name they repeat (§2023:10.7.3 SR4, SR6). A record-key-name
+    (class `RecordKeyName`) is defined by its SOURCE phrase, and READ, START and COLLATING SEQUENCE OF refer to it.
+  - *A question asked ahead of the statement records nothing.* The storage-claim pass resolves the operands of statements before they
+    bind; an occurrence it recorded would stand before the statement's mark, and the statement's store would be listed as a read.
+  - *The corpus of the occurrence check* is the NIST programs at COBOL-85 and the conformance-suite programs of
+    `tests/WiseOwl.Cobol.Tests.Unit/Listing/occurrence-corpus.tsv` at 2002, 2014 and 2023: 66 programs that together write the 280
+    name slots and statements for which some program of the suite binds clean and holds both invariants. The check has no
+    exemption list. What it cannot ask is either a gap (section 11) or a form its grammar labels do not describe: a qualifier of a register or of
+    an object property and an alphabet-name after IN record an occurrence at a word no `ref` label marks; a `dataReference` that proves to be
+    an object property, a screen-name or a function written without FUNCTION identifies no data-name; VALIDATE, INSPECT and the communication
+    statements store into items the statement does not write.
 
 #### 6.7.2 The mechanism
 
@@ -1990,7 +2011,7 @@ severity, and VBREF: each verb as written, its count and every listing line. Ver
 (`SourceUnitFacts`), so they are counted as the programmer wrote them (not as the binder desugared them) and exist on a
 failed bind. No timings: they make two listings of one source differ for no reader's benefit.
 
-**As built (step 5):** `ListingStatistics(Lines, Files, Diagnostics, Parse)`, built by `StatisticsSectionBuilder` from the
+**As built (step 5):** `ListingStatistics(Lines, Files, Diagnostics, Parse, Names)`, built by `StatisticsSectionBuilder` from the
 finished lines and the diagnostics the compilation reported:
 - `ListingLineCounts(Lines, Kinds, Omitted, Copied, Unlisted)` for the whole listing and for each file (`ListingFileStatistics`,
   in the order of the files; a library text copied twice counts each copy). `Kinds` holds EVERY `ListingLineKind`, a zero
@@ -2009,7 +2030,11 @@ finished lines and the diagnostics the compilation reported:
   written, never as the binder desugars it. Each `ListingVerb` holds its count and the listing line each of its statements
   begins on, placed through the one index (`ListingLineIndex.Of`), in listing order, one entry per statement; the verbs are in
   the ordinal order of their words.
-- The text prints the kinds that have lines, each file's counts, the programs, statements and diagnostics, then the verbs
+- `Names` (`ListingNameStatistics(Names, Kinds, Unreferenced, References, Uses)`): the symbols of the cross-reference by
+  `ListingSymbolKind`, those never referenced, and the references by `ListingUse`, definitions left out. They are counted from the
+  finished cross-reference (`StatisticsSectionBuilder.NamesOf`), so they are null when the listing holds none: recording the references
+  costs the bind, and the statistics alone do not ask for it.
+- The text prints the kinds that have lines, each file's counts, the programs, statements and diagnostics, the names and references, then the verbs
   (IBM's VBREF): `VERB  COUNT  LINES` (`StatisticsText.Rows`).
 
 ### 6.9 COBOL to object-code map (backend-neutral; owner decision)
@@ -2219,7 +2244,7 @@ diagnostics and print inline; the summary adds a table of flagged constructs by 
   its `RemovedIn` (so a debugging line at `--std 2023` is a 2014 removal); an extension: the edition compiled to, whose standard
   does not define it (§2023:4.2.10, "to indicate use of a nonstandard extension in a compilation group"). Archaic (§2023:4.2.12)
   and obsolete (§2023:4.2.13) share COBOL0903 but are kinds of their own, each named by the list of the edition compiled to: the
-  MOVE of QUOTE to a numeric item is archaic at 2002 and obsolete at 2014 (kb/Work PB7451). The table orders the kinds archaic,
+  MOVE of QUOTE to a numeric item is archaic at 2002 and obsolete at 2014. The table orders the kinds archaic,
   obsolete, removed, extension. A removed construct is counted whatever its severity: strict, it is
   an error and still names the edition that removed it.
 - **What is not a flagged construct (decision).** A rule a later edition ADDED that `--permissive` relaxes (`EditionContext.Removed`'s
@@ -2394,8 +2419,11 @@ inside its span; the text listing ignores the spans; the JSON carries them. As b
   dropped everything after the first supplementary-plane character of a literal.
 - **The JSON version stays 1.0 (correction of the note's "a schema minor").** Section 7.3: no release has shipped the JSON listing,
   so `spans` (required, never null) completes 1.0 as every member since step 3 did.
-- **Not coloured: a COPY or REPLACE statement.** The text stages read and remove it; the lexer never sees its words and no stage
-  records their positions, so the listing has no reading of them but a pattern.
+- **A COPY or REPLACE statement's words come from the statement's own parse.** The text stages read the statement and take it out
+  of the text, so no token holds its words. `StatementCursor`, through which both general formats are read, records each word it
+  consumes and what it read it as (a word of the format, a name, a literal, a separator, or `PseudoText`: a character-string of an
+  operand, which the compiler compares or places) when a listing asks; `TextStageTrace.Statements` keeps them with the statement's
+  origins and inclusions, and `SyntaxSpanBuilder` places them by the rule that places the tokens.
 - **Classes.** Every token type of the parser's vocabulary (the lexer's and the rewriters')
   is a fixed class or a word proved a keyword from the vocabulary; `ListingSpanClasses.Of` is total both ways; the style colours every class in both schemes.
   `HtmlSyntaxSpanTests` (Unit) and `ListingSyntaxSpanTests` (Conformance) are the witnesses.
@@ -2547,6 +2575,9 @@ accepts the sections built so far (`source`, `programs`, `diagnostics`, `options
   backend's sequence points: a line directive pair per statement and the portable PDB (section 6.9), and the
   symbol table's entries: one entry and one identity-index slot per declared name (section 6.7.1). Standard text
   listing: at most 10 % over the no-listing compile. Every section in every format: at most 25 %.
+- **Read in bytes.** The budget is decided by allocated bytes, which a loaded host does not change: `-- --allocations` of the benchmark
+  project (`ListingAllocations`) prints them, and the README holds the table. The standard text listing is +3.5 to +5.4 % and every section in
+  every format +19.1 to +23.9 %. An instruction's row of the object code has no string of its own (`RowText`), which `RowTextTests` holds.
 - **The harness.** `tests/WiseOwl.Cobol.Benchmarks/Compile/CompileBenchmarks.cs` (BenchmarkDotNet, Release, run by
   `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter *CompileBenchmarks*`) has
   `[Params] ListingMode` (`None`, `Text`, `TextAndJson`, `All`), read by `CompileBenchmarks.Setup` into the
@@ -2676,15 +2707,11 @@ that can close, ten of the twelve) take these tests as witnesses.
 ## 11. What is not built
 
 Every part of this design is built except the list below. Each item is a kb/Work item, never a silent gap:
-- Section 6.7.1, "Step 7b, as built": the special registers LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER and EXCEPTION-OBJECT have no entry;
-  a `--permissive` first-declaration resolution records no occurrence. (`BoundReferences` enters a value
-  tuple: the generated operand walk.) An index-name's store, a whole table's store and a literal CALL target are built.
-- Section 4.1's table: the statistics' counts of names and uses.
-
 - Section 2.2's two 2002 DOC rows (`2002-DOC-B.1-90`, `-165`): documented in DOC-A.1-117 and DOC-A.1-200 but held at GAP.
-- Section 7.2's colouring of a COPY or REPLACE statement's words, which the text stages remove before the lexer reads the text.
 - Section 7's `IListingRenderer`: not built by decision (section 7; kb/Work PB5954).
-- Section 9's `All` budget: some runs of NC218A and SM201A still lie over 25 % by a share that is not the cross-reference's.
+- Method-names and property-names have no entry: INVOKE names a method by a literal or by the content of an identifier, so a list of
+  methods with the references the source shows would call a method unreferenced that the program invokes (sections 6.7 and 6.7.1).
+- The names of a parameterized class or interface and its EXPANDS phrase have no entry of their own: the table enters each expansion.
 
 ## 12. Documents and records that change with the listing
 

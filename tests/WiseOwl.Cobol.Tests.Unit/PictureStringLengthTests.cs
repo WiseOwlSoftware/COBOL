@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
@@ -25,7 +26,7 @@ public sealed class PictureStringLengthTests
 
     private static string[] Diagnose(string picture, int edition, bool permissive = false)
     {
-        var ed = new EditionContext(edition, permissive);
+        var ed = new EditionContext(EditionInfo.Of(edition, permissive));
         PictureAnalyzer.Analyze(picture, Usage.Display, ed, "data item 'T'");
         return ed.Diagnostics.ToArray();
     }

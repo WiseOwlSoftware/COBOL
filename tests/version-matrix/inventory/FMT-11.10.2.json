@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.10.2",
- "rule-digest": "56acb8fe4e7c",
+ "rule-digest": "d82df685ae5f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProgramIdParagraphBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#programIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#prototypePhrase",
  "test-ref": "conformance:cases/10.6-COBOL-compilation-group/pb894_program_prototype_2002; conformance:cases/13.5-Working-storage-section/recursive_ws; conformance-test:PrototypeUnitRulesTests.LinkageAndHeaderOnly_AdmittedSpecialNames_Compile; conformance:cases/11.10-PROGRAM-ID/rc09_program_name_externalized; conformance:cases/10.6-COBOL-compilation-group/FMT-10_6_1; conformance:cases/8.4.6.3-Scope-of-program-names/w73d2_pb1460_common_recursive_nested",

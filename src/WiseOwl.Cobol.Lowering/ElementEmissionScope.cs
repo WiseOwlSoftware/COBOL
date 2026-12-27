@@ -145,7 +145,7 @@ internal sealed record ElementEmissionScope(
             // when none of its operands is a trigger (USE FOR DEBUGGING ON DEBUG-ITEM), and its body reads them.
             DebugActive = bound.DebugSubjects is { Count: > 0 } || bound.DebugTargets is { Count: > 0 } || bound.DebugSubRegisters is { Count: > 0 },
             DebugByPc = (bound.DebugSubjects ?? []).ToLookup(s => s.SubjectPc),
-            DebugUseProcedure = (bound.DebugSubjects ?? []).Any(s => s.SubjectPc < bound.EntryPc),
+            DebugUseProcedure = BoundDebugSubject.AnyUseProcedure(bound.DebugSubjects ?? [], bound.EntryPc),
             DebugSectionRanges =
             [
                 .. (bound.DebugSubjects ?? []).Select(s => (s.SectionStartPc, s.SectionEndPc)),

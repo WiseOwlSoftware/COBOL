@@ -19,7 +19,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
-/// <summary>A body too large for one method (kb/Work PB8298; <see cref="BodyDivision"/>, docs/CONTROL_FLOW_DESIGN.md D21): every transfer of control keeps its meaning when the statements it leaves and the
+/// <summary>A body too large for one method (<see cref="BodyDivision"/>, docs/CONTROL_FLOW_DESIGN.md D21): every transfer of control keeps its meaning when the statements it leaves and the
 /// ones it reaches stand in different methods, on the three back ends, and no body of a large program is past the bound. The size is held by that structural bound, never by a time.</summary>
 public sealed class BodyDivisionTests
 {
@@ -485,7 +485,7 @@ public sealed class BodyDivisionTests
         Assert.True(Parts(module).Count <= 8 * (whole / BodyDivision.DefaultBound + 1), $"{Parts(module).Count} parts for a weight of {whole}");
     }
 
-    /// <summary>The JIT's time to replace a running method grows with more than the square of its exception clauses (kb/Work PB9162), so a loop of twelve checked statements, a small body by every other
+    /// <summary>The JIT's time to replace a running method grows with more than the square of its exception clauses, so a loop of twelve checked statements, a small body by every other
     /// measure, is divided too, and no method of it holds more than 32.</summary>
     [Theory]
     [InlineData(false)]

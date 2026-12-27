@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.69.2",
- "rule-digest": "28e4e6fb914e",
+ "rule-digest": "ee32e8d680e7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicCallBinder.cs#Bind; src/WiseOwl.Cobol.Lowering/Emit/FunctionTextArguments.cs#StrArgVisitor; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.69-NUMVAL-F/l1-numvalf-arity; conformance:cases/15.69-NUMVAL-F/l1-numvalf-arity-zero; conformance:cases/15.69.3-Argument-rules/numvalf_decimal_comma_and_spaces",

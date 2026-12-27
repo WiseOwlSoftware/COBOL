@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.7.4.2",
- "rule-digest": "178e65520d4c",
+ "rule-digest": "d4134c6c8227",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RoundingModes.cs#Map; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#roundedPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#roundingModeName; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/ProcedureConstructGate.cs#CheckRoundedPhrase",
  "test-ref": "conformance:cases/14.7.4-ROUNDED/rounded_modes; conformance:cases/14.7.4-ROUNDED/FMT-14_7_4_2",

@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A CONTAINED PROGRAM READS ITS CONTAINER'S CLAUSE SUBSCRIPT, WHATEVER ITS FORM (kb/Work PB7670). A COBOL-2002 clause operand takes a
+/// ⛔ A CONTAINED PROGRAM READS ITS CONTAINER'S CLAUSE SUBSCRIPT, WHATEVER ITS FORM. A COBOL-2002 clause operand takes a
 /// subscript of any form (§2002:5.1.3; §2002:8.4.1.2.1), and one the direct walk cannot read (a function, a division, a power, or an item of a
 /// record held in a storage cell) is evaluated by a member of the class of the program that declares the clause, which a contained program's
 /// statement calls. What the programs display is the conformance suite's (<c>pb7670_*</c>); this holds that each form compiles.

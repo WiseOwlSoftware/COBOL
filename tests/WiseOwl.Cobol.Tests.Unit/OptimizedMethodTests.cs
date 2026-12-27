@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// Every method of the compiler and its runtime can be optimized by the .NET just-in-time compiler. A method that it fails on ends the
 /// <c>cobol</c> process, or the COBOL program, with an access violation at the moment the runtime chooses to optimize it: a crash that comes
-/// and goes with the timing of the run (kb/Work PB9980). A Debug build's methods are never optimized, so the Release runs carry the proof.
+/// and goes with the timing of the run. A Debug build's methods are never optimized, so the Release runs carry the proof.
 /// </summary>
 public sealed class OptimizedMethodTests
 {

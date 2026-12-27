@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.46.2",
- "rule-digest": "bd652ab188af",
+ "rule-digest": "65b27eda1505",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#terminateStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate",
  "test-ref": "conformance:cases/14.9.46-TERMINATE/l1c33_terminate_multi_order_no_close; conformance:cases/14.9.46-TERMINATE/FMT-14_9_46_2",

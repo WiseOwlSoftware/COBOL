@@ -38,7 +38,8 @@ def main():
     cpat = re.compile(citation.clause_pattern(cited.locator))
     rpat = re.compile(r'\b' + re.escape(a.rule) + r'\b', re.I) if a.rule else None
     hits = collections.defaultdict(list)
-    for base, globs in (('src', ('*.cs', '*.g4')), ('tests', ('*.cs',)), ('kb/Work', ('*.md',)), ('docs', ('*.md',))):
+    for base, globs in (('src', ('*.cs', '*.g4')), ('tests', ('*.cs',)), ('kb/Work', ('*.md',)),
+                        ('kb/GnuCOBOL/records', ('*.md',)), ('docs', ('*.md',))):
         for g in globs:
             for p in (ROOT / base).rglob(g):
                 if 'Generated' in p.parts or 'bin' in p.parts or 'obj' in p.parts:
@@ -56,9 +57,9 @@ def main():
         print(f'no citation of §2023:{a.clause}' + (f' {a.rule}' if a.rule else '') + ' — the rule may be unimplemented; '
               'check the traceability inventory row and kb/Work before surveying')
         return 1
-    groups = collections.OrderedDict((k, []) for k in ('src', 'tests', 'kb/Work', 'docs'))
+    groups = collections.OrderedDict((k, []) for k in ('src', 'tests', 'kb/Work', 'kb/GnuCOBOL', 'docs'))
     for f, ls in hits.items():
-        key = 'kb/Work' if f.startswith('kb/Work') else f.split('/')[0]
+        key = next((k for k in groups if f.startswith(k + '/')), f.split('/')[0])
         groups.setdefault(key, []).append((f, ls))
     for key, items in groups.items():
         if not items:

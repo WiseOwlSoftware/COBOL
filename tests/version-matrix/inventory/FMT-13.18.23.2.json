@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.23.2",
- "rule-digest": "7f24edaf40fe",
+ "rule-digest": "14dfa2921133",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenForegroundColorClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#Operand",
  "test-ref": "conformance:cases/13.16.21@2002-FOREGROUND-COLOR-clause/scr-fmt-foreground-color",

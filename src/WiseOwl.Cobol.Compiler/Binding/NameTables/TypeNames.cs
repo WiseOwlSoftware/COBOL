@@ -97,6 +97,14 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
             ? TypeDeclarationNamed(NameKeys.Key(name), scopeOf(carrier.Root))
             : null;
 
+    /// <summary>Record the reference the entry of <paramref name="written"/> writes, at <paramref name="at"/>, to the type-name of
+    /// <paramref name="declaration"/>, which <see cref="TypeDeclarationOf"/> answered for it. An entry copied from a type declaration or
+    /// a SAME AS operand wrote nothing: its clause is the one it is a copy of.</summary>
+    internal void RecordTypeName(DataItem declaration, string written, Editions.DiagnosticCursor at)
+    {
+        if (entries.RecordsReferences && at.Line > 0) entries.Record(entries.EntryOf(declaration), NameKeys.PositionOf(at), written.Length);
+    }
+
     /// <summary>Whether <paramref name="template"/> is the type declaration its own element's table holds under its name (a
     /// declaration refused as a duplicate is not, and is never completed).</summary>
     internal bool IsDeclaredTypeDeclaration(DataItem template)

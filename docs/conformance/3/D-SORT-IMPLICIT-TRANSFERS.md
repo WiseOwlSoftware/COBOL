@@ -16,7 +16,7 @@
   "processed as if the exception did not exist", while a fatal one terminates the SORT, or bypasses the file of a MERGE. If
   the statement ended at the first '48' or '42', the nonfatal OPEN would end it as the fatal one does, and the other
   GIVING files would lose the records that GR15 and GR12 write to each file. These are "rules for that statement" that
-  "define other behavior", so each such status runs its USE procedure and the statement goes on (kb/Work PB7720). The
+  "define other behavior", so each such status runs its USE procedure and the statement goes on. The
   USING half has no such exception: SORT GR12 b) ends the statement on a fatal READ in its own words, and a MERGE with an
   unread file has no complete result to go on to. **(b) SORT GR12 b)'s "If a fatal exception condition exists for file-name-1"** reads as the USING
   file (file-name-2): the sort file has no I-O status, and the same paragraph's "at end condition exists for

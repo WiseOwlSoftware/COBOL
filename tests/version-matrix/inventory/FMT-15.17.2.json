@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.17.2",
- "rule-digest": "4c3bc66ae4fc",
+ "rule-digest": "1ac1768ce00b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandBinder.cs#FieldOperand",
  "test-ref": "conformance:cases/15.38.3-Argument-rules/l1_datetime_general_formats; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime; conformance:cases/15.17-COMBINED-DATETIME/l1-combined-datetime-no-function-word; conformance:cases/15.17-COMBINED-DATETIME/l1-combined-datetime-one-argument",

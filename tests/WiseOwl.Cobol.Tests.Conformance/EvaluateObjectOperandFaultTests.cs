@@ -47,14 +47,20 @@ public sealed class EvaluateObjectOperandFaultTests
     /// verdict, one of each.</summary>
     [Theory]
     [InlineData("           EVALUATE TRUE WHEN RELF (1) DISPLAY \"B\" END-EVALUATE.", "COBOL1634 COBOL2096")]
-    [InlineData("           EVALUATE TRUE WHEN UNDEFX DISPLAY \"B\" END-EVALUATE.", "COBOL1634 COBOL1639")]
-    [InlineData("           EVALUATE TRUE WHEN DUP DISPLAY \"B\" END-EVALUATE.", "COBOL1634 COBOL1639")]
     [InlineData("           EVALUATE TRUE WHEN T DISPLAY \"B\" END-EVALUATE.", "COBOL1634 COBOL2270")]
     [InlineData("           EVALUATE TRUE WHEN A (0:1) DISPLAY \"B\" END-EVALUATE.", "COBOL1634 COBOL2670")]
     [InlineData("           EVALUATE TRUE WHEN RELF + A DISPLAY \"B\" END-EVALUATE.", "COBOL0844 COBOL1634")]
     [InlineData("           EVALUATE TRUE WHEN FUNCTION ABS (A) DISPLAY \"B\" END-EVALUATE.", "COBOL1627 COBOL1634")]
     [InlineData("           EVALUATE TRUE WHEN ADDRESS OF UNDEFX DISPLAY \"B\" END-EVALUATE.", "COBOL1634 COBOL1639")]
     public void ARefusedPair_StillIndicatesTheObjectsOwnReferenceFault(string statement, string expected) =>
+        Assert.Equal(expected.Split(' '), Codes(statement));
+
+    /// <summary>A bare word that identifies nothing (§2023:8.4.2.1) has no row of Table 15: declared, it could be the condition-name that a TRUE
+    /// subject takes. Its own fault is the one indicated.</summary>
+    [Theory]
+    [InlineData("           EVALUATE TRUE WHEN UNDEFX DISPLAY \"B\" END-EVALUATE.", "COBOL1639")]
+    [InlineData("           EVALUATE TRUE WHEN DUP DISPLAY \"B\" END-EVALUATE.", "COBOL1639")]
+    public void ABareWordThatIdentifiesNothing_IsNoPairToRefuse(string statement, string expected) =>
         Assert.Equal(expected.Split(' '), Codes(statement));
 
     /// <summary>The range, the partial expression and the condition rows of Table 15 hold operands too.</summary>
@@ -90,8 +96,8 @@ public sealed class EvaluateObjectOperandFaultTests
 
     /// <summary>⛔ THE INSERTION ENDS AT A COMPLETE SIMPLE CONDITION (ISO §2023:8.8.4.12.4 GR1: "The insertion
     /// of an omitted subject and/or relational operator terminates once a complete simple condition is encountered
-    /// within a complex condition"). A bare value after a condition-name, a class or sign condition, a parenthesized
-    /// group or a truth word is no object of the carried relation and no condition either (COBOL2318, §2023:8.8.4.2.1); an
+    /// within a complex condition"). A bare value after a condition-name, a class or sign condition or a parenthesized
+    /// group is no object of the carried relation and no condition either (COBOL2318, §2023:8.8.4.2.1); an
     /// abbreviated relation there has no subject (COBOL2552, §2023:8.8.4.12.1); a STATED relation restarts the insertion,
     /// so the value after it is its object. The refused pair draws these beside its Table 15 verdict, as the same
     /// condition in an IF draws them alone.</summary>

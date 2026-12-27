@@ -33,7 +33,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
     /// or a data item of any class or category"), a level-1 TYPEDEF's type-name is the symbol table's (<c>NameClass.TypeName</c>), off the
     /// data-name namespace, so <c>BindArgOperand</c> would report it undefined. Returns the type's template item, or null when the word is not a type-name. An own data-name
     /// of the same spelling cannot exist beside an own type-name (one user-word namespace); but a data-name visible
-    /// here wins over an inherited global type-name (§2023:8.4.6.2.1 3 a, a name declared in the referencing element is
+    /// here wins over an inherited global type-name (§2023:8.4.6.2.1 3) a, a name declared in the referencing element is
     /// the one referenced), which is why the guard resolves the data-name first, in the statement's
     /// scope, so inside a METHOD its own declarations of either kind come first (§2023:11.7.4 GR5).</summary>
     internal DataItem? TypeNameArgument(Core.FunctionArgumentContext a) =>
@@ -334,10 +334,6 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
             if (suffix.subscriptPart() is { } direct) { if (!Admit(direct)) return false; continue; }
             if (suffix.qualification() is not { } q || q.cobolWord() is not { } qw) return false;
             quals.Add(qw.GetText());
-            foreach (var part in q.children)
-                if (part is Antlr4.Runtime.ParserRuleContext writtenPart and (Core.SubscriptPartContext or Core.RefModPartContext)
-                    && !Admit(writtenPart))
-                    return false;
         }
         if (sp is null) return false;
 
