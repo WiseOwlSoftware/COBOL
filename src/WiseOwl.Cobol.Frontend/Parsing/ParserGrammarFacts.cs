@@ -238,6 +238,18 @@ internal static class ParserGrammarFacts
         return openers;
     });
 
+    /// <summary>The verbs of the statements that name a procedure in themselves, outside any statement they hold (PERFORM, GO, ALTER, SORT, MERGE, RESUME).</summary>
+    internal static IntervalSet ProcedureNamingVerbs => ProcedureNamingVerbSet.Value;
+
+    private static readonly Lazy<IntervalSet> ProcedureNamingVerbSet = new(static () =>
+    {
+        var verbs = new IntervalSet();
+        foreach (var call in CallsIn(CobolParserCore.RULE_statement))
+            if (RulesReachedFrom(call.target.ruleIndex, static rule => rule is not (CobolParserCore.RULE_statement or CobolParserCore.RULE_statementBlock)).Contains(CobolParserCore.RULE_procedureName))
+                verbs.AddAll(FirstOf(call.target.ruleIndex));
+        return verbs;
+    });
+
     /// <summary>FIRST(<c>statementBlock</c>): every token that can begin the grammar's imperative-statement operand.</summary>
     internal static IntervalSet StatementBlockStart => FirstOf(CobolParserCore.RULE_statementBlock);
 
