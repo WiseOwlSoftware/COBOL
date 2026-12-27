@@ -1,10 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
+using System.Globalization;
+using System.Numerics;
 using System.Text;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -20,10 +24,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// quotient's working scale now derives from its operands' PRECISION (<c>NumX.FractionPrecision</c>: the fraction digits
 /// their operands carry, never the guard digits a quotient added), and every exact arm above a quotient (sum, difference,
 /// product, negation, power) carries that precision as it carries the scale.
-/// <para>This class reads the EMITTED C#: for each expression shape that crosses a quotient (a division chain, a product,
+/// <para><see cref="ANestedQuotientsDigits_AreTheSameNumberAtEveryDepth"/> shows the rule in the VALUES: a chain of divisions by 3
+/// multiplied by a power of ten that brings the quotient's last carried digit among the receiver's. The rest of the class
+/// reads the EMITTED C#: for each expression shape that crosses a quotient (a division chain, a product,
 /// a sum and a negation of quotients, a quotient over a scaled leaf, a receiver-less relation), compiled at depth 2 and
 /// at depth 16 into receivers of scale 0, 4 and 18, the set of result scales the truncating division kernels are asked for
-/// (the fifth argument of <c>CobolNum.Divide</c> / <c>DivideOrThrow</c> and of the wide form's <c>CobolWide.DivTruncated</c>)
+/// (<c>resultScale</c> of <c>CobolNum.Divide</c> and of the wide form's <c>CobolWide.DivTruncated</c>)
 /// is the same at both depths, and none passes the carrier's 38 digits. A new arm that derives a scale from an intermediate's scale makes the depth-16 set grow and
 /// turns this red even where no golden crosses it; the goldens
 /// <c>conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb3538_*</c> pin the values.</para>
@@ -95,18 +101,23 @@ public sealed class NestedQuotientPrecisionDriftTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>The result-scale argument of every truncating division kernel call in <paramref name="cs"/>, each kernel
-    /// with its argument count and that argument's position.</summary>
+    /// <summary>The result-scale argument of every truncating division kernel call in <paramref name="cs"/>. Its position is that
+    /// of the kernel's own parameter, so a further parameter of a kernel changes nothing here.</summary>
     private static SortedSet<int> DivisionScales(string cs)
     {
         var scales = new SortedSet<int>();
-        foreach (var (call, arity, scaleAt) in new[]
+        foreach (var (kernel, method, scale) in new[]
                  {
-                     ("CobolNum.Divide(", 6, 4), ("CobolWide.DivTruncated(", 5, 4),
-                     ("CobolDec.DivTruncatedToOdd(", 3, 2),
-                     ("CobolDecWithPrecision.DivTruncatedToOdd(", 3, 2),   // its third argument is the receiver scale
-                     ("CobolExact.DivTruncated(", 3, 2),   // the run-time-scaled exact quotient: the receiver scale (the run time adds the guard digits)
+                     (typeof(CobolNum), nameof(CobolNum.Divide), "resultScale"),
+                     (typeof(CobolWide), nameof(CobolWide.DivTruncated), "resultScale"),
+                     (typeof(CobolDec), nameof(CobolDec.DivTruncatedToOdd), "scale"),
+                     // These two take the receiver's scale and add the guard digits at run time.
+                     (typeof(CobolDecWithPrecision), nameof(CobolDecWithPrecision.DivTruncatedToOdd), "receiverScale"),
+                     (typeof(CobolExact), nameof(CobolExact.DivTruncated), "receiverScale"),
                  })
+        {
+            string call = $"{kernel.Name}.{method}(";
+            int scaleAt = kernel.GetMethods().Single(m => m.Name == method).GetParameters().Single(p => p.Name == scale).Position;
             for (int at = cs.IndexOf(call, StringComparison.Ordinal); at >= 0; at = cs.IndexOf(call, at + 1, StringComparison.Ordinal))
             {
                 var args = new List<string>();
@@ -123,9 +134,9 @@ public sealed class NestedQuotientPrecisionDriftTests
                         if (c == ')') break;
                     }
                 }
-                Assert.True(args.Count == arity, $"a {call} call with {args.Count} arguments: the kernel's shape changed");
-                scales.Add(int.Parse(args[scaleAt], System.Globalization.CultureInfo.InvariantCulture));
+                scales.Add(int.Parse(args[scaleAt], CultureInfo.InvariantCulture));
             }
+        }
         return scales;
     }
 
@@ -140,6 +151,67 @@ public sealed class NestedQuotientPrecisionDriftTests
             + $"{{{string.Join(", ", shallow)}}} at depth 2: a nested intermediate's scale is being derived from an "
             + "intermediate's scale (kb/Work PB3538) instead of from its operands' precision (NumX.FractionPrecision)");
         Assert.True(deep.Max <= 38, $"a division result scale {deep.Max} passes the Int128 carrier's 38 digits");
+    }
+
+    /// <summary>What the working scale does to a value. <c>1 / 3 / … / 3</c> is no finite decimal, so a nested quotient ends at its
+    /// last carried digit, and the product with 10^k shows that digit: with 14 guard digits (DOC-A.1-123) over a receiver of scale
+    /// 0 the quotient of 1 by 3, times 10^17, is 33333333333333000, and a scale that grew with the depth would put digits in
+    /// place of the zeros. The expected value is computed here from that rule alone, for every form the dividend can have.</summary>
+    [Fact]
+    public void ANestedQuotientsDigits_AreTheSameNumberAtEveryDepth()
+    {
+        string[] dividends = ["ONE", "FUNCTION INTEGER(ONE)", "FUNCTION INTEGER(ONE) * FUNCTION INTEGER(ONE)", "FUNCTION NUMVAL(\"1\")", "1.0E0"];
+        (string Receiver, int Scale, int Power)[] receivers = [("R0", 0, 17), ("R4", 4, 20), ("R18", 18, 27)];
+        var program = new StringBuilder("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB3538V.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 ONE PIC 9 VALUE 1.
+            01 T   PIC 9 VALUE 3.
+            01 P17 PIC 9(18) VALUE 100000000000000000.
+            01 P20 PIC 9(21) VALUE 100000000000000000000.
+            01 P27 PIC 9(28) VALUE 1000000000000000000000000000.
+            01 R0  PIC 9(17).
+            01 R4  PIC 9(20).9(4).
+            01 R18 PIC 9(12).9(18).
+            PROCEDURE DIVISION.
+            MAIN.
+
+            """);
+        var expected = new List<string>();
+        foreach (var (receiver, scale, power) in receivers)
+            foreach (string dividend in dividends)
+                foreach (int depth in new[] { 1, 2, 5, 16 })
+                {
+                    string label = $"{receiver} {dividend.Replace("\"", "")} {depth} ";
+                    program.AppendLine($"    COMPUTE {receiver} = {dividend}{string.Concat(Enumerable.Repeat(" / T", depth))} * P{power}.");
+                    program.AppendLine($"    DISPLAY \"{label}\" {receiver}.");
+                    // The literal 1.0E0 carries the one fraction digit it is written with.
+                    int carried = Math.Max(scale, dividend == "1.0E0" ? 1 : 0) + 14;
+                    BigInteger quotient = BigInteger.Pow(10, carried);
+                    for (int i = 0; i < depth; i++) quotient /= 3;
+                    BigInteger digits = quotient * BigInteger.Pow(10, power) / BigInteger.Pow(10, carried - scale);
+                    int positions = receiver switch { "R0" => 17, "R4" => 24, _ => 30 };
+                    // An unchecked store in a receiver that is too small keeps the low-order digits (DOC-A.1-70).
+                    string image = (digits % BigInteger.Pow(10, positions)).ToString(CultureInfo.InvariantCulture).PadLeft(positions, '0');
+                    expected.Add(label + (scale == 0 ? image : image.Insert(positions - scale, ".")));
+                }
+        program.AppendLine("    STOP RUN.");
+
+        string dir = ScratchDirectory.Create("pb3538values");
+        try
+        {
+            string src = Path.Combine(dir, "p.cob"), dll = Path.Combine(dir, "p.dll");
+            File.WriteAllText(src, program.ToString());
+            var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
+                src, EditionInfo.Of(2023), dll, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
+            Assert.True(compiled.Success, string.Join("; ", compiled.Diagnostics.Errors()));
+            var run = ProcessObserver.ObserveOrThrow(new ProcessStartInfo("dotnet", $"\"{dll}\"") { WorkingDirectory = dir }, null, runDirectory: dir);
+            Assert.True(run.ExitCode == 0, run.Stderr);
+            Assert.Equal(expected, run.Stdout.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n'));
+        }
+        finally { ScratchDirectory.Remove(dir); }
     }
 
     [Fact]
