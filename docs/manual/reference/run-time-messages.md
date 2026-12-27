@@ -116,7 +116,7 @@ A condition that is not fatal writes no message.
   - OCCURS DEPENDING value *depending* is outside *min*..*max**where*
 - `EC-BOUND-PTR`
   - reference to a based item whose data-address pointer does not address data storage
-  - reference to a based item outside its addressed storage
+  - reference to a based item outside its addressed storage (offset *offset* + width *width* over *length* positions
   - SET pointer UP/DOWN BY over a pointer that does not address data storage
 - `EC-BOUND-REF-MOD`
   - reference-modification position *shown* is not an integer
@@ -204,16 +204,16 @@ A condition that is not fatal writes no message.
 
 <!-- generated:ec-i-o-messages -->
 - `EC-I-O`
-  - I-O status *status* on *select name* (*statement*); the file has no FILE STATUS clause and no USE procedure applies (*uncovered fatal status rule*)
+  - I-O status *status* on *select name* (*statement*); the file has no FILE STATUS clause and no USE procedure applies
 <!-- /generated:ec-i-o-messages -->
 
 ### EC-LOCALE messages
 
 <!-- generated:ec-locale-messages -->
 - `EC-LOCALE-INCOMPATIBLE`
-  - a record key the locale's collating sequence does not order — an ill-formed UTF-16 operand (*incompatible rule*)
-  - a locale-based comparison over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand (*incompatible rule*)
-  - a locale-based key over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand (*incompatible rule*)
+  - a record key the locale's collating sequence does not order — an ill-formed UTF-16 operand
+  - a locale-based comparison over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand
+  - a locale-based key over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand
 - `EC-LOCALE-INVALID`
   - *operation*: the locale '*collate*' has no *category name* content in this environment — its locale content is incomplete
   - FUNCTION *fn*: the locale '*collate*' defines mon_thousands_sep and mon_decimal_point as the same string, which makes the monetary format ambiguous
@@ -223,7 +223,7 @@ A condition that is not fatal writes no message.
   - SET LOCALE: the locale '*external*' is not available in this operating environment
   - SET LOCALE USER-DEFAULT: the locale '*external*' is not available in this operating environment
   - *operation*: the locale '*collate*' is not available in this operating environment
-  - the locale '*tag*' of the IS LOCALE collating sequence is not available in this operating environment (*missing rule*)
+  - the locale '*tag*' of the IS LOCALE collating sequence is not available in this operating environment
 - `EC-LOCALE-SIZE`
   - PICTURE LOCALE editing: the edit produced *h* character positions and the item's SIZE is *size*; the truncated character '*h*' is neither a zero nor a space caused by a suppressed zero
 <!-- /generated:ec-locale-messages -->
@@ -265,25 +265,24 @@ A condition that is not fatal writes no message.
 
 <!-- generated:ec-program-messages -->
 - `EC-PROGRAM-ARG-MISMATCH`
-  - *activated*: *args* argument(s) against *formal count* formal parameter(s) (*required count* required) — ISO §2023:14.8.2.1 via *conformance rule* — EC-PROGRAM-ARG-MISMATCH
-  - *activated*: argument *i* (*describe*, *to upper invariant*) and the corresponding formal parameter (*describe*) do not conform: *why* — ISO §2023:14.8.2 via *conformance rule* — EC-PROGRAM-ARG-MISMATCH
-  - *activated*: *returning* — ISO §2023:14.8.3.1 via *conformance rule* — EC-PROGRAM-ARG-MISMATCH
-  - *activated*: the RETURNING item of the activated *element* (*describe*) and the receiving item (*describe*) do not conform: *ret why* — ISO §2023:14.8.3.3 via *conformance rule* — EC-PROGRAM-ARG-MISMATCH
+  - *activated*: *args* argument(s) against *formal count* formal parameter(s) (*required count* required)
+  - *activated*: argument *i* (*describe*, *to upper invariant*) and the corresponding formal parameter (*describe*) do not conform: *why*
+  - *activated*: the RETURNING item of the activated *element* (*describe*) and the receiving item (*describe*) do not conform: *ret why*
   - CALL argument #*position*: its carrier (*type*) cannot be read through *formal* — the argument and the formal parameter do not conform
-  - RETURNING delivery: the receiver of a strongly-typed group with an object-reference or pointer leaf states no storage area to hold its references — ISO §2023:14.6.5; §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH
-  - RETURNING delivery: *statement* has no conforming store into the activating element's RETURNING item (carrier *type*) — ISO §2023:14.8.3 conformance; §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH
+  - RETURNING delivery: the receiver of a strongly-typed group with an object-reference or pointer leaf states no storage area to hold its references
+  - RETURNING delivery: *statement* has no conforming store into the activating element's RETURNING item (carrier *type*)
 - `EC-PROGRAM-ARG-OMITTED`
   - reference to formal parameter *formal*, for which the omitted-argument condition is true
 - `EC-PROGRAM-CANCEL-ACTIVE`
   - CANCEL '*n*': program is active
   - CANCEL '*n*': program has been called and has not executed an EXIT PROGRAM statement
 - `EC-PROGRAM-NOT-FOUND`
-  - module *registrar* cannot run in this run unit: *problem* (*not located rule*)
-  - module *registrar* cannot run in this run unit: its registrar failed with *fault text*, so none of its programs is registered (*not located rule*)
-  - module *registrar* cannot run in this run unit: *skew* (*not located rule*)
-  - module *registrar* cannot run in this run unit: *conflict* (*not located rule*)
-  - module *registrar* cannot run in this run unit: *unserved* (*not located rule*)
-  - module *registrar* cannot run in this run unit: a module whose type it names has no registration this runtime can read, *fault text* (*not located rule*)
+  - module *registrar* cannot run in this run unit: *problem*
+  - module *registrar* cannot run in this run unit: its registrar failed with *fault text*, so none of its programs is registered
+  - module *registrar* cannot run in this run unit: *skew*
+  - module *registrar* cannot run in this run unit: *conflict*
+  - module *registrar* cannot run in this run unit: *unserved*
+  - module *registrar* cannot run in this run unit: a module whose type it names has no registration this runtime can read, *fault text*
   - module *registrar* cannot run in this run unit: its function or program '*call name*' is already registered, as a function or program, by module *module*, and an externalized name identifies one instance in a run unit
   - the module could not be loaded and registered: *fault text*
   - FUNCTION '*form*': the user-defined function could not be located in the run unit*not located reason*
@@ -405,7 +404,7 @@ A declarative does not run. Turn checking on to handle the condition.
 - the file of a module that is deployed is damaged, so its code cannot be executed (*fault text*)
 - a module that is deployed is not the one another module of the run unit was compiled with, so the code that names it cannot be executed (*fault text*)
 - *statement*; at COBOL-85 the result of such a reference is undefined (§1989:A.2.2 p3) and the run unit is terminated, as §1993:p.B-46 allows
-- I-O status *status* on *select name* (*statement*); the file has no FILE STATUS clause and no USE procedure applies (*uncovered fatal status rule*)
+- I-O status *status* on *select name* (*statement*); the file has no FILE STATUS clause and no USE procedure applies
 - WISEOWL_COBOL_IO_TRACE='*path*': the I-O status trace cannot be written: *reason*
 - a subclass carries a copy of the class '*copied*', and *problem*
 - the class '*copied*' in '*name*' no longer carries the definition a subclass's copy of it was made from: recompile the subclass's module against the module now deployed

@@ -33,9 +33,12 @@ HEADING = re.compile(r"^#{1,6}\s+(?P<title>.+?)\s*$", re.MULTILINE)
 DIAGNOSTIC_CODE = re.compile(r"\bCOBOL\d{4}\b")
 FENCE = re.compile(r"^```(?P<info>[^\n`]*)\n(?P<body>.*?)^```[ \t]*$", re.DOTALL | re.MULTILINE)
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+AFTER = re.compile(r"<!-- example: after (?P<section>\S+) -->")
 ATTRIBUTE = re.compile(r'(?P<key>[a-z]+)=(?:"(?P<quoted>[^"]*)"|(?P<bare>\S+))')
 #: What a `text` block with one of these titles holds of the program before it, and the key the extract gives it.
 RESULTS = {"Output": "stdout", "Standard error": "stderr", "Compiler output": "messages"}
+#: A `text` block with this title and a file's name holds what the program before it leaves in that file.
+CONTENTS = "Contents of "
 #: The languages whose blocks a test runs or a named table of the test accounts for. `xml`, `bash` and untitled `text` blocks are no examples.
 EXAMPLE_LANGUAGES = ("cobol", "csharp", "json")
 
@@ -193,11 +196,15 @@ def examples(page_texts: dict[str, str]) -> tuple[dict, list[str]]:
 
     A titled block is a file of that directory. A `*.cob` file states `edition=` and `format=`, and is compiled; `expect=CODE[,CODE]` says
     that it draws exactly these diagnostics, and `exit=N` that its run ends with that status. A `*.cs` file is a .NET host of the section's
-    programs. A `text` block titled as RESULTS says holds what the program before it prints. Every other block of an example language, and
-    a result with no program before it in the section, is a fragment: the test completes it or says why it does not run."""
+    programs. A `text` block titled as RESULTS says holds what the program before it prints, and one titled CONTENTS and a file's name
+    what it leaves in that file. A section with the comment `<!-- example: after PAGE.md#section -->` continues that section: the test
+    runs it first, in the same directory. Every other block of an example language, and a result with no program before it in the
+    section, is a fragment: the test completes it or says why it does not run."""
     sections, fragments, commands, problems = [], [], [], []
     for page, body in page_texts.items():
-        body = COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), body.replace("\r\n", "\n"))
+        body = body.replace("\r\n", "\n")
+        continued = [(m.start(), m.group("section")) for m in AFTER.finditer(body)]
+        body = COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), body)
         heads = [(m.start(), slug_of(m.group("title"))) for m in HEADING.finditer(body)
                  if m.group(0).startswith("## ") and not _in_fence(body, m.start())]
         for n, (start, slug) in enumerate([(0, ""), *heads]):
@@ -216,6 +223,8 @@ def examples(page_texts: dict[str, str]) -> tuple[dict, list[str]]:
                     if RESULTS[title] in programs[-1]:
                         problems.append(f"{where} is a second {title} of {programs[-1]['file']}")
                     programs[-1][RESULTS[title]] = text
+                elif language == "text" and title and title.startswith(CONTENTS) and programs:
+                    programs[-1].setdefault("writes", []).append({"file": title[len(CONTENTS):], "text": text})
                 elif language in ("cobol", "csharp") and title and title.endswith((".cob", ".cs")):
                     program = {"file": title, "source": text}
                     if language == "cobol":
@@ -233,9 +242,25 @@ def examples(page_texts: dict[str, str]) -> tuple[dict, list[str]]:
                     files.append({"file": title, "text": text})
                 elif language in EXAMPLE_LANGUAGES or language == "text" and title:
                     fragments.append({"section": name, "language": language, "text": text})
-            if programs:
-                sections.append({"section": name, "files": files, "programs": programs})
-    return {"sections": sections, "fragments": fragments, "commands": commands}, problems
+            after = [s for at, s in continued if start <= at < end]
+            if after and (len(after) > 1 or not programs):
+                problems.append(f"{name} continues {' and '.join(after)}: a section with a program continues one section")
+            elif programs:
+                sections.append({"section": name} | ({"after": after[0]} if after else {}) | {"files": files, "programs": programs})
+    return {"sections": sections, "fragments": fragments, "commands": commands}, problems + _continuation_problems(sections)
+
+
+def _continuation_problems(sections: list[dict]) -> list[str]:
+    """Each section that continues one without a program, or in the end itself."""
+    after = {s["section"]: s.get("after") for s in sections}
+    out = []
+    for name in after:
+        seen, at = [name], after[name]
+        while at in after and at not in seen:
+            seen, at = [*seen, at], after[at]
+        if at is not None and (at in seen or len(seen) == 1):
+            out.append(f"{name} continues {at}, which " + ("continues it in turn" if at in seen else "is no section with a program"))
+    return out
 
 
 def _in_fence(body: str, at: int) -> bool:
@@ -352,6 +377,14 @@ def self_test() -> list[str]:
                          "programs": [{"file": "p.cob", "source": "X\n", "edition": 85, "format": "fixed", "expect": ["COBOL0001"], "exit": 1, "stdout": "1\n"}]}],
            "fragments": [{"section": "a.md#t", "language": "json", "text": "{}\n"}, {"section": "a.md#t", "language": "text", "text": "m\n"}],
            "commands": [{"page": "a.md", "command": "cobol p.cob"}]}, [])),
+        ("a section continues an earlier one, and its program's file is extracted",
+         [(s.get("after"), s["programs"][0].get("writes")) for s in examples({"a.md": shown["a.md"] + '## U\n<!-- example: after a.md#s -->\n```cobol '
+          'title="q.cob" edition=85 format=fixed\nX\n```\n```text title="Contents of o.txt"\n2\n```\n'})[0]["sections"]],
+         [(None, None), ("a.md#s", [{"file": "o.txt", "text": "2\n"}])]),
+        ("a section that continues itself is a finding",
+         len(examples({"a.md": shown["a.md"].replace("## S\n", "## S\n<!-- example: after a.md#s -->\n")})[1]), 1),
+        ("a section that continues no section is a finding",
+         len(examples({"a.md": shown["a.md"].replace("## S\n", "## S\n<!-- example: after a.md#u -->\n")})[1]), 1),
         ("a program without its edition is a finding", len(examples({"a.md": shown["a.md"].replace("edition=85 ", "")})[1]), 1),
         ("an unknown attribute is a finding", len(examples({"a.md": shown["a.md"].replace("exit=", "exits=")})[1]), 1),
         ("a second output is a finding", len(examples({"a.md": shown["a.md"].replace("## T", '```text title="Output"\n2\n```\n## T')})[1]), 1),

@@ -143,9 +143,11 @@ lists the statuses.
 
 ## Next
 
+- The [tutorial](../tutorial/data-file/) builds a small application: a data file, a report and a C# caller.
 - [The `cobol` command](../user-guide/command-line/) describes every option.
 - [Editions](../user-guide/editions/) explains `--std`, which selects COBOL 1985, 2002, 2014 or 2023, and how to choose one. The programs on
   this page are COBOL 2023, the default. COBOL 1985 needs a paragraph-name before the first statement, so `--std 85` refuses `hello.cob`.
 - [Source format and COPY libraries](../user-guide/source-format/) covers free-form source and copybooks.
 - [Find an error in a program](../user-guide/debugging/) shows how to find the statement that went wrong.
+- [Deployment](../deployment/) says how to run a program on another machine.
 - [.NET interoperability](../dotnet-interop/) shows how to call a COBOL program from a C# program.

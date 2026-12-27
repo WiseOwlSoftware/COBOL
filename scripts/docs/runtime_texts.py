@@ -45,6 +45,7 @@ _NAME = re.compile(r'"(EC-[A-Z0-9-]+)"')
 _CONST = re.compile(r"\bconst string (\w+) =")
 _NUMBER = re.compile(r"\bconst (?:int|long) (\w+) = ([0-9_ *()L]+);")
 #: The rule a message ends with, in parentheses or after a dash.
+_RULE_TAIL = re.compile(r" — ISO §[^—]*(?: — EC-[A-Z-]+)?$| \(<(?:[a-z ]+ rule|statement)>\)$")
 _RULE = re.compile(r"\s*(?:\((?:[^()]|\([^()]*\))*(?:§|docs/conformance|<rule>)(?:[^()]|\([^()]*\))*\)|— ISO §\S+(?: GR\S+)?)\s*$")
 _MEMBER = re.compile(r"\b(\w+)\((?:[^()]|\([^()]*\))*\)\s*(?:=>|\{)")
 _WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+")
@@ -62,6 +63,7 @@ class Text:
 
 def without_rule(text: str) -> str:
     """`text` without the citation it ends with."""
+    text = _RULE_TAIL.sub("", text)
     while (shorter := _RULE.sub("", text)) != text:
         text = shorter
     return text

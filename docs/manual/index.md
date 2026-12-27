@@ -19,6 +19,7 @@ answered.
 |---|---|
 | install the compiler | [Install](install/) |
 | compile and run a first program, and one that reads a file | [Getting started](getting-started/) |
+| build a small application step by step: a data file, a report and a C# caller | [Tutorial](tutorial/data-file/) |
 | choose the edition of COBOL for a program | [Editions](user-guide/editions/#which-edition-to-choose) |
 | use the `cobol` command, its options and its editions | [User guide](user-guide/command-line/) |
 | look up a command-line option | [Command-line reference](reference/command-line/) |
@@ -35,6 +36,7 @@ answered.
 | know how long an expression may be and how deep statements may nest | [Limits of the compiler](user-guide/limits/) |
 | call a COBOL program from C#, F# or Visual Basic | [.NET interoperability](dotnet-interop/) |
 | call a program or function compiled in another compilation | [Separately compiled units](separately-compiled-units/) |
+| run a program on another machine, under a scheduler or in a container, or upgrade the runtime library | [Deployment](deployment/) |
 | move a program from IBM Enterprise COBOL, Micro Focus or GnuCOBOL | [Migrating](migrating/) |
 | see what changed in a release | [Release notes](release-notes/) |
 

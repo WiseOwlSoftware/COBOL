@@ -20,8 +20,7 @@ regions writers fill. These checks hold it true:
     transcription's styled `<pre>` (the site sets the line height), no page prints a bare box bar `║` of the 1985
     transcription (a level 2 box is a `.l2` highlight, `ref_standard.boxed`; a general format keeps its bars as the
     invisible characters `ref_standard.L2_BAR`), and no page names a path of the
-    source repository, which is private (DESIGN-USER-DOCUMENTATION section 3), outside an HTML comment; the generated
-    "Proven by" lists of conformance-suite tests aside;
+    source repository, which is private (DESIGN-USER-DOCUMENTATION section 3), outside an HTML comment;
   * `coverage` counts the TODO markers the writers have still to clear, page by page: reported, failing only under
     `--strict` (DESIGN-USER-DOCUMENTATION section 5).
 """
@@ -64,9 +63,8 @@ FENCE = re.compile(r"^```(?P<info>[^\n`]*)\n(?P<body>.*?)^```[ \t]*$", re.DOTALL
 OUTPUT_INFO = 'text title="Output"'
 LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 HTML_ID = re.compile(r"""\bid=["'](?P<id>[^"']+)["']""")
-#: A path of the source repository. The conformance suite's tests are not matched: a reference page's "Proven by"
-#: section lists them by path (DESIGN-USER-DOCUMENTATION section 4.2).
-REPOSITORY_PATH = re.compile(r"(?<![\w/.-])(?:docs|tests|kb|src|scripts|specs)/[\w.-]+(?:/[\w.-]+)*")
+#: A path of the source repository.
+REPOSITORY_PATH = re.compile(r"(?<![\w/.-])(?:docs|tests|kb|src|scripts|specs|conformance-suite)/[\w.-]+(?:/[\w.-]+)*")
 #: A line of running text the 1985 box encloses whole (`║<u>Format 3</u>:║`).
 #: The pages written for the repository's writers and never published: the site's sync leaves them out.
 UNPUBLISHED = ("reference/CONTRIBUTING.md",)

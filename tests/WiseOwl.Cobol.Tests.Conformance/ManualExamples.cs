@@ -50,9 +50,14 @@ internal static class ManualExamples
         }
     }
 
-    /// <summary>Compile a section's programs in the order the page prints them, then hold each to what the page shows of it.</summary>
-    internal static void Verify(JsonElement section) => InDirectory(dir =>
+    /// <summary>Hold a section to what its page shows, after the sections it continues.</summary>
+    internal static void Verify(JsonElement section) => InDirectory(dir => Verify(section, dir, []));
+
+    /// <summary>Compile a section's programs in the order the page prints them, then hold each to what the page shows of it.
+    /// <paramref name="modules"/> are the COBOL programs in <paramref name="dir"/> that a host may call.</summary>
+    private static void Verify(JsonElement section, string dir, List<string> modules)
     {
+        if (section.TryGetProperty("after", out var earlier)) Verify(Section(earlier.GetString()!), dir, modules);
         string name = section.GetProperty("section").GetString()!;
         foreach (var file in section.GetProperty("files").EnumerateArray())
         {
@@ -61,7 +66,6 @@ internal static class ManualExamples
             File.WriteAllText(path, file.GetProperty("text").GetString());
         }
         var programs = section.GetProperty("programs").EnumerateArray().ToList();
-        var modules = new List<string>();
         foreach (var program in programs.Where(IsCobol))
         {
             string file = program.GetProperty("file").GetString()!;
@@ -84,8 +88,12 @@ internal static class ManualExamples
             Assert.True(exit == status, $"{name}: {file} ends with {exit} and its page says {status}: {stderr}");
             if (program.TryGetProperty("stdout", out var output)) Assert.Equal(CutRunner.Normalize(output.GetString()!), stdout);
             if (program.TryGetProperty("stderr", out var error)) Assert.Equal(CutRunner.Normalize(error.GetString()!), stderr);
+            if (program.TryGetProperty("writes", out var written))
+                foreach (var left in written.EnumerateArray())
+                    Assert.Equal(CutRunner.Normalize(left.GetProperty("text").GetString()!),
+                        CutRunner.Normalize(File.ReadAllText(Path.Combine(dir, left.GetProperty("file").GetString()!))));
         }
-    });
+    }
 
     /// <summary>A COBOL program states its edition; the other programs are C# hosts.</summary>
     private static bool IsCobol(JsonElement program) => program.TryGetProperty("edition", out _);

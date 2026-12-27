@@ -75,8 +75,8 @@ document it means (the conformance statement) and, once the manual carries it, l
 
 | Part | Where | State |
 |---|---|---|
-| 1. Getting started and a tutorial | `install.md`, `getting-started.md` | hand-written; the tutorial is to come |
-| 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md` | hand-written (§4.6) |
+| 1. Getting started and a tutorial | `install.md`, `getting-started.md`, `tutorial/` | hand-written |
+| 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md`, `deployment.md` | hand-written (§4.6) |
 | 3. Language reference | `reference/1985/` | generated frame, hand-written entries (§4.2) |
 | 4. Diagnostics reference | `reference/diagnostics/` | generated frame, hand-written cause and example (§4.5) |
 | 5. Runtime reference | `reference/exception-conditions.md`, `reference/run-time-messages.md`; the I-O status values in `user-guide/file-types.md`; `user-guide/environment-variables.md` | §4.4 |
@@ -237,13 +237,15 @@ Each generator writes its chapter from the source it names, so a generated regio
   contents and the transcription's own cross-references), each appendix page as `ref_standard.rendered` writes it;
 - every §-citation anywhere in `docs/manual/` resolves (`cite.resolve`, the citation checker's own judgment);
 - no published page opens a general format with a styled `<pre>`, prints a bare box bar `║` outside code (a level 2
-  box is the `l2` mark), and no published page names a path of the source repository outside an HTML comment (§3; the
-  "Proven by" lists of conformance-suite tests aside) (`reference.published_findings`). Derived prose that names a path
+  box is the `l2` mark), and no published page names a path of the source repository outside an HTML comment (§3)
+  (`reference.published_findings`). Derived prose that names a path
   (a descriptor's title, a change record's reason) is corrected at its source: the descriptor, or the inventory record
   through a `record_verdicts.py` batch;
 - every example a hand-written page prints is in `tests/doc-facts/manual-examples.json` (`doc_audits.py --write-manual`), and the
   Conformance test `ManualExamplesTests` puts the files and programs of a section (`##`) in one directory, compiles each program at its
-  edition, runs it and compares its output, its messages and its exit status with the page. An example that is no whole program is a
+  edition, runs it and compares its output, its messages, its exit status and the files the page shows (`title="Contents of FILE"`) with the
+  page. A section with the comment `<!-- example: after PAGE.md#section -->` continues that section, as each step of the tutorial
+  continues the step before it: the test runs both in one directory. An example that is no whole program is a
   fragment: `ManualFragmentTests` completes each, or names it with the reason it does not run, and fails for one it does not name. It also
   gives every `cobol` command line of the pages to the command's parser;
 - every example a reference page prints is in `tests/doc-facts/reference-examples.json`
