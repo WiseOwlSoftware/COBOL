@@ -41,7 +41,7 @@
   does, so `MOVE FUNCTION ABS (DN) TO X5` stores 73792 where `MOVE DN TO X5` does, and `COMPUTE R ROUNDED MODE IS PROHIBITED = FUNCTION
   ABS (A1)` stores or raises the size error as `= A1` does <!-- maintainers: `IntrinsicCarrierRules.Binary64ResultIsApproximation`; witnesses
   `conformance:cases/15.4.1-Numeric-and-integer-functions/pb4622_float_item_function_value_exact`, `…_prohibited`, `…_standard_decimal` -->. An
-  approximation that is an infinity has no decimal and is treated as the binary64 infinity it is. <!-- maintainers: Code: `CobolDec.FromApproximation`, `NumericResults.FromDouble`, the landings of `CobolFloat` with
+  approximation that is an infinity has no decimal and is treated as the binary64 infinity it is. <!-- maintainers: Code: `CobolDec.FromApproximation`, `FixedPointStore.StoreReal`, the landings of `CobolFloat` with
   `FloatKind.Approximation` (the decimal lane's `ToUnscaledChecked`, `ToUnscaled` and `ToUnscaledIntermediate`). Witnesses:
   `conformance:cases/15.35.4-Returned-value-rule/pb4516_function_value_lands_one_way`,
   `conformance:cases/15.35.4-Returned-value-rule/pb4516_function_value_prohibited`,

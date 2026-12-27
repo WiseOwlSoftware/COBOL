@@ -16,16 +16,8 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// catalog row: the single render channel.
 /// Three §2023:15.2-type shapes:
 /// <list type="bullet">
-///   <item><b>floating-math</b> (<see cref="NativeFamily.Binary64"/>, §2023:15.4.1 native-arithmetic license), compute in double; a
-///         FIXED-POINT receiver then quantizes through the one <c>NumericResults.FromDouble</c> at the landing
-///         <see cref="ReceiverContext.FloatLanding"/> chooses (the resultant identifier's scale + the statement's
-///         ROUNDED mode when this value is the transfer, so the arithmetic channel and the MOVE channel land one
-///         returned value identically, §2023:15.4.1; otherwise the ≥9 float floor capped at the
-///         receiver's Int128 headroom, with truncation, so a saturation can never store silently), while a
-///         float receiver and a
-///         receiver-less context both keep the binary64 value: §2023:15.4.1 leaves the returned value's
-///         representation to the implementor, and with no receiver there is no scale to quantize to
-///         (<c>ReceiverContext.None</c>: IF conditions, EVALUATE subjects, DISPLAY operands);</item>
+///   <item><b>floating-math</b> (<see cref="NativeFamily.Binary64"/>, §2023:15.4.1 native-arithmetic license), compute in double; the value stays a
+///         binary64, whose representation §2023:15.4.1 leaves to the implementor, and a fixed-point receiver's store lands it once;</item>
 ///   <item><b>exact numeric / integer</b>, unscaled Int128 values at a known scale, aligned with the same
 ///         <see cref="NumericRenderer.AlignNode"/> machinery the arithmetic verbs use (§2023:8.8.1);</item>
 ///   <item><b>alphanumeric</b>, the instance string channel (<see cref="RenderStringNode"/>, reached from
@@ -119,8 +111,8 @@ internal sealed class IntrinsicRenderer
         var lane = _num.CurrentLaneContext;
         if (FunctionCarrierLaw.DecidedByFunction(function, lane.Arithmetic) is { } fixedByFunction) return fixedByFunction;
         var bound = FunctionValueLane.Arguments(ic, lane);
-        if (FunctionCarrierLaw.Decide(function, bound, lane.Arithmetic, ReceiverFacts.Unknown, lane.ChecksIntermediateRange) is OnBinary64 formed) return formed;
-        return FunctionCarrierLaw.Decide(function, [.. bound.Select((a, i) => Rendered(ic, i, a))], lane.Arithmetic, _num.Receiver.CarrierFacts,
+        if (FunctionCarrierLaw.Decide(function, bound, lane.Arithmetic, lane.ChecksIntermediateRange) is OnBinary64 formed) return formed;
+        return FunctionCarrierLaw.Decide(function, [.. bound.Select((a, i) => Rendered(ic, i, a))], lane.Arithmetic,
             lane.ChecksIntermediateRange);
     }
 

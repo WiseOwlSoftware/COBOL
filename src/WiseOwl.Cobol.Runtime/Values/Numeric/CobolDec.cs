@@ -839,7 +839,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// value further from zero than permitted for the associated resultant data item", which this is not). The
     /// magnitude is the unsigned receiver's stored value (§2023:14.9.25.4 GR6 d 2 b); a negative result is rounded as signed,
     /// first, like every other landing. A magnitude past 2^128 is the signed twin's disposition (checked: EC-SIZE-TRUNCATION;
-    /// unchecked: the low-order digits a ≤38-digit store can use), because it is the same value past every container.</summary>
+    /// unchecked: the container's low-order bits, DOC-A.1-70), because it is the same value past every container.</summary>
     internal UInt128 ToUnscaledMagnitude(int scale, CobolRounding mode, bool checkedTransfer)
     {
         int shift = Exp + scale;
@@ -848,7 +848,8 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
             var (hi, lo) = CobolWide.Mul128(DecUnscaled.UAbs(Sig), (UInt128)Pow10.AsWide(shift));
             if (hi == 0) return lo;
         }
-        return DecUnscaled.UAbs(ToUnscaledCore(scale, mode, checkedTransfer));
+        // Only appended digits take a value of 34 digits past 2^128. An unchecked transfer then keeps the low-order bits of the magnitude.
+        return shift > 0 && !checkedTransfer ? CobolNum.LowOrder128(DecUnscaled.UAbs(Sig), shift) : DecUnscaled.UAbs(ToUnscaledCore(scale, mode, checkedTransfer));
     }
 
     private Int128 ToUnscaledCore(int scale, CobolRounding mode, bool checkedTransfer, bool intermediate = false)

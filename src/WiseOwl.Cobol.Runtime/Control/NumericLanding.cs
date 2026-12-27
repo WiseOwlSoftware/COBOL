@@ -9,61 +9,23 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// adapters all land through it, so no lane can answer differently.</summary>
 internal static class NumericLanding
 {
-    /// <summary>The one NUMERIC landing of this ABI (ISO §2023:14.2.3 GR9/GR10). Every numeric arm
-    /// below reaches its receiving side through this: the crossing IS "a COMPUTE statement without the ROUNDED
-    /// phrase" whose receiving operand is a data item of the formal's description (GR9's prototyped/NESTED
-    /// branch, GR10's allocated record), and GR11 resolves every reference to the formal through that same
-    /// linkage description, so the GR8 aliasing view owes the identical landing, one value at a time, rather
-    /// than a raw reinterpretation of the caller's bits.
-    /// <para>The landing has two halves and both are necessary. (1) The scale alignment widens with store
-    /// semantics (<see cref="CobolNum.RescaleStoreCap"/>): §2023:14.7.5 case 3's overflow "after radix point
-    /// alignment" is a receiver overflow, and with no SIZE ERROR phrase and checking off its documented
-    /// disposition is the result's low-order digits (docs/conformance DOC-A.1-70), never the binary two's
-    /// complement of an intermediate, which is not any rule. <c>BY CONTENT 1000000000000000000000000000000</c>
-    /// into a <c>PIC S9(9)V9(9)</c> formal would arrive as 873995514.006732800 were the unchecked
-    /// <c>Rescale</c> to form 10^39 and wrap. (2) The digit-capacity conformance
-    /// (<see cref="FixedPointStore.Store(Int128, int, in NumProfile, CobolRounding)"/>) then reduces to the formal's picture, without it the
-    /// <c>T.CreateTruncating</c> below is itself a BINARY truncation to the carrier, so an 18-digit argument
-    /// viewed through a <c>PIC S9(4)V99</c> formal would arrive as −9838.16 where the low-order digits are 5678.00.</para></summary>
-    /// <remarks><paramref name="toScale"/> is the emitted formal's <c>PicInfo.Scale</c> and
-    /// <paramref name="receiver"/> is the profile emitted from the same <c>PicInfo</c>, whose
-    /// <c>FractionDigits</c> is that same <c>Scale</c> (<c>PicInfo.ProfileValues</c>), so
-    /// <see cref="FixedPointStore.Store(Int128, int, in NumProfile, CobolRounding)"/>'s own internal rescale is the identity here and cannot re-introduce an
-    /// unchecked widening behind this one. Keep them emitted from one <c>PicInfo</c>.</remarks>
-    internal static Int128 Land(Int128 unscaled, int fromScale, int toScale, in NumProfile receiver) =>
-        FixedPointStore.Store(CobolNum.RescaleStoreCap(unscaled, fromScale, toScale, CobolRounding.Truncation),
-                       toScale, receiver, CobolRounding.Truncation);
+    /// <summary>The one NUMERIC landing of this ABI (ISO §2023:14.2.3 GR9/GR10): the crossing IS "a COMPUTE statement without the ROUNDED phrase" whose
+    /// receiving operand is a data item of the formal's description, so it is that statement's store (<see cref="FixedPointStore"/>) with TRUNCATION. GR11 resolves
+    /// every reference to the formal through the same linkage description, so the GR8 aliasing view owes the identical landing, one value at a time, rather than a raw
+    /// reinterpretation of the caller's bits.
+    /// <para><paramref name="checking"/> selects §2023:14.7.5's no-phrase rule 4 (EC-SIZE-TRUNCATION raises) in place of the unchecked landing (docs/conformance DOC-A.1-70).
+    /// It is the activating element's state and only <see cref="LandForFormal"/> sets it: GR9 and GR10 say the allocated record is "allocated by the
+    /// activating runtime element during the process of initiating the activation", so that element performs the COMPUTE and its declaratives see the raise.</para></summary>
+    private static Int128 Land(Int128 unscaled, int fromScale, in NumProfile receiver, bool checking) =>
+        checking ? FixedPointStore.StoreOrRaise(unscaled, fromScale, receiver) : FixedPointStore.Store(unscaled, fromScale, receiver);
 
-    /// <summary>The binary64 lane of <see cref="Land(Int128, int, int, in NumProfile)"/>: the quantization to
-    /// the receiving description's scale happens here, and past the <c>Int128</c> carrier
-    /// <see cref="CobolFloat.ToScaledUnchecked"/> keeps supplying the value's low-order digits
-    /// for the same <see cref="FixedPointStore.Store(Int128, int, in NumProfile, CobolRounding)"/> to reduce to the picture.</summary>
-    internal static Int128 Land(double value, FloatKind kind, int toScale, in NumProfile receiver) =>
-        FixedPointStore.Store(CobolFloat.ToScaledUnchecked(value, kind, toScale, CobolRounding.Truncation),
-                       toScale, receiver, CobolRounding.Truncation);
+    /// <summary>The unsigned 16-byte container's lane of <see cref="Land(Int128, int, in NumProfile, bool)"/>, whose values reach 2^128 − 1.</summary>
+    private static Int128 Land(UInt128 magnitude, int fromScale, in NumProfile receiver, bool checking) =>
+        checking ? FixedPointStore.StoreUOrRaise(magnitude, fromScale, receiver) : FixedPointStore.StoreU(magnitude, fromScale, receiver);
 
-    /// <summary>The EC-SIZE-checked twin of <see cref="Land(Int128, int, int, in NumProfile)"/>: the same
-    /// §2023:14.2.3 GR9/GR10 COMPUTE, with §2023:14.7.5's no-phrase rule 4 in force instead of DOC-A.1-70's low-order
-    /// digits. It exists only on the activating side (<see cref="LandForFormal"/>): the
-    /// crossing's COMPUTE is performed by the activating runtime element (GR9/GR10 say the allocated record is
-    /// "allocated by the activating runtime element during the process of initiating the activation") so the
-    /// checking state that decides between the two dispositions is the activating element's, and so are the
-    /// declaratives that see the raise. <c>toScale</c> is not a parameter here because it can only ever be
-    /// <c>receiver.FractionScale</c> (the remark on the unchecked overload), and
-    /// <see cref="FixedPointStore.StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/> reads it from the
-    /// profile, so the checked landing cannot be handed a scale the capacity check disagrees with.</summary>
-    private static Int128 LandChecked(Int128 unscaled, int fromScale, in NumProfile receiver) =>
-        FixedPointStore.StoreOrRaise(unscaled, fromScale, receiver, CobolRounding.Truncation);
-
-    /// <summary>The binary64 lane of <see cref="LandChecked(Int128, int, in NumProfile)"/>. The quantizer is
-    /// <see cref="CobolFloat.ToScaled"/>, not the unchecked twin: past the <c>Int128</c> carrier
-    /// <c>ToScaledUnchecked</c> hands back the value's low-order digits, which is the
-    /// checking-off disposition and would pass the capacity test as a small value, the §2023:14.7.5 case-3 fact is
-    /// about the algebraic result, so the checked lane takes the landing that raises past the carrier
-    /// (never a saturated sentinel, which a 16-byte COMP-5 formal would accept).</summary>
-    private static Int128 LandChecked(double value, FloatKind kind, int toScale, in NumProfile receiver) =>
-        FixedPointStore.StoreOrRaise(CobolFloat.ToScaled(value, kind, toScale, CobolRounding.Truncation),
-                              toScale, receiver, CobolRounding.Truncation);
+    /// <summary>The binary64 lane of <see cref="Land(Int128, int, in NumProfile, bool)"/>.</summary>
+    private static Int128 Land(double value, FloatKind kind, in NumProfile receiver, bool checking) =>
+        checking ? FixedPointStore.StoreRealOrRaise(value, kind, receiver, CobolRounding.Truncation) : FixedPointStore.StoreReal(value, kind, receiver, CobolRounding.Truncation);
 
     /// <summary>The value of one argument landed into a record of the formal's description (ISO §2023:14.2.3
     /// GR9/GR10's "COMPUTE statement without the ROUNDED phrase"), or null when the carrier is outside this
@@ -72,37 +34,42 @@ internal static class NumericLanding
     /// <para>One scalar landing for both sides of the boundary. The activating side
     /// (<see cref="LandForFormal"/>, which is where GR9/GR10 put the COMPUTE whenever the formal's description
     /// is knowable there) and the activated side (<see cref="NumericArgumentAdapter.NumValue"/>, the residual landing for a crossing
-    /// whose formal the caller could not know) are the same three carrier arms and the same
-    /// <see cref="Land(Int128, int, int, in NumProfile)"/>; only <paramref name="checking"/> differs.</para></summary>
-    internal static Int128? LandScalar(in CobolArg a, in NumProfile formal, int formalScale, bool checking) =>
+    /// whose formal the caller could not know) are the same carrier arms and the same
+    /// <see cref="Land(Int128, int, in NumProfile, bool)"/>; only <paramref name="checking"/> differs.</para></summary>
+    internal static Int128? LandScalar(in CobolArg a, in NumProfile formal, bool checking) =>
         a.Carrier switch
         {
-            // §2023:14.2.3 GR10's COMPUTE from the float lane: the quantization to the formal's
-            // scale happens at the receiver and truncates, exactly what an un-ROUNDED COMPUTE does.
-            { } rp when NumericCell.ReadReal(rp) is { } rv =>
-                checking ? LandChecked(rv, a.RealKind, formalScale, formal) : Land(rv, a.RealKind, formalScale, formal),
-            { } np when NumericCell.ReadUnscaled(np) is { } nv =>
-                checking ? LandChecked(nv, a.Scale, formal) : Land(nv, a.Scale, formalScale, formal),
+            // §2023:14.2.3 GR10's COMPUTE from the float lane: the value lands at the formal's scale and
+            // truncates, exactly what an un-ROUNDED COMPUTE does.
+            { } rp when NumericCell.ReadReal(rp) is { } rv => Land(rv, a.RealKind, formal, checking),
+            ManagedPointer<UInt128> up => Land(up.Value, a.Scale, formal, checking),
+            { } np when NumericCell.ReadUnscaled(np) is { } nv => Land(nv, a.Scale, formal, checking),
             // An image-carried numeric argument (a redefined item, a window on shared storage) is the COMPUTE's sending
             // operand, so its value is its carrier read through its own description: decoding it
             // through the formal's profile would read the argument's sign and scale as if they were the formal's. The
             // carrier is the item's storage image (`BoundaryImages.BoundaryImage`), so the decode is
             // the record-image codec's, of every byte form: a float one on its own lane.
-            ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
-                checking ? LandChecked(NumericImage.ParseImageFloat(sp.Value, fd), fd.FloatKind, formalScale, formal)
-                         : Land(NumericImage.ParseImageFloat(sp.Value, fd), fd.FloatKind, formalScale, formal),
-            ManagedPointer<string> sp when a.Num is { ByteForm: not NumericByteForm.None } d =>
-                checking ? LandChecked(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formal)
-                         : Land(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formalScale, formal),
             // A CHARACTER argument has no numeric description of its own: its storage decodes through the
-            // formal's (the record-image codec, for a zoned formal the DISPLAY decode, the same
-            // reading Num's GR8 view takes); the rescale is then the identity and only the capacity conformance
-            // remains.
-            ManagedPointer<string> sp =>
-                checking ? LandChecked(NumericImage.ParseImage(sp.Value, formal), formalScale, formal)
-                         : Land(NumericImage.ParseImage(sp.Value, formal), formalScale, formalScale, formal),
+            // formal's (for a zoned formal the DISPLAY decode, the same reading Num's GR8 view takes), and only the
+            // capacity conformance remains.
+            ManagedPointer<string> sp => LandImage(sp.Value, a.Num is { ByteForm: not NumericByteForm.None } own ? own : formal, formal, checking),
             _ => null,
         };
+
+    /// <summary>The value of a storage image, decoded through the description <paramref name="described"/>, landed into a record of the formal's.</summary>
+    internal static Int128 LandImage(string image, in NumProfile described, in NumProfile formal, bool checking) =>
+        IsFloatFormal(described) ? Land(NumericImage.ParseImageFloat(image, described), described.FloatKind, formal, checking)
+        : described.ImageExceedsInt128 ? Land(NumericImage.ParseImageU128(image, described), described.FractionScale, formal, checking)
+        : Land(NumericImage.ParseImage(image, described), described.FractionScale, formal, checking);
+
+    /// <summary>The write half of the GR8 view: the value the activated element stored in the formal, landed into the caller's item of the description
+    /// <paramref name="item"/> as any store of it does.</summary>
+    internal static Int128 LandBack(ManagedPointer formalCell, FloatKind kind, int formalScale, in NumProfile item) => formalCell switch
+    {
+        { } rp when NumericCell.ReadReal(rp) is { } rv => Land(rv, kind, item, checking: false),
+        ManagedPointer<UInt128> up => Land(up.Value, formalScale, item, checking: false),
+        _ => Land(NumericCell.ReadUnscaled(formalCell)!.Value, formalScale, item, checking: false),
+    };
 
     /// <summary>True when <paramref name="formal"/> describes a floating-point item: the test that sends a crossing
     /// to the float lane (<see cref="LandFloat"/>) instead of the fixed-point one (<see cref="LandScalar"/>).
@@ -127,18 +94,19 @@ internal static class NumericLanding
         double Real(double v) => checking ? FloatResultant.FromRealOrRaise(v, Mode, single, underflowIsSizeError) : FloatResultant.FromReal(v, Mode, single);
         double Scaled(Int128 u, int scale) =>
             checking ? FloatResultant.FromScaledOrRaise(u, scale, Mode, single, underflowIsSizeError) : FloatResultant.FromScaled(u, scale, Mode, single);
+        double Unsigned(UInt128 u, int scale) =>
+            checking ? FloatResultant.FromUnsignedScaledOrRaise(u, scale, Mode, single, underflowIsSizeError) : FloatResultant.FromUnsignedScaled(u, scale, Mode, single);
         return a.Carrier switch
         {
             { } rp when NumericCell.ReadReal(rp) is { } rv => Real(rv),
             // The 16-byte unsigned container reaches 2^128 − 1, past every signed carrier: its own lane.
-            ManagedPointer<UInt128> up => checking
-                ? FloatResultant.FromUnsignedScaledOrRaise(up.Value, a.Scale, Mode, single, underflowIsSizeError)
-                : FloatResultant.FromUnsignedScaled(up.Value, a.Scale, Mode, single),
+            ManagedPointer<UInt128> up => Unsigned(up.Value, a.Scale),
             { } np when NumericCell.ReadUnscaled(np) is { } nv => Scaled(nv, a.Scale),
             // An image-carried argument's carrier is its storage image: the float lane's IEEE bytes
             // or a fixed-point record image, each through the record-image codec under its own description.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
                 Real(NumericImage.ParseImageFloat(sp.Value, fd)),
+            ManagedPointer<string> sp when a.Num is { ImageExceedsInt128: true } ud => Unsigned(NumericImage.ParseImageU128(sp.Value, ud), ud.FractionScale),
             ManagedPointer<string> sp when a.Num is { ByteForm: not NumericByteForm.None } d =>
                 Scaled(NumericImage.ParseImage(sp.Value, d), d.FractionScale),
             // A CHARACTER argument has no numeric description of its own: its storage reads as the formal's.
@@ -192,7 +160,7 @@ internal static class NumericLanding
         }
         // A carrier outside the numeric vocabulary (a variable-length group, an object/pointer handle) is not a
         // numeric crossing to land: it reaches the callee unchanged and takes that side's own arm.
-        if (LandScalar(arg, formal, formalScale, checking) is not { } v) return arg;
+        if (LandScalar(arg, formal, checking) is not { } v) return arg;
         T landed = T.CreateTruncating(v);
         // The allocated record is the argument from here on (GR9's last sentence), so the meta the ABI carries
         // becomes the record's own description, which is what makes the callee-side landing the identity.

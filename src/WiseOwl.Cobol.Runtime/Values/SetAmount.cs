@@ -83,9 +83,8 @@ public static class SetAmount
             return SetAmountLanding.Integer;
         }
         if (scale == 0) { whole = scaled; return SetAmountLanding.Integer; }
-        Int128 pow = Pow10.AsWide(scale);
-        if (scaled % pow != 0) { whole = Int128.Zero; return SetAmountLanding.NotAnInteger; }
-        whole = scaled / pow;
+        if (CobolNum.HasFraction(scaled, scale)) { whole = Int128.Zero; return SetAmountLanding.NotAnInteger; }
+        whole = CobolNum.WholePart(scaled, scale);
         return SetAmountLanding.Integer;
     }
 

@@ -90,8 +90,16 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr Neg(EmitExpr a) => b.Call(RuntimeRefs.Int128.op_UnaryNegation, null, W(a));
 
     /// <summary><c>CobolNum.Divide</c>: the quotient of two scaled values at <paramref name="resultScale"/>, rounded by <paramref name="mode"/>.</summary>
-    public EmitExpr Divide(EmitExpr a, int aScale, EmitExpr c, int cScale, int resultScale, CobolRounding mode) =>
-        b.Call(RuntimeRefs.CobolNum.Divide, null, W(a), I(aScale), W(c), I(cScale), I(resultScale), Mode(mode));
+    /// <param name="a">The dividend, unscaled.</param>
+    /// <param name="aScale">Its scale.</param>
+    /// <param name="c">The divisor, unscaled.</param>
+    /// <param name="cScale">Its scale.</param>
+    /// <param name="resultScale">The scale of the quotient.</param>
+    /// <param name="mode">The rounding of the digits after it.</param>
+    /// <param name="checkedTransfer">A quotient past the carrier is the size error, else its low-order digits.</param>
+    /// <param name="lowOrderBits">The bits of a native binary receiver, whose low-order bits an unchecked transfer keeps (<c>ReceiverContext.LowOrderBits</c>).</param>
+    public EmitExpr Divide(EmitExpr a, int aScale, EmitExpr c, int cScale, int resultScale, CobolRounding mode, bool checkedTransfer = true, int lowOrderBits = 0) =>
+        b.Call(RuntimeRefs.CobolNum.Divide, null, W(a), I(aScale), W(c), I(cScale), I(resultScale), Mode(mode), Flag(checkedTransfer), I(lowOrderBits));
 
     /// <summary><c>CobolNum.RescaleChecked</c> or <c>RescaleStoreCap</c>: a scaled value moved from one scale to another.</summary>
     public EmitExpr RescaleStore(EmitExpr value, int fromScale, int toScale, CobolRounding mode, bool checkedPath) =>
@@ -329,9 +337,6 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>CobolExact.QuotientBitsAtScale</c>.</summary>
     public EmitExpr ExactQuotientBitsAtScale(EmitExpr left, EmitExpr right, int toScale, CobolRounding mode, int bits) =>
         b.Call(RuntimeRefs.CobolExact.QuotientBitsAtScale, null, left, right, I(toScale), Mode(mode), I(bits));
-    /// <summary><c>CobolFloat.ToScaledBits</c>.</summary>
-    public EmitExpr FloatToScaledBits(EmitExpr real, FloatKind kind, int toScale, CobolRounding mode, int bits) =>
-        b.Call(RuntimeRefs.CobolFloat.ToScaledBits, null, real, Kind(kind), I(toScale), Mode(mode), I(bits));
     /// <summary><c>(exact).ImageWithPrecision</c>.</summary>
     public EmitExpr ExactImageWithPrecision(EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.get_ImageWithPrecision, exact);
     /// <summary><c>(exact).ToDouble()</c>.</summary>
@@ -347,6 +352,10 @@ internal readonly struct NumNodes(EmitBuilder b)
 
     /// <summary><c>CobolFloat.ScaledToDouble</c>.</summary>
     public EmitExpr ScaledToDouble(EmitExpr scaled, int scale) => b.Call(RuntimeRefs.CobolFloat.ScaledToDouble, null, W(scaled), I(scale));
+    /// <summary><c>CobolFloat.ScaledMagnitudeToDouble</c>: an unsigned 16-byte value, which no <c>Int128</c> holds whole.</summary>
+    public EmitExpr ScaledMagnitudeToDouble(EmitExpr unsigned, int scale) => b.Call(RuntimeRefs.CobolFloat.ScaledMagnitudeToDouble, null, unsigned, I(scale));
+    /// <summary><c>CobolFloat.ScaledMagnitudeToSingle</c>.</summary>
+    public EmitExpr ScaledMagnitudeToSingle(EmitExpr unsigned, int scale) => b.Call(RuntimeRefs.CobolFloat.ScaledMagnitudeToSingle, null, unsigned, I(scale));
     /// <summary><c>CobolFloat.ScaledToSingle</c>.</summary>
     public EmitExpr ScaledToSingle(EmitExpr scaled, int scale) => b.Call(RuntimeRefs.CobolFloat.ScaledToSingle, null, W(scaled), I(scale));
     /// <summary><c>CobolFloat.Sending</c>: the checked read of a standard float.</summary>
@@ -443,14 +452,14 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary>The negation of a scaled value in the type it is held in: C#'s unary minus on a <c>long</c> or <c>int</c>, <c>Int128</c>'s operator method on an <c>Int128</c>.</summary>
     public EmitExpr NegScaled(EmitExpr scaled) => scaled.Type is PrimitiveType { Kind: Primitive.Int128 } ? Neg(scaled) : b.Unary(UnaryOp.Negate, scaled);
 
-    /// <summary><c>NumericResults.FromDouble</c>: a binary64 landed on a scaled integer at <paramref name="scale"/>, rounded by <paramref name="mode"/>, with the landing check <paramref name="checkedLanding"/>.</summary>
-    public EmitExpr FromDouble(EmitExpr real, int scale, CobolRounding mode, EmitExpr checkedLanding) =>
-        b.Call(RuntimeRefs.NumericResults.FromDouble, null, real, I(scale), Mode(mode), checkedLanding);
-
     /// <summary><c>FixedPointStore.Store</c> / <c>StoreOrRaise</c> of a scaled value into the receiver the profile describes, its low-order digits where it does not fit (§2023:14.6.8.2 GR4) or the size error (§2023:14.7.5).</summary>
     public EmitExpr StoreScaled(EmitExpr value, int scale, EmitExpr profile, CobolRounding mode, bool raise) =>
         b.Call(raise ? RuntimeRefs.FixedPointStore.StoreOrRaise_Int128_Int32_RefNumProfile_CobolRounding : RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding,
             null, W(value), I(scale), profile, Mode(mode));
+    /// <summary>The binary64 lane's store (<c>FixedPointStore.StoreReal</c> / <c>StoreRealOrRaise</c>): the value its kind gives it, landed once.</summary>
+    public EmitExpr StoreReal(EmitExpr real, FloatKind kind, EmitExpr profile, CobolRounding mode, bool raise) =>
+        b.Call(raise ? RuntimeRefs.FixedPointStore.StoreRealOrRaise : RuntimeRefs.FixedPointStore.StoreReal,
+            null, real, Kind(kind), profile, Mode(mode));
     /// <summary>The unsigned-wide twin (<c>FixedPointStore.StoreU</c> / <c>StoreUOrRaise</c>).</summary>
     public EmitExpr StoreUnsigned(EmitExpr value, int scale, EmitExpr profile, CobolRounding mode, bool raise) =>
         b.Call(raise ? RuntimeRefs.FixedPointStore.StoreUOrRaise : RuntimeRefs.FixedPointStore.StoreU, null, value, I(scale), profile, Mode(mode));

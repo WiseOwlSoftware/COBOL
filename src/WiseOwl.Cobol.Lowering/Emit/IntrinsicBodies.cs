@@ -85,7 +85,6 @@ internal static class IntrinsicBody
     internal static readonly RuntimeBody FractionPartReal = new(nameof(NumericFunctions), nameof(NumericFunctions.FractionPartReal));
     internal static readonly RuntimeBody FractionPartU = new(nameof(NumericFunctions), nameof(NumericFunctions.FractionPartU));
     internal static readonly RuntimeBody FractionPartWide = new(nameof(NumericFunctions), nameof(NumericFunctions.FractionPartWide));
-    internal static readonly RuntimeBody FromDouble = new(nameof(NumericResults), nameof(NumericResults.FromDouble));
     internal static readonly RuntimeBody IntegerOfBoolean = new(nameof(ConversionFunctions), nameof(ConversionFunctions.IntegerOfBoolean));
     internal static readonly RuntimeBody IntegerOfBooleanDec = new(nameof(ConversionFunctions), nameof(ConversionFunctions.IntegerOfBooleanDec));
     internal static readonly RuntimeBody IntegerOfBooleanExact = new(nameof(ConversionFunctions), nameof(ConversionFunctions.IntegerOfBooleanExact));

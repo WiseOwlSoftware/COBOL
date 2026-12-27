@@ -129,7 +129,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
                 // …and the sign rule, which the digit/scale pair does not imply. §2023:14.9.25.4 GR6d.2.b: "When an unsigned numeric item is the receiving item, the ABSOLUTE
                 // VALUE of the sending value is used". The reverse (unsigned → signed) needs no conversion: GR6d2a makes the sign positive and the value is unchanged.
                 || (cp.Item.Pic is { Signed: true } && !a.Formal.Pic!.Signed)))
-            return NumValue.OnCarrier(b, NumericRenderer.StoreNode(cx, a.Formal.Pic!.Scale, Required(profile, a), raiseOnSizeError: ecState.SizeTruncationChecking), a.Formal);
+            return NumValue.OnCarrier(b, NumericRenderer.StoreNode(cx, Required(profile, a), raiseOnSizeError: ecState.SizeTruncationChecking), a.Formal);
         if (a.Source is { } np) return NativeAs(b, num.AsNum(new BoundFieldOperand(np), ReceiverContext.None).Node, element);
         // A numeric literal argument: its exact value as the (unscaled, scale) pair, stored through the formal's own profile (§2023:14.8.2.3.3 rule 2a's COMPUTE regime), through
         // the same store as the identifier and expression arms (the unsigned-wide lane and the raising kernel included), the third arm of one rule.
@@ -180,7 +180,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         if (!a.ByContent || a.Formal.Pic is not { } fp) return read;
         if (a.Formal.IsAnyLength) return images.WholeContent(sp, read);
         if (fp.IsClassNumericFixedPoint && sp.DescribedItem is { Pic.IsClassNumeric: true })
-            return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
+            return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), Required(profile, a),
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
         return converter.Convert(new BoundFieldOperand(sp), a.Formal, receiverProfile: profile);
     }
@@ -322,7 +322,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         NumX? value = a.ContentExpr is { } cex ? ComputedFor(cex, a.Formal.Pic!)
             : a.NumericLiteral is { } lit ? UnscaledLit(lit)
             : null;
-        return value is not { } v ? null : NumericRenderer.StoreNode(v, a.Formal.Pic!.Scale, Required(profile, a), raiseOnSizeError: ecState.SizeTruncationChecking);
+        return value is not { } v ? null : NumericRenderer.StoreNode(v, Required(profile, a), raiseOnSizeError: ecState.SizeTruncationChecking);
     }
 
     /// <summary>The two §2023:8.5.1.12 shapes of a FIXED-length group argument and the variable-length group formal it meets:

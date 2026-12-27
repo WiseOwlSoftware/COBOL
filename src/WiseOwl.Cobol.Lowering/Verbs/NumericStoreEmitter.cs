@@ -163,26 +163,21 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
     {
         var item = target.Item;
         var profile = ctx.RequiredTree("an arithmetic store").Places.Profile(item);
-        // A float (Real) arithmetic result lands into this FIXED receiver via the runtime's ToScaled at the receiver
-        // scale with the receiver's ROUNDED mode, then flows through the ordinary store funnel (rescale
-        // identity ⇒ no double-rounding; capacity + SIZE ERROR still apply). A STANDARD-DECIMAL intermediate stores
-        // through the SDIDI overloads (the §2023:14.7 final transfer). The one carrier switch; the landing's form is the statement's:
-        // checked under ON SIZE ERROR / EC-SIZE checking (the branch below), the low-order digits for the no-phrase store.
-        int recvScale = item.Pic!.Scale;
+        // The one carrier switch: every carrier has its own form of the one landing (FixedPointStore, the §2023:14.7 final transfer), checked under
+        // ON SIZE ERROR / EC-SIZE checking (the branch below), unchecked for the no-phrase store.
         if (ecState.SizeScope is { LandingFlag: not null } scope)
         {
             // Intermediate long-engine overflow is detected upstream by the checked multiply the renderer emits in a size-error
             // context (the checked multiply → OverflowException, caught by the statement's try, §2023:14.7.5 case 5). The value is not
             // wrapped in checked(...) here: a constant subexpression would then overflow at compile time (CS0220) and reject valid COBOL.
             // ROUNDED MODE PROHIBITED and an inexact transfer is a size error that leaves the receiver unchanged
-            // (§2023:14.7.4.3 GR7, the ROUNDED phrase's rule, not §2023:14.7.5's): TryStore answers false for a scaled value,
-            // and a float or SDIDI value's landing raises it inside the statement's catch.
+            // (§2023:14.7.4.3 GR7, the ROUNDED phrase's rule, not §2023:14.7.5's): TryStore answers false.
             return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Wide),
                 landed => value.Carrier switch
                 {
                     SdidiCarrier => B.Call(RuntimeRefs.FixedPointStore.TryStore_CobolDec_RefNumProfile_CobolRounding_RefInt128, null, value.Node, profile, Mode(mode), landed),
-                    Binary64Carrier real => B.Call(RuntimeRefs.FixedPointStore.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
-                        K.FloatToScaled(value.Node, real.Kind, recvScale, mode, true), Int(recvScale), profile, Mode(mode), landed),
+                    Binary64Carrier real => B.Call(RuntimeRefs.FixedPointStore.TryStoreReal, null,
+                        value.Node, K.Kind(real.Kind), profile, Mode(mode), landed),
                     UnsignedWideCarrier => B.Call(RuntimeRefs.FixedPointStore.TryStoreU, null, value.Node, Int(value.Scale), profile, Mode(mode), landed),
                     ScaledCarrier => B.Call(RuntimeRefs.FixedPointStore.TryStore_Int128_Int32_RefNumProfile_CobolRounding_RefInt128, null,
                         NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale), profile, Mode(mode), landed),
@@ -193,8 +188,7 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         var store = value.Carrier switch
         {
             SdidiCarrier => B.Call(RuntimeRefs.FixedPointStore.Store_CobolDec_RefNumProfile_CobolRounding, null, value.Node, profile, Mode(mode)),
-            Binary64Carrier real => B.Call(RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
-                K.FloatToScaled(value.Node, real.Kind, recvScale, mode, false), Int(recvScale), profile, Mode(mode)),
+            Binary64Carrier real => K.StoreReal(value.Node, real.Kind, profile, mode, raise: false),
             UnsignedWideCarrier => B.Call(RuntimeRefs.FixedPointStore.StoreU, null, value.Node, Int(value.Scale), profile, Mode(mode)),
             ScaledCarrier => B.Call(RuntimeRefs.FixedPointStore.Store_Int128_Int32_RefNumProfile_CobolRounding, null,
                 NumValue.Widened(B, value.Node) ?? value.Node, Int(value.Scale), profile, Mode(mode)),

@@ -422,7 +422,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         n = NumericRenderer.TransferWide(n, scale, rounding, checkedTransfer: raiseOnSizeError, target.OperandPic!.IsUnsignedWideBinary,
             raiseOnSizeError || rounding == CobolRounding.Prohibited ? 0 : target.OperandPic!.NativeBinaryBits);
         var profile = receiverProfile ?? Tree.Places.Profile(target);
-        var stored = NumValue.Narrowed(b, NumericRenderer.StoreNode(n, scale, profile, rounding, raiseOnSizeError), NumValue.NarrowedCarrier(target.Pic!));
+        var stored = NumValue.Narrowed(b, NumericRenderer.StoreNode(n, profile, rounding, raiseOnSizeError), NumValue.NarrowedCarrier(target.Pic!));
         if (signed is { } s)
             return s.Wrap(b, b.Call(RuntimeRefs.NumericImage.FormatImageSendersSign, null, NumValue.Widened(b, stored) ?? stored, s.Negative, profile));
         // A whole-group-aliased numeric-DISPLAY receiver stores its character image, not the raw carrier.

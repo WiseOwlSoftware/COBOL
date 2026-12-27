@@ -596,25 +596,15 @@ reaches its receiving side through a single helper, because §2023:14.2.3 GR9 an
 conversion — "if the formal parameter is numeric, a COMPUTE statement without the ROUNDED phrase" into a record
 of the FORMAL's description — and GR11 ("references to data-name-1 … are resolved in accordance with their
 description in the linkage section") makes the GR8 aliasing view owe the identical value on every access. The
-landing has two halves, and each was independently missing somewhere before the extraction:
-
-1. **The scale alignment widens with STORE semantics** — `CobolNum.RescaleStoreCap`, not the unchecked
-   `CobolNum.Rescale`. A magnitude the formal cannot hold is §2023:14.7.5 case 3 ("after radix point alignment … is
-   further from zero than permitted for the associated resultant data item"), and the no-SIZE-ERROR-phrase,
-   checking-off disposition is documented in `CONFORMANCE.md` DOC-A.1-70: the receiver takes the result's
-   LOW-ORDER digits at its own scale. It is never the two's complement of an `Int128` intermediate, which is not
-   any rule — `BY CONTENT 1000000000000000000000000000000` into a `PIC S9(9)V9(9)` formal arrives as the exact value; a widening that forms 10³⁹ and wraps would give
-   `873995514.006732800`.
-2. **The digit-capacity conformance** — `FixedPointStore.Store` through the formal's own `NumProfile`. Without it the
-   adapter's closing `T.CreateTruncating` is itself a BINARY truncation to the carrier, so an 18-digit argument
-   viewed through a `PIC S9(4)V99` formal arrived as `−9838.16` where the low-order digits are `5678.00`.
-
-`NumValue` had half (2) and not (1); `Num` had neither, on both the Int128 and the float lane — the two-arm shape
-the shared helper exists to make unrepeatable, witnessed by the golden
-`conformance:cases/14.2-Procedure-division-structure/pb288_call_argument_scale_landing`, whose rows assert that the two arms and the equivalent inline
-MOVE/COMPUTE all print the same characters. The write-back half of the GR8 view takes the same store-semantics
-widening; its receiving *capacity* stays the caller's own carrier discipline (`NumericCell.WriteUnscaled`), because
-the write-back lands in the caller's cell, whose own type is the capacity that applies there.
+landing is the store of the COMPUTE itself (`FixedPointStore`), so an argument keeps what a receiver of the formal's description
+keeps (docs/NUMERIC_DESIGN.md; docs/conformance DOC-A.1-70, DOC-A.1-208). A magnitude the formal cannot hold is §2023:14.7.5 case 3
+("after radix point alignment … is further from zero than permitted for the associated resultant data item"): EC-SIZE-TRUNCATION
+where the activating element checks it, and otherwise the low-order digits of a decimal formal and the low-order bits of a native
+binary one. A standard-decimal value crosses at its own exponent (`ArgumentSending.SdidiValue`), so the landing at the formal alone
+decides what is kept of it. The case
+`conformance:cases/14.2-Procedure-division-structure/pb288_call_argument_scale_landing` prints the argument beside the equivalent inline MOVE and
+COMPUTE. The write-back half of the GR8 view lands in the caller's item by the same store (`NumericLanding.LandBack`); where the argument
+carries no description, its receiving *capacity* is the type of the caller's own cell (`NumericCell.WriteUnscaled`).
 
 **THE CARRIED DESCRIPTION IS A WHOLE `NumProfile`.** `CobolArg` is `(Mode, Carrier, NumProfile?
 Num)`; `Digits` and `Scale` are derived from `Num`. A native cell holds a VALUE, but the storage it stands for has

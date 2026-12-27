@@ -235,7 +235,11 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
         ReceiverContext rcv = !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } formal && ParameterRecord.FillOf(formal) is RecordFill.Compute
             ? record.ComputeResultant(formal.Pic!)
             : ReceiverContext.None;
-        NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless, keepWide: rcv.Receiverless));
+        NumX rendered = num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless, keepWide: rcv.Receiverless);
+        // A value landed for an unsigned 16-byte formal reaches 2^128 − 1, past the Int128 cell: it crosses in the formal's own carrier, of the formal's description.
+        if (rendered.Carrier is UnsignedWideCarrier && rcv.UnsignedWide && rendered.Scale == rcv.Scale)
+            return NewArg(a.Mode, Cell(rendered.Node.Type, rendered.Node), NumProfileTree.Of(a.Formal!.Pic!, ctx.SignEncoding));
+        rendered = NumericRenderer.DeU(rendered);
         // An exact value whose own scale the Int128 cell holds crosses with every digit; any other as the 34-digit SDIDI value.
         if (rcv.Receiverless)
             rendered = rendered.Carrier is WideCarrier && (rendered.Scale == 0 || NumericLanes.DigitBound(rendered.Carrier.Facts) <= PicInfo.CarrierDigitBound)
@@ -249,13 +253,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
         if (rcv.Receiverless && rendered is { Carrier: Binary64Carrier { Approximate: true } })
             return SdidiArg(a.Mode, b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, rendered.Node));   // a standard mode's value is an SDIDI already
         NumX x = rendered;
-        // An engine's approximation that reaches the transfer still a binary64 (a sum over a function's value, a held one) lands at a fixed-point formal's scale as the
-        // COMPUTE lands it, by its shortest round-trip decimal; a float item's content crosses as itself, of its kind, which the landing at the boundary asks.
-        if (x is { Carrier: Binary64Carrier { Approximate: true } } && rcv.RoundsAtItsScale)
-        {
-            using var landing = NumNodes.Shared.B.Family(EmitFamily.NumericExpressions);
-            x = new NumX(NumNodes.Shared.FromDouble(x.Node, rcv.Scale, rcv.Rounding, num.CheckedFlagNode), rcv.Scale);
-        }
+        // A binary64 crosses as itself, of its kind, which the landing at the formal asks (an engine's approximation lands by its shortest decimal).
         if (x.Carrier is Binary64Carrier real)
         {
             var argument = NewArg(a.Mode, Cell(Real, sending.ToReal(x.Node)));

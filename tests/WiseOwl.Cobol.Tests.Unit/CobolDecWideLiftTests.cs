@@ -146,15 +146,14 @@ public sealed class CobolDecWideLiftTests
     }
 
     [Fact]
-    public void UnsignedReceiver_AResultPastTwoToThe128_IsTheCheckedSizeError_AndTheUncheckedLowOrderDigits()
+    public void UnsignedReceiver_AResultPastTwoToThe128_IsTheCheckedSizeError_AndTheUncheckedLowOrderBits()
     {
         CobolDec past = new(Int128.Parse("6805647338418769269267492148635364"), 5);   // 6.8E+38 > 2^128
         Assert.Throws<CobolSizeError>(() => past.ToUnscaledMagnitude(0, CobolRounding.Truncation, checkedTransfer: true));
         Assert.False(FixedPointStore.TryStore(past, Unsigned16, CobolRounding.Truncation, out _));
-        // The unchecked disposition is the signed twin's: the low-order digits a <= 38-digit store can use.
-        // 680564733841876926926749214863536400000 keeps its 33 low-order significand digits (805647338418769269267492148635364)
-        // followed by the five scale zeros.
-        Assert.Equal(UInt128.Parse("80564733841876926926749214863536400000"),
+        // Unchecked, a native binary receiver keeps its container's low-order bits (docs/conformance DOC-A.1-70, DOC-A.1-208):
+        // 680564733841876926926749214863536400000 - 2^128 = 340282366920938463463374607431768188544.
+        Assert.Equal(UInt128.Parse("340282366920938463463374607431768188544"),
             past.ToUnscaledMagnitude(0, CobolRounding.Truncation, checkedTransfer: false));
     }
 

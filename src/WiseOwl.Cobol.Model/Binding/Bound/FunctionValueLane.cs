@@ -44,7 +44,7 @@ internal static class FunctionValueLane
         var read = Read(call, ctx);
         var function = CarrierProfile.Of(call);
         List<ArgumentCarrier> arguments = [.. read.Select(a => ArgumentCarrier.Of(a.Intake))];
-        var choice = FunctionCarrierLaw.Decide(function, arguments, ctx.Arithmetic, ReceiverFacts.Unknown, ctx.ChecksIntermediateRange);
+        var choice = FunctionCarrierLaw.Decide(function, arguments, ctx.Arithmetic, ctx.ChecksIntermediateRange);
         return FunctionCarrierLaw.Widen(function, arguments, [.. read.Select(a => a.Lanes)], ctx.Arithmetic, choice, ctx.ChecksIntermediateRange)
             with { Intake = FunctionCarrierLaw.ValueLane(function, choice) switch
             {

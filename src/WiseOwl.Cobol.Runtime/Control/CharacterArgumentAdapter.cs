@@ -123,7 +123,7 @@ internal static class CharacterArgumentAdapter
         {
             string? image = NumericLanding.IsFloatFormal(f)
                 ? NumericLanding.LandFloat(args[i], f, checking: false) is { } dv ? NumericImage.FormatImageFloat(dv, f) : null
-                : NumericLanding.LandScalar(args[i], f, formalScale, checking: false) is { } v ? NumericImage.FormatImage(v, f) : null;
+                : NumericLanding.LandScalar(args[i], f, checking: false) is { } v ? NumericImage.FormatImage(v, f) : null;
             return image is null
                 ? ArgumentAdoption.Unreadable<string>(args, i, "a BY VALUE numeric formal")
                 : ManagedPointer<string>.Cell(CobolString.Store(image, width));
