@@ -19,6 +19,9 @@ internal sealed class FunctionArgumentLists(EmitContext ctx)
     /// <c>IntrinsicArguments.AllArgs</c> over the place's ranges, each a lambda over the index vector, so a nested
     /// dynamic-capacity table's capacity reads the outer occurrence's, with the element rendered by
     /// <paramref name="element"/> from the element operand (its subscripts are the index variable's slots).</summary>
+    /// <param name="all">The table(ALL) argument, with the range of each subscript written ALL.</param>
+    /// <param name="csType">The type of one array element.</param>
+    /// <param name="element">Renders the element operand as <paramref name="csType"/>.</param>
     /// <param name="lead">When given, renders the first enumerated element instead (<c>IntrinsicArguments.AllArgs</c>'s
     /// lead lambda), the table(ALL) is the leading argument and its first element is argument-1.</param>
     internal EmitExpr AllArgsExpr(TableAllPlace all, EmitType csType, Func<BoundOperand, EmitExpr> element,
@@ -33,6 +36,10 @@ internal sealed class FunctionArgumentLists(EmitContext ctx)
     /// table(ALL) argument is among them (else null, and the caller keeps its comma-list form):
     /// runs of written operands become array literals, each ALL an <see cref="AllArgsExpr"/>, joined
     /// in source order by <c>IntrinsicArguments.ArgConcat</c>, the one array a <c>params ReadOnlySpan&lt;T&gt;</c> body takes.</summary>
+    /// <param name="ic">The function reference.</param>
+    /// <param name="from">The 0-based index of the first argument the list takes.</param>
+    /// <param name="csType">The type of one array element.</param>
+    /// <param name="render">Renders one operand as <paramref name="csType"/>.</param>
     /// <param name="lead">When given, renders the list's first argument (the operand at <paramref name="from"/>, or
     /// the first element that operand's table(ALL) enumerates), a leading argument with its own intake.</param>
     internal EmitExpr? ArgArray(BoundIntrinsicCall ic, int from, EmitType csType, Func<BoundOperand, EmitExpr> render,
@@ -59,6 +66,12 @@ internal sealed class FunctionArgumentLists(EmitContext ctx)
     /// amounts): the tail may enumerate; a table(ALL) in the leading position itself is legal too (§2023:15.3 puts no
     /// position on the ALL, "as if each table element … were specified"), so then the flat list is bound once
     /// and split at run time.</summary>
+    /// <param name="ic">The function reference, whose first argument is the leading one.</param>
+    /// <param name="method">The runtime body.</param>
+    /// <param name="prefix">The arguments written before the leading one, a mode or a setting; empty for none.</param>
+    /// <param name="csType">The type of the leading argument and of one element of the tail.</param>
+    /// <param name="render">Renders one operand as <paramref name="csType"/>.</param>
+    /// <param name="mid">The arguments between the leading one and the tail, null for none.</param>
     /// <param name="lead">The leading argument's own intake (PRESENT-VALUE's screened discount base), in place of
     /// <paramref name="render"/>. Also when that argument is itself a table(ALL): the lead then
     /// renders the enumeration's FIRST element, argument-1 (ISO §2023:15.3 AR14's left-to-right order), from the

@@ -314,17 +314,19 @@ internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortK
         // pairs. (The bit group, the other group-usage group, is a boolean operand and refused above.)
         if (k.IsAsIfElementary)
             return StrCompare(shared ? pa : StructText(pa, RecordStructMembers.AsNat), shared ? pb : StructText(pb, RecordStructMembers.AsNat), weights);
-        // IsImageCapable, not the stricter whole-group character image: §2023:14.9.40.4 GR8 makes a key comparison identical to a relation condition (key data
+        // OccurrenceImageCapable, not the stricter whole-group character image: §2023:14.9.40.4 GR19 makes a key comparison identical to a relation condition (key data
         // items are "compared according to the rules for comparison of operands in a relation condition") and an alphanumeric group operand (the GROUP-USAGE
         // groups took the arm above) is treated as an elementary alphanumeric item (§2023:8.8.4.2.1 GR13), compared over its representation, which the relation
-        // condition reads through AsImage() gated on IsImageCapable; the stricter predicate would make SORT and `IF a > b` disagree about the same two operands.
+        // condition reads through AsImage() on the same gate; the stricter predicate would make SORT and `IF a > b` disagree about the same two operands.
+        // The question is of ONE occurrence: a key is one table element or a member of one (§2023:14.9.40.3 SR14a, SR14e), so when the element itself is
+        // the key (§2023:14.9.40.4 GR23, or `KEY T` naming the table) the table's own OCCURS DYNAMIC says nothing about it.
         // A group with a dynamic member or a pointer/object-class leaf has no image, and SortKeyAdmission refuses both as keys.
         // Not a bug, and deliberate: a big-endian two's-complement image is not order-preserving across zero, so a group key holding a NEGATIVE binary leaf
-        // orders by its bytes and not by its value. That is what the standard prescribes (GR8 defers to the relation-condition rules, which treat an
+        // orders by its bytes and not by its value. That is what the standard prescribes (GR19 defers to the relation-condition rules, which treat an
         // alphanumeric group as an elementary alphanumeric item) and what the same group compared with IF does. A program wanting value order names the
         // elementary numeric item as the key, which takes the by-value arm below.
         if (k.IsGroup)
-            return shared || k.IsImageCapable   // a shared-area window read is the group's byte image
+            return shared || k.OccurrenceImageCapable   // a shared-area window read is the group's byte image
                 ? StrCompare(shared ? pa : StructText(pa, RecordStructMembers.AsImage), shared ? pb : StructText(pb, RecordStructMembers.AsImage), weights)
                 : throw ImagelessGroup.Unbound(k, "table SORT key");
         return k.Pic switch

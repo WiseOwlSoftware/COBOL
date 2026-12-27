@@ -181,7 +181,7 @@ public static class StrongTypeModel
 
     /// <summary><see cref="SameElementaryLayout"/> as a KEY: each
     /// elementary item's relative bit position, length in bits and §2023:8.5.3.1 essential characteristics, in order (what
-    /// <see cref="TypeIdentityKey"/> keys a declaration's leaves by) so two groups whose layouts are the same have equal
+    /// <see cref="TypeIdentityKey(DataItem)"/> keys a declaration's leaves by) so two groups whose layouts are the same have equal
     /// keys and two whose layouts differ do not. A group whose items cannot be placed is the same as no group (the relation
     /// answers false even of itself), keyed apart by its name.</summary>
     public static string ElementaryLayoutKey(DataItem group)
@@ -202,7 +202,12 @@ public static class StrongTypeModel
     /// entries or the OCCURS clauses that made them: consecutive items of one length, one distance apart and with the same characteristics are
     /// written as one run, and characteristics met before are written by their number. Past <see cref="SpelledRuns"/> runs the rest is one
     /// SHA-256 digest, so the key of a large table of groups stays short.</summary>
-    /// <param name="locales">Receives the LOCALE identifications of the items, in their order, which <see cref="TypeIdentityText.Same"/> compares.</param>
+    /// <param name="description">The type declaration or group whose leaves are keyed.</param>
+    /// <param name="open">The declarations whose keys are being built, innermost last, as
+    /// <see cref="TypeIdentityKey(DataItem, List{DataItem}, bool, LocaleRuns)"/> has them.</param>
+    /// <param name="everyFact">Whether the key states the facts that COBOL-2023 alone compares, the ALIGNED clause
+    /// here.</param>
+    /// <param name="locales">Receives the LOCALE identifications of the items, in their order, which <see cref="TypeIdentityText.Same(string?, string?)"/> compares.</param>
     private static string? LayoutKey(DataItem description, List<DataItem> open, bool everyFact, LocaleRuns locales) =>
         ElementaryLayout.Of(description) is { } layout ? LayoutKey(layout, open, everyFact, locales) : null;
 
@@ -304,7 +309,7 @@ public static class StrongTypeModel
     /// through its own TYPE clause, which is its nearest typing. There equal keys ⇔ <see cref="SameType"/>. Two subordinate
     /// items can be of one type through an outer declaration (<see cref="Typings"/>), which no single key says, so
     /// they are never compared by key.</para>
-    /// <para>Two keys are compared by <see cref="TypeIdentityText.Same"/>, never as strings: it compares the LOCALE phrases' external
+    /// <para>Two keys are compared by <see cref="TypeIdentityText.Same(string?, string?)"/>, never as strings: it compares the LOCALE phrases' external
     /// identifications, which the key carries in a block at its end, by §2023:8.5.3.1's own relation, and everything else as text.</para>
     /// <para>Pinned
     /// end to end by <c>conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations</c> (two equivalent declarations of one
@@ -319,6 +324,8 @@ public static class StrongTypeModel
 
     /// <param name="everyFact">Whether the text states the facts that COBOL-2023 alone compares: the STRONG phrase and the EXTERNAL clause of a
     /// declaration and the ALIGNED clause of an elementary item.</param>
+    /// <param name="item">The item keyed, through its nearest TYPE clause, or by its own description when no TYPE clause
+    /// governs it.</param>
     /// <param name="open">The declarations whose keys are being built, innermost last: a restricted data-pointer member
     /// keys the declaration it is restricted to (as <see cref="SameAnalyzedProfile"/> compares it), and one restricted
     /// back to a declaration still open is keyed as the back-reference <c>@depth</c>, so the key of a self-referential
@@ -707,7 +714,7 @@ public static class StrongTypeModel
         /// activation description spells a pointer's restriction in (<c>ItemDescriptions.Restriction</c>), where
         /// the two restrictions come from two independently compiled source elements. "Of the same type" is §2023:8.5.3.1's
         /// relation, which <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/> asks of the two declarations, so the key is the declaration's
-        /// <see cref="TypeIdentityKey"/> (equal keys ⇔ <see cref="SameType"/>): two non-equivalent declarations of one
+        /// <see cref="TypeIdentityKey(DataItem)"/> (equal keys ⇔ <see cref="SameType"/>): two non-equivalent declarations of one
         /// type-name key apart, and a subordinate member keys with its §2023:8.5.3.1 second-alternative position and length,
         /// so a description never equates a record's address with its subordinate group's. Only a restriction whose
         /// declaration the model does not hold keys by its type-name alone, under the fold
@@ -774,8 +781,8 @@ public static class StrongTypeModel
             ? SameType(typedA, typedB, edition)
             : CobolNames.Same(a.Name, b.Name) && a.Member is null && b.Member is null);
 
-    /// <summary>What is wrong with storing a data-pointer restricted to <paramref name="sender"/> into one restricted to
-    /// <paramref name="receiver"/> (<see cref="DataPointerStoreFault"/>).</summary>
+    /// <summary>What is wrong with storing one data-pointer into another, by the restrictions of the
+    /// two (<see cref="DataPointerStore"/>).</summary>
     public enum DataPointerStoreFault
     {
         /// <summary>The store conforms.</summary>

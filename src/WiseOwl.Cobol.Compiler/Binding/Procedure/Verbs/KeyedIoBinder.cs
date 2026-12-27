@@ -499,7 +499,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         if (operand is null && namedKey is null && file.PrimeKeyClauseRefused)
             return BoundRejected.OnRefusedClause(ctx.Edition);   // GR15's prime key was refused where it is written
         if (operand is null && namedKey is null)
-            return new BoundUnsupported($"START on '{name}' with no resolvable RECORD KEY item");
+            return BoundRejected.Reported(ctx.Edition);
         return new BoundKeyedStart(file, KeyedStartMode.Key, op, keyIndex, operand, length, invalid)
             { NamedKey = namedKey, OperandImplied = primeKeyImplied };
     }
@@ -508,14 +508,14 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
     /// SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause) and which key of <paramref name="file"/> it
     /// is (−1 = prime): one of this file's, one only another visible file declares (the SR7 / SR11 violation), or
     /// none, when it is to be read as data-name-1. The operand may carry §2023:8.4.2.2.2 Format 6's one
-    /// file-name qualifier, which <see cref="FileNames.RecordKeyNamesOf"/> reads.
+    /// file-name qualifier, which <see cref="NameTables.FileNames.RecordKeyNamesOf"/> reads.
     /// <para>Every reading is counted; none is tried first. The KEY phrase admits
     /// data-name-1 or record-key-name-1, §2023:8.3.2.2 lets one word be a data-name and a record-key-name, and two files
     /// (or two clauses of one file) may declare the same record-key-name. The record-key-names the reference names
     /// (<c>SymbolTable.IdentifyRecordKeyName</c>) and every data item the written qualifiers reach
     /// (<c>SymbolTable.IdentifyDataName</c> over the statement's scope, the set the data-name resolution itself counts) are
     /// one candidate set for the one ambiguity verdict. Each lookup answers its class's nearest source element and nothing when
-    /// the other class is declared nearer (§2023:8.4.6.2.1 GR3, the one ranking of <see cref="NameSet"/>), so what is counted
+    /// the other class is declared nearer (§2023:8.4.6.2.1 GR3, the one ranking of <see cref="NameTables.NameSet"/>), so what is counted
     /// here is of one source element: a container's GLOBAL item of the spelling is not a second reading of the key this
     /// program declares. More than one is §2023:8.4.2.2.3 SR1's error, never the statement's own file's record-key-name
     /// chosen in silence. A <c>--permissive</c> verdict naming a data item answers
@@ -570,6 +570,9 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
     /// the key identity compares the occurrence it selects. Without this screen READ would ask no shape question of data-name-1 at all:
     /// <c>READ IXF KEY IS IX-T (1)</c>, a table element over the prime key's positions in another record, would compile and read by
     /// the prime key.</summary>
+    /// <param name="dref">The operand as written.</param>
+    /// <param name="face">The statement and its phrase as the message names them.</param>
+    /// <param name="subscriptRule">The statement's own rule about the operand, in the edition in force.</param>
     /// <param name="row">The operand's row: <see cref="SubscriptedClauseOperand.KeyPhrase"/>, a record key; START on a relative file names
     /// the RELATIVE KEY item instead (<see cref="SubscriptedClauseOperand.StartRelativeKeyPhrase"/>), whose subscript may be read at run time.</param>
     private bool ScreenKeyOperandShape(Core.DataReferenceContext dref, string face, string subscriptRule, SubscriptedClauseOperand? row = null) =>

@@ -225,6 +225,8 @@ public sealed class ReservedWordSet
     /// map's, <see cref="CobolWordsMap.SynonymOf"/>, so a synonym the lexer retyped to its original's token (whose text
     /// is the original's) and one it left an identifier are one case. A word of a RESERVE directive is reserved by that
     /// directive alone, which bars it as a user-defined word (GR5).</param>
+    /// <param name="edition">The edition's year (1985, 2002, 2014 or 2023), which the sentence names and whose clause it
+    /// cites.</param>
     public static string UserWordViolationMessage(string written, CobolWordsMap words, int edition)
         // The rule names both kinds of word it bars a reserved word from (§2023:8.3.2.1 SR1: "Reserved words shall not be used as
         // user-defined words or system-names"; §1985:IV.4.2.2.1.3 says it of "user-defined words or system-names" too), and this

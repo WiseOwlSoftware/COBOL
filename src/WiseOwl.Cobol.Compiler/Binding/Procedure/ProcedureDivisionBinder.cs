@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>The procedure phase of the data division's clause operands. The one guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
+    /// <summary>The procedure phase of the data division's clause operands. The one guard in front of <see cref="Verbs.ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
     /// clause expressions of the reports this unit declares, when it declares any. A program unit and a class's method
     /// roster both ask it, so no unit kind can forget the procedure phase of its own reports or of its DEFAULT and DESTINATION clauses.</summary>
     private void BindDeclaredDataClauses()
@@ -96,7 +96,7 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
             // The method's DATA (LINKAGE → params-as-locals, LOCAL-STORAGE → locals, method-WS → statics) was
             // bound by OoDataBinder.BindMethodData before any body binds; here we link its name scope so the
             // per-pc switch below activates §2023:11.7.4 GR5 shadowing while this method's statements bind.
-            var scope = new OoMethodScope { Data = m.DataScope, MethodName = m.Name, Formals = m.Binding!.Formals, Temporaries = m.Binding!.Temporaries };
+            var scope = new OoMethodScope { Data = m.DataScope, MethodName = m.Name, Formals = m.Binding!.Formals, Returning = m.Binding!.Returning, Temporaries = m.Binding!.Temporaries };
             scopeToMethod[scope] = m;         // handler pc-ranges map back to this method via its scope
             ctx.CurrentMethodScope = scope;   // the collection cursor (AddParagraph registers method-locally)
             // …and its procedure-names are words of the METHOD's source element, declared in its own §2023:8.3.2.2 census,

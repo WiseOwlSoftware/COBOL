@@ -54,7 +54,7 @@ internal sealed class RepositoryScope
     internal bool IsFormal(string name) => _formals.ContainsKey(NameKeys.Key(name));
 
     /// <summary>The parameter-name of the definition this scope lies in that <paramref name="name"/> spells: its declaration, the
-    /// symbol of its entry (<see cref="ObjectClassNames.DeclareParameterNames"/>).</summary>
+    /// symbol of its entry (<see cref="UserWordDeclarations.DeclareParameterNames"/>).</summary>
     internal Core.OoParameterNameContext? FormalDeclaration(string name) => _formals.GetValueOrDefault(NameKeys.Key(name));
 
     /// <summary>Whether <paramref name="name"/> is a class-name in this scope, and the externalized name its specifier's AS

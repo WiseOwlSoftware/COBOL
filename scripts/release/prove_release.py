@@ -44,9 +44,8 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 PROOF = HERE / "proof"
 TOOL, RUNTIME, PORTABLE = "WiseOwl.COBOL", "WiseOwl.COBOL.Runtime", "WiseOwl.COBOL.any"
-#: The build paths in programs that others built and the packages carry: Mono.Cecil's, and that of our build of the ANTLR runtime,
-#: which goes when nuget-feed/README.md's next build replaces it.
-BUILT_ELSEWHERE = re.compile(r"[^:]*/(?:Mono\.Cecil[^/]*\.dll: C:\\sources\\cecil\\.*|Antlr4\.Runtime\.Standard\.dll: E:\\COBOL-wt\\antlr-fork-src\\.*)")
+#: The build paths in programs that others built and the packages carry: Mono.Cecil's.
+BUILT_ELSEWHERE = re.compile(r"[^:]*/Mono\.Cecil[^/]*\.dll: C:\\sources\\cecil\\.*")
 OUTPUT = ["PAPER    000108.00", "INK      000270.54", "TAPE     000021.58", "STATUS 10"]
 REPORT = ["PAPER        108.00", "INK          270.54", "TAPE          21.58", "TOTAL        400.12"]
 _FILE = re.compile(r"(?P<id>[A-Za-z][A-Za-z0-9.-]*?)\.(?P<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.(?P<kind>nupkg|snupkg)")

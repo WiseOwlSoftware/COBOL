@@ -64,7 +64,7 @@ public sealed class DataBindState
 
     /// <summary>The report description entries this unit declares and the GLOBAL ones it inherits (<see cref="ReportScope"/>):
     /// written by <see cref="ReportSectionBinder"/> alone, read by every later phase. Their names (the report-names,
-    /// the sum counters, the report entries) are the symbol table's (<see cref="SymbolTable"/>).</summary>
+    /// the sum counters, the report entries) are the symbol table's (<see cref="NameTables.SymbolTable"/>).</summary>
     public ReportScope Reports { get; } = new();
 
     /// <summary>The screen records this unit declares (<see cref="WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenScope"/>): written by
@@ -101,7 +101,7 @@ public sealed class DataBindState
     /// (<see cref="Passes.PassViews"/>); opened by <c>DataBinder.BindResolve</c> around each pass.</summary>
     internal AppendGate Gate { get; } = new();
 
-    /// <summary>The unit's checking slice (<see cref="Binding.UnitChecking"/>): <see cref="UnitChecking.None"/> until
+    /// <summary>The unit's checking slice (<see cref="Model.UnitChecking"/>): <see cref="UnitChecking.None"/> until
     /// <see cref="CheckingFold"/> writes it, once, after the unit's data phases; read by the reference resolver while the
     /// procedure division binds and by code generation.</summary>
     public UnitChecking UnitChecking

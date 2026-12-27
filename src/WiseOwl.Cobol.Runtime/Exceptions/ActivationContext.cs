@@ -29,6 +29,12 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// A method activation inherits what its prologue does not install (its frame is pushed with the running context), and the
 /// main program's activation has no activating element, so its two activator facts are the root's: zero and false.
 /// </summary>
+/// <param name="Selector">The declaratives of the running element, or null when it has none that a nonfatal condition could
+/// select.</param>
+/// <param name="Edition">The edition the running element was compiled for, as its year.</param>
+/// <param name="ActivatorExternalMask">The external-item conditions the activating element has checking on for, as
+/// <see cref="ExternalChecks"/> bits.</param>
+/// <param name="ActivatorApplyCommit">Whether the activating element has checking for EC-FLOW-APPLY-COMMIT on.</param>
 public readonly record struct ActivationContext(INonfatalSelector? Selector, int Edition, int ActivatorExternalMask,
     bool ActivatorApplyCommit)
 {

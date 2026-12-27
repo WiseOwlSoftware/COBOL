@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// function is referenced at runtime"). The FIRST level's FROM is the one slot whose setting operation happens
 /// exactly ONCE per execution of the statement (GR13 a) for TEST BEFORE, GR13 b) for TEST AFTER, both of which
 /// initialize it before any transfer of control and never again), which is the only window a statement-scoped
-/// hoist is EXACT for.
+/// hoist is EXACT for.</para>
 ///
 /// <para><b>Why a drift test and not only the goldens.</b> The two per-evaluation slots are covered by runtime
 /// cardinality in <c>conformance-suite/cases/14.9.28-PERFORM/pb437_varying_operand_windows.cob</c>, but the FIRST-level FROM's

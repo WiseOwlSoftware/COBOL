@@ -64,6 +64,7 @@ internal sealed class DynamicResolvePass : IBindPass
                 using var __ = binder.Edition.At(item.ReferenceSite);
                 binder.Edition.Error(DiagnosticArms.DynamicCapacityTableInFileSection.DynamicCapacityTableNotDefinedFile, subject,
                     item.ViaReference);
+                binder.Edition.NoteEntryRefusalReported(item);   // a statement on the record adds nothing
             }
 
             // SR28: integer-4 (FROM) shall be nonnegative and integer-5 (TO), if both present, shall be

@@ -103,7 +103,7 @@ internal static class LevelNumberRules
 
     /// <summary>The §2023:13.18.33.3 table. §2023:13.18.33.3 SR3 ("A level-number in the range of 1 through 9 may be
     /// specified as 01 through 09") needs no row: it is a spelling permission, honoured because the screen tests the level-number's value, and the
-    /// two-digit bound on the spelling (§2023:8.3.2.2.13) is <see cref="LevelNumberPass.OnLevelNumber"/>'s length test.</summary>
+    /// two-digit bound on the spelling (§2023:8.3.2.2.13) is <see cref="Validation.LevelNumberPass.OnLevelNumber"/>'s length test.</summary>
     private static readonly Dictionary<LevelNumberArm, Arm> Table = new()
     {
         [LevelNumberArm.FileRecord] = new("ISO §2023:13.18.33.3 SR2",

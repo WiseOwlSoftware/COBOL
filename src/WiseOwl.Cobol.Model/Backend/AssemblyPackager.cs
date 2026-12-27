@@ -93,6 +93,8 @@ public static class AssemblyPackager
     /// with it, how a file comes to be so and what replaces it. A build stopped while it wrote a file leaves it empty or cut
     /// short, with a write time newer than its inputs; a runtime reference read so would compile
     /// every program to an error on every name the runtime defines.</summary>
+    /// <param name="path">The full path of a file the compiler ships with; returned unchanged when the file is
+    /// whole.</param>
     /// <param name="role">What the file is to the compiler, in the message: <c>runtime</c>, <c>framework reference assembly</c>.</param>
     internal static string WholeAssembly(string path, string role) =>
         WhyNotWhole(path) is { } fault
@@ -147,6 +149,7 @@ public static class AssemblyPackager
     }
 
     /// <summary>Package the emitted assembly at <paramref name="outputDllPath"/>: runtimeconfig + runtime deploy.</summary>
+    /// <param name="outputDllPath">The assembly already written; every file packaging adds goes into its directory.</param>
     /// <param name="library">The assembly is a library (a group with no main program):
     /// it is loaded into a host's process, never launched, so it has no runtimeconfig.json.</param>
     /// <returns>Every file packaging wrote, as full paths (the backend's output set).</returns>

@@ -51,6 +51,9 @@ public static class FloatResultant
     /// <summary>The unchecked landing of a binary64 intermediate: the mode-rounded value (an overflow lands as ISO/IEC
     /// 60559's overflow result for the mode, the no-phrase disposition, docs/conformance DOC-A.1-70), and a
     /// PROHIBITED-inexact value raises (<see cref="Unchecked"/>).</summary>
+    /// <param name="v">The value to store.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
     [GeneratedCodeCallable]
     public static double FromReal(double v, CobolRounding mode, bool single) =>
         Unchecked(LandReal(v, mode, single, out Outcome o), o, mode);
@@ -59,6 +62,11 @@ public static class FloatResultant
     /// §2023:14.7.5 case 3 (further from zero than the resultant permits), §2023:14.7.4.3 GR7 (PROHIBITED, inexact), or, where
     /// <paramref name="underflowIsSizeError"/> says the statement's edition makes it one, case 4 (a nonzero value the resultant
     /// would hold as zero).</summary>
+    /// <param name="v">The value to store.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error.</param>
+    /// <param name="landed">The value the item takes; not to be stored when the answer is false.</param>
     [GeneratedCodeCallable]
     public static bool TryFromReal(double v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
@@ -67,6 +75,10 @@ public static class FloatResultant
     }
 
     /// <summary>The unchecked landing of an exact scaled value <c>unscaled × 10^(−scale)</c>.</summary>
+    /// <param name="unscaled">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
     [GeneratedCodeCallable]
     public static double FromScaled(Int128 unscaled, int scale, CobolRounding mode, bool single) =>
         Unchecked(LandExact(unscaled < 0, DecUnscaled.UAbs(unscaled), scale, mode, single, out Outcome o), o, mode);
@@ -81,6 +93,10 @@ public static class FloatResultant
 
     /// <summary>The unchecked landing of an exact unsigned-wide scaled value (a 16-byte unsigned COMP-5 operand,
     /// whose container range reaches 2^128 − 1).</summary>
+    /// <param name="unscaled">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
     [GeneratedCodeCallable]
     public static double FromUnsignedScaled(UInt128 unscaled, int scale, CobolRounding mode, bool single) =>
         Unchecked(LandExact(false, unscaled, scale, mode, single, out Outcome o), o, mode);
@@ -95,6 +111,9 @@ public static class FloatResultant
 
     /// <summary>The unchecked landing of an SDIDI <c>Sig × 10^Exp</c> (exact, its significand never exceeds 34
     /// digits, so its magnitude always fits the carrier).</summary>
+    /// <param name="v">The value to store.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
     [GeneratedCodeCallable]
     public static double FromDec(CobolDec v, CobolRounding mode, bool single) => v.IsNonFinite ? v.ToDouble() :
         Unchecked(LandExact(v.Sig < 0, DecUnscaled.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o), o, mode);
@@ -112,6 +131,9 @@ public static class FloatResultant
     /// whichever form holds it: a float item's 41-digit binary expansion lands as the item (the SDIDI's 34-digit image of it, truncated,
     /// would sit one binary64 below), and a value past the 256-bit form lands from its arbitrary-precision integer. An engine's approximation
     /// that entered the exact lane (<see cref="CobolExact.FromApproximation"/>) lands as the binary64 it is.</summary>
+    /// <param name="v">The value to store.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
     [GeneratedCodeCallable]
     public static double FromExact(CobolExact v, CobolRounding mode, bool single) =>
         Unchecked(LandExactValue(v, mode, single, out Outcome o), o, mode);
@@ -132,26 +154,48 @@ public static class FloatResultant
     //   ──
 
     /// <summary>The raising landing of a binary64 intermediate.</summary>
+    /// <param name="v">The value to store.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error.</param>
     [GeneratedCodeCallable]
     public static double FromRealOrRaise(double v, CobolRounding mode, bool single, bool underflowIsSizeError) =>
         TryFromReal(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an exact scaled value.</summary>
+    /// <param name="unscaled">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error.</param>
     [GeneratedCodeCallable]
     public static double FromScaledOrRaise(Int128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError) =>
         TryFromScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an exact unsigned-wide scaled value.</summary>
+    /// <param name="unscaled">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error.</param>
     [GeneratedCodeCallable]
     public static double FromUnsignedScaledOrRaise(UInt128 unscaled, int scale, CobolRounding mode, bool single, bool underflowIsSizeError) =>
         TryFromUnsignedScaled(unscaled, scale, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an SDIDI.</summary>
+    /// <param name="v">The value to store.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error.</param>
     [GeneratedCodeCallable]
     public static double FromDecOrRaise(CobolDec v, CobolRounding mode, bool single, bool underflowIsSizeError) =>
         TryFromDec(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);
 
     /// <summary>The raising landing of an exact native value.</summary>
+    /// <param name="v">The value to store.</param>
+    /// <param name="mode">The rounding to a value the resultant item can hold.</param>
+    /// <param name="single">Whether the resultant item is binary32, and not binary64.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error.</param>
     [GeneratedCodeCallable]
     public static double FromExactOrRaise(CobolExact v, CobolRounding mode, bool single, bool underflowIsSizeError) =>
         TryFromExact(v, mode, single, underflowIsSizeError, out double landed) ? landed : throw CobolSizeError.FloatTruncation(single, underflowIsSizeError);

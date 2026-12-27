@@ -312,6 +312,8 @@ internal sealed class CompilerTemps(DataBinder data)
     /// subordinates are unreachable by reference). The name, the position and OCCURS come from
     /// <see cref="DescriptionCopier.NewMember"/> and the clauses from <see cref="DescriptionCopier.Copy"/>, as a TYPE or SAME AS
     /// clone's do.</summary>
+    /// <param name="src">The description to copy.</param>
+    /// <param name="newParent">The clone's group, or the temporary's own root for its first subordinate.</param>
     /// <param name="table">When given, the clone carries this OCCURS clause in place of the source's own
     /// (<see cref="CreateTable"/>); a subordinate always keeps its own.</param>
     private DataItem CloneNode(DataItem src, DataItem newParent, (int? Occurs, OccursSpec? Spec)? table = null)

@@ -39,20 +39,30 @@ public enum FloatClassTest
 public static class CobolFloatClass
 {
     /// <summary>A binary32 carrier (USAGE FLOAT-BINARY-32 / FLOAT-SHORT / COMP-1).</summary>
+    /// <param name="value">The content of the item.</param>
+    /// <param name="test">The class the condition names.</param>
     [GeneratedCodeCallable]
     public static bool Is(float value, FloatClassTest test) => IsBits(BitConverter.SingleToUInt32Bits(value), single: true, test);
 
     /// <summary>A binary64 carrier (USAGE FLOAT-BINARY-64 / FLOAT-LONG / COMP-2 …).</summary>
+    /// <param name="value">The content of the item.</param>
+    /// <param name="test">The class the condition names.</param>
     [GeneratedCodeCallable]
     public static bool Is(double value, FloatClassTest test) => IsBits(BitConverter.DoubleToUInt64Bits(value), single: false, test);
 
     /// <summary>A float item stored as its IEEE window image (a REDEFINES view, a whole-group-aliased leaf): the
     /// bits are taken off the image by <see cref="NumericImage.ImageFloatBits"/>, never through a decoded value.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
+    /// <param name="test">The class the condition names.</param>
     [GeneratedCodeCallable]
     public static bool IsImage(string image, in NumProfile item, FloatClassTest test) =>
         IsBits(NumericImage.ImageFloatBits(image, item), single: item.ByteForm is NumericByteForm.Ieee32, test);
 
     /// <summary>The decision itself, over the carrier's interchange-format bits (binary32 in the low 32).</summary>
+    /// <param name="bits">The encoding of the value; a binary32 one stands in the low 32 bits.</param>
+    /// <param name="single">Whether the encoding is binary32, and not binary64.</param>
+    /// <param name="test">The class the condition names.</param>
     public static bool IsBits(ulong bits, bool single, FloatClassTest test)
     {
         ulong exponent = single ? 0x7F80_0000UL : 0x7FF0_0000_0000_0000UL;

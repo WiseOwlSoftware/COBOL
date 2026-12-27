@@ -79,6 +79,11 @@ public sealed record BoundProgramAddress(string? NameLiteral, Place? NamePlace, 
 /// externalized name, §2023:8.4.3.12.4 GR2, or a folded identifier-1) or by the run-time content of <paramref name="NamePlace"/>
 /// (identifier-1, GR1a). <paramref name="Prototype"/> (the name as written) is set exactly for the function-prototype-name-1 arm, which
 /// GR3 makes a function-pointer restricted to that prototype (<see cref="Restriction"/>). Produced by the one operand binder (<c>AddressIdentifierBinder.BindFunctionAddress</c>).</summary>
+/// <param name="NameLiteral">The externalized function-name when it is known at compile time; null when
+/// <paramref name="NamePlace"/> gives it.</param>
+/// <param name="NamePlace">Identifier-1, whose content names the function each time the statement runs; null when
+/// <paramref name="NameLiteral"/> is set.</param>
+/// <param name="Prototype">Function-prototype-name-1 as the source writes it, null for the identifier-1 form.</param>
 /// <param name="RenamedPrototypes">For the GR1 a form, the function-prototype-names in scope whose externalized name is another word, each
 /// followed by that name: the content of identifier-1 is a function-prototype-name, and the function is located by the externalized
 /// name the REPOSITORY gives it. Empty for a compile-time name, which is that name already.</param>
@@ -160,6 +165,8 @@ public sealed record BoundSetMessageTag(Place Target, Place? Source, bool ToNull
 /// and EC-FUNCTION-NOT-FOUND is set to exist. A located function whose signature does not match
 /// <paramref name="Signature"/> → §2023:14.9.39.4 GR14: EC-FUNCTION-PTR-INVALID, "no data items are changed,
 /// and the execution of the SET statement is terminated".</summary>
+/// <param name="Targets">The function-pointer items that receive the address, in the order written.</param>
+/// <param name="Address">The function-address-identifier, located once for all the receivers.</param>
 /// <param name="Signature">The identity of the signature of the receiving items' function-prototype, which the located function is
 /// screened against. Every receiver carries the same one: SR20 requires it. Null when there is none to compare: the receiver is the
 /// compiler's own temporary, or its prototype was refused where it was declared.</param>

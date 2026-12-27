@@ -115,10 +115,11 @@ public sealed partial class DataBinder
     /// <para>A NUMERIC literal selects no arm, SR9 names the three character categories only, so
     /// <c>01 F VALUE 42.</c> falls to SR8, and so does the class-pointer figurative NULL / NULLS, which is neither
     /// alphanumeric, boolean nor national (§2023:13.16.3 SR10 forbids a VALUE clause on the pointer items it belongs
-    /// to).</para>
-    /// <param name="context">The usage that applies to the entry (<see cref="SynthesizeImpliedPicturesPass.Sr9EffectiveUsage"/>), §2023:8.3.3.6.4
+    /// to).</para></summary>
+    /// <param name="raw">The VALUE operand as written: a literal with its delimiters and prefix, or a figurative constant.</param>
+    /// <param name="context">The usage that applies to the entry (<see cref="Passes.SynthesizeImpliedPicturesPass.Sr9EffectiveUsage"/>), §2023:8.3.3.6.4
     /// GR1's "context requiring national characters" and GR4's boolean one. Consulted for a figurative constant
-    /// only; a written literal's class is its own.</param></summary>
+    /// only; a written literal's class is its own.</param>
     internal static ImpliedPicture? Sr9ImpliedFor(string raw, Usage context)
     {
         // ── §2023:8.3.3.6.2 Format 6 (`ALL literal-1`) and Format 7 (`ALL symbolic-character-1`, which the VALUE

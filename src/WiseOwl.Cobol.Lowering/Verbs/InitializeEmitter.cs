@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// The INITIALIZE verb as emit-tree nodes: the bind-time expansion's steps become stores (<see cref="PlaceTree"/>'s, through
-/// a shape it builds nothing for refused by <see cref="UnbuiltPlaceException"/>), a <see cref="For"/> per OCCURS dimension and an if / else-if chain per per-occurrence select. The implicit MOVE
+/// a shape it builds nothing for refused by <see cref="PlaceTree.UnbuiltPlaceException"/>), a <see cref="For"/> per OCCURS dimension and an if / else-if chain per per-occurrence select. The implicit MOVE
 /// is the MOVE family's (<see cref="MoveEmitter.Emit"/>).
 /// </summary>
 internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEmitter ptr, DebugTriggerEmitter debug, DispatchState dispatch) : IInitializeActionVisitor<ImmutableArray<EmitStmt>>

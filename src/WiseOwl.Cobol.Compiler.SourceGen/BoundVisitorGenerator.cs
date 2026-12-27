@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.SourceGen;
 /// makes every implementing consumer fail to compile until it handles the new node, the "forgotten arm ships as a
 /// runtime throw" class of bug becomes impossible.
 ///
-/// The leaf set is discovered through the Roslyn semantic model (<see cref="INamedTypeSymbol.BaseType"/>), never a
+/// The leaf set is discovered through the Roslyn semantic model (<see cref="ITypeSymbol.BaseType"/>), never a
 /// text/regex scan: a base-less helper record cannot be mistaken for a leaf, and the generated file cannot drift
 /// from the source (it is regenerated from the live type graph on every build).
 /// </summary>
@@ -696,7 +696,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     }
 
     /// <summary>A non-Bound helper record in our assembly that transitively holds a value node: the value-side twin
-    /// of <see cref="IsStatementBearing"/> (e.g. a Receiver holding a Place, a phrase record holding a condition). A member
+    /// of <see cref="IsStatementBearing(ITypeSymbol, INamedTypeSymbol, List{INamedTypeSymbol})"/> (e.g. a Receiver holding a Place, a phrase record holding a condition). A member
     /// that holds a container root's node (an <c>InitializeOccurrenceArm</c>'s action) bears what that container's walk
     /// yields, so the record is walked too.</summary>
     private static bool IsValueBearing(ITypeSymbol type, List<INamedTypeSymbol> valueRoots, List<INamedTypeSymbol> containerRoots,

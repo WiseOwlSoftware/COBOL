@@ -45,7 +45,7 @@ internal static class SetLiteralAmount
     /// a negative literal is a violation of them rather than a non-match; and it is why an amount written as a
     /// data item is arithmetic-expression-4/-5, governed by the general rule at run time, however small its
     /// value.</para>
-    /// <para>The literal test is <see cref="SoleOperand.NumericLiteral"/>, the one §2023:8.3.3.3.2 rule-2 reading
+    /// <para>The literal test is <see cref="SoleOperand.NumericLiteral(Core.ArithmeticExpressionContext?)"/>, the one §2023:8.3.3.3.2 rule-2 reading
     /// shared with DEFINE, CONSTANT, EVALUATE and the relation condition: a sign adjacent to the digits is part
     /// of the literal (so <c>TO -1</c> is integer-1 and violates "shall be nonnegative"), while a separated
     /// <c>TO - 1</c> is a unary operator over a literal, an arithmetic expression, which the format's general

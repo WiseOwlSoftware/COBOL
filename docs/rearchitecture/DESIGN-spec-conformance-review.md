@@ -666,11 +666,16 @@ takes the block key and `refuted`; `--blocks <slice>` is a slice of refuter reco
 85b-01). Since a unit with no record and no decided entry is refused, an ISO edition,
 whose regeneration makes a decided unit a row at once, imports all its dispositions in one mint.
 **A disposition by identity, and a reading before its refuter.** `import_dispositions.py --edition <year> --carry
-<years>` gives a unit or a block the disposition of the one entry of those editions with the same words
-under the same subject, and only where every edition that has the words agrees; anything else is new text and
-is read. Such an entry says so in `same-as` (`edition`, `clause`, `digest`, `order`), and the dispositions audit
+<years>` gives a unit or a block the disposition of the entry of those editions with the same words in the same clause,
+and only where every edition that has the words agrees; anything else is new text and is read. Two clauses are the same by
+their place, never by an equal title alone (`scripts/spec/clause_identity.py`): the titles above them agree, or one path is
+the other with levels left out, or half their lines are the same, and each is the other's one best candidate. A `restates`
+maps each rule to the one row of its words in the same clause. An ambiguous pair, of clauses, of units or of
+rules, is refused by name and read. Such an entry says so in `same-as` (`edition`, `clause`, `digest`, `order`), and the dispositions audit
 re-checks it on every run (`text_units.same_as_refusal`): it rests on the source entry's own UPHELD record, so it needs none, and
-an entry whose source changes or goes is refused. A reading imported with `--awaiting-refuter` carries its reader's reason
+an entry whose source changes or goes is refused.
+The prose-hole measure asks more: a printed paragraph disposed `restates` or `not-a-rule` by identity alone is counted until
+the unit has an UPHELD record of its own, since the rules it names and the clause it stands in are the edition's. A reading imported with `--awaiting-refuter` carries its reader's reason
 (`why`), and the manifest says `awaiting-refuter: true`: a `restates` or `not-a-rule` without an UPHELD record is then
 counted in `units-awaiting-refuter` instead of refused, so the edition is not complete while one is left. An import
 without the option clears the switch, and the audit then demands every record.
@@ -1224,10 +1229,10 @@ segmentation makes no unit of code, and an "Examples" paragraph is text like any
 prose and its result-table rows are 19 units, disposed on their own records.
   **One measure, one per-edition table**: `READERS` holds each edition's walk, the field of a row that
   holds its locator and the no-prose classes its text prints; the row test, the covers, the floor and the lead are one
-  code. 2002's walk is the clauses of `citation.iso_regions`, each body read by `extract_rule_catalog.iso_body` (the
+  code. An ISO edition's walk is the clauses of `citation.iso_regions`, each body read by `extract_rule_catalog.iso_body` (the
   reading `iso_units` takes: a correction note, page furniture, a heading and a group label are no text), its region
-  `IsoEdition.normative` (clause 6 on, Annexes A to D), its units `iso_units` over the committed catalog's numbered rows,
-  its blocks the 2002 manifest's (a `not-rules` block's record keyed by the bare clause number, as the manifest and the
+  `IsoEdition.normative` (clause 6 on, and the normative annexes: A to D in 2002, A to C in 2014 and 2023), its units `iso_units` over the committed catalog's numbered rows,
+  its blocks the edition's manifest's (a `not-rules` block's record keyed by the bare clause number, as the manifest and the
   ISO audit key it, held to the block key: `extract_rule_catalog.manifest_units`). Its own no-prose class
   is a table's or figure's caption (`text_units.caption_number`, `text_units.figure_caption`); an informative
   NOTE is no class: it is text of the unit it follows, and leaves the count by that unit's disposition. Each counted
@@ -1738,12 +1743,11 @@ number, so a general format's notation is part of its key (the first seed, by `c
 
 
 **The 2014 catalog.** `docs/rearchitecture/spec-rule-catalog-2014.json` is read by the same `extract`, `ISO[2014]`
-holding what differs, from a reconciled transcription, so any finding fails `--check`. It holds 5,445 rows: SR 1,565,
-GR 2,617, AR 199, RV 421, DOC 338, FMT 305. Its manifest (`spec-unharvested-rule-blocks-2014.json`) decides 102 blocks and
-2,089 units of unnumbered text, 47 and 1,229 of them by identity with 2002 or 2023 (`same-as`) and the rest by reading;
-the readings that make no row await their refuter. Its sub-list and margin levels are measured on the PDF
+holding what differs, from a reconciled transcription, so any finding fails `--check`. It holds 5,453 rows: SR 1,569,
+GR 2,621, AR 199, RV 421, DOC 338, FMT 305. Its manifest (`spec-unharvested-rule-blocks-2014.json`) decides 102 blocks and
+2,089 units of unnumbered text, 46 and 966 of them by identity with 2002 (`same-as`) and the rest by reading. Its sub-list and margin levels are measured on the PDF
 (`scripts/spec/data/{sublist-levels,margin-levels,margin-readings}-2014.json`). The edition is held and not
-linked (section 10.2), and it has no verdicts: every row is a GAP of its own.
+linked (section 10.2): every row has a verdict of its own.
 
 ### 10.5 The lineage screen: the pairs whose identical words govern more in the older edition (kb/Work PB5574)
 

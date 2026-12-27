@@ -163,6 +163,9 @@ public sealed class CopyProcessor(
     /// <summary>The result of resolving one COPY statement (non-recursive): when <see cref="CopyOutcome.Found"/>, the
     /// library text and its path (so the caller removes it from the include set after recursing); otherwise
     /// <see cref="Note"/>, the comment line that stands in the statement's place.</summary>
+    /// <param name="Outcome">Whether the library text was found, was not, or is already being included.</param>
+    /// <param name="Note">The comment line written in the statement's place, empty when the library text was found.</param>
+    /// <param name="CopybookPath">The path of the file that holds the library text, null when none was brought in.</param>
     /// <param name="LibraryText">The library text in logical free form with its origins (the copybook's path and physical
     /// lines), as written: its replacing action has not run (<see cref="Replace"/>); null for a statement that
     /// brought in none.</param>

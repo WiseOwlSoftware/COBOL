@@ -16,6 +16,11 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// can inherit the receiver of an earlier statement. A site with
 /// no receiver in scope passes <see cref="None"/> (scale 0, no capacity, fixed-point, truncation, unchecked).
 /// </summary>
+/// <param name="Scale">The receiver's fraction digits, the scale the final transfer rounds at; for a
+/// <paramref name="FloatEdited"/> receiver a hint only, and 0 with none.</param>
+/// <param name="Real">Whether the receiver is a floating-point item, or a set of receivers all are.</param>
+/// <param name="Rounding">The mode of the receiver's ROUNDED phrase, truncation without one.</param>
+/// <param name="Checks">The size error conditions the statement takes, by its own phrase or by enabled checking.</param>
 /// <param name="IntegerDigits">
 /// The receiver's integer digit positions: its §2023:13.18.40.3 SR14 <c>DigitPositions</c> less its scale, never
 /// negative. <b>0 means "no integer-digit constraint"</b>, which is true both of a receiver-less context

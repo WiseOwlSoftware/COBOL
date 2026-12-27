@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -34,16 +35,16 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
     /// one occurrence flagged for repetition (§2023:8.3.3.6.4 GR2); an expression, a function value or a boolean expression is read back from the cell it was evaluated into
     /// once (§2023:14.9.4.4 GR3a; <c>CobolArgAdapt.WithValueSending</c>), a numeric one marked computed (§2023:15.4.1: it has no representation of its own). Nothing for an
     /// argument with no MOVE to send, or whose formal the site knows (then it performed the MOVE itself).</summary>
-    public EmitExpr WithMoveSending(BoundCallArg a, EmitExpr built, bool approximateReal)
+    public EmitExpr WithMoveSending(BoundCallArg a, EmitExpr built)
     {
         var b = B;
         if (a.Omitted || a.Mode is not CobolPassMode.Content || a.Formal is not null) return built;
         var imageParameter = RuntimeRefs.CobolArgAdapt.WithValueSending.ParameterTypes[1];
         if (a.ContentBool is not null)
-            return b.Call(RuntimeRefs.CobolArgAdapt.WithValueSending, null, built, b.Constant(imageParameter, null), b.Constant(Bool, false));
+            return b.Call(RuntimeRefs.CobolArgAdapt.WithValueSending, null, built, b.Constant(imageParameter, null));
         if (a.Value is BoundComputedOperand computed)
             return b.Call(RuntimeRefs.CobolArgAdapt.WithValueSending, null, built,
-                StorageImage.Converter(b, computed, imageParameter) ?? b.Constant(imageParameter, null), b.Constant(Bool, approximateReal));
+                StorageImage.Converter(b, computed, imageParameter) ?? b.Constant(imageParameter, null));
         EmitExpr? sending = a.Place is { } p ? PlaceSending(p) : a.Value switch
         {
             BoundStringLiteral or BoundNumericLiteral => ElementarySending(a.Value),
@@ -89,7 +90,7 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
         if (!numeric) return NewSending(chars, image, nationalGroup: MoveClassifier.IsNationalGroupSender(op));
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
         NumX x = NumericRenderer.DeU(num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric));
-        return x.Carrier is Binary64Carrier ? NewSending(chars, image, real: ToReal(x.Node), computed: computed)
+        return x.Carrier is Binary64Carrier real ? NewSending(chars, image, real: ToReal(x.Node), kind: real.Kind, computed: computed)
             : x.Carrier is SdidiCarrier ? NewSending(chars, image, computed: computed)
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
     }
@@ -108,17 +109,17 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
         return b.Lambda(null, [parameter], b.Block(b.Return(NumValue.DeEditedExact(ctx, b, b.Load(b.ParamAt(0, "__e", Text)), item))), DeEditFunction, isStatic: true);
     }
 
-    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed, NationalGroup, DeEdit)</c>, every argument stated, as a
+    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Kind, Computed, NationalGroup, DeEdit)</c>, every argument stated, as a
     /// <c>MoveSending?</c> (the argument's <c>Sending</c>).</summary>
     private EmitExpr NewSending(EmitExpr characters, EmitExpr? image, bool group = false, bool fill = false, (EmitExpr Unscaled, int Scale)? value = null,
-        EmitExpr? real = null, bool computed = false, bool nationalGroup = false, EmitExpr? deEdit = null)
+        EmitExpr? real = null, FloatKind kind = FloatKind.Long, bool computed = false, bool nationalGroup = false, EmitExpr? deEdit = null)
     {
         var b = B;
         bool numeric = value is not null || real is not null || deEdit is not null;
         var sending = b.New(RuntimeRefs.MoveSending.New, characters, b.Constant(Bool, group), b.Constant(Bool, fill), b.Constant(Bool, numeric),
             value is { } v ? v.Unscaled : b.Default(Wide), b.Constant(Int, value?.Scale ?? 0),
             real is null ? b.Constant(NullableReal, null) : b.New(RuntimeRefs.Nullable_1.New.On(Real), real),
-            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed), b.Constant(Bool, nationalGroup),
+            image ?? b.Constant(Text, null), new NumNodes(b).Kind(kind), b.Constant(Bool, computed), b.Constant(Bool, nationalGroup),
             deEdit ?? b.Constant(DeEditFunction, null));
         return b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.MoveSending), sending);
     }

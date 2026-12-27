@@ -22,6 +22,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
 {
     /// <summary>Bind one WHEN phrase against the statement's subject slots: the SR2 count screen, one term per pair, the
     /// surplus objects of a count breach bound standalone; the terms AND together.</summary>
+    /// <param name="phrase">The WHEN phrase as written.</param>
+    /// <param name="slots">The statement's selection subjects, in order.</param>
     /// <param name="everyObjectFirst">The edition evaluates an object referencing a function at the beginning of the
     /// statement (§1985:VI.6.13.4 GR1), so its truth value is held in an intermediate.</param>
     public BoundCondition Bind(Core.EvaluateWhenPhraseContext phrase, EvaluateSubjectBinder.SubjectSlot[] slots, bool everyObjectFirst)
@@ -118,6 +120,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
     /// and the activations the operands registered are drained with it, never left in the statement's scope.
     /// <para>The dispatch is on the object's own row, one arm per kind <see cref="ObjectKind"/> names, and
     /// each arm binds exactly what the pair's own arm in <see cref="BindWhenItem"/> would have bound of that object.</para></summary>
+    /// <param name="item">The selection object as written.</param>
     /// <param name="bare">The object's one bare-operand resolution (<see cref="AnalyzeObjectBare"/>): an operand it
     /// already bound (a condition-name, a switch-status, a boolean expression) is not bound a second time.</param>
     /// <param name="mark">The user-function window opened before that resolution.</param>

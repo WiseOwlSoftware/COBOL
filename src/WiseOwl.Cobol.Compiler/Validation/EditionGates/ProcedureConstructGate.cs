@@ -89,7 +89,7 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
 
     /// <summary>A section-header segment-number: the '85 Segmentation module's priority number, deleted
     /// 2002. At 85, and under --permissive where the number keeps that meaning (<see cref="Segmentation.MeaningKept"/>), its
-    /// range is checked here (<see cref="ScreenSegmentNumber"/>); the binder reads the number into the
+    /// range is checked here (<see cref="SegmentNumberScreen.Check"/>); the binder reads the number into the
     /// section (<see cref="Segmentation.ValueOf"/>) for the module's flow restrictions and the initial state of an
     /// independent segment.</summary>
     private void CheckSectionDefinition(CobolParserCore.SectionDefinitionContext ctx)
@@ -235,8 +235,8 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
 
     /// <summary>GOBACK … RETURNING/GIVING (ISO §2023:14.9.18): a COBOL-2002 introduction. The RETURNING operand is
     /// the only direct <c>dataReference</c> child of <c>gobackStatement</c> (the RAISING tail nests its own), so
-    /// its presence ≡ the phrase. A method context is excluded: inside a method, GOBACK is a method return
-    /// (<c>BoundMethodReturn</c>, ungated), and <c>GobackBinder.BindGoback</c> routes it to <c>OoBindMethodGoback</c>. A UDF GOBACK is not
+    /// its presence ≡ the phrase. A method context is excluded: a method is of COBOL-2002 itself, and its GOBACK is a method return
+    /// (<c>BoundMethodReturn</c>). A UDF GOBACK is not
     /// excluded (it binds like a program's). Recognition-based so an undeclared RETURNING
     /// operand (refused before any BoundGoback exists) still names its edition.</summary>
     private void CheckGobackStatement(CobolParserCore.GobackStatementContext ctx)

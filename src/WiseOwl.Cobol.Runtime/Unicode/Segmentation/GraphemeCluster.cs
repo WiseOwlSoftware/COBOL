@@ -14,6 +14,9 @@ namespace WiseOwl.Cobol.Runtime.Unicode.Segmentation;
 public readonly struct GraphemeCluster : IEquatable<GraphemeCluster>
 {
     /// <summary>A cluster of <paramref name="source"/> from code unit <paramref name="start"/>, <paramref name="length"/> code units long.</summary>
+    /// <param name="source">The text the cluster is part of.</param>
+    /// <param name="start">The 0-based index of its first UTF-16 code unit.</param>
+    /// <param name="length">The number of its UTF-16 code units.</param>
     public GraphemeCluster(string source, int start, int length)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -74,9 +77,13 @@ public readonly struct GraphemeCluster : IEquatable<GraphemeCluster>
     /// <summary>The cluster's text as a new string.</summary>
     public override string ToString() => Source.Substring(Start, Length);
 
+    /// <summary>Whether both clusters have the same characters, wherever they stand.</summary>
+    /// <param name="other">The cluster to compare with.</param>
     public bool Equals(GraphemeCluster other) => ReferenceEquals(Source, other.Source) && Start == other.Start && Length == other.Length
         || Span.SequenceEqual(other.Span);
 
+    /// <summary>Whether <paramref name="obj"/> is a cluster with the same characters.</summary>
+    /// <param name="obj">The object to compare with, or null.</param>
     public override bool Equals(object? obj) => obj is GraphemeCluster c && Equals(c);
 
     public override int GetHashCode() => string.GetHashCode(Span);

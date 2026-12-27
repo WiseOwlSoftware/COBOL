@@ -36,6 +36,12 @@ internal static class ParseErrorDiagnoses
 
     /// <summary>The parse at a fault, as every diagnosis arm reads it: the recognizer, the offending position, the token
     /// and the facts <see cref="GuessCobolIntent"/> reads once for all of them.</summary>
+    /// <param name="Recognizer">The parser that reported the fault, standing where it stopped.</param>
+    /// <param name="At">The offending token's position, with the walk of the grammar to it.</param>
+    /// <param name="Token">The offending token.</param>
+    /// <param name="PredictionFailedAt">Whether an adaptive prediction failed at the token, the decision's first.</param>
+    /// <param name="Stream">The parser's token stream.</param>
+    /// <param name="Prev">The token before the offending one, on any channel; null at the start of the text.</param>
     /// <param name="Expected">The expected set AT the offending token where it does not hold the token, else null.</param>
     /// <param name="RuleStack">The rules open AT the offending token; null when the walk cannot reach the token.</param>
     private readonly record struct Fault(Parser Recognizer, OffendingPosition At, IToken Token, bool PredictionFailedAt,
@@ -1140,9 +1146,12 @@ internal static class ParseErrorDiagnoses
     /// after the repeated WHEN group (EVALUATE, §2023:14.9.13.2; PERFORM Format 3, §2023:14.9.28.2), so the phrase is out of place
     /// exactly where its construct already holds one (the parse stands inside it, or it is a child of the construct)
     /// or holds no WHEN group before it. The construct is the innermost rule around the parser that calls a WHEN OTHER
-    /// rule, or is one; the rules are read from the ATN (<see cref="WhenOtherRules"/>), so a format that gains the
+    /// rule, or is one; the rules are read from the ATN (<see cref="ParserGrammarFacts.WhenOtherRules"/>), so a format that gains the
     /// phrase is covered. What follows the OTHER does not decide it: in <c>WHEN A = 2 DISPLAY WHEN
     /// OTHER …</c> the only WHEN OTHER is in its place and the DISPLAY's operand is missing.</summary>
+    /// <param name="recognizer">The parser at the fault.</param>
+    /// <param name="when">The WHEN of the phrase, null when there is none, and then the phrase has no placement to
+    /// read.</param>
     /// <param name="owner">The construct the phrase stands in: the statement rule that calls the WHEN OTHER rule.</param>
     private static PhrasePlacement WhenOtherPlacement(Parser recognizer, IToken? when, out ParserRuleContext? owner)
     {

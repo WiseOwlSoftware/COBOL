@@ -227,7 +227,8 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             // is judged when its record is whole), so the end of the group bind holds it to a report.
             bool onRefusedDescription = d.IsLengthPhrase && Length.RestsOnRefusedDescription;
             if (onRefusedDescription) owner.Edition.NoteRestsOnRefusedClause();
-            if (onRefusedDescription || owner.Edition.ErrorsRecorded != evaluated
+            // Below COBOL-2002 the entry's gate reports the entry, and the evaluation says nothing of its operand.
+            if (onRefusedDescription || !ConstantNamesExist(owner.Edition) || owner.Edition.ErrorsRecorded != evaluated
                 || ParseTreeWalk.Descendants(d.Body).OfType<Core.CobolWordContext>().Any(owner.Symbols.Constants.IsFailedConstant))
                 owner.Edition.NoteEntryRefusalReported(d);
             return;

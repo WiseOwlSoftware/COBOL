@@ -1227,13 +1227,13 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try { entry = format.EntryToWrite(image, NamedRecordEntry, NamedOperandEntry); }
         catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }   // a condition of the program's text: see SelectedRecordIsNational
         if (entry is null) return RefusalStatus(RecordFormat.Failure.NoRecordSelected);
-        // The DEPENDING ON data item outside the entry is program text too. An entry is selected, so the status is not '45' (§2023:9.1.13.7 GR5: "because no
+        // The DEPENDING ON data item outside the entry is program text too, and so are the subscripts of one in a table of the entry. An entry is selected, so the status is not '45' (§2023:9.1.13.7 GR5: "because no
         // record description entry was selected"): it is that of any other operand. It is set here and not left to the statement's guard, because the as-if
         // WRITE of a SORT or MERGE follows the as-if OPEN, which has set a status.
-        int occurrences;
-        try { occurrences = RecordFormat.OutsideOccurrences(entry, NamedOperandOutsideCount); }
+        int fromProgram;
+        try { fromProgram = entry.FromProgram(NamedOperandFromProgram); }
         catch { Status = FileStatusCode.OperandCondition; throw; }
-        var failure = format.ToExternal(entry, image, occurrences, out string external);
+        var failure = format.ToExternal(entry, image, fromProgram, out string external);
         if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
         if (format.KeepsSizes)
         {
@@ -1268,7 +1268,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// selected, and §2023:13.18.51.4 GR4 (§2002:13.16.49.3 GR4; §2014:13.18.51.3 GR4) makes the operation unsuccessful with the record
     /// identification failure, which is set before the condition is processed (§2023:9.1.13.1). Each operation that evaluates the
     /// clauses sets it as the condition passes: this one, the WRITE and REWRITE in <see cref="ExternalRecord"/>, and the READ in
-    /// <see cref="Read"/>, whose unsuccessful end also leaves no valid record position.</para></summary>
+    /// <see cref="InternalRecord"/>, whose unsuccessful end also leaves no valid record position.</para></summary>
     internal bool SelectedRecordIsNational(string internalImage)
     {
         if (Format is not { } format) return false;
@@ -1283,7 +1283,18 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         if (Format is not { } format) return external;
         _lastExternalLength = external.Length;
-        var failure = format.ToInternal(external, out string image, NamedOperandEntry);
+        RecordFormat.Failure failure;
+        RecordPlan plan;
+        try { failure = format.EntryRead(external, NamedOperandEntry, out plan); }
+        catch { ReadUnsuccessful(FileStatusCode.RecordIdentificationFailure); throw; }   // a condition of the program's SELECT WHEN text: see SelectedRecordIsNational
+        if (failure is not RecordFormat.Failure.None) throw new RecordFormatRefusal(RefusalStatus(failure));
+        int fromProgram = NamedOperandFromProgram;
+        if (plan.CountDisplacement is not null)
+        {
+            try { fromProgram = plan.FromProgram(fromProgram); }
+            catch { ReadUnsuccessful(FileStatusCode.OperandCondition); throw; }   // the subscripts of the DEPENDING ON data item: an operand, as in ExternalRecord
+        }
+        failure = format.ToInternal(plan, external, fromProgram, out string image);
         return failure is RecordFormat.Failure.None ? image : throw new RecordFormatRefusal(RefusalStatus(failure));
     }
 
@@ -1306,9 +1317,13 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <paramref name="length"/> bytes (the DEPENDING item's content, §2023:13.18.43.4 GR13a) or the image's own length
     /// (GR13b/c), failing with '44' outside the declared bounds (GR14). Valid only when open OUTPUT/EXTEND
     /// (else 48).</summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
+    /// <param name="page">Reads the element's LINAGE operands; null without the clause.</param>
     /// <param name="extents">The record's extent table when a variable-length group record is written
     /// (determination D-FRA (v)): framed beside a RECORD VARYING record-sequential record, and
     /// carried by no other shape (a line has no frame).</param>
+    /// <param name="nationalRecord">Whether the record is of class national.</param>
     public string Write(string image, int length, Func<LinagePage>? page, RecordExtents? extents = null, bool nationalRecord = false)
     {
         _deviceBefore = _device;
@@ -1340,7 +1355,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// public entry points a record reaches the medium through (<see cref="Write"/>, <see cref="WriteAdvancing"/>
     /// and <see cref="Rewrite"/>) and nowhere below them. A host refusal to store the bytes is the file's
     /// externally-defined boundary when the host says the medium is exhausted (§2023:14.9.51.4 GR20 / §2023:9.1.13.6
-    /// item 3's '34', <see cref="HostFaultClassifier.IsMediumBoundary"/>; Annex A.1 item 108, DOC-A.1-108) and §2023:9.1.13.6
+    /// item 3's '34', <see cref="HostFaultClassifier.IsMediumBoundary(IOException)"/>; Annex A.1 item 108, DOC-A.1-108) and §2023:9.1.13.6
     /// item 1's '30' otherwise, so the <see cref="IOException"/> never escapes the statement. The writer buffers (a flush per record is paid only when a sibling connector may read the file,
     /// <see cref="ReleaseRecord"/>), so the refusal surfaces on the WRITE whose record fills the buffer: that
     /// WRITE is the one the boundary is reported on, and a CLOSE whose final flush is refused answers '30'
@@ -1749,7 +1764,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try { return ReadRecord(previous, out image); }
         catch (IOException) { image = Area.BlankRecordArea(); return ReadFailed(); }   // '30' - see ReadFailed
         catch (RecordFormatRefusal refused) { image = Area.BlankRecordArea(); return ReadUnsuccessful(refused.Status); }   // '45' / '30': see InternalRecord
-        catch { ReadUnsuccessful(FileStatusCode.RecordIdentificationFailure); throw; }   // a condition of the program's SELECT WHEN text: see SelectedRecordIsNational
     }
 
     /// <summary>The READ-SIDE medium boundary's one catch shape, the twin of the write side's
@@ -1917,6 +1931,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// character this connector ever reads is read below this line (<c>SharedReadCoherenceDriftTests</c>
     /// proves the "only" rather than asserting it).</para>
     /// </summary>
+    /// <param name="frameStart">The 0-based byte of the file where the record's data begins.</param>
     /// <param name="extents">The extent table a RECORD VARYING frame carried (D-FRA (v)); null for
     /// every other frame.</param>
     private string? NextFrame(out long frameStart, out RecordExtents? extents)
@@ -1975,10 +1990,13 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// file; −1 = the image's own length on a variable-length file, the record area's width on a fixed one.
     /// The size rules then split on the ORGANIZATION, never on fixed-versus-varying: see
     /// <see cref="RewriteRecordSequential"/> and <see cref="RewriteLine"/>.</summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length in bytes, or -1 as described above.</param>
     /// <param name="extents">The replacing record's extent table (D-FRA (v)). The frame keeps its
     /// size (GR16), so it replaces the table the replaced frame carried only when it has as many components; a
     /// frame whose table cannot take it has that table VOIDED (it would otherwise describe the replaced record),
     /// and a frame that carried none stays without one: the record then reads back by the take step.</param>
+    /// <param name="nationalRecord">Whether the record is of class national.</param>
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null, bool nationalRecord = false)
     {
         try { return RecordProcessed(RewriteRecord(image, length, extents, nationalRecord)); }

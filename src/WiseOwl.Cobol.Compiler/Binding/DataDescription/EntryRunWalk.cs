@@ -15,6 +15,7 @@ using Core = CobolParserCore;
 /// level-66 entry a RENAMES alias. What the walk is inside of (the open record, the type declaration, the entry a condition-name would follow)
 /// is its state; the entry itself is <see cref="DataEntryBinder.BindEntry"/>'s.
 /// </summary>
+/// <param name="host">The binder of the source element whose data division holds the run.</param>
 /// <param name="run">The entries, in source order.</param>
 /// <param name="rootNames">The C#-field-name scope the run's level-1 and level-77 items are allocated in.</param>
 /// <param name="section">The DATA DIVISION section the run belongs to.</param>
@@ -295,7 +296,7 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
     /// depend on the occurrence count) so W3 binds ahead of the walk (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>)
     /// under A3's item, which therefore exists, linked into its record and known as a table
     /// (<see cref="DataItem.TableBoundsPending"/>), before the bounds are evaluated. A3's description stays open
-    /// meanwhile (<see cref="DescriptionDemand.IsDescriptionOpen"/>): a constant that measures A3 or an ancestor is the SR4 cycle.
+    /// meanwhile (<see cref="DescriptionDemand.IsDescriptionOpen(DataItem)"/>): a constant that measures A3 or an ancestor is the SR4 cycle.
     /// <para>Each bound is an integer literal or an integer constant-name (§2023:13.10.3 SR2), read by
     /// <see cref="IntegerOperandConstants.IntegerOperandValue"/>. The table is allocated at its maximum occurrence count, the last fixed
     /// bound (integer-2 of a Format 2 table, the sole bound of a fixed one), per §2023:8.5.1.8; the minimum, DEPENDING,

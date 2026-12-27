@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// follows a faulted entry without its period is the same list's next element, and discarding it with the tail up to its
 /// period would lose a true fault in it (in <c>01 X PIC X OCCURS "A" TIMES</c> then <c>01 Y PIC 9 VALUE IS.</c>,
 /// three diagnostics are due). A sentence cannot do it: its next sentence begins with a verb the sentence
-/// itself may hold, so only a unit that opens with one token type (<see cref="SoleOpener"/>, the level-number of an
+/// itself may hold, so only a unit that opens with one token type (<see cref="ParserGrammarFacts.SoleOpener"/>, the level-number of an
 /// entry) can be told from its own tail by that token. And that token alone cannot be told from the entry's own tail
 /// either, which holds integers (<c>OCCURS 2 STEP 3</c>, where STEP is a word behind a text predicate), so the unit's
 /// opener and the two tokens after it must be what the unit's own follow takes, the head of an entry (<c>01 Y PIC</c>,

@@ -19,7 +19,7 @@ using Core = CobolParserCore;
 internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host)
 {
     /// <summary>Whether <paramref name="reference"/> is an INDEXED BY index-name reference,
-    /// bare or qualified (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6, <c>SET IX OF T TO 1</c>). Index-names are a separate name class (<see cref="ForestSlice.IndexNames"/>), not the
+    /// bare or qualified (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6, <c>SET IX OF T TO 1</c>). Index-names are a separate name class (<see cref="NameTables.IndexNames"/>), not the
     /// data-item tree; the one resolution <see cref="NameResolution.ResolveIndexName"/> counts the candidates, so
     /// a duplicated spelling written without the qualifiers that settle it is §2023:8.4.2.2.3 SR1's error: reported
     /// there, and still an index-name reference, so the caller keeps the index-name shape instead of
@@ -155,7 +155,7 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     /// <summary>Resolve a data reference that the statement does not store into (a sending operand, a key or
     /// record NAME, a CALL/INVOKE target, a pointer or object reference that is only read) to its
     /// <see cref="Place"/>: the demanding reference resolver (<see cref="ReferenceResolver.Resolve"/>) and
-    /// nothing else, because every screen <see cref="ReceivingOperandBinder.ResolveReceiving"/> adds is a RECEIVING-operand rule
+    /// nothing else, because every screen <see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/> adds is a RECEIVING-operand rule
     /// (§2023:13.18.15.3 SR2, §2023:8.4.3.15.3 SR3, §2023:8.4.3.6.3 SR1, §2023:13.10.4 GR1) and would be a false rejection here.
     /// <para>Why a verb binder never calls <c>ctx.Refs.Resolve</c> itself. The resolver answers
     /// only "where does this live", so a binder that reached it directly for a receiving operand opted out of every
@@ -163,16 +163,16 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     /// CONSTANT RECORD that the identical MOVE refuses (§2023:13.18.15.3 SR2: "Neither the data item described by the
     /// subject of the entry nor any data item subordinate to the subject of the entry shall be specified as a
     /// receiving data item", a rule over the operand role, never over a statement). Two named entries make the
-    /// role a decision written at every site, this one or <see cref="ReceivingOperandBinder.ResolveReceiving"/>, and
-    /// no binder under <c>Verbs/</c> bypasses both.</para></summary>
+    /// role a decision written at every site, this one or <see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/>, and
+    /// no binder under <c>Verbs/</c> bypasses both.</para>
     /// <para>It returns the resolver's closed answer, so a caller chooses its refusal node from
     /// it, <see cref="RefResolution.Refusal"/> and its operand/expression/condition twins, instead of guessing
     /// whether a null was reported or unbuilt, or reporting an "unresolvable" error of its own on top.</para>
     /// <para>A report's PAGE-COUNTER resolves here as it does on the receiving side. §2023:8.4.3.15.3 SR1 admits it
     /// "in any context where an integer data item may appear", and the ordinary resolver builds no place for a
     /// special register, so a position that needs the sending operand's Place gets it here. The place is the one
-    /// <see cref="ReceivingOperandBinder.ResolveReceiving"/> builds, through the one counter-to-report resolution (a null there has already
-    /// reported the qualification rule, so it is a refusal, never a deferral).</para>
+    /// <see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/> builds, through the one counter-to-report resolution (a null there has already
+    /// reported the qualification rule, so it is a refusal, never a deferral).</para></summary>
     public RefResolution ResolveSending(Core.DataReferenceContext dref) =>
         dref.PAGE_COUNTER() is null ? ctx.Refs.Resolve(dref)
         : host.Rw.CounterPlace(dref) is { } counter ? RefResolution.Resolved(counter, WrittenSource.Of(dref))

@@ -73,6 +73,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 import spec_pdf  # noqa: E402  (scripts/spec: the one edition table)
 import inventory_schema  # noqa: E402  (each edition's catalog path: the schema's `editions.of`, the one home)
 import citation  # noqa: E402  (each edition's regions: the standing lists' sections and headings)
+import clause_identity  # noqa: E402  (is a clause of one edition the clause of another)
 import element_standing  # noqa: E402  (THE standing of a rule, from the edition's lists)
 import text_units  # noqa: E402  (THE units of unnumbered text and their dispositions, every edition)
 #: The manifest's key for the PROSE clauses admitted as one-row-per-paragraph.
@@ -941,8 +942,9 @@ def source_of(year: int) -> "text_units.Source | None":
     if year not in ISO:
         return None
     declared, blocks = manifest_of(ISO[year])
-    return text_units.Source(text_units.decided(blocks), declared,
-                             {r["id"]: text_units.digest(r["text"]) for r in inventory_schema.edition(year).rules()})
+    rules = inventory_schema.edition(year).rules()
+    return text_units.Source(text_units.decided(blocks), declared, {r["id"]: text_units.digest(r["text"]) for r in rules},
+                             {r["id"]: r["section"] for r in rules})
 
 
 def unit_context(year: int, rules: list[dict]) -> "text_units.Context":
@@ -971,6 +973,9 @@ def unit_context(year: int, rules: list[dict]) -> "text_units.Context":
                               verbal=text_units.verbal_forms(year), named=named, resolves=resolves,
                               records=refuter_records, source=source_of,
                               words={r["id"]: text_units.digest(r["text"]) for r in rules},
+                              sections={r["id"]: r.get("section", "") for r in rules},
+                              clause_refusal=lambda clause, edition, theirs: clause_identity.refusal(
+                                  clause_identity.held(year), clause, clause_identity.held(edition), theirs),
                               awaiting=awaiting_refuter(UNHARVESTED_OF[year]))
 
 

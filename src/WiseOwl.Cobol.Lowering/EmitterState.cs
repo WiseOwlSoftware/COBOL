@@ -121,7 +121,7 @@ internal sealed partial class DispatchState
     /// <para>The exception-checking (Format-3) PERFORM's <c>imp-2</c>/<c>imp-3</c>/<c>imp-4</c> handlers
     /// (<c>DeclarativeDispatchEmitter.EmitEcPerformMember</c>) also go through the generated <c>__RunUse</c>, and they do not
     /// come through here: deliberately. They are not declaratives: they are single-pc synthetic ranges appended
-    /// above the pc space (<see cref="F3HandlerBasePc"/>) and selected by §2023:14.9.28.4 GR17, not §2023:14.9.49.4 GR3, and
+    /// above the pc space (<see cref="ElementEmissionScope.F3HandlerBasePc"/>) and selected by §2023:14.9.28.4 GR17, not §2023:14.9.49.4 GR3, and
     /// their pcs are runtime values of the interceptor rather than a bound node's. What this renderer owns is the
     /// question "what is a DECLARATIVE's range".</para>
     /// <para>An empty range cannot reach here. A declarative section with zero paragraphs is legal
@@ -533,7 +533,7 @@ internal sealed class EcState
     /// from the immutable <c>BoundCompilation</c>.</summary>
     public bool Active { get; set; }
 
-    /// <summary>Build <see cref="PdRaisingObjectCsTypes"/> for an element whose header RAISING phrase is
+    /// <summary>Build <see cref="ElementEmissionScope.PdRaisingObjectCsTypes"/> for an element whose header RAISING phrase is
     /// <paramref name="raising"/>: the §2023:14.6.13.1.5 items 1 and 3 census of its classes and interfaces (an exception object is
     /// applicable when it is an instance of the class, the factory of the class, or of a class that implements the
     /// interface).</summary>

@@ -50,6 +50,7 @@ internal static class CommentEntryResolver
     /// known the division: a comment-entry paragraph in an IDENTIFICATION DIVISION (the header, then its entry discarded),
     /// program text elsewhere (converted so that the division is read on, and the earliest named in
     /// <see cref="Resolution.ProgramText"/>). The line count and every other line are untouched.</summary>
+    /// <param name="text">The finished text of the text-manipulation stages, with the origin of each line.</param>
     /// <param name="words">The compilation group's <c>&gt;&gt;COBOL-WORDS</c> map (<see cref="CobolWordsMap.Empty"/> when
     /// there is none), through which the division words of the finished text are read.</param>
     /// <param name="edition">The targeted edition, which decides whether a line beginning <c>&gt;&gt;</c> is a compiler directive

@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
-/// The one immutable result of a front-end parse (<see cref="FrontendDriver.Parse"/>):
+/// The one immutable result of a front-end parse (<see cref="FrontendDriver"/>):
 /// the tree and every fact of the pass that made it, returned from every exit, so no exit sets a part of it and
 /// leaves the rest at a previous value. It is the one record of the front end's per-parse facts, as <see cref="DirectiveResults"/> is of its
 /// directive facts: a new front-end fact is a member here, set once where the pass is built.

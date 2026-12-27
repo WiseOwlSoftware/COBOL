@@ -35,6 +35,10 @@ public static class ArgumentConformance
     /// it bans the bound method's description whatever its arguments (an OMITTED one included, which §2023:9.3.6 3) b) exempts
     /// from further checking), and only for a universal receiver, so the universal switch raises it unconditionally for
     /// such a method (<c>UniversalInvocation.Binds</c>) and the typed lane, which it does not govern, never meets it.</summary>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the formal parameter it corresponds to.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites; null for those of the running
+    /// element's edition.</param>
     [GeneratedCodeCallable]
     public static string? ParameterViolation(ActivationDescription argument, ActivationDescription formal,
         ConformanceClauses? clauses = null)
@@ -123,6 +127,12 @@ public static class ArgumentConformance
     /// argument shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses"
     /// and BY CONTENT / BY VALUE a COMPUTE, a SET or a MOVE shall be valid. Every other paragraph (the object-reference
     /// and class-pointer rules, §2023:14.8.2.2's group rules, the SET paragraph of §2023:14.8.2.3.3) governs both lanes alike.</para></summary>
+    /// <param name="mode">How the argument is passed: by reference, by content or by value.</param>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the formal parameter it corresponds to.</param>
+    /// <param name="specifiedProgram">Whether the activating element has a program-specifier for the program.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites; null for those of the running
+    /// element's edition.</param>
     public static string? CallArgumentViolation(CobolPassMode mode, ActivationDescription argument,
         ActivationDescription formal, bool specifiedProgram, ConformanceClauses? clauses = null)
     {
@@ -146,6 +156,8 @@ public static class ArgumentConformance
     /// universal INVOKE passes (§2002:14.8.22.2 SR6) and all a typed one passes by reference: "If a BY CONTENT or BY
     /// REFERENCE phrase is specified for an argument, a BY REFERENCE phrase shall be specified or implied for the
     /// corresponding formal parameter" (§2002:14.8.22.2 SR5a). Null when the pair conforms, else the reason.</summary>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the formal parameter it corresponds to.</param>
     [GeneratedCodeCallable]
     public static string? NameBoundParameterViolation(ActivationDescription argument, ActivationDescription formal)
     {
@@ -173,6 +185,11 @@ public static class ArgumentConformance
     /// group rules decide it (<see cref="ByReferenceViolation"/> under rule 2's "a method" arm). Match rules 3 a) and 3 b) restate
     /// syntax rules (§2023:14.9.23.3 SR5a: a BY REFERENCE argument needs a BY REFERENCE formal; SR18: OMITTED needs OPTIONAL), so
     /// their non-match is a refusal whatever the descriptions.</summary>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the formal parameter it corresponds to.</param>
+    /// <param name="noMatch">The reason the match relation gave.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites; null for those of the running
+    /// element's edition.</param>
     public static string? NonMatchingParameterViolation(ActivationDescription argument, ActivationDescription formal,
         string noMatch, ConformanceClauses? clauses = null) =>
         !formal.ByValue && argument.Shape is not ActivationShape.Omitted && (HasGroupRule(argument) || HasGroupRule(formal))
@@ -182,6 +199,8 @@ public static class ArgumentConformance
     /// <summary>Whether §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's length sentence governs a pair: two items treated as
     /// elementary (§2023:14.8.2.1: a bit or national group is one) neither of which is of class object or pointer, and no
     /// value without storage, whose length rule 1 cannot measure.</summary>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the formal parameter it corresponds to.</param>
     public static bool IsLengthRulePair(ActivationDescription argument, ActivationDescription formal) =>
         ActivationClauses.IsElementaryData(argument) && ActivationClauses.IsElementaryData(formal);
 
@@ -372,6 +391,10 @@ public static class ArgumentConformance
     /// <see cref="ReturningConformance.ActiveClassReturningViolation"/>, because the invocation proceeds when no
     /// checking is enabled: the match (§2023:9.3.6 3) d) 4./5.) has already required the argument to be an object of the class
     /// the method runs on, so a typed formal never holds an object it cannot. Null when it does not apply.</para></summary>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the formal parameter it corresponds to.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites; null for those of the running
+    /// element's edition.</param>
     public static string? ActiveClassFormalViolation(ActivationDescription argument, ActivationDescription formal,
         ConformanceClauses? clauses = null) =>
         formal is { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass }

@@ -823,6 +823,10 @@ class Context:
     #: the digest of each of this edition's rows' text.
     source: object = None    # (edition) -> Source | None
     words: dict[str, str] = dataclasses.field(default_factory=dict)
+    #: Each row's clause, and why a clause of another edition is not this edition's clause (`clause_identity.refusal`):
+    #: `clause_refusal(clause, edition, theirs)`.
+    sections: dict[str, str] = dataclasses.field(default_factory=dict)
+    clause_refusal: object = None
     #: Does the manifest say its reading-decided `restates` and `not-a-rule` entries still await their refuter
     #: (`extract_rule_catalog.AWAITING_REFUTER`)? Then one without a record stands on the reader's stated `why`.
     awaiting: bool = False
@@ -868,16 +872,18 @@ SAME_AS = "same-as"
 @dataclasses.dataclass(frozen=True)
 class Source:
     """An edition a `same-as` entry may name (`extract_rule_catalog.source_of`): its decided unit entries by clause and
-    key, its content-keyed blocks, and the words of each of its catalog rows (id => digest of its text)."""
+    key, its content-keyed blocks, and the words of each of its catalog rows (id => digest of its text) and its clause."""
     entries: dict[str, dict[tuple[str, int], dict]]
     blocks: dict[str, dict]
     words: dict[str, str]
+    sections: dict[str, str]
 
 
-def same_as_refusal(e: dict, ctx: Context) -> str | None:
-    """Why the entry `e` does not stand on the unit its `same-as` names, or None. IDENTITY IS MECHANICAL, never a
-    judgment: the named unit has the words of this one (the same digest) and is disposed the same way in its own edition;
-    a `restates` names rules whose words are the words of the rules the other edition's entry names; and a `restates` or
+def same_as_refusal(e: dict, clause: str, ctx: Context) -> str | None:
+    """Why the entry `e` of `clause` does not stand on the unit its `same-as` names, or None. IDENTITY IS MECHANICAL, never a
+    judgment: the named unit has the words of this one (the same digest) in the same clause (`Context.clause_refusal`) and
+    is disposed the same way in its own edition; a `restates` names rules whose words and clauses are those of the rules the
+    other edition's entry names; and a `restates` or
     `not-a-rule` stands on that edition's own UPHELD refuter record, which judged the same words."""
     s = e[SAME_AS]
     if (src := ctx.source(s["edition"]) if ctx.source else None) is None:
@@ -888,12 +894,20 @@ def same_as_refusal(e: dict, ctx: Context) -> str | None:
     where = f"§{s['edition']}:{s['clause']}"
     if named is None or named.get("disposition") == PENDING:
         return f"its {SAME_AS} names no decided unit of {where}"
+    if why := ctx.clause_refusal(clause, s["edition"], s["clause"]):
+        return why
     if (named["disposition"], named.get("class")) != (e.get("disposition"), e.get("class")):
         return f"{where} disposes the same words {named['disposition']} {named.get('class') or ''}".rstrip()
     if e["disposition"] == RESTATES:
         mine = {ctx.words.get(r) for r in e.get("rules") or ()}
-        if mine != {src.words.get(r) for r in named.get("rules") or ()} or None in mine:
+        theirs = named.get("rules") or ()
+        if mine != {src.words.get(r) for r in theirs} or None in mine:
             return f"the rules it names are not the words of the rules {where} restates: decide it by reading"
+        for r in e["rules"]:
+            whys = [ctx.clause_refusal(ctx.sections[r], s["edition"], src.sections[q])
+                    for q in theirs if src.words[q] == ctx.words[r]]
+            if all(whys):
+                return f"it names {r} for a rule {where} restates: {whys[0]}"
     if e["disposition"] in (RESTATES, NOT_A_RULE) and (why := record_refusal(named, None, s["clause"], ctx.records)):
         return f"{where}'s own disposition does not stand: {why}"
     return None
@@ -1094,7 +1108,7 @@ def audit(units: dict[str, list[Unit]], blocks: dict[str, dict], label, kinds, c
                         out.append(f"{where}: {d} awaits its refuter and states no `why`")
                 elif (SAME_AS not in e or e.get("refuted")) and (why := record_refusal(e, u, clause, ctx.records)):
                     out.append(f"{where}: {d} refused: {why}")
-            if SAME_AS in e and ctx is not None and (why := same_as_refusal(e, ctx)):
+            if SAME_AS in e and ctx is not None and (why := same_as_refusal(e, clause, ctx)):
                 out.append(f"{where}: {d} refused: {why}")
         out += [f"{label(clause)} {u.label}: a unit with no disposition entry (digest {u.digest}); regenerate the "
                 f"manifest, which enters it pending"
@@ -1148,6 +1162,8 @@ def block_refusals(declared: dict[str, dict], ctx: Context, required: bool,
                     or not s.get("digest") == info.get("digest") == now):
                 out.append(f"{label(clause)}: its {SAME_AS} (§{s['edition']}:{s['clause']}) is not a block of the same "
                            "words, disposition and kind")
+            elif why := ctx.clause_refusal(clause, s["edition"], s["clause"]):
+                out.append(f"{label(clause)}: its {SAME_AS}: {why}")
             elif named.get("refuted"):
                 continue
         if info.get("disposition") != "not-rules" or (not required and not info.get("refuted")):

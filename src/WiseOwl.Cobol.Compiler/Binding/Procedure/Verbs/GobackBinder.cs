@@ -29,7 +29,6 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
         // (TerminationNodes.Goback) as EC-FLOW-GLOBAL-GOBACK; this screen must not try to approximate it.
         if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Goback)) return BoundRejected.Reported(ctx.Edition);
         var p = DecodeGobackPhrases(g);
-        if (host.InMethod) return host.MethodReturn.OoBindMethodGoback(p);   // §2023:14.9.18.4 GR4: a METHOD return, never an activation return
         // goback-bare-2002 / goback-returning-2002: the version-conformance pass owns both edition gates.
         BoundOperand? source = null;
         if (p.Returning is { } dref)
@@ -42,12 +41,14 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
             else source = new BoundFieldOperand(rp);
         }
         // The RETURNING move is bound here: into the program's procedure-division RETURNING
-        // item, whose value is the activation result. It is built at bind time, not by the emitter, so every
+        // item, or the method's, whose value is the activation result (GR2, GR4). It is built at bind time, not by the emitter, so every
         // bind-time MOVE screen and storage fact sees it.
-        BoundMove? returningMove = source is not null && ctx.Data.Linkage.Returning is { } retItem
+        BoundMove? returningMove = source is not null
+                                   && (host.InMethod ? ctx.CurrentMethodScope?.Returning : ctx.Data.Linkage.Returning) is { } retItem
                                    && ctx.Refs.Places.ResolveItem(retItem) is { } retPlace
             ? host.Move.BindMoveOf(source, [retPlace], ImplicitMovePhrase.GobackReturning)
             : null;
+        if (host.InMethod) return host.MethodReturn.OoBindMethodGoback(p, returningMove);   // §2023:14.9.18.4 GR4: a METHOD return, never an activation return
         // GOBACK … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.18.2, COBOL-2023, 2023-gated in the pass). The emit passes
         // the decoded status to the OS only in a main program (§2023:14.9.18.4 GR3/GR10, a called-program status is inert).
         // The STATUS travels with every shape of the statement: §2023:14.9.18.2's bracket carries choice
@@ -63,7 +64,7 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
             return host.Raising.EcBindRaising(raising, g.Start.Line, ctx.Enclosing.SourceElement is SourceElementKind.FunctionDefinition or SourceElementKind.FunctionPrototype
                     ? EcRaiseSite.GobackInFunction : EcRaiseSite.Goback) is { } r
                 ? new BoundGoback(source, r, status) { ReturningMove = returningMove }
-                : new BoundUnsupported("GOBACK RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
+                : BoundRejected.Reported(ctx.Edition);
         return new BoundGoback(source, null, status) { ReturningMove = returningMove };
     }
 
@@ -79,8 +80,8 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
     /// not know about.</para>
     /// <para>The STATUS phrase is decoded to its bound form because its screen is context-free: §2023:14.9.18.3's
     /// syntax rules carry no "in a main program" qualifier (only General rules 7-10 do), so SR6/SR7/SR8 are owed
-    /// by a method's GOBACK exactly as by a program's. RETURNING and RAISING stay parse contexts: what the two
-    /// arms do with them genuinely differs (§2023:14.9.18.4 GR2's activation result vs GR4's method return).</para></summary>
+    /// by a method's GOBACK exactly as by a program's. RAISING stays a parse context: what the two
+    /// arms do with it genuinely differs (§2023:14.9.18.4 GR2's activation result vs GR4's method return).</para></summary>
     /// <remarks>The tail is a list because §2023:14.9.18.2's bracket carries choice indicators:
     /// both phrases may be written, in either order, each once. The grammar says zero-or-more-any-order with a
     /// <c>*</c>; §2023:5.2.6.4's "only once" half is read here, through the shared
@@ -102,7 +103,7 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
     /// consumed by both arms of the §2023:14.9.18.4 GR2/GR4 fork, the activation return (<see cref="BindGoback"/>)
     /// and the method return (<c>MethodReturnBinder.OoBindMethodGoback</c>).</summary>
     /// <param name="Returning">RETURNING/GIVING identifier-1 (§2023:14.9.18.4 GR2's activation result), the only
-    /// direct <c>dataReference</c> child of the rule; the RAISING tail nests its own.</param>
+    /// direct <c>dataReference</c> child of the rule; the RAISING tail nests its own. <see cref="BindGoback"/> binds it for both arms.</param>
     /// <param name="Raising">The RAISING phrase (§2023:14.9.18.3 SR2-SR5), unbound: the program arm binds it through
     /// <c>RaisingBinder.EcBindRaising</c> and the method arm through <c>MethodReturnBinder.OoBindMethodRaising</c>.</param>
     /// <param name="Status">The 2023 status phrase, already screened by §2023:14.9.18.3 SR6/SR7/SR8 (the shared

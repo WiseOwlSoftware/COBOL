@@ -467,8 +467,9 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
                     // A type declaration's data-name-1 is read as the declaration is written (DataBinder.DeclarationDepending).
                     DataItem? dataName1 = op is null ? ctx.Data.DeclarationDepending(c) : spec.Depending;
                     bool dependsWithin = dataName1 is null || OdoModel.IsWithin(dataName1, group);
-                    // A type declaration's template has no data: inside, the maximum its widths already hold stands.
-                    if (op is null && dependsWithin) continue;
+                    // A type declaration's template has no data: inside, the maximum its widths already hold stands. So it does for a
+                    // data-name-1 the OCCURS clause refused (OccursSpec.Depending), which the entry reported: the length is no second fault.
+                    if (op is null && dependsWithin || dataName1 is null) continue;
                     if (HasRuntimeLength(c))
                     { failure = ImageOrStage($"the OCCURS DEPENDING table '{c.DisplayName}' has a runtime-length element — a per-occurrence sum"); return; }
                     // The resolver wraps every ODO group operand (struct member or class-tier window) in data-name-1's place; a

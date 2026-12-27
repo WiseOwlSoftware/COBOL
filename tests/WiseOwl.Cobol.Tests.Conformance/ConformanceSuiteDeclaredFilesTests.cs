@@ -13,9 +13,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// unit tells the operating system it ended. PLANTED tests, each over a
 /// program of its own in a scratch directory (<see cref="ConformanceSuiteRunner.Judge"/> takes absolute paths as readily as
 /// suite-relative ones): no suite test depends on a facility here, and each assertion fails when the facility is
-/// missing. <c>run.py</c>'s side is held by <c>run.py --self-test</c> and <c>generate.py --self-test</c>; the verdict
-/// comparison of <see cref="BothRunnersVerdictDriftTestsBase{TSlot}"/> holds the two runners together on every suite test that
-/// declares one.
+/// missing. <c>run.py</c>'s side is held by <c>run.py --self-test</c> and <c>generate.py --self-test</c>; <see cref="BothRunnersRealCommandDriftTests"/>
+/// holds the two runners together on a rotating sample of the suite.
 /// </summary>
 public sealed class ConformanceSuiteDeclaredFilesTests
 {

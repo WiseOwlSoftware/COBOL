@@ -55,6 +55,10 @@ public sealed class ExceptionPropagation(IActivationIdentity activations, Except
     /// enabled", in the OTHER element. The §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands the RAISING statement contributes
     /// travel WITH the staged condition and are applied by the raise, so they still reach the
     /// activator's declarative; they do not pre-empt the enablement question.</para></summary>
+    /// <param name="name">The exception-name, in any case.</param>
+    /// <param name="fatal">Whether the condition is fatal.</param>
+    /// <param name="statement">The name of the statement that raises it, or null.</param>
+    /// <param name="location">Its place in the source, or null.</param>
     [GeneratedCodeCallable]
     public void SetPropagating(string name, bool fatal, string? statement = null, string? location = null)
     {
@@ -71,6 +75,7 @@ public sealed class ExceptionPropagation(IActivationIdentity activations, Except
     /// identifier-1, §2023:14.9.18.4 GR1b): the returning element's status reflects the raise (GR1b1 via
     /// <see cref="ExceptionEngine.SetObject"/>); the ACTIVATING site consumes via <see cref="TakePropagatedObject"/> and
     /// applies the §2023:14.6.13.1.5 activator rules (F4 → declarative; none → EC-OO-EXCEPTION).</summary>
+    /// <param name="obj">The object to propagate.</param>
     [GeneratedCodeCallable]
     public void SetPropagatingObject(CobolObject? obj)
     {
@@ -81,6 +86,7 @@ public sealed class ExceptionPropagation(IActivationIdentity activations, Except
 
     /// <summary>Consume the staged exception object at the activating CALL/INVOKE site, only when it was staged
     /// for this activation (the same identity test as <see cref="TakeRaisedPropagation"/>).</summary>
+    /// <param name="obj">The staged object; null when the answer is false.</param>
     [GeneratedCodeCallable]
     public bool TakePropagatedObject(out CobolObject? obj)
     {
@@ -165,6 +171,7 @@ public sealed class ExceptionPropagation(IActivationIdentity activations, Except
     /// staging IS <see cref="StageLastName"/>: the condition just raised is the last exception status. Returns
     /// false (stage nothing) for the two excluded names, whose #7 termination then stands. The caller performs the
     /// GOBACK's return.</summary>
+    /// <param name="name">The exception-name of the unhandled condition.</param>
     [GeneratedCodeCallable]
     public bool StageAutomaticPropagation(string name)
     {
@@ -210,6 +217,10 @@ public sealed class ExceptionPropagation(IActivationIdentity activations, Except
     /// may happen once a fatal condition exists, and GR1 b) stops it coming into existence in an unchecked
     /// activator at all, the same rule <see cref="Control.ProgramTable"/> follows on the
     /// boundary-default path.)</para></summary>
+    /// <param name="activatorChecking">The checking state of the activating statement, in the form of
+    /// <see cref="EcCheckingProfile.Encoded"/>.</param>
+    /// <param name="name">The exception-name of the raised condition; empty when the answer is false.</param>
+    /// <param name="fatal">Whether the raised condition is fatal.</param>
     [GeneratedCodeCallable]
     public bool TakeRaisedPropagation(string activatorChecking, out string name, out bool fatal)
     {

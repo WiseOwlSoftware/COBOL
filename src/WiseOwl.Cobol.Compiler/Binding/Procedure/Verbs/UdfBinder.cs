@@ -232,11 +232,9 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
                     i + 1, OperandClass.ClassNameOf(operand, cls));
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} argument {i + 1} BY VALUE class");
             }
-            // Every argument form §2023:8.4.3.2.3 SR8 names has an arm in UdfArg, so an operand it has no arm for is a bound
-            // shape this binder has not learned: WiseOwl COBOL's gap, announced once by the statement funnel (COBOL1756), never
-            // a source diagnostic.
+            // Every argument form §2023:8.4.3.2.3 SR8 names has an arm in UdfArg; an operand it has no arm for is one whose own binding was refused.
             if (UdfArg(operand, argCtxs[i], formal) is not { } arg)
-                return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name.ToUpperInvariant()} argument {i + 1}");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name.ToUpperInvariant()} argument {i + 1}");
             // §2023:8.4.3.2.3 SR14: with a BY REFERENCE formal and a bit data item argument, the argument "shall be
             // described such that it is aligned on a byte boundary", with literal-only subscripts and ref-mod
             // leftmost position, the same proof CALL's §2023:14.9.4.3 SR6 asks, so it is the same method.
@@ -268,7 +266,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
         var temp = ctx.Data.Temps.ForFunction(fn.Returning, name,
             $"FUNCTION {name}" + (argCtxs.Count == 0 ? "" : $"({string.Join(" ", argCtxs.Select(static a => WrittenSource.Of(a)))})"), calleeCompiledHere);
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
-            return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name} result temporary");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} result temporary");
 
         // The activation names the callee by its externalized name: the key ProgramTable holds it under
         // (§2023:8.3.2.2 2); ordinarily identical to fn.Name, and the AS literal when FUNCTION-ID wrote one).

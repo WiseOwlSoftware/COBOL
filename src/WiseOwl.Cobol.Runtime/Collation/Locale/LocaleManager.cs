@@ -41,6 +41,7 @@ public static class LocaleManager
     /// <summary>Select <paramref name="localeName"/> for the ambient run unit: every category (LC_ALL). Validates the
     /// locale, builds its collation (cached), and records it on <c>RunUnit.Current.Locale</c>. Null, "" or "root"
     /// selects the root order.</summary>
+    /// <param name="localeName">Any spelling a <c>LOCALE</c> clause accepts.</param>
     /// <exception cref="CultureNotFoundException">The locale is not available (<see cref="GetLocale"/>).</exception>
     /// <exception cref="LocaleCollationException">The locale's site collation data (a CLDR or <c>.tailor</c> file) cannot
     /// be used: malformed, unreadable or stale; the message names the file and, where it has one, the line.</exception>
@@ -51,6 +52,7 @@ public static class LocaleManager
     public static void ResetLocale() => RunUnit.Current.Locale.Set(LocaleCategory.All, null);
 
     /// <summary>What a locale is, without selecting it: the engine's resolution of the name's L1-normalized tag.</summary>
+    /// <param name="localeName">Any spelling a <c>LOCALE</c> clause accepts; null, "" or "root" is the root order.</param>
     /// <exception cref="CultureNotFoundException">The locale has no CLDR collation data of its own, no tailoring, and is
     /// not a culture .NET recognizes.</exception>
     /// <exception cref="LocaleCollationException">The locale's site collation data cannot be used.</exception>
@@ -66,6 +68,8 @@ public static class LocaleManager
     }
 
     /// <summary>Try-form of <see cref="GetLocale"/>: false (and null) for an unselectable locale.</summary>
+    /// <param name="localeName">Any spelling a <c>LOCALE</c> clause accepts.</param>
+    /// <param name="info">The locale's collation, or null when the answer is false.</param>
     public static bool TryGetLocale(string? localeName, out ResolvedLocaleCollation? info)
     {
         try { info = GetLocale(localeName); return true; }

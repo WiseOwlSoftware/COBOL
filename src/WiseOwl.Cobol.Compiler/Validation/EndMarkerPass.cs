@@ -216,9 +216,9 @@ internal static class EndMarkerPass
                 WrittenSource.Of(names[0])), edition);
     }
 
-    /// <summary>Report one end-marker rule. <paramref name="rule1985"/> is where COBOL-85 states it; null for a
+    /// <summary>Report one end-marker rule. <paramref name="message"/> says where each edition states it: for a
     /// rule COBOL-85 has no counterpart of (the class, interface, method and function markers, which COBOL-2002 introduced),
-    /// whose message then cites the COBOL-2002 rule at COBOL-85 too. The rule numbers are the same in every edition's
+    /// it cites the COBOL-2002 rule at COBOL-85 too. The rule numbers are the same in every edition's
     /// end-marker syntax rules (§2002:10.6.2, §2014:10.7.2, §2023:10.7.3); each edition cites its own clause.</summary>
     private static void Report(ParserRuleContext at, DiagnosticMessage message, EditionContext edition)
     {

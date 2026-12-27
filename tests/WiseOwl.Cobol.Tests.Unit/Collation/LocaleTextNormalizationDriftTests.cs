@@ -104,7 +104,7 @@ public sealed class LocaleTextNormalizationDriftTests
         Assert.DoesNotContain(CobolLocale.Time("093000", "es-US"), IsHostVarying);
     }
 
-    /// <summary>DETERMINATION L12's rule, written independently of <see cref="LocaleFacts.NormalizeLocaleText"/>.</summary>
+    /// <summary>DETERMINATION L12's rule, written independently of <see cref="LocaleFacts.NormalizeLocaleText(string)"/>.</summary>
     private static string Plain(string s) =>
         string.Concat(s.Where(c => char.GetUnicodeCategory(c) != UnicodeCategory.Format)
                        .Select(c => IsHostVarying(c) ? ' ' : c));

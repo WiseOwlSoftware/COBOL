@@ -32,6 +32,7 @@ public static class ExternalizedNames
     /// <summary>Form an externalized name from a written literal's content or an identifier's value: leading
     /// and trailing spaces removed (DOC-A.1-68). A null value forms the zero-length name, which only a class can have (§2023:11.3.3 SR1) and which
     /// therefore names no program, function or method.</summary>
+    /// <param name="written">The literal's content or the identifier's value.</param>
     public static string Form(string? written) => (written ?? "").Trim(' ');
 
     /// <summary>Form an externalized name that names a word, as the edition <paramref name="dialectLevel"/> compares
@@ -41,6 +42,8 @@ public static class ExternalizedNames
     /// for both ways the name arrives: a literal written in source text (the binder calls it) and an identifier's
     /// value held in a data item (the emitted C# calls it, with the compiled program's edition, because the run time
     /// compares every name by the 2023 mapping and carries no edition of its own).</summary>
+    /// <param name="value">The literal's content or the identifier's value; null forms the zero-length name.</param>
+    /// <param name="dialectLevel">The edition as its year.</param>
     [GeneratedCodeCallable]
     public static string FormInEdition(string? value, int dialectLevel) => CobolNames.EditionSpelling(Form(value), dialectLevel);
 
@@ -65,11 +68,14 @@ public static class ExternalizedNames
 
     /// <summary>True when <paramref name="written"/> is not already in its formed shape: the one question a
     /// bind-time screen asks before warning that an AS literal's spaces are not part of the name.</summary>
+    /// <param name="written">The literal's content.</param>
     public static bool HasFormationSpaces(string written) =>
         written.Length > 0 && (written[0] == ' ' || written[^1] == ' ');
 
     /// <summary>The mapping rule as an equality: the Annex C fold. Two nulls (two NULL addresses) are the same; a
     /// null and a name are not.</summary>
+    /// <param name="a">One formed name, or null.</param>
+    /// <param name="b">The other formed name, or null.</param>
     public static bool Same(string? a, string? b) => CobolNames.Same(a, b);
 
     /// <summary>The mapping rule as a key comparer, for every table keyed by an externalized name.</summary>

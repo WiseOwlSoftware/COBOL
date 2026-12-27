@@ -33,13 +33,13 @@ internal static class ItemDescriptions
             // §2023:8.5.2.1: "Both the class and the category of a strongly-typed group item are the type-name specified in
             // the TYPE clause": so match rule 3 c) needs the same type-name, and §2023:14.8.2.2 / §2023:14.8.3.2's "both shall be
             // of the same type" is the §2023:8.5.3.1 identity (StrongTypeModel.TypeIdentityKey).
-            return item.IsImageCapable || item.CurrentExtentImageCapable || ActivationCrossing.LeafCarried(item)
+            return item.BoundaryImageCapable || ActivationCrossing.LeafCarried(item)
                 ? new ActivationDescription
                 {
                     Shape = ActivationShape.StrongGroup,
                     Category = "type:" + CobolNames.Fold(StrongTypeModel.TypedItemType(item).Name ?? ""),
                     StrongType = StrongTypeModel.TypeIdentityKey(item),
-                    Positions = item.IsImageCapable ? item.ImageWidth : 0,
+                    Positions = item.OccurrenceImageCapable ? item.ImageWidth : 0,
                 }
                 : null;
         // A bit / national group is "treated as an elementary item" at the activation boundary (§2023:14.8.2.1 / §2023:14.8.3.1
@@ -85,7 +85,7 @@ internal static class ItemDescriptions
                     Atoms = VariableLengthCompatibility.GroupAtoms(item),
                     StrongType = WeakTypeIdentity(item),
                 };
-            return item.IsImageCapable
+            return item.OccurrenceImageCapable
                 ? new ActivationDescription
                 {
                     Shape = ActivationShape.AlphanumericGroup,
@@ -303,7 +303,7 @@ internal static class ItemDescriptions
 
     /// <summary>Why <paramref name="item"/> has no description (<see cref="Of"/> answered null), for the refusal of a
     /// bind-time lane that asks a relation of it: a group with no crossing form names its Tier-C leaf
-    /// (<see cref="ImagelessGroup.Reason(DataItem, string, string?)"/>), any other item its missing PICTURE clause.
+    /// (<see cref="ImagelessGroup.Reason(DataItem, string)"/>), any other item its missing PICTURE clause.
     /// <paramref name="role"/> names the side of the pair the item is (<c>argument</c>, <c>formal parameter</c>,
     /// <c>returning item</c>, <c>receiving item</c>).</summary>
     public static string NoDescriptionReason(DataItem item, string role) =>

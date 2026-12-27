@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 /// CALL, INVOKE, the storage-claim scan and the condition binder ask them.</summary>
 public static class ActivationArguments
 {
-    /// <summary>One activation argument's operand after <see cref="Reduce"/>: at most one of the shapes is the
+    /// <summary>One activation argument's operand after <see cref="Reduce(Core.LiteralContext?, Core.DataReferenceContext?, Core.BooleanExpressionContext?, Core.ArithmeticExpressionContext?)"/>: at most one of the shapes is the
     /// operand's meaning, and the consumer reads them in its own order.</summary>
     /// <param name="Literal">The <c>literal</c> alternative as written.</param>
     /// <param name="NonNumericLiteral">The nonnumeric literal the operand consists of.</param>

@@ -17,6 +17,13 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// <para>Not represented, because the engine does not implement it (documented in Collation/Cldr/README.md; a CLDR
 /// file that asks for it is loaded with the setting reported as unsupported): <c>[hiraganaQ on]</c>.</para>
 /// </summary>
+/// <param name="Strength">How many levels decide the comparison.</param>
+/// <param name="Alternate">How the variable elements (spaces, punctuation) take part.</param>
+/// <param name="MaxVariable">The last group of characters that is variable.</param>
+/// <param name="CaseFirst">Whether case decides before the other tertiary differences, and which case sorts first.</param>
+/// <param name="BackwardsSecondary">Whether level 2 is compared from the end of the text.</param>
+/// <param name="CaseLevel">Whether case is a level of its own between levels 2 and 3.</param>
+/// <param name="NumericOrdering">Whether a run of decimal digits sorts as the number it writes.</param>
 public sealed record CollationOptions(
     CollationStrength Strength = CollationStrength.Tertiary,
     AlternateHandling Alternate = AlternateHandling.NonIgnorable,
@@ -73,12 +80,20 @@ public sealed class Collator
     /// between level 2 and level 3, its number outside 1-4 so the four weight levels keep theirs.</summary>
     internal const int CaseLevelNumber = 5;
 
+    /// <summary>A collator with the given strength and treatment of variable elements, every other setting at its
+    /// default.</summary>
+    /// <param name="table">The table the weights come from.</param>
+    /// <param name="strength">How many levels decide.</param>
+    /// <param name="alternate">How the variable elements take part.</param>
     public Collator(CollationTable table, CollationStrength strength = CollationStrength.Tertiary,
         AlternateHandling alternate = AlternateHandling.NonIgnorable)
         : this(table, new CollationOptions(strength, alternate))
     {
     }
 
+    /// <summary>A collator over <paramref name="table"/> with full settings.</summary>
+    /// <param name="table">The table the weights come from.</param>
+    /// <param name="options">The settings; they do not change afterwards.</param>
     public Collator(CollationTable table, CollationOptions options)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -108,6 +123,8 @@ public sealed class Collator
     /// <summary>Three-way comparison of two texts under this collator's table and settings.
     /// Canonically equivalent texts compare equal (the text is walked in NFD when it holds a combining mark);
     /// at <see cref="CollationStrength.Identical"/> the NFD code point sequence breaks every remaining tie.</summary>
+    /// <param name="a">The first text; the answer is negative when it sorts first.</param>
+    /// <param name="b">The second text; an empty text sorts before every text that has a weight.</param>
     public int Compare(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
     {
         // Fast path: identical code units are identical at every level.
@@ -221,6 +238,8 @@ public sealed class Collator
     /// <summary>Ordinal comparison by code point (not UTF-16 code unit, a supplementary character must sort after
     /// every BMP character, where code-unit order would put its surrogates before U+E000..U+FFFF): the tie-break of
     /// <see cref="CollationStrength.Identical"/> and of the UCA conformance ordering.</summary>
+    /// <param name="a">The first text; the answer is negative when it sorts first.</param>
+    /// <param name="b">The second text; a text sorts after every prefix of it.</param>
     public static int CompareCodePoints(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
     {
         int i = 0, j = 0;
@@ -243,6 +262,7 @@ public sealed class Collator
     /// same collator with <see cref="CollationKey.CompareTo"/>; the order equals <see cref="Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/>.
     /// (Under <see cref="CollationOptions.BackwardsSecondary"/> the level-2 weights are stored reversed, so the key
     /// order stays a plain level-by-level comparison.)</summary>
+    /// <param name="text">The text; null is the empty text.</param>
     public CollationKey GetKey(string? text)
     {
         text ??= "";
@@ -318,6 +338,7 @@ public sealed class Collator
     /// <summary>True when <paramref name="text"/> is well-formed UTF-16: the derived table orders every well-formed
     /// text; an unpaired surrogate is walked as a code unit (deterministically) but has no defined collation, which
     /// is what the COBOL layer's EC-LOCALE-INCOMPATIBLE reports.</summary>
+    /// <param name="text">The text in UTF-16 code units.</param>
     public static bool IsWellFormed(ReadOnlySpan<char> text)
     {
         for (int i = 0; i < text.Length; i++)
@@ -333,6 +354,7 @@ public sealed class Collator
     /// <summary>Does the text need canonical decomposition before it is walked under this collator: it holds a
     /// non-starter (a combining mark, so canonical reordering may apply), or, at <see cref="CollationStrength.Identical"/>,
     /// any decomposable character (the tie-break compares NFD forms)?</summary>
+    /// <param name="text">The text in UTF-16 code units.</param>
     public bool NeedsNormalization(ReadOnlySpan<char> text) =>
         Normalizer.NeedsNfd(text, Table, forIdentical: Strength == CollationStrength.Identical);
 

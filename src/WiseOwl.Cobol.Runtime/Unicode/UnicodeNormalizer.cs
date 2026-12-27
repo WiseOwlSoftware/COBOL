@@ -56,6 +56,8 @@ public static class UnicodeNormalizer
     /// <para>NFC is the host's composition. On a host that cannot normalize (<see cref="IsNfcAvailable"/> false) the
     /// input is returned unchanged. Ill-formed UTF-16 (an unpaired surrogate) is also returned unchanged rather than
     /// throwing: NFD passes such a code unit through as itself, and this keeps the two forms consistent.</para></summary>
+    /// <param name="input">The text.</param>
+    /// <param name="form">The normalization form.</param>
     /// <exception cref="ArgumentNullException"><paramref name="input"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not one of the two forms.</exception>
     public static string Normalize(string input, UnicodeNormalizationForm form)
@@ -73,6 +75,8 @@ public static class UnicodeNormalizer
     /// <see cref="Normalize"/> return it unchanged? For NFD this is decided by the collation table's data (and
     /// answered without allocating for the common text that holds no decomposable character and no combining mark);
     /// for NFC it is the host's answer, and true on a host that cannot normalize (there, NFC is the identity).</summary>
+    /// <param name="input">The text.</param>
+    /// <param name="form">The normalization form.</param>
     /// <exception cref="ArgumentNullException"><paramref name="input"/> is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not one of the two forms.</exception>
     public static bool IsNormalized(string input, UnicodeNormalizationForm form)
@@ -110,6 +114,9 @@ public static class UnicodeNormalizer
     /// <para>Consequently it returns the same sign as <see cref="Collator.Root"/>'s comparison on the
     /// unnormalized texts for every canonically equivalent pair (asserted by
     /// <c>UnicodeNormalizerTests.CompareNormalized_AgreesWithTheEngine_OnACorpus</c>).</para></summary>
+    /// <param name="a">One text; null counts as empty.</param>
+    /// <param name="b">The other text; null counts as empty.</param>
+    /// <param name="form">The normalization form.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not one of the two forms.</exception>
     public static int CompareNormalized(string? a, string? b, UnicodeNormalizationForm form) =>
         Collator.Root.Compare(Normalize(a ?? "", form), Normalize(b ?? "", form));

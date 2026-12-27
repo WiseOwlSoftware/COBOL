@@ -81,7 +81,11 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// the VALUE clause that corresponds to the occurrence being initialized" (§2023:14.9.20.4 GR6a.3). Without it the opening
     /// occurrences take the caller's <paramref name="recipe"/>, and a created one, whose content is undefined, takes the
     /// same.</para></summary>
+    /// <param name="item">The table's own entry, which has the OCCURS clause.</param>
     /// <param name="elementType">The tree type of one element: the typed element of a record struct's table, or <c>StorageCell</c> for a cell-backed area's.</param>
+    /// <param name="elementAt">Composes the element of a 1-based occurrence under a recipe.</param>
+    /// <param name="recipe">The recipe of the table's enclosing record, which the INITIALIZED phrase replaces.</param>
+    /// <param name="valuesSeedInitialState">Whether a table VALUE raises the capacity the table opens with.</param>
     /// <param name="outer">The occurrence context above the table (one subscript per enclosing OCCURS level), from
     /// which <see cref="TableValueRuns.Of"/> reads the runs the per-occurrence seed switch is built over.</param>
     internal static EmitExpr DynTableNew(DataItem item, EmitType elementType, Func<int, SeedRecipe, EmitExpr> elementAt,
@@ -375,7 +379,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// (ISO §2023:8.3.3.6.2), or null when it is not one of those (a Format-6 <c>ALL literal-1</c> is the literal
     /// path below). The one detector shared by <see cref="FigurativeInitializer"/>, the numeric-edited
     /// figurative-ZERO branch, and the §2023:13.18.63.4 GR5 group-area rule
-    /// (<see cref="GroupArea.Of"/>, internal for that third rider); it reads the
+    /// (<see cref="GroupArea.Of(DataItem, AlphabetDef?, AlphabetDef?, Subscripts)"/>, internal for that third rider); it reads the
     /// operand through <see cref="FigurativeConstants.Classify"/>, the one classifier the SET store and the
     /// condition test read it through as well.</summary>
     internal static char? FigurativeKind(string raw) => FigurativeConstants.Classify(raw).Kind;

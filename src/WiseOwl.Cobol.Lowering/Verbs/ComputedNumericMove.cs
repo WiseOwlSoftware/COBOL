@@ -24,7 +24,12 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal static class ComputedNumericMove
 {
     /// <summary>The statement that stores the computed <paramref name="sender"/> into <paramref name="target"/>, or false when the MOVE is not this class.</summary>
+    /// <param name="ctx">The unit being emitted.</param>
+    /// <param name="num">The renderer that computes the sender.</param>
+    /// <param name="target">The receiving item.</param>
+    /// <param name="sender">The sending operand; only a computed one is of this class.</param>
     /// <param name="senderFirst">Whether the move keeps the MOVE statement's own order of identification (<c>EmitReceiver</c>'s decision).</param>
+    /// <param name="statement">The store, null when the answer is false.</param>
     public static bool TryBuild(EmitContext ctx, NumericRenderer num, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;

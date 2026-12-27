@@ -29,11 +29,24 @@ public static class CobolFile
     public static void Init() => _reg.Reset();
 
     /// <summary>Mint a unique per-object connector key for an instance file (one connector per object, ISO §2023:9.3.1).</summary>
+    /// <param name="baseKey">The key of the file in the factory or instance definition.</param>
     [GeneratedCodeCallable]
     public static string MintInstanceKey(string baseKey) => _reg.MintInstanceKey(baseKey);
 
     /// <summary>Register a SELECTed sequential file (emitted at program start, one per SELECT); the host path is
     /// resolved from the ASSIGN target by <see cref="ResolveHostPath"/>. See <see cref="FileRegistration.Register"/>.</summary>
+    /// <param name="cobolName">The key the file connector gets in the run unit's registry.</param>
+    /// <param name="assignTarget">The value of the ASSIGN clause.</param>
+    /// <param name="recordWidth">The size of the record area, in bytes.</param>
+    /// <param name="lineSequential">Whether the file is LINE SEQUENTIAL.</param>
+    /// <param name="optional">Whether the SELECT clause has the OPTIONAL phrase.</param>
+    /// <param name="varyMin">The fewest bytes of a record, or -1 for a file of fixed-length records.</param>
+    /// <param name="varyMax">The most bytes of a record, or -1 for a file of fixed-length records.</param>
+    /// <param name="selectName">The file-name as the SELECT clause spells it; null takes the end of the key.</param>
+    /// <param name="edition">The edition of the describing element, as its year.</param>
+    /// <param name="recordMax">The maximum record size of the RECORD clause where it is above
+    /// <paramref name="recordWidth"/>, else 0.</param>
+    /// <param name="printFile">Whether a WRITE of the element has the ADVANCING phrase for the file.</param>
     [GeneratedCodeCallable]
     public static void Register(string cobolName, string assignTarget, int recordWidth, bool lineSequential,
         bool optional, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023,
@@ -42,12 +55,28 @@ public static class CobolFile
 
     /// <summary>Register a SELECTed REPORT FILE: a file with no record description (§2023:13.4.5.3 SR8), whose width is
     /// the widest report line; see <see cref="FileRegistration.RegisterReport"/>.</summary>
+    /// <param name="cobolName">The key the file connector gets in the run unit's registry.</param>
+    /// <param name="assignTarget">The value of the ASSIGN clause.</param>
+    /// <param name="lineWidth">The width of the widest report line, in characters.</param>
+    /// <param name="optional">Whether the SELECT clause has the OPTIONAL phrase.</param>
+    /// <param name="selectName">The file-name as the SELECT clause spells it; null takes the end of the key.</param>
+    /// <param name="edition">The edition of the describing element, as its year.</param>
     [GeneratedCodeCallable]
     public static void RegisterReport(string cobolName, string assignTarget, int lineWidth, bool optional,
         string? selectName = null, int edition = 2023)
         => _reg.Registration.RegisterReport(cobolName, assignTarget, lineWidth, optional, selectName, edition);
 
     /// <summary>Register a SELECTed RELATIVE file (emitted at program start).</summary>
+    /// <param name="cobolName">The key the file connector gets in the run unit's registry.</param>
+    /// <param name="assignTarget">The value of the ASSIGN clause.</param>
+    /// <param name="recordWidth">The size of the record area, in bytes.</param>
+    /// <param name="optional">Whether the SELECT clause has the OPTIONAL phrase.</param>
+    /// <param name="accessMode">The ACCESS MODE of the file.</param>
+    /// <param name="relativeKeyDigits">The number of digits of the RELATIVE KEY item, 0 without the clause.</param>
+    /// <param name="varyMin">The fewest bytes of a record, or -1 for a file of fixed-length records.</param>
+    /// <param name="varyMax">The most bytes of a record, or -1 for a file of fixed-length records.</param>
+    /// <param name="selectName">The file-name as the SELECT clause spells it; null takes the end of the key.</param>
+    /// <param name="edition">The edition of the describing element, as its year.</param>
     [GeneratedCodeCallable]
     public static void RegisterRelative(string cobolName, string assignTarget, int recordWidth, bool optional,
         FileAccessMode accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null,
@@ -56,6 +85,18 @@ public static class CobolFile
             varyMin, varyMax, selectName, edition);
 
     /// <summary>Register a SELECTed INDEXED file (emitted at program start).</summary>
+    /// <param name="cobolName">The key the file connector gets in the run unit's registry.</param>
+    /// <param name="assignTarget">The value of the ASSIGN clause.</param>
+    /// <param name="recordWidth">The size of the record area, in bytes.</param>
+    /// <param name="optional">Whether the SELECT clause has the OPTIONAL phrase.</param>
+    /// <param name="accessMode">The ACCESS MODE of the file.</param>
+    /// <param name="primeKey">The byte windows of the prime record key, one for each of its data items.</param>
+    /// <param name="varyMin">The fewest bytes of a record, or -1 for a file of fixed-length records.</param>
+    /// <param name="varyMax">The most bytes of a record, or -1 for a file of fixed-length records.</param>
+    /// <param name="primeCollation">The collating sequence of the prime key, or null for the native one.</param>
+    /// <param name="primeNational">Whether that sequence is a national one.</param>
+    /// <param name="selectName">The file-name as the SELECT clause spells it; null takes the end of the key.</param>
+    /// <param name="edition">The edition of the describing element, as its year.</param>
     [GeneratedCodeCallable]
     public static void RegisterIndexed(string cobolName, string assignTarget, int recordWidth, bool optional,
         FileAccessMode accessMode, KeySegment[] primeKey, int varyMin = -1, int varyMax = -1,
@@ -72,6 +113,13 @@ public static class CobolFile
     /// collating sequence (null = native ordinal; <paramref name="national"/> when it is a national one, declared for a key of
     /// class national) and §2023:12.4.5.6.4 GR6 SUPPRESS WHEN value. A window that
     /// follows a variable-length member carries its record type's layout.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="key">The byte windows of the key, one for each of its data items.</param>
+    /// <param name="duplicates">Whether the clause has the DUPLICATES phrase.</param>
+    /// <param name="collation">The collating sequence of the key, or null for the native one.</param>
+    /// <param name="national">Whether that sequence is a national one.</param>
+    /// <param name="suppress">The value for which a record gets no entry under the key, or null without the SUPPRESS
+    /// phrase.</param>
     [GeneratedCodeCallable]
     public static void AddAlternateKey(string name, KeySegment[] key, bool duplicates, CobolCollation? collation = null,
         bool national = false, string? suppress = null)
@@ -86,15 +134,43 @@ public static class CobolFile
     //   assign, data-name-1's CONTENT when assignDynamic, else literal-1 / device-name-1's value.
     //   assignDynamic, the executing element's file control entry writes the USING phrase (GR3 b).
     //   page, the executing element's LINAGE operand values, or null when its FD has no LINAGE clause.
+    /// <summary>OPEN INPUT for the file (ISO §2023:14.9.27).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="assign">The file's ASSIGN value in the executing element: the content of data-name-1 when
+    /// <paramref name="assignDynamic"/> is true, else the value of the literal or device-name.</param>
+    /// <param name="assignDynamic">Whether the element's file control entry has the USING phrase.</param>
+    /// <param name="page">Reads the element's LINAGE operands; null when its file description entry has no LINAGE
+    /// clause.</param>
     [GeneratedCodeCallable]
     public static void OpenInput(string name, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.Open(name, FileOpenMode.Input, assign, assignDynamic, page);
+    /// <summary>OPEN OUTPUT for the file (ISO §2023:14.9.27).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="assign">The file's ASSIGN value in the executing element: the content of data-name-1 when
+    /// <paramref name="assignDynamic"/> is true, else the value of the literal or device-name.</param>
+    /// <param name="assignDynamic">Whether the element's file control entry has the USING phrase.</param>
+    /// <param name="page">Reads the element's LINAGE operands; null when its file description entry has no LINAGE
+    /// clause.</param>
     [GeneratedCodeCallable]
     public static void OpenOutput(string name, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.Open(name, FileOpenMode.Output, assign, assignDynamic, page);
+    /// <summary>OPEN EXTEND for the file (ISO §2023:14.9.27).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="assign">The file's ASSIGN value in the executing element: the content of data-name-1 when
+    /// <paramref name="assignDynamic"/> is true, else the value of the literal or device-name.</param>
+    /// <param name="assignDynamic">Whether the element's file control entry has the USING phrase.</param>
+    /// <param name="page">Reads the element's LINAGE operands; null when its file description entry has no LINAGE
+    /// clause.</param>
     [GeneratedCodeCallable]
     public static void OpenExtend(string name, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.Open(name, FileOpenMode.Extend, assign, assignDynamic, page);
+    /// <summary>OPEN I-O for the file (ISO §2023:14.9.27).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="assign">The file's ASSIGN value in the executing element: the content of data-name-1 when
+    /// <paramref name="assignDynamic"/> is true, else the value of the literal or device-name.</param>
+    /// <param name="assignDynamic">Whether the element's file control entry has the USING phrase.</param>
+    /// <param name="page">Reads the element's LINAGE operands; null when its file description entry has no LINAGE
+    /// clause.</param>
     [GeneratedCodeCallable]
     public static void OpenIO(string name, string assign, bool assignDynamic, Func<LinagePage>? page)
         => _reg.Open(name, FileOpenMode.IO, assign, assignDynamic, page);
@@ -106,12 +182,21 @@ public static class CobolFile
     /// <see cref="OpenTapePhrase"/> states: with a parameter per phrase, one phrase can be passed and another
     /// dropped. The medium determination itself belongs to
     /// <see cref="PhysicalFileCategory"/>, not to this facade.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="mode">The open mode the statement names.</param>
+    /// <param name="tape">The phrase the file-name has.</param>
+    /// <param name="assign">The file's ASSIGN value in the executing element: the content of data-name-1 when
+    /// <paramref name="assignDynamic"/> is true, else the value of the literal or device-name.</param>
+    /// <param name="assignDynamic">Whether the element's file control entry has the USING phrase.</param>
+    /// <param name="page">Reads the element's LINAGE operands; null when its file description entry has no LINAGE
+    /// clause.</param>
     [GeneratedCodeCallable]
     public static void OpenTape(string name, FileOpenMode mode, OpenTapePhrase tape, string assign,
         bool assignDynamic, Func<LinagePage>? page)
         => _reg.OpenTape(name, mode, tape, assign, assignDynamic, page);
 
     /// <summary>CLOSE the file (emitted for each closed file-name).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static void Close(string name) => _reg.Close(name);
 
@@ -119,6 +204,7 @@ public static class CobolFile
     /// program's return, §2023:14.9.18.4 GR2 / §1985:X.5.4.4 GR3): the implicit CLOSE is executed only for a connector
     /// "that is open", so a closed one is skipped, never stamped '42', and so is a name the registry does
     /// not hold. The CLOSE itself is the explicit CLOSE's own emitted sequence.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static bool IsOpen(string name) => _reg.IsOpen(name);
 
@@ -126,22 +212,26 @@ public static class CobolFile
     internal static void CloseLeftOpen(string name) => _reg.CloseLeftOpen(name);
 
     /// <summary>CLOSE … WITH LOCK: close, then prevent reopen (a subsequent OPEN is status 38).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static void CloseWithLock(string name) => _reg.CloseWithLock(name);
 
     /// <summary>CLOSE … REEL/UNIT: Table 14's <c>CLOSE UNIT</c> row (§2023:14.9.6.4 GR3); on the Non-unit medium
     /// symbol e, the file staying open with status 07 (42 when it was not open).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static void CloseReelUnit(string name) => _reg.CloseReelUnit(name);
 
     /// <summary>CLOSE … REEL/UNIT FOR REMOVAL: Table 14's own <c>CLOSE UNIT FOR REMOVAL</c> row; its Non-unit
     /// cell is the same symbol e, its (b)/(c) cells add symbol d.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static void CloseReelUnitForRemoval(string name) => _reg.CloseReelUnitForRemoval(name);
 
     /// <summary>CLOSE … WITH NO REWIND: Table 14's <c>CLOSE WITH NO REWIND</c> row; on the Non-unit medium the
     /// cell is c,g, so the file is closed and a successful close reports '07' (§2023:9.1.13.2 GR6). The medium
     /// determination itself belongs to <see cref="PhysicalFileCategory"/>, not to this facade.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static void CloseNoRewind(string name) => _reg.CloseNoRewind(name);
 
@@ -183,37 +273,44 @@ public static class CobolFile
     // are the physical layer the runtime's own report writer and the unit tests drive directly.
 
     /// <summary>The file's LINAGE-COUNTER register (ISO §2023:8.4.3.14 / §2023:13.18.34.4 GR7).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static long LinageCounter(string name) => _reg.LinageCounter(name);
 
     /// <summary>The end-of-page condition of the file's most recent WRITE (ISO §2023:14.9.51.4 GR26a/b).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static bool EndOfPage(string name) => _reg.EndOfPage(name);
 
     /// <summary>The length of the most recently read record (ISO §2023:13.18.43.4 GR15).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static int LastReadLength(string name) => _reg.LastReadLength(name);
 
     /// <summary>The number of bytes in the record the most recent successful READ read, before a record longer than the maximum
     /// size is truncated (ISO §2023:14.9.30.4 GR14): the size the implicit release of SORT and MERGE tests
     /// (§2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b)).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static int RecordReadLength(string name) => _reg.RecordReadLength(name);
 
     /// <summary>The record the most recent successful READ made available, at its own length: what an
     /// out-of-line record of the area receives (docs/conformance/3 D-FRA).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static string CurrentRecord(string name) => _reg.CurrentRecord(name);
 
     /// <summary>The extent table <see cref="CurrentRecord"/> was sent with, where each variable-length component of
     /// the variable-length group that wrote it ended (docs/conformance/3 D-FRA (v)); null when
     /// the record carries none. An out-of-line variable-length group record decomposes the current record by it.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static RecordExtents? CurrentRecordExtents(string name) => _reg.CurrentRecordExtents(name);
 
     /// <summary>A READ whose just-landed record has an OCCURS DEPENDING ON item that makes it exceed the file
     /// description's maximum is unsuccessful with '34' (§2023:9.1.13.6 item 4 b)), see
     /// <see cref="GovernedStatement.ReadExceedsRecordMaximum"/>. Returns the status.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static string ReadExceedsRecordMaximum(string name) => _reg.ReadExceedsRecordMaximum(name);
 
@@ -224,11 +321,14 @@ public static class CobolFile
     /// (<paramref name="length"/> ≥ 0), else the image itself (GR13 b)/c), a record of its own size). A length past
     /// the image releases the image: a record cannot be longer than the area it was released from, so there is
     /// nothing to pad (and a byte-level pad would be wrong for a national area).</summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length in bytes, or below 0 when no DEPENDING ON item gives it.</param>
     [GeneratedCodeCallable]
     public static string ReleasedRecord(string image, int length) =>
         length < 0 || length >= image.Length ? image : image[..length];
 
     /// <summary>The file's current FILE STATUS two-character code (ISO §2023:9.1.13). A name that was never registered throws.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static string Status(string name) => _reg.Status(name);
 
@@ -237,6 +337,7 @@ public static class CobolFile
     /// <c>__IoCheck</c>, <c>__IoCheckEc</c> and <c>__RunGlobalUse</c>, and the EC-I-O tier behind them in <c>__IoCheckEc</c>). It
     /// changes nothing: the declarative that starts inside the scope names the file on the I-O status trace's <c>enter</c> event
     /// (<see cref="IoStatusTrace"/>), which tells the USE procedure that applies to a status from a later, unrelated one.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static UseSelection UseSelected(string name) =>
         IoStatusTrace.On ? _reg.TraceUseSelected(name) : default;
@@ -244,6 +345,7 @@ public static class CobolFile
     /// <summary>The EC-I-O level-3 exception-name the file's last I-O operation set to exist, or null: the
     /// generated <c>__IoCheckEc</c> hook's source for the raised name (ISO §2023:9.1.13.1 + the rules that name their
     /// own condition; see <see cref="FileRegistry.IoConditionName"/>).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static string? IoConditionName(string name) => _reg.IoConditionName(name);
 
@@ -254,6 +356,8 @@ public static class CobolFile
     /// rule in the executing element's edition (<see cref="FileRegistry.UncoveredFatalStatusRule"/>).
     /// <c>Dispatched</c> is set because nothing remains to dispatch: no enclosing exception-checking guard may
     /// select a handler for a condition that checking never enabled.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="statement">The name of the statement, for the message.</param>
     [GeneratedCodeCallable]
     public static void TerminateOnUncoveredFatalStatus(string name, string statement)
     {
@@ -267,32 +371,42 @@ public static class CobolFile
 
     /// <summary>The mode a USE open-mode switch selects on (<see cref="OpenModeMachine.UseModeView"/>); <paramref name="declaredModes"/> is
     /// a bit mask of the mode ordinals the unit has a procedure for.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="declaredModes">One bit for each <see cref="FileOpenMode"/> that has a procedure.</param>
     [GeneratedCodeCallable]
     public static int UseModeOf(string name, int declaredModes) => _reg.UseModeOf(name, declaredModes);
 
     /// <summary>The EC-I-O checking that WHEN phrases naming an open mode enable for a file (ISO §2023:14.9.28.4 GR14, GR17): <paramref name="mask"/>, the names'
     /// <c>ExceptionCatalog.IoBit</c> bits, when the file is in one of <paramref name="modes"/> or being opened in one by the rule that selects the phrase
     /// (<see cref="UseModeOf"/>), and none otherwise. A statement's hook asks it before any procedure runs, which could change the mode.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="modes">One bit for each <see cref="FileOpenMode"/> a WHEN phrase names.</param>
+    /// <param name="mask">The exception-names the phrases check for.</param>
     [GeneratedCodeCallable]
     public static int CheckedInModes(string name, int modes, int mask) =>
         _reg.UseModeOf(name, modes) is >= 0 and var mode && (modes >> mode & 1) != 0 ? mask : 0;
 
     /// <summary>An OPEN statement begins on a file in <paramref name="mode"/> (§2023:14.9.49.4 GR6 b)-e), "in the process of being
     /// opened"): emitted before the OPEN, paired with <see cref="EndModeScope"/> after the statement's USE hook.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="mode">The open mode the statement names.</param>
     [GeneratedCodeCallable]
     public static void BeginOpen(string name, FileOpenMode mode) => _reg.BeginOpen(name, mode);
 
     /// <summary>A CLOSE statement begins on a file (§2023:14.9.49.4 GR6 b)-e): the file stays in the mode it was open in for the
     /// statement's whole execution): emitted before the CLOSE, paired with <see cref="EndModeScope"/> after the statement's USE hook.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static void BeginClose(string name) => _reg.BeginClose(name);
 
     /// <summary>The OPEN (<see cref="BeginOpen"/>) or CLOSE (<see cref="BeginClose"/>) statement ends, its USE procedure run.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static void EndModeScope(string name) => _reg.EndModeScope(name);
 
     /// <summary>How often the file's I-O status has been set. A statement's guard reads it where the input-output operation begins, and
     /// compares when an exception condition leaves the statement (ISO §2023:9.1.13.1).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static int StatusUpdates(string name) => _reg.StatusUpdates(name);
 
@@ -300,6 +414,10 @@ public static class CobolFile
     /// <paramref name="before"/>: the I-O status is the statement's own afterwards (ISO §2023:9.1.13.1), and the answer is whether the guard stores it into
     /// the FILE STATUS item. False when the operation had not begun (<paramref name="before"/> negative). <paramref name="positions"/>: the statement is a READ
     /// or START.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="before">The answer of <see cref="StatusUpdates"/> where the operation began, or below 0 when it had not
+    /// begun.</param>
+    /// <param name="positions">Whether the statement is a READ or START.</param>
     [GeneratedCodeCallable]
     public static bool EndAtCondition(string name, int before, bool positions) => _reg.EndAtCondition(name, before, positions);
 
@@ -309,30 +427,46 @@ public static class CobolFile
     internal static FileOpenMode? OpenModeIfOpen(string name) => _reg.OpenModeIfOpen(name);
 
     /// <summary>Stage the RELATIVE KEY item's value for the next keyed verb.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="rrn">The 1-based relative record number.</param>
     [GeneratedCodeCallable]
     public static void SetRelativeKey(string name, long rrn) => _reg.SetRelativeKey(name, rrn);
 
     /// <summary>The RRN last made available/released (§2023:14.9.30.4 GR25 / §2023:14.9.51.4 GR29a).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static long RelativeSlot(string name) => _reg.RelativeSlot(name);
 
     /// <summary>START on a relative file (§2023:14.9.41.4 GR8-GR12).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="op">The relation, one of <c>==</c>, <c>&gt;</c>, <c>&gt;=</c>, <c>&lt;</c> and <c>&lt;=</c>.</param>
+    /// <param name="rrn">The relative record number to compare with.</param>
     [GeneratedCodeCallable]
     public static string StartRelative(string name, string op, long rrn) => _reg.StartRelative(name, op, rrn);
 
     /// <summary>START on an indexed file (§2023:14.9.41.4 GR13-GR17); <paramref name="keyedRecordImage"/> is the RECORD
     /// AREA, which GR17 a) makes the source of the search key.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="keyIndex">The 0-based index of the alternate key, or -1 for the prime key.</param>
+    /// <param name="op">The relation, one of <c>==</c>, <c>&gt;</c>, <c>&gt;=</c>, <c>&lt;</c> and <c>&lt;=</c>.</param>
+    /// <param name="keyedRecordImage">The image of the record area, which holds the key.</param>
+    /// <param name="length">How much of the key is compared.</param>
+    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
     [GeneratedCodeCallable]
     public static string StartIndexed(string name, int keyIndex, string op, string keyedRecordImage, StartKeyLength length,
         RecordExtents? areaExtents = null)
         => _reg.StartIndexed(name, keyIndex, op, keyedRecordImage, length, areaExtents);
 
     /// <summary>START FIRST/LAST (COBOL-2002+; §2023:14.9.41.4 GR11/GR12), either keyed organization.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="last">Whether the phrase is LAST and not FIRST.</param>
     [GeneratedCodeCallable]
     public static string StartFirstLast(string name, bool last) => _reg.StartFirstLast(name, last);
 
     /// <summary>DELETE FILE (§2023:14.9.10 Format 2, COBOL-2023); <paramref name="overridden"/> is the GR18 OVERRIDE
     /// phrase, which suppresses the fixed-file-attribute match.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="overridden">Whether the statement has the OVERRIDE phrase.</param>
     [GeneratedCodeCallable]
     public static string DeleteFile(string name, bool overridden = false) => _reg.DeleteFile(name, overridden);
 
@@ -342,6 +476,7 @@ public static class CobolFile
 
     /// <summary>Declare a SELECTed file's record area NATIONAL (§2023:14.9.30.4 GR15, the short-record fill is then
     /// the national space character).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static void RegisterNationalArea(string name) => _reg.Registration.RegisterNationalArea(name);
 
@@ -349,22 +484,32 @@ public static class CobolFile
     /// applicable, by spaces"): the character positions from <paramref name="length"/>, the record length the RECORD clause's DEPENDING item holds,
     /// to the end of <paramref name="image"/> are spaces, the national space where the record area is national (<see cref="RecordFill.Fit"/>, the one
     /// short-record fill). A length at or beyond the image leaves it as it is; a negative one fills the whole image.</summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length, in positions of the image.</param>
+    /// <param name="national">Whether the record area is national.</param>
     [GeneratedCodeCallable]
     public static string FilledBeyond(string image, long length, bool national) =>
         length >= image.Length ? image : RecordFill.Fit(image[..(int)Math.Max(0, length)], image.Length, national);
 
     /// <summary>Declare a SELECTed file's RECORD clause as carrying a DEPENDING phrase, see
     /// <see cref="FileRegistration.RegisterRecordLengthFromDepending"/> (§2023:14.9.51.4 GR21/GR22).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static void RegisterRecordLengthFromDepending(string name) => _reg.Registration.RegisterRecordLengthFromDepending(name);
 
     /// <summary>Register the file's RESERVE clause, its input-output area count (§2023:12.4.5.14.3 GR1), see
     /// <see cref="FileRegistration.RegisterReserve"/>.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="areas">The number of input-output areas, 1 or more.</param>
     [GeneratedCodeCallable]
     public static void RegisterReserve(string name, int areas) => _reg.Registration.RegisterReserve(name, areas);
 
     /// <summary>Register the file's RERUN clause of the integer-1 RECORDS form, X3.23-1985 §1985:VII.2.12.4 GR2 d, see
     /// <see cref="FileRegistration.RegisterRerunRecords"/>.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="every">The number of records between two reruns, 1 or more.</param>
+    /// <param name="device">The device the rerun information is written on.</param>
+    /// <param name="file">The file-name of the clause, whose records are counted.</param>
     [GeneratedCodeCallable]
     public static void RegisterRerunRecords(string name, long every, string device, string file) =>
         _reg.Registration.RegisterRerunRecords(name, every, device, file);
@@ -375,17 +520,26 @@ public static class CobolFile
 
     /// <summary>Activate the executing element's APPLY COMMIT clause (§2023:12.4.6.3.4 GR5), see
     /// <see cref="TransactionControl.Activate"/>.</summary>
+    /// <param name="owner">The program instance the clause is active for.</param>
+    /// <param name="files">The keys of the connectors the clause names.</param>
+    /// <param name="items">Answers where the clause's data items are now.</param>
+    /// <param name="storeStatus">Stores the I-O status of a file into the element's FILE STATUS item; false when the element
+    /// has none for it.</param>
     [GeneratedCodeCallable]
     public static void ActivateApplyCommit(object owner, string[] files, Func<CommitItem[]> items, Func<string, bool> storeStatus) =>
         _txn.Activate(owner, files, items, storeStatus);
 
     /// <summary>The element instance has been canceled or has returned as an INITIAL program, see
     /// <see cref="TransactionControl.Retire"/>.</summary>
+    /// <param name="owner">The program instance.</param>
     [GeneratedCodeCallable]
     public static void RetireApplyCommit(object owner) => _txn.Retire(owner);
 
     /// <summary>The address <paramref name="to"/> for the based item now at <paramref name="from"/>, where checking for EC-FLOW-APPLY-COMMIT is
     /// enabled (§2023:12.4.6.3.4 GR6), see <see cref="TransactionControl.ChangeAddress"/>.</summary>
+    /// <param name="from">The item's present address, or null.</param>
+    /// <param name="width">The size of the item, in characters.</param>
+    /// <param name="to">The new address.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer ChangeAddress(ManagedPointer? from, int width, ManagedPointer to) => _txn.ChangeAddress(from, width, to);
 
@@ -398,15 +552,21 @@ public static class CobolFile
     public static string? Rollback() => _txn.Rollback();
 
     /// <summary>§2023:14.6.13.1.3 GR8's question, asked at the raise, see <see cref="TransactionControl.RollbackDueOnFatal"/>.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="checkingEnabled">Whether checking for the raised condition is on at the statement.</param>
     [GeneratedCodeCallable]
     public static string? RollbackDueOnFatal(string name, bool checkingEnabled) => _txn.RollbackDueOnFatal(name, checkingEnabled);
 
     /// <summary>§2023:14.6.13.1.3 GR8's unconditional ROLLBACK statement, see <see cref="TransactionControl.RollbackOnFatal"/>.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="status">The fatal I-O status the ROLLBACK is due for.</param>
     [GeneratedCodeCallable]
     public static void RollbackOnFatal(string name, string status) => _txn.RollbackOnFatal(name, status);
 
     /// <summary>A refused COMMIT or ROLLBACK on a file no element gives a FILE STATUS item: DOC-A.1-103's termination, for
     /// a file the executing element does not describe (its own files take their statement's exception processing).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="statement">The name of the statement, for the message.</param>
     [GeneratedCodeCallable]
     public static void TerminateOnRefusalWithoutStatusItem(string name, string statement)
     {
@@ -415,30 +575,45 @@ public static class CobolFile
 
     /// <summary>Register the file's §2023:13.18.13 CODE-SET conversion, see
     /// <see cref="FileRegistration.RegisterCodeSet"/>.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="toNative">The native character for each code unit of the medium, indexed by the unit.</param>
     [GeneratedCodeCallable]
     public static void RegisterCodeSet(string name, char[] toNative) => _reg.Registration.RegisterCodeSet(name, toNative);
 
     /// <summary>Register the national alphabet of the file's CODE-SET clause (<see cref="FileRegistration.RegisterNationalCodeSet"/>).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="code">The national coded character set of the alphabet.</param>
     [GeneratedCodeCallable]
     public static void RegisterNationalCodeSet(string name, NationalMediumCode code) => _reg.Registration.RegisterNationalCodeSet(name, code);
 
     /// <summary>Declare a file's record format (<see cref="FileRegistration.RegisterRecordFormat"/>).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="format">The plans of the file's record description entries.</param>
     [GeneratedCodeCallable]
     public static void RegisterRecordFormat(string name, RecordFormat format) => _reg.Registration.RegisterRecordFormat(name, format);
 
     /// <summary>Name the operand entry the READ, WRITE or REWRITE about to execute translates its record by (<see cref="FileRegistry.NameOperandEntry"/>).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="entry">The key of the operand entry's plan.</param>
     [GeneratedCodeCallable]
     public static void NameOperandEntry(string name, string entry) => _reg.NameOperandEntry(name, entry);
 
-    /// <summary>Tell the connector the count of occurrences of an OCCURS DEPENDING ON table of the named operand entry whose data item is outside the entry (<see cref="FileRegistry.NameOperandOutsideCount"/>).</summary>
+    /// <summary>Tell the connector what the plan of the named operand entry asks the program for (<see cref="FileRegistry.NameOperandFromProgram"/>).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="value">The value of a data item outside the entry, or the displacement of a table element in it.</param>
     [GeneratedCodeCallable]
-    public static void NameOperandOutsideCount(string name, int count) => _reg.NameOperandOutsideCount(name, count);
+    public static void NameOperandFromProgram(string name, int value) => _reg.NameOperandFromProgram(name, value);
 
     /// <summary>Whether the record description entry a file's SELECT WHEN clauses select for an image is national (<see cref="FileRegistry.SelectedRecordIsNational"/>).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="internalImage">The image of the record.</param>
     [GeneratedCodeCallable]
     public static bool SelectedRecordIsNational(string name, string internalImage) => _reg.SelectedRecordIsNational(name, internalImage);
 
     /// <summary>Declare a file's SELECT WHEN selector (<see cref="FileRegistration.RegisterRecordSelector"/>).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="selector">Answers the 0-based index of the entry the conditions choose for an image, or
+    /// <see cref="RecordFormat.NoSelection"/>.</param>
     [GeneratedCodeCallable]
     public static void RegisterRecordSelector(string name, Func<string, int> selector) => _reg.Registration.RegisterRecordSelector(name, selector);
 
@@ -446,6 +621,10 @@ public static class CobolFile
     /// <paramref name="sharing"/> means the file control entry writes no SHARING clause, a LOCK MODE clause is not
     /// a sharing specification (§2023:9.1.15), so each OPEN gives the connector the
     /// <see cref="SharingPolicy.ImplementorDefaultSharing"/> of its open mode.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="sharing">The SHARING clause, or null without one.</param>
+    /// <param name="lockMode">The LOCK MODE clause.</param>
+    /// <param name="multiple">Whether the clause has the phrase WITH LOCK ON MULTIPLE RECORDS.</param>
     [GeneratedCodeCallable]
     public static void RegisterSharing(string name, FileSharing? sharing, FileLockMode lockMode, bool multiple)
         => _reg.Sharing.RegisterSharing(name, sharing, lockMode, multiple);
@@ -453,6 +632,18 @@ public static class CobolFile
     /// <summary>OPEN with an explicit SHARING override and/or a RETRY phrase (§2023:14.9.27). <paramref name="tape"/>
     /// carries the independent per-file-name TAPE phrase, which a sharing-phrase OPEN may also write
     /// (§2023:14.9.27.2 prints both in one general format).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="mode">The open mode the statement names.</param>
+    /// <param name="hasSharingOverride">Whether the statement has a SHARING phrase.</param>
+    /// <param name="sharingOverride">That phrase; not read without one.</param>
+    /// <param name="retryKind">The RETRY phrase of the statement.</param>
+    /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
+    /// <param name="tape">The TAPE phrase of the file-name.</param>
+    /// <param name="assign">The file's ASSIGN value in the executing element: the content of data-name-1 when
+    /// <paramref name="assignDynamic"/> is true, else the value of the literal or device-name.</param>
+    /// <param name="assignDynamic">Whether the element's file control entry has the USING phrase.</param>
+    /// <param name="page">Reads the element's LINAGE operands; null when its file description entry has no LINAGE
+    /// clause.</param>
     [GeneratedCodeCallable]
     public static void OpenShared(string name, FileOpenMode mode, bool hasSharingOverride, FileSharing sharingOverride,
         FileRetryKind retryKind, long retryAmount, OpenTapePhrase tape, string assign, bool assignDynamic, Func<LinagePage>? page)
@@ -467,6 +658,15 @@ public static class CobolFile
     /// <para><paramref name="areaExtents"/> (here and on every entry below that takes a record-area image) is the
     /// record area's extent table when the record is a variable-length group (D-FRA (v)): what
     /// frames the written record, and what locates a key the record's variable-length members precede.</para></summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="keyIndex">The 0-based index of the alternate key, or -1 for the prime key.</param>
+    /// <param name="keyedRecordImage">The image of the record area, which holds the key.</param>
+    /// <param name="phrase">The LOCK phrase of the statement.</param>
+    /// <param name="ignoringLock">Whether the statement has the IGNORING LOCK phrase.</param>
+    /// <param name="retryKind">The RETRY phrase of the statement.</param>
+    /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
+    /// <param name="image">The record read, for the record area.</param>
+    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
     [GeneratedCodeCallable]
     public static string ReadKeyedShared(string name, int keyIndex, string keyedRecordImage, FileRecordLock phrase,
         bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image, RecordExtents? areaExtents = null)
@@ -478,6 +678,14 @@ public static class CobolFile
     /// begins '0'. <paramref name="previous"/> is the READ's PREVIOUS direction (§2023:14.9.30.2 Format 1);
     /// <paramref name="advancingOnLock"/> and <paramref name="ignoringLock"/> are two alternatives of the same
     /// printed bracket, so at most one is ever true; <paramref name="phrase"/> is the other bracket.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="previous">Whether the phrase is PREVIOUS and not NEXT.</param>
+    /// <param name="phrase">The LOCK phrase of the statement.</param>
+    /// <param name="advancingOnLock">Whether the statement has the ADVANCING ON LOCK phrase.</param>
+    /// <param name="ignoringLock">Whether the statement has the IGNORING LOCK phrase.</param>
+    /// <param name="retryKind">The RETRY phrase of the statement.</param>
+    /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
+    /// <param name="image">The record read, for the record area.</param>
     [GeneratedCodeCallable]
     public static string ReadShared(string name, bool previous, FileRecordLock phrase, bool advancingOnLock,
         bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image)
@@ -493,6 +701,20 @@ public static class CobolFile
     /// <paramref name="implicitRecord"/> says that <paramref name="image"/> is the FILE phrase's implicit-record-1, identifier-1 or literal-1
     /// itself, whose own size §2023:14.9.51.4 GR14 bounds beside the <paramref name="length"/> of the record written
     /// (<see cref="FileConnector.ImplicitRecord"/>).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="image">The image of the record to write.</param>
+    /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
+    /// <param name="phrase">The LOCK phrase of the statement.</param>
+    /// <param name="retryKind">The RETRY phrase of the statement.</param>
+    /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
+    /// <param name="page">Reads the element's LINAGE operands; null when its file description entry has no LINAGE
+    /// clause.</param>
+    /// <param name="advance">The ADVANCING phrases of the statement; the default for none.</param>
+    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
+    /// <param name="nationalRecord">Whether the record sent is of class national.</param>
+    /// <param name="namedEntry">The 0-based index of the record description entry record-name-1 names, or one of the
+    /// constants of <see cref="RecordFormat"/>.</param>
+    /// <param name="implicitRecord">Whether <paramref name="image"/> is the operand of the FILE phrase itself.</param>
     [GeneratedCodeCallable]
     public static string WriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
@@ -503,6 +725,17 @@ public static class CobolFile
     /// <paramref name="nationalRecord"/> is the category of the record the statement sends, as for
     /// <see cref="WriteShared"/> (§2023:14.9.35.4 GR17c's space fill), and <paramref name="implicitRecord"/> its FILE phrase's
     /// (§2023:14.9.35.4 GR16, GR17 b) and GR20 measure identifier-1 or literal-1).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="image">The image of the record to write.</param>
+    /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
+    /// <param name="phrase">The LOCK phrase of the statement.</param>
+    /// <param name="retryKind">The RETRY phrase of the statement.</param>
+    /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
+    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
+    /// <param name="nationalRecord">Whether the record sent is of class national.</param>
+    /// <param name="namedEntry">The 0-based index of the record description entry record-name-1 names, or one of the
+    /// constants of <see cref="RecordFormat"/>.</param>
+    /// <param name="implicitRecord">Whether <paramref name="image"/> is the operand of the FILE phrase itself.</param>
     [GeneratedCodeCallable]
     public static string RewriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen,
@@ -510,6 +743,11 @@ public static class CobolFile
         => _reg.RewriteShared(name, image, length, phrase, retryKind, retryAmount, areaExtents, nationalRecord, namedEntry, implicitRecord);
 
     /// <summary>Governed DELETE RECORD for a sharing-active connector (§2023:14.9.10.4 GR6/GR7).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="keyedRecordImage">The image of the record area, which holds the key.</param>
+    /// <param name="retryKind">The RETRY phrase of the statement.</param>
+    /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
+    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
     [GeneratedCodeCallable]
     public static string DeleteShared(string name, string keyedRecordImage, FileRetryKind retryKind, long retryAmount,
         RecordExtents? areaExtents = null)
@@ -517,11 +755,17 @@ public static class CobolFile
 
     /// <summary>DELETE FILE with a RETRY phrase (§2023:14.9.10.4 GR15, the '62' file-sharing conflict re-attempt) and
     /// the GR18 OVERRIDE flag.</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="retryKind">The RETRY phrase of the statement.</param>
+    /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
+    /// <param name="overridden">Whether the statement has the OVERRIDE phrase.</param>
     [GeneratedCodeCallable]
     public static string DeleteFile(string name, FileRetryKind retryKind, long retryAmount, bool overridden = false)
         => _reg.DeleteFile(name, retryKind, retryAmount, overridden);
 
     /// <summary>UNLOCK file [RECORD[S]] (§2023:14.9.47.4 GR1).</summary>
+    /// <param name="name">The key of the file connector in the run unit's registry.</param>
+    /// <param name="records">Whether the statement is written UNLOCK RECORDS and not UNLOCK RECORD.</param>
     [GeneratedCodeCallable]
     public static void Unlock(string name, bool records) => _reg.Unlock(name, records);
 

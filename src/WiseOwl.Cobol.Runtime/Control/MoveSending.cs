@@ -22,10 +22,8 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// <param name="Unscaled">The fixed-point value, unscaled.</param>
 /// <param name="Scale">The fixed-point value's fraction scale.</param>
 /// <param name="Real">The value of a floating-point sender, null for a fixed-point one.</param>
-/// <param name="Approximate"><see cref="Real"/> is an engine's approximation (a function's returned value, a non-integer power;
-/// <c>NumX.Approximate</c>), not a floating-point data item's content: its value is its shortest round-trip
-/// decimal (<see cref="CobolDec.FromApproximation"/>), 0.3 and not the binary expansion 0.29999999999999998, exactly as a local
-/// MOVE of the same function value edits it.</param>
+/// <param name="Kind">What <see cref="Real"/> is where it converts to decimal (<see cref="FloatKind"/>), which the binary64 cannot tell: the receiver
+/// takes the value a local MOVE of the same sender gives it.</param>
 /// <param name="StorageImage">The sender's storage representation, when that is not its <paramref name="Characters"/> (one
 /// character a position): the UTF-16BE pairs of a USAGE NATIONAL item or value, the packed bits of a USAGE BIT one, or,
 /// for a numeric function's value, which states no representation (§2023:15.2 4)-5), its digits
@@ -50,17 +48,16 @@ namespace WiseOwl.Cobol.Runtime.Control;
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct MoveSending([property: GeneratedCodeCallable] string Characters, [property: GeneratedCodeCallable] bool Group = false, [property: GeneratedCodeCallable] bool Fill = false, [property: GeneratedCodeCallable] bool Numeric = false,
-    [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null, bool Approximate = false,
+    [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null, [property: GeneratedCodeCallable] FloatKind Kind = FloatKind.Long,
     [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false,
     [property: GeneratedCodeCallable] Func<string, CobolDec>? DeEdit = null)
 {
     /// <summary>The value aligned at <paramref name="scale"/>: §2023:14.6.8.2's alignment, which truncates (a MOVE has no
     /// ROUNDED phrase).</summary>
+    /// <param name="scale">The number of fraction digits wanted; the digits after them are cut.</param>
     [GeneratedCodeCallable]
     public Int128 AtScale(int scale) => DeEdit is { } deEdit ? deEdit(Characters).ToUnscaled(scale, CobolRounding.Truncation)
-        : Real is { } r
-        ? (Approximate ? CobolFloat.ToScaledApproximationUnchecked(r, scale, CobolRounding.Truncation)
-                       : CobolFloat.ToScaledUnchecked(r, scale, CobolRounding.Truncation))
+        : Real is { } r ? CobolFloat.ToScaledUnchecked(r, Kind, scale, CobolRounding.Truncation)
         : CobolNum.Rescale(Unscaled, Scale, scale, CobolRounding.Truncation);
 
     /// <summary>The sender's exact value, for a floating-point edited receiver: a floating-point sender's
@@ -71,5 +68,5 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
     [GeneratedCodeCallable]
     public CobolDec ExactValue => DeEdit is { } deEdit ? deEdit(Characters)
         : Real is not { } r ? CobolDec.From(Unscaled, Scale)
-        : Approximate ? CobolDec.FromNativeApproximation(r) : CobolDec.FromBinary64ToOdd(r);
+        : Kind == FloatKind.Approximation ? CobolDec.FromNativeApproximation(r) : CobolDec.FromBinary64ToOdd(r);
 }

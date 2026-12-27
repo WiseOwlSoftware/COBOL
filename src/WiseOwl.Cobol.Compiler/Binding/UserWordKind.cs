@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The types of user-defined words: ISO §2023:8.3.2.2, one member per entry of its list, in the list's order. A
-/// declaration of any of them is announced through <see cref="UserWordDeclarations.DeclareUserWord"/>, the one funnel the
+/// declaration of any of them is announced through <see cref="UserWordDeclarations.DeclareUserWord(string, UserWordKind)"/>, the one funnel the
 /// rules about a user-defined word as declared are asked from (today: §2023:8.3.2.1 SR5 and §2023:12.3.8.3 SR12/SR13,
 /// an intrinsic-function-name the REPOSITORY paragraph identifies shall not be a user-defined word in its scope,
 /// and §2023:8.3.2.2's one-type-per-word rule, whose exceptions are <see cref="UserWordKinds.MayBeOneWord"/>).

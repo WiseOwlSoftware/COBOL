@@ -29,9 +29,9 @@ public enum ExceptionSelectionTier
 
 /// <summary>One exception-name selection operand, the shape a Format-3 USE entry (§2023:14.9.49.2,
 /// <c>exception-name-1 | exception-name-2 FILE file-name-2</c>) and a Format-3 PERFORM WHEN operand (§2023:14.9.28.2,
-/// the same pair plus the bare <c>file-name-1</c> of WHEN EXCEPTION) share: an <paramref name="Ec"/> exception-name in the
-/// catalog's own spelling, or null for a bare file-name; the paired or bare <paramref name="File"/>; and its GR3
-/// <paramref name="Tier"/>, decided once, here, from the name's catalog level. Built only through
+/// the same pair plus the bare <c>file-name-1</c> of WHEN EXCEPTION) share: an <see cref="Ec"/> exception-name in the
+/// catalog's own spelling, or null for a bare file-name; the paired or bare <see cref="File"/>; and its GR3
+/// <see cref="Tier"/>, decided once, here, from the name's catalog level. Built only through
 /// <see cref="ForName"/> and <see cref="ForFile"/>, so a tier never disagrees with its operand.</summary>
 public sealed record BoundExceptionSelector
 {

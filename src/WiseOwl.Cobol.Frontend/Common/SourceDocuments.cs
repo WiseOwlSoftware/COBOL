@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// COBOL file its PDB holds sequence points in relative to the document root, the main source's directory, with '/' separators
 /// (<see cref="NameOf"/>), so identical source compiles to an identical assembly in any directory (the PE names its PDB by a hash of the
 /// PDB's content). Every reader of a document name (the listing's object-code map, a backend's diagnostic placed on its listing line,
-/// a test) resolves it back to the file's full path with <see cref="PathOf"/>, against the root <see cref="RootOf"/> gives. One function
+/// a test) resolves it back to the file's full path with <see cref="PathOf"/>, against the root <see cref="RootOf(IReadOnlyList{string})"/> gives. One function
 /// each way, so the writer and its readers cannot disagree.
 /// </summary>
 public static class SourceDocuments

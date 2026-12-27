@@ -59,11 +59,6 @@
       "reason": "The parser met a token that no format admits there, and the message names the token: no one rule is broken by name.",
       "edition": "2002",
       "witness": "2002-FMT-12_3_4_10_1"
-    },
-    "COBOL1756": {
-      "reason": "A form this compiler does not implement yet, named as such: the program breaks no rule.",
-      "edition": "85",
-      "witness": "1985-SR-VI_5_11_3-3"
     }
   }
 }

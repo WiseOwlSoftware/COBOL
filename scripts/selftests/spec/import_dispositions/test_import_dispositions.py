@@ -12,6 +12,7 @@ import selftest_cases
 from standard_streams import ensure_utf8
 
 M = selftest_cases.subject(__file__)   # scripts/spec/import_dispositions.py
+import clause_identity as I  # noqa: E402  (beside the subject)
 
 
 def _row_id(kind, clause, label):
@@ -328,8 +329,14 @@ def _edition(year, text, decided=None, blocks=None, rows=None, measured=None):
     entries = {c: {(u.digest, o): {"digest": u.digest, "order": o, **(decided or {}).get(c, {}).get(u.label, {"disposition": "pending"})}
                    for u, o in U.keyed(us)} for c, us in units.items()}
     titles = {"9": "File handling", "9.1": "Locks", "9.2": "CLOSE statement", "9.2.3": "General rules",
-              "8.1": "Locks", "8.2": "CLOSE statement", "8.2.3": "General rules", "7.7": "Waits"}
-    return M.Edition(year, units, measured or {}, blocks or {}, entries, rows or {}, titles)
+              "8": "File handling", "8.1": "Locks", "8.2": "CLOSE statement", "8.2.3": "General rules", "7": "Tasks", "7.7": "Waits",
+              "9.4": "Alphanumeric operands", "9.4.1": "Standard comparison", "9.5": "National operands", "9.5.1": "Standard comparison",
+              "8.4": "Alphanumeric operands", "8.4.1": "Standard comparison", "8.5": "National operands", "8.5.1": "Standard comparison"}
+    # A clause this edition is given neither text, block nor row of is none of its clauses.
+    held = {*text, *(measured or {}), *(r["section"] for r in (rows or {}).values())}
+    titles = {c: t for c, t in titles.items() if any(h == c or h.startswith(c + ".") for h in held)}
+    lines = {c: frozenset(text.get(c, [f"The rules of {t}."])) for c, t in titles.items()}
+    return M.Edition(year, units, measured or {}, blocks or {}, entries, rows or {}, I.Clauses(year, titles, lines))
 
 
 def case_12_a_disposition_is_carried_by_words_and_subject(expect):
@@ -363,9 +370,6 @@ def case_12_a_disposition_is_carried_by_words_and_subject(expect):
     expect("editions that dispose the same words differently carry nothing",
            "p1" not in {e["unit"] for e in out["9.1"].values()} and any("9.1 p1: the same words are disposed differently" in f
                                                                         for f in left), (out, left))
-    expect.equal("the argument rules of §2023:15 have the subject of an earlier edition's Arguments",
-                 M.subject({"15.3": "E function", "15.3.3": "Argument rules"}, "15.3.3"),
-                 M.subject({"15.2": "E function", "15.2.2": "Arguments"}, "15.2.2"))
 
 
 def case_13_the_blocks_are_carried_by_words_and_subject(expect):
@@ -397,6 +401,53 @@ def case_14_a_reading_waits_for_its_refuter_only_when_asked(expect):
     expect("a reading with no reason is refused", any("a reading with no reason" in f for f in run(True, "").refusals))
     expect("without the option, a not-a-rule with no record is refused",
            any("no UPHELD refuter record" in f for f in run(False).refusals), run(False).refusals)
+
+
+def _comparisons(year, own, decided=None):
+    """An edition with "Standard comparison" under two parents, both opening with the same words; `own` its number."""
+    lead = "The comparison proceeds character by character:"
+    text = {f"{own}.{n}.1": [lead, f"The operand is {kind}."] for n, kind in ((4, "alphanumeric"), (5, "national"))}
+    rows = {f"{year}-GR-{own}.{n}.1-1": {"section": f"{own}.{n}.1", "kind": "GR", "text": "The shorter operand is extended."}
+            for n in (4, 5)}
+    return _edition(year, text, decided, rows=rows)
+
+
+def case_15_a_title_alone_never_pairs_two_clauses(expect):
+    def row_id(kind, clause, label):
+        return f"2014-{kind}-{clause}-{label}"
+    restates = {f"8.{n}.1": {"p1": {"disposition": "restates", "rules": [f"2002-GR-8.{n}.1-1"]}} for n in (4, 5)}
+    out, left = M.carry(_comparisons(2014, 9), [_comparisons(2002, 8, restates)], row_id)
+    expect.equal("each Standard comparison takes its own parent's, and restates the rule of its own clause",
+                 ({c: [(e["same-as"]["clause"], e["rules"]) for e in es.values()] for c, es in out.items()}, left),
+                 ({f"9.{n}.1": [(f"8.{n}.1", [f"2014-GR-9.{n}.1-1"])] for n in (4, 5)}, []))
+    out, left = M.carry(_comparisons(2014, 9), [_comparisons(2002, 8, {"8.4.1": restates["8.4.1"]})], row_id)
+    expect("where only the other parent's is decided, the clause is refused by name and stays pending",
+           "9.5.1" not in out and left == ["9.5.1 p1: §2002:8.4.1 is not §2014:9.5.1: equal in title alone, §2014:9.5.1 is §2002:8.5.1"],
+           (out, left))
+
+
+def case_16_an_ambiguous_pair_is_refused_by_name(expect):
+    def row_id(kind, clause, label):
+        return f"2014-{kind}-{clause}-{label}"
+    held = {"section": "8.2.3", "kind": "GR", "text": "The lock is held."}
+    old = _edition(2002, {"8.1": ["A file has locks.", "A lock waits."]},
+                   {"8.1": {"p1": {"disposition": "restates", "rules": ["2002-GR-8.2.3-1"]}, "p2": {"disposition": "GR"}}},
+                   rows={"2002-GR-8.2.3-1": held})
+    new = _edition(2014, {"9.1": ["A file has locks.", "A lock waits.", "A lock waits."]},
+                   rows={f"2014-GR-9.2.3-{n}": dict(held, section="9.2.3") for n in (1, 2)})
+    out, left = M.carry(new, [old], row_id)
+    expect.equal("nothing ambiguous is carried", out, {})
+    expect("two rules of the words restated are named", any(
+        f.startswith("9.1 p1:") and "ambiguous" in f and "2014-GR-9.2.3-1, 2014-GR-9.2.3-2" in f for f in left), left)
+    expect("words printed once there and twice here are named", sum(
+        "is ambiguous: the clause prints its words 2 time(s), §2002:8.1 1" in f for f in left) == 2, left)
+    blocks = {f"{c}.1": {"title": "Standard comparison", "digest": "aaa", "ordinals": 2} for c in ("9.4", "9.5")}
+    done = {"8.4.1": {"title": "Standard comparison", "digest": "aaa", "ordinals": 2, "disposition": "rules", "kind": "GR"}}
+    got, left = M.carry_blocks(_edition(2014, {}, measured=blocks),
+                               [_edition(2002, {}, measured={**done, "8.5.1": blocks["9.5.1"]}, blocks=done)])
+    expect("a block of an equal title under another parent is refused by name",
+           got["9.4.1"]["disposition"] == "rules" and got["9.5.1"]["disposition"] == "pending"
+           and len(left) == 1 and "§2002:8.4.1 is not §2014:9.5.1" in left[0], (got, left))
 
 
 if __name__ == "__main__":

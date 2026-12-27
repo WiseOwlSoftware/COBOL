@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.8.4.12.1-p1",
+ "rule-digest": "10d82101a614",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#abbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionBinder",
+ "test-ref": "conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/abbrev-relation-objects-in-parentheses; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/abbrev-relation-first-in-parentheses; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/abbrev-relation-first-abbreviated; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/abbrev-relation-sequence-control; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/abbrev-relation-operand-in-parentheses",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.12.1: \"and no parentheses are used within such a consecutive sequence\": A = 1 OR (2 OR 3) and (A = 1) OR 3 are refused (COBOL2318), since their parentheses group conditions of the sequence. Parentheses around one operand group no conditions and are accepted, A = 1 OR (2), since an arithmetic expression in parentheses is an arithmetic expression (D-ABBREVIATED-PARENTHESES). A first relation without its subject, = 1 OR A = 2, is refused (COBOL0001). The complete sequence without parentheses is accepted, and each relation after the first takes the subject and the operator of the one before it.",
+ "restricts": "yes",
+ "restricts-by": "no parentheses are used within such a consecutive sequence",
+ "identified-as": "syntax-rule"
+}

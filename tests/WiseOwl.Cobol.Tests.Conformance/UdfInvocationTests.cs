@@ -890,7 +890,7 @@ public sealed class UdfInvocationTests
 
         """;
 
-    /// <summary>A minimal program that references <paramref name="expr"/> as its COMPUTE/MOVE body under the
+    /// <summary>A minimal program whose one paragraph is <paramref name="body"/>, under the
     /// given <paramref name="repository"/> and optional extra <paramref name="ws"/> — for the keyword-omission
     /// facts (byte-exact behaviour rides the udf_keyword_omitted golden).</summary>
     private static string KoGroup(string pid, string repository, string body, string ws = "") => $$"""

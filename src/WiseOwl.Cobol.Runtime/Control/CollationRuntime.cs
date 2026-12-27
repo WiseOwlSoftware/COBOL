@@ -72,6 +72,7 @@ public static class CollationRuntime
 
     /// <summary>Tell the runtime the host configured the cache itself (before any run unit): <see cref="Initialize"/>
     /// then leaves <see cref="CollationKeyCache.DefaultConfig"/> alone.</summary>
+    /// <param name="config">The default of every cache created afterwards.</param>
     public static void ConfigureCache(CacheConfig config)
     {
         lock (s_initLock)
@@ -111,6 +112,7 @@ public static class CollationRuntime
 
     /// <summary>The eager load (see the class summary). <paramref name="localeTag"/> null = the ambient run unit's
     /// LC_COLLATE locale.</summary>
+    /// <param name="localeTag">The locale whose collation is loaded, in any spelling.</param>
     public static CollationRuntimeStatus Warmup(string? localeTag = null)
     {
         Initialize();

@@ -14,7 +14,8 @@ internal sealed class MethodReturnBinder(BinderContext ctx, StatementBindContext
     // ── Method-context control flow ──────────────────────────────────────────────────────────
 
     /// <summary>GOBACK inside a METHOD (§2023:14.9.18.4 GR4): terminate the METHOD, control back to the INVOKE site.
-    /// The RETURNING-item delivery is the method entry's job.
+    /// The RETURNING-item delivery is the method entry's job; the RETURNING phrase of the GOBACK, this compiler's extension
+    /// (docs/conformance/3.2/goback-returning.md), moves its operand into that item first (<paramref name="returning"/>), as it does in a program.
     /// <para>It takes the decoded phrases, never the parse node: <c>GobackBinder.DecodeGobackPhrases</c> reads the
     /// statement once, before the §2023:14.9.18.4 GR2/GR4 fork, so this arm cannot be reached without every phrase
     /// having been decoded and screened.</para>
@@ -24,12 +25,13 @@ internal sealed class MethodReturnBinder(BinderContext ctx, StatementBindContext
     /// program, so there is no operating-system indication for this return to carry and nothing to put on
     /// <see cref="BoundMethodReturn"/>; the phrase's whole force in a method is its syntax rules, which
     /// <c>GobackBinder.GobackPhrases.Status</c> has already applied.</para></summary>
-    public BoundStatement OoBindMethodGoback(in GobackBinder.GobackPhrases p)
+    /// <param name="p">The statement's phrases.</param>
+    /// <param name="returning">The move of the RETURNING phrase's operand into the method's RETURNING item, or null when the phrase is not written or the method has no such
+    /// item (its value then has nowhere to go, as in a called program).</param>
+    public BoundStatement OoBindMethodGoback(in GobackBinder.GobackPhrases p, BoundMove? returning)
     {
-        if (p.Returning is not null)
-            return new BoundUnsupported("GOBACK with a RETURNING/GIVING phrase inside a method "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.17.3 GR4", "§2023:14.9.18.4 GR4", y2014: "§2014:14.9.17.3 GR4")} returns the METHOD's RETURNING item — an activation-result form)");
-        return new BoundMethodReturn(OoBindMethodRaising(p.Raising, EcRaiseSite.GobackInMethod));
+        var goback = new BoundMethodReturn(OoBindMethodRaising(p.Raising, EcRaiseSite.GobackInMethod));
+        return returning is null ? goback : new BoundSequence([returning, goback]);
     }
 
     /// <summary>Bind a method-context RAISING phrase (§2023:14.9.18.4 GR1b, staged before the MethodReturn

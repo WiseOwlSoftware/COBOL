@@ -117,7 +117,7 @@ internal static class DirectiveEffectsBuilder
     }
 
     /// <summary>A resultant line as the listing prints it: the debugging-line carrier the text stages write ahead of a debugging
-    /// line's text (<see cref="TextCarrier.DebugLine.Text"/>) is the compiler's own mark, not text, and trailing
+    /// line's text (<see cref="TextCarrier.DebugLine"/>) is the compiler's own mark, not text, and trailing
     /// spaces print as nothing.</summary>
     private static string Compiled(string resultantLine) =>
         TextCarrier.DebugLine.RemoveFrom(resultantLine).TrimEnd(' ');

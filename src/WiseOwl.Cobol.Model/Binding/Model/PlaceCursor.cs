@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// builder.</para></summary>
 internal closed record PlaceCursor(DataItem Item)
 {
-    /// <summary>Where the group the cursor was built over is written; every place reached from it stands there (<see cref="WrittenPositions"/>).</summary>
+    /// <summary>Where the group the cursor was built over is written; every place reached from it stands there (<c>WrittenPositions</c>).</summary>
     public WrittenAt WrittenAt { get; init; }
 
     /// <summary>The cursor at <paramref name="child"/>, an immediate subordinate of <see cref="Item"/>, or null for
@@ -96,8 +96,24 @@ internal closed record PlaceCursor(DataItem Item)
         // slots and a variable-length component its slot.
         RedefViewPlace rv => ViewCursor.Over(rv),
         DynTablePlace dp => new DynElementCursor(dp.Path, dp.Item) { WrittenAt = dp.WrittenAt },
+        CapacityRegisterPlace register => new CapacityRegisterCursor(register) { WrittenAt = register.WrittenAt },
         _ => null,
     };
+}
+
+/// <summary>A cursor over the CAPACITY data item of a dynamic-capacity table: "Data-name-3 defines a numeric data item that contains the current capacity of
+/// the associated table" (ISO §2023:13.18.38.4 GR15). It is one elementary item, so there is nothing beneath it and no table level at it.</summary>
+internal sealed record CapacityRegisterCursor(CapacityRegisterPlace Register) : PlaceCursor(Register.Item)
+{
+    /// <inheritdoc/>
+    protected override PlaceCursor? Step(DataItem child) => null;
+
+    /// <inheritdoc/>
+    public override PlaceCursor Indexed(Position oneBasedIndex) =>
+        throw new System.InvalidOperationException($"'{Item.DisplayName}' is the capacity of a table, which is no table itself (§2023:13.18.38.3 SR31)");
+
+    /// <inheritdoc/>
+    protected override Place Reached() => Register;
 }
 
 /// <summary>A plain member-access cursor, mirroring <c>PlaceBuilder.BuildTablePath</c>: <c>ClrName</c> segments
@@ -150,6 +166,10 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
 /// width for each OCCURS level crossed (ISO §2023:13.18.44, a redefined table lays its occurrences end-to-end in the one
 /// backing). Where the window lives and the displacements of the levels crossed are its <paramref name="Scope"/>, stepped by
 /// the one per-level law a resolved reference takes too (<see cref="WindowScope.Cross"/>).</summary>
+/// <param name="Base">The offset of the entry place's window in the scope's area, subscripts included.</param>
+/// <param name="BaseOffset">The entry item's static offset in the scope, which the offset of each member reached is measured
+/// from.</param>
+/// <param name="Item">The item the cursor stands on.</param>
 /// <param name="Scope">The cursor's scope: the class backing and, for the three cell-backed surfaces, its <c>StorageCell</c>,
 /// what a pointer-class member's managed slot and a variable-length component's slot address
 /// (<see cref="SlotWindow"/>, <see cref="CellComponents"/>), or a dynamic-capacity table's element cell.</param>

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
 /// A locale (or user) tailoring of the derived collation table: a set of code point → collation element overrides read
-/// from a <c>.tailor</c> file. Applying the rules to a table (<see cref="Apply"/> / <see cref="CollationTable.WithTailoring"/>)
+/// from a <c>.tailor</c> file. Applying the rules to a table (<see cref="CollationTable.WithTailoring"/>)
 /// yields a new table; the base is never mutated. A file that cannot be read or parsed raises <see cref="LocaleCollationException"/>
 /// naming the file and line.
 /// <para><b>File format</b>, one mapping per line, <c>#</c> starts a comment, blank lines are ignored, every number is
@@ -37,6 +37,9 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 public sealed class TailoringRules
 {
     /// <summary>One override: the code point sequence (length 1, or a contraction) and its element sequence.</summary>
+    /// <param name="CodePoints">The code points that collate as one unit, in order.</param>
+    /// <param name="Elements">Their collation elements in the root scale, never empty.</param>
+    /// <param name="Line">The 1-based line of the file that states it.</param>
     public sealed record Entry(ImmutableArray<int> CodePoints, ImmutableArray<CollationElement> Elements, int Line);
 
     private TailoringRules(string source, string? locale, string? ucaVersion, List<Entry> entries)
@@ -66,6 +69,7 @@ public sealed class TailoringRules
 
     /// <summary>Read a <c>.tailor</c> file from disk. A file that cannot be read is the same
     /// <see cref="LocaleCollationException"/> as one that cannot be parsed.</summary>
+    /// <param name="path">The file, in UTF-8.</param>
     public static TailoringRules Load(string path)
     {
         try
@@ -81,6 +85,8 @@ public sealed class TailoringRules
 
     /// <summary>Parse the <c>.tailor</c> format (documented in the class summary). Every error is a
     /// <see cref="LocaleCollationException"/> naming the source and the line.</summary>
+    /// <param name="reader">The text of the file, read to the end; the caller closes it.</param>
+    /// <param name="sourceName">The name the errors carry, a path or a resource name.</param>
     public static TailoringRules Parse(TextReader reader, string sourceName)
     {
         ArgumentNullException.ThrowIfNull(reader);

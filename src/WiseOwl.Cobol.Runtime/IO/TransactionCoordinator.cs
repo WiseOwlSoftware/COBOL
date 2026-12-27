@@ -98,7 +98,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// AUTOMATIC WITH LOCK ON MULTIPLE RECORDS is applied automatically."</i>, so the connector's record-locking posture
     /// is that one, keeping the file control entry's SHARING (a READ then locks its record in the region, §2023:12.4.5.9.4 GR4);
     /// and its WRITE, REWRITE and DELETE keep the record's before-image and hold the record (and every unique key value the
-    /// change frees) in the run unit's transaction on the physical file (<see cref="KeyedConnector.CommitControlled"/>).
+    /// change frees) in the run unit's transaction on the physical file (<see cref="FileConnector.CommitControlled"/>).
     /// Its OPEN sets nothing in the file: commit control is a transaction in the TRANSACTIONS tree, not a property of the
     /// file. A sequential connector's changes are its run unit's transaction journal, and its posture
     /// with no SHARING clause is <c>SHARING WITH NO OTHER</c> for every open mode, INPUT included (the implementor's choice under

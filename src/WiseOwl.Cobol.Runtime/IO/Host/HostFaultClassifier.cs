@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// The one place a host failure is classified (the errno and HRESULT tables): whether an
 /// <see cref="IOException"/> the operating environment raised is a sharing refusal, a file or directory already at the path, a file
 /// that is gone, or the medium's boundary, and the I-O status a DELETE FILE or a WRITE answers for one
-/// (<see cref="DeleteFileStatus"/>, <see cref="WriteStatus"/>). Each errno is a per-host fact, asked here once; the I-O status
+/// (<see cref="HostFaultStatus"/>). Each errno is a per-host fact, asked here once; the I-O status
 /// vocabulary (<see cref="FileStatusCode"/>) names values and has no edge into the host. <see cref="HostFile"/> asks the operating
 /// environment its questions and opens its streams; this type reads the host's answer when it is a failure.
 /// </summary>
@@ -82,7 +82,7 @@ internal static class HostFaultClassifier
         _ => false,
     };
 
-    /// <summary>The narrower half of <see cref="IsMediumBoundary"/>: did the operating environment refuse the write
+    /// <summary>The narrower half of <see cref="IsMediumBoundary(IOException)"/>: did the operating environment refuse the write
     /// because the FILE has reached the largest size the host allows, <c>ERROR_FILE_TOO_LARGE</c> (223) on Windows,
     /// <c>EFBIG</c> (27) on every Unix, rather than because the medium is full? A relative or indexed file's boundary is
     /// this answer and the paged format's own 2^32 pages (§2023:9.1.13.5 GR4's '24', Annex A.1 item 107);

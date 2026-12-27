@@ -204,16 +204,26 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
                 $"identifier-1 shall be an object reference ({cite})");
         var term = oref.objectReferenceAtom()!.objectReferenceTerm()!;
         if (term.dataReference() is { } written && ExceptionNameWithoutKeyword(written, site, rule)) return null;
-        // A reference that did not resolve is the resolver's diagnostic (null = reported).
-        Place? op = term.selfAndSuper() is { } selfOrSuper
-            ? host.OoIdentifier.OoBindOoIdentifier(selfOrSuper) is BoundNumRef self ? self.Place : null
-            : host.Operand.ResolveSending(term.dataReference()!).PlaceOrReported(ctx.Edition);
+        Place? op;
+        if (term.selfAndSuper() is { } selfOrSuper)
+            op = host.OoIdentifier.OoBindOoIdentifier(selfOrSuper) is BoundNumRef self ? self.Place : null;
+        else
+        {
+            var resolved = host.Operand.ResolveSending(term.dataReference()!);
+            if (resolved.IsSpecialRegister) return NotAnObjectReference();
+            // A reference that did not resolve is the resolver's diagnostic (null = reported).
+            op = resolved.PlaceOrReported(ctx.Edition);
+        }
         if (op is null) return null;
-        if (op.Item.Pic?.Category is PicCategory.ObjectReference) return op;
-        using var atOperand = ctx.Edition.At(oref);   // the rule is about identifier-1
-        ctx.Edition.Error(DiagnosticArms.RaiseOperandRule.Identifier1UsageObjectReferenceData.For(rule), site.Context,
-            WrittenSource.Of(oref), cite);
-        return null;
+        return op.Item.Pic?.Category is PicCategory.ObjectReference ? op : NotAnObjectReference();
+
+        Place? NotAnObjectReference()
+        {
+            using var atOperand = ctx.Edition.At(oref);   // the rule is about identifier-1
+            ctx.Edition.Error(DiagnosticArms.RaiseOperandRule.Identifier1UsageObjectReferenceData.For(rule), site.Context,
+                WrittenSource.Of(oref), cite);
+            return null;
+        }
     }
 
     /// <summary>An exception-name written where the format reads identifier-1: <c>GOBACK RAISING EC-USER-X</c>, <c>RAISE

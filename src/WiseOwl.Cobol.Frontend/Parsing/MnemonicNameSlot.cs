@@ -24,6 +24,8 @@ public static class MnemonicNameSlot
     /// <c>§2023:14.9.1.2 Format 1</c>). Worded by position ("stands in the mnemonic-name-1 position"), not by the
     /// word's declaration, because the parse layer cannot know what the word was declared as, only that a
     /// mnemonic-name is what the slot takes.</summary>
+    /// <param name="statement">The statement and phrase the slot belongs to, as the message prints them.</param>
+    /// <param name="name">The word in the slot, as the source writes it.</param>
     /// <param name="format">The statement's general format in each edition (<see cref="SlotFormat"/>).</param>
     /// <param name="cite">Chooses a citation or its words by the edition in force: its arguments are
     /// <c>EditionInfo.Cite</c>'s (y1985, later, y2002, y2014), and each caller binds it to that one decider.</param>

@@ -35,9 +35,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// "excluding the level-number, name, alignment …", so a declaration's group-level clause never reaches the TYPE
 /// subject's own entry, but under GR1 above that clause was "instead" specified on the subordinate elementary items,
 /// whose descriptions the subject does copy. The storage forest takes it once every TYPE and SAME AS reference is
-/// expanded (<see cref="ExpandTypesPass.Run"/>), so a SAME AS subject under a group that writes the clause has it too. Two readers ask for
+/// expanded (<see cref="Passes.ExpandTypesPass.Run"/>), so a SAME AS subject under a group that writes the clause has it too. Two readers ask for
 /// one description before that walk, and take it by <see cref="InheritSynchronizedFromGroups"/>: a constant that measures an item ahead of the
-/// pipeline (<see cref="ExpandTypesPass.CompleteAhead"/>), and a SAME AS clause, whose data-name-1 has the clause of the group it is
+/// pipeline (<see cref="Passes.ExpandTypesPass.CompleteAhead"/>), and a SAME AS clause, whose data-name-1 has the clause of the group it is
 /// subordinate to "as though it had instead been separately specified" for it (<see cref="TypeExpansion.ExpandSameAs"/>).
 /// The walk is idempotent, so what was completed early is safe to re-walk; the edition gate is asked by the two walks of whole records
 /// alone, once for each entry.</para>

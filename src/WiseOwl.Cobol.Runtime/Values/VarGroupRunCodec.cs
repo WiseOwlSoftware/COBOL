@@ -18,6 +18,11 @@ public static class VarGroupRunCodec
     /// <paramref name="dynFixedAt"/>[k] is component k's position in the window and <paramref name="dynTable"/>[k] its
     /// table element width, <see cref="CellGroupShape.DynamicLengthItem"/> for a dynamic-length item. A cell-backed group's carrier (<c>StorageCell.VarGroupAt</c>) and
     /// a .NET host's published record compose their runs through it.</summary>
+    /// <param name="window">The characters of the group's storage, one element reserved for each dynamic-capacity
+    /// table.</param>
+    /// <param name="dynFixedAt">The 0-based position of each component in the storage.</param>
+    /// <param name="dynTable">The element width of each table component, or
+    /// <see cref="CellGroupShape.DynamicLengthItem"/>.</param>
     [GeneratedCodeCallable]
     public static string RunOf(string window, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable)
     {
@@ -37,6 +42,12 @@ public static class VarGroupRunCodec
     /// <summary>The inverse of <see cref="RunOf"/>: <paramref name="run"/>, padded or truncated to the run's width
     /// (§2023:14.9.25.4 GR9's fixed part), laid around the tables' reservations, which keep <paramref name="window"/>'s
     /// characters at those positions.</summary>
+    /// <param name="run">The characters of the fixed run.</param>
+    /// <param name="window">The characters of the group's storage, one element reserved for each dynamic-capacity
+    /// table.</param>
+    /// <param name="dynFixedAt">The 0-based position of each component in the storage.</param>
+    /// <param name="dynTable">The element width of each table component, or
+    /// <see cref="CellGroupShape.DynamicLengthItem"/>.</param>
     [GeneratedCodeCallable]
     public static string WindowOf(string run, string window, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable)
     {

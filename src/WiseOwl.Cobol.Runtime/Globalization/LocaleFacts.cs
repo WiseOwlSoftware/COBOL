@@ -57,6 +57,7 @@ public sealed class LocaleFacts
 
     /// <summary>The facts for a locale tag (L1-normalized or not, normalized here). Cached by the canonical tag, so a
     /// caller holding it (a run unit's current locale) pays one lookup and no normalization.</summary>
+    /// <param name="tag">The locale in any spelling; null or "" is the root.</param>
     public static LocaleFacts For(string? tag) =>
         tag is not null && s_cache.TryGetValue(tag, out var facts) ? facts
             : s_cache.GetOrAdd(LocaleIdentification.Normalize(tag), static k => Resolve(k));
@@ -92,6 +93,9 @@ public sealed class LocaleFacts
     /// and returns itself, the invariant stand-in fields are what the caller then reads. <paramref name="operation"/>
     /// names the operation for the message ("FUNCTION LOCALE-DATE", "class condition ALPHABETIC"), <paramref
     /// name="rule"/> the rule that makes the locale required there ("ISO §2023:15.52.4 RV1").</summary>
+    /// <param name="category">The category the operation reads.</param>
+    /// <param name="operation">The name of the operation, for the message.</param>
+    /// <param name="rule">The citation that requires the locale, for the message.</param>
     public LocaleFacts? Require(LocaleCategory category, string operation, string rule)
     {
         if (!IsAvailable)

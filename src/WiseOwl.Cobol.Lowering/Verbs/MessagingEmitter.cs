@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// The compiler half of the asynchronous messaging facility (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE).
 /// Each statement renders one call of <c>AsyncMessaging</c> and stores the outcome back through the ordinary channels:
 /// <list type="bullet">
-/// <item>The message is identifier-1 as a file record is sent: its image, <see cref="RecordAreaImage.Of"/>, and beside it its extent table,
-/// <see cref="RecordAreaImage.Extents"/>, decided by the same predicate. A function or method value (SEND's identifier-1 may be one) has no record area and
+/// <item>The message is identifier-1 as a file record is sent: its image, <see cref="RecordAreaImage.Expr"/>, and beside it its extent table,
+/// <see cref="RecordAreaImage.ExtentsExpr"/>, decided by the same predicate. A function or method value (SEND's identifier-1 may be one) has no record area and
 /// sends its operand text.</item>
 /// <item>RECEIVE stores the message by the receiving inverse a READ uses, arm for arm: an out-of-line identifier-1 (a variable-length group, a dynamic-length item)
 /// through <see cref="ReadEmitter.OutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.ImageInto"/>, left-justified and space-filled as a group

@@ -414,7 +414,7 @@ internal static class IlEmitter
         }
 
         /// <summary>Whether an instance member of <paramref name="type"/> implements a member of one of its interfaces implicitly: the interface, or one it inherits, declares an
-        /// instance method of the name and signature, abstract or default-implemented (ECMA-334 clause 18.6.5, interface mapping; <see cref="IlReferences.InterfaceDeclares"/>).
+        /// instance method of the name and signature, abstract or default-implemented (ECMA-334 clause 18.6.5, interface mapping; <see cref="IlReferences.InterfaceDeclares(ImmutableArray{EmitType}, string, ImmutableArray{EmitType}, EmitType)"/>).
         /// Such a member takes a virtual slot, or the CLR maps the interface's slot to its default implementation instead (ECMA-335 II.12.2).</summary>
         private bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
             refs.InterfaceDeclares(type.Interfaces, name, parameters, returns);

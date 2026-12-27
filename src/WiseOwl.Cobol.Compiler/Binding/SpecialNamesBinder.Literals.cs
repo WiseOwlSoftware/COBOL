@@ -112,6 +112,9 @@ public sealed partial class SpecialNamesBinder
     /// a NUMERIC literal is an ordinal (SR14 b1/c1, SR17 b2/c2), names one character of its set by construction, and
     /// is no national literal (a numeric ordinal naming a supplementary
     /// character decodes to a two-code-unit surrogate pair, which c4 would refuse).</summary>
+    /// <param name="Node">The operand as written, where a report about it stands.</param>
+    /// <param name="Characters">The characters it stands for, decoded: more than one UTF-16 code unit for a supplementary
+    /// character.</param>
     /// <param name="Members">How many CHARACTERS of a coded set the operand names, more than one only for a numeric
     /// ordinal under a CLASS clause's IN phrase that lands on an ALSO group (§2023:12.3.7.4 GR7 k6). It is a
     /// count of characters, never of code units, so a supplementary character (two code units) is still one member.</param>
@@ -515,6 +518,8 @@ public sealed partial class SpecialNamesBinder
     /// numeric ordinal under <c>IN</c> UCS-4 / UTF-8 that names a supplementary character (two code units) is a character
     /// with no position in that run, and is refused under the rule that says so, not under c4. An ALSO
     /// phrase (ALPHABET only, GR7 k6: the operands share one ordinal position) asks the same of each operand.</para></summary>
+    /// <param name="operands">The operands of one THROUGH or ALSO phrase, in order.</param>
+    /// <param name="r">The rules of the clause the phrase stands in, which the messages cite.</param>
     /// <param name="through">True for a THROUGH phrase, false for an ALSO phrase, the rule the supplementary-character
     /// refusal names.</param>
     private bool OneCharacterOperands(IReadOnlyList<PhraseOperand> operands, LiteralPhraseRules r, bool through)

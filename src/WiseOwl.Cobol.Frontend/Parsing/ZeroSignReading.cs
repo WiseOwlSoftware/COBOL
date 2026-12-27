@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// The second round of the question "is this figurative ZERO an arithmetic operand?", asked of the grammar.
-/// <see cref="ZeroTokenRewriter.Rewrite"/> decides from the source characters, before any parse, by the
+/// <see cref="ZeroTokenRewriter.Rewrite(CommonTokenStream)"/> decides from the source characters, before any parse, by the
 /// ZERO's neighbours: an arithmetic operator, the ref-mod colon or a paren pair around it alone. Two positions are
 /// arithmetic expressions that no neighbour can show, because the position is the grammar's:
 /// <list type="bullet">

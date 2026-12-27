@@ -28,6 +28,7 @@ public struct CharacterArea
     private char[]? _chars;
 
     /// <summary>An area that holds <paramref name="image"/>.</summary>
+    /// <param name="image">The content, one character for each position.</param>
     [GeneratedCodeCallable]
     public CharacterArea(string image) => _image = image;
 
@@ -85,12 +86,19 @@ public struct CharacterArea
 
     /// <summary>The characters of a view: <paramref name="length"/> positions from 1-based <paramref name="leftmost"/>, by the window rule
     /// (<see cref="CobolString.Window(string?, int, int)"/>).</summary>
+    /// <param name="leftmost">The 1-based position in the area where the view starts; below 1 for a view of no
+    /// storage.</param>
+    /// <param name="length">The length of the view, in positions.</param>
     [GeneratedCodeCallable]
     public string Window(int leftmost, int length) =>
         leftmost == 1 && length == Length ? Image : IsNoStorage ? "" : CobolString.Window(Characters, leftmost, length);   // the whole area is its image, composed once
 
     /// <summary>Store <paramref name="slice"/> through a view, by the store rule of a window (<see cref="CobolString.WindowInto"/>): every position outside the view keeps
     /// its content (ISO §2023:13.18.44.4 GR1).</summary>
+    /// <param name="leftmost">The 1-based position in the area where the view starts; below 1 for a view of no
+    /// storage.</param>
+    /// <param name="length">The length of the view, in positions.</param>
+    /// <param name="slice">The characters to store; a shorter value is padded with spaces, null is the empty string.</param>
     [GeneratedCodeCallable]
     public void StoreWindow(int leftmost, int length, string? slice)
     {
@@ -100,6 +108,11 @@ public struct CharacterArea
 
     /// <summary>The reference-modified part of a view, by the rule of <see cref="CobolString.RefMod"/>: the slice of <paramref name="leftmost"/> and
     /// <paramref name="length"/> of the <paramref name="viewLength"/> positions from 1-based <paramref name="view"/> (ISO §2023:8.4.3.3.4 GR5).</summary>
+    /// <param name="view">The 1-based position in the area where the view starts; below 1 for a view of no storage.</param>
+    /// <param name="viewLength">The length of the whole view, in positions.</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
     [GeneratedCodeCallable]
     public readonly string Slice(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength)
     {
@@ -110,6 +123,15 @@ public struct CharacterArea
     /// <summary>Store <paramref name="slice"/> into a reference-modified part of a view, by the rule of <see cref="CobolString.SpliceInto"/>: the slice of
     /// <paramref name="leftmost"/> and <paramref name="length"/> lies in the <paramref name="viewLength"/> positions from 1-based <paramref name="view"/>
     /// (ISO §2023:8.4.3.3.4 GR5), and every position outside it keeps its content.</summary>
+    /// <param name="view">The 1-based position in the area where the view starts; below 1 for a view of no storage.</param>
+    /// <param name="viewLength">The length of the whole view, in positions.</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="slice">The characters to store; null is the empty string.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
     [GeneratedCodeCallable]
     public void StoreSlice(int view, int viewLength, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
@@ -124,6 +146,12 @@ public struct CharacterArea
 
     /// <summary>Where the reference-modified part of a view stands, for a STRING whose receiver it is: its 1-based first position in the area, and its
     /// <paramref name="size"/> in positions, by the range rule of <see cref="StoreSlice"/> (ISO §2023:8.4.3.3.4 GR5).</summary>
+    /// <param name="view">The 1-based position in the area where the view starts; below 1 for a view of no storage.</param>
+    /// <param name="viewLength">The length of the whole view, in positions.</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="size">The length of the slice, in positions.</param>
     [GeneratedCodeCallable]
     public readonly int SliceAt(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size)
     {
@@ -133,6 +161,14 @@ public struct CharacterArea
 
     /// <summary>Move one sending operand of a STRING into the <paramref name="size"/> positions from 1-based <paramref name="leftmost"/>, by the rule of
     /// <see cref="CobolStringOps.StringTransfer"/>: only the positions it writes change (ISO §2023:14.9.43.4 GR7), and only they cost.</summary>
+    /// <param name="leftmost">The 1-based position in the area where the receiver starts; below 1 for no storage.</param>
+    /// <param name="size">The receiver's length, in positions.</param>
+    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
+    /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
+    /// characters moved.</param>
+    /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
+    /// cleared.</param>
     [GeneratedCodeCallable]
     public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
@@ -145,6 +181,8 @@ public struct CharacterArea
 
     /// <summary>A view as identifier-1 of an UNSTRING, examined where it stands (ISO §2023:14.9.48.4 GR11). A view that its area does not hold in full is its
     /// <see cref="Window"/>.</summary>
+    /// <param name="view">The 1-based position in the area where the view starts; below 1 for a view of no storage.</param>
+    /// <param name="length">The length of the view, in positions.</param>
     [GeneratedCodeCallable]
     public readonly UnstringSender UnstringFrom(int view, int length) => view >= 1 && length <= Length - (view - 1)
         ? new(Held.Slice(view - 1, length), national: false) : new(IsNoStorage ? "" : CobolString.Window(Characters, view, length));
@@ -153,14 +191,23 @@ public struct CharacterArea
     private readonly ReadOnlyMemory<char> Held => _image is { } image ? image.AsMemory() : _chars;
 
     /// <summary>The boolean positions of a bit view (<see cref="CobolBits.ReadWindow(string?, int, int)"/>).</summary>
+    /// <param name="startBit">The 0-based bit in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="count">How many boolean positions the view has.</param>
     [GeneratedCodeCallable]
     public readonly string BitWindow(int startBit, int count) => IsNoStorage ? "" : CobolBits.ReadWindow(Characters, startBit, count);
 
     /// <summary>Store <paramref name="bits"/> through a bit view; every other bit of the area keeps its value (<see cref="CobolBits.WriteWindow"/>, ISO §2023:8.5.1.6.3).</summary>
+    /// <param name="startBit">The 0-based bit in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="bits">The boolean characters '0' and '1' to store, one for each bit.</param>
     [GeneratedCodeCallable]
     public void StoreBitWindow(int startBit, string bits) => CobolBits.StoreWindow(Writable(), startBit, bits);
 
     /// <summary><see cref="Slice"/> of a bit view: the slice is counted in its <paramref name="positions"/> boolean positions, and only its own bits are read.</summary>
+    /// <param name="startBit">The 0-based bit in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
     [GeneratedCodeCallable]
     public readonly string BitSlice(int startBit, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
     {
@@ -169,6 +216,15 @@ public struct CharacterArea
     }
 
     /// <summary><see cref="StoreSlice"/> of a bit view.</summary>
+    /// <param name="startBit">The 0-based bit in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="slice">The characters to store; null is the empty string.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
     [GeneratedCodeCallable]
     public void StoreBitSlice(int startBit, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
@@ -180,14 +236,24 @@ public struct CharacterArea
     }
 
     /// <summary>The national characters of a national view (<see cref="NationalImage.ReadWindow(string?, int, int)"/>).</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
     [GeneratedCodeCallable]
     public readonly string NationalWindow(int startByte, int positions) => IsNoStorage ? "" : NationalImage.ReadWindow(Characters, startByte, positions);
 
     /// <summary>Store <paramref name="value"/> through a national view (<see cref="NationalImage.StoreWindow"/>).</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
+    /// <param name="value">The national characters to store.</param>
     [GeneratedCodeCallable]
     public void StoreNationalWindow(int startByte, int positions, string value) => NationalImage.StoreWindow(Writable(), startByte, positions, value);
 
     /// <summary><see cref="Slice"/> of a national view: the slice is counted in its <paramref name="positions"/> national positions, and only its own bytes are decoded.</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
     [GeneratedCodeCallable]
     public readonly string NationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
     {
@@ -196,6 +262,15 @@ public struct CharacterArea
     }
 
     /// <summary><see cref="StoreSlice"/> of a national view.</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="slice">The characters to store; null is the empty string.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
     [GeneratedCodeCallable]
     public void StoreNationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
@@ -207,6 +282,12 @@ public struct CharacterArea
     }
 
     /// <summary><see cref="SliceAt"/> of a national view: the zero-based byte the slice starts at.</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="size">The length of the slice, in national positions.</param>
     [GeneratedCodeCallable]
     public readonly int NationalSliceAt(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength, out int size)
     {
@@ -215,6 +296,14 @@ public struct CharacterArea
     }
 
     /// <summary><see cref="StringTransfer"/> into the <paramref name="size"/> national positions from <paramref name="startByte"/> on.</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="size">The receiver's length, in national positions.</param>
+    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
+    /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
+    /// characters moved.</param>
+    /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
+    /// cleared.</param>
     [GeneratedCodeCallable]
     public void NationalStringTransfer(int startByte, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
@@ -223,6 +312,8 @@ public struct CharacterArea
     }
 
     /// <summary><see cref="UnstringFrom"/> of a national view.</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
     [GeneratedCodeCallable]
     public readonly UnstringSender NationalUnstringFrom(int startByte, int positions) => startByte >= 0 && positions <= (Length - startByte) / NationalImage.BytesPerNational
         ? new(Held.Slice(startByte, positions * NationalImage.BytesPerNational), national: true) : new(NationalWindow(startByte, positions));

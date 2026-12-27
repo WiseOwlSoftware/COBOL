@@ -80,7 +80,7 @@ public static class SelectionFunctions
     }
 
     /// <summary>Alphanumeric or national arguments under the program collating sequence: the native one
-    /// (<see cref="CobolString.Compare"/>, §2023:8.8.4.2.7 GR2's space padding) when <paramref name="collation"/> is null,
+    /// (<see cref="CobolString.Compare(string?, string?, char)"/>, §2023:8.8.4.2.7 GR2's space padding) when <paramref name="collation"/> is null,
     /// else the alphanumeric or national program collating sequence the emitter passes.</summary>
     internal readonly ref struct StringOrder(ReadOnlySpan<string> xs, CobolCollation? collation) : ISelectionOrder
     {
@@ -115,6 +115,11 @@ public static class SelectionFunctions
     /// store-cap (§2023:14.9.25.4 GR6 high-order truncation semantics, the receiver's own capacity mod finishes
     /// the job); a receiverless result stays loud on the escape check, because a comparison consuming a
     /// capped value would silently compare the wrong number.</summary>
+    /// <param name="toScale">The number of fraction digits the result is stated with.</param>
+    /// <param name="store">Whether the result goes to a receiving item, which cuts the high-order digits it has no room
+    /// for.</param>
+    /// <param name="v">The arguments, each unscaled: its digits without the decimal point.</param>
+    /// <param name="s">The number of fraction digits of each argument in <paramref name="v"/>.</param>
     [GeneratedCodeCallable]
     public static Int128 MaxAt(int toScale, bool store, ReadOnlySpan<Int128> v, ReadOnlySpan<int> s)
     {
@@ -124,24 +129,33 @@ public static class SelectionFunctions
     }
 
     /// <summary>§2023:15.59 MAX: the leftmost argument with the greatest value (the one selection rule).</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MaxReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), true, "MAX")];
 
     /// <summary>§2023:15.59 MAX: the leftmost argument with the greatest value (§2023:15.59.4 RV1/r2).</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolDec MaxDec(params ReadOnlySpan<CobolDec> xs) => xs[ExtremeIndex(new DecOrder(xs), true, "MAX")];
 
     /// <summary>MAX (§2023:15.59.4): the content of the argument having the greatest value.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact MaxExact(params ReadOnlySpan<CobolExact> xs) => xs[ExtremeIndex(new ExactOrder(xs), true, "MAX")];
 
     /// <summary>MAX (§2023:15.59.4): the content of the argument having the greatest value, at the common scale.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static CobolWide MaxWide(params ReadOnlySpan<CobolWide> xs) => xs[ExtremeIndex(new WideOrder(xs), true, "MAX")];
 
     /// <summary>MAX (§2023:15.59): the greatest argument per the effective collating sequence; the value is the selected string.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static string MaxString(params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, null), true, "MAX")];
+    /// <summary><see cref="MaxString(ReadOnlySpan{string})"/> under a program collating sequence that is not the native
+    /// one.</summary>
+    /// <param name="collation">The program collating sequence that orders the characters.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static string MaxString(CobolCollation collation, params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, collation), true, "MAX")];
 
@@ -149,6 +163,11 @@ public static class SelectionFunctions
 
     /// <summary>§2023:15.63 MIN by value selection: the leftmost least argument (rescale semantics as
     /// <see cref="MaxAt"/>).</summary>
+    /// <param name="toScale">The number of fraction digits the result is stated with.</param>
+    /// <param name="store">Whether the result goes to a receiving item, which cuts the high-order digits it has no room
+    /// for.</param>
+    /// <param name="v">The arguments, each unscaled: its digits without the decimal point.</param>
+    /// <param name="s">The number of fraction digits of each argument in <paramref name="v"/>.</param>
     [GeneratedCodeCallable]
     public static Int128 MinAt(int toScale, bool store, ReadOnlySpan<Int128> v, ReadOnlySpan<int> s)
     {
@@ -158,24 +177,33 @@ public static class SelectionFunctions
     }
 
     /// <summary>§2023:15.63 MIN: the leftmost argument with the least value.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MinReal(params ReadOnlySpan<double> xs) => xs[ExtremeIndex(new ValueOrder<double>(xs), false, "MIN")];
 
     /// <summary>§2023:15.63 MIN: the leftmost argument with the least value (§2023:15.63.4 RV1/r2).</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolDec MinDec(params ReadOnlySpan<CobolDec> xs) => xs[ExtremeIndex(new DecOrder(xs), false, "MIN")];
 
     /// <summary>MIN (§2023:15.63.4): the content of the argument having the least value.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact MinExact(params ReadOnlySpan<CobolExact> xs) => xs[ExtremeIndex(new ExactOrder(xs), false, "MIN")];
 
     /// <summary>MIN (§2023:15.63.4): the content of the argument having the least value, at the common scale.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static CobolWide MinWide(params ReadOnlySpan<CobolWide> xs) => xs[ExtremeIndex(new WideOrder(xs), false, "MIN")];
 
     /// <summary>MIN (§2023:15.63): the least argument per the effective collating sequence.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static string MinString(params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, null), false, "MIN")];
+    /// <summary><see cref="MinString(ReadOnlySpan{string})"/> under a program collating sequence that is not the native
+    /// one.</summary>
+    /// <param name="collation">The program collating sequence that orders the characters.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static string MinString(CobolCollation collation, params ReadOnlySpan<string> xs) => xs[ExtremeIndex(new StringOrder(xs, collation), false, "MIN")];
 
@@ -183,57 +211,79 @@ public static class SelectionFunctions
 
     /// <summary>§2023:15.71 ORD-MAX: the 1-based ordinal of the first greatest argument. Pure selection: no
     /// rescale ever, so every legal argument list has its defined answer.</summary>
+    /// <param name="v">The arguments, each unscaled: its digits without the decimal point.</param>
+    /// <param name="s">The number of fraction digits of each argument in <paramref name="v"/>.</param>
     [GeneratedCodeCallable]
     public static long OrdMaxAt(ReadOnlySpan<Int128> v, ReadOnlySpan<int> s) => ExtremeIndex(new ScaledOrder(v, s), true, "ORD-MAX") + 1;
 
     /// <summary>§2023:15.71 ORD-MAX: the 1-based ordinal position of the greatest argument, leftmost on a tie
     /// (§2023:15.71.4 RV3). Returns a position, never a value, so the count (not the arguments) bounds the result.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrdMaxReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), true, "ORD-MAX") + 1;
 
     /// <summary>§2023:15.71 ORD-MAX: the 1-based ordinal of the first greatest argument (§2023:15.71.4 RV1/r2).</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static long OrdMaxDec(params ReadOnlySpan<CobolDec> xs) => ExtremeIndex(new DecOrder(xs), true, "ORD-MAX") + 1;
 
     /// <summary>ORD-MAX (§2023:15.71.4): the ordinal position of the argument having the greatest value.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static long OrdMaxExact(params ReadOnlySpan<CobolExact> xs) => ExtremeIndex(new ExactOrder(xs), true, "ORD-MAX") + 1;
 
     /// <summary>ORD-MAX (§2023:15.71.4): the ordinal position of the argument having the greatest value.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static long OrdMaxWide(params ReadOnlySpan<CobolWide> xs) => ExtremeIndex(new WideOrder(xs), true, "ORD-MAX") + 1;
 
     /// <summary>ORD-MAX (§2023:15.71): 1-based position of the greatest; tie = first.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static long OrdMaxString(params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, null), true, "ORD-MAX") + 1;
+    /// <summary><see cref="OrdMaxString(ReadOnlySpan{string})"/> under a program collating sequence that is not the native
+    /// one.</summary>
+    /// <param name="collation">The program collating sequence that orders the characters.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static long OrdMaxString(CobolCollation collation, params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, collation), true, "ORD-MAX") + 1;
 
     // ── ORD-MIN (ISO §2023:15.72) ────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>§2023:15.72 ORD-MIN: the 1-based ordinal of the first least argument.</summary>
+    /// <param name="v">The arguments, each unscaled: its digits without the decimal point.</param>
+    /// <param name="s">The number of fraction digits of each argument in <paramref name="v"/>.</param>
     [GeneratedCodeCallable]
     public static long OrdMinAt(ReadOnlySpan<Int128> v, ReadOnlySpan<int> s) => ExtremeIndex(new ScaledOrder(v, s), false, "ORD-MIN") + 1;
 
     /// <summary>§2023:15.72 ORD-MIN: the 1-based ordinal position of the least argument, leftmost on a tie.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrdMinReal(params ReadOnlySpan<double> xs) => ExtremeIndex(new ValueOrder<double>(xs), false, "ORD-MIN") + 1;
 
     /// <summary>§2023:15.72 ORD-MIN: the 1-based ordinal of the first least argument (§2023:15.72.4 RV1/r2).</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static long OrdMinDec(params ReadOnlySpan<CobolDec> xs) => ExtremeIndex(new DecOrder(xs), false, "ORD-MIN") + 1;
 
     /// <summary>ORD-MIN (§2023:15.72.4): the ordinal position of the argument having the least value.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static long OrdMinExact(params ReadOnlySpan<CobolExact> xs) => ExtremeIndex(new ExactOrder(xs), false, "ORD-MIN") + 1;
 
     /// <summary>ORD-MIN (§2023:15.72.4): the ordinal position of the argument having the least value.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static long OrdMinWide(params ReadOnlySpan<CobolWide> xs) => ExtremeIndex(new WideOrder(xs), false, "ORD-MIN") + 1;
 
     /// <summary>ORD-MIN (§2023:15.72): 1-based position of the least; tie = first.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static long OrdMinString(params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, null), false, "ORD-MIN") + 1;
+    /// <summary><see cref="OrdMinString(ReadOnlySpan{string})"/> under a program collating sequence that is not the native
+    /// one.</summary>
+    /// <param name="collation">The program collating sequence that orders the characters.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static long OrdMinString(CobolCollation collation, params ReadOnlySpan<string> xs) => ExtremeIndex(new StringOrder(xs, collation), false, "ORD-MIN") + 1;
 }

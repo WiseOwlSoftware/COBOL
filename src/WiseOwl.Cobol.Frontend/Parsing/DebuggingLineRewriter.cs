@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <para>The COBOL-85 debug module compiles an indicator-<c>D</c> line only when the program's SOURCE-COMPUTER paragraph
 /// says <c>WITH DEBUGGING MODE</c>; otherwise it is a comment line. The reference-format stage that reads the
 /// indicator runs before any clause is bound, and before the clause is even in the text it has read, so it cannot
-/// decide: it carries the line (<see cref="TextCarrier.DebugLine.Text"/>),
+/// decide: it carries the line (<see cref="TextCarrier.DebugLine"/>),
 /// the lexer turns the carrier into a hidden <c>DEBUG_LINE</c> marker and lexes the line's text as ordinary tokens, and
 /// this pass, which sees the whole token stream, the clause included, keeps those tokens (the line is source) or moves
 /// them to the <see cref="CobolLexer.ABSENT_DEBUG_LINE"/> channel the parser, the §2023:8.3.5 separator rules and every
@@ -50,7 +50,7 @@ public static class DebuggingLineRewriter
     /// <summary>Keep or hide every debugging line of the filled token stream per its source unit's
     /// <c>WITH DEBUGGING MODE</c> clause. Byte-identical (no token touched) when the text holds no debugging line.
     /// Must run before every other rewriter and every reader of the token list, and after
-    /// <see cref="CommonTokenStream.Fill"/>.
+    /// <see cref="BufferedTokenStream.Fill"/>.
     /// <para>Returns what this pass read of this stream, built fresh per call (<see cref="DebuggingLineReading"/>), so a caller that lexes again replaces one reading with the next and no marker of a discarded lex survives.</para>
     /// <para><paramref name="placement"/>: the paragraph a debugging line must follow (<see cref="DebuggingLinePlacements.At"/>),
     /// which decides <see cref="DebuggingLineReading.MisplacedLines"/>; null at an edition that has no debugging lines, where no
@@ -178,6 +178,9 @@ public static class DebuggingLineRewriter
     /// <summary>A stretch of a DECLARATIVES portion that is comment text: the tokens <see cref="First"/> to <see cref="Last"/>
     /// (hidden-channel text between them included) and the last line of the text it covers, which also holds what the lexer
     /// skipped (a floating comment) after the last token.</summary>
+    /// <param name="First">The index in the token stream of the stretch's first token.</param>
+    /// <param name="Last">The index of its last token, inclusive.</param>
+    /// <param name="LastLine">The 1-based line the comment text ends on, inclusive.</param>
     /// <param name="IsSection">True for a USE FOR DEBUGGING section itself, false for the DECLARATIVES portion's own header and END DECLARATIVES
     /// that leave with the last of them: only a section is a use of the obsolete Debug module's declarative (§1985:p.XVII-86 (obsolete list item 18)).</param>
     private readonly record struct HiddenSection(int First, int Last, int LastLine, bool IsSection = true);

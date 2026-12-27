@@ -100,7 +100,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
     private bool IsDeclaredConstant(CobolName key) => ConstantNamesFor(key)?.Declared.ContainsKey(key) == true;
 
     /// <summary>Is <paramref name="name"/> a constant-name here at all: a constant entry of the element it is read in
-    /// (<see cref="IsDeclaredConstant"/>) or a GLOBAL one inherited from a container (§2023:13.18.27.4 GR1; bound at the
+    /// (<see cref="IsDeclaredConstant(string)"/>) or a GLOBAL one inherited from a container (§2023:13.18.27.4 GR1; bound at the
     /// inheritance)? A pure question: unlike the constant arm of <c>SymbolTable.Identify</c> it binds nothing. The reporter of an
     /// unidentified reference asks it so a constant-name is never told it "is not defined".</summary>
     internal bool IsConstantName(string name) =>

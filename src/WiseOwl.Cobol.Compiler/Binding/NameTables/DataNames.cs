@@ -73,7 +73,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// description the standard defines implicitly (a CD's record area), each at the position the record places it
     /// (<see cref="DataItem.ReferenceSite"/>'s entry). It enters an entry whether or not the name joins the data-name table (a type
     /// declaration's subordinate names are referenceable only through the type, §2023:13.18.58.4 GR1, yet the declaration is listed
-    /// where it is written). A type declaration's root is its type-name's entry already (<see cref="DeclareType"/>), never a second.
+    /// where it is written). A type declaration's root is its type-name's entry already (<see cref="TypeNames.DeclareType"/>), never a second.
     /// </summary>
     internal void EnterDataItem(DataItem item)
     {

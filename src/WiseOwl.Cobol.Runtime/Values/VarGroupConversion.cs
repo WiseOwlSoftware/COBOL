@@ -35,6 +35,9 @@ public static class VarGroupConversion
     /// <paramref name="imageShape"/>) in the variable-length group shape <paramref name="to"/>: the fixed group's table
     /// crossing at its fixed (or DEPENDING) occurrence count (§2023:8.5.1.12.3 sentence 3), a table of fixed-length elements
     /// cut at its element width, each occurrence a carrier of its own.</summary>
+    /// <param name="image">The characters of the fixed-length group.</param>
+    /// <param name="imageShape">The description of the fixed-length group's elements.</param>
+    /// <param name="to">The description of the elements of the group the content goes to.</param>
     [GeneratedCodeCallable]
     public static CobolVarGroup FromImage(string image, GroupAtom[] imageShape, GroupAtom[] to) =>
         Reshape(CobolVarGroup.OfImage(image), imageShape, to);
@@ -44,6 +47,10 @@ public static class VarGroupConversion
     /// dynamic-capacity table fitted to the fixed table it corresponds to, as §2023:14.6.9.2 fits a dynamic sender into a
     /// non-dynamic receiver (superfluous elements are not moved, missing ones are space filled), and the fixed material
     /// space-filled or truncated at the right (§2023:14.9.25.4 GR9b).</summary>
+    /// <param name="v">The content of the group.</param>
+    /// <param name="from">The description of the elements of the group the content comes from.</param>
+    /// <param name="imageShape">The description of the fixed-length group's elements.</param>
+    /// <param name="width">The size of the fixed-length group in characters.</param>
     [GeneratedCodeCallable]
     public static string ToImage(CobolVarGroup v, GroupAtom[] from, GroupAtom[] imageShape, int width) =>
         CobolString.Store(Reshape(v, from, imageShape).Fixed, width);
@@ -58,6 +65,11 @@ public static class VarGroupConversion
     /// occurrence (§2023:8.5.1.9.3, <see cref="OverlaidTable"/>) and one that does not leaves the capacity as it was. The image
     /// stored back is the one <see cref="ToImage"/> showed of the argument's storage, with the callee's stores in it;
     /// <paramref name="received"/> is what the callee referenced as a receiving item in it (<see cref="Overlay"/>).</summary>
+    /// <param name="current">The content of the argument.</param>
+    /// <param name="currentShape">The description of the argument's elements.</param>
+    /// <param name="image">The characters of the fixed-length group.</param>
+    /// <param name="imageShape">The description of the fixed-length group's elements.</param>
+    /// <param name="received">What the program stored in the formal parameter, or null when that is not known.</param>
     [GeneratedCodeCallable]
     public static CobolVarGroup OverlayImage(CobolVarGroup current, GroupAtom[] currentShape, string image,
         GroupAtom[] imageShape, ReceivingReferences? received) =>
@@ -68,6 +80,10 @@ public static class VarGroupConversion
     /// <paramref name="current"/> (of shape <paramref name="imageShape"/>), §2023:14.2.3 GR8 through <see cref="Overlay"/>.
     /// The image keeps its width, so the fixed group cannot grow a table past its fixed extent (the callee's missing
     /// occurrences are space filled, §2023:14.6.9.2), and the argument's material the formal does not describe survives.</summary>
+    /// <param name="current">The characters of the fixed-length argument.</param>
+    /// <param name="imageShape">The description of the fixed-length group's elements.</param>
+    /// <param name="view">The content of the formal parameter.</param>
+    /// <param name="viewShape">The description of the formal parameter's elements.</param>
     [GeneratedCodeCallable]
     public static string OverlaidImage(string current, GroupAtom[] imageShape, CobolVarGroup view, GroupAtom[] viewShape) =>
         CobolString.Store(Overlay(CobolVarGroup.OfImage(current), view, imageShape, viewShape, received: null).Fixed, current.Length);
@@ -79,7 +95,7 @@ public static class VarGroupConversion
     /// has a table of a fixed number of occurrences ("treated as though it were a dynamic-capacity table whose capacity is
     /// either its fixed number of occurrences or the value of the DEPENDING operand"). So the carrier of
     /// <paramref name="from"/>'s layout is not, in general, the carrier of <paramref name="to"/>'s: this rebuilds it,
-    /// segment by segment of the pair's correspondence (<see cref="GroupCompatibility.Walk"/>); a fixed-length group is a
+    /// segment by segment of the pair's correspondence (<see cref="GroupCompatibility.Walk(GroupAtom[], GroupAtom[], GroupCharTally)"/>); a fixed-length group is a
     /// carrier of its record image in its own shape (<see cref="CobolVarGroup.OfImage"/>), so it is either side of the pair:
     /// <list type="bullet">
     ///   <item>the fixed material between two corresponding items lands at the same relative position, fitted to the
@@ -108,6 +124,9 @@ public static class VarGroupConversion
     /// A pair the walk does not find compatible never reaches here, the bind-time screen or the run-time relation
     /// (<see cref="ArgumentConformance.ParameterViolation"/>) refused it first, so one is an internal fault, raised
     /// loudly.</summary>
+    /// <param name="v">The content of the group.</param>
+    /// <param name="from">The description of the elements of the group the content comes from.</param>
+    /// <param name="to">The description of the elements of the group the content goes to.</param>
     [GeneratedCodeCallable]
     public static CobolVarGroup Reshape(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to) => Rebuilt(v, from, to, wholeTail: false);
 
@@ -117,10 +136,16 @@ public static class VarGroupConversion
     /// are compatible groups"), and its formal "occupies the same storage area as the argument" (§2023:14.2.3 GR8), so what it may
     /// read of the argument is the argument's to give. The method fits the run to its own description when it copies the carrier in,
     /// and <see cref="StoreBack"/> keeps what it does not describe.</summary>
+    /// <param name="v">The content of the group.</param>
+    /// <param name="from">The description of the elements of the group the content comes from.</param>
+    /// <param name="to">The description of the elements of the group the content goes to.</param>
     [GeneratedCodeCallable]
     public static CobolVarGroup ArgumentView(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to) => Rebuilt(v, from, to, wholeTail: true);
 
     /// <summary><see cref="ArgumentView"/> of a FIXED-length group argument, by its record image (<see cref="FromImage"/>).</summary>
+    /// <param name="image">The characters of the fixed-length group.</param>
+    /// <param name="imageShape">The description of the fixed-length group's elements.</param>
+    /// <param name="to">The description of the elements of the group the content goes to.</param>
     [GeneratedCodeCallable]
     public static CobolVarGroup ArgumentImageView(string image, GroupAtom[] imageShape, GroupAtom[] to) =>
         Rebuilt(CobolVarGroup.OfImage(image), imageShape, to, wholeTail: true);
@@ -129,6 +154,8 @@ public static class VarGroupConversion
     /// the invoking element saw, whose fixed material after the last variable-length item may be longer or shorter than this method's
     /// (<see cref="ArgumentView"/>): the method's <paramref name="view"/> replaces the positions it describes, the carrier's others
     /// survive, and what the carrier has no position for is not stored. The components correspond one for one (§2023:9.3.8.2.3).</summary>
+    /// <param name="carrier">The carrier of the argument, as the invoking element passes it.</param>
+    /// <param name="view">The content of the formal parameter.</param>
     [GeneratedCodeCallable]
     public static void StoreBack(ManagedPointer<CobolVarGroup> carrier, CobolVarGroup view)
     {
@@ -269,6 +296,11 @@ public static class VarGroupConversion
     /// own (<see cref="ReceivingReferences"/>, kept by the fresh area the view was copied into), or is null when nothing
     /// recorded them: a store into an occurrence past the capacity creates it whatever image it stored (§2023:8.5.1.9.3;
     /// <see cref="OverlaidTable"/>), at every level.</summary>
+    /// <param name="current">The content of the argument.</param>
+    /// <param name="view">The content of the formal parameter.</param>
+    /// <param name="currentShape">The description of the argument's elements.</param>
+    /// <param name="viewShape">The description of the formal parameter's elements.</param>
+    /// <param name="received">What the program stored in the formal parameter, or null when that is not known.</param>
     [GeneratedCodeCallable]
     public static CobolVarGroup Overlay(CobolVarGroup current, CobolVarGroup view, GroupAtom[] currentShape,
         GroupAtom[] viewShape, ReceivingReferences? received)

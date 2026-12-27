@@ -32,7 +32,7 @@ internal static class ToggleLockFile
     private const long LifeByte = 0;
     private const long HoldByte = 1;
 
-    /// <summary>Make <paramref name="handle"/>, a new lock file opened by <see cref="HostFile.OpenToggleLockHolder"/>, a toggling holder's:
+    /// <summary>Make <paramref name="stream"/>, a new lock file opened by <see cref="HostFile.OpenToggleLockHolder"/>, a toggling holder's:
     /// two bytes long, with its life byte and hold byte locked. A host that carries no byte-range lock leaves them unlocked, which the
     /// publication's own probe reads as <see cref="HostFile.LockFileState.Dead"/> and answers <see cref="RegionLockResult.Unavailable"/>.</summary>
     internal static void Establish(FileStream stream)

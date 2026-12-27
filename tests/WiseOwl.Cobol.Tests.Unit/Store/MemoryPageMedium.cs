@@ -157,7 +157,7 @@ internal sealed class MemoryPageMedium
         v.Durable = Math.Min(v.Durable, v.Versions.Count - 1);
     }
 
-    /// <summary>Write raw bytes as <paramref name="unit"/> would, bypassing every fault: a test composing a state the
+    /// <summary>Write a page's raw bytes past every planned fault: a test composing a state the
     /// design names (a page 2 carrying a claim with <c>committing</c> set, say).</summary>
     public void Poke(uint page, byte[] bytes) => Apply("poke", page, bytes);
 

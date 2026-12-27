@@ -32,6 +32,7 @@ namespace WiseOwl.Cobol.Runtime.Values.Text;
 public static class StorageByte
 {
     /// <summary>The character that stands for <paramref name="b"/>.</summary>
+    /// <param name="b">The byte.</param>
     public static char ToChar(byte b) => b == 0xFF ? NativeCollatingSequence.HighValue : (char)b;
 
     /// <summary>The byte a character occupies, its low-order byte (U+00FF and U+FFFF are both <c>0xFF</c>), and for a
@@ -42,6 +43,7 @@ public static class StorageByte
     /// REDEFINES view is the same storage area; docs/conformance DOC-A.1-31, -33, -46). Total and pure, so a
     /// numeric view over any content decodes deterministically and a compile-time caller may ask it; a runtime
     /// storage-image reader asks <see cref="ImageByte"/>, which also sets EC-DATA-CONVERSION.</summary>
+    /// <param name="c">The character.</param>
     public static byte ToByte(char c) => HasByte(c) ? (byte)c : SubstituteByte;
 
     /// <summary>The byte standing for a character with no byte image: <c>?</c> (0x3F), the disposition DOC-A.1-33
@@ -77,9 +79,11 @@ public static class StorageByte
     }
 
     /// <summary>True when <paramref name="c"/> has a byte image: U+0000-U+00FF and the HIGH-VALUE character.</summary>
+    /// <param name="c">The character.</param>
     public static bool HasByte(char c) => c <= 'ÿ' || c == NativeCollatingSequence.HighValue;
 
     /// <summary>True when <paramref name="s"/> holds a character with no byte image (see <see cref="HasByte"/>).</summary>
+    /// <param name="s">The characters to test.</param>
     public static bool AnyWithoutByte(ReadOnlySpan<char> s) =>
         s.IndexOfAnyInRange('Ā', (char)(NativeCollatingSequence.HighValue - 1)) >= 0;
 }

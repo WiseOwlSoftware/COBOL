@@ -286,6 +286,9 @@ public sealed record PositionOffset(Position Origin, IReadOnlyList<OffsetTerm> T
 
 /// <summary>One subscript term of a <see cref="PositionOffset"/>: <c>(Index − 1) × Stride</c>, the displacement of the
 /// <paramref name="Index"/>-th occurrence of a level whose occurrences are <paramref name="Stride"/> units apart.</summary>
+/// <param name="Index">The 1-based occurrence number the subscript evaluates to.</param>
+/// <param name="Stride">The distance between two occurrences, in the unit of the offset the term belongs to: bytes, bits or
+/// cell components.</param>
 /// <param name="Bound">The range the subscript is tested against where the term locates a table element by arithmetic
 /// (a Tier-B view window); null for a term whose index is in range by construction.</param>
 [OperandModel]

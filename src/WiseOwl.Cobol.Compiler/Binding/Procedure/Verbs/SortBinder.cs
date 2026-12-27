@@ -106,13 +106,9 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         foreach (var phrase in s.sortKeyPhrase())
             if (!_phrases.SortAddFileKeys(phrase.DESCENDING() is not null, phrase.dataReferenceList(), file, keys, SortKeyRules.FileSort))
                 return BoundRejected.Reported(ctx.Edition);   // reported by SortAddFileKeys
-        // the keys are screened before the RECORD's image is asked about: a record with a pointer or
-        // object leaf has no image the store can hold, which is the compiler's gap, while a key of class pointer is the
-        // SOURCE's error (§2023:14.9.40.3 SR6c), and the gap must not answer first, or the source's error is never told.
+        // the keys are screened before the RECORD's form is asked about: a key of class pointer is an error of its own (§2023:14.9.40.3 SR6c).
         if (SortMergePhraseBinder.SortRecordOf(file) is null)
-            // The mechanism is derived from the record itself (a fixed "VARIABLE-LENGTH"
-            // string would misdiagnose a pointer-leafed record).
-            return new BoundUnsupported(ImagelessGroup.Reason(file.Records[0], "SORT SD record of"));
+            return _phrases.RefusedSdRecord(file);
 
         var (collating, collErr) = _phrases.SortBindCollating(s.sortCollatingPhrase(), merge: false);
         if (collErr is { } ce) return ce;
@@ -205,11 +201,9 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         TableSortStorage storage;
         if (table.Class is not null)
         {
-            // A subject whose class backing is not reachable from the statement (a class inside an OCCURS) is a
-            // shape the one place builder has not built: the resolver's own deferral, never a second answer here.
+            // A subject whose class was refused at its REDEFINES entry has no place.
             if (ctx.Refs.Places.ResolveItemAt(table, [.. outer, new PositionConstant(1)]) is null)
-                return new BoundUnsupported($"SORT of table '{name}': "
-                    + DeferredShapes.Describe(DeferredShape.NestedClassBacking));
+                return ctx.Refs.RefusedItem(table);
             // A pointer-class member's VALUE rides the area's managed slot, not its bytes (D-SLOT, DOC-A.1-210),
             // and the elements move as byte images: the emitter carries each element's slots with its image,
             // so every such member needs a window of its own here, placed by the one place builder,
@@ -221,15 +215,13 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                     && (inner.Where((l, d) => l.Occurs is null
                             && ctx.Refs.Places.CurrentOccurrenceCount(l, [.. outer, new PositionConstant(1), .. inner.Take(d).Select(_ => new PositionConstant(1))]) is null).Any()
                         || ctx.Refs.Places.ResolveItemAt(m, [.. outer, new PositionConstant(1), .. inner.Select(_ => new PositionConstant(1))]) is null)))
-                return new BoundUnsupported($"SORT of table '{name}': "
-                    + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
+                return ctx.Refs.RefusedItem(table);
             storage = new TableSortStorage.SharedArea(outer);
         }
         else if (PlaceBuilder.BuildTablePath(table, outer) is { } arrayPath)
             storage = new TableSortStorage.TypedArray(arrayPath);
         else
-            return new BoundUnsupported($"SORT of table '{name}': "
-                + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
+            return ctx.Refs.RefusedItem(table);
         // §2023:14.9.40.4 GR20: "The number of occurrences of table elements referenced by data-name-2 is determined by
         // the rules in the OCCURS clause": the CURRENT count (§2023:13.18.38.4 GR7 for OCCURS DEPENDING, the current
         // capacity for a dynamic-capacity table), never the physical array.
@@ -341,7 +333,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         if (storage is TableSortStorage.TypedArray typedStorage && keys.Any(k => k.MemberChain is null))
             storage = typedStorage with { KeyWindowOuter = outer };
         // A window-read key is read through its own window, which the one place builder positions (the same
-        // question the subject asked above): a key it cannot place is the resolver's deferral, never a guess here.
+        // question the subject asked above): a key it cannot place was refused at its entry.
         if (storage switch
             {
                 TableSortStorage.SharedArea sa => sa.OuterIndexExprs,
@@ -350,15 +342,14 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
             } is { } windowOuter)
             foreach (var k in keys)
                 if (ctx.Refs.Places.ResolveItemAt(k.Key, [.. windowOuter, .. k.PositionsAt(new PositionConstant(1))]) is null)
-                    return new BoundUnsupported($"SORT table key '{k.Key.DisplayName}': "
-                        + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
+                    return ctx.Refs.RefusedItem(k.Key);
 
         var (collating, collErr) = _phrases.SortBindCollating(s.sortCollatingPhrase(), merge: false);
         if (collErr is { } ce) return ce;
         // data-name-2 as written: the whole table under the enclosing occurrences the statement names. Its element is
         // the one the statement's own storage reaches, so a table the sort can address always has one.
         if (ctx.Refs.WholeTable(table, outer, operand.Start) is not { } written)
-            return new BoundUnsupported($"SORT of table '{name}': " + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
+            return ctx.Refs.RefusedItem(table);
         return new BoundTableSort(storage, table, count, keys, s.sortDuplicatesPhrase() is not null, collating, written);
 
         // §2023:14.9.40.3 SR14 c) and d) for one key, through the one key-admissibility predicate shared with SORT Format 1
@@ -380,7 +371,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
     public BoundStatement BindRelease(Core.ReleaseStatementContext rel)
     {
         if (rel.dataReference() is not { } rn)
-            return new BoundUnsupported($"RELEASE record '{WrittenSource.Of(rel.dataReference(), "")}' (unresolvable record-name)");
+            return BoundRejected.Reported(ctx.Edition);
         string rule = ctx.Edition.Edition.Cite("record-name-1 \"must be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
                     + "(§1985:XI.4.2.3 SR1)",
                 "record-name-1 \"shall be the name of a logical record in a sort-merge file description entry and it may be qualified\" "
@@ -458,7 +449,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         // store (ST111A's 50/75/100 SD). SortRecordOf is the test of whether the store can hold the record.
         if (SortMergePhraseBinder.RecordLessSd(file)) return new BoundNop();
         if (SortMergePhraseBinder.SortRecordOf(file) is null || ctx.Refs.Places.RecordArea(file) is not { } area)
-            return new BoundUnsupported($"RETURN '{name}' without a usable SD record area");
+            return _phrases.RefusedSdRecord(file);
         // RETURN ... INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.34.4 GR5b) -
         // the same call READ ... INTO makes, because GR5 b) and §2023:14.9.30.4 GR4b are the same sentence.
         BoundMove? into = null;

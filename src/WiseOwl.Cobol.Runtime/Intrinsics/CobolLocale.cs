@@ -57,6 +57,9 @@ public static class CobolLocale
     /// <summary>LOCALE-COMPARE (§2023:15.51): '&lt;' / '=' / '&gt;' (r5; length 1, r6) for argument-1 against argument-2
     /// under the named (else current LC_COLLATE) locale's cultural ordering (r3/r4). Both arguments are UTF-16 text:
     /// r1's national conversion is the repertoire identity here.</summary>
+    /// <param name="a">Argument-1; null counts as an empty value.</param>
+    /// <param name="b">Argument-2; null counts as an empty value.</param>
+    /// <param name="localeTag">The locale-name-1 of the function as a language tag, or null for the current locale.</param>
     [GeneratedCodeCallable]
     public static string Compare(string? a, string? b, string? localeTag)
     {
@@ -70,6 +73,8 @@ public static class CobolLocale
     /// TEST-NUMVAL-C with the LOCALE keyword) before that function's arguments were evaluated, since locale identification is the first step of the
     /// identifier's item identification and function evaluation the second (§2002:14.5.4; §2023:14.6.4). The compiler holds the locale only where
     /// an argument runs a function that can switch it.</summary>
+    /// <param name="held">The locale saved before the arguments were evaluated.</param>
+    /// <param name="category">The category the function uses.</param>
     [GeneratedCodeCallable]
     public static string HeldTag(ManagedPointer? held, LocaleCategory category) => Held(held)[category];
 
@@ -81,6 +86,8 @@ public static class CobolLocale
     /// <c>d_fmt</c> (r2; L10: the culture's short date pattern). An invalid argument is EC-ARGUMENT-FUNCTION, and
     /// checking off the substituted result is one space, see <see cref="LocaleSubstitutePositions"/>. The length
     /// depends on the locale (r3).</summary>
+    /// <param name="argument">The date as eight digits, YYYYMMDD.</param>
+    /// <param name="localeTag">The locale-name-1 of the function as a language tag, or null for the current locale.</param>
     [GeneratedCodeCallable]
     public static string Date(string? argument, string? localeTag)
     {
@@ -106,6 +113,8 @@ public static class CobolLocale
     /// formatted per the locale's <c>t_fmt</c> (r2; L10: the culture's long time pattern, hours + minutes +
     /// seconds). An invalid argument is EC-ARGUMENT-FUNCTION, and checking off the substituted result is one space,
     /// see <see cref="LocaleSubstitutePositions"/>.</summary>
+    /// <param name="argument">The time as six digits, HHMMSS.</param>
+    /// <param name="localeTag">The locale-name-1 of the function as a language tag, or null for the current locale.</param>
     [GeneratedCodeCallable]
     public static string Time(string? argument, string? localeTag)
     {
@@ -134,6 +143,10 @@ public static class CobolLocale
     /// (r1; §2023:7.3.17's range, the same exact Int128 screen FORMATTED-TIME uses), as an unscaled value and scale,
     /// formatted per the locale's <c>t_fmt</c>. A nonzero scale carries its fraction into the seconds (Annex D.31.4.5's
     /// nanosecond note, a determination, D being informative), trimmed to the argument's scale.</summary>
+    /// <param name="secUnscaled">The seconds past midnight, unscaled: the digits without the decimal point.</param>
+    /// <param name="secScale">The number of fraction digits of <paramref name="secUnscaled"/>.</param>
+    /// <param name="localeTag">The locale-name-1 of the function as a language tag, or null for the current locale.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     [GeneratedCodeCallable]
     public static string TimeFromSeconds(Int128 secUnscaled, int secScale, string? localeTag, bool leapSecond = false)
     {
@@ -162,10 +175,14 @@ public static class CobolLocale
     /// culture case mapping. Determination L9: the mapping is simple (one code unit to one, <see cref="TextInfo"/>),
     /// which §2023:15.97.4 RV5 admits and ISO 9945's LC_CTYPE toupper is; a letter without an uppercase correspondence is
     /// unchanged (r6). EC-LOCALE-MISSING / EC-LOCALE-INVALID as the other LOCALE functions.</summary>
+    /// <param name="s">Argument-1; null counts as an empty value.</param>
+    /// <param name="localeTag">The locale-name-1 of the function as a language tag.</param>
     [GeneratedCodeCallable]
     public static string UpperCase(string? s, string localeTag) => UpperCase(s, Facts(localeTag, LocaleCategory.Ctype, "UPPER-CASE"));
 
     /// <summary>LOWER-CASE with a LOCALE phrase (§2023:15.57.4 RV2): the named locale's LC_CTYPE; L9 simple mapping; r6.</summary>
+    /// <param name="s">Argument-1; null counts as an empty value.</param>
+    /// <param name="localeTag">The locale-name-1 of the function as a language tag.</param>
     [GeneratedCodeCallable]
     public static string LowerCase(string? s, string localeTag) => LowerCase(s, Facts(localeTag, LocaleCategory.Ctype, "LOWER-CASE"));
 
@@ -173,6 +190,8 @@ public static class CobolLocale
     /// classification; §2023:12.3.6.4 GR7a): <paramref name="facts"/> null is the coded character set's correspondence,
     /// the implementor's (r4), <see cref="string.ToUpperInvariant"/>, the same mapping the function without any locale
     /// uses. A zero-length argument violates §2023:15.97.3 AR1 (<see cref="TextFunctions.UpperCase(string)"/>).</summary>
+    /// <param name="s">Argument-1; null counts as an empty value.</param>
+    /// <param name="facts">The locale in effect for character classification, or null when there is none.</param>
     [GeneratedCodeCallable]
     public static string UpperCase(string? s, LocaleFacts? facts)
     {
@@ -183,6 +202,8 @@ public static class CobolLocale
 
     /// <summary>LOWER-CASE under the module's CHARACTER CLASSIFICATION (§2023:15.57.4 RV3; r4 when none). A zero-length
     /// argument violates §2023:15.57.3 AR1. The function's entry: an internal ANYCASE fold reads <see cref="FoldLower"/>.</summary>
+    /// <param name="s">Argument-1; null counts as an empty value.</param>
+    /// <param name="facts">The locale in effect for character classification, or null when there is none.</param>
     [GeneratedCodeCallable]
     public static string LowerCase(string? s, LocaleFacts? facts)
     {

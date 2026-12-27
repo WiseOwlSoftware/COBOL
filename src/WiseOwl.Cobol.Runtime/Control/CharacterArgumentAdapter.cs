@@ -25,7 +25,7 @@ internal static class CharacterArgumentAdapter
     /// the argument is a variable length group, the formal parameter and the argument shall be compatible, as
     /// described in 8.5.1.12", and §2023:8.5.1.12.1 admits the pair "only one of the operands may be a variable-length
     /// group". The argument arrives on the §2023:8.5.1.12 carrier with its atoms (<see cref="CobolArg.Atoms"/>); the
-    /// one correspondence walk (<see cref="GroupCompatibility.Walk"/>, the walk that decided the pair compatible, over the
+    /// one correspondence walk (<see cref="GroupCompatibility.Walk(GroupAtom[], GroupAtom[], GroupCharTally)"/>, the walk that decided the pair compatible, over the
     /// two shapes) pairs the formal's tables with the argument's dynamic-capacity tables, the view reads the argument's
     /// carrier in the formal's shape (<see cref="VarGroupConversion.ToImage"/>, each table fitted to the formal's occurrence
     /// count, §2023:8.5.1.12.3 sentence 3), and a store overlays the argument's storage (<see cref="VarGroupConversion.OverlayImage"/>,

@@ -99,6 +99,10 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     /// statement local of the type of the carrier the value is computed on holds every digit of it (<see cref="BoundHeldValue"/>). <c>EVALUATE A / B</c> compares the
     /// quotient the arithmetic in force gives (ISO §2023:14.9.13.4 GR3c, GR4a.6), whatever its size.
     /// <para>A parenthesized data item is the item (<see cref="BoundComputedOperand.EnclosedOperand"/>) and is held as it is; a parenthesized literal needs no hold.</para></summary>
+    /// <param name="op">The operand to hold.</param>
+    /// <param name="tag">The word that tells the temporary's name from the others'.</param>
+    /// <param name="at">The place among the statement's pre-operations where the hold runs, null for after those registered
+    /// so far.</param>
     /// <param name="forFloatReceiver">A floating-point receiver takes the value (<see cref="BoundHeldValue.KeepsSignificance"/>).</param>
     internal BoundOperand? Hold(BoundOperand op, string tag, int? at = null, bool forFloatReceiver = false)
     {
@@ -134,7 +138,10 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     /// <para><paramref name="assigned"/>: GR3a assigns identifier-1 "the value and class of the data item" at the beginning, a reference to its value whatever phrase is
     /// selected later. It is false where every object paired with the subject is a partial expression (or ANY, which reads nothing): "the corresponding selection subject is
     /// treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8), and the subject is an operand of the conditions the objects stand for.</para></summary>
+    /// <param name="op">The subject as bound.</param>
     /// <param name="written">The subject as the source writes it, which a diagnostic about the held item names.</param>
+    /// <param name="assigned">Whether the statement refers to the subject's value at its beginning, so that invalid content
+    /// is detected there.</param>
     /// <param name="checksContent">Checking for a condition the reference can set is enabled at the statement, so the reference GR3a makes is made.</param>
     internal BoundOperand? HoldSubject(BoundOperand op, string written, bool assigned, bool checksContent)
     {
@@ -197,6 +204,9 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     }
 
     /// <summary>The body of <see cref="Freeze"/> once the intermediate's description is known.</summary>
+    /// <param name="op">The operand whose value is stored.</param>
+    /// <param name="model">The description the intermediate takes.</param>
+    /// <param name="tag">The word that tells the temporary's name from the others'.</param>
     /// <param name="written">As <see cref="CompilerTemps.Create"/>'s.</param>
     /// <param name="content">Hold the item's content, not its value (<see cref="BoundHoldContent"/>).</param>
     private Place? FreezeAs(BoundOperand op, TempModel model, string tag, string? written = null, bool content = false)
@@ -373,7 +383,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
 
     /// <summary>The held form of a table(ALL) function argument (ISO §2023:8.4.3.2.4 GR2, §2023:15.3): copy the elements
     /// <paramref name="all"/> enumerates into a compiler-temporary table of the element's own description, as a PRE-op placed at
-    /// <paramref name="at"/> (<see cref="Positioned"/>), and answer the enumeration over that table. §2023:15.3 makes <c>T (ALL)</c> "as if each
+    /// <paramref name="at"/> (<see cref="OperandEvaluationWindow.RegisterAt"/>), and answer the enumeration over that table. §2023:15.3 makes <c>T (ALL)</c> "as if each
     /// table element associated with that subscript position were specified" - a sequence of arguments, each evaluated where it
     /// stands in the list - so a later argument's activation may not be the first to read the table. The copy is
     /// <see cref="BoundHoldTableAll"/>: one flat level in enumeration order, whatever the number of ALL levels, of the product of
@@ -406,9 +416,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
             var whole = refMod.Inner is NumericImagePlace or GroupImagePlace or NatImagePlace or BitImagePlace ? ((PlaceDecorator)refMod.Inner).Inner : refMod.Inner;
             if (HoldTableAll(new TableAllPlace(whole, all.Indices, all.Counts), tag, copy) is not { } wholeHeld) return null;
             var heldCell = wholeHeld.Held.Element;
-            var view = ctx.Refs.RefMods.RefModView(heldCell.Item, heldCell, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength))
-                ?? throw new InvalidOperationException($"SendingValueTemp: the held table(ALL) cell '{heldCell.Item.DisplayName}' has no view of the reference "
-                    + "modification its source element takes, which is of the same description");
+            var view = ctx.Refs.RefMods.RefModView(heldCell.Item, heldCell, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength));
             return (new TableAllPlace(view, wholeHeld.Held.Indices, wholeHeld.Held.Counts), wholeHeld.Hold);
         }
         long capacity = 1;

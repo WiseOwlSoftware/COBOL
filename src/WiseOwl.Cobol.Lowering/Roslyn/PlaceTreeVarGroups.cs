@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// and the stores that distribute a carrier or a contiguous record back. Each reads the one composition decision (<see cref="PlaceFacts.ComposeVarGroup"/>) and builds its three
 /// arms: a cell-backed class's window composes through its cell's helpers (<c>StorageCell.ContiguousAt</c>, <c>VarGroupAt</c>, <c>StoreVarGroupAt</c>, <c>ContiguousExtentsAt</c>,
 /// <c>StoreContiguousAt</c>), a record struct through its generated methods (<see cref="RecordStructMembers"/>), and a group neither composes is the Tier-C island, a value or a
-/// statement that fails loud naming the item and the operation (<see cref="ImagelessGroup.Reason"/>).
+/// statement that fails loud naming the item and the operation (<see cref="ImagelessGroup.Reason(DataItem, string)"/>).
 /// </summary>
 internal sealed partial class PlaceTree
 {

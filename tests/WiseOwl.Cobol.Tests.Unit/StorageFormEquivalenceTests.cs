@@ -56,6 +56,8 @@ internal static class StorageFormEquivalence
 
     /// <summary>Bind one .cob file and return (divergences, parsed-ok). A program that fails the FRONTEND (parse /
     /// missing COPY) is skipped (parsed-ok=false) — it exercises no StorageForm.</summary>
+    /// <param name="path">The absolute path of the program.</param>
+    /// <param name="dialect">The edition bound at, as its year (85 for COBOL-85).</param>
     /// <param name="nistTestName">A NIST CCVS program is read as the NIST harness reads it (<c>--nist</c>): its
     /// column-7 letters are CCVS conventions only in that dialect, never §2023:6.2.2 indicators.</param>
     internal static (List<string> Divergences, bool Ok) Analyze(string path, int dialect, string? nistTestName = null)

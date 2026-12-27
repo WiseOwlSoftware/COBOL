@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <c>IdentifyIndexName</c> and <c>ObjectClassNames.Lookup</c> hand the id back with the symbol, so listing step 7b joins an
 /// occurrence to its entry by id.
 /// <list type="bullet">
-/// <item>An identification without an entry cannot be made: <see cref="IdentifiedName"/>'s constructor refuses one (the planted
+/// <item>An identification without an entry cannot be made: <see cref="IdentifiedName{T}"/>'s constructor refuses one (the planted
 /// answers below are red), so a declaring path that entered nothing fails at its first reference in every compilation.</item>
 /// <item>Planted programs declare a name of every class the table declares, at a position written from the source text, and
 /// reference each: the bind must succeed (each reference is identified, so each declaring path entered its name) and the finished

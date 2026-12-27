@@ -26,6 +26,11 @@ internal static class OptionsSectionBuilder
     /// <see cref="ListingOptionOrigin.Default"/> when its value is spelled as the default options' is, unless
     /// <paramref name="IsDefault"/> decides it: the source, which has no default, and a default derived from another value (the
     /// output path), which is the default when the option was not given, whatever it derives to.</summary>
+    /// <param name="Property">The name of the property of <see cref="CompilerDriver.Options"/> the row reads.</param>
+    /// <param name="Name">The option as the listing prints it.</param>
+    /// <param name="Value">The value as the listing prints it.</param>
+    /// <param name="IsDefault">Whether the value is the default one, null for a row that compares it with the default
+    /// options'.</param>
     /// <param name="DerivedFrom">The property a derived default is derived from (the output path's from the source path), whose
     /// change changes this row's value too; null for every other row.</param>
     internal sealed record Row(string Property, string Name, Func<CompilerDriver.Options, string> Value,

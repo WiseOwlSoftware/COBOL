@@ -25,6 +25,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// (a non-COBOL function has no run-unit registration to resolve, so §2023:8.4.3.12.4 GR4's EC-FUNCTION-NOT-FOUND is
 /// the answer for one).</para>
 /// </summary>
+/// <param name="Name">The function's externalized name, or null for the address NULL.</param>
 [GeneratedCodeCallable]
 public readonly record struct FunctionPointer(string? Name)
 {
@@ -37,6 +38,8 @@ public readonly record struct FunctionPointer(string? Name)
 
     /// <summary>Pointer equality (ISO §2023:8.8.4.2.16, two function-pointers are equal when they identify the same
     /// function, or are both NULL). Function-name identity is case-insensitive (§2023:8.3.2.2).</summary>
+    /// <param name="a">One pointer.</param>
+    /// <param name="b">The other pointer.</param>
     [GeneratedCodeCallable]
     public static bool SameTarget(FunctionPointer a, FunctionPointer b) =>
         ExternalizedNames.Same(a.Name, b.Name);

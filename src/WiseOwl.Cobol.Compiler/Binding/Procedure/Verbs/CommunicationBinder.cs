@@ -24,7 +24,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
 {
     /// <summary>One syntax rule as each edition prints it. X3.23-1985's §1985:XIV.3 and ISO/IEC 1989:2002's Annex A.2 state the same rules
     /// under different numbers and words: 85 writes "must" where 2002 writes "shall", and 2002 inserted SEND's SR2, so SEND's 85 SR2 to SR6 are its SR3 to SR7. A
-    /// diagnostic quotes the rule of the edition the program targets (<see cref="Cite"/>), never 2002's at <c>--std 85</c>. Every quotation is checked with
+    /// diagnostic quotes the rule of the edition the program targets (<see cref="Citation"/>), never 2002's at <c>--std 85</c>. Every quotation is checked with
     /// <c>scripts/spec/cite.py --check</c> in both editions.</summary>
     private readonly record struct SyntaxRule(string Rule1985, string Sentence1985, string Rule2002, string Sentence2002);
 
@@ -62,7 +62,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     /// shall reference a data item of category alphanumeric") and A.2.6.2 SR2 ("... of class alphanumeric") are new at 2002: X3.23-1985 prints no rule on RECEIVE's
     /// identifier-1 (§1985:XIV.3.5.3 has SR1 alone) and restricts SEND's only when it is a function-identifier (§1985:XIV.3.6.3 SR6), so at 85 a numeric,
     /// numeric-edited or alphabetic item is legal there and RECEIVE moves the message into its character positions (§1985:XIV.3.5.4 GR3). (2) The rule a diagnostic
-    /// quotes (<see cref="Cite"/>).</summary>
+    /// quotes (<see cref="Citation"/>).</summary>
     private bool ItemHasAClassRule => ctx.Edition.Edition.MessageItemHasAClassRule;
 
     /// <summary>The rule as the program's edition prints it, located and quoted.</summary>
@@ -113,7 +113,12 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBindContex
     internal BoundStatement BindDisable(Core.DisableStatementContext s) =>
         BindPath(CommunicationVerb.Disable, "DISABLE", 2, s.communicationPath(), s.cobolWord(), s.communicationKeyPhrase());
 
+    /// <param name="verb">ENABLE or DISABLE.</param>
+    /// <param name="statement">The statement's word, for the messages.</param>
     /// <param name="clause">The statement's number in both editions' clause (<see cref="PathRule"/>).</param>
+    /// <param name="written">The INPUT, OUTPUT or I-O TERMINAL phrase.</param>
+    /// <param name="word">The cd-name.</param>
+    /// <param name="key">The WITH KEY phrase, null when none is written.</param>
     private BoundStatement BindPath(CommunicationVerb verb, string statement, int clause, Core.CommunicationPathContext written, Core.CobolWordContext word, Core.CommunicationKeyPhraseContext? key)
     {
         var (path, rule) = written.OUTPUT() is not null

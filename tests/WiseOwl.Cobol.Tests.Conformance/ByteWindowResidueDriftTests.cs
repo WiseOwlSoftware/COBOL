@@ -37,11 +37,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class ByteWindowResidueDriftTests
 {
-    /// <param name="tag">A unique PROGRAM-ID stem (kb/Work — .NET serves a stale same-named assembly).</param>
-    /// <param name="leaf">The leaf's description, written after the data-name.</param>
-    /// <param name="bytes">The leaf's storage extent in bytes — the alias width the REDEFINES spelling needs
-    /// and the byte quantity §2023:14.9.3.4 GR3 allocates.</param>
-    /// <param name="carried">The settled verdict: true when a shared byte-window area carries the leaf.</param>
+    /// <summary>A row is a unique PROGRAM-ID stem, the leaf's description as written after the data-name, the bytes of
+    /// storage the leaf takes (the width the REDEFINES spelling needs and the byte quantity §2023:14.9.3.4 GR3 allocates), and
+    /// whether a shared byte-window area carries the leaf.</summary>
     public static TheoryData<string, string, int, bool> Leaves() => new()
     {
         // Character categories — one byte per position (the documented item-209 serialization).

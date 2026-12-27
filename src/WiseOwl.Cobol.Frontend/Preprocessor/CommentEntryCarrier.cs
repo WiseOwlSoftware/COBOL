@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// as a comment (the <c>*&gt;</c> floating comment indicator and a Unicode noncharacter, so no comment a programmer writes
 /// is one), holding the physical line itself. A comment-entry is arbitrary text (an apostrophe in a name, an unclosed
 /// quotation mark), so it must stay out of every scanner until the decision is made.</para>
-/// <para>The carrier is the same device as <see cref="TextCarrier.DebugLine.Text"/> (a fixed-form
+/// <para>The carrier is the same device as <see cref="TextCarrier.DebugLine"/> (a fixed-form
 /// debugging line, whose reading the unit's WITH DEBUGGING MODE decides further down the text): a line the conversion
 /// cannot yet classify, kept as an inert slot of the logical text. Layout after its carrier (<see cref="TextCarrier.CommentEntry"/>):
 /// <c>H|B</c> (the header line of the paragraph, or a line of its entry), <c>F|R</c> (fixed or free reference format),

@@ -25,6 +25,8 @@ public static class CldrParser
     // ---- LDML XML -----------------------------------------------------------------------------------------------
 
     /// <summary>Parse an LDML collation file.</summary>
+    /// <param name="stream">The file's bytes, read to the end; the caller closes it.</param>
+    /// <param name="source">The file's name, which the errors and the result carry.</param>
     public static CldrLocaleData ParseXml(Stream stream, string source)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -67,6 +69,8 @@ public static class CldrParser
     /// <c>collations</c>, either an object keyed by type (<c>{"standard": {"rules": "&amp;N&lt;ñ"}, "defaultCollation":
     /// "standard"}</c>) or an array of <c>{"type": …, "rules": …}</c> objects; each collation object may carry
     /// <c>alt</c>, <c>draft</c>, <c>references</c>.</summary>
+    /// <param name="json">The whole text of the file.</param>
+    /// <param name="source">The file's name, which the errors and the result carry.</param>
     public static CldrLocaleData ParseJson(string json, string source)
     {
         ArgumentNullException.ThrowIfNull(json);
@@ -144,6 +148,10 @@ public static class CldrParser
 
     /// <summary>Parse a rules text into resets/relations/import positions, its settings, its imports and the list of
     /// unsupported constructs. Malformed syntax is a <see cref="FormatException"/> naming the line.</summary>
+    /// <param name="text">The content of the <c>&lt;cr&gt;</c> element; null or empty has no rules.</param>
+    /// <param name="settings">The settings the text states (<c>[strength 2]</c> and so on).</param>
+    /// <param name="imports">Its <c>[import …]</c>s, in the order written.</param>
+    /// <param name="unsupported">The constructs it uses that the engine does not implement, as written.</param>
     public static IReadOnlyList<CldrRule> ParseRules(string text, out CldrSettings settings, out IReadOnlyList<CldrImport> imports, out IReadOnlyList<string> unsupported)
     {
         var p = new RuleParser(text ?? "");
@@ -216,6 +224,7 @@ public static class CldrParser
     /// and <c>[optimize]</c>: <c>[</c> items <c>]</c> where an item is a character, an escape (<c>\uXXXX</c>,
     /// <c>\UXXXXXXXX</c>, <c>\x{…}</c>), a quoted string, a range <c>a-z</c>, or a nested set (union). Whitespace is
     /// ignored. Negation, properties and set operations are not part of the collation data and are rejected.</summary>
+    /// <param name="set">The set with its brackets.</param>
     public static IReadOnlyList<int> ParseUnicodeSet(string set)
     {
         ArgumentNullException.ThrowIfNull(set);

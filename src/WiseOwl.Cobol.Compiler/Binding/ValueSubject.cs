@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 ///     is its size rule: "… shall not exceed the size of the group item".</item>
 ///   <item><see cref="ConditionName"/>, a Format-3 (condition-name) VALUE clause. It has <b>no</b> size rule from
 ///     COBOL-2002 on, and the conditional variable's PICTURE size at COBOL-85; see the remarks on
-///     <see cref="ForConditionName"/>.</item>
+///     <see cref="ValueSubject.ForConditionName"/>.</item>
 /// </list></summary>
 internal enum ValueSubjectKind
 {

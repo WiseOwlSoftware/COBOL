@@ -54,6 +54,13 @@ public static class ActivationSignature
     /// What a pointer may contain (<see cref="ActivationDescription.ContentRestriction"/>) is the SET relation's question
     /// (<see cref="ActivationClauses.MaySet"/>), never this one's.</item>
     /// </list></summary>
+    /// <param name="first">The description in one interface.</param>
+    /// <param name="second">The description of the corresponding item in the other; the relation is symmetric.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites.</param>
+    /// <param name="firstRole">How the reason names the first item.</param>
+    /// <param name="secondRole">How the reason names the second item.</param>
+    /// <param name="everyClause">Whether every clause of the two descriptions is compared, and not only the ones the rule
+    /// lists.</param>
     public static string? SignatureDifference(ActivationDescription first, ActivationDescription second,
         ConformanceClauses clauses, string firstRole = "item", string secondRole = "corresponding item", bool everyClause = false)
     {
@@ -119,6 +126,11 @@ public static class ActivationSignature
     /// material after the last variable-length item differs in length conform; the parameter rules ask the same of an argument
     /// (§2023:14.8.2.2: "shall be compatible"). The descriptions are the compiler's <c>OfInterfaceConformance</c>. Null when the two
     /// conform.</summary>
+    /// <param name="first">The description in one interface.</param>
+    /// <param name="second">The description of the corresponding item in the other; the relation is symmetric.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites.</param>
+    /// <param name="firstRole">How the reason names the first item.</param>
+    /// <param name="secondRole">How the reason names the second item.</param>
     public static string? InterfaceDifference(ActivationDescription first, ActivationDescription second,
         ConformanceClauses clauses, string firstRole = "item", string secondRole = "corresponding item") =>
         first.Shape is ActivationShape.VariableLengthGroup && second.Shape is ActivationShape.VariableLengthGroup

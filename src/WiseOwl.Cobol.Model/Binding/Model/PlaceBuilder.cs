@@ -3,13 +3,6 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>Why <see cref="PlaceForItem(DataItem, IReadOnlyList{string}, out PlaceGap)"/> built no place:
-/// the <see cref="DeferredShape"/> it has not built, or (when <paramref name="Deferred"/> is null) the
-/// item whose declaration was refused. That item is carried rather than assumed because it need not be the
-/// item asked about: a level-66 RENAMES alias builds no place when data-name-2 (its no-THROUGH target) or one
-/// of its spanned leaves was refused, and the report must name that entry.</summary>
-internal readonly record struct PlaceGap(DeferredShape? Deferred, DataItem Refused);
-
 /// <summary>
 /// <b>The one item-to-place builder</b>,
 /// in the model layer and free of the binder: given a <see cref="DataItem"/>, the typed
@@ -40,18 +33,22 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// Returns <see langword="null"/> for a form this builder has no place for: a subscript-count mismatch (an
     /// unsubscripted reference to an OCCURS table included), a Rejected (Tier D) view, a RENAMES entry that was refused,
     /// or an access path that cannot be built, so the caller fails loud.
-    /// This is the one item→<see cref="Place"/> builder: both the syntactic <see cref="Resolve"/> path and the by-item
+    /// This is the one item→<see cref="Place"/> builder: both the syntactic path (<c>ReferenceResolver</c>) and the by-item
     /// <see cref="ResolveItem"/> path go through it, so every consumer (verb operands, level-88 / SET conditional
     /// variables, FD record areas) sees identical view resolution.
     /// </summary>
     internal Place? PlaceForItem(DataItem item, IReadOnlyList<Position> indexExprs) => PlaceForItem(item, indexExprs, out _);
 
-    /// <param name="gap">On a null return, the <see cref="DeferredShape"/> this builder has not built, or none,
-    /// with the entry whose declaration was refused: a rejected (Tier D) REDEFINES view, or a
-    /// level-66 RENAMES entry or the refused entry behind it.</param>
-    internal Place? PlaceForItem(DataItem item, IReadOnlyList<Position> indexExprs, out PlaceGap gap)
+    /// <param name="item">The item referenced; a view or a level-66 entry is resolved here, never by the caller.</param>
+    /// <param name="indexExprs">The 1-based occurrence number of each OCCURS level over <paramref name="item"/>, outermost
+    /// first; empty for an item in no table. A count that is not the item's (<see cref="DataItem.SubscriptArity"/>) is a caller's defect and builds no
+    /// place: the reader of the written subscripts refuses it before a place is asked for.</param>
+    /// <param name="refused">On a null return, the item whose declaration was refused: a rejected (Tier D) REDEFINES view, or a level-66 RENAMES entry or the refused
+    /// entry behind it. It need not be <paramref name="item"/>: an alias builds no place when data-name-2 (its no-THROUGH target) or one of its spanned leaves was
+    /// refused, and the report must name that entry.</param>
+    internal Place? PlaceForItem(DataItem item, IReadOnlyList<Position> indexExprs, out DataItem refused)
     {
-        gap = new(null, item);
+        refused = item;
         // A report SUM counter's register: the engine holds its value, so its place is the counter's.
         if (facts.SumCounterPlaceOf(item) is { } counter) return counter;
         // A CAPACITY register is a view over its table's current capacity (§2023:13.18.38.4 GR15), named by a data division clause.
@@ -60,13 +57,13 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         // A level-66 RENAMES entry (ISO §2023:13.18.45) is a data item of its own that owns no storage, its place is
         // composed from the places of the items it renames (it is built here, in the one builder,
         // so every caller, a reference-modified alias above all, receives it the same way).
-        if (item.Renames is { } ren) return PlaceForRenames(item, ren, indexExprs, out gap);
+        if (item.Renames is { } ren) return PlaceForRenames(item, ren, indexExprs, out refused);
         // A whole (unsubscripted) OCCURS DYNAMIC table reference has no element access: it would otherwise fold to a
         // MemberPlace wrapping the bare CobolDynTable<T> object, which is uncompilable in any value context. Fail
         // loud here; a statement that names a whole table asks WholeTable, which enumerates the
         // occurrences. A subscripted dynamic element (indexExprs non-empty) takes the DynTablePlace
         // route below and is not caught by this guard.
-        if (item.IsDynamicTable && indexExprs.Count == 0) { gap = new(DeferredShape.DynamicWholeTable, item); return null; }
+        if (item.IsDynamicTable && indexExprs.Count == 0) return null;
         if (item.Class is { Tier: RedefinesTier.StringCanonical } sc)
         {
             // The backing is emitted in the canonical's containing struct (PhysicalModel.BuildPhysicals), so a nested
@@ -85,11 +82,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             // end-to-end in the one backing (ISO §2023:13.18.44). ClassOffset is the occurrence-1 position; subscripts
             // map to the in-class OCCURS levels outer→inner, exactly as in AccessPath.
             var levels = SubscriptLevelsWithin(item, sc);
-            if (indexExprs.Count != outerCount + levels.Count) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }   // an item-path caller's count
-            if (BuildBackingPath(sc, [.. indexExprs.Take(outerCount)]) is not { } classBacking) { gap = new(DeferredShape.NestedClassBacking, item); return null; }
+            if (indexExprs.Count != outerCount + levels.Count) return null;   // an item-path caller's count
+            if (BuildBackingPath(sc, [.. indexExprs.Take(outerCount)]) is not { } classBacking) return null;
             var outer = indexExprs.Take(outerCount).ToList();
             indexExprs = [.. indexExprs.Skip(outerCount)];
-            if (WindowScopeOf(classBacking, BuildCellPath(sc), levels, indexExprs, CellOrdinalBase(sc), OdoReferenceCheckFor) is not { } scope) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
+            if (WindowScopeOf(classBacking, BuildCellPath(sc), levels, indexExprs, CellOrdinalBase(sc), OdoReferenceCheckFor) is not { } scope) return null;
             // The window's occurrence numbers: the enclosing element's, then each in-class level's (WindowScope.Occurrences).
             scope = scope with { Occurrences = [.. outer, .. scope.Occurrences ?? []] };
             // A dynamic-capacity table referenced by its subscript is its element, at offset zero of the element cell.
@@ -124,28 +121,28 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         for (DataItem? n = accessItem; n is not null; n = n.Parent)
             if (n.IsDynamicTable)
             {
-                if (BuildAccessPath(accessItem, indexExprs, OdoReferenceCheckFor) is not { } dynPath) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
+                if (BuildAccessPath(accessItem, indexExprs, OdoReferenceCheckFor) is not { } dynPath) return null;
                 return new DynTablePlace(dynPath, item);
             }
         // An unsubscripted reference to an OCCURS table is a subscript-count mismatch: AccessPath is null, so loud.
-        if (BuildAccessPath(accessItem, indexExprs, OdoReferenceCheckFor) is not { } path) { gap = new(DeferredShape.UnbuiltAccessPath, item); return null; }
+        if (BuildAccessPath(accessItem, indexExprs, OdoReferenceCheckFor) is not { } path) return null;
         // (Resolving a group does not mutate WholeGroupReferenced, the "which groups are whole-image operands"
         // analysis is the post-bind UsageCollectionPass, which walks the bound tree and collects only true
         // whole-group operands, not every resolved group. §2023:14.9.25.4 MOVE GR4.)
         return WrapIfOdoGroup(new MemberPlace(path, item), item);
     }
 
-    /// <summary>The place of a level-66 RENAMES entry (ISO §2023:13.18.45): the <see cref="PlaceForItem"/> arm for an
+    /// <summary>The place of a level-66 RENAMES entry (ISO §2023:13.18.45): the <see cref="PlaceForItem(DataItem, IReadOnlyList{Position}, out DataItem)"/> arm for an
     /// item that owns no storage of its own. The no-THROUGH form forwards to data-name-2's place (GR1); the
     /// THROUGH form composes a <see cref="RenamesPlace"/> over the spanned storage parts (GR2): string-valued leaves
     /// as they are and every numeric leaf through its storage image (<see cref="SpanLeafPlace"/>).</summary>
-    private Place? PlaceForRenames(DataItem alias, RenamesInfo ren, IReadOnlyList<Position> indexExprs, out PlaceGap gap)
+    private Place? PlaceForRenames(DataItem alias, RenamesInfo ren, IReadOnlyList<Position> indexExprs, out DataItem refused)
     {
-        gap = new(null, alias);
+        refused = alias;
         // A level-66 entry is never a table element, so a written subscript was refused by §2023:8.4.2.3.3 SR2 before
         // the syntactic path got here (ScreenSubscriptArity); an item-path caller's count is the same mismatch
         // every other item reports.
-        if (indexExprs.Count > 0) { gap = new(DeferredShape.UnbuiltAccessPath, alias); return null; }
+        if (indexExprs.Count > 0) return null;
         // A RENAMES entry whose operands did not resolve was refused at its declaration (COBOL1655,
         // §2023:13.18.45.3), and the data binder leaves it with no From and an empty Span.
         if (ren.Thru is null ? ren.From is null : ren.Span.Count == 0) return null;
@@ -162,7 +159,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         // renamed item's own place, so nothing about the ACCESS changes and only the identity question answers
         // differently.
         if (ren.Thru is null)
-            return PlaceForItem(ren.From!, [], out gap) is { } fwdPlace ? fwdPlace with { DenotesAs = alias } : null;
+            return PlaceForItem(ren.From!, [], out refused) is { } fwdPlace ? fwdPlace with { DenotesAs = alias } : null;
         // A record that holds a bit item is renamed as a window of its storage image. The alias is "an alphanumeric group item" over the record's
         // storage (§2023:13.18.45.4 GR2), and §2023:8.5.1.6.3 packs same-level bit items into shared bytes, so neither a bit leaf's carrier (its boolean
         // positions, one character each) nor a byte of its own is any part of that storage: concatenating the leaves sent B"1010" B"0101" as the eight
@@ -171,11 +168,8 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         if (BitLayout.RenamesArea(ren.From!.Root, ren.From, ren.Thru) is { } area)
         {
             if (area.StartBit % BitLayout.BitsPerCharacter != 0 || area.Bits % BitLayout.BitsPerCharacter != 0)
-            {
-                gap = new(DeferredShape.UnbuiltAccessPath, alias);
                 return null;
-            }
-            if (PlaceForItem(ren.From.Root, [], out gap) is not { } record) return null;
+            if (PlaceForItem(ren.From.Root, [], out refused) is not { } record) return null;
             int bytes = area.Bits / BitLayout.BitsPerCharacter;
             // the record's storage image (a group's AsImage, as RefModBinder wraps a group it slices); a REDEFINES window reads its characters already
             if (record is not RedefViewPlace) record = new GroupImagePlace(record);
@@ -193,7 +187,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
                 // the cell's storage image, then a BYTE slice of it when the part does not cover the whole cell,
                 // bytes, because the cell's image is its storage bytes (SpanLeafPlace), so a slice that splits a
                 // national character is as addressable as any other.
-                if (SpanLeafPlace(leaf, part.SubscriptsFor(leaf.Occurs is null ? null : new PositionConstant(occIdx)), out gap) is not { } cell)
+                if (SpanLeafPlace(leaf, part.SubscriptsFor(leaf.Occurs is null ? null : new PositionConstant(occIdx)), out refused) is not { } cell)
                     return null;
                 if (part.IsPartial) cell = new RefModPlace(cell, new PositionConstant(part.StartByte), new PositionConstant(part.LengthBytes));
                 leafPlaces.Add(cell);
@@ -207,7 +201,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             int occ = RecordLayout.Occurrences(leaf);
             for (int k = 1; k <= occ; k++)
             {
-                if (SpanLeafPlace(leaf, part.SubscriptsFor(leaf.Occurs is null ? null : new PositionConstant(k)), out gap) is not { } lp) return null;
+                if (SpanLeafPlace(leaf, part.SubscriptsFor(leaf.Occurs is null ? null : new PositionConstant(k)), out refused) is not { } lp) return null;
                 widths.Add(leaf.ByteWidth);   // a whole part: every occurrence, at the leaf's storage width
                 leafPlaces.Add(lp);
             }
@@ -233,9 +227,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// <see cref="NationalBytesPlace"/>, after the numeric image, for a usage-national numeric leaf whose image is
     /// national characters. The image is then in the unit every <see cref="RenamesSpanPart"/> is kept in, and a part
     /// that splits a national character is a byte slice of it like any other.</para></summary>
-    private Place? SpanLeafPlace(DataItem leaf, IReadOnlyList<Position> indexExprs, out PlaceGap gap)
+    private Place? SpanLeafPlace(DataItem leaf, IReadOnlyList<Position> indexExprs, out DataItem refused)
     {
-        if (PlaceForItem(leaf, indexExprs, out gap) is not { } place) return null;
+        if (PlaceForItem(leaf, indexExprs, out refused) is not { } place) return null;
         bool stringValued = facts.IsImageBackedEarly(leaf) || place is RedefViewPlace
             || leaf.Pic?.Category is not PicCategory.Numeric;
         var image = stringValued ? place : new NumericImagePlace(place);
@@ -259,7 +253,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             : place;
 
     /// <summary>A <see cref="Place"/> for an already-resolved item with no subscripts (e.g. a level-88's conditional
-    /// variable, a SET condition's variable, or an FD record area): view-aware via <see cref="PlaceForItem"/>, so a
+    /// variable, a SET condition's variable, or an FD record area): view-aware via <see cref="PlaceForItem(DataItem, IReadOnlyList{Position})"/>, so a
     /// REDEFINES view resolves to its window / canonical exactly as a verb operand does. <see langword="null"/> if the
     /// item is within an OCCURS table (a subscripted reference is then required) or is an unhandled view form.</summary>
     public Place? ResolveItem(DataItem item) => PlaceForItem(item, []);
@@ -338,7 +332,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// <summary>The places an input-output statement stores into through its file connector, which the statement names
     /// by its file and never by the item: <paramref name="store"/> of <paramref name="file"/>. Asked by
     /// <c>BoundStores.StoresInto</c>, whose I-O arms say which of them each verb stores. Empty where the file has no such
-    /// item. The FILE STATUS and RELATIVE KEY items are the occurrence the clause wrote (<see cref="ResolveOccurrence"/>).</summary>
+    /// item. The FILE STATUS and RELATIVE KEY items are the occurrence the clause wrote (<see cref="ResolveOccurrence(DataItem, ClauseOccurrence)"/>).</summary>
     public IEnumerable<Place> ConnectorStores(FileModel file, FileConnectorStore store)
     {
         switch (store)
@@ -473,10 +467,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             segs.Add(FieldRoot(root, guard));
     }
 
-    /// <summary>The one choice of a storage root's KIND: a local of the generated method when the storage
-    /// has a local's identity (<paramref name="local"/>: a method's data root, <see cref="DataItem.ActivationLocal"/>, or its
-    /// Tier-B class backing, <see cref="RedefinesClass.BackingLocal"/>), else the program class's member named
-    /// <paramref name="memberClrName"/> (a local is referenced by its identity, never its
+    /// <summary>The one choice of a storage root's KIND: a local of the generated method when
+    /// <paramref name="root"/> has a local's identity (<see cref="DataItem.ActivationLocal"/>: a method's data root), else the program
+    /// class's member that holds it (a local is referenced by its identity, never its
     /// name).</summary>
     private static RootSegment FieldRoot(DataItem root, OmittedFormalGuard? guard) =>
         root.ActivationLocal is { } local ? LocalRootSegment.ForField(local, root, guard) : RootFieldSegment.ForField(root, guard);
@@ -528,7 +521,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// this sending-count model does not ask. <see langword="null"/> when the count
     /// cannot be addressed (an unresolvable data-name-1, or a dynamic table with no reachable register): the caller
     /// reports it in its own words.
-    /// <para>The three-way switch itself is <see cref="Procedure.OccurrenceCounts.Current"/>: the one reading INITIALIZE and the
+    /// <para>The three-way switch itself is <see cref="OccurrenceCounts.Current"/>: the one reading INITIALIZE and the
     /// §2023:14.6.9.2 element moves also take; this entry only supplies the whole-table path a dynamic level's capacity
     /// register needs.</para></summary>
     internal AllCount? CurrentOccurrenceCount(DataItem table, IReadOnlyList<Position> outerIndexExprs) =>

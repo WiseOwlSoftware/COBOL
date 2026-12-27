@@ -13,6 +13,8 @@ namespace WiseOwl.Cobol.Runtime.Control.Signals;
 /// The unwind crosses any nested PERFORM <c>__Dispatch</c> frames inside the declarative; the
 /// §2023:14.9.33.4 GR3 NOTE 2 caveat (abandoned PERFORM flow is undefined) is inherited deliberately.
 /// </summary>
+/// <param name="targetPc">The pc of the procedure-name of RESUME AT, or <see cref="Exceptions.DispatchResult.ResumeNext"/>
+/// for RESUME AT NEXT STATEMENT.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class ResumeSignal(int targetPc) : Exception
@@ -35,6 +37,8 @@ public sealed class ResumeSignal(int targetPc) : Exception
 /// (§2023:14.9.33.4 GR2 turned into GR1's global-declarative behaviour) and <c>RESUME AT procedure-name</c> would
 /// transfer inside the declarative's own bounded dispatch instead of returning the action.</para>
 /// </summary>
+/// <param name="targetPc">The pc of the procedure-name of RESUME AT, or <see cref="Exceptions.DispatchResult.ResumeNext"/>
+/// for RESUME AT NEXT STATEMENT.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class RaiseResumeSignal(int targetPc) : Exception
