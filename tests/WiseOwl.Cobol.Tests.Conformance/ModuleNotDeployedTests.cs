@@ -468,7 +468,7 @@ public sealed class ModuleNotDeployedTests
                 """, runtimeConfigOf: null, "P8494X");
             NonCobolElement.CompileCobol(dir, "P8494C", "IDENTIFICATION DIVISION.\nPROGRAM-ID. P8494C.\nEND PROGRAM P8494C.\n");
             NonCobolElement.CompileCSharp(dir, "P8494H", $$"""
-                using System; using System.Runtime.CompilerServices; using Cobol.P8494X; using WiseOwl.Cobol.Runtime;
+                using System; using System.Runtime.CompilerServices; using Cobol.P8494X; using WiseOwl.Cobol.Runtime.Control;
                 class Own : T, N { public Own() : base(1) { } public int M(N other) => 3; }
                 static class H
                 {

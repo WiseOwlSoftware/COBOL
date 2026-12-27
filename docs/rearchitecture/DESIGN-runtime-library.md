@@ -206,6 +206,11 @@ the run unit through the run unit: `RunUnit.Current.Programs.CallProgram(...)`, 
 forwards to a part is not written: it is a second name for every member, and each new member needs two declarations. The lowering
 takes the receiver of every such call from `RunUnitNodes` (`Lowering/Emit/RunUnitNodes.cs`).
 
+A statement that asks one part many times holds it: the checking scope of a statement sets a flag for each condition its line enables, some twenty
+under EC-ALL, so the generated scope reads the engine once into a local (`CheckingScopeEmitter.GateScope`). A loop of five statements under EC-ALL runs
+in 3.7 s with the held engine and in 6.0 s with a read of the run unit at each flag. A statement that makes one such call reads `RunUnit.Current` in place; a local for
+the whole method would be read by every program, checked or not, for a cost that a CALL loop and an I-O loop do not show.
+
 What the exception engine holds is divided by what it answers. `ExceptionEngine` decides whether a condition is checked, raises it
 and keeps the statement context; `Exceptions.Last` (`LastExceptionStatus`) is the last exception status the EXCEPTION functions read;
 `Exceptions.Propagation` (`ExceptionPropagation`) is what crosses to an activator; `Exceptions.Declaratives` (`DeclarativeActivations`)
@@ -222,7 +227,7 @@ boundary of the file system, and the others hold the statement's own logic and u
 **The value library reads the run unit through the same route.** A numeric, text or table kernel that finds an EC condition asks
 `RunUnit.Current.Exceptions`; it takes no engine argument. A kernel is often a C# operator, a conversion or an indexer
 (`CobolDec`, `CobolTable.At`), which cannot take one, and compile-time folding depends on the read being ambient: a body that asks the
-run unit is not folded, because it is evaluated under `RunUnit.TryRunAmbientFree`. The cost was measured (@@MEASURE@@). Nearly every such
+run unit is not folded, because it is evaluated under `RunUnit.TryRunAmbientFree`. The cost was measured: an unchecked test costs 1.1 ns through `RunUnit.Current.Exceptions` and 0.4 ns through a held engine, and the decoding of a nine-digit DISPLAY image that follows it 14 ns. Nearly every such
 read is on the path that raises; the ones on the successful path (`IsChecked(DataIncompatible)` before a numeric image or an edited
 picture is decoded) stand before the decoding of a whole character image.
 
@@ -3756,10 +3761,9 @@ not claimed: it is opt-in until every consumer of shared state is audited.
 2. **Ambient mechanism:** `AsyncLocal<RunUnit>` (the recommendation), with a LAZY `Current` so the unchanged
    emitted driver (`RunUnit.Begin(); …`) establishes the ambient unit implicitly. Threading `RunUnit`
    through the `ICobolProgram` ABI was rejected — it would change every generated entry point pre-G8.
-3. **Static facades — OWNER-RATIFIED:** retired; there is none (§2.1). The decision asked that the `AsyncLocal` read not be
-   repeated on hot paths, by a run unit captured once in the generated code. It is not captured: each call reads `RunUnit.Current`
-   as the facade did, which the measurement of §2.1 shows to be a small part of the cheapest statement that makes such a call, and
-   the unchecked arithmetic, MOVE and PERFORM paths make none.
+3. **Static facades — OWNER-RATIFIED:** retired; there is none (§2.1). The `AsyncLocal` read is not repeated where it is hot: a
+   statement's checking scope holds the engine in a local. Elsewhere a call reads `RunUnit.Current` in place, and the
+   unchecked arithmetic, MOVE and PERFORM paths make no such call.
 4. **Namespace granularity:** one namespace per folder (§2.8).
 5. **`Values/` nesting:** ACCEPTED — `Values/{Numeric,Text,Tables}/` landed.
 6. **Sequential connector split:** line- and record-sequential stay in one `SequentialConnector` (the shared

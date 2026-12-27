@@ -37,20 +37,24 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
         if (checking.IsEmpty) return body();
         var b = B;
         var opening = ImmutableArray.CreateBuilder<EmitStmt>();
-        Local saved;
+        Local saved, engine;
         using (b.Family(EmitFamily.ExceptionMachinery))
         {
+            // A statement under EC-ALL sets some twenty flags: the scope reads the run unit once and holds its engine.
+            engine = b.NewLocal(ctx.Names.Next(NameStems.CheckingEngine), RuntimeRefs.Types.ExceptionEngine);
+            EmitExpr Engine() => b.Load(b.LocalAt(engine));
+            opening.Add(b.LocalDecl(engine, RunUnitNodes.Exceptions(b)));
             saved = b.NewLocal(ctx.Names.Next(NameStems.SavedChecking), RuntimeRefs.Types.CheckingFlags);
-            opening.Add(b.Commented(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionEngine.SaveChecking, RunUnitNodes.Exceptions(b))), "this statement's checking scope (§2023:7.3.25.4 GR6)"));
+            opening.Add(b.Commented(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionEngine.SaveChecking, Engine())), "this statement's checking scope (§2023:7.3.25.4 GR6)"));
             foreach (var condition in checking.Conditions)
-                opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.SetChecking, RunUnitNodes.Exceptions(b), Condition(b, condition), b.Constant(Bool, true))));
-            if (checking.EndsAtIdentification) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.IdentificationEndsStatement.Setter!, RunUnitNodes.Exceptions(b), b.Constant(Bool, true))));
-            if (checking.GoesOnAfterNonfatal) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.NonfatalGoesOnChecking.Setter!, RunUnitNodes.Exceptions(b), b.Constant(Bool, true))));
-            if (checking.Clauses is { } clauses) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.ClauseChecking.Setter!, RunUnitNodes.Exceptions(b), b.Constant(Str, clauses.Encoded))));
+                opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.SetChecking, Engine(), Condition(b, condition), b.Constant(Bool, true))));
+            if (checking.EndsAtIdentification) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.IdentificationEndsStatement.Setter!, Engine(), b.Constant(Bool, true))));
+            if (checking.GoesOnAfterNonfatal) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.NonfatalGoesOnChecking.Setter!, Engine(), b.Constant(Bool, true))));
+            if (checking.Clauses is { } clauses) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.ClauseChecking.Setter!, Engine(), b.Constant(Str, clauses.Encoded))));
         }
         bool standing = ecState.FlagsStanding;
         ecState.FlagsStanding = true;
-        return [.. opening, Restoring(saved, standing, body())];
+        return [.. opening, Restoring(saved, engine, standing, body())];
     }
 
     /// <summary>The engine call(s) of a statement whose implicit arithmetic is compiled outside every statement, inside the checking scope that carries the statement's
@@ -88,16 +92,16 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
             push = b.Commented(PushedBaseline(b, saved), "other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)");
         }
         ecState.FlagsStanding = false;
-        return [push, Restoring(saved, savedStanding: true, body())];
+        return [push, Restoring(saved, engine: null, savedStanding: true, body())];
     }
 
     /// <summary>The close of a checking scope (<see cref="GateScope"/>, <see cref="CheckingBaseline"/>): the scope's statements as a <c>try</c> whose <c>finally</c> is the one
-    /// restore, and the static standing of the flags put back as it was before the scope opened.</summary>
-    private Try Restoring(Local saved, bool savedStanding, ImmutableArray<EmitStmt> statements)
+    /// restore, and the static standing of the flags put back as it was before the scope opened. <paramref name="engine"/> is the engine the scope holds, or null when it holds none.</summary>
+    private Try Restoring(Local saved, Local? engine, bool savedStanding, ImmutableArray<EmitStmt> statements)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
-        var scope = b.Try(b.Block(statements), [], b.Block(RestoredChecking(b, saved)));
+        var scope = b.Try(b.Block(statements), [], b.Block(RestoredChecking(b, saved, engine)));
         ecState.FlagsStanding = savedStanding;
         return scope;
     }
@@ -108,7 +112,8 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
     internal static EmitStmt PushedBaseline(EmitBuilder b, Local saved) => b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionEngine.PushAllCheckingOff, RunUnitNodes.Exceptions(b)));
 
     /// <summary>The close of a checking baseline <see cref="PushedBaseline"/> opened: <c>ExceptionEngine.RestoreChecking(saved)</c>.</summary>
-    internal static EmitStmt RestoredChecking(EmitBuilder b, Local saved) => b.Do(b.Call(RuntimeRefs.ExceptionEngine.RestoreChecking, RunUnitNodes.Exceptions(b), b.Load(b.LocalAt(saved))));
+    internal static EmitStmt RestoredChecking(EmitBuilder b, Local saved, Local? engine = null) => b.Do(b.Call(RuntimeRefs.ExceptionEngine.RestoreChecking,
+        engine is null ? RunUnitNodes.Exceptions(b) : b.Load(b.LocalAt(engine)), b.Load(b.LocalAt(saved))));
 
     /// <summary>The EC region of a nested source statement list (an IF branch, an inline-PERFORM body, an ON SIZE ERROR / AT END / INVALID KEY phrase, a SEARCH or EVALUATE arm,
     /// imperative-statement-1 or the FINALLY phrase of an exception-checking PERFORM) around <paramref name="body"/>, which lowers the list. <see cref="EcState.Info"/> is the region of the

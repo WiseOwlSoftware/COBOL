@@ -36,8 +36,8 @@ first (runtime values, then editions, the front end, binding and code generation
 has a stable base and renames land before extractions in the same area; it is never a gate. An external-repository
 slice whose RESULT a note needs is named in that note's `blocked_by`.
 
-The plan's earlier phases are history: R0 measured the code and R1 produced §8. The findings already filed are the work
-list, the `kb/Work` notes of the `PB1754` and `PB2119` clusters.
+The review has read the whole tree, and every finding it filed (the `kb/Work` notes of the `PB1754` and `PB2119` clusters) is
+closed. §8 stays the target that binds new code, and a later finding is an ordinary note.
 
 ## 3. Kinds of change
 
