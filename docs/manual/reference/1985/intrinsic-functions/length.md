@@ -58,7 +58,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+**DRV-1989-RV-A.2.19.4-3**: WiseOwl COBOL adds no slack bytes for the SYNCHRONIZED clause, so no item holds implicit
+FILLER characters at `--std 85`.
 <!-- /hand:specifics -->
 
 ## Editions

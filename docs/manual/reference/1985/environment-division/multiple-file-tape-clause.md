@@ -33,14 +33,17 @@ in a box ([§1985:IV.1 p1](../../../../standard/1985/section-iv/#iv-1-p1)), show
 The clause specifies the location of files on a multiple file reel, and it is an obsolete element
 ([§1985:VII.2.11.1 p1](../../../../standard/1985/section-vii/#vii-2-11-1-p1)). The general format is shown under Syntax ([§1985:VII.2.11.2](../../../../standard/1985/section-vii/#vii-2-11-2)).
 
-A program needs the clause when more than one file shares the same physical reel. It names only the files the program
-uses, however many files the reel holds. When the files are listed in consecutive order from the beginning of the
-reel, the POSITION phrase may be left out; when a file of the sequence is not listed, the files after it give their
-position relative to the beginning of the tape. Only one file on a reel may be open at a time
+A program needs the clause when more than one file shares the same physical reel. It need name only the files the
+program uses, however many files the reel holds. When all the files are listed in consecutive order, the POSITION phrase
+may be left out; when any file of the sequence is not listed, the POSITION phrase must give the position relative to the
+beginning of the tape. Only one file on a reel may be open at a time
 ([§1985:VII.2.11.3 GR1](../../../../standard/1985/section-vii/#vii-2-11-3-gr1)).
 
-The OPEN statement adds two rules for these files: the EXTEND phrase must not name a file on a multiple file reel
-([§1985:VII.4.3.3 SR2](../../../../standard/1985/section-vii/#vii-4-3-3-sr2)), and every file of the reel must be a sequential file ([§1985:VII.4.3.4 GR20](../../../../standard/1985/section-vii/#vii-4-3-4-gr20)).
+The OPEN statement adds rules for these files. The EXTEND phrase must not be specified for a multiple file reel
+([§1985:VII.4.3.3 SR2](../../../../standard/1985/section-vii/#vii-4-3-3-sr2)). Every file of the reel must be a sequential file. When a file is opened with the OUTPUT
+phrase, every file with a lower position number must already exist on the reel, and no file with a higher position
+number may exist on it ([§1985:VII.4.3.4 GR20](../../../../standard/1985/section-vii/#vii-4-3-4-gr20)). Two files named in one MERGE statement must not be on the same
+reel ([§1985:XI.4.1.3 SR6](../../../../standard/1985/section-xi/#xi-4-1-3-sr6)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -52,8 +55,9 @@ The conformance statement records no implementor-defined determination for this 
 <!-- hand:specifics -->
 WiseOwl COBOL claims no tape device, so the placement of files on a reel is a null facility: the files are ordinary
 disk files, and opening a second file of the clause while the first is open succeeds with I-O status '00'. The rules
-other statements state about these files are enforced. An OPEN EXTEND of a file in the clause is refused
-([COBOL6814](../../../../reference/diagnostics/cobol6814/)), and so is an OPEN of a file in the clause when a file the
+other statements state about these files are enforced. An OPEN EXTEND of a file in the clause, other than a report
+file, is refused ([COBOL6814](../../../../reference/diagnostics/cobol6814/)). So are a MERGE that names two files of the
+clause ([COBOL6815](../../../../reference/diagnostics/cobol6815/)) and an OPEN of a file in the clause when a file the
 clause names is not sequential ([COBOL6816](../../../../reference/diagnostics/cobol6816/)). The conformance statement
 records this in its section on the MULTIPLE FILE TAPE clause at COBOL-85.
 <!-- /hand:specifics -->
