@@ -25,8 +25,7 @@ sequence area until the first line that cannot be of fixed form.
   of an `EXEC` block.
 - `PICTURE` or `FUNCTION` at the end of a line does not reach the word on the next line.
 - A function that a `REPOSITORY` paragraph lets a program name without the word `FUNCTION` is colored as a data name.
-- A paragraph whose name is all digits is colored as a number where a statement names it, and the second line of a continued
-  national or boolean literal as an ordinary literal.
+- A paragraph whose name is all digits is colored as a number where a statement names it.
 - *Toggle Line Comment* writes `*>` at the first text of a line. That is a comment in every edition from 2002 on, and in fixed
   form only where columns 1 to 6 hold no sequence number.
 - Sections of a file fold by indentation, and between `*> #region` and `*> #endregion`.

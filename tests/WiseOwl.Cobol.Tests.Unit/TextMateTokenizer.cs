@@ -25,7 +25,7 @@ internal sealed class TextMateTokenizer
 
     private sealed record Match(Regex Expression, string? Scope, List<Capture> Captures) : Rule;
 
-    private sealed record Region(Regex Begin, string? Scope, List<Capture> Captures, Regex? End, Regex? While, List<Rule> Rules) : Rule;
+    private sealed record Region(Regex Begin, string? Scope, List<Capture> Captures, Regex? End, List<Capture> EndCaptures, Regex? While, List<Rule> Rules) : Rule;
 
     private sealed record Capture(int Number, string? Scope, List<Rule>? Rules);
 
@@ -46,7 +46,7 @@ internal sealed class TextMateTokenizer
         if (Text("match") is { } match) return new Match(Expression(match), Text("name"), Captures("captures"));
         if (Text("begin") is { } begin)
             return new Region(Expression(begin), Text("name"), Captures("beginCaptures"), Text("end") is { } end ? Expression(end) : null,
-                Text("while") is { } goesOn ? Expression(goesOn) : null, Rules(rule));
+                Captures("endCaptures"), Text("while") is { } goesOn ? Expression(goesOn) : null, Rules(rule));
         return new Group(Rules(rule));
 
         string? Text(string property) => rule.TryGetProperty(property, out var value) ? value.GetString() : null;
@@ -85,6 +85,7 @@ internal sealed class TextMateTokenizer
             if (closing is not null && (match is null || closing.Index <= match.Index))
             {
                 for (int i = closing.Index + closing.Length; i < end; i++) scopes[i].Remove(inside!.Scope!);
+                Captured(closing, inside!.EndCaptures);
                 open!.RemoveAt(open.Count - 1);
                 at = closing.Index + closing.Length;
                 continue;

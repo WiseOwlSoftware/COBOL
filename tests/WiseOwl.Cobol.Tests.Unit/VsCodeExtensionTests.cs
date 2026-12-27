@@ -48,7 +48,9 @@ public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
         var package = JsonDocument.Parse(Package["extension/package.json"]).RootElement;
         string version = package.GetProperty("version").GetString()!;
         string compiler = System.Diagnostics.FileVersionInfo.GetVersionInfo(typeof(VsCodeCommand).Assembly.Location).ProductVersion!;
-        Assert.Equal(Regex.Match(compiler, @"^\d+\.\d+\.\d+").Value, version);
+        Assert.Equal(Regex.Match(compiler, @"^\d+\.\d+\.").Value, Regex.Match(version, @"^\d+\.\d+\.(?=\d+$)").Value);
+        Assert.Equal(compiler.Split('+')[0].Contains('-', StringComparison.Ordinal),
+            Package["extension.vsixmanifest"].Contains("Microsoft.VisualStudio.Code.PreRelease", StringComparison.Ordinal));
         Assert.Equal(VsCodeCommand.ExtensionId, $"{package.GetProperty("publisher").GetString()}.{package.GetProperty("name").GetString()}");
         Assert.False(package.TryGetProperty("main", out _) || package.TryGetProperty("browser", out _), "the extension is declarative");
         Assert.Contains($"Id=\"wiseowl-cobol\" Version=\"{version}\" Publisher=\"wiseowlsoftware\"", Package["extension.vsixmanifest"], StringComparison.Ordinal);
@@ -245,6 +247,26 @@ public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
         List<string>[] scopes = [];
         foreach (string line in source.Split('\n')) scopes = grammar.Line(last = line);
         Assert.Equal(scope, scopes[last.IndexOf(word, StringComparison.Ordinal)][^1]);
+    }
+
+    /// <summary>A literal that goes on in the next lines keeps its kind there, across comment lines and blank lines, and no line longer:
+    /// the literal after it is one of its own (§2023:6.2.3.2 SR6, §2023:6.3.5).</summary>
+    [Theory]
+    [InlineData("move n\"ab\"-\n*> \"note\n\n  \"cd\"-\n  \"ef\" to x", "ef", "string.quoted.double.national.cobol")]
+    [InlineData("move bx\"ab\"-\n  \"cd\" & \"ef\"", "ef", "string.quoted.double.cobol")]
+    [InlineData("display n\"ab\"-\n  \"cd\"\n  \"ef\"", "ef", "string.quoted.double.cobol")]
+    [InlineData("000100     MOVE N'AB'-\n000200* 'NOTE\n000300         'CD'-\n000400         'EF' TO X.", "EF", "string.quoted.double.national.cobol")]
+    [InlineData("000100     DISPLAY N\"AB\"-\n000200         \"CD\"\n000300         \"EF\"", "EF", "string.quoted.double.cobol")]
+    [InlineData("000100     MOVE B\"01\n000200/\n000300-    \"10\n000400-    \"11\" TO X.", "11", "string.quoted.double.boolean.cobol")]
+    [InlineData("000100     MOVE \"01\n000200-    \"11\" TO X.", "11", "string.quoted.double.cobol")]
+    [InlineData("000100     MOVE B\"01\" TO \"X\n000200-    \"11\" TO X.", "11", "string.quoted.double.cobol")]
+    public void AContinuedLiteral_KeepsItsKind(string source, string piece, string scope)
+    {
+        var grammar = new TextMateTokenizer(Package[GrammarPath]);
+        string last = "";
+        List<string>[] scopes = [];
+        foreach (string line in source.Split('\n')) scopes = grammar.Line(last = line);
+        Assert.Equal(scope, scopes[last.LastIndexOf(piece, StringComparison.Ordinal)][^1]);
     }
 
     // ── the command ──────────────────────────────────────────────────────────────────────────────────────────────────────

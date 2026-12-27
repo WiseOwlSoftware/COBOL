@@ -283,8 +283,13 @@ package, `vscode/wiseowl-cobol.vsix` beside `cobol.dll`, and the user asks for i
   grammar, and `doc_audits.py --check` holds the written file current. The word lists are the union of the editions: a grammar
   cannot see `--std`.
 - *The package file.* `scripts/vscode/package.py` writes the .vsix in the build of `src/WiseOwl.Cobol.Cli`, without Node, the same bytes on
-  every platform. An extension's version is three numbers, so it is `VersionPrefix`; the command installs with `--force`, which
-  replaces the same version.
+  every platform.
+- *The version.* An extension's version is three plain numbers and the Marketplace takes each version once, so `package.py` maps the product's
+  version: major and minor are the same, and the last number is patch x 1000 plus the number of the preview, or plus 999 for a release.
+  1.0.0-preview.1 has 1.0.1, 1.0.0-preview.2 has 1.0.2, 1.0.0 has 1.0.999, 1.0.1-preview.1 has 1.0.1001. It rises with every version of the
+  product. A preview is marked as a pre-release in the manifest, as `vsce --pre-release` does. The Marketplace advises an odd minor
+  for pre-releases, so that the two channels never share a number; the last number does that here, and an odd minor would leave no
+  place for the preview of a patch. Any other form of version stops the build.
 - *Beside another COBOL extension.* Visual Studio Code reads the extensions in the order of their folder names and the last one wins, for a
   file name's language and for a language's grammar alike (`extensionDescriptionRegistry.ts`, `languagesAssociations.ts`, `TMGrammarFactory.ts`). This
   one would win over nearly every other and take its files from it, so the command refuses to install beside one unless
@@ -295,8 +300,7 @@ package, `vscode/wiseowl-cobol.vsix` beside `cobol.dll`, and the user asks for i
   (npm `vscode-textmate`, `vscode-oniguruma`) over the suites' programs is a measurement made by hand after a change of the grammar.
 - *The Marketplace* is the owner's: it needs an account. Create the publisher `wiseowlsoftware` (display name Wise Owl Software) at
   marketplace.visualstudio.com/manage, choose New extension, Visual Studio Code, and upload the .vsix of the released package. If that id is
-  taken, `publisher` in `editors/vscode/package.json` and `VsCodeCommand.ExtensionId` change together. The Marketplace takes a version
-  once, so a second preview of the same `VersionPrefix` cannot be uploaded. Open VSX, which VSCodium reads, has an account of its own.
+  taken, `publisher` in `editors/vscode/package.json` and `VsCodeCommand.ExtensionId` change together. Open VSX, which VSCodium reads, has an account of its own.
 
 **The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
 The `WiseOwl.COBOL` package is the CLI's publish output, and that output already carries

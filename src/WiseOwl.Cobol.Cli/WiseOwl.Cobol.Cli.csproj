@@ -81,7 +81,11 @@
     <_CobolVsCodeSource Include="..\..\editors\vscode\**;..\..\scripts\vscode\package.py;..\..\LICENSE;..\..\Directory.Build.props" />
   </ItemGroup>
   <Target Name="CobolVsCodeExtension" BeforeTargets="AssignTargetPaths" Inputs="@(_CobolVsCodeSource)" Outputs="$(CobolVsCodeExtension)">
-    <Exec Command="python &quot;$(MSBuildThisFileDirectory)../../scripts/vscode/package.py&quot; --version $(VersionPrefix) --out &quot;$(CobolVsCodeExtension)&quot;"
+    <PropertyGroup>
+      <_CobolProductVersion>$(VersionPrefix)</_CobolProductVersion>
+      <_CobolProductVersion Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</_CobolProductVersion>
+    </PropertyGroup>
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)../../scripts/vscode/package.py&quot; --version $(_CobolProductVersion) --out &quot;$(CobolVsCodeExtension)&quot;"
           StdOutEncoding="utf-8" StdErrEncoding="utf-8" />
   </Target>
 

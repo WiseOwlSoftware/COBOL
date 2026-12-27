@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """package.py — THE EXTENSION AS A .vsix, the package file VS Code installs (editors/vscode/).
 
-    python scripts/vscode/package.py --version 1.0.0 --out FILE.vsix
+    python scripts/vscode/package.py --version 1.0.0-preview.1 --out FILE.vsix
 
 A .vsix is a zip file: the extension's files under `extension/`, a manifest `extension.vsixmanifest` that repeats what
 package.json says, and `[Content_Types].xml`, the parts `vsce package` writes. The build of src/WiseOwl.Cobol.Cli runs this
 script, so the compiler's package holds the extension of its own version and neither the build nor a user needs Node.
 
-The version is the compiler's without its suffix: an extension's version is three numbers. The same sources give the same bytes
+`--version` is the compiler's version. An extension's is three plain numbers and the Marketplace takes each once, so its last
+number holds the patch and the preview (`extension_version`). The same sources give the same bytes
 on every platform: the entries stand in a fixed order with one fixed time and are stored, since two builds of zlib may compress
 the same text to different bytes.
 """
@@ -44,7 +45,17 @@ CONTENT_TYPES = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-def manifest(package: dict[str, Any]) -> str:
+def extension_version(product: str) -> tuple[str, bool]:
+    """The version of the extension that comes with the compiler of version `product`, and whether that is a preview. Major and minor are
+    the compiler's and the last number is its patch times 1000 plus the number of the preview, or plus 999 for the release, so it
+    rises with every version of the compiler: 1.0.0-preview.2 has 1.0.2, 1.0.0 has 1.0.999, 1.0.1-preview.1 has 1.0.1001."""
+    parts = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+))?", product)
+    if parts is None or parts[4] is not None and not 0 < int(parts[4]) < 999:
+        raise SystemExit(f"package.py: a version is x.y.z or x.y.z-preview.n, n from 1 to 998, and {product!r} is not")
+    return f"{parts[1]}.{parts[2]}.{int(parts[3]) * 1000 + int(parts[4] or 999)}", parts[4] is not None
+
+
+def manifest(package: dict[str, Any], preview: bool) -> str:
     source = package["repository"]["url"]
     tags = ",".join([*package["keywords"], *(f"__ext_{e.removeprefix('.')}" for lang in package["contributes"]["languages"] for e in lang["extensions"])])
     properties = {
@@ -53,6 +64,8 @@ def manifest(package: dict[str, Any]) -> str:
         "Microsoft.VisualStudio.Code.ExtensionPack": "",
         "Microsoft.VisualStudio.Code.ExtensionKind": "ui,workspace,web",
         "Microsoft.VisualStudio.Code.LocalizedLanguages": "",
+        # What `vsce publish --pre-release` writes: the Marketplace offers the version to those who ask for pre-releases.
+        **({"Microsoft.VisualStudio.Code.PreRelease": "true"} if preview else {}),
         "Microsoft.VisualStudio.Services.Links.Source": source,
         "Microsoft.VisualStudio.Services.Links.Learn": package["homepage"],
         "Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown": "true",
@@ -85,15 +98,14 @@ def manifest(package: dict[str, Any]) -> str:
 """
 
 
-def write(out: Path, version: str) -> None:
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-        raise SystemExit(f"package.py: the version of an extension is three numbers, and {version!r} is not")
+def write(out: Path, product: str) -> None:
+    version, preview = extension_version(product)
     unlisted = {p for p in SOURCE.rglob("*") if p.is_file()} - set(FILES.values())
     if unlisted:
         raise SystemExit(f"package.py: FILES does not list {', '.join(sorted(p.relative_to(SOURCE).as_posix() for p in unlisted))}")
     package = json.loads(FILES["package.json"].read_text(encoding="utf-8"))
     package["version"] = version
-    entries = {"extension.vsixmanifest": manifest(package), "[Content_Types].xml": CONTENT_TYPES}
+    entries = {"extension.vsixmanifest": manifest(package, preview), "[Content_Types].xml": CONTENT_TYPES}
     for name, path in FILES.items():
         entries[f"extension/{name}"] = path.read_text(encoding="utf-8")
     entries["extension/package.json"] = json.dumps(package, indent=2, ensure_ascii=False) + "\n"
@@ -117,7 +129,7 @@ def write(out: Path, version: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--version", required=True)
+    parser.add_argument("--version", required=True, help="the compiler's version")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     write(args.out, args.version)

@@ -142,6 +142,459 @@
           }
         },
         {
+          "begin": "(?i)^(?=.*[\\\"']-)(?=.*(?:BX|B)[\\\"'])(?=^.{7}(?:[^\\\"'*]|\\*(?!>)|\\\"[^\\\"]*\\\"|'[^']*')*(?<![\\p{L}\\p{M}\\p{N}_-])(?:BX|B)(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|'(?:[^']|'')*')-\\s*(?:$|(?<=^.{72})))(.{6})(?: |([Dd]))(.{0,65})(.*)$",
+          "beginCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#program-text"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "end": "^(?!.{7}\\s*(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|'(?:[^']|'')*')-\\s*(?:$|(?<=^.{72})))(?=.{6}[ Dd]\\s*[\\\"'])(.{6})(?: |([Dd]))(.{0,65})(.*)$|^(?!.{6}(?:[*/]|[ Dd]\\s*[\\\"']|\\s*$)|.{0,6}$)",
+          "endCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#boolean-continued"
+                },
+                {
+                  "include": "#code"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^(.{6})([*/])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "3": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            },
+            {
+              "match": "^(.{6})([ Dd])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "keyword.control.indicator.cobol"
+                },
+                "3": {
+                  "patterns": [
+                    {
+                      "include": "#boolean-continued"
+                    },
+                    {
+                      "include": "#code"
+                    }
+                  ]
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?i)^(?=.*(?:BX|B)[\\\"'])(?=^.{7}(?>(?:[^\\\"'*]|\\*(?!>)|\\\"[^\\\"]*\\\"|'[^']*')*)(?:(?<=(?i:BX))(?<![\\p{L}\\p{M}\\p{N}_-]..)|(?<=(?i:B))(?<![\\p{L}\\p{M}\\p{N}_-].))[\\\"'])(.{6})(?: |([Dd]))(.{0,65})(.*)$",
+          "beginCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#program-text"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "while": "^(?=.{6}(?:[*/]|-\\s*[\\\"']|\\s*$)|.{0,6}$)",
+          "patterns": [
+            {
+              "match": "^(.{6})([*/])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "3": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            },
+            {
+              "match": "^(.{6})(-)(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "keyword.control.indicator.continuation.cobol"
+                },
+                "3": {
+                  "patterns": [
+                    {
+                      "include": "#boolean-continued"
+                    },
+                    {
+                      "include": "#code"
+                    }
+                  ]
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?i)^(?=.*[\\\"']-)(?=.*(?:NX|N)[\\\"'])(?=^.{7}(?:[^\\\"'*]|\\*(?!>)|\\\"[^\\\"]*\\\"|'[^']*')*(?<![\\p{L}\\p{M}\\p{N}_-])(?:NX|N)(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|'(?:[^']|'')*')-\\s*(?:$|(?<=^.{72})))(.{6})(?: |([Dd]))(.{0,65})(.*)$",
+          "beginCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#program-text"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "end": "^(?!.{7}\\s*(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|'(?:[^']|'')*')-\\s*(?:$|(?<=^.{72})))(?=.{6}[ Dd]\\s*[\\\"'])(.{6})(?: |([Dd]))(.{0,65})(.*)$|^(?!.{6}(?:[*/]|[ Dd]\\s*[\\\"']|\\s*$)|.{0,6}$)",
+          "endCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#national-continued"
+                },
+                {
+                  "include": "#code"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^(.{6})([*/])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "3": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            },
+            {
+              "match": "^(.{6})([ Dd])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "keyword.control.indicator.cobol"
+                },
+                "3": {
+                  "patterns": [
+                    {
+                      "include": "#national-continued"
+                    },
+                    {
+                      "include": "#code"
+                    }
+                  ]
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?i)^(?=.*(?:NX|N)[\\\"'])(?=^.{7}(?>(?:[^\\\"'*]|\\*(?!>)|\\\"[^\\\"]*\\\"|'[^']*')*)(?:(?<=(?i:NX))(?<![\\p{L}\\p{M}\\p{N}_-]..)|(?<=(?i:N))(?<![\\p{L}\\p{M}\\p{N}_-].))[\\\"'])(.{6})(?: |([Dd]))(.{0,65})(.*)$",
+          "beginCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#program-text"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "while": "^(?=.{6}(?:[*/]|-\\s*[\\\"']|\\s*$)|.{0,6}$)",
+          "patterns": [
+            {
+              "match": "^(.{6})([*/])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "3": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            },
+            {
+              "match": "^(.{6})(-)(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "keyword.control.indicator.continuation.cobol"
+                },
+                "3": {
+                  "patterns": [
+                    {
+                      "include": "#national-continued"
+                    },
+                    {
+                      "include": "#code"
+                    }
+                  ]
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?i)^(?=.*[\\\"']-)(?=.*(?:X)[\\\"'])(?=^.{7}(?:[^\\\"'*]|\\*(?!>)|\\\"[^\\\"]*\\\"|'[^']*')*(?<![\\p{L}\\p{M}\\p{N}_-])(?:X)(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|'(?:[^']|'')*')-\\s*(?:$|(?<=^.{72})))(.{6})(?: |([Dd]))(.{0,65})(.*)$",
+          "beginCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#program-text"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "end": "^(?!.{7}\\s*(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|'(?:[^']|'')*')-\\s*(?:$|(?<=^.{72})))(?=.{6}[ Dd]\\s*[\\\"'])(.{6})(?: |([Dd]))(.{0,65})(.*)$|^(?!.{6}(?:[*/]|[ Dd]\\s*[\\\"']|\\s*$)|.{0,6}$)",
+          "endCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#hexadecimal-continued"
+                },
+                {
+                  "include": "#code"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "patterns": [
+            {
+              "match": "^(.{6})([*/])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "3": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            },
+            {
+              "match": "^(.{6})([ Dd])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "keyword.control.indicator.cobol"
+                },
+                "3": {
+                  "patterns": [
+                    {
+                      "include": "#hexadecimal-continued"
+                    },
+                    {
+                      "include": "#code"
+                    }
+                  ]
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "begin": "(?i)^(?=.*(?:X)[\\\"'])(?=^.{7}(?>(?:[^\\\"'*]|\\*(?!>)|\\\"[^\\\"]*\\\"|'[^']*')*)(?:(?<=(?i:X))(?<![\\p{L}\\p{M}\\p{N}_-].))[\\\"'])(.{6})(?: |([Dd]))(.{0,65})(.*)$",
+          "beginCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#program-text"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "while": "^(?=.{6}(?:[*/]|-\\s*[\\\"']|\\s*$)|.{0,6}$)",
+          "patterns": [
+            {
+              "match": "^(.{6})([*/])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "3": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            },
+            {
+              "match": "^(.{6})(-)(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "keyword.control.indicator.continuation.cobol"
+                },
+                "3": {
+                  "patterns": [
+                    {
+                      "include": "#hexadecimal-continued"
+                    },
+                    {
+                      "include": "#code"
+                    }
+                  ]
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            }
+          ]
+        },
+        {
           "match": "^(.{6})([Dd])(.{0,65})(.*)$",
           "captures": {
             "1": {
@@ -271,6 +724,78 @@
               "name": "comment.block.comment-entry.cobol"
             }
           }
+        },
+        {
+          "begin": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])((?:BX|B)(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|'(?:[^']|'')*'))(?=-\\s*$)",
+          "beginCaptures": {
+            "1": {
+              "patterns": [
+                {
+                  "include": "#literal"
+                }
+              ]
+            }
+          },
+          "end": "(?<=[\\\"'])(?!-)|^(?!\\s*(?:[\\\"']|\\*>|$))",
+          "patterns": [
+            {
+              "include": "#boolean-continued"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#symbol"
+            }
+          ]
+        },
+        {
+          "begin": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])((?:NX|N)(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|'(?:[^']|'')*'))(?=-\\s*$)",
+          "beginCaptures": {
+            "1": {
+              "patterns": [
+                {
+                  "include": "#literal"
+                }
+              ]
+            }
+          },
+          "end": "(?<=[\\\"'])(?!-)|^(?!\\s*(?:[\\\"']|\\*>|$))",
+          "patterns": [
+            {
+              "include": "#national-continued"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#symbol"
+            }
+          ]
+        },
+        {
+          "begin": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])((?:X)(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|'(?:[^']|'')*'))(?=-\\s*$)",
+          "beginCaptures": {
+            "1": {
+              "patterns": [
+                {
+                  "include": "#literal"
+                }
+              ]
+            }
+          },
+          "end": "(?<=[\\\"'])(?!-)|^(?!\\s*(?:[\\\"']|\\*>|$))",
+          "patterns": [
+            {
+              "include": "#hexadecimal-continued"
+            },
+            {
+              "include": "#comment"
+            },
+            {
+              "include": "#symbol"
+            }
+          ]
         },
         {
           "match": "(?i)^(\\s*)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*)(?=\\s+SECTION(?![\\p{L}\\p{M}\\p{N}_-]))",
@@ -670,6 +1195,66 @@
           }
         }
       ]
+    },
+    "boolean-continued": {
+      "match": "(?:(?<=^.{7})|^)\\s*(\\\"|')((?:(?!\\1).|\\1\\1)*)(\\1|$)",
+      "name": "string.quoted.double.boolean.cobol",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.string.begin.cobol"
+        },
+        "2": {
+          "patterns": [
+            {
+              "name": "constant.character.escape.cobol",
+              "match": "\"\"|''"
+            }
+          ]
+        },
+        "3": {
+          "name": "punctuation.definition.string.end.cobol"
+        }
+      }
+    },
+    "national-continued": {
+      "match": "(?:(?<=^.{7})|^)\\s*(\\\"|')((?:(?!\\1).|\\1\\1)*)(\\1|$)",
+      "name": "string.quoted.double.national.cobol",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.string.begin.cobol"
+        },
+        "2": {
+          "patterns": [
+            {
+              "name": "constant.character.escape.cobol",
+              "match": "\"\"|''"
+            }
+          ]
+        },
+        "3": {
+          "name": "punctuation.definition.string.end.cobol"
+        }
+      }
+    },
+    "hexadecimal-continued": {
+      "match": "(?:(?<=^.{7})|^)\\s*(\\\"|')((?:(?!\\1).|\\1\\1)*)(\\1|$)",
+      "name": "string.quoted.double.hexadecimal.cobol",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.string.begin.cobol"
+        },
+        "2": {
+          "patterns": [
+            {
+              "name": "constant.character.escape.cobol",
+              "match": "\"\"|''"
+            }
+          ]
+        },
+        "3": {
+          "name": "punctuation.definition.string.end.cobol"
+        }
+      }
     },
     "picture": {
       "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(PICTURE|PIC)(?:(\\s+)(IS))?(\\s+)((?:(?!==)[^\\s.,;]|[.,;](?!\\s|$))+)",

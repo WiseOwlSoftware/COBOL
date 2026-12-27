@@ -173,6 +173,60 @@ def _literals(prefix: str, scope: str) -> list[dict[str, Any]]:
             for q, kind in (('"', "double"), ("'", "single"))]
 
 
+#: The kinds of literal with a prefix, which the lines that continue one do not repeat: the prefixes and the scope.
+KINDS = {"boolean": ("BX", "B"), "national": ("NX", "N"), "hexadecimal": ("X",)}
+#: The rest of a line that goes on with a literal, and the text before a literal: whole literals and no comment.
+PIECE = r"(?:\"(?:[^\"]|\"\")*\"|'(?:[^']|'')*')"
+BEFORE_IT = r"(?:[^\"'*]|\*(?!>)|\"[^\"]*\"|'[^']*')*"
+
+
+def _continued(form: str) -> list[dict[str, Any]]:
+    """The regions of a literal that goes on in the next lines (§2023:6.2.3.2 SR4, §2023:6.3.5, §2023:6.4.2): one that ends with the floating indicator
+    `"-` goes on until a piece without it, and in fixed form one with no closing symbol goes on while column 7 holds a hyphen.
+    Comment lines and blank lines may stand between."""
+    fixed = form == "fixed"
+    start = "^.{7}" if fixed else "^"
+    line = r"^(.{6})(?: |([Dd]))(.{0,65})(.*)$"
+    ends = r"-\s*(?:$|(?<=^.{72}))" if fixed else r"-\s*$"
+    rules = []
+    for kind, prefixes in KINDS.items():
+        def areas(*text: str) -> dict[str, Any]:
+            return _groups({1: SEQUENCE, 2: "keyword.control.indicator.debugging", 3: _rules(*text), 4: IDENTIFICATION})
+
+        goes_on = f"{kind}-continued"
+        prefix = f"(?:{'|'.join(prefixes)})"
+        if fixed:
+            unclosed = "|".join(rf"(?<=(?i:{p}))(?<!{W}{'.' * len(p)})" for p in prefixes)
+            rules += [
+                {
+                    "begin": rf"(?i)^(?=.*[\"']-)(?=.*{prefix}[\"'])(?={start}{BEFORE_IT}{BEFORE}{prefix}{PIECE}{ends}){line[1:]}",
+                    "beginCaptures": areas("program-text"),
+                    "end": rf"^(?!.{{7}}\s*{PIECE}{ends})(?=.{{6}}[ Dd]\s*[\"']){line[1:]}|^(?!.{{6}}(?:[*/]|[ Dd]\s*[\"']|\s*$)|.{{0,6}}$)",
+                    "endCaptures": areas(goes_on, "code"),
+                    "patterns": [
+                        _fixed("[*/]", "comment.line.indicator", "comment.line.indicator"),
+                        _fixed("[ Dd]", "keyword.control.indicator", _rules(goes_on, "code")),
+                    ],
+                },
+                {
+                    "begin": rf"(?i)^(?=.*{prefix}[\"'])(?={start}(?>{BEFORE_IT})(?:{unclosed})[\"']){line[1:]}",
+                    "beginCaptures": areas("program-text"),
+                    "while": r"^(?=.{6}(?:[*/]|-\s*[\"']|\s*$)|.{0,6}$)",
+                    "patterns": [
+                        _fixed("[*/]", "comment.line.indicator", "comment.line.indicator"),
+                        _fixed("-", "keyword.control.indicator.continuation", _rules(goes_on, "code")),
+                    ],
+                },
+            ]
+        else:
+            rules.append({
+                "begin": rf"(?i){BEFORE}({prefix}{PIECE})(?={ends})", "beginCaptures": _groups({1: _rules("literal")}),
+                "end": r"(?<=[\"'])(?!-)|^(?!\s*(?:[\"']|\*>|$))",
+                "patterns": [{"include": f"#{goes_on}"}, {"include": "#comment"}, {"include": "#symbol"}],
+            })
+    return rules
+
+
 def grammar() -> dict[str, Any]:
     w = words()
     keyword = _any([*w["statements"], *w["figurative"], *w["reserved"]]) + AFTER
@@ -228,6 +282,7 @@ def grammar() -> dict[str, Any]:
                     "patterns": [_fixed("[*/]", "comment.line.indicator", "comment.line.indicator"), _fixed(".", ENTRY, ENTRY)],
                 },
                 _fixed("[*/]", "comment.line.indicator", "comment.line.indicator"),
+                *_continued("fixed"),
                 _fixed("[Dd]", "keyword.control.indicator.debugging", _rules("program-text")),
                 _fixed("-", "keyword.control.indicator.continuation", _rules("code")),
                 _match(r"^([^\t]{0,6})(\t)(.*)$", {1: SEQUENCE, 3: _rules("code")}),
@@ -237,6 +292,7 @@ def grammar() -> dict[str, Any]:
             "program-text": {"patterns": opening(r"(?<=^.{7})", " {0,3}")},
             "free-line": {"patterns": [
                 _match(rf"(?i)^(\s*)({entries})(\s*)(\.)(.*)$", {2: "keyword.other.paragraph", 4: PERIOD, 5: ENTRY}),
+                *_continued("free"),
                 *opening("^", r" {0,3}|\t"),
             ]},
             "code": _rules("directive", "comment", "literal", "picture", "function", "heading", "level", "usage", "number", "word", "symbol"),
@@ -252,6 +308,11 @@ def grammar() -> dict[str, Any]:
                 *_literals("BX", ".boolean"), *_literals("NX", ".national"), *_literals("X", ".hexadecimal"), *_literals("B", ".boolean"),
                 *_literals("N", ".national"), *_literals("", ""),
             ]},
+            # The next piece of a literal, at the first text of a line.
+            **{f"{kind}-continued": _match(
+                r"(?:(?<=^.{7})|^)\s*(\"|')((?:(?!\1).|\1\1)*)(\1|$)",
+                {1: "punctuation.definition.string.begin", 2: {"patterns": [_scope("constant.character.escape", match="\"\"|''")]},
+                 3: "punctuation.definition.string.end"}, name=f"string.quoted.double.{kind}.cobol") for kind in KINDS},
             "picture": _match(rf"(?i){BEFORE}(PICTURE|PIC)(?:(\s+)(IS))?(\s+)((?:(?!==)[^\s.,;]|[.,;](?!\s|$))+)",
                               {1: CLAUSE, 3: CLAUSE, 5: "support.type.picture"}),
             "function": {"patterns": [
