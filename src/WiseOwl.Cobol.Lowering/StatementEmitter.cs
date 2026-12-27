@@ -247,7 +247,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     // A skeleton's bound tree is never emitted (OoDriver.SkeletonClasses): reaching one here is a pipeline defect.
     public Lowered Visit(BoundDeferredToExpansion n) => throw BinderResidueNodes.Deferred(n);
 
-    /// <summary>A refusal can never be compiled into a program: <see cref="BoundRejected.Report"/>
+    /// <summary>A refusal can never be compiled into a program: <see cref="BoundRejected.Report(IRefusalLedger, Editions.Diagnostics.DiagnosticMessage)"/>
     /// recorded an error, and an error fails the compile before code generation. Arriving here means that
     /// invariant broke, and emitting anything (a no-op, a loud stage) would ship a statement the source got wrong.</summary>
     public Lowered Visit(BoundRejected n) => throw BinderResidueNodes.Rejected(n);

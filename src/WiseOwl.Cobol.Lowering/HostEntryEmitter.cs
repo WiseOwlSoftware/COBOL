@@ -38,10 +38,12 @@ namespace WiseOwl.Cobol.Lowering;
 /// leave) and decodes it only when the class test NUMERIC is true of it (ISO §2023:8.8.4.4.4 GR3n);
 /// <see cref="HostLanding.TryDecode"/>). A native cell could not hold such content to be refused.</para>
 /// </summary>
+/// <param name="signEncoding">The over-punch convention of the program's zoned signs, which the profiles of the formals
+/// state.</param>
 /// <param name="atoms">The module's one §2023:8.5.1.12 atom table (<c>ProgramEmitter._atoms</c>, emitted after the entries): the
 /// shape a variable-length record's area states, so the activated program's formal is laid over it.</param>
 /// <param name="dataEmitterFor">A unit's data-division emitter over the host-entry class named, whose tree names the numeric profiles given as that class's fields
-/// (<see cref="TreeEmission.OfHostEntry"/>), which states the description's fresh cell of a formal (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
+/// (<see cref="Emit.TreeEmission.OfHostEntry"/>), which states the description's fresh cell of a formal (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
 /// <param name="editionYear">The ISO edition the compilation targets, which names the condition a function's locate miss raises
 /// (<see cref="Editions.ExceptionNameRule.NameInEdition"/>).</param>
 internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable atoms,

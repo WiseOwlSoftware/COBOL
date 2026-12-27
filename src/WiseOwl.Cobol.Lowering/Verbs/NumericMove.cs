@@ -53,7 +53,7 @@ internal static class NumericMove
     /// <summary>The fill of an alphanumeric figurative constant or an <c>ALL literal</c> holding a non-digit into an elementary numeric receiver (<see cref="MoveKind.FigurativeToNumericImage"/>,
     /// the pre-2023 construct §2023:14.9.25.3 SR5 removed, permitted through 2014 by Annex E.2 item 1): the fill characters repeated to the receiver's width
     /// (§2023:8.3.3.6.4 GR2) are its character image, stored as they are into a receiver that holds its image, and decoded through the item's own byte form
-    /// (<see cref="NumValue.CarrierOfImage"/>) into a native carrier, fixed-point or floating-point: the value its storage bytes would hold if the fill characters were laid over them, the
+    /// (<see cref="NumValue.CarrierOfImage(EmitBuilder, PlaceTree, EmitExpr, DataItem)"/>) into a native carrier, fixed-point or floating-point: the value its storage bytes would hold if the fill characters were laid over them, the
     /// deterministic one of the undefined result (§1985:VI.6.4.7). A receiver whose operand is not numeric takes the loud statement that names
     /// <paramref name="fillCite"/>, the rule the sender's provenance blames. MoveClassifier gives this kind only to those two senders: any other is a drift of the two, and throws.</summary>
     public static EmitStmt BuildFillImage(EmitContext ctx, Place target, BoundOperand sender, string fillCite)
@@ -82,7 +82,11 @@ internal static class NumericMove
     private static readonly CtorRef StringOfFill = new(new PrimitiveType(Primitive.String), [Char, new PrimitiveType(Primitive.Int32)]);
 
     /// <summary>The statement that stores <paramref name="sender"/> into <paramref name="target"/>, or false when the MOVE is not this class or a place has no tree.</summary>
+    /// <param name="ctx">The unit being emitted.</param>
+    /// <param name="target">The receiving item.</param>
+    /// <param name="sender">The sending operand.</param>
     /// <param name="senderFirst">Whether the move keeps the MOVE statement's own order of identification (<c>EmitReceiver</c>'s decision).</param>
+    /// <param name="statement">The store, null when the answer is false.</param>
     public static bool TryBuild(EmitContext ctx, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;

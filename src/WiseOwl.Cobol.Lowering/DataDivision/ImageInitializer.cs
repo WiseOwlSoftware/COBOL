@@ -27,9 +27,12 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// form (radix-2 / BCD / IEEE / INDEX bytes), never a run of ASCII '0' characters. The EXTERNAL path asks this
     /// seeder, so that default is not hand-rolled a second time in the binder (a second seeder with a char-fill model
     /// would not know the byte forms).</para></summary>
+    /// <param name="item">The entry whose image is composed, with every occurrence of a fixed table.</param>
+    /// <param name="useValues">False composes the category default in place of every VALUE.</param>
     /// <param name="subs">The occurrence context: the subscripts of every OCCURS level entered on the way down
     /// from the record root, most inclusive first (the twin of <see cref="FieldInitializer.FieldInit"/>'s, so the
     /// two lanes key a Format 2 (table) VALUE the same way).</param>
+    /// <param name="recipe">The rule the image is composed by; a CONSTANT RECORD replaces it with its own.</param>
     public EmitExpr ImageInitOf(DataItem item, bool useValues = true, Subscripts subs = default,
         SeedRecipe recipe = SeedRecipe.InitialState)
     {
@@ -106,9 +109,12 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     public EmitExpr BackingSeedOver(DataItem canonical, GroupArea over) =>
         ImageInitOfOne(canonical, useValues: true, default, SeedRecipe.InitialState, over);
 
+    /// <param name="item">The entry, one occurrence of it when it is a table.</param>
+    /// <param name="useValues">False composes the category default in place of every VALUE.</param>
     /// <param name="subs">The subscript tuple of this occurrence: the twin of
     /// <see cref="ValueInitializer.InitializerFor"/>'s parameter of the same name, so the image lane and the
     /// native-field lane compose one occurrence from the same literal text.</param>
+    /// <param name="recipe">Whether the image is the initial state or what INITIALIZE leaves.</param>
     /// <param name="over">The enclosing group's VALUE area over this item, when one governs it
     /// (<see cref="BackingSeedOver"/>); null everywhere else.</param>
     private EmitExpr ImageInitOfOne(DataItem item, bool useValues, Subscripts subs, SeedRecipe recipe, GroupArea? over = null)
@@ -157,6 +163,9 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// an unwritten slot already is), and a <c>.SeedDynTable(ordinal, table)</c> for every dynamic-capacity table,
     /// which has no unwritten state: its FROM capacity of element cells, each seeded by this same method one scope
     /// down (§2023:8.5.1.9.1). Empty when the scope has no component.</summary>
+    /// <param name="b">The builder of the chained calls.</param>
+    /// <param name="cell">The expression of the cell to seed, which the first call is made on.</param>
+    /// <param name="root">The record or element whose scope the cell is.</param>
     /// <param name="useValues">False for a plain external record (§2023:13.18.63.4 GR4a): no VALUE seeds the initial
     /// state, though the occurrences of a table that writes INITIALIZED are still composed as an
     /// INITIALIZE … TO VALUE composes them (§2023:8.5.1.9.5).</param>

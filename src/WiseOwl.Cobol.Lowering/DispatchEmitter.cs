@@ -344,7 +344,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
 
     /// <summary>True when a statement list contains a <see cref="BoundNextSentence"/> anywhere: recursing over the
     /// generated <see cref="BoundStatementTree.StatementChildren"/>, which is the one drift-proof
-    /// enumeration of every nesting container the binder produces (IF/EVALUATE arms, inline-PERFORM & SEARCH bodies,
+    /// enumeration of every nesting container the binder produces (IF/EVALUATE arms, inline-PERFORM and SEARCH bodies,
     /// READ/keyed/WRITE/CALL/arithmetic phrases), so a new container node is covered automatically. A missed container
     /// would emit a goto with no label → a loud backend compile failure, never a silent misjump.</summary>
     private static bool ContainsNextSentence(IReadOnlyList<BoundStatement> stmts) => stmts.Any(HasNextSentence);

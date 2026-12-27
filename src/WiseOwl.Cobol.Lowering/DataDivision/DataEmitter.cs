@@ -92,11 +92,11 @@ internal sealed class DataEmitter
 
     /// <summary>The factory of a formal's fresh cell (<c>static () =&gt; new StorageCell …</c>): the description's
     /// category-default record image of <paramref name="width"/> positions (<see cref="UnboundFormalCarrierNode"/>'s record arm) with every
-    /// dynamic-capacity table seeded at its FROM capacity (<see cref="CellDynSeeds"/>). The activated program's area
+    /// dynamic-capacity table seeded at its FROM capacity (<see cref="ImageInitializer.CellDynSeeds"/>). The activated program's area
     /// formal takes it whenever no argument's area is laid over (<see cref="AreaFormalShape(EmitBuilder, DataItem)"/>), and a .NET host entry
     /// builds the area it passes from it, so a table the host's area holds is created, grown and
     /// initialized by the description exactly as the program's own is. <paramref name="firstOrdinal"/> is
-    /// <see cref="CellDynSeeds"/>'s. The factory is a node, a static lambda of <c>Func&lt;StorageCell&gt;</c>, so the host entry
+    /// <see cref="ImageInitializer.CellDynSeeds"/>'s. The factory is a node, a static lambda of <c>Func&lt;StorageCell&gt;</c>, so the host entry
     /// class takes it as one.</summary>
     public EmitExpr FreshArea(DataItem formal, int width, int? firstOrdinal = null) => CellFactory(_images.NewCell(formal, width, useValues: false, firstOrdinal));
 

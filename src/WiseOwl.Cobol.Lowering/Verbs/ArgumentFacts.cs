@@ -111,6 +111,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
     /// binder built it, and for a reference-modified one at its evaluated length (§2023:8.4.3.3.4 GR5c), which §2023:14.8.2.2 rule 1 and §2023:14.8.3.2 compare with the activated
     /// element's item. The binder's own measure of a slice whose length is a run-time value is its maximum extent (docs/conformance D-RM1 a)).</summary>
     /// <param name="operand">The item, or null for an argument that is a value.</param>
+    /// <param name="description">The item's description as the binder built it.</param>
     public EmitExpr DescribedItem(Place? operand, ActivationDescription description)
     {
         var built = ActivationDescriptionTree.Of(description);

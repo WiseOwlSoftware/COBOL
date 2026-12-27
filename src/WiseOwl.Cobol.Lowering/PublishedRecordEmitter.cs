@@ -109,7 +109,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         return b.For([b.LocalDecl(i, I(0))], b.Binary(BinaryOp.Less, Ld(i), bound(i)), b.Store(b.LocalAt(i), Add(Ld(i), I(1))), b.Block([.. body(i)]));
     }
 
-    /// <summary>A numeric member's profile as the <c>in</c> argument of a runtime call: the entry class's static field (<see cref="profileOf"/>).</summary>
+    /// <summary>A numeric member's profile as the <c>in</c> argument of a runtime call: the entry class's static field (<c>profileOf</c>).</summary>
     private EmitExpr ProfileOf(DataItem leaf) =>
         b.AddressOf(b.FieldAt(null, new FieldRef(new ModuleType(hostClass), profileOf(leaf), Profile, true)), EmitRefKind.In);
 

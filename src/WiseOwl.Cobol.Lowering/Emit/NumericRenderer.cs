@@ -911,7 +911,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     ///   checking off, or in an exempt context, the decode stays the tolerant deterministic one the standard's
     ///   "undefined" permits.</item>
     /// </list>
-    /// <paramref name="profile"/> is the item's numeric profile as the caller's tree references it (<see cref="PlaceTree.Profile"/>), or null for the unit's tree's own reference
+    /// <paramref name="profile"/> is the item's numeric profile as the caller's tree references it (<see cref="PlaceTree.Profile(DataItem)"/>), or null for the unit's tree's own reference
     /// (<see cref="UnitProfile"/>).</summary>
     internal static NumX WindowedNode(EmitExpr image, DataItem item, PicInfo pic, SendingRef sending, WindowedRead read, EmitExpr? profile = null)
     {
@@ -1052,7 +1052,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             ChecksIntermediateRange, _rcv.FloatInSet);
 
     /// <summary>The rendered carrier agrees with the node's lane, or the compilation stops: the lane of
-    /// every numeric node is <see cref="NumericLanes.LaneOf"/>, the one function the type 6 classifier also reads, and a node the
+    /// every numeric node is <see cref="NumericLanes.LaneOf(BoundExpr, LaneContext)"/>, the one function the type 6 classifier also reads, and a node the
     /// renderer carries on a lane outside it is an internal compiler error in every build, so the whole conformance corpus is the drift
     /// test of the two. Where the node's facts decide one Int128 or wide carrier, its scale and digit bound must agree as well (the
     /// later lane decisions read them). A node that is a statement's final transfer (<c>_outermost</c>) lands at the receiver and is
@@ -1219,7 +1219,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         : ctx.CurrentOptions.IntermediateRounding;
 
     /// <summary>The decimal text <paramref name="x"/> has where standard arithmetic rounds a standard intermediate data item to
-    /// 31 digits (§2002:8.8.1.3.1.3): <paramref name="dec"/> itself for any other mode, and for an operand that is no arithmetic
+    /// 31 digits (§2002:8.8.1.3.1.3): <paramref name="x"/>'s own node for any other mode, and for an operand that is no arithmetic
     /// result (a data item or literal of at most 31 digits is already within it).</summary>
         internal EmitExpr SidiRoundedNode(NumX x)
     {
@@ -1623,6 +1623,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <para>The landing is exact only to <paramref name="toScale"/>. An SDIDI carries its exponent at run
     /// time, so there is no compile-time scale to preserve and the value lands at the argument list's common
     /// scale; a quotient with more fraction digits than that is truncated before the function sees it.</para></summary>
+    /// <param name="x">The value on any settled carrier.</param>
+    /// <param name="toScale">The fraction digits of the result.</param>
     /// <param name="mode">The rounding of the narrowing. TRUNCATION is this helper's contract and every
     /// value-semantics caller takes it (alignment is not a ROUNDED transfer; §2023:14.7.7 GR3 NOTE 1 gives ROUNDED only to
     /// the final transfer). The one caller that passes otherwise is the report SUM accumulation, where the
@@ -1703,7 +1705,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         };
     }
 
-    /// <summary>The numeric profile of <paramref name="item"/> as the tree of the unit being emitted references it (<see cref="PlaceTree.Profile"/>), for a caller that has no
+    /// <summary>The numeric profile of <paramref name="item"/> as the tree of the unit being emitted references it (<see cref="PlaceTree.Profile(DataItem)"/>), for a caller that has no
     /// <see cref="EmitContext"/>, stamped with the family the shared numeric builder has open.</summary>
     internal static EmitExpr UnitProfile(DataItem item)
     {

@@ -99,6 +99,7 @@ internal sealed class ProgramEmitter
     /// read-only, the storage-form decision and the file-connector qualification already ran inside Bind; the
     /// OO class table and interface-data forests arrive on the compilation, so emission does not
     /// touch the bind host's session state.</summary>
+    /// <param name="comp">The bound run unit, free of errors.</param>
     /// <param name="assemblySimpleName">The emitted assembly's simple name: every emitted type lives in its
     /// one-segment namespace <c>Cobol.&lt;S&gt;</c> (<see cref="CsNames.ModuleNamespaceOf"/>).
     /// </param>

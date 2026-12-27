@@ -81,7 +81,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         });
 
     /// <summary>One in-place resultant (<c>receiver ← receiver op value</c>) computed and stored inside its own
-    /// size-error guard (<see cref="GuardedStore"/>). The one shape of the in-place store, asked by
+    /// size-error guard (<see cref="SizeErrorScope.GuardedStore"/>). The one shape of the in-place store, asked by
     /// <see cref="EmitInPlace"/> per receiver and by <see cref="CorrespondingEmitter.Emit"/> per corresponding pair.
     /// <para>The combine is the final transfer to the receiver: outermost, so a MULTIPLY BY product past the carrier rounds
     /// once at the receiver's scale with its mode (<see cref="NumericRenderer.Combine"/>); a sum is <see cref="NumericRenderer.SumInto(Place, string, NumX, in ReceiverContext)"/>'s.</para>

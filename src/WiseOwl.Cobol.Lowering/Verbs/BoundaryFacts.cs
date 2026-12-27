@@ -26,10 +26,10 @@ internal static class BoundaryFacts
         item is { Pic: { Category: PicCategory.Numeric } pp } && pp.Usage is not Usage.Index ? NumProfileTree.Of(pp, signEncoding) : null;
 
     /// <summary>The storage length an item states for §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's "same length":
-    /// <see cref="BoundaryLength"/> for a text-carried item, and the item's BYTE-LENGTH (<c>DataItem.ImageWidth</c>, the one
+    /// <see cref="BoundaryLength(Place)"/> for a text-carried item, and the item's BYTE-LENGTH (<c>DataItem.ImageWidth</c>, the one
     /// width authority) for a fixed-point or floating-point native cell, so a <c>PIC 9(4)</c> argument and a <c>PIC X(4)</c>
     /// formal are both four long. A USAGE INDEX item, a pointer or object reference and a variable-length group state none
-    /// (their conformance is another rule's); only a RETURNING item's fit uses <see cref="BoundaryLength"/> alone, because a
+    /// (their conformance is another rule's); only a RETURNING item's fit uses <see cref="BoundaryLength(Place)"/> alone, because a
     /// native cell is not fitted.</summary>
     public static int ArgumentLength(Place p) => ArgumentLength(p.DescribedItem, ActivationCrossing.Of(p));
 
