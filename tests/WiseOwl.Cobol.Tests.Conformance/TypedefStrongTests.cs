@@ -111,9 +111,9 @@ public sealed class TypedefStrongTests
     }
 
     /// <summary>§2023:13.18.57.3 SR3 — a strongly-typed item shall not be renamed in whole or in part; a level-66 RENAMES
-    /// spanning a strong record's fields is COBOL1532.</summary>
+    /// spanning a strong record's fields is COBOL5992.</summary>
     [Fact]
-    public void RenamesOverStrongItem_Rejected1532()
+    public void RenamesOverStrongItem_Rejected5992()
     {
         var (ok, diag) = EditionHarness.Compile("""
             IDENTIFICATION DIVISION.

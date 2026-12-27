@@ -39,10 +39,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// whether ALIGNED is legal and the walk that implements it cannot disagree about what a bit item is.</para>
 ///
 /// <para><b>Edition axis.</b> ALIGNED is reserved from COBOL-2002 (§2023:8.9; <c>ReservedWords.Table.cs</c>), so at
-/// <c>--std 85</c> the word is a user-defined word and never reaches this pass as a clause: the reservation
-/// gate on <c>cobolWord</c>/<c>reservedGatedWord</c> routes it to the §2023:8.9 funnel instead. The 2002 introduction
-/// gate for the clause is <c>DataConstructGate.CheckAlignedClause</c>; this pass is a plain syntax
-/// rule and is edition-agnostic.</para>
+/// <c>--std 85</c> a program may name an item ALIGNED. The word written in the clause position is parsed as the clause
+/// at every edition, and below 2002 its introduction gate (<c>DataConstructGate.CheckAlignedClause</c>) refuses it.
+/// This pass is a plain syntax rule and is edition-agnostic.</para>
 /// </para>
 /// </remarks>
 internal sealed class CheckAlignedClausesPass : IBindPass

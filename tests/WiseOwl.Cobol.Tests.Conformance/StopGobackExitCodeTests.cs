@@ -340,7 +340,8 @@ public sealed class StopGobackExitCodeTests
     /// <summary>⛔ A CALLED PROGRAM'S <c>GOBACK RETURNING x</c> WITH NO HEADER ITEM HAS NO RESULT TO HAND OVER.
     /// §2023:14.9.18.4 GR2's activation result exists only for a header RETURNING phrase, and a status is inert
     /// in a called program (GR3 confines it to a program "not under the control of a calling runtime element"). The
-    /// activator continues and the run unit's exit status is the MAIN program's.</summary>
+    /// activator continues and the run unit's exit status is the MAIN program's. The main program ends with a STOP RUN that names
+    /// no status, so a status the callee set would be the one the run unit ends with.</summary>
     [Fact]
     public void CalledGobackReturningWithoutAHeaderItem_IsInert_AndTheMainProgramsStatusStands()
     {
@@ -351,7 +352,7 @@ public sealed class StopGobackExitCodeTests
             MAIN.
                 CALL "PB4335CALLEE".
                 DISPLAY "back".
-                GOBACK WITH ERROR STATUS 6.
+                STOP RUN.
             END PROGRAM PB4335CALLER.
             IDENTIFICATION DIVISION.
             PROGRAM-ID. PB4335CALLEE.
@@ -365,7 +366,7 @@ public sealed class StopGobackExitCodeTests
             """;
         var (exit, stdout, detail) = new WiseOwlCobolCompiler(2023).CompileAndRunExit(src);
         Assert.True(stdout == "back", detail);
-        Assert.Equal(6, exit);
+        Assert.Equal(0, exit);
     }
 
     /// <summary>

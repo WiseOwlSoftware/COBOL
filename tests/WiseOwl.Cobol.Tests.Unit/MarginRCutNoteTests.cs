@@ -196,7 +196,9 @@ public sealed class MarginRCutNoteTests : IDisposable
     [Fact] // §2023:6.3.7.2: a comment line's text runs "up to margin R", and a comment line is not program text
     public void ACommentLinePastMarginR_IsNotACut()
     {
-        string commentLine = "      * a comment line whose text runs on and on and on and on past margin R of the line";
+        // Its program-text area is blank and its text stands past margin R, the one shape the between-lines question would
+        // ask about were the line not excluded as a comment line.
+        string commentLine = "      *".PadRight(72) + "CONTENT WS-REPLY";
         var diagnostics = Compile(Program([.. Head, "           CALL \"SUBPROG\" USING WS-MSG BY", commentLine, "           STOP RUN."]));
 
         Assert.Empty(Notes(diagnostics));

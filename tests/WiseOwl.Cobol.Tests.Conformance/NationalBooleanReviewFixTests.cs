@@ -95,7 +95,7 @@ public sealed class NationalBooleanReviewFixTests
     [Theory]
     [InlineData("01 A-VAR PIC X(2).\n   88 F VALUE B\"01\".")]   // B" under alphanumeric — SR4
     [InlineData("01 B-VAR PIC 1(2).\n   88 F VALUE \"01\".")]    // plain "…" under boolean — SR10 via SR24
-    public void Level88ValueCategory_Mismatch_Rejected0898(string ws)
+    public void Level88ValueCategory_Mismatch_Rejected5982(string ws)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Prog("NBRF05", ws, "CONTINUE."), 2002);
         Assert.False(ok, "a cross-category 88 VALUE must be rejected (ISO §2023:13.18.63.3 SR4/SR5/SR24→SR10)");

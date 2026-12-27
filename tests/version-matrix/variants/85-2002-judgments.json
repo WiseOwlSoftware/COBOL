@@ -11729,7 +11729,7 @@
     "why": "DL saves the integer 10, and the one body group after it is the control footing of the TERMINATE statement: it fits on line 11 in 1985 (10 + 1, limit 16), and 2002 discards the saved integer there (VCR-7.59). No second page advance is taken."
    }
   },
-  "pb5246_group_indicate_suppressed_generate_85": {
+  "pb5246_group_indicate_suppressed_generate": {
    "VCR-7.138": {
     "reached": false,
     "why": "No ALL literal or other digit fill is moved to a numeric receiver (no MOVE ALL / figurative to a numeric item)."
