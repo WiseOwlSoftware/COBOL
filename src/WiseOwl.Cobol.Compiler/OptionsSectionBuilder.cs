@@ -78,6 +78,8 @@ internal static class OptionsSectionBuilder
         new(nameof(CompilerDriver.Options.ReferencePaths), "--reference", o => List(o.ReferencePaths)),
         new(nameof(CompilerDriver.Options.RepositoryCheck), "--repository-check", o => OnOff(o.RepositoryCheck)),
         new(nameof(CompilerDriver.Options.RepositoryDefinitions), "--repository-definitions", o => OnOff(o.RepositoryDefinitions)),
+        new(nameof(CompilerDriver.Options.AssemblyAttributes), "--assembly-attribute", o => Names(o.AssemblyAttributes)),
+        new(nameof(CompilerDriver.Options.Resources), "--resource", o => Names(o.Resources)),
         new(nameof(CompilerDriver.Options.CheckOnly), "check-only", o => OnOff(o.CheckOnly)),
         new(nameof(CompilerDriver.Options.Listing), "--listing", o => OnOff(o.Listing is not null)),
     ];

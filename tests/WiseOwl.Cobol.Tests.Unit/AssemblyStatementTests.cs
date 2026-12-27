@@ -1,0 +1,190 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using WiseOwl.Cobol.Cli;
+using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Tests.Shared;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit;
+
+/// <summary>What an assembly states of itself and carries (<c>--assembly-attribute</c>, <c>--resource</c>): the same from every back end.</summary>
+public sealed class AssemblyStatementTests : IDisposable
+{
+    private readonly string _work = ScratchDirectory.Create("cobol-statement-");
+
+    public void Dispose() => ScratchDirectory.Remove(_work);
+
+    private ProcessObservation Cobol(params string[] arguments)
+    {
+        var psi = new ProcessStartInfo(TestRepo.CobolCommand) { WorkingDirectory = _work };
+        foreach (string argument in arguments) psi.ArgumentList.Add(argument);
+        return ProcessObserver.ObserveOrThrow(psi);
+    }
+
+    private void Program() => File.WriteAllLines(Path.Combine(_work, "a.cob"),
+        [">>SOURCE FORMAT FREE", "identification division.", "program-id. a1.", "procedure division.", "display \"RAN\"."]);
+
+    /// <summary>Every attribute the option names, a text with quotation marks and line ends among the values, a repeated metadata key's prefix, and two
+    /// files: the assembly holds them as ECMA-335 has them, its version in the Assembly row and in no attribute, and runs.</summary>
+    [Theory]
+    [InlineData("csharp")]
+    [InlineData("cecil")]
+    [InlineData("srm")]
+    public void TheAssembly_HoldsWhatTheCommandStates(string backend)
+    {
+        Program();
+        byte[] content = [0, 1, 2, 255, 10];
+        File.WriteAllBytes(Path.Combine(_work, "data.bin"), content);
+        File.WriteAllText(Path.Combine(_work, "empty.txt"), "");
+        File.WriteAllText(Path.Combine(_work, "args.rsp"), $"""
+            # what a build states
+            a.cob --backend {backend} -o out/app.dll --run
+            --assembly-attribute Version=1.2.3
+            --assembly-attribute FileVersion=4.5.6.7
+            "--assembly-attribute" "InformationalVersion=1.2.3-beta+abc"
+            --assembly-attribute "Company=The ""Owl"" Co"
+            --assembly-attribute Product=P --assembly-attribute Title=T --assembly-attribute "Description=one
+            two" --assembly-attribute "Copyright=© O" --assembly-attribute Trademark=TM --assembly-attribute configuration=Debug
+            --assembly-attribute NeutralLanguage=en-US --assembly-attribute TargetFramework=.NETCoreApp,Version=v11.0
+            --assembly-attribute TargetPlatform=Windows10.0 --assembly-attribute SupportedOSPlatform=Windows
+            --assembly-attribute Metadata:Url=http://x?a=b --assembly-attribute Metadata:Other=
+            --resource data.bin --resource My.Name=empty.txt
+            """.ReplaceLineEndings("\n"));
+
+        var run = Cobol("@args.rsp");
+
+        Assert.Equal((0, "", "RAN"), (run.ExitCode, run.Stderr, run.Stdout.TrimEnd()));
+        using var pe = new PEReader(File.OpenRead(Path.Combine(_work, "out", "app.dll")));
+        var md = pe.GetMetadataReader();
+        Assert.Equal(new Version(1, 2, 3, 0), md.GetAssemblyDefinition().Version);
+        Assert.Equal(
+        [
+            "AssemblyCompanyAttribute(The \"Owl\" Co)", "AssemblyConfigurationAttribute(Debug)", "AssemblyCopyrightAttribute(© O)",
+            "AssemblyDescriptionAttribute(one\ntwo)", "AssemblyFileVersionAttribute(4.5.6.7)", "AssemblyInformationalVersionAttribute(1.2.3-beta+abc)",
+            "AssemblyMetadataAttribute(Other,)", "AssemblyMetadataAttribute(Url,http://x?a=b)", "AssemblyProductAttribute(P)", "AssemblyTitleAttribute(T)",
+            "AssemblyTrademarkAttribute(TM)", "NeutralResourcesLanguageAttribute(en-US)", "SupportedOSPlatformAttribute(Windows)",
+            "TargetFrameworkAttribute(.NETCoreApp,Version=v11.0)", "TargetPlatformAttribute(Windows10.0)",
+        ], Attributes(md).Order(StringComparer.Ordinal));
+        Assert.Equal([("My.Name", ""), ("data.bin", Convert.ToHexString(content))], Resources(pe, md).OrderBy(r => r.Name, StringComparer.Ordinal));
+    }
+
+    /// <summary>The version resource Windows shows holds, byte for byte, what the C# compiler writes from the same attributes in a C# source.</summary>
+    [Theory]
+    [InlineData("csharp", "1.2.3.4", "9.8.7", "1.2.3-beta.4+abc", "Company", "Product", "Title", "Description", "Copyright", "Trademark")]
+    [InlineData("cecil", "1.0.0.0", "1.0.0.0", "1.0.0", "Company")]
+    [InlineData("srm", "65534.1.0.2", "70000.1.x", "x", "Title", "Copyright")]
+    public void TheVersionResource_IsTheOneTheCSharpCompilerWrites(string backend, string version, string fileVersion, string informational, params string[] named)
+    {
+        Program();
+        (string Name, string Value)[] stated = [("Version", version), ("FileVersion", fileVersion), ("InformationalVersion", informational), .. named.Select(n => (n, $"the {n} é"))];
+
+        Assert.Equal(0, Cobol([.. stated.SelectMany(s => new[] { "--assembly-attribute", $"{s.Name}={s.Value}" }), "a.cob", "--library", "--backend", backend, "-o", "app.dll"]).ExitCode);
+
+        using var pe = new PEReader(File.OpenRead(Path.Combine(_work, "app.dll")));
+        var directory = pe.PEHeaders.PEHeader!.ResourceTableDirectory;
+        var section = pe.GetSectionData(directory.RelativeVirtualAddress).GetReader(0, directory.Size);
+        section.Offset = 72;   // past the three directories: the data's address and size
+        int address = section.ReadInt32(), size = section.ReadInt32();
+        Assert.Equal(Expected(stated), pe.GetSectionData(address).GetReader(0, size).ReadBytes(size));
+        if (!OperatingSystem.IsWindows()) return;
+        var shown = FileVersionInfo.GetVersionInfo(Path.Combine(_work, "app.dll"));
+        Assert.Equal((fileVersion, informational, "app.dll"), (shown.FileVersion, shown.ProductVersion, shown.OriginalFilename));
+    }
+
+    /// <summary>An assembly whose command states nothing has version 0.0.0.0 and no version resource.</summary>
+    [Fact]
+    public void AnAssemblyThatStatesNothing_HasNoVersion()
+    {
+        Program();
+        Assert.Equal(0, Cobol("a.cob", "-o", "app.dll").ExitCode);
+
+        using var pe = new PEReader(File.OpenRead(Path.Combine(_work, "app.dll")));
+        Assert.Equal(new Version(0, 0, 0, 0), pe.GetMetadataReader().GetAssemblyDefinition().Version);
+        Assert.Equal(0, pe.PEHeaders.PEHeader!.ResourceTableDirectory.Size);
+        Assert.Empty(Attributes(pe.GetMetadataReader()));
+    }
+
+    [Theory]
+    [InlineData("--assembly-attribute", "Version=1.2.*", "one to four numbers")]
+    [InlineData("--assembly-attribute", "Version=1.65535", "one to four numbers")]
+    [InlineData("--assembly-attribute", "Version=1.2.3.4.5", "one to four numbers")]
+    [InlineData("--assembly-attribute", "Maker=X", "no assembly attribute is named 'Maker'")]
+    [InlineData("--assembly-attribute", "Company", "is not NAME=VALUE")]
+    [InlineData("--resource", "X=", "neither part empty")]
+    public void AStatementThatSaysNothing_IsRefused(string option, string value, string why)
+    {
+        var refused = Cobol("a.cob", option, value);
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains(why, refused.Stderr, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ANameGivenTwice_AndAFileThatIsNotThere_AreRefused()
+    {
+        Program();
+        Assert.Contains("Company is given twice", Cobol("a.cob", "--assembly-attribute", "Company=A", "--assembly-attribute", "company=B").Stderr, StringComparison.Ordinal);
+        Assert.Contains("two resources are named 'a.cob'", Cobol("a.cob", "--resource", "a.cob", "--resource", "a.cob=x").Stderr, StringComparison.Ordinal);
+        var missing = Cobol("a.cob", "--resource", "gone.bin", "-o", "app.dll");
+        Assert.Equal(66, missing.ExitCode);
+        Assert.Contains("resource file not found: gone.bin", missing.Stderr, StringComparison.Ordinal);
+    }
+
+    /// <summary>The words of a response file: white space separates them outside quotation marks, a mark written twice inside them is one of the word.</summary>
+    [Fact]
+    public void AResponseFile_HoldsAnyText()
+    {
+        Assert.Equal(["a", "b c", "d\"e", "", "f\ng", "#h", "C:\\x y\\"], ResponseFile.Words("a \"b c\"\r\n# a \"comment\n  # another\n\"d\"\"e\" \"\" \"f\ng\" #h \"C:\\x y\\\"\n"));
+        Assert.Equal([], ResponseFile.Words(" \n"));
+        Assert.Equal(1, Cobol("@gone.rsp").ExitCode);
+        Assert.Contains("gone.rsp", Cobol("@gone.rsp").Stderr, StringComparison.Ordinal);
+    }
+
+    /// <summary>The attributes the assembly has of the namespaces the option's names stand for, as <c>Type(argument,argument)</c>.</summary>
+    private static IEnumerable<string> Attributes(MetadataReader md)
+    {
+        foreach (var attribute in md.GetAssemblyDefinition().GetCustomAttributes().Select(md.GetCustomAttribute))
+        {
+            if (attribute.Constructor.Kind != HandleKind.MemberReference) continue;
+            var constructor = md.GetMemberReference((MemberReferenceHandle)attribute.Constructor);
+            var type = md.GetTypeReference((TypeReferenceHandle)constructor.Parent);
+            if (md.GetString(type.Namespace) is not ("System.Reflection" or "System.Resources" or "System.Runtime.Versioning")) continue;
+            var signature = md.GetBlobReader(constructor.Signature);
+            signature.ReadSignatureHeader();
+            var value = md.GetBlobReader(attribute.Value);
+            Assert.Equal(1, value.ReadUInt16());   // ECMA-335 II.23.3: the prolog
+            yield return $"{md.GetString(type.Name)}({string.Join(",", Enumerable.Range(0, signature.ReadCompressedInteger()).Select(_ => value.ReadSerializedString()).ToList())})";
+        }
+    }
+
+    private static IEnumerable<(string Name, string Content)> Resources(PEReader pe, MetadataReader md)
+    {
+        var data = pe.GetSectionData(pe.PEHeaders.CorHeader!.ResourcesDirectory.RelativeVirtualAddress);
+        foreach (var resource in md.ManifestResources.Select(md.GetManifestResource))
+        {
+            var reader = data.GetReader();
+            reader.Offset = (int)resource.Offset;
+            Assert.Equal(System.Reflection.ManifestResourceAttributes.Public, resource.Attributes);
+            yield return (md.GetString(resource.Name), Convert.ToHexString(reader.ReadBytes(reader.ReadInt32())));
+        }
+    }
+
+    /// <summary>The version data in the C# compiler's own resource stream: an empty entry of 32 bytes, then the entry's size, its header's size, the header and the data.</summary>
+    private static byte[] Expected((string Name, string Value)[] stated)
+    {
+        string source = string.Concat(stated.Select(s => $"[assembly: System.Reflection.Assembly{s.Name}({SymbolDisplay.FormatLiteral(s.Value, quote: true)})]\n"));
+        var compilation = CSharpCompilation.Create("app", [CSharpSyntaxTree.ParseText(source)],
+            AssemblyPackager.ReferenceAssemblyPaths.Select(p => MetadataReference.CreateFromFile(p)),
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, moduleName: "app.dll"));
+        using var stream = compilation.CreateDefaultWin32Resources(versionResource: true, noManifest: true, manifestContents: null, iconInIcoFormat: null);
+        using var reader = new BinaryReader(stream);
+        stream.Position = 32;
+        int size = reader.ReadInt32(), header = reader.ReadInt32();
+        stream.Position = 32 + header;
+        return reader.ReadBytes(size);
+    }
+}

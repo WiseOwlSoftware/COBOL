@@ -5,8 +5,8 @@
     <TargetFramework Condition="'$(TargetFramework)' == '' and '$(TargetFrameworks)' == ''">net11.0</TargetFramework>
     <!-- The compiler writes one kind of symbols, a portable .pdb file beside the assembly; `none` leaves it out of the output. -->
     <DebugType Condition="'$(DebugType)' == 'embedded'">portable</DebugType>
-    <!-- Each of these has the .NET SDK write a C# file for the compiler, or wait for a file that only the C# compiler writes. -->
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Each of these has the .NET SDK write a C# file for the compiler, or wait for a file that only the C# compiler writes. (Of the
+         assembly's attributes it writes C# for a C# project alone, so GenerateAssemblyInfo keeps its meaning.) -->
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
     <ImplicitUsings>disable</ImplicitUsings>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

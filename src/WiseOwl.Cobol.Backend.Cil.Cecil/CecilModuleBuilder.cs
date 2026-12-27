@@ -6,6 +6,7 @@ using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Mono.Collections.Generic;
 using WiseOwl.Cobol.Backend.Cil.Model;
+using WiseOwl.Cobol.Compiler.Backend;
 using CecilFieldAttributes = Mono.Cecil.FieldAttributes;
 using CecilMethodAttributes = Mono.Cecil.MethodAttributes;
 using CecilMethodImplAttributes = Mono.Cecil.MethodImplAttributes;
@@ -96,6 +97,9 @@ internal sealed class CecilModuleBuilder
 
     private void BuildAll()
     {
+        foreach (AssemblyResource resource in _source.Resources)
+            _module.Resources.Add(new EmbeddedResource(resource.Name, ManifestResourceAttributes.Public, [.. resource.Content]));
+
         // Pass 1: every type definition, so any signature can name any of them.
         var definitions = new List<(IlTypeDef Seam, TypeDefinition Cecil)>();
         foreach (IlTypeDef type in _source.Types) _module.Types.Add(DefineType(type, definitions));

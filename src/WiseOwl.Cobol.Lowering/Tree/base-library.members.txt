@@ -243,3 +243,20 @@ static ~[System.Runtime]System.Span`1::op_Implicit(~[System.Runtime]System.Span`
 static ~[System.Runtime]System.UInt128::op_Explicit(i4)~[System.Runtime]System.UInt128
 static ~[System.Runtime]System.UInt128::op_Explicit(i8)~[System.Runtime]System.UInt128
 instance ~[System.Runtime]System.ReadOnlySpan`1::.ctor(void*,i4)void
+#
+# What an assembly states of itself (AssemblyAttributeOption).
+instance [System.Runtime]System.Reflection.AssemblyVersionAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyFileVersionAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyInformationalVersionAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyCompanyAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyProductAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyTitleAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyDescriptionAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyCopyrightAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyTrademarkAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyConfigurationAttribute::.ctor(string)void
+instance [System.Runtime]System.Resources.NeutralResourcesLanguageAttribute::.ctor(string)void
+instance [System.Runtime]System.Runtime.Versioning.TargetFrameworkAttribute::.ctor(string)void
+instance [System.Runtime]System.Runtime.Versioning.TargetPlatformAttribute::.ctor(string)void
+instance [System.Runtime]System.Runtime.Versioning.SupportedOSPlatformAttribute::.ctor(string)void
+instance [System.Runtime]System.Reflection.AssemblyMetadataAttribute::.ctor(string,string)void

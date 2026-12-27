@@ -138,7 +138,7 @@ internal static class Program
         [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
         [McsCommand.Name, ..] => McsCommand.BuildParser().Parse(args),
         [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
-        _ => BuildParser().Command.Parse(args),
+        _ => BuildParser().Command.Parse(args, new ParserConfiguration { ResponseFileTokenReplacer = ResponseFile.TryRead }),
     };
 
     /// <summary>Build the argument parser (exposed for unit testing the grammar without spawning a process):
@@ -301,6 +301,13 @@ internal static class Program
             "Keep a warning a warning whatever --warning-as-error names (repeatable).",
             WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression.Problem);
 
+        // What the assembly says of itself and carries: a .NET assembly's identity and files, which no COBOL source states.
+        var assemblyAttributeOption = Listed("--assembly-attribute", "NAME=VALUE",
+            $"State an attribute of the assembly (repeatable). NAME is one of {AssemblyAttributeOption.Spellings}; Version is the assembly's version (default 0.0.0.0).",
+            AssemblyAttributeOption.Problem);
+        var resourceOption = Listed("--resource", "[NAME=]FILE",
+            "Put a file into the assembly as a managed resource (repeatable), under its own name unless NAME gives one.", ResourceOption.Problem);
+
         // ISO §2023:4.2.2: the warning mechanism "shall provide a suboption for selection or suppression of
         // checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in
         // 9.3.8.2.3, Conformance between interfaces". This is that suboption:
@@ -452,6 +459,7 @@ internal static class Program
         {
             sourceArgument, outputOption, mainOption, libraryOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
             signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, warningAsErrorOption, warningNotAsErrorOption,
+            assemblyAttributeOption, resourceOption,
             conformanceCheckingOption, timingsOption, buildReportOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption, repositoryDefinitionsOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
@@ -556,7 +564,9 @@ internal static class Program
                 parse.GetValue(timingsOption), backend, parse.GetValue(emitTreeOption), repositoryDefinitions,
                 further.Length > 0 ? further : null, parse.GetValue(mainOption), parse.GetValue(libraryOption),
                 parse.GetValue(warningAsErrorOption) is { Length: > 0 } asErrors ? asErrors : null,
-                parse.GetValue(warningNotAsErrorOption) is { Length: > 0 } notAsErrors ? notAsErrors : null, parse.GetValue(buildReportOption));
+                parse.GetValue(warningNotAsErrorOption) is { Length: > 0 } notAsErrors ? notAsErrors : null, parse.GetValue(buildReportOption),
+                parse.GetValue(assemblyAttributeOption) is { Length: > 0 } attributes ? attributes : null,
+                parse.GetValue(resourceOption) is { Length: > 0 } resources ? resources : null);
         }
 
         // The root's own action: a bare `cobol <source>` compiles.
@@ -762,19 +772,22 @@ internal static class Program
 
     /// <summary>A repeatable option whose values name warnings; <paramref name="problem"/> says why a value names none. A misspelling that did nothing
     /// would pass for a warning the compiler treats otherwise, so it is a command-line argument error.</summary>
-    private static Option<string[]> WarningNames(string name, string description, Func<string, string?> problem)
+    private static Option<string[]> WarningNames(string name, string description, Func<string, string?> problem) =>
+        Listed(name, "NAME", description, values => values.Select(problem).FirstOrDefault(p => p is not null));
+
+    /// <summary>An option that is given once for each of its values; <paramref name="problem"/> judges them together.</summary>
+    private static Option<string[]> Listed(string name, string helpName, string description, Func<IReadOnlyList<string>, string?> problem)
     {
         var option = new Option<string[]>(name)
         {
             Description = description,
             Arity = ArgumentArity.OneOrMore,
             AllowMultipleArgumentsPerToken = false,   // `--suppress A --suppress B`, never grabbing the source positional
-            HelpName = "NAME",
+            HelpName = helpName,
         };
         option.Validators.Add(result =>
         {
-            foreach (string v in result.GetValueOrDefault<string[]>() ?? [])
-                if (problem(v) is { } why) result.AddError($"{name}: {why}.");
+            if (problem(result.GetValueOrDefault<string[]>() ?? []) is { } why) result.AddError($"{name}: {why}.");
         });
         return option;
     }
@@ -813,7 +826,7 @@ internal static class Program
         RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
         ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
         Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking, RepositoryDefinitions: options.RepositoryDefinitions,
-        AdditionalSourcePaths: options.AdditionalSourcePaths, MainProgram: options.MainProgram, Library: options.Library,
+        AdditionalSourcePaths: options.AdditionalSourcePaths, MainProgram: options.MainProgram, Library: options.Library, AssemblyAttributes: options.AssemblyAttributes, Resources: options.Resources,
         WarningsAsErrors: options.WarningsAsErrors, WarningsNotAsErrors: options.WarningsNotAsErrors);
 
     /// <summary>What a compile prints, and the exit code it ends with: the one rendering of a <see cref="CompilerDriver.Result"/> as the

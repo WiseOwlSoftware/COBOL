@@ -92,6 +92,14 @@ public sealed class CompilationInputs : IRepositoryInputs
         return _texts[path] = decoded;
     }
 
+    /// <summary>Read the bytes of a file that is no text of the source (a resource the assembly carries), recording its full path.</summary>
+    public byte[] ReadFile(string path)
+    {
+        byte[] bytes = ReadShared(path);
+        _filesRead.Add(Path.GetFullPath(path));
+        return bytes;
+    }
+
     /// <summary>The bytes of <paramref name="path"/>, read through a handle that shares read, write and delete: a
     /// compilation reads its input as it is when it reads it, so another process's open of the file must not refuse the read.
     /// <c>File.ReadAllBytes</c> shares read only, so a file another handle holds with write or delete access is refused with

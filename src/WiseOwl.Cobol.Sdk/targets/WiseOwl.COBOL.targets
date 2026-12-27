@@ -66,7 +66,11 @@
     or main program makes it newer than the assembly. The report of the last compilation names the copybooks it read, which are inputs, and
     says whether anything it depended on in another way has changed (CobolReport); then an output that never exists makes the target run.
   -->
-  <Target Name="_CobolPrepareCompile" Condition="'$(_CobolCompiles)' == 'true'">
+  <PropertyGroup>
+    <_CobolPrepareDependsOn>_GenerateCompileInputs</_CobolPrepareDependsOn>
+    <_CobolPrepareDependsOn Condition="'$(GenerateAssemblyInfo)' == 'true'">$(_CobolPrepareDependsOn);GetAssemblyAttributes</_CobolPrepareDependsOn>
+  </PropertyGroup>
+  <Target Name="_CobolPrepareCompile" Condition="'$(_CobolCompiles)' == 'true'" DependsOnTargets="$(_CobolPrepareDependsOn)">
     <!-- A reference of the framework itself holds no COBOL unit, and neither does the runtime library. -->
     <ItemGroup>
       <_CobolReference Remove="@(_CobolReference)" />
@@ -74,6 +78,10 @@
                        Condition="'%(ReferencePathWithRefAssemblies.FrameworkReferenceName)' == '' and '%(Filename)' != 'WiseOwl.Cobol.Runtime'" />
       <_CobolSource Remove="@(_CobolSource)" />
       <_CobolSource Include="@(Compile->'%(FullPath)')" />
+      <!-- The attribute the .NET SDK has the C# compiler write whatever GenerateAssemblyInfo says. -->
+      <_CobolAssemblyAttribute Remove="@(_CobolAssemblyAttribute)" />
+      <_CobolAssemblyAttribute Include="@(AssemblyAttribute)" />
+      <_CobolAssemblyAttribute Include="System.Runtime.Versioning.TargetFrameworkAttribute" _Parameter1="$(TargetFrameworkMoniker)" />
     </ItemGroup>
     <CobolCommandLine Compiler="$(CobolCompilerPath)"
                       CompilerPackage="$(_CobolCompilerPackage)"
@@ -82,6 +90,8 @@
                       Sources="@(_CobolSource)"
                       References="@(_CobolReference->'%(FullPath)')"
                       Options="@(_CobolOption)"
+                      AssemblyAttributes="@(_CobolAssemblyAttribute)"
+                      Resources="@(_CoreCompileResourceInputs)"
                       AdditionalOptions="$(CobolAdditionalOptions)"
                       OutputType="$(OutputType)"
                       StartupObject="$(StartupObject)"
@@ -108,7 +118,7 @@
   <Target Name="CoreCompile"
           Condition="'$(_CobolCompiles)' == 'true'"
           DependsOnTargets="$(CoreCompileDependsOn)"
-          Inputs="$(_CobolCommandLineFile);@(_CobolSource);@(_CobolReference);@(_CobolCopybook);@(CustomAdditionalCompileInputs)"
+          Inputs="$(_CobolCommandLineFile);@(_CobolSource);@(_CobolReference);@(_CobolCopybook);@(_CoreCompileResourceInputs);@(CustomAdditionalCompileInputs)"
           Outputs="@(IntermediateAssembly);$(_CobolReportFile);$(_CobolNeverWritten);@(CustomAdditionalCompileOutputs)">
     <!-- The compiler takes a listing's directory as it finds it, and a build makes the directories it writes to. -->
     <PropertyGroup>
@@ -191,9 +201,23 @@
   <Import Project="$(_CobolDesignTimeTargets)" Condition="Exists('$(_CobolDesignTimeTargets)')" />
   <Target Name="CompileDesignTime" DependsOnTargets="Compile" />
 
-  <Target Name="CreateManifestResourceNames">
-    <Error Condition="'@(EmbeddedResource)' != ''" Code="COBOLSDK04" File="$(MSBuildProjectFullPath)"
-           Text="A COBOL assembly holds no embedded resource: remove the EmbeddedResource items (@(EmbeddedResource)), or put them into a C# project that this one references." />
+  <!-- A resource has the name it has in a C# project: the root namespace, its folders and its file name. A program asks for it by that name. -->
+  <Target Name="CreateManifestResourceNames" Condition="'@(EmbeddedResource)' != ''">
+    <ItemGroup>
+      <_CobolNamedResource Remove="@(_CobolNamedResource)" />
+    </ItemGroup>
+    <CreateCSharpManifestResourceName ResourceFiles="@(EmbeddedResource)" RootNamespace="$(RootNamespace)"
+                                      Condition="'%(EmbeddedResource.ManifestResourceName)' == '' and ('%(EmbeddedResource.WithCulture)' == 'false' or '%(EmbeddedResource.Type)' == 'Resx')">
+      <Output TaskParameter="ResourceFilesWithManifestResourceNames" ItemName="_CobolNamedResource" />
+    </CreateCSharpManifestResourceName>
+    <CreateCSharpManifestResourceName ResourceFiles="@(EmbeddedResource)" RootNamespace="$(RootNamespace)" PrependCultureAsDirectory="false"
+                                      Condition="'%(EmbeddedResource.ManifestResourceName)' == '' and '%(EmbeddedResource.WithCulture)' == 'true' and '%(EmbeddedResource.Type)' == 'Non-Resx'">
+      <Output TaskParameter="ResourceFilesWithManifestResourceNames" ItemName="_CobolNamedResource" />
+    </CreateCSharpManifestResourceName>
+    <ItemGroup>
+      <EmbeddedResource Remove="@(EmbeddedResource)" Condition="'%(EmbeddedResource.ManifestResourceName)' == ''" />
+      <EmbeddedResource Include="@(_CobolNamedResource)" />
+    </ItemGroup>
   </Target>
 
 </Project>

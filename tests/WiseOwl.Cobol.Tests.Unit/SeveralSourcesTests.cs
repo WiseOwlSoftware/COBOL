@@ -87,7 +87,7 @@ public sealed class SeveralSourcesTests : IDisposable
         Assert.Equal(["OWN"], Lines(run.Stdout));
     }
 
-    /// <summary>The main program is the first program of the first source given that has one, even where the compiler reads that source last;
+    /// <summary>The main program is the first program of the first source given that has one, even where that source holds a function too;
     /// <c>--main</c> names another, in any case of letters.</summary>
     [Fact]
     public void TheMainProgram_IsTheFirstGiven_OrTheOneNamed()
@@ -103,6 +103,48 @@ public sealed class SeveralSourcesTests : IDisposable
         Assert.Equal("A7", Lines(Cobol("a.cob", "f.cob", "-o", "o1/app.dll", "--run").Stdout)[0]);
         Assert.Equal("INFILE", Lines(Cobol("f.cob", "a.cob", "-o", "o2/app.dll", "--run").Stdout)[0]);
         Assert.Equal("INFILE", Lines(Cobol("a.cob", "f.cob", "--main", "InFile", "-o", "o3/app.dll", "--run").Stdout)[0]);
+    }
+
+    /// <summary>Two sources may name each other: for each, the other's definition is a unit compiled apart, whose information the external
+    /// repository holds (§2023:12.3.8.3 SR10, SR14; §2023:8.13). FEVEN and FODD ask each other down to 0, and PB and PC call each other.</summary>
+    [Theory]
+    [InlineData("csharp")]
+    [InlineData("cecil")]
+    [InlineData("srm")]
+    public void SourcesThatNameEachOther_FindEachOther(string backend)
+    {
+        string[] Function(string name, string other, int atZero) => [">>SOURCE FORMAT FREE", "identification division.", $"function-id. {name}.",
+            "environment division.", "configuration section.", "repository.", $"function {other}.", "data division.", "linkage section.", "01 n pic 9(4).", "01 r pic 9.",
+            "procedure division using n returning r.", $"if n = 0 move {atZero} to r else move {other}(n - 1) to r end-if."];
+        string[] Called(string name, string other, string step) => [">>SOURCE FORMAT FREE", "identification division.", $"program-id. {name} recursive.",
+            "environment division.", "configuration section.", "repository.", $"program {other}.", "data division.", "linkage section.", "01 n pic 9(4).",
+            "procedure division using n.", $"display \"{name} \" n.", $"{step} if n > 0 call {other} using n end-if."];
+        File("feven.cob", Function("feven", "fodd", 1));
+        File("fodd.cob", Function("fodd", "feven", 0));
+        File("pb.cob", Called("pb", "pc", ""));
+        File("pc.cob", Called("pc", "pb", "subtract 1 from n"));
+        File("main.cob", ">>SOURCE FORMAT FREE", "identification division.", "program-id. main1.", "environment division.", "configuration section.", "repository.",
+            "function feven", "program pb.", "data division.", "working-storage section.", "01 n pic 9(4) value 2.", "procedure division.",
+            "display feven(4) feven(7)", "call pb using n.");
+
+        foreach (string[] order in (string[][])[["main.cob", "feven.cob", "fodd.cob", "pb.cob", "pc.cob"], ["main.cob", "pc.cob", "pb.cob", "fodd.cob", "feven.cob"]])
+        {
+            var run = Cobol([.. order, "--backend", backend, "-o", "app.dll", "--run"]);
+            Assert.Equal("", run.Stderr);
+            Assert.Equal(["10", "pb 0002", "pc 0002", "pb 0001", "pc 0001"], Lines(run.Stdout));
+        }
+    }
+
+    /// <summary>Within one source a specifier still names a program specified before it, a prototype, or one of the external repository (§2023:12.3.8.3 SR14).</summary>
+    [Fact]
+    public void AProgramSpecifiedLaterInTheSameSource_IsNotFound()
+    {
+        File("a.cob", ">>SOURCE FORMAT FREE", "identification division.", "program-id. a1.", "environment division.", "configuration section.", "repository.",
+            "program late1.", "procedure division.", "call late1.", "end program a1.",
+            "identification division.", "program-id. late1.", "procedure division.", "continue.", "end program late1.");
+        Shows("b.cob", "b1", "B");
+
+        Assert.Contains("a.cob(7,1): error COBOL5962", Cobol("a.cob", "b.cob", "-o", "app.dll").Stderr, StringComparison.Ordinal);
     }
 
     [Fact]

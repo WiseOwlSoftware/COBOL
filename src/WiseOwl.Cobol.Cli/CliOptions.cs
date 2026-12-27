@@ -54,6 +54,8 @@ namespace WiseOwl.Cobol.Cli;
 /// <see cref="WiseOwl.Cobol.Frontend.Diagnostics.WarningPromotion"/>; null for none.</param>
 /// <param name="WarningsNotAsErrors">The warnings that stay warnings whatever the option before names (<c>--warning-not-as-error</c>); null for none.</param>
 /// <param name="BuildReportPath">Where the compilation's <see cref="BuildReport"/> is written (<c>--build-report</c>); null for nowhere.</param>
+/// <param name="AssemblyAttributes">What the assembly states of itself (<c>--assembly-attribute</c>, repeatable); null for nothing.</param>
+/// <param name="Resources">The files the assembly carries (<c>--resource</c>, repeatable); null for none.</param>
 internal sealed record CliOptions(
     string SourcePath,
     string? OutputPath,
@@ -82,4 +84,6 @@ internal sealed record CliOptions(
     bool Library = false,
     IReadOnlyList<string>? WarningsAsErrors = null,
     IReadOnlyList<string>? WarningsNotAsErrors = null,
-    string? BuildReportPath = null);
+    string? BuildReportPath = null,
+    IReadOnlyList<string>? AssemblyAttributes = null,
+    IReadOnlyList<string>? Resources = null);

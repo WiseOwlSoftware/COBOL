@@ -198,6 +198,13 @@ def several_sources(p: Projects) -> None:
     expect("no rule names a main program", diagnostics(p.dotnet(at, "build", fails=True), at), [("error", "COBOLSDK03", "several.cobproj", 0, 0)])
     p.dotnet(at, "build", "-p:OutputType=Library")
     expect("a main program no source has", diagnostics(p.dotnet(at, "build", "-p:StartupObject=NOSUCH", fails=True), at), [("error", "", "several.cobproj", 0, 0)])
+    # The case of an extension's letters says nothing, and two sources may name each other in their REPOSITORY paragraphs.
+    each = "data division.\nlinkage section.\n01 n pic 9.\nprocedure division using n."
+    cased = p.cobol("cased", EXE + FREE, files={
+        "cased.COB": program("cased1", "call ping using n.", data="data division.\nworking-storage section.\n01 n pic 9 value 2.", repository="program ping"),
+        "ping.CBL": program("ping recursive", "display \"PING \" n call pong using n.", data=each, repository="program pong", ends=False),
+        "low/pong.cBl": program("pong recursive", "display \"PONG \" n if n > 1 subtract 1 from n call ping using n end-if.", data=each, repository="program ping", ends=False)})
+    expect("sources of any case that name each other", lines(p.dotnet(cased, "run")), ["PING 2", "PONG 2", "PING 1", "PONG 1"])
     empty = p.cobol("empty", EXE)
     expect("a project with no source", diagnostics(p.dotnet(empty, "build", fails=True), empty), [("error", "COBOLSDK01", "empty.cobproj", 0, 0)])
 
@@ -238,6 +245,52 @@ def options(p: Projects) -> None:
     p.dotnet(at, "clean")
     left = files(at) - {"options.cobproj", "options.cob", "a/x.cpy", "b/x.cpy"}
     expect("dotnet clean leaves of the listing", {f for f in left if not f.startswith("obj/")}, set())
+
+
+#: What tests/statement reads back: its COBOL assembly's version and texts, the version Windows shows, and its resources with their contents.
+STATEMENT = """using System.Diagnostics; using System.Reflection;
+var a = Assembly.LoadFrom(args[0]);
+System.Console.WriteLine(a.GetName().Version);
+foreach (var one in a.GetCustomAttributesData())
+    if (one.AttributeType.FullName!.StartsWith("System.Reflection.Assembly") || one.AttributeType.Name is "TargetFrameworkAttribute" or "NeutralResourcesLanguageAttribute")
+        System.Console.WriteLine(one.AttributeType.Name + "|" + string.Join("|", one.ConstructorArguments.Select(v => v.Value)));
+var shown = FileVersionInfo.GetVersionInfo(args[0]);
+System.Console.WriteLine($"{shown.FileVersion}|{shown.ProductVersion}|{shown.CompanyName}");
+foreach (string name in a.GetManifestResourceNames().Order(System.StringComparer.Ordinal))
+{
+    using var text = new StreamReader(a.GetManifestResourceStream(name)!);
+    System.Console.WriteLine(name + (name.EndsWith(".resources") ? "" : "=" + text.ReadToEnd()));
+}
+foreach (string culture in new[] { "en", "fr" })
+    System.Console.WriteLine(new System.Resources.ResourceManager("stated.Words", a).GetString("Hello", new System.Globalization.CultureInfo(culture)));
+"""
+RESX = "<root><resheader name=\"resmimetype\"><value>text/microsoft-resx</value></resheader><data name=\"Hello\"><value>{}</value></data></root>\n"
+
+
+def statement(p: Projects) -> None:
+    """The assembly states what the project's properties say, as a C# project's does, and carries its EmbeddedResource items; neither compiles again
+    without a change."""
+    at = p.cobol("stated", FREE + "<Version>1.2.3-beta</Version><FileVersion>4.5.6.7</FileVersion><Company>The \"Owl\" Co</Company><Description>one\ntwo</Description>"
+                 "<NeutralLanguage>en</NeutralLanguage><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>",
+                 "<EmbeddedResource Include=\"texts/greeting.txt\" /><EmbeddedResource Include=\"rates.dat\" LogicalName=\"RATES\" />"
+                 "<AssemblyMetadata Include=\"Team\" Value=\"Payroll\" /><AssemblyAttribute Include=\"System.CLSCompliantAttribute\" _Parameter1=\"true\" />",
+                 {"stated.cob": program("stated1", "continue."), "texts/greeting.txt": "hello", "rates.dat": "8 %",
+                  "Words.resx": RESX.format("hello"), "Words.fr.resx": RESX.format("bonjour")})
+    built = p.dotnet(at, "build")
+    expect("an attribute a COBOL assembly cannot carry", diagnostics(built, at), [("warning", "COBOLSDK04", "stated.cobproj", 0, 0)])
+    reader = p.csharp("reader", "", STATEMENT.replace("using System.Diagnostics;", "using System.Linq; using System.IO; using System.Diagnostics;"))
+    said = lines(p.dotnet(reader, "run", "--", at / "bin/Debug/net11.0/stated.dll"))
+    expect("the assembly states", said[0:1] + sorted(said[1:-6]) + said[-6:], [
+        "1.2.3.0", "AssemblyCompanyAttribute|The \"Owl\" Co", "AssemblyConfigurationAttribute|Debug", "AssemblyDescriptionAttribute|one", "AssemblyFileVersionAttribute|4.5.6.7",
+        "AssemblyInformationalVersionAttribute|1.2.3-beta", "AssemblyMetadataAttribute|Team|Payroll", "AssemblyProductAttribute|stated", "AssemblyTitleAttribute|stated",
+        "NeutralResourcesLanguageAttribute|en", "TargetFrameworkAttribute|.NETCoreApp,Version=v11.0", "two",
+        "4.5.6.7|1.2.3-beta|The \"Owl\" Co", "RATES=8 %", "stated.Words.resources", "stated.texts.greeting.txt=hello", "hello", "bonjour"])
+    made = report(at).stat().st_mtime_ns
+    p.dotnet(at, "build")
+    expect("nothing changed: compiled", report(at).stat().st_mtime_ns != made, False)
+    (at / "rates.dat").write_text("9 %", encoding="utf-8")
+    p.dotnet(at, "build")
+    expect("a resource changed: compiled", report(at).stat().st_mtime_ns != made, True)
 
 
 def references(p: Projects) -> None:
@@ -453,7 +506,7 @@ def manual(p: Projects) -> None:
 
 #: Every proof, by the name --only takes.
 PROOFS: dict[str, Callable[[Projects], None]] = {f.__name__.replace("_", "-"): f for f in (
-    one_program, several_sources, options, references, further_assemblies, packed, errors_and_warnings, up_to_date, design_time, templates, manual)}
+    one_program, several_sources, options, statement, references, further_assemblies, packed, errors_and_warnings, up_to_date, design_time, templates, manual)}
 
 
 def prove(work: Path, packages: Path, version: str, compiler: Path | None = None, only: list[str] | None = None) -> None:

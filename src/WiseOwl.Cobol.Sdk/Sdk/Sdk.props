@@ -12,19 +12,26 @@
     <DefaultLanguageSourceExtension>.cob</DefaultLanguageSourceExtension>
     <!-- The kind of project `dotnet sln add` writes into a solution: one of Visual Studio's common project system, of no language it knows. -->
     <DefaultProjectTypeGuid>{13B669BE-BB05-4DDF-9536-439F39A36129}</DefaultProjectTypeGuid>
-    <!-- No C# analyzer reads a COBOL source, and no resource is embedded in a COBOL assembly. -->
+    <!-- No C# analyzer reads a COBOL source. -->
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
-    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
   </PropertyGroup>
 
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 
-  <!-- The sources are every .cob and .cbl file of the project's folders. The .NET SDK takes the first (DefaultLanguageSourceExtension). -->
+  <!--
+    The sources are every .cob and .cbl file of the project's folders, whatever the case of the extension's letters. The .NET SDK takes
+    .cob (DefaultLanguageSourceExtension). A pattern finds the other cases by itself where the file system does not tell them apart, and
+    elsewhere each case is a pattern. A file found already is left out, since the .NET SDK refuses a project that has an item twice.
+  -->
+  <PropertyGroup>
+    <_CobolSourcePatterns>**/*.cbl</_CobolSourcePatterns>
+    <_CobolSourcePatterns Condition="'$(OS)' != 'Windows_NT'">**/*.COB;**/*.Cob;**/*.cOb;**/*.coB;**/*.COb;**/*.CoB;**/*.cOB;**/*.cbl;**/*.CBL;**/*.Cbl;**/*.cBl;**/*.cbL;**/*.CBl;**/*.CbL;**/*.cBL</_CobolSourcePatterns>
+  </PropertyGroup>
   <ItemGroup Condition="'$(EnableDefaultItems)' == 'true' and '$(EnableDefaultCompileItems)' == 'true'">
-    <Compile Include="**/*.cbl" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+    <Compile Include="$(_CobolSourcePatterns)" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);@(Compile)" />
   </ItemGroup>
   <ItemGroup Condition="'$(EnableDefaultItems)' == 'true' and '$(EnableDefaultNoneItems)' == 'true'">
-    <None Remove="**/*.cbl" />
+    <None Remove="$(_CobolSourcePatterns)" />
   </ItemGroup>
 
 </Project>

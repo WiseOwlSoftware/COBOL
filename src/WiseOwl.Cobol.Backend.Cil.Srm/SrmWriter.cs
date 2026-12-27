@@ -6,6 +6,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using WiseOwl.Cobol.Backend.Cil.Model;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
@@ -124,6 +125,16 @@ public sealed class SrmWriter : IIlWriter
             }
         }
 
+        // each resource is its length and its bytes, on a boundary of eight (ECMA-335 II.24.2.4 and II.22.24)
+        BlobBuilder? resources = module.Resources.Count == 0 ? null : new BlobBuilder();
+        foreach (AssemblyResource resource in module.Resources)
+        {
+            resources!.Align(8);
+            md.AddManifestResource(ManifestResourceAttributes.Public, md.GetOrAddString(resource.Name), default, (uint)resources.Count);
+            resources.WriteInt32(resource.Content.Length);
+            resources.WriteBytes(resource.Content);
+        }
+
         MethodDefinitionHandle entryPoint = module.EntryPoint is { } entry ? plan.MethodOf(entry) : default;
         DebugDirectoryBuilder? debugDirectory = null;
         if (debug is not null)
@@ -146,7 +157,7 @@ public sealed class SrmWriter : IIlWriter
         var header = new PEHeaderBuilder(imageCharacteristics: module.Kind == IlModuleKind.Library
             ? Characteristics.ExecutableImage | Characteristics.Dll
             : Characteristics.ExecutableImage);
-        var peBuilder = new ManagedPEBuilder(header, new MetadataRootBuilder(md), il, entryPoint: entryPoint, flags: CorFlags.ILOnly,
+        var peBuilder = new ManagedPEBuilder(header, new MetadataRootBuilder(md), il, managedResources: resources, entryPoint: entryPoint, flags: CorFlags.ILOnly,
             debugDirectoryBuilder: debugDirectory, deterministicIdProvider: static content => BlobContentId.FromHash(Hash(content)));
         var peBlob = new BlobBuilder();
         BlobContentId peId = peBuilder.Serialize(peBlob);

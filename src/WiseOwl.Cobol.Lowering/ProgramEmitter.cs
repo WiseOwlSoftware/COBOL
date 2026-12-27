@@ -104,7 +104,8 @@ internal sealed class ProgramEmitter
     /// <param name="assemblySimpleName">The emitted assembly's simple name: every emitted type lives in its
     /// one-segment namespace <c>Cobol.&lt;S&gt;</c> (<see cref="CsNames.ModuleNamespaceOf"/>).
     /// </param>
-    internal EmitModule Emit(BoundCompilation comp, string assemblySimpleName)
+    /// <param name="attributes">What the assembly states of itself (<see cref="Compiler.Backend.BackendOptions.Attributes"/>).</param>
+    internal EmitModule Emit(BoundCompilation comp, string assemblySimpleName, IReadOnlyList<Compiler.Backend.AssemblyAttributeValue> attributes)
     {
         _ecState.Active = comp.EcActive;
         _modules = new OtherModules(_links, comp.Imported, comp.Expansions);
@@ -242,7 +243,7 @@ internal sealed class ProgramEmitter
         Unit("edit masks", null, _masks.Emit());   // every mask of an edited item a unit named, once, after the units that named them
         var attribute = RepositoryAttributeNodes.Node(b, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
             RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures, signEncoding));
-        var declaration = b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])
+        var declaration = b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute, .. attributes.Select(a => RepositoryAttributeNodes.Node(b, a))])
         {
             Namespace = ns.ClrName,
             Imports = imports.ToImmutable(),

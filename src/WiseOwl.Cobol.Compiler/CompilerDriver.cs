@@ -95,6 +95,10 @@ public static class CompilerDriver
     /// <see cref="WarningPromotion"/>; null for none.</param>
     /// <param name="WarningsNotAsErrors">The warnings that stay warnings whatever <paramref name="WarningsAsErrors"/> names
     /// (<c>--warning-not-as-error</c>); null for none.</param>
+    /// <param name="AssemblyAttributes">What the assembly states of itself (<c>--assembly-attribute NAME=VALUE</c>), as
+    /// <see cref="AssemblyAttributeOption"/> spells it; null for nothing. The assembly of an expansion states nothing, since it is the same
+    /// whichever compilation writes it.</param>
+    /// <param name="Resources">The files the assembly carries (<c>--resource [NAME=]FILE</c>), as <see cref="ResourceOption"/> spells them; null for none.</param>
     public sealed record Options(
         string SourcePath,
         Editions.EditionInfo Edition,
@@ -118,7 +122,9 @@ public static class CompilerDriver
         string? MainProgram = null,
         bool Library = false,
         IReadOnlyList<string>? WarningsAsErrors = null,
-        IReadOnlyList<string>? WarningsNotAsErrors = null)
+        IReadOnlyList<string>? WarningsNotAsErrors = null,
+        IReadOnlyList<string>? AssemblyAttributes = null,
+        IReadOnlyList<string>? Resources = null)
     {
         /// <summary>The edition, refused at the composition root when it names none: a
         /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
@@ -329,6 +335,10 @@ public static class CompilerDriver
         if (options.SourcePaths().Where(source => !inputs.FileExists(source)).ToList() is { Count: > 0 } missing)
             return new Result(Outcome.SourceNotFound, "", null)
                 { Inputs = inputs, Diagnostics = [.. missing.Select(source => Diagnostic.OfTheHost($"source file not found: {source}"))] };
+        var resources = (options.Resources ?? []).Select(ResourceOption.Read).ToList();
+        if (resources.Where(r => !inputs.FileExists(r.File)).ToList() is { Count: > 0 } absent)
+            return new Result(Outcome.SourceNotFound, "", null)
+                { Inputs = inputs, Diagnostics = [.. absent.Select(r => Diagnostic.OfTheHost($"resource file not found: {r.File}"))] };
         // The output must be a file in a directory, since the runtime is deployed beside it and the default
         // external repository is that directory. A device (`-o NUL`, or `/dev/null` from a POSIX shell on Windows), a
         // volume root or a directory names none, and is refused here as a fault of the command line rather than failing deep
@@ -430,7 +440,7 @@ public static class CompilerDriver
             var binder = new CompilationGroupBinder();
             using var bindSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Bind);
             bound = binder.Bind(tree, edition, parsed.Directives, repository, options.PublishAs,   // ends with the conformance pass
-                new Binding.MainProgramRule(options.MainProgram, options.Library, parsed.Sources));
+                new Binding.MainProgramRule(options.MainProgram, options.Library));
             // §1985:VI.7.3 under the binder's syntax rules: each other reading of the debugging lines whose parse was clean, bound
             // check-only (a COBOL-85 program with debugging lines only).
             OtherDebuggingReadingCheck.Run(parsed, edition, () => NewEdition(check: true), repository, options.SourcePath);
@@ -492,7 +502,9 @@ public static class CompilerDriver
                 artifact = backend.Emit(bound, new BackendOptions(
                     outputDll, Path.GetFileNameWithoutExtension(outputDll), edition.Edition, Inputs: inputs,
                     RepositoryReferences: [.. bound.Imported.Assemblies, .. bound.Expansions.ReferencedAssemblies],
-                    DocumentRoot: SourceDocuments.RootOf(options.SourcePaths())));
+                    DocumentRoot: SourceDocuments.RootOf(options.SourcePaths()),
+                    Attributes: AssemblyAttributeOption.Read(options.AssemblyAttributes ?? []),
+                    Resources: [.. resources.Select(r => new AssemblyResource(r.Name, [.. inputs.ReadFile(r.File)]))]));
             if (!artifact.Success)
                 return new Result(artifact.BeyondLimit ? Outcome.BindError : artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath)
                     {

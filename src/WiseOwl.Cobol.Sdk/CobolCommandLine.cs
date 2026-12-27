@@ -24,6 +24,15 @@ public sealed class CobolCommandLine : Task
     /// <summary>The one variable that sets a default of the command (the manual's page on environment variables).</summary>
     private const string BackendVariable = "WISEOWL_COBOL_BACKEND";
 
+    /// <summary>The compiler's names (<c>--assembly-attribute</c>) of the attributes the .NET SDK writes, by the attribute's type.</summary>
+    private static readonly Dictionary<string, string> AttributeNames = new[]
+        {
+            "Version", "FileVersion", "InformationalVersion", "Company", "Product", "Title", "Description", "Copyright", "Trademark", "Configuration",
+        }.Select(name => (Type: "System.Reflection.Assembly" + name, Name: name))
+        .Append(("System.Resources.NeutralResourcesLanguage", "NeutralLanguage"))
+        .Concat(new[] { "TargetFramework", "TargetPlatform", "SupportedOSPlatform" }.Select(name => ("System.Runtime.Versioning." + name, name)))
+        .ToDictionary(a => a.Item1, a => a.Item2, StringComparer.Ordinal);
+
     private static readonly Regex CobolCode = new("^COBOL[0-9]{4}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>The compiler the project names, its <c>cobol.dll</c>; empty for the package's.</summary>
@@ -46,6 +55,12 @@ public sealed class CobolCommandLine : Task
 
     /// <summary>The options the project's properties give: the option as the item, with the metadata <c>Kind</c> and <c>Value</c>.</summary>
     public ITaskItem[] Options { get; set; } = [];
+
+    /// <summary>What the .NET SDK would write into a C# project's AssemblyInfo file: the attribute's type as the item, its arguments as <c>_Parameter1</c> and so on.</summary>
+    public ITaskItem[] AssemblyAttributes { get; set; } = [];
+
+    /// <summary>The files the assembly carries, with their names as the metadata <c>LogicalName</c> or <c>ManifestResourceName</c>.</summary>
+    public ITaskItem[] Resources { get; set; } = [];
 
     /// <summary>Further arguments, as they are written on a command line.</summary>
     public string? AdditionalOptions { get; set; }
@@ -92,16 +107,20 @@ public sealed class CobolCommandLine : Task
         arguments.AddRange(["--output", Output, "--build-report", Report]);
         foreach (var option in Options)
             if (!Add(arguments, option.ItemSpec, option.GetMetadata("Kind"), option.GetMetadata("Value"))) return false;
+        foreach (var attribute in AssemblyAttributes) AddAttribute(arguments, attribute);
+        foreach (var resource in Resources)
+        {
+            string name = resource.GetMetadata("LogicalName") is { Length: > 0 } logical ? logical : resource.GetMetadata("ManifestResourceName");
+            arguments.AddRange(["--resource", name + "=" + resource.GetMetadata("FullPath")]);
+        }
         foreach (string reference in References) arguments.AddRange(["--reference", reference]);
         arguments.AddRange(sources);
-        if (arguments.FirstOrDefault(a => a.IndexOf('"') >= 0) is { } quoted)
-            return Refuse("COBOLSDK03", $"an argument of the compiler cannot hold a quotation mark: {quoted}");
 
         var text = new StringBuilder();
         var file = new FileInfo(compiler);
         text.Append("# compiler ").Append(compiler).Append(' ').Append(file.Length).Append(' ').Append(file.LastWriteTimeUtc.Ticks).Append('\n');
         text.Append("# ").Append(BackendVariable).Append('=').Append(Environment.GetEnvironmentVariable(BackendVariable)).Append('\n');
-        foreach (string argument in arguments) text.Append('"').Append(argument).Append("\"\n");
+        foreach (string argument in arguments) text.Append('"').Append(argument.Replace("\"", "\"\"")).Append("\"\n");
         if (!string.IsNullOrWhiteSpace(AdditionalOptions)) text.Append(AdditionalOptions!.Trim()).Append('\n');
 
         if (!System.IO.File.Exists(File) || System.IO.File.ReadAllText(File) != text.ToString())
@@ -110,6 +129,18 @@ public sealed class CobolCommandLine : Task
             System.IO.File.WriteAllText(File, text.ToString());
         }
         return true;
+    }
+
+    /// <summary>State one attribute of the assembly. An attribute the compiler has no name for is reported and left out; the names of the assemblies
+    /// that may see what is internal are left out in silence, since COBOL has no such notion.</summary>
+    private void AddAttribute(List<string> arguments, ITaskItem attribute)
+    {
+        string type = attribute.ItemSpec.Trim(), value = attribute.GetMetadata("_Parameter1");
+        if (type.EndsWith("Attribute", StringComparison.Ordinal)) type = type.Substring(0, type.Length - "Attribute".Length);
+        if (type == "System.Runtime.CompilerServices.InternalsVisibleTo") return;
+        if (type == "System.Reflection.AssemblyMetadata") arguments.AddRange(["--assembly-attribute", $"Metadata:{value}={attribute.GetMetadata("_Parameter2")}"]);
+        else if (AttributeNames.TryGetValue(type, out string? name)) arguments.AddRange(["--assembly-attribute", $"{name}={value}"]);
+        else Log.LogWarning(null, "COBOLSDK04", null, ProjectPath, 0, 0, 0, 0, $"a COBOL assembly cannot carry the attribute {attribute.ItemSpec}, so it is left out");
     }
 
     private string? FindCompiler()

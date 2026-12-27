@@ -393,5 +393,5 @@ internal sealed class CompilationGroupBinder
         // The compilation group's program and function units, the search space
         // §2023:12.3.8.4 GR10 / GR11 a) and b) name. Built once; each source element searches it as of its own position.
         // c) is the external repository's: it reads nothing until a specifier the group cannot answer.
-        return new RepositoryResolver(new GroupRepositoryProvider(units, unitNames, session.Binders), session.External);
+        return new RepositoryResolver(new GroupRepositoryProvider(units, unitNames, session.Binders, session.Edition.Sources), session.External);
     }}

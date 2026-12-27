@@ -45,11 +45,11 @@ public sealed class FrontendDriver(FrontendOptions options)
         if (sourcePaths is [var only]) return Parse(only, diagnostics);
         var parts = new List<SourceJoin.Part>();
         bool unread = false;
-        for (int i = 0; i < sourcePaths.Count; i++)
+        foreach (string path in sourcePaths)
         {
-            var parsed = Parse(sourcePaths[i], diagnostics);
+            var parsed = Parse(path, diagnostics);
             if (ReferenceEquals(parsed, FrontendResult.None)) unread = true;
-            else parts.Add(new SourceJoin.Part(sourcePaths[i], i, parsed));
+            else parts.Add(new SourceJoin.Part(path, parsed));
         }
         return parts.Count == 0 ? FrontendResult.None : new SourceJoin(options).Join(parts, unread, diagnostics);
     }

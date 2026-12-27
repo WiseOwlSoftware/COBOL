@@ -117,7 +117,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// <summary>The main source file: the identity origin when no <see cref="LineMap"/> is set.</summary>
     public string SourceFile { get; set; } = "<source>";
 
-    /// <summary>The sources of a compilation of several, in the order of the joined text; none for a compilation of one
+    /// <summary>The sources of a compilation of several, in the order given; none for a compilation of one
     /// (<see cref="Frontend.Pipeline.FrontendResult.Sources"/>).</summary>
     public IReadOnlyList<Frontend.Pipeline.SourcePart> Sources { get; init; } = [];
 

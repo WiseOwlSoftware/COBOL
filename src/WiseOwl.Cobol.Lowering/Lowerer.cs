@@ -21,9 +21,10 @@ public static class Lowerer
     /// (<see cref="Tree.EmitTreeChecker.TestHostSwitch"/>) the module is checked in throwing mode before any back end prints it.
     /// The variables its lambdas capture are converted (<see cref="Tree.Closures"/>) before anything else reads the module, so every pass and every back end meets each in its closure environment.
     /// A method body heavier than <paramref name="bodyBound"/> (<see cref="Tree.BodyDivision.Bound"/> without one) is divided over several.</summary>
-    internal static EmitModule Lower(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null, int? bodyBound = null)
+    internal static EmitModule Lower(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null, int? bodyBound = null,
+        IReadOnlyList<WiseOwl.Cobol.Compiler.Backend.AssemblyAttributeValue>? attributes = null)
     {
-        var module = Tree.Closures.Convert(new ProgramEmitter(inputs).Emit(comp, assemblySimpleName));
+        var module = Tree.Closures.Convert(new ProgramEmitter(inputs).Emit(comp, assemblySimpleName, attributes ?? []));
         module = Tree.BodyDivision.Divide(Tree.LongText.Compact(module), bodyBound ?? Tree.BodyDivision.Bound);
         if (Tree.EmitTreeChecker.CheckedOnEveryLowering) Tree.EmitTreeChecker.CheckOrThrow(module);
         return module;

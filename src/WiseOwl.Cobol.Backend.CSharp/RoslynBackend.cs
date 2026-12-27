@@ -81,7 +81,8 @@ public sealed class RoslynBackend : TreePrinterBackend
         // The portable PDB beside the assembly holds each COBOL statement's sequence point.
         string? pdbPath = options.EmitPdb ? Path.ChangeExtension(options.OutputPath, ".pdb") : null;
         var result = Compile(csharp, options.OutputPath, pdbPath, options.AssemblyName,
-            library ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication, options.RepositoryReferences ?? [], MemberLimits, out var excess);
+            library ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication, options.RepositoryReferences ?? [],
+            new Statement(library, options.Attributes ?? [], options.Resources ?? []), MemberLimits, out var excess);
         if (excess is not null)
             return MembersBeyondLimit(options, program, excess) with { GeneratedSourcePath = csPath, OutputFiles = written };
         // Roslyn writes strings of its own (a record struct's ToString names its members), which the lowered module's measure does not count.
@@ -171,27 +172,35 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// (<see cref="BackendOptions.RepositoryReferences"/>): referenced beside the framework and the runtime.</param>
     public static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
         IReadOnlyList<string> repositoryReferences) =>
-        Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, ClassMemberLimits.Runtime, out _);
+        Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences,
+            new Statement(outputKind == OutputKind.DynamicallyLinkedLibrary, [], []), ClassMemberLimits.Runtime, out _);
+
+    /// <summary>What the assembly holds besides the program: the attributes its version resource repeats, and the files it carries.</summary>
+    private sealed record Statement(bool Library, IReadOnlyList<AssemblyAttributeValue> Attributes, IReadOnlyList<AssemblyResource> Resources)
+    {
+        internal IEnumerable<ResourceDescription> Descriptions =>
+            Resources.Select(r => new ResourceDescription(r.Name, () => new MemoryStream([.. r.Content]), isPublic: true));
+    }
 
     /// <summary>The same, naming in <paramref name="excess"/> the class that has more members than <paramref name="limits"/> allow: the assembly is then not written, and the result is
     /// a failure with no diagnostic of Roslyn's, for which the limit is none of the language's.</summary>
     private static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
-        IReadOnlyList<string> repositoryReferences, ClassMemberLimits limits, out ClassMemberExcess? excess)
+        IReadOnlyList<string> repositoryReferences, Statement statement, ClassMemberLimits limits, out ClassMemberExcess? excess)
     {
         try
         {
-            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, limits, csharpSource.Length > ConcurrentBuildSourceLength, out excess);
+            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, statement, limits, csharpSource.Length > ConcurrentBuildSourceLength, out excess);
         }
         catch (InsufficientExecutionStackException) when (csharpSource.Length > ConcurrentBuildSourceLength)
         {
             // Roslyn's threads have the host's stack, on which an expression of some thousands of operators does not fit; this thread has the compilation's own (DeepStack)
-            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, limits, concurrent: false, out excess);
+            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, statement, limits, concurrent: false, out excess);
         }
     }
 
     /// <summary>The same, compiling the methods on several threads when <paramref name="concurrent"/>.</summary>
     private static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
-        IReadOnlyList<string> repositoryReferences, ClassMemberLimits limits, bool concurrent, out ClassMemberExcess? excess)
+        IReadOnlyList<string> repositoryReferences, Statement statement, ClassMemberLimits limits, bool concurrent, out ClassMemberExcess? excess)
     {
         var compileSpan = PhaseTimings.Begin(CompilePhase.RoslynCompile);
         var syntaxTree = CSharpSyntaxTree.ParseText(
@@ -235,7 +244,8 @@ public sealed class RoslynBackend : TreePrinterBackend
             OutputFileProtocol.Replace(outputDllPath, temporary =>
             {
                 using var pe = File.Create(temporary);
-                emit = compilation.Emit(pe);
+                emit = compilation.Emit(pe, manifestResources: statement.Descriptions);
+                if (emit.Success) VersionResource.AddTo(pe, Path.GetFileName(outputDllPath), statement.Library, statement.Attributes);
                 return emit.Success && (found = limits.FirstExcess(pe, repositoryReferences)) is null;
             });
         else
@@ -243,8 +253,9 @@ public sealed class RoslynBackend : TreePrinterBackend
             {
                 using var pe = File.Create(temporary);
                 using var pdb = File.Create(pdbTemporary);
-                emit = compilation.Emit(pe, pdb, options: new EmitOptions(
+                emit = compilation.Emit(pe, pdb, manifestResources: statement.Descriptions, options: new EmitOptions(
                     debugInformationFormat: DebugInformationFormat.PortablePdb, pdbFilePath: Path.GetFileName(pdbPath)));
+                if (emit.Success) VersionResource.AddTo(pe, Path.GetFileName(outputDllPath), statement.Library, statement.Attributes);
                 return emit.Success && (found = limits.FirstExcess(pe, repositoryReferences)) is null;
             }));
         excess = found;
