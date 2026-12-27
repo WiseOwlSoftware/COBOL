@@ -16,10 +16,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// "token recognition error" on the console, the period was dropped, the mode stayed open, and the next line's
 /// <c>X(3)</c> became the picture of an entry the source left without one — the program compiled and ran. The front end
 /// now reports every lexer error into the compilation's diagnostics (<see cref="LexerErrorListener"/>, COBOL5704). The
-/// suite-wide half of the rule, no lexer error on any suite source, where a mode that is not total shows first, is held
-/// by <see cref="LexerDfaCacheDriftTests.ReLexingTheSuiteSources_TakesOnlyCachedDfaEdges"/>'s warm-up lex, which lexes
-/// the same corpus through the same listener (a third lex of the corpus for this question alone would be
-/// repeated whole-population work); these cases hold the PICMODE period and the listener itself.
+/// conformance suite holds the wide half of the rule: a lexer error on the source of an accepted test fails its compile. These cases hold the
+/// PICMODE period and the listener itself.
 /// </summary>
 public sealed class LexerTotalityDriftTests
 {

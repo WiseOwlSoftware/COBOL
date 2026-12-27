@@ -27,10 +27,10 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// anywhere can mistake that for a wrong answer, whatever it chose to assert on.
 /// </para>
 /// <para>
-/// ⚖ ON THE RETRY. <see cref="ObserveOrThrow"/> re-attempts once before giving up, and that is NOT re-rolling
+/// ⚖ ON THE RETRY. <see cref="ProcessObserver.ObserveOrThrow"/> re-attempts once before giving up, and that is NOT re-rolling
 /// a failed assertion — it is re-attempting a MEASUREMENT THAT DID NOT COMPLETE. Nothing about the compiler
 /// was learned on the first attempt, so there is no result being discarded. The retry is serialized behind
-/// <see cref="RetryGate"/> so it runs with the least contention the run can offer, which is the whole point
+/// <see cref="ProcessObserver.RetryGate"/> so it runs with the least contention the run can offer, which is the whole point
 /// given that contention is the named cause. Every retry is recorded (see <see cref="HarnessLog"/>) so the rate
 /// is measurable rather than assumed — a silent retry would trade one blind spot for another.
 /// </para>
@@ -50,7 +50,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// processors (32 partitions each running run.py at <c>--jobs 8</c> held 203 <c>cobol.exe</c> on 32). A supervisor
 /// (<see cref="ObservationBudget.ForSlotHolders"/>) holds none; its children draw theirs inside, and each wait they
 /// record in the ledger the observer names for it (<see cref="ChildSlotPool.LedgerVariable"/>) credits the supervisor's
-/// budget by the wait divided by its parallelism (<see cref="WaitForExitWithCredit"/>).
+/// budget by the wait divided by its parallelism (<see cref="ProcessObserver.WaitForExitWithCredit"/>).
 /// </para>
 /// <para>
 /// ⛔ A RETRY OF A PROGRAM THAT WRITES STARTS FROM THE FIRST ATTEMPT'S STATE, NOT FROM ITS WRECKAGE.
@@ -101,6 +101,12 @@ internal enum ProcessOutcome
 }
 
 /// <summary>One completed observation of a child process — or an explicit statement that none was made.</summary>
+/// <param name="Outcome">Whether the process completed; the other members are real only then.</param>
+/// <param name="ExitCode">The process's exit code.</param>
+/// <param name="Stdout">The whole of its standard output.</param>
+/// <param name="Stderr">The whole of its standard error.</param>
+/// <param name="Detail">Why nothing was observed: the budget, the processor time and the live processes; empty for a
+/// completed process.</param>
 /// <param name="Survivor">The processes of the killed tree that had not exited when the wait after its kill ended, held;
 /// set only for <see cref="ProcessOutcome.SurvivedKill"/>, and released by the retry once it has waited for them.</param>
 internal readonly record struct ProcessObservation(
@@ -330,6 +336,8 @@ internal static class ProcessObserver
     /// <see cref="HarnessNonObservationException"/> if the second attempt observes nothing either. Callers get
     /// a real exit code and real streams, or an exception — never a fabricated value.
     /// </summary>
+    /// <param name="psi">The command, its working directory and its environment.</param>
+    /// <param name="stdinText">What the process reads from its standard input, which then ends; null for an input that ends at once.</param>
     /// <param name="budget">The work the process was started to do (<see cref="ObservationBudget"/>); null is
     /// <see cref="ObservationBudget.OneProcess"/>, the budget of one program or one script. A process that runs child
     /// processes of its own states them (<see cref="ObservationBudget.ForChildren"/>).</param>

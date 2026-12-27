@@ -18,10 +18,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// standard. This guard re-derives EVERY row from <c>specs/ISO_COBOL_2023.md</c> on every run — the clause region, and
 /// where the row names a printed ordinal, that ordinal's own sentence — so the row cannot carry a number the
 /// standard does not agree with, and a transcription repair flows through instead of going stale.</para>
-/// <para>It also closes the loop rule 5 asks for: adding the next key syntax rule must be adding a ROW, not
-/// writing a new <c>if</c> somewhere else. <see cref="EveryScreenedRuleInTheInventory_IsARowInTheTable"/>
-/// asserts the traceability inventory and the table name the same set of rules, so a rule screened here without a
-/// row (or a row claimed there without an implementation) is red.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class FileControlKeyRuleDriftTests

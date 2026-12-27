@@ -313,7 +313,7 @@ public sealed class CorrectlyRoundedDriftTests
 
     private static string Describe(MethodBase m) => $"{m.DeclaringType?.Name}.{m.Name}";
 
-    /// <summary>Bodies the walk must find a fault in (or, for <see cref="Clean"/> and <see cref="ThroughATracedDelegate"/>, none).</summary>
+    /// <summary>Bodies the walk must find a fault in (or, for <see cref="Clean"/>, none).</summary>
     public static class Plants
     {
         private static readonly Dictionary<int, Func<double, double>> Table = new() { [0] = Math.Exp };

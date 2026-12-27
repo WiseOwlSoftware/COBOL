@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The corpus is every case of the WiseOwl manifest (<see cref="SuiteManifest"/>: <c>conformance-suite/cases/**</c>
 /// and <c>conformance-suite/wiseowl/cases/**</c>), bound at EVERY edition it is accepted at — 85 included, since an 85
 /// program is a legal callee and publishes its record (§13) — and for each outermost program, function and prototype unit,
-/// and each method of each class and interface, <see cref="RepositoryCodecTests.RoundTrip"/> holds: <c>Decode(Of(unit))</c>
+/// and each method of each class and interface, <see cref="RepositoryCodecTests.RoundTrip(BoundCompilation, BoundUnit)"/> holds: <c>Decode(Of(unit))</c>
 /// answers every comparator and derived quantity as the bound unit's LINKAGE does, its restricted pointers included (§2023:6.3,
 /// §2023:6.4); and every record the module publishes (§2023:7.2: every outermost unit but a prototype its group defines, every class
 /// and every interface) is written by <c>RepositoryAttributes</c> and spelled by the C# printer, compiled and read back by <c>RepositoryReader</c>

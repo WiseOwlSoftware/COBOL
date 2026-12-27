@@ -62,7 +62,7 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
     /// expression enclosed in parentheses" (§2023:8.8.2), neither of them either. The coercion <c>--permissive</c> offers an operand that holds
     /// characters is its image, and an expression has none, so the violation stays an error in the mode that demotes the class rules
     /// (FIND-STRING argument-3, an INTEGER position, reads the expression's value and keeps its coercion:
-    /// <see cref="IntrinsicArgumentRules.IsCoercible"/>).
+    /// <see cref="WiseOwl.Cobol.Compiler.Binding.Bound.Rules.IntrinsicArgumentRules.IsCoercible"/>).
     /// </summary>
     [Theory]
     [InlineData("FUNCTION CONCAT((U2) \"A\")")]

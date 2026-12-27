@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// NIST programs whose original GOLDEN was legacy-tainted — the baselined expected file encoded a LEGACY
 /// non-conformance. Each pin asserts the SPEC-derived outcome with its ISO citation. The goldens below were
 /// RE-BASELINED to the conforming output (owner-approved, DEVLOG 569; <c>tests/nist/corpus.tsv</c> marks each row
-/// <c>divergent</c> with its ISO citation), so the programs are ALSO byte-locked in <see cref="NistDifferentialTests"/>;
+/// <c>divergent</c> with its ISO citation), so the programs are ALSO byte-locked in <see cref="NistDifferentialTestsBase{TSlot}"/>;
 /// these pins remain as the citation-bearing documentation of WHY each golden diverges from the legacy.
 /// <para>ONE pair of pins is of a different KIND and is marked as such: <see cref="NC201A_VaryingAfterFromOuterInductionVariable_At1985_RunsSixBodies"/>
 /// and <see cref="NC201A_VaryingAfterFromOuterInductionVariable_From2002_RunsEightBodies"/> pin a PER-EDITION ORDER, not a legacy artefact: NC201A is a COBOL-85 program and the 1985 text orders the two

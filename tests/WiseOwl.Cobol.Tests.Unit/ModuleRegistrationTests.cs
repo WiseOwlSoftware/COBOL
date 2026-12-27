@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>The run unit's ONE module-registration set (docs/rearchitecture/DESIGN-external-repository.md
-/// §2023:11.2, §17.3 "One registration set"): <see cref="ProgramTable.RegisterModule"/> is the only writer of a run unit's
+/// §2023:11.2, §17.3 "One registration set"): <see cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/> is the only writer of a run unit's
 /// programs, each module is registered once however it is reached (the emitted <c>Main</c>, the sibling-module probe, a
 /// host), and a module carrying an already-registered outermost name, or compiled against another runtime major or call
 /// ABI, registers NOTHING. ISO/IEC 1989:2023 §2023:8.3.2.2 2) (cite.py OK): "Within a run unit, all instances of a given name

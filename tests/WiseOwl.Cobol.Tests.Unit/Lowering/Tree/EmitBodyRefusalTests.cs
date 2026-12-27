@@ -27,7 +27,7 @@ public sealed class EmitBodyRefusalTests
 
     private static ImmutableArray<TypeDecl> RecordType(EmitBuilder b) => [TypeOf(b, "Rec", TypeDeclKind.RecordStruct, methods: [MethodOf(b, "Touch")])];
 
-    /// <summary>A module whose one method is <paramref name="body"/> over a local of each type the case needs.</summary>
+    /// <summary>A module whose one method evaluates <paramref name="value"/> over a local of each type the case needs.</summary>
     private static EmitModule Using(Func<EmitBuilder, EmitExpr> value) => Wrap(b => b.Block(Use(b, value(b))));
 
     private static Block Capturing(EmitBuilder b, params ImmutableArray<CapturedParameter> parameters) => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(), parameters));

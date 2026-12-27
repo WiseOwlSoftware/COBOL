@@ -34,7 +34,7 @@ public sealed class OverlappingMoveTests
     private static string Bytes(params int[] b) => new(b.Select(x => (char)x).ToArray());
 
     /// <summary>The storage area after a MOVE: the sender's image followed by sixteen periods, as the probe program
-    /// laid it out; the receiver is the window at <paramref name="at"/>.</summary>
+    /// laid it out; each case's receiver is a window of it.</summary>
     private static string Area(string sender) => sender + new string('.', 16);
 
     [Fact]
