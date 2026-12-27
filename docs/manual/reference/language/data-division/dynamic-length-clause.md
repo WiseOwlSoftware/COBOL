@@ -38,7 +38,7 @@ The general format is in [§2023:13.18.19.2](../../../../standard/2023/clause-13
 the maximum ([§2023:13.18.19.4 GR2](../../../../standard/2023/clause-13-18-19/#13-18-19-4-gr2)).
 
 **Structure.** Dynamic-length-structure-name-1 is a name that the DYNAMIC LENGTH STRUCTURE clause of the
-[SPECIAL-NAMES paragraph](../../environment-division/special-names-paragraph/) defines ([§2023:13.18.19.3 SR2](../../../../standard/2023/clause-13-18-19/#13-18-19-3-sr2)). If you
+[SPECIAL-NAMES paragraph](../../../../standard/2023/clause-12/#12-3-7-1) defines ([§2023:13.18.19.3 SR2](../../../../standard/2023/clause-13-18-19/#13-18-19-3-sr2)). If you
 write both it and LIMIT, integer-1 is not greater than the maximum length that goes with the structure
 ([§2023:13.18.19.3 SR4](../../../../standard/2023/clause-13-18-19/#13-18-19-3-sr4)). Without the name, the implementor defines the structure of the item ([§2023:13.18.19.3 SR3](../../../../standard/2023/clause-13-18-19/#13-18-19-3-sr3)).
 <!-- /hand:rules -->
