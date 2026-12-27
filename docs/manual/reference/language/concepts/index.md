@@ -22,15 +22,15 @@ The concepts the rest of the language is defined in: character-strings, data des
 - [I-O status](io-status/): Every CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK and WRITE sets a two-character *I-O status* that says how it ended.
 - [Identifier](identifier/): An identifier is how a statement names one data item, or a value such as the result of a function, without ambiguity.
 - [Language structure and separators](language-structure/): The text of a COBOL program is a sequence of character-strings (words, literals and PICTURE strings) and the separators between them.
-- [Literals](literals/): Literals: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [Locales](locales/): Locales: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [Notation, syntax rules and general rules](notation/): Notation, syntax rules and general rules: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Literals](literals/): A literal is a value written directly in the program text, such as 100, -0.5 or "TOTAL".
+- [Locales](locales/): A locale holds the cultural conventions that a program may depend on at run time, such as the order in which text sorts, how letters change case and how money, dates and times are written.
+- [Notation, syntax rules and general rules](notation/): The standard describes each statement, clause and entry with a general format and a set of rules.
 - [Reference modification](reference-modification/): Reference modification names a part of a data item by position: the leftmost position wanted and, optionally, a length.
 - [Scope and life cycle of data](scope-and-life-cycle-of-data/): The scope of data says which parts of a program can reach a data item.
 - [Scope of names](scope-of-names/): The scope of a name is the set of source elements that may refer to it.
 - [Screens](screens/): A screen is a full-terminal form: fields at chosen rows and columns, which a program shows with DISPLAY and fills with ACCEPT.
-- [Subscripting](subscripting/): Subscripting: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [Tables](tables/): Tables: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [Types](types/): Types: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [Uniqueness of reference and qualification](uniqueness-of-reference/): Uniqueness of reference and qualification: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [User-defined functions](user-defined-functions/): User-defined functions: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Subscripting](subscripting/): A subscript selects one element of a table.
+- [Tables](tables/): A table is a set of data items that share one description and one name.
+- [Types](types/): A type is a template for a data item and its subordinates.
+- [Uniqueness of reference and qualification](uniqueness-of-reference/): Every name a statement refers to must lead to exactly one resource.
+- [User-defined functions](user-defined-functions/): A user-defined function is a function you write in COBOL.

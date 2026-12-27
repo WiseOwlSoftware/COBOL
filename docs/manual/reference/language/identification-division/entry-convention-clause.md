@@ -70,6 +70,7 @@ This entry's rules began with COBOL 2002.
 
 <!-- hand:editions -->
 - COBOL 2002 prints only entry-convention-name-1 in the format ([§2002:11.8.5.1](../../../../standard/2002/clause-11/#11-8-5-1)).
+  With `--std 2002`, COBOL is the one entry-convention-name that WiseOwl COBOL defines.
 - In COBOL 2002 the implementor also defines the convention that applies without the clause
   ([§2002:11.8.5.3 GR2](../../../../standard/2002/clause-11/#11-8-5-3-gr2)).
 <!-- /hand:editions -->
