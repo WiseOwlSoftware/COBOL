@@ -59,6 +59,11 @@
       "reason": "The parser met a token that no format admits there, and the message names the token: no one rule is broken by name.",
       "edition": "2002",
       "witness": "2002-FMT-12_3_4_10_1"
+    },
+    "COBOL7345": {
+      "reason": "The record description breaks no rule: the message warns that a line, which holds its record's characters alone, does not say where one item of varying size ends and the next begins.",
+      "edition": "2014",
+      "witness": "pb1563-line-sequential-dynamic-members-below-2023"
     }
   }
 }
