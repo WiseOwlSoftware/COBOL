@@ -92,12 +92,9 @@ public sealed record TextDisplayTransfer(int? Inclusion, int Line, string Text);
 
 /// <summary>A physical line where a replacing action matched (§2023:7.2.3.4 GR8; §2023:7.2.4.4 GR8), so the text compiled for
 /// it is not the text written.</summary>
-/// <param name="Inclusion">For COPY REPLACING, the inclusion whose library text was replaced; null for a REPLACE statement,
-/// whose text is placed by <paramref name="ResultantLine"/>.</param>
+/// <param name="Inclusion">The inclusion whose library text the match begins in, or null for the source text.</param>
 /// <param name="Origin">The physical line the match begins on.</param>
-/// <param name="ResultantLine">For a REPLACE statement, the 1-based resultant line the replacement begins on; 0 for COPY
-/// REPLACING.</param>
-public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin, int ResultantLine);
+public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin);
 
 /// <summary>The words of one COPY or REPLACE statement as its parse read them. The statement leaves the text before the lexer reads it,
 /// so this is the listing's only reading of its words.</summary>
@@ -155,7 +152,6 @@ public class TextStageTrace
     private readonly List<TextDirectiveSite> _pages = [];
     private readonly List<TextDisplayTransfer> _displays = [];
     private readonly List<TextReplacedLine> _replaced = [];
-    private readonly List<(int OutputLine, SourceOrigin Origin)> _replacedInOutput = [];
     private readonly List<TextStatementRead> _statements = [];
 
     /// <summary>Whether this trace records (false only for <see cref="None"/>).</summary>
@@ -207,9 +203,13 @@ public class TextStageTrace
     /// text-manipulation driver's output frame (<c>ReplaceStatementProcessor.ApplyReplaceStatements</c>). A line of it stands in the
     /// innermost inclusion placed around it.</summary>
     internal virtual void ReplaceStatementRead(MappedText output, List<StatementWord> words) =>
-        Read(output, words, line => _inclusions
-            .Where(o => o.OutputFirst >= 0 && line >= o.OutputFirst && line < o.OutputFirst + o.OutputCount)
-            .MaxBy(o => o.Depth)?.Id);
+        Read(output, words, InclusionAt);
+
+    /// <summary>The innermost inclusion placed around 0-based <paramref name="line"/> of the text-manipulation driver's output frame, where the lines of two library
+    /// texts are never one; null for the source text.</summary>
+    private int? InclusionAt(int line) => _inclusions
+        .Where(o => o.OutputFirst >= 0 && line >= o.OutputFirst && line < o.OutputFirst + o.OutputCount)
+        .MaxBy(o => o.Depth)?.Id;
 
     private void Read(MappedText text, List<StatementWord> words, Func<int, int?> inclusionOf)
     {
@@ -227,7 +227,7 @@ public class TextStageTrace
 
     /// <summary>The REPLACING phrase of the inclusion now open matched on physical <paramref name="origin"/> of its library text
     /// (<c>TextManipulationRun.RenderCopybook</c>).</summary>
-    internal virtual void ReplacedByCopy(SourceOrigin origin) => _replaced.Add(new TextReplacedLine(_open.Peek().Id, origin, 0));
+    internal virtual void ReplacedByCopy(SourceOrigin origin) => _replaced.Add(new TextReplacedLine(_open.Peek().Id, origin));
 
     /// <summary>The REPLACING phrase of the inclusion now open made its library text anew, and <paramref name="replacedLine"/>
     /// says where a line of the driver's output frame landed: every inclusion placed inside that library text moves with
@@ -282,11 +282,11 @@ public class TextStageTrace
     internal virtual void Display(SourceOrigin at, string text) => _displays.Add(new TextDisplayTransfer(Current, at.Line, text));
 
     /// <summary>A REPLACE statement's replacing action matched at 0-based line <paramref name="outputLine"/> of the
-    /// text-manipulation driver's output frame, on physical <paramref name="origin"/> (<c>ReplaceStatementProcessor.ApplyReplaceStatements</c>); carried to
-    /// the resultant frame by <see cref="ToResultantFrame"/>.</summary>
-    internal virtual void ReplacedByReplace(int outputLine, SourceOrigin origin) => _replacedInOutput.Add((outputLine, origin));
+    /// text-manipulation driver's output frame, on physical <paramref name="origin"/> (<c>ReplaceStatementProcessor.ApplyReplaceStatements</c>). The match may end in
+    /// another text, whose line the resultant text then shares, so the text it begins in is asked here, where no line is shared.</summary>
+    internal virtual void ReplacedByReplace(int outputLine, SourceOrigin origin) => _replaced.Add(new TextReplacedLine(InclusionAt(outputLine), origin));
 
-    /// <summary>Carry every placed inclusion and every REPLACE match from the text-manipulation driver's output frame to the resultant
+    /// <summary>Carry every placed inclusion from the text-manipulation driver's output frame to the resultant
     /// frame: <paramref name="resultantLine"/>[i] is the 0-based resultant line of output line i (<c>ReplaceStatementProcessor.ReplaceLineMap</c>),
     /// the only stage after the driver that changes the line count.</summary>
     internal virtual void ToResultantFrame(int[] resultantLine)
@@ -298,9 +298,6 @@ public class TextStageTrace
             o.ResultantFirst = resultantLine[o.OutputFirst] + 1;
             o.ResultantLast = resultantLine[o.OutputFirst + o.OutputCount - 1] + 1;
         }
-        foreach (var (outputLine, origin) in _replacedInOutput)
-            _replaced.Add(new TextReplacedLine(null, origin, resultantLine[outputLine] + 1));
-        _replacedInOutput.Clear();
     }
 
     /// <summary>The traces of several sources as one of their joined text (<c>SourceJoin</c>). The first source is the listing's source
@@ -333,8 +330,7 @@ public class TextStageTrace
                 ? s with { Line = s.Line + before } : s with { Inclusion = In(s.Inclusion) }));
             joined._pages.AddRange(trace._pages.Select(p => p with { Inclusion = In(p.Inclusion) }));
             joined._displays.AddRange(trace._displays.Select(d => d with { Inclusion = In(d.Inclusion) }));
-            joined._replaced.AddRange(trace._replaced.Select(r => r.ResultantLine > 0
-                ? r with { ResultantLine = r.ResultantLine + before } : r with { Inclusion = In(r.Inclusion) }));
+            joined._replaced.AddRange(trace._replaced.Select(r => r with { Inclusion = In(r.Inclusion) }));
             joined._statements.AddRange(trace._statements.Select(s => s with { Inclusions = [.. s.Inclusions.Select(In)] }));
         }
         return joined;

@@ -446,6 +446,21 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         }
     }
 
+    /// <summary>A separator period after a separator period ends nothing: the one before it has ended the header, the entry or the sentence
+    /// (COBOL9641: ISO §2023:14.5.1, a sentence is one or more statements). It is reported where it stands and skipped, and each one of a
+    /// run of them with it. No general format has a place for it, so left to the base it would end the paragraph or the section, the
+    /// division and the program, and what follows, the program's own END PROGRAM or a contained program among it, would belong to no
+    /// program.</summary>
+    private void SkipsPeriodsThatEndNothing(Parser recognizer)
+    {
+        var stream = (ITokenStream)recognizer.InputStream;
+        if (stream.LA(1) != CobolLexer.DOT
+            || TokenSpan.PreviousDefault(stream, stream.LT(1).TokenIndex) is not { Type: CobolLexer.DOT }
+            || recognizer.Atn.NextTokens(recognizer.Atn.states[recognizer.State]).Contains(CobolLexer.DOT)) return;
+        Report(recognizer, stream.LT(1), null, ErrorKind.UnwantedToken);
+        while (stream.LA(1) == CobolLexer.DOT) recognizer.Consume();
+    }
+
     /// <summary>A verb alone in its sentence is faulted at its period, whichever verb. <c>DISPLAY.</c> is
     /// the statement lacking the operand its general format prints (§2023:14.9.11.2 Format 1: identifier-1 or literal-1, one or
     /// more; §2023:14.9.15.2: FREE data-name-1 …), so the prediction runs through the verb and dies at the period, and that is
@@ -972,7 +987,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // An embedded block that stands where no statement may begin is nothing, consumed here, each of a run of them,
         // and the decision then syncs on what follows them, as the precompiler writes it.
         while (!InErrorRecoveryMode(recognizer) && SkipsEmbeddedBlock(recognizer)) { }
-        if (!InErrorRecoveryMode(recognizer)) SkipsBareVerbSentences(recognizer);
+        if (!InErrorRecoveryMode(recognizer))
+        {
+            SkipsPeriodsThatEndNothing(recognizer);
+            SkipsBareVerbSentences(recognizer);
+        }
         if (InErrorRecoveryMode(recognizer) && APhraseFollowsTheFaultedStatement(recognizer)) ReportMatch(recognizer);
         if (_ledger.HasLeft)
         {

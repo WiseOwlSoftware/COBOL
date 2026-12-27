@@ -57,12 +57,12 @@ performInlineHead
     ;
 
 // [WITH] LOCATION (§2023:14.9.28.2 Format 3, COBOL-2023: the exception-checking format, whose rules are new in 2023, e.g.
-// §2023:14.9.28.4 GR14), WITH is an optional word (§2023:8.3.2.4.3); bare LOCATION is
-// 2023-only because below 2023 `PERFORM LOCATION` is an ordinary out-of-line PERFORM of a paragraph named
+// §2023:14.9.28.4 GR14), WITH is an optional word (§2023:8.3.2.4.3); below 2023 a bare
+// `PERFORM LOCATION` is an ordinary out-of-line PERFORM where the program has a paragraph or section named
 // LOCATION (the continuity invariant, LOCATION remains a cobolWord at every edition).
 performLocationPhrase
     : WITH LOCATION
-    | {EditionWords.editionHasExceptionCheckingPerform()}? LOCATION
+    | {EditionWords.performLocationPhraseHere()}? LOCATION
     ;
 
 // A Format-3 WHEN phrase (§2023:14.9.28.2). Two disjoint operand forms; each operand list's continuation is bounded

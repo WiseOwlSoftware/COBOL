@@ -55,6 +55,7 @@ public static class Constructs
     public const string CobolWordsDirective2023 = "cobol-words-directive-2023";
     public const string CodeSetNational2002 = "code-set-national-2002";
     public const string Col7ContinuationObsolete2023 = "col7-continuation-obsolete-2023";
+    public const string CommitRollbackStatements2023 = "commit-rollback-statements-2023";
     public const string CommunicationFacilityRemoved2014 = "communication-facility-removed-2014";
     public const string CommunicationKeyPhraseRemoved2002 = "communication-key-phrase-removed-2002";
     public const string ComputerNameOptional2002 = "computer-name-optional-2002";
@@ -265,6 +266,7 @@ public static class Constructs
     public const string RoundedModeIs2014 = "rounded-mode-is-2014";
     public const string SameAsClause2002 = "same-as-clause-2002";
     public const string ScreenSection2002 = "screen-section-2002";
+    public const string ScreenSpecialNames2002 = "screen-special-names-2002";
     public const string SearchIdentifier1EnclosingSubscript2023 = "search-identifier-1-enclosing-subscript-2023";
     public const string SecondsPastMidnight2014 = "seconds-past-midnight-2014";
     public const string SegmentLimitRemoved2002 = "segment-limit-removed-2002";

@@ -78,6 +78,21 @@ internal static class VersionResource
         return section;
     }
 
+    /// <summary>Whether the structure can hold what <paramref name="attributes"/> state, with a file's name of any length: the length of each of its parts has
+    /// 16 bits.</summary>
+    internal static bool HoldsAll(IReadOnlyList<AssemblyAttributeValue> attributes)
+    {
+        try
+        {
+            Content(new string('x', LongestFileName), library: false, attributes);
+            return true;
+        }
+        catch (OverflowException) { return false; }
+    }
+
+    /// <summary>The longest name a file has on the hosts this compiler runs on, in characters.</summary>
+    private const int LongestFileName = 255;
+
     /// <summary>The VS_VERSIONINFO structure: the fixed numbers, then the texts, each where the C# compiler puts it.</summary>
     internal static byte[] Content(string fileName, bool library, IReadOnlyList<AssemblyAttributeValue> attributes)
     {

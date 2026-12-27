@@ -376,8 +376,8 @@ internal sealed class IoConstructGate(ConformanceWalk walk) : ConstructGate(walk
 
     /// <summary>The RETRY phrase (ISO §2023:14.7.9) on OPEN/READ/WRITE/REWRITE/DELETE/DELETE-FILE: a COBOL-2002
     /// introduction. One grammar rule at six sites → one check; the phrase's very existence is already
-    /// governed by the grammar (the OPEN site's <c>{editionHasRetryPhrase() || retryPhraseAhead()}?</c> forward-detect only
-    /// enters the phrase on an unambiguous numeric tail), so presence is the gate, once per phrase.</summary>
+    /// governed by the grammar (the OPEN site's <c>{retryPhraseHere()}?</c> leaves a file
+    /// the program names RETRY to the list), so presence is the gate, once per phrase.</summary>
     private void CheckRetryPhrase(CobolParserCore.RetryPhraseContext ctx)
     {
         Check(Constructs.RetryPhrase2002, "the RETRY phrase");

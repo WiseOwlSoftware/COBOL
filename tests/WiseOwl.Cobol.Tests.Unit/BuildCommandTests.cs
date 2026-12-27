@@ -41,8 +41,10 @@ public sealed class BuildCommandTests : IDisposable
     [InlineData(73, "is also the path of", "-o", "app.dll", "--build-report", "app.dll")]
     [InlineData(73, "is also the path of", "--listing-output", "x", "--build-report", "x.lst")]
     [InlineData(1, "names no file", "--build-report", "")]
-    [InlineData(1, "names no file", "--build-report", ".")]
-    [InlineData(73, "names no file", "--listing-output", "./")]
+    [InlineData(1, "names a directory, not a file", "--build-report", ".")]
+    [InlineData(73, "names a directory, not a file", "--listing-output", "./")]
+    [InlineData(73, "names no file in a directory", "-o", "")]
+    [InlineData(73, "names no file in a directory", "-o", "", "--reference", "b.dll")]
     public void AFileThatCannotBeWritten_IsRefusedBeforeAnythingIsWritten(int status, string why, params string[] arguments)
     {
         File.WriteAllLines(Path.Combine(_work, "b.dll"), [">>SOURCE FORMAT FREE", "identification division.", "program-id. b1.", "procedure division.", "continue."]);

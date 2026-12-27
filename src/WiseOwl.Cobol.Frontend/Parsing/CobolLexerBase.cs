@@ -62,7 +62,7 @@ public closed class CobolLexerBase : Lexer
     private bool PreviousTokenCouldBeDataName()
         => CobolLexerWordSet.DataNameTokens.Contains(_lastNonWsTokenType) && !_reservedNonNames.Contains(_lastNonWsTokenType);
 
-    // A word this compile reserves is never a data-name, so a '(' after it is never a subscript.
+    // A word this compile reserves, or another edition does and the program does not declare, is no data-name, so a '(' after it is never a subscript.
     // CobolLexerWordSet.DataNameTokens is edition-blind: it holds every word that is a user-defined word in some edition, because
     // the reference-paren decision is frozen here, before any parser predicate can ask the edition. Unnarrowed, the '(' after
     // a boolean operator, B-AND / B-OR / B-XOR / B-NOT, user words at COBOL-85 and reserved by ISO §2023:8.9 from 2002,

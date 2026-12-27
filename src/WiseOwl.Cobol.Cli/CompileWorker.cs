@@ -121,15 +121,13 @@ internal static class CompileWorker
     {
         Request? request;
         try { request = JsonSerializer.Deserialize<Request>(line); }
-        catch (JsonException e) { return Refused($"serve: the request is not a JSON object of args, cwd and env: {e.Message}"); }
+        catch (Exception e) when (e is JsonException or InvalidOperationException)   // the second: a string that is no text (half of a surrogate pair)
+        {
+            return Refused($"serve: the request is not a JSON object of args, cwd and env: {e.Message}");
+        }
         if (request?.Args is not { } args) return Refused("serve: the request has no args");
+        if (args.Contains(null!)) return Refused("serve: an argument of the request is null");
         if (args.Length > 0 && args[0] == Name) return Refused("serve: a worker does not serve a nested serve");
-        // `--run` in every spelling System.CommandLine reads for it (`--run`, `--run=true`, `--run:true`): the compiled program would inherit the
-        // worker's protocol pipes. The option is read from the parse, not from the text, so no spelling slips past.
-        var (compile, resolve) = Program.BuildParser();
-        var asCompile = compile.Parse(args);
-        if (asCompile.Errors.Count == 0 && RunsTheProgram(resolve, asCompile))
-            return Refused("serve: --run is not served: the compiled program would inherit the worker's protocol pipes; run it as its own process");
 
         long limit = request.Limit ?? DefaultOutputLimit;
         using var stdout = new CappedStream(limit);
@@ -144,11 +142,18 @@ internal static class CompileWorker
             return Refused($"serve: cannot enter the request's working directory or environment: {e.Message}");
         }
         int exit = 0;
+        bool runs = false;
         try
         {
             RouteConsole(outWriter, errWriter);
             var configuration = new InvocationConfiguration { EnableDefaultExceptionHandler = false, Output = outWriter, Error = errWriter };
-            exit = Program.RunGuarded(args, () => Program.Parse(args).Invoke(configuration), errWriter);
+            exit = Program.RunGuarded(args, () =>
+            {
+                // The parse the command runs, so no spelling of `--run` slips past, one in a response file neither.
+                var parse = Program.Parse(args);
+                runs = Program.RunsTheProgram(parse);
+                return runs ? UsageExitCode : parse.Invoke(configuration);
+            }, errWriter);
         }
         catch (IOException) when (stdout.Overflowed || stderr.Overflowed)
         {
@@ -159,6 +164,7 @@ internal static class CompileWorker
             isolation.Leave();
             RouteConsole(TextWriter.Null, TextWriter.Null);
         }
+        if (runs) return Refused("serve: --run is not served: the compiled program would inherit the worker's protocol pipes; run it as its own process");
         return new Answer(exit, Convert.ToBase64String(stdout.ToArray()), Convert.ToBase64String(stderr.ToArray()),
             Overflowed: stdout.Overflowed || stderr.Overflowed);
     }
@@ -186,14 +192,6 @@ internal static class CompileWorker
         public override void Write(ReadOnlySpan<byte> buffer) => Write(buffer.ToArray(), 0, buffer.Length);
 
         public override void WriteByte(byte value) => Write([value], 0, 1);
-    }
-
-    /// <summary>Whether a parse of the compile verb asks to run the program. A parse with no source (<c>--version</c>, help, or another verb's words) compiles
-    /// nothing, so it runs nothing: resolving it throws, which is that answer.</summary>
-    private static bool RunsTheProgram(Func<ParseResult, CliOptions> resolve, ParseResult parse)
-    {
-        try { return resolve(parse).Run; }
-        catch (InvalidOperationException) { return false; }
     }
 
     private static Answer Refused(string message) =>

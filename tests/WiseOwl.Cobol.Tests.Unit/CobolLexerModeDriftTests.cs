@@ -455,10 +455,10 @@ public sealed class CobolLexerModeDriftTests
         Assert.DoesNotContain("ZERO", names);
     }
 
-    private static string[] PrimedTokenNames(string src, int year)
+    private static string[] PrimedTokenNames(string src, int year, string[] declared)
     {
         var lexer = new CobolLexer(new AntlrInputStream(src));
-        TokenRetypes.None.PrimeLexer(lexer, WiseOwl.Cobol.Editions.EditionInfo.Of(year));
+        (TokenRetypes.None with { FreedReservedWords = declared.ToHashSet(StringComparer.Ordinal) }).PrimeLexer(lexer, WiseOwl.Cobol.Editions.EditionInfo.Of(year));
         var stream = new CommonTokenStream(lexer);
         stream.Fill();
         return [.. stream.GetTokens()
@@ -469,18 +469,19 @@ public sealed class CobolLexerModeDriftTests
     /// <summary>the reference-paren trigger is narrowed PER COMPILE to the words the compile admits as
     /// user-defined words (ISO §2023:8.3.2.1 SR1: "Reserved words shall not be used as user-defined words"). A '(' after
     /// a boolean operator §2023:8.9 reserves (2002+) groups a boolean sub-expression, which §2023:8.8.2 Table 4 permits; at
-    /// COBOL-85, where B-OR is a user word, the same '(' is still a subscript. A data-name and an intrinsic-function
+    /// COBOL-85, where B-OR is a user word, the same '(' is a subscript where the program declares B-OR and else the later edition's operator's. A data-name and an intrinsic-function
     /// name (a keyword-omitted call, §2023:8.4.3.2.3 SR2 — SUM is reserved at every edition) keep their reference paren.</summary>
     [Theory]
     [InlineData("IF BZ B-OR (BW B-AND BW)", 2023, false)]
     [InlineData("IF B-NOT (BW B-XOR BZ)", 2002, false)]
     [InlineData("COMPUTE BR = BZ B-XOR (BW)", 2014, false)]
-    [InlineData("IF BZ B-OR (BW B-AND BW)", 85, true)]
+    [InlineData("IF BZ B-OR (BW B-AND BW)", 85, false)]
+    [InlineData("IF BZ B-OR (BW B-AND BW)", 85, true, "B-OR")]
     [InlineData("IF BZ B-OR BT (2)", 2023, true)]
     [InlineData("COMPUTE X = SUM (1 2 3)", 2023, true)]
-    public void ParenAfterAWord_OpensSubscriptOnlyWhereTheWordCanBeAName(string src, int year, bool subscript)
+    public void ParenAfterAWord_OpensSubscriptOnlyWhereTheWordCanBeAName(string src, int year, bool subscript, params string[] declared)
     {
-        string[] names = PrimedTokenNames(src, year);
+        string[] names = PrimedTokenNames(src, year, declared);
         Assert.Equal(subscript, names.Contains("REF_LPAREN"));
     }
 }

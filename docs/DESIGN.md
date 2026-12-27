@@ -102,10 +102,10 @@ version-gated rule; version *numbers* live only in `constructs/`), the binder is
 HALTING before emit so codegen never runs on an errored tree. Construct introduction is gated there, post-bind, but parser-grammar
 predicates still read the compile edition, under several names. **The sanctioned read is §2023:8.9 WORD STATUS** — whether a
 word that is a user-defined word in an earlier edition is reserved here, which no post-bind gate can decide because the
-parse itself depends on it: `reservedHere`, `facilityWord`, `screenPositionAhead`, `entryNameHere`, `procedureHeaderHere`, `setLocaleAhead`
+parse itself depends on it: `reservedHere`, `bareVerbStatementHere`, `screenPositionAhead`, `entryNameHere`, `procedureHeaderHere`, `setLocaleAhead`
 (LOCALE and USER-DEFAULT are 1985 user words), the `gatedDeclaration` action, the `NoteGatedOffender` listener call and the error strategy's
 `ReservedUserWordViolation` report, the `keywordContinuesHere` loop-body predicates of the grammar, and
-the predicates `editionHasExceptionCheckingPerform` (bare LOCATION in PERFORM) and `editionHasRetryPhrase` (OPEN's RETRY phrase). The lexer and the retype stage read it
+the predicates `performLocationPhraseHere` (bare LOCATION in PERFORM) and `retryPhraseHere` (OPEN's RETRY phrase). The lexer and the retype stage read it
 too, as word status: the Annex C spelling a word has at the edition (`ApplyEditionSpelling`) and whether the edition
 reserves a subscript trigger (`PreviousTokenCouldBeDataName`, primed by `TokenRetypes.ReservedNonDataNames`). **A
 CONSTRUCT GATE at parse time is a D7 defect**, and none remains: a
