@@ -101,6 +101,10 @@ public sealed class ConditionOperandReportTests
     [InlineData("W = NOPE", "COBOL1965@12 COBOL1639@16")]        // the sending side still answers for itself
     [InlineData("K (IX) = NOPE (IX)", "COBOL1639@21")]
     [InlineData("K (IX) = K", "COBOL1966@21")]                   // SR10
+    [InlineData("K (1) = 1", "COBOL1965@12")]                    // SR8
+    [InlineData("K (IX 1) = 1", "COBOL2097@12")]                 // a wrong number of subscripts: §2023:8.4.2.3.3 SR3 alone
+    [InlineData("K (1 IX) = 1", "COBOL2097@12")]
+    [InlineData("CN (1 IX)", "COBOL2097@12")]
     public void SearchAll(string when, string expected) =>
         AtEveryEdition(expected, e => Errors("           SEARCH ALL E WHEN", when, "               CONTINUE\n           END-SEARCH.", e));
 
@@ -113,6 +117,27 @@ public sealed class ConditionOperandReportTests
     [InlineData(2023, "COBOL1965@12")]
     public void SearchAll_AConditionNameWithoutItsSubscript(int edition, string expected) =>
         Assert.Equal(expected, Errors("           SEARCH ALL E WHEN", "CN", "               CONTINUE\n           END-SEARCH.", edition));
+
+    /// <summary>A KEY phrase whose data-name identifies nothing (§2023:13.18.38.3 SR3) leaves the keys of the table unknown. That is one fault,
+    /// reported at the OCCURS clause, and no operand of the WHEN phrase is refused for it. A name written in the WHEN phrase that identifies
+    /// nothing is a fault of its own (§2023:8.4.2.1).</summary>
+    [Theory]
+    [InlineData("K (IX) = 1", "")]
+    [InlineData("CN (IX)", "")]
+    [InlineData("K (IX) = 1 AND CN2 (IX)", "")]
+    [InlineData("NOK (IX) = 1", " COBOL1639@{0},12")]
+    [InlineData("W", " COBOL1757@{0},12")]
+    public void SearchAll_WithARefusedKeyPhrase(string when, string expected)
+    {
+        foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+        {
+            string head = Data(edition).Replace("KEY IS K ", "KEY IS NOK ") + "           SEARCH ALL E WHEN\n";
+            var (_, errors) = EditionHarness.Compile(head + $"           {when}\n               CONTINUE\n           END-SEARCH.\n           STOP RUN.\n", edition);
+            string places = string.Join(' ', errors.Select(e => Regex.Replace(e.ToString(), @"^.*?\((\d+),(\d+)\): error (COBOL\d+)[\s\S]*$", "$3@$1,$2")));
+            Assert.Equal($"{edition}: COBOL2353@17,16" + string.Format(System.Globalization.CultureInfo.InvariantCulture, expected, head.Count(static c => c == '\n') + 1),
+                $"{edition}: {places}");
+        }
+    }
 
     [Theory]
     [InlineData("CN (IX)", "")]
