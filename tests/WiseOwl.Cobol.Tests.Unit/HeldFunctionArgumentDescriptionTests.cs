@@ -129,8 +129,8 @@ public sealed class HeldFunctionArgumentDescriptionTests : WiseOwlCobolTestBase
     }
 
     /// <summary>⛔ A FATAL EXCEPTION OF AN EARLIER ARGUMENT IS RAISED BEFORE A LATER ARGUMENT'S ACTIVATION (review
-    /// round 1). ISO §2023:8.4.3.2.4 GR2 evaluates the arguments left to right; DATE-OF-INTEGER (0) raises EC-ARGUMENT-FUNCTION
-    /// (§2023:14.6.13.1.3), which is fatal (§2023:14.6.13.1.6), so the user-defined function in argument-2 must never run. The nested call
+    /// round 1). ISO §2023:8.4.3.2.4 GR2 evaluates the arguments left to right; DATE-OF-INTEGER (0) breaks §2023:15.22.3 and raises
+    /// EC-ARGUMENT-FUNCTION (§2023:15.3), which is fatal (§2023:14.6.13.1.6), so the user-defined function in argument-2 must never run. The nested call
     /// is described by its fixed digits, which no argument decides, so it is held AS A VALUE at its place and not read after
     /// the activation by holding only its (stable) arguments.</summary>
     [Theory]

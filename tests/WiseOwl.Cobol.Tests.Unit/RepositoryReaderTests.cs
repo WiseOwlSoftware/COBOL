@@ -202,6 +202,24 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
         Assert.Contains(detail, outcome.Detail, StringComparison.Ordinal);
     }
 
+    /// <summary>An elementary entry's sign is the name of a <c>NumericSign</c> member: an entry that states none, one that names no
+    /// member, and one that writes a member's number or another case of its name are each malformed, never an entry whose sign
+    /// matches no screen.</summary>
+    [Theory]
+    [InlineData("", "states no SignKind")]
+    [InlineData(", SignKind = \"Bogus\"", "SignKind 'Bogus' is no member of NumericSign")]
+    [InlineData(", SignKind = \"trailingoverpunch\"", "SignKind 'trailingoverpunch' is no member of NumericSign")]
+    [InlineData(", SignKind = \"1\"", "SignKind '1' is no member of NumericSign")]
+    public void AnElementaryEntryWithoutASignTheReaderKnows_IsMalformed(string signKind, string detail)
+    {
+        string source = Header("BAD") + "[" + A("CobolUnit") + "(" + Kind + ", \"BAD\", \"BAD\", EntryConvention = \"COBOL\")] public static class Bad { "
+            + "public static void Call([" + A("CobolFormal") + "(0, \"E\")][" + A("CobolDescription")
+            + "(0, -1, Level = 1, Category = global::WiseOwl.Cobol.Runtime.Repository.RepositoryCategory.Numeric" + signKind + ")] object e) { } }";
+        var outcome = Read(source);
+        Assert.Equal(RepositoryReadFailure.Malformed, outcome.Failure);
+        Assert.Contains(detail, outcome.Detail, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("(0, -1, Level = 1)][" + "@D" + "(0, 0, Level = 5)", "do not form one tree")]   // two roots at ordinal 0
     [InlineData("(1, -1, Level = 1)", "do not form one tree")]                                  // no ordinal 0

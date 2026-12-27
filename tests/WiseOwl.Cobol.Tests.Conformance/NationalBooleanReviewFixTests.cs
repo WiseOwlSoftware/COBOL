@@ -69,7 +69,7 @@ public sealed class NationalBooleanReviewFixTests
     }
 
     [Fact]
-    public void FigurativeMove_NationalRefModSlice_FillsEveryPosition()
+    public void FigurativeMove_ToAReferenceModifiedNationalReceiver_FillsEveryPosition()
     {
         string src = Prog("NBRF03", "01 N5 PIC N(5).", """
             MOVE N"ABCDE" TO N5.

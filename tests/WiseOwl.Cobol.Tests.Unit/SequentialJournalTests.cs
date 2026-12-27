@@ -395,8 +395,9 @@ public sealed class SequentialJournalTests
 
     /// <summary>The journal's bytes up to and including its <c>L</c> record, then an <c>R</c> record's kind and fixed head whose
     /// length word is <paramref name="lengthWord"/> and whose payload is <paramref name="payload"/> bytes of 'x' (none: a tail torn
-    /// at the head). 2.2.2.4: the header, then records each with its own CRC-32C; a torn tail ends them.</summary>
-    private static byte[] JournalWithTornImage(int lengthWord, int payload)
+    /// at the head), after <paramref name="whole"/> whole <c>R</c> records of the image "xx". 2.2.2.4: the header, then records each with its own
+    /// CRC-32C; a torn tail ends them.</summary>
+    private static byte[] JournalWithTornImage(int lengthWord, int payload, int whole = 0)
     {
         var (dir, f) = NewFile(C1C2);
         try
@@ -417,7 +418,9 @@ public sealed class SequentialJournalTests
             tail[0] = (byte)'R';
             BitConverter.TryWriteBytes(tail.AsSpan(1 + 16), lengthWord);
             tail.AsSpan(21).Fill((byte)'x');
-            return [.. prefix, .. tail];
+            byte[] image = [(byte)'R', .. new byte[16], 2, 0, 0, 0, (byte)'x', (byte)'x'];
+            image = [.. image, .. BitConverter.GetBytes(PageHeader.Crc32C(image))];
+            return [.. prefix, .. Enumerable.Repeat(image, whole).SelectMany(r => r), .. tail];
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -465,16 +468,16 @@ public sealed class SequentialJournalTests
     [Fact]
     public void A_journal_over_two_gibibytes_reads_its_records_without_loading_it_whole()
     {
-        // The reader streams, so a record file past int.MaxValue bytes is read as any other: its whole records, then its torn
-        // tail (here the first byte of the zeros that follow the records, an unknown kind).
-        byte[] prefix = JournalWithTornImage(2, payload: 2 + 4);   // a WHOLE-LENGTH image claim; its checksum is zeros: torn
-        using var sparse = new SparseStream(prefix, 3L * 1024 * 1024 * 1024);
+        // The reader streams, so a record file past int.MaxValue bytes is read as any other: its whole records, each measured against the 3 GiB
+        // the file still holds (a count no int has room for), then its torn tail, an image whose checksum fails.
+        const long ThreeGiB = 3L * 1024 * 1024 * 1024;
+        using var sparse = new SparseStream(JournalWithTornImage(2, payload: 2 + 4, whole: 2), ThreeGiB);
         var contents = SequentialJournal.ReadRecord(sparse)!;
         Assert.Equal(4, contents.CommittedLength);
-        Assert.Empty(contents.Images);
-        // The same journal with a length word claiming more than the record still holds: torn at the head, whatever the file size.
-        using var claims = new SparseStream(JournalWithTornImage(int.MaxValue - 60, payload: 0), 3L * 1024 * 1024 * 1024);
-        Assert.Empty(SequentialJournal.ReadRecord(claims)!.Images);
+        Assert.Equal(["xx", "xx"], contents.Images.Select(i => Encoding.Latin1.GetString(i.Bytes)));
+        // A tail whose length word is past what an array holds is torn at its head, although the file has the bytes it claims.
+        using var claims = new SparseStream(JournalWithTornImage(int.MaxValue - 60, payload: 0, whole: 1), ThreeGiB);
+        Assert.Single(SequentialJournal.ReadRecord(claims)!.Images);
     }
 
     [Fact]

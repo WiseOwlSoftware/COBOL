@@ -38,6 +38,7 @@ import collections
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 # ⛔ THE §7 TABLE PARSER IS NOT WRITTEN HERE: `conformance_source.py` is the ONE reader of docs/CONFORMANCE.md, and
@@ -355,11 +356,18 @@ def self_test() -> int:
     # kb/Work R23 — the source-citation sweep, proven able to fail for BOTH of its reasons.
     import tempfile
     with tempfile.TemporaryDirectory() as td:
+        subprocess.run(['git', 'init', '-q', td], check=True)
+        (pathlib.Path(td) / '.gitignore').write_text('bin/\nobj/\n', encoding='utf-8', newline='\n')
         fake = pathlib.Path(td) / 'WiseOwl.Cobol.Fake' / 'X.cs'
         fake.parent.mkdir(parents=True)
         fake.write_text('// precision (implementor item 999)\n// and the real one (implementor item 2)\n',
                         encoding='utf-8', newline="\n")
+        copy = fake.parent / 'bin' / 'Copy.cs'
+        copy.parent.mkdir()
+        copy.write_text('// implementor item 998\n', encoding='utf-8', newline='\n')
         sweep_cases = [
+            ('a file of the build output is not read',
+             [f for f in sweep_source_citations(register, {2: 'x'}, pathlib.Path(td)) if '998' in f], None),
             ('a citation of a nonexistent A.1 item is caught',
              sweep_source_citations(register, {2: 'x'}, pathlib.Path(td)), 'no item 999'),
             ('a citation §7 does not discharge is caught',
@@ -529,13 +537,24 @@ def orphan_verdicts(inventory: list[dict], filed: set[int], withdrawn: set[int])
             'exempt and is reported as unreachable)'] if orphan else []
 
 
+def tracked_files(root: pathlib.Path, top: str, pattern: str) -> list[pathlib.Path]:
+    """The files under `root`/`top` whose name matches `pattern`: those of the repository, tracked or not yet added, and never the build
+    output beside them (`bin`, `obj`), which a build running at the same time rewrites."""
+    if not (root / top).is_dir():
+        return []
+    out = subprocess.run(['git', '-C', str(root / top), 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+                         check=True, capture_output=True).stdout.decode('utf-8')
+    found = (root / top / p for p in out.split('\0') if p)
+    return sorted(p for p in found if p.match(pattern) and p.is_file())
+
+
 def sweep_source_citations(register: dict[int, dict], numbered: dict[int, str], src_root: pathlib.Path) -> list[str]:
     """Every `implementor item N` / `A.1 item N` citation in the greenfield source must correspond to a real
     A.1 item that §7 documents. Returns findings; separated from evaluate() so --self-test drives it too."""
     findings: list[str] = []
-    for path in sorted(src_root.rglob('*.cs')):
+    for path in tracked_files(src_root, '.', '*.cs'):
         parts = path.parts
-        if 'obj' in parts or 'bin' in parts or 'Generated' in parts:
+        if 'Generated' in parts:
             continue
         if not any(p.startswith('WiseOwl.Cobol.') for p in parts):
             continue
@@ -566,8 +585,8 @@ def sweep_lettered_citations(row_keys: set[str], root: pathlib.Path) -> list[str
     """Every `DOC-A.1-<n><letter>` citation under `root` must be the key of a §7 row."""
     findings: list[str] = []
     for top, pattern in LETTERED_CITATION_ROOTS:
-        for path in sorted((root / top).rglob(pattern)):
-            if 'obj' in path.parts or 'bin' in path.parts or path.name == 'CONFORMANCE.md':
+        for path in tracked_files(root, top, pattern):
+            if path.name == 'CONFORMANCE.md':
                 continue
             text = path.read_text(encoding='utf-8', errors='replace')
             for m in LETTERED_CITATION_RX.finditer(text):
@@ -677,7 +696,7 @@ def check_pin_resolution(pinned: dict[int, list[str]], schema, root: pathlib.Pat
                 continue
             key = (form['test-dir'], cls)
             if key not in class_files:
-                class_files[key] = list((root / form['test-dir']).rglob(f'{cls}.cs'))
+                class_files[key] = tracked_files(root, form['test-dir'], f'{cls}.cs')
             files = class_files[key]
             if not files:
                 findings.append(f'§7 item {n} `Pinned by` names "{ref}", but there is no {cls}.cs under '

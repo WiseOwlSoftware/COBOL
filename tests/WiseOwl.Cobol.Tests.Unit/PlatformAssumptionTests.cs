@@ -20,16 +20,18 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// that OS to <c>McsPublishByte</c> publishing (§2023:5.4.1).</para>
 /// <para>A witness whose answer the design leaves OS-specific asserts the SET of answers the runtime's mapping handles
 /// and writes the observed one to the test output, where a reader of the CI log finds it.</para>
-/// <para>The child process is a file-based C# app (<c>dotnet run</c>), so the kills are real ones: no close, no flush,
+/// <para>The child is a process of its own (<see cref="ChildProgram"/>), so the kills are real ones: no close, no flush,
 /// nothing of the child's runtime runs. Every wait is a message or the process's own end, bounded only by the harness
 /// budget (<see cref="ObservationBudget.UnitMs"/>), never a delay.</para>
 /// </summary>
-public sealed class PlatformAssumptionTests : IDisposable
+public sealed class PlatformAssumptionTests : IClassFixture<PlatformAssumptionTests.ListeningChild>, IDisposable
 {
     /// <summary>The child: binds and listens at args[0], prints LISTENING, optionally accepts one connection
     /// (args[1] == "accept") and prints ACCEPTED, then waits for the kill.</summary>
     private const string ChildSource = """
+        using System;
         using System.Net.Sockets;
+        using System.Threading;
         var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         listener.Bind(new UnixDomainSocketEndPoint(args[0]));
         listener.Listen(8);
@@ -46,6 +48,20 @@ public sealed class PlatformAssumptionTests : IDisposable
         GC.KeepAlive(accepted);
         """;
 
+    /// <summary>The child's assembly, built once for the class.</summary>
+    public sealed class ListeningChild : IDisposable
+    {
+        private readonly string _root = ScratchDirectory.Create("pb4739-child-");
+
+        /// <summary>The built program, started as <c>dotnet &lt;Dll&gt; &lt;path&gt; accept|listen</c>.</summary>
+        internal string Dll { get; }
+
+        public ListeningChild() => Dll = ChildProgram.Build(_root, "child", ChildSource);
+
+        public void Dispose() => ScratchDirectory.Remove(_root);
+    }
+
+    private readonly ListeningChild _child;
     private readonly ITestOutputHelper _output;
     private readonly string _work = ScratchDirectory.Create("pb4739-");
 
@@ -53,8 +69,9 @@ public sealed class PlatformAssumptionTests : IDisposable
     /// <see cref="_work"/>: a scratch directory's depth depends on the host's user name and process id, and a CI runner's left eight bytes of the limit for a name.</summary>
     private readonly string _sockets = WiseOwl.Cobol.Runtime.Mcs.McsSocketDirectory.Resolve(WiseOwl.Cobol.Runtime.Mcs.McsSocketDirectory.NewRunId()).Path.TrimEnd(Path.DirectorySeparatorChar);
 
-    public PlatformAssumptionTests(ITestOutputHelper output)
+    public PlatformAssumptionTests(ListeningChild child, ITestOutputHelper output)
     {
+        _child = child;
         _output = output;
         Assert.True(Socket.OSSupportsUnixDomainSockets, "this host's .NET reports no AF_UNIX support");
     }
@@ -87,31 +104,13 @@ public sealed class PlatformAssumptionTests : IDisposable
     /// <paramref name="accept"/>, once it holds <paramref name="accept"/> connection: the caller connects first).</summary>
     private LiveProcess StartChild(string path, bool accept)
     {
-        string dir = Path.Combine(_work, "child");
-        Directory.CreateDirectory(dir);
-        string source = Path.Combine(dir, "child.cs");
-        File.WriteAllText(source, ChildSource, new UTF8Encoding(false));
-        // `dotnet run` is an SDK command, and outside the repository no global.json selects the SDK: the host's newest
-        // one runs, preview or not (a preview SDK installed beside the release SDK fails the build). The child
-        // carries the repository's own global.json, so it builds with the SDK toolchain.env names and nothing else.
-        File.Copy(Path.Combine(TestRepo.Root, "global.json"), Path.Combine(dir, "global.json"), overwrite: true);
-        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = dir };
-        // The tree kill below must not reach the host-wide Roslyn server (VBCSCompiler) that other builds on this host share:
-        // with shared compilation off, `dotnet run` compiles in-process and starts no server of its own.
-        psi.Environment["UseSharedCompilation"] = "false";
-        psi.ArgumentList.Add("run");
-        psi.ArgumentList.Add(source);
-        psi.ArgumentList.Add("--");
+        var psi = new ProcessStartInfo("dotnet") { WorkingDirectory = _work };
+        psi.ArgumentList.Add(_child.Dll);
         psi.ArgumentList.Add(path);
         psi.ArgumentList.Add(accept ? "accept" : "listen");
         var child = LiveProcess.Start(psi);
-        // `dotnet run` writes its own build's warnings to the same stdout (a restore's NU1903, an SDK target's), first, so the child's protocol starts at its first line of its own.
-        while (true)
-        {
-            string line = child.ExpectLine();
-            if (line == "LISTENING") return child;
-            _output.WriteLine($"dotnet run: {line}");
-        }
+        Assert.Equal("LISTENING", child.ExpectLine());
+        return child;
     }
 
     /// <summary>What <paramref name="socket"/>'s blocking receive does once its peer is gone: zero bytes (end of stream) or

@@ -22,8 +22,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// rounds to 34 significant digits, binary64 to 53 bits, the Int128 and exact lanes keep every digit. The review found an argument
 /// the classifier showed exact under native arithmetic while a cancelled numeric function had moved the generated code onto the
 /// SDIDI, which rounded it: <c>MOD ((Y * 100 - (SQRT (N) - SQRT (N) + X * 10.25)) * 4, 1000)</c> printed 40 for 41. Both now ask
-/// <see cref="NumericLanes.Combine"/>: <c>NumericRenderer.CombineCore</c> dispatches on it, and the classifier reads the leaves through the bind-time carrier
-/// prediction <c>FunctionValueLane.LaneOf</c>.</para>
+/// <see cref="NumericLanes.Combine"/>: <c>NumericRenderer.CombineCore</c> dispatches on it, and the classifier reads the leaves through
+/// <c>NumericLanes.LaneOf</c>, whose call arm records the function's bind-time carrier (<c>FunctionValueLane.Of</c>).</para>
 /// <para><see cref="EveryOperandKindBesideEveryPartner_TakesTheLaneTheClassifierPredicts"/> pins the two for every operand kind the
 /// classifier admits as a term (an item, a floating-point literal within the Int128 lane and past it on either side, a floating-point item, a numeric function, an
 /// integer function, an exact power, an SDIDI-valued function, powers over P-scaled exponents of 9P and 99P and over an exponent that

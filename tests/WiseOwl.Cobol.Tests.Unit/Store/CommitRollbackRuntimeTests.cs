@@ -2210,6 +2210,101 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
 [Trait("Host", "ReFS")]
 public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRuntimeHarness
 {
+    /// <summary>The file made at the path is one the run unit cannot open for writing: the re-OPEN asks it as it asks any present file
+    /// (§2023:14.9.27.4 GR16, §2023:9.1.13.6 item 6), although the CLOSE kept a writable handle, whose own file is another. It answers
+    /// '37', what was kept has retired, the ROLLBACK ends it, and the file at the path is unchanged.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative)]
+    [InlineData(FileOrg.Indexed)]
+    public void A_reopen_of_a_replaced_file_that_cannot_be_written_answers_37_and_retires_what_the_close_kept(FileOrg org)
+    {
+        string host = Tmp($"replaced-readonly-{org}");
+        string moved = host + ".old";
+        try
+        {
+            Seed(host, org);
+            var a = new FileRegistry();
+            Declare(a, host, org, commit: true);
+            a.OpenStatic("F", FileOpenMode.IO);
+            Assert.Equal("00", Write(a, org, 7, "A007"));
+            a.Close("F");
+            Assert.Equal("00", a.Status("F"));
+            if (!ReplaceOutsideTheRunUnit(host, moved, "renamed", org) || Environment.IsPrivilegedProcess)   // no replaced file, or a user no file mode stops
+            {
+                Assert.Null(a.Transactions.Rollback());
+                a.CloseAll();
+                return;
+            }
+            File.SetAttributes(host, FileAttributes.ReadOnly);
+            a.OpenStatic("F", FileOpenMode.IO);
+            Assert.Equal("37", a.Status("F"));
+            Assert.Equal(0ul, a.TransactionOf("F"));
+            Assert.Null(a.Transactions.Rollback());
+            a.CloseAll();
+            File.SetAttributes(host, FileAttributes.Normal);
+            var expected = new string?[10];
+            expected[2] = Rec(2, "B002");
+            Assert.Equal(expected, Contents(host, org));
+            Assert.Equal(Seeded(), Settled(moved, org));                 // record 7 was rolled back in the file the run unit changed
+        }
+        finally
+        {
+            if (File.Exists(host)) File.SetAttributes(host, FileAttributes.Normal);
+            TryDelete(host);
+            TryDelete(moved);
+        }
+    }
+
+    /// <summary>A registration displaces the CLOSEd connector (its element was CANCELed and activated again), and the file at the path was
+    /// replaced meanwhile: the replacement inherits what the CLOSE kept only to give it up again at its OPEN, which reaches the file the
+    /// path names, and the one COMMIT commits both files' changes (§2023:14.9.7.4 GR3).</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative)]
+    [InlineData(FileOrg.Indexed)]
+    public void A_replacement_connector_whose_path_names_a_replaced_file_retires_what_the_displaced_one_kept(FileOrg org)
+    {
+        string host = Tmp($"replaced-displaced-{org}");
+        string moved = host + ".old";
+        try
+        {
+            Seed(host, org);
+            var a = new FileRegistry();
+            Declare(a, host, org, commit: true);
+            a.OpenStatic("F", FileOpenMode.IO);
+            Assert.Equal("00", Write(a, org, 7, "A007"));
+            a.Close("F");
+            Assert.Equal("00", a.Status("F"));
+            bool replaced = ReplaceOutsideTheRunUnit(host, moved, "renamed", org);
+            Declare(a, host, org, commit: true);
+            if (!replaced)
+            {
+                Assert.Null(a.Transactions.Rollback());
+                a.CloseAll();
+                return;
+            }
+            a.OpenStatic("F", FileOpenMode.IO);
+            Assert.Equal("00", a.Status("F"));
+            Assert.Equal(0ul, a.TransactionOf("F"));
+            Assert.Equal("00", Read(a, org, 2, out var image));
+            Assert.Equal(Rec(2, "B002"), image);
+            Assert.Equal("23", Read(a, org, 7, out _));
+            Assert.Equal("00", Write(a, org, 8, "B008"));
+            Assert.Null(a.Transactions.Commit());
+            a.CloseAll();
+            var expected = new string?[10];
+            (expected[2], expected[8]) = (Rec(2, "B002"), Rec(8, "B008"));
+            Assert.Equal(expected, Contents(host, org));
+            var renamed = Seeded();
+            renamed[7] = Rec(7, "A007");
+            Assert.Equal(renamed, Settled(moved, org));
+        }
+        finally
+        {
+            TryDelete(host);
+            TryDelete(moved);
+        }
+    }
+
     /// <summary>⛔ TWO PHYSICAL FILES AT ONE PATH IN ONE RUN UNIT, EACH WITH ITS OWN STORE AND TRANSACTION (the
     /// run-unit tables' sibling of the kept state): connector F, under commit control, holds the file open and changes record 7;
     /// outside the run unit the file is removed and another made at the path, holding record 2; connector G of the same run unit

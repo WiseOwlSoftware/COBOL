@@ -63,10 +63,19 @@ internal sealed class MediumFault : IDisposable
         {
             field = value;
             _syncs = 0;
+            if (value is not null) RefusedSyncs = 0;
         }
     }
 
-    private IOException? SyncRefusal() => Refusing || RefuseSyncsFrom is { } from && _syncs++ >= from ? new IOException("refused by the host") : null;
+    /// <summary>How many syncs were refused since the last call that set <see cref="RefuseSyncsFrom"/> to an ordinal: 0 when the run made fewer syncs than that.</summary>
+    internal int RefusedSyncs { get; private set; }
+
+    private IOException? SyncRefusal()
+    {
+        if (!(Refusing || RefuseSyncsFrom is { } from && _syncs++ >= from)) return null;
+        RefusedSyncs++;
+        return new IOException("refused by the host");
+    }
 
     private IOException? Refusal() => Refusing ? new IOException("refused by the host") : null;
 

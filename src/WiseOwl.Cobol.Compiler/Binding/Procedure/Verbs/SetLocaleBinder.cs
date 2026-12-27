@@ -72,7 +72,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBindContext ho
                 if (duplicate)
                 {
                     return BoundRejected.Report(ctx.Edition, DiagnosticArms.SetLocaleCategories.CategorySpecifiedMoreThanOnceEach,
-                        string.Join(' ', words.Skip(1).Take(i).Select(WrittenSource.Of)), w);
+                        WrittenSource.Of(words[1].Start, words[^1].Stop), w);
                 }
                 categories |= cat;
             }

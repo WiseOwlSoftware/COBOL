@@ -55,7 +55,7 @@ jobs:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
           restore-keys: ${{ runner.os }}-nuget-
-      # guard-fast.sh restores and builds the compiler under test itself, creates tests/nist/output and copies the runtime
+      # guard-fast.sh restores and builds the compiler under test itself, compiles into a directory of its own and copies the runtime
       # DLL there; a fresh checkout needs no extra prep. It proves its own verdicts still MEAN what they say first
       # (scripts/guard-verify.sh's evidence-rule witnesses, §2023:3.10 corollary 3, kb/Work PB473) and is not ALL GREEN unless
       # they are.

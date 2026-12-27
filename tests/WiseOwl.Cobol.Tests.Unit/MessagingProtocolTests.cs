@@ -1055,6 +1055,71 @@ public sealed class MessagingProtocolTests
         Assert.True(requestor.Last.Successful);
     }
 
+    /// <summary>A server that received FIRST and still owes its reply, with SECOND offered to it and its claim of SECOND written when an unrelated action
+    /// fails and ends the RECEIVE: the offer stays claimed, because a link that owes a reply is not ended.</summary>
+    private static void ClaimAndLoseTheReceive(Peer server)
+    {
+        server.Receive(default);
+        server.Post(new ActionFailed(new CloseLink(default), "late failure"));
+        Assert.Equal(ExceptionCatalog.McsImp, server.Last.ExceptionName);
+    }
+
+    [Fact]
+    public void AReceiveThatAdoptsAClaimWhoseGrantIsStillOnTheWireWritesNoSecondClaimAndTakesTheMessage()
+    {
+        var (_, server, requestor) = Pair();
+        requestor.Send("SRV", "FIRST");
+        Pump(requestor, server);
+        server.Receive(default);
+        Pump(requestor, server);
+        requestor.Send("SRV", "SECOND");
+        Pump(requestor, server);
+        ClaimAndLoseTheReceive(server);
+        Assert.Equal(1, requestor.Log.OfType<Write>().Count(w => w.Frame is GrantFrame));       // the GRANT of SECOND is not written yet
+        server.Receive(default);                                         // adopts the claim
+        Assert.Equal(2, server.Log.OfType<Write>().Count(w => w.Frame is ClaimFrame));          // one for FIRST, one for SECOND
+        Pump(requestor, server);
+        Assert.Equal("SECOND", server.Last.Image);
+        Assert.True(requestor.Last.Successful);
+        Assert.Equal(2, requestor.Log.OfType<Write>().Count(w => w.Frame is GrantFrame));
+    }
+
+    /// <summary>The offer a lost RECEIVE left claimed is answered by a WITHDRAW, because another server of the name claimed the round first: the RECEIVE that adopted it waits
+    /// on, and one that begins after the WITHDRAW finds no offer; either takes the next message.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AWithdrawThatAnswersAKeptClaimLeavesTheNextReceiveFreeForTheNextMessage(bool adoptedBeforeTheWithdraw)
+    {
+        var network = Network();
+        var a = new Peer(network, "srvA", "SRV");
+        var b = new Peer(network, "srvB", "SRV");
+        var requestor = new Peer(network, "req1");
+        a.Serve();
+        requestor.Send("SRV", "FIRST");
+        Pump(requestor, a);
+        a.Receive(default);
+        Pump(requestor, a);                                              // A owes the reply to FIRST
+        b.Serve();
+        requestor.Send("SRV", "SECOND");
+        Pump(requestor, a, b);                                           // offered to both
+        b.Receive(default);                                              // B's claim is written first
+        ClaimAndLoseTheReceive(a);
+        int answered = a.Results.Count;
+        if (adoptedBeforeTheWithdraw) a.Receive(default);
+        Pump(requestor, a, b);
+        Assert.Contains(requestor.Log.OfType<Write>(), w => w.Frame is WithdrawFrame);
+        Assert.Equal("SECOND", b.Last.Image);
+        Assert.True(requestor.Last.Successful);
+        if (!adoptedBeforeTheWithdraw) a.Receive(default);
+        Pump(requestor, a, b);
+        Assert.Equal(answered, a.Results.Count);                         // the RECEIVE waits: SECOND is B's
+        requestor.Send("SRV", "THIRD");
+        Pump(requestor, a, b);
+        Assert.Equal("THIRD", a.Last.Image);
+        Assert.True(requestor.Last.Successful);
+    }
+
     [Fact]
     public void AnAckThatCannotBeWrittenDeliversNothingSoTheRequestorsNewRoundIsTheOnlyDelivery()
     {

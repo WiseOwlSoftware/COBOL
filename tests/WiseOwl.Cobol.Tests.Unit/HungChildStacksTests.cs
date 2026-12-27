@@ -2,9 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
 using System.Globalization;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -95,13 +92,7 @@ public sealed class HungChildStacksTests(HungChildStacksTests.BlockedChild child
 
         public BlockedChild()
         {
-            Dll = Path.Combine(_root, "child.dll");
-            var compilation = CSharpCompilation.Create("child", [CSharpSyntaxTree.ParseText(Source)],
-                AssemblyPackager.ReferenceAssemblyPaths.Select(p => (MetadataReference)MetadataReference.CreateFromFile(p)),
-                new CSharpCompilationOptions(OutputKind.ConsoleApplication, nullableContextOptions: NullableContextOptions.Enable));
-            var emit = compilation.Emit(Dll);
-            Assert.True(emit.Success, string.Join("\n", emit.Diagnostics));
-            AssemblyPackager.Package(Dll, library: false);
+            Dll = ChildProgram.Build(_root, "child", Source);
         }
 
         public void Dispose() => ScratchDirectory.Remove(_root);

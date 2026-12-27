@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class SortMergeDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new();
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(85);
     private static readonly WiseOwlCobolCompiler WiseOwlCobol2002 = new(2002);
 
     /// <summary>Spec-pinned facts (memory feedback_use_the_spec): the former legacy engine truncates a GO-TO loop

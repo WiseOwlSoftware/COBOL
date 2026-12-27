@@ -114,11 +114,10 @@ internal static class CutRunner
 /// The greenfield WiseOwl COBOL compiler under test: drives <see cref="CompilerDriver"/> (COBOL → typed-native C# →
 /// Roslyn) into an isolated temp dir, then runs the produced assembly.
 /// </summary>
-/// <param name="dialectLevel">The targeted ISO edition (default 85 — the edition the committed differential goldens
-/// were recorded at; spec-pinned tests of post-85 features pass their own, e.g. 2023 for the wide tier).</param>
+/// <param name="dialectLevel">The targeted ISO edition. Each test names its own: the rule it tests is that edition's.</param>
 /// <param name="format">The reference format the text is written in (<see cref="TestSourceFormat"/>; a witness of a 1985 row
 /// passes <see cref="InitialReferenceFormat.Fixed"/>).</param>
-public sealed class WiseOwlCobolCompiler(int dialectLevel = 85, InitialReferenceFormat format = TestSourceFormat.Inline)
+public sealed class WiseOwlCobolCompiler(int dialectLevel, InitialReferenceFormat format = TestSourceFormat.Inline)
 {
     public (bool ok, string stdout, string detail) CompileAndRun(string source,
         IReadOnlyDictionary<string, string?>? env = null)

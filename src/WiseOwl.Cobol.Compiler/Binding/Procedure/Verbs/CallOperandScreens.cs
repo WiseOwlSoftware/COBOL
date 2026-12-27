@@ -91,10 +91,10 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     /// <c>OperandClass.ClassNameOf</c>: a strongly-typed group's class is its type-name (§2023:8.5.2.1).
     /// </para>
     /// <para>
-    /// An error, downgraded to a warning under <c>--permissive</c>, the same disposition as the sibling §2023:8.8.1.1
-    /// class screen. GnuCOBOL accepts an alphanumeric operand as an extension and silently assumes BY CONTENT, a
-    /// different passing mode from the one written, which is why accepting it quietly is the wrong kindness: the
-    /// callee would receive an address where the source said value.
+    /// An error, under <c>--permissive</c> too. A CALL passes BY VALUE only in its program-prototype format, whose formal
+    /// parameter is itself of class numeric, object or pointer (§2023:14.2.2 SR2), and an operand of another class does not
+    /// conform to one (§2023:14.8.2.3.3). GnuCOBOL accepts an alphanumeric operand as an extension and assumes BY CONTENT, a
+    /// different passing mode from the one written.
     /// </para>
     /// <para>
     /// Fail-open on an undecidable class, exactly as the intrinsic screen does: a false reject turns legal
@@ -108,10 +108,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
             || actual is Table2Class.Numeric or Table2Class.Object or Table2Class.Pointer) return;
         string rule = $"CALL USING BY VALUE operand '{what}' is of class {OperandClass.ClassNameOf(operand, actual)}; "
             + $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 22)} admits only class numeric, object or pointer by value";
-        if (ctx.Edition.Permissive)
-            ctx.Edition.Warning(DiagnosticArms.CallByValueOperandClass.AcceptedUnderPermissive, rule);
-        else
-            ctx.Edition.Error(DiagnosticArms.CallByValueOperandClass.PermissiveAcceptsExtension, rule);
+        ctx.Edition.Error(DiagnosticArms.CallByValueOperandClass.OperandClassRequires, rule);
     }
 
     /// <summary>An unresolved CALL operand: a SCREEN SECTION name draws the cited §2023:14.9.4.3

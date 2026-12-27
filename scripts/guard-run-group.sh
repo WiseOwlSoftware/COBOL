@@ -27,7 +27,8 @@
 set -u
 
 ROOT="$1"; GROUP="$2"; TESTS="$3"
-OUT="$ROOT/tests/nist/output"
+# The directory guard-compile.sh wrote this run's programs to; the caller names it, and there is no default.
+OUT="${GUARD_COMPILED:?GUARD_COMPILED is not set: the caller names the directory of the compiled programs}"
 # The COBOL runtime the compiled programs bind to, `WiseOwl.Cobol.Runtime` (scripts/guard-compiler.sh selects it).
 # guard-fast.sh and scripts/guard-verify.sh's witnesses export GUARD_RUNTIME_DLL (a repo-relative path, selected by
 # guard_select_compiler); there is no default, because a default would be a second place the target framework lives.

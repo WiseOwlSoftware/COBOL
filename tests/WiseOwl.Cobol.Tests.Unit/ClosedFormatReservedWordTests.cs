@@ -635,8 +635,8 @@ public sealed class ClosedFormatReservedWordTests
 
     /// <summary>⛔ A HEADER WRITTEN AFTER A LEVEL-NUMBER IS NEVER A NAME AND A CLAUSE. SECTION and DIVISION
     /// close a header, and no format follows a data-name with either. Where a period lets the header follow, the fault is
-    /// that period (ISO §2023:13.16.2 ends the entry with one), one report, with no cascade from a swallowed header:
-    /// the second-report rows prove the recovery resumes in the procedure division. Where none does, the report is the plain
+    /// that period (ISO §2023:13.16.2 ends the entry with one), one report, with no cascade from a swallowed header
+    /// (<see cref="AFaultAfterTheHeader_IsTheSecondReport"/> shows that the parse goes on after it). Where none does, the report is the plain
     /// one at the word it fails, as after a complete entry. PROCEDURE is reserved at every edition (§2023:8.3.2.1 SR1), so it
     /// names no entry whatever follows it.</summary>
     [Theory]
