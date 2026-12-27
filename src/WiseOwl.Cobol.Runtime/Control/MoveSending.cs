@@ -19,8 +19,9 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="Scale"/>, or <see cref="Real"/>).</param>
 /// <param name="Unscaled">The fixed-point value, unscaled.</param>
 /// <param name="Scale">The fixed-point value's fraction scale.</param>
-/// <param name="Real">The value of a floating-point sender, null for a fixed-point one. A binary32 item's is the binary64 its decimal
-/// is read from (<see cref="CobolFloat.DecimalOfSingle"/>).</param>
+/// <param name="Real">The value of a floating-point sender, null for a fixed-point one.</param>
+/// <param name="Kind">What <see cref="Real"/> is where it converts to decimal (<see cref="FloatKind"/>), which the binary64 cannot tell: the receiver
+/// takes the value a local MOVE of the same sender gives it.</param>
 /// <param name="StorageImage">The sender's storage representation, when that is not its <paramref name="Characters"/> (one
 /// character a position): the UTF-16BE pairs of a USAGE NATIONAL item or value, the packed bits of a USAGE BIT one, or,
 /// for a numeric function's value, which states no representation (§2023:15.2 4)-5), its digits
@@ -45,7 +46,7 @@ namespace WiseOwl.Cobol.Runtime;
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct MoveSending([property: GeneratedCodeCallable] string Characters, [property: GeneratedCodeCallable] bool Group = false, [property: GeneratedCodeCallable] bool Fill = false, [property: GeneratedCodeCallable] bool Numeric = false,
-    [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null,
+    [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null, [property: GeneratedCodeCallable] FloatKind Kind = FloatKind.Long,
     [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false,
     [property: GeneratedCodeCallable] Func<string, CobolDec>? DeEdit = null)
 {
@@ -53,14 +54,16 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
     /// ROUNDED phrase).</summary>
     [GeneratedCodeCallable]
     public Int128 AtScale(int scale) => DeEdit is { } deEdit ? deEdit(Characters).ToUnscaled(scale, CobolRounding.Truncation)
-        : Real is { } r ? CobolFloat.ToScaledUnchecked(r, scale, CobolRounding.Truncation)
+        : Real is { } r ? CobolFloat.ToScaledUnchecked(r, Kind, scale, CobolRounding.Truncation)
         : CobolNum.Rescale(Unscaled, Scale, scale, CobolRounding.Truncation);
 
-    /// <summary>The sender's value for a floating-point edited receiver: a floating-point sender's shortest decimal, as
-    /// <c>FloatEdit.FormatFloatStore(double, ...)</c> reads it, and a fixed-point sender's own decimal digits at its own scale
-    /// (§2023:14.6.8.4 GR1: "the algebraic value of the sending operand"), never routed through binary64.</summary>
+    /// <summary>The sender's exact value, for a floating-point edited receiver: a floating-point sender's
+    /// binary value as the round-to-odd significand <see cref="CobolDec.FromBinary64ToOdd"/> reads it by (the manner of
+    /// <c>FloatEdit.FormatFloatStore(double, ...)</c>), and a fixed-point sender's own decimal digits at its own scale
+    /// (§2023:14.6.8.4 GR1: "the algebraic value of the sending operand"). It is never routed through binary64: the fixed
+    /// value 0.3 as a double is 0.299999999999999988897769753748..., and the receiver's mask would show that noise.</summary>
     [GeneratedCodeCallable]
     public CobolDec ExactValue => DeEdit is { } deEdit ? deEdit(Characters)
         : Real is not { } r ? CobolDec.From(Unscaled, Scale)
-        : CobolDec.FromNativeBinary64(r);
+        : Kind == FloatKind.Approximation ? CobolDec.FromNativeApproximation(r) : CobolDec.FromBinary64ToOdd(r);
 }

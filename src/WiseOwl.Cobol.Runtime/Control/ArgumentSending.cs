@@ -26,10 +26,8 @@ internal static class ArgumentSending
             // A numeric value states its digits as its group-move image: a numeric or integer function's value has
             // no representation for §2023:14.9.25.4 GR4 to preserve (§2023:15.2 4)-5), §2023:15.4.1), so a plain-group formal reads the digits of
             // the value, as a numeric literal and a MOVE of the function to a group send them (NumericText.GroupDigits; D-B4).
-            ManagedPointer<double> d => new MoveSending(CobolFloat.Display(d.Value), Numeric: true, Real: d.Value,
+            ManagedPointer<double> d => new MoveSending(CobolFloat.Display(d.Value), Numeric: true, Real: d.Value, Kind: arg.RealKind,
                 StorageImage: NumericText.GroupDigits(CobolFloat.Display(d.Value)), Computed: true),
-            ManagedPointer<float> s => new MoveSending(CobolFloat.Display(s.Value), Numeric: true, Real: CobolFloat.DecimalOfSingle(s.Value),
-                StorageImage: NumericText.GroupDigits(CobolFloat.Display(s.Value)), Computed: true),
             var c when NumericCell.ReadUnscaled(c) is { } v => NumericSending(v, arg.Scale),
             _ => null,
         },
@@ -70,9 +68,8 @@ internal static class ArgumentSending
             if (NumericLanding.IsFloatFormal(p))
             {
                 double real = NumericLanding.LandFloat(item, p, checking: false) ?? 0;
-                return item with { Sending = p.ByteForm is NumericByteForm.Ieee32
-                    ? new MoveSending(CobolFloat.Display((float)real), Numeric: true, Real: CobolFloat.DecimalOfSingle(real))
-                    : new MoveSending(CobolFloat.Display(real), Numeric: true, Real: real) };
+                return item with { Sending = new MoveSending(p.ByteForm is NumericByteForm.Ieee32 ? CobolFloat.Display((float)real) : CobolFloat.Display(real),
+                    Numeric: true, Real: real, Kind: p.FloatKind) };
             }
             Int128 value = NumericLanding.LandScalar(item, p, p.FractionScale, checking: false) ?? 0;
             string digits = Int128.Abs(value).ToString(CultureInfo.InvariantCulture).PadLeft(p.Digits, '0');

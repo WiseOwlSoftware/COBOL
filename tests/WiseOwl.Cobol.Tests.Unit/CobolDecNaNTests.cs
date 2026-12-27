@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CobolDecNaNTests
 {
     private const CobolRounding Mode = CobolRounding.NearestAwayFromZero;
-    private static readonly CobolDec Quiet = CobolDec.FromBinary64(double.NaN);
+    private static readonly CobolDec Quiet = CobolDec.FromBinary64(double.NaN, Mode);
     private static readonly CobolDec Two = CobolDec.From(2, 0);
     private static readonly CobolDec Zero = CobolDec.From(0, 0);
     private static readonly double Signaling64 = BitConverter.UInt64BitsToDouble(0x7FF0_0000_0000_0001);
@@ -94,7 +94,7 @@ public sealed class CobolDecNaNTests
     [Fact]
     public void Unchecked_ASignalingNaN_GoesOnAsTheQuietNaN()
     {
-        Assert.True(double.IsNaN(CobolDec.FromBinary64(CobolFloat.SignalInvalid(Signaling64)).ToDouble()));
+        Assert.True(double.IsNaN(CobolDec.FromBinary64(CobolFloat.SignalInvalid(Signaling64), Mode).ToDouble()));
         Assert.Equal(1.5, CobolFloat.SignalInvalid(CobolFloat.WidenContent(1.5f)));
     }
 }

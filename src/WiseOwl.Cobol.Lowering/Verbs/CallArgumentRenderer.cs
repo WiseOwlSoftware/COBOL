@@ -24,7 +24,6 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Real = new(Primitive.Double);
-    private static readonly PrimitiveType Binary32 = new(Primitive.Single);
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
     private static readonly EmitType Pointer = RuntimeRefs.Types.ManagedPointer;
     private static readonly EmitType NullableSending = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.MoveSending]);
@@ -74,7 +73,6 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     private EmitExpr LoudText(string feature) => new NumNodes(B).Loud(Text, feature);
 
     /// <summary>The argument's <c>CobolArg</c> before the §2023:14.2.3 GR9/GR10 landing <see cref="LandedForFormal"/> wraps around it.</summary>
-    /// <param name="a">The argument.</param>
     private EmitExpr ArgCarrier(BoundCallArg a)
     {
         var b = B;
@@ -248,19 +246,20 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
                     raise: ecState.SizeTruncationChecking, rcv.UnderflowIsSizeError ?? false))))
                 : SdidiArg(a.Mode, dec);
         if (rcv.Receiverless && rendered is { Carrier: Binary64Carrier { Approximate: true } })
-            return SdidiArg(a.Mode, new NumNodes(b).DecFromBinary64(rendered, native: true));   // a standard mode's value is an SDIDI already
+            return SdidiArg(a.Mode, b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, rendered.Node));   // a standard mode's value is an SDIDI already
         NumX x = rendered;
         // An engine's approximation that reaches the transfer still a binary64 (a sum over a function's value, a held one) lands at a fixed-point formal's scale as the
-        // COMPUTE lands it; a float item's content crosses as itself, in the format that holds it, and the landing at the boundary converts it by the same rule.
+        // COMPUTE lands it, by its shortest round-trip decimal; a float item's content crosses as itself, of its kind, which the landing at the boundary asks.
         if (x is { Carrier: Binary64Carrier { Approximate: true } } && rcv.RoundsAtItsScale)
         {
             using var landing = NumNodes.Shared.B.Family(EmitFamily.NumericExpressions);
             x = new NumX(NumNodes.Shared.FromDouble(x.Node, rcv.Scale, rcv.Rounding, num.CheckedFlagNode), rcv.Scale);
         }
         if (x.Carrier is Binary64Carrier real)
-            return NewArg(a.Mode, real.Single
-                ? Cell(Binary32, b.Convert(sending.ToReal(x.Node), Binary32, ConversionKind.NumericNarrowUnchecked))
-                : Cell(Real, sending.ToReal(x.Node)));
+        {
+            var argument = NewArg(a.Mode, Cell(Real, sending.ToReal(x.Node)));
+            return real.Kind == FloatKind.Long ? argument : b.CloneWith(argument, b.PropertyInit(RuntimeRefs.CobolArg.ExpressionKind, new NumNodes(b).Kind(real.Kind)));
+        }
         return NewArg(a.Mode, Cell(Wide, sending.ToWide(x.Node)), ValueProfile(38, x.Scale, signed: true));
     }
 

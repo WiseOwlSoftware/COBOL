@@ -44,7 +44,7 @@ public static class CobolTiming
     /// below zero, +Infinity a value above the maximum, and a NaN, which is no number, a zero interval.
     /// </summary>
     [GeneratedCodeCallable]
-    public static bool ContinueAfter(double seconds, bool checkLessThanZero)
+    public static bool ContinueAfter(double seconds, FloatKind kind, bool checkLessThanZero)
     {
         // No EC-DATA-NOT-FINITE screen here. §2023:14.6.13.2 GR3 raises
         // EC-DATA-NOT-FINITE for a STANDARD floating-point sending operand only, and that raise is made where such an
@@ -59,7 +59,7 @@ public static class CobolTiming
         //              no condition (`seconds < 0.0` is false for a NaN).
         // GR1a/GR1b operate on arithmetic-expression-1's evaluated value (the sign test precedes the
         // truncation), so a negative interval in (-0.001, 0) must still set the exception.
-        return Continue(IntervalMilliseconds(seconds), checkLessThanZero);
+        return Continue(IntervalMilliseconds(seconds, kind), checkLessThanZero);
     }
 
     /// <summary>The scaled-<see cref="Int128"/> interval (a fixed-point item or expression: <paramref name="unscaled"/>
@@ -84,17 +84,17 @@ public static class CobolTiming
     // The interval rule, split from the suspension so its other reader shares it. The CONTINUE AFTER
     // arithmetic-expression-1 SECONDS phrase of a RECEIVE evaluates its interval by this rule and not by a second copy: GR1's sign test, its truncation to whole milliseconds
     // and its replacement of a value above the maximum meaningful value. An interval is -1 for a value below zero (GR1 a-c), else 0 to MaxMilliseconds. The
-    // non-finite dispositions of ContinueAfter(double, bool) are the rule's too.
+    // non-finite dispositions of ContinueAfter(double, FloatKind, bool) are the rule's too.
 
-    /// <summary>The interval of a binary64 value, in milliseconds: its shortest decimal cut after three fraction digits, as a COMPUTE stores a
-    /// floating-point item (<see cref="CobolFloat.ToScaledIntermediate"/>), so an item given 2.9 is 2900. The value is compared with the maximum before it is landed, so no magnitude leaves the carrier.</summary>
+    /// <summary>The interval of a BINARY64 value, in milliseconds: the value cut after three fraction digits, as a COMPUTE stores it in an item of
+    /// three (<see cref="CobolFloat.ToScaledIntermediate"/>), so a FLOAT-LONG item given 2.9 is 2900. The value is compared with the maximum before it is landed, so no magnitude leaves the carrier.</summary>
     [GeneratedCodeCallable]
-    public static long IntervalMilliseconds(double seconds)
+    public static long IntervalMilliseconds(double seconds, FloatKind kind)
     {
         if (double.IsNaN(seconds)) return 0;                        // no number, so no interval
         if (seconds < 0.0) return IntervalOf(true, 0);
         if (seconds >= MaxSeconds) return MaxMilliseconds;
-        return IntervalOf(false, CobolNum.Position(CobolFloat.ToScaledIntermediate(seconds, FractionDigits, CobolRounding.Truncation)));
+        return IntervalOf(false, CobolNum.Position(CobolFloat.ToScaledIntermediate(seconds, kind, FractionDigits, CobolRounding.Truncation)));
     }
 
     // A value of `scale` fraction digits is, at three fewer, its thousandfold: the three fixed-point carriers read their milliseconds as the whole part of

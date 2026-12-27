@@ -329,10 +329,10 @@ public static class DateTimeFunctions
     /// sentinel is the right result here; <see cref="CobolFloat.ToScaledIntermediate"/>, the landing every other
     /// intermediate consumer takes, raises past the carrier because it has no such question to answer.</summary>
     [GeneratedCodeCallable]
-    public static Int128 SecondsOfReal(double seconds) =>
+    public static Int128 SecondsOfReal(double seconds, FloatKind kind) =>
         double.IsNaN(seconds) ? Int128.MinValue
         : Math.Abs(seconds) >= 1.0E19 ? (seconds > 0 ? Int128.MaxValue : Int128.MinValue)
-        : CobolFloat.ToScaledIntermediate(seconds, 9, CobolRounding.TowardLesser);
+        : CobolFloat.ToScaledIntermediate(seconds, kind, 9, CobolRounding.TowardLesser);
 
     /// <summary>The SDIDI sibling of <see cref="SecondsOfReal"/>, scale 18: the documented §2023:15.3.3.2 maximum
     /// fraction width (docs/conformance item 202). A magnitude the Int128 carrier cannot hold at scale 18 is past both
@@ -541,7 +541,7 @@ public static class DateTimeFunctions
         long date = integerDate <= long.MinValue ? long.MinValue
                   : integerDate >= long.MaxValue ? long.MaxValue
                   : (long)integerDate;
-        return CombinedDatetimeOutOfRange(date, CobolDec.FromBinary64(seconds), leapSecond);
+        return CombinedDatetimeOutOfRange(date, CobolDec.FromBinary64(seconds, CobolRounding.NearestAwayFromZero), leapSecond);
     }
 
     /// <summary>The §2023:15.17.3 argument screen, asked once for all three carriers (the exact Int128 lane, the SDIDI,

@@ -36,8 +36,8 @@ internal static class NumericLanding
     /// the receiving description's scale happens here, and past the <c>Int128</c> carrier
     /// <see cref="CobolFloat.ToScaledUnchecked"/> keeps supplying the value's low-order digits
     /// for the same <see cref="FixedPointStore.Store"/> to reduce to the picture.</summary>
-    internal static Int128 Land(double value, int toScale, in NumProfile receiver) =>
-        FixedPointStore.Store(CobolFloat.ToScaledUnchecked(value, toScale, CobolRounding.Truncation),
+    internal static Int128 Land(double value, FloatKind kind, int toScale, in NumProfile receiver) =>
+        FixedPointStore.Store(CobolFloat.ToScaledUnchecked(value, kind, toScale, CobolRounding.Truncation),
                        toScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The EC-SIZE-checked twin of <see cref="Land(Int128, int, int, in NumProfile)"/>: the same
@@ -59,8 +59,8 @@ internal static class NumericLanding
     /// checking-off disposition and would pass the capacity test as a small value, the §2023:14.7.5 case-3 fact is
     /// about the algebraic result, so the checked lane takes the landing that raises past the carrier
     /// (never a saturated sentinel, which a 16-byte COMP-5 formal would accept).</summary>
-    private static Int128 LandChecked(double value, int toScale, in NumProfile receiver) =>
-        FixedPointStore.StoreOrRaise(CobolFloat.ToScaled(value, toScale, CobolRounding.Truncation),
+    private static Int128 LandChecked(double value, FloatKind kind, int toScale, in NumProfile receiver) =>
+        FixedPointStore.StoreOrRaise(CobolFloat.ToScaled(value, kind, toScale, CobolRounding.Truncation),
                               toScale, receiver, CobolRounding.Truncation);
 
     /// <summary>The value of one argument landed into a record of the formal's description (ISO §2023:14.2.3
@@ -77,8 +77,8 @@ internal static class NumericLanding
         {
             // §2023:14.2.3 GR10's COMPUTE from the float lane: the quantization to the formal's
             // scale happens at the receiver and truncates, exactly what an un-ROUNDED COMPUTE does.
-            { } rp when NumericCell.ReadDecimalSource(rp) is { } rv =>
-                checking ? LandChecked(rv, formalScale, formal) : Land(rv, formalScale, formal),
+            { } rp when NumericCell.ReadReal(rp) is { } rv =>
+                checking ? LandChecked(rv, a.RealKind, formalScale, formal) : Land(rv, a.RealKind, formalScale, formal),
             { } np when NumericCell.ReadUnscaled(np) is { } nv =>
                 checking ? LandChecked(nv, a.Scale, formal) : Land(nv, a.Scale, formalScale, formal),
             // An image-carried numeric argument (a redefined item, a window on shared storage) is the COMPUTE's sending
@@ -87,8 +87,8 @@ internal static class NumericLanding
             // carrier is the item's storage image (`BoundaryImages.BoundaryImage`), so the decode is
             // the record-image codec's, of every byte form: a float one on its own lane.
             ManagedPointer<string> sp when a.Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } fd =>
-                checking ? LandChecked(DecimalSourceOf(sp.Value, fd), formalScale, formal)
-                         : Land(DecimalSourceOf(sp.Value, fd), formalScale, formal),
+                checking ? LandChecked(NumericImage.ParseImageFloat(sp.Value, fd), fd.FloatKind, formalScale, formal)
+                         : Land(NumericImage.ParseImageFloat(sp.Value, fd), fd.FloatKind, formalScale, formal),
             ManagedPointer<string> sp when a.Num is { ByteForm: not NumericByteForm.None } d =>
                 checking ? LandChecked(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formal)
                          : Land(NumericImage.ParseImage(sp.Value, d), d.FractionScale, formalScale, formal),
@@ -101,13 +101,6 @@ internal static class NumericLanding
                          : Land(NumericImage.ParseImage(sp.Value, formal), formalScale, formalScale, formal),
             _ => null,
         };
-
-    /// <summary>The value of a floating-point item's storage image, for a conversion to decimal (<see cref="CobolFloat.DecimalOfSingle"/>).</summary>
-    private static double DecimalSourceOf(string image, in NumProfile description)
-    {
-        double value = NumericImage.ParseImageFloat(image, description);
-        return description.ByteForm is NumericByteForm.Ieee32 ? CobolFloat.DecimalOfSingle(value) : value;
-    }
 
     /// <summary>True when <paramref name="formal"/> describes a floating-point item: the test that sends a crossing
     /// to the float lane (<see cref="LandFloat"/>) instead of the fixed-point one (<see cref="LandScalar"/>).

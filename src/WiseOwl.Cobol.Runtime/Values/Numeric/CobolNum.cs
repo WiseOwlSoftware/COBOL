@@ -10,7 +10,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// digit, with the decimal point implied by a compile-time scale): exactly the COBOL definition of fixed-point.
 /// So the ordinary arithmetic paths are native integer math and never use the software <c>decimal</c> type;
 /// <c>BigInteger</c> appears only off the fast path: exact values past the 256-bit form (<c>CobolBig</c>), BASECONVERT's digit
-/// accumulation and the floating-point edit.
+/// accumulation, the floating-point edit, and the exact expansion of a binary64 past the Int128 carrier in a truncating
+/// landing (<c>CobolBig.LowOrderDigitsOfBinary64</c>).
 /// Pictures wider than 18 digits (COBOL-2002+ allows 31-38) use the <c>Int128</c> value type (far cheaper than
 /// <c>BigInteger</c>); <c>COMP-1</c>/<c>COMP-2</c> are <c>float</c>/<c>double</c> and bypass this engine.</para>
 /// <para>COBOL arithmetic operates on the algebraic value of operands regardless of representation (ISO §2023:8.8.1):

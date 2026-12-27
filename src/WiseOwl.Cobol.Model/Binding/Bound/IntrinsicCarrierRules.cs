@@ -98,7 +98,7 @@ internal static class IntrinsicCarrierRules
     /// content of the argument" (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1), INTEGER the greatest integer not above it (§2023:15.44.4
     /// 1)), and ABS, INTEGER-PART, FRACTION-PART, SIGN, REM, SUM, MEAN, RANGE and MIDRANGE have an equivalent arithmetic
     /// expression (§2023:15.4.1) that a float item's binary64 evaluates exactly or as the written-out expression itself does.
-    /// The kind decides the lane of an operation the value takes part in, not its landing: both land by the shortest decimal.
+    /// It lands as <c>COMPUTE R = F</c> and <c>MOVE F</c> land the item.
     /// </summary>
     internal static bool Binary64ResultIsApproximation(bool floatFamily, bool anyFloatItemArgument) =>
         floatFamily || !anyFloatItemArgument;
@@ -110,10 +110,10 @@ internal static class IntrinsicCarrierRules
     /// <list type="bullet">
     ///   <item>a list that mixes a binary64 with a fixed-point item (<paramref name="allBinary64"/> false), as a mixed list requires;</item>
     ///   <item>a list whose binary64 arguments are of two kinds (<paramref name="anyFloatItem"/> and <paramref name="anyApproximation"/>):
-    ///         a float item's content owns the operation it takes part in, in binary64, an engine's approximation joins decimal arithmetic beside a fixed-point operand, and
-    ///         which argument is selected is a run-time fact, so the double the float lane would return cannot say which it is
-    ///         in <c>MAX (ZF FUNCTION EXP10 (-6)) + D</c>. On the exact lane each argument enters as its own kind
-    ///         (<c>CobolExact.FromBinary64</c>, <c>CobolExact.FromApproximation</c>) and the selected one keeps it.</item>
+    ///         a float item's content lands by its exact value where the receiver has room for it, an engine's approximation by its shortest decimal, and
+    ///         which argument is selected is a run-time fact, so the double the float lane would return cannot say which landing it is
+    ///         owed (<c>MAX (ZF FUNCTION EXP10 (23))</c> is a 1 and 23 zeros, or the binary64's own 99999999999999991611392). On the exact lane each argument enters as its own kind
+    ///         (<c>CobolExact.FromBinary64</c>, <c>CobolExact.FromApproximation</c>) and the selected one lands as that kind.</item>
     /// </list>
     /// A list of one kind of binary64 stays on the float lane: its content is the double. So does an even-count MEDIAN of two kinds
     /// (<paramref name="meanOfMiddlePair"/>): the mean of the two middle values is a NEW value, evaluated as its

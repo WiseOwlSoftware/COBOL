@@ -22,7 +22,7 @@ public sealed class CobolDateSecondsLandingTests
     [InlineData(-0.999999999)]
     [InlineData(double.NegativeInfinity)]
     public void ANegativeBinary64Value_LandsNegative(double seconds) =>
-        Assert.True(DateTimeFunctions.SecondsOfReal(seconds) < 0);
+        Assert.True(DateTimeFunctions.SecondsOfReal(seconds, FloatKind.Long) < 0);
 
     [Theory]
     [InlineData(0.0, 0L)]
@@ -30,28 +30,28 @@ public sealed class CobolDateSecondsLandingTests
     [InlineData(86399.0, 86_399_000_000_000L)]
     [InlineData(18867.8125, 18_867_812_500_000L)]
     public void AValueInTheForm_LandsAsItsTruncation(double seconds, long unscaledAtScale9) =>
-        Assert.Equal((Int128)unscaledAtScale9, DateTimeFunctions.SecondsOfReal(seconds));
+        Assert.Equal((Int128)unscaledAtScale9, DateTimeFunctions.SecondsOfReal(seconds, FloatKind.Long));
 
     [Fact]
     public void NaNAndPositiveInfinity_LandOutsideTheForm()
     {
-        Assert.True(DateTimeFunctions.SecondsOfReal(double.NaN) < 0);                   // neither bound holds for a NaN
-        Assert.Equal(Int128.MaxValue, DateTimeFunctions.SecondsOfReal(double.PositiveInfinity));
+        Assert.True(DateTimeFunctions.SecondsOfReal(double.NaN, FloatKind.Long) < 0);                   // neither bound holds for a NaN
+        Assert.Equal(Int128.MaxValue, DateTimeFunctions.SecondsOfReal(double.PositiveInfinity, FloatKind.Long));
     }
 
     /// <summary>The binary64 screen is the SDIDI's: a magnitude of 10^19 or more is out of the form by
     /// sign and never a size error, although the intermediate landing every OTHER consumer takes raises past the
-    /// carrier; the largest magnitude below the bound lands at scale 9 by its shortest decimal, 9.999999999999998E+18.</summary>
+    /// carrier; the largest magnitude below the bound still lands exactly at scale 9.</summary>
     [Fact]
     public void ABinary64PastTheBound_SaturatesBySign_WhereTheIntermediateLandingRaises()
     {
-        Assert.Equal(Int128.MaxValue, DateTimeFunctions.SecondsOfReal(1.0E+19));
-        Assert.Equal(Int128.MaxValue, DateTimeFunctions.SecondsOfReal(1.0E+300));
-        Assert.Equal(Int128.MinValue, DateTimeFunctions.SecondsOfReal(-1.0E+300));
-        Assert.Equal(Int128.MinValue, DateTimeFunctions.SecondsOfReal(double.NegativeInfinity));
-        Assert.Equal((Int128)9_999_999_999_999_998_000 * 1_000_000_000, DateTimeFunctions.SecondsOfReal(Math.BitDecrement(1.0E+19)));
+        Assert.Equal(Int128.MaxValue, DateTimeFunctions.SecondsOfReal(1.0E+19, FloatKind.Long));
+        Assert.Equal(Int128.MaxValue, DateTimeFunctions.SecondsOfReal(1.0E+300, FloatKind.Long));
+        Assert.Equal(Int128.MinValue, DateTimeFunctions.SecondsOfReal(-1.0E+300, FloatKind.Long));
+        Assert.Equal(Int128.MinValue, DateTimeFunctions.SecondsOfReal(double.NegativeInfinity, FloatKind.Long));
+        Assert.Equal((Int128)9_999_999_999_999_997_952 * 1_000_000_000, DateTimeFunctions.SecondsOfReal(Math.BitDecrement(1.0E+19), FloatKind.Long));
         Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(
-            () => CobolFloat.ToScaledIntermediate(1.0E+300, 9, CobolRounding.TowardLesser)).EcName);
+            () => CobolFloat.ToScaledIntermediate(1.0E+300, FloatKind.Long, 9, CobolRounding.TowardLesser)).EcName);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class CobolDateSecondsLandingTests
     [InlineData(true)]
     public void ATinyNegativeFloat_TakesTheOutOfRangePath(bool leapSecond)
     {
-        Int128 landed = DateTimeFunctions.SecondsOfReal(-1.0E-10);
+        Int128 landed = DateTimeFunctions.SecondsOfReal(-1.0E-10, FloatKind.Long);
         Assert.Equal("", DateTimeFunctions.FormattedTime("hhmmss", landed, 9, 0, leapSecond));
         bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
         ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);

@@ -38,7 +38,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// intake of <see cref="NumericArguments"/> before a carrier is chosen, so MOD has no <c>…Real</c> body.</para>
 /// <para>LOG, LOG10, EXP, EXP10, E and PI are binary64 in every mode of arithmetic: their returned-value rules are prose approximations, not
 /// equivalent arithmetic expressions, so the value is the implementor's (§2023:15.4.1, last paragraph), and one that enters a standard-decimal
-/// expression converts through the one operand rule (<c>CobolDec.FromBinary64</c>). SQRT has a value of its own under
+/// expression converts through the one operand rule (<c>CobolDec.FromApproximation</c>). SQRT has a value of its own under
 /// STANDARD-DECIMAL (§2023:15.84.4 RV2, <see cref="SqrtDec"/>).</para>
 /// </remarks>
 [GeneratedCodeCallable]
@@ -485,7 +485,7 @@ public static class NumericFunctions
             double tens = CobolFloat.ScaledToDouble(1, v.Exp);              // exact, and so is the remainder of the division d is the quotient of
             beyond = -Math.FusedMultiplyAdd(d, tens, -(double)v.Sig) / tens;
         }
-        else beyond = CobolDec.Sub(v, CobolExact.FromStandardFloat(d).Image, CobolRounding.NearestEven).ToDouble();
+        else beyond = CobolDec.Sub(v, CobolExact.FromBinary64(d).Image, CobolRounding.NearestEven).ToDouble();
         return r + (Math.FusedMultiplyAdd(-r, r, d) + beyond) / (2 * r);
     }
 

@@ -88,6 +88,15 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     [GeneratedCodeCallable]
     public int Occurrences { get; init; } = Unstated;
 
+    /// <summary>What the binary floating-point value of an argument that is no data item is where the formal's record converts it to decimal
+    /// (<see cref="RealKind"/>); a data item's content is told by its description.</summary>
+    [GeneratedCodeCallable]
+    public FloatKind ExpressionKind { get; init; }
+
+    /// <summary>What the binary floating-point value on <see cref="Carrier"/> is where it converts to decimal.</summary>
+    internal FloatKind RealKind => Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } item ? item.FloatKind
+        : ExpressionKind == FloatKind.Long && Carrier is ManagedPointer<float> ? FloatKind.Short : ExpressionKind;
+
     /// <summary>The activating element's question how much of the result is in use (<see cref="ResultLength"/>), stated for a RETURNING item whose
     /// data-name-1 lies outside it; null for every other item.</summary>
     [GeneratedCodeCallable]

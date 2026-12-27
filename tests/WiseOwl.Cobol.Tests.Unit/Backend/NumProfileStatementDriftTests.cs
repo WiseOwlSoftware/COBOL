@@ -16,10 +16,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend;
 /// </summary>
 public sealed class NumProfileStatementDriftTests
 {
-    /// <summary>A profile that states every member: a little-endian item under a sign encoding that is not the
-    /// default, the two conditions under which the optional members are written.</summary>
+    /// <summary>A profile that states every member: a little-endian item of a standard floating-point usage under a sign encoding that is not the
+    /// default, the three conditions under which the optional members are written.</summary>
     private static IReadOnlyList<(string Member, object Value)> EveryMember() =>
-        [.. (new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: true) { FloatLittleEndian = true })
+        [.. (new PicInfo(PicCategory.Numeric, Usage.FloatBinary64, Length: 8, Digits: 4, Scale: 0, Signed: true) { FloatLittleEndian = true })
             .ProfileValues(SignEncoding.Ascii)];
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class NumProfileStatementDriftTests
     [Fact]
     public void EachStatedValue_HasTheTypeOfItsMember_AndTheCSharpSpellingNamesEveryMember()
     {
-        var pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: true) { FloatLittleEndian = true };
+        var pic = new PicInfo(PicCategory.Numeric, Usage.FloatBinary64, Length: 8, Digits: 4, Scale: 0, Signed: true) { FloatLittleEndian = true };
         string text = NumProfileText.Of(pic, SignEncoding.Ascii);
         foreach ((string member, object value) in EveryMember())
         {

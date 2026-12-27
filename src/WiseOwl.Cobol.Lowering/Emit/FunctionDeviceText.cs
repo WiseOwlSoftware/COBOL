@@ -165,8 +165,8 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     }
 
     /// <summary>A binary64 value's temporary. An engine-produced approximation (a nested function's value) orders by the shortest
-    /// image that names it; a binary64 the program computed (F + 0, which is no
-    /// approximation) orders by its exact value, the one order MAX, MIN and an odd MEDIAN take on
+    /// image that names it, as the operand lift <c>DecFromApproximation</c> reads it; a binary64 the program computed (F + 0, which is no
+    /// approximation) orders by its exact value, as <c>DecFromBinary64</c> lifts it - the one order MAX, MIN and an odd MEDIAN take on
     /// COMPUTE, so DISPLAY selects the same argument.</summary>
     private EmitExpr FloatField(NumX x) =>
         x.Carrier is Binary64Carrier { Approximate: true } ? B.Call(RuntimeRefs.FunctionValueField.OfFloat, null, x.Node) : B.Call(RuntimeRefs.FunctionValueField.OfBinary64, null, x.Node, num.IntermediateModeNode);

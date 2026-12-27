@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
 using System.Numerics;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
@@ -18,11 +19,35 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>CobolFloat.ToScaled</c>, <c>NumericResults.FromDouble</c>) had only the saturating one, so
 /// <c>MOVE FUNCTION NUMVAL-F("5E+30") TO PIC V9(9)</c> stored 884105727 — the low digits of <c>Int128.MaxValue</c>.
 /// </summary>
-/// <remarks>Every expected value is derived by exact decimal arithmetic on the shortest decimal that reads back to the sending binary64
-/// (docs/conformance D-FLOAT-TO-FIXED), never observed: the double nearest 1.0E+40 is the decimal 10^40, whose low-order digits are zeros.</remarks>
+/// <remarks>Every expected value is derived by EXACT arithmetic on the sending value (Python <c>Decimal</c> over
+/// the binary64's exact expansion), never observed: 1.0E+40 as a double is 10000000000000000303786028427003666890752;
+/// -2.5E+40 is -25000000000000000155002161260194579873792.</remarks>
 public sealed class CarrierLandingFormTests
 {
-    /// <summary>A fraction rounds by the COBOL mode, with the directed modes read against the sign (§2023:14.7.4.3).</summary>
+    private static readonly Int128 Ten38 = Int128.Parse("100000000000000000000000000000000000000");
+
+    // ── the exact-expansion kernel ────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The 38 low-order digits of the exact binary64 expansion, sign kept, at scale 0.</summary>
+    [Fact]
+    public void LowOrderDigits_PastTheCarrier_AreTheExactExpansions()
+    {
+        Assert.Equal(Int128.Parse("303786028427003666890752"), CobolBig.LowOrderDigitsOfBinary64(1.0e40, 0, CobolRounding.Truncation));
+        Assert.Equal(Int128.Parse("-155002161260194579873792"), CobolBig.LowOrderDigitsOfBinary64(-2.5e40, 0, CobolRounding.Truncation));
+    }
+
+    /// <summary>A landing scale multiplies the exact expansion (the fraction digits of an integer are zeros); an
+    /// exact half at a 31-digit scale — 20000000.5 × 10^31 = 2×10^38 + 5×10^30 — keeps its low 38 digits.</summary>
+    [Fact]
+    public void LowOrderDigits_AtScale_MultiplyTheExactExpansion()
+    {
+        Assert.Equal(Int128.Parse("303786028427003666890752") * 1_000_000_000, CobolBig.LowOrderDigitsOfBinary64(1.0e40, 9, CobolRounding.Truncation) % Ten38);
+        Assert.Equal(Int128.Parse("5000000000000000000000000000000"), CobolBig.LowOrderDigitsOfBinary64(20000000.5, 31, CobolRounding.Truncation));
+    }
+
+    /// <summary>The kernel is correct for EVERY finite double (so a future exact-everywhere determination is one
+    /// branch away): a fraction rounds per the COBOL mode through the ONE <c>RoundDiv</c> kernel, with the sign's
+    /// directed modes honoured.</summary>
     [Theory]
     [InlineData(2.5, CobolRounding.Truncation, 2)]
     [InlineData(2.5, CobolRounding.NearestAwayFromZero, 3)]
@@ -34,9 +59,9 @@ public sealed class CarrierLandingFormTests
     [InlineData(-2.5, CobolRounding.TowardGreater, -2)]
     [InlineData(-2.5, CobolRounding.AwayFromZero, -3)]
     [InlineData(0.1, CobolRounding.Truncation, 0)]
-    [InlineData(-0.5, CobolRounding.TowardGreater, 0)]
-    public void TheLanding_RoundsPerMode(double v, CobolRounding mode, double expected) =>
-        Assert.Equal((Int128)expected, CobolFloat.ToScaledUnchecked(v, 0, mode));
+    [InlineData(1.0e25, CobolRounding.Truncation, 10000000000000000905969664.0)]
+    public void LowOrderDigits_InsideTheCarrier_RoundsExactlyPerMode(double v, CobolRounding mode, double expected) =>
+        Assert.Equal((Int128)expected, CobolBig.LowOrderDigitsOfBinary64(v, 0, mode));
 
     // ── the float family's two landings ───────────────────────────────────────────────────────────────────────
 
@@ -59,37 +84,36 @@ public sealed class CarrierLandingFormTests
     {
         foreach (CobolRounding mode in Enum.GetValues<CobolRounding>())
         {
-            Assert.Equal(Landed(() => CobolFloat.ToScaled(v, scale, mode)), Landed(() => CobolFloat.ToScaledUnchecked(v, scale, mode)));
-            Assert.Equal(Landed(() => CobolFloat.ToScaledIntermediate(v, scale, mode)), Landed(() => CobolFloat.ToScaledUnchecked(v, scale, mode)));
+            Assert.Equal(Landed(() => CobolFloat.ToScaled(v, FloatKind.Standard, scale, mode)), Landed(() => CobolFloat.ToScaledUnchecked(v, FloatKind.Standard, scale, mode)));
+            Assert.Equal(Landed(() => CobolFloat.ToScaledIntermediate(v, FloatKind.Standard, scale, mode)), Landed(() => CobolFloat.ToScaledUnchecked(v, FloatKind.Standard, scale, mode)));
         }
     }
 
     /// <summary>Past the carrier: the CHECKED landing RAISES EC-SIZE-TRUNCATION (never a sentinel a
     /// 16-byte receiver would accept); the INTERMEDIATE one raises EC-SIZE-OVERFLOW (the SDIDI intermediate's
-    /// twin, never a sentinel a comparison would take for a value); the UNCHECKED one lands the
-    /// low-order digits of the decimal - and a non-finite value lands zero, never a sentinel to truncate.</summary>
+    /// twin, never a sentinel a comparison would take for a value); the UNCHECKED one lands the exact
+    /// low-order digits - and a non-finite value lands zero, never a sentinel to truncate.</summary>
     [Fact]
     public void ToScaled_PastTheCarrier_RaisesChecked_RaisesIntermediate_LandsLowOrderDigitsUnchecked()
     {
-        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(1.0e40, 0, CobolRounding.Truncation)).EcName);
-        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(-2.5e40, 5, CobolRounding.Truncation)).EcName);
-        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(double.NegativeInfinity, 0, CobolRounding.Truncation)).EcName);
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaled(double.NaN, 3, CobolRounding.Truncation));   // NaN lands zero, in range, silent
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(1.0e40, 0, CobolRounding.Truncation)).EcName);
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(-2.5e40, 5, CobolRounding.Truncation)).EcName);
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledIntermediate(double.NaN, 3, CobolRounding.Truncation));
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(1.0e40, 0, CobolRounding.Truncation));   // 10^40: 38 zeros
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(-2.5e40, 0, CobolRounding.Truncation));   // 25 and 39 zeros
-        Assert.Equal(Int128.Parse("-34500000000000000000000000000000000000"), CobolFloat.ToScaledUnchecked(-1.2345e39, 0, CobolRounding.Truncation));   // 12345 and 35 zeros
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(double.PositiveInfinity, 0, CobolRounding.Truncation)).EcName);
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.PositiveInfinity, 0, CobolRounding.Truncation));
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.NaN, 3, CobolRounding.Truncation));
+        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(1.0e40, FloatKind.Standard, 0, CobolRounding.Truncation)).EcName);
+        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(-2.5e40, FloatKind.Standard, 5, CobolRounding.Truncation)).EcName);
+        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(double.NegativeInfinity, FloatKind.Standard, 0, CobolRounding.Truncation)).EcName);
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaled(double.NaN, FloatKind.Standard, 3, CobolRounding.Truncation));   // NaN lands zero, in range, silent
+        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(1.0e40, FloatKind.Standard, 0, CobolRounding.Truncation)).EcName);
+        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(-2.5e40, FloatKind.Standard, 5, CobolRounding.Truncation)).EcName);
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledIntermediate(double.NaN, FloatKind.Standard, 3, CobolRounding.Truncation));
+        Assert.Equal(Int128.Parse("303786028427003666890752"), CobolFloat.ToScaledUnchecked(1.0e40, FloatKind.Standard, 0, CobolRounding.Truncation));
+        Assert.Equal(Int128.Parse("-155002161260194579873792"), CobolFloat.ToScaledUnchecked(-2.5e40, FloatKind.Standard, 0, CobolRounding.Truncation));
+        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(double.PositiveInfinity, FloatKind.Standard, 0, CobolRounding.Truncation)).EcName);
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.PositiveInfinity, FloatKind.Standard, 0, CobolRounding.Truncation));
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.NaN, FloatKind.Standard, 3, CobolRounding.Truncation));
     }
 
     /// <summary>The working-scale quantizer (<c>FromDouble</c>, the arithmetic-receiver landing) follows the same
     /// two-form rule: checked RAISES, unchecked lands the low-order digits at the working scale.
-    /// <para>The value it lands is the shortest decimal: 1.0e40 is 10^40, whose low-order
-    /// 38 digits at scale 9 (10^49) are all zero.
+    /// <para>The value it lands is the APPROXIMATION's: 1.0e40 is the decimal 10^40, whose low-order
+    /// 38 digits at scale 9 (10^49) are all zero - not the binary expansion's 10000000000000000303786028427003666890752.
     /// 1.2345e39 at scale 0 is the decimal 12345 followed by 35 zeros, 40 digits, and its 38 low-order digits are
     /// 345 followed by 35 zeros.</para></summary>
     [Fact]
@@ -229,43 +253,53 @@ public sealed class CarrierLandingFormTests
         Assert.Equal("      123.456000000", ok);
     }
 
-    // ── ONE binary64, ONE landing: its shortest decimal ───────────────────────────────────────
+    // ── ONE binary64, ONE landing: the EXACT value ───────────────────────────────────────────
 
-    /// <summary>The landing is the shortest decimal that reads back to the binary64 (docs/conformance D-FLOAT-TO-FIXED), aligned and truncated by the
-    /// receiver's rules. ISO §2023:14.6.8.2 GR1 - "If the sending operand is an intermediate data item or a data item described with a
-    /// standard floating-point usage, the value is treated as if it had been converted to a fixed-point value" - gives no
-    /// manner of the conversion, and rule 4's "truncation on either end" is of the converted value. Every channel answers with it, which is what
+    /// <summary>⛔ THE LANDING IS THE EXACT VALUE OF THE BINARY64, never a binary64 product of it.
+    /// ISO §2023:14.6.8.2 GR1 — "If the sending operand is an intermediate data item or a data item described with a
+    /// standard floating-point usage, the value is treated as if it had been converted to a fixed-point value" —
+    /// and rule 4's "truncation on either end" of THAT value. Both entry points answer with it, which is what
     /// §2023:15.4.1 ("the returned value is the same for all instances of a given function within a single execution of
-    /// the runtime element") requires of the MOVE channel and the arithmetic channel.
-    /// <para>1.633123935319537E+16 is 16331239353195370; the decimals 0.1, 8.2, 0.3 and 1.15 are the values written, though the
-    /// doubles nearest 8.2, 0.3 and 1.15 lie below them; 1.0E+9 at the negative scale of a trailing-P receiver is 10000000 x 10^2.</para></summary>
+    /// the runtime element") requires of the MOVE channel and the arithmetic channel: <c>MOVE FUNCTION TAN(x)</c>
+    /// must not store 16331239353195368.96 where <c>COMPUTE</c> of the same call stores 16331239353195369.92,
+    /// because forming <c>v × 10^scale</c> in binary64 first rounds that product itself past 2^53.
+    /// <para>Every expectation is the EXACT expansion of the sending double, computed offline by exact decimal
+    /// arithmetic over its significand, never observed:
+    /// 1.633123935319537E+16 is exactly 16331239353195370 (= 8165619676597685 × 2);
+    /// 0.1 is 0.1000000000000000055511151231257827021181583404541015625;
+    /// 8.2 is 8.199999999999999289457264239899814128875732421875;
+    /// 0.3 is 0.299999999999999988897769753748434595763683319091796875;
+    /// 1.0E+9 at the NEGATIVE scale of a trailing-P receiver is 10000000 × 10^2.</para></summary>
     [Theory]
     [InlineData(1.633123935319537e16, 2, "1633123935319537000")]
-    [InlineData(0.1, 19, "1000000000000000000")]
+    [InlineData(0.1, 19, "1000000000000000055")]
     [InlineData(0.1, 1, "1")]
     [InlineData(0.1, 9, "100000000")]
     [InlineData(-0.1, 9, "-100000000")]
-    [InlineData(8.2, 1, "82")]
-    [InlineData(0.3, 1, "3")]
-    [InlineData(1.15, 2, "115")]
-    [InlineData(-0.29, 2, "-29")]
-    [InlineData(0.79999999999999993, 2, "79")]   // 0.7 + 0.1 in binary64: the error of the addition stays
-    [InlineData(0.6666666666666666, 2, "66")]
-    [InlineData(1.0e25, 0, "10000000000000000000000000")]
-    [InlineData(1152921504606846976.0, 0, "1152921504606847000")]
-    [InlineData(1.0e30, 8, "100000000000000000000000000000000000000")]
+    [InlineData(8.2, 1, "81")]
+    [InlineData(0.3, 1, "2")]
+    [InlineData(1.15, 2, "114")]
+    [InlineData(1.0e25, 0, "10000000000000000905969664")]
+    [InlineData(1.0e30, 8, "100000000000000001988462483865600000000")]
     [InlineData(1.0e9, -2, "10000000")]          // a trailing-P receiver: 10^scale is a DIVISOR, not 10^0
     [InlineData(1.5, 1, "15")]
-    public void BothLandings_AreTheShortestDecimal_AtEveryScale(double v, int scale, string expected)
+    public void BothLandings_AreTheExactValue_AtEveryScale(double v, int scale, string expected)
     {
         Int128 want = Int128.Parse(expected);
-        Assert.Equal(want, CobolFloat.ToScaled(v, scale, CobolRounding.Truncation));
-        Assert.Equal(want, CobolFloat.ToScaledUnchecked(v, scale, CobolRounding.Truncation));
+        Assert.Equal(want, CobolFloat.ToScaled(v, FloatKind.Standard, scale, CobolRounding.Truncation));
+        Assert.Equal(want, CobolFloat.ToScaledUnchecked(v, FloatKind.Standard, scale, CobolRounding.Truncation));
     }
 
     /// <summary>The arithmetic channel's quantizer is the SAME landing: <c>NumericResults.FromDouble</c>
-    /// is where <c>COMPUTE r = FUNCTION ...</c> lands, and a MOVE of the function's value lands through <c>ToScaledUnchecked</c>. Every mode is swept,
-    /// because a mode fixed inside either landing would give one function value two answers.</summary>
+    /// is where <c>COMPUTE r = FUNCTION …</c> lands its working scale, and it held its own <c>d × 10^scale</c>
+    /// product until this. Its own mode is NEAREST-AWAY-FROM-ZERO (the working-scale rounding), so that is what it
+    /// has to agree with — the VALUE is shared, only the mode and the past-carrier form are its own.
+    /// <para>⚠ WHAT THIS DOES AND DOES NOT PROVE, measured rather than assumed: run against the PRE-FIX runtime it
+    /// PASSES, because both entry points then held the SAME wrong formula and so agreed at any one scale. What
+    /// actually diverged in a program is that the two channels land at DIFFERENT scales — the MOVE at the
+    /// receiver's, the COMPUTE at a working scale it then rescales from — so the shared product's rounding error
+    /// differed. That end-to-end invariant is pinned by the goldens (<c>pb623_float_landing_exact</c> legs A1/A2 in
+    /// 2002/2014/2023), and this is the STRUCTURAL pin that keeps a second formula from coming back.</para></summary>
     [Theory]
     [InlineData(1.633123935319537e16, 2)]
     [InlineData(0.1, 19)]
@@ -275,25 +309,54 @@ public sealed class CarrierLandingFormTests
     [InlineData(1.0e9, -2)]
     public void FromDouble_IsTheSameLandingAsTheMove(double v, int scale)
     {
+        // ⛔ THE MOVE OF A FUNCTION'S RETURNED VALUE LANDS THE APPROXIMATION: the value FromDouble lands is
+        // an engine-produced approximation's shortest round-trip decimal, so its MOVE twin is ToScaledApproximationUnchecked
+        // - a MOVE of a floating-point DATA ITEM, the exact expansion (ToScaledUnchecked), is the other landing, pinned by
+        // BothLandings_AreTheExactValue_AtEveryScale. The sweep over every mode stands.
         foreach (CobolRounding mode in System.Enum.GetValues<CobolRounding>())
-            Assert.Equal(Landed(() => CobolFloat.ToScaledUnchecked(v, scale, mode)),
+            Assert.Equal(Landed(() => CobolFloat.ToScaledUnchecked(v, FloatKind.Approximation, scale, mode)),
                          Landed(() => NumericResults.FromDouble(v, scale, mode)));
     }
 
-    /// <summary>A binary64 lands by its shortest decimal in every form and every mode.
+    /// <summary>The assertion that, for a value whose shortest
+    /// round-trip decimal IS its exact value (or lands identically at the scale) the approximation's landing and the float
+    /// item's agree - the two differ only where the double's binary expansion sits across a digit boundary from its
+    /// decimal, which <see cref="ApproximationLanding_IsTheShortestDecimal_NotTheBinaryExpansion"/> pins.</summary>
+    [Theory]
+    [InlineData(1.633123935319537e16, 2)]
+    [InlineData(1.0e9, -2)]
+    public void FromDouble_AgreesWithTheFloatItemLanding_WhereTheDecimalIsTheExpansion(double v, int scale)
+    {
+        // ⛔ AND THE MODE IS NOW PART OF WHAT "THE SAME LANDING" MEANS. Before it, this assertion
+        // could only be written at ONE mode, because the arithmetic quantizer hard-coded NEAREST-AWAY-FROM-ZERO
+        // while the MOVE landing took the receiver's — so the two channels agreed on the VALUE and disagreed on
+        // the ANSWER (`MOVE FUNCTION SQRT(3) TO S` 1.732050807 against `COMPUTE S = FUNCTION SQRT(3)`
+        // 1.732050808 in one PIC 9V9(9)). Sweeping every mode is the drift test: a mode re-introduced inside
+        // either landing fails here rather than in a golden six months later.
+        foreach (CobolRounding mode in System.Enum.GetValues<CobolRounding>())
+            Assert.Equal(Landed(() => CobolFloat.ToScaledUnchecked(v, FloatKind.Standard, scale, mode)),
+                         Landed(() => NumericResults.FromDouble(v, scale, mode)));
+    }
+
+    /// <summary>⛔ AN APPROXIMATION LANDS BY ITS SHORTEST ROUND-TRIP DECIMAL, IN EVERY FORM AND EVERY MODE.
+    /// §2023:15.4: a function's evaluation "produces a returned value in a temporary elementary data item" - ONE value - and
+    /// §2023:15.4.1 leaves its native representation to the implementor, whose determination (docs/CONFORMANCE.md "An
+    /// implementor-defined APPROXIMATION is not a data item") is the decimal <c>CobolDec.FromApproximation</c> gives.
     /// <para>Expected values are derived from the DECIMAL, never observed: 1e-6 is the decimal 0.000001 (the double
     /// beneath it, 9.99999999999999954748...E-7, truncates to 0 at six places - the defect); 2.5e-6 is the decimal
     /// 0.0000025, an exact TIE at six places, which the eight modes resolve by their definitions (§2023:14.7.4.3): the double
     /// above it, 2.50000000000000020450...E-6, would break the tie upward in NEAREST-TOWARD-ZERO and NEAREST-EVEN.</para></summary>
     [Fact]
-    public void TheLanding_IsTheShortestDecimal_NotTheBinaryExpansion()
+    public void ApproximationLanding_IsTheShortestDecimal_NotTheBinaryExpansion()
     {
         // the reduced repro: EXP10(-6) at the receiver's scale of six
-        Assert.Equal((Int128)1, CobolFloat.ToScaledUnchecked(1e-6, 6, CobolRounding.Truncation));
-        Assert.Equal((Int128)1, CobolFloat.ToScaled(1e-6, 6, CobolRounding.Truncation));
-        Assert.Equal((Int128)1, CobolFloat.ToScaledIntermediate(1e-6, 6, CobolRounding.Truncation));
+        Assert.Equal((Int128)1, CobolFloat.ToScaledUnchecked(1e-6, FloatKind.Approximation, 6, CobolRounding.Truncation));
+        Assert.Equal((Int128)1, CobolFloat.ToScaled(1e-6, FloatKind.Approximation, 6, CobolRounding.Truncation));
+        Assert.Equal((Int128)1, CobolFloat.ToScaledIntermediate(1e-6, FloatKind.Approximation, 6, CobolRounding.Truncation));
         Assert.Equal((Int128)1, NumericResults.FromDouble(1e-6, 6, CobolRounding.Truncation));
         Assert.Equal((Int128)1, NumericResults.FromDouble(1e-6, 6, CobolRounding.Truncation, checkedLanding: true));
+        // a float ITEM holding the same double is not an approximation: its landing is the exact expansion
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(1e-6, FloatKind.Standard, 6, CobolRounding.Truncation));
         // 0.0000025 at scale 6: every mode against the decimal tie
         foreach (var (mode, want) in new[]
         {
@@ -302,22 +365,22 @@ public sealed class CarrierLandingFormTests
             (CobolRounding.TowardLesser, 2),
         })
         {
-            Assert.Equal((Int128)want, CobolFloat.ToScaledUnchecked(2.5e-6, 6, mode));
-            Assert.Equal((Int128)want, CobolFloat.ToScaled(2.5e-6, 6, mode));
-            Assert.Equal((Int128)want, CobolFloat.ToScaledIntermediate(2.5e-6, 6, mode));
-            Assert.Equal((Int128)(-want), CobolFloat.ToScaledUnchecked(-2.5e-6, 6, MirrorOf(mode)));
+            Assert.Equal((Int128)want, CobolFloat.ToScaledUnchecked(2.5e-6, FloatKind.Approximation, 6, mode));
+            Assert.Equal((Int128)want, CobolFloat.ToScaled(2.5e-6, FloatKind.Approximation, 6, mode));
+            Assert.Equal((Int128)want, CobolFloat.ToScaledIntermediate(2.5e-6, FloatKind.Approximation, 6, mode));
+            Assert.Equal((Int128)(-want), CobolFloat.ToScaledUnchecked(-2.5e-6, FloatKind.Approximation, 6, MirrorOf(mode)));
         }
         // PROHIBITED: the decimal 0.0000025 is not representable at six places, in all three forms
         foreach (var land in new Func<Int128>[]
         {
-            () => CobolFloat.ToScaledUnchecked(2.5e-6, 6, CobolRounding.Prohibited),
-            () => CobolFloat.ToScaled(2.5e-6, 6, CobolRounding.Prohibited),
-            () => CobolFloat.ToScaledIntermediate(2.5e-6, 6, CobolRounding.Prohibited),
+            () => CobolFloat.ToScaledUnchecked(2.5e-6, FloatKind.Approximation, 6, CobolRounding.Prohibited),
+            () => CobolFloat.ToScaled(2.5e-6, FloatKind.Approximation, 6, CobolRounding.Prohibited),
+            () => CobolFloat.ToScaledIntermediate(2.5e-6, FloatKind.Approximation, 6, CobolRounding.Prohibited),
             () => NumericResults.FromDouble(2.5e-6, 6, CobolRounding.Prohibited),
         })
             Assert.Equal("PROHIBITED-INEXACT", Landed(land));
         // ... and 1e-6 IS representable at six places, so PROHIBITED lands it (the exact expansion would be refused)
-        Assert.Equal((Int128)1, CobolFloat.ToScaledUnchecked(1e-6, 6, CobolRounding.Prohibited));
+        Assert.Equal((Int128)1, CobolFloat.ToScaledUnchecked(1e-6, FloatKind.Approximation, 6, CobolRounding.Prohibited));
     }
 
     private static CobolRounding MirrorOf(CobolRounding mode) => mode switch
@@ -327,38 +390,39 @@ public sealed class CarrierLandingFormTests
         _ => mode,
     };
 
-    /// <summary>A binary64 past the carrier keeps the landing's three forms (checked raises EC-SIZE-TRUNCATION,
+    /// <summary>An approximation past the carrier keeps the landing's three forms (checked raises EC-SIZE-TRUNCATION,
     /// intermediate EC-SIZE-OVERFLOW, unchecked the low-order digits of the DECIMAL), and a non-finite value, which has no
-    /// decimal, is the size error of a checked landing or a zero.</summary>
+    /// decimal, keeps the binary64 dispositions of the landings it replaced.</summary>
     [Fact]
-    public void TheLanding_PastTheCarrier_AndNonFinite_KeepsTheThreeForms()
+    public void ApproximationLanding_PastTheCarrier_AndNonFinite_KeepTheThreeForms()
     {
-        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(1.0e40, 0, CobolRounding.Truncation)).EcName);
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(-2.5e40, 5, CobolRounding.Truncation)).EcName);
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(1.0e40, 0, CobolRounding.Truncation));   // 10^40: no digit a store could use
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.PositiveInfinity, 0, CobolRounding.Truncation));
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.NaN, 3, CobolRounding.Truncation));
-        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(double.NegativeInfinity, 0, CobolRounding.Truncation)).EcName);
-        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(double.PositiveInfinity, 0, CobolRounding.Truncation)).EcName);
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaled(double.NaN, 3, CobolRounding.Truncation));
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledIntermediate(double.NaN, 3, CobolRounding.Truncation));
+        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(1.0e40, FloatKind.Approximation, 0, CobolRounding.Truncation)).EcName);
+        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(-2.5e40, FloatKind.Approximation, 5, CobolRounding.Truncation)).EcName);
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(1.0e40, FloatKind.Approximation, 0, CobolRounding.Truncation));   // 10^40: no digit a store could use
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.PositiveInfinity, FloatKind.Approximation, 0, CobolRounding.Truncation));
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.NaN, FloatKind.Approximation, 3, CobolRounding.Truncation));
+        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(double.NegativeInfinity, FloatKind.Approximation, 0, CobolRounding.Truncation)).EcName);
+        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(double.PositiveInfinity, FloatKind.Approximation, 0, CobolRounding.Truncation)).EcName);
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaled(double.NaN, FloatKind.Approximation, 3, CobolRounding.Truncation));
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledIntermediate(double.NaN, FloatKind.Approximation, 3, CobolRounding.Truncation));
         // the smallest subnormal is the decimal 5E-324: it lands zero at any receiver scale, and PROHIBITED refuses it
-        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.Epsilon, 9, CobolRounding.Truncation));
-        Assert.Equal("PROHIBITED-INEXACT", Landed(() => CobolFloat.ToScaledUnchecked(double.Epsilon, 9, CobolRounding.Prohibited)));
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(double.Epsilon, FloatKind.Approximation, 9, CobolRounding.Truncation));
+        Assert.Equal("PROHIBITED-INEXACT", Landed(() => CobolFloat.ToScaledUnchecked(double.Epsilon, FloatKind.Approximation, 9, CobolRounding.Prohibited)));
     }
 
-    /// <summary>The landing against <see cref="DecimalOracle"/>, a separate, unoptimized <see cref="System.Numerics.BigInteger"/> rounding of the shortest
-    /// decimal's digits: the runtime answers most values without forming the digits, and this proves the answers equal. The values are
-    /// amounts, results of binary64 arithmetic one unit from an amount or from a half, magnitudes that straddle 2^53 and the Int128 carrier, and the extremes;
-    /// past the carrier the landing forms diverge and are checked apart.</summary>
+    /// <summary>THE DRIFT TEST for the carrier fast path. <see cref="ExactOracle"/> below is a
+    /// deliberately separate, unoptimized <see cref="System.Numerics.BigInteger"/> implementation of "this
+    /// double's exact value at this scale", so the sweep is a DIFFERENTIAL against the definition and not the
+    /// landing agreeing with itself: the landing answers from an <see cref="Int128"/> multiply-and-shift whenever
+    /// man·5^scale fits the carrier, and this is what proves that bound. The magnitudes straddle 2^53 (where the
+    /// old binary64 product started rounding), the 10^22 largest exactly-representable power of ten, and the
+    /// Int128 carrier itself — where the LANDING FORMS diverge and are checked apart (checked
+    /// raises, intermediate saturates, unchecked keeps the low-order digits).</summary>
     [Fact]
-    public void EveryLanding_MatchesAnIndependentDecimalOracle_AcrossTheCarrierBoundaries()
+    public void EveryLanding_MatchesAnIndependentExactOracle_AcrossTheCarrierBoundaries()
     {
         double[] values =
         [
-            .. Enumerable.Range(0, 60).Select(i => (17 * i + 3) / 100.0), .. Enumerable.Range(0, 60).Select(i => Math.BitDecrement((17 * i + 3) / 100.0)),
-            .. Enumerable.Range(0, 60).Select(i => Math.BitIncrement((10 * i + 5) / 1000.0)), .. Enumerable.Range(0, 60).Select(i => (10 * i + 5) / 1000.0),
-            0.7 + 0.1, 0.1 + 0.2, 2.0 / 3, 1.0 / 3, 1.1 * 1.1, 4.35 * 100, 99999999999.99, 922337203685477.58, 9.2e18, 9.3e18,
             0.1, 0.3, 1.5, 2.5, 8.2, 1.15, 123456.789, 9007199254740991.0, 9007199254740992.0,
             1.633123935319537e16, 1.0e22, 1.0e23, 1.0e25, 1.0e30, 1.0e37, 5.0e37, 1.7e38, 1.0e40,
             double.Epsilon, 1.0e-300, 0.0, -0.0,
@@ -370,23 +434,23 @@ public sealed class CarrierLandingFormTests
             {
                 for (int scale = -3; scale <= 34; scale++)
                 {
-                    foreach (var mode in Enum.GetValues<CobolRounding>().Where(m => m != CobolRounding.Prohibited))
+                    foreach (var mode in new[] { CobolRounding.Truncation, CobolRounding.NearestAwayFromZero })
                     {
-                        BigInteger exact = DecimalOracle(v, scale, mode);
+                        BigInteger exact = ExactOracle(v, scale, mode);
                         string why = $"v={v:R} scale={scale} mode={mode}";
                         if (exact >= (BigInteger)Int128.MinValue && exact <= (BigInteger)Int128.MaxValue)
                         {
-                            Assert.True((Int128)exact == CobolFloat.ToScaled(v, scale, mode), "checked landing: " + why);
-                            Assert.True((Int128)exact == CobolFloat.ToScaledIntermediate(v, scale, mode), "intermediate landing: " + why);
-                            Assert.True((Int128)exact == CobolFloat.ToScaledUnchecked(v, scale, mode), "unchecked landing: " + why);
+                            Assert.True((Int128)exact == CobolFloat.ToScaled(v, FloatKind.Standard, scale, mode), "checked landing: " + why);
+                            Assert.True((Int128)exact == CobolFloat.ToScaledIntermediate(v, FloatKind.Standard, scale, mode), "intermediate landing: " + why);
+                            Assert.True((Int128)exact == CobolFloat.ToScaledUnchecked(v, FloatKind.Standard, scale, mode), "unchecked landing: " + why);
                             checkedRows++;
                         }
                         else
                         {
                             // Past the carrier the LANDING FORM decides, and the two forms are different answers.
-                            Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(v, scale, mode)).EcName);
-                            Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(v, scale, mode));
-                            Assert.True((Int128)(exact % BigInteger.Pow(10, 38)) == CobolFloat.ToScaledUnchecked(v, scale, mode),
+                            Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaledIntermediate(v, FloatKind.Standard, scale, mode)).EcName);
+                            Assert.Throws<CobolSizeError>(() => CobolFloat.ToScaled(v, FloatKind.Standard, scale, mode));
+                            Assert.True((Int128)(exact % BigInteger.Pow(10, 38)) == CobolFloat.ToScaledUnchecked(v, FloatKind.Standard, scale, mode),
                                 "past-carrier low-order digits: " + why);
                             uncheckedRows++;
                         }
@@ -399,87 +463,132 @@ public sealed class CarrierLandingFormTests
         Assert.True(uncheckedRows > 100, $"past-carrier rows: {uncheckedRows}");
     }
 
-    /// <summary>The shortest decimal of a finite binary64 at a decimal scale, rounded per mode by the definitions of §2023:14.7.4.3 over
-    /// <see cref="System.Numerics.BigInteger"/>, from the digits .NET prints.</summary>
-    private static BigInteger DecimalOracle(double v, int scale, CobolRounding mode)
+    /// <summary>The exact value of a finite binary64 at a decimal scale, rounded per mode — written here a SECOND
+    /// time, plainly and always over <see cref="System.Numerics.BigInteger"/>, so the sweep above tests the
+    /// runtime's carrier fast path against the definition rather than against itself. A double is ±man·2^exp
+    /// exactly, so v·10^scale = ±man·5^scale·2^(exp+scale).</summary>
+    private static BigInteger ExactOracle(double v, int scale, CobolRounding mode)
     {
-        string text = v.ToString("E16", System.Globalization.CultureInfo.InvariantCulture);
-        for (int digits = 0; digits < 16; digits++)
-        {
-            string shorter = v.ToString("E" + digits, System.Globalization.CultureInfo.InvariantCulture);
-            if (double.Parse(shorter, System.Globalization.CultureInfo.InvariantCulture) != v) continue;
-            text = shorter;
-            break;
-        }
-        int e = text.IndexOf('E');
-        string mantissa = text[..e];
-        int point = mantissa.IndexOf('.');
-        BigInteger num = BigInteger.Abs(BigInteger.Parse(mantissa.Replace(".", ""))), den = BigInteger.One;
-        int power = int.Parse(text[(e + 1)..]) - (point < 0 ? 0 : mantissa.Length - point - 1) + scale;
-        if (power >= 0) num *= BigInteger.Pow(10, power); else den = BigInteger.Pow(10, -power);
+        long bits = BitConverter.DoubleToInt64Bits(v);
+        int biased = (int)((bits >> 52) & 0x7FF);
+        BigInteger man = bits & 0xF_FFFF_FFFF_FFFFL;
+        if (biased == 0) biased = 1; else man += BigInteger.One << 52;
+        int exp = biased - 1075;
+        BigInteger num = man, den = BigInteger.One;
+        if (scale >= 0) num *= BigInteger.Pow(5, scale); else den = BigInteger.Pow(5, -scale);
+        if (exp + scale >= 0) num <<= exp + scale; else den <<= -(exp + scale);
         BigInteger q = BigInteger.DivRem(num, den, out BigInteger rem);
-        bool negative = double.IsNegative(v);
-        int half = (rem * 2).CompareTo(den);
-        if (!rem.IsZero && mode switch
+        if (!rem.IsZero && mode == CobolRounding.NearestAwayFromZero && rem * 2 >= den) q += 1;
+        return bits < 0 ? -q : q;                                   // magnitude-then-sign: truncation is toward zero
+    }
+
+    /// <summary>The rule of a FLOAT-LONG or FLOAT-SHORT value (docs/conformance D-FLOAT-TO-FIXED) against an independent statement of it: the exact value where
+    /// it has no more fraction digits than the scale, and otherwise the shortest decimal of the format, each cut by the mode. A FLOAT-BINARY value is the exact one
+    /// at every scale. The values are random significands at random exponents (a fixed seed), every power of two from 2^-70 to 2^90 and its neighbors.</summary>
+    [Fact]
+    public void AFloatItemLands_ExactlyWhereTheScaleHoldsIt_ElseByItsShortestDecimal()
+    {
+        var random = new Random(20261226);
+        var values = new List<double>();
+        for (int e = -70; e <= 90; e++) values.AddRange([Math.ScaleB(1, e), Math.BitDecrement(Math.ScaleB(1, e)), -Math.BitIncrement(Math.ScaleB(1, e))]);
+        for (int i = 0; i < 3000; i++) values.Add(Math.ScaleB(random.NextInt64(1L << 53) * (i % 2 == 0 ? 1 : -1), random.Next(-90, 40)));
+        for (int i = 0; i < 1000; i++) values.Add(random.Next(-100_000_000, 100_000_000) / 100.0);
+        CobolRounding[] modes = [.. Enum.GetValues<CobolRounding>().Where(m => m != CobolRounding.Prohibited)];
+        int exact = 0, shortest = 0;
+        foreach (double v64 in values)
+            foreach (FloatKind kind in (FloatKind[])[FloatKind.Long, FloatKind.Short, FloatKind.Standard])
+            {
+                double v = kind == FloatKind.Short ? (float)v64 : v64;
+                int scale = random.Next(-3, 19);
+                CobolRounding mode = modes[random.Next(modes.Length)];
+                var (sig, places) = ExactDecimal(v);
+                if (kind != FloatKind.Standard && places > Math.Max(scale, 0)) { (sig, places) = ShortestDecimalOf(v, kind == FloatKind.Short); shortest++; }
+                else exact++;
+                BigInteger want = places <= scale ? sig * BigInteger.Pow(10, scale - places) : RoundOracle(sig, BigInteger.Pow(10, places - scale), mode);
+                string why = $"{v:R} {kind} at scale {scale}, {mode}";
+                if (BigInteger.Abs(want) >= BigInteger.Pow(10, 38)) continue;
+                Assert.True((Int128)want == CobolFloat.ToScaled(v, kind, scale, mode), why);
+                Assert.True((Int128)want == CobolFloat.ToScaledUnchecked(v, kind, scale, mode), "unchecked: " + why);
+                Assert.True((Int128)want == CobolFloat.ToScaledIntermediate(v, kind, scale, mode), "intermediate: " + why);
+                bool holds = places <= scale || sig % BigInteger.Pow(10, places - scale) == 0;
+                Assert.True(holds == (Landed(() => CobolFloat.ToScaledUnchecked(v, kind, scale, CobolRounding.Prohibited)) != "PROHIBITED-INEXACT"), "PROHIBITED: " + why);
+            }
+        Assert.True(exact > 2000 && shortest > 2000, $"{exact} exact, {shortest} shortest");
+    }
+
+    /// <summary>A binary64 as a significand over a power of ten, with no trailing zero digit after the point.</summary>
+    private static (BigInteger Significand, int Places) ExactDecimal(double v)
+    {
+        long bits = BitConverter.DoubleToInt64Bits(v);
+        int field = (int)(bits >> 52 & 0x7FF);
+        BigInteger m = (bits & 0xF_FFFF_FFFF_FFFF) | (field == 0 ? 0 : 1L << 52);
+        int e = Math.Max(field, 1) - 1075;
+        if (bits < 0) m = -m;
+        while (e < 0 && m.IsEven && !m.IsZero) { m /= 2; e++; }
+        return e >= 0 || m.IsZero ? (m * BigInteger.Pow(2, Math.Max(e, 0)), 0) : (m * BigInteger.Pow(5, -e), -e);
+    }
+
+    /// <summary>The shortest decimal .NET writes for the value in its format, as a significand over a power of ten.</summary>
+    private static (BigInteger Significand, int Places) ShortestDecimalOf(double v, bool single)
+    {
+        string text = single ? ((float)v).ToString("R", CultureInfo.InvariantCulture) : v.ToString("R", CultureInfo.InvariantCulture);
+        string[] parts = text.Split('E');
+        int point = parts[0].IndexOf('.');
+        int places = (point < 0 ? 0 : parts[0].Length - point - 1) - (parts.Length > 1 ? int.Parse(parts[1], CultureInfo.InvariantCulture) : 0);
+        BigInteger digits = BigInteger.Parse(parts[0].Replace(".", ""), CultureInfo.InvariantCulture);
+        return places >= 0 ? (digits, places) : (digits * BigInteger.Pow(10, -places), 0);
+    }
+
+    /// <summary>The quotient of a value over a positive divisor in a rounding mode (§2023:14.7.4.3 GR3 to GR10).</summary>
+    private static BigInteger RoundOracle(BigInteger value, BigInteger divisor, CobolRounding mode)
+    {
+        BigInteger down = BigInteger.DivRem(BigInteger.Abs(value), divisor, out BigInteger rest);
+        if (rest.IsZero) return value.Sign * down;
+        int half = (rest * 2).CompareTo(divisor);
+        bool away = mode switch
         {
             CobolRounding.Truncation => false,
+            CobolRounding.AwayFromZero => true,
+            CobolRounding.TowardGreater => value.Sign > 0,
+            CobolRounding.TowardLesser => value.Sign < 0,
             CobolRounding.NearestAwayFromZero => half >= 0,
             CobolRounding.NearestTowardZero => half > 0,
-            CobolRounding.NearestEven => half > 0 || (half == 0 && !q.IsEven),
-            CobolRounding.AwayFromZero => true,
-            CobolRounding.TowardGreater => !negative,
-            CobolRounding.TowardLesser => negative,
-            _ => throw new ArgumentOutOfRangeException(nameof(mode)),
-        }) q += 1;
-        return negative ? -q : q;
+            CobolRounding.NearestEven => half > 0 || (half == 0 && !down.IsEven),
+            _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null),
+        };
+        return value.Sign * (away ? down + 1 : down);
     }
 
-    /// <summary>A binary32 item's decimal is the shortest that reads back to the binary32 value: 0.29 of the item given 0.29, whose binary64 is
-    /// 0.28999999165534973.</summary>
-    [Fact]
-    public void DecimalOfSingle_IsTheShortestDecimalOfTheBinary32()
-    {
-        Assert.Equal((Int128)29, CobolFloat.ToScaled(CobolFloat.DecimalOfSingle(0.29f), 2, CobolRounding.Truncation));
-        var random = new Random(4809);
-        var values = Enumerable.Range(1, 999).Select(i => i / 100f).Concat(Enumerable.Range(0, 2000).Select(_ => BitConverter.Int32BitsToSingle(random.Next())))
-            .Concat([0f, -0f, float.Epsilon, float.MaxValue, 16777216f, -0.1f]).Where(float.IsFinite);
-        foreach (float v in values)
-            Assert.Equal(double.Parse(v.ToString("R", System.Globalization.CultureInfo.InvariantCulture), System.Globalization.CultureInfo.InvariantCulture), CobolFloat.DecimalOfSingle(v));
-        Assert.Equal(double.PositiveInfinity, CobolFloat.DecimalOfSingle(float.PositiveInfinity));
-        Assert.True(double.IsNaN(CobolFloat.DecimalOfSingle(float.NaN)));
-    }
-
-    /// <summary>ROUNDED MODE PROHIBITED is asked of the same decimal the landing rounds, by the landing's own rounding
+    /// <summary>ROUNDED MODE PROHIBITED is asked of the SAME exact value the landing rounds, by the landing's own rounding
     /// decision (ISO §2023:14.7.4.3 GR7 — "If the PROHIBITED phrase is specified, and the
     /// arithmetic value cannot be represented exactly in the resultant identifier, the EC-SIZE-TRUNCATION exception
-    /// condition is set to exist … and the content of the resultant identifier is unchanged"). The unchecked landing answers every row: it raises
-    /// <see cref="CobolSizeError.ProhibitedInexact"/> where it would otherwise land a cut value.
-    /// <para>The shortest decimal decides: 0.1, 0.3 and 8.2 have one place, 0.1 + 0.2 in binary64 is 0.30000000000000004 with 17, and
-    /// the double nearest one third has 16.</para></summary>
+    /// condition is set to exist … and the content of the resultant identifier is unchanged"). A binary64 product test
+    /// could not: <c>0.1 * 10.0</c> is exactly 1.0 in binary64, so it called a value with 55 fraction digits
+    /// representable in ONE. The UNCHECKED landing answers every row: it raises <see cref="CobolSizeError.ProhibitedInexact"/> where it
+    /// would otherwise land the value truncated on either end, and an exact value inside the carrier lands exactly as TRUNCATION lands it.
+    /// <para>The exact expansions decide every row: 0.1 has 55 fraction digits, 8.2 has 48, 0.3 has 54, 1.5 has
+    /// one, and 1.0E+25 and 2.0 are integers. At 55, 48 and 54 digits the first three are past the carrier, so no fixed-point resultant holds them.</para></summary>
     [Theory]
-    [InlineData(0.1, 1, false)]
-    [InlineData(0.1, 0, true)]
-    [InlineData(8.2, 1, false)]
-    [InlineData(8.2, 0, true)]
-    [InlineData(0.3, 1, false)]
-    [InlineData(0.30000000000000004, 1, true)]
-    [InlineData(0.30000000000000004, 16, true)]
-    [InlineData(0.30000000000000004, 17, false)]
-    [InlineData(0.3333333333333333, 15, true)]
-    [InlineData(0.3333333333333333, 16, false)]
+    [InlineData(0.1, 1, true)]
+    [InlineData(0.1, 54, true)]
+    [InlineData(0.1, 55, true)]
+    [InlineData(8.2, 1, true)]
+    [InlineData(8.2, 47, true)]
+    [InlineData(8.2, 48, true)]
+    [InlineData(0.3, 54, true)]
     [InlineData(1.5, 1, false)]
     [InlineData(1.5, 0, true)]
     [InlineData(2.0, 0, false)]
     [InlineData(1.0e25, 0, false)]
     [InlineData(0.0, 0, false)]
-    public void ProhibitedLanding_AsksTheShortestDecimal(double v, int scale, bool refused)
+    public void ProhibitedLanding_AsksTheExactValue_NotABinary64Product(double v, int scale, bool refused)
     {
         if (refused)
             Assert.True(Assert.Throws<CobolSizeError>(
-                () => CobolFloat.ToScaledUnchecked(v, scale, CobolRounding.Prohibited)).IsProhibitedInexact);
+                () => CobolFloat.ToScaledUnchecked(v, FloatKind.Standard, scale, CobolRounding.Prohibited)).IsProhibitedInexact);
         else
-            Assert.Equal(CobolFloat.ToScaledUnchecked(v, scale, CobolRounding.Truncation),
-                CobolFloat.ToScaledUnchecked(v, scale, CobolRounding.Prohibited));
+            Assert.Equal(CobolFloat.ToScaledUnchecked(v, FloatKind.Standard, scale, CobolRounding.Truncation),
+                CobolFloat.ToScaledUnchecked(v, FloatKind.Standard, scale, CobolRounding.Prohibited));
     }
 
     // ── the edited landing ──────────────────────────────────────────────────────────────────
@@ -504,8 +613,8 @@ public sealed class CarrierLandingFormTests
                     (UnsignedWideCarrier, false) => "CobolNum.RescaleStoreCapU(u, 2, 2, CobolRounding.NearestEven)",
                     (SdidiCarrier, true) => "d.ToUnscaledChecked(2, CobolRounding.NearestEven)",
                     (SdidiCarrier, false) => "d.ToUnscaled(2, CobolRounding.NearestEven)",
-                    (_, true) => "CobolFloat.ToScaled(r, 2, CobolRounding.NearestEven)",
-                    (_, false) => "CobolFloat.ToScaledUnchecked(r, 2, CobolRounding.NearestEven)",
+                    (_, true) => "CobolFloat.ToScaled(r, FloatKind.Long, 2, CobolRounding.NearestEven)",
+                    (_, false) => "CobolFloat.ToScaledUnchecked(r, FloatKind.Long, 2, CobolRounding.NearestEven)",
                 };
                 Assert.Equal(expected, landed);
             }

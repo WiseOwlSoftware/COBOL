@@ -154,10 +154,10 @@ public static class FloatEdit
     public static string FormatFloatStore(CobolDec value, FloatMask mask, CobolRounding mode)
         => FormatFloatStoreCore((BigInteger)value.Sig, value.Exp, mask, mode);
 
-    /// <summary>The store of a binary64 sender by its shortest decimal (<see cref="CobolDec.FromNativeBinary64"/>), the manner every float-to-fixed landing uses; the receiver's mask rounds that decimal.</summary>
+    /// <summary>The store of a binary64 sender - through its exact value (<see cref="CobolDec.FromBinary64ToOdd"/>), the manner every float-to-fixed landing uses: the receiver's mask rounds the value, so ROUNDED MODE IS PROHIBITED sees 0.1 as the inexact value it is.</summary>
     [GeneratedCodeCallable]
     public static string FormatFloatStore(double value, FloatMask mask, CobolRounding mode)
-        => FormatFloatStore(CobolDec.FromNativeBinary64(value), mask, mode);
+        => FormatFloatStore(CobolDec.FromBinary64ToOdd(value), mask, mode);
 
     /// <summary>An exact value of any width (<see cref="CobolExact"/>: a product past the Int128 carrier, a sum with a floating-point literal of a far exponent) from every
     /// digit: a significand of 33 to 36 digits (§2023:13.18.40.3 SR15) is not two digits coarser than the SDIDI's 34, so the value's 34-digit image would
@@ -210,7 +210,7 @@ public static class FloatEdit
     /// <inheritdoc cref="TryFormatFloat(Int128, int, FloatMask, out string, CobolRounding, bool)"/>
     [GeneratedCodeCallable]
     public static bool TryFormatFloat(double value, FloatMask mask, out string image, CobolRounding mode, bool underflowIsSizeError)
-        => TryFormatFloat(CobolDec.FromNativeBinary64(value), mask, out image, mode, underflowIsSizeError);
+        => TryFormatFloat(CobolDec.FromBinary64ToOdd(value), mask, out image, mode, underflowIsSizeError);
 
     /// <summary>The checked twin of <see cref="FormatFloatStoreExact(CobolExact, FloatMask, CobolRounding)"/>.</summary>
     [GeneratedCodeCallable]

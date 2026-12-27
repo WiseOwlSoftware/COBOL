@@ -323,7 +323,7 @@ public static class FloatResultant
 
     /// <summary>The exact magnitude <c>Mag × 10^(−Scale)</c> and the three exact questions the rounding asks of it,
     /// all answered in integer arithmetic over the carrier (no arbitrary-precision type: CobolFloat.TryExactScaled's
-    /// exact expansion).</summary>
+    /// exact expansion is the one place a binary64's decimal value is written down).</summary>
     private readonly record struct ExactMagnitude(UInt128 Mag, int Scale) : IBinary64Magnitude
     {
         /// <summary>The correctly rounded (ties-to-even) binary64 of the magnitude: <c>CobolFloat.ScaledToDouble</c>,

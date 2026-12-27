@@ -15,7 +15,7 @@ public enum MessageWaitKind
     /// <summary>CONTINUE AFTER MESSAGE RECEIVED: ask once.</summary>
     MessageReceived,
 
-    /// <summary>CONTINUE AFTER n SECONDS, n already evaluated by <see cref="CobolTiming.IntervalMilliseconds(double)"/>'s rule (whole milliseconds, at most <see cref="CobolTiming.MaxSeconds"/>, -1 for a value below zero); zero and a negative value ask once.</summary>
+    /// <summary>CONTINUE AFTER n SECONDS, n already evaluated by <see cref="CobolTiming.IntervalMilliseconds(double, FloatKind)"/>'s rule (whole milliseconds, at most <see cref="CobolTiming.MaxSeconds"/>, -1 for a value below zero); zero and a negative value ask once.</summary>
     Seconds,
 }
 

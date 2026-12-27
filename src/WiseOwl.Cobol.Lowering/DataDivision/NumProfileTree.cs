@@ -44,6 +44,7 @@ internal static class NumProfileTree
         [nameof(WiseOwl.Cobol.Runtime.NumProfile.ByteForm)] = RuntimeRefs.NumProfile.ByteForm,
         [nameof(WiseOwl.Cobol.Runtime.NumProfile.StorageLength)] = RuntimeRefs.NumProfile.StorageLength,
         [nameof(WiseOwl.Cobol.Runtime.NumProfile.FloatLittleEndian)] = RuntimeRefs.NumProfile.FloatLittleEndian,
+        [nameof(WiseOwl.Cobol.Runtime.NumProfile.StandardFloat)] = RuntimeRefs.NumProfile.StandardFloat,
         [nameof(WiseOwl.Cobol.Runtime.NumProfile.SignEncoding)] = RuntimeRefs.NumProfile.SignEncoding,
     };
 }

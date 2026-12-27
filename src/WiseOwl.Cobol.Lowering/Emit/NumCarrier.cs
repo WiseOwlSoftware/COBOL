@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
@@ -110,12 +111,17 @@ internal sealed record SdidiCarrier(int? Precision = null) : NumCarrier(0, 0, Pr
 /// question: an operand "described with usage float-long" brings its expression into IEEE binary64
 /// (§2023:14.9.2.4 GR4's exemption for ADD, §2023:14.9.44.4 GR4's for SUBTRACT, D16 for the rest), but a returned value is described with no usage at all, so
 /// beside fixed-point operands nothing licenses binary64 (for ADD / SUBTRACT: "enough places shall be carried so as
-/// not to lose significant digits") and <c>NumericRenderer.CombineCore</c> lifts it to the SDIDI through its shortest decimal
-/// (<c>CobolDec.FromBinary64</c>) instead of
+/// not to lose significant digits") and <c>NumericRenderer.CombineCore</c> lifts it to the SDIDI through the
+/// shortest-round-trip conversion (<c>CobolDec.FromApproximation</c>: an engine-produced approximation is not a float
+/// data item, whose own float→SDIDI conversion of §2023:8.8.1.5.1 is <c>CobolDec.FromBinary64</c>) instead of
 /// dragging <c>13.2</c> into binary64 (where it is 13.199999999999999 and a truncating store gives 17.1 for
 /// <c>13.2 + FUNCTION SQRT(16)</c>).</param>
-/// <param name="Single">The binary64 is a binary32 item's content, widened, which no operation has changed but its sign. A conversion to decimal
-/// takes the shortest decimal of the binary32 value (<see cref="NumNodes.DecimalSource"/>); every other use takes the binary64.</param>
-/// <param name="StandardUsage">The binary64 is the content of a standard floating-point item (FLOAT-BINARY-32, FLOAT-BINARY-64), which standard-decimal
-/// arithmetic (§2023:8.8.1.5.2 GR1) and an exact sum (§2023:14.9.2.4 GR4) take by its exact value.</param>
-internal sealed record Binary64Carrier(bool Approximate = false, bool Single = false, bool StandardUsage = false) : NumCarrier(0, 0, null);
+/// <param name="Kind">What the value is where it converts to decimal (<see cref="FloatKind"/>).</param>
+internal sealed record Binary64Carrier(FloatKind Kind = FloatKind.Long) : NumCarrier(0, 0, null)
+{
+    /// <summary>Is the value an engine's approximation?</summary>
+    public bool Approximate => Kind == FloatKind.Approximation;
+
+    /// <summary>The kind of <paramref name="operand"/> in a binary64 operation (<see cref="FloatKinds.OfOperation"/>).</summary>
+    public static FloatKind KindOf(NumCarrier operand) => operand is Binary64Carrier real ? real.Kind : FloatKind.Approximation;
+}

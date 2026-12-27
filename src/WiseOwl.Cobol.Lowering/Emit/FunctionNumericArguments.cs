@@ -417,7 +417,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
         // landed value against §2023:7.3.17.4's [0, 86 400) / [0, 86 401), and a landing that truncated a tiny negative to
         // zero (or raised a size error for a huge one) would answer that screen before it could. DateTimeFunctions.SecondsOfReal
         // / SecondsOfDec preserve membership in the form; the fixed-point arm below is exact at its own scale.
-        if (x.Carrier is Binary64Carrier) return (N.StaticUnfolded(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsOfReal), x.Node), 9);
+        if (x.Carrier is Binary64Carrier real) return (N.StaticUnfolded(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsOfReal), x.Node, NumNodes.Shared.Kind(real.Kind)), 9);
         if (x.Carrier is SdidiCarrier) return (N.StaticUnfolded(nameof(DateTimeFunctions), nameof(DateTimeFunctions.SecondsOfDec), x.Node), 18);
         return (x.Node, x.Scale);
     }

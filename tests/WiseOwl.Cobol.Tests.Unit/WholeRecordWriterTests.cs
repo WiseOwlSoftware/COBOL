@@ -193,7 +193,7 @@ public sealed class WholeRecordWriterTests
                     case "open": Assert.Equal("00", Open(reg, "O", FileOpenMode.Output)); break;
                     case "continue":
                         CobolTiming.SuspensionObserver.Value = _ => Assert.Equal(700, new FileInfo(host).Length);
-                        try { CobolTiming.ContinueAfter(1.0, false); }
+                        try { CobolTiming.ContinueAfter(1.0, FloatKind.Long, false); }
                         finally { CobolTiming.SuspensionObserver.Value = null; }
                         break;
                 }

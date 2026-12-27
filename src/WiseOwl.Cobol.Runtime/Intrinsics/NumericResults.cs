@@ -169,9 +169,14 @@ public static class NumericResults
         // first, which turns the screen's NaN into the §2023:15.3 default (IntrinsicRenderer.DomainScreenedResult). Reading
         // every NaN as EC-ARGUMENT-FUNCTION here would raise that condition for `COMPUTE N = FUNCTION ABS (X)`, X a NaN float item.
         //
-        // The value lands as every binary64 does, by its shortest decimal (CobolFloat.ToScaled, CobolDec.FromBinary64), the value the operand
-        // lift beside an operator (NumericRenderer.LiftApproximation) and a MOVE or numeric-edited landing of the same returned value read:
-        // `COMPUTE R = FUNCTION EXP10(-6)` and `COMPUTE R = 0 + FUNCTION EXP10(-6)` both store 0.000001.
+        // The value is the approximation's, and its landing is the one every other channel takes. The
+        // binary64 this family returns is an engine-produced approximation, not a float item's content, so it lands by its
+        // shortest round-trip decimal (FloatKind.Approximation: CobolDec.FromApproximation, then the decimal
+        // lane's one rounding and past-the-carrier disposition), the value the operand lift beside an operator
+        // (NumericRenderer.LiftApproximation) and a MOVE or numeric-edited landing of the same returned value read.
+        // Landing the binary expansion here would store 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` (9.99999999999999955E-7
+        // truncated at six places) where `COMPUTE R = 0 + FUNCTION EXP10(-6)` stores 0.000001, one returned value
+        // (§2023:15.4, "a returned value in a temporary elementary data item") landing two ways.
         //
         // The form of the landing is still the STATEMENT's: checked raises past the carrier (never a saturated
         // sentinel), unchecked keeps the low-order digits. An infinity has no decimal and keeps the binary64
@@ -184,8 +189,8 @@ public static class NumericResults
         // resultant identifier's scale, so the store's rescale is the identity and only this rounding sees the
         // discarded fraction (the unchecked form must not land the value truncated).
         return checkedLanding
-            ? CobolFloat.ToScaled(d, scale, mode)
-            : CobolFloat.ToScaledUnchecked(d, scale, mode);
+            ? CobolFloat.ToScaled(d, FloatKind.Approximation, scale, mode)
+            : CobolFloat.ToScaledUnchecked(d, FloatKind.Approximation, scale, mode);
     }
 
     // ── The range of the returned value ────────────────────────────────────────────────────────

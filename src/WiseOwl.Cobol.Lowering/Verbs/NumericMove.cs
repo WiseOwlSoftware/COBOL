@@ -303,7 +303,7 @@ internal static class NumericMove
     {
         if (target.Pic!.IsFloatEdited)
             return EditedSender(ctx, b, places, sender, target) is { } value ? FloatEdited(ctx, b, FloatEditedEntry.Of(b, value), target)
-                : FloatSent(b, places, sender, target) is { } real ? FloatEdited(ctx, b, FloatEditedEntry.Of(b, DecimalSource(b, sender, real)), target)
+                : FloatSent(b, places, sender, target) is { } real ? FloatEdited(ctx, b, FloatEditedEntry.Of(b, real), target)
                 : DecimalSent(ctx, b, places, sender) is { } exact ? FloatEdited(ctx, b, new FloatEditedEntry(RuntimeRefs.FloatEdit.FormatFloatStore_CobolDec_FloatMask_CobolRounding, [exact]), target)
                 : null;
         return (EditedSender(ctx, b, places, sender, target) ?? Landed(b, places, sender, target) ?? DecimalLanded(ctx, b, places, sender, target)) is { } landed
@@ -441,13 +441,16 @@ internal static class NumericMove
 
     /// <summary>The floating-point numeric-edited form's entry (unchecked and checked members and the leading value arguments) for a value's carrier: one choice for the
     /// two forms, total over <see cref="NumCarrier"/>, with the exact value a floating-point resultant takes whole (<see cref="NumericRenderer.ExactWhole"/>). The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the
-    /// <c>Int128</c> overload). A binary floating-point value is edited from its shortest decimal, as every fixed-point landing takes it: 0.3 is
-    /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01.</summary>
+    /// <c>Int128</c> overload). An engine-produced approximation (a function's returned value, a non-integer power) is its shortest round-trip decimal - 0.3 is
+    /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.FromNativeApproximation</c>); only a
+    /// floating-point data item is read by its exact binary value.</summary>
     private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Carrier switch
     {
         ExactCarrier => (RuntimeRefs.FloatEdit.FormatFloatStoreExact, RuntimeRefs.FloatEdit.TryFormatFloatExact, [value.Node]),
+        Binary64Carrier { Approximate: true } => (RuntimeRefs.FloatEdit.FormatFloatStore_CobolDec_FloatMask_CobolRounding,
+            RuntimeRefs.FloatEdit.TryFormatFloat_CobolDec_FloatMask_RefString_CobolRounding_Boolean, [b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, value.Node)]),
         Binary64Carrier => (RuntimeRefs.FloatEdit.FormatFloatStore_Double_FloatMask_CobolRounding,
-            RuntimeRefs.FloatEdit.TryFormatFloat_Double_FloatMask_RefString_CobolRounding_Boolean, [new NumNodes(b).DecimalSource(value)]),
+            RuntimeRefs.FloatEdit.TryFormatFloat_Double_FloatMask_RefString_CobolRounding_Boolean, [value.Node]),
         SdidiCarrier => (RuntimeRefs.FloatEdit.FormatFloatStore_CobolDec_FloatMask_CobolRounding,
             RuntimeRefs.FloatEdit.TryFormatFloat_CobolDec_FloatMask_RefString_CobolRounding_Boolean, [value.Node]),
         UnsignedWideCarrier => (RuntimeRefs.FloatEdit.FormatFloatStoreU, RuntimeRefs.FloatEdit.TryFormatFloatU, [value.Node, b.Constant(Int, value.Scale)]),
@@ -560,10 +563,6 @@ internal static class NumericMove
     private static EmitExpr FloatStored(EmitBuilder b, EmitExpr real, PrimitiveType carrier) =>
         carrier.Kind == Primitive.Single ? b.Call(RuntimeRefs.CobolFloat.StoreSingleChecked, null, real) : b.Convert(real, carrier, ConversionKind.Identity);
 
-    /// <summary>The binary64 a conversion of the floating-point sender <paramref name="real"/> to decimal reads (<see cref="NumNodes.DecimalSource"/>).</summary>
-    private static EmitExpr DecimalSource(EmitBuilder b, BoundOperand sender, EmitExpr real) =>
-        sender is BoundFieldOperand { Place.Item.Pic: { IsFloat: true } pic } ? new NumNodes(b).DecimalSource(new NumX(real, NumericRenderer.FloatItemCarrier(pic))) : real;
-
     /// <summary>A floating-point sender landed at a FIXED-POINT receiver's scale (§2023:14.6.8.2 GR4: the value "is transferred to the receiving digits with zero fill or
     /// truncation on either end as required"): <c>CobolFloat.ToScaledUnchecked</c> at the
     /// receiver's <see cref="PicInfo.ReceiverScale"/> with truncation, the low-order digits past the carrier kept as a MOVE keeps them, so the store or the edit that
@@ -573,9 +572,8 @@ internal static class NumericMove
     {
         if (FloatSent(b, places, sender, target) is not { } real) return null;
         int scale = target.Pic!.ReceiverScale();
-        var landed = b.Call(RuntimeRefs.CobolFloat.ToScaledUnchecked, null, DecimalSource(b, sender, real),
-            b.Constant(Int, scale), b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation));
-        return new NumValue(landed, scale);
+        var kind = NumericRenderer.FloatItemCarrier(((BoundFieldOperand)sender).Place.Item.Pic!).Kind;
+        return new NumValue(new NumNodes(b).FloatToScaled(real, kind, scale, CobolRounding.Truncation, checkedLanding: false), scale);
     }
 
     /// <summary>An alphanumeric or national sender's characters "treated as if it were an unsigned integer of category numeric" over its rightmost 31 positions, checked for

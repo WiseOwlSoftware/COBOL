@@ -3531,8 +3531,8 @@ square root and the transfer of a 256-bit value into the carrier. The developmen
 exactly one purpose — scaling a binary64 before landing it in a fixed-point receiver — and that multiply was the
 defect: past 2^53 the product is itself rounded, so the landing answered with a value the sender never held, and a
 negative scale fell out of the table into a loop that returns 1 (a trailing-P receiver stored 10^|scale| too much).
-A landing converts the binary64 to its shortest decimal (D-FLOAT-TO-FIXED) and scales that. The five table serves the exact expansions that
-remain, of a standard floating-point operand. A future caller wanting 10^n as a double is either converting a
+`CobolFloat.TryExactScaled` lands the EXACT expansion using 5^scale and a shift, which is why there is a five table
+and no double one; a value landed by its shortest decimal (D-FLOAT-TO-FIXED) scales the digits. A future caller wanting 10^n as a double is either converting a
 scaled value — `CobolFloat.ScaledToDouble`, whose own exact-power table stops at 10^22 for the same reason — or
 reintroducing the rounded multiply.
 

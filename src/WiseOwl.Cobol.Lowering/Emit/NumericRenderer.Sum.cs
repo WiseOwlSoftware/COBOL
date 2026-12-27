@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -93,7 +94,7 @@ internal sealed partial class NumericRenderer
     }
 
     /// <summary>An operand of a sum. An item is <see cref="SumOperand(Place)"/>; a value that is no item (a function's) has no usage, so a
-    /// binary64 one is its shortest decimal.
+    /// binary64 one is the value the resultant takes from it (<c>CobolExact.AsSumOperand</c>).
     /// <para><paramref name="binaryResultants"/>: the sum goes into binary floating-point items alone, so an approximation (an engine's
     /// binary64, or an SDIDI value a quotient made one: <see cref="FunctionValueLane.DeliversByNearest"/>) enters as the binary64 that is
     /// nearest to it, as <c>COMPUTE F = FUNCTION SQRT (2)</c> delivers it. Its decimal, truncated into the receiver, sits one binary64
@@ -107,14 +108,19 @@ internal sealed partial class NumericRenderer
         return AsSumOperand(x, e is BoundNumRef { Place.Item: var item } && OwnsBinary64Sum(item), binaryResultants);
     }
 
-    /// <remarks>INTAKE(exact): a FLOAT-BINARY item as its exact expansion, any other binary64 as its shortest
-    /// decimal unless the resultants are binary; a value already exact keeps its carrier.</remarks>
+    /// <remarks>INTAKE(exact): a FLOAT-BINARY item as its exact expansion, a function's binary64 as the value the resultant takes from it and an engine's
+    /// approximation as its shortest decimal, unless the resultants are binary; a value already exact keeps its carrier.</remarks>
     private NumX AsSumOperand(NumX x, bool ownsBinary64, bool binaryResultants) =>
         StandardDecimal || ownsBinary64 ? x
-        : x.Carrier is Binary64Carrier { StandardUsage: false } && !binaryResultants ? new NumX(K.ExactFromApproximation(K.DecimalSource(x)), new ExactCarrier())
+        : x.Carrier is Binary64Carrier { Approximate: true } && !binaryResultants ? new NumX(K.ExactFromApproximation(x.Node), new ExactCarrier())
+        : x.Carrier is Binary64Carrier { Kind: not FloatKind.Standard } real && !binaryResultants
+            ? new NumX(K.ExactAsSumOperand(K.ExactFromBinary64(x.Node, real.Kind), binaryResultants, ResultantScale), new ExactCarrier())
         : x.Carrier is Binary64Carrier ? new NumX(K.ExactFromStandardFloat(x.Node), new ExactCarrier())
-        : x.Carrier is ExactCarrier ? x with { Node = K.ExactAsSumOperand(x.Node, binaryResultants) }
+        : x.Carrier is ExactCarrier ? x with { Node = K.ExactAsSumOperand(x.Node, binaryResultants, ResultantScale) }
         : x;
+
+    /// <summary>The fraction digits of the sum's fixed-point resultants (the most, for a set of them), and 0 where the sum has none.</summary>
+    private int ResultantScale => _rcv.Receiverless || _rcv.Real ? 0 : _rcv.Scale;
 
     /// <summary>Is this one of the floating-point items §2023:14.9.2.4 GR4 exempts: FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1 or
     /// COMP-2?</summary>

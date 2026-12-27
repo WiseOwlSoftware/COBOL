@@ -131,22 +131,27 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   error until the EC model), then range-checks at the decimal128 bounds (§2023:8.8.1.5.2 GR2 — adjusted exponent
 >   > +6144 ⇒ EC-SIZE-OVERFLOW; below the 10⁻⁶¹⁷⁶ subnormal quantum the value re-rounds onto it, and a nonzero
 >   value that rounds to zero there ⇒ EC-SIZE-UNDERFLOW; the ONE `Clamp` in the `Round34Wide` funnel).
->   Fixed-point operands lift EXACTLY (≤31 digits ≤ 34); a FLOAT-SHORT, FLOAT-LONG or
->   FLOAT-EXTENDED item converts via `CobolDec.FromBinary64(d)`, the §2023:8.8.1.5.1 implementor-defined conversion: the
->   shortest decimal that reads back to the value in the item's format (D-FLOAT-TO-FIXED, D-FLOAT-TO-SDIDI), at most 17
->   digits and so exact in the SDIDI. A standard floating-point item (FLOAT-BINARY-32/-64) is an operand of §2023:8.8.1.5.2 GR1, which rounds "the
->   operand value [that] cannot be expressed exactly in an SDIDI" by 11.9.11: `CobolDec.FromStandardFloat(d, mode)`, its
->   exact value rounded once to 34 digits, EC-SIZE-TRUNCATION under PROHIBITED. An infinity ⇒ the decimal128 infinity (`CobolDec.SdidiInfinity`), over which an invalid operation is EC-DATA-INCOMPATIBLE, a signaling NaN ⇒ the invalid-operation EC-DATA-INCOMPATIBLE and a quiet one the quiet NaN `CobolDec.NaN` (D-FLOAT-TO-SDIDI). The
->   same decimal is what a MOVE and a native landing see, so `COMPUTE D = F`, `COMPUTE D = F + 0` and `MOVE F TO D` store one value; a float item that is the WHOLE
+>   Fixed-point operands lift EXACTLY (≤31 digits ≤ 34); a FLOAT DATA ITEM converts via
+>   `CobolDec.FromBinary64(d, mode)` — the §2023:8.8.1.5.1 implementor-defined conversion, defined as the binary64's
+>   EXACT algebraic value (a double is always a terminating decimal) rounded ONCE to 34 digits under the
+>   INTERMEDIATE ROUNDING mode, because §2023:8.8.1.5.2 GR1 rounds "the operand value [that] cannot be expressed
+>   exactly in an SDIDI" by 11.9.11: a COMP-2 holding 0.1 enters as
+>   0.1000000000000000055511151231257827, not 0.1, and under PROHIBITED an inexact one raises
+>   EC-SIZE-TRUNCATION; an infinity ⇒ the decimal128 infinity (`CobolDec.SdidiInfinity`), over which an invalid operation is EC-DATA-INCOMPATIBLE, a signaling NaN ⇒ the invalid-operation EC-DATA-INCOMPATIBLE and a quiet one the quiet NaN `CobolDec.NaN` (D-FLOAT-TO-SDIDI). The
+>   same value enters whether an operator stands beside it or not, so `COMPUTE D = F` and `COMPUTE D = F + 0` store one value (a MOVE of a FLOAT-SHORT or FLOAT-LONG item is no arithmetic and converts by D-FLOAT-TO-FIXED); a float item that is the WHOLE
 >   expression is converted at the store (`NumericStoreEmitter.StoreArith`), an operand beside an operator at
->   `DecOperand`. A binary64 no item holds (a floating-math function's returned value, a non-integer power) converts the same way.
->   `Binary64Carrier.Approximate` marks it for the choice of the lane alone (`NumericLanes.Combine`: beside fixed-point operands it joins decimal arithmetic, where a
->   float item owns the operation in binary64; `IntrinsicCarrierRules.Binary64ResultIsApproximation`); it chooses no landing. The renderer routes `Combine`/`Power`/comparisons through
+>   `DecOperand`. An engine-produced APPROXIMATION (a floating-math function's returned value, a function of approximations only, a non-integer power) is
+>   not a data item: it enters through `CobolDec.FromApproximation`, its SHORTEST round-trip decimal (at most 17
+>   digits; what a reader of `FUNCTION SIN (1)` expects), and it LANDS into a fixed-point receiver by the same value
+>   (`FloatKind.Approximation`, `NumericResults.FromDouble`; the `FloatKind` of `Binary64Carrier` chooses it at every emitted
+>   landing) while a float item lands as its usage says (`FloatKind`, D16), and so does a value a function derives from a float ITEM's content
+>   (ABS, MAX, MIN, an odd MEDIAN, INTEGER, INTEGER-PART, FRACTION-PART, REM, SUM, MEAN, RANGE, MIDRANGE: `IntrinsicCarrierRules.Binary64ResultIsApproximation`,
+>   asked by `FunctionValueLane.Of` and `Binary64FunctionRenderer.RenderFloat`). The renderer routes `Combine`/`Power`/comparisons through
 >   `CobolDec` when the mode is in effect (`SdidiCarrier`; the mode branch runs BEFORE the D16 float branch);
 >   **exponentiation** is `CobolDec.Pow` (§2023:8.8.1.5.4: integer exponents by square-and-multiply over `Mul` —
 >   exactly r2a–r2d for 1–4, the r2e implementor-defined form beyond, r3's `1/(b**|e|)` for negatives, the
 >   §2023:8.8.1.2 GR6 / r4 EC-SIZE-EXPONENTIATION legs; a non-integer exponent is the r2e double approximation
->   converted through `FromBinary64`). The receiver's ROUNDED applies only at the final transfer via the
+>   converted through `FromApproximation`). The receiver's ROUNDED applies only at the final transfer via the
 >   `FixedPointStore.Store/TryStore(CobolDec, …)` overloads (§2023:14.7 NOTE 1). The final transfer has an UNCHECKED and a
 >   CHECKED form: `CobolDec.ToUnscaled` (MOVE / no-phrase store) keeps only the low-order
 >   digits of a magnitude past the Int128 carrier — the same high-order truncation the store then applies —
@@ -185,7 +190,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >     removed the COBOL0899 stage: ANNUITY / PRESENT-VALUE / VARIANCE / STANDARD-DEVIATION now evaluate
 >     their inexact-division EAEs in SDIDI form (STANDARD-DEVIATION's root is the §2023:15.4.1-last-¶ prose
 >     approximation, converted in per §2023:8.8.1.5.1), and the prose family's binary64 results CONVERT in
->     (`CobolDec.FromBinary64`) instead of truncating to unscaled at a receiver-derived working scale. Covered by
+>     (`CobolDec.FromApproximation`) instead of truncating to unscaled at a receiver-derived working scale. Covered by
 >     `pb56_dec_carrier_intrinsics` (golden) + `CobolIntrinsicsDecTests` (bodies + the exact-carrier agreement
 >     theory).
 >   · **MEDIAN and MIDRANGE wrapped on the EXACT path**, at one fifth the magnitude of MAX/MIN/SUM/RANGE,
@@ -431,25 +436,18 @@ float usage is a new **COBOL1521** reject; the 08xx declaration band is exhauste
 predicate (Float/FloatShort) drives the `f` literal suffix + the `(float)` store cast. `ClrType` short→float,
 long/extended→double; init `0f`/`0d`.
 
-**A binary value becomes a decimal in one way (D-FLOAT-TO-FIXED).** The conversion takes the shortest decimal that reads back to the
-value in the format that holds it. `Binary64Carrier.Single` says that a value on the lane is the content of a binary32 item, held widened (a FLOAT-SHORT, COMP-1 or
-FLOAT-BINARY-32 read, its negation, and ABS, MAX, MIN and an odd MEDIAN over such reads alone: `Binary64FunctionRenderer.ReturnsBinary32Content`);
-`NumNodes.DecimalSource` then hands the landing `CobolFloat.DecimalOfSingle(x)`, the binary64 nearest the binary32 value's shortest decimal, and every landing
-takes the shortest decimal of the binary64 it is given. An operation drops the mark: its operands are widened exactly and its result is a binary64 value.
-The arithmetic is not changed by this rule, only the transfer of its result.
-
 **Arithmetic (extends D7; NATIVE §2023:8.8.1.3, the default).** Under NATIVE, any expression with ≥1 float operand
 evaluates ENTIRELY in `double` (a single operand widens exactly; result category floating). Realized by the
 `Binary64Carrier` of `NumX` (beside `SdidiCarrier`): a float leaf is a value on it (`(double)(read)`);
 `NumericRenderer.RealOf(x)` is the ONE double-conversion helper, total over the carriers, and passes a binary64 through;
 `Combine` takes the binary64 lane under NATIVE, and `Negate`/`Power` have an arm for it. **Under STANDARD /
 STANDARD-DECIMAL the mode branch runs FIRST** (P10 Step 12): a float operand converts into SDIDI form through
-`CobolDec.FromBinary64` (the §2023:8.8.1.5.1 implementor-defined conversion, its shortest decimal; a standard floating-point item through `CobolDec.FromStandardFloat`)
+`CobolDec.FromBinary64` (the §2023:8.8.1.5.1 implementor-defined conversion — the binary64's exact value rounded once to 34 digits)
 and the operations are the SDIDI ones; comparisons likewise convert each operand not already in SDIDI form to
-it (a float by the same conversion) and compare in SDIDI (§2023:8.8.4.2.4 — under standard-decimal arithmetic
+it (a float via `CobolDec.FromBinary64`) and compare in SDIDI (§2023:8.8.4.2.4 — under standard-decimal arithmetic
 each operand not already a standard-decimal intermediate is converted to that form and the comparison is made
 between the two intermediates). Store to a FIXED receiver lands via a new
-`CobolFloat.ToScaled(double,scale,mode)` (the double's shortest decimal → unscaled Int128, rounded; ±Inf/overflow past the carrier
+`CobolFloat.ToScaled(double,scale,mode)` (double→unscaled Int128, rounded; ±Inf/overflow past the carrier
 RAISE `CobolSizeError` EC-SIZE-TRUNCATION, never a saturated sentinel; NaN→0) then the EXISTING `FixedPointStore.Store`/`TryStore` funnel (ROUNDED +
 SIZE ERROR for free; MOVE truncates toward zero §2023:14.6.8.2, COMPUTE uses the receiver ROUNDED mode). An arithmetic
 store INTO a float receiver is the float arm of the same funnel (`FloatResultant`): the value — exact
@@ -546,7 +544,7 @@ extended editing sign control symbol — §2023:13.18.40.5 GR6 — cannot be a d
 — NOT
 `pic.Scale`, which is 0 for an edited item); every ROUNDED mode — NEAREST-TOWARD-ZERO included, where
 `MidpointRounding.ToZero` would have been wrong because it is DIRECTED and truncates all values, not just ties —
-comes from the ONE `CobolNum.RoundDiv` kernel over the digits of the shortest decimal, so the float lane has no rounding rule of
+comes from the ONE `CobolNum.RoundDiv` kernel over the value the landing chose, so the float lane has no rounding rule of
 its own (no `RoundScaled`/`NearestTowardZero` pair exists); a fractional level-88 VALUE on a float
 uses a native-double membership branch (exact-inverse membership, not a scale-0 truncation); a fixed-only expression
 into a float receiver uses a `TargetReal` flag that makes the whole RHS Real when every target is float (so `10/3`
@@ -710,7 +708,7 @@ every channel (§2023:15.69.4 RV2's approximation resolved to r3's value), lande
 
 **Rationale.** The quantizer hard-coded `NearestAwayFromZero` at a working scale in BOTH
 positions while the MOVE channel (`CobolFloat.ToScaledUnchecked`) had always taken the receiver's mode at the
-receiver's scale. The two channels compute the SAME shortest decimal, so what
+receiver's scale. The two channels land the SAME value, so what
 remained was purely a mode difference — and it was a wrong answer: with `S PIC 9V9(9)`,
 `MOVE FUNCTION SQRT(3) TO S` gave 1.732050807 (§2023:14.6.8.2 GR4) and `COMPUTE S = FUNCTION SQRT(3)` gave
 1.732050808, one returned value landing two ways in one receiver, which §2023:15.4.1 forbids ("the returned value is
@@ -738,7 +736,7 @@ lands AT the resultant identifier's scale, so the store's rescale is the identit
 sees the discarded fraction; PROHIBITED is therefore never a rounding DIRECTION. The ONE rounding decision,
 `RoundingRule`, raises `CobolSizeError.ProhibitedInexact` for it from `RoundingRule.StepOf`, which every
 lane asks only once it knows the value is inexact: the scaled carrier's divide kernels (`RoundDiv`, `LandQuotient`,
-through `RoundingRule.Bumps`; so `Rescale`, `Store`, `RescaleStoreCap`, `Divide`, the float landings and
+through `RoundingRule.Bumps`; so `Rescale`, `Store`, `RescaleStoreCap`, `Divide`, `CobolFloat.TryExactScaled` and
 `NumericResults.FromDouble` all raise), `CobolExact`'s quotient, and the SDIDI's `DecUnscaled.RoundFromRemainder`
 (`ToUnscaled`, `MulAtScale`'s `TransferWide`, `CobolWide.ToUnscaled`) — and the two float resultants raise from their own outcome (`FloatResultant`'s
 unchecked entries, `FloatEdit.FormatFloatStore`). A Try form (`TryStore`, `TryStoreU`, `FloatResultant.TryFrom*`,
@@ -1136,7 +1134,8 @@ truncating a sentinel stores garbage: a saturated value moved to `PIC V9(9)` wou
 forms (`CobolDec.ToUnscaledChecked` / `ToUnscaled`); the pair exists for the native exact family
 (checked at the scale of the receiver — the unchecked arm is `CobolNum.RescaleStoreCap`, digits a ≤38-digit
 store could never use dropped BEFORE the multiply) and the float family (`CobolFloat.ToScaled` checked /
-`ToScaledUnchecked` unchecked — the same shortest decimal, whose low-order 38 digits the unchecked one keeps past the carrier, rounded by the ONE `CobolNum.RoundDiv`
+`ToScaledUnchecked` unchecked — inside the carrier ONE function, `CobolFloat.TryExactScaled`; past it
+`CobolBig.LowOrderDigitsOfBinary64`, the SAME exact expansion taken modulo 10^38, rounded by the ONE `CobolNum.RoundDiv`
 kernel; `NumericResults.FromDouble(…, checkedLanding)` likewise). ⛔ THE CHECKED FORM RAISES, IT NEVER SATURATES:
 past the carrier `ToScaled`, the checked `FromDouble` and the checked `Rescaled` throw
 `CobolSizeError` EC-SIZE-TRUNCATION — the twin of `CobolDec.ToUnscaledChecked` — because the saturated
@@ -1157,15 +1156,31 @@ default; `NumericRenderer.StoreNode(…, checkedLanding)` takes it from `ecState
 (`, checkedLanding: true` where the render takes EC-SIZE-TRUNCATION, `ReceiverContext.Checks`). Golden `pb77_move_past_the_carrier` exercises sixteen
 spec-derived rows.
 
-**THE VALUE IS THE SAME AT EVERY MAGNITUDE: the landing is the binary64's shortest decimal, and the carrier decides only
-the FORM.** The decimal is `CobolDec.FromNativeBinary64(v)`, the digits .NET's round-trip formatting gives, and its landing at a scale is the decimal lane's own
-(`ToUnscaled`, `ToUnscaledChecked`, `ToUnscaledIntermediate`), so rounding, PROHIBITED (§2023:14.7.4.3 GR7) and the past-the-carrier forms are the ones every decimal has.
-Forming the digits costs several times the rest of a store, so `CobolFloat.TryLandWithoutDigits` answers first for the common value: v × 10^scale is formed
-in binary64 for a scale whose power of ten is exact, with the residue of the product known through `FusedMultiplyAdd`, and where it lies farther
-from every rounding boundary of the mode than the distance the shortest decimal can lie from v, or where the integer nearest it reads back to v, the answer follows without digits; every other value takes the digits.
-`CarrierLandingFormTests` holds the two paths to one answer. A channel that lands at the receiver's scale and one that lands at a working scale therefore store one value, which §2023:15.4.1's "the
+**A BINARY64 HAS ONE VALUE AT A LANDING, WHICH ITS KIND DECIDES** (`FloatKind`, D-FLOAT-TO-FIXED). A native expression, and a FLOAT-LONG, FLOAT-EXTENDED or
+COMP-2 item (`Long`), and a FLOAT-SHORT or COMP-1 item (`Short`) give the exact value where the scale has a place for every digit of its fraction (a whole
+number always), and otherwise the shortest decimal that reads back in the format that holds the value. A FLOAT-BINARY item, and an operation with one as an
+operand (`Standard`), give the exact value always (§2023:14.6.8.2 GR1). A function's approximation (`Approximation`) gives its shortest decimal always.
+`Binary64Carrier.Kind`, `CobolExact.Kind`, `NumProfile.StandardFloat`, `CobolArg.ExpressionKind` and `MoveSending.Kind` carry the kind to the landing, and
+`FloatKinds.OfOperation` gives an operation's. A selection (MAX, MIN, an odd MEDIAN), ABS and a negation keep the kind of the content
+(`Binary64FunctionRenderer.KindOf`): FLOAT-SHORT arguments alone give `Short`, any FLOAT-BINARY argument `Standard`, and a mixed list `Long` in binary64; on the exact lane
+the selected argument keeps its own kind. The value is chosen once, by the kind and the scale, and then every rounding mode, PROHIBITED included, asks about that value.
+
+**THE CARRIER DECIDES ONLY THE FORM.** `CobolFloat.TryExactScaled(v, scale, mode, out landed)` is
+the ONE definition of the exact value at a scale: a finite double is ±man·2^exp exactly, so v·10^scale = ±man·5^scale·2^(exp+scale) — one
+`Int128` multiply (`Pow10.FiveAsWide`, 10^n's odd cofactor) and one shift or one `RoundDiv`, allocation-free and
+PROVABLY exact for every scale ≤ 31 (man < 2^53 and 5^31 < 2^72 put the product below 2^125), with the same
+expansion over `BigInteger` for a wider scale, a negative one (a trailing-P receiver, whose 5^|scale| is a divisor)
+or a magnitude past the carrier — the runtime's second and last cold `BigInteger` path. `ExactRatio` is the one
+place a double's exact value at a decimal scale is written down, and ROUNDED MODE PROHIBITED (§2023:14.7.4.3 GR7) is
+the landing's own `RoundDiv` over THAT ratio, raising when it does not divide, rather than a test of a product.
+A product `v * 10^scale` formed in binary64 is no landing: past 2^53 it is itself rounded, so it answers with a value the sender never held, and a landing at the RECEIVER's
+scale and one at a WORKING scale would store two values of one function reference, which §2023:15.4.1's "the
 returned value is the same for all instances of a given function within a single execution of the runtime element"
-requires. `Pow10` has no `double` view.
+does not permit. `Pow10` therefore has no `double` view.
+The shortest decimal is the digits of .NET's round-trip formatting. Forming them costs several times the rest of a store, so `CobolFloat.TryLandShortest`
+answers first for the common value: the residue of v × 10^scale is known through `FusedMultiplyAdd`, and where it is farther from every rounding boundary of the mode than
+the shortest decimal can be from v, or where the integer nearest it reads back to v, the answer needs no digits; every other value
+takes the digits. `CarrierLandingFormTests` holds the paths to one answer.
 
 **⛔ THE NATIVE `Int128` LANE'S THIRD FORM IS THE RECEIVER-BOUND ALIGNMENT, AND ITS UNCHECKED ARM IS SPLIT BY THE
 RECEIVER'S CAPACITY DISCIPLINE.** The SDIDI, exact-family and float carriers have
@@ -1394,7 +1409,7 @@ and `MoveAlphanumericSenderTests`.
 2. *Does a float operand own this lane?* D16 evaluates an expression in binary64 when an operand is "described with usage
    float-…" (§2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4 — ADD and SUBTRACT, the other statements' native rule being the implementor's,
    §2023:8.8.1.3; §2023:14.7.7 SR2 lists an intrinsic function and the float / binary usages in separate bullets). A floating-math function's returned value, a function of approximations only (ABS (FUNCTION EXP10 (-6))) and a non-integer native power are engine-produced approximations,
-   flagged `Binary64Carrier.Approximate` (a value a function derives from a float ITEM's content is not); `CombineCore` lifts such an operand to the SDIDI (its shortest-round-trip decimal — the same
+   flagged `Binary64Carrier.Approximate` (a value a function derives from a float ITEM's content is not: it lands by its `FloatKind`); `CombineCore` lifts such an operand to the SDIDI (its shortest-round-trip decimal — the same
    VALUE) unless a float ITEM, a float literal carrier or a float receiver is present (`NumericLanes.Combine` answers `Binary64`). That is an expression's operation; the sum of an ADD or SUBTRACT statement takes `NumericLanes.Sum` (D16). One value
    across every channel, exact decimal arithmetic beside decimal operands: `13.2 + FUNCTION SQRT(16)` is 17.2, and the
    receiver-less `0.1 + FUNCTION SQRT(0.04) = 0.3` is TRUE.

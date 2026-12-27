@@ -5,5 +5,5 @@
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.FromBinary64",
  "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb1606_float_item_conversion",
  "editions": "2014,2023",
- "notes": "§2023:8.8.1.5.1: implementor-defined float-to-SDIDI conversion, documented as D-FLOAT-TO-SDIDI (docs/conformance/3); the value is the shortest decimal that reads back to it, and the exact binary value would change the case's digit lines."
+ "notes": "§2023:8.8.1.5.1: implementor-defined float-to-SDIDI conversion, documented as D-FLOAT-TO-SDIDI (docs/conformance/3); a shortest-decimal conversion changes the case's digit lines."
 }

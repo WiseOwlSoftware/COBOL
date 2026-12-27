@@ -251,11 +251,11 @@ public static class CobolFloat
         return r;
     }
 
-    /// <summary><see cref="StoreChecked"/> of an exact value. A selected float item's content (<c>MOVE FUNCTION MAX (F W)</c>), a NaN or an
-    /// infinity included, is stored as the item's own MOVE stores it.</summary>
+    /// <summary><see cref="StoreChecked"/> of an exact value. A selected float item's NaN or infinity (<c>MOVE FUNCTION MAX (I W)</c>) is
+    /// stored as the item's own MOVE stores it.</summary>
     [GeneratedCodeCallable]
     public static double StoreExactChecked(CobolExact src, bool single) =>
-        !(src.IsFloatContent && src.TryBinary64(out double content)) ? StoreChecked(src.Image, single) : single ? StoreSingleChecked(content) : content;
+        !src.IsNonFinite(out double content) ? StoreChecked(src.Image, single) : single ? StoreSingleChecked(content) : content;
 
     /// <summary>The sign of a zero a MOVE stores into a floating-point item: "When a signed numeric item is the receiving item, the sign of
     /// the numeric value shall be represented in the receiving operand" (§2023:14.9.25.4 GR6d.2.a; §1985:VI.6.19.4 GR4b.1 "the sign of the
@@ -269,13 +269,44 @@ public static class CobolFloat
     public static float SendersSignSingle(float stored, bool senderNegative) => stored == 0 && senderNegative ? -0f : stored;
 
     // ── The one binary64 → scaled-integer landing ────────────────────────────────────────────
-    // A binary floating-point value enters every fixed-point receiver as its shortest decimal, the decimal of fewest digits that reads back as that
-    // value (CobolDec.FromBinary64), aligned by decimal point and truncated or rounded at the receiver's scale. §2023:14.6.8.2 GR2 leaves the
-    // manner to the implementor (docs/conformance/3/D-FLOAT-TO-FIXED.md). 0.29 in a FLOAT-LONG item stores 0.29, and not the 0.28 that the
-    // binary expansion 0.28999999999999998... truncates to.
+
+    // docs/conformance/3/D-FLOAT-TO-FIXED.md. The value a binary floating-point sender has in a fixed-point receiver depends on what the sender
+    // is (FloatKind) and never on the statement: a standard floating-point item, or an expression over one, is its exact value
+    // (§2023:14.6.8.2 GR1); the content of a FLOAT-SHORT or FLOAT-LONG item, or an expression evaluated in binary64, is its exact value where the
+    // receiver has a position for every fraction digit of it and else its shortest decimal (GR2 leaves the manner to the implementor); an engine's
+    // approximation is its shortest decimal. That one value is then aligned by decimal point and truncated or rounded at the receiver's scale.
+    // 0.29 in a FLOAT-LONG item stores 0.29, and 2**60 its nineteen digits.
+
+    /// <summary>Does a finite value of this kind land at <paramref name="scale"/> fraction digits by its exact value? A binary value <c>m × 2^-k</c> with m odd
+    /// has k fraction digits exactly, so the receiver has a position for each when k is at most the scale.</summary>
+    internal static bool IsExactAt(double v, FloatKind kind, int scale) => kind switch
+    {
+        FloatKind.Standard => true,
+        FloatKind.Approximation => false,
+        _ => v == 0 || CobolBig.SplitBinary64(v).Exponent >= -Math.Max(scale, 0),
+    };
+
+    /// <summary>The binary64 whose shortest decimal is the shortest decimal of <paramref name="v"/> in the format that holds it. A FLOAT-SHORT item's value
+    /// is held widened, and the shortest decimal of the widened 0.29, 0.28999999165534973, spells digits the item never held. The shortest
+    /// decimal of a binary32 value has at most nine digits, so the binary64 nearest to it has it for its own.</summary>
+    private static double ShortestSource(double v, FloatKind kind)
+    {
+        if (kind != FloatKind.Short) return v;
+        float single = (float)v;
+        if (!float.IsFinite(single) || single == 0) return v;
+        // A decimal of at most six digits that reads back as the binary32 value is its shortest one: the format tells any two of them apart.
+        double hundredths = Math.Round(v * 100);
+        if (Math.Abs(hundredths) < 1e6 && (float)(hundredths / 100) == single) return hundredths / 100;
+        Span<char> digits = stackalloc char[32];
+        single.TryFormat(digits, out int written, default, CultureInfo.InvariantCulture);
+        return double.Parse(digits[..written], NumberStyles.Float, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The shortest decimal of <paramref name="v"/> in the format that holds it, as the SDIDI holds it (<see cref="CobolDec.FromApproximation"/>).</summary>
+    internal static CobolDec ShortestDecimal(double v, FloatKind kind) => CobolDec.FromApproximation(ShortestSource(v, kind));
 
     /// <summary>A finite binary64's shortest decimal at <paramref name="scale"/> fraction digits, rounded per <paramref name="mode"/>, where the
-    /// decision needs no digits; false, and the caller lands the decimal itself (<see cref="CobolDec.FromBinary64"/>), where it does.
+    /// decision needs no digits; false, and the caller lands the decimal itself (<see cref="ShortestDecimal"/>), where it does.
     /// <para>Let a = |v|·10^scale, formed with one rounding, be below 10^15. When the integer n nearest to a gives n / 10^scale = |v| (one correctly rounded
     /// division of two exact values), that decimal has at most 15 digits and reads back as v; two decimals of at most 15 digits never read
     /// back as one binary64, so it is the shortest one. It has no digit past the scale: every mode, PROHIBITED included, stores n.</para>
@@ -283,7 +314,7 @@ public static class CobolFloat
     /// its product with 10^scale lies within a·2^-51 of the computed a: where the fraction of a is farther than that from 0, from one half
     /// and from 1, both have one integer part and lie on one side of the half, and every mode rounds them alike. PROHIBITED is left
     /// to the caller, whose rounding raises for it.</para></summary>
-    private static bool TryLandWithoutDigits(double v, int scale, CobolRounding mode, out Int128 landed)
+    private static bool TryLandShortest(double v, int scale, CobolRounding mode, out Int128 landed)
     {
         landed = Int128.Zero;
         if (v == 0) return true;
@@ -309,37 +340,25 @@ public static class CobolFloat
     private static ReadOnlySpan<double> ExactTens =>
         [1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22];
 
-    /// <summary>10^15: an integer below it has at most the 15 digits that name one binary64 (<see cref="TryLandWithoutDigits"/>).</summary>
+    /// <summary>10^15: an integer below it has at most the 15 digits that name one binary64 (<see cref="TryLandShortest"/>).</summary>
     private const double WidestLandedInteger = 1e15;
 
-    /// <summary>A binary32 item's value, held widened in <paramref name="v"/>, for a conversion to decimal: the binary64 whose shortest decimal is the
-    /// binary32 value's. A value is converted from the format in which it is held, so 0.29 in a FLOAT-SHORT item stores 0.29; the shortest
-    /// decimal of the widened value, 0.28999999165534973, spells digits the item never held. A binary32 value's shortest decimal has at most nine
-    /// digits, so the binary64 nearest to it has it for its own, and the one landing of a binary64 serves both formats. Arithmetic
-    /// and comparison read the item's algebraic value, the widened one.</summary>
-    [GeneratedCodeCallable]
-    public static double DecimalOfSingle(double v)
-    {
-        float single = (float)v;
-        if (!float.IsFinite(single) || single == 0) return v;
-        // A decimal of at most six digits that reads back as the item's value is its shortest one (TryLandWithoutDigits; a binary32 value tells
-        // any two decimals of six digits apart).
-        double hundredths = Math.Round(v * 100);
-        if (Math.Abs(hundredths) < 1e6 && (float)(hundredths / 100) == single) return hundredths / 100;
-        Span<char> digits = stackalloc char[32];
-        single.TryFormat(digits, out int written, default, CultureInfo.InvariantCulture);
-        return double.Parse(digits[..written], NumberStyles.Float, CultureInfo.InvariantCulture);
-    }
-
-    /// <summary>The exact value of a finite binary64 at <paramref name="scale"/> fraction digits, rounded per <paramref name="mode"/>, when it fits the
-    /// <see cref="Int128"/> carrier: what <see cref="FloatResultant"/> compares a binary64 with a decimal value by, to find the binary64
-    /// nearest to that value. It is no conversion of a binary64 to decimal.
+    /// <summary>The exact value of a finite binary64 at <paramref name="scale"/> fraction digits, rounded per <paramref name="mode"/>, when the result fits
+    /// the <see cref="Int128"/> carrier.
     /// <para>A finite double is ±man·2^exp exactly with man &lt; 2^53 (<see cref="CobolBig.SplitBinary64"/>), so v·10^scale = ±man·5^scale·2^(exp+scale): one
     /// integer multiply and one shift, both exact in the carrier whenever man·5^scale fits it. man &lt; 2^53 and
-    /// 5^31 &lt; 2^72 give man·5^scale &lt; 2^125 &lt; 2^127 for every scale ≤ 31. A wider scale, a shift past the carrier, or a negative scale (whose 5^|scale| is a
-    /// divisor) falls to the same expansion over arbitrary precision (<see cref="CobolBig.TryLandBinary64"/>).</para></summary>
-    /// <returns><c>true</c> with the landed value; <c>false</c> when <paramref name="v"/> is not finite or its exact expansion does not fit the carrier.</returns>
-    internal static bool TryExactScaled(double v, int scale, CobolRounding mode, out Int128 landed)
+    /// 5^31 &lt; 2^72 give man·5^scale &lt; 2^125 &lt; 2^127 for every scale ≤ 31, which covers every PICTURE
+    /// fraction, since §2023:13.18.40.3 SR14 caps a PICTURE at 31 digit positions ("For data items of category
+    /// numeric, and for fixed-point data items of category numeric-edited, the number of digit positions described
+    /// by character-string-1 shall range from 1 through 31"). A wider scale, a shift
+    /// past the carrier, or a negative scale (a trailing-P receiver, whose 5^|scale| is a divisor) falls to the
+    /// same expansion over arbitrary precision (<see cref="CobolBig.TryLandBinary64"/>). The product <c>v * 10^scale</c> in binary64 is no
+    /// substitute: past 2^53 it is itself rounded, and names a value the sender never held.</para>
+    /// <para>PROHIBITED raises <see cref="CobolSizeError.ProhibitedInexact"/> for an inexact value, from <c>RoundDiv</c>'s one rounding decision over the
+    /// exact ratio (§2023:14.7.4.3 GR7).</para></summary>
+    /// <returns><c>true</c> with the landed value; <c>false</c> when <paramref name="v"/> is not finite or its
+    /// exact expansion does not fit the carrier.</returns>
+    public static bool TryExactScaled(double v, int scale, CobolRounding mode, out Int128 landed)
     {
         landed = Int128.Zero;
         if (!double.IsFinite(v)) return false;
@@ -351,7 +370,8 @@ public static class CobolFloat
             int e2 = exp + scale;
             if (e2 >= 0)
             {
-                // p·2^e2 is an integer: every rounding mode agrees on it; it either fits the carrier or does not.
+                // p·2^e2 is an INTEGER: every rounding mode agrees on it; it either fits the carrier or the
+                // caller's landing form answers.
                 if (e2 > 126 || p > Int128.MaxValue >> e2) return false;
                 p <<= e2;
                 landed = neg ? -p : p;
@@ -393,14 +413,15 @@ public static class CobolFloat
     /// (a MOVE (§2023:14.6.8.2 GR4: "truncation on either end"), the no-phrase store (§2023:14.6.13.1.3 GR8, DOC-A.1-70),
     /// INVOKE BY CONTENT, the low-order digits), this one (a final transfer that raises), and
     /// <see cref="ToScaledIntermediate"/> (an INTERMEDIATE consumer, <c>CobolDec.ToUnscaledIntermediate</c>'s twin).
-    /// The forms differ only in what they do with a value the carrier cannot hold: the value itself is the shortest decimal
-    /// (<see cref="CobolDec.FromBinary64"/>) for all three.</para></summary>
+    /// The forms differ only in what they do with a value the carrier cannot hold: the value itself is the one its
+    /// <paramref name="kind"/> gives it (<see cref="FloatKind"/>) for all three.</para></summary>
     [GeneratedCodeCallable]
-    public static Int128 ToScaled(double v, int scale, CobolRounding mode)
+    public static Int128 ToScaled(double v, FloatKind kind, int scale, CobolRounding mode)
     {
         if (double.IsNaN(v)) return Int128.Zero;
-        if (TryLandWithoutDigits(v, scale, mode, out Int128 landed)) return landed;
-        if (double.IsFinite(v)) return CobolDec.FromBinary64(v).ToUnscaledChecked(scale, mode);
+        if (double.IsFinite(v) && !IsExactAt(v, kind, scale))
+            return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaledChecked(scale, mode);
+        if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
         // §2023:14.7.5 case 3 for a float→fixed final transfer no fixed-point receiver can hold because the carrier
         // cannot: the SDIDI lane's CobolDec.ToUnscaledChecked raises the same condition for the same fact.
         throw CobolSizeError.BeyondCarrier("a float result", mode);
@@ -422,36 +443,44 @@ public static class CobolFloat
     /// functions' "out of the standard numeric time form") states its own screen before it lands
     /// (<c>DateTimeFunctions.SecondsOfReal</c>); it does not get one from this landing.</para></summary>
     [GeneratedCodeCallable]
-    public static Int128 ToScaledIntermediate(double v, int scale, CobolRounding mode)
+    public static Int128 ToScaledIntermediate(double v, FloatKind kind, int scale, CobolRounding mode)
     {
         if (double.IsNaN(v)) return Int128.Zero;
-        if (TryLandWithoutDigits(v, scale, mode, out Int128 landed)) return landed;
-        if (double.IsFinite(v)) return CobolDec.FromBinary64(v).ToUnscaledIntermediate(scale, mode);
+        if (double.IsFinite(v) && !IsExactAt(v, kind, scale))
+            return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaledIntermediate(scale, mode);
+        if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
         throw CobolSizeError.IntermediateOverflow("a float intermediate is further from zero than the native Int128 carrier holds at this scale");
     }
 
     /// <summary>The unchecked landing of a binary64 into a fixed-point receiver, a MOVE (§2023:14.6.8.2
     /// r1/r2/r4: the value converted to fixed point, aligned by decimal point, "zero fill or truncation on either
     /// end"), the no-phrase arithmetic store, INVOKE BY CONTENT. Within the Int128 carrier it is <see cref="ToScaled"/>
-    /// exactly (one value and one rounding rule); beyond it the shortest decimal keeps supplying the low-order digits
-    /// (<see cref="CobolDec.ToUnscaled"/>; 1.0E+40 moves 00000 into <c>PIC 9(5)</c>), never a saturation sentinel, which has no capacity check downstream to expose it. A non-finite value (NaN, ±Infinity,
+    /// exactly (one value and one rounding rule); beyond it that value keeps supplying its low-order digits, the exact expansion's
+    /// (<see cref="CobolBig.LowOrderDigitsOfBinary64"/>) or an approximation's decimal's, never a saturation sentinel, which has no capacity check downstream to expose it. A non-finite value (NaN, ±Infinity,
     /// EC-DATA-NOT-FINITE at the sending read under checking, §2023:14.6.13.2 GR3; with checking off the receiving
     /// operand's disposition is the implementor's, §2023:14.6.13.1.3 GR8) lands as zero: not a number, no digits, the
     /// disposition <see cref="ToScaled"/> gives NaN. Under <see cref="CobolRounding.Prohibited"/> it is <see cref="ToScaled"/>: no fixed-point resultant
     /// represents an infinity or a value past the carrier exactly, so rule 7 of §2023:14.7.4.3 keeps the resultant instead.</summary>
     [GeneratedCodeCallable]
-    public static Int128 ToScaledUnchecked(double v, int scale, CobolRounding mode)
+    public static Int128 ToScaledUnchecked(double v, FloatKind kind, int scale, CobolRounding mode)
     {
-        if (mode == CobolRounding.Prohibited) return ToScaled(v, scale, mode);
+        if (mode == CobolRounding.Prohibited) return ToScaled(v, kind, scale, mode);
         if (!double.IsFinite(v)) return Int128.Zero;
-        return TryLandWithoutDigits(v, scale, mode, out Int128 landed) ? landed : CobolDec.FromBinary64(v).ToUnscaled(scale, mode);
+        if (!IsExactAt(v, kind, scale))
+            return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaled(scale, mode);
+        return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderDigitsOfBinary64(v, scale, mode);
     }
 
     /// <summary><see cref="ToScaledUnchecked"/> into a native binary container of <paramref name="bits"/> bits, which keeps the low-order bits of a value past the
     /// carrier (<see cref="CobolExact.ToUnscaledBits"/>).</summary>
     [GeneratedCodeCallable]
-    public static Int128 ToScaledBits(double v, int scale, CobolRounding mode, int bits) =>
-        !double.IsFinite(v) ? Int128.Zero : TryLandWithoutDigits(v, scale, mode, out Int128 landed) ? landed : CobolDec.FromBinary64(v).ToUnscaledBits(scale, mode, bits);
+    public static Int128 ToScaledBits(double v, FloatKind kind, int scale, CobolRounding mode, int bits)
+    {
+        if (!double.IsFinite(v)) return Int128.Zero;
+        if (!IsExactAt(v, kind, scale))
+            return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaledBits(scale, mode, bits);
+        return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderBitsOfBinary64(v, scale, mode, bits);
+    }
 
     // ── The binary64 INTERMEDIATE'S RANGE ───────────────────────────────────
     // Under native arithmetic an expression with a floating-point operand, or whose resultants are all
