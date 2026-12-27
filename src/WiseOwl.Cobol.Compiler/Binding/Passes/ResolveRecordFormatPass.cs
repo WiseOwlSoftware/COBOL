@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// (the layout) and the file's RECORD clause (<see cref="FileModel.RecordSizeVaries"/>), so none can be asked while one entry binds. The
 /// pass sits after <c>ResolveFilesPass</c>, which settles the file's RECORD clause and its records' association with the file.</para>
 /// <para><b>What it settles for the emitter.</b> <see cref="SelectWhenSpec.Condition"/> of each clause, so the emitter compiles the
-/// selector from the bound level-88 entries and never reads a name; and the refusals (<c>COBOL7342</c>, <c>COBOL7343</c>, <c>COBOL7344</c>)
-/// of a file whose record plan cannot be built (<see cref="RecordPlans.UnplannableReason"/>).</para>
+/// selector from the bound level-88 entries and never reads a name; and the refusals (<c>COBOL7342</c>, <c>COBOL7343</c>) of the clauses' rules.
+/// Every record description entry these rules admit has a plan (<see cref="RecordPlans"/>).</para>
 /// <para><b>Edition axis.</b> The rules are the same text at 2002, 2014 and 2023, cited by the edition's own numbers
 /// (<see cref="RecordFormatCitations"/>); the clauses' introduction gate is <c>VersionConformancePass</c>'s.</para>
 /// </summary>
@@ -158,7 +158,6 @@ internal sealed class ResolveRecordFormatPass : IBindPass
 
         if (file.Format is null)
         {
-            if (translates && anySelectWhen) CheckLayouts(binder, file, records);
             return;
         }
 
@@ -190,7 +189,6 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                     cond.Parent.DisplayName, record.DisplayName, file.DisplayName, RecordFormatCitations.SelectWhen(level, "SR5"));
             }
         }
-        CheckLayouts(binder, file, records);
     }
 
     /// <summary>FORMAT SR2 and SR3 over one record description entry: no REDEFINES or RENAMES clause, and no data item of class index,
@@ -232,22 +230,6 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         { Usage: Usage.Pointer or Usage.ProgramPointer or Usage.FunctionPointer } => "pointer",
         _ => null,
     };
-
-    /// <summary>COBOL7344: a file the runtime translates by record plan whose entries have a layout no plan describes.</summary>
-    private static void CheckLayouts(DataBinder binder, FileModel file, List<DataItem> records)
-    {
-        var edition = binder.Edition;
-        // A file with no record description entry formats the entry of each statement's INTO or FROM operand (FileModel.StatementFormatEntries),
-        // whose plan the statement's own binding judges (SequentialIoBinder.NameFormatEntry).
-        if (file.Format is not null && records.Count == 0) return;
-        foreach (var record in records)
-        {
-            if (RecordPlans.UnplannableReason(record) is not { } why) continue;
-            using var _ = edition.At(record);
-            edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.RecordDescriptionEntryFileTranslationItem, record.DisplayName,
-                file.DisplayName, why, RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR3"));
-        }
-    }
 
     /// <summary>The first elementary data item of a record description entry, in the order written.</summary>
     private static DataItem? FirstElementary(DataItem item) =>

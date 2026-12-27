@@ -2111,19 +2111,15 @@ public static partial class DiagnosticCatalog
         "ISO §2023:14.9.38.3 SR3; §2023:14.9.31.3 SR2",
         No1985Rule: "The 1985 SEND and RECEIVE (§1985:XIV.3.6.2, §1985:XIV.3.5.2; §1985:XIV.3.5.3 SR1: \"Cd-name-1 must reference an input CD or input-output CD\") state no restriction on the clauses of identifier-1's description, and the 2023 asynchronous-messaging statements this rule governs are refused at 85 by the gate async-messaging-2023 (COBOL0900).");
 
-    /// <summary>COBOL7344: a FORMAT clause or the SELECT WHEN clauses of a CODE-SET file over a record description this implementation
-    /// has no layout for: a record description entry holding a dynamic-length item or a dynamic-capacity table, or an OCCURS DEPENDING ON table
-    /// (§2023:13.18.38) whose data item the translation cannot read, or a file description entry with no record description entry, whose formatting
-    /// would be that of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c).</summary>
-    public static readonly DiagnosticDescriptor RecordFormatLayoutUnsupported = new(
-        "COBOL7344", "record-format-layout-unsupported", DiagnosticSeverity.Error,
-        "A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over a record this implementation does not translate: "
-        + "a record description entry holding a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record, "
-        + "or a table whose size depends on a data item (OCCURS DEPENDING ON) that the translation cannot read, or a file description entry with no record description entry, whose items would be those "
-        + "of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c). A file with a CODE-SET clause and no record description entry converts the record of a WRITE or REWRITE "
-        + "by the FROM operand (§2023:13.18.13.4 GR4), so an operand with an item of a usage other than display that holds a dynamic-length item or a dynamic-capacity table is refused too. The message names which part of the record has no layout.",
+    /// <summary>COBOL7344: a USING or GIVING file of a SORT or MERGE has a FORMAT clause and no record description entry, so the entry whose items
+    /// are formatted would be that of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c), and the transfer's implicit READ and WRITE have neither phrase.</summary>
+    public static readonly DiagnosticDescriptor RecordFormatTransferWithoutEntry = new(
+        "COBOL7344", "record-format-transfer-without-entry", DiagnosticSeverity.Error,
+        "The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry. "
+        + "The items to format would be those of the operand of a READ INTO or WRITE FROM statement (§2023:13.18.24.4 GR2c), and the transfer reads and writes the file "
+        + "as if by a READ statement with no INTO phrase and a WRITE statement with no FROM phrase, so no record description entry says which items to format.",
         "ISO §2023:14.9.24.4 GR7b, GR12b / §2023:14.9.40.4 GR12b, GR15b"
-        + " / §2023:13.18.24.4 GR3, GR2 c; ISO/IEC 1989:2002 §13.16.22.3",
+        + " / §2023:13.18.24.4 GR2 c; ISO/IEC 1989:2002 §13.16.22.3 GR2 c",
         No1985Rule: No1985RecordFormat);
 
     /// <summary>COBOL7351: the FILE phrase of WRITE or REWRITE written without its FROM phrase.</summary>

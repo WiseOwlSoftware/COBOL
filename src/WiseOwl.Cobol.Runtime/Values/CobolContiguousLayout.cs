@@ -204,7 +204,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         if (_structure is null) return extents;
         var lengths = new int[extents.Count];
         for (int k = 0; k < lengths.Length; k++) lengths[k] = extents.Lengths[k] + (_structure[k]?.Overhead ?? 0);
-        return new RecordExtents([.. extents.FixedAt], lengths, this);
+        return new RecordExtents([.. extents.FixedAt], lengths, this) { Elements = extents.Elements };
     }
 
     /// <summary>The extent table of a record of this type (D-FRA (v)): each variable-length
@@ -221,7 +221,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         if (TableIsLastComponent) current = current.SplitTail(FixedAt[^1]);
         var lengths = new int[ElementsHoldComponents ? Math.Min(FixedAt.Length, current.Components.Length) : FixedAt.Length];
         for (int k = 0; k < lengths.Length; k++) lengths[k] = current.Dyn(k).Length;
-        return ExtentsFrom(lengths);
+        return ExtentsFrom(lengths, current.ElementsAt);
     }
 
     /// <summary>The extent table of a record whose component lengths are already known: one per component of this
@@ -231,9 +231,12 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// composed carrier.</summary>
     /// <param name="lengths">The current length of each component in characters; the table keeps the array.</param>
     /// <exception cref="ArgumentException">More lengths than this layout has components.</exception>
-    public RecordExtents ExtentsFrom(int[] lengths) =>
-        lengths.Length == FixedAt.Length ? new(FixedAt, lengths, this)
-        : lengths.Length < FixedAt.Length ? new(FixedAt[..lengths.Length], lengths, this)
+    public RecordExtents ExtentsFrom(int[] lengths) => ExtentsFrom(lengths, null);
+
+    /// <summary><see cref="ExtentsFrom(int[])"/> of a record whose tables' occurrences may hold components (<see cref="RecordExtents.Elements"/>).</summary>
+    internal RecordExtents ExtentsFrom(int[] lengths, Func<int, CobolVarGroup[]?>? elements) =>
+        lengths.Length == FixedAt.Length ? new(FixedAt, lengths, this) { Elements = elements }
+        : lengths.Length < FixedAt.Length ? new(FixedAt[..lengths.Length], lengths, this) { Elements = elements }
         : throw new ArgumentException("an extent table has at most one length per component of its layout", nameof(lengths));
 
     /// <summary>The fixed form of a variable-length record: the record as a file of fixed-length records holds it

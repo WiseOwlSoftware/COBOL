@@ -455,8 +455,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             if (other.FormatsByStatementOperand)
             {
                 ctx.Edition.Error(merge
-                    ? DiagnosticArms.RecordFormatLayoutUnsupported.DescribeRecordsFile
-                    : DiagnosticArms.RecordFormatLayoutUnsupported.DescribeRecordsFile2, verb, giving ? "GIVING" : "USING",
+                    ? DiagnosticArms.RecordFormatTransferWithoutEntry.DescribeRecordsFile
+                    : DiagnosticArms.RecordFormatTransferWithoutEntry.DescribeRecordsFile2, verb, giving ? "GIVING" : "USING",
                     other.DisplayName, RecordFormatCitations.FormatGeneral(ctx.Edition.DialectLevel, "GR2c"));
                 return false;
             }

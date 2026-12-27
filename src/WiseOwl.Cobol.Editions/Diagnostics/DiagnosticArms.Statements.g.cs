@@ -2043,27 +2043,16 @@ public static partial class DiagnosticArms
             + "shall not contain {6}.\"");
     }
 
-    /// <summary>The messages of <see cref="DiagnosticCatalog.RecordFormatLayoutUnsupported"/>.</summary>
-    public static class RecordFormatLayoutUnsupported
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RecordFormatTransferWithoutEntry"/>.</summary>
+    public static class RecordFormatTransferWithoutEntry
     {
-        public static readonly DiagnosticArm RecordDescriptionEntryFileTranslationItem = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-            "record description entry '{0}' of file '{1}' {2}, which the translation by item ({3}) needs");
-
-        public static readonly DiagnosticArm NamesOperandNoPlanItemsFormat = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-            "this {0} names a {1} operand with no plan for the items to format, and file '{2}' has a FORMAT clause and no record "
-            + "description entry, so the items are those of the {1} operand's entry ({3}): {4}");
-
-        public static readonly DiagnosticArm NamesFromOperandItemUsageOther = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-            "this {0} names a FROM operand with an item of a usage other than display, and file '{1}' has a CODE-SET clause and no "
-            + "record description entry, so the items to convert are those of the operand's entry ({2}): '{3}' {4}");
-
-        public static readonly DiagnosticArm DescribeRecordsFile = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+        public static readonly DiagnosticArm DescribeRecordsFile = new(DiagnosticCatalog.RecordFormatTransferWithoutEntry,
             "{0} {1} file '{2}' has a FORMAT clause and no record description entry, so the items to format are those of a READ "
             + "INTO or WRITE FROM operand ({3}), which this transfer has none of, its implicit READ and WRITE naming neither phrase "
             + "({cite0}): describe the records of the file",
             new ArmCitation("", "ISO §2023:14.9.24.4 GR7b, GR12b", "ISO §2002:14.8.23.3 GR7b, GR12b", "ISO §2014:14.9.23.3 GR7b, GR12b"));
 
-        public static readonly DiagnosticArm DescribeRecordsFile2 = new(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+        public static readonly DiagnosticArm DescribeRecordsFile2 = new(DiagnosticCatalog.RecordFormatTransferWithoutEntry,
             "{0} {1} file '{2}' has a FORMAT clause and no record description entry, so the items to format are those of a READ "
             + "INTO or WRITE FROM operand ({3}), which this transfer has none of, its implicit READ and WRITE naming neither phrase "
             + "({cite0}): describe the records of the file",

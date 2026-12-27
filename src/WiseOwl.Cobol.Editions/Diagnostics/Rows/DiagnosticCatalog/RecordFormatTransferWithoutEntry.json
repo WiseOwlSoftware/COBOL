@@ -1,0 +1,51 @@
+{
+  "name": "RecordFormatTransferWithoutEntry",
+  "code": "COBOL7344",
+  "id": "record-format-transfer-without-entry",
+  "severity": "error",
+  "title": [
+    "The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry. ",
+    "The items to format would be those of the operand of a READ INTO or WRITE FROM statement (§2023:13.18.24.4 GR2c), and the transfer reads and writes the file ",
+    "as if by a READ statement with no INTO phrase and a WRITE statement with no FROM phrase, so no record description entry says which items to format."
+  ],
+  "citation": "ISO §2023:13.18.24.4 GR2 c; ISO/IEC 1989:2002 §13.16.22.3 GR2 c",
+  "no1985Reason": "No1985RecordFormat",
+  "doc": [
+    "COBOL7344: a USING or GIVING file of a SORT or MERGE has a FORMAT clause and no record description entry, so the entry whose items",
+    "are formatted would be that of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c), and the transfer's implicit READ and WRITE have neither phrase."
+  ],
+  "arms": [
+    {
+      "name": "DescribeRecordsFile",
+      "template": [
+        "{0} {1} file '{2}' has a FORMAT clause and no record description entry, so the items to format are those of a READ ",
+        "INTO or WRITE FROM operand ({3}), which this transfer has none of, its implicit READ and WRITE naming neither phrase ",
+        "({cite0}): describe the records of the file"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "ISO §2023:14.9.24.4 GR7b, GR12b",
+          "y2002": "ISO §2002:14.8.23.3 GR7b, GR12b",
+          "y2014": "ISO §2014:14.9.23.3 GR7b, GR12b"
+        }
+      ]
+    },
+    {
+      "name": "DescribeRecordsFile2",
+      "template": [
+        "{0} {1} file '{2}' has a FORMAT clause and no record description entry, so the items to format are those of a READ ",
+        "INTO or WRITE FROM operand ({3}), which this transfer has none of, its implicit READ and WRITE naming neither phrase ",
+        "({cite0}): describe the records of the file"
+      ],
+      "citations": [
+        {
+          "y1985": "",
+          "later": "ISO §2023:14.9.40.4 GR12b, GR15b",
+          "y2002": "ISO §2002:14.8.36.3 GR11b, GR14b",
+          "y2014": "ISO §2014:14.9.36.3 GR12b, GR15b"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Runtime.Values;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Runtime.Values.Text;
 
@@ -76,37 +77,24 @@ public enum RecordStepKind : byte
 public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Length, NumProfile Profile = default,
     int[]? Bits = null)
 {
-    /// <summary>The occurrence of a table of variable size the step lies in, or null for a step of a fixed layout. The size of a record says which steps it has
-    /// (<see cref="RecordFormat"/>), so the translation asks no guard. An init property, so the
-    /// constructor (and the catalogue name of it) stays the one every unguarded plan states.</summary>
+    /// <summary>How many items at the end of a <see cref="RecordStepKind.BitRun"/> are in a table whose number of occurrences varies (OCCURS DEPENDING ON). The size of a record is
+    /// in bytes and an occurrence of such a table can begin inside one, so the last byte of a record can hold a part of the first occurrence the record does not have: those bits are
+    /// filler. An init property, so the constructor stays the one every other step states.</summary>
     [GeneratedCodeCallable]
-    public RecordGuard? Guard { get; init; }
+    public int VariableItems { get; init; }
 }
 
-/// <summary>The condition that makes a <see cref="RecordStep"/> part of the record: the step lies in occurrence
-/// <paramref name="Occurrence"/> of a table whose size depends on a data item (OCCURS DEPENDING ON, ISO/IEC 1989:2002 §2002:13.16.36;
-/// §2023:13.18.38), so it exists only when the value of that data item reaches the occurrence. The data item lies in the same record
-/// description entry, in front of the table, at <paramref name="CountOffset"/> for <paramref name="CountLength"/> bytes of the internal
-/// image, and holds a value within <paramref name="Min"/> and <paramref name="Max"/>, the table's bounds. A data item with no fixed place in the
-/// entry, because it is outside it or named by subscripts evaluated at run time, has <paramref name="CountOffset"/> −1 (<see cref="RecordGuard.ByLength"/>).</summary>
-/// <param name="CountOffset">The first byte of the data item, 0-based, or -1 when it has no fixed place in the entry.</param>
-/// <param name="CountLength">The size of the data item, in bytes.</param>
-/// <param name="CountProfile">The description of the data item.</param>
-/// <param name="Min">The fewest occurrences of the table.</param>
-/// <param name="Max">The most occurrences of the table.</param>
-/// <param name="Occurrence">The 1-based occurrence the step lies in.</param>
+/// <summary>An item of a record description whose size the program decides as it runs, so that it has no window in the entry's fixed image
+/// (ISO §2023:8.5.1.10, a dynamic-length elementary item; §2023:8.5.1.9, a dynamic-capacity table). <see cref="RecordFormat"/> puts it in its place in each record, at the
+/// length it has there, and translates the record as one of fixed layout.</summary>
+/// <param name="FixedAt">Where the part stands in the entry's image with every part empty, 0-based, the position <see cref="RecordExtents.FixedAt"/> gives it.</param>
+/// <param name="Kind">What a dynamic-length item is: <see cref="RecordStepKind.Display"/> or, for a national one, <see cref="RecordStepKind.Raw"/>.</param>
+/// <param name="LayoutCode">The layout code of the item: its unit and its DYNAMIC LENGTH STRUCTURE.</param>
+/// <param name="MaxSize">The most characters of a dynamic-length item, or the most occurrences of a table.</param>
+/// <param name="Element">The plan of one occurrence of a table; null for a dynamic-length item.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
-public sealed record RecordGuard(int CountOffset, int CountLength, NumProfile CountProfile, int Min, int Max, int Occurrence)
-{
-    /// <summary>The bytes one character position of the data item's usage occupies in the image: two for usage national
-    /// (§2023:13.18.60.4 GR8, D-N1), one for every other.</summary>
-    [GeneratedCodeCallable]
-    public int CountUnit { get; init; } = 1;
-
-    /// <summary>The data item the table depends on has no fixed place in the record description entry, so the record does not say where its count is.</summary>
-    public bool ByLength => CountOffset < 0;
-}
+public sealed record RecordPart(int FixedAt, RecordStepKind Kind, int LayoutCode, int MaxSize, RecordPlan? Element = null);
 
 /// <summary>A record description entry's elementary items as the steps of its byte image, in memory order, contiguous and
 /// not overlapping: every byte of <see cref="Width"/> belongs to exactly one step. The compiler builds it from the bound
@@ -131,6 +119,19 @@ public sealed class RecordPlan
     /// an item (GR4) and its representation is itself (GR10), its characters converted by the alphanumeric CODE-SET alphabet when it has one.</summary>
     [GeneratedCodeCallable]
     public bool WholeItem { get; init; }
+
+    /// <summary>The items whose size varies from record to record, in the order of the record; the steps are then those of the image with every one of them empty.</summary>
+    [GeneratedCodeCallable]
+    public RecordPart[] Parts { get; init; } = [];
+
+    /// <summary>For an entry with <see cref="Parts"/> that also holds an OCCURS DEPENDING ON table, the byte the table starts in, in the image with every part empty; −1 without one.
+    /// The steps and the parts are those of the most occurrences.</summary>
+    [GeneratedCodeCallable]
+    public int TableAt { get; init; } = -1;
+
+    /// <summary>The parts one occurrence of that table holds: zero when its occurrences have one size.</summary>
+    [GeneratedCodeCallable]
+    public int TableParts { get; init; }
 
     /// <summary>The plan of a record description whose image is <paramref name="width"/> bytes.</summary>
     /// <param name="width">The size of the image, in bytes.</param>
@@ -162,6 +163,9 @@ public sealed class RecordPlan
 /// no kind selects, and the bytes between items, cross the medium as they are (GR7). Reading restores each selected item
 /// to the same internal representation (GR11), whatever its content; the exclusions are Annex A.1 item 85's: the filler bits that
 /// complete a byte of BIT items are restored as zero, and a CODE-SET alphabet's highest code unit reads back as HIGH-VALUE.</para>
+/// <para><b>Items whose size varies</b> (<see cref="RecordPlan.Parts"/>): the record's extent table says how long each is in the record (determination D-FRA (v)), and where a record
+/// has none the determination's take step does, over the text on the medium for a READ. The entry is then a plan of fixed layout for that one record (<see cref="Placed"/>), so
+/// every rule above holds of it unchanged; a dynamic-length item keeps its width, being its own characters on the medium.</para>
 /// <para><b>CODE-SET with SELECT WHEN</b> (§2023:13.18.13.4 GR4): the alphabet converts, for the selected entry only, each
 /// item described with usage display; and after FORMAT on output, before it on input (GR5), so the text an item is formatted
 /// to is converted too.</para>
@@ -260,28 +264,36 @@ public sealed class RecordFormat
 
     // ── CODE-SET without FORMAT and without a record description entry (§2023:13.18.13.4 GR4) ────────────────────────
 
+    /// <summary>The plan of the entry <paramref name="operandEntry"/> names, for the record <paramref name="record"/>.</summary>
+    /// <param name="operandEntry">The key of the FROM operand's entry (<see cref="ByStatementOperand"/>).</param>
+    /// <param name="record">The record as the program holds it, whole.</param>
+    /// <param name="extents">The extent table of the record, or null.</param>
+    /// <param name="fixedForm">The record is in the form a file of fixed-length records holds it in (<see cref="CobolContiguousLayout.ToFixedForm"/>).</param>
+    internal RecordPlan PlanToConvert(string operandEntry, string record, RecordExtents? extents, bool fixedForm) =>
+        Placed(OperandPlan(operandEntry), record, extents, fixedForm, external: false);
+
     /// <summary>The storage-medium form of a record the FROM operand of a WRITE or REWRITE statement describes (ISO §2023:13.18.13.4 GR4: "the record description used for
     /// conversion is the description of the identifier or literal specified in the FROM phrase"): "Alphabet-name-1 is used for code-set conversion of each data item
     /// described with usage display", so the characters of every other item, and the bytes between items, reach the medium as they are ("There is no conversion of
     /// data items described with other usages unless a FORMAT clause applies"). Alphabet-name-2 is the identity over the national positions
     /// (<see cref="RecordStepKind.Raw"/>). Every step keeps its width, so the record's length, fill and framing are the caller's, taken before the conversion.</summary>
-    /// <param name="operandEntry">The key of the FROM operand's entry (<see cref="ByStatementOperand"/>).</param>
+    /// <param name="plan">The plan of the FROM operand's entry for this record (<see cref="PlanToConvert"/>).</param>
     /// <param name="record">The record's characters in the native set, at the length it has on the medium.</param>
     /// <param name="national">The record is described as national: the spaces that fill it past the operand are national too, and no alphabet converts them.</param>
     /// <param name="codeSet">The file's alphanumeric alphabet.</param>
-    internal string ItemsToMedium(string operandEntry, string record, bool national, CodeSetConversion codeSet)
+    internal static string ItemsToMedium(RecordPlan plan, string record, bool national, CodeSetConversion codeSet)
     {
         var medium = new StringBuilder(record.Length);
-        foreach (var (start, length, converted) in ConvertedWindows(OperandPlan(operandEntry), record.Length, national))
+        foreach (var (start, length, converted) in ConvertedWindows(plan, record.Length, national))
             medium.Append(FileCharacterSet.ToChannel(record.Substring(start, length), converted ? codeSet : null));
         return medium.ToString();
     }
 
     /// <summary>Whether <paramref name="record"/> holds a character with no image on the medium: none in the alphabet for an item it converts
     /// (§2023:13.18.13.4 GR6b), no byte in the file character set for every other one.</summary>
-    internal bool ItemsHoldCharacterWithoutImage(string operandEntry, ReadOnlySpan<char> record, bool national, CodeSetConversion codeSet)
+    internal static bool ItemsHoldCharacterWithoutImage(RecordPlan plan, ReadOnlySpan<char> record, bool national, CodeSetConversion codeSet)
     {
-        foreach (var (start, length, converted) in ConvertedWindows(OperandPlan(operandEntry), record.Length, national))
+        foreach (var (start, length, converted) in ConvertedWindows(plan, record.Length, national))
         {
             var window = record.Slice(start, length);
             if (converted ? codeSet.HasCharacterWithoutImage(window) : FileCharacterSet.HasCharacterWithoutByteImage(window)) return true;
@@ -342,7 +354,7 @@ public sealed class RecordFormat
     /// last arm, "Otherwise", fills with alphanumeric spaces.</summary>
     internal bool SelectedIsNational(string internalImage)
     {
-        int index = ByStatement ? throw StatementEntryRequired() : Selects ? Select!(internalImage) : 0;
+        int index = ByStatement ? throw StatementEntryRequired() : Selects ? SelectedEntry(internalImage, null, fixedForm: false) : 0;
         return index >= 0 && index < _plans.Length && _plans[index].National;
     }
 
@@ -379,15 +391,173 @@ public sealed class RecordFormat
     /// whose SELECT WHEN clauses "have no effect", §2023:13.18.51.4 GR2), <see cref="BySelectWhen"/> or <see cref="SelectedElseFirst"/>.</param>
     /// <param name="operandEntry">The key of the FROM operand's entry the statement names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
-    internal RecordPlan? EntryToWrite(string internalImage, int namedEntry = BySelectWhen, string? operandEntry = null)
+    /// <param name="extents">The extent table of the record, or null.</param>
+    /// <param name="fixedForm">The record is in the form a file of fixed-length records holds it in (<see cref="CobolContiguousLayout.ToFixedForm"/>).</param>
+    internal RecordPlan? EntryToWrite(string internalImage, int namedEntry = BySelectWhen, string? operandEntry = null, RecordExtents? extents = null, bool fixedForm = false)
     {
-        if (ByStatement) return OperandPlan(operandEntry);
-        if (namedEntry >= 0) return _plans[namedEntry];
-        if (!Selects) return _plans[0];
-        int index = Select!(internalImage);
-        if (index >= 0 && index < _plans.Length) return _plans[index];
-        return namedEntry == SelectedElseFirst ? _plans[0] : null;
+        return Entry() is { } plan ? Placed(plan, internalImage, extents, fixedForm, external: false) : null;
+
+        RecordPlan? Entry()
+        {
+            if (ByStatement) return OperandPlan(operandEntry);
+            if (namedEntry >= 0) return _plans[namedEntry];
+            if (!Selects) return _plans[0];
+            int index = SelectedEntry(internalImage, extents, fixedForm);
+            if (index >= 0 && index < _plans.Length) return _plans[index];
+            return namedEntry == SelectedElseFirst ? _plans[0] : null;
+        }
     }
+
+    /// <summary>The entry the SELECT WHEN conditions select for a record about to be written.</summary>
+    private int SelectedEntry(string internalImage, RecordExtents? extents, bool fixedForm)
+    {
+        var plan = _plans[0];
+        return Select!(PartsBeforeSelector(plan) == 0 ? internalImage : WithoutParts(plan, internalImage, Lengths(plan, internalImage, extents, fixedForm, external: false)));
+    }
+
+    /// <summary>How many items of varying size stand before the conditional variable of the SELECT WHEN conditions.</summary>
+    private int PartsBeforeSelector(RecordPlan plan) => plan.Parts.Count(p => p.FixedAt <= _selectorOffset);
+
+    /// <summary>The image the conditions are asked of when items of varying size stand before their variable: up to the end of the variable, with those items empty. The record area
+    /// takes a record in with no extent table as one whose fixed items come first in its length, so the variable is then at the position every entry gives it (§2023:13.18.51.3 SR4).</summary>
+    private string WithoutParts(RecordPlan plan, string image, int[] lengths)
+    {
+        var kept = new StringBuilder(image);
+        for (int k = 0; k < lengths.Length; k++)
+            if (plan.Parts[k].FixedAt is var at && at < kept.Length) kept.Remove(at, Math.Min(lengths[k], kept.Length - at));
+        int variable = SelectorLength(plan), end = _selectorOffset + variable;
+        return variable > 0 && kept.Length > end ? kept.ToString(0, end) : kept.ToString();
+    }
+
+    /// <summary>The bytes of the conditional variable, the item at the selector offset; zero when a byte before it holds the start of it (a run of bits).</summary>
+    private int SelectorLength(RecordPlan plan) => plan.Steps.Where(s => s.Offset == _selectorOffset).Select(s => s.Length).FirstOrDefault();
+
+    // ── The plan of one record of an entry with items whose size varies ─────────────────────────────────────────────
+
+    /// <summary>The plan of <paramref name="text"/>, one record of the entry <paramref name="plan"/>: each of the entry's parts a window of the length it has in this record. A plan
+    /// without parts is that of every record.</summary>
+    /// <param name="plan">The plan of the entry.</param>
+    /// <param name="text">The record, whole: as the program holds it, or (<paramref name="external"/>) as the medium does.</param>
+    /// <param name="extents">The extent table the record was sent with, which counts characters of the program's record, or null.</param>
+    /// <param name="fixedForm">Every part fills its largest size, as in a file of fixed-length records (determination D-FRA (vi)).</param>
+    /// <param name="external">Whether <paramref name="text"/> is the record on the medium, whose items have the widths of their texts.</param>
+    private RecordPlan Placed(RecordPlan plan, string text, RecordExtents? extents, bool fixedForm, bool external)
+    {
+        if (plan.Parts.Length == 0) return plan;
+        return Expanded(plan, Lengths(plan, text, extents, fixedForm, external), extents?.Elements);
+    }
+
+    /// <summary>The characters each part has in the record <paramref name="text"/> (<see cref="Placed"/>).</summary>
+    private int[] Lengths(RecordPlan plan, string text, RecordExtents? extents, bool fixedForm, bool external) =>
+        fixedForm ? Largest(plan) : Stated(plan, text, extents, external) ?? Taken(plan, text, external);
+
+    /// <summary>The largest size of each part, its DYNAMIC LENGTH STRUCTURE included.</summary>
+    private static int[] Largest(RecordPlan plan) =>
+        [.. plan.Parts.Select(p => p.Element is { } element ? p.MaxSize * element.Width : p.MaxSize + (CobolDynStructure.FromCode(p.LayoutCode)?.Overhead ?? 0))];
+
+    /// <summary>The length of each part by the record's extent table, or null when the table is no description of this record by this entry (§2023:8.5.1.12.2, the correspondence
+    /// <see cref="RecordExtents.Describes"/> asks). When the occurrences of an OCCURS DEPENDING ON table hold parts, the extent table lists those of the occurrences the record has:
+    /// the parts of the others are empty, and the size of the record leaves their occurrences out.</summary>
+    private int[]? Stated(RecordPlan plan, string text, RecordExtents? extents, bool external)
+    {
+        if (extents is null) return null;
+        int parts = plan.Parts.Length, beyond = parts - extents.Count;
+        bool table = plan.TableAt >= 0;
+        if (plan.TableParts > 0 ? beyond < 0 || beyond % plan.TableParts != 0 : beyond != (table ? -1 : 0)) return null;
+        var lengths = new int[parts];
+        long total = plan.TableParts > 0 ? 0 : FixedWidth(plan, external);
+        for (int k = 0; k < Math.Min(parts, extents.Count); k++)
+        {
+            if (extents.FixedAt[k] != plan.Parts[k].FixedAt) return null;
+            total += lengths[k] = LengthOf(extents.Lengths[k], extents.Elements?.Invoke(k));
+        }
+        // With a table the size of the record depends on the number of its occurrences too.
+        return table ? total <= text.Length ? lengths : null : total == text.Length ? lengths : null;
+    }
+
+    /// <summary>The characters of a component: its own, or, for a table whose occurrences hold components, which has none (<see cref="VarComponent.Elements"/>), those of its occurrences.</summary>
+    private static int LengthOf(int content, CobolVarGroup[]? occurrences) =>
+        occurrences is null ? content : occurrences.Sum(o => o.Fixed.Length + o.Components.Sum(c => LengthOf(c.Content.Length, c.Elements)));
+
+    /// <summary>The length of each part in a record with no extent table (determination D-FRA's take step, <see cref="CobolContiguousLayout.Decompose"/>): what the record has beyond
+    /// the entry's fixed items goes to the first part up to its largest size, then to the next, and an item with a DYNAMIC LENGTH STRUCTURE says its own length.</summary>
+    private int[] Taken(RecordPlan plan, string text, bool external)
+    {
+        var lengths = new int[plan.Parts.Length];
+        long excess = Math.Max(0, text.Length - FixedWidth(plan, external));
+        int at = 0, next = 0;
+        for (int k = 0; k < lengths.Length; k++)
+        {
+            var part = plan.Parts[k];
+            for (; next < plan.Steps.Length && plan.Steps[next].Offset < part.FixedAt; next++) at += external ? ExternalWidth(plan.Steps[next]) : plan.Steps[next].Length;
+            if (CobolDynStructure.FromCode(part.LayoutCode) is { } structure) lengths[k] = structure.TakeAt(external ? Restored(text) : text, Math.Min(at, text.Length), out _);
+            else
+            {
+                long available = Math.Max(0, excess - plan.Parts.Skip(k + 1).Sum(p => (long)(CobolDynStructure.FromCode(p.LayoutCode)?.Overhead ?? 0)));
+                int unit = part.Element is { } element ? Math.Max(1, element.Width) : CobolDynStructure.UnitOf(part.LayoutCode);
+                lengths[k] = (int)Math.Min(available / unit, part.Element is null ? part.MaxSize / unit : part.MaxSize) * unit;
+            }
+            excess -= lengths[k];
+            at += lengths[k];
+        }
+        return lengths;
+    }
+
+    /// <summary>The characters of the entry's items of fixed size, those of an OCCURS DEPENDING ON table of fixed-size occurrences left out: it follows every part.</summary>
+    private long FixedWidth(RecordPlan plan, bool external)
+    {
+        bool cut = plan.TableAt >= 0 && plan.TableParts == 0;
+        if (!external) return cut ? plan.TableAt : plan.Width;
+        long width = 0;
+        foreach (var step in plan.Steps)
+        {
+            if (!cut) width += ExternalWidth(step);
+            else if (step.VariableItems > 0) return width + (Formats(step.Kind) ? BitCount(step with { Bits = step.Bits![..^(step.VariableItems * 2)] }) : Math.Max(0, plan.TableAt - step.Offset));
+            else if (step.Offset < plan.TableAt) width += ExternalWidth(step);
+        }
+        return width;
+    }
+
+    /// <summary>The plan with each part a window of its length: a dynamic-length item one step, a table the steps of each of its occurrences.</summary>
+    /// <param name="plan">The plan of the entry.</param>
+    /// <param name="lengths">The characters each part has.</param>
+    /// <param name="elements">For a part that is a table whose occurrences hold parts of their own, the content of each occurrence.</param>
+    private static RecordPlan Expanded(RecordPlan plan, int[] lengths, Func<int, CobolVarGroup[]?>? elements)
+    {
+        var steps = new List<RecordStep>();
+        int next = 0, shift = 0;
+        for (int k = 0; k < plan.Parts.Length; k++)
+        {
+            var part = plan.Parts[k];
+            for (; next < plan.Steps.Length && plan.Steps[next].Offset < part.FixedAt; next++) steps.Add(Moved(plan.Steps[next], shift));
+            int start = part.FixedAt + shift;
+            if (part.Element is not { } element)
+            {
+                if (lengths[k] > 0) steps.Add(new RecordStep(part.Kind, start, lengths[k]));
+            }
+            else if (element.Parts.Length == 0)
+            {
+                for (int at = 0; element.Width > 0 && at + element.Width <= lengths[k]; at += element.Width)
+                    steps.AddRange(element.Steps.Select(s => Moved(s, start + at)));
+            }
+            else
+            {
+                int at = start;
+                foreach (var occurrence in elements?.Invoke(k) ?? throw new InvalidOperationException("a table whose occurrences vary in size has no content to place them by"))
+                {
+                    var one = Expanded(element, [.. occurrence.Components.Select(c => LengthOf(c.Content.Length, c.Elements))], occurrence.ElementsAt);
+                    steps.AddRange(one.Steps.Select(s => Moved(s, at)));
+                    at += one.Width;
+                }
+            }
+            shift += lengths[k];
+        }
+        for (; next < plan.Steps.Length; next++) steps.Add(Moved(plan.Steps[next], shift));
+        return new RecordPlan(plan.Width + shift, [.. steps]) { National = plan.National };
+    }
+
+    private static RecordStep Moved(RecordStep step, int by) => by == 0 ? step
+        : step with { Offset = step.Offset + by, Bits = step.Bits is { } bits ? [.. bits.Select((b, i) => i % 2 == 0 ? b + by * 8 : b)] : null };
 
     /// <summary>Translate a record about to be written by <paramref name="plan"/> (<see cref="EntryToWrite"/>): format its selected items and
     /// convert its display items (ISO §2023:13.18.24.4 GR8; §2023:13.18.13.4 GR4, GR5, formatting first on output). The record has the bytes the RECORD clause gives it
@@ -403,7 +573,7 @@ public sealed class RecordFormat
         external = "";
         if (plan.WholeItem)
         {
-            if (plan.Steps[0].Kind is RecordStepKind.Raw) { external = internalImage; return Failure.None; }
+            if (plan.Steps[0].Kind is not RecordStepKind.Display) { external = internalImage; return Failure.None; }
             if (!Converted(internalImage, out external)) return Failure.CharacterWithoutImage;
             return Failure.None;
         }
@@ -457,9 +627,14 @@ public sealed class RecordFormat
         if (step.Kind is RecordStepKind.BitRun)
         {
             var bits = new StringBuilder();
-            for (int i = 0; i < step.Bits!.Length && step.Bits[i] < record.Length * 8; i += 2)
+            int variable = step.Bits!.Length - step.VariableItems * 2;
+            for (int i = 0; i < step.Bits.Length && step.Bits[i] < record.Length * 8; i += 2)
             {
-                if (step.Bits[i] + step.Bits[i + 1] > record.Length * 8) return Failure.PartOfItem;
+                if (step.Bits[i] + step.Bits[i + 1] > record.Length * 8)
+                {
+                    if (i >= variable && step.Bits[i] > (record.Length - 1) * 8) break;   // filler after the last occurrence the record has (VariableItems)
+                    return Failure.PartOfItem;
+                }
                 bits.Append(CobolBits.ReadWindow(record, step.Bits[i], step.Bits[i + 1]));
             }
             piece = bits.ToString();
@@ -493,19 +668,22 @@ public sealed class RecordFormat
     /// <param name="operandEntry">The key of the INTO operand's entry the READ names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
     /// <param name="plan">The plan selected; the first one when none is.</param>
-    internal Failure EntryRead(string external, string? operandEntry, out RecordPlan plan)
+    /// <param name="extents">The extent table the record was sent with, or null.</param>
+    /// <param name="fixedForm">The record is in the form a file of fixed-length records holds it in.</param>
+    internal Failure EntryRead(string external, string? operandEntry, RecordExtents? extents, bool fixedForm, out RecordPlan plan)
     {
         plan = _plans[0];
         if (ByStatement) plan = OperandPlan(operandEntry);
         else if (Selects)
         {
             string selector;
-            try { selector = SelectorImage(external); }
+            try { selector = SelectorImage(external, extents, fixedForm); }
             catch (FormatException) { return Failure.NotRepresentable; }
             int index = Select!(selector);
             if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
             plan = _plans[index];
         }
+        plan = Placed(plan, external, extents, fixedForm, external: true);
         return Failure.None;
     }
 
@@ -539,12 +717,14 @@ public sealed class RecordFormat
     /// are unspecified (zero), the variable's own bytes are restored. Its external position is the sum of the external widths of
     /// the steps before it in the first entry: SELECT WHEN SR4 gives every entry the same position, and SR5 makes it the first
     /// item when the FORMAT clause is written. A record that ends in the variable, or before it, has spaces there.</summary>
-    private string SelectorImage(string external)
+    private string SelectorImage(string external, RecordExtents? extents, bool fixedForm)
     {
-        string prefix = Decode(_plans[0], external, int.MaxValue, stopAfterOffset: _selectorOffset, spacesLost: true);
-        foreach (var step in _plans[0].Steps)
-            if (step.Offset == _selectorOffset) return prefix.PadRight(step.Offset + step.Length);
-        return prefix;
+        var plan = _plans[0];
+        int before = PartsBeforeSelector(plan);
+        int[] lengths = before == 0 ? [] : Lengths(plan, external, extents, fixedForm, external: true);
+        int at = _selectorOffset + lengths.Take(before).Sum();
+        string prefix = Decode(before == 0 ? plan : Expanded(plan, lengths, null), external, int.MaxValue, stopAfterOffset: at, spacesLost: true).PadRight(at + SelectorLength(plan));
+        return before == 0 ? prefix : WithoutParts(plan, prefix, [.. lengths.Take(before)]);
     }
 
     private static InvalidOperationException StatementEntryRequired() =>
@@ -556,7 +736,16 @@ public sealed class RecordFormat
     private string Decode(RecordPlan plan, string external, int maximum, int stopAfterOffset, bool spacesLost)
     {
         int length = Math.Min(external.Length, maximum);
-        if (plan.WholeItem) return plan.Steps[0].Kind is RecordStepKind.Raw ? external[..length] : Restored(external[..length]);
+        if (plan.WholeItem)
+        {
+            string whole = external[..length];
+            return plan.Steps[0].Kind switch
+            {
+                RecordStepKind.Display => Restored(whole),
+                RecordStepKind.BitRun when Formats(RecordStepKind.BitRun) => CobolBits.WriteWindow(new string(StorageByte.ToChar(0), (length + 7) / 8), 0, Restored(whole)),
+                _ => whole,
+            };
+        }
         var image = new char[plan.Width];
         Array.Fill(image, StorageByte.ToChar(0));
         int at = 0;   // the position in the external image

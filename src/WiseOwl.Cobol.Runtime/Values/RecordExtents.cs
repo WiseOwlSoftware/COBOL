@@ -62,6 +62,10 @@ public sealed class RecordExtents
     [GeneratedCodeCallable]
     public RecordExtents Medium() => Layout is { HasStructure: true } layout ? layout.MediumExtents(this) : this;
 
+    /// <summary>The occurrences of component k when it is a table whose occurrences hold components of their own (<see cref="CobolVarGroup.ElementsAt"/>), which the lengths do not
+    /// place. Known of the table a program built over such a record, a FROM operand's (§2023:8.5.1.9.1 SR3 keeps a dynamic-capacity table out of a file's own records).</summary>
+    internal Func<int, CobolVarGroup[]?>? Elements { get; init; }
+
     /// <summary>Component k's offset in the record's fixed run.</summary>
     public IReadOnlyList<int> FixedAt { get; }
 
