@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Control.Signals;
 using WiseOwl.Cobol.Runtime.Exceptions;
-using WiseOwl.Cobol.Runtime.Values;
 using WiseOwl.Cobol.Runtime.Values.Text;
 
 namespace WiseOwl.Cobol.Runtime.IO;
@@ -31,9 +30,8 @@ internal sealed class SortStore(SortMemory memory)
         Work = work;
     }
 
-    /// <summary>The image of the most recently RETURNed record, at its own length: empty before the first and at end.</summary>
-    public string LastReturnedImage = "";
-    public int LastReturnedLength;
+    /// <summary>The most recently RETURNed record, at its own length and with its division: an empty one before the first and at end.</summary>
+    public TransferRecord LastReturned = TransferRecord.Undivided("");
 
     /// <summary>The USING or GIVING file whose as-if OPEN the SORT made last (<see cref="CobolSort.TransferOpened"/>), or null.</summary>
     public string? OpenTransferFile;
@@ -43,8 +41,6 @@ internal sealed class SortStore(SortMemory memory)
 
     /// <summary>The records returned since the last <see cref="CobolSort.Rewind"/>: those the current GIVING file was offered.</summary>
     public long Returned;
-    /// <summary>The extent table of the most recently RETURNed record: null when it carries none.</summary>
-    public RecordExtents? LastReturnedExtents;
     /// <summary>The managed-slot values of the most recently RETURNed record (<see cref="StoredFrame.Carried"/>): null
     /// when it holds none.</summary>
     public object?[]? LastReturnedSlots;

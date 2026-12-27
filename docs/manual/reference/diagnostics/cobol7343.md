@@ -31,7 +31,9 @@ entry of a file describes a record, so its rules keep that choice certain:
 - some record description entries of the file carry one and some do not (SR2);
 - one condition-name appears in the clauses of two entries (SR3);
 - the conditional variables of the condition-names are not at one position in the record, with one usage and one size
-  (SR4), or, with a FORMAT clause, are not the first elementary item of the record (SR5);
+  (SR4), or, with a FORMAT clause, are not the first elementary item of the record (SR5). An item of varying length moves
+  the items after it, so such items before the variables are at the same places in every entry, and in a file of
+  fixed-length records also of the same largest size;
 - OTHER is written on an entry that is not the last one of the file.
   [§2023:13.18.51.3 SR6](../../../standard/2023/clause-13-18-51/#13-18-51-3-sr6): "The OTHER phrase may be specified only
   in the last record description entry associated with a given file." The clauses are tested in the order of the

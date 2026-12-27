@@ -96,8 +96,8 @@ public sealed class PermanentErrorOutranksRecordLockTests
     }
 
     private static string Mutate(FileRegistry b, Verb verb, FileRetryKind retry, long amount) => verb == Verb.Rewrite
-        ? b.RewriteShared("B", FileHarness.Rec(1, "ZZZZ"), -1, FileRecordLock.None, retry, amount)
-        : b.DeleteShared("B", FileHarness.Rec(1, "    "), retry, amount);
+        ? b.RewriteShared("B", TransferRecord.Undivided(FileHarness.Rec(1, "ZZZZ")), -1, FileRecordLock.None, retry, amount)
+        : b.DeleteShared("B", TransferRecord.Undivided(FileHarness.Rec(1, "    ")), retry, amount);
 
     [Theory]
     [MemberData(nameof(Cells))]

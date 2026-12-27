@@ -56,7 +56,7 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
     {
         using var atOperand = edition.On(rep);
         var size = rep is BoundStringLiteral literal ? literal.Value.Length
-            : InspectSizeRulesCoverDataItems && rep is BoundFieldOperand or BoundComputedOperand ? OperandWidth.KnownWidth(rep)
+            : InspectSizeRulesCoverDataItems && rep is BoundFieldOperand or BoundComputedOperand ? InspectedWidth(rep)
             : null;
         if (size is null or 1) return true;
         edition.Error(DiagnosticArms.InspectLiteralSize.InspectReplacingCharactersReplacementOneCharacter,
@@ -117,12 +117,21 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
     }
 
     /// <summary>The size of an INSPECT operand for the size rules: its literal size (<see cref="InspectLiteralSize"/>), or
-    /// (where <see cref="InspectSizeRulesCoverDataItems"/>) a data item's static size (the one reader of an operand's
-    /// compile-time width, <see cref="OperandWidth.KnownWidth"/>: a reference modification with no length over an item of static
-    /// size, and a function-identifier whose definition fixes its length, included); null when it is a run-time quantity.</summary>
+    /// (where <see cref="InspectSizeRulesCoverDataItems"/>) a data item's static size (<see cref="InspectedWidth"/>); null when it is a
+    /// run-time quantity.</summary>
     private int? InspectOperandSize((BoundOperand Op, bool Figurative) operand) =>
         InspectLiteralSize(operand)
-        ?? (InspectSizeRulesCoverDataItems && operand.Op is BoundFieldOperand or BoundComputedOperand ? OperandWidth.KnownWidth(operand.Op) : null);
+        ?? (InspectSizeRulesCoverDataItems && operand.Op is BoundFieldOperand or BoundComputedOperand ? InspectedWidth(operand.Op) : null);
+
+    /// <summary>The number of characters of a data item that INSPECT uses, as far as the compiler can know it (the one reader of an operand's
+    /// compile-time width, <see cref="OperandWidth.KnownWidth"/>: a reference modification with no length over an item of static size, and a
+    /// function-identifier whose definition fixes its length, included). A signed numeric item is used "as though it had been
+    /// moved to an unsigned numeric data item with length equal to the length of the signed item excluding any separate sign position"
+    /// (§1985:VI.6.18.4 GR3c, of every identifier of the statement), so a separate sign is no part of the size that the size rules compare:
+    /// counted, it would leave no replacement for the item, the size the rules admit being one the inspection never has. A reference
+    /// modification of the item is of its characters, the sign's among them.</summary>
+    private static int? InspectedWidth(BoundOperand op) =>
+        OperandWidth.KnownWidth(op) - (op is BoundFieldOperand { Place: not RefModPlace, Place.Item: { IsGroup: false, Pic.HasSeparateSign: true } } ? 1 : 0);
 
     /// <summary>The statically known size of an INSPECT literal operand, for SR6 / SR9: a figurative constant is one
     /// character (ISO §2023:14.9.22.3 SR3: "If literal-1, literal-2, or literal-4 is a figurative constant, it refers to an

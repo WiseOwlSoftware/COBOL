@@ -98,15 +98,19 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         // `[ IN alphabet-name-1 ]`, IN optional: decided BEFORE the operand loop,
         // because with IN omitted the parser has handed the word in AS the last operand.
         var (alphaWord, alphaOperand, highWord) = _d.ValueOperands.RangeAlphabetPhraseOf(value);
-        foreach (var item in value.valueItem())
+        var items = value.valueItem();
+        foreach (var item in items)
         {
             // The clause's last operand is the one the phrase may have been read into: it is named by the word without the phrase.
-            var lastWord = item == value.valueItem()[^1] ? highWord : null;
+            var lastWord = item == items[^1] ? highWord : null;
             // Numeric operands normalize to dot-decimal form (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7.4 GR14a).
             if (item.valueClauseRange() is { } range) BindRange(range, lastWord, cond, subject);
             else
-                foreach (var operand in item.valueClauseOperand())
-                    if (operand != alphaOperand) BindLiteral(operand, operand == item.valueClauseOperand()[^1] ? lastWord : null, cond, subject);   // alphabet-name-1 is no literal-2
+            {
+                var operands = item.valueClauseOperand();
+                foreach (var operand in operands)
+                    if (operand != alphaOperand) BindLiteral(operand, operand == operands[^1] ? lastWord : null, cond, subject);   // alphabet-name-1 is no literal-2
+            }
         }
         if (alphaWord is not null) BindRangeAlphabet(alphaWord, value.valueItem().Any(i => i.valueClauseRange() is not null), cond, subject);
         // §2023:13.18.63.3 SR26: every THROUGH pair ascends, in the sequence cond.Collation (just resolved)

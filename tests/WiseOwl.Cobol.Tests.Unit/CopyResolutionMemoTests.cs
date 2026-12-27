@@ -43,10 +43,10 @@ public sealed class CopyResolutionMemoTests : WiseOwlCobolTestBase
         string path = Path.Combine(TempDir, "BOOK.cpy");
         File.WriteAllText(path, "FIRST");
         var inputs = new CompilationInputs();
-        string? before = inputs.ReadSourceText(path).Text;
+        string? before = inputs.ReadSourceText("the source file", path).Text;
         File.WriteAllText(path, "SECOND");
         Assert.Equal("FIRST", before);
-        Assert.Equal(before, inputs.ReadSourceText(path).Text);
+        Assert.Equal(before, inputs.ReadSourceText("the source file", path).Text);
     }
 
     /// <summary>§2023:7.2.3.4 GR12: "The library text being copied shall not cause the processing of a COPY statement that directly or indirectly copies itself", whichever spelling of its

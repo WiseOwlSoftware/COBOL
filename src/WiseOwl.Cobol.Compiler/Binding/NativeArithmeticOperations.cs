@@ -5,6 +5,7 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;        // PicInfo / Usage / UsageFamilies
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;              // CobolParserCore
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -149,42 +150,23 @@ internal static class NativeArithmeticOperations
         switch (arg.Parent)
         {
             case CobolParserCore.FunctionArgListContext { Parent: CobolParserCore.FunctionCallContext call } list:
-                return (call, OperandsBefore(list.functionArgument(), arg), OperandsBefore(list.functionArgument(), null));
+                return At(call, list, arg);
             case CobolParserCore.SubscriptItemContext
                 { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext { Parent: CobolParserCore.FunctionCallContext call } } list } item:
-                return (call, SubscriptsBefore(list, item), SubscriptsBefore(list, null));
+                return At(call, list, item);
             case CobolParserCore.SubscriptItemContext
                 { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext
                     { Parent: CobolParserCore.DataReferenceSuffixContext { Parent: CobolParserCore.DataReferenceContext reference } } } list } item:
-                return (reference, SubscriptsBefore(list, item), SubscriptsBefore(list, null));
+                return At(reference, list, item);
             default:
                 return (null, 0, 0);
         }
-    }
 
-    // The same count over a parenthesized list the parser read as subscripts: a phrase word (TRIM (X LEADING)) is no position of the schema.
-    // With no item, the whole list is counted.
-    private static int SubscriptsBefore(CobolParserCore.SubscriptListContext list, CobolParserCore.SubscriptItemContext? item)
-    {
-        int position = 0;
-        foreach (var each in list.subscriptItem())
+        static (ParserRuleContext?, int, int) At(ParserRuleContext reference, ParserRuleContext list, ParserRuleContext member)
         {
-            if (each == item) return position;
-            if (each.functionArgument()?.fnArgPhraseWord() is null) position++;
+            var (position, operands) = ArgumentPositions.Of(list, member);
+            return (reference, position.OperandsBefore, operands);
         }
-        return item is null ? position : throw new InvalidOperationException("a subscript is not in the list its parent names");
-    }
-
-    // The arguments written before arg, the phrase words not counted; with no arg, all of them.
-    internal static int OperandsBefore(CobolParserCore.FunctionArgumentContext[] written, CobolParserCore.FunctionArgumentContext? arg)
-    {
-        int position = 0;
-        foreach (var each in written)
-        {
-            if (each == arg) return position;
-            if (each.fnArgPhraseWord() is null) position++;
-        }
-        return arg is null ? position : throw new InvalidOperationException("a function argument is not in the argument list its parent names");
     }
 
     /// <summary>True when the node sits inside an enclosing arithmetic operation (an arithmetic expression, an arithmetic

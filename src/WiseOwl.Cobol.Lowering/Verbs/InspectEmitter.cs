@@ -132,9 +132,19 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         if (ins.Tallying.Count > 0)
         {
             var t = ins.Tallying;
-            EmitExpr Tally() => b.Call(RuntimeRefs.CobolInspect.Tally, null, Image(),
-                Ints(t.Select(x => TallyKind(x.Kind))), Strings(tallyOps.Select(o => o.Pattern)), Strings(tallyOps.Select(o => o.Before)), Strings(tallyOps.Select(o => o.After)),
-                back, BeforeFromLeftmost());
+            var inputs = new StorageOverlap.Operands(t.SelectMany(x => new[] { x.Pattern, x.Before, x.After }).Append(ins.Target).OfType<BoundFieldOperand>().Select(f => f.Place));
+            EmitExpr[] operands = [Ints(t.Select(x => TallyKind(x.Kind))), Strings(tallyOps.Select(o => o.Pattern)), Strings(tallyOps.Select(o => o.Before)), Strings(tallyOps.Select(o => o.After))];
+            // the cycle runs more than once: its operands are held in arrays, so a further run states only what a counter changed, not the whole list again
+            Local[] held = t.SkipLast(1).Any(x => inputs.MayShareStorage(x.Counter))
+                ? [.. operands.Select(list => b.NewLocal(NameStems.InspectOperand.At(id, onceCount++), list.Type))] : [];
+            body.AddRange(held.Select((list, i) => b.LocalDecl(list, operands[i])));
+            EmitExpr List(int i) => held.Length == 0 ? operands[i] : b.Load(b.LocalAt(held[i]));
+            EmitExpr Tally() => b.Call(RuntimeRefs.CobolInspect.Tally, null, Image(), List(0), List(1), List(2), List(3), back, BeforeFromLeftmost());
+            // the operands that may lie in the storage of a counter, each with its list and its place there
+            var changed = new Dictionary<DataItem, List<(int List, int At, BoundOperand Read)>>(ReferenceEqualityComparer.Instance);
+            List<(int List, int At, BoundOperand Read)> ChangedBy(Place counter) => changed.TryGetValue(counter.Item, out var known) ? known
+                : changed[counter.Item] = [.. t.SelectMany((x, at) => new[] { (1, at, x.Pattern), (2, at, x.Before), (3, at, x.After) })
+                    .Where(o => MayReadStorageOf(o.Item3, counter)).Select(o => (o.Item1, o.Item2, o.Item3!))];
             var cnt = b.NewLocal(NameStems.InspectCounts.At(id), Counts);
             body.Add(b.LocalDecl(cnt, Tally()));
             // One add per operand, in source order, the same counter may appear under several operands and
@@ -148,9 +158,11 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
             // whole statement. A function-identifier is never read again (MayReadStorageOf).
             for (int k = 0; k < t.Count; k++)
             {
-                if (k > 0 && CounterMayChangeInputs(ins, t[k - 1].Counter))
+                if (k > 0 && CounterMayChangeInputs(inputs, t[k - 1].Counter))
                 {
                     if (CounterMayOverlapTarget(ins, t[k - 1].Counter)) body.Add(b.Do(b.Store(b.LocalAt(img), readImage)));
+                    foreach (var (list, at, read) in ChangedBy(t[k - 1].Counter))
+                        body.Add(b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(held[list])), b.Constant(Int, at)), Characters(b, read, SendingRef.Normal, cat))));
                     body.Add(b.Do(b.Store(b.LocalAt(cnt), Tally())));
                 }
                 var count = b.Load(b.ElementAt(b.Load(b.LocalAt(cnt)), b.Constant(Int, k)));
@@ -229,11 +241,8 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
 
     /// <summary>Can storing <paramref name="counter"/> change anything the TALLYING cycle reads, identifier-1 or any
     /// operand's pattern or BEFORE/AFTER delimiter (§2023:14.9.22.4 GR13: identifier-1, identifier-3 or identifier-4 in the
-    /// storage of identifier-2)?</summary>
-    private static bool CounterMayChangeInputs(BoundInspect ins, Place counter) =>
-        CounterMayOverlapTarget(ins, counter)
-        || ins.Tallying.Any(x => MayReadStorageOf(x.Pattern, counter) || MayReadStorageOf(x.Before, counter)
-                                 || MayReadStorageOf(x.After, counter));
+    /// storage of identifier-2)? <paramref name="inputs"/> holds those that are data items (<see cref="MayReadStorageOf"/>).</summary>
+    private static bool CounterMayChangeInputs(StorageOverlap.Operands inputs, Place counter) => inputs.MayShareStorage(counter);
 
     /// <summary>Does reading <paramref name="op"/> again possibly read the storage <paramref name="counter"/> names? Only a
     /// data-item reference can: it does when <see cref="StorageOverlap"/> cannot prove it disjoint. A literal or a

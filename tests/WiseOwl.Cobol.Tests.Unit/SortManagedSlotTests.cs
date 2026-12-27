@@ -60,7 +60,7 @@ public sealed class SortManagedSlotTests : IDisposable
             CobolSort.Init(sd, AlnumKey);
             CobolSort.EnterProcedure(sd, output: false);
             for (int i = 0; i < count; i++)
-                CobolSort.ReleaseStatement(sd, images[i], 0, images[i].Length,
+                CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(images[i]), 0, images[i].Length,
                     slots: i % 4 == 3 ? null : SlotsOf(i));   // every fourth record holds no slot
             var work = WorkOf(sd);
             CobolSort.Sort(sd, duplicatesInOrder: true);
@@ -70,8 +70,8 @@ public sealed class SortManagedSlotTests : IDisposable
             foreach (var (img, i) in expected)
             {
                 Assert.True(CobolSort.Return(sd, out var got));
-                Assert.Equal(img, got);
-                Assert.Equal(OrdinalOf(got), i);
+                Assert.Equal(img, got.Image);
+                Assert.Equal(OrdinalOf(got.Image), i);
                 var slots = CobolSort.LastReturnedSlots(sd);
                 if (i % 4 == 3) Assert.Null(slots);
                 else
@@ -99,17 +99,17 @@ public sealed class SortManagedSlotTests : IDisposable
             for (int i = 0; i < 4_000; i++)
             {
                 string image = Image(i, seed: 3);
-                CobolSort.ReleaseStatement(sd, image, 0, image.Length, extents: new RecordExtents([0], [i % 9], layout), slots: SlotsOf(i));
+                CobolSort.ReleaseStatement(sd, new TransferRecord(image, new RecordExtents([0], [i % 9], layout)), 0, image.Length, slots: SlotsOf(i));
             }
             CobolSort.Sort(sd, duplicatesInOrder: true);
             CobolSort.EnterProcedure(sd, output: true);
             int returned = 0;
-            while (CobolSort.Return(sd, out var image))
+            while (CobolSort.Return(sd, out var record))
             {
                 returned++;
-                int ordinal = OrdinalOf(image);
+                int ordinal = OrdinalOf(record.Image);
                 Assert.Equal(SlotsOf(ordinal), CobolSort.LastReturnedSlots(sd));
-                Assert.Equal(ordinal % 9, CobolSort.LastReturnedExtents(sd)!.Lengths[0]);
+                Assert.Equal(ordinal % 9, record.Extents!.Lengths[0]);
             }
             Assert.Equal(4_000, returned);
             CobolSort.Close(sd);
@@ -132,23 +132,23 @@ public sealed class SortManagedSlotTests : IDisposable
                 RunUnit.Current.Exceptions.SetChecking(CheckedCondition.FlowRelease, true);
                 // The store's phase is None here (no input procedure is executing), so GR1 raises.
                 Assert.Equal("EC-FLOW-RELEASE",
-                    Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, a, 0, a.Length, slots: SlotsOf(1))).EcName);
+                    Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(a), 0, a.Length, slots: SlotsOf(1))).EcName);
                 CobolSort.EnterProcedure(sd, output: false);
                 // §2023:13.18.43.4 GR14b: a size outside the record range is EC-SORT-MERGE-RELEASE, and it releases nothing.
                 RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeRelease, true);
                 Assert.Equal("EC-SORT-MERGE-RELEASE",
-                    Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, a, 0, a.Length - 1, slots: SlotsOf(1))).EcName);
+                    Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(a), 0, a.Length - 1, slots: SlotsOf(1))).EcName);
             }
             finally
             {
                 RunUnit.Current.Exceptions.SetChecking(CheckedCondition.FlowRelease, false);
                 RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeRelease, false);
             }
-            Assert.True(CobolSort.ReleaseStatement(sd, b, 0, b.Length, slots: SlotsOf(2)));
+            Assert.True(CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(b), 0, b.Length, slots: SlotsOf(2)));
             CobolSort.Sort(sd, duplicatesInOrder: true);
             CobolSort.EnterProcedure(sd, output: true);
             Assert.True(CobolSort.Return(sd, out var got));
-            Assert.Equal(b, got);
+            Assert.Equal(b, got.Image);
             Assert.Equal(SlotsOf(2), CobolSort.LastReturnedSlots(sd));   // the refused records' vectors were never kept
             Assert.False(CobolSort.Return(sd, out _));
             CobolSort.Close(sd);
@@ -166,7 +166,7 @@ public sealed class SortManagedSlotTests : IDisposable
         {
             CobolSort.Init(sd, AlnumKey);
             CobolSort.EnterProcedure(sd, output: false);
-            CobolSort.ReleaseStatement(sd, a, 0, a.Length, slots: SlotsOf(1));
+            CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(a), 0, a.Length, slots: SlotsOf(1));
             CobolSort.Sort(sd, duplicatesInOrder: true);
             CobolSort.EnterProcedure(sd, output: true);
             Assert.True(CobolSort.Return(sd, out _));
@@ -174,7 +174,7 @@ public sealed class SortManagedSlotTests : IDisposable
             CobolSort.Init(sd, AlnumKey);   // the second SORT on the file
             Assert.Null(CobolSort.LastReturnedSlots(sd));
             CobolSort.EnterProcedure(sd, output: false);
-            CobolSort.ReleaseStatement(sd, a, 0, a.Length);   // a record with no slot
+            CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(a), 0, a.Length);   // a record with no slot
             CobolSort.Sort(sd, duplicatesInOrder: true);
             CobolSort.EnterProcedure(sd, output: true);
             Assert.True(CobolSort.Return(sd, out _));
@@ -217,16 +217,16 @@ public sealed class SortManagedSlotTests : IDisposable
             try
             {
                 CobolSort.EnterProcedure(sd, output: false);
-                CobolSort.ReleaseStatement(sd, first, 0, first.Length, slots: SlotsOf(-1));
+                CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(first), 0, first.Length, slots: SlotsOf(-1));
                 var e = Assert.Throws<CobolImplementorFatalException>(() =>
                 {
                     bool released = false;
                     for (int i = 0; i < 20_000; i++)
                     {
                         string image = Image(i, seed: 6);
-                        CobolSort.ReleaseStatement(sd, image, 0, image.Length, slots: SlotsOf(i));
+                        CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(image), 0, image.Length, slots: SlotsOf(i));
                         if (released || work.RunsWritten != 1) continue;
-                        CobolSort.ReleaseStatement(sd, second, 0, second.Length, slots: SlotsOf(-2));
+                        CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(second), 0, second.Length, slots: SlotsOf(-2));
                         released = true;
                     }
                 });

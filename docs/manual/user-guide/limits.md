@@ -1,11 +1,11 @@
 ---
 title: Limits of the compiler
-description: How long an expression may be and how deep statements may nest before the compiler refuses the source.
+description: How long an expression and an argument list may be and how deep statements may nest before the compiler refuses the source.
 sidebar:
   order: 12
 ---
 
-The standard sets no limit on the length of an expression or on the depth of nested statements. WiseOwl COBOL sets the
+The standard sets no limit on the length of an expression, on the number of arguments or parameters or on the depth of nested statements. WiseOwl COBOL sets the
 limits below, on every back end and at every edition. They are far above what a person writes; a program that generates
 COBOL can reach them.
 
@@ -13,6 +13,9 @@ COBOL can reach them.
 |---|---|
 | Operators in one expression or condition, counting those inside its parentheses, subscripts and function arguments | 8,000 |
 | Operands written in one ADD or SUBTRACT statement | 8,000 |
+| Arguments of one CALL or INVOKE statement | 8,000 |
+| Formal parameters of one program or function, and so the arguments of one reference to a user function | 8,000 |
+| Formal parameters of one method, and so the arguments of one INVOKE of it | 2,500 |
 | Statements, conditions, expressions and signs nested inside each other | 4,000 |
 
 Every operator between two operands counts as one: the arithmetic operators, `AND`, `OR` and `XOR`, and the boolean
@@ -26,5 +29,6 @@ and the place where it is passed. The compiler reads nothing after that place: i
 other errors of the source when this one is gone.
 
 To stay below a limit, divide the statement. A sum of 20,000 terms is three COMPUTE statements that each add to one
-item; nested statements go into a paragraph that is performed. An expression of thousands of operators also compiles
+item; nested statements go into a paragraph that is performed; thousands
+of arguments become one group with an item for each. An expression of thousands of operators also compiles
 slowly, so dividing it is worthwhile before the limit is reached.

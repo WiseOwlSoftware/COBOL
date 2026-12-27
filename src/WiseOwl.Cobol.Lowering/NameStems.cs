@@ -48,6 +48,8 @@ internal static class NameStems
     public static readonly NameStem SetPointerOnce = new("__setPtr", NameSequence.StoreTemporary);
     public static readonly NameStem SetProgramPointerOnce = new("__setPp", NameSequence.StoreTemporary);
     public static readonly NameStem SetFunctionPointerOnce = new("__setFp", NameSequence.StoreTemporary);
+    /// <summary>identifier-1 of an INITIALIZE, located where no store of the expansion is sure to locate it.</summary>
+    public static readonly NameStem InitializeReceiver = new("__iniItem", NameSequence.StoreTemporary);
 
     // ── READ ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem ReadImage = new("__rd", NameSequence.ReadImage);

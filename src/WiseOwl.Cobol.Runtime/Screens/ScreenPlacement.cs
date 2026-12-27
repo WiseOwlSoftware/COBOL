@@ -43,6 +43,16 @@ public struct ScreenConditionLog
         if (All == ScreenConditions.None) First = condition;
         All |= condition;
     }
+
+    /// <summary>Record the conditions a field's position set to exist, the line first, then the starting column, then the
+    /// truncation.</summary>
+    /// <param name="field">A field that the statement references.</param>
+    public void Add(PlacedField field)
+    {
+        Add(field.Conditions & ScreenConditions.LineNumber);
+        Add(field.Conditions & ScreenConditions.StartingColumn);
+        Add(field.Conditions & ScreenConditions.ItemTruncated);
+    }
 }
 
 /// <summary>
@@ -73,68 +83,71 @@ public struct ScreenConditionLog
 public static class ScreenPlacement
 {
     /// <summary>
-    /// Every field of the whole record, in declaration order, an entry with OCCURS once for each occurrence.
+    /// Every field of the entry <paramref name="item"/> and of its subordinates, in declaration order, an entry with OCCURS once
+    /// for each occurrence. A screen-name takes no subscript, so an entry below one with OCCURS has a field in each occurrence.
+    /// The entries before the named one still give the running position: "Positioning of the screen record and within the screen
+    /// record appears the same on the terminal display regardless of whether the whole screen record or just a portion of it is
+    /// referenced" (§2023:13.18.35.4 GR10). They give no more than that. The statement does not reference them (§2023:14.9.11.4
+    /// GR13, §2023:14.9.1.4 GR22), so the conditions of their own positions are not answered, and an operand is read only when the
+    /// position of a field of the statement counts from it (§2023:13.18.35.4 GR11 and GR12, §2023:13.18.14.4 GR14 and GR15).
     /// <paramref name="line"/> and <paramref name="column"/> are the record's start, the values of the statement's AT phrase or 1
     /// (§2023:14.9.11.4 GR14 to GR16, §2023:14.9.1.4 GR15 to GR17); <paramref name="operand"/> answers the value of an identifier
     /// operand of a LINE or COLUMN clause, the same value each time it is asked in one statement (the engine reads each data item
-    /// once for a statement); <paramref name="size"/> is the terminal's size at the start of the statement. The conditions are
-    /// added to <paramref name="log"/> in the order detected: by field, and within a field the line, then the starting column,
-    /// then the truncation.
+    /// once for a statement); <paramref name="size"/> is the terminal's size at the start of the statement.
     /// </summary>
     /// <param name="layout">The entries of the screen record in the order of the source.</param>
+    /// <param name="item">The 0-based index in <paramref name="layout"/> of the entry the statement names.</param>
     /// <param name="line">The line the record starts at, from 1.</param>
     /// <param name="column">The column the record starts at, from 1.</param>
     /// <param name="operand">Gives the value of the identifier operand with the given index.</param>
     /// <param name="size">The size of the terminal when the statement starts.</param>
-    /// <param name="log">Receives the conditions the positions set to exist.</param>
-    public static PlacedField[] Place(ScreenFieldSpec[] layout, long line, long column, Func<int, long> operand, TerminalSize size,
-        ref ScreenConditionLog log)
+    public static PlacedField[] Place(ScreenFieldSpec[] layout, int item, long line, long column, Func<int, long> operand,
+        TerminalSize size)
     {
-        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(operand);
         var walk = new Walk(layout, Bound(line), Bound(column), operand, size);
-        for (int index = 0; index < layout.Length;)
-            index = walk.PlaceEntry(index, 0, 0);
-        foreach (PlacedField field in walk.Fields)
-            AddInOrder(ref log, field.Conditions);
-        return [.. walk.Fields];
+        var fields = new List<PlacedField>();
+        foreach (Step step in Steps(layout, item))
+        {
+            if (walk.Place(step) is { } field && step.IsReferenced) fields.Add(field);
+        }
+        return [.. fields];
     }
 
-    /// <summary>The index after the last entry subordinate to <paramref name="item"/>: the fields of a statement that names
-    /// <paramref name="item"/> are those whose item index is from <paramref name="item"/> up to this index.</summary>
+    /// <summary>Whether <see cref="Place"/> reads no operand for the entry <paramref name="item"/>: the positions of its fields
+    /// are known at compile time, apart from the statement's AT phrase and the terminal's size.</summary>
     /// <param name="layout">The entries of the screen record in the order of the source.</param>
     /// <param name="item">The 0-based index of the entry in <paramref name="layout"/>.</param>
-    public static int EndOf(ScreenFieldSpec[] layout, int item)
+    public static bool HasConstantPositions(ScreenFieldSpec[] layout, int item)
     {
-        ArgumentNullException.ThrowIfNull(layout);
-        int end = item + 1;
-        while (end < layout.Length && IsWithin(layout, end, item)) end++;
-        return end;
+        foreach (Step step in Steps(layout, item))
+        {
+            if ((step.NeedsLine && IsIdentifier(layout[step.Item].Line))
+                || (step.NeedsColumn && IsIdentifier(layout[step.Item].Column))) return false;
+        }
+        return true;
     }
 
     /// <summary>
-    /// The first two fields that overlap among the participating fields of <paramref name="item"/> and its subordinates whose
-    /// behavior has a flag of <paramref name="kind"/>: <see cref="ScreenBehavior.Output"/> for DISPLAY (§2023:14.9.11.4 GR13),
+    /// The first two fields that overlap among the participating fields of a statement whose behavior has a flag of <paramref name="kind"/>: <see cref="ScreenBehavior.Output"/> for DISPLAY (§2023:14.9.11.4 GR13),
     /// <see cref="ScreenBehavior.Input"/> for ACCEPT (§2023:14.9.1.4 GR22). The result holds two indexes into
     /// <paramref name="fields"/>, the earlier field first, or (-1, -1) when no two overlap. Two fields overlap when they have a
     /// character position of the terminal in common.
     /// </summary>
     /// <param name="layout">The entries of the screen record in the order of the source.</param>
-    /// <param name="fields">The placed fields of the whole record.</param>
-    /// <param name="item">The 0-based index of the entry in <paramref name="layout"/>.</param>
+    /// <param name="fields">The placed fields of the entry the statement names.</param>
     /// <param name="kind">The behavior the compared fields have.</param>
-    public static (int Earlier, int Later) FindOverlap(ScreenFieldSpec[] layout, ReadOnlySpan<PlacedField> fields, int item,
+    public static (int Earlier, int Later) FindOverlap(ScreenFieldSpec[] layout, ReadOnlySpan<PlacedField> fields,
         ScreenBehavior kind)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        int end = EndOf(layout, item);
         // For each line, the fields read so far in the order of their columns. No two of them overlap, so the fields that a later
         // one overlaps stand next to each other in that order.
         var lines = new Dictionary<int, List<int>>();
         for (int later = 0; later < fields.Length; later++)
         {
             PlacedField field = fields[later];
-            if (!TakesPart(layout, field, item, end, kind)) continue;
+            if (!TakesPart(layout, field, kind)) continue;
             if (!lines.TryGetValue(field.Line, out List<int>? line)) lines.Add(field.Line, line = []);
             int at = FirstNotLeftOf(fields, line, field.Column);
             int earliest = int.MaxValue;
@@ -143,19 +156,6 @@ public static class ScreenPlacement
             line.Insert(at, later);
         }
         return (-1, -1);
-    }
-
-    /// <summary>Whether no LINE or COLUMN clause of the layout has an identifier operand: the positions are known at compile
-    /// time, apart from the statement's AT phrase and the terminal's size.</summary>
-    /// <param name="layout">The entries of the screen record in the order of the source.</param>
-    public static bool HasConstantPositions(ScreenFieldSpec[] layout)
-    {
-        ArgumentNullException.ThrowIfNull(layout);
-        foreach (ScreenFieldSpec entry in layout)
-        {
-            if (IsIdentifier(entry.Line) || IsIdentifier(entry.Column)) return false;
-        }
-        return true;
     }
 
     // A number of a thousand million is beyond every terminal. A larger one is taken as that, so that the sums of a walk stay
@@ -175,9 +175,8 @@ public static class ScreenPlacement
         return false;
     }
 
-    private static bool TakesPart(ScreenFieldSpec[] layout, PlacedField field, int item, int end, ScreenBehavior kind) =>
-        field.Participates && field.VisibleLength > 0 && field.Item >= item && field.Item < end
-        && (layout[field.Item].Behavior & kind) != 0;
+    private static bool TakesPart(ScreenFieldSpec[] layout, PlacedField field, ScreenBehavior kind) =>
+        field.Participates && field.VisibleLength > 0 && (layout[field.Item].Behavior & kind) != 0;
 
     /// <summary>Whether two fields of one line have a character position in common.</summary>
     private static bool Share(PlacedField a, PlacedField b) =>
@@ -201,74 +200,109 @@ public static class ScreenPlacement
         bool EndsLeftOf(PlacedField field) => field.Column + field.VisibleLength <= column;
     }
 
-    private static void AddInOrder(ref ScreenConditionLog log, ScreenConditions conditions)
+    /// <summary>One occurrence of an entry in the walk over a record. <paramref name="IsReferenced"/> is true of an occurrence of
+    /// an elementary item that the statement names, itself or through its group; <paramref name="NeedsLine"/> and
+    /// <paramref name="NeedsColumn"/> say whether the position of such an item counts from the line and from the column of this
+    /// one.</summary>
+    private readonly record struct Step(int Item, int Occurrence1, int Occurrence2, bool IsReferenced, bool NeedsLine,
+        bool NeedsColumn);
+
+    /// <summary>The occurrences of the entries of a record in the order of the walk, up to the last one a statement that names
+    /// <paramref name="item"/> references, each with what the statement needs of it. An elementary item of the statement needs its
+    /// own line and column. A relative clause needs the same of the step before (§2023:13.18.35.4 GR12, §2023:13.18.14.4 GR15), and
+    /// so does an omitted one: "the line of that previous item and COLUMN PLUS 1 is assumed" (§2023:13.18.14.4 GR17 b,
+    /// §2023:13.18.35.4 GR13 b). An absolute clause, and the column 1 of an entry that writes LINE alone (§2023:13.18.14.4 GR16),
+    /// needs nothing of it.</summary>
+    private static List<Step> Steps(ScreenFieldSpec[] layout, int item)
     {
-        log.Add(conditions & ScreenConditions.LineNumber);
-        log.Add(conditions & ScreenConditions.StartingColumn);
-        log.Add(conditions & ScreenConditions.ItemTruncated);
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentOutOfRangeException.ThrowIfNegative(item);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(item, layout.Length);
+        int end = item + 1;
+        while (end < layout.Length && IsWithin(layout, end, item)) end++;
+
+        var steps = new List<Step>();
+        for (int index = 0; index < end;) index = AddEntry(index, 0, 0);
+        int last = steps.FindLastIndex(static step => step.IsReferenced);
+        steps.RemoveRange(last + 1, steps.Count - last - 1);
+
+        bool line = false, column = false;
+        for (int at = last; at >= 0; at--)
+        {
+            Step step = steps[at];
+            ScreenFieldSpec entry = layout[step.Item];
+            line |= step.IsReferenced;
+            column |= step.IsReferenced;
+            steps[at] = step with { NeedsLine = line, NeedsColumn = column };
+            line &= entry.Line.Kind != ScreenPositionKind.Absolute;
+            column &= entry.Column.Kind == ScreenPositionKind.Absent
+                ? entry.Line.Kind == ScreenPositionKind.Absent
+                : entry.Column.Kind != ScreenPositionKind.Absolute;
+        }
+        return steps;
+
+        // Every occurrence of an entry and of its subordinates; the answer is the index after them.
+        int AddEntry(int index, int occurrence1, int occurrence2)
+        {
+            int occurs = layout[index].Occurs;
+            if (occurs == 0) return AddOccurrence(index, occurrence1, occurrence2);
+            int next = index + 1;
+            for (int occurrence = 1; occurrence <= occurs; occurrence++)
+            {
+                // Every entry that writes OCCURS is a dimension, the outermost the first (§2023:13.18.38.3 SR12 admits two). A
+                // number of 0 says that no entry above this one writes the clause. A third dimension, which the compiler
+                // refuses, repeats its entry under the numbers of the first two.
+                next = occurrence1 == 0 ? AddOccurrence(index, occurrence, 0)
+                    : occurrence2 == 0 ? AddOccurrence(index, occurrence1, occurrence)
+                    : AddOccurrence(index, occurrence1, occurrence2);
+            }
+            return next;
+        }
+
+        int AddOccurrence(int index, int occurrence1, int occurrence2)
+        {
+            bool referenced = !layout[index].IsGroup && index >= item && index < end;
+            steps.Add(new Step(index, occurrence1, occurrence2, referenced, NeedsLine: false, NeedsColumn: false));
+            int next = index + 1;
+            while (next < layout.Length && layout[next].Parent == index) next = AddEntry(next, occurrence1, occurrence2);
+            return next;
+        }
     }
 
-    /// <summary>One walk over a layout: the running position and the fields placed so far.</summary>
+    /// <summary>The running position of one walk over the steps of a layout. A line or a column that no field of the statement
+    /// counts from is taken as 1, and its operand is not read.</summary>
     private sealed class Walk(ScreenFieldSpec[] layout, long startLine, long startColumn, Func<int, long> operand, TerminalSize size)
     {
         // The running position, in numbers of the screen record: the line of the preceding item and its last column.
         private long _line = 1;
         private long _lastColumn;
 
-        public List<PlacedField> Fields { get; } = [];
-
-        /// <summary>Place every occurrence of an entry and of its subordinates; answer the index after them.</summary>
-        public int PlaceEntry(int index, int occurrence1, int occurrence2)
+        /// <summary>Place one occurrence of an entry; answer its field, or null for a group.</summary>
+        public PlacedField? Place(Step step)
         {
-            int occurs = layout[index].Occurs;
-            if (occurs == 0) return PlaceOccurrence(index, occurrence1, occurrence2);
-            int end = index + 1;
-            for (int occurrence = 1; occurrence <= occurs; occurrence++)
-            {
-                // Every entry that writes OCCURS is a dimension, the outermost the first (§2023:13.18.38.3 SR12 admits two). A
-                // number of 0 says that no entry above this one writes the clause. A third dimension, which the compiler
-                // refuses, repeats its entry under the numbers of the first two.
-                end = occurrence1 == 0 ? PlaceOccurrence(index, occurrence, 0)
-                    : occurrence2 == 0 ? PlaceOccurrence(index, occurrence1, occurrence)
-                    : PlaceOccurrence(index, occurrence1, occurrence2);
-            }
-            return end;
-        }
-
-        private int PlaceOccurrence(int index, int occurrence1, int occurrence2)
-        {
-            ScreenFieldSpec entry = layout[index];
-            long line = entry.Line.Kind switch
+            ScreenFieldSpec entry = layout[step.Item];
+            _line = !step.NeedsLine ? 1 : entry.Line.Kind switch
             {
                 ScreenPositionKind.Absolute => Value(entry.Line),
                 ScreenPositionKind.Plus => _line + Value(entry.Line),
                 ScreenPositionKind.Minus => _line - Value(entry.Line),
                 _ => _line,
             };
-            long column = entry.Column.Kind switch
+            long column = !step.NeedsColumn ? 1 : entry.Column.Kind switch
             {
                 ScreenPositionKind.Absolute => Value(entry.Column),
                 ScreenPositionKind.Plus => _lastColumn + Value(entry.Column),
                 ScreenPositionKind.Minus => _lastColumn - Value(entry.Column),
                 _ => entry.Line.Kind == ScreenPositionKind.Absent ? _lastColumn + 1 : 1,
             };
-
             if (entry.IsGroup)
             {
-                _line = line;
                 _lastColumn = column - 1;
+                return null;
             }
-            else
-            {
-                Fields.Add(Field(index, occurrence1, occurrence2, entry.Size, line, ref column));
-                _line = line;
-                _lastColumn = column + entry.Size - 1;
-            }
-
-            int next = index + 1;
-            while (next < layout.Length && layout[next].Parent == index)
-                next = PlaceEntry(next, occurrence1, occurrence2);
-            return next;
+            PlacedField field = Field(step.Item, step.Occurrence1, step.Occurrence2, entry.Size, _line, ref column);
+            _lastColumn = column + entry.Size - 1;
+            return field;
         }
 
         /// <summary>The validity rules of one elementary item's position (§2023:13.18.35.4 GR14, §2023:13.18.14.4 GR18 and GR19).

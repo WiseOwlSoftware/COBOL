@@ -110,22 +110,17 @@ public static class SelectionFunctions
 
     // ── MAX (ISO §2023:15.59) ────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>§2023:15.59 MAX by value selection: the leftmost greatest argument, rescaled to
-    /// <paramref name="toScale"/>. A receiver-bound result (<paramref name="store"/>) rescales with the
-    /// store-cap (§2023:14.9.25.4 GR6 high-order truncation semantics, the receiver's own capacity mod finishes
-    /// the job); a receiverless result stays loud on the escape check, because a comparison consuming a
-    /// capped value would silently compare the wrong number.</summary>
+    /// <summary>§2023:15.59 MAX by value selection: the leftmost greatest argument, stated at <paramref name="toScale"/>, the greatest scale of
+    /// the list, with every digit (§2023:15.59.4 RV1, "the content of the argument-1 having the greatest value"). What a receiver has room for is
+    /// the receiver's landing to ask (<see cref="FixedPointStore"/>). A value past the carrier at that scale is the size error, never a cut one.</summary>
     /// <param name="toScale">The number of fraction digits the result is stated with.</param>
-    /// <param name="store">Whether the result goes to a receiving item, which cuts the high-order digits it has no room
-    /// for.</param>
     /// <param name="v">The arguments, each unscaled: its digits without the decimal point.</param>
     /// <param name="s">The number of fraction digits of each argument in <paramref name="v"/>.</param>
     [GeneratedCodeCallable]
-    public static Int128 MaxAt(int toScale, bool store, ReadOnlySpan<Int128> v, ReadOnlySpan<int> s)
+    public static Int128 MaxAt(int toScale, ReadOnlySpan<Int128> v, ReadOnlySpan<int> s)
     {
         int i = ExtremeIndex(new ScaledOrder(v, s), true, "MAX");
-        return store ? CobolNum.RescaleStoreCap(v[i], s[i], toScale, CobolRounding.Truncation)
-                     : CobolNum.RescaleEscape(v[i], s[i], toScale, CobolRounding.Truncation);
+        return CobolNum.RescaleEscape(v[i], s[i], toScale, CobolRounding.Truncation);
     }
 
     /// <summary>§2023:15.59 MAX: the leftmost argument with the greatest value (the one selection rule).</summary>
@@ -164,16 +159,13 @@ public static class SelectionFunctions
     /// <summary>§2023:15.63 MIN by value selection: the leftmost least argument (rescale semantics as
     /// <see cref="MaxAt"/>).</summary>
     /// <param name="toScale">The number of fraction digits the result is stated with.</param>
-    /// <param name="store">Whether the result goes to a receiving item, which cuts the high-order digits it has no room
-    /// for.</param>
     /// <param name="v">The arguments, each unscaled: its digits without the decimal point.</param>
     /// <param name="s">The number of fraction digits of each argument in <paramref name="v"/>.</param>
     [GeneratedCodeCallable]
-    public static Int128 MinAt(int toScale, bool store, ReadOnlySpan<Int128> v, ReadOnlySpan<int> s)
+    public static Int128 MinAt(int toScale, ReadOnlySpan<Int128> v, ReadOnlySpan<int> s)
     {
         int i = ExtremeIndex(new ScaledOrder(v, s), false, "MIN");
-        return store ? CobolNum.RescaleStoreCap(v[i], s[i], toScale, CobolRounding.Truncation)
-                     : CobolNum.RescaleEscape(v[i], s[i], toScale, CobolRounding.Truncation);
+        return CobolNum.RescaleEscape(v[i], s[i], toScale, CobolRounding.Truncation);
     }
 
     /// <summary>§2023:15.63 MIN: the leftmost argument with the least value.</summary>

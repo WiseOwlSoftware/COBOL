@@ -128,7 +128,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
             : values.Count == 0
                 ? Read(counter)
                 : NumericRenderer.StoreNode(num.SumInto(new NumX(Read(counter), family.Scale), "+", num.SumOf(values, rcv), rcv),
-                    family.Scale, Tree.Places.Profile(family.Register), sum.Rounding, raiseOnSizeError: true);
+                    Tree.Places.Profile(family.Register), sum.Rounding, raiseOnSizeError: true);
         body.Add(b.Return(apply));
         return Closures.Lambda(b, [counter], [.. body], Apply, isStatic: false);
     }

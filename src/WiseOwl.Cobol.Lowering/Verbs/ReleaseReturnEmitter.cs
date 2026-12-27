@@ -14,7 +14,6 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="RecordRange"/>.</summary>
 internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter seqIo, MoveEmitter move, NumericStoreEmitter numericStore, IStatementSink statements, DebugTriggerEmitter debug)
 {
-    private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
 
     private EmitBuilder B => ctx.RequiredTree("an input-output statement").Builder;
@@ -29,7 +28,7 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
     /// DEPENDING-ON characters (§2023:13.18.43.4 GR13, the current value of the data item names the released length);
     /// a fixed SD releases its one record size, the largest record description's (the implied Format 1,
     /// §2023:13.18.43.4 GR5a), so a shorter record description sends the record AREA's image
-    /// (<see cref="ReleasedRecordEmitter.SentRecordImage"/>, D-WRT1): §2023:14.9.32.4 GR6 leaves the bytes past the end of
+    /// (<see cref="ReleasedRecordEmitter.SentRecord"/>, D-WRT1): §2023:14.9.32.4 GR6 leaves the bytes past the end of
     /// record-name-1 undefined (Annex A.2 item 45), and the area's content is the determination.</summary>
     public ImmutableArray<EmitStmt> EmitRelease(BoundRelease rl)
     {
@@ -42,21 +41,21 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
         // image that reads back, so it is sent as its one-way transfer image (the positions the keys are windows over, the
         // slots' reserved placeholders in their places) beside its leaf vector, which carries the slots themselves.
         bool carriesSlots = HoldsSlots(rl.Record.Item);
-        var image = carriesSlots
-            ? Tree.Places.StorageImage(rl.Record, transfer: true)
-            : seqIo.Released.SentRecordImage(rl.File, rl.Record);   // The one record-area channel (D-WRT1)
+        var sent = carriesSlots
+            ? RecordAreaImage.Undivided(b, Tree.Places.StorageImage(rl.Record, transfer: true))
+            : seqIo.Released.SentRecord(rl.File, rl.Record);   // The one record-area channel (D-WRT1)
         var statement = RuntimeRefs.CobolSort.ReleaseStatement;
         var types = statement.Definition.ParameterTypes;
-        var slots = carriesSlots ? Tree.Places.GroupLeaves(rl.Record) : b.Omitted(statement, 6);
+        var slots = carriesSlots ? Tree.Places.GroupLeaves(rl.Record) : b.Omitted(statement, 5);
         // §2023:13.18.43.4 GR14b / GR19 b): a size outside the record range is EC-SORT-MERGE-RELEASE and the RELEASE
         // is unsuccessful, the runtime's test, before the release; at COBOL-85 it is unsuccessful with
         // no checking to raise anything (§1985:VII.3.8.4 GR10, BoundRelease.RangeFailsStatement).
         var (min, max) = RecordRange(rl.Varying, rl.RecordWidth);
         // §2023:14.9.32.4 GR3: the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the same record.
-        body.AddRange(seqIo.Released.BeginReleasedRecord(rl.File, rl.Record, ref image, out var released));
+        body.AddRange(seqIo.Released.BeginReleasedRecord(rl.File, rl.Record, ref sent, out var released));
         Func<EmitExpr> length;
-        EmitExpr size, extents;
+        EmitExpr size;
         if (rl.Varying is { Depending: { } dep })
         {
             // §2023:13.18.43.4 GR13a: the released record's length = the RECORD VARYING DEPENDING ON item's current value.
@@ -64,33 +63,27 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
             // raise EC-BOUND-REF-MOD for a value past the area, a condition no RELEASE rule names.
             length = () => b.Convert(Tree.Places.LongOf(Tree.Places.CountRead(dep)), Int, ConversionKind.NumericNarrowUnchecked);
             size = b.New(RuntimeRefs.Nullable_1.New.On(Int), length());
-            extents = b.Omitted(statement, 5);
         }
         else if (!carriesSlots && SequentialIoEmitter.FloorLength(Tree, rl.File, rl.Record) is not null)
         {
             // At --std 85 a format 3 SD's record is released no shorter than x of §1985:XI.4.4.3 SR4f (FileModel.ReleaseFloor),
-            // so every sort key the rule admitted is inside it; the image is the record area's, cut to that length like the DEPENDING arm's,
-            // and carries no extent table (the table describes record-name-1's own image, not the area cut to another length).
+            // so every sort key the rule admitted is inside it; the record is the record area's, cut to that length like the DEPENDING arm's.
             length = () => SequentialIoEmitter.FloorLength(Tree, rl.File, rl.Record)!;
             size = b.New(RuntimeRefs.Nullable_1.New.On(Int), length());
-            extents = b.Omitted(statement, 5);
         }
         else
         {
             // GR13b/c (no DEPENDING, incl. a varying m-TO-n SD): the named record's own size; the image renders at
-            // exactly that width, so the release carries it, with the record's extent table when it is a
-            // variable-length group (D-FRA (v); the DEPENDING arm above sends a record cut to another
-            // length, which no table describes). The STATEMENT entry: §2023:14.9.32.4 GR1's phase test.
+            // exactly that width, so the release carries it. The STATEMENT entry: §2023:14.9.32.4 GR1's phase test.
             length = () => b.Constant(Int, -1);
             size = b.Omitted(statement, 4);
-            extents = seqIo.Released.SentExtents(rl.Record) ?? b.Omitted(statement, 5);
         }
-        var call = b.Call(statement, null, Key(rl.File), image, b.Constant(Int, min), b.Constant(Int, max), size, extents, slots,
-            rl.RangeFailsStatement ? b.Constant(types[7], true) : b.Omitted(statement, 7));
+        var call = b.Call(statement, null, Key(rl.File), sent, b.Constant(Int, min), b.Constant(Int, max), size, slots,
+            rl.RangeFailsStatement ? b.Constant(types[6], true) : b.Omitted(statement, 6));
         if (released is null) { body.Add(b.Do(call)); return body.ToImmutable(); }
         // The statement's own success (it returns whether the record reached the sort file) gates the store.
         body.Add(b.If(call, b.Block(
-            seqIo.Released.EmitReleasedRecordAlsoAvailable(rl.File, rl.Record, ReleasedRecordEmitter.ReleasedRecord(b, released, length()), seqIo.Released.SentExtents(rl.Record)))));
+            seqIo.Released.EmitReleasedRecordAlsoAvailable(rl.File, rl.Record, ReleasedRecordEmitter.ReleasedRecord(b, released, length())))));
         return body.ToImmutable();
     }
 
@@ -98,8 +91,9 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
     /// sends a record through the store as its transfer image beside its leaf vector? Asked of the slot
     /// leaves and never of <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>, so a group whose image reads back (such as through a message-tag
     /// image) still carries its slots rather than lose them through a FromImage that skips
-    /// their positions. An elementary pointer-class record is out of line and has no image at all (D-FRA), so it is no case.</summary>
-    public static bool HoldsSlots(DataItem record) => record.IsGroup && SlotWindow.MembersOf(record).Any();
+    /// their positions. A variable-length group is no case: its
+    /// contiguous image holds each pointer as its token, which the record area reads back as it does from a file (D-FRA (iii)). An elementary pointer-class record is out of line and has no image at all (D-FRA), so it is no case.</summary>
+    public static bool HoldsSlots(DataItem record) => record.IsGroup && !RecordLayout.IsVariableLengthRecord(record) && SlotWindow.MembersOf(record).Any();
 
     /// <summary>The record range the EC-SORT-MERGE-RELEASE tests use: a variable-length
     /// sort-merge file's smallest and largest record (§2023:13.18.43.4 GR14 / GR19, integer-2..integer-3 or
@@ -118,7 +112,7 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
     {
         var b = B;
         using var family = b.Family(EmitFamily.SortAndMerge);
-        var tmp = b.NewLocal(ctx.Names.Next(NameStems.SortRecord), Str);
+        var tmp = b.NewLocal(ctx.Names.Next(NameStems.SortRecord), RuntimeRefs.Types.TransferRecord);
         var declaration = b.LocalDecl(tmp);
         // The STATEMENT entry: §2023:14.9.34.4 GR1's phase test and GR3's after-at-end test precede the retrieval;
         // the implicit GIVING loop renders the unchecked Return.
@@ -132,7 +126,7 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
             // (RELEASE above) is the record, the tmp image is its one-way placeholder and is not read.
             if (rt.RecordArea is { } area && HoldsSlots(area.Item))
                 arm.Add(Tree.Places.WriteGroupLeaves(area, b.Call(RuntimeRefs.CobolSort.LastReturnedSlots, null, Key(rt.File))));
-            else arm.AddRange(seqIo.EmitRecordAreaStore(rt.File, rt.RecordArea, b.Load(b.LocalAt(tmp)), b.Load(b.LocalAt(tmp)), b.Call(RuntimeRefs.CobolSort.LastReturnedExtents, null, Key(rt.File))));
+            else arm.AddRange(seqIo.EmitRecordAreaStore(rt.File, rt.RecordArea, RecordAreaImage.ImageOf(b, b.Load(b.LocalAt(tmp))), b.Load(b.LocalAt(tmp))));
             if (rt.Varying is { Depending: { } dep })   // §2023:13.18.43.4 GR15: the length restored into DEPENDING
                 arm.AddRange(numericStore.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolSort.LastReturnedLength, null, Key(rt.File)), 0), CobolRounding.Truncation));
             // GR5 b), RETURN then MOVE THE CURRENT RECORD → identifier-1, the move bound by

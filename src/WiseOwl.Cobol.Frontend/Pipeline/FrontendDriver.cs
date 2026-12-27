@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// pure syntactic artifact, no semantic analysis, storage layout, or emission is involved. It is consumed,
 /// unchanged, by the WiseOwl COBOL pipeline.
 /// <para>
-/// The parsing stages include the SLL→LL two-stage parse and the <c>ZERO</c>→<c>ZERO_ARITH</c> rewrite.
+/// The parsing stages include the two-stage parse and the <c>ZERO</c>→<c>ZERO_ARITH</c> rewrite.
 /// </para>
 /// </remarks>
 public sealed class FrontendDriver(FrontendOptions options)
@@ -34,7 +34,7 @@ public sealed class FrontendDriver(FrontendOptions options)
     {
         // The bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked file that is not well-formed in its
         // encoding is COBOL5434 and ends the compilation here, an unmarked non-UTF-8 file is read as ISO/IEC 8859-1 with COBOL5435.
-        if (SourceTextFindings.Read(options.Inputs, sourcePath, diagnostics, options.Edition) is not { } raw) return FrontendResult.None;
+        if (SourceTextFindings.Read(options.Inputs, "the source file", sourcePath, diagnostics, options.Edition) is not { } raw) return FrontendResult.None;
         return new ImplicitOpFixedPoint(options, new TextStages(options), new GroupParse(options)).Run(raw, sourcePath, diagnostics);
     }
 

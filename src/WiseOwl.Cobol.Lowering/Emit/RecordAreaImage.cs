@@ -64,7 +64,7 @@ internal static class RecordAreaImage
         record is OdoGroupPlace o && use.UsesWholeTable(o) && !IsVarGroupRecord(record)
             ? Node(tree, o.Inner, transfer, use)
         : IsVarGroupRecord(record)
-            ? tree.Places.CurrentImage(record, transfer, "record-area image of")
+            ? tree.Places.CurrentImage(record, transfer || HoldsTokens(record), "record-area image of")
         : record.Item.IsElementary && SlotWindow.CarriedBySlot(record.Item)
             ? SlotWindow.CarriesTokenImage(record.Item) ? TokenImage(tree.Builder, record.Item, tree.Places.Read(record)) : tree.Builder.Constant(new PrimitiveType(Primitive.String), "")
         : tree.Places.StorageImage(record, transfer: transfer || (!record.ImageCapable && record.RecordImageCapable), "record-area image of");
@@ -86,7 +86,7 @@ internal static class RecordAreaImage
     {
         if (!IsVarGroupRecord(record)) return null;
         using var family = tree.Builder.Family(EmitFamily.FileInputOutput);
-        return tree.Places.CurrentExtents(record, transfer);
+        return tree.Places.CurrentExtents(record, transfer || HoldsTokens(record));
     }
 
     /// <summary>The image a record is sent as, a node: the record the file (or the sort store) holds, which is
@@ -112,7 +112,7 @@ internal static class RecordAreaImage
         using var family = tree.Builder.Family(EmitFamily.FileInputOutput);
         var b = tree.Builder;
         return IsVarGroupRecord(record)
-            ? b.Call(RuntimeRefs.RecordExtents.MediumImage, tree.Places.CurrentExtents(record, transfer: false), image)
+            ? b.Call(RuntimeRefs.RecordExtents.MediumImage, tree.Places.CurrentExtents(record, HoldsTokens(record)), image)
             : b.Call(RuntimeRefs.CobolDynStructure.FrameWith, null, b.Constant(new PrimitiveType(Primitive.Int32), RecordLayout.StructureOf(record.Item)!.Code), image);
     }
 
@@ -125,6 +125,30 @@ internal static class RecordAreaImage
         using var family = tree.Builder.Family(EmitFamily.FileInputOutput);
         return tree.Builder.Call(RuntimeRefs.RecordExtents.Medium, extents);
     }
+
+    /// <summary>The record as a file or the sort store takes it, a <c>TransferRecord</c>: <see cref="SendImageExpr"/> with <see cref="SendExtentsExpr"/>. The one builder of a record a
+    /// statement sends, so none is sent without its division.</summary>
+    public static EmitExpr SentExpr(TreeEmission tree, Place record, AreaUse use = AreaUse.Sending)
+    {
+        var image = SendImageExpr(tree, record, use);
+        return SendExtentsExpr(tree, record) is { } extents ? tree.Builder.New(RuntimeRefs.TransferRecord.New, image, extents) : Undivided(tree.Builder, image);
+    }
+
+    /// <summary>A record with no items of varying length: <c>TransferRecord.Undivided(image)</c>.</summary>
+    public static EmitExpr Undivided(EmitBuilder b, EmitExpr image) => b.Call(RuntimeRefs.TransferRecord.Undivided, null, image);
+
+    /// <summary>The characters of a <c>TransferRecord</c>.</summary>
+    public static EmitExpr ImageOf(EmitBuilder b, EmitExpr record) => b.Call(RuntimeRefs.TransferRecord.get_Image, Receiver(b, record));
+
+    /// <summary>The extent table of a <c>TransferRecord</c>, or null at run time.</summary>
+    public static EmitExpr ExtentsOf(EmitBuilder b, EmitExpr record) => b.Call(RuntimeRefs.TransferRecord.get_Extents, Receiver(b, record));
+
+    private static EmitExpr Receiver(EmitBuilder b, EmitExpr record) =>
+        b.AddressOf(record is Load { Place: LocalPlace local } ? local : b.ValueAt(record), EmitRefKind.In);
+
+    /// <summary>Whether the variable-length group <paramref name="record"/> has an image a file can hold only because its pointers and message tags are in it as tokens
+    /// (<see cref="ImageCapability.extension(DataItem).CurrentExtentRecordImageCapable"/>).</summary>
+    private static bool HoldsTokens(Place record) => !record.Item.CurrentExtentImageCapable && record.Item.CurrentExtentRecordImageCapable;
 
     /// <summary>Is <paramref name="record"/> a variable-length GROUP record: the one arm of
     /// <see cref="Expr"/> and <see cref="ExtentsExpr"/> whose image is a contiguous composition.</summary>

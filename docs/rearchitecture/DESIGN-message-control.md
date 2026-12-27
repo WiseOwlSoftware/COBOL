@@ -421,7 +421,7 @@ outcome back through the ordinary channels:
   VARIABLE-LENGTH group (an OCCURS DYNAMIC table) that holds a tag is a message area too: its SEND image is the current-extent image and its receiving half is the
   contiguous decomposition (`FromContiguousImage` to `FromVarImage`), whose fixed-part distribution decodes a tag's token positions as `FromImage` does
   (`GroupImageCodec.EmitVarImageMethods`, `EmitMemberFromImage`, and a dynamic table's elements through `TableElementFromImage`; the gate is
-  `DataItem.CurrentExtentMessageImageCapable`), and the same `Resolved` follows over its `AsLeaves` vector, a dynamic table's occurrences included.
+  `DataItem.CurrentExtentRecordImageCapable`), and the same `Resolved` follows over its `AsLeaves` vector, a dynamic table's occurrences included.
   An area that holds an OCCURS DYNAMIC table has no allocated maximum (§2023:8.5.1.9.1), so its RECEIVE capacity is `AsyncMessaging.UnboundedCapacity`, and after the store
   the program states the size the area took (`AsyncMessaging.Received`, the length of its current-extent image: the store recreated its tables to the message, each raised
   to its FROM minimum, §2023:14.6.9.2), which the run unit's end answers an unanswered message with (§2023:14.6.11 GR7). An identifier-1

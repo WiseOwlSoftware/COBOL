@@ -89,12 +89,14 @@ public sealed class DiagnosticNamesTheFaultTests
             END PROGRAM PRB2.
             """);
 
-    /// <summary>§2023:13.18.35.3 SR6 d): under different PRESENT WHEN clauses "this rule applies only to the vertically largest of
-    /// them", wherever it stands among them; a tail judged whole is reported at its last line.</summary>
+    /// <summary>§2023:13.18.35.3 SR6 d): of two alternatives "this rule applies only to the vertically largest of them", wherever it
+    /// stands among them; lines that are not each subject to a different clause count together, and the last of them is reported.</summary>
     [Theory]
-    [InlineData("LINE PLUS 2 PRESENT WHEN K = 2. <<", "LINE PLUS 1 PRESENT WHEN K = 1.", "vertically largest of them, LINE PLUS 2,")]
-    [InlineData("LINE PLUS 1 PRESENT WHEN K = 2.", "LINE PLUS 2 PRESENT WHEN K = 1. <<", "vertically largest of them, LINE PLUS 2,")]
-    [InlineData("LINE PLUS 2 PRESENT WHEN K = 2.", "LINE PLUS 1. <<", "are not each subject to a different PRESENT WHEN clause")]
+    [InlineData("LINE PLUS 2 PRESENT WHEN K = 2. <<", "LINE PLUS 1 PRESENT WHEN K = 1.", "to line 16, past the group's lower limit 15, when LINE PLUS 2 is present")]
+    [InlineData("LINE PLUS 1 PRESENT WHEN K = 2.", "LINE PLUS 2 PRESENT WHEN K = 1. <<", "to line 16, past the group's lower limit 15, when LINE PLUS 2 is present")]
+    [InlineData("LINE PLUS 2 PRESENT WHEN K = 2.", "LINE PLUS 1. <<", "to line 17, past the group's lower limit 15, when LINE PLUS 2 is present")]
+    [InlineData("LINE PLUS 1 PRESENT WHEN K = 2.", "LINE PLUS 2. <<", "to line 17, past the group's lower limit 15, when LINE PLUS 1 is present")]
+    [InlineData("LINE PLUS 1.", "LINE PLUS 1. <<", "to line 16, past the group's lower limit 15, in every presentation of the group")]
     public void RelativeLinesPastTheLowerLimit_AreReportedAtTheLineTheRuleAppliesTo(string first, string second, string words)
     {
         foreach (int year in Since2002)
@@ -126,12 +128,15 @@ public sealed class DiagnosticNamesTheFaultTests
     }
 
     /// <summary>The same place for a heading of relative lines (§2023:13.18.39.4 GR2 d)): the lines that are always present reach past
-    /// the region, and the conditional line after them is not the one that does.</summary>
-    [Fact]
-    public void RelativeLinesOfAHeadingPastItsRegion_AreReportedAtTheLastLineThatIsAlwaysPresent()
+    /// the region, and the conditional line after them is not the one that does. A clause of the level 01 entry takes the whole group
+    /// away or leaves it (§2023:13.18.41.4 GR2 b)), so it changes nothing.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData(" PRESENT WHEN K = 2")]
+    public void RelativeLinesOfAHeadingPastItsRegion_AreReportedAtTheLastLineThatIsAlwaysPresent(string whole)
     {
         foreach (int year in Since2002)
-            Check(year, "COBOL2199", ["reach line 4"], """
+            Check(year, "COBOL2199", ["reach line 4"], $"""
                 IDENTIFICATION DIVISION.
                 PROGRAM-ID. PRB.
                 ENVIRONMENT DIVISION.
@@ -145,13 +150,81 @@ public sealed class DiagnosticNamesTheFaultTests
                 01 K PIC 9 VALUE 0.
                 REPORT SECTION.
                 RD R1 PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 3 LAST DETAIL 15 FOOTING 17.
-                01 TYPE PAGE HEADING.
+                01 TYPE PAGE HEADING{whole}.
                    03 LINE PLUS 1.
                       05 COLUMN 1 PIC X VALUE "A".
                    03 LINE PLUS 3. <<
                       05 COLUMN 1 PIC X VALUE "B".
                    03 LINE PLUS 1 PRESENT WHEN K = 1.
                       05 COLUMN 1 PIC X VALUE "C".
+                01 D1 TYPE DETAIL LINE PLUS 1.
+                   03 COLUMN 1 PIC X VALUE "D".
+                PROCEDURE DIVISION.
+                P-1.
+                    STOP RUN.
+                """);
+    }
+
+    /// <summary>§2023:13.18.39.4 GR2 g): a report footing not on a page by itself "shall be defined so that it begins after" the FOOTING
+    /// integer. LINE PLUS 0 as its first line is that line (§2023:13.18.35.4 GR5 b)), whether a clause makes the group conditional or not.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData(" PRESENT WHEN K = 2")]
+    public void AFootingWhoseFirstLineIsTheFootingLine_IsReported(string whole)
+    {
+        foreach (int year in Since2002)
+            Check(year, "COBOL2199", ["LINE PLUS 0 is the first line of report footing"], $"""
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. PRB.
+                ENVIRONMENT DIVISION.
+                INPUT-OUTPUT SECTION.
+                FILE-CONTROL.
+                    SELECT PRT ASSIGN TO "p.txt".
+                DATA DIVISION.
+                FILE SECTION.
+                FD PRT REPORT IS R1.
+                WORKING-STORAGE SECTION.
+                01 K PIC 9 VALUE 0.
+                REPORT SECTION.
+                RD R1 PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 5 LAST DETAIL 15 FOOTING 17.
+                01 D1 TYPE DETAIL LINE PLUS 1.
+                   03 COLUMN 1 PIC X VALUE "D".
+                01 TYPE REPORT FOOTING{whole}.
+                   03 LINE PLUS 0. <<
+                      05 COLUMN 1 PIC X VALUE "A".
+                PROCEDURE DIVISION.
+                P-1.
+                    STOP RUN.
+                """);
+    }
+
+    /// <summary>§2023:13.18.37.3 SR6 a): the line number of the NEXT GROUP clause of a report heading is greater than the least the group's last
+    /// line can have, which a clause of the level 01 entry does not lower.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData(" PRESENT WHEN K = 2")]
+    public void ANextGroupLineAboveTheLastLineOfAReportHeading_IsReported(string whole)
+    {
+        foreach (int year in Since2002)
+            Check(year, "COBOL2284", [], $"""
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. PRB.
+                ENVIRONMENT DIVISION.
+                INPUT-OUTPUT SECTION.
+                FILE-CONTROL.
+                    SELECT PRT ASSIGN TO "p.txt".
+                DATA DIVISION.
+                FILE SECTION.
+                FD PRT REPORT IS R1.
+                WORKING-STORAGE SECTION.
+                01 K PIC 9 VALUE 0.
+                REPORT SECTION.
+                RD R1 PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 5 LAST DETAIL 15 FOOTING 17.
+                01 TYPE REPORT HEADING NEXT GROUP 2{whole}. <<
+                   03 LINE PLUS 1.
+                      05 COLUMN 1 PIC X VALUE "A".
+                   03 LINE PLUS 1.
+                      05 COLUMN 1 PIC X VALUE "B".
                 01 D1 TYPE DETAIL LINE PLUS 1.
                    03 COLUMN 1 PIC X VALUE "D".
                 PROCEDURE DIVISION.

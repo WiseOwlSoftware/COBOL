@@ -128,8 +128,8 @@ internal sealed partial class GroupImageCodec
                     : b.Call(RecordStructMembers.CurrentImage(StructScope.StructOf(d), false), b.AddressOf(ElementOf(e), EmitRefKind.In));
             // A class pointer/object element (a strong variable-length group's dynamic-capacity table of
             // them reaches the one-way CurrentImage only): each occurrence is its 8 positions exactly as a fixed table's
-            // are (SlotImage) - the pointer's storage image of DOC-A.1-216, or the object's reserved placeholder. The
-            // carrier never asks this arm: CurrentExtentImageCapable refuses a slot-carried element.
+            // are (SlotImage) - the pointer's storage image of DOC-A.1-216, which TableElementFromImage decodes, or the
+            // object's reserved placeholder, which has no inverse.
             if (SlotWindow.CarriedBySlot(d))
                 return SlotWindow.CarriesTokenImage(d) ? SlotImageOf(b, d, e) : SeedNodes.SlotPlaceholder(b, d.ByteWidth);
             // The element lane mirrors PhysicalModel's numLeaf rule exactly: a NATIVE numeric element goes
@@ -336,7 +336,7 @@ internal sealed partial class GroupImageCodec
 
     /// <summary>The inverse of <see cref="DynElementImage"/>'s dynamic-table element lane, arm for arm: a group element distributes through its own <c>FromImage</c>, a USAGE BIT element
     /// unpacks its n positions from the ceil(n / 8) characters, a NATIVE numeric element decodes through its byte-form lane (a float through the distinctly-named IEEE lane), a
-    /// string-carried element passes through. The seed occurrence is handed in so a group element keeps the arrays its initializer allocated.
+    /// string-carried element passes through, and a pointer or message tag is the value its token stands for (<see cref="SlotFromImage"/>). The seed occurrence is handed in so a group element keeps the arrays its initializer allocated.
     /// <para>A group element that holds message tags distributes through its <c>FromImage</c>, whose tags decode their token positions; a RECEIVE resolves a token of the sending run unit
     /// against the message's slots afterwards.</para></summary>
     private static EmitExpr TableElementFromImage(StructScope s, DataItem d)
@@ -351,6 +351,8 @@ internal sealed partial class GroupImageCodec
         EmitStmt[] body;
         if (d.IsGroup)
             body = [b.Do(b.Call(RecordStructMembers.FromImage(StructScope.StructOf(d)), b.AddressOf(ElementOf(E())), X())), b.Return(E())];
+        else if (SlotWindow.CarriedBySlot(d))
+            body = [b.Return(SlotFromImage(b, d, X()))];
         else if (BitLayout.IsBitLeaf(d))
             body = [b.Return(b.Call(RuntimeRefs.CobolBits.Unpack, null, X(), s.I(d.Pic!.Length)))];
         else if (!d.StoreAsImage && d.Pic is { HasImageByteForm: true })

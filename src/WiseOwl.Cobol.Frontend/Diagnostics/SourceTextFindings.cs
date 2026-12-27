@@ -12,14 +12,14 @@ namespace WiseOwl.Cobol.Frontend.Diagnostics;
 /// the report is this layer's, because the gateway is a common type below the diagnostics layer.</summary>
 public static class SourceTextFindings
 {
-    /// <summary>Read <paramref name="path"/> through <paramref name="inputs"/> and report its reading into
+    /// <summary>Read <paramref name="path"/>, which is <paramref name="what"/> (<c>the source file</c>), through <paramref name="inputs"/> and report its reading into
     /// <paramref name="diagnostics"/>: a file read as ISO/IEC 8859-1 draws the warning COBOL5435 and a marked file that is not
     /// well-formed in its encoding draws the error COBOL5434, each naming the file and the byte offset, at the start of that
     /// file. Returns null for the malformed file (its error is reported) and the text otherwise. The rule a finding cites is
     /// <paramref name="edition"/>'s.</summary>
-    public static string? Read(CompilationInputs inputs, string path, DiagnosticBag diagnostics, Editions.EditionInfo edition)
+    public static string? Read(CompilationInputs inputs, string what, string path, DiagnosticBag diagnostics, Editions.EditionInfo edition)
     {
-        var decoded = inputs.ReadSourceText(path);
+        var decoded = inputs.ReadSourceText(what, path);
         // The location names the file; the finding is once per file per bag, so a library text copied many times is one
         // finding and not one per COPY.
         var at = new SourceLocation(path, 0, 0, 0);

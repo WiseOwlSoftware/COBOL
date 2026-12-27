@@ -472,10 +472,8 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                         2, 2, Since2002);
                 }
 
-            // Line width: the FD's fixed RECORD CONTAINS, else the widest nominal field extent, absolute
-            // operands at column + width − 1; relative (PLUS) operands walked against the line's horizontal
-            // counter with every item present (§2023:13.18.14.4 GR7-GR9; presentation-time absence only shrinks the
-            // occupied extent, so the all-present walk is the width bound).
+            // Line width: the FD's fixed RECORD CONTAINS, else the furthest column an item can end in, whichever of the
+            // line's items are present (§2023:13.18.14.4 GR7-GR9, §2023:13.18.41.4 GR2 b).
             int widest = 1;
             var arrangementReported = new HashSet<(ReportEntry?, ReportEntry?, int)>();
             foreach (var g in model.Groups)
@@ -492,8 +490,8 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                                 p.Field.PrintItem.DisplayName, p.Spec.Alignment.ToString().ToUpperInvariant(), p.Spec.Value, p.Size,
                                 p.Left);
                         }
-                        widest = Math.Max(widest, p.Right);
                     }
+                    widest = Math.Max(widest, FurthestColumn(ln, Edition.DialectLevel));
                     _layout.ScreenReportColumnArrangement(model, ln, arrangementReported);
                 }
             model.LineWidth = widest;

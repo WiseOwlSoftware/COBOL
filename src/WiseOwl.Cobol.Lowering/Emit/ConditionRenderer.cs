@@ -138,12 +138,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     private EmitExpr Omitted(OmittedProbe probe)
     {
         using var scope = Scope();
-        var tree = ctx.RequiredTree("an omitted-argument condition");
-        return probe switch
-        {
-            OmittedProbe.Carrier c => ActivatedFormalEmitter.CarrierOmitted(K.B, tree, ctx.Element, c),
-            OmittedProbe.MethodFlag m => tree.Places.MethodPresence(m),
-        };
+        return ActivatedFormalEmitter.Omitted(K.B, ctx.RequiredTree("an omitted-argument condition"), ctx.Element, probe);
     }
 
     // A simple boolean condition (ISO §2023:8.8.4.3.4 GR1): true iff the boolean value is 1.

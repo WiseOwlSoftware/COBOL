@@ -148,6 +148,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-DECLARATIVE-NORMAL-COMPLETION** (determination): Normal completion of a declarative — "a fatal exception occurs within the scope of the declarative" ([§2023:14.6.13.1.2 GR1](../../../../standard/2023/clause-14-6/#14-6-13-1-2-gr1), spec silent on three points)
+- **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-MCS-SORTKEY** (determination): a message tag is no sort key in any SORT or MERGE form

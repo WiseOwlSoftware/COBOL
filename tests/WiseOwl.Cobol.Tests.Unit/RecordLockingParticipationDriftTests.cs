@@ -45,7 +45,7 @@ public sealed class RecordLockingParticipationDriftTests
         seed.OpenStatic("S", FileOpenMode.Output);
         Assert.Equal("00", seed.Status("S"));
         foreach (string record in new[] { "AAAA", "BBBB" })
-            Assert.Equal("00", seed.WriteShared("S", record, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Assert.Equal("00", seed.WriteShared("S", TransferRecord.Undivided(record), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
         seed.Close("S");
         Assert.Equal("00", seed.Status("S"));
     }
@@ -135,7 +135,7 @@ public sealed class RecordLockingParticipationDriftTests
             Assert.Equal(c.Participates, f.SharedPhysical is not null);
             Assert.Equal(c.ExpectedOrdinalBase, f.Physical!.ReleasedOrdinal);
 
-            Assert.Equal("00", reg.WriteShared("F", "CCCC", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Assert.Equal("00", reg.WriteShared("F", TransferRecord.Undivided("CCCC"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
             Assert.Equal("00", reg.Status("F"));
         }
@@ -163,7 +163,7 @@ public sealed class RecordLockingParticipationDriftTests
                 RegisterSequential(reg, "O", host, framing);   // the sibling that OBSERVES locks
                 reg.Sharing.RegisterSharing("O", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
                 Assert.Equal("00", OpenAs(reg, "W", c, FileOpenMode.Extend));
-                Assert.Equal("00", reg.WriteShared("W", "CCCC", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+                Assert.Equal("00", reg.WriteShared("W", TransferRecord.Undivided("CCCC"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
                 Assert.Equal(c.Participates, reg.IsLockedByOther("O", "3"));
                 reg.Close("W");
             }
@@ -192,7 +192,7 @@ public sealed class RecordLockingParticipationDriftTests
                 RegisterSequential(reg, "O", host, framing);
                 reg.Sharing.RegisterSharing("O", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
                 Assert.Equal("00", OpenAs(reg, "W", c, FileOpenMode.Extend));
-                Assert.Equal("00", reg.WriteShared("W", "CCCC", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+                Assert.Equal("00", reg.WriteShared("W", TransferRecord.Undivided("CCCC"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
                 reg.OpenStatic("O", FileOpenMode.Input);
                 Assert.Equal("00", reg.Status("O"));
                 Assert.Equal("00", reg.ReadShared("O", false, FileRecordLock.None, false, false, FileRetryKind.None, 0, out string r1));

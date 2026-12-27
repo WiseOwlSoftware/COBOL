@@ -49,7 +49,7 @@ internal enum MagnitudeStep
 
 /// <summary>The one rounding decision (ISO §2023:14.7.4.3 GR3 to GR10): which neighbour each of the eight
 /// modes takes for a value that "cannot be exactly represented in the resultant identifier". Every lane asks it, the
-/// fixed-point divide kernels over any integer carrier (<c>CobolNum.RoundDiv</c>, <c>CobolNum.LandQuotient</c>,
+/// fixed-point divide kernels over any integer carrier (<c>CobolNum.RoundDiv</c>,
 /// <c>CobolExact</c>'s quotient), the standard-decimal rounding of a dropped digit run (<c>CobolDec.Round34Wide</c>,
 /// <c>DecUnscaled.TransferWide</c>, <c>DecUnscaled.RoundFromRemainder</c>) and the floating-point resultant's choice between two
 /// binary32 or binary64 neighbours (<c>FloatResultant</c>), and the lanes differ only in how they measure where the value

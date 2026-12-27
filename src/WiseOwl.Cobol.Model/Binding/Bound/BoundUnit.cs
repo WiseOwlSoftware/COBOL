@@ -85,11 +85,10 @@ internal sealed class BoundUnit
     /// <summary>The RETURNING item's description (see <see cref="FormalDescriptions"/>); null when the unit has none or is not
     /// described.</summary>
     public WiseOwl.Cobol.Runtime.Control.ActivationDescription? ReturningDescription;
-    /// <summary>The pairs of formals (earlier position, later position) whose descriptions are the same in both directions of
-    /// §2023:9.3.8.2.3's pair mode (<c>OoConformance.SignatureDifference</c>): the host entry gives one variable passed to both one
-    /// storage, and refuses it for any other pair.
+    /// <summary>For each formal, the position of the first formal of its description (the same in both directions of §2023:9.3.8.2.3's pair mode, <c>OoConformance.SignatureDifference</c>; its own
+    /// position for a BY VALUE one): the host entry gives one variable passed to formals of one description one storage, and refuses it for formals of two.
     /// Written at the end of the bind for an entry unit (<see cref="BoundCompilation.EntryUnits"/>); empty for any other.</summary>
-    public IReadOnlySet<(int Earlier, int Later)> FormalsOfOneDescription = new HashSet<(int, int)>();
+    public IReadOnlyList<int> FirstOfDescription = [];
 
     /// <summary>What this program, function or prototype unit is, as the repository records it.
     /// The one answer: the unit's record, the module's <c>Units</c> index and every <c>[CobolUnit]</c> read it.</summary>

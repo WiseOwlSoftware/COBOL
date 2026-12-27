@@ -104,7 +104,7 @@ public static class IntrinsicCatalog
     private static IntrinsicSig Build(IntrinsicFunction function) => function switch
     {
         // ── The 1989 Intrinsic Function Module (IntroducedIn 85, the NIST IF101A..IF142A surface) ──────────
-        // §2023:15.4.1 floating-math family (NativeFamily.Binary64: double + FromDouble quantization).
+        // §2023:15.4.1 floating-math family (NativeFamily.Binary64: a double, landed by the receiver).
         IntrinsicFunction.Acos => new(IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, IntrinsicBind.Runtime,   // §2023:15.8
             Uniform(ArgClass.Numeric, "§2023:15.8.3 AR1"),   // shall be of class numeric
             Domain: IntrinsicDomain.ClosedUnit, DomainRule: "§2023:15.8.3 rule 2", DomainRule1989: 2),

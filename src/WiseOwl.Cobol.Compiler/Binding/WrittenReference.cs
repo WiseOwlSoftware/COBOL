@@ -121,6 +121,16 @@ internal readonly struct WrittenReference
         return new WrittenReference(head, head, [.. kept], kept is [.., var last] ? StopWithoutResultRefMods(last.Node) : head.Stop);
     }
 
+    /// <summary>The slice from the last word of the reference on: the reference itself when it is not qualified, else the innermost identifier-3
+    /// (<see cref="ObjectOfProperty"/>). A function-identifier written without the word FUNCTION (§2023:8.4.3.2.3 SR2) cannot be qualified, so
+    /// this is the one part of a reference that can be one: the whole of <c>F (A)</c>, the object of <c>P OF Q OF F (A)</c>.</summary>
+    public WrittenReference FromLastWord()
+    {
+        var last = this;
+        while (last.ObjectOfProperty() is { } inner) last = inner;
+        return last;
+    }
+
     /// <summary>The slice that is the subject of the object view this reference ends in: the head word, the parts before the view and
     /// the view's own operand, <paramref name="term"/>, as the last qualifier (<c>A OF G AS C</c> is a view of <c>A OF G</c>).</summary>
     public WrittenReference SubjectOfView(WrittenReference term)

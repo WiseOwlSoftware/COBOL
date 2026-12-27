@@ -30,8 +30,9 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// `WHEN = "04"` (§2023:14.9.13.3 SR5/SR8: the object is "treated as though" preceded by the subject), and a bare
 /// condition-name as either (`EVALUATE TRUE WHEN FS-AVAIL`, `EVALUATE FS-AVAIL WHEN TRUE`).</item>
 /// </list>
-/// A range (<c>WHEN "00" THRU "09"</c>, an 88 with a THRU) is deliberately not a test for '04': whether it contains the
-/// value depends on the collating sequence it is ordered in, and it names no status.
+/// A range (an 88 with a THRU, <c>WHEN "04" THRU "07"</c>) tests for each of its two bounds, which it holds whatever collating sequence
+/// orders it. A status between the bounds (<c>WHEN "00" THRU "09"</c>) is deliberately not flagged: whether the range contains
+/// it depends on that sequence, and the range does not name it.
 /// <para>A reference is resolved, never matched by spelling. "A data item specified in a FILE STATUS
 /// clause" is a data item, not a word: the operand is the data item or the level-88 condition-name the binder resolved
 /// it to in its own name scope (qualifiers honoured; <see cref="ResolvedOperands"/>), and is the
@@ -92,6 +93,9 @@ internal sealed class FileStatusFlagRules(FlagContext flags)
             FileStatusRelation(value, subject, selectionObject);                       // EVALUATE "04" WHEN FS
             FileStatusConditionName(value, selectionObject);                           // EVALUATE TRUE WHEN FS-AVAIL
         }
+        else if (selectionObject.valueRange() is { } range)
+            foreach (var bound in range.valueOperand())
+                FileStatusRelation(subject, bound, selectionObject);                   // EVALUATE FS WHEN "04" THRU "07"
         else if (selectionObject.partialExpression() is { } partial)
             ScanConditionTree(partial);                                                // WHEN = "04"
     }
@@ -156,14 +160,14 @@ internal sealed class FileStatusFlagRules(FlagContext flags)
     }
 
     /// <summary>Flag a reference to a level-88 condition-name whose conditional variable is a FILE-STATUS item and one
-    /// of whose single VALUEs is '04' / '07': "a reference … that tests for" the status (a THRU range names none).</summary>
+    /// of whose VALUEs is '04' / '07', alone or as a bound of a range: "a reference … that tests for" the status.</summary>
     private void FileStatusConditionName(CobolParserCore.ValueOperandContext? operand, ParserRuleContext site)
     {
         if (BareCondition(operand) is not { } condition || !IsFileStatusItem(condition.Parent)) return;
         bool tests04 = false, tests07 = false;
         foreach (var (low, high) in condition.Values)
-            if (high is null)   // a singleton VALUE tests for exactly that status
-                switch (StatusTested(low))
+            foreach (string? bound in new[] { low, high })
+                switch (bound is null ? null : StatusTested(bound))
                 {
                     case "04": tests04 = true; break;
                     case "07": tests07 = true; break;

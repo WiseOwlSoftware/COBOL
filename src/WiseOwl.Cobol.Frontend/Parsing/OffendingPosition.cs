@@ -235,9 +235,12 @@ internal sealed class OffendingPosition
     /// residue run)? False where no construct was closed there.</summary>
     public bool ClosedConstructTakes() => ClosedJustBefore() is var (_, _, walk) && walk.TakesInAFormat(Token.Type);
 
-    /// <summary>Every token the construct the parser completed just before the token could still take (its
-    /// re-simulation's expected set, <see cref="ClosedJustBefore"/>); null where no construct was closed there.</summary>
-    public IntervalSet? ClosedConstructCouldTake() => ClosedJustBefore() is var (_, _, walk) ? walk.Expected() : null;
+    /// <summary>Every token the construct the parser completed just before the token could still take (<see cref="ClosedJustBefore"/>),
+    /// the predicates of its rules evaluated as they are for what the position itself admits, so the two can be compared; null where
+    /// no construct was closed there.</summary>
+    public IntervalSet? ClosedConstructCouldTake() => ClosedJustBefore() is var (closed, _, walk)
+        ? ResimulationWalk.AdmittedAt(_recognizer, _recognizer.Atn.ruleToStartState[closed.RuleIndex], closed, closed.Start, Token)?.Tokens ?? walk.Expected()
+        : null;
 
     /// <summary>Could a user-defined word stand at the token? The three readings the strategy
     /// already makes of a refused token, each asked of the token read as a user-defined word (<c>IDENTIFIER</c>, the

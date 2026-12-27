@@ -154,6 +154,53 @@ public static class TextViews
         return ManagedPointer<string>.OverView(() => Slice(item, start, size, true), v => StoreSlice(item, start, size, v, ' ', true, repeat: false), null);
     }
 
+    /// <summary>The storage area a formal or RETURNING item of varying length occupies (ISO §2023:14.2.3 GR8), which a part of it that is passed on is a part of:
+    /// <paramref name="area"/>, the argument's, or the area of the detached record <paramref name="item"/> carries (§2023:14.2.3 GR9, <see cref="TextRecord.Area"/>). Null when
+    /// the item is a view of storage that is no cell.</summary>
+    /// <param name="area">The area of the argument, or null when it came without one.</param>
+    /// <param name="bits">The number of bits one position of the item takes in its area.</param>
+    /// <param name="component">Whether the item is a dynamic-length one, whose content is a component of the cell.</param>
+    /// <param name="item">The carrier of the item.</param>
+    [GeneratedCodeCallable]
+    public static CellPointer? RecordArea(CellPointer? area, int bits, bool component, ManagedPointer<string> item) => area ?? item.ViewTag switch
+    {
+        AnyLengthView view => RecordArea(null, bits, component, view.Base),
+        DynamicView view => RecordArea(null, bits, component, view.Base),
+        _ => item.Record?.Area(bits, component),
+    };
+
+    /// <summary>The storage area of the argument <see cref="SliceCarrier"/> makes, which a formal of the activated element held as an area is laid over (ISO §2023:14.2.3 GR8:
+    /// "the same storage area as the argument"), or null when <paramref name="item"/> occupies no area.</summary>
+    /// <param name="area">The area <paramref name="item"/> occupies.</param>
+    /// <param name="bits">The number of bits one position of the item takes in its area.</param>
+    /// <param name="item">The carrier of the item the reference modification names.</param>
+    /// <param name="leftmost">The 1-based position in the item where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    [GeneratedCodeCallable]
+    public static CellPointer? SliceArea(CellPointer? area, int bits, ManagedPointer<string> item, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        if (area is null) return null;
+        int start = SliceAt(item, leftmost, length, allowZeroLength, out int size);
+        // a bit item that is passed by reference starts at a byte boundary (§2023:14.9.4.3 SR6)
+        return new CellPointer(area.Cell, area.Offset + (start - 1L) * bits / CobolBits.BitsPerByte, area.Generation)
+            { Extent = (int)(((long)size * bits + CobolBits.BitsPerByte - 1) / CobolBits.BitsPerByte) };
+    }
+
+    /// <summary><see cref="SliceArea"/> of a dynamic-length item, whose content is a component of the cell and has no position in it.</summary>
+    /// <param name="area">The area the item occupies, which names the component (<see cref="CellPointer.DynBase"/>).</param>
+    /// <param name="bytes">The number of bytes one position of the item takes.</param>
+    /// <param name="leftmost">The 1-based position in the item where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    [GeneratedCodeCallable]
+    public static CellPointer? DynamicSliceArea(CellPointer? area, int bytes, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        if (area is null || area.DynBase < 0) return null;
+        (int start, int size) = CobolString.SliceOf(leftmost, length, area.Cell.DynAt(area.DynBase).Length / bytes, allowZeroLength, "receiver");
+        return new CellPointer(area.Cell.DynContentCell(area.DynBase), (long)start * bytes) { Extent = size * bytes };
+    }
+
     /// <summary>The number of positions of the formal: its description's, or, described ANY LENGTH, its argument's (ISO §2023:13.18.2.4 GR1).</summary>
     /// <param name="formal">The carrier of the formal.</param>
     [GeneratedCodeCallable]

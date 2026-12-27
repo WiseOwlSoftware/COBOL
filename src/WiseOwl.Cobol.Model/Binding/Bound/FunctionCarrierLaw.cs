@@ -63,7 +63,7 @@ internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool
     /// <summary>A pure selection compared as numbers (<see cref="ValueShapes.Selects"/>).</summary>
     public bool Selects => !ComparesStrings && Shape.Selects();
 
-    /// <summary>MAX or MIN of numbers: the selections whose Int128 body delivers the value at a scale bound by the receiver.</summary>
+    /// <summary>MAX or MIN of numbers: the selections whose Int128 body delivers the value at the list's common scale.</summary>
     public bool LandsTheSelection => !ComparesStrings && Shape is ValueShape.Selection;
 }
 
@@ -88,16 +88,6 @@ internal readonly record struct ArgumentCarrier(NumericLane Lane, NumericLane He
 
     /// <summary>What an alignment to the list's common scale on the Int128 carrier reads: nothing of a wide value, which is past it.</summary>
     public IntrinsicCarrierRules.AlignedOperand? Aligned => Held == NumericLane.Wide ? null : Stated;
-}
-
-/// <summary>What the law reads of the receiver: the fraction digits its integer digits leave on the Int128 carrier
-/// (<c>ReceiverContext.ScaleHeadroom</c>), or null when it takes no value at a scale of its own or is not known (at bind time).</summary>
-internal readonly record struct ReceiverFacts(int? ScaleHeadroom)
-{
-    public static readonly ReceiverFacts Unknown = new(null);
-
-    /// <summary>Would landing a value of <paramref name="scale"/> fraction digits at the receiver cut some of them?</summary>
-    public bool Cuts(int scale) => ScaleHeadroom is { } headroom && headroom < scale;
 }
 
 /// <summary>The carrier a call's value is formed on (<see cref="FunctionCarrierLaw.Decide"/>). Closed: the renderer switches on it, so a
@@ -131,7 +121,7 @@ internal sealed record OnBinary64(FloatKind Kind) : CarrierChoice;
 
 /// <summary>
 /// <b>Which carrier an intrinsic function's value arrives on, written once</b>, as a pure function of the function, its arguments'
-/// carriers, the arithmetic mode and the receiver. §2023:15.4.1 leaves the choice to the implementor under native arithmetic ("the
+/// carriers and the arithmetic mode. §2023:15.4.1 leaves the choice to the implementor under native arithmetic ("the
 /// characteristics and representation of the returned value are defined by the implementor") and fixes it under a standard mode ("contained
 /// in a temporary standard data item in the intermediate form defined for the arithmetic mode in effect").
 /// </summary>
@@ -150,13 +140,12 @@ internal static class FunctionCarrierLaw
     /// <param name="arguments">The carriers of the arguments, in the order written; empty for a function without
     /// any.</param>
     /// <param name="arithmetic">The arithmetic mode in effect for the source element (§2023:11.9.5.2).</param>
-    /// <param name="receiver">What is known of the receiving item, <see cref="ReceiverFacts.Unknown"/> at bind time.</param>
     /// <param name="checksIntermediateRange">The statement checks the range of its native intermediate (DOC-A.1-179), so a value past the
     /// Int128 carrier is the size error condition there and not a value to be held.</param>
     internal static CarrierChoice Decide(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ArithmeticMode arithmetic,
-        ReceiverFacts receiver, bool checksIntermediateRange) =>
+        bool checksIntermediateRange) =>
         DecidedByFunction(function, arithmetic)
-        ?? (ArithmeticModes.IsDecimalEngine(arithmetic) ? Standard(function, arguments, receiver) : Native(function, arguments, receiver, checksIntermediateRange));
+        ?? (ArithmeticModes.IsDecimalEngine(arithmetic) ? Standard(function, arguments) : Native(function, arguments, checksIntermediateRange));
 
     /// <summary>The choices the function and the arithmetic mode fix whatever the arguments are, so the renderer reads none of them; null
     /// where an argument decides.</summary>
@@ -180,15 +169,14 @@ internal static class FunctionCarrierLaw
 
     /// <summary>STANDARD-DECIMAL, a unary function or a selection: the Int128 body is digit-identical to the SDIDI evaluation while every
     /// argument is on the Int128 carrier and enters the SDIDI exactly; otherwise the SDIDI body is the value.</summary>
-    private static CarrierChoice Standard(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ReceiverFacts receiver)
+    private static CarrierChoice Standard(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments)
     {
         return arguments.Any(a => a.Held != NumericLane.Scaled) || (function.Shape.ConvertsTheArgument() && arguments.Any(a => a.LiftRounds))
-            || LandingLosesTheSelection(function, arguments, receiver)
+            || (function.LandsTheSelection && AlignmentMayLeaveCarrier(function, arguments))
             ? new OnSdidi(Standard: true) : new OnScaled();
     }
 
-    private static CarrierChoice Native(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ReceiverFacts receiver,
-        bool checksIntermediateRange)
+    private static CarrierChoice Native(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, bool checksIntermediateRange)
     {
         if (IsBinary64(function, arguments))
             return new OnBinary64(KindOf(function, arguments));
@@ -200,9 +188,13 @@ internal static class FunctionCarrierLaw
             && arguments.All(a => a.Held is NumericLane.Wide or NumericLane.Scaled))
             return OnWideForm(function, arguments);
 
-        // A list whose common-scale image may leave the Int128 carrier is evaluated whole, and rounded once by the receiver
-        // (§2023:14.7.4.3). Ahead of the SDIDI arm: a run-time-scaled argument is exact, and the SDIDI's 34 digits would round it.
-        if (function.Has(CarrierColumns.WholeAligned) && AlignmentMayLeaveCarrier(function, arguments)) return new OnWholeAligned();
+        // A list whose common-scale image may leave the Int128 carrier, or an all-fixed-point list with an argument past it already, is evaluated whole, and
+        // rounded once by the receiver (§2023:14.7.4.3). Ahead of the SDIDI arm: such an argument is exact, and the SDIDI's 34 digits would round it. Beside
+        // an SDIDI argument the exact value is rounded once to the SDIDI (docs/conformance DOC-A.1-123).
+        if (function.Has(CarrierColumns.WholeAligned)
+            && (AlignmentMayLeaveCarrier(function, arguments)
+                || (arguments.Any(a => a.Held is NumericLane.Wide or NumericLane.Exact)
+                    && arguments.All(a => a.Held is NumericLane.Scaled or NumericLane.Wide or NumericLane.Exact)))) return new OnWholeAligned();
 
         // No argument is wide and the value may be: the magnitude of the least 16-byte binary value, a sum of values bounded only by their
         // carrier. The Int128 body raises the size error condition there, which is right where its checking is enabled (DOC-A.1-179) and would end
@@ -219,8 +211,8 @@ internal static class FunctionCarrierLaw
         // standard-mode value in every mode, so that no receiver can change it.
         if (function.Facts.ValueMayLeaveCarrier || function.Shape is ValueShape.Mean) return new OnSdidi(Standard: false);
         // A selection returns "the content of the argument-1" selected (§2023:15.59.4 RV1), so it is made on the exact values where no one
-        // carrier delivers every argument's: a list of mixed kinds, a 39-digit item, a common scale the receiver's headroom would cut.
-        if (function.Selects && (SelectionNeedsExactLane(function, arguments) || LandingLosesTheSelection(function, arguments, receiver)
+        // carrier delivers every argument's: a list of mixed kinds, a 39-digit item, a common scale past the carrier.
+        if (function.Selects && (SelectionNeedsExactLane(function, arguments) || (function.LandsTheSelection && AlignmentMayLeaveCarrier(function, arguments))
             || IntrinsicCarrierRules.SelectionMayLeaveCarrier([.. arguments.Select(a => a.Aligned)])))
             return new OnSdidi(Standard: false);
         return new OnScaled();
@@ -277,13 +269,6 @@ internal static class FunctionCarrierLaw
     private static bool AlignmentMayLeaveCarrier(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments) =>
         IntrinsicCarrierRules.AlignmentMayLeaveCarrier(function.Shape, [.. arguments.Select(a => a.Aligned)]);
 
-    /// <summary>Would the Int128 body of MAX or MIN lose the selected value? It delivers it at the list's common scale, which may take it
-    /// past the carrier or past the fraction digits the receiver's integer digits leave, cutting it before the receiver's one
-    /// rounding.</summary>
-    private static bool LandingLosesTheSelection(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ReceiverFacts receiver) =>
-        function.LandsTheSelection
-        && (AlignmentMayLeaveCarrier(function, arguments) || receiver.Cuts(arguments.Max(a => a.Stated?.Scale ?? 0)));
-
     private static IntrinsicCarrierRules.WideArgument Wide(ArgumentCarrier argument)
     {
         var stated = argument.Stated ?? new IntrinsicCarrierRules.AlignedOperand(0, 0, false);
@@ -332,7 +317,7 @@ internal static class FunctionCarrierLaw
         {
             if (!argumentLanes.Any(lanes => lanes.Contains(held))) continue;
             var moved = arguments.Select((a, i) => argumentLanes[i].Contains(held) ? a with { Held = held } : a).ToList();
-            if (ValueLane(function, Decide(function, moved, arithmetic, ReceiverFacts.Unknown, checksIntermediateRange)) == NumericLane.Sdidi) return ExactOrSdidi;
+            if (ValueLane(function, Decide(function, moved, arithmetic, checksIntermediateRange)) == NumericLane.Sdidi) return ExactOrSdidi;
         }
         return NodeLane.Any(NumericLane.Scaled, NumericLane.Wide, NumericLane.Exact);
     }

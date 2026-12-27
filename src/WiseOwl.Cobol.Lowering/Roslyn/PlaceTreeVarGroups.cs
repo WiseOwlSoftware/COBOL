@@ -89,6 +89,21 @@ internal sealed partial class PlaceTree
                 StructCall(inner, AccessDir.Sending, t => RecordStructMembers.CurrentExtents(t, odo is not OdoCount.NoTable), [.. StructCount(odo)]),
         };
 
+    /// <summary>The layout object of a variable-length record (<c>CobolContiguousLayout</c>): the record struct's <c>__Contiguous</c> (DataDivision/GroupVarMembers), or the
+    /// one its cell's window states. The one layout that decomposes the record also locates a key a variable-length member precedes and gives the fixed form its places, so they
+    /// cannot disagree. The indexed key registrations, the SORT/MERGE key and the SORT/MERGE transfers read it.</summary>
+    public EmitExpr ContiguousLayout(Place record)
+    {
+        var (inner, _) = PeelOdo(record, maximum: false);
+        if (inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow g } v)
+            return _b.Call(RuntimeRefs.StorageCell.LayoutOf, null, _b.Constant(Int, v.Width), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax),
+                CellLayoutNodes.Span(_b, g.DynStructure), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo));
+        var value = Read(record);
+        if (value.Type is not ModuleType structType)
+            throw new InvalidOperationException($"the record '{record.Item.CobolName}' a layout is read from is a {EmitTypeText.Format(value.Type)}, not a variable-length record struct");
+        return _b.Call(RecordStructMembers.ContiguousLayout(structType), value);
+    }
+
     /// <summary>The store of a §2023:8.5.1.12 carrier into a variable-length group, distributing its fixed run and its variable-length components into the group's own members:
     /// the activation boundary's copy-in and copy-out, a record read back, and a statement's receiving operand (§2023:14.9.25.4 GR9). <paramref name="receivingOperand"/> marks
     /// the last: an OCCURS DEPENDING table whose data-name-1 lies outside the group is then used only to its current count (§2023:13.18.38.4 GR8a), every other store takes the

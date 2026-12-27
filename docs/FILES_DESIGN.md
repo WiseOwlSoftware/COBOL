@@ -136,12 +136,20 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   `RecordAreaImage.Extents` — the generated `CurrentExtents()` (`CobolContiguousLayout.ExtentsOf` over
   `AsVarImage()`), or `StorageCell.ContiguousExtentsAt` for a cell-backed group, arm for arm the twin of the image
   (`PlaceTree.CurrentExtents`). It is a `RecordExtents` (each component's fixed-run offset and current
-  length) passed as the named `areaExtents` argument of `CobolFile.WriteShared` / `RewriteShared` /
-  `ReadKeyedShared` / `StartIndexed` / `DeleteShared` and of `CobolSort.Release` / `ReleaseStatement`. It is framing,
+  length). Record and table travel as ONE value, `TransferRecord` (image and extents), so no transfer can drop the
+  table: every entry that takes a record from the program (`CobolFile.WriteShared` / `RewriteShared` /
+  `ReadKeyedShared` / `StartIndexed` / `DeleteShared`, `CobolSort.Release` / `ReleaseStatement`) takes it, every entry that
+  hands one back (`CobolFile.CurrentRecord`, `CobolSort.Return` / `ReturnStatement` / `LastReturned`) returns it, and the
+  lowering builds it in one place (`RecordAreaImage.SentExpr`); a record with no variable-length components says so
+  (`TransferRecord.Undivided`). It is framing,
   never record data (§2023:12.4.5.11.4 GR1): `RecordFraming` writes it after a frame's length word, flagged by bit 31 of
   that word, in both the stream shape (a RECORD VARYING record-sequential file) and the store shape (relative and
   indexed — `StoredFrame`); the sort store holds it beside the record and an indexed record's frame in the prime tree carries it; a READ / RETURN hands it back
-  as `RecordArea.CurrentRecordExtents` / `CobolSort.LastReturnedExtents`, written only through `NoteRecordRead`.
+  in `RecordArea.Current` / `CobolSort.LastReturned`, written only through `NoteRecordRead` and the sort's RETURN. A record a SORT
+  or MERGE reads from a file of fixed-length records (D-FRA (vi)) has no table on the medium; `CobolSort.FixedFormRecord` gives it the
+  one its layout states, marked `RecordExtents.Padded` (the spaces that fill each component are padding, which the receiver drops), and
+  a run file and a frame keep that mark. `CobolSort.GivingForm` gives a returned record the form of a GIVING file that keeps
+  no table: the fixed form by the GIVING file's own layout, or the unpadded contiguous line.
   `CobolContiguousLayout` honours it only when `RecordExtents.Describes` accepts it — the receiving group's
   components at the same fixed-run offsets (§2023:8.5.1.12.2) and each within the record — so a
   record written through another description, or held where no frame exists (a LINE
@@ -1702,7 +1710,7 @@ description-wide leading part of the record, yet §2023:13.18.43.4 GR6/GR7 give 
 §2023:14.9.30.4 GR4b (§1985:VII.4.4.4 GR8b) moves THE CURRENT RECORD sized by the clause. The sender is then a
 `BoundCurrentRecord` even for a Format 1 file (designated an alphanumeric group move: it is no one data item the
 descriptions define), and `OperandCharacters.CurrentRecord` windows the CONNECTOR's current record (`CobolFile.CurrentRecord`; for
-RETURN, `CobolSort.LastReturnedImage`) instead of the area image. The record is within the file's fixed attributes, so
+RETURN, `CobolSort.LastReturned`) instead of the area image. The record is within the file's fixed attributes, so
 the status stays 00 (§1985:VII.1.3.5 GRL2.1b) and GR14/GR15's truncation-and-04 has nothing to act on; an in-range
 record is never cut to the largest description. Format 3 and a file with a variable-length record are excluded (GR18;
 D-FRA's contiguous image).
@@ -1867,10 +1875,10 @@ is that one test, over the file's own record descriptions, and `SortTransferEmit
 §2023:14.9.30.4 GR15's per-record-area test for the READ's own fill (any national record description of the FD, so a
 `PIC 9(3) USAGE NATIONAL` record got the alphanumeric space and a two-record FD with one national record the
 national one). `RecordFill.Fit` is the one right-fill both use; the USING release calls `CobolSort.FillTo` with the
-USING file's answer, and the GIVING loop calls it before the governed write with the GIVING file's, unless the file's
-record size varies (nothing fixed to fill to), it is LINE SEQUENTIAL (§2023:14.9.51.4 GR21 strips trailing spaces on write,
-so the connector's own fit-and-trim owns its shape), or the returned record carries an extent table (a
-variable-length group, whose D-FRA (vi) fixed form pads each member itself). The printed SORT GR16 a) / b) say
+USING file's answer (the fill begins after the record's last character, so its extent table still divides it, and a key behind
+a variable-length member is read where the member ends), and the GIVING loop calls `CobolSort.GivingForm` before the governed
+write with the GIVING file's, unless the file's record size varies (nothing fixed to fill to) or it is LINE SEQUENTIAL
+(§2023:14.9.51.4 GR21 strips trailing spaces on write, so the connector's own fit-and-trim owns its shape). The printed SORT GR16 a) / b) say
 file-name-2 where the rule's lead-in names the GIVING file (file-name-3; the MERGE twin names file-name-4): a slip of
 the standard, read against the GIVING file. Witness: `conformance:cases/14.9.24-MERGE/pb1140_sort_merge_short_record_fill`.
 
@@ -3154,7 +3162,7 @@ the image of the FROM operand itself**: `MoveBinder.BindFilePhraseRecord` return
 (`BoundWrite.Record`, `BoundRewrite.Record`, the keyed twins) and binds no MOVE. A function value and a reference-modified item are held
 in the intermediate result item `SendingValueTemp.Materialize` provides, and a literal in an item of its own description
 (`SendingValueTemp.MaterializeLiteral`); both stores are pre-ops ahead of the statement. Every emitter then sends
-`RecordAreaImage.SendImage(record)` through the one record-area channel (`ReleasedRecordEmitter.SentRecordImage`); the operand is not one
+`RecordAreaImage.SendImage(record)` through the one record-area channel (`ReleasedRecordEmitter.SentRecord`); the operand is not one
 of the file's records, so `FileModel.TransfersPastRecord` is false and the image is sent as it stands. The size rules measure that operand
 (§2023:14.9.51.4 GR14; §2023:14.9.35.4 GR16, GR17 b), GR20) beside the number of bytes in the record, which a DEPENDING ON item gives
 (§2023:13.18.43.4 GR13 a)): the statement tells the runtime that its image is an implicit record (`ReleasedRecordEmitter.ImplicitRecordArg`),

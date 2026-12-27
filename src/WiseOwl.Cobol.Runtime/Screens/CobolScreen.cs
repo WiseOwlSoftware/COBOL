@@ -91,12 +91,12 @@ public sealed class CobolScreen
     [GeneratedCodeCallable]
     public ScreenOutcome Display(int item, long line, long column)
     {
-        Statement statement = Begin(item, line, column);
+        Statement statement = Begin(item, line, column, IsReferencedByDisplay);
         VirtualScreen screen = statement.Screen;
 
         // §2023:13.18.6.3 GR1: "The audio tone sounds once at the start of the execution of the DISPLAY screen statement regardless
         // of how many entries specify the clause".
-        foreach (PlacedField field in statement.Range)
+        foreach (PlacedField field in statement.Fields)
         {
             if (!field.Participates || (Attributes(field.Item) & ScreenAttributes.Bell) == 0) continue;
             statement.Bell();
@@ -106,7 +106,7 @@ public sealed class CobolScreen
         // §2023:14.9.11.4 GR13: the items are shown "in the order that the screen items are specified within screen-name-1". For
         // each: BLANK, then ERASE, then the data of an output item. An item that is only an input item is not shown.
         var cleared = new bool[_layout.Length];
-        foreach (PlacedField field in statement.Range)
+        foreach (PlacedField field in statement.Fields)
         {
             if (!field.Participates) continue;
             Clear(statement, item, field, cleared);
@@ -118,7 +118,7 @@ public sealed class CobolScreen
             statement.PlaceCursor(field.Line, field.Column + field.VisibleLength);
         }
 
-        statement.TestOverlap(_layout, item, ScreenBehavior.Output);
+        statement.TestOverlap(_layout, ScreenBehavior.Output);
         return statement.End(NormalTermination, cursor: false);
     }
 
@@ -132,20 +132,20 @@ public sealed class CobolScreen
     [GeneratedCodeCallable]
     public ScreenOutcome Accept(int item, long line, long column, long cursorLocator)
     {
-        Statement statement = Begin(item, line, column);
+        Statement statement = Begin(item, line, column, static _ => true);
         VirtualScreen screen = statement.Screen;
         if (!statement.Showing) return statement.End(NoScreenMode, cursor: false);
 
         // §2023:9.2.3 item 3 a: "no input screen item was located at a valid screen position".
         bool hasInput = false;
-        foreach (PlacedField field in statement.Range)
+        foreach (PlacedField field in statement.Fields)
             hasInput |= field.Participates && _layout[field.Item].Size > 0 && (_layout[field.Item].Behavior & ScreenBehavior.Input) != 0;
         if (!hasInput) return statement.End(NoInputItem, cursor: false);
 
         // The fields of the statement that have character positions, and for each the number of its input field or -1.
         var inputs = new List<Shown>();
         var shownFields = new List<(Shown Shown, int Input)>();
-        foreach (PlacedField field in statement.Range)
+        foreach (PlacedField field in statement.Fields)
         {
             if (!field.Participates || _layout[field.Item].Size == 0) continue;
             Shown shown = Show(statement, field);
@@ -161,7 +161,7 @@ public sealed class CobolScreen
         {
             if (!shown.Secure) Draw(screen, shown, shown.Fitted);
         }
-        statement.TestOverlap(_layout, item, ScreenBehavior.Input);
+        statement.TestOverlap(_layout, ScreenBehavior.Input);
 
         if (!statement.HasKeyboard) return statement.End(NoKeyboard, cursor: false);
 
@@ -242,12 +242,21 @@ public sealed class CobolScreen
 
     private ScreenAttributes Attributes(int item) => ScreenAppearance.Attributes(_layout, item, _attributes.Entries);
 
-    /// <summary>The start of a screen statement: the run unit's screen and terminal, the operands read at most once, and the whole
-    /// record placed (§2023:14.9.1.4 GR15: "evaluated once at the start of execution of the statement").</summary>
-    private Statement Begin(int item, long line, long column)
+    /// <summary>Whether a DISPLAY does anything with an elementary item. It transfers data "to each elementary screen item that is
+    /// subordinate to screen-name-1 and is specified with the FROM, USING, or VALUE clause" and those are the items it references
+    /// (§2023:14.9.11.4 GR13); BLANK, ERASE and BELL act in it too (§2023:13.18.7.3, §2023:13.18.21.4, §2023:13.18.6.3). An item
+    /// with a TO phrase alone is an item of ACCEPT, and its position sets no condition here.</summary>
+    private bool IsReferencedByDisplay(int item) =>
+        (_layout[item].Behavior & (ScreenBehavior.Output | ScreenBehavior.BlankScreen | ScreenBehavior.BlankLine
+            | ScreenBehavior.EraseScreen | ScreenBehavior.EraseLine)) != 0
+        || (Attributes(item) & ScreenAttributes.Bell) != 0;
+
+    /// <summary>The start of a screen statement: the run unit's screen and terminal, the operands read at most once, and the
+    /// fields of the named entry placed (§2023:14.9.1.4 GR15: "evaluated once at the start of execution of the statement").
+    /// <paramref name="isReferenced"/> says of an elementary item of the named entry whether its position can set a condition
+    /// in this statement.</summary>
+    private Statement Begin(int item, long line, long column, Func<int, bool> isReferenced)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(item);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(item, _layout.Length);
         RunUnitScreen owner = RunUnit.Current.Screen;
         bool showing = owner.Begin(out VirtualScreen screen, out ITerminal terminal);
         var values = new Dictionary<int, long>();
@@ -256,14 +265,12 @@ public sealed class CobolScreen
             if (!values.TryGetValue(index, out long value)) values.Add(index, value = _operand(index));
             return value;
         }
-        var log = new ScreenConditionLog();
-        PlacedField[] fields = ScreenPlacement.Place(_layout, line, column, Operand, screen.Size, ref log);
-        int end = ScreenPlacement.EndOf(_layout, item);
-        int from = 0;
-        while (from < fields.Length && fields[from].Item < item) from++;
-        int to = from;
-        while (to < fields.Length && fields[to].Item < end) to++;
-        var statement = new Statement(owner, screen, terminal, showing, fields, from, to, Operand) { Log = log };
+        PlacedField[] fields = ScreenPlacement.Place(_layout, item, line, column, Operand, screen.Size);
+        var statement = new Statement(owner, screen, terminal, showing, fields, Operand);
+        foreach (PlacedField field in fields)
+        {
+            if (isReferenced(field.Item)) statement.Log.Add(field);
+        }
         // The terminal could not be put in screen mode.
         if (!showing) statement.Log.Add(ScreenConditions.Implementor);
         return statement;
@@ -363,7 +370,7 @@ public sealed class CobolScreen
 
     /// <summary>One execution of a screen statement. Every call of the device goes through it.</summary>
     private sealed class Statement(RunUnitScreen owner, VirtualScreen screen, ITerminal terminal, bool showing, PlacedField[] fields,
-        int from, int to, Func<int, long> operand)
+        Func<int, long> operand)
     {
         public ScreenConditionLog Log;
 
@@ -404,7 +411,7 @@ public sealed class CobolScreen
         public Func<int, long> Operand => operand;
 
         /// <summary>The fields of the entry the statement names and of its subordinates, in declaration order.</summary>
-        public ReadOnlySpan<PlacedField> Range => fields.AsSpan(from, to - from);
+        public ReadOnlySpan<PlacedField> Fields => fields;
 
         /// <summary>Put the cursor at a position of the statement's placement. The placement stands when the terminal's size
         /// changes during the statement (docs/conformance, D-SCREEN-RESIZE), so the position is brought into the screen as it is
@@ -417,9 +424,9 @@ public sealed class CobolScreen
 
         /// <summary>§2023:14.9.11.4 GR13 and §2023:14.9.1.4 GR22: two overlapping items of the statement's kind set
         /// EC-SCREEN-FIELD-OVERLAP to exist. It is detected after the placement conditions.</summary>
-        public void TestOverlap(ScreenFieldSpec[] layout, int item, ScreenBehavior kind)
+        public void TestOverlap(ScreenFieldSpec[] layout, ScreenBehavior kind)
         {
-            if (ScreenPlacement.FindOverlap(layout, fields, item, kind).Later >= 0) Log.Add(ScreenConditions.FieldOverlap);
+            if (ScreenPlacement.FindOverlap(layout, fields, kind).Later >= 0) Log.Add(ScreenConditions.FieldOverlap);
         }
 
         /// <summary>Show the screen, hand it to the dump of the virtual screen, and answer the outcome. A CRT status

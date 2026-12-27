@@ -149,6 +149,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-DEBUG-STORE** (determination): a program's store into DEBUG-ITEM or a member
 - **D-DL1** (determination): [§2023:14.9.20.4 GR7](../../../../standard/2023/clause-14-9-20/#14-9-20-4-gr7)'s length-zeroing is the GR6c arm's rule, not a post-pass over all three sending-operand arms
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
+- **D-INITIALIZE-NO-ITEM** (determination): INITIALIZE identifies identifier-1 also when its phrases select no item
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group

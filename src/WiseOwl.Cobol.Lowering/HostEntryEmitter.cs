@@ -23,8 +23,8 @@ namespace WiseOwl.Cobol.Lowering;
 /// <para><b>It is a caller, not a second boundary.</b> The body of <c>Call</c> is exactly these parts:
 /// <c>__CobolModule.EnsureRegistered()</c> (a definition's entry only); one
 /// <see cref="HostLanding"/> landing per formal into a detached storage of the formal's own description, with the alias
-/// grouping (one storage for one variable given to two formals of one description, <see cref="HostLanding.RequireDistinct"/>
-/// for two descriptions); one <c>CobolArg</c> per formal over that storage, stating the
+/// grouping (one storage for one variable given to two formals of one description, a refusal for two descriptions:
+/// <see cref="HostFormals"/>); one <c>CobolArg</c> per formal over that storage, stating the
 /// description a CALL site that checks EC-PROGRAM-ARG-MISMATCH states; exactly one <c>ProgramTable.CallProgram</c> with
 /// <c>callerPath: null</c> (the outermost boundary) and <c>siteArgMismatchChecking: true</c>; a
 /// <c>finally</c> of <see cref="HostLanding"/> decodes; the RETURNING decode. No catch clause, no instance, no mapping of
@@ -162,13 +162,15 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         // The records render first, so every member profile they name is declared with the formals' own.
         var published = new PublishedRecordEmitter(b, className, MemberProfile);
         var recordTypes = records.Select(r => published.Emit(r.Group, r.Name)).ToList();
-        var call = new CallBuilder(atoms, editionYear, b, unit, classType, formals, returning).Method();
+        var builder = new CallBuilder(atoms, editionYear, b, unit, classType, formals, returning);
+        var call = builder.Method();
 
         // The class is a declared type: its repository record, its profile and seed fields, its published records (nested
         // record structs), its Call and its Cancel are nodes.
         var decl = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var (field, init) in profiles)
             decl.Add(b.Stamp(new FieldDecl(field, RuntimeRefs.Types.NumProfile, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], init)));
+        if (builder.Sharing() is { } sharing) decl.Add(sharing);
         // the description's fresh cell
         foreach (var (field, factory) in seeds)
             decl.Add(b.Stamp(new FieldDecl(field, PublishedRecordMethods.CellFactory, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], factory)));
@@ -230,6 +232,37 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     {
         private readonly Local _bad = b.NewLocal("__hbad", RuntimeRefs.Types.FormatException);
 
+        /// <summary>The formals whose <c>ref</c> parameter can refer to another's variable, since another one has its CLR type, with their positions in the <c>HostFormals</c>.</summary>
+        private readonly Dictionary<Item, int> _sharing = Numbered(formals.Where(f => !f.ByValue).GroupBy(f => EmitTypeText.Format(f.Variable)).Where(g => g.Skip(1).Any()).SelectMany(g => g));
+
+        /// <summary>The descriptions (<see cref="BoundUnit.FirstOfDescription"/>) that several formals have: only those formals ask for a storage already landed.</summary>
+        private readonly HashSet<int> _severalOf = [.. formals.Where(f => !f.ByValue).GroupBy(f => unit.FirstOfDescription[f.Position]).Where(g => g.Skip(1).Any()).Select(g => g.Key)];
+
+        private static Dictionary<Item, int> Numbered(IEnumerable<Item> items)
+        {
+            var positions = new Dictionary<Item, int>(ReferenceEqualityComparer.Instance);
+            foreach (var item in items.OrderBy(f => f.Position)) positions.Add(item, positions.Count);
+            return positions;
+        }
+
+        private FieldRef FormalsField => new(classType, "__hf", RuntimeRefs.Types.HostFormals, true);
+
+        /// <summary>The field that declares the formals which can share a variable; null when there are none.</summary>
+        internal FieldDecl? Sharing()
+        {
+            if (_sharing.Count == 0) return null;
+            var types = new Dictionary<string, int>(StringComparer.Ordinal);
+            int TypeOf(Item f)
+            {
+                string type = EmitTypeText.Format(f.Variable);
+                if (!types.TryGetValue(type, out int number)) types.Add(type, number = types.Count);
+                return number;
+            }
+            return b.Stamp(new FieldDecl("__hf", RuntimeRefs.Types.HostFormals, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [],
+                b.New(RuntimeRefs.HostFormals.New, b.ArrayInit(IntType, [.. _sharing.Keys.Select(f => I(TypeOf(f)))]),
+                    b.ArrayInit(IntType, [.. _sharing.Keys.Select(f => I(unit.FirstOfDescription[f.Position]))]), b.ArrayInit(Str, [.. _sharing.Keys.Select(f => S(f.Name))]))));
+        }
+
         /// <summary>A formal's <c>Call</c> parameter: BY VALUE by value, BY REFERENCE by <c>ref</c> (the variable the activated program's stores reach, ISO
         /// §2023:14.2.3 GR8), and nullable when the formal is OPTIONAL (null is the omitted argument, §2023:14.9.4.4 GR11).</summary>
         private ParameterDecl Parameter(Item f) => b.Stamp(new ParameterDecl(f.Name, f.Variable, f.Nullability, null, RefKind: f.ByValue ? EmitRefKind.None : EmitRefKind.Ref));
@@ -271,42 +304,27 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             if (!unit.IsPrototype)
                 body.Add(b.Commented(b.Do(b.Call(new MethodRef(new ModuleType(ModuleNamespace.RegistrarClass), "EnsureRegistered", [], Void, true, 0), null)),
                     "this assembly's programs, once per run unit"));
-            // 1. Landing, before anything is activated. Only two ref
-            //    parameters of one CLR type can refer to one variable. One description: one storage, so the earlier
-            //    formal's cell is the later one's when the variable is one (the landing's AreSame arm). Two descriptions:
-            //    one storage cannot be both, so the variable is refused by its own statement, and every such statement
-            //    precedes the first landing, so the shape rule is decided before any value is: a value one formal would
-            //    refuse never hides that the call is malformed. The two storages' cells are of different types whenever
-            //    the descriptions land differently (an index and a PIC 99 item are both `ref long`; NIST IC207A), so the
-            //    refusal is never an arm of the landing.
-            var aliases = new List<(Func<EmitExpr> Test, Item Earlier)>[formals.Count];
-            for (int i = 0; i < formals.Count; i++)
-            {
-                var f = formals[i];
-                aliases[i] = [];
-                if (f.ByValue) continue;
-                for (int j = i - 1; j >= 0; j--)
-                {
-                    var e = formals[j];
-                    if (e.ByValue || !EmitTypeText.Same(e.Host, f.Host) || (e.Optional != f.Optional && IsValueType(e.Type))) continue;
-                    EmitExpr SameVariable() => b.Call(new MethodInstance(RuntimeRefs.Unsafe.AreSame, [e.Variable]), null, b.AddressOf(Param(e)), b.AddressOf(Param(f)));
-                    // The arm shares only a storage that exists, so one null variable is landed as two would be:
-                    // an OPTIONAL later formal is omitted before the arm is asked (below), and when only the earlier
-                    // formal is OPTIONAL it was omitted, so the later one lands the null by its own row (a text refuses
-                    // it, a data pointer's is NULL).
-                    if (unit.FormalsOfOneDescription.Contains((j, i)))
-                        aliases[i].Add((e.Optional && !f.Optional ? () => b.Logical(LogicalOp.AndAlso, SameVariable(), b.IsNull(Cell(e), negated: true)) : SameVariable, e));
-                    else
-                        body.Add(b.Do(b.Call(RuntimeRefs.HostLanding.RequireDistinct, null, SameVariable(), S(e.Name), S(f.Name))));
-                }
-            }
+            // 1. Landing, before anything is activated. Only two ref parameters of one CLR type can refer to one variable
+            //    (HostFormals): formals of one description then have one storage, and formals of two are refused before the
+            //    first landing, so the shape rule is decided before any value is: a value one formal would refuse never hides
+            //    that the call is malformed.
             //    Then each host value into a detached storage of its formal's description, exactly or refused (HostLanding).
+            var shared = b.NewLocal("__hv", RuntimeRefs.Types.HostVariables);
+            if (_sharing.Count > 0)
+            {
+                body.Add(b.LocalDecl(shared, b.Constant(RuntimeRefs.Types.HostVariables, null)));
+                var addresses = b.ArrayInit(new PrimitiveType(Primitive.Int64),
+                    [.. _sharing.Keys.Select(f => b.Call(new MethodInstance(RuntimeRefs.HostLanding.Address, [f.Variable]), null, b.AddressOf(Param(f))))]);
+                var read = b.Call(RuntimeRefs.HostFormals.Variables, b.Load(b.FieldAt(null, FormalsField)), b.Call(RuntimeRefs.HostLanding.Collections, null), addresses);
+                body.Add(b.DoWhile(b.Block(b.Do(b.Store(b.LocalAt(shared), read))), b.IsNull(b.Load(b.LocalAt(shared)))));
+            }
             for (int i = 0; i < formals.Count; i++)
             {
                 var f = formals[i];
                 EmitExpr landed = Storage(f);
-                for (int k = aliases[i].Count - 1; k >= 0; k--)
-                    landed = b.Conditional(aliases[i][k].Test(), Cell(aliases[i][k].Earlier), landed);
+                if (_sharing.TryGetValue(f, out int at) && _severalOf.Contains(unit.FirstOfDescription[i]))
+                    landed = b.Coalesce(b.Call(new MethodInstance(RuntimeRefs.HostVariables.Landed, [f.Cell.Type]), b.Load(b.LocalAt(shared)), I(at)),
+                        b.Call(new MethodInstance(RuntimeRefs.HostVariables.Land, [f.Cell.Type]), b.Load(b.LocalAt(shared)), I(at), landed));
                 if (f.Optional) landed = b.Conditional(Omitted(f), b.Constant(f.Cell.Type, null), landed);
                 body.Add(Land(f, landed));
             }
@@ -314,7 +332,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 body.Add(Land(returning, ReceiverSeed(returning)));
             // 2. One CobolArg per formal over that storage, as a CALL site that checks EC-PROGRAM-ARG-MISMATCH renders it.
             EmitExpr args = formals.Count == 0 ? b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.CobolArg]), null)
-                : b.ArrayInit(RuntimeRefs.Types.CobolArg, [.. formals.Select(Arg)]);
+                : LongArray.Of(b, RuntimeRefs.Types.CobolArg, [.. formals.Select(Arg)], "__hargs", body);
             EmitExpr ret = returning is null ? b.Constant(NullableArg, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.CobolArg), ArgOver(returning, CobolPassMode.Reference));
             bool decodes = formals.Any(f => !f.ByValue) || returning is not null;
             if (decodes) body.Add(b.LocalDecl(_bad, b.Constant(RuntimeRefs.Types.FormatException, null)));

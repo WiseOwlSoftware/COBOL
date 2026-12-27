@@ -520,9 +520,9 @@ public static class NumericImage
     {
         int n = Width(item);
         // §2023:14.9.25.4 GR6d.2.b: an unsigned receiving item takes the absolute value of the sending value. This is a
-        // value-domain rule; the unsigned carrier lanes above therefore never come through here, because their
-        // "negative" Int128 is a reinterpreted bit pattern, not a negative value.
-        if (!item.Signed && unscaled < 0) unscaled = -unscaled;
+        // value-domain rule, and the content of an unsigned 16-byte container has no negative Int128 value: the store returns its
+        // bits (FixedPointStore.StoreU, ParseImage), which are encoded as they are.
+        if (!item.Signed && unscaled < 0 && !item.ImageExceedsInt128) unscaled = -unscaled;
         return BinaryBytes(Mask(unchecked((UInt128)unscaled), n), n);
     }
 

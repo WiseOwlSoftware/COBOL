@@ -35,10 +35,12 @@ public sealed class ScreenPlacementTests
         Place(layout, out _, line, column);
 
     private static PlacedField[] Place(ScreenFieldSpec[] layout, out ScreenConditionLog log, long line = 1, long column = 1,
-        TerminalSize? size = null)
+        TerminalSize? size = null, int item = 0)
     {
         log = default;
-        return ScreenPlacement.Place(layout, line, column, NoOperand, size ?? Size, ref log);
+        PlacedField[] fields = ScreenPlacement.Place(layout, item, line, column, NoOperand, size ?? Size);
+        foreach (PlacedField field in fields) log.Add(field);
+        return fields;
     }
 
     private static (int Line, int Column)[] Positions(PlacedField[] fields) => [.. fields.Select(f => (f.Line, f.Column))];
@@ -130,14 +132,13 @@ public sealed class ScreenPlacementTests
             Item(0, 4, new ScreenOperand(ScreenPositionKind.Absolute, 0, 0), new ScreenOperand(ScreenPositionKind.Absolute, 0, 1)),
             Item(0, 2, column: new ScreenOperand(ScreenPositionKind.Plus, 0, 2), occurs: 3),
         ];
-        ScreenConditionLog log = default;
 
-        PlacedField[] fields = ScreenPlacement.Place(layout, 1, 1, Operand, Size, ref log);
+        PlacedField[] fields = ScreenPlacement.Place(layout, 0, 1, 1, Operand, Size);
 
         // A: line 7, columns 11 to 14. B(1): 14 + 4 = 18 to 19. B(2): 23 to 24. B(3): 28.
         Assert.Equal([(7, 11), (7, 18), (7, 23), (7, 28)], Positions(fields));
-        Assert.False(ScreenPlacement.HasConstantPositions(layout));
-        Assert.True(ScreenPlacement.HasConstantPositions([Group(-1), Item(0, 4, At(2), Plus(3))]));
+        Assert.False(ScreenPlacement.HasConstantPositions(layout, 0));
+        Assert.True(ScreenPlacement.HasConstantPositions([Group(-1), Item(0, 4, At(2), Plus(3))], 0));
     }
 
     // ---- validity --------------------------------------------------------------------------------------------------
@@ -264,9 +265,8 @@ public sealed class ScreenPlacementTests
             Item(0, 1, Huge(ScreenPositionKind.Plus)),
             Item(0, 1, At(2), At(2)),
         ];
-        ScreenConditionLog log = default;
 
-        PlacedField[] fields = ScreenPlacement.Place(layout, long.MaxValue, 1, _ => long.MaxValue, Size, ref log);
+        PlacedField[] fields = ScreenPlacement.Place(layout, 0, long.MaxValue, 1, _ => long.MaxValue, Size);
 
         Assert.Equal([false, false, false, false, false], fields.Select(f => f.Participates));
         Assert.Equal(
@@ -488,19 +488,148 @@ public sealed class ScreenPlacementTests
     // ---- the referenced item and the overlap -----------------------------------------------------------------------
 
     /// <summary>§2023:13.18.35.4 GR10: "Positioning of the screen record and within the screen record appears the same on the
-    /// terminal display regardless of whether the whole screen record or just a portion of it is referenced". The whole record
-    /// is placed; the fields of the item a statement names are those from the item to the end of its subordinates.</summary>
+    /// terminal display regardless of whether the whole screen record or just a portion of it is referenced". The fields of a
+    /// statement are those of the entry it names and of its subordinates, at the places they have in the whole record.</summary>
     [Fact]
-    public void EndOf_BoundsTheEntriesOfAnItem()
+    public void ANamedEntry_HasItsOwnFields_AtTheirPlaces()
     {
-        // 01 S.  05 G.  10 A PIC X.  10 K.  15 B PIC X.  05 C PIC X.
-        ScreenFieldSpec[] layout = [Group(-1), Group(0), Item(1, 1), Group(1), Item(3, 1), Item(0, 1)];
+        // 01 S.  05 G.  10 A PIC X(2) LINE 3 COLUMN 4.  10 K.  15 B PIC X.  05 C PIC X LINE PLUS 1.
+        ScreenFieldSpec[] layout =
+            [Group(-1), Group(0), Item(1, 2, At(3), At(4)), Group(1), Item(3, 1), Item(0, 1, Plus(1))];
 
-        Assert.Equal(6, ScreenPlacement.EndOf(layout, 0));
-        Assert.Equal(5, ScreenPlacement.EndOf(layout, 1));
-        Assert.Equal(3, ScreenPlacement.EndOf(layout, 2));
-        Assert.Equal(5, ScreenPlacement.EndOf(layout, 3));
-        Assert.Equal(6, ScreenPlacement.EndOf(layout, 5));
+        (int, int, int)[] Fields(int item) => [.. Place(layout, out _, item: item).Select(f => (f.Item, f.Line, f.Column))];
+        Assert.Equal([(2, 3, 4), (4, 3, 6), (5, 4, 1)], Fields(0));
+        Assert.Equal([(2, 3, 4), (4, 3, 6)], Fields(1));
+        Assert.Equal([(2, 3, 4)], Fields(2));
+        Assert.Equal([(4, 3, 6)], Fields(3));
+        Assert.Equal([(5, 4, 1)], Fields(5));
+    }
+
+    /// <summary>A screen-name takes no subscript, so the name of an entry below one with OCCURS stands for the entry in every
+    /// occurrence: "the data values for corresponding table elements are moved" (§2023:13.18.38.4 GR5).</summary>
+    [Fact]
+    public void ANamedEntryBelowOccurs_HasAFieldInEveryOccurrence()
+    {
+        // 01 S.  05 G LINE PLUS 1 OCCURS 3.  10 A PIC X(2).  10 B PIC X(3) COLUMN PLUS 2.
+        ScreenFieldSpec[] layout = [Group(-1), Group(0, Plus(1), occurs: 3), Item(1, 2), Item(1, 3, column: Plus(2))];
+
+        Assert.Equal([(2, 1), (3, 1), (4, 1)], Positions(Place(layout, out _, item: 2)));
+        PlacedField[] fields = Place(layout, out _, item: 3);
+        Assert.Equal([(2, 4), (3, 4), (4, 4)], Positions(fields));
+        Assert.Equal([1, 2, 3], fields.Select(f => f.Occurrence1));
+    }
+
+    /// <summary>The condition of a position belongs to the item that then "does not take part in the execution of the ACCEPT
+    /// screen or DISPLAY screen statement" (§2023:13.18.35.4 GR14, §2023:13.18.14.4 GR19). An item the statement does not name takes
+    /// no part in it whatever its position, before the named entry or after it.</summary>
+    [Fact]
+    public void Conditions_AreThoseOfTheNamedEntry()
+    {
+        // 01 S.  05 A PIC X LINE 30.  05 B PIC X(3) LINE 2 COLUMN 0.  05 C PIC X(5) COLUMN 78.  05 D PIC X LINE 99.
+        ScreenFieldSpec[] layout =
+            [Group(-1), Item(0, 1, At(30)), Item(0, 3, At(2), At(0)), Item(0, 5, column: At(78)), Item(0, 1, At(99))];
+
+        ScreenConditions Conditions(int item)
+        {
+            Place(layout, out ScreenConditionLog log, item: item);
+            return log.All;
+        }
+        Assert.Equal(ScreenConditions.LineNumber | ScreenConditions.StartingColumn | ScreenConditions.ItemTruncated, Conditions(0));
+        Assert.Equal(ScreenConditions.LineNumber, Conditions(1));
+        Assert.Equal(ScreenConditions.StartingColumn, Conditions(2));
+        Assert.Equal(ScreenConditions.ItemTruncated, Conditions(3));
+        Assert.Equal(ScreenConditions.LineNumber, Conditions(4));
+    }
+
+    /// <summary>An absolute clause counts from the start of the screen record (§2023:13.18.35.4 GR11, §2023:13.18.14.4 GR14), and so
+    /// does the column 1 of an entry that writes LINE alone (§2023:13.18.14.4 GR16); a relative or an omitted clause counts from the
+    /// preceding item (GR12, GR13 b; GR15, GR17 b). The position of an entry reads the operands on that way and no other.</summary>
+    [Fact]
+    public void Operands_AreReadOnlyWhereAPositionCountsFromThem()
+    {
+        static ScreenOperand Var(ScreenPositionKind kind, int operand) => new(kind, 0, operand);
+        const ScreenPositionKind Absolute = ScreenPositionKind.Absolute, Relative = ScreenPositionKind.Plus;
+        ScreenFieldSpec[] layout =
+        [
+            Group(-1),
+            Item(0, 2, Var(Absolute, 0), Var(Absolute, 1)),     // 1: LINE v0 COLUMN v1
+            Item(0, 2, Var(Relative, 2)),                       // 2: LINE PLUS v2
+            Item(0, 2, column: Var(Relative, 3)),               // 3: COLUMN PLUS v3
+            Item(0, 2, column: At(9)),                          // 4: COLUMN 9
+            Item(0, 2, At(5), Var(Relative, 4)),                // 5: LINE 5 COLUMN PLUS v4
+            Item(0, 2),                                         // 6: neither clause
+            Item(0, 2, At(7), At(7)),                           // 7: LINE 7 COLUMN 7
+            Group(0, Var(Absolute, 5), Var(Absolute, 6)),       // 8: a group, LINE v5 COLUMN v6
+            Item(8, 2, At(8)),                                  // 9: LINE 8
+            Item(8, 2),                                         // 10: neither clause
+            Item(0, 2, Var(Absolute, 7)),                       // 11: LINE v7
+        ];
+        int[] Read(int item)
+        {
+            var read = new SortedSet<int>();
+            ScreenPlacement.Place(layout, item, 1, 1, index => { read.Add(index); return 1; }, Size);
+            Assert.Equal(read.Count == 0, ScreenPlacement.HasConstantPositions(layout, item));
+            return [.. read];
+        }
+
+        Assert.Equal([0, 1], Read(1));
+        Assert.Equal([0, 2], Read(2));          // the line of 1; column 1
+        Assert.Equal([0, 2, 3], Read(3));
+        Assert.Equal([0, 2], Read(4));          // the line of 3, which is that of 2; column 9
+        Assert.Equal([4], Read(5));             // line 5; the column of 4, which is 9
+        Assert.Equal([4], Read(6));
+        Assert.Equal([], Read(7));
+        Assert.Equal([], Read(9));
+        Assert.Equal([], Read(10));             // the line and the column of 9
+        Assert.Equal([], Read(8));              // both clauses of the group are followed by an absolute place
+        Assert.Equal([7], Read(11));
+        Assert.Equal([0, 1, 2, 3, 4, 7], Read(0));
+    }
+
+    /// <summary>§2023:13.18.35.4 GR10 over drawn records: the fields of a statement that names an entry are the fields the
+    /// statement that names the whole record has for it, with the same places and the same conditions.</summary>
+    [Fact]
+    public void ANamedEntry_IsPlacedAsInTheWholeRecord()
+    {
+        var random = new Random(20261227);
+        for (int number = 0; number < 2000; number++)
+        {
+            var layout = new List<ScreenFieldSpec> { Group(-1) };
+            Fill(0, 1, 0);
+            ScreenFieldSpec[] record = [.. layout];
+            PlacedField[] whole = Place(record);
+            for (int item = 0; item < record.Length; item++)
+                Assert.Equal(whole.Where(f => Within(f.Item, item)), Place(record, out _, item: item));
+
+            void Fill(int parent, int depth, int dimensions)
+            {
+                for (int entries = random.Next(1, 5); entries > 0; entries--)
+                {
+                    int occurs = dimensions < 2 && random.Next(6) == 0 ? random.Next(1, 4) : 0;
+                    if (depth < 3 && random.Next(3) == 0)
+                    {
+                        layout.Add(Group(parent, Operand(27), Operand(83), occurs));
+                        Fill(layout.Count - 1, depth + 1, dimensions + (occurs > 0 ? 1 : 0));
+                    }
+                    else layout.Add(Item(parent, random.Next(0, 9), Operand(27), Operand(83), occurs));
+                }
+            }
+
+            ScreenOperand Operand(int most) => random.Next(6) switch
+            {
+                0 or 1 => At(random.Next(0, most)),
+                2 => Plus(random.Next(0, 5)),
+                3 => Minus(random.Next(0, 5)),
+                _ => default,
+            };
+
+            bool Within(int entry, int item)
+            {
+                for (; entry >= 0; entry = record[entry].Parent)
+                    if (entry == item) return true;
+                return false;
+            }
+        }
     }
 
     /// <summary>§2023:14.9.11.4 GR13: the items "specified with the FROM, USING, or VALUE clause" are referenced by the DISPLAY,
@@ -521,8 +650,8 @@ public sealed class ScreenPlacementTests
         ];
         PlacedField[] fields = Place(layout);
 
-        Assert.Equal((-1, -1), ScreenPlacement.FindOverlap(layout, fields, 0, ScreenBehavior.Output));
-        Assert.Equal((1, 2), ScreenPlacement.FindOverlap(layout, fields, 0, ScreenBehavior.Input));
+        Assert.Equal((-1, -1), ScreenPlacement.FindOverlap(layout, fields, ScreenBehavior.Output));
+        Assert.Equal((1, 2), ScreenPlacement.FindOverlap(layout, fields, ScreenBehavior.Input));
     }
 
     /// <summary>Only the fields of the item the statement names count, only on one line, and a field that does not take part
@@ -537,11 +666,10 @@ public sealed class ScreenPlacementTests
             Group(-1), Group(0), Item(1, 5), Item(1, 5, At(2)), Group(0), Item(4, 5, At(1), At(5)), Item(4, 9, At(30)),
             Item(4, 9, At(30)),
         ];
-        PlacedField[] fields = Place(layout);
-
-        Assert.Equal((0, 2), ScreenPlacement.FindOverlap(layout, fields, 0, ScreenBehavior.Output));
-        Assert.Equal((-1, -1), ScreenPlacement.FindOverlap(layout, fields, 1, ScreenBehavior.Output));
-        Assert.Equal((-1, -1), ScreenPlacement.FindOverlap(layout, fields, 4, ScreenBehavior.Output));
+        (int, int) Overlap(int item) => ScreenPlacement.FindOverlap(layout, Place(layout, out _, item: item), ScreenBehavior.Output);
+        Assert.Equal((0, 2), Overlap(0));
+        Assert.Equal((-1, -1), Overlap(1));
+        Assert.Equal((-1, -1), Overlap(4));
     }
 
     /// <summary>An item without data (BLANK SCREEN, ERASE: §2023:13.17.3 SR7) is a field with a position and no length; the item
@@ -597,7 +725,7 @@ public sealed class ScreenPlacementTests
                 for (int earlier = 0; earlier < later && expected == (-1, -1); earlier++)
                     if (Taken(fields[earlier]).Intersect(Taken(fields[later])).Any()) expected = (earlier, later);
 
-            Assert.Equal(expected, ScreenPlacement.FindOverlap([.. layout], fields, 0, ScreenBehavior.Output));
+            Assert.Equal(expected, ScreenPlacement.FindOverlap([.. layout], fields, ScreenBehavior.Output));
             if (expected != (-1, -1)) overlapping++;
         }
         Assert.InRange(overlapping, 200, 1800);   // the layouts hold both kinds

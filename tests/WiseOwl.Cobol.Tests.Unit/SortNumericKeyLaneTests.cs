@@ -40,12 +40,12 @@ public sealed class SortNumericKeyLaneTests
         seven[15] = 7;
         var keys = new[] { new CobolSort.Key(0, 16, descending, CobolSort.KeyClass.Numeric, Binary(16, signed: false)) };
         CobolSort.Init(name, keys);
-        CobolSort.Release(name, Rec(Enumerable.Repeat((byte)0xFF, 16).ToArray(), "ALL"), 0, 0, int.MaxValue);   // 2^128 - 1
-        CobolSort.Release(name, Rec(seven, "SEV"), 0, 0, int.MaxValue);
-        CobolSort.Release(name, Rec(Enumerable.Repeat((byte)0x80, 16).ToArray(), "HI8"), 0, 0, int.MaxValue);   // >= 2^127
+        CobolSort.Release(name, TransferRecord.Undivided(Rec(Enumerable.Repeat((byte)0xFF, 16).ToArray(), "ALL")), 0, 0, int.MaxValue);   // 2^128 - 1
+        CobolSort.Release(name, TransferRecord.Undivided(Rec(seven, "SEV")), 0, 0, int.MaxValue);
+        CobolSort.Release(name, TransferRecord.Undivided(Rec(Enumerable.Repeat((byte)0x80, 16).ToArray(), "HI8")), 0, 0, int.MaxValue);   // >= 2^127
         CobolSort.Sort(name, duplicatesInOrder: true);
         var order = new List<string>();
-        while (CobolSort.Return(name, out string rec)) order.Add(rec[16..]);
+        while (CobolSort.Return(name, out var rec)) order.Add(rec.Image[16..]);
         CobolSort.Close(name);
         Assert.Equal(expected, order);
     }

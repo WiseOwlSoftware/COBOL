@@ -172,9 +172,7 @@ public static class CobolSort
         var f = Get(name);
         f.Begin(new SortWork(Stores.Memory, keys, collation?.Snapshot(), national?.Snapshot(), SortKeyCheck.ForStatement(keys)));
         f.OpenTransferFile = null;
-        f.LastReturnedImage = "";
-        f.LastReturnedLength = 0;
-        f.LastReturnedExtents = null;
+        f.LastReturned = TransferRecord.Undivided("");
         f.LastReturnedSlots = null;
         f.Phase = ProcedurePhase.None;
         f.Format1 = null;
@@ -286,14 +284,12 @@ public static class CobolSort
     /// makes the statement unsuccessful with checking off as well, the compile edition's rule, decided by the binder
     /// (<c>BoundRelease.RangeFailsStatement</c>).</param>
     /// <param name="name">The key of the sort-merge file.</param>
-    /// <param name="image">The record's characters.</param>
+    /// <param name="record">The record, with its extent table when it is a variable-length group's (determination D-FRA (v)): the table
+    /// travels with the record through the sort, as a file frame carries it.</param>
     /// <param name="min">The fewest bytes a record of the sort file can have.</param>
     /// <param name="max">The most bytes a record of the sort file can have.</param>
     /// <param name="size">The record's length in bytes when a DEPENDING ON item gives it, or null for the image's
     /// own.</param>
-    /// <param name="extents">The record's extent table when a variable-length group record is released
-    /// (determination D-FRA (v)), it travels with the record through the sort, as a file frame
-    /// carries it.</param>
     /// <param name="slots">The managed-slot values of a record that holds a message tag or a pointer
     /// (the group's leaf vector), they have no place in the record's characters, so
     /// they travel with the record beside them and <see cref="LastReturnedSlots"/> gives them back. Null for every other
@@ -304,8 +300,7 @@ public static class CobolSort
     /// §2023:14.9.51.4 GR4 and §2023:14.9.35.4 GR6); <see langword="false"/> when no SORT is executing and the
     /// record is discarded, or when the statement is unsuccessful because the record is outside the range.</returns>
     [GeneratedCodeCallable]
-    public static bool ReleaseStatement(string name, string image, int min, int max, int? size = null,
-        RecordExtents? extents = null, object?[]? slots = null, bool rangeFailsStatement = false)
+    public static bool ReleaseStatement(string name, TransferRecord record, int min, int max, int? size = null, object?[]? slots = null, bool rangeFailsStatement = false)
     {
         if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Output]))
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: executed within the range of an "
@@ -314,7 +309,7 @@ public static class CobolSort
         if (f is null || f.Phase != ProcedurePhase.Input)
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.FlowRelease, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: not within the range of an input "
                 + "procedure being executed by a SORT statement that references it (ISO §2023:14.9.32.4 GR1)");
-        image ??= "";
+        string image = record.Image;
         int bytes = size ?? image.Length;
         if (bytes < min || bytes > max)
         {
@@ -331,7 +326,7 @@ public static class CobolSort
             ReleasedToNothing(name);
             return false;
         }
-        var frame = RecordArea.Framed(size is { } s ? Released(image, s) : image, image, extents) with { Carried = slots is null ? StoredFrame.NotCarried : f.Work.Carry(slots) };
+        var frame = RecordArea.Framed(size is { } s ? Released(image, s) : image, image, record.Extents) with { Carried = slots is null ? StoredFrame.NotCarried : f.Work.Carry(slots) };
         bool released = false;
         try { released = f.Work.Add(frame); }   // a full chunk is sorted into a run here: the SORT's sequencing, marked as its own
         catch (CobolFatalException e) when (RaisedByTheStatement(e)) { }
@@ -365,9 +360,9 @@ public static class CobolSort
     /// input procedure (§2023:14.9.40.4 GR10), the same determination as <see cref="ReleaseStatement"/>'s, the rule
     /// written for that range wins over GR1's general "any other time" (docs/conformance/3 D-SMA).</para></summary>
     /// <param name="name">The key of the sort-merge file.</param>
-    /// <param name="image">The record; empty when the answer is false.</param>
+    /// <param name="record">The record; empty when the answer is false.</param>
     [GeneratedCodeCallable]
-    public static bool ReturnStatement(string name, out string image)
+    public static bool ReturnStatement(string name, out TransferRecord record)
     {
         if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Input]))
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RETURN for sort-merge file {CobolFile.SelectNameOf(name)}: executed within the range of "
@@ -381,10 +376,10 @@ public static class CobolSort
                 + "condition in the current output procedure (ISO §2023:14.9.34.4 GR3)");
         if (f is null)
         {
-            image = "";   // no statement executing: nothing to make available, the at end path
+            record = TransferRecord.Undivided("");   // no statement executing: nothing to make available, the at end path
             return false;
         }
-        bool got = Return(name, out image);
+        bool got = Return(name, out record);
         if (!got && f.Phase == ProcedurePhase.Output) f.AtEndReached = true;
         return got;
     }
@@ -398,16 +393,46 @@ public static class CobolSort
     /// <summary>The short-record fill of a SORT/MERGE transfer (§2023:14.9.40.4 GR7 / GR16, §2023:14.9.24.4 GR2 / GR13): a record with fewer character positions than the fixed length of the file it moves to <i>"is space
     /// filled on the right to that fixed length"</i>, <paramref name="national"/> says which space
     /// (<c>FileModel.ShortRecordFillNational</c>, decided once at compile time from the file's own record
-    /// descriptions). A record carrying an extent table is a variable-length group whose fixed form
-    /// (<c>CobolContiguousLayout.ToFixedForm</c>, D-FRA (vi)) places and pads each member itself, so it is returned
-    /// unchanged: padding its contiguous image would stop the table from describing it.</summary>
-    /// <param name="image">The record's characters.</param>
+    /// descriptions). The fill begins "with the first character position after the last character in the record", so the
+    /// record's extent table still divides it: the fill is past its last item.</summary>
+    /// <param name="record">The record.</param>
     /// <param name="width">The fixed length of the receiving file's records, in bytes.</param>
     /// <param name="national">Whether the fill is the national space.</param>
-    /// <param name="extents">The extent table of the record when it is a variable-length group's, or null.</param>
     [GeneratedCodeCallable]
-    public static string FillTo(string image, int width, bool national, RecordExtents? extents = null) =>
-        extents?.Layout is not null ? image : RecordFill.Fit(image, width, national);
+    public static TransferRecord FillTo(TransferRecord record, int width, bool national) =>
+        new(RecordFill.Fit(record.Image, width, national), record.Extents?.Of(record.Image.Length > width ? width : int.MaxValue));
+
+    /// <summary>The record the as-if READ of a USING phrase made available from a file of fixed-length records whose descriptions
+    /// hold items of varying length. The file holds it in the fixed form (determination D-FRA (vi)), which the record keeps on its way
+    /// (§2023:14.9.40.4 GR12 b: "the size of any record released to file-name-1 is the size of that record when it was read"), so it is
+    /// given the table that says where the items stand and that the spaces at their ends are padding.</summary>
+    /// <param name="file">The key of the USING file.</param>
+    /// <param name="layouts">The layouts of the file's record descriptions that hold such items.</param>
+    [GeneratedCodeCallable]
+    public static TransferRecord FixedFormRecord(string file, CobolContiguousLayout[] layouts)
+    {
+        var record = CobolFile.CurrentRecord(file);
+        if (record.Extents is not null) return record;
+        return record with
+        {
+            Extents = Array.TrueForAll(layouts, l => l.DividesAs(layouts[0])) ? layouts[0].FixedFormExtents(record.Image) : RecordExtents.InFixedForm,
+        };
+    }
+
+    /// <summary>A returned record in the form the GIVING file holds it (§2023:14.9.40.4 GR15 b, GR16; §2023:14.9.24.4 GR12 b, GR13), for a file that keeps no extent table:
+    /// a file of fixed-length records takes it in the fixed form (determination D-FRA (vi)), each item at the place the file's own record description gives it, and filled to the
+    /// width of its records; a line of a LINE SEQUENTIAL file takes it as its contiguous image, without the padding a file of fixed-length records gave the items.</summary>
+    /// <param name="record">The record returned.</param>
+    /// <param name="layouts">The layouts that can divide it, those of the GIVING file's record descriptions first, then those of the sort-merge file's.</param>
+    /// <param name="width">The fixed length of the receiving file's records, in bytes, or -1 for a line sequential file.</param>
+    /// <param name="national">Whether the fill is the national space.</param>
+    [GeneratedCodeCallable]
+    public static TransferRecord GivingForm(TransferRecord record, CobolContiguousLayout[] layouts, int width, bool national)
+    {
+        var layout = Array.Find(layouts, l => l.Divides(record.Image, record.Extents)) ?? record.Extents?.Layout;
+        if (width < 0) return TransferRecord.Undivided(layout?.ToContiguous(record.Image, record.Extents) ?? record.Image);
+        return TransferRecord.Undivided(RecordFill.Fit(layout?.ToFixedForm(record.Image, record.Extents) ?? record.Image, width, national));
+    }
 
     /// <summary>RELEASE one record image at its released length (ISO §2023:14.9.32.4 GR2; §2023:14.9.40.4 GR12b for the implicit
     /// USING release): the RELEASE statement's §2023:14.9.32.4 GR1 test lives in <see cref="ReleaseStatement"/>, and
@@ -419,33 +444,29 @@ public static class CobolSort
     /// caller passes <paramref name="min"/> 0 for a fixed-length sort-merge file. <paramref name="readSize"/> is
     /// the size the record had when it was READ, not the image's length after the fixed-length fit. A raise
     /// releases nothing and the SORT/MERGE statement's guard terminates the statement (§2023:14.6.13.1.3 GR2); with
-    /// checking off the store accepts the record as the transfer shaped it. <paramref name="extents"/> is the
-    /// record's extent table when a variable-length group record is released (D-FRA (v)). <paramref name="slots"/> are the
+    /// checking off the store accepts the record as the transfer shaped it. <paramref name="slots"/> are the
     /// managed-slot values of a record that holds a pointer or message tag (<see cref="ReleaseStatement"/>): the
     /// transfer decoded them from the file record's tokens.</summary>
     /// <param name="name">The key of the sort-merge file.</param>
-    /// <param name="image">The record's characters.</param>
+    /// <param name="record">The record, with its extent table when it is a variable-length group's (D-FRA (v)).</param>
     /// <param name="readSize">The size the record was read with, in bytes.</param>
     /// <param name="min">The fewest bytes a record of the sort file can have, 0 for fixed-length records.</param>
     /// <param name="max">The most bytes a record of the sort file can have.</param>
-    /// <param name="extents">The extent table of the record when it is a variable-length group's, or null.</param>
     /// <param name="slots">The values of the record's pointers and message tags, or null when it has none.</param>
     [GeneratedCodeCallable]
-    public static void Release(string name, string image, int readSize, int min, int max, RecordExtents? extents = null,
-        object?[]? slots = null)
+    public static void Release(string name, TransferRecord record, int readSize, int min, int max, object?[]? slots = null)
     {
-        try { ReleaseCore(name, image, readSize, min, max, extents, slots); }
+        try { ReleaseCore(name, record, readSize, min, max, slots); }
         catch (CobolFatalException e) when (RaisedByTheStatement(e)) { }
     }
 
-    private static void ReleaseCore(string name, string image, int readSize, int min, int max, RecordExtents? extents,
-        object?[]? slots)
+    private static void ReleaseCore(string name, TransferRecord record, int readSize, int min, int max, object?[]? slots)
     {
         if (readSize < min || readSize > max)
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeRelease, $"implicit release to sort-merge file {CobolFile.SelectNameOf(name)}: a {readSize}-byte "
                 + $"record is outside the record range {min} to {max} (ISO §2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b))");
         var work = Get(name).Work;
-        work.Add(new StoredFrame(image ?? "", extents, Carried: slots is null ? StoredFrame.NotCarried : work.Carry(slots)));
+        work.Add(new StoredFrame(record.Image, record.Extents, Carried: slots is null ? StoredFrame.NotCarried : work.Carry(slots)));
     }
 
     /// <summary>The SORT/MERGE statement's own association (§2023:12.4.5.3 GR3): <i>"The association
@@ -547,9 +568,9 @@ public static class CobolSort
     /// call deterministically reports at-end again (a conformant refinement of GR3's "undefined"). Reading the merge of
     /// runs is the statement's own sequencing, so it runs under the statement's mark (<see cref="RaisedByTheStatement"/>).</summary>
     /// <param name="name">The key of the sort-merge file.</param>
-    /// <param name="image">The record; empty when the answer is false.</param>
+    /// <param name="record">The record; empty when the answer is false.</param>
     [GeneratedCodeCallable]
-    public static bool Return(string name, out string image)
+    public static bool Return(string name, out TransferRecord record)
     {
         var f = Get(name);
         StoredFrame returned = default;
@@ -559,17 +580,13 @@ public static class CobolSort
         if (got) f.Returned++;
         else
         {
-            image = "";
-            f.LastReturnedImage = "";
-            f.LastReturnedLength = 0;
-            f.LastReturnedExtents = null;
+            record = TransferRecord.Undivided("");
+            f.LastReturned = TransferRecord.Undivided("");
             f.LastReturnedSlots = null;
             return false;   // at end: the record area's content is undefined (GR3); the caller leaves it as-is
         }
-        image = returned.Image;
-        f.LastReturnedImage = image;
-        f.LastReturnedLength = image.Length;
-        f.LastReturnedExtents = returned.Extents;
+        record = new TransferRecord(returned.Image, returned.Extents);
+        f.LastReturned = record;
         f.LastReturnedSlots = f.Work.CarriedAt(returned.Carried);
         return true;
     }
@@ -578,20 +595,13 @@ public static class CobolSort
     /// DEPENDING ON item receives (ISO §2023:13.18.43.4 GR15: each returned record restores its own length).</summary>
     /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
-    public static int LastReturnedLength(string name) => Get(name).LastReturnedLength;
+    public static int LastReturnedLength(string name) => Get(name).LastReturned.Image.Length;
 
-    /// <summary>The most recently RETURNed record's image at its own length: the current record a RETURN … INTO
+    /// <summary>The most recently RETURNed record at its own length: the current record a RETURN … INTO
     /// sends when the SD's RECORD clause sizes the record larger than every record description (§2023:13.18.43.4 GR6/GR7, GR16).</summary>
     /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
-    public static string LastReturnedImage(string name) => Get(name).LastReturnedImage;
-
-    /// <summary>The extent table the most recently RETURNed record was released with (docs/conformance/3 D-FRA
-    /// (v)): what an out-of-line variable-length group record decomposes it by, and what the
-    /// implicit GIVING WRITE frames it with. Null when the record carries none.</summary>
-    /// <param name="name">The key of the sort-merge file.</param>
-    [GeneratedCodeCallable]
-    public static RecordExtents? LastReturnedExtents(string name) => Get(name).LastReturnedExtents;
+    public static TransferRecord LastReturned(string name) => Get(name).LastReturned;
 
     /// <summary>The managed-slot values the most recently RETURNed record was released with: what the
     /// record area's slot leaves take, since a message tag or pointer has no character image to

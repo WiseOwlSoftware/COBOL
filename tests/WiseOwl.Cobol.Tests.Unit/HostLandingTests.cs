@@ -154,11 +154,34 @@ public sealed class HostLandingTests
     [Fact]
     public void OneVariable_IsOneStorage_OnlyForOneDescription()
     {
-        HostLanding.RequireDistinct(sameVariable: false, "A", "B");   // two variables: two storages, nothing refused
-        var e = Assert.Throws<ArgumentException>(
-            () => HostLanding.RequireDistinct(sameVariable: true, "LK_A", "LK_B"));
-        Assert.Contains("LK_A", e.Message);
-        Assert.Contains("LK_B", e.Message);
+        // A, B and D have one description, C has another; E has a .NET type of its own.
+        var formals = new HostFormals([0, 0, 0, 0, 1], [0, 0, 2, 0, 0], ["LK_A", "LK_B", "LK_C", "LK_D", "LK_E"]);
+        HostVariables Of(params long[] addresses) => formals.Variables(HostLanding.Collections(), addresses) ?? Of(addresses);
+        var one = Of(8, 16, 24, 8, 8);
+        string a = new('A', 1), b = new('B', 1), e = new('E', 1);
+        Assert.Null(one.Landed<string>(0));
+        Assert.Same(a, one.Land(0, a));
+        Assert.Null(one.Landed<string>(1));   // another variable: another storage
+        Assert.Same(b, one.Land(1, b));
+        Assert.Same(a, one.Landed<string>(3));
+        Assert.Null(one.Landed<string>(4));   // the address alone does not make one variable of two types
+        Assert.Same(e, one.Land(4, e));
+        Assert.Same(a, one.Landed<string>(3));
+        var refused = Assert.Throws<ArgumentException>(() => Of(8, 16, 8, 32, 40));
+        Assert.Contains("'LK_A' and 'LK_C'", refused.Message, StringComparison.Ordinal);
+        Assert.Equal("LK_C", refused.ParamName);
+        Assert.Null(formals.Variables(HostLanding.Collections() - 1, [8, 8, 8, 8, 8]));   // a collection ran since the first address was read: nothing is known of these numbers
+    }
+
+    /// <summary>An address tells one variable from another, wherever the variable is: a local or an array's element.</summary>
+    [Fact]
+    public void Address_IsTheVariables()
+    {
+        long local = 1, other = 1;
+        long[] elements = GC.AllocateArray<long>(3, pinned: true);
+        Assert.Equal(HostLanding.Address(ref local), HostLanding.Address(ref local));
+        Assert.NotEqual(HostLanding.Address(ref local), HostLanding.Address(ref other));
+        Assert.Equal(HostLanding.Address(ref elements[0]) + 2 * sizeof(long), HostLanding.Address(ref elements[2]));
     }
 
     [Fact]

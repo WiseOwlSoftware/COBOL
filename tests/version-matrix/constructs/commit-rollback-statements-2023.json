@@ -1,0 +1,13 @@
+{
+ "id": "commit-rollback-statements-2023",
+ "status": "active",
+ "description": "The COMMIT statement (ISO §2023:14.9.7) and the ROLLBACK statement (§2023:14.9.36), a COBOL-2023 introduction (§2023:E.3.2 item 2) with the APPLY COMMIT clause (apply-commit-clause-2023). The grammar arms are the union grammar, so 85, 2002 and 2014 name the edition on recognition. One spelling is no statement there: the word alone between two separator periods is a paragraph header, because COMMIT and ROLLBACK are user-defined words below 2023 (user-word-commit-2023, user-word-rollback-2023).",
+ "display": "the COMMIT or ROLLBACK statement",
+ "diagnosticCode": "COBOL0900",
+ "citation": "ISO §2023:14.9.7 / §2023:14.9.36 (COMMIT and ROLLBACK statements; §2023:E.3.2 item 2)",
+ "introducedIn": 2023,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL0900",
+ "vcr": "VCR Table 2 row 39 (§2023:E.3.2 item 2)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CRS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC 9 VALUE 0.\nPROCEDURE DIVISION.\nMAIN.\n    ADD 1 TO W\n    COMMIT\n    ADD 1 TO W\n    ROLLBACK\n    STOP RUN.\n"
+}

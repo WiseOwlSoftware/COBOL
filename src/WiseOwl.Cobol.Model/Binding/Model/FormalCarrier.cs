@@ -52,7 +52,18 @@ public closed record FormalCarrier
     public sealed record Result : FormalCarrier
     {
         /// <inheritdoc/>
-        public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) =>
-            item.ActivationLocal is { } local ? LocalRootSegment.CarrierPointerTo(local, item, guard) : RootFieldSegment.CarrierPointerTo(new Member(item.ClrName), item, guard);
+        public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) => InPlaceOfStorage(guard, item);
     }
+
+    /// <summary>A RETURNING item described with ANY LENGTH, no formal parameter: the activation owns it, and its length is known only when the activation begins
+    /// (ISO §2023:13.18.2.4 GR1 b)), so its record is made then and reached through its carrier. The carrier stands where the item's own field or local would, under its name.</summary>
+    public sealed record Own : FormalCarrier
+    {
+        /// <inheritdoc/>
+        public override RootSegment Root(OmittedFormalGuard? guard, DataItem item) => InPlaceOfStorage(guard, item);
+    }
+
+    /// <summary>The root of a carrier that stands where <paramref name="item"/>'s own field or local would.</summary>
+    private static RootSegment InPlaceOfStorage(OmittedFormalGuard? guard, DataItem item) =>
+        item.ActivationLocal is { } local ? LocalRootSegment.CarrierPointerTo(local, item, guard) : RootFieldSegment.CarrierPointerTo(new Member(item.ClrName), item, guard);
 }

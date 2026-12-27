@@ -163,6 +163,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-33** (Annex A.1, implementor-defined): Computer's coded character set — correspondence between alphanumeric and national characters
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
+- **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 - **DOC-A.1-81** (Annex A.1, implementor-defined): Floating-point numeric item — alignment when used as a receiving operand
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 <!-- /generated:specifics -->
@@ -175,7 +176,7 @@ Where the 1985 rules leave a point open, or where a reader could take them two w
   CORRESPONDING evaluate their subscripts once, at the start of the statement.
 - **D-EDIT-SIGN-ZERO**: a negative value that the move truncates to zero is edited as zero, so an editing sign shows the
   positive form. A signed numeric DISPLAY receiver keeps the sending operand's sign, as GR4 requires, and so can hold a
-  negative zero.
+  negative zero. Between two signed items of one description the content is copied as it is.
 - **D-85-SPACE-CLASS**: SPACE is alphabetic in a MOVE only. Elsewhere at `--std 85`, SPACE is alphanumeric, like a
   nonnumeric literal.
 - **D-INIT85**: an INITIALIZE statement acts as a series of MOVE statements, each identifying its receiver at its own

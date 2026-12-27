@@ -204,7 +204,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         if (_structure is null) return extents;
         var lengths = new int[extents.Count];
         for (int k = 0; k < lengths.Length; k++) lengths[k] = extents.Lengths[k] + (_structure[k]?.Overhead ?? 0);
-        return new RecordExtents([.. extents.FixedAt], lengths, this) { Elements = extents.Elements };
+        return new RecordExtents([.. extents.FixedAt], lengths, this) { Elements = extents.Elements, Padded = extents.Padded };
     }
 
     /// <summary>The extent table of a record of this type (D-FRA (v)): each variable-length
@@ -259,23 +259,71 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// them.</para></summary>
     /// <param name="image">The record's contiguous image (<c>CurrentImage()</c>).</param>
     /// <param name="extents">The table that was sent with it (<see cref="ExtentsOf"/>).</param>
-    public string ToFixedForm(string image, RecordExtents? extents)
+    public string ToFixedForm(string image, RecordExtents? extents) => Recomposed(image, extents, pad: true);
+
+    /// <summary>The contiguous image (§2023:8.5.1.11.2) of a record whose components may fill their largest size (<see cref="RecordExtents.Padded"/>): the padding is left out.
+    /// What a LINE SEQUENTIAL file is given, which keeps no extent table to say that the spaces are padding (determination D-FRA (x)).</summary>
+    /// <param name="image">The characters of the record.</param>
+    /// <param name="extents">The extent table that came with it, or null.</param>
+    public string ToContiguous(string image, RecordExtents? extents) => extents is { Padded: true } ? Recomposed(image, extents, pad: false) : image;
+
+    /// <summary>The record <paramref name="image"/> with each component as this layout has it: filled to its largest size (<paramref name="pad"/>) or at the length of its content.
+    /// A record <paramref name="extents"/> do not divide into this layout's components is itself.</summary>
+    private string Recomposed(string image, RecordExtents? extents, bool pad)
     {
-        if (ElementsHoldComponents) return Stated(image, extents)?.ToFixedForm(image, extents) ?? image;
+        if (ElementsHoldComponents) return Stated(image, extents)?.Recomposed(image, extents, pad) ?? image;
         if (Recorded(image, extents) is not { } lengths) return image;
         var sb = new System.Text.StringBuilder(image.Length);
         int at = 0, fixedDone = 0;
         for (int k = 0; k < FixedAt.Length; k++)
         {
-            int lead = FixedAt[k] - fixedDone;
-            sb.Append(Slice(image, at, lead + lengths[k]));   // the record may end before the component (RecordExtents.Of)
+            int lead = FixedAt[k] - fixedDone, unit = _spaceUnit?[k] ?? 1;
+            sb.Append(Slice(image, at, lead));   // the record may end before the component (RecordExtents.Of)
+            string content = FittedTo(k, Slice(image, at + lead, lengths[k]), extents!.Padded);
+            sb.Append(content);
             at += lead + lengths[k];
             fixedDone = FixedAt[k];
-            sb.Append(NationalImage.SpacesFor(Math.Max(0, MaxExtent(k) - lengths[k]), _spaceUnit?[k] ?? 1));
+            if (pad) sb.Append(NationalImage.SpacesFor(Math.Max(0, MaxExtent(k) - content.Length), unit));
         }
         sb.Append(Slice(image, at, image.Length - at));
         return sb.ToString();
     }
+
+    /// <summary>What component k of this layout keeps of <paramref name="content"/>, less the padding of a <paramref name="padded"/> one, and cut where the record came from another
+    /// description: "If the maximum length is reached, the value is truncated on the right as necessary" (§2023:8.5.1.10.4), its DYNAMIC LENGTH STRUCTURE about what is left.</summary>
+    private string FittedTo(int k, string content, bool padded)
+    {
+        int unit = _spaceUnit?[k] ?? 1;
+        if (_structure?[k] is { } structure)
+        {
+            if (!padded && content.Length <= MaxExtent(k)) return content;
+            string data = structure.ContentOf(content);
+            return structure.Frame(data[..(int)Math.Min(data.Length, MaxUnits[k] * Unit[k])]);
+        }
+        if (padded && !(TableIsLastComponent && k == FixedAt.Length - 1)) content = NationalImage.TrimTrailingSpaces(content, unit);
+        return content.Length <= MaxExtent(k) ? content : content[..(int)MaxExtent(k)];
+    }
+
+    /// <summary>The extent table of <paramref name="record"/>, a record in this layout's fixed form (<see cref="ToFixedForm"/>): each component at its largest size, its
+    /// padding included (<see cref="RecordExtents.Padded"/>). What a record read from a file of fixed-length records takes with it when it moves to another file.</summary>
+    /// <param name="record">The characters of the record as the file holds them.</param>
+    public RecordExtents FixedFormExtents(string record) =>
+        new RecordExtents([.. FixedAt], [.. Enumerable.Range(0, FixedAt.Length).Select(k => (int)Math.Min(int.MaxValue, MaxExtent(k)))], this) { Padded = true }.Of(record.Length);
+
+    /// <summary>Whether <paramref name="other"/> divides every record as this layout does: the same components, of the same units and largest sizes, at the same places.</summary>
+    /// <param name="other">The layout of another record description.</param>
+    public bool DividesAs(CobolContiguousLayout other) =>
+        FixedAt.AsSpan().SequenceEqual(other.Places.At) && Unit.AsSpan().SequenceEqual(other.Places.Unit)
+        && Enumerable.Range(0, FixedAt.Length).All(k => MaxExtent(k) == other.MaxExtent(k));
+
+    /// <summary>Where the components stand in the fixed run, and the unit of each: what <see cref="DividesAs"/> compares.</summary>
+    private (int[] At, int[] Unit) Places => (FixedAt, Unit);
+
+    /// <summary>Whether <paramref name="extents"/> divide <paramref name="record"/> into components of this layout (<see cref="RecordExtents.Describes"/>).</summary>
+    /// <param name="record">The characters of the record as the file holds them.</param>
+    /// <param name="extents">The extent table that came with it, or null.</param>
+    public bool Divides(string record, RecordExtents? extents) =>
+        ElementsHoldComponents ? Stated(record, extents) is not null : Recorded(record, extents) is not null;
 
     /// <summary>The record decomposed into its carrier: <see cref="Split"/>'s rule, by the
     /// record's own <paramref name="extents"/> when they describe it (<see cref="RecordExtents.Describes"/>), by the
@@ -297,8 +345,9 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
                                    int count = int.MaxValue)
     {
         if (ElementsHoldComponents)
-            return (Stated(record, extents) ?? AtCount(fixedForm ? Odo.Max : count)).Decompose(record, extents, fixedForm);
-        var carrier = Split(record, Recorded(record, extents), fixedForm);
+            return (Stated(record, extents) ?? AtCount(fixedForm || InFixedForm(extents) ? Odo.Max : count)).Decompose(record, extents, fixedForm);
+        var recorded = Recorded(record, extents);
+        var carrier = Split(record, recorded, recorded is null ? fixedForm || InFixedForm(extents) : extents!.Padded);
         return TableIsLastComponent ? carrier.JoinTail(FixedAt[^1]) : carrier;
     }
 
@@ -315,7 +364,10 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// size.</param>
     [GeneratedCodeCallable]
     public bool StatesCount(string record, RecordExtents? extents, bool fixedForm) =>
-        !ElementsHoldComponents || fixedForm || Stated(record, extents) is not null;
+        !ElementsHoldComponents || fixedForm || InFixedForm(extents) || Stated(record, extents) is not null;
+
+    /// <summary>Whether <paramref name="extents"/> say only that the record is in the fixed form (<see cref="RecordExtents.InFixedForm"/>): each description of it finds its components at their largest sizes.</summary>
+    private static bool InFixedForm(RecordExtents? extents) => extents is { Padded: true, Count: 0 };
 
     /// <summary>The character position, in <paramref name="record"/> (the medium image, the record as the file holds
     /// it), of the fixed material at <paramref name="fixedOffset"/> of the fixed run: that offset plus what every
@@ -363,9 +415,10 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// determination's reading for a record that carries no extent table).</item>
     /// </list>
     /// The fixed material then lands at its own positions.
-    /// <para><paramref name="fixedForm"/> marks the record as the fixed form a file of fixed-length records holds
-    /// (<see cref="ToFixedForm"/>, D-FRA (vi)): every member filled its field to its maximum,
-    /// so the take step finds each at that width, and each then drops the space padding.</para>
+    /// <para><paramref name="padded"/> marks the record as the fixed form a file of fixed-length records holds
+    /// (<see cref="ToFixedForm"/>, D-FRA (vi)), read from that file or, as its table says (<see cref="RecordExtents.Padded"/>), carried on from it:
+    /// every member filled its field to its maximum, so each is found at that width, and each then drops the space padding.
+    /// The spaces at the end of a component of any other record are its content.</para>
     /// <para>The walk reads this layout's own fields: <c>FixedAt</c>[k] is component k's offset in the fixed run (the
     /// §2023:8.5.1.12.3 zero-length accounting <see cref="CobolVarGroup.Fixed"/> uses), <c>Unit</c>[k] its unit width in
     /// characters, <c>MaxUnits</c>[k] its maximum size in units (§2023:8.5.1.10.1's maximum size / the
@@ -377,7 +430,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// <para><c>_spaceUnit</c>[k] is the image characters of one position of component k's space: one for an
     /// alphanumeric item (and every component when null), two for a national item, whose space is the national space the
     /// fixed form pads it with (<see cref="NationalImage.SpacesFor"/>) and drops (<see cref="NationalImage.TrimTrailingSpaces"/>).</para></summary>
-    private CobolVarGroup Split(string record, IReadOnlyList<int>? recorded, bool fixedForm)
+    private CobolVarGroup Split(string record, IReadOnlyList<int>? recorded, bool padded)
     {
         var dyn = new VarComponent[FixedAt.Length];
         var fixedRun = new System.Text.StringBuilder(FixedTotal);
@@ -389,7 +442,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
             fixedRun.Append(Slice(record, pos, lead));
             pos += lead;
             fpos = FixedAt[k];
-            int take = ComponentTake(k, record, pos, ref excess, recorded, fixedForm, out string? data);
+            int take = ComponentTake(k, record, pos, ref excess, recorded, padded, out string? data);
             string content = data ?? Slice(record, pos, take);
             pos += take;
             // The fixed form (D-FRA (vi); CobolContiguousLayout.ToFixedForm): the member filled its whole field, and
@@ -398,12 +451,12 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
             // of a file record is a dynamic-length elementary item or the OCCURS DEPENDING table (rejoined to the fixed
             // run afterwards), never a dynamic-capacity table, which "may be defined in any place, other than the file
             // section" (§2023:8.5.1.9.1 SR3), COBOL1526, so the trim never meets a dynamic-capacity table whose
-            // blank elements are data; `fixedForm` is passed for a file record and nothing else. A structured
+            // blank elements are data; `padded` is true of a file record and nothing else. A structured
             // component (§2023:12.3.7.4 GR18/GR19) is never trimmed: its length field or delimiter says where its data ends,
             // so a trailing space is data, not padding (`data` is non-null for it).
             int position = _spaceUnit?[k] ?? 1;
             if (recorded is not null) content = content[..^(content.Length % position)];   // a record that ends inside a national position holds none of it
-            dyn[k] = fixedForm && data is null ? NationalImage.TrimTrailingSpaces(content, position) : content;
+            dyn[k] = padded && data is null ? NationalImage.TrimTrailingSpaces(content, position) : content;
         }
         fixedRun.Append(Slice(record, pos, FixedTotal - fpos));
         return new CobolVarGroup(fixedRun.ToString(), dyn);

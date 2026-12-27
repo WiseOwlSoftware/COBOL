@@ -276,11 +276,12 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     `AND NOT = "04"` — §2023:8.8.4.12.4 GR1 inserts the last preceding stated subject; the scan reads the subject the
     condition binder inserted before the object, `ResolvedOperands.InsertedSubjectOf`, and carries none of its own); a
     bare **level-88 condition-name** (the one the condition binder resolved, `ConditionBinder.ConditionOf`; an ambiguous
-    reference names none) whose singleton `Condition88.Values` DECODE (`CobolLiteral.Decode`;
+    reference names none) one of whose values, or a bound of whose ranges, DECODES (`CobolLiteral.Decode`;
     `X"3034"` is '04', `"0'4"` is three characters) to '04'/'07' and whose conditional variable is the FILE-STATUS
     item; and an **EVALUATE** selection subject/object pair (§2023:14.9.13.3 SR2 pairs them by position, SR8 reads a
-    partial expression as preceded by its subject). A range (`WHEN "00" THRU "09"`) is not a test FOR '04': its
-    membership depends on the collating sequence. The role is read off the RESOLVED
+    partial expression as preceded by its subject). A range tests for each of its two bounds
+    (`"04" THRU "07"`, in a level-88 or a WHEN); one that only holds the status between them (`WHEN "00" THRU "09"`) is not a
+    test FOR it: its membership depends on the collating sequence. The role is read off the RESOLVED
     operand, scope-exact like d/e (there is no group-wide name set): a data
     reference is the item the binder identified (qualifiers honoured) and is flagged only when the item IS some file's
     `FileStatusItem` in the current unit or a containing program. Operand navigation reuses the canonical

@@ -83,9 +83,7 @@ public static class MoveTable16
     {
         BoundStringLiteral sl => new Table16Operand(sl.Category, IsRefused: sl.IsRefused),
         BoundAllLiteral al => new Table16Operand(al.Category, IsRefused: al.IsRefused),
-        BoundFieldOperand f when f.Place.DenotedItem is not null && f.Place.Item.OperandPic is null =>
-            new Table16Operand(PicCategory.Group),   // GR4: an alphanumeric group moves without conversion
-        BoundFieldOperand f => Table16Operand.Of(f.Place),
+        BoundFieldOperand f => Table16Operand.Of(f.Place),   // an alphanumeric group is GR4's move without conversion
         // A folded function value (HIGHEST-ALGEBRAIC of PIC ZZ9 folds to 999) is the function, not a literal: its row is
         // its §2023:15.2 type, asked of the one integer classifier exactly as the unfolded call below asks it, never its text's form.
         BoundNumericLiteral { FunctionValue: true } =>

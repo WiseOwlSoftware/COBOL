@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
@@ -15,8 +16,15 @@ internal sealed class DividedBody
     /// <summary>The least weight that becomes a part: a lighter run is little more than the call that would replace it.</summary>
     private const int LeastPart = 40;
 
-    /// <summary>What a part weighs beside the statements moved to it: its block and the return of 0 at its end.</summary>
-    private const int PartWeight = 3;
+    /// <summary>What a run weighs at least for each local its part is passed: the argument is two nodes of the call, so a lighter run would leave a call as heavy as itself.</summary>
+    private const int PassedWeight = 3;
+
+    /// <summary>What a part weighs beside the statements moved to it: its block, the scope of the COBOL statement they were moved from with its block, and the return of 0 at its end.</summary>
+    private const int PartWeight = 5;
+
+    /// <summary>The most locals of the body a part is passed. The .NET runtime refuses a method whose arguments take more than some 64 KB of the stack, and a call with thousands of arguments is no
+    /// smaller than the statements it replaces.</summary>
+    private const int MostPassed = 1_000;
 
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Void = new(Primitive.Void);
@@ -38,7 +46,7 @@ internal sealed class DividedBody
         (_division, _bound, _parameters, _call, _nextName) = (division, bound, parameters, call, nextName);
         _returnsValue = !EmitTypeText.Same(returns, Void);
         _own = StatementUses.Of(body);
-        var divided = Reduce(body, bound);
+        var divided = Reduce(body, bound, null);
         Body = Assigned(divided);
         Parts = [.. _parts.Select(p => p with { Body = Assigned(p.Body) })];
     }
@@ -61,16 +69,16 @@ internal sealed class DividedBody
 
     private int Weight(ImmutableArray<EmitStmt> statements) => statements.Sum(_division.Weight);
 
-    /// <summary><paramref name="block"/> reduced to <paramref name="target"/>, as far as its statements can be moved.</summary>
-    private Block Reduce(Block block, int target)
+    /// <summary><paramref name="block"/> reduced to <paramref name="target"/>, as far as its statements can be moved. It is code of the COBOL statement at <paramref name="scope"/>, or of none.</summary>
+    private Block Reduce(Block block, int target, StatementSpan? scope)
     {
         var statements = block.Statements;
         int whole = Weight(statements);
         if (whole <= target) return block;
-        statements = [.. statements.Select(s => _division.Weight(s) is var weight && weight > target ? Reduce(s, Rest(target, whole - weight)) : s)];
+        statements = [.. statements.Select(s => _division.Weight(s) is var weight && weight > target ? Reduce(s, Rest(target, whole - weight), scope) : s)];
         for (int weight = Weight(statements); weight > target;)
         {
-            statements = MoveRuns(statements);
+            statements = MoveRuns(statements, scope);
             int left = Weight(statements);
             if (left >= weight - weight / 8) break;      // what is left cannot be moved, or is calls alone
             weight = left;
@@ -84,16 +92,17 @@ internal sealed class DividedBody
 
     /// <summary><paramref name="statement"/> with each block of it past the target reduced; the sections of a switch on a variable then divided over switches in parts; and last, whole blocks of it moved
     /// (the arms of a long ELSE IF chain, each within the target, are past it together).</summary>
-    private EmitStmt Reduce(EmitStmt statement, int target)
+    private EmitStmt Reduce(EmitStmt statement, int target, StatementSpan? scope)
     {
+        if (statement is StatementScope own) scope = own.Span;
         int whole = _division.Weight(statement);
         var blocks = Blocks(statement);
-        statement = Replace(statement, blocks.Where(b => _division.Weight(b) > target).Select(b => (b, Reduce(b, Rest(target, whole - _division.Weight(b))))));
-        if (statement is Switch { Value: Load { Place: LocalPlace or ParamPlace } } selection) statement = MoveSections(selection, target);
+        statement = Replace(statement, blocks.Where(b => _division.Weight(b) > target).Select(b => (b, Reduce(b, Rest(target, whole - _division.Weight(b)), scope))));
+        if (statement is Switch { Value: Load { Place: LocalPlace or ParamPlace } } selection) statement = MoveSections(selection, target, scope);
         foreach (var block in Blocks(statement).OrderByDescending(_division.Weight))
         {
             if (_division.Weight(statement) <= target || _division.Weight(block) < LeastPart) break;
-            var moved = MoveRuns(block.Statements);
+            var moved = MoveRuns(block.Statements, scope);
             if (Weight(moved) < _division.Weight(block)) statement = Replace(statement, [(block, block with { Statements = moved })]);
         }
         return statement;
@@ -121,7 +130,7 @@ internal sealed class DividedBody
 
     /// <summary>The switch <paramref name="selection"/> on a variable with its sections, run after run, moved to switches of the same variable in parts: the section that stands for a run has all its case
     /// values. The default section stays.</summary>
-    private Switch MoveSections(Switch selection, int target)
+    private Switch MoveSections(Switch selection, int target, StatementSpan? scope)
     {
         while (_division.Weight(selection) is var weight && weight > target)
         {
@@ -135,7 +144,7 @@ internal sealed class DividedBody
                     if ((run += Section(selection.Sections[end])) > _bound) break;
                 ImmutableArray<SwitchSection> taken = selection.Sections[first..end];
                 ImmutableArray<EmitStmt> one = [new Switch(selection.Value, taken, null) { Origin = selection.Origin }];
-                if (MoveRuns(one) is var moved && Weight(moved) < Weight(one))
+                if (MoveRuns(one, scope) is var moved && Weight(moved) < Weight(one))
                     sections.Add(new SwitchSection([.. taken.SelectMany(s => s.Values)], new Block(moved) { Origin = selection.Origin }) { Origin = selection.Origin });
                 else
                     sections.AddRange(taken);
@@ -153,25 +162,38 @@ internal sealed class DividedBody
     // ── moving ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The statements of one block with each run of them within the bound moved to a part.</summary>
-    private ImmutableArray<EmitStmt> MoveRuns(ImmutableArray<EmitStmt> statements)
+    private ImmutableArray<EmitStmt> MoveRuns(ImmutableArray<EmitStmt> statements, StatementSpan? scope)
     {
         var run = new BlockUses(statements, [.. statements.Select(StatementUses.Of)]);
         var kept = ImmutableArray.CreateBuilder<EmitStmt>();
+        // a block can have thousands of statements that stay (the declarations of what its other statements share), so the end a run may reach only moves forward, and a statement that ended one run
+        // ends the runs that begin before it too
+        int reach = 0, weight = PartWeight, stays = 0;
         for (int first = 0; first < statements.Length;)
         {
-            int end = first + 1;
-            for (int weight = PartWeight + _division.Weight(statements[first]); end < statements.Length; end++)
-                if ((weight += _division.Weight(statements[end])) > _bound) break;
-            end = Cut(run, first, end);
+            for (; reach < statements.Length && (reach <= first || weight + _division.Weight(statements[reach]) <= _bound); reach++) weight += _division.Weight(statements[reach]);
+            int from = first;
+            int end = Cut(run, first, stays > first ? Math.Min(stays, reach) : reach, ref stays);
             if (end == first) kept.Add(statements[first++]);
             else
             {
-                if (Weight(statements[first..end]) >= LeastPart) kept.AddRange(Move(run, first, end));
+                if (Weight(statements[first..end]) >= Math.Max(LeastPart, PassedWeight * Passed(run, first, end))) kept.AddRange(Move(run, first, end, scope));
                 else kept.AddRange(statements[first..end]);
                 first = end;
             }
+            for (; from < first; from++) weight -= _division.Weight(statements[from]);
         }
         return kept.ToImmutable();
+    }
+
+    /// <summary>The locals a part of the statements from <paramref name="first"/> up to <paramref name="end"/> would be passed.</summary>
+    private int Passed(BlockUses block, int first, int end)
+    {
+        var declared = new HashSet<int>();
+        var passed = new HashSet<int>();
+        for (int i = first; i < end; i++) declared.UnionWith(block.Uses[i].Declared);
+        for (int i = first; i < end; i++) passed.UnionWith(block.Uses[i].Named.Keys.Where(id => Outside(id, declared)));
+        return passed.Count;
     }
 
     /// <summary>The statements of a block, what each uses, and where the block last names each local and first and last jumps to each label.</summary>
@@ -200,26 +222,32 @@ internal sealed class DividedBody
     /// <item>it names a local the run does not declare and C# passes to no method as this pass would: a reference, a pattern's variable (assigned only where the pattern matched) or one a lambda reads
     /// (CS1628);</item>
     /// <item>it reads a closure environment opened outside it, opens one that holds a parameter of the method, rethrows the exception of a catch outside it, or declares a local function;</item>
-    /// <item>it returns a value other than a constant or a variable the caller holds too.</item>
-    /// </list></summary>
-    private int Cut(BlockUses block, int first, int end)
+    /// <item>it returns a value other than a constant or a variable the caller holds too;</item>
+    /// <item>with it the run names more than <see cref="MostPassed"/> locals it does not declare.</item>
+    /// </list>
+    /// <paramref name="stays"/> becomes the first statement met that stays.</summary>
+    private int Cut(BlockUses block, int first, int end, ref int stays)
     {
+        int asked = end;
         for (bool moved = true; moved;)
         {
             moved = false;
             var declared = new HashSet<int>();
+            var passed = new HashSet<int>();
             for (int i = first; i < end; i++)
             {
                 var uses = block.Uses[i];
                 declared.UnionWith(uses.Declared);
-                bool stays = uses.Rethrows || uses.DeclaresFunction || uses.CapturesParameter
+                passed.UnionWith(uses.Named.Keys.Where(id => Outside(id, declared)));
+                bool remains = passed.Count > MostPassed || uses.Rethrows || uses.DeclaresFunction || uses.CapturesParameter
                     || uses.Declared.Any(id => block.LastNamed.GetValueOrDefault(id) >= end)
                     || uses.Labels.Any(id => block.Jumped.TryGetValue(id, out var jumps) && (jumps.First < first || jumps.Last >= end))
                     || uses.Environments.Any(id => _own.OpenedEnvironments.Contains(id) && !uses.OpenedEnvironments.Contains(id))
                     || uses.Named.Any(l => Outside(l.Key, declared) && (l.Value.Type is ByRefType || _own.Patterns.Contains(l.Key) || uses.NamedInLambda.Contains(l.Key)))
                     || uses.Parameters.Keys.Any(p => _parameters[p].RefKind == EmitRefKind.Out)
                     || uses.Leaves.OfType<Return>().Any(r => r.Value is not (null or Constant or Load { Place: ParamPlace }) && !(r.Value is Load { Place: LocalPlace l } && !declared.Contains(l.Local.Id)));
-                if (!stays) continue;
+                if (!remains) continue;
+                if (end == asked && i > first) stays = i;   // one that stays at the start says nothing of the runs after it
                 end = i;
                 moved = true;
                 break;
@@ -255,8 +283,9 @@ internal sealed class DividedBody
         _ => throw new InvalidOperationException($"DividedBody: a {exit.GetType().Name} is no exit of a run (Cut admits none)"),
     };
 
-    /// <summary>Move the statements of <paramref name="block"/> from <paramref name="first"/> up to <paramref name="end"/> to a new part; the statements that stand in their place.</summary>
-    private ImmutableArray<EmitStmt> Move(BlockUses block, int first, int end)
+    /// <summary>Move the statements of <paramref name="block"/> from <paramref name="first"/> up to <paramref name="end"/> to a new part; the statements that stand in their place.
+    /// The part's code is still that of the COBOL statement at <paramref name="scope"/>, whose place an abnormal termination names and a debugger stops at.</summary>
+    private ImmutableArray<EmitStmt> Move(BlockUses block, int first, int end, StatementSpan? scope)
     {
         var statements = block.Statements[first..end];
         var uses = block.Uses[first..end];
@@ -320,7 +349,9 @@ internal sealed class DividedBody
         body.AddRange(statements.Select(s => EmitRewrite.Rewrite(s, Moved)));
         if (completes && exits.Count > 0) body.Add(b.Return(b.Constant(Int, 0)));
 
-        var part = new Part(_nextName(), parameters.ToImmutable(), arguments.ToImmutable(), exits.Count > 0 ? Int : Void, b.Block(body.ToImmutable()));
+        var moved = b.Block(body.ToImmutable());
+        if (scope is { } statement) moved = b.Block([b.Statement(statement, moved) with { Resumed = true }]);
+        var part = new Part(_nextName(), parameters.ToImmutable(), arguments.ToImmutable(), exits.Count > 0 ? Int : Void, moved);
         _parts.Add(part);
         var call = _call(b, part);
 

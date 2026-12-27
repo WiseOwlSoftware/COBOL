@@ -2,6 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Security.Cryptography;
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Backend.Cil.Cecil;
+using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
@@ -160,8 +162,8 @@ public sealed class OutputOverInputTests : WiseOwlCobolTestBase
         var inputs = new CompilationInputs();
         inputs.ReadCommandWords(words);
         inputs.ReadFile("the key file", data);
-        inputs.ReadSourceText(text);
-        Assert.Equal([("the response file", words), ("the key file", data), ("the library text", text)], inputs.Reads.Select(r => (r.What, r.Path)));
+        inputs.ReadSourceText("the source file", text);
+        Assert.Equal([("the response file", words), ("the key file", data), ("the source file", text)], inputs.Reads.Select(r => (r.What, r.Path)));
         foreach (var (what, path) in inputs.Reads)
         {
             var files = new CompilationFiles(inputs);
@@ -283,7 +285,35 @@ public sealed class OutputOverInputTests : WiseOwlCobolTestBase
     {
         string folder = Folder("two");
         string source = Write(Path.Combine(folder, "m.cob"), Hello);
-        Refused(folder, new CompilerDriver.Options(source, EditionInfo.Latest, Path.Combine(folder, "WiseOwl.Cobol.Runtime.dll")), "is also the path of", "give the outputs different paths");
+        Refused(folder, new CompilerDriver.Options(source, EditionInfo.Latest, Path.Combine(folder, "a.dll"),
+            Listing: new ListingRequest(OutputBase: Path.Combine(folder, "a")), BuildReportPath: Path.Combine(folder, "a.lst")),
+            "is also the path of", "give the outputs different paths");
+    }
+
+    /// <summary>The name of an assembly of .NET or of the COBOL runtime, in any letters and with either extension, is refused on every back end before anything
+    /// is written: the .NET host resolves the name to its own assembly and never starts the program.</summary>
+    [Theory]
+    [InlineData("mscorlib.dll")]
+    [InlineData("MSCORLIB.dll")]
+    [InlineData("netstandard.dll")]
+    [InlineData("System.dll")]
+    [InlineData("System.Runtime.dll")]
+    [InlineData("System.Private.CoreLib.exe")]
+    [InlineData("System.Data.exe")]
+    [InlineData("WiseOwl.Cobol.Runtime.dll")]
+    [InlineData("WiseOwl.Cobol.Runtime.exe")]
+    public void AnAssemblyNamedAsOneOfTheHost_IsRefused(string output)
+    {
+        string folder = Folder("host-" + output);
+        string source = Write(Path.Combine(folder, "m.cob"), Hello);
+        foreach (CodeGenBackend backend in (CodeGenBackend[])[new RoslynBackend(), new SrmBackend(), new CecilBackend()])
+        {
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, Path.Combine(folder, output), SourceFormat: TestSourceFormat.Inline), backend);
+            Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
+            Assert.Contains($"the name '{Path.GetFileNameWithoutExtension(output)}', which is the name of an assembly of .NET or of the COBOL runtime",
+                Assert.Single(result.Diagnostics.Errors()).ToString(), StringComparison.Ordinal);
+        }
+        Assert.Equal([source], Directory.GetFiles(folder));
     }
 
     /// <summary>An assembly of another name cannot be started, called or found in a repository, so it is refused before the source is compiled.</summary>

@@ -39,11 +39,11 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.InterProgramCommunication);
         ImmutableArray<EmitStmt> identification = c.Identify is { } identify ? PlaceIdentification.Declare(ctx, EmitFamily.InterProgramCommunication, identify, ecState) : [];
-        return Lowered.Through([.. identification, .. Activation(c)]);
+        return Lowered.Through([.. identification, .. Activation(c, [.. identification.OfType<LocalDecl>().Select(d => d.Local.Id)])]);
     }
 
-    /// <summary>The activation's statements after its identification (<see cref="EmitCall"/>).</summary>
-    private ImmutableArray<EmitStmt> Activation(BoundCallProgram c)
+    /// <summary>The activation's statements after its identification (<see cref="EmitCall"/>), whose locals are <paramref name="identified"/>.</summary>
+    private ImmutableArray<EmitStmt> Activation(BoundCallProgram c, HashSet<int> identified)
     {
         var b = B;
         var stmts = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -59,8 +59,9 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         stmts.AddRange(Tree.Places.ReferenceElements(receivers, c.IsFunction ? AccessDir.Sending : AccessDir.Receiving));
         // §2023:14.9.4.4 GR3d's activating half: this statement's TURN state.
         var length = lengths.AskLength(c.Returning);
-        var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH"), length?.Asked));
-        ImmutableArray<EmitStmt> activated = length is null ? [invocation] : [length.Declaration, invocation, length.Received];
+        var ahead = ImmutableArray.CreateBuilder<EmitStmt>();
+        var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH"), length?.Asked, ahead, identified));
+        ImmutableArray<EmitStmt> activated = length is null ? [.. ahead, invocation] : [length.Declaration, .. ahead, invocation, length.Received];
         var ecProg = EnabledProgramNames();
         // ── §2023:14.9.4.4 GR3h/GR3i: the CALL statement's exception partition. ON EXCEPTION is the only phrase that diverts a failed activation: GR3h item 1 names it,
         // and §2023:14.6.13.1.3 #1 admits only "a conditional phrase WITHOUT the NOT phrase", so a CALL with only NOT ON EXCEPTION behaves exactly like one with no phrase.
@@ -126,14 +127,51 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
     }
 
     /// <summary>The <c>CobolArg[]</c> of one bound activation's arguments, one unit of evaluation: the statement states no order of its own for them, so the operands of every
-    /// argument are evaluated before the operators of any (<see cref="OperandUnit"/>).</summary>
-    private EmitExpr ArgsArray(BoundCallProgram c, bool describe, bool argMismatchChecking)
+    /// argument are evaluated before the operators of any (<see cref="OperandUnit"/>). A long list is built by statements <paramref name="ahead"/> of the activation (<see cref="Filled"/>).</summary>
+    private EmitExpr ArgsArray(BoundCallProgram c, bool describe, bool argMismatchChecking, ImmutableArray<EmitStmt>.Builder ahead, HashSet<int> identified)
     {
         var b = B;
         if (c.Args.Count == 0) return b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [ArgType]), null);
         bool landsAtRunTime = LandsAtRunTime(c);
         using var unit = num.OpenUnit();
-        return unit.Evaluated(b.ArrayInit(ArgType, [.. c.Args.Select(a => arguments.Arg(a, describe || argMismatchChecking && a.Description is not null, landsAtRunTime) is var arg && a.Value is BoundComputedOperand ? num.Operator(arg) : arg)]));
+        EmitExpr[] values = [.. c.Args.Select(a => arguments.Arg(a, describe || argMismatchChecking && a.Description is not null, landsAtRunTime) is var arg && a.Value is BoundComputedOperand ? num.Operator(arg) : arg)];
+        return values.Length > LongArray.Block ? Filled(unit, values, ahead, identified) : unit.Evaluated(b.ArrayInit(ArgType, [.. values]));
+    }
+
+    /// <summary>The array of a long argument list, filled ahead of the activation block by block. An argument passed by reference has a lambda to read it and one to store it, and the C# compiler takes
+    /// time that grows with the square of the lambdas of one method, so the blocks are statements <see cref="BodyDivision"/> can move to further methods. For that a block's lambdas read
+    /// copies of the locals the arguments share (<paramref name="identified"/>, and the operands evaluated first), which are assigned once: a local a lambda captures stays in its method.</summary>
+    private Load Filled(NumericRenderer.UnitScope unit, EmitExpr[] values, ImmutableArray<EmitStmt>.Builder ahead, HashSet<int> identified)
+    {
+        var b = B;
+        var held = unit.Steps(values);
+        ahead.AddRange(held);
+        var assignedOnce = new HashSet<int>(identified);
+        assignedOnce.UnionWith(held.OfType<LocalDecl>().Select(d => d.Local.Id));
+        var array = b.NewLocal(ctx.Names.Next(NameStems.HeldOperand), new ArrayType(ArgType));
+        ahead.Add(b.LocalDecl(array, b.NewArray(ArgType, b.Constant(new PrimitiveType(Primitive.Int32), values.Length))));
+        for (int first = 0; first < values.Length; first += LongArray.Block)
+        {
+            var copies = new Dictionary<int, Local>();
+            var block = ImmutableArray.CreateBuilder<EmitStmt>();
+            object? InLambda(object node)
+            {
+                if (node is not LocalPlace place || !assignedOnce.Contains(place.Local.Id)) return null;
+                if (!copies.TryGetValue(place.Local.Id, out var copy))
+                {
+                    copies[place.Local.Id] = copy = b.NewLocal(ctx.Names.Next(NameStems.HeldOperand), place.Local.Type);
+                    block.Add(b.LocalDecl(copy, b.Load(b.LocalAt(place.Local))));
+                }
+                return b.LocalAt(copy);
+            }
+            var stores = new List<EmitStmt>();
+            for (int i = first; i < Math.Min(first + LongArray.Block, values.Length); i++)
+                stores.Add(b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(array)), b.Constant(new PrimitiveType(Primitive.Int32), i)),
+                    EmitRewrite.Rewrite(values[i], node => node is Lambda lambda ? lambda with { Body = EmitRewrite.Rewrite(lambda.Body, InLambda) } : null))));
+            block.AddRange(stores);
+            ahead.Add(b.Block(block.ToImmutable()));
+        }
+        return b.Load(b.LocalAt(array));
     }
 
     /// <summary>The <c>programSpecifiers:</c> argument of a site that held no signature of the activated program and describes its operands (<see cref="DescribesOperands"/>) or
@@ -154,7 +192,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
     /// EC-FUNCTION-NOT-FOUND; a name, a literal, an identifier's value at CALL time (GR3b, read once per GR3a), or a function-prototype's externalized name, through
     /// <c>ProgramTable.CallProgram</c>. GR3d's activating half rides every arm. A function-pointer activation states no program-specifiers and no EC-SIZE-TRUNCATION state:
     /// the function-pointer boundary takes neither (<c>ProgramTable.CallFunctionPointer</c>).</summary>
-    private EmitExpr Invocation(BoundCallProgram c, bool argMismatchChecking, Local? asked)
+    private EmitExpr Invocation(BoundCallProgram c, bool argMismatchChecking, Local? asked, ImmutableArray<EmitStmt>.Builder ahead, HashSet<int> identified)
     {
         var tree = Tree;
         var b = tree.Builder;
@@ -167,7 +205,13 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
             _ => null,
         };
         EmitExpr? name = target is null ? Name(c.LiteralName, c.DynamicName) : null;
-        var args = ArgsArray(c, describe, argMismatchChecking);
+        if (c.Args.Count > LongArray.Block)
+        {
+            // the program is identified before the arguments are evaluated
+            if (target is not null) target = Held(target, ahead);
+            else if (name is not Constant) name = Held(name!, ahead);
+        }
+        var args = ArgsArray(c, describe, argMismatchChecking, ahead, identified);
         var returning = c.Returning is { } rp
             ? (EmitExpr)b.New(RuntimeRefs.Nullable_1.New.On(ArgType), arguments.ReturningArg(rp, describe ? c.ReturningDescription : null, asked))
             : b.Constant(NullableArg, null);
@@ -187,6 +231,14 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         var notFoundEc = b.Constant(Text, c.IsFunction ? Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel) : "EC-PROGRAM-NOT-FOUND");
         return b.Call(RuntimeRefs.ProgramTable.CallProgram, RunUnitNodes.Programs(b), name!, CallerPath(c.ScopePath), args, returning, notFoundEc, siteArgMismatch, specifiers, siteSizeTruncation,
             b.Constant(Bool, c.IsFunction), Rule(NotFoundRule), Rule(ResourcesRule), Rule(RecursiveCallRule));
+    }
+
+    /// <summary>The value of <paramref name="node"/>, evaluated by a statement of <paramref name="ahead"/>.</summary>
+    private Load Held(EmitExpr node, ImmutableArray<EmitStmt>.Builder ahead)
+    {
+        var local = B.NewLocal(ctx.Names.Next(NameStems.HeldOperand), node.Type);
+        ahead.Add(B.LocalDecl(local, node));
+        return B.Load(B.LocalAt(local));
     }
 
     /// <summary>The path whose scope of program-names (§2023:8.4.6.3) locates the program a site names: this element's own, unless a

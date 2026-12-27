@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using Antlr4.Runtime.Atn;
 using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
 
@@ -132,9 +131,9 @@ public static class CobolTokenStream
     /// group's own parse, its copies (an EXEC's classification, a debugging-line direction) and a recorded skeleton's re-parse
     /// (<see cref="FragmentParse.ParseUnit"/>) recover from an error the same way and feed the gate the same offenders: a
     /// copy of the pass with a different error strategy could free a different word than the defining group's parse.
-    /// Fast SLL prediction first, with a <see cref="BailErrorStrategy"/> so an
-    /// ambiguity throws rather than hangs; on failure full LL prediction under <see cref="CobolErrorStrategy"/>, the
-    /// authoritative pass, which alone reports to <paramref name="listener"/> and <paramref name="witness"/>.</summary>
+    /// First under a <see cref="BailErrorStrategy"/>, which stops at a fault and reports nothing; where it stopped, from token 0 again
+    /// under <see cref="CobolErrorStrategy"/>, the authoritative pass, which alone reports to <paramref name="listener"/> and
+    /// <paramref name="witness"/>. Either is made again where a guess of the prediction misled it (<see cref="GuessingPrediction"/>).</summary>
     /// <param name="parser">The group's parser, reset here; its listeners are this pass's alone while the pass runs and
     /// after it.</param>
     /// <param name="tokens">The filled stream <paramref name="parser"/> reads, rewound here.</param>
@@ -143,34 +142,41 @@ public static class CobolTokenStream
     private static CobolParserCore.CompilationGroupContext ParsePass(CobolParserCore parser, ITokenStream tokens,
         IAntlrErrorListener<IToken>? listener, IAntlrErrorListener<IToken> witness)
     {
-        tokens.Seek(0);
-        parser.Reset();
+        var prediction = parser.Prediction!;
         parser.RemoveErrorListeners();
-        // The SLL pass is speculative and must not diagnose. SLL is an approximation of LL:
-        // it can fail on input full LL prediction accepts, and when it fails the LL pass below re-derives every
-        // diagnostic from token 0, so a listener attached across both passes would report each real syntax error
-        // twice (once with ANTLR's own wording from BailErrorStrategy's inherited ReportError, once with
-        // CobolErrorStrategy's), and would report a false error whenever SLL is merely the weaker predictor. The
-        // listeners are therefore attached to the authoritative pass only.
-        try
+        while (true)
         {
-            parser.Interpreter.PredictionMode = PredictionMode.SLL;
-            parser.ErrorHandler = new BailErrorStrategy();
-            return parser.compilationGroup();
+            Begin(new BailErrorStrategy());
+            try { return parser.compilationGroup(); }
+            catch (Exception e) when (e is ParseCanceledException or RecognitionException)
+            {
+                // Any other exception (a predicate's or lexer action's bug) propagates: retried, it would surface as a misleading syntax error.
+                var died = e as RecognitionException ?? e.InnerException as RecognitionException;
+                if (died?.OffendingToken is { } fault && prediction.WasMisled(tokens, fault)) continue;
+                break;
+            }
         }
-        catch (Exception e) when (e is ParseCanceledException or RecognitionException)
+        if (listener is not null) parser.AddErrorListener(listener);
+        parser.AddErrorListener(witness);
+        while (true)
         {
-            // SLL bailed on a genuine parse ambiguity/mismatch (BailErrorStrategy throws ParseCanceledException,
-            // wrapping a RecognitionException): retry with full LL prediction and the diagnostic-collecting error
-            // strategy. A NON-parse exception (a predicate/lexer-action bug) propagates instead of being silently
-            // retried under LL, where it would surface as a misleading generic syntax error.
+            Begin(new CobolErrorStrategy());
+            parser.HoldReports();
+            try
+            {
+                var tree = parser.compilationGroup();
+                parser.TellHeldReports();
+                return tree;
+            }
+            catch (MisledParseException) { }
+        }
+
+        void Begin(IAntlrErrorStrategy strategy)
+        {
             tokens.Seek(0);
             parser.Reset();
-            parser.Interpreter.PredictionMode = PredictionMode.LL;
-            parser.ErrorHandler = new CobolErrorStrategy();
-            if (listener is not null) parser.AddErrorListener(listener);
-            parser.AddErrorListener(witness);
-            return parser.compilationGroup();
+            prediction.ForgetGuesses();
+            parser.ErrorHandler = strategy;
         }
     }
 
@@ -209,8 +215,15 @@ public static class CobolTokenStream
     }
 
     /// <summary>The errors of a text that is cut: what is found at its end is the cut's and is not reported.</summary>
-    private sealed class ErrorsWithin(IAntlrErrorListener<IToken> listener) : IAntlrErrorListener<IToken>
+    private sealed class ErrorsWithin(IAntlrErrorListener<IToken> listener) : IAntlrErrorListener<IToken>, IParseErrorSink
     {
+        public void ParseError(IRecognizer recognizer, IToken offending, ParseError error)
+        {
+            if (offending.Type == TokenConstants.EOF) return;
+            if (listener is IParseErrorSink sink) sink.ParseError(recognizer, offending, error);
+            else listener.SyntaxError(TextWriter.Null, recognizer, offending, offending.Line, offending.Column, error.Message, null!);
+        }
+
         public void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line, int charPositionInLine, string msg, RecognitionException e)
         {
             if (offendingSymbol is not { Type: TokenConstants.EOF }) listener.SyntaxError(output, recognizer, offendingSymbol!, line, charPositionInLine, msg, e);

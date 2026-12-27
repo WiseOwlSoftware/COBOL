@@ -55,6 +55,26 @@ public sealed class WordCharacterScreenTests
     [InlineData("VALUE 1", "COMPUTE S = S - S-")]
     [InlineData("VALUE 1", "COMPUTE S = 5-3-")]
     [InlineData("VALUE 1", "IF S = -5- DISPLAY S")]
+    [InlineData("VALUE 1", "IF S- = 5 DISPLAY S")]
+    [InlineData("VALUE 1", "IF S NOT = 5 * S- DISPLAY S")]
+    [InlineData("VALUE 1", "IF S > S- AND S = 1 DISPLAY S")]
+    [InlineData("VALUE 1", "IF S = S- OR 2 DISPLAY S")]
+    [InlineData("VALUE 1", "IF (S = S-) DISPLAY S")]
+    [InlineData("VALUE 1", "IF S- NUMERIC DISPLAY S")]
+    [InlineData("VALUE 1", "IF S = S- CONTINUE END-IF")]
+    [InlineData("VALUE 1", "EVALUATE S- WHEN 1 DISPLAY S END-EVALUATE")]
+    [InlineData("VALUE 1", "EVALUATE S WHEN S- DISPLAY S END-EVALUATE")]
+    [InlineData("VALUE 1", "EVALUATE S WHEN 1 THRU S- DISPLAY S END-EVALUATE")]
+    [InlineData("VALUE 1", "EVALUATE TRUE WHEN S = S- DISPLAY S END-EVALUATE")]
+    [InlineData("VALUE 1", "PERFORM UNTIL S = -5- DISPLAY S END-PERFORM")]
+    [InlineData("VALUE 1", "PERFORM VARYING S FROM S- BY 1 UNTIL S > 1 DISPLAY S END-PERFORM")]
+    [InlineData("VALUE 1", "PERFORM S- TIMES DISPLAY S END-PERFORM")]
+    [InlineData("VALUE 1", "COMPUTE S = 5 ** S-")]
+    [InlineData("VALUE 1", "COMPUTE S = 5 / S-")]
+    [InlineData("VALUE 1", "DISPLAY S(S-)")]
+    [InlineData("VALUE 1", "DISPLAY S(1:S-)")]
+    [InlineData("VALUE 1", "IF S(S + S-) = 1 DISPLAY S")]
+    [InlineData("VALUE 1", "ADD S- TO S")]
     public void AWordThatEndsInAHyphen_IsRefusedOnce_AfterAnOperatorToo(string value, string statement)
     {
         string source = $"""
@@ -73,6 +93,36 @@ public sealed class WordCharacterScreenTests
             var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
             Assert.False(ok);
             Assert.Equal("COBOL2773", Assert.Single(errors).Code);
+        }
+    }
+
+    /// <summary>The same word as a function argument, and the hyphen that is an operator, from COBOL-2002 on (§2002:8.4.2.2, function-identifier).</summary>
+    [Theory]
+    [InlineData("DISPLAY FUNCTION ABS(-5-)", "COBOL2773")]
+    [InlineData("DISPLAY FUNCTION MAX(S S-)", "COBOL2773")]
+    [InlineData("IF FUNCTION ABS(S-) = 1 DISPLAY S", "COBOL2773")]
+    // With an operand after it the hyphen is the operator, which lacks the space before it (§2023:8.7.1), in an argument and elsewhere.
+    [InlineData("DISPLAY FUNCTION MAX(S- S)", "COBOL2993")]
+    [InlineData("IF S = S- 5 DISPLAY S", "COBOL2993")]
+    [InlineData("COMPUTE S = S- 5", "COBOL2993")]
+    public void AHyphenAfterAWord_IsTheWordsLastCharacter_UnlessAnOperandFollows(string statement, string code)
+    {
+        string source = $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB9458U.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 S PIC S9 VALUE 1.
+            PROCEDURE DIVISION.
+            MAIN-P.
+                {statement}.
+                STOP RUN.
+            """;
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+        {
+            var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
+            Assert.False(ok);
+            Assert.Equal(code, Assert.Single(errors).Code);
         }
     }
 

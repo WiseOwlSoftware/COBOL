@@ -21,7 +21,7 @@ internal sealed class SortKeyEmitter(EmitContext ctx)
 
     /// <summary>The runtime key-descriptor array for a statement's compile-time key descriptors (offset/length byte windows into the SD record image, the class that selects the
     /// comparator and the numeric profile that decodes a numeric window, ISO §2023:14.9.40.3 SR6e / GR5 / GR8), each with its record type's layout when a variable-length
-    /// member precedes it (<see cref="KeyedIoEmitter.ContiguousLayout"/>, the one layout that decomposes the record).</summary>
+    /// member precedes it (<see cref="PlaceTree.ContiguousLayout"/>, the one layout that decomposes the record).</summary>
     public EmitExpr Keys(IReadOnlyList<BoundSortMergeKey> keys)
     {
         var b = B;
@@ -29,7 +29,7 @@ internal sealed class SortKeyEmitter(EmitContext ctx)
         var types = ctor.ParameterTypes;
         return b.ArrayInit(RuntimeRefs.Types.CobolSort_Key, [.. keys.Select(k => WithUnit(k, b.New(ctor, b.Constant(Int, k.Offset), b.Constant(Int, k.Length), b.Constant(Flag, k.Descending),
             b.Constant(types[3], (int)KeyClassOf(k.Class)), k.Item is { } item ? Tree.Places.ProfileValue(item) : b.Default(types[4]),
-            k.LayoutRecord is { } record ? KeyedIoEmitter.ContiguousLayout(b, Tree.Places, record) : b.Omitted(ctor, 5),
+            k.LayoutRecord is { } record ? Tree.Places.ContiguousLayout(record) : b.Omitted(ctor, 5),
             k.Item?.Pic is { } pic && SendingRef.Normal.FloatChecked(pic) ? b.Constant(Flag, true) : b.Omitted(ctor, 6))))]);
 
         // The bytes of one character position, stated only where they are not the one byte of every usage but national.

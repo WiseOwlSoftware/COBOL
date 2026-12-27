@@ -215,12 +215,12 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// the result take the checked kernels from the render's own checking state (<c>NumericRenderer.Taken</c>, from <c>EcState.EnabledChecks</c>, which the
     /// report compose sets for its checked render, <c>ReportClauseEmitter.UnderPresentingChecking</c>), as every other
     /// receiver-less render does.</param>
-    /// <param name="unroundedCompute">The conversion is an implicit COMPUTE without the ROUNDED phrase, so under ARITHMETIC IS STANDARD the standard intermediate data item
-    /// is rounded to 31 digits as it is moved (<see cref="NumericRenderer.SidiMovedUnrounded"/>); a MOVE moves the value as it is.</param>
+    /// <param name="compute">The statement the conversion is: an implicit COMPUTE, whose sending operand takes the conversion the ARITHMETIC clause in force prescribes
+    /// (<see cref="NumericRenderer.ComputeSent"/>), or a MOVE, which moves the value as it is.</param>
     /// <param name="receiverProfile">The numeric profile of <paramref name="target"/> when it is declared by another unit, a method's formal parameter, whose
     /// profile is its owner class's field (<c>InvokeArgumentEmitter.OwnerProfile</c>), not a field of the invoking program, or null to read it from this unit's place tree.</param>
     public EmitExpr Convert(BoundOperand source, DataItem target, Func<EmitExpr>? runtimeWidth = null,
-        CobolRounding rounding = CobolRounding.Truncation, bool raiseOnSizeError = false, bool unroundedCompute = false, EmitExpr? receiverProfile = null)
+        CobolRounding rounding = CobolRounding.Truncation, bool raiseOnSizeError = false, ImplicitCompute compute = ImplicitCompute.None, EmitExpr? receiverProfile = null)
     {
         var b = B;
         using var family = b.Family(EmitFamily.Move);
@@ -297,7 +297,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 // Int128 carrier) is kept exact here and transferred at the mask's scale, so the edit sees
                 // the value's own low-order digits and not its 34-digit image.
                 var sent = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true);
-                return Edited(target, unroundedCompute ? num.SidiMovedUnrounded(sent) : sent, rounding, raiseOnSizeError);
+                return Edited(target, Sent(sent, compute), rounding, raiseOnSizeError);
             // An elementary alphanumeric source into a numeric-edited receiver is a legal move (§2023:14.9.25.3
             // Table 16): the sending characters are treated as an unsigned integer and edited into the mask
             // (§2023:14.9.25.4 GR5, NC104A MOVE-TEST-F1-39: "12345" → $12,345.00), never a plain character copy.
@@ -311,7 +311,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             case PicCategory.Numeric when pic.IsFloat:
                 return FloatConverted(source, target, pic, raiseOnSizeError, receiverProfile);
             case PicCategory.Numeric:
-                return FixedPointConverted(source, target, rounding, raiseOnSizeError, unroundedCompute, receiverProfile);
+                return FixedPointConverted(source, target, rounding, raiseOnSizeError, compute, receiverProfile);
             default:
                 throw new InvalidOperationException($"ElementaryMoveConverter.Convert: a {pic.Category} receiver has no elementary move ({target.CobolName})");
         }
@@ -403,6 +403,10 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         return StorageForm(stored, target, receiverProfile);
     }
 
+    /// <summary>The sending value as the statement <paramref name="compute"/> sends it.</summary>
+    private NumX Sent(NumX value, ImplicitCompute compute) =>
+        compute is ImplicitCompute.None ? value : num.ComputeSent(value, rounded: compute is ImplicitCompute.Rounded);
+
     /// <summary>A fixed-point numeric receiver. A digit-only ALL "literal" repeats across the receiver's digit positions (ISO §2023:8.3.3.6.4 GR2, repetition to the
     /// associated item's size, truncated from the right; §2023:14.9.25.4 GR6d.3.b, a figurative sending operand takes the receiver's digit count, fraction digits
     /// included), so every digit position holds the pattern: ALL "5" → PIC 9(3) stores 555; → PIC 9V9 stores 5.0, the integer 55 aligned by decimal point (<see cref="AllLiteralNumber"/>). A float SOURCE lands
@@ -411,18 +415,17 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// digits with zero fill or truncation on either end as required"); and every carrier stores through the one store (<see cref="NumericRenderer.StoreNode"/>), narrowed
     /// to the receiver's carrier (<see cref="NumValue.Narrowed"/>). The sign is the sender's (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1): an image-carried
     /// sign holder is written with the sender's sign over a zero result (<see cref="SendersSign"/>).</summary>
-    private EmitExpr FixedPointConverted(BoundOperand source, DataItem target, CobolRounding rounding, bool raiseOnSizeError, bool unroundedCompute, EmitExpr? receiverProfile)
+    private EmitExpr FixedPointConverted(BoundOperand source, DataItem target, CobolRounding rounding, bool raiseOnSizeError, ImplicitCompute compute, EmitExpr? receiverProfile)
     {
         var b = B;
-        if (SendersSignStore.IsPackedCopy(source, target)) return NumericMove.PackedCopy(b, Tree.Places, ((BoundFieldOperand)source).Place);
-        NumX n = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true);
-        if (unroundedCompute) n = num.SidiMovedUnrounded(n);
+        if (SendersSignStore.IsContentCopy(source, target)) return NumericMove.ContentCopy(b, Tree.Places, ((BoundFieldOperand)source).Place);
+        NumX n = Sent(AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true), compute);
         SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(source, target) ? SendersSign(source, ref n) : null;
         int scale = target.OperandPic!.ReceiverScale();   // the one receiver-scale rule
         n = NumericRenderer.TransferWide(n, scale, rounding, checkedTransfer: raiseOnSizeError, target.OperandPic!.IsUnsignedWideBinary,
             raiseOnSizeError || rounding == CobolRounding.Prohibited ? 0 : target.OperandPic!.NativeBinaryBits);
         var profile = receiverProfile ?? Tree.Places.Profile(target);
-        var stored = NumValue.Narrowed(b, NumericRenderer.StoreNode(n, scale, profile, rounding, raiseOnSizeError), NumValue.NarrowedCarrier(target.Pic!));
+        var stored = NumValue.Narrowed(b, NumericRenderer.StoreNode(n, profile, rounding, raiseOnSizeError), NumValue.NarrowedCarrier(target.Pic!));
         if (signed is { } s)
             return s.Wrap(b, b.Call(RuntimeRefs.NumericImage.FormatImageSendersSign, null, NumValue.Widened(b, stored) ?? stored, s.Negative, profile));
         // A whole-group-aliased numeric-DISPLAY receiver stores its character image, not the raw carrier.

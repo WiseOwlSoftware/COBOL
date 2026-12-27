@@ -37,7 +37,7 @@ public sealed class RunUnitImplicitCloseDriftTests
     }
 
     private static string Write(FileRegistry reg, string name, string image) =>
-        reg.WriteShared(name, image, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+        reg.WriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
 
     private static List<string> Records(string host, bool indexed)
     {
@@ -193,14 +193,14 @@ public sealed class RunUnitImplicitCloseDriftTests
             RegisterIndexed(b, "B", host, FileSharing.AllOther);
             a.OpenStatic("A", FileOpenMode.IO);
             b.OpenStatic("B", FileOpenMode.IO);
-            Assert.Equal("00", a.ReadKeyedShared("A", keyIndex: -1, "0001    ", FileRecordLock.WithLock,
+            Assert.Equal("00", a.ReadKeyedShared("A", keyIndex: -1, TransferRecord.Undivided("0001    "), FileRecordLock.WithLock,
                 ignoringLock: false, FileRetryKind.None, 0, out _));
-            Assert.Equal("51", b.ReadKeyedShared("B", keyIndex: -1, "0001    ", FileRecordLock.WithLock,
+            Assert.Equal("51", b.ReadKeyedShared("B", keyIndex: -1, TransferRecord.Undivided("0001    "), FileRecordLock.WithLock,
                 ignoringLock: false, FileRetryKind.None, 0, out _));
 
             a.CloseAll();
 
-            Assert.Equal("00", b.ReadKeyedShared("B", keyIndex: -1, "0001    ", FileRecordLock.WithLock,
+            Assert.Equal("00", b.ReadKeyedShared("B", keyIndex: -1, TransferRecord.Undivided("0001    "), FileRecordLock.WithLock,
                 ignoringLock: false, FileRetryKind.None, 0, out _));
             b.CloseAll();
         }

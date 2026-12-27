@@ -19,14 +19,21 @@ using Core = CobolParserCore;
 public static class LevelNumberCst
 {
     /// <summary>The level-number's value, or null when <paramref name="ln"/> is absent or its digits exceed an <see cref="int"/>.</summary>
-    public static int? Value(this Core.LevelNumberContext? ln) =>
-        ln is not null && int.TryParse(ln.GetText(), System.Globalization.NumberStyles.None,
-            System.Globalization.CultureInfo.InvariantCulture, out int n) ? n : null;
+    public static int? Value(this Core.LevelNumberContext? ln) => ln is null ? null : ValueOf(ln.GetText());
+
+    private static int? ValueOf(string digits) => int.TryParse(digits, System.Globalization.NumberStyles.None,
+        System.Globalization.CultureInfo.InvariantCulture, out int n) ? n : null;
 
     /// <summary>Is the number written a level-number at all: 1 through 49, or one of the special level-numbers 66, 77 and 88
     /// (§2023:13.18.33.1)? A number that is none (<c>50</c>, <c>78</c>, <c>00</c>, a digit run beyond an int) states no place in a hierarchy, so the
     /// binders give its entry a place that says nothing about the entries around it.</summary>
-    public static bool IsLevelNumber(this Core.LevelNumberContext? ln) => ln.Value() is >= 1 and <= 49 or 66 or 77 or 88;
+    public static bool IsLevelNumber(this Core.LevelNumberContext? ln) => IsLevel(ln.Value());
+
+    /// <summary><see cref="IsLevelNumber(Core.LevelNumberContext?)"/> of an integer no entry has taken yet, spelled as a level-number is
+    /// (<see cref="IsWrittenAsALevelNumber"/>).</summary>
+    public static bool IsLevelNumber(string digits) => IsWrittenAsALevelNumber(digits) && IsLevel(ValueOf(digits));
+
+    private static bool IsLevel(int? value) => value is >= 1 and <= 49 or 66 or 77 or 88;
 
     /// <summary>Is the digit run <paramref name="digits"/> written as a level-number is: "expressed as a one-digit or two-digit number"
     /// (§2023:8.3.2.2.13)? <c>LevelNumberPass</c> asks it of every entry's level-number, and the parse's error recovery of an integer that

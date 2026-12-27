@@ -123,7 +123,7 @@ internal static class ReturningDelivery
             // so the two are one. A non-conforming pair under unchecked GR3 d) is stored under the receiver's own
             // description (the value a native-cell receiver would take), never the sender's, so the item's image
             // keeps its own width.
-            sp.Value = (r.Num ?? sent) is { } s ? NumericImage.FormatImage(value, s) : FitToReceiver(value.ToString(CultureInfo.InvariantCulture), r);
+            sp.Value = (r.Num ?? sent) is { } s ? NumericImage.FormatImage(ContentOf(value, s), s) : FitToReceiver(value.ToString(CultureInfo.InvariantCulture), r);
             return;
         }
         Undeliverable(c, $"the numeric result {value}");
@@ -190,7 +190,7 @@ internal static class ReturningDelivery
         if (Int128.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out Int128 v))
         {
             if (NumericCell.WriteUnscaled(c, v)) return;
-            if (c is ManagedPointer<string> ns && r.Num is { } rn) { ns.Value = NumericImage.FormatImage(v, rn); return; }
+            if (c is ManagedPointer<string> ns && r.Num is { } rn) { ns.Value = NumericImage.FormatImage(ContentOf(v, rn), rn); return; }
         }
         if (double.TryParse(t, NumberStyles.Float,
                 CultureInfo.InvariantCulture, out double d) && NumericCell.WriteReal(c, d)) return;
@@ -347,8 +347,12 @@ internal static class ReturningDelivery
     private static string ImageForReceiver(string text, in NumProfile sent, in CobolArg receiver) =>
         receiver.Length == CobolArg.Unstated || text.Length == receiver.Length ? text
         : receiver.Num is { } rn && sent.ByteForm is not (NumericByteForm.Ieee32 or NumericByteForm.Ieee64)
-            ? NumericImage.FormatImage(NumericImage.ParseImage(text, sent), rn)
+            ? NumericImage.FormatImage(sent.ImageExceedsInt128 ? NumericImage.ParseImage(text, sent) : ContentOf(NumericImage.ParseImage(text, sent), rn), rn)
             : CobolString.Store(text, receiver.Length);
+
+    /// <summary>The content <paramref name="item"/> takes for a value: an unsigned one its absolute value (§2023:14.9.25.4 GR6d.2.b), whose 2^127 is the bits an
+    /// unsigned 16-byte container holds.</summary>
+    private static Int128 ContentOf(Int128 value, in NumProfile item) => !item.Signed && value < 0 ? unchecked(-value) : value;
 
     /// <summary>The RETURNING delivery has no leg for this (result shape, carrier) pair: §2023:14.9.4.4 GR4's
     /// "placed into identifier-3" cannot be honoured, and §2023:14.8.3's conformance rules are what such a pair

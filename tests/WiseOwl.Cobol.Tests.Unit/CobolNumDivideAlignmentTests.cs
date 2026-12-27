@@ -74,7 +74,9 @@ public sealed class CobolNumDivideAlignmentTests
     {
         var e = Assert.Throws<CobolSizeError>(() =>
             CobolNum.Divide(Int128.Parse("10000000000000000000000000000000000000"), 0, 1, 0, 5, CobolRounding.Truncation));
-        Assert.Equal("EC-SIZE-OVERFLOW", e.EcName);
+        Assert.Equal("EC-SIZE-TRUNCATION", e.EcName);   // §2023:14.7.5 case 3: the quotient is further from zero than its receiver permits
+        // Unchecked, the low-order 38 digits of 10^42 (docs/conformance DOC-A.1-70).
+        Assert.Equal(Int128.Zero, CobolNum.Divide(Int128.Parse("10000000000000000000000000000000000000"), 0, 1, 0, 5, CobolRounding.Truncation, checkedTransfer: false));
     }
 
     [Fact]

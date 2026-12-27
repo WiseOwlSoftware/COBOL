@@ -109,6 +109,7 @@ computing and comparing is automatic
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-INS6** (determination): the size of a signed item with SIGN SEPARATE in the size rules of INSPECT ([§1985:VI.6.18.3 SR7](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr7), SR8 and SR9, [§1985:VI.6.18.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr3) c))
 - **D-SIGN2** (determination): the COBOL-85 group SIGN subject
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
