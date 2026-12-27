@@ -135,11 +135,15 @@ For COBOL-85, see [ADD statement](../../../../reference/1985/procedure-division/
 
 <!-- hand:editions -->
 - With `--std 2002`, ROUNDED takes no MODE IS phrase ([§2002:14.8.2.1](../../../../standard/2002/clause-14-8-2/#14-8-2-1)). The phrase is new in COBOL 2014.
-- With `--std 2014` and `--std 2002`, you can also write ARITHMETIC IS STANDARD, and the results of ADD then equal the
+- With `--std 2014` and `--std 2002`, you can write ARITHMETIC IS STANDARD, and the results of ADD then equal the
   same arithmetic expressions ([§2014:14.9.2.3 GR1](../../../../standard/2014/clause-14-9-2/#14-9-2-3-gr1), [§2002:14.8.2.3 GR1](../../../../standard/2002/clause-14-8-2/#14-8-2-3-gr1)). The 2014 edition calls the clause obsolete, and
-  COBOL 2023 removed it.
-- With `--std 2002`, when a sending and a receiving item share storage but are not described by the same data
-  description entry, the result of ADD is undefined ([§2002:14.5.9](../../../../standard/2002/clause-14-5/#14-5-9)).
+  COBOL 2023 removed it. COBOL 2002 has no
+  standard-decimal or standard-binary arithmetic.
+- With `--std 2002`, when a sending and a receiving item share storage and have the same data description entry, as in
+  `ADD A TO A`, the result is undefined unless the rules of the statement define it
+  ([§2002:14.5.9](../../../../standard/2002/clause-14-5/#14-5-9)). Later editions
+  define it: the result is as if the items shared no storage ([§2023:14.6.10](../../../../standard/2023/clause-14-6/#14-6-10)).
+  When the entries differ, the result is undefined in every edition.
 <!-- /hand:editions -->
 
 ## Examples

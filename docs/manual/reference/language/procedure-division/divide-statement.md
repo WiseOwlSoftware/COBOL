@@ -181,8 +181,11 @@ For COBOL-85, see [DIVIDE statement](../../../../reference/1985/procedure-divisi
   the quotient and the remainder apply to it
   ([§2002:14.8.11.3 GR1](../../../../standard/2002/clause-14-8-11/#14-8-11-3-gr1),
   [§2014:14.9.11.3 GR1](../../../../standard/2014/clause-14-9-11/#14-9-11-3-gr1)).
-- With `--std 2002`, when a sending and a receiving item share storage but are not described by the same data
-  description entry, the result of DIVIDE is undefined ([§2002:14.5.9](../../../../standard/2002/clause-14-5/#14-5-9)).
+- With `--std 2002`, when a sending and a receiving item share storage and have the same data description entry, as in
+  `DIVIDE A INTO A`, the result is undefined unless the rules of the statement define it
+  ([§2002:14.5.9](../../../../standard/2002/clause-14-5/#14-5-9)). Later editions
+  define it: the result is as if the items shared no storage ([§2023:14.6.10](../../../../standard/2023/clause-14-6/#14-6-10)).
+  When the entries differ, the result is undefined in every edition.
 <!-- /hand:editions -->
 
 ## Examples

@@ -237,7 +237,9 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 Where the rules leave a point open, WiseOwl COBOL decides as follows.
 
 - **Size error without a phrase (DOC-A.1-70).** When checking for the condition is not enabled, execution continues with
-  the next statement and the receiving item gets the low-order digits of the result, aligned on its decimal point.
+  the next statement and the receiving item gets the low-order digits of the result, aligned on its decimal point. The
+  item keeps its value when the statement has a NOT ON SIZE ERROR phrase. Without either phrase, a zero divisor or an
+  invalid exponentiation has no result to store, and it ends the run unit.
 - **Which size errors the phrase takes (D-SIZE-ERROR-IN-IDENTIFICATION).** A size error in a subscript, a reference
   modifier or the identification of a receiving item is not the SIZE ERROR phrase's, and ends the run unit.
 - **Range of the intermediate value (DOC-A.1-179).** The range is checked whenever size error checking is enabled. When it

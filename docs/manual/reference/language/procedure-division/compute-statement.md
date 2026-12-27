@@ -102,8 +102,11 @@ For COBOL-85, see [COMPUTE statement](../../../../reference/1985/procedure-divis
   for a boolean value stores it by the rules of the MOVE statement ([§2002:14.8.7.3 GR3](../../../../standard/2002/clause-14-8-7/#14-8-7-3-gr3)).
 - The 2002 and 2014 editions also have ARITHMETIC IS STANDARD; under it, too, a single literal or item gives its exact
   value ([§2014:14.9.7.3 GR1](../../../../standard/2014/clause-14-9-7/#14-9-7-3-gr1)).
-- With `--std 2002`, when a sending and a receiving item share storage but are not described by the same data
-  description entry, the result of COMPUTE is undefined ([§2002:14.5.9](../../../../standard/2002/clause-14-5/#14-5-9)).
+- With `--std 2002`, when a sending and a receiving item share storage and have the same data description entry, as in
+  `COMPUTE A = A + 1`, the result is undefined unless the rules of the statement define it
+  ([§2002:14.5.9](../../../../standard/2002/clause-14-5/#14-5-9)). Later editions
+  define it: the result is as if the items shared no storage ([§2023:14.6.10](../../../../standard/2023/clause-14-6/#14-6-10)).
+  When the entries differ, the result is undefined in every edition.
 <!-- /hand:editions -->
 
 ## Examples
