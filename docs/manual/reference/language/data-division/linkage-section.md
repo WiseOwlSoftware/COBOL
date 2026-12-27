@@ -160,9 +160,3 @@ BOLTS 006 00072
 - [COBOL2746](../../../../reference/diagnostics/cobol2746/) (error): The procedure division references a LINKAGE SECTION item that is not referenceable.
 - [COBOL2747](../../../../reference/diagnostics/cobol2747/) (error): A formal parameter of a FUNCTION is written where the statement MODIFIES the operand.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-104 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

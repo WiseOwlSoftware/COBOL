@@ -385,9 +385,3 @@ writer alone: 00
 - [COBOL7598](../../../../reference/diagnostics/cobol7598/) (error): The RECORD DELIMITER clause names a word that is not one of this implementation's implementor-names for the clause, or…
 - [COBOL7681](../../../../reference/diagnostics/cobol7681/) (error): A RELEASE statement names a record of a merge file: a sort-merge file that a MERGE statement names and no SORT…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-252 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

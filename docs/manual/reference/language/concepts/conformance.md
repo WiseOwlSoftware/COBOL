@@ -210,9 +210,3 @@ my data
 - [COBOL9740](../../../../reference/diagnostics/cobol9740/) (error): IMPLEMENTOR-DEFINED LIMIT.
 - [COBOL9741](../../../../reference/diagnostics/cobol9741/) (error): IMPLEMENTOR-DEFINED LIMIT.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-10 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

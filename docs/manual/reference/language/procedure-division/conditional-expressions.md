@@ -823,9 +823,3 @@ LETTER(IDX) WAS NOT TESTED
 - [COBOL6000](../../../../reference/diagnostics/cobol6000/) (error): A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over a boolean…
 - [COBOL6003](../../../../reference/diagnostics/cobol6003/) (error): A NUMERIC class condition is written over a data item whose usage is neither display nor national and whose category is…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-539 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

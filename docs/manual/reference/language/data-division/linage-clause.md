@@ -223,9 +223,3 @@ WRITE STATUS 90
 - [COBOL2025](../../../../reference/diagnostics/cobol2025/) (error): A LINAGE clause operand breaks one of the clause's syntax rules (ISO §2023:13.18.34.3): SR1 — "Data-name-1…
 - [COBOL2026](../../../../reference/diagnostics/cobol2026/) (error): LINAGE-COUNTER is referenced as a receiving operand.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-68 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

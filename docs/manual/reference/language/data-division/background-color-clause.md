@@ -97,9 +97,3 @@ SCREEN SECTION.
 - [COBOL9783](../../../../reference/diagnostics/cobol9783/) (error): The identifier of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is no unsigned integer data item of the file…
 - [COBOL9784](../../../../reference/diagnostics/cobol9784/) (error): The integer of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is not a color number.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-18 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

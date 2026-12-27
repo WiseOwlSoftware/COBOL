@@ -111,9 +111,3 @@ PROCEDURE DIVISION.
 - [COBOL2027](../../../../reference/diagnostics/cobol2027/) (warning): ISO §2023:8.5.1.10.1: "The maximum size of a dynamic-length elementary item is smallest of: the value declared in the…
 - [COBOL2258](../../../../reference/diagnostics/cobol2258/) (error): A DYNAMIC LENGTH clause's dynamic-length-structure-name-1 violates a syntax rule of ISO §2023:13.18.19.3.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-23 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -111,9 +111,3 @@ detailed output
 <!-- generated:diagnostics -->
 - [COBOL2649](../../../../reference/diagnostics/cobol2649/) (error): A conditional-compilation directive breaks the structure of its general format.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-49 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

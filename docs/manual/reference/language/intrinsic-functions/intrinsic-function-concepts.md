@@ -523,9 +523,3 @@ result is still 7
 - [COBOL1646](../../../../reference/diagnostics/cobol1646/) (error): The PERFORM … TIMES count is not an integer.
 - [COBOL1664](../../../../reference/diagnostics/cobol1664/) (error): A locale-name is referenced that no SPECIAL-NAMES LOCALE clause in scope declares — the ONE diagnostic for every…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-666 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

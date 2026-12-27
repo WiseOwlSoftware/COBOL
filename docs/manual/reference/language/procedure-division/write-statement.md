@@ -482,9 +482,3 @@ WRITE-ITEM.
 - [COBOL7352](../../../../reference/diagnostics/cobol7352/) (error): With the FILE phrase the FROM operand becomes the record, so it is restricted: literal-1 "shall be an alphanumeric…
 - [COBOL7353](../../../../reference/diagnostics/cobol7353/) (error): A bit data item that is the FROM operand of a WRITE or REWRITE statement with the FILE phrase shall be aligned on a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-286 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

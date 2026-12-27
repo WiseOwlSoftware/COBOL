@@ -251,9 +251,3 @@ CALLER CONTINUES
 - [COBOL2103](../../../../reference/diagnostics/cobol2103/) (error): A RAISING LAST EXCEPTION phrase is written outside the two positions its syntax rule admits.
 - [COBOL4211](../../../../reference/diagnostics/cobol4211/) (error): The identifier-1 of a GOBACK or EXIT statement's RAISING phrase breaks a syntax rule: identifier-1 shall be an object…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-107 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

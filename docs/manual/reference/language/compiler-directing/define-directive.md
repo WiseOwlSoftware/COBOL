@@ -154,9 +154,3 @@ no longer defined
 - [COBOL2650](../../../../reference/diagnostics/cobol2650/) (error): A compilation-variable-name is the same as a compiler-directive word.
 - [COBOL2651](../../../../reference/diagnostics/cobol2651/) (error): A &gt;&gt;DEFINE directive does not match its general format (ISO §2023:7.3.11.2): &gt;&gt;DEFINE compilation-variable-name-1 [AS]…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-74 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

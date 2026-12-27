@@ -164,9 +164,3 @@ RENAMED
 - [COBOL2762](../../../../reference/diagnostics/cobol2762/) (error): A method-name inherited from more than one interface has prototypes that do not all conform to one another, so the…
 - [COBOL2791](../../../../reference/diagnostics/cobol2791/) (error): The INHERITS clause of a CLASS-ID or INTERFACE-ID paragraph breaks a syntax rule: §2023:11.3.3 SR3…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-68 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

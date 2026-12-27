@@ -174,9 +174,3 @@ CIRCLE
 - [COBOL0841](../../../../reference/diagnostics/cobol0841/) (error): A class does not implement an interface it names in an IMPLEMENTS clause: the implementing class shall implement all…
 - [COBOL4211](../../../../reference/diagnostics/cobol4211/) (error): The identifier-1 of a GOBACK or EXIT statement's RAISING phrase breaks a syntax rule: identifier-1 shall be an object…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-271 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

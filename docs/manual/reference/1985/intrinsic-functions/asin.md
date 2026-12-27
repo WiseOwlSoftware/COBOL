@@ -86,9 +86,3 @@ The arcsine of 1 is pi/2, 1.57079632…, and the arcsine of -0.5 is -pi/6, -0.52
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-6 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

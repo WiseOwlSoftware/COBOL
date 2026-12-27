@@ -450,9 +450,3 @@ size error 255
 - [COBOL9590](../../../../reference/diagnostics/cobol9590/) (error): An address-identifier (ADDRESS OF identifier, ADDRESS OF PROGRAM, ADDRESS OF FUNCTION) is written where no operand of…
 - [COBOL9779](../../../../reference/diagnostics/cobol9779/) (error): The USAGE clause of a screen description entry names a usage other than DISPLAY or NATIONAL.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-457 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

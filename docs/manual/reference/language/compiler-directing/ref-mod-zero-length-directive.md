@@ -112,9 +112,3 @@ end
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-5 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

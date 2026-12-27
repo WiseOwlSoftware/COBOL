@@ -151,9 +151,3 @@ STARTS 1
 <!-- generated:diagnostics -->
 - [COBOL0887](../../../../reference/diagnostics/cobol0887/) (error): The COMMON clause is specified for a program that is not contained within another program.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-24 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

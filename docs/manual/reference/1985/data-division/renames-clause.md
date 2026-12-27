@@ -132,9 +132,3 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
 - [COBOL2561](../../../../reference/diagnostics/cobol2561/) (error): ISO §2023:13.18.45.3 syntax rule 8: "None of the items within the range, including data-name-2 and data-name-3, if…
 - [COBOL2740](../../../../reference/diagnostics/cobol2740/) (error): A RENAMES entry violates one of its entry-level syntax rules.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-66 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -390,9 +390,3 @@ size error
 - [COBOL2048](../../../../reference/diagnostics/cobol2048/) (error): ISO §2023:13.18.63.3 syntax rule 27: "The value of literal-4 shall not be equal to the value of any occurrence of…
 - [COBOL2176](../../../../reference/diagnostics/cobol2176/) (error): ISO §2023:13.18.63.3 syntax rule 31: "Alphabet-name-1 may be specified only when the literals specified in the THROUGH…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-240 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -197,9 +197,3 @@ short form
 - [COBOL7737](../../../../reference/diagnostics/cobol7737/) (error): An integer-n operand is written with a sign.
 - [COBOL9097](../../../../reference/diagnostics/cobol9097/) (error): A DEFAULT or DESTINATION clause breaks a syntax rule of its own: §2002:13.16.16.2 SR1 — the subject of the entry shall…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-52 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

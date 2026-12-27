@@ -313,9 +313,3 @@ DONE
 - [COBOL9508](../../../../reference/diagnostics/cobol9508/) (warning): An argument of an INVOKE statement conforms to the formal parameter of the invoked method (§2023:14.8.2), so the…
 - [COBOL9771](../../../../reference/diagnostics/cobol9771/) (warning): A method, or an object property, is named through object-class-name-1 OF SUPER, and only another superclass has it.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-270 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

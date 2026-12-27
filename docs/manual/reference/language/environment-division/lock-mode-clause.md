@@ -175,9 +175,3 @@ B reads 1: 00
 - [COBOL1512](../../../../reference/diagnostics/cobol1512/) (error): The LOCK MODE clause specifies the MULTIPLE phrase for a file with sequential organization or sequential access.
 - [COBOL2974](../../../../reference/diagnostics/cobol2974/) (error): A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is written…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-44 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

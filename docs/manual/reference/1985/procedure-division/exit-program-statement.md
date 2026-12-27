@@ -152,9 +152,3 @@ TALLY 1
 - [COBOL4211](../../../../reference/diagnostics/cobol4211/) (error): The identifier-1 of a GOBACK or EXIT statement's RAISING phrase breaks a syntax rule: identifier-1 shall be an object…
 - [COBOL5969](../../../../reference/diagnostics/cobol5969/) (warning): A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-21 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

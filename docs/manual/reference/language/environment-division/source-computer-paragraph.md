@@ -119,9 +119,3 @@ DEBUGGING LINE
 <!-- generated:diagnostics -->
 - [COBOL1970](../../../../reference/diagnostics/cobol1970/) (error): A word in this entry is not a clause of the ISO general format named in the message, whose printed syntax diagram is a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-22 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

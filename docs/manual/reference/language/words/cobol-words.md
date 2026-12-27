@@ -286,9 +286,3 @@ PARAGRAPH 100
 - [COBOL7654](../../../../reference/diagnostics/cobol7654/) (error): A literal or a number is written where the computer-name of the SOURCE-COMPUTER or OBJECT-COMPUTER paragraph stands.
 - [COBOL9770](../../../../reference/diagnostics/cobol9770/) (error): The ASSIGN clause names a feature-name or a switch-name of this implementation where the format has device-name-1 (ISO…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-345 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

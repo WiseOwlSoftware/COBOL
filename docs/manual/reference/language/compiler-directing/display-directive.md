@@ -130,9 +130,3 @@ Building version 7 of 5
 <!-- generated:diagnostics -->
 - [COBOL2698](../../../../reference/diagnostics/cobol2698/) (error): The UPON phrase of a DISPLAY directive names a device this implementation does not make available as…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-25 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

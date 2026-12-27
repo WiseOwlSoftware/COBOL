@@ -129,9 +129,3 @@ AUSTIN
 - [COBOL1557](../../../../reference/diagnostics/cobol1557/) (error): A SAME AS reference is cyclic: neither data-name-1's description nor any subordinate of the subject may directly or…
 - [COBOL2510](../../../../reference/diagnostics/cobol2510/) (error): A TYPE or SAME AS clause brings a BASED clause (from the description of type-name-1 or data-name-1) into a data…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-104 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

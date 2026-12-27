@@ -274,9 +274,3 @@ END PROGRAM OMITDEMO.
 - [COBOL2513](../../../../reference/diagnostics/cobol2513/) (error): The second operand of a boolean shift operator (B-SHIFT-L / B-SHIFT-R / B-SHIFT-LC / B-SHIFT-RC) is not an integer…
 - [COBOL9510](../../../../reference/diagnostics/cobol9510/) (error): The name after FUNCTION is a data item that cannot be function-pointer-name-1.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-258 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

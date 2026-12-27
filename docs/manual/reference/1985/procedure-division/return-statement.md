@@ -191,9 +191,3 @@ RETURNED 3 RECORDS
 - [COBOL6827](../../../../reference/diagnostics/cobol6827/) (error): §1985:IX.4.5.3 SR1: "The storage area associated with identifier-1 and the record area associated with file-name-1 must…
 - [COBOL7081](../../../../reference/diagnostics/cobol7081/) (error): A RELEASE or RETURN statement stands outside the range of a SORT or MERGE procedure that names its file.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-40 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -123,9 +123,3 @@ AFTER THE SECOND RAISE
 - [COBOL1611](../../../../reference/diagnostics/cobol1611/) (error): A RAISE statement is specified in a WHEN, WHEN OTHER, WHEN COMMON or FINALLY phrase of an exception-checking PERFORM.
 - [COBOL3803](../../../../reference/diagnostics/cobol3803/) (warning): A RAISE EXCEPTION statement names a nonfatal exception condition whose checking is not enabled at that statement, so it…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-41 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

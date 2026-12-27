@@ -226,9 +226,3 @@ NO REGION D OR LATER, STATUS 23
 - [COBOL2121](../../../../reference/diagnostics/cobol2121/) (error): An explicitly referenced procedure-name does not identify exactly one procedure.
 - [COBOL6826](../../../../reference/diagnostics/cobol6826/) (error): §1985:IX.4.5.3 SR7: "The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-75 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

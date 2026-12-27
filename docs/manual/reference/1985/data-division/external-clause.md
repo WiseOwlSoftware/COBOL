@@ -155,9 +155,3 @@ BACK 026
 - [COBOL2404](../../../../reference/diagnostics/cobol2404/) (error): An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections…
 - [COBOL7735](../../../../reference/diagnostics/cobol7735/) (error): Two source elements of the compilation group describe the same external data record, and the descriptions differ in…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-29 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

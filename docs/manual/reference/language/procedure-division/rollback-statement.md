@@ -147,9 +147,3 @@ ENTRY1
 <!-- generated:diagnostics -->
 - [COBOL1690](../../../../reference/diagnostics/cobol1690/) (error): A COMMIT or ROLLBACK statement in a context its syntax rules ban: "This statement shall not be specified in a recursive…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-86 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

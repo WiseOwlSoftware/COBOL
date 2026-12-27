@@ -202,9 +202,3 @@ PROCEDURE DIVISION.
 - [COBOL2576](../../../../reference/diagnostics/cobol2576/) (error): NULL is written where ISO §2023:8.4.3.10.3 syntax rule 1 does not admit it.
 - [COBOL2776](../../../../reference/diagnostics/cobol2776/) (error): A subscript or a reference modifier is written before a qualifier of the same identifier.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-69 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

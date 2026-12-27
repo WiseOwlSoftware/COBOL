@@ -334,9 +334,3 @@ SHOW-NAME.
 - [COBOL2113](../../../../reference/diagnostics/cobol2113/) (error): A SET amount written as a literal is outside the range its general format's syntax rule allows.
 - [COBOL2492](../../../../reference/diagnostics/cobol2492/) (error): A relation compares a variable-length group (a group with a dynamic-length elementary item or a dynamic-capacity table…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-225 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

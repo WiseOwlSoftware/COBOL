@@ -171,9 +171,3 @@ GRAND  750
 <!-- generated:diagnostics -->
 - [COBOL1581](../../../../reference/diagnostics/cobol1581/) (error): A SUPPRESS statement may appear only in a USE BEFORE REPORTING procedure.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-15 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

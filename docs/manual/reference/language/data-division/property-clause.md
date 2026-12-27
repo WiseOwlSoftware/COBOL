@@ -144,9 +144,3 @@ SHOWN   [  7.00]
 - [COBOL0842](../../../../reference/diagnostics/cobol0842/) (error): A PROPERTY clause is specified for a data description entry that has no data-name: the PROPERTY clause may be specified…
 - [COBOL2563](../../../../reference/diagnostics/cobol2563/) (error): A PROPERTY clause is written where ISO §2023:13.18.42.3 does not admit it: SR1 — only in the working-storage section of…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-87 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

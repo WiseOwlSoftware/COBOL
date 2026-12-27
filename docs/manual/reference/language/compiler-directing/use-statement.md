@@ -365,9 +365,3 @@ capacity 0
 - [COBOL2378](../../../../reference/diagnostics/cobol2378/) (error): A USE BEFORE REPORTING procedure contains a statement its syntax rules forbid.
 - [COBOL9760](../../../../reference/diagnostics/cobol9760/) (warning): The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-202 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

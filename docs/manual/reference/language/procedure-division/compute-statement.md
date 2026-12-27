@@ -190,9 +190,3 @@ PROCEDURE DIVISION.
 - [COBOL1675](../../../../reference/diagnostics/cobol1675/) (error): An arithmetic statement's resultant identifier is not of a category its syntax rule admits.
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-65 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

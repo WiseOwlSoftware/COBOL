@@ -135,9 +135,3 @@ line 1
 - [COBOL2904](../../../../reference/diagnostics/cobol2904/) (error): LINAGE-COUNTER is referenced in a data division entry.
 - [COBOL5997](../../../../reference/diagnostics/cobol5997/) (error): LINAGE-COUNTER is referenced although no file description entry that the program can reference contains a LINAGE clause…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-55 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

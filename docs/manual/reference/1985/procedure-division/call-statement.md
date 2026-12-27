@@ -270,9 +270,3 @@ NOSUCHPG IS NOT AVAILABLE
 - [COBOL5969](../../../../reference/diagnostics/cobol5969/) (warning): A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in…
 - [COBOL7736](../../../../reference/diagnostics/cobol7736/) (error): The literal that names the program of a CALL or CANCEL statement is not a literal that can name one.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-65 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

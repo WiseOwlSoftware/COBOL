@@ -137,9 +137,3 @@ PROCEDURE DIVISION.
 <!-- generated:diagnostics -->
 - [COBOL2519](../../../../reference/diagnostics/cobol2519/) (error): A GROUP INDICATE clause is specified outside a detail report group description, or in an elementary entry without a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-24 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

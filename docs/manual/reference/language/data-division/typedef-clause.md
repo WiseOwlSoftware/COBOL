@@ -129,9 +129,3 @@ same 2026-12-27
 - [COBOL1703](../../../../reference/diagnostics/cobol1703/) (error): ISO §2023:13.18.63.3 syntax rule 1: "The subject of the entry shall not be a strongly-typed group item or a…
 - [COBOL5999](../../../../reference/diagnostics/cobol5999/) (error): The type-name of a TYPE clause, or of a USAGE POINTER TO phrase, is defined by no TYPEDEF entry (§2023:13.18.57…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-42 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -113,9 +113,3 @@ NOTE TWO
 <!-- generated:diagnostics -->
 - [COBOL2009](../../../../reference/diagnostics/cobol2009/) (error): A file description clause states an ordered integer pair whose upper bound is not greater than its lower.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-7 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

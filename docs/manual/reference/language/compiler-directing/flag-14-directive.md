@@ -143,9 +143,3 @@ PROCEDURE DIVISION.
 - [COBOL1622](../../../../reference/diagnostics/cobol1622/) (error): A &gt;&gt;FLAG-02 / &gt;&gt;FLAG-14 / &gt;&gt;FLAG-85 / &gt;&gt;FLAG-NATIVE-ARITHMETIC directive is malformed — an unknown option word, an…
 - [COBOL2344](../../../../reference/diagnostics/cobol2344/) (warning): A directive that may be specified only between clauses and between statements (PUSH ALL, POP ALL, FLAG-02, FLAG-14, or…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-119 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

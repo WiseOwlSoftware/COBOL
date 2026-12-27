@@ -206,9 +206,3 @@ procedure division.
 - [COBOL2741](../../../../reference/diagnostics/cobol2741/) (error): An INVOKE … USING BY VALUE operand is not of a class the standard permits to be passed by value.
 - [COBOL5984](../../../../reference/diagnostics/cobol5984/) (error): The VALUE literal of a numeric-edited item is of the wrong class.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-103 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

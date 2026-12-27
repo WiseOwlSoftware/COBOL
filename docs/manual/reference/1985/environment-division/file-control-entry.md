@@ -346,9 +346,3 @@ CLOSE: 00
 - [COBOL5701](../../../../reference/diagnostics/cobol5701/) (error): A file control entry omits a clause that the general format of its kind prints with no bracket around it.
 - [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-159 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

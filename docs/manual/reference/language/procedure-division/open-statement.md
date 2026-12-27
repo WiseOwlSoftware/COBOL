@@ -382,9 +382,3 @@ AFTER:  00
 - [COBOL5994](../../../../reference/diagnostics/cobol5994/) (error): An OPEN statement shares a file with all others although the file has no LOCK MODE clause.
 - [COBOL7342](../../../../reference/diagnostics/cobol7342/) (error): A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-172 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

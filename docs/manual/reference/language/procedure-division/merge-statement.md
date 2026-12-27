@@ -367,9 +367,3 @@ TOTAL 0900
 - [COBOL5989](../../../../reference/diagnostics/cobol5989/) (error): The alphabet-name of a PROGRAM COLLATING SEQUENCE clause, or of the COLLATING SEQUENCE phrase of a SORT or MERGE…
 - [COBOL7344](../../../../reference/diagnostics/cobol7344/) (error): The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-241 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

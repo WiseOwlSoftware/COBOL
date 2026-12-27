@@ -102,9 +102,3 @@ PROCEDURE DIVISION.
 - [COBOL2405](../../../../reference/diagnostics/cobol2405/) (error): A BLANK WHEN ZERO, JUSTIFIED or (COBOL-85) SYNCHRONIZED clause was specified for an item whose category or usage the…
 - [COBOL2418](../../../../reference/diagnostics/cobol2418/) (error): A figurative-constant spelling was written where the general format names a different spelling as its keyword.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-28 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

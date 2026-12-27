@@ -161,9 +161,3 @@ SEA PORT
 - [COBOL0865](../../../../reference/diagnostics/cobol0865/) (error): A DELETE statement names a file of sequential organization.
 - [COBOL2646](../../../../reference/diagnostics/cobol2646/) (error): An OCCURS entry is subordinate to seven other OCCURS entries, so a reference to it requires eight subscripts.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-60 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

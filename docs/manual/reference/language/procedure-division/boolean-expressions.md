@@ -235,9 +235,3 @@ A B-OR (B B-SHIFT-R 1) = 1010
 - [COBOL1719](../../../../reference/diagnostics/cobol1719/) (error): Two adjacent symbols of an expression are a pair its combination table does not permit.
 - [COBOL2513](../../../../reference/diagnostics/cobol2513/) (error): The second operand of a boolean shift operator (B-SHIFT-L / B-SHIFT-R / B-SHIFT-LC / B-SHIFT-RC) is not an integer…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-90 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

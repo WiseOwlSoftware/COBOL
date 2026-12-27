@@ -115,9 +115,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 - [COBOL1517](../../../../reference/diagnostics/cobol1517/) (error): The format argument of a formatted date or time function (FORMATTED-*, INTEGER-OF-FORMATTED-DATE…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-25 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

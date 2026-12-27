@@ -121,9 +121,3 @@ CANIS
 - [COBOL2140](../../../../reference/diagnostics/cobol2140/) (error): The RETURNING item of an inline-invoked method is ANY LENGTH or ACTIVE-CLASS.
 - [COBOL2448](../../../../reference/diagnostics/cobol2448/) (error): INVOKE of the method New on a class that does not inherit from the standard class BASE.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-11 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -294,9 +294,3 @@ ZZ99SMITHS
 - [COBOL2139](../../../../reference/diagnostics/cobol2139/) (error): The method of an inline method invocation declares no RETURNING item.
 - [COBOL2470](../../../../reference/diagnostics/cobol2470/) (error): An argument of a function-identifier that names a function prototype or a function pointer does not conform to its…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-490 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

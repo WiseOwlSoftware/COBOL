@@ -104,9 +104,3 @@ ALPHA
 - [COBOL1797](../../../../reference/diagnostics/cobol1797/) (error): ISO §2023:13.18.5.3 syntax rule 1: "The subject of the entry shall not be of class object." (Only class OBJECT — a…
 - [COBOL2560](../../../../reference/diagnostics/cobol2560/) (error): ISO §2023:13.18.5.3 syntax rule 2: "The subject of the entry shall not be a dynamic-length elementary item or a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-32 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

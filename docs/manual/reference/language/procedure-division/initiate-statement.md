@@ -177,9 +177,3 @@ LINE 0000000001
 - [COBOL1605](../../../../reference/diagnostics/cobol1605/) (error): An INITIATE statement that names more than one report-name is specified within an exception-checking PERFORM.
 - [COBOL2392](../../../../reference/diagnostics/cobol2392/) (error): A GENERATE, INITIATE, or TERMINATE statement in a contained program names a report defined in a containing program, and…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-30 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

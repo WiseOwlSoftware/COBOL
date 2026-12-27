@@ -600,9 +600,3 @@ BOB
 - [COBOL9815](../../../../reference/diagnostics/cobol9815/) (error): The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of…
 - [COBOL9819](../../../../reference/diagnostics/cobol9819/) (error): A SET statement of the attribute format names both HIGHLIGHT and LOWLIGHT.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-541 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

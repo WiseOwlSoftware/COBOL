@@ -157,9 +157,3 @@ HELLO
 <!-- generated:diagnostics -->
 - [COBOL1672](../../../../reference/diagnostics/cobol1672/) (error): An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-72 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

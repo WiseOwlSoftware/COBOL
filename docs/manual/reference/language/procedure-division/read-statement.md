@@ -472,9 +472,3 @@ PROCEDURE DIVISION.
 - [COBOL3983](../../../../reference/diagnostics/cobol3983/) (error): ISO §2023:13.4.5.3 syntax rule 3 c): "When no record description entries are specified: … c) an INTO phrase shall be…
 - [COBOL5993](../../../../reference/diagnostics/cobol5993/) (error): A READ, REWRITE or WRITE statement specifies a lock phrase for a file whose locking is automatic.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-255 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

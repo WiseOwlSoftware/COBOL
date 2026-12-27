@@ -296,9 +296,3 @@ SECOND
 - [COBOL5848](../../../../reference/diagnostics/cobol5848/) (error): The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand ALL [REFERENCES OF] identifier-1 is a data item.
 - [COBOL9640](../../../../reference/diagnostics/cobol9640/) (error): The declaratives of a procedure division shall be grouped at its beginning, preceded by the keyword DECLARATIVES and…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-289 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

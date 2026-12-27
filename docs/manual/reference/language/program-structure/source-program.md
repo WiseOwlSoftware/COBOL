@@ -314,9 +314,3 @@ MAIN 016
 - [COBOL2273](../../../../reference/diagnostics/cobol2273/) (error): A program prototype or function prototype is written after a program, function, class or interface definition.
 - [COBOL2274](../../../../reference/diagnostics/cobol2274/) (error): A source unit does not follow its §2023:10.6.1 format.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-116 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

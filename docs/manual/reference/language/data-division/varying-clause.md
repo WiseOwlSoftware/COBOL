@@ -156,9 +156,3 @@ PROCEDURE DIVISION.
 - [COBOL1559](../../../../reference/diagnostics/cobol1559/) (error): A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN condition shall…
 - [COBOL9097](../../../../reference/diagnostics/cobol9097/) (error): A DEFAULT or DESTINATION clause breaks a syntax rule of its own: §2002:13.16.16.2 SR1 — the subject of the entry shall…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-86 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

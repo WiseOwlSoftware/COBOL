@@ -124,9 +124,3 @@ PROCEDURE DIVISION.
 - [COBOL1727](../../../../reference/diagnostics/cobol1727/) (error): ISO §2023:11.9.10.3 syntax rule 1: "Literal-1 shall specify a one-byte hexadecimal-alphanumeric literal." (A…
 - [COBOL2418](../../../../reference/diagnostics/cobol2418/) (error): A figurative-constant spelling was written where the general format names a different spelling as its keyword.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-37 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

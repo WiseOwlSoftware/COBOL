@@ -109,9 +109,3 @@ CALLED
 <!-- generated:diagnostics -->
 - [COBOL2385](../../../../reference/diagnostics/cobol2385/) (error): An ENTRY-CONVENTION clause is specified in a source element that may not carry it, or names an entry-convention-name…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-13 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

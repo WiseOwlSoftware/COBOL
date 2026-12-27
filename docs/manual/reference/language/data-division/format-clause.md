@@ -201,9 +201,3 @@ PROCEDURE DIVISION.
 - [COBOL7342](../../../../reference/diagnostics/cobol7342/) (error): A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT…
 - [COBOL7344](../../../../reference/diagnostics/cobol7344/) (error): The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-98 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

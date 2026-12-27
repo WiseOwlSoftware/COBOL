@@ -284,9 +284,3 @@ ABC
 - [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
 - [COBOL5563](../../../../reference/diagnostics/cobol5563/) (error): An alphanumeric, boolean or national literal has no closing delimiter: its line ends inside it, and no continuation…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-190 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

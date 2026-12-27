@@ -139,9 +139,3 @@ after CALL
 <!-- generated:diagnostics -->
 - [COBOL2652](../../../../reference/diagnostics/cobol2652/) (error): A compiler directive is written where its syntax rules forbid it: LEAP-SECOND (§2023:7.3.17.3 SR1) and PROPAGATE…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-26 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

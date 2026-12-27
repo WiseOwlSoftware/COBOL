@@ -237,9 +237,3 @@ END, LENGTH STILL 13
 - [COBOL2010](../../../../reference/diagnostics/cobol2010/) (error): A record description entry associated with a file description entry describes a record whose size is outside the range…
 - [COBOL2922](../../../../reference/diagnostics/cobol2922/) (error): The data item named by the DEPENDING phrase of a RECORD IS VARYING clause is not one the rule admits.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-155 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

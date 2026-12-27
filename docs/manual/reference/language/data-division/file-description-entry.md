@@ -279,9 +279,3 @@ PROCEDURE DIVISION.
 - [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 - [COBOL7342](../../../../reference/diagnostics/cobol7342/) (error): A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-122 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

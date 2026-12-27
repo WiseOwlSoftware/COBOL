@@ -121,9 +121,3 @@ STOP RUN WITH ERROR STATUS 4
 - [COBOL1704](../../../../reference/diagnostics/cobol1704/) (error): ISO §2023:14.9.42.3 syntax rule 2: "Identifier-1 shall reference an integer data item or a data item with usage display…
 - [COBOL2968](../../../../reference/diagnostics/cobol2968/) (error): A STOP statement is followed by an imperative statement in the same block of code, so that statement can never execute.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-43 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

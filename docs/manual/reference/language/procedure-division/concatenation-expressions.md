@@ -138,9 +138,3 @@ PROCEDURE DIVISION.
 - [COBOL2993](../../../../reference/diagnostics/cobol2993/) (error): An arithmetic operator (+ - * / **), a concatenation operator (&amp;) or an invocation operator (::) is not immediately…
 - [COBOL5987](../../../../reference/diagnostics/cobol5987/) (error): An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an alphanumeric or national literal.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-38 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

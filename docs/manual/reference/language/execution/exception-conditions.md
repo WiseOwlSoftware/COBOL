@@ -520,9 +520,3 @@ after
 - [COBOL2671](../../../../reference/diagnostics/cobol2671/) (warning): A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies…
 - [COBOL3803](../../../../reference/diagnostics/cobol3803/) (warning): A RAISE EXCEPTION statement names a nonfatal exception condition whose checking is not enabled at that statement, so it…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-411 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

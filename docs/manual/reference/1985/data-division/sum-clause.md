@@ -356,9 +356,3 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 - [COBOL9504](../../../../reference/diagnostics/cobol9504/) (error): A SUM addend does not resolve to a data item outside the report section.
 - [COBOL9505](../../../../reference/diagnostics/cobol9505/) (error): A RESET ON operand is not an operand of the CONTROL clause, or its reference modification is not written with integer…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-65 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

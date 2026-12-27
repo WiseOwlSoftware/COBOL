@@ -169,9 +169,3 @@ ORDER A
 <!-- generated:diagnostics -->
 - [COBOL4709](../../../../reference/diagnostics/cobol4709/) (error): An I-O-CONTROL APPLY COMMIT clause breaks one of its syntax rules (ISO §2023:12.4.6.3.3): a file-name-1 not specified…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-124 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

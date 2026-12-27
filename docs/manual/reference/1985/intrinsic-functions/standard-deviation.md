@@ -104,9 +104,3 @@ is 1.5, each squared difference is 0.25, the quotient is 0.25 and its root is 0.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-8 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -162,9 +162,3 @@ WOOF
 - [COBOL9467](../../../../reference/diagnostics/cobol9467/) (error): A class that inherits from more than one class derives from one class of its lineage and carries every other class of…
 - [COBOL9468](../../../../reference/diagnostics/cobol9468/) (error): A class imported from the external repository is copied into a subclass of several superclasses from the definition its…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-81 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

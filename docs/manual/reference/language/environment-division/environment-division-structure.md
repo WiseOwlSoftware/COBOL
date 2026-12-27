@@ -183,9 +183,3 @@ WRITTEN AND READ
 - [COBOL1971](../../../../reference/diagnostics/cobol1971/) (error): A paragraph header here is not one of the paragraphs the enclosing ISO general format lists, and that list is CLOSED.
 - [COBOL2644](../../../../reference/diagnostics/cobol2644/) (error): The environment division of a method, factory, instance, interface or class definition carries a part that kind of…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-56 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

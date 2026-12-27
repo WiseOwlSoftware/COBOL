@@ -261,9 +261,3 @@ PROCEDURE DIVISION.
 - [COBOL2697](../../../../reference/diagnostics/cobol2697/) (error): A compiler directive is specified within a COPY or REPLACE statement.
 - [COBOL9680](../../../../reference/diagnostics/cobol9680/) (error): The operand after BY of a LEADING or TRAILING phrase of a COPY statement is not written between == delimiters.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-105 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

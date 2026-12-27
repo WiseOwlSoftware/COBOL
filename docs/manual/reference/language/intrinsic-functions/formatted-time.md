@@ -98,9 +98,3 @@ MAIN-PARA.
 - [COBOL1631](../../../../reference/diagnostics/cobol1631/) (error): A date/time FORMAT argument is not a format the standard defines, or is the wrong KIND for the function.
 - [COBOL1633](../../../../reference/diagnostics/cobol1633/) (error): An offset-from-UTC argument is supplied for a format whose time portion is a LOCAL time — it carries no place to put an…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-24 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

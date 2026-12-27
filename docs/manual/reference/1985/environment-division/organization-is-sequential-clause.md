@@ -131,9 +131,3 @@ OMEGA
 - [COBOL1900](../../../../reference/diagnostics/cobol1900/) (error): A file control entry written for a file that is described by a SORT-MERGE file description entry (an SD) goes beyond…
 - [COBOL2912](../../../../reference/diagnostics/cobol2912/) (error): A file control entry writes a clause that only ISO §2023:12.4.5.1's Format 3 (sequential) carries — the RECORD…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-10 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

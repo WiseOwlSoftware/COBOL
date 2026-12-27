@@ -331,9 +331,3 @@ SWITCH IS OFF
 - [COBOL5988](../../../../reference/diagnostics/cobol5988/) (error): An operand of a SPECIAL-NAMES clause is a symbolic-character figurative constant or a zero-length literal.
 - [COBOL5989](../../../../reference/diagnostics/cobol5989/) (error): The alphabet-name of a PROGRAM COLLATING SEQUENCE clause, or of the COLLATING SEQUENCE phrase of a SORT or MERGE…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-142 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

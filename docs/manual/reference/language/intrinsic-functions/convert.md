@@ -171,9 +171,3 @@ AB
 <!-- generated:diagnostics -->
 - [COBOL1514](../../../../reference/diagnostics/cobol1514/) (error): FUNCTION CONVERT breaks one of its argument rules.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-42 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

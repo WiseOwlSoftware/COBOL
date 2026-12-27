@@ -160,9 +160,3 @@ page 11 line  1
 - [COBOL2197](../../../../reference/diagnostics/cobol2197/) (error): LINE-COUNTER shall not be referenced as a receiving operand.
 - [COBOL2729](../../../../reference/diagnostics/cobol2729/) (error): A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the qualifier…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-79 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

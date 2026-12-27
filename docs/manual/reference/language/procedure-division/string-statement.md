@@ -211,9 +211,3 @@ ABCD
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL2306](../../../../reference/diagnostics/cobol2306/) (error): A STRING, UNSTRING or INSPECT statement mixes operands of class national (or, for INSPECT, class boolean) with operands…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-141 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

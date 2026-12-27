@@ -359,9 +359,3 @@ NO NOTE
 - [COBOL9500](../../../../reference/diagnostics/cobol9500/) (error): This CALL argument belongs to the program-prototype CALL format.
 - [COBOL9511](../../../../reference/diagnostics/cobol9511/) (error): ISO §2023:14.9.4.3 syntax rule 20 (the program-prototype CALL): "BY CONTENT shall not be omitted when identifier-4 is…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-409 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

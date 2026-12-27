@@ -112,9 +112,3 @@ PROCEDURE DIVISION.
 <!-- generated:diagnostics -->
 - [COBOL0863](../../../../reference/diagnostics/cobol0863/) (error): A file control entry's key clause — RECORD KEY (ISO §2023:12.4.5.12.3), ALTERNATE RECORD KEY (§2023:12.4.5.6.3) or…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-34 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

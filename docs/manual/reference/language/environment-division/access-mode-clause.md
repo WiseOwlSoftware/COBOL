@@ -141,9 +141,3 @@ next:   300 NUT
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL1858](../../../../reference/diagnostics/cobol1858/) (error): ISO §2023:12.4.5.5.2 syntax rule 2: "The DYNAMIC and RANDOM phrases shall not be specified for a sequential file." The…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-38 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

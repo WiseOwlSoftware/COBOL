@@ -146,9 +146,3 @@ more than three
 - [COBOL5704](../../../../reference/diagnostics/cobol5704/) (error): Internal: no rule of the lexer matches the source text here (a compiler defect: every lexer mode is total).
 - [COBOL5842](../../../../reference/diagnostics/cobol5842/) (error): An embedded-language block, EXEC language-name, has no END-EXEC before the separator period that ends its sentence.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-98 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

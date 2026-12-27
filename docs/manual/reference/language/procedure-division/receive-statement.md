@@ -170,9 +170,3 @@ no requestor can send to this run unit
 - [COBOL6265](../../../../reference/diagnostics/cobol6265/) (error): An operand of SEND or RECEIVE is not of the class its syntax rule requires: SEND's literal-1 an alphanumeric or…
 - [COBOL6266](../../../../reference/diagnostics/cobol6266/) (error): The data description entries of identifier-1 of SEND or RECEIVE, or of any data item subordinate to it, contain a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-50 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

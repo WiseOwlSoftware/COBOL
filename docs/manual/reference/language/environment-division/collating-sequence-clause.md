@@ -171,9 +171,3 @@ cb
 - [COBOL1582](../../../../reference/diagnostics/cobol1582/) (error): A file-control COLLATING SEQUENCE clause is malformed: at most one file-level clause is allowed (§2023:12.4.5.7.3 SR3)…
 - [COBOL1583](../../../../reference/diagnostics/cobol1583/) (error): A file-control COLLATING SEQUENCE clause names an alphabet that is not declared in SPECIAL-NAMES or that defines no…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-77 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

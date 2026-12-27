@@ -276,9 +276,3 @@ DELETED, STATUS 05
 - [COBOL1613](../../../../reference/diagnostics/cobol1613/) (error): A DELETE FILE statement that names more than one file-name is specified in imperative-statement-1 of an…
 - [COBOL1720](../../../../reference/diagnostics/cobol1720/) (error): An input-output statement specifies a phrase its syntax rules exclude for that file's organization or access mode.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-87 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -114,9 +114,3 @@ ABCD
 - [COBOL1700](../../../../reference/diagnostics/cobol1700/) (error): ISO §2023:13.18.60.3 syntax rule 10: "An index data item may be referenced explicitly only in a SEARCH or SET…
 - [COBOL2746](../../../../reference/diagnostics/cobol2746/) (error): The procedure division references a LINKAGE SECTION item that is not referenceable.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-8 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -153,9 +153,3 @@ OBO
 - [COBOL2576](../../../../reference/diagnostics/cobol2576/) (error): NULL is written where ISO §2023:8.4.3.10.3 syntax rule 1 does not admit it.
 - [COBOL6171](../../../../reference/diagnostics/cobol6171/) (error): An operand of a statement of the communication facility is not of the class or category its syntax rule requires…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-107 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

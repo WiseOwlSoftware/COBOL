@@ -407,9 +407,3 @@ MAIN-PARAGRAPH.
 - [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
 - [COBOL9600](../../../../reference/diagnostics/cobol9600/) (error): A context-sensitive word is used as a user-defined word where the general format permits the word as a keyword.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-206 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

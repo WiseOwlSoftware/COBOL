@@ -105,9 +105,3 @@ MAIN-PARA.
 - [COBOL1517](../../../../reference/diagnostics/cobol1517/) (error): The format argument of a formatted date or time function (FORMATTED-*, INTEGER-OF-FORMATTED-DATE…
 - [COBOL1631](../../../../reference/diagnostics/cobol1631/) (error): A date/time FORMAT argument is not a format the standard defines, or is the wrong KIND for the function.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-19 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

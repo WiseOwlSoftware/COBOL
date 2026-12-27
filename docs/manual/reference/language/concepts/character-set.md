@@ -242,9 +242,3 @@ literal case matters
 - [COBOL5434](../../../../reference/diagnostics/cobol5434/) (error): A source or library text file begins with a byte-order mark but its content is not well-formed in the encoding the mark…
 - [COBOL5435](../../../../reference/diagnostics/cobol5435/) (warning): A source or library text file has no byte-order mark and is not well-formed UTF-8, so it is read as ISO/IEC 8859-1…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-127 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

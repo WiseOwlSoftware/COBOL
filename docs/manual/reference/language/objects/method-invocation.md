@@ -214,9 +214,3 @@ CIRCLE
 - [COBOL0838](../../../../reference/diagnostics/cobol0838/) (error): A METHOD-ID specifies OVERRIDE, but no superclass defines a method with the same method resolution signature: if the…
 - [COBOL9508](../../../../reference/diagnostics/cobol9508/) (warning): An argument of an INVOKE statement conforms to the formal parameter of the invoked method (§2023:14.8.2), so the…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-155 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

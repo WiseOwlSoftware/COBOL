@@ -214,9 +214,3 @@ see you
 - [COBOL2574](../../../../reference/diagnostics/cobol2574/) (error): The replacing action of a COPY or REPLACE statement produces a COPY statement, a REPLACE statement (REPLACE only), a…
 - [COBOL2697](../../../../reference/diagnostics/cobol2697/) (error): A compiler directive is specified within a COPY or REPLACE statement.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-93 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

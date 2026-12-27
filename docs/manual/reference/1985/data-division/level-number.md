@@ -139,9 +139,3 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 - [COBOL2771](../../../../reference/diagnostics/cobol2771/) (error): A level-number is out of position in the record or report group hierarchy.
 - [COBOL2772](../../../../reference/diagnostics/cobol2772/) (error): A report group entry appears before any 01-level entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-50 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

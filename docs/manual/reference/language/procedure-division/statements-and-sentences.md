@@ -197,9 +197,3 @@ C
 - [COBOL9641](../../../../reference/diagnostics/cobol9641/) (error): A separator period in the procedure division ends no statement.
 - [COBOL9642](../../../../reference/diagnostics/cobol9642/) (error): A conditional phrase (AT END, ON SIZE ERROR, ELSE, WHEN and the others of §2023:14.5.1 Table 12) follows a separator…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-71 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

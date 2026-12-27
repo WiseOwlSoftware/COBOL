@@ -411,9 +411,3 @@ PASSING
 - [COBOL9700](../../../../reference/diagnostics/cobol9700/) (error): The VALUE clause of a report group description entry is written in a format of another entry.
 - [COBOL9780](../../../../reference/diagnostics/cobol9780/) (error): The VALUE clause of a screen description entry has a literal the screen section does not admit.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-614 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

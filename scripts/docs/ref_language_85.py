@@ -27,12 +27,12 @@ four divisions, the compiler-directing statements (COPY, REPLACE and USE), COBOL
 constants), the special registers and the intrinsic functions. The special registers have no clause of their own, so
 their pages list the rules that name them.
 
-A PAGE (ref_pages.py's format) has eight sections. PURPOSE, SYNTAX, RULES and EXAMPLES are hand-written regions, seeded
+A PAGE (ref_pages.py's format) has seven sections. PURPOSE, SYNTAX, RULES and EXAMPLES are hand-written regions, seeded
 on the first run: Purpose and Examples with a TODO marker, Syntax with the transcription's general format marked
 unchecked, Rules with the list of every catalog rule of the page (id, linked citation, text) for the writer to rewrite as
 prose. WISEOWL COBOL SPECIFICS (the conformance determinations, Annex rows and documented non-support that touch the
-page), EDITIONS (the 1985 inventory's change records into 2023), DIAGNOSTICS (the codes whose descriptors cite a rule
-of the page) and PROVEN BY (how many conformance-suite tests name a rule of the page in their header) are generated. The check
+page), EDITIONS (the 1985 inventory's change records into 2023) and DIAGNOSTICS (the codes whose descriptors cite a rule
+of the page) are generated. The check
 (`findings`) holds every page to what --write would write and every rule of a page to a mention, by id or citation, in
 that page's Rules region.
 """
@@ -63,7 +63,6 @@ CATALOG = "docs/rearchitecture/spec-rule-catalog-1985.json"
 CATALOG_2023 = "docs/rearchitecture/spec-rule-catalog.json"
 INVENTORY = "tests/version-matrix/inventory-1985"
 CONFORMANCE = "docs/conformance"
-SUITE_TREES = ("conformance-suite/cases", "conformance-suite/wiseowl/cases")
 OUT = "docs/manual/reference/1985"
 URL_ROOT = "reference/1985"
 
@@ -589,33 +588,6 @@ def diagnostic_codes(root: Path = REPO) -> dict[str, list[tuple[str, str, str]]]
     return out
 
 
-_HEADER_RULES = re.compile(r"\*>\s*rules:\s*\[(?P<list>[^\]]*)\]?", re.DOTALL)
-
-
-def suite_header_rules(text: str) -> list[str]:
-    """The rule ids a conformance-suite test's metadata block names (its `rules:` list, continued on lines indented past
-    `*>`)."""
-    head = text.split("*>---", 2)
-    block = head[1] if len(head) > 2 else text[:4000]
-    m = re.search(r"\*>\s*rules:\s*\[(.*?)\]", block, re.DOTALL)
-    if not m:
-        return []
-    return [x.strip() for x in re.sub(r"\n\s*\*>", " ", m.group(1)).split(",") if x.strip()]
-
-
-@functools.lru_cache(maxsize=None)
-def proving_tests(root: Path = REPO) -> dict[str, list[str]]:
-    """Page key -> the conformance-suite tests (path without extension) whose header names a rule of the page."""
-    m = model(root)
-    out: dict[str, set] = defaultdict(set)
-    for tree in SUITE_TREES:
-        for path in sorted((root / tree).rglob("*.cob")):
-            for rid in suite_header_rules(path.read_text(encoding="utf-8", errors="replace")):
-                if rid in m.by_rule:
-                    out[m.by_rule[rid]].add(path.relative_to(root).with_suffix("").as_posix())
-    return {k: sorted(v) for k, v in out.items()}
-
-
 # ── the page ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def _rule_text(r: dict) -> str:
@@ -761,14 +733,6 @@ def diagnostics_text(page: Page, root: Path) -> str:
                      f"{ref_pages.md_escape(what)}" for code, sev, what in codes)
 
 
-def proven_text(page: Page, root: Path) -> str:
-    tests = proving_tests(root).get(page.key, [])
-    if not tests:
-        return "No test of the compiler's conformance suite names a rule of this entry yet."
-    return (f"{len(tests)} test{'s' if len(tests) > 1 else ''} of the compiler's conformance suite "
-            f"{'name' if len(tests) > 1 else 'names'} a rule of this entry.")
-
-
 def register_text(page: Page, m: Model, root: Path) -> str:
     word = re.compile(rf"(?<![A-Z0-9-]){re.escape(page.title)}(?![A-Z0-9-])")
     named = [r for r in m.catalog if word.search(r["text"])]
@@ -817,8 +781,6 @@ def page_parts(page: Page, root: Path) -> list:
         Hand("examples", f"{todo('examples')}\n*No example yet.*"),
         Generated("", "\n## Diagnostics\n\n"),
         Generated("diagnostics", diagnostics_text(page, root)),
-        Generated("", "\n## Proven by\n\n"),
-        Generated("proven-by", proven_text(page, root)),
     ]
     return parts
 
@@ -925,9 +887,6 @@ def self_test() -> list[str]:
     arm("the longest prefix wins", assign(claims, 1985, "VI.6.19.4"), "e")
     arm("a shorter claim takes the rest", assign(claims, 1985, "VI.6.3.2"), "t")
     arm("an unclaimed locator is no page", assign(claims, 1985, "VII.1"), None)
-    arm("a header's continued rules list is read",
-        suite_header_rules("      *>--- conformance-case\n      *> rules: [1985-GR-VI.6.19.4-3,\n      *>     1985-SR-VI.6.19.3-1]\n      *>---\n"),
-        ["1985-GR-VI.6.19.4-3", "1985-SR-VI.6.19.3-1"])
     # the description: each arm a defect the first version of _description had
     arm("a sentence ends at its period, never mid-word",
         first_sentence("The USE BEFORE REPORTING statement runs a procedure contained within a section. More."),

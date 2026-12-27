@@ -118,9 +118,3 @@ END PROGRAM LOCALDEMO.
 <!-- generated:diagnostics -->
 - [COBOL1519](../../../../reference/diagnostics/cobol1519/) (error): The data division of a method, factory or instance definition carries a section that kind of definition may not: within…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-19 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -168,9 +168,3 @@ end
 - [COBOL0719](../../../../reference/diagnostics/cobol0719/) (error): A &gt;&gt;TURN file-name may follow only an exception-name beginning 'EC-I-O' (ISO §2023:7.3.25.3 SR4).
 - [COBOL2187](../../../../reference/diagnostics/cobol2187/) (warning): A TURN, PUSH or POP directive is written inside an exception-checking PERFORM statement.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-65 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

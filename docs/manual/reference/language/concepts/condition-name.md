@@ -153,9 +153,3 @@ debugging is off
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL3317](../../../../reference/diagnostics/cobol3317/) (error): A condition-name is written with a reference modifier.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-18 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

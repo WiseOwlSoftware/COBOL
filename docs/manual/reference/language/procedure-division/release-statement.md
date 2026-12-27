@@ -150,9 +150,3 @@ kept: 300CHARLIE
 - [COBOL1914](../../../../reference/diagnostics/cobol1914/) (error): A function-identifier written as identifier-1 of a FROM phrase references a function whose result class that phrase's…
 - [COBOL1915](../../../../reference/diagnostics/cobol1915/) (error): ISO §2023:14.9.32.3 syntax rule 4: "Literal-1 shall not be a zero-length literal." A RELEASE statement writes literal-1…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-64 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

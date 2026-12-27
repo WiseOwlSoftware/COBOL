@@ -94,9 +94,3 @@ The sine of 0 is 0, the sine of 0.5 radians is 0.4794255…, and the sine is an 
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-6 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

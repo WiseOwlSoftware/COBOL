@@ -9,7 +9,7 @@ one page per language element, every rule of clauses 4 to 16 of the 2023 catalog
     python scripts/docs/ref_language.py --self-test
 
 THE LAYOUT IS THE 1985 REFERENCE'S (ref_language_85.py; DESIGN-USER-DOCUMENTATION section 4.2): its groups, its page
-names, its eight sections in their order. A page both references have is at the same group and name in each, and the
+names, its seven sections in their order. A page both references have is at the same group and name in each, and the
 two link each other. A group is added only for what COBOL-85 has none of (`NEW_GROUPS`: objects, screens and
 validation). The page format, the model's types, the seeds of the hand regions and the reading of the conformance
 statement are that module's; this one states what differs by edition: the clause structure and the editions of a rule.
@@ -360,19 +360,6 @@ def diagnostic_codes(root: Path = REPO) -> dict[str, list[tuple[str, str, str]]]
     return out
 
 
-@functools.lru_cache(maxsize=None)
-def proving_tests(root: Path = REPO) -> dict[str, int]:
-    """Page key -> how many conformance-suite tests name a rule of the page in their header."""
-    m = model(root)
-    out: dict[str, set] = defaultdict(set)
-    for tree in r85.SUITE_TREES:
-        for path in (root / tree).rglob("*.cob"):
-            for rid in r85.suite_header_rules(path.read_text(encoding="utf-8", errors="replace")):
-                if rid in m.by_rule:
-                    out[m.by_rule[rid]].add(path)
-    return {k: len(v) for k, v in out.items()}
-
-
 # ── the page ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def specifics_text(page: Page, root: Path) -> str:
@@ -408,13 +395,6 @@ def diagnostics_text(page: Page, root: Path) -> str:
                      f"{ref_pages.md_escape(what)}" for code, sev, what in codes)
 
 
-def proven_text(page: Page, root: Path) -> str:
-    n = proving_tests(root).get(page.key, 0)
-    if not n:
-        return "No test of the compiler's conformance suite names a rule of this entry yet."
-    return f"{n} test{'s' if n > 1 else ''} of the compiler's conformance suite name{'' if n > 1 else 's'} a rule of this entry."
-
-
 def page_parts(page: Page, root: Path) -> list:
     lead = ", ".join(ref_standard.link(f"§{s.token}:{s.locator}", page.url, root) for s in page.sources)
     return [
@@ -439,8 +419,6 @@ def page_parts(page: Page, root: Path) -> list:
         Hand("examples", f"{todo('examples')}\n*No example yet.*"),
         Generated("", "\n## Diagnostics\n\n"),
         Generated("diagnostics", diagnostics_text(page, root)),
-        Generated("", "\n## Proven by\n\n"),
-        Generated("proven-by", proven_text(page, root)),
     ]
 
 

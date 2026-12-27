@@ -128,9 +128,3 @@ MAIN-PARA.
 - [COBOL1662](../../../../reference/diagnostics/cobol1662/) (warning): The SPECIAL-NAMES ORDER TABLE clause's literal-9 does not name a cultural ordering table this implementation provides.
 - [COBOL1663](../../../../reference/diagnostics/cobol1663/) (error): A FUNCTION STANDARD-COMPARE argument violates ISO §2023:15.85.3: ordering-name-1 shall be a name associated with a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-37 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -115,9 +115,3 @@ SAY "HELLO"
 - [COBOL1966](../../../../reference/diagnostics/cobol1966/) (error): The ISO §2023:14.9.37.3 syntax rules about the SENDING side of a Format-2 WHEN phrase.
 - [COBOL2645](../../../../reference/diagnostics/cobol2645/) (error): The literal-1 of an ASSIGN clause is not admissible.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-17 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

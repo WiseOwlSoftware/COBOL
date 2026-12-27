@@ -575,9 +575,3 @@ abc EQUALS ABC
 - [COBOL9817](../../../../reference/diagnostics/cobol9817/) (error): The data item that the SPECIAL-NAMES CRT STATUS clause names cannot hold the CRT status.
 - [COBOL9818](../../../../reference/diagnostics/cobol9818/) (error): The data item that the SPECIAL-NAMES CURSOR or CRT STATUS clause names is not described with the GLOBAL clause, and the…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-542 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

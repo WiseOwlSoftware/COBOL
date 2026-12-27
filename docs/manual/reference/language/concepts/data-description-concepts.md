@@ -257,9 +257,3 @@ procedure division.
 - [COBOL2739](../../../../reference/diagnostics/cobol2739/) (error): A REDEFINES clause violates one of its entry-level syntax rules.
 - [COBOL2771](../../../../reference/diagnostics/cobol2771/) (error): A level-number is out of position in the record or report group hierarchy.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-101 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

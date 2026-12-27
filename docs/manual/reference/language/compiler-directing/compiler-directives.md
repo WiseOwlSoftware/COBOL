@@ -296,9 +296,3 @@ PROCEDURE DIVISION.
 - [COBOL2697](../../../../reference/diagnostics/cobol2697/) (error): A compiler directive is specified within a COPY or REPLACE statement.
 - [COBOL9509](../../../../reference/diagnostics/cobol9509/) (error): The word after the compiler directive indicator &gt;&gt; is not the word of a compiler directive.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-158 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -126,9 +126,3 @@ BINARY-CHAR:   -128
 - [COBOL1516](../../../../reference/diagnostics/cobol1516/) (error): The argument of HIGHEST-ALGEBRAIC, LOWEST-ALGEBRAIC or SMALLEST-ALGEBRAIC is not the data item its argument rule 1…
 - [COBOL1660](../../../../reference/diagnostics/cobol1660/) (error): FUNCTION HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC: the floating-point numeric-edited argument-1's data description entry…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-34 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

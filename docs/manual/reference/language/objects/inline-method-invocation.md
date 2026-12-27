@@ -134,9 +134,3 @@ END CLASS CALCULATOR.
 - [COBOL2140](../../../../reference/diagnostics/cobol2140/) (error): The RETURNING item of an inline-invoked method is ANY LENGTH or ACTIVE-CLASS.
 - [COBOL2994](../../../../reference/diagnostics/cobol2994/) (error): An inline method invocation is written with an empty parenthesis pair; the parentheses, when written, hold at least one…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-66 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

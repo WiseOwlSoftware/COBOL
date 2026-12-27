@@ -103,9 +103,3 @@ TABLE   4
 <!-- generated:diagnostics -->
 - [COBOL1942](../../../../reference/diagnostics/cobol1942/) (error): ISO §2023:13.18.1.3 syntax rule 1: "The ALIGNED clause may be specified only for a bit group item or an elementary bit…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-30 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

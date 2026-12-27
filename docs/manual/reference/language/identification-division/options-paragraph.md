@@ -125,9 +125,3 @@ OWN 3
 <!-- generated:diagnostics -->
 - [COBOL0804](../../../../reference/diagnostics/cobol0804/) (error): the OPTIONS paragraph
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-18 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

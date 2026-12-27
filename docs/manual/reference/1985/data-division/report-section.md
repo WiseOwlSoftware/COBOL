@@ -138,9 +138,3 @@ NAME BETA
 <!-- generated:diagnostics -->
 - [COBOL2708](../../../../reference/diagnostics/cobol2708/) (error): A report description (RD) entry is followed by no report group description entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-1 test of the compiler's conformance suite names a rule of this entry.
-<!-- /generated:proven-by -->
