@@ -334,10 +334,18 @@ internal sealed class ActivatedFormalEmitter
         : b.Convert(b.Load(CarrierField(tree, f, FormalCarrierTreeType(f, crossing))),
             RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference);
 
+    /// <summary>The one presence fact as a node (§2023:8.8.4.8.4 GR1): true when the argument of the formal <paramref name="probe"/> names was omitted, a program formal's null
+    /// carrier (<see cref="CarrierOmitted"/>) or a method formal's presence parameter (<see cref="PlaceTree.MethodPresence"/>).</summary>
+    internal static EmitExpr Omitted(EmitBuilder b, TreeEmission tree, ElementEmissionScope element, OmittedProbe probe) => probe switch
+    {
+        OmittedProbe.Carrier c => CarrierOmitted(b, tree, element, c),
+        OmittedProbe.MethodFlag m => tree.Places.MethodPresence(m),
+    };
+
     /// <summary>The PROGRAM arm of the presence fact (§2023:8.8.4.8.4 GR1; <see cref="OmittedProbe.Carrier"/>): true when the argument of the formal whose carrier is
     /// <paramref name="probe"/>'s was omitted, its carrier's null state. §2023:8.8.4.8.3 SR1 confines the condition to a formal of the element it is written in, so the formal is
     /// one of <paramref name="element"/>'s (a contained program's forward reaches a container formal it sees as a GLOBAL name, GR1c); any other is a binder defect, refused here.</summary>
-    internal static EmitExpr CarrierOmitted(EmitBuilder b, TreeEmission tree, ElementEmissionScope element, OmittedProbe.Carrier probe)
+    private static EmitExpr CarrierOmitted(EmitBuilder b, TreeEmission tree, ElementEmissionScope element, OmittedProbe.Carrier probe)
     {
         var formal = element.Formals.FirstOrDefault(f => f.CarrierField == probe.CarrierField)
             ?? throw new InvalidOperationException($"the presence of the carrier {probe.CarrierField}, which is no formal of the element (§2023:8.8.4.8.3 SR1)");

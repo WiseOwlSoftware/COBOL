@@ -40,6 +40,10 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
     /// to "which items does this INITIALIZE store into" that <c>BoundStores</c> and <see cref="ImplicitOperands"/> both read.</summary>
     public IEnumerable<Place> Receivers() => Actions.SelectMany(a => a.Receivers());
 
+    /// <summary>Whether a store of the expansion runs whatever the counts and the occurrence are, and so identifies <see cref="Written"/>. An expansion that selected no item,
+    /// or only the items of a loop that may run no times or of an occurrence that may have no value, does not (§2023:14.9.20.4 GR5, GR8).</summary>
+    public bool StoresUnconditionally => Actions.Any(a => a is not (InitializeLoop or InitializeOccurrenceSelect));
+
     /// <summary>The REPLACING phrase as written, each category-name (a §2023:5.2.6.4 SET) with its identifier-2 /
     /// literal-1, for the rule that is asked of the phrase rather than of any receiver: §2023:14.9.20.3 SR4, "a MOVE
     /// statement with identifier-2 or literal-1 as the sending item and an item of the specified category as the

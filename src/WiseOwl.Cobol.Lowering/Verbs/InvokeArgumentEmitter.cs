@@ -25,13 +25,13 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
 
-    /// <summary>The numeric profile of <paramref name="formal"/> in the method's owner class, or null for a formal that is not numeric: the owner's internal profile field when the
-    /// owner is a class of this module; for a class of another assembly (whose profile fields are its own internals, named by its binder's uids) the same profile, stated.</summary>
+    /// <summary>The numeric profile of <paramref name="formal"/> in the class or interface that declares the method, or null for a formal that is not numeric: the owner's internal profile field when the
+    /// owner is of this module; for one of another assembly (whose profile fields are its own internals, named by its binder's uids) the same profile, stated.</summary>
     public EmitExpr? OwnerProfile(EmitBuilder b, BoundInvoke inv, DataItem formal)
     {
         if (formal.Pic is not { Category: PicCategory.Numeric } pic) return null;
-        if (modules.Declares(inv.OwnerClrName)) return b.AddressOf(b.ValueAt(NumProfileTree.Of(pic, ctx.SignEncoding)), EmitRefKind.In);
-        var owner = inv.OwnerClrName ?? throw new InvalidOperationException($"InvokeArgumentEmitter: the numeric formal '{formal.CobolName}' of an INVOKE names no owning class");
+        var owner = (inv.Method ?? throw new InvalidOperationException($"InvokeArgumentEmitter: the numeric formal '{formal.CobolName}' of an INVOKE names no method")).ProfileOwnerClrName;
+        if (modules.Declares(owner)) return b.AddressOf(b.ValueAt(NumProfileTree.Of(pic, ctx.SignEncoding)), EmitRefKind.In);
         return b.AddressOf(b.FieldAt(null, new FieldRef(CarrierTypes.OfClass(owner), formal.ProfileName, RuntimeRefs.Types.NumProfile, true)), EmitRefKind.In);
     }
 
@@ -119,7 +119,8 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         // Same-usage float: a BY REFERENCE pairing (§2023:14.8.2.3.2, bind-enforced), or a BY CONTENT identifier of the formal's own usage (every other BY CONTENT shape took
         // IsFloatLanding above): the float value on the item's own carrier, a same-usage transfer being §2023:14.9.25.4 GR6c's "without change".
         if (a.Formal.Pic is { IsFloat: true }) return FloatContent(b, tree, a.Source!, a.ByContent ? SendingRef.Normal : SendingRef.SameUsageMove);
-        var element = a.Formal.ElementTreeType();
+        // the formal's native carrier, whatever its method stores it as: a method boundary carries the description, never the storage form
+        var element = CarrierTypes.Of(a.Formal.Pic!.Carrier);
         // BY CONTENT arithmetic-expression-1 (§2023:14.9.23.2), §2023:14.8.2.3.3 2) a) and §2023:14.2.3 GR9: the formal's record is filled by "a COMPUTE statement without the
         // ROUNDED phrase", rescaled and truncated into the formal's description through the owner's profile, by the one store (NumericRenderer.StoreNode).
         if (a.ContentExpr is not null && MethodNumericContent(a, profile) is { } exprValue) return NumValue.OnCarrier(b, exprValue, a.Formal);

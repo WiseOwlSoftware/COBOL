@@ -78,8 +78,14 @@ internal static class BoundaryFacts
     /// </summary>
     public static bool CallPlaceIsString(Place p) =>
         // A string-carried item (the one carrier decision): both ABI sides are C# strings, char-correct. A
-        // view's storage is its backing's characters, and a reference-modified slice is characters whatever carries its item.
-        p is RedefViewPlace or RefModPlace || ActivationCrossing.StringCarried(p.Item);
+        // view's storage is its backing's characters, unless it is the slot of a pointer or an object reference, and a reference-modified slice is
+        // characters whatever carries its item.
+        p switch
+        {
+            RedefViewPlace view => view.ReadsCharacterImage,
+            RefModPlace => true,
+            _ => ActivationCrossing.StringCarried(p.Item),
+        };
 
     /// <summary>True when an elementary numeric place's storage is a character window holding its record image
     /// (an image-stored leaf, or a Tier-B REDEFINES view): the numeric population of the <see cref="CallCrossing.Text"/>

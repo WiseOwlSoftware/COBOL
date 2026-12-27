@@ -84,6 +84,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-DEBUG-STORE** (determination): a program's store into DEBUG-ITEM or a member
 - **D-DL1** (determination): [§2023:14.9.20.4 GR7](../../../../standard/2023/clause-14-9-20/#14-9-20-4-gr7)'s length-zeroing is the GR6c arm's rule, not a post-pass over all three sending-operand arms
+- **D-INITIALIZE-NO-ITEM** (determination): INITIALIZE identifies identifier-1 also when its phrases select no item
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **D-USAGE-BIT** (determination): USAGE BIT — alignment and representation of data ([§2023:13.18.60.4 GR5](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr5) · [§2023:8.5.1.6.3](../../../../standard/2023/clause-8-5/#8-5-1-6-3))
 - **MCS** (documented non-support): Message Control System (MCS) asynchronous messaging

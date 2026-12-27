@@ -67,7 +67,10 @@ Order for SMITH
 | F1 to F24 | End the ACCEPT with CRT status `1001` to `1024`. |
 | Page Up, Page Down, Escape | End the ACCEPT with CRT status `2001`, `2002` and `2005`. |
 
-Any other key is refused. A refused key sounds the audio tone and changes nothing.
+Any other key is refused. A refused key sounds the audio tone, and it neither moves the cursor nor ends the ACCEPT. It
+leaves the field as it is, with one exception: a character typed at the last position of a field with the AUTO clause stays
+in the field also when the move to the next field, or the end of the ACCEPT, is refused, because the clause moves the
+cursor when the last position "has data entered into it" (ISO/IEC 1989:2023 clause 13.18.3.3).
 
 Every function key is always enabled. There is no way to disable one.
 
@@ -129,6 +132,13 @@ character is beyond the last column. An entry with only a `BLANK`, `ERASE` or `B
 acts even when it follows a field that fills its line. An item that runs past the end of its line is cut there. Each
 case is an EC-SCREEN exception condition, which exists when checking for it is on (`>>TURN EC-SCREEN CHECKING ON`);
 with checking on, a DISPLAY of a screen that meets one runs its ON EXCEPTION phrase after everything else is drawn.
+
+A DISPLAY or an ACCEPT that names one item of a screen, or one group, shows it where it stands in the whole screen, and
+processes no other item: the position of an item it does not name causes no exception condition, and the data items of the
+other LINE and COLUMN clauses are read only when the position of the named item counts from them, as `COLUMN PLUS 2`
+counts from the item before it. The name of an item inside an entry with the OCCURS clause stands for the item in every
+occurrence. An item with a TO phrase and no FROM, USING or VALUE phrase is an item of ACCEPT, so its position causes no
+exception condition in a DISPLAY.
 
 The size of the terminal is the size of its window when the statement starts. When the window changes during an ACCEPT,
 the screen is drawn again in the new size, and the items stay where the statement put them.

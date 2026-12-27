@@ -71,7 +71,7 @@ public sealed class OoInterfaceSymbol
     /// <summary>The emitted C# types a COBOL reference to this interface selects when the rule asks whether an
     /// object IMPLEMENTS it, ISO/IEC 1989:2023 §2023:14.9.49.4 GR14b: "the exception object that was raised is
     /// described with an IMPLEMENTS clause that references interface-name-1". The twin of
-    /// <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/>, and the answer is a set for the same reason: one
+    /// <see cref="OoClassSymbol.ReferenceClrNames"/>, and the answer is a set for the same reason: one
     /// COBOL name need not be one C# type by construction. Here it is one: a
     /// COBOL INTERFACE-ID emits exactly one C# interface (<c>InterfaceUnitEmitter.EmitInterfaceUnit</c>), which both
     /// emitted halves of an implementing class carry (the instance half from the OBJECT paragraph's IMPLEMENTS,
@@ -92,6 +92,7 @@ public sealed class OoInterfaceSymbol
     {
         if (!_protos.TryAdd(m.RosterKey, m)) return false;   // the roster key
         _protoList.Add(m);
+        m.DeclaringInterface = this;
         return true;
     }
 

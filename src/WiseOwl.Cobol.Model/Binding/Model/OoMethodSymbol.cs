@@ -93,10 +93,14 @@ public sealed record OoMethodSymbol
     public bool IsFactory { get; init; }
 
     /// <summary>The emitted C# type that declares this method's formals' profile statics: the FACTORY class of
-    /// <see cref="Owner"/> for a factory method, its instance class otherwise; null for a method with no owner class (an
-    /// interface prototype). The one place that choice is made: an INVOKE of a factory method from a factory
-    /// method (<c>SELF</c>, <c>SUPER</c>) qualifies the profile by the type that declares it, whatever the call form.</summary>
-    public ClrTypeName? ProfileOwnerClrName => Owner is null ? null : IsFactory ? Owner.FactoryClrName : Owner.ClrName;
+    /// <see cref="Owner"/> for a factory method, its instance class otherwise, and for a prototype the interface that declares it
+    /// (<see cref="DeclaringInterface"/>), whichever interface the reference it is invoked through is described with (§2023:9.3.10: an interface
+    /// has the inherited one's method specifications). The one place that choice is made, whatever the call form.</summary>
+    public ClrTypeName ProfileOwnerClrName => DeclaringInterface is { } declaring ? declaring.ClrName : IsFactory ? Owner.FactoryClrName : Owner.ClrName;
+
+    /// <summary>The interface whose definition declares this method prototype; null for a method of a class. Set once, as the interface takes the prototype
+    /// (<c>OoInterfaceSymbol.TryAddPrototype</c>).</summary>
+    public OoInterfaceSymbol? DeclaringInterface { get; internal set; }
 
     /// <summary>METHOD-ID … OVERRIDE (§2023:11.7.3 SR3/SR4a): an explicit override declaration. Redefining an inherited
     /// method without it violates SR4a, COBOL0837 (an error; under <c>--permissive</c> a warning, and the override is
@@ -188,15 +192,27 @@ public sealed record OoMethodSymbol
     /// by <c>OverrideResolver.ResolveOverrides</c> once every roster (PROPERTY-clause accessors included) is
     /// complete; the signature conformance (§2023:9.3.8.2) validates right after
     /// (<c>OoConformance.ValidateOverrideSignatures</c>).</summary>
-    public OoMethodSymbol? OverrideOf { get; set; }
+    public OoMethodSymbol? OverrideOf
+    {
+        get;
+        set => (field, _slot) = (value, null);   // the member is the overridden method's
+    }
 
     /// <summary>What method resolution distinguishes this method by, beside its name: the clauses of its parameters and returning
     /// item that make up the method resolution signature (§2023:9.3.5.3 items 3 to 6, §2014:9.3.5.2), as one canonical text, equal
-    /// for two methods of one name exactly when they have the same signature. Empty at COBOL-2002, whose resolution asks the name
+    /// for two methods of one name exactly when they have the same signature. Null at COBOL-2002, whose resolution asks the name
     /// alone (§2002:9.3.5), so that two methods of one name are the same method to it. Written by
-    /// <c>OverrideResolver.DescribeSignatures</c> once every formal is described and before any body binds; read by
-    /// <see cref="MethodRoster.Candidates"/>.</summary>
-    public string ResolutionSignature { get; internal set; } = "";
+    /// <c>OverrideResolver.DescribeSignatures</c> once every formal is described and before any body binds; read by the OVERRIDE rules
+    /// (§2023:11.7.3 SR3, SR4), and by <see cref="IsMatchedAlike"/>, which asks more.</summary>
+    public string? ResolutionSignature { get; internal set; }
+
+    /// <summary>Whether every invocation that matches this method matches <paramref name="other"/>, of the same name, and as exactly, so that a search which
+    /// inspects this one first never binds <paramref name="other"/> (§2023:9.3.6). The match rules ask more than the clauses of the signature
+    /// (§2023:9.3.5.3): the BY REFERENCE or BY VALUE and the OPTIONAL phrase of each parameter (match rules 3, 4 and 5, a) and b)), and, for a
+    /// literal, the length of a group and the items of a variable-length one, which decide whether the MOVE truncates it (rules 4 d) and 5 d)).
+    /// Those are what the CLR member states (<see cref="Slot"/>). At COBOL-2002 the name is all that is asked.</summary>
+    public bool IsMatchedAlike(OoMethodSymbol other) =>
+        ResolutionSignature == other.ResolutionSignature && (ResolutionSignature is null || Slot == other.Slot);
 
     /// <summary>The kind of each parameter (<see cref="ItemDescriptions.KindOf"/>), where the signatures of two conforming methods of this
     /// name can differ. The answer other than its kind is the same for every method that shares this one's CLR member. A parameter passed by value is

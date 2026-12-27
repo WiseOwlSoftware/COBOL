@@ -202,6 +202,90 @@ public sealed class TurnStateTests
         Assert.False(ts.WithLocation("EC-SIZE-TRUNCATION", null, 12));   // re-enabled WITHOUT location
     }
 
+    /// <summary>Whether a WHEN phrase's implicit TURN is assumed is asked of each condition by the hierarchy above it (§2023:14.9.28.4 GR14, §2023:7.3.25.4 GR2, GR3), so a
+    /// condition no list holds (EC-USER-suffix, §2023:14.6.13.1.1) is answered as every other one is: enabled whatever a directive before the PERFORM said of its
+    /// neighbours, its level-2 name or itself.</summary>
+    [Theory]
+    [InlineData("EC-ALL", "EC-USER-C", "EC-SIZE", "")]                       // a neighbour is enabled
+    [InlineData("EC-USER", "EC-USER-C", "EC-USER", "EC-USER-C")]             // the name itself is disabled under its enabled family
+    [InlineData("EC-ALL", "EC-USER-C", "EC-ALL", "EC-USER")]                 // the family is disabled
+    [InlineData("EC-ALL", "EC-USER-C", "EC-ALL", "EC-USER-C")]
+    [InlineData("EC-ALL", "EC-USER-C", "EC-USER-D", "")]
+    [InlineData("EC-SIZE", "EC-SIZE-ZERO-DIVIDE", "EC-SIZE", "EC-SIZE-ZERO-DIVIDE")]
+    [InlineData("EC-ALL", "EC-SIZE-ZERO-DIVIDE", "EC-ALL", "EC-SIZE")]
+    public void WhenPhrase_EnablesEachConditionUnderItsNameThatIsNotEnabled(string when, string raised, string on, string off)
+    {
+        List<TurnEvent> directives = [new TurnEvent(1, [(on, null)], On: true, WithLocation: false)];
+        if (off.Length > 0) directives.Add(new TurnEvent(2, [(off, null)], On: false, WithLocation: false));
+        var before = Build([.. directives]);
+        Assert.False(before.Enabled(raised, null, 10));
+        var ts = before.WithImplicitEnable([(when, null)], modes: 0, withLocation: true, imp1Line: 10);
+        Assert.True(ts.Enabled(raised, null, 10));
+        Assert.True(ts.WithLocation(raised, null, 10));                          // the implicit directive contains LOCATION
+        Assert.True(ts.ProfileAt(10).Enabled(raised));
+        Assert.True(ts.ReachAt(10).Function);
+        Assert.False(ts.WithAllDisabledFrom(20).Enabled(raised, null, 20));      // the handlers' TURN OFF ALL
+        Assert.False(ts.WithAllDisabledFrom(20).ReachAt(20).Function);
+        Assert.False(before.Enabled(raised, null, 30));                          // §2023:14.9.28.4 GR22: after the PERFORM as before it
+    }
+
+    /// <summary>No implicit directive is assumed for a condition that is enabled already: it keeps the LOCATION of the directive that enabled it (§2023:14.9.28.4 GR14,
+    /// §2023:7.3.25.4 GR7), and a directive in imperative-statement-1 that disables it disables it.</summary>
+    [Fact]
+    public void WhenPhrase_LeavesAnEnabledConditionToItsDirective()
+    {
+        var ts = Build(
+            new TurnEvent(1, [("EC-USER-C", null)], On: true, WithLocation: false),
+            new TurnEvent(12, [("EC-USER-D", null)], On: false, WithLocation: false))
+            .WithImplicitEnable([("EC-USER", null)], modes: 0, withLocation: true, imp1Line: 10);
+        Assert.True(ts.Enabled("EC-USER-C", null, 10));
+        Assert.False(ts.WithLocation("EC-USER-C", null, 10));
+        Assert.True(ts.WithLocation("EC-USER-D", null, 10));
+        Assert.False(ts.Enabled("EC-USER-D", null, 13));
+        var inner = ts.WithImplicitEnable([("EC-ALL", null)], modes: 0, withLocation: false, imp1Line: 14);
+        Assert.False(inner.WithLocation("EC-USER-D", null, 14));                 // the inner phrase enables what is disabled there
+        Assert.True(inner.Enabled("EC-USER-D", null, 14));
+        Assert.True(inner.WithLocation("EC-USER-E", null, 14));                  // and leaves the outer phrase's
+    }
+
+    /// <summary>A PERFORM inside another whose phrases enable nothing new adds nothing to the state, so the state of a statement does not grow with the depth it stands at. One that
+    /// stands after a directive that disables something, or names another file or mode, does.</summary>
+    [Fact]
+    public void NestedWhenPhrases_AddWhatIsNotEnabled()
+    {
+        FileModel f = File("F"), g = File("G");
+        int input = 1 << (int)FileOpenMode.Input, output = 1 << (int)FileOpenMode.Output;
+        static int Events(TurnState state) => state.DirectiveLinesNaming(AllNames).Count();
+        var outer = Build().WithImplicitEnable([("EC-USER", null), ("EC-I-O", f)], input | output, withLocation: true, imp1Line: 10);
+        Assert.Equal(3, Events(outer));
+        Assert.Equal(3, Events(outer.WithImplicitEnable([("EC-USER-C", null), ("EC-USER", null), ("EC-I-O-AT-END", f)], input, withLocation: false, imp1Line: 11)));
+        Assert.Equal(5, Events(outer.WithImplicitEnable([("EC-ALL", null), ("EC-I-O-WARNING", null), ("EC-I-O", g)], 0, withLocation: false, imp1Line: 11)));
+        Assert.Equal(5, Events(outer.WithAllDisabledFrom(12).WithImplicitEnable([("EC-USER", null)], 0, withLocation: false, imp1Line: 13)));
+    }
+
+    private static readonly HashSet<string> AllNames = ["EC-ALL", "EC-USER", "EC-USER-C", "EC-I-O", "EC-I-O-AT-END", "EC-I-O-WARNING"];
+
+    /// <summary>A directive for one file decides for that file (§2023:7.3.25.4 GR6, GR8), so a phrase that names EC-I-O, or an open mode, enables a file's conditions where a
+    /// directive disabled them, though EC-I-O is enabled for the others.</summary>
+    [Fact]
+    public void WhenPhrase_EnablesAFileADirectiveDisabled()
+    {
+        FileModel f = File("F"), g = File("G");
+        var directives = Build(
+            new TurnEvent(1, [("EC-I-O", null)], On: true, WithLocation: false),
+            new TurnEvent(2, [("EC-I-O", "F")], On: false, WithLocation: false));
+        Assert.False(directives.Enabled("EC-I-O-AT-END", f, 10));
+        var named = directives.WithImplicitEnable([("EC-I-O", null)], modes: 0, withLocation: true, imp1Line: 10);
+        Assert.True(named.WithLocation("EC-I-O-AT-END", f, 10));
+        Assert.True(named.Enabled("EC-I-O-AT-END", g, 10));
+        Assert.False(named.WithLocation("EC-I-O-AT-END", g, 10));
+        int input = 1 << (int)FileOpenMode.Input;
+        var mode = directives.WithImplicitEnable([], modes: input, withLocation: true, imp1Line: 10);
+        Assert.Equal(new EnabledModes(input, input), mode.EnabledInModes("EC-I-O-AT-END", f, 10));
+        Assert.Equal(default, mode.EnabledInModes("EC-I-O-AT-END", g, 10));      // enabled whatever the mode
+        Assert.True(mode.Enabled("EC-I-O-AT-END", g, 10));
+    }
+
     [Fact]   // §2023:7.3.25.3 SR2 is the DIRECTIVE STAGE's (TurnDirectiveExceptionNameTests): a name that reaches
              // the fold unresolved is a broken hand-off, never a user error, so it throws and reports no COBOL0711.
     public void UnresolvedName_IsABrokenHandOff()

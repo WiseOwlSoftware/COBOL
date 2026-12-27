@@ -208,7 +208,7 @@ argument (the typed INVOKE's arm chain states the read, `InvokeArgumentStore` th
 caller's LIVE `CobolInvokeArg` box), and the area is the cell the argument lives in (every BY REFERENCE operand is claimed onto
 a cell — `PtrBindBasedAndAddressablesPass`). In the body a RESIDENT formal (`LinkageBinder.FormalIsCarrierResident`, the
 program arm's test) reads and writes through its carrier on every access — its access path is the carrier and its value step (`DataItem.ResidentCarrier`, `CarrierValueSegment`; rendered `__lnk{Uid}.Value`) — and an AREA
-formal (group / REDEFINED / addressed) is described as a BASED item whose per-activation pointer `CobolArgAdapt.Area` sets to
+formal (group / REDEFINED / addressed / passed on BY REFERENCE) is described as a BASED item whose per-activation pointer `CobolArgAdapt.Area` sets to
 the argument's area; only an argument with no area gives it a fresh cell, filled from the carrier and, BY REFERENCE, stored
 back at return. A variable-length group formal is an area formal too: it is laid over an argument of the
 same storage, its components numbered from the area's component ordinal (`CellPointer.DynBase`), and a fresh area is its
@@ -724,7 +724,7 @@ The exact-match criteria are not part of that facility: they decide between clas
 resolution signature. §2014:11.7.2 SR3 and §2023:11.7.3 SR3 give an OVERRIDE the signature of the method it overrides (the clauses of each
 parameter and of the returning item, §2023:9.3.5.3 6)), so a returning item of a subclass, or a group opposite a `PIC X(n)`, is not an override
 there: it is declared without the phrase (SR4 a)), conforms by SR9, and is a second method of the name. COBOL-2002 relates the two by name
-(§2002:11.6.2 SR3). `OoMethodSymbol.ResolutionSignature` is the signature (`ItemDescriptions.SignatureOf`, empty at 2002),
+(§2002:11.6.2 SR3). `OoMethodSymbol.ResolutionSignature` is the signature (`ItemDescriptions.SignatureOf`, null at 2002),
 `OverrideResolver.CheckSignatures` the rule: COBOL0838 for an OVERRIDE with no method of its signature, COBOL0837 for a redefinition of the same
 signature without the phrase, COBOL0839 for a method of the signature of an inherited FINAL one ("this method shall not be overridden", GR3; a method of
 another signature overrides nothing).
@@ -737,8 +737,10 @@ clauses, and a returning item that is an object reference (rule 5's covariance).
 statement of the first: the method ABI (`OoMethodSymbol.ParameterKinds`, `ReturningVaries`) and the match with the other kind (`OfOtherKind`) ask it, and
 `MethodSignatureKindSweepTests` holds it to the conformance rules and the signature over every pair of descriptions.
 
-**One implementation.** `MethodRoster.Candidates` gives the methods an invocation can bind, in search order, less any whose signature an earlier
-one has; `MethodRoster.Resolve` states the steps. Its askers:
+**One implementation.** `MethodRoster.Candidates` gives the methods an invocation can bind, in search order, less any that an earlier one is
+matched alike (`OoMethodSymbol.IsMatchedAlike`): the match rules ask more than the clauses of the signature, the BY REFERENCE or BY VALUE phrase (rules 3 a), 4 a), 5 a)),
+the OPTIONAL phrase (3 b), 4 b), 5 b)) and the length of a group that receives a literal (4 d), 5 d)), so two methods of one signature are one candidate only when
+those agree too (`OoMethodSymbol.Slot`); `MethodRoster.Resolve` states the steps. Its askers:
 
 - **A typed INVOKE, SELF, SUPER, an inline invocation and an object property** (`MethodSearchBinder.OoBindSearchedInvoke`, `MethodInvocation.Select`). The compiler
   binds the invocation against the method the described class resolves it to, which states what crosses; the class of the object, which may be compiled
@@ -1051,7 +1053,7 @@ class's, together with every INTERFACE's prototype forest, which no gate read ei
 or interface definition after the bind reads the ONE enumeration of the definitions bound as themselves
 (`OoClassTable.ClassDefinitions` / `InterfaceDefinitions`: the emitted ones and these unexpanded skeletons): the
 OVERRIDE / FINAL / redefinition resolution and the PROPERTY-subject screen (`ResolveOverrides`, §2023:11.7.3 SR3 / SR4,
-§2023:13.18.42.3 SR4 — skipped for a skeleton whose superclass is a parameter-name, `OoClassSymbol.FormalBaseName`, the
+§2023:13.18.42.3 SR4 — skipped for a skeleton one of whose superclasses is a parameter-name, `OoClassSymbol.InheritsFormal`, the
 inherited set being each expansion's) and the four conformance passes of `OoConformance` (`ValidateInterfaceInheritance`
 §2023:11.6.3 SR5, `ValidateOverrideSignatures` §2023:11.7.3 SR9, `ValidatePropertyAccessorPairs` §2023:8.4.3.9.3 SR7,
 `ValidateImplements` §2023:11.8.3 SR2; a skeleton returns no covariant adapter, nothing emits it, and one whose superclass
@@ -1072,11 +1074,13 @@ are "as if a SET") is asked with the formal side standing for the actual MOST FA
 (`ObjectReferenceFacts.SetOperands`), so only what no actual can change is refused — the FACTORY and ONLY axes (SR12 a)1./a)3.:
 `SET ONE TO X` with ONE `T ONLY` and X `T` is refused in every expansion), a universal sender into a formal-typed
 receiver, a formal-typed sender into ACTIVE-CLASS (SR14), an interface formal into a class-typed receiver; two
-references to the SAME parameter-name are one class (opaque identity). (b) An identical-description question
+references to the SAME parameter-name are one class (opaque identity). What SELF or an ACTIVE-CLASS reference is, and what it
+implements, turns on a formal too: a superclass that is one, or, for an interface, a formal the IMPLEMENTS clause of its half names
+(`OoClassSymbol.ImplementsFormal`). (b) An identical-description question
 (§2023:9.3.8.2.3 GR2 through `OoConformance.SignatureDifference`) is admitted when the two sides differ only in a name a formal may
 take (`ActivationSignature.TurnsOnParameterName`, over `ActivationDescription.ObjectNameIsParameter`). (c) A statement that SELECTS A METHOD through a formal — an INVOKE whose
 receiver is a formal-typed reference or a formal class-name, SELF of a method the definition does not define while
-its superclass is a formal (`OoClassSymbol.FormalBaseName`), SUPER or `B OF SUPER` over a formal superclass, an inline
+a superclass is a formal (`OoClassSymbol.InheritsFormal`), SUPER or `B OF SUPER` over a formal superclass, an inline
 invocation or object property through a formal, `SET … TO` a formal class-name — binds the operands whose rules do
 not read the method (an undefined argument name is §2023:8.4.2.1's refusal in every expansion) and is then the
 expansion's: the site records it on the EXPANSION-DEFERRAL ledger (`EditionContext.NoteExpansionDeferred`) and the

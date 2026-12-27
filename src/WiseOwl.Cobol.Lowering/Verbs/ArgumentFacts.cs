@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime.Values.Text;
 using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
@@ -62,18 +63,26 @@ internal sealed class ArgumentFacts(EmitContext ctx)
         var b = B;
         var places = Tree.Places;
         EmitExpr? start = null, extent = null;
+        EmitExpr LongOf(long value) => b.Constant(Long, value);
         if (p is RefModPlace rm)
         {
-            if (rm.Inner is not RedefViewPlace) return null;
+            if (rm.Inner.Item is { IsDynamicLength: true }) return ArgumentAreaNode(rm.Inner) is { } content ? places.DynamicSliceArea(rm, content) : null;
+            if (rm.Inner is not RedefViewPlace)
+                return ctx.Element.WholeFormalArea(rm.Inner) is not null && ArgumentAreaNode(rm.Inner) is { } formalArea ? places.FormalSliceArea(rm, formalArea) : null;
             if (rm.StaticLength(rm.StaticInnerPositions) is null) extent = places.SlicePositions(rm);
-            start = places.LongPositionOf(rm.Start);
+            start = b.Binary(BinaryOp.Subtract, places.LongPositionOf(rm.Start), LongOf(1));
             p = rm.Inner;
         }
-        if (BoundaryFacts.FullAllocation(p) is not RedefViewPlace { Cell: { } cell } view || start is not null && view.Coding is not null) return null;
-        var at = view.Bit is { } bit
-            ? b.Binary(BinaryOp.Divide, places.LongPositionOf(bit.Offset), b.Constant(Long, (long)BitLayout.BitsPerCharacter))
-            : places.LongPositionOf(view.Offset);
-        var offset = start is null ? at : b.Binary(BinaryOp.Subtract, b.Binary(BinaryOp.Add, at, start), b.Constant(Long, 1L));
+        if (BoundaryFacts.FullAllocation(p) is not RedefViewPlace { Cell: { } cell } view || start is not null && view.Coding is not (null or NationalWindow or BitWindow)) return null;
+        // a slice starts and ends at positions of its item, which are bytes, UTF-16 pairs of them, or bits of them (§2023:14.9.4.3 SR6: at a byte boundary)
+        int bytes = view.Coding is NationalWindow ? NationalImage.BytesPerNational : 1;
+        if (start is not null && bytes > 1) start = b.Binary(BinaryOp.Multiply, start, LongOf(bytes));
+        var at = places.LongPositionOf(view.Bit is { } bits ? bits.Offset : view.Offset);
+        if (start is not null) at = b.Binary(BinaryOp.Add, at, start);
+        var offset = view.Bit is null ? at : b.Binary(BinaryOp.Divide, at, LongOf(BitLayout.BitsPerCharacter));
+        if (extent is not null && bytes > 1) extent = b.Binary(BinaryOp.Multiply, extent, b.Constant(Int, bytes));
+        if (extent is not null && view.Bit is not null)
+            extent = b.Binary(BinaryOp.Divide, b.Binary(BinaryOp.Add, extent, b.Constant(Int, BitLayout.BitsPerCharacter - 1)), b.Constant(Int, BitLayout.BitsPerCharacter));
         var area = b.New(RuntimeRefs.CellPointer.New_StorageCell_Int64, places.PathValue(cell, AccessDir.Sending), offset);
         if (view.Coding is VarGroupWindow g)
         {
@@ -136,11 +145,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
 
     /// <summary>The one presence fact as a node (§2023:8.8.4.8.4 GR1): true when the formal's argument was omitted. A program's formal is tested for its null carrier; a method's
     /// reads its presence parameter, the one the method being built declared (<see cref="PlaceTree.MethodPresence"/>).</summary>
-    public EmitExpr Omitted(OmittedProbe probe) => probe switch
-    {
-        OmittedProbe.Carrier c => ActivatedFormalEmitter.CarrierOmitted(B, Tree, ctx.Element, c),
-        OmittedProbe.MethodFlag m => Tree.Places.MethodPresence(m),
-    };
+    public EmitExpr Omitted(OmittedProbe probe) => ActivatedFormalEmitter.Omitted(B, Tree, ctx.Element, probe);
 
     /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
     /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>

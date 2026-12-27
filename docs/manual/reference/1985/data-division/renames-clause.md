@@ -136,5 +136,5 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
 ## Proven by
 
 <!-- generated:proven-by -->
-66 tests of the compiler's conformance suite name a rule of this entry.
+67 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->
