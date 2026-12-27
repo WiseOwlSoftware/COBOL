@@ -19,8 +19,9 @@ statement, clause, paragraph, entry, directive or function is an element (`eleme
 rule that falls on none is an error of that table, reported, never dropped. The annexes are the standard's own lists,
 published in the appendix, and are no part of the reference.
 
-THE EDITIONS OF A RULE are its 2023 inventory row's `editions` band: the seed of the Rules region marks each rule that is
-newer than COBOL 2002, and the Editions section lists them. What the 2002 and 2014 texts say otherwise is the writer's, in
+THE FIRST EDITION OF A RULE is the first its 2023 inventory row's `editions` band names, or an earlier one that prints the
+same words for the same element (`_date`): the standard's text decides over the band. The seed of the Rules region marks
+each rule that is newer than COBOL 2002, and the Editions section lists them. What the 2002 and 2014 texts say otherwise is the writer's, in
 the `editions` hand region, read from `--dossier`.
 """
 from __future__ import annotations
@@ -215,9 +216,8 @@ def catalog(root: Path = REPO) -> list[dict]:
             continue
         if r["id"] not in cited:
             raise SystemExit(f"FATAL: {r['id']} has no citation")
-        first = since((inv.get(r["id"]) or {}).get("editions"))
-        out.append({**r, "locator": r["section"], "citation": cited[r["id"]], "since": first,
-                    "mark": f"since {first}" if first > 2002 else ""})
+        out.append({**r, "locator": r["section"], "citation": cited[r["id"]],
+                    "since": since((inv.get(r["id"]) or {}).get("editions"))})
     return out
 
 
@@ -260,6 +260,8 @@ def model(root: Path = REPO) -> Model:
                for r in pages[key].rules):
             pages[key].sources.append(Source(token, locator, clean(regions[locator][0]), clean(regions[locator][0])))
     pages = {k: p for k, p in pages.items() if p.rules}
+    for p in pages.values():
+        _date(p, root)
     for group, _t, _d in GROUPS:
         for n, p in enumerate(sorted((p for p in pages.values() if p.group == group), key=lambda p: p.title.lower()), start=1):
             p.order = n
@@ -267,6 +269,18 @@ def model(root: Path = REPO) -> Model:
         p.rules.sort(key=lambda r: (r85._order(r["locator"]), r85.KIND_ORDER[r["kind"]], r["sublist"], r["ordinal"]))
         p.description = _description(p, root)
     return Model(pages, by_rule, claims, catalog(root))
+
+
+def _date(page: Page, root: Path) -> None:
+    """Date each rule of the page (the module docstring), and mark the ones newer than COBOL 2002."""
+    for year in (2014, 2002):
+        if any(r["since"] > year for r in page.rules):
+            printed = {(o["kind"], tuple(_words(o["text"]))) for o in _elder(year, page, root)}
+            for r in page.rules:
+                if r["since"] > year and (r["kind"], tuple(_words(r["text"]))) in printed:
+                    r["since"] = year
+    for r in page.rules:
+        r["mark"] = f"since {r['since']}" if r["since"] > 2002 else ""
 
 
 def _description(page: Page, root: Path) -> str:
@@ -468,13 +482,20 @@ def expected(root: Path = REPO, start: tuple[str, ...] = ()) -> dict[str, str]:
 RULE_ID = re.compile(r"(?<![\w-])(?:FMT|SR|GR|AR|RV)-[0-9]+(?:\.[0-9]+)*(?:-[A-Za-z0-9.]+)*\b")
 
 
+_LINKED = re.compile(r"\[[^\]]*\]\([^)]*\)")
+
+
 def rule_findings(root: Path = REPO) -> list[str]:
-    """Every rule of a page is mentioned, by id or citation, in its Rules region."""
+    """Every rule of a page is mentioned, by id or citation, in its Rules region, and every citation of the hand regions is a
+    link to the standard's text."""
     m = model(root)
     out: list[str] = []
     for key in sorted(written(root)):
         p = m.pages[key]
-        region = ref_pages.hand_text((root / p.path).read_text(encoding="utf-8"), "rules")
+        regions = ref_pages.hand_regions((root / p.path).read_text(encoding="utf-8"))
+        region = regions["rules"]
+        out += [f"{p.path}: {citation.render(c)} in the {name} region is no link (--dossier prints each)"
+                for name, text in regions.items() for c in citation.scan(_LINKED.sub("", text)) if not c.error]
         cited = {citation.render(c) for c in citation.scan(region) if not c.error}
         ids = set(RULE_ID.findall(region))
         out += [f"{p.path}: the Rules section no longer mentions {r['id']} ({r['citation']})" for r in p.rules
@@ -499,7 +520,14 @@ def write(root: Path, start: tuple[str, ...]) -> int:
         print(f"no such page: {', '.join(unknown)} (--list prints them)")
         return 2
     want = expected(root, start)
-    wrote = sum(ref_pages.write_if_changed(root / p, t) for p, t in want.items())
+    parts = {p.path: page_parts(p, root) for p in model(root).pages.values() if p.path in want}
+    wrote = 0
+    for p, text in want.items():
+        # Several writers fill pages in one tree: each page is read again just before it is written, so that an edit made
+        # while this run worked is kept.
+        if p in parts and (root / p).is_file():
+            text = ref_pages.render(parts[p], (root / p).read_text(encoding="utf-8"))
+        wrote += ref_pages.write_if_changed(root / p, text)
     print(f"language reference: {len(want)} files ({wrote} written)")
     return 0
 
@@ -514,27 +542,32 @@ def _words(text: str) -> list[str]:
     return _NUMBERS.sub("§", re.sub(r"<[^>]+>", "", text)).split()
 
 
-def _elder(edition: int, page: Page, root: Path) -> list[dict]:
-    """The rules of `edition` under the clauses whose headings are those of the page's own (the last two levels compared,
-    so that the General rules of the MOVE statement never pair with another statement's)."""
+@functools.lru_cache(maxsize=None)
+def _elder_catalog(edition: int, root: Path) -> list[tuple[dict, frozenset[str]]]:
+    """Each rule of an older edition, and the headings of the clauses it is in."""
     title = {loc: clean(t).lower() for loc, (t, _s, _e) in r85._regions(edition, root).items()}
-    wanted = {clean(s.title).lower() for s in page.sources}
     out = []
     for r in json.loads((root / CATALOGS[edition]).read_text(encoding="utf-8"))["rules"]:
         parts = r["section"].split(".")
-        if any(title.get(".".join(parts[:n])) in wanted for n in range(1, len(parts) + 1)):
-            out.append(r)
+        out.append((r, frozenset(title.get(".".join(parts[:n]), "") for n in range(1, len(parts) + 1))))
     return out
+
+
+def _elder(edition: int, page: Page, root: Path) -> list[dict]:
+    """The rules of `edition` in the clauses whose headings are those of the page's own clauses."""
+    wanted = {clean(s.title).lower() for s in page.sources}
+    return [r for r, headings in _elder_catalog(edition, root) if headings & wanted]
 
 
 def dossier(page: Page, root: Path) -> str:
     """Each rule of the page, and what the 2014 and 2002 editions print for it: the same words, other words, or nothing;
     then the older rules that no 2023 rule matches."""
     old = {year: _elder(year, page, root) for year in (2014, 2002)}
+    link = functools.partial(ref_standard.link, from_url=page.url, repo=root)
     used: dict[int, set[str]] = {2014: set(), 2002: set()}
     out = [f"# {page.title} ({page.key})", ""]
     for r in page.rules:
-        out.append(f"## {r['citation']}  [{r['id']}, since {r['since']}]\n{r['text']}")
+        out.append(f"## {link(r['citation'])}  since {r['since']}\n{r['text']}")
         mine = _words(r["text"])
         for year, rules in old.items():
             scored = [(difflib.SequenceMatcher(None, mine, _words(o["text"]), autojunk=False).ratio(), o) for o in rules
@@ -544,13 +577,13 @@ def dossier(page: Page, root: Path) -> str:
                 out.append(f"  {year}: no matching rule")
                 continue
             used[year].add(best["id"])
-            out.append(f"  {year}: {best['citation']} the same words" if ratio == 1.0 else
-                       f"  {year}: {best['citation']} OTHER WORDS: {best['text']}")
+            out.append(f"  {year}: {link(best['citation'])} the same words" if ratio == 1.0 else
+                       f"  {year}: {link(best['citation'])} OTHER WORDS: {best['text']}")
         out.append("")
     for year, rules in old.items():
         left = [o for o in rules if o["id"] not in used[year]]
         out += [f"## {year} rules that no 2023 rule of this page matches", ""]
-        out += [f"- {o['citation']}: {o['text']}" for o in left] or ["none"]
+        out += [f"- {link(o['citation'])}: {o['text']}" for o in left] or ["none"]
         out.append("")
     return "\n".join(out)
 

@@ -67,11 +67,12 @@ python scripts/docs/ref_language.py --dossier procedure-division/move-statement 
   that is newer than COBOL 2002; say so in the prose, "(since COBOL 2014)", where the reader meets it.
 - **Editions** has a hand region under the generated list. Say what a program sees with `--std 2014` and `--std 2002`
   that differs from the rules above, one bullet for each difference, with the older edition's citation
-  (`§2014:14.9.24.2 SR10`). The dossier finds the candidates: a rule in other words, and an older rule that no 2023 rule
+  (`§2014:14.9.24.2 SR10`), linked as the dossier prints it. The dossier finds the candidates: a rule in other words, and an older rule that no 2023 rule
   matches. Read each pair, because the match is mechanical and most rewordings change nothing. Leave out a rewording that
   changes nothing. Never infer a difference from a rule's absence: search the older transcription first (the rule may be
-  in another clause), and confirm with a program at both editions where a program can show it. If nothing differs, write
-  "The 2014 and 2002 editions state the same rules."
+  in another clause), and confirm with a program at both editions where a program can show it. Leave out a usage, class or
+  element that the older rule does not name only because that edition does not have it. If nothing differs, write
+  "The 2014 and 2002 editions state the same rules for the elements they have."
 - **Examples** are `edition=2023 format=free` unless the point is another edition or the reference format.
 - **WiseOwl COBOL specifics**: explain only the entries a programmer who uses this element needs. The generated list
   names the rest.
