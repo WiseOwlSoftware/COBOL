@@ -92,9 +92,11 @@ public sealed class DiagnosticTruthTests
     }
 
     /// <summary>A PERFORM that lacks its END-PERFORM is still named beside the fault of a statement in it.</summary>
-    [Fact]
-    public void AnUnclosedPerformAroundAFault_IsNamedBesideIt() =>
-        Assert.Equal("COBOL2996@9,1 COBOL5506@12,1", Places(Program("PERFORM 2 TIMES\nPERFORM 2 TIMES\nMOVE 1 TO\nADD 1 TO A\nEND-PERFORM.\nSTOP RUN."), 2023));
+    [Theory]
+    [InlineData("PERFORM 2 TIMES\nPERFORM 2 TIMES\nMOVE 1 TO\nADD 1 TO A\nEND-PERFORM.", "COBOL2996@9,1 COBOL5506@12,1")]
+    [InlineData("PERFORM 2 TIMES\nMOVE .", "COBOL2996@9,1 COBOL5506@10,6")]
+    public void AnUnclosedPerformAroundAFault_IsNamedBesideIt(string statements, string expected) =>
+        Assert.Equal(expected, Places(Program(statements + "\nSTOP RUN."), 2023));
 
     /// <summary>An operand is due after an arithmetic operator (§2023:8.8.1.1).</summary>
     [Theory]
@@ -112,6 +114,18 @@ public sealed class DiagnosticTruthTests
     [InlineData("MOVE 1 A A TO A.", "COBOL5506@9,8")]
     [InlineData("IF A = 1 MOVE A A TO A MOVE READ TO A ELSE MOVE A A TO A END-IF.", "COBOL5506@9,17 COBOL0901@9,29 COBOL5506@9,51")]
     public void AWordTooManyBeforeAKeyword_IsTheOneError(string statement, string expected)
+    {
+        foreach (int edition in EditionHarness.Editions) Assert.Equal($"{edition} {expected}", $"{edition} {Places(Program(statement + "\nSTOP RUN."), edition)}");
+    }
+
+    /// <summary>An explicit scope terminator that terminates no statement (§2023:14.5.3.2) is named once, also where the statement that holds it
+    /// ends before it.</summary>
+    [Theory]
+    [InlineData("STOP END-ADD RUN.", "COBOL0306@9,6")]
+    [InlineData("MOVE END-ADD TO A.", "COBOL0306@9,6")]
+    [InlineData("IF A = 1 STOP END-ADD END-IF DISPLAY A.", "COBOL0306@9,15")]
+    [InlineData("IF A = 1 MOVE END-ADD TO A END-IF DISPLAY A.", "COBOL0306@9,15")]
+    public void AStrayTerminatorInAStatement_IsTheOneError(string statement, string expected)
     {
         foreach (int edition in EditionHarness.Editions) Assert.Equal($"{edition} {expected}", $"{edition} {Places(Program(statement + "\nSTOP RUN."), edition)}");
     }
