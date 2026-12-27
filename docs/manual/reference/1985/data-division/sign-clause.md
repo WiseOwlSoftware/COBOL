@@ -129,8 +129,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 exactly as if it said SIGN IS TRAILING (**DOC-A.1-177**). Which characters the overpunch uses is the compile option
 `--sign-encoding`. The default, `ibm`, writes a positive 0 to 9 as `{` and `A` to `I`, and a negative 0 to 9 as `}` and
 `J` to `R`, so `PIC S9(3)` holding -123 is `12L`. The option `ascii` leaves a positive digit alone and writes a negative
-digit as `p` to `y`. The choice is made when the program is compiled, so programs that share signed data should be
-compiled with the same option.
+digit as `p` to `y`. The choice is made when the program is compiled. All the programs of a run unit that hold such
+overpunched signs must be compiled with the same option: a CALL of a program compiled with the other one fails.
+Programs that exchange signed data in files need the same option too.
 
 **Valid signs without SEPARATE (GR5).** At the sign position a plain digit, which means positive, and both overpunch
 tables of the program's convention are valid. Any other character there makes the item not numeric
