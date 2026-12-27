@@ -9773,6 +9773,302 @@
       "expected": "[Ada] 03\n[Grace Ho] 08\n[Gra] 03\n"
     },
     {
+      "name": "reference_language_data-division_aligned-clause_0",
+      "page": "docs/manual/reference/language/data-division/aligned-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ALIGNDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  PACKED-PAIR.\n    05  A1  PIC 1(3) USAGE BIT VALUE B\"101\".\n    05  A2  PIC 1(3) USAGE BIT VALUE B\"011\".\n01  ALIGNED-PAIR.\n    05  B1  PIC 1(3) USAGE BIT VALUE B\"101\".\n    05  B2  PIC 1(3) USAGE BIT ALIGNED VALUE B\"011\".\n01  ALIGNED-TABLE.\n    05  FLAGS  PIC 1(3) USAGE BIT ALIGNED OCCURS 4 TIMES.\n01  BYTES  PIC 9.\nPROCEDURE DIVISION.\n    MOVE FUNCTION BYTE-LENGTH(PACKED-PAIR) TO BYTES\n    DISPLAY \"PACKED  \" BYTES\n    MOVE FUNCTION BYTE-LENGTH(ALIGNED-PAIR) TO BYTES\n    DISPLAY \"ALIGNED \" BYTES\n    MOVE FUNCTION BYTE-LENGTH(ALIGNED-TABLE) TO BYTES\n    DISPLAY \"TABLE   \" BYTES\n    STOP RUN.\n",
+      "expected": "PACKED  1\nALIGNED 2\nTABLE   4\n"
+    },
+    {
+      "name": "reference_language_data-division_any-length-clause_0",
+      "page": "docs/manual/reference/language/data-division/any-length-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ANYDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  LONG-NAME   PIC X(5) VALUE \"HELLO\".\n01  SHORT-NAME  PIC X(2) VALUE \"HI\".\nPROCEDURE DIVISION.\n    CALL \"SHOW\" USING LONG-NAME\n    CALL \"SHOW\" USING SHORT-NAME\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. SHOW.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  SIZE-SHOWN  PIC 9.\nLINKAGE SECTION.\n01  ANY-TEXT    PIC X ANY LENGTH.\nPROCEDURE DIVISION USING ANY-TEXT.\n    MOVE FUNCTION LENGTH(ANY-TEXT) TO SIZE-SHOWN\n    DISPLAY SIZE-SHOWN \" [\" ANY-TEXT \"]\"\n    GOBACK.\nEND PROGRAM SHOW.\nEND PROGRAM ANYDEMO.\n",
+      "expected": "5 [HELLO]\n2 [HI]\n"
+    },
+    {
+      "name": "reference_language_data-division_based-clause_0",
+      "page": "docs/manual/reference/language/data-division/based-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BASEDDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  STORE       PIC X(5) VALUE \"ALPHA\".\n01  VIEW-REC    BASED.\n    05  VIEW-NAME  PIC X(5).\nPROCEDURE DIVISION.\n    IF ADDRESS OF VIEW-REC = NULL\n        DISPLAY \"NOT ATTACHED\"\n    END-IF\n    SET ADDRESS OF VIEW-REC TO ADDRESS OF STORE\n    DISPLAY VIEW-NAME\n    MOVE \"BETA\" TO VIEW-NAME\n    DISPLAY \"[\" STORE \"]\"\n    STOP RUN.\n",
+      "expected": "NOT ATTACHED\nALPHA\n[BETA ]\n"
+    },
+    {
+      "name": "reference_language_data-division_blank-when-zero-clause_0",
+      "page": "docs/manual/reference/language/data-division/blank-when-zero-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BWZDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  QTY          PIC 9(3) BLANK WHEN ZERO.\n01  PRICE        PIC ZZ9.99 BLANK WHEN ZERO.\n01  TALLY-COUNT  PIC 9(3) VALUE 5.\nPROCEDURE DIVISION.\n    MOVE 7 TO QTY\n    MOVE 4.5 TO PRICE\n    DISPLAY \"[\" QTY \"][\" PRICE \"]\"\n    MOVE 0 TO QTY PRICE\n    DISPLAY \"[\" QTY \"][\" PRICE \"]\"\n    MOVE QTY TO TALLY-COUNT\n    DISPLAY \"[\" TALLY-COUNT \"]\"\n    STOP RUN.\n",
+      "expected": "[007][  4.50]\n[   ][      ]\n[000]\n"
+    },
+    {
+      "name": "reference_language_data-division_block-contains-clause_0",
+      "page": "docs/manual/reference/language/data-division/block-contains-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BLKDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT NOTES ASSIGN TO \"notes.dat\".\nDATA DIVISION.\nFILE SECTION.\nFD  NOTES\n    BLOCK CONTAINS 10 RECORDS.\n01  NOTE-REC  PIC X(8).\nPROCEDURE DIVISION.\n    OPEN OUTPUT NOTES\n    WRITE NOTE-REC FROM \"NOTE ONE\"\n    WRITE NOTE-REC FROM \"NOTE TWO\"\n    CLOSE NOTES\n    OPEN INPUT NOTES\n    READ NOTES\n    DISPLAY NOTE-REC\n    READ NOTES\n    DISPLAY NOTE-REC\n    CLOSE NOTES\n    STOP RUN.\n",
+      "expected": "NOTE ONE\nNOTE TWO\n"
+    },
+    {
+      "name": "reference_language_data-division_class-clause_0",
+      "page": "docs/manual/reference/language/data-division/class-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CLASSDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  ACCOUNT-NO  PIC X(4) CLASS IS NUMERIC.\n01  ACCOUNT-STATUS  PIC X(2)\n        VALIDATE-STATUS \"NO\" WHEN ERROR ON CONTENT FOR ACCOUNT-NO\n        VALIDATE-STATUS \"OK\" WHEN NO ERROR ON CONTENT FOR ACCOUNT-NO.\nPROCEDURE DIVISION.\n    MOVE \"12A4\" TO ACCOUNT-NO\n    VALIDATE ACCOUNT-NO\n    DISPLAY ACCOUNT-NO \" \" ACCOUNT-STATUS\n    MOVE \"1234\" TO ACCOUNT-NO\n    VALIDATE ACCOUNT-NO\n    DISPLAY ACCOUNT-NO \" \" ACCOUNT-STATUS\n    STOP RUN.\n",
+      "expected": "12A4 NO\n1234 OK\n"
+    },
+    {
+      "name": "reference_language_data-division_code-clause_0",
+      "page": "docs/manual/reference/language/data-division/code-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CODEDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"codedemo.rpt\".\n    SELECT PRINTED ASSIGN TO \"codedemo.rpt\"\n        ORGANIZATION LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  REPORT-FILE REPORTS ARE PARTS STAFF.\nFD  PRINTED.\n01  PRINTED-LINE  PIC X(8).\nWORKING-STORAGE SECTION.\n01  PART-NAME     PIC X(6).\n01  STAFF-NAME    PIC X(6).\n01  STAFF-CODE    PIC X(2).\n01  AT-END-FLAG   PIC X VALUE \"N\".\nREPORT SECTION.\nRD  PARTS CODE \"P1\".\n01  PART-LINE TYPE DETAIL LINE PLUS 1.\n    05  COLUMN 1  PIC X(6) SOURCE PART-NAME.\nRD  STAFF CODE IS STAFF-CODE.\n01  STAFF-LINE TYPE DETAIL LINE PLUS 1.\n    05  COLUMN 1  PIC X(6) SOURCE STAFF-NAME.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE PARTS STAFF\n    MOVE \"BOLT\" TO PART-NAME\n    GENERATE PART-LINE\n    MOVE \"S1\" TO STAFF-CODE\n    MOVE \"ANN\" TO STAFF-NAME\n    GENERATE STAFF-LINE\n    MOVE \"NUT\" TO PART-NAME\n    GENERATE PART-LINE\n    MOVE \"S2\" TO STAFF-CODE\n    MOVE \"BEA\" TO STAFF-NAME\n    GENERATE STAFF-LINE\n    TERMINATE PARTS STAFF\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED\n    PERFORM UNTIL AT-END-FLAG = \"Y\"\n        READ PRINTED\n            AT END MOVE \"Y\" TO AT-END-FLAG\n            NOT AT END DISPLAY \"[\" PRINTED-LINE \"]\"\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED\n    STOP RUN.\n",
+      "expected": "[P1BOLT  ]\n[S1ANN   ]\n[P1NUT   ]\n[S2BEA   ]\n"
+    },
+    {
+      "name": "reference_language_data-division_code-set-clause_0",
+      "page": "docs/manual/reference/language/data-division/code-set-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CSDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    ALPHABET EBC IS EBCDIC.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT CODED-FILE ASSIGN TO \"coded.dat\".\n    SELECT RAW-FILE ASSIGN TO \"coded.dat\".\nDATA DIVISION.\nFILE SECTION.\nFD  CODED-FILE\n    CODE-SET IS EBC.\n01  CODED-REC  PIC X(5).\nFD  RAW-FILE.\n01  RAW-REC    PIC X(5).\nWORKING-STORAGE SECTION.\n01  FIRST-ORD  PIC 999.\nPROCEDURE DIVISION.\n    OPEN OUTPUT CODED-FILE\n    WRITE CODED-REC FROM \"HELLO\"\n    CLOSE CODED-FILE\n    OPEN INPUT CODED-FILE\n    READ CODED-FILE\n    DISPLAY CODED-REC\n    CLOSE CODED-FILE\n    OPEN INPUT RAW-FILE\n    READ RAW-FILE\n    MOVE FUNCTION ORD(RAW-REC(1:1)) TO FIRST-ORD\n    DISPLAY FIRST-ORD\n    CLOSE RAW-FILE\n    STOP RUN.\n",
+      "expected": "HELLO\n201\n"
+    },
+    {
+      "name": "reference_language_data-division_column-clause_0",
+      "page": "docs/manual/reference/language/data-division/column-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. COLDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"coldemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\n    SELECT PRINTED ASSIGN TO \"coldemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  REPORT-FILE REPORT IS STOCK.\nFD  PRINTED.\n01  PRINTED-LINE    PIC X(30).\nWORKING-STORAGE SECTION.\n01  QUANTITY        PIC 9(3) VALUE 25.\n01  AT-END-FLAG     PIC X    VALUE \"N\".\nREPORT SECTION.\nRD  STOCK.\n01  STOCK-LINES TYPE DETAIL.\n    05  LINE PLUS 1.\n        10  COLUMN 1         PIC X(4) VALUE \"ITEM\".\n        10  COLUMN CENTER 10 PIC X(3) VALUE \"ODD\".\n        10  COLUMN RIGHT 20  PIC ZZ9  SOURCE QUANTITY.\n        10  COLUMN PLUS 2    PIC XX   VALUE \"EA\".\n    05  LINE PLUS 1.\n        10  COLUMN CENTER 10 PIC X(4) VALUE \"EVEN\".\n        10  COLS 16 19 23    PIC X    VALUE \"*\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE STOCK\n    GENERATE STOCK-LINES\n    TERMINATE STOCK\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED\n    PERFORM UNTIL AT-END-FLAG = \"Y\"\n        READ PRINTED\n            AT END MOVE \"Y\" TO AT-END-FLAG\n            NOT AT END DISPLAY \"|\" FUNCTION TRIM(PRINTED-LINE TRAILING) \"|\"\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED\n    STOP RUN.\n",
+      "expected": "|ITEM    ODD       25 EA|\n|        EVEN   *  *   *|\n"
+    },
+    {
+      "name": "reference_language_data-division_constant-entry_0",
+      "page": "docs/manual/reference/language/data-division/constant-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CONSTDEMO.\n>>DEFINE BUILD-KIND AS \"TEST\"\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  MAX-NAMES     CONSTANT AS 3.\n01  NAME-SIZE     CONSTANT AS 4 * 2.\n01  GREETING      CONSTANT AS \"HELLO\".\n01  RUN-KIND      CONSTANT FROM BUILD-KIND.\n01  NAME-TABLE.\n    05  CUST-NAME PIC X(NAME-SIZE) OCCURS MAX-NAMES TIMES.\n01  TABLE-SIZE    CONSTANT AS LENGTH OF NAME-TABLE.\nPROCEDURE DIVISION.\n    DISPLAY GREETING \" \" TABLE-SIZE\n    DISPLAY RUN-KIND \" \" NAME-SIZE\n    STOP RUN.\n",
+      "expected": "HELLO 24\nTEST 8\n"
+    },
+    {
+      "name": "reference_language_data-division_constant-record-clause_0",
+      "page": "docs/manual/reference/language/data-division/constant-record-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CRECDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  RATE-RECORD CONSTANT RECORD.\n    05  RATE-CODE   PIC X    VALUE \"A\".\n    05  RATE        PIC 99   VALUE 7.\n    05  RATE-NOTE   PIC XXX.\n    05  FILLER      PIC X    VALUE \"*\".\n    05  RATE-COUNT  PIC 9(3).\nPROCEDURE DIVISION.\n    DISPLAY \"[\" RATE-RECORD \"]\"\n    STOP RUN.\n",
+      "expected": "[A07   *000]\n"
+    },
+    {
+      "name": "reference_language_data-division_control-clause_0",
+      "page": "docs/manual/reference/language/data-division/control-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CTLDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"ctldemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\n    SELECT PRINTED ASSIGN TO \"ctldemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  REPORT-FILE REPORT IS SALES.\nFD  PRINTED.\n01  PRINTED-LINE    PIC X(30).\nWORKING-STORAGE SECTION.\n01  WS-REGION       PIC X.\n01  WS-AMOUNT       PIC 99.\n01  AT-END-FLAG     PIC X VALUE \"N\".\nREPORT SECTION.\nRD  SALES CONTROLS ARE FINAL WS-REGION.\n01  SALE-LINE TYPE DETAIL.\n    05  LINE PLUS 1.\n        10  COLUMN 3 PIC X    SOURCE WS-REGION.\n        10  COLUMN 5 PIC Z9   SOURCE WS-AMOUNT.\n01  TYPE CONTROL FOOTING WS-REGION.\n    05  LINE PLUS 1.\n        10  COLUMN 1 PIC X(6) VALUE \"REGION\".\n        10  COLUMN 8 PIC X    SOURCE WS-REGION.\n        10  COLUMN 10 PIC ZZ9 SUM WS-AMOUNT.\n01  TYPE CONTROL FOOTING FINAL.\n    05  LINE PLUS 1.\n        10  COLUMN 1 PIC X(5) VALUE \"TOTAL\".\n        10  COLUMN 10 PIC ZZ9 SUM WS-AMOUNT.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE SALES\n    MOVE \"N\" TO WS-REGION\n    MOVE 10 TO WS-AMOUNT\n    GENERATE SALE-LINE\n    MOVE 20 TO WS-AMOUNT\n    GENERATE SALE-LINE\n    MOVE \"S\" TO WS-REGION\n    MOVE 5 TO WS-AMOUNT\n    GENERATE SALE-LINE\n    TERMINATE SALES\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED\n    PERFORM UNTIL AT-END-FLAG = \"Y\"\n        READ PRINTED\n            AT END MOVE \"Y\" TO AT-END-FLAG\n            NOT AT END DISPLAY FUNCTION TRIM(PRINTED-LINE TRAILING)\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED\n    STOP RUN.\n",
+      "expected": "  N 10\n  N 20\nREGION N  30\n  S  5\nREGION S   5\nTOTAL     35\n"
+    },
+    {
+      "name": "reference_language_data-division_data-description-entry_0",
+      "page": "docs/manual/reference/language/data-division/data-description-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ENTRYDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  PRICE-LINE.\n    05  ITEM-CODE  PIC X(3) VALUE \"A01\".\n    05  PRICE      PIC 9(3) VALUE 45.\n        88  CHEAP        VALUE 0 THRU 99.\n01  LINE-TEXT REDEFINES PRICE-LINE PIC X(6).\n01  GREETING       VALUE \"HELLO\".\nPROCEDURE DIVISION.\n    DISPLAY LINE-TEXT\n    IF CHEAP\n        DISPLAY \"CHEAP\"\n    END-IF\n    DISPLAY GREETING\n    STOP RUN.\n",
+      "expected": "A01045\nCHEAP\nHELLO\n"
+    },
+    {
+      "name": "reference_language_data-division_data-division-structure_0",
+      "page": "docs/manual/reference/language/data-division/data-division-structure.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SECTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  CALLS        PIC 9 VALUE 0.\nLOCAL-STORAGE SECTION.\n01  VISITS       PIC 9 VALUE 0.\nPROCEDURE DIVISION.\n    PERFORM 3 TIMES\n        CALL \"TALLY-IT\"\n    END-PERFORM\n    STOP RUN.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. TALLY-IT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  CALLS        PIC 9 VALUE 0.\nLOCAL-STORAGE SECTION.\n01  VISITS       PIC 9 VALUE 0.\nPROCEDURE DIVISION.\n    ADD 1 TO CALLS VISITS\n    DISPLAY \"calls \" CALLS \" visits \" VISITS\n    GOBACK.\nEND PROGRAM TALLY-IT.\nEND PROGRAM SECTDEMO.\n",
+      "expected": "calls 1 visits 1\ncalls 2 visits 1\ncalls 3 visits 1\n"
+    },
+    {
+      "name": "reference_language_data-division_default-clause_0",
+      "page": "docs/manual/reference/language/data-division/default-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DEFDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  HOUSE-UNIT   PIC XX VALUE \"EA\".\n01  ORDER-LINE.\n    05  ORDER-QTY   PIC 9(3) DEFAULT IS 1\n                    DESTINATION IS SHIP-QTY.\n    05  ORDER-UNIT  PIC XX   DEFAULT IS HOUSE-UNIT\n                    DESTINATION IS SHIP-UNIT.\n01  SHIP-QTY     PIC 9(3).\n01  SHIP-UNIT    PIC XX.\nPROCEDURE DIVISION.\n    MOVE SPACES TO ORDER-LINE\n    PERFORM CHECK-LINE\n    MOVE \"012BX\" TO ORDER-LINE\n    PERFORM CHECK-LINE\n    MOVE \"1X2BX\" TO ORDER-LINE\n    PERFORM CHECK-LINE\n    STOP RUN.\nCHECK-LINE.\n    VALIDATE ORDER-LINE\n    DISPLAY SHIP-QTY \" \" SHIP-UNIT \" [\" ORDER-LINE \"]\".\n",
+      "expected": "001 EA [     ]\n012 BX [012BX]\n001 BX [1X2BX]\n"
+    },
+    {
+      "name": "reference_language_data-division_destination-clause_0",
+      "page": "docs/manual/reference/language/data-division/destination-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DESTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  IN-RECORD.\n    05  IN-CODE   PIC X(3) DESTINATION IS OUT-CODE OUT-WIDE.\n    05  IN-NOTE   PIC XX   DEFAULT IS NONE\n                  DESTINATION IS OUT-NOTE.\n01  OUT-CODE      PIC X(3).\n01  OUT-WIDE      PIC X(5).\n01  OUT-NOTE      PIC XX VALUE \"--\".\nPROCEDURE DIVISION.\n    MOVE \"AB1\" TO IN-CODE\n    MOVE SPACES TO IN-NOTE\n    PERFORM CHECK-RECORD\n    MOVE \"OK\" TO IN-NOTE\n    PERFORM CHECK-RECORD\n    STOP RUN.\nCHECK-RECORD.\n    VALIDATE IN-RECORD\n    DISPLAY \"[\" OUT-CODE \"][\" OUT-WIDE \"][\" OUT-NOTE \"]\".\n",
+      "expected": "[AB1][AB1  ][--]\n[AB1][AB1  ][OK]\n"
+    },
+    {
+      "name": "reference_language_data-division_dynamic-length-clause_0",
+      "page": "docs/manual/reference/language/data-division/dynamic-length-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DYNLEN.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  MEMO-TEXT  PIC X DYNAMIC LENGTH LIMIT 5.\n01  SIZE-NOW   PIC 9.\nPROCEDURE DIVISION.\n    MOVE \"AB\" TO MEMO-TEXT\n    MOVE FUNCTION LENGTH(MEMO-TEXT) TO SIZE-NOW\n    DISPLAY \"[\" MEMO-TEXT \"] \" SIZE-NOW\n    MOVE \"ABCDEFGH\" TO MEMO-TEXT\n    MOVE FUNCTION LENGTH(MEMO-TEXT) TO SIZE-NOW\n    DISPLAY \"[\" MEMO-TEXT \"] \" SIZE-NOW\n    STOP RUN.\n",
+      "expected": "[AB] 2\n[ABCDE] 5\n"
+    },
+    {
+      "name": "reference_language_data-division_entry-name-clause_0",
+      "page": "docs/manual/reference/language/data-division/entry-name-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NAMEDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  PRICE-LINE.\n    05  FILLER   PIC X(6) VALUE \"Price \".\n    05           PIC X    VALUE \"$\".\n    05  AMOUNT   PIC Z9.99.\nPROCEDURE DIVISION.\n    MOVE 4.5 TO AMOUNT\n    DISPLAY PRICE-LINE\n    STOP RUN.\n",
+      "expected": "Price $ 4.50\n"
+    },
+    {
+      "name": "reference_language_data-division_external-clause_0",
+      "page": "docs/manual/reference/language/data-division/external-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. EXTAS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RUN-COUNT IS EXTERNAL AS \"shop.count\" PIC 9(3).\nPROCEDURE DIVISION.\n    MOVE 5 TO RUN-COUNT\n    CALL \"BUMP\"\n    DISPLAY \"count \" RUN-COUNT\n    STOP RUN.\nEND PROGRAM EXTAS.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. BUMP.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TOTAL-SEEN IS EXTERNAL AS \"shop.count\" PIC 9(3).\nPROCEDURE DIVISION.\n    ADD 1 TO TOTAL-SEEN\n    DISPLAY \"seen \" TOTAL-SEEN\n    GOBACK.\nEND PROGRAM BUMP.\n",
+      "expected": "seen 006\ncount 006\n"
+    },
+    {
+      "name": "reference_language_data-division_file-description-entry_0",
+      "page": "docs/manual/reference/language/data-division/file-description-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FDDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT LOG-FILE ASSIGN TO \"log.dat\".\nDATA DIVISION.\nFILE SECTION.\nFD  LOG-FILE IS GLOBAL RECORD CONTAINS 10 CHARACTERS.\n01  LOG-REC     PIC X(10).\nWORKING-STORAGE SECTION.\n01  END-FLAG    PIC X VALUE \"N\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT LOG-FILE\n    MOVE \"from outer\" TO LOG-REC\n    WRITE LOG-REC\n    CALL \"ADDLINE\"\n    CLOSE LOG-FILE\n    OPEN INPUT LOG-FILE\n    PERFORM UNTIL END-FLAG = \"Y\"\n        READ LOG-FILE\n            AT END MOVE \"Y\" TO END-FLAG\n            NOT AT END DISPLAY LOG-REC\n        END-READ\n    END-PERFORM\n    CLOSE LOG-FILE\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. ADDLINE.\nPROCEDURE DIVISION.\n    MOVE \"from inner\" TO LOG-REC\n    WRITE LOG-REC\n    GOBACK.\nEND PROGRAM ADDLINE.\nEND PROGRAM FDDEMO.\n",
+      "expected": "from outer\nfrom inner\n"
+    },
+    {
+      "name": "reference_language_data-division_file-description-entry_1",
+      "page": "docs/manual/reference/language/data-division/file-description-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NORECS.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT NOTES ASSIGN TO \"notes.dat\".\nDATA DIVISION.\nFILE SECTION.\nFD  NOTES RECORD CONTAINS 10 CHARACTERS.\nWORKING-STORAGE SECTION.\n01  LINE-OUT    PIC X(10) VALUE \"HELLO\".\n01  LINE-IN     PIC X(10).\nPROCEDURE DIVISION.\n    OPEN OUTPUT NOTES\n    WRITE FILE NOTES FROM LINE-OUT\n    CLOSE NOTES\n    OPEN INPUT NOTES\n    READ NOTES INTO LINE-IN AT END DISPLAY \"END\" END-READ\n    DISPLAY \"[\" LINE-IN \"]\"\n    CLOSE NOTES\n    STOP RUN.\n",
+      "expected": "[HELLO     ]\n"
+    },
+    {
+      "name": "reference_language_data-division_file-section_0",
+      "page": "docs/manual/reference/language/data-division/file-section.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FSDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT STOCK ASSIGN TO \"stock.dat\".\nDATA DIVISION.\nFILE SECTION.\nFD  STOCK.\n01  STOCK-REC.\n    05  ITEM-NAME   PIC X(6).\n    05  ITEM-STATE  PIC X VALUE \"N\".\n        88  ITEM-NEW VALUE \"N\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT STOCK\n    MOVE \"BOLTS\" TO ITEM-NAME\n    INITIALIZE ITEM-STATE ALL TO VALUE\n    WRITE STOCK-REC\n    CLOSE STOCK\n    OPEN INPUT STOCK\n    READ STOCK AT END DISPLAY \"END\" END-READ\n    IF ITEM-NEW DISPLAY ITEM-NAME \" is new\" END-IF\n    CLOSE STOCK\n    STOP RUN.\n",
+      "expected": "BOLTS  is new\n"
+    },
+    {
+      "name": "reference_language_data-division_format-clause_0",
+      "page": "docs/manual/reference/language/data-division/format-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FMTDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT PARTS ASSIGN TO \"parts.txt\" ORGANIZATION IS LINE SEQUENTIAL.\n    SELECT PLAIN ASSIGN TO \"parts.txt\" ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  PARTS FORMAT CHARACTER NUMERIC DATA.\n01  PART-REC.\n    05  PART-NAME   PIC X(5).\n    05  ON-HAND     PIC S9(3) PACKED-DECIMAL.\n    05  CHANGED     PIC S9(3).\nFD  PLAIN.\n01  PLAIN-REC       PIC X(13).\nWORKING-STORAGE SECTION.\n01  SHOWN           PIC -999.\nPROCEDURE DIVISION.\n    OPEN OUTPUT PARTS\n    MOVE \"BOLTS\" TO PART-NAME\n    MOVE -12 TO ON-HAND\n    MOVE -7 TO CHANGED\n    WRITE PART-REC\n    CLOSE PARTS\n    OPEN INPUT PLAIN\n    READ PLAIN AT END DISPLAY \"END\" END-READ\n    DISPLAY \"[\" PLAIN-REC \"]\"\n    CLOSE PLAIN\n    OPEN INPUT PARTS\n    READ PARTS AT END DISPLAY \"END\" END-READ\n    MOVE ON-HAND TO SHOWN\n    DISPLAY SHOWN\n    MOVE CHANGED TO SHOWN\n    DISPLAY SHOWN\n    CLOSE PARTS\n    STOP RUN.\n",
+      "expected": "[BOLTS-012-007]\n-012\n-007\n"
+    },
+    {
+      "name": "reference_language_data-division_global-clause_0",
+      "page": "docs/manual/reference/language/data-division/global-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. GLOBDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  TOTALS IS GLOBAL.\n    05  LINE-COUNT  PIC 9(3) VALUE ZERO.\n        88  NO-LINES VALUE ZERO.\n01  LABEL-TEXT  PIC X(5) VALUE \"OUTER\".\nPROCEDURE DIVISION.\n    CALL \"COUNTER\"\n    CALL \"COUNTER\"\n    DISPLAY \"lines \" LINE-COUNT\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. COUNTER.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  LABEL-TEXT  PIC X(5) VALUE \"INNER\".\nPROCEDURE DIVISION.\n    IF NO-LINES DISPLAY \"first call \" LABEL-TEXT END-IF\n    ADD 1 TO LINE-COUNT\n    GOBACK.\nEND PROGRAM COUNTER.\nEND PROGRAM GLOBDEMO.\n",
+      "expected": "first call INNER\nlines 002\n"
+    },
+    {
+      "name": "reference_language_data-division_group-indicate-clause_0",
+      "page": "docs/manual/reference/language/data-division/group-indicate-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. GRPIND.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"sales.rpt\" ORGANIZATION LINE SEQUENTIAL.\n    SELECT PRINTED ASSIGN TO \"sales.rpt\" ORGANIZATION LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  REPORT-FILE REPORT IS SALES.\nFD  PRINTED.\n01  PRINTED-LINE  PIC X(4).\nWORKING-STORAGE SECTION.\n01  REGION        PIC X.\n01  AMOUNT        PIC 99.\n01  END-FLAG      PIC X VALUE \"N\".\nREPORT SECTION.\nRD  SALES CONTROL IS REGION.\n01  SALE TYPE DETAIL LINE PLUS 1.\n    05  COLUMN 1 PIC X GROUP INDICATE SOURCE REGION.\n    05  COLUMN 3 PIC 99 SOURCE AMOUNT.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE SALES\n    MOVE \"N\" TO REGION\n    MOVE 10 TO AMOUNT\n    GENERATE SALE\n    MOVE 20 TO AMOUNT\n    GENERATE SALE\n    MOVE \"S\" TO REGION\n    MOVE 30 TO AMOUNT\n    GENERATE SALE\n    MOVE 40 TO AMOUNT\n    GENERATE SALE\n    TERMINATE SALES\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED\n    PERFORM UNTIL END-FLAG = \"Y\"\n        READ PRINTED\n            AT END MOVE \"Y\" TO END-FLAG\n            NOT AT END DISPLAY \"|\" PRINTED-LINE \"|\"\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED\n    STOP RUN.\n",
+      "expected": "|N 10|\n|  20|\n|S 30|\n|  40|\n"
+    },
+    {
+      "name": "reference_language_data-division_group-usage-clause_0",
+      "page": "docs/manual/reference/language/data-division/group-usage-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. GUDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  FLAG-SET GROUP-USAGE BIT.\n    05  F-OPEN     PIC 1.\n    05  F-PAID     PIC 1.\n    05  F-HELD     PIC 1.\n01  NAME-GROUP GROUP-USAGE NATIONAL.\n    05  FIRST-PART PIC N(3).\n    05  LAST-PART  PIC N(3).\nPROCEDURE DIVISION.\n    MOVE B\"101\" TO FLAG-SET\n    DISPLAY F-OPEN \" \" F-PAID \" \" F-HELD\n    MOVE N\"AB\" TO NAME-GROUP\n    DISPLAY \"[\" FUNCTION DISPLAY-OF (NAME-GROUP) \"]\"\n    STOP RUN.\n",
+      "expected": "1 0 1\n[AB    ]\n"
+    },
+    {
+      "name": "reference_language_data-division_invalid-clause_0",
+      "page": "docs/manual/reference/language/data-division/invalid-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. INVDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  ORDER-REC.\n    05  QTY        PIC 9(3).\n    05  CREDIT-MAX PIC 9(3) INVALID WHEN CREDIT-MAX < QTY.\n01  CREDIT-MSG     PIC X(9)\n    VALIDATE-STATUS IS \"too low\" WHEN ERROR ON RELATION FOR CREDIT-MAX\n    VALIDATE-STATUS IS \"ok\" WHEN NO ERROR ON RELATION FOR CREDIT-MAX.\nPROCEDURE DIVISION.\n    MOVE 5 TO QTY\n    MOVE 9 TO CREDIT-MAX\n    VALIDATE ORDER-REC\n    DISPLAY CREDIT-MSG\n    MOVE 3 TO CREDIT-MAX\n    VALIDATE ORDER-REC\n    DISPLAY CREDIT-MSG\n    STOP RUN.\n",
+      "expected": "ok\ntoo low\n"
+    },
+    {
+      "name": "reference_language_data-division_justified-clause_0",
+      "page": "docs/manual/reference/language/data-division/justified-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. JUSTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R-NAME PIC X(8) JUSTIFIED RIGHT.\n01 L-NAME PIC X(8).\nPROCEDURE DIVISION.\n    MOVE \"ABC\" TO R-NAME L-NAME\n    DISPLAY \"[\" R-NAME \"][\" L-NAME \"]\"\n    MOVE \"ABCDEFGHIJ\" TO R-NAME\n    DISPLAY \"[\" R-NAME \"]\"\n    STOP RUN.\n",
+      "expected": "[     ABC][ABC     ]\n[CDEFGHIJ]\n"
+    },
+    {
+      "name": "reference_language_data-division_justified-clause_1",
+      "page": "docs/manual/reference/language/data-division/justified-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. JUSTBITS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R-FLAGS PIC 1(8) JUSTIFIED.\n01 L-FLAGS PIC 1(8).\nPROCEDURE DIVISION.\n    MOVE B\"101\" TO R-FLAGS L-FLAGS\n    DISPLAY \"[\" R-FLAGS \"][\" L-FLAGS \"]\"\n    STOP RUN.\n",
+      "expected": "[00000101][10100000]\n"
+    },
+    {
+      "name": "reference_language_data-division_level-number_0",
+      "page": "docs/manual/reference/language/data-division/level-number.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LEVELS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 EMPLOYEE.\n   05 EMP-NAME.\n      10 FIRST-NAME PIC X(4) VALUE \"ANNE\".\n      10 LAST-NAME  PIC X(5) VALUE \"SMITH\".\n   05 EMP-DEPT      PIC X(3) VALUE \"ACC\".\n      88 SALES      VALUE \"SLS\".\n77 EMP-COUNT        PIC 99 VALUE 7.\nPROCEDURE DIVISION.\n    DISPLAY \"[\" EMPLOYEE \"]\"\n    DISPLAY \"[\" EMP-NAME \"]\"\n    DISPLAY \"[\" EMP-COUNT \"]\"\n    SET SALES TO TRUE\n    DISPLAY \"[\" EMP-DEPT \"]\"\n    STOP RUN.\n",
+      "expected": "[ANNESMITHACC]\n[ANNESMITH]\n[07]\n[SLS]\n"
+    },
+    {
+      "name": "reference_language_data-division_level-number_1",
+      "page": "docs/manual/reference/language/data-division/level-number.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TWORECS.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT WORK-FILE ASSIGN TO \"work.dat\".\nDATA DIVISION.\nFILE SECTION.\nFD WORK-FILE.\n01 WHOLE-REC PIC X(6).\n01 PARTS-REC.\n   05 HEAD-PART PIC X(2).\n   05 TAIL-PART PIC X(4).\nPROCEDURE DIVISION.\n    OPEN OUTPUT WORK-FILE\n    MOVE \"ABCDEF\" TO WHOLE-REC\n    DISPLAY HEAD-PART \"/\" TAIL-PART\n    CLOSE WORK-FILE\n    STOP RUN.\n",
+      "expected": "AB/CDEF\n"
+    },
+    {
+      "name": "reference_language_data-division_linage-clause_0",
+      "page": "docs/manual/reference/language/data-division/linage-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LINDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"pages.txt\".\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE\n    LINAGE IS 10 LINES WITH FOOTING AT 3\n        LINES AT TOP 1 LINES AT BOTTOM 1.\n01 REPORT-LINE PIC X(10).\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    DISPLAY \"AFTER OPEN: \" LINAGE-COUNTER\n    MOVE \"FIRST\" TO REPORT-LINE\n    WRITE REPORT-LINE\n        AT END-OF-PAGE DISPLAY \"END OF PAGE\"\n    END-WRITE\n    DISPLAY \"AFTER WRITE 1: \" LINAGE-COUNTER\n    MOVE \"SECOND\" TO REPORT-LINE\n    WRITE REPORT-LINE\n        AT END-OF-PAGE DISPLAY \"END OF PAGE\"\n    END-WRITE\n    DISPLAY \"AFTER WRITE 2: \" LINAGE-COUNTER\n    MOVE \"THIRD\" TO REPORT-LINE\n    WRITE REPORT-LINE BEFORE ADVANCING PAGE\n    DISPLAY \"AFTER PAGE: \" LINAGE-COUNTER\n    CLOSE REPORT-FILE\n    STOP RUN.\n",
+      "expected": "AFTER OPEN: 01\nAFTER WRITE 1: 02\nEND OF PAGE\nAFTER WRITE 2: 03\nAFTER PAGE: 01\n"
+    },
+    {
+      "name": "reference_language_data-division_linage-clause_1",
+      "page": "docs/manual/reference/language/data-division/linage-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LINZERO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"pages.txt\"\n        FILE STATUS IS FS.\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE\n    LINAGE IS PAGE-SIZE LINES.\n01 REPORT-LINE PIC X(10).\nWORKING-STORAGE SECTION.\n01 PAGE-SIZE PIC 99 VALUE 0.\n01 FS        PIC XX.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    DISPLAY \"OPEN STATUS \" FS\n    MOVE \"X\" TO REPORT-LINE\n    WRITE REPORT-LINE\n    DISPLAY \"WRITE STATUS \" FS\n    CLOSE REPORT-FILE\n    STOP RUN.\n",
+      "expected": "OPEN STATUS 90\nWRITE STATUS 90\n"
+    },
+    {
+      "name": "reference_language_data-division_line-clause_0",
+      "page": "docs/manual/reference/language/data-division/line-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LINEDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"LINEDEMO.TXT\".\n    SELECT PRINTED-FILE ASSIGN TO \"LINEDEMO.TXT\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE REPORT IS STOCK.\nFD PRINTED-FILE.\n01 PRINTED-LINE  PIC X(20).\nWORKING-STORAGE SECTION.\n01 PART-NAME     PIC X(6).\n01 LINE-NO       PIC 99 VALUE 0.\n01 END-OF-FILE   PIC X VALUE \"N\".\nREPORT SECTION.\nRD STOCK CONTROL IS FINAL\n    PAGE LIMIT IS 10 LINES FIRST DETAIL 4.\n01 TYPE PAGE HEADING.\n   05 LINE 1.\n      10 COLUMN 1 PIC X(9) VALUE \"INVENTORY\".\n   05 LINE 2.\n      10 COLUMN 1 PIC X(9) VALUE \"---------\".\n01 PART-LINE TYPE DETAIL LINE PLUS 2.\n   05 COLUMN 1 PIC X(6) SOURCE PART-NAME.\n01 TYPE CONTROL FOOTING FINAL.\n   05 LINES ARE PLUS 2 PLUS 1.\n      10 COLUMN 1 PIC X(5) VALUE \"=====\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE STOCK\n    MOVE \"BOLT\" TO PART-NAME\n    GENERATE PART-LINE\n    MOVE \"NUT\" TO PART-NAME\n    GENERATE PART-LINE\n    TERMINATE STOCK\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED-FILE\n    PERFORM UNTIL END-OF-FILE = \"Y\"\n        READ PRINTED-FILE\n            AT END MOVE \"Y\" TO END-OF-FILE\n            NOT AT END\n                ADD 1 TO LINE-NO\n                DISPLAY LINE-NO \"|\" PRINTED-LINE\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED-FILE\n    STOP RUN.\n",
+      "expected": "01|INVENTORY\n02|---------\n03|\n04|BOLT\n05|\n06|NUT\n07|\n08|=====\n09|=====\n"
+    },
+    {
+      "name": "reference_language_data-division_linkage-section_0",
+      "page": "docs/manual/reference/language/data-division/linkage-section.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LINKDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ORDER-REC.\n   05 ORDER-QTY  PIC 9(3) VALUE 5.\n   05 ORDER-ITEM PIC X(5) VALUE \"BOLTS\".\n77 PRICE         PIC 9(3) VALUE 12.\n77 AMOUNT        PIC 9(5) VALUE ZERO.\nPROCEDURE DIVISION.\n    CALL \"PRICEIT\" USING ORDER-REC PRICE RETURNING AMOUNT\n    DISPLAY ORDER-ITEM \" \" ORDER-QTY \" \" AMOUNT\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. PRICEIT.\nDATA DIVISION.\nLINKAGE SECTION.\n01 AN-ORDER.\n   05 QTY        PIC 9(3).\n   05 ITEM-NAME  PIC X(5).\n77 UNIT-PRICE    PIC 9(3).\n77 RESULT        PIC 9(5).\nPROCEDURE DIVISION USING AN-ORDER UNIT-PRICE RETURNING RESULT.\n    ADD 1 TO QTY\n    MULTIPLY QTY BY UNIT-PRICE GIVING RESULT\n    GOBACK.\nEND PROGRAM PRICEIT.\nEND PROGRAM LINKDEMO.\n",
+      "expected": "BOLTS 006 00072\n"
+    },
+    {
+      "name": "reference_language_data-division_local-storage-section_0",
+      "page": "docs/manual/reference/language/data-division/local-storage-section.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LOCALDEMO.\nPROCEDURE DIVISION.\n    CALL \"COUNTER\"\n    CALL \"COUNTER\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. COUNTER.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ALL-CALLS PIC 9 VALUE 0.\nLOCAL-STORAGE SECTION.\n01 THIS-CALL PIC 9 VALUE 0.\nPROCEDURE DIVISION.\n    ADD 1 TO ALL-CALLS THIS-CALL\n    DISPLAY ALL-CALLS \" \" THIS-CALL\n    GOBACK.\nEND PROGRAM COUNTER.\nEND PROGRAM LOCALDEMO.\n",
+      "expected": "1 1\n2 1\n"
+    },
+    {
+      "name": "reference_language_data-division_next-group-clause_0",
+      "page": "docs/manual/reference/language/data-division/next-group-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NEXTGRP.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"NEXTGRP.TXT\".\n    SELECT PRINTED-FILE ASSIGN TO \"NEXTGRP.TXT\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE REPORT IS SALES.\nFD PRINTED-FILE.\n01 PRINTED-LINE  PIC X(20).\nWORKING-STORAGE SECTION.\n01 REGION        PIC X.\n01 AMOUNT        PIC 999.\n01 LINE-NO       PIC 99 VALUE 0.\n01 END-OF-FILE   PIC X VALUE \"N\".\nREPORT SECTION.\nRD SALES CONTROL IS REGION\n    PAGE LIMIT IS 20 LINES FIRST DETAIL 3.\n01 TYPE PAGE HEADING LINE 1.\n   05 COLUMN 1 PIC X(15) VALUE \"SALES BY REGION\".\n01 SALE TYPE DETAIL LINE PLUS 1.\n   05 COLUMN 1 PIC X SOURCE REGION.\n   05 COLUMN 4 PIC ZZ9 SOURCE AMOUNT.\n01 TYPE CONTROL FOOTING REGION LINE PLUS 1 NEXT GROUP PLUS 2.\n   05 COLUMN 4 PIC ZZZ9 SUM AMOUNT.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE SALES\n    MOVE \"N\" TO REGION\n    MOVE 10 TO AMOUNT\n    GENERATE SALE\n    MOVE 20 TO AMOUNT\n    GENERATE SALE\n    MOVE \"S\" TO REGION\n    MOVE 5 TO AMOUNT\n    GENERATE SALE\n    TERMINATE SALES\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED-FILE\n    PERFORM UNTIL END-OF-FILE = \"Y\"\n        READ PRINTED-FILE\n            AT END MOVE \"Y\" TO END-OF-FILE\n            NOT AT END\n                ADD 1 TO LINE-NO\n                DISPLAY LINE-NO \"|\" PRINTED-LINE\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED-FILE\n    STOP RUN.\n",
+      "expected": "01|SALES BY REGION\n02|\n03|N   10\n04|N   20\n05|     30\n06|\n07|\n08|S    5\n09|      5\n"
+    },
+    {
       "name": "reference_language_data-division_occurs-clause_0",
       "page": "docs/manual/reference/language/data-division/occurs-clause.md",
       "edition": 2023,
@@ -9795,6 +10091,302 @@
       "format": "free",
       "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DYNDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ORDER-TABLE.\n   05 ORDER-LINE OCCURS DYNAMIC CAPACITY IN LINE-COUNT\n                 FROM 1 TO 10 INITIALIZED.\n      10 ITEM-NAME  PIC X(4) VALUE \"none\".\n      10 QUANTITY   PIC 9(2).\n01 SHOWN            PIC 99.\nPROCEDURE DIVISION.\n    MOVE \"bolt\" TO ITEM-NAME (3)\n    MOVE LINE-COUNT TO SHOWN\n    DISPLAY \"lines \" SHOWN\n    DISPLAY ITEM-NAME (2) \" \" QUANTITY (2)\n    DISPLAY ITEM-NAME (3) \" \" QUANTITY (3)\n    SET LINE-COUNT DOWN BY 5\n    MOVE LINE-COUNT TO SHOWN\n    DISPLAY \"lines \" SHOWN\n    STOP RUN.\n",
       "expected": "lines 03\nnone 00\nbolt 00\nlines 01\n"
+    },
+    {
+      "name": "reference_language_data-division_page-clause_0",
+      "page": "docs/manual/reference/language/data-division/page-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PAGEDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"PAGEDEMO.TXT\".\n    SELECT PRINTED-FILE ASSIGN TO \"PAGEDEMO.TXT\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE REPORT IS STOCK.\nFD PRINTED-FILE.\n01 PRINTED-LINE  PIC X(20).\nWORKING-STORAGE SECTION.\n01 LINE-NO       PIC 99 VALUE 0.\n01 END-OF-FILE   PIC X VALUE \"N\".\nREPORT SECTION.\nRD STOCK\n    PAGE LIMIT IS 8 LINES HEADING 1 FIRST DETAIL 3 LAST DETAIL 6.\n01 TYPE PAGE HEADING LINE 1.\n   05 COLUMN 1 PIC X(9) VALUE \"INVENTORY\".\n01 PART-LINE TYPE DETAIL LINE PLUS 1.\n   05 COLUMN 1 PIC X(4) VALUE \"BOLT\".\n01 TYPE PAGE FOOTING LINE PLUS 1.\n   05 COLUMN 1 PIC X(11) VALUE \"END OF PAGE\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE STOCK\n    GENERATE PART-LINE\n    TERMINATE STOCK\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED-FILE\n    PERFORM UNTIL END-OF-FILE = \"Y\"\n        READ PRINTED-FILE\n            AT END MOVE \"Y\" TO END-OF-FILE\n            NOT AT END\n                ADD 1 TO LINE-NO\n                DISPLAY LINE-NO \"|\" PRINTED-LINE\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED-FILE\n    STOP RUN.\n",
+      "expected": "01|INVENTORY\n02|\n03|BOLT\n04|\n05|\n06|\n07|END OF PAGE\n"
+    },
+    {
+      "name": "reference_language_data-division_picture-clause_0",
+      "page": "docs/manual/reference/language/data-division/picture-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PICEDIT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SUPPRESSED PIC $ZZ,ZZ9.99.\n01 FLOATED    PIC $$,$$9.99.\n01 PROTECTED  PIC **,**9.99.\n01 BALANCE    PIC Z,ZZ9.99CR.\n01 SHIP-DATE  PIC 99/99/9999.\n01 NO-CENTS   PIC $$$.99.\n01 BLANKED    PIC ZZ.ZZ.\nPROCEDURE DIVISION.\n    MOVE 1234.5 TO SUPPRESSED FLOATED\n    MOVE 42.07 TO PROTECTED\n    MOVE -1234.5 TO BALANCE\n    MOVE 12312027 TO SHIP-DATE\n    MOVE ZERO TO NO-CENTS BLANKED\n    DISPLAY \"[\" SUPPRESSED \"]\"\n    DISPLAY \"[\" FLOATED \"]\"\n    DISPLAY \"[\" PROTECTED \"]\"\n    DISPLAY \"[\" BALANCE \"]\"\n    DISPLAY \"[\" SHIP-DATE \"]\"\n    DISPLAY \"[\" NO-CENTS \"]\"\n    DISPLAY \"[\" BLANKED \"]\"\n    STOP RUN.\n",
+      "expected": "[$ 1,234.50]\n[$1,234.50]\n[****42.07]\n[1,234.50CR]\n[12/31/2027]\n[  $.00]\n[     ]\n"
+    },
+    {
+      "name": "reference_language_data-division_picture-clause_1",
+      "page": "docs/manual/reference/language/data-division/picture-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PICSCALE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SALES   PIC 9(3)PPP.\n01 RATE    PIC VPP99.\n01 SHOW-N  PIC ZZZ,ZZ9.\n01 SHOW-R  PIC 9.9999.\nPROCEDURE DIVISION.\n    MOVE 12345 TO SALES\n    MOVE 0.00478 TO RATE\n    MOVE SALES TO SHOW-N\n    MOVE RATE TO SHOW-R\n    DISPLAY \"SALES \" SHOW-N \" SIZE \" FUNCTION LENGTH(SALES)\n    DISPLAY \"RATE  \" SHOW-R \" SIZE \" FUNCTION LENGTH(RATE)\n    STOP RUN.\n",
+      "expected": "SALES  12,000 SIZE 3\nRATE  0.0047 SIZE 2\n"
+    },
+    {
+      "name": "reference_language_data-division_picture-clause_2",
+      "page": "docs/manual/reference/language/data-division/picture-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PICSIGN.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CLOCK-TIME PIC 99T99 EDITING T IS \":\".\n01 AMOUNT     PIC LZZ9.99Q\n                  EDITING L FOR NEGATIVE IS \"(\"\n                  EDITING Q FOR NEGATIVE IS \")\".\nPROCEDURE DIVISION.\n    MOVE 1745 TO CLOCK-TIME\n    DISPLAY CLOCK-TIME\n    MOVE -12.5 TO AMOUNT\n    DISPLAY \"[\" AMOUNT \"]\"\n    MOVE 12.5 TO AMOUNT\n    DISPLAY \"[\" AMOUNT \"]\"\n    STOP RUN.\n",
+      "expected": "17:45\n[( 12.50)]\n[  12.50 ]\n"
+    },
+    {
+      "name": "reference_language_data-division_present-when-clause_0",
+      "page": "docs/manual/reference/language/data-division/present-when-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PWREPORT.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT PRINT-FILE ASSIGN TO \"stock.txt\"\n        ORGANIZATION LINE SEQUENTIAL.\n    SELECT LIST-FILE ASSIGN TO \"stock.txt\"\n        ORGANIZATION LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  PRINT-FILE REPORT IS STOCK-REPORT.\nFD  LIST-FILE.\n01  LIST-LINE     PIC X(30).\nWORKING-STORAGE SECTION.\n01  PART-NAME     PIC X(5).\n01  QTY           PIC 999.\n01  AT-END-FLAG   PIC X VALUE \"N\".\nREPORT SECTION.\nRD  STOCK-REPORT.\n01  STOCK-LINE TYPE DETAIL.\n    02 LINE PLUS 1.\n       03 COLUMN 1  PIC X(5) SOURCE PART-NAME.\n       03 COLUMN 8  PIC ZZ9  SOURCE QTY.\n       03 COLUMN 12 VALUE \"BULK\" PRESENT WHEN QTY > 100.\n    02 LINE PLUS 1 PRESENT WHEN QTY = 0.\n       03 COLUMN 3  VALUE \"out of stock\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT PRINT-FILE\n    INITIATE STOCK-REPORT\n    MOVE \"BOLTS\" TO PART-NAME MOVE 250 TO QTY\n    GENERATE STOCK-LINE\n    MOVE \"NUTS\" TO PART-NAME MOVE 40 TO QTY\n    GENERATE STOCK-LINE\n    MOVE \"PINS\" TO PART-NAME MOVE 0 TO QTY\n    GENERATE STOCK-LINE\n    TERMINATE STOCK-REPORT\n    CLOSE PRINT-FILE\n    OPEN INPUT LIST-FILE\n    PERFORM UNTIL AT-END-FLAG = \"Y\"\n        READ LIST-FILE\n            AT END MOVE \"Y\" TO AT-END-FLAG\n            NOT AT END DISPLAY FUNCTION TRIM(LIST-LINE TRAILING)\n        END-READ\n    END-PERFORM\n    CLOSE LIST-FILE\n    STOP RUN.\n",
+      "expected": "BOLTS  250 BULK\nNUTS    40\nPINS     0\n  out of stock\n"
+    },
+    {
+      "name": "reference_language_data-division_present-when-clause_1",
+      "page": "docs/manual/reference/language/data-division/present-when-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PWVALID.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  PAYMENT.\n    05 PAY-METHOD  PIC X.\n    05 CARD-NO     PIC X(4)\n                   PRESENT WHEN PAY-METHOD = \"C\"\n                   DESTINATION CARD-OUT.\n01  CARD-OUT       PIC X(4).\nPROCEDURE DIVISION.\n    MOVE \"C1234\" TO PAYMENT\n    PERFORM CHECK-PAYMENT\n    MOVE \"K9999\" TO PAYMENT\n    PERFORM CHECK-PAYMENT\n    STOP RUN.\nCHECK-PAYMENT.\n    MOVE \"----\" TO CARD-OUT\n    VALIDATE PAYMENT\n    DISPLAY PAY-METHOD \" \" CARD-OUT.\n",
+      "expected": "C 1234\nK ----\n"
+    },
+    {
+      "name": "reference_language_data-division_property-clause_0",
+      "page": "docs/manual/reference/language/data-division/property-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PROPDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS ACCOUNT\n    PROPERTY OWNER-NAME\n    PROPERTY BALANCE\n    PROPERTY SHOWN-BALANCE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 MY-ACCOUNT USAGE OBJECT REFERENCE ACCOUNT.\n01 AMOUNT     PIC ZZ9.99.\nPROCEDURE DIVISION.\n    INVOKE ACCOUNT \"NEW\" RETURNING MY-ACCOUNT\n    MOVE 125.5 TO BALANCE OF MY-ACCOUNT\n    ADD 4.5 TO BALANCE OF MY-ACCOUNT\n    MOVE BALANCE OF MY-ACCOUNT TO AMOUNT\n    DISPLAY \"OWNER   [\" OWNER-NAME OF MY-ACCOUNT \"]\"\n    DISPLAY \"BALANCE [\" AMOUNT \"]\"\n    MOVE 7 TO SHOWN-BALANCE OF MY-ACCOUNT\n    DISPLAY \"SHOWN   [\" SHOWN-BALANCE OF MY-ACCOUNT \"]\"\n    STOP RUN.\nEND PROGRAM PROPDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. ACCOUNT INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nOBJECT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 OWNER-NAME    PIC X(6) VALUE \"NOBODY\" PROPERTY NO SET.\n01 BALANCE       PIC 9(3)V99 VALUE 0 PROPERTY.\n01 SHOWN-BALANCE PIC ZZ9.99 PROPERTY.\nEND OBJECT.\nEND CLASS ACCOUNT.\n",
+      "expected": "OWNER   [NOBODY]\nBALANCE [130.00]\nSHOWN   [  7.00]\n"
+    },
+    {
+      "name": "reference_language_data-division_record-clause_0",
+      "page": "docs/manual/reference/language/data-division/record-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RECDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT MEMO-FILE ASSIGN TO \"memos.dat\"\n        FILE STATUS IS FS.\nDATA DIVISION.\nFILE SECTION.\nFD  MEMO-FILE\n    RECORD IS VARYING IN SIZE FROM 1 TO 20 BYTES\n        DEPENDING ON MEMO-LEN.\n01  MEMO-REC    PIC X(20).\nWORKING-STORAGE SECTION.\n01  MEMO-LEN    PIC 99.\n01  FS          PIC XX.\nPROCEDURE DIVISION.\n    OPEN OUTPUT MEMO-FILE\n    MOVE \"SHORT\" TO MEMO-REC\n    MOVE 5 TO MEMO-LEN\n    WRITE MEMO-REC\n    MOVE \"A LONGER MEMO\" TO MEMO-REC\n    MOVE 13 TO MEMO-LEN\n    WRITE MEMO-REC\n    MOVE 25 TO MEMO-LEN\n    WRITE MEMO-REC\n    DISPLAY \"TOO LONG: \" FS\n    CLOSE MEMO-FILE\n    OPEN INPUT MEMO-FILE\n    MOVE 0 TO MEMO-LEN\n    PERFORM UNTIL FS = \"10\"\n        READ MEMO-FILE\n            AT END DISPLAY \"END, LENGTH STILL \" MEMO-LEN\n            NOT AT END DISPLAY MEMO-LEN \" \" MEMO-REC (1:MEMO-LEN)\n        END-READ\n    END-PERFORM\n    CLOSE MEMO-FILE\n    STOP RUN.\n",
+      "expected": "TOO LONG: 44\n05 SHORT\n13 A LONGER MEMO\nEND, LENGTH STILL 13\n"
+    },
+    {
+      "name": "reference_language_data-division_record-description-entry_0",
+      "page": "docs/manual/reference/language/data-division/record-description-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RECENTRY.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  EMPLOYEE.\n    05  EMP-NAME.\n        10  FIRST-NAME  PIC X(6).\n        10  LAST-NAME   PIC X(8).\n    05  EMP-NUMBER      PIC 9(4).\nPROCEDURE DIVISION.\n    MOVE \"Ada\" TO FIRST-NAME\n    MOVE \"Byron\" TO LAST-NAME\n    MOVE 42 TO EMP-NUMBER\n    DISPLAY \"[\" EMP-NAME \"]\"\n    DISPLAY \"[\" EMPLOYEE \"]\"\n    DISPLAY FUNCTION LENGTH(EMPLOYEE)\n    STOP RUN.\n",
+      "expected": "[Ada   Byron   ]\n[Ada   Byron   0042]\n18\n"
+    },
+    {
+      "name": "reference_language_data-division_redefines-clause_0",
+      "page": "docs/manual/reference/language/data-division/redefines-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. REDEFS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DATE-AREA.\n   05 DATE-NUM        PIC 9(8) VALUE 20261231.\n   05 DATE-PARTS REDEFINES DATE-NUM.\n      10 DATE-YEAR    PIC 9(4).\n      10 DATE-MONTH   PIC 99.\n      10 DATE-DAY     PIC 99.\nPROCEDURE DIVISION.\n    DISPLAY DATE-YEAR \"/\" DATE-MONTH \"/\" DATE-DAY\n    MOVE 7 TO DATE-MONTH\n    DISPLAY DATE-NUM\n    STOP RUN.\n",
+      "expected": "2026/12/31\n20260731\n"
+    },
+    {
+      "name": "reference_language_data-division_redefines-clause_1",
+      "page": "docs/manual/reference/language/data-division/redefines-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BIGREDEF.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SHORT-REC       PIC X(3) VALUE \"ABC\".\n01 LONG-REC REDEFINES SHORT-REC PIC X(6).\n01 NEXT-REC        PIC X(3) VALUE \"XYZ\".\nPROCEDURE DIVISION.\n    MOVE \"123456\" TO LONG-REC\n    DISPLAY SHORT-REC \" \" LONG-REC \" \" NEXT-REC\n    STOP RUN.\n",
+      "expected": "123 123456 XYZ\n"
+    },
+    {
+      "name": "reference_language_data-division_renames-clause_0",
+      "page": "docs/manual/reference/language/data-division/renames-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RENAMED.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ADDRESS-REC.\n   05 STREET       PIC X(6) VALUE \"MAIN\".\n   05 CITY         PIC X(6) VALUE \"AUSTIN\".\n   05 STATE-CODE   PIC X(2) VALUE \"TX\".\n   05 ZIP-CODE     PIC 9(5) VALUE 78701.\n66 CITY-STATE  RENAMES CITY THRU STATE-CODE.\n66 STATE-ZIP   RENAMES STATE-CODE THRU ZIP-CODE.\n66 POSTAL-CODE RENAMES ZIP-CODE.\nPROCEDURE DIVISION.\n    DISPLAY \"[\" CITY-STATE \"]\"\n    DISPLAY \"[\" STATE-ZIP \"]\"\n    ADD 1 TO POSTAL-CODE\n    DISPLAY ZIP-CODE\n    STOP RUN.\n",
+      "expected": "[AUSTINTX]\n[TX78701]\n78702\n"
+    },
+    {
+      "name": "reference_language_data-division_report-clause_0",
+      "page": "docs/manual/reference/language/data-division/report-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RWTWO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"RWTWO.TXT\".\n    SELECT PRINTED-FILE ASSIGN TO \"RWTWO.TXT\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE\n    REPORTS ARE ORDER-REPORT RETURN-REPORT.\nFD PRINTED-FILE.\n01 PRINTED-LINE    PIC X(40).\nWORKING-STORAGE SECTION.\n01 WS-ITEM         PIC X(6).\n01 END-OF-FILE     PIC X VALUE \"N\".\nREPORT SECTION.\nRD ORDER-REPORT.\n01 ORDER-LINE TYPE DETAIL LINE PLUS 1.\n   05 COLUMN 1  PIC X(5) VALUE \"ORDER\".\n   05 COLUMN 7  PIC X(6) SOURCE WS-ITEM.\nRD RETURN-REPORT.\n01 RETURN-LINE TYPE DETAIL LINE PLUS 1.\n   05 COLUMN 1  PIC X(6) VALUE \"RETURN\".\n   05 COLUMN 8  PIC X(6) SOURCE WS-ITEM.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE ORDER-REPORT RETURN-REPORT\n    MOVE \"PENCIL\" TO WS-ITEM\n    GENERATE ORDER-LINE\n    MOVE \"ERASER\" TO WS-ITEM\n    GENERATE RETURN-LINE\n    MOVE \"RULER\" TO WS-ITEM\n    GENERATE ORDER-LINE\n    TERMINATE ORDER-REPORT RETURN-REPORT\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED-FILE\n    PERFORM UNTIL END-OF-FILE = \"Y\"\n        READ PRINTED-FILE\n            AT END MOVE \"Y\" TO END-OF-FILE\n            NOT AT END DISPLAY FUNCTION TRIM (PRINTED-LINE TRAILING)\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED-FILE\n    STOP RUN.\n",
+      "expected": "ORDER PENCIL\nRETURN ERASER\nORDER RULER\n"
+    },
+    {
+      "name": "reference_language_data-division_report-description-entry_0",
+      "page": "docs/manual/reference/language/data-division/report-description-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RWGLOB.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"RWGLOB.TXT\".\n    SELECT PRINTED-FILE ASSIGN TO \"RWGLOB.TXT\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE IS GLOBAL\n    REPORT IS SALES-REPORT.\nFD PRINTED-FILE.\n01 PRINTED-LINE    PIC X(40).\nWORKING-STORAGE SECTION.\n01 WS-ITEM         PIC X(6) GLOBAL.\n01 END-OF-FILE     PIC X VALUE \"N\".\nREPORT SECTION.\nRD SALES-REPORT IS GLOBAL.\n01 SALE-LINE TYPE DETAIL LINE PLUS 1.\n   05 COLUMN 1  PIC X(4) VALUE \"SOLD\".\n   05 COLUMN 6  PIC X(6) SOURCE WS-ITEM.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE SALES-REPORT\n    MOVE \"PENCIL\" TO WS-ITEM\n    CALL \"ADD-SALE\"\n    MOVE \"RULER\" TO WS-ITEM\n    CALL \"ADD-SALE\"\n    TERMINATE SALES-REPORT\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED-FILE\n    PERFORM UNTIL END-OF-FILE = \"Y\"\n        READ PRINTED-FILE\n            AT END MOVE \"Y\" TO END-OF-FILE\n            NOT AT END DISPLAY FUNCTION TRIM (PRINTED-LINE TRAILING)\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED-FILE\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. ADD-SALE.\nPROCEDURE DIVISION.\n    GENERATE SALE-LINE\n    DISPLAY \"line \" LINE-COUNTER\n    GOBACK.\nEND PROGRAM ADD-SALE.\nEND PROGRAM RWGLOB.\n",
+      "expected": "line 0000000001\nline 0000000002\nSOLD PENCIL\nSOLD RULER\n"
+    },
+    {
+      "name": "reference_language_data-division_report-group-description-entry_0",
+      "page": "docs/manual/reference/language/data-division/report-group-description-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RWGRP.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"RWGRP.TXT\".\n    SELECT PRINTED-FILE ASSIGN TO \"RWGRP.TXT\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE\n    REPORT IS SALES-REPORT.\nFD PRINTED-FILE.\n01 PRINTED-LINE     PIC X(40).\nWORKING-STORAGE SECTION.\n01 SALES-DATA       PIC X(20) VALUE \"N100N250S075S300S025\".\n01 SALES-TABLE REDEFINES SALES-DATA.\n   05 SALE OCCURS 5 TIMES.\n      10 SALE-REGION  PIC X.\n      10 SALE-AMOUNT  PIC 999.\n01 WS-REGION        PIC X.\n01 WS-AMOUNT        PIC 999.\n01 I                PIC 9.\n01 END-OF-FILE      PIC X VALUE \"N\".\nREPORT SECTION.\nRD SALES-REPORT\n    CONTROL IS WS-REGION.\n01 SALE-LINE TYPE DETAIL LINE PLUS 1.\n   05 COLUMN 1  PIC X   SOURCE WS-REGION GROUP INDICATE.\n   05 COLUMN 4  PIC ZZ9 SOURCE WS-AMOUNT.\n01 TYPE CONTROL FOOTING WS-REGION.\n   05 LINE PLUS 1.\n      10 COLUMN 1  PIC X(5)  VALUE \"TOTAL\".\n      10 COLUMN 7  PIC ZZZ9  SUM WS-AMOUNT.\n   05 LINE PLUS 1.\n      10 COLUMN 1  VALUE \"----------\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE SALES-REPORT\n    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5\n        MOVE SALE-REGION (I) TO WS-REGION\n        MOVE SALE-AMOUNT (I) TO WS-AMOUNT\n        GENERATE SALE-LINE\n    END-PERFORM\n    TERMINATE SALES-REPORT\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED-FILE\n    PERFORM UNTIL END-OF-FILE = \"Y\"\n        READ PRINTED-FILE\n            AT END MOVE \"Y\" TO END-OF-FILE\n            NOT AT END DISPLAY FUNCTION TRIM (PRINTED-LINE TRAILING)\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED-FILE\n    STOP RUN.\n",
+      "expected": "N  100\n   250\nTOTAL  350\n----------\nS   75\n   300\n    25\nTOTAL  400\n----------\n"
+    },
+    {
+      "name": "reference_language_data-division_report-section_0",
+      "page": "docs/manual/reference/language/data-division/report-section.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RWMIN.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"RWMIN.TXT\".\n    SELECT PRINTED-FILE ASSIGN TO \"RWMIN.TXT\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE\n    REPORT IS NAME-REPORT.\nFD PRINTED-FILE.\n01 PRINTED-LINE     PIC X(40).\nWORKING-STORAGE SECTION.\n01 WS-NAME          PIC X(5).\n01 END-OF-FILE      PIC X VALUE \"N\".\nREPORT SECTION.\nRD NAME-REPORT.\n01 NAME-LINE TYPE DETAIL LINE PLUS 1.\n   05 COLUMN 1  VALUE \"NAME\".\n   05 COLUMN 6  PIC X(5)  SOURCE WS-NAME.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE NAME-REPORT\n    MOVE \"ALPHA\" TO WS-NAME\n    GENERATE NAME-LINE\n    MOVE \"BETA\" TO WS-NAME\n    GENERATE NAME-LINE\n    TERMINATE NAME-REPORT\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED-FILE\n    PERFORM UNTIL END-OF-FILE = \"Y\"\n        READ PRINTED-FILE\n            AT END MOVE \"Y\" TO END-OF-FILE\n            NOT AT END DISPLAY FUNCTION TRIM (PRINTED-LINE TRAILING)\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED-FILE\n    STOP RUN.\n",
+      "expected": "NAME ALPHA\nNAME BETA\n"
+    },
+    {
+      "name": "reference_language_data-division_same-as-clause_0",
+      "page": "docs/manual/reference/language/data-division/same-as-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SAMEAS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ADDRESS-LAYOUT.\n   05 STREET          PIC X(8) VALUE \"MAIN\".\n   05 CITY            PIC X(8) VALUE \"AUSTIN\".\n01 CUSTOMER.\n   05 CUST-NAME       PIC X(6) VALUE \"SMITH\".\n   05 HOME-ADDRESS    SAME AS ADDRESS-LAYOUT.\nPROCEDURE DIVISION.\n    DISPLAY \"[\" CUSTOMER \"]\"\n    MOVE \"DALLAS\" TO CITY OF HOME-ADDRESS\n    DISPLAY CITY OF HOME-ADDRESS\n    DISPLAY CITY OF ADDRESS-LAYOUT\n    STOP RUN.\n",
+      "expected": "[SMITH MAIN    AUSTIN  ]\nDALLAS\nAUSTIN\n"
+    },
+    {
+      "name": "reference_language_data-division_select-when-clause_0",
+      "page": "docs/manual/reference/language/data-division/select-when-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SELDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    ALPHABET EBC IS EBCDIC.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT PAY-FILE ASSIGN TO \"pay.dat\"\n        FILE STATUS IS PAY-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD  PAY-FILE\n    CODE-SET IS EBC.\n01  NAME-REC SELECT WHEN IS-NAME.\n    05  REC-TYPE      PIC X.\n        88  IS-NAME   VALUE \"N\".\n    05  EMP-NAME      PIC X(5).\n01  HOURS-REC SELECT WHEN IS-HOURS.\n    05  HOURS-TYPE    PIC X.\n        88  IS-HOURS  VALUE \"H\".\n    05  HOURS-WORKED  PIC 9(5).\nWORKING-STORAGE SECTION.\n01  PAY-STATUS        PIC XX.\nPROCEDURE DIVISION.\n    OPEN OUTPUT PAY-FILE\n    WRITE NAME-REC FROM \"NSMITH\"\n    DISPLAY \"write N: \" PAY-STATUS\n    WRITE NAME-REC FROM \"H00040\"\n    DISPLAY \"write H: \" PAY-STATUS\n    WRITE NAME-REC FROM \"X?????\"\n    DISPLAY \"write X: \" PAY-STATUS\n    CLOSE PAY-FILE\n    OPEN INPUT PAY-FILE\n    PERFORM 3 TIMES\n        READ PAY-FILE\n        DISPLAY \"read: \" PAY-STATUS\n    END-PERFORM\n    CLOSE PAY-FILE\n    STOP RUN.\n",
+      "expected": "write N: 00\nwrite H: 00\nwrite X: 00\nread: 00\nread: 00\nread: 45\n"
+    },
+    {
+      "name": "reference_language_data-division_sign-clause_0",
+      "page": "docs/manual/reference/language/data-division/sign-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SIGNGRP.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 AMOUNTS SIGN LEADING SEPARATE.\n   05 A      PIC S9(3).\n   05 FILLER PIC X VALUE \"/\".\n   05 B      PIC S9(3) SIGN TRAILING SEPARATE.\n   05 FILLER PIC X VALUE \"/\".\n   05 TAIL SIGN TRAILING.\n      10 C   PIC S9(3).\nPROCEDURE DIVISION.\n    MOVE -12 TO A B C\n    DISPLAY AMOUNTS\n    STOP RUN.\n",
+      "expected": "-012/012-/01K\n"
+    },
+    {
+      "name": "reference_language_data-division_sign-clause_1",
+      "page": "docs/manual/reference/language/data-division/sign-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SIGNDFLT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SHOWN.\n   05 PLAIN     PIC S9(3).\n   05 LEADING-S PIC S9(3) SIGN LEADING.\nPROCEDURE DIVISION.\n    MOVE -123 TO PLAIN LEADING-S\n    DISPLAY SHOWN\n    MOVE 123 TO PLAIN LEADING-S\n    DISPLAY SHOWN\n    STOP RUN.\n",
+      "expected": "12LJ23\n12CA23\n"
+    },
+    {
+      "name": "reference_language_data-division_sort-merge-file-description-entry_0",
+      "page": "docs/manual/reference/language/data-division/sort-merge-file-description-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SDDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT SORT-FILE ASSIGN TO \"sortwork\".\n    SELECT IN-FILE ASSIGN TO \"unsorted\".\n    SELECT OUT-FILE ASSIGN TO \"sorted\".\nDATA DIVISION.\nFILE SECTION.\nSD  SORT-FILE\n    RECORD CONTAINS 8 CHARACTERS.\n01  SORT-REC.\n    05  SORT-NAME   PIC X(5).\n    05  SORT-QTY    PIC 999.\nFD  IN-FILE.\n01  IN-REC          PIC X(8).\nFD  OUT-FILE.\n01  OUT-REC         PIC X(8).\nWORKING-STORAGE SECTION.\n01  END-FLAG        PIC X VALUE \"N\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT IN-FILE\n    WRITE IN-REC FROM \"PEAR 020\"\n    WRITE IN-REC FROM \"APPLE015\"\n    WRITE IN-REC FROM \"FIG  030\"\n    CLOSE IN-FILE\n    SORT SORT-FILE ON DESCENDING KEY SORT-QTY\n        USING IN-FILE GIVING OUT-FILE\n    OPEN INPUT OUT-FILE\n    PERFORM UNTIL END-FLAG = \"Y\"\n        READ OUT-FILE\n            AT END MOVE \"Y\" TO END-FLAG\n            NOT AT END DISPLAY OUT-REC\n        END-READ\n    END-PERFORM\n    CLOSE OUT-FILE\n    STOP RUN.\n",
+      "expected": "FIG  030\nPEAR 020\nAPPLE015\n"
+    },
+    {
+      "name": "reference_language_data-division_source-clause_0",
+      "page": "docs/manual/reference/language/data-division/source-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SRCDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"srcdemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\n    SELECT PRINTED ASSIGN TO \"srcdemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  REPORT-FILE REPORT IS SALES.\nFD  PRINTED.\n01  PRINTED-LINE  PIC X(20).\nWORKING-STORAGE SECTION.\n01  QTY         PIC 9     VALUE 3.\n01  PRICE       PIC 9V99  VALUE 1.25.\n01  NORTH       PIC X(3)  VALUE \"NNN\".\n01  SOUTH       PIC X(3)  VALUE \"SSS\".\n01  EAST        PIC X(3)  VALUE \"EEE\".\n01  END-FLAG    PIC X     VALUE \"N\".\nREPORT SECTION.\nRD  SALES.\n01  SALE-LINES TYPE DETAIL.\n    05  LINE PLUS 1.\n        10  COLUMN 1 PIC Z9 SOURCE QTY.\n        10  COLUMN 5 PIC ZZ9.99 SOURCE QTY * PRICE.\n        10  COLUMN 13 PIC ZZ9 SOURCE QTY * PRICE ROUNDED.\n    05  LINE PLUS 1.\n        10  COLUMN NUMBERS ARE 1 5 9 PIC X(3)\n            SOURCES ARE NORTH SOUTH EAST.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE SALES\n    GENERATE SALE-LINES\n    TERMINATE SALES\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED\n    PERFORM UNTIL END-FLAG = \"Y\"\n        READ PRINTED\n            AT END MOVE \"Y\" TO END-FLAG\n            NOT AT END DISPLAY FUNCTION TRIM(PRINTED-LINE TRAILING)\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED\n    STOP RUN.\n",
+      "expected": " 3    3.75    4\nNNN SSS EEE\n"
+    },
+    {
+      "name": "reference_language_data-division_sum-clause_0",
+      "page": "docs/manual/reference/language/data-division/sum-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SUMDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"sumdemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\n    SELECT PRINTED ASSIGN TO \"sumdemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  REPORT-FILE REPORT IS SALES.\nFD  PRINTED.\n01  PRINTED-LINE  PIC X(20).\nWORKING-STORAGE SECTION.\n01  REGION        PIC X.\n01  AMOUNT        PIC 999.\n01  END-FLAG      PIC X VALUE \"N\".\nREPORT SECTION.\nRD  SALES\n    CONTROLS ARE FINAL REGION.\n01  SALE TYPE DETAIL LINE PLUS 1.\n    05  COLUMN 1 PIC X SOURCE REGION.\n    05  COLUMN 4 PIC ZZ9 SOURCE AMOUNT.\n01  TYPE CONTROL FOOTING REGION LINE PLUS 1.\n    05  REGION-TOTAL COLUMN 4 PIC ZZZ9 SUM AMOUNT.\n    05  COLUMN 10 PIC ZZZ9 SUM AMOUNT RESET ON FINAL.\n01  TYPE CONTROL FOOTING FINAL LINE PLUS 1.\n    05  COLUMN 1 PIC X(3) VALUE \"ALL\".\n    05  COLUMN 4 PIC ZZZ9 SUM REGION-TOTAL.\n    05  COLUMN 10 PIC 9 SUM AMOUNT.\n    05  COLUMN 14 PIC ZZ9 SUM AMOUNT.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE SALES\n    MOVE \"N\" TO REGION\n    MOVE 10 TO AMOUNT\n    GENERATE SALE\n    MOVE 20 TO AMOUNT\n    GENERATE SALE\n    MOVE \"S\" TO REGION\n    MOVE 5 TO AMOUNT\n    GENERATE SALE\n    TERMINATE SALES\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED\n    PERFORM UNTIL END-FLAG = \"Y\"\n        READ PRINTED\n            AT END MOVE \"Y\" TO END-FLAG\n            NOT AT END DISPLAY FUNCTION TRIM(PRINTED-LINE TRAILING)\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED\n    STOP RUN.\n",
+      "expected": "N   10\nN   20\n     30    30\nS    5\n      5    35\nALL  35       35\n"
+    },
+    {
+      "name": "reference_language_data-division_synchronized-clause_0",
+      "page": "docs/manual/reference/language/data-division/synchronized-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SYNCDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 PACKED-FLAGS.\n   05 F1        PIC 1(3) USAGE BIT.\n   05 F2        PIC 1(3) USAGE BIT.\n01 SPLIT-FLAGS SYNC.\n   05 F3        PIC 1(3) USAGE BIT.\n   05 F4        PIC 1(3) USAGE BIT.\n01 CNT          PIC 9(3) COMP SYNC.\n01 SHOWN        PIC 9(3).\n01 SIZE-1       PIC 9.\n01 SIZE-2       PIC 9.\nPROCEDURE DIVISION.\n    COMPUTE SIZE-1 = FUNCTION LENGTH(PACKED-FLAGS)\n    COMPUTE SIZE-2 = FUNCTION LENGTH(SPLIT-FLAGS)\n    DISPLAY SIZE-1 \" \" SIZE-2\n    MOVE 12345 TO CNT\n    MOVE CNT TO SHOWN\n    DISPLAY SHOWN\n    STOP RUN.\n",
+      "expected": "1 2\n345\n"
+    },
+    {
+      "name": "reference_language_data-division_type-clause_0",
+      "page": "docs/manual/reference/language/data-division/type-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. typedemo.\ndata division.\nworking-storage section.\n01 address-type typedef.\n   05 street pic x(12) value \"Main St\".\n   05 city pic x(8) value \"Boise\".\n01 price-type typedef pic zz9.99.\n01 home-addr type address-type.\n01 work-addr type to address-type.\n01 price type price-type.\nprocedure division.\n    move \"Elm Rd\" to street of work-addr\n    move 12.5 to price\n    display street of home-addr \"|\" city of home-addr \"|\"\n    display street of work-addr \"|\" city of work-addr \"|\"\n    display price \"|\"\n    goback.\n",
+      "expected": "Main St     |Boise   |\nElm Rd      |Boise   |\n 12.50|\n"
+    },
+    {
+      "name": "reference_language_data-division_type-clause_1",
+      "page": "docs/manual/reference/language/data-division/type-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. orpage.\nenvironment division.\nconfiguration section.\nspecial-names.\n    symbolic characters line-feed form-feed carriage-return are 11 13 14.\ninput-output section.\nfile-control.\n    select report-file assign to \"orpage.rpt\".\n    select printed assign to \"orpage.rpt\".\ndata division.\nfile section.\nfd  report-file report is stock.\nfd  printed.\n01  printed-char pic x.\nworking-storage section.\n01  dept      pic x value \"A\".\n01  item-no   pic 9 value 0.\n01  at-end    pic x value \"N\".\n01  line-no   pic 99 value 1.\n01  line-size pic 99 value 0.\n01  line-text pic x(20) value spaces.\nreport section.\nrd  stock\n    control is dept\n    page limit is 6 lines heading 1 first detail 2 last detail 4.\n01  type control heading for dept or page line plus 1.\n    05 column 1 pic x(4) value \"DEPT\".\n    05 column 6 pic x source dept.\n01  item-line type detail line plus 1.\n    05 column 1 pic x(4) value \"ITEM\".\n    05 column 6 pic 9 source item-no.\nprocedure division.\n    open output report-file\n    initiate stock\n    perform 3 times\n        add 1 to item-no\n        generate item-line\n    end-perform\n    terminate stock\n    close report-file\n    perform show-report\n    goback.\nshow-report.\n    open input printed\n    perform until at-end = \"Y\"\n        read printed\n            at end move \"Y\" to at-end\n            not at end perform take-character\n        end-read\n    end-perform\n    close printed.\ntake-character.\n    evaluate printed-char\n        when line-feed\n            perform show-line\n            add 1 to line-no\n        when form-feed\n            perform show-line\n            display \"-- new page --\"\n            move 1 to line-no\n        when carriage-return\n            continue\n        when other\n            add 1 to line-size\n            move printed-char to line-text (line-size:1)\n    end-evaluate.\nshow-line.\n    display line-no \"|\" line-text\n    move spaces to line-text\n    move 0 to line-size.\n",
+      "expected": "01|\n02|DEPT A\n03|ITEM 1\n04|ITEM 2\n-- new page --\n01|\n02|DEPT A\n03|ITEM 3\n"
+    },
+    {
+      "name": "reference_language_data-division_type-declaration-entry_0",
+      "page": "docs/manual/reference/language/data-division/type-declaration-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. typedecl.\ndata division.\nworking-storage section.\n01 money-type typedef.\n   05 amount pic 9(5).\n   05 currency-code pic x(3) value \"USD\".\n      88 dollars value \"USD\".\n01 price type money-type.\n01 fee type money-type.\nprocedure division.\n    move 250 to amount of price\n    move 15 to amount of fee\n    move \"EUR\" to currency-code of fee\n    if dollars of price\n        display \"price \" amount of price \" dollars\"\n    end-if\n    if not dollars of fee\n        display \"fee \" amount of fee \" \" currency-code of fee\n    end-if\n    goback.\n",
+      "expected": "price 00250 dollars\nfee 00015 EUR\n"
+    },
+    {
+      "name": "reference_language_data-division_typedef-clause_0",
+      "page": "docs/manual/reference/language/data-division/typedef-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. strongdemo.\ndata division.\nworking-storage section.\n01 date-type typedef strong.\n   05 yy pic 9(4).\n   05 mm pic 99.\n   05 dd pic 99.\n01 start-date type date-type.\n01 end-date type date-type.\nprocedure division.\n    move 2026 to yy of start-date\n    move 12 to mm of start-date\n    move 27 to dd of start-date\n    move start-date to end-date\n    if end-date = start-date\n        display \"same \" yy of end-date \"-\" mm of end-date \"-\" dd of end-date\n    end-if\n    goback.\n",
+      "expected": "same 2026-12-27\n"
+    },
+    {
+      "name": "reference_language_data-division_usage-clause_0",
+      "page": "docs/manual/reference/language/data-division/usage-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. usagedemo.\ndata division.\nworking-storage section.\n01 as-display.\n   05 d-num pic s9(4) value -1234.\n01 as-binary.\n   05 b-num pic s9(4) binary.\n01 as-packed.\n   05 p-num pic s9(4) packed-decimal.\n01 shown pic -9(4).\n01 sizes.\n   05 d-size pic 9.\n   05 b-size pic 9.\n   05 p-size pic 9.\nprocedure division.\n    move d-num to b-num\n    add 1 to b-num\n    compute p-num = b-num * 2\n    move b-num to shown\n    display shown\n    move p-num to shown\n    display shown\n    compute d-size = function byte-length (as-display)\n    compute b-size = function byte-length (as-binary)\n    compute p-size = function byte-length (as-packed)\n    display sizes\n    goback.\n",
+      "expected": "-1233\n-2466\n423\n"
+    },
+    {
+      "name": "reference_language_data-division_usage-clause_1",
+      "page": "docs/manual/reference/language/data-division/usage-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. fixed.\ndata division.\nworking-storage section.\n01 c-item binary-char unsigned.\n01 s-item usage binary-short.\n01 f-item usage float-long.\n01 p-item pic 9(4) packed-decimal with no sign value 1234.\n01 shown pic zz9.99.\n01 sizes.\n   05 c-size pic 9.\n   05 s-size pic 9.\n   05 f-size pic 9.\n   05 p-size pic 9.\nprocedure division.\n    move 255 to c-item\n    add 1 to c-item\n        on size error display \"size error \" c-item\n    end-add\n    move -32768 to s-item\n    display s-item\n    compute f-item = 1 / 4\n    move f-item to shown\n    display shown\n    move function byte-length (c-item) to c-size\n    move function byte-length (s-item) to s-size\n    move function byte-length (f-item) to f-size\n    move function byte-length (p-item) to p-size\n    display sizes\n    goback.\n",
+      "expected": "size error 255\n-32768\n  0.25\n1282\n"
+    },
+    {
+      "name": "reference_language_data-division_validate-status-clause_0",
+      "page": "docs/manual/reference/language/data-division/validate-status-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. vsdemo.\ndata division.\nworking-storage section.\n01 order-rec.\n    05 qty pic 999 invalid when qty > 500.\n01 flags.\n    05 qty-flag pic x(8) value \"-\"\n        validate-status \"NOT NUM\" when error on format for qty\n        validate-status \"TOO BIG\" when error on relation for qty.\n    05 qty-ok pic x(3) value \"-\"\n        validate-status \"yes\" when no error for qty.\nprocedure division.\n    move \"100\" to order-rec\n    perform check-it\n    move \"900\" to order-rec\n    perform check-it\n    move \"9x0\" to order-rec\n    perform check-it\n    goback.\ncheck-it.\n    validate order-rec\n    display order-rec \" [\" qty-flag \"] [\" qty-ok \"]\".\n",
+      "expected": "100 [        ] [yes]\n900 [TOO BIG ] [   ]\n9x0 [NOT NUM ] [   ]\n"
+    },
+    {
+      "name": "reference_language_data-division_value-clause_0",
+      "page": "docs/manual/reference/language/data-division/value-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VALUEDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  COUNTER     PIC 9(3) VALUE 5.\n01  TITLE-TEXT  PIC X(8) VALUE \"SALES\".\n01  PRICE       PIC $ZZ9.99 VALUE 12.5.\n01  BALANCE-OUT PIC -ZZ9.99 VALUE -42.\n01  ZERO-AMT    PIC ZZ9.99 BLANK WHEN ZERO VALUE ZERO.\n01  DASHES      VALUE ALL \"-\".\n    05  DASH-A  PIC X(3).\n    05  DASH-B  PIC X(3).\n01  SLOTS.\n    05  SLOT    PIC X(2) OCCURS 3 TIMES VALUE \"NO\".\nPROCEDURE DIVISION.\n    DISPLAY COUNTER\n    DISPLAY \"[\" TITLE-TEXT \"]\"\n    DISPLAY \"[\" PRICE \"]\"\n    DISPLAY \"[\" BALANCE-OUT \"]\"\n    DISPLAY \"[\" ZERO-AMT \"]\"\n    DISPLAY DASHES\n    DISPLAY SLOTS\n    STOP RUN.\n",
+      "expected": "005\n[SALES   ]\n[$ 12.50]\n[- 42.00]\n[      ]\n------\nNONONO\n"
+    },
+    {
+      "name": "reference_language_data-division_value-clause_1",
+      "page": "docs/manual/reference/language/data-division/value-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TABVALUE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  PATTERN-LINE.\n    05  MARK-CH  PIC X OCCURS 10 TIMES\n        VALUES ARE \".\" FROM (1) \"A\" \"B\" FROM (3) TO (7).\n01  GRID.\n    05  GRID-ROW OCCURS 2 TIMES.\n        10  CELL PIC X OCCURS 3 TIMES\n            VALUES ARE \"a\" \"b\" \"c\" \"d\" FROM (1 1).\nPROCEDURE DIVISION.\n    DISPLAY PATTERN-LINE\n    DISPLAY GRID\n    STOP RUN.\n",
+      "expected": "..ABABA...\nabcdab\n"
+    },
+    {
+      "name": "reference_language_data-division_value-clause_2",
+      "page": "docs/manual/reference/language/data-division/value-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CONDVALUE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  GRADE  PIC 9(3) VALUE 45.\n    88  PASSING  VALUE 60 THRU 100 WHEN SET TO FALSE IS 0.\n    88  ROUND-TEN  VALUES ARE 10 20 30 40 50.\nPROCEDURE DIVISION.\n    IF NOT PASSING DISPLAY \"45 NOT PASSING\".\n    SET PASSING TO TRUE\n    DISPLAY GRADE\n    IF PASSING DISPLAY \"PASSING\".\n    SET PASSING TO FALSE\n    DISPLAY GRADE\n    MOVE 30 TO GRADE\n    IF ROUND-TEN DISPLAY \"30 ROUND-TEN\".\n    STOP RUN.\n",
+      "expected": "45 NOT PASSING\n060\nPASSING\n000\n30 ROUND-TEN\n"
+    },
+    {
+      "name": "reference_language_data-division_varying-clause_0",
+      "page": "docs/manual/reference/language/data-division/varying-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VARYDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"varydemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\n    SELECT PRINTED ASSIGN TO \"varydemo.rpt\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  REPORT-FILE REPORT IS SHEET.\nFD  PRINTED.\n01  PRINTED-LINE  PIC X(20).\nWORKING-STORAGE SECTION.\n01  QUARTERS.\n    05  QUARTER-SALES PIC 999 OCCURS 4 TIMES VALUES ARE 120 95 7 300 FROM (1).\n01  END-FLAG      PIC X VALUE \"N\".\nREPORT SECTION.\nRD  SHEET.\n01  FIGURES TYPE DETAIL LINE PLUS 1.\n    05  COLUMN 1 PIC ZZ9 OCCURS 4 TIMES STEP 5\n        VARYING Q SOURCE QUARTER-SALES (Q).\n01  TABLE-ROWS TYPE DETAIL.\n    05  LINE PLUS 1 OCCURS 3 TIMES VARYING R.\n        10  COLUMN 1 PIC Z9 OCCURS 4 TIMES STEP 4\n            VARYING C FROM R BY R SOURCE C.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE SHEET\n    GENERATE FIGURES\n    GENERATE TABLE-ROWS\n    TERMINATE SHEET\n    CLOSE REPORT-FILE\n    OPEN INPUT PRINTED\n    PERFORM UNTIL END-FLAG = \"Y\"\n        READ PRINTED\n            AT END MOVE \"Y\" TO END-FLAG\n            NOT AT END DISPLAY FUNCTION TRIM(PRINTED-LINE TRAILING)\n        END-READ\n    END-PERFORM\n    CLOSE PRINTED\n    STOP RUN.\n",
+      "expected": "120   95    7  300\n 1   2   3   4\n 2   4   6   8\n 3   6   9  12\n"
+    },
+    {
+      "name": "reference_language_data-division_working-storage-section_0",
+      "page": "docs/manual/reference/language/data-division/working-storage-section.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. WSDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  RATE      CONSTANT AS 15.\n77  TOTAL     PIC 9(3) VALUE ZERO.\n01  CUSTOMER.\n    05  CUST-ID    PIC 9(4) VALUE 1234.\n    05  CUST-NAME  PIC X(6) VALUE \"JONES\".\nPROCEDURE DIVISION.\n    ADD RATE TO TOTAL\n    ADD RATE TO TOTAL\n    DISPLAY TOTAL\n    DISPLAY \"[\" CUSTOMER \"]\"\n    STOP RUN.\n",
+      "expected": "030\n[1234JONES ]\n"
+    },
+    {
+      "name": "reference_language_data-division_working-storage-section_1",
+      "page": "docs/manual/reference/language/data-division/working-storage-section.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. STATEDEMO.\nPROCEDURE DIVISION.\n    CALL \"KEEPER\"\n    CALL \"KEEPER\"\n    CANCEL \"KEEPER\"\n    CALL \"KEEPER\"\n    CALL \"FRESH\"\n    CALL \"FRESH\"\n    STOP RUN.\nEND PROGRAM STATEDEMO.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. KEEPER.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  CALLS  PIC 9 VALUE 0.\nPROCEDURE DIVISION.\n    ADD 1 TO CALLS\n    DISPLAY \"KEEPER \" CALLS\n    GOBACK.\nEND PROGRAM KEEPER.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. FRESH IS INITIAL PROGRAM.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  CALLS  PIC 9 VALUE 0.\nPROCEDURE DIVISION.\n    ADD 1 TO CALLS\n    DISPLAY \"FRESH \" CALLS\n    GOBACK.\nEND PROGRAM FRESH.\n",
+      "expected": "KEEPER 1\nKEEPER 2\nKEEPER 1\nFRESH 1\nFRESH 1\n"
     },
     {
       "name": "reference_language_intrinsic-functions_find-string_0",
