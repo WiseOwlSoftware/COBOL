@@ -76,10 +76,15 @@ internal sealed partial class NumericRenderer
         /// <summary>The tree of a value: a value carried with its operands' precision is read through that pair.</summary>
         private static EmitExpr Spelling(NumX value) => value.WithPrecision ?? value.Node;
 
-        private static NumX With(NumX value, EmitExpr spelling) =>
-            ReferenceEquals(spelling, Spelling(value)) ? value
-            : value.WithPrecision is null ? value with { Node = spelling }
-            : value with { Node = K.DecWithPrecisionValue(spelling), WithPrecision = spelling };
+        /// <summary><paramref name="value"/> read through <paramref name="spelling"/>. It builds a numeric node of its own, for a caller that is a statement and has no
+        /// scope of the shared kernels open.</summary>
+        private static NumX With(NumX value, EmitExpr spelling)
+        {
+            if (ReferenceEquals(spelling, Spelling(value))) return value;
+            if (value.WithPrecision is null) return value with { Node = spelling };
+            using var scope = Numeric();
+            return value with { Node = K.DecWithPrecisionValue(spelling), WithPrecision = spelling };
+        }
 
         public void Dispose()
         {

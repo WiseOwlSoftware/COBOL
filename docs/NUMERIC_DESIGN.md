@@ -1167,7 +1167,7 @@ held on the exact lane, where the value selected states its own. An exact value 
 or an operation of it with a FLOAT-LONG operand is of that kind. The value is chosen once, by the kind alone, and then every rounding mode, PROHIBITED included, asks about that value.
 **A SUM IS FORMED FOR EACH FAMILY OF RESULTANTS** (`SumResultants`, `ArithmeticEmitter.InitialSum`): a function's binary64 enters an ADD or SUBTRACT as its decimal value for the
 fixed-point resultants, exactly for the floating-point edited ones and as itself for the binary floating-point ones. The operands are evaluated once and every sum is held before the
-first store, so what a resultant takes does not depend on the others.
+first store, so under native arithmetic what a resultant takes does not depend on the others (D-FLOAT-TO-FIXED states what a resultant of a native usage changes under ARITHMETIC IS STANDARD).
 
 **AN EXPRESSION IS FORMED FOR EACH KIND OF RESULTANT** (`ArithmeticEmitter.FormedByKind`): COMPUTE, and MULTIPLY and DIVIDE with GIVING, render the expression, or the two operands of its root product
 or quotient, once for each kind of resultant they have (`SumResultants`, and the scale of a fixed-point one where a nested quotient reads it), and only where a part of it depends on
