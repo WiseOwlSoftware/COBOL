@@ -685,12 +685,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         foreach (var item in Forests.ClauseResolutionForest())
             if (item.Pic is { RestrictedPrototypeName: not null } pic)
+            {
                 item.RestrictedPrototype = pic.Category switch
                 {
                     PicCategory.ProgramPointer => Symbols.Prototypes.RestrictedProgramPrototypeOf(item),
                     PicCategory.FunctionPointer => Symbols.Prototypes.RestrictedFunctionPrototypeOf(item),
                     _ => null,
                 };
+                if (item.Written?.Get<WrittenUsageClause>() is { } usage) Symbols.Prototypes.RecordRestrictingPrototype(pic, usage.RestrictionAt);
+            }
     }
 
     /// <summary>Every restricted PROGRAM- or FUNCTION-pointer this forest declares whose prototype resolved, for the

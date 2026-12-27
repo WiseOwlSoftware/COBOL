@@ -114,6 +114,8 @@ public enum ListingSymbolKind
     SpecialRegister,
     /// <summary>The predefined object reference EXCEPTION-OBJECT.</summary>
     PredefinedObject,
+    /// <summary>A record-key-name, defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause.</summary>
+    RecordKeyName,
     /// <summary>A type-name.</summary>
     TypeName,
     /// <summary>A named OCCURS DYNAMIC CAPACITY register.</summary>

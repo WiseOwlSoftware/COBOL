@@ -167,6 +167,57 @@ public sealed class ListingCrossReferenceTests : IDisposable
     }
 
     [Fact]
+    public void TheNamesOfTheLaterClauses_AreReferencedWhereTheClausesWriteThem_AndAQualifiedReceiverIsWritten()
+    {
+        string[] later =
+        [
+            "       IDENTIFICATION DIVISION.",                                     // 1
+            "       PROGRAM-ID. LATR.",                                            // 2
+            "       ENVIRONMENT DIVISION.",                                        // 3
+            "       INPUT-OUTPUT SECTION.",                                        // 4
+            "       FILE-CONTROL.",                                                // 5
+            "           SELECT F ASSIGN TO \"latr.dat\" ORGANIZATION INDEXED",     // 6
+            "               ACCESS MODE DYNAMIC",                                  // 7
+            "               RECORD KEY IS FULLKEY SOURCE IS KB KA.",               // 8
+            "       DATA DIVISION.",                                               // 9
+            "       FILE SECTION.",                                                // 10
+            "       FD F.",                                                        // 11
+            "       01 REC.",                                                      // 12
+            "           05 KA PIC X(2).",                                          // 13
+            "           05 KB PIC X(2).",                                          // 14
+            "       WORKING-STORAGE SECTION.",                                     // 15
+            "       01 SHAPE TYPEDEF STRONG.",                                     // 16
+            "           05 SIDES PIC 9.",                                          // 17
+            "       01 SQUARE TYPE SHAPE.",                                        // 18
+            "       01 AT-SHAPE TYPEDEF USAGE POINTER TO SHAPE.",                  // 19
+            "       01 G.",                                                        // 20
+            "           05 NM PIC X(6).",                                          // 21
+            "       PROCEDURE DIVISION.",                                          // 22
+            "       MAIN-P.",                                                      // 23
+            "           MOVE \"**\" TO NM OF G (1:2).",                            // 24
+            "           STRING \"AB\" DELIMITED BY SIZE INTO NM OF G.",            // 25
+            "           READ F KEY IS FULLKEY.",                                   // 26
+            "           START F KEY IS > FULLKEY.",                                // 27
+            "           STOP RUN.",                                                // 28
+        ];
+        var xref = CrossReferenceOf("later", later, 2023);
+        int Column(int line, string word) => later[line - 1].IndexOf(word, StringComparison.Ordinal) + 1;
+        // §2023:8.3.2.2.24: the SOURCE phrase defines the record-key-name; READ and START name it.
+        var key = Symbol(xref, "FULLKEY");
+        Assert.Equal(ListingSymbolKind.RecordKeyName, key.Kind);
+        Assert.Equal([(8, Column(8, "FULLKEY"), ListingUse.Defined), (26, Column(26, "FULLKEY"), ListingUse.Read),
+            (27, Column(27, "FULLKEY"), ListingUse.Read)], Uses(key));
+        // The TYPE clause and a restricted pointer's TO phrase write the type-name.
+        var type = xref.Symbols.Single(s => s.Name == "SHAPE");
+        Assert.Equal([(18, Column(18, "SHAPE"), ListingUse.Read), (19, Column(19, "TO SHAPE") + 3, ListingUse.Read)],
+            Uses(type).Where(u => u.Item3 != ListingUse.Defined));
+        // §2023:14.9.25.4 GR1 moves the sending operand to the receiving one, and §2023:14.9.43.4 GR3a transfers the characters to
+        // identifier-3: both store into the item, whole or in part.
+        Assert.Equal([(21, ListingUse.Defined), (24, ListingUse.Written), (25, ListingUse.Written)],
+            Uses(Symbol(xref, "NM")).Select(u => (u.Item1, u.Item3)));
+    }
+
+    [Fact]
     public void ARegisterOfAFileInAnotherProgram_IsTheRegisterThatFileDescribes()
     {
         string[] nested =

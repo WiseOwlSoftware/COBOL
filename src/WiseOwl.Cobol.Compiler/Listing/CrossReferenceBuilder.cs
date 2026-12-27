@@ -119,6 +119,7 @@ internal static class CrossReferenceBuilder
         NameClass.DebugRegister => ListingSymbolKind.DebugRegister,
         NameClass.SpecialRegister => ListingSymbolKind.SpecialRegister,
         NameClass.PredefinedObject => ListingSymbolKind.PredefinedObject,
+        NameClass.RecordKeyName => ListingSymbolKind.RecordKeyName,
         NameClass.TypeName => ListingSymbolKind.TypeName,
         NameClass.CapacityRegister => ListingSymbolKind.CapacityRegister,
         NameClass.ObjectClass => ListingSymbolKind.ObjectClass,

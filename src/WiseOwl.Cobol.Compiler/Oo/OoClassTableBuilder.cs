@@ -76,7 +76,7 @@ internal static class OoClassTableBuilder
                 edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateInterfaceDefinitionInterfaceDefinitionsWithin, iname);
                 continue;
             }
-            table.Names.DeclareInterface(isym, ictx.interfaceName(0).Start);
+            table.Names.DeclareInterface(isym, ictx.interfaceName(0).Start, ictx.interfaceName() is [_, .., var end] ? end : null);
             table.AddInterface(isym);
             // The END INTERFACE and END METHOD names are §2023:10.7.3 SR6 / SR5, asked by Validation.EndMarkerPass.
             AddPrototypes(isym);
@@ -258,7 +258,7 @@ internal static class OoClassTableBuilder
                 edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DefinedBothClassInterfaceTwoKinds, name);
                 continue;
             }
-            if (!table.Names.TryDeclareClass(sym, id.className(0).Start) || !usedCsNames.Add(csName))
+            if (!table.Names.TryDeclareClass(sym, id.className(0).Start, ctx.endClassHeader()?.className()) || !usedCsNames.Add(csName))
             {
                 edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateClassDefinitionObjectClassDefinitions, name,
                     edition.Edition.ObjectClassName);

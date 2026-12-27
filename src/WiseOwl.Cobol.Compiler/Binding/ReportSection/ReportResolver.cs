@@ -584,9 +584,11 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     /// </list></summary>
     private int ControlLevelOf(ReportModel model, ReportControlRef operand)
     {
+        // Identified first, so the reference is one to its item whichever arm answers the level.
+        var identified = _d.Symbols.IdentifyDataName(operand.Operand, Model.Scope.Program).Single;
         for (int i = 0; i < model.Controls.Count; i++)
             if (model.Controls[i].Operand is { } c && c.SameOperandAs(operand)) return i;
-        if (_d.Symbols.IdentifyDataName(operand.Operand, Model.Scope.Program).Single is not { } named) return -1;
+        if (identified is not { } named) return -1;
         for (int i = 0; i < model.Controls.Count; i++)
             if (model.Controls[i] is { Item: { } item, Operand: { } c } && ReferenceEquals(item, named)
                 && c.RefModStart == operand.RefModStart && c.RefModLength == operand.RefModLength

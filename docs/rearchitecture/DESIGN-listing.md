@@ -1971,7 +1971,20 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     (`ReferenceUniqueness.Referenced`, which the ambiguity verdict and the identification funnels both ask). A sum counter's and a
     condition-name's occurrence is recorded where their binder has decided that no nearer or rival name takes the reference
     (`RecordSumCounter`, `RecordConditionName`), and a CAPACITY register's once its qualifiers have chosen the register.
-  - *What is not built (section 11):* the occurrence check's corpus is the NIST programs.
+  - *The clause operands and end markers of the later editions.* The type-name of a TYPE clause and of a restricted data-pointer, and
+    the prototype-name of a restricted program-pointer or function-pointer, record where the name is resolved, at the position the entry's
+    clause keeps (`WrittenTypeClause.TypeNameAt`, `WrittenUsageClause.RestrictionAt`). A report group's control operand records whichever
+    arm answers its level. END CLASS and END INTERFACE are references to the name they repeat (§2023:10.7.3 SR4, SR6). A record-key-name
+    (class `RecordKeyName`) is defined by its SOURCE phrase, and READ, START and COLLATING SEQUENCE OF refer to it.
+  - *A question asked ahead of the statement records nothing.* The storage-claim pass resolves the operands of statements before they
+    bind; an occurrence it recorded would stand before the statement's mark, and the statement's store would be listed as a read.
+  - *The corpus of the occurrence check* is the NIST programs at COBOL-85 and the conformance-suite programs of
+    `tests/WiseOwl.Cobol.Tests.Unit/Listing/occurrence-corpus.tsv` at 2002, 2014 and 2023: 66 programs that together write the 280
+    name slots and statements for which some program of the suite binds clean and holds both invariants. The check has no
+    exemption list. What it cannot ask is either a gap (section 11) or a form its grammar labels do not describe: a qualifier of a register or of
+    an object property and an alphabet-name after IN record an occurrence at a word no `ref` label marks; a `dataReference` that proves to be
+    an object property, a screen-name or a function written without FUNCTION identifies no data-name; VALIDATE, INSPECT and the communication
+    statements store into items the statement does not write.
 
 #### 6.7.2 The mechanism
 
@@ -2693,6 +2706,9 @@ that can close, ten of the twelve) take these tests as witnesses.
 Every part of this design is built except the list below. Each item is a kb/Work item, never a silent gap:
 - Section 2.2's two 2002 DOC rows (`2002-DOC-B.1-90`, `-165`): documented in DOC-A.1-117 and DOC-A.1-200 but held at GAP.
 - Section 7's `IListingRenderer`: not built by decision (section 7; kb/Work PB5954).
+- Method-names and property-names have no entry: INVOKE names a method by a literal or by the content of an identifier, so a list of
+  methods with the references the source shows would call a method unreferenced that the program invokes (sections 6.7 and 6.7.1).
+- The names of a parameterized class or interface and its EXPANDS phrase have no entry of their own: the table enters each expansion.
 - Section 9's `All` budget: some runs of NC218A and SM201A still lie over 25 % by a share that is not the cross-reference's.
 
 ## 12. Documents and records that change with the listing

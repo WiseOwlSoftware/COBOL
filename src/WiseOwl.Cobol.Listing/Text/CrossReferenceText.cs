@@ -69,6 +69,7 @@ public static class CrossReferenceText
         ListingSymbolKind.DebugRegister => "DEBUG-REG",
         ListingSymbolKind.SpecialRegister => "REGISTER",
         ListingSymbolKind.PredefinedObject => "OBJECT",
+        ListingSymbolKind.RecordKeyName => "REC-KEY",
         ListingSymbolKind.TypeName => "TYPE",
         ListingSymbolKind.CapacityRegister => "CAPACITY",
         ListingSymbolKind.ObjectClass => "OBJ-CLASS",

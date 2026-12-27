@@ -96,6 +96,8 @@ internal enum NameClass
     /// <summary>The predefined object reference EXCEPTION-OBJECT (§2023:8.4.3.6), entered where its first reference is identified. The
     /// standard describes it, so its entry stands at no position.</summary>
     PredefinedObject,
+    /// <summary>A record-key-name (§2023:8.3.2.2.24), defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause.</summary>
+    RecordKeyName,
     /// <summary>A type-name (a TYPEDEF entry, §2023:13.18.58), named where a TYPE clause or a function argument writes it.
     /// The type declaration's entry is its type-name's, listed by the data map where it is written.</summary>
     TypeName,

@@ -33,8 +33,11 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// is empty), so the day a binder rebuilds a linked place by value the pairing is red.</item>
 /// </list>
 /// <para>The corpus is every NIST CCVS program the golden run compiles (a green or divergent row of <c>tests/nist/corpus.tsv</c>), at its
-/// own edition, as <c>SequencePointCoverageDriftTests</c> reads it: every verb of every 1985 module. The test is in the Unit assembly,
-/// which reads the generated parser's label fields (as <c>GrammarNameSlotDriftTests</c> does) and the driver's internal front end.</para>
+/// own edition, as <c>SequencePointCoverageDriftTests</c> reads it: every verb of every 1985 module; and, for the names and verbs of the
+/// later editions, the conformance-suite programs <c>occurrence-corpus.tsv</c> beside this file lists with the edition each is compiled
+/// at. The list is fixed, so a change of the suite does not change what is asked: a program of it writes each name slot and each
+/// statement the two invariants hold for. DESIGN-listing section 6.7.1 names the slots no program can show, and why. The test is in the Unit
+/// assembly, which reads the generated parser's label fields (as <c>GrammarNameSlotDriftTests</c> does) and the driver's internal front end.</para>
 /// </summary>
 public sealed class ReferenceOccurrenceDriftTests
 {
@@ -178,5 +181,23 @@ public sealed class ReferenceOccurrenceDriftTests
             Path.Combine(Path.GetTempPath(), "wiseowl-xref-oracle", program + ".dll"), NistTestName: program);
         var findings = Findings(options);
         Assert.True(findings.Count == 0, $"{program}: {findings.Count} findings\n" + string.Join("\n", findings.Take(30)));
+    }
+
+    /// <summary>The conformance-suite programs of the corpus, each with its edition.</summary>
+    public static TheoryData<int, string> SuitePrograms()
+    {
+        var data = new TheoryData<int, string>();
+        foreach (var line in File.ReadLines(TestRepo.At("tests", "WiseOwl.Cobol.Tests.Unit", "Listing", "occurrence-corpus.tsv")))
+            if (line.Split('\t') is [var year, var path]) data.Add(int.Parse(year, System.Globalization.CultureInfo.InvariantCulture), path);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(SuitePrograms))]
+    public void EveryWrittenReferenceOfTheLaterEditions_IsRecordedOnce_AndEveryStorePairs(int year, string program)
+    {
+        var findings = Findings(new CompilerDriver.Options(TestRepo.Within("conformance-suite/cases/", program), EditionInfo.Of(year),
+            Path.Combine(Path.GetTempPath(), "wiseowl-xref-oracle", Path.GetFileNameWithoutExtension(program) + ".dll")));
+        Assert.True(findings.Count == 0, $"{program} at {year}: {findings.Count} findings\n" + string.Join("\n", findings.Take(30)));
     }
 }

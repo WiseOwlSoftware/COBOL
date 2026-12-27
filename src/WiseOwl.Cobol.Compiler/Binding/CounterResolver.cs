@@ -64,7 +64,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         if (!refs.RefMods.ScreenRefModCount(reference.RefModCount, reference.Node, name)) return RefResolution.Refused(reference.Text);
         if (refs.Subscripts.ReadSubscripts(reference, family.Register, out var indexExprs) is { } refusal)
             return refusal;
-        var counter = SumCounterPlace(rep, family, indexExprs);
+        var counter = refs.Linked(SumCounterPlace(rep, family, indexExprs), reference.Node.Start)!;
         if (!reference.IsReferenceModified) return RefResolution.Resolved(counter, "");
         // A reference-modified counter takes the one reference-modification tail, after its
         // subscripts like every item: §2023:8.4.3.3.3 SR1 admits "a numeric data item of usage display or national", and the
