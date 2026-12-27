@@ -17,6 +17,9 @@ namespace WiseOwl.Cobol.Sdk;
 /// </summary>
 public sealed class CobolCompile : ToolTask
 {
+    /// <summary>The exit status of a command line the compiler does not take.</summary>
+    private const int UsageError = 1;
+
     private readonly List<string> _said = [];
     private LastCompilation? _result;
 
@@ -34,9 +37,6 @@ public sealed class CobolCompile : ToolTask
 
     /// <summary>The directory the project's relative paths start from.</summary>
     [Required] public string WorkingDirectory { get; set; } = "";
-
-    /// <summary>The directory the compiler writes to.</summary>
-    [Required] public string IntermediateDirectory { get; set; } = "";
 
     /// <summary>The project file, which an error with no place in a source is reported at.</summary>
     [Required] public string ProjectPath { get; set; } = "";
@@ -80,14 +80,12 @@ public sealed class CobolCompile : ToolTask
         Log.LogMessage(MessageImportance.Low, singleLine);
     }
 
-    /// <summary>Compile, with the report and the assemblies of the compilation before out of the way: a compiler that ends without a report has
+    /// <summary>Compile, with the report and the files of the compilation before out of the way: a compiler that ends without a report has
     /// failed, and an assembly left in the directory would be a repository the new one is compared with.</summary>
     protected override int ExecuteTool(string pathToTool, string responseFileCommands, string commandLineCommands)
     {
-        string report = Path.Combine(WorkingDirectory, Report), directory = Path.GetFullPath(Path.Combine(WorkingDirectory, IntermediateDirectory));
-        foreach (string old in LastCompilation.Read(report)?.Outputs ?? [])
-            if (PathComparer.Instance.Equals(Path.GetDirectoryName(old), directory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)))
-                File.Delete(old);
+        string report = Path.Combine(WorkingDirectory, Report);
+        foreach (string old in (LastCompilation.Read(report)?.Outputs ?? []).Where(File.Exists)) File.Delete(old);
         File.Delete(report);
         Log.LogMessage(MessageImportance.Low, File.ReadAllText(Path.Combine(WorkingDirectory, CommandLineFile)));
         int status = base.ExecuteTool(pathToTool, responseFileCommands, commandLineCommands);
@@ -102,12 +100,13 @@ public sealed class CobolCompile : ToolTask
         return status;
     }
 
-    /// <summary>A compiler that ended with an error it reported has said all there is to say; what it printed is the error otherwise.</summary>
+    /// <summary>A compiler that ended with an error it reported has said all there is to say; what it printed is the error otherwise. After a
+    /// command line it does not take it prints its options too, below an empty line.</summary>
     protected override bool HandleTaskExecutionErrors()
     {
         if (!Log.HasLoggedErrors)
             Log.LogError(null, "COBOLSDK05", null, ProjectPath, 0, 0, 0, 0,
-                $"the COBOL compiler ended with exit status {ExitCode}: {string.Join(Environment.NewLine, _said.Where(l => l.Length > 0).Take(40))}");
+                "{0}", $"the COBOL compiler ended with exit status {ExitCode}: {string.Join(Environment.NewLine, ExitCode == UsageError ? _said.TakeWhile(l => l.Length > 0) : _said)}");
         return false;
     }
 

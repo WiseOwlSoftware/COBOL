@@ -110,12 +110,17 @@
           DependsOnTargets="$(CoreCompileDependsOn)"
           Inputs="$(_CobolCommandLineFile);@(_CobolSource);@(_CobolReference);@(_CobolCopybook);@(CustomAdditionalCompileInputs)"
           Outputs="@(IntermediateAssembly);$(_CobolReportFile);$(_CobolNeverWritten);@(CustomAdditionalCompileOutputs)">
+    <!-- The compiler takes a listing's directory as it finds it, and a build makes the directories it writes to. -->
+    <PropertyGroup>
+      <_CobolListingDirectory />
+      <_CobolListingDirectory Condition="'$(CobolListingOutput)' != ''">$([System.IO.Path]::GetDirectoryName('$(CobolListingOutput)'))</_CobolListingDirectory>
+    </PropertyGroup>
+    <MakeDir Directories="$(_CobolListingDirectory)" Condition="'$(_CobolListingDirectory)' != ''" />
     <CobolCompile Host="$(_CobolDotnetHost)"
                   Compiler="$(_CobolCompilerPath)"
                   CommandLineFile="$(_CobolCommandLineFile)"
                   Report="$(_CobolReportFile)"
                   WorkingDirectory="$(MSBuildProjectDirectory)"
-                  IntermediateDirectory="$(IntermediateOutputPath)"
                   ProjectPath="$(MSBuildProjectFullPath)"
                   MainProgramRequired="$(_CobolMainProgramRequired)" />
     <CallTarget Targets="$(TargetsTriggeredByCompilation)" Condition="'$(TargetsTriggeredByCompilation)' != ''" />
@@ -126,11 +131,19 @@
     <_CobolMainProgramRequired Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">true</_CobolMainProgramRequired>
   </PropertyGroup>
 
-  <!-- Every file the compiler wrote, so that a clean build removes them all, whether this build compiled or was up to date. -->
+  <!-- Every file the compiler wrote, so that Clean removes them all, whether this build compiled or was up to date. Clean looks in obj/ and
+       bin/ alone, and a listing goes where CobolListingOutput says, so what the last compilation wrote is removed by name. -->
   <Target Name="_CobolRecordOutputs" AfterTargets="CoreCompile" Condition="'$(_CobolCompiles)' == 'true'">
     <CobolReport File="$(_CobolReportFile)">
       <Output TaskParameter="Outputs" ItemName="FileWrites" />
     </CobolReport>
+  </Target>
+
+  <Target Name="_CobolClean" BeforeTargets="CoreClean">
+    <CobolReport File="$(_CobolReportFile)">
+      <Output TaskParameter="Outputs" ItemName="_CobolWritten" />
+    </CobolReport>
+    <Delete Files="@(_CobolWritten)" />
   </Target>
 
   <!--
@@ -161,6 +174,17 @@
       <Output TaskParameter="Copybooks" ItemName="Watch" />
     </CobolReport>
   </Target>
+
+  <!--
+    VISUAL STUDIO. Its managed project system reads a project through these targets, which it installs beside its MSBuild and every .NET
+    language imports, and asks each language for one of its own: the command line of its compiler, which the editor of that language
+    uses. There is no editor service for COBOL, so the target answers nothing.
+  -->
+  <PropertyGroup>
+    <_CobolDesignTimeTargets>$(MSBuildExtensionsPath)/Microsoft/VisualStudio/Managed/Microsoft.Managed.DesignTime.targets</_CobolDesignTimeTargets>
+  </PropertyGroup>
+  <Import Project="$(_CobolDesignTimeTargets)" Condition="Exists('$(_CobolDesignTimeTargets)')" />
+  <Target Name="CompileDesignTime" DependsOnTargets="Compile" />
 
   <Target Name="CreateManifestResourceNames">
     <Error Condition="'@(EmbeddedResource)' != ''" Code="COBOLSDK04" File="$(MSBuildProjectFullPath)"

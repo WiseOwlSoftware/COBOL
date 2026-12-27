@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+"""prove_msbuild.py — COBOL projects built by the .NET SDK from the release's packages, as a user builds them (DESIGN-USER-DOCUMENTATION.md
+section 6.1).
+
+    python scripts/release/prove_msbuild.py --packages DIR [--compiler COBOL.DLL] [--only NAME]... [--keep]
+
+DIR holds the packages of one release. Each proof below writes a project outside the repository, builds it with the dotnet command and
+compares what the build says and makes with what the manual's page "Building with MSBuild" says. prove_release.py runs them all on the release's own packages.
+The unit test MsBuildSdkTests runs them on every change: with --compiler, DIR needs only the runtime's and the SDK's packages (and the
+templates'), and the projects are compiled by the compiler that was just built.
+
+Nothing of the user's is read or written (proof_environment). Exit status: 0 proven, 1 not, 2 a usage error.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Callable
+from xml.sax.saxutils import quoteattr
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent), str(HERE)]
+from standard_streams import ensure_utf8  # noqa: E402
+
+SDK, TEMPLATES = "WiseOwl.COBOL.Sdk", "WiseOwl.COBOL.Templates"
+#: One line of a build: file(line,column): severity CODE: message [project].
+_DIAGNOSTIC = re.compile(r"^\s*(?P<file>.+?)(?:\((?P<line>\d+),(?P<column>\d+)\))?\s*: (?P<severity>error|warning) (?P<code>[A-Za-z]+\d+)?\s*: (?P<text>.*?)(?: \[[^\]]*\])?$")
+
+
+class NotProven(Exception):
+    """A step that did not do what a user of the packages needs."""
+
+
+def proof_environment(work: Path) -> dict[str, str]:
+    """The environment of a dotnet command that reads and writes nothing of the user's: its home and package cache are in `work`, and no
+    process it starts stays behind."""
+    dotnet = shutil.which("dotnet")
+    if dotnet is None:
+        raise NotProven("no dotnet command is on the PATH")
+    # A tool's launcher finds the runtime by DOTNET_ROOT where the SDK is not in the platform's own place, as every tool's does. What an outer
+    # dotnet command tells the ones it starts is not a user's, and neither is a default of the compiler.
+    outer = {k: v for k, v in os.environ.items() if not k.upper().startswith(("MSBUILD", "WISEOWL_COBOL_")) and k.upper() not in ("DOTNET_HOST_PATH", "CONFIGURATION")}
+    return {"DOTNET_ROOT": str(Path(dotnet).resolve().parent)} | outer | {
+        "DOTNET_CLI_HOME": str(work / "home"), "NUGET_PACKAGES": str(work / "package-cache"),
+        "DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "0", "DOTNET_GENERATE_ASPNET_CERTIFICATE": "0", "DOTNET_NOLOGO": "1",
+        "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_CLI_UI_LANGUAGE": "en", "MSBUILDDISABLENODEREUSE": "1", "UseSharedCompilation": "false"}
+
+
+def nuget_config(packages: Path) -> str:
+    """A nuget.config that makes `packages` the only source, whatever the user's own says."""
+    return (f"<configuration><packageSources><clear /><add key=\"release\" value={quoteattr(str(packages))} />"
+            "</packageSources><packageSourceMapping><clear /></packageSourceMapping></configuration>\n")
+
+
+def program(name: str, *statements: str, data: str = "", repository: str = "", head: str = "", ends: bool = True) -> str:
+    """A program in free form."""
+    return "\n".join(filter(None, [
+        head, "identification division.", f"program-id. {name}.",
+        f"environment division.\nconfiguration section.\nrepository.\n{repository}." if repository else "", data,
+        "procedure division." if "linkage" not in data else "", *statements, f"end program {name}." if ends else ""])) + "\n"
+
+
+class Projects:
+    """Where the proofs write their projects, and how they build them."""
+
+    def __init__(self, work: Path, packages: Path, version: str, environment: dict[str, str], compiler: Path | None):
+        self.work, self.packages, self.version, self.environment, self.compiler = work, packages, version, environment, compiler
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "nuget.config").write_text(nuget_config(packages), encoding="utf-8")
+        # MSBuild and NuGet look for these files up the tree, so nothing above the projects takes part.
+        for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
+            (work / name).write_text("<Project />\n", encoding="utf-8")
+        if compiler:
+            (work / "Directory.Build.props").write_text(
+                f"<Project><PropertyGroup><CobolCompilerPath>{compiler}</CobolCompilerPath></PropertyGroup></Project>\n", encoding="utf-8")
+
+    def write(self, files: dict[str, str]) -> None:
+        for name, text in files.items():
+            path = self.work / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8", newline="\n")
+
+    def cobol(self, name: str, properties: str = "", items: str = "", files: dict[str, str] | None = None) -> Path:
+        """The COBOL project `name` in a folder of its name; the folder."""
+        self.write({f"{name}/{name}.cobproj": f"<Project Sdk=\"{SDK}/{self.version}\">\n  <PropertyGroup>{properties}</PropertyGroup>\n"
+                                             f"  <ItemGroup>{items}</ItemGroup>\n</Project>\n"} | {f"{name}/{k}": v for k, v in (files or {}).items()})
+        return self.work / name
+
+    def csharp(self, name: str, items: str, code: str) -> Path:
+        self.write({f"{name}/{name}.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0"
+                                             "</TargetFramework><TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>"
+                                             f"<ItemGroup>{items}</ItemGroup></Project>\n", f"{name}/{name}.cs": code})
+        return self.work / name
+
+    def dotnet(self, at: Path, *arguments: str | Path, fails: bool = False, environment: dict[str, str] | None = None) -> str:
+        """What the dotnet command prints, run in `at`. It must succeed, or with `fails` fail."""
+        done = subprocess.run(["dotnet", *map(str, arguments)], cwd=at, env=self.environment | (environment or {}), capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+        if (done.returncode != 0) != fails:
+            raise NotProven(f"dotnet {' '.join(map(str, arguments))} in {at.name} exited {done.returncode}:\n{done.stdout}{done.stderr}")
+        return done.stdout
+
+
+def expect(what: str, found: object, wanted: object) -> None:
+    if found != wanted:
+        raise NotProven(f"{what}: {found!r}, not {wanted!r}")
+
+
+def lines(text: str) -> list[str]:
+    return [ln.rstrip() for ln in text.splitlines() if ln.strip()]
+
+
+def files(at: Path) -> set[str]:
+    return {p.relative_to(at).as_posix() for p in at.rglob("*") if p.is_file()} if at.is_dir() else set()
+
+
+def diagnostics(output: str, at: Path) -> list[tuple[str, str, str, int, int]]:
+    """The errors and warnings of a build, each once: severity, code, file (from `at`), line, column.
+    The code is empty where the compiler's message has none."""
+    found = []
+    for m in map(_DIAGNOSTIC.match, output.splitlines()):
+        if m:
+            file = Path(m["file"].strip())
+            one = (m["severity"], m["code"] or "", file.relative_to(at).as_posix() if file.is_relative_to(at) else str(file), int(m["line"] or 0), int(m["column"] or 0))
+            if one not in found:
+                found.append(one)
+    return found
+
+
+def report(at: Path) -> Path:
+    return at / "obj" / "Debug" / "net11.0" / f"{at.name}.cobol.json"
+
+
+EXE = "<OutputType>Exe</OutputType>"
+FREE = "<CobolSourceFormat>free</CobolSourceFormat>"
+FIXED_HELLO = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELLO.
+       PROCEDURE DIVISION.
+           DISPLAY "Hello from COBOL"
+           STOP RUN.
+"""
+ADDTAX = """identification division.
+program-id. ADDTAX.
+data division.
+linkage section.
+01 amount pic 9(6)v99.
+01 rate pic v999.
+01 total pic 9(6)v99.
+procedure division using by value amount rate returning total.
+compute total rounded = amount * (1 + rate)
+goback.
+end program ADDTAX.
+"""
+
+
+def one_program(p: Projects) -> None:
+    """build, run, publish, pack and clean of the smallest project."""
+    at = p.cobol("hello", EXE, files={"hello.cob": FIXED_HELLO})
+    p.dotnet(at, "build")
+    expect("dotnet run prints", lines(p.dotnet(at, "run", "--no-build")), ["Hello from COBOL"])
+    made = files(at / "bin")
+    for name in ("hello.dll", "hello.pdb", "hello.runtimeconfig.json", "hello.deps.json", "WiseOwl.Cobol.Runtime.dll"):
+        if f"Debug/net11.0/{name}" not in made:
+            raise NotProven(f"the build made no {name}: {sorted(made)}")
+    p.dotnet(at, "publish", "-o", at / "out")
+    done = subprocess.run([str(at / "out" / ("hello.exe" if os.name == "nt" else "hello"))], env=p.environment, capture_output=True, text=True)
+    expect("the published program prints", (done.returncode, lines(done.stdout)), (0, ["Hello from COBOL"]))
+    p.dotnet(at, "clean")
+    p.dotnet(at, "clean", "-c", "Release")
+    left = {f for f in files(at / "bin") | files(at / "obj") if "cobol" in f.rsplit("/", 1)[-1] and "cobproj" not in f or f.endswith((".dll", ".pdb", "/hello.exe", ".g.cs", ".runtimeconfig.json"))}
+    expect("dotnet clean leaves", left, set())
+
+
+def several_sources(p: Projects) -> None:
+    """Sources in subfolders and both forms in one assembly, a copybook folder, and which program starts."""
+    at = p.cobol("several", EXE + "<CobolCopy>books</CobolCopy>", files={
+        "books/item.cpy": "       01 n pic 9(4).\n",
+        "parts/first.cob": ">>SOURCE FORMAT FREE\n" + program("first1", "display \"FIRST\"."),
+        "parts/helper.cbl": ">>SOURCE FORMAT FREE\nidentification division.\nprogram-id. helper.\ndata division.\nlinkage section.\ncopy \"item.cpy\".\n"
+                            "procedure division using n.\nadd 1 to n display \"HELPER \" n.\n",
+        "Several.cob": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
+                       "       COPY \"item.cpy\".\n       PROCEDURE DIVISION.\n           MOVE 41 TO N.\n           CALL \"HELPER\" USING N.\n           DISPLAY \"MAIN \" N.\n"})
+    expect("the source named as the project starts", lines(p.dotnet(at, "run")), ["HELPER 0042", "MAIN 0042"])
+    expect("StartupObject starts", lines(p.dotnet(at, "run", "-p:StartupObject=FIRST1")), ["FIRST"])
+    (at / "Several.cob").rename(at / "main.cob")
+    expect("no rule names a main program", diagnostics(p.dotnet(at, "build", fails=True), at), [("error", "COBOLSDK03", "several.cobproj", 0, 0)])
+    p.dotnet(at, "build", "-p:OutputType=Library")
+    expect("a main program no source has", diagnostics(p.dotnet(at, "build", "-p:StartupObject=NOSUCH", fails=True), at), [("error", "", "several.cobproj", 0, 0)])
+    empty = p.cobol("empty", EXE)
+    expect("a project with no source", diagnostics(p.dotnet(empty, "build", fails=True), empty), [("error", "COBOLSDK01", "empty.cobproj", 0, 0)])
+
+
+#: Each option's property with a value, and the arguments the compiler is given for it.
+OPTIONS = {
+    "CobolStd": ("2014", ["--std", "2014"]), "CobolPermissive": ("true", ["--permissive"]), "CobolCopy": ("a;b", ["--copy", "a", "--copy", "b"]),
+    "CobolSourceFormat": ("free", ["--source-format", "free"]), "CobolSignEncoding": ("ascii", ["--sign-encoding", "ascii"]),
+    "CobolNumericDisplay": ("digits", ["--numeric-display", "digits"]), "CobolBackend": ("srm", ["--backend", "srm"]),
+    "CobolEmitCSharp": ("false", None), "CobolFlagExtensions": ("true", ["--flag-extensions"]),
+    "CobolConformanceChecking": ("off", ["--conformance-checking", "off"]), "CobolTimings": ("true", ["--timings"]),
+    "CobolRepository": ("a;b", ["--repository", "a", "--repository", "b"]), "CobolRepositoryUpdate": ("true", ["--repository-update", "on"]),
+    "CobolRepositoryCheck": ("off", ["--repository-check", "off"]), "CobolRepositoryDefinitions": ("on", ["--repository-definitions", "on"]),
+    "CobolListing": ("on", ["--listing", "on"]), "CobolListingOutput": ("listings/app", ["--listing-output", "listings/app"]),
+    "CobolListingFormat": ("text;json", ["--listing-format", "text", "--listing-format", "json"]),
+    "CobolListingSections": ("source,options", ["--listing-sections", "source,options"]), "CobolListingPageLength": ("50", ["--listing-page-length", "50"]),
+    "CobolListingPageWidth": ("120", ["--listing-page-width", "120"]), "CobolSuppress": ("COBOL2297", ["--suppress", "COBOL2297"]),
+    "NoWarn": ("CS1591;COBOL2187", ["--suppress", "COBOL2187"]), "TreatWarningsAsErrors": ("true", ["--warning-as-error", "all"]),
+    "WarningsAsErrors": ("NU1605;COBOL2187", ["--warning-as-error", "COBOL2187"]), "WarningsNotAsErrors": ("COBOL2187", ["--warning-not-as-error", "COBOL2187"]),
+    "CobolAdditionalOptions": ("--listing-page-length 40", None)}
+
+
+def options(p: Projects) -> None:
+    """Every option of the command is a property, and the compiler takes it; an option it refuses is an error of the build."""
+    at = p.cobol("options", FREE + "".join(f"<{name}>{value}</{name}>" for name, (value, _) in OPTIONS.items() if name not in ("CobolSourceFormat", "CobolAdditionalOptions")),
+                 files={"options.cob": program("options1", "display \"X\"."), "a/x.cpy": "", "b/x.cpy": ""})
+    p.dotnet(at, "build")
+    given = [ln[1:-1] for ln in (at / "obj/Debug/net11.0/options.cobol.rsp").read_text(encoding="utf-8").splitlines() if ln.startswith('"')]
+    for name, (_, arguments) in OPTIONS.items():
+        if arguments and not any(given[i:i + len(arguments)] == arguments for i in range(len(given))):
+            raise NotProven(f"the property {name} does not give the compiler {arguments}: {given}")
+    if not {"listings/app.lst", "listings/app.lst.json"} <= files(at):
+        raise NotProven(f"CobolListingOutput wrote no listing there: {sorted(files(at))}")
+    refused = p.dotnet(at, "build", "-p:CobolStd=1999", fails=True)
+    expect("a value the compiler refuses", [d[:3] for d in diagnostics(refused, at)], [("error", "COBOLSDK05", "options.cobproj")])
+    if "1999" not in refused:
+        raise NotProven(f"the error does not say what is wrong:\n{refused}")
+    p.dotnet(at, "clean")
+    left = files(at) - {"options.cobproj", "options.cob", "a/x.cpy", "b/x.cpy"}
+    expect("dotnet clean leaves of the listing", {f for f in left if not f.startswith("obj/")}, set())
+
+
+def references(p: Projects) -> None:
+    """C# calls COBOL and COBOL calls COBOL, each by a ProjectReference: a program, a function and a class; a solution of either format builds
+    them, in parallel and up to date after it."""
+    p.cobol("taxes", FREE, files={"addtax.cob": ADDTAX, "units/twice.cob":
+        "identification division.\nfunction-id. twice.\ndata division.\nlinkage section.\n01 x pic 9(4).\n01 r pic 9(4).\n"
+        "procedure division using x returning r.\ncompute r = x * 2.\nend function twice.\n",
+        "units/account.cob": "identification division.\nclass-id. account inherits from base.\nenvironment division.\nconfiguration section.\nrepository.\nclass base.\n"
+        "identification division.\nobject.\nprocedure division.\nidentification division.\nmethod-id. greet.\nprocedure division.\ndisplay \"ACCOUNT\".\nend method greet.\n"
+        "end object.\nend class account.\n", "units/show.cob": program("show", "display \"SHOW\".")})
+    reference = "<ProjectReference Include=\"../taxes/taxes.cobproj\" />"
+    caller = p.cobol("caller", EXE + FREE, reference, {"caller.cob": program(
+        "caller1", "call \"show\"", "display twice(21)", "invoke account \"new\" returning acc", "invoke acc \"greet\".",
+        data="data division.\nworking-storage section.\n01 acc usage object reference account.", repository="function twice class account")})
+    expect("COBOL calls COBOL", lines(p.dotnet(caller, "run")), ["SHOW", "0042", "ACCOUNT"])
+    host = p.csharp("host", reference, "WiseOwl.Cobol.Runtime.Control.RunUnit.Run(_ => System.Console.WriteLine(Cobol.taxes.ADDTAX.Call(100.00m, 0.08m)"
+                                       ".ToString(\"0.00\", System.Globalization.CultureInfo.InvariantCulture)));\n")
+    expect("C# calls COBOL", lines(p.dotnet(host, "run")), ["108.00"])
+    for kind in ("sln", "slnx"):
+        at = p.work / f"solution-{kind}"
+        at.mkdir()
+        p.dotnet(at, "new", "sln", "-n", "all", "-f", kind)
+        p.dotnet(at, "sln", f"all.{kind}", "add", "../taxes/taxes.cobproj", "../caller/caller.cobproj", "../host/host.csproj")
+        p.dotnet(at, "build", f"all.{kind}", "-m", "-c", "Release" if kind == "sln" else "Debug")
+        if not (caller / f"bin/{'Release' if kind == 'sln' else 'Debug'}/net11.0/taxes.dll").is_file():
+            raise NotProven(f"the {kind} build did not bring taxes.dll to its caller")
+
+
+def packed(p: Projects) -> None:
+    """A library is packed as a C# one is, with the runtime as its dependency, and a project that references the package calls it."""
+    at = p.cobol("taxlib", FREE, files={"addtax.cob": ADDTAX})
+    p.dotnet(at, "pack", "-o", p.work / "feed")
+    with zipfile.ZipFile(p.work / "feed" / "taxlib.1.0.0.nupkg") as z:
+        expect("the package holds", sorted(n for n in z.namelist() if n.startswith("lib/")), ["lib/net11.0/taxlib.dll"])
+        spec = z.read("taxlib.nuspec").decode("utf-8")
+    if f'<dependency id="WiseOwl.COBOL.Runtime" version="{p.version}"' not in spec or "win-x64" in spec:
+        raise NotProven(f"the package's dependencies are not the runtime alone:\n{spec}")
+    user = p.csharp("packuser", "<PackageReference Include=\"taxlib\" Version=\"1.0.0\" />",
+                    "WiseOwl.Cobol.Runtime.Control.RunUnit.Run(_ => System.Console.WriteLine(Cobol.taxlib.ADDTAX.Call(50m, 0.1m) == 55m));\n")
+    p.dotnet(user, "build", "--source", p.packages, "--source", p.work / "feed")
+    expect("a C# program calls the packed library", lines(p.dotnet(user, "run", "--no-build")), ["True"])
+
+
+def errors_and_warnings(p: Projects) -> None:
+    """A diagnostic is MSBuild's own, at its file, line and column, a copybook's too, with the address of its page; the .NET properties for
+    warnings rule it."""
+    body = {"books/body.cpy": "*> a comment\nmove 1 to nope.\n", "faulty.cob": ">>POP TURN\n" + program("faulty1", "copy body.", "display \"{0}\".")}
+    at = p.cobol("faulty", EXE + FREE + "<CobolCopy>books</CobolCopy>", files=body)
+    error, warning = ("error", "COBOL1639", "books/body.cpy", 2, 11), ("warning", "COBOL2297", "faulty.cob", 1, 1)
+    said = p.dotnet(at, "build", "-bl:faulty.binlog", fails=True)
+    expect("a build with a fault in a copybook", sorted(diagnostics(said, at)), [error, warning])
+    expect("the next build says it again", sorted(diagnostics(p.dotnet(at, "build", fails=True), at)), [error, warning])
+    (at / "books/body.cpy").write_text("continue.\n", encoding="utf-8")
+    expect("a warning alone", diagnostics(p.dotnet(at, "build"), at), [warning])
+    promoted = ("error", *warning[1:])
+    for given, wanted in (("TreatWarningsAsErrors=true", [promoted]), ("WarningsAsErrors=COBOL2297", [promoted]), ("NoWarn=COBOL2297", []),
+                          ("CobolSuppress=COBOL2297", []), ("TreatWarningsAsErrors=true;WarningsNotAsErrors=COBOL2297", [warning])):
+        (at / "bin").exists() and shutil.rmtree(at / "bin")
+        said = p.dotnet(at, "build", *(f"-p:{one}" for one in given.split(";")), fails=wanted == [promoted])
+        expect(f"with {given}", diagnostics(said, at), wanted)
+        expect(f"with {given} there is an assembly", (at / "bin/Debug/net11.0/faulty.dll").is_file(), wanted != [promoted])
+
+
+def up_to_date(p: Projects) -> None:
+    """Nothing is compiled when nothing changed, and everything the compilation depends on makes it compile again."""
+    p.cobol("base1", FREE, files={"base1.cob": program("base1", "display \"B\".")})
+    at = p.cobol("steps", FREE + "<CobolCopy>first;second</CobolCopy>", "<ProjectReference Include=\"../base1/base1.cobproj\" />", {
+        "steps.cob": ">>DEFINE PROOF-VALUE AS PARAMETER\n" + program("steps1", "display n.", data="data division.\nworking-storage section.\ncopy item."),
+        "second/item.cpy": "01 n pic 9.\n"})
+    (at / "first").mkdir()
+
+    def compiles(what: str, wanted: bool, *arguments: str, environment: dict[str, str] | None = None) -> None:
+        before = report(at).stat().st_mtime_ns if report(at).is_file() else 0
+        p.dotnet(at, "build", *arguments, environment=environment)
+        expect(f"{what}: compiled", report(at).stat().st_mtime_ns != before, wanted)
+
+    compiles("the first build", True)
+    compiles("nothing changed", False)
+    (at / "second/item.cpy").write_text("01 n pic 99.\n", encoding="utf-8")
+    compiles("a copybook changed", True)
+    compiles("nothing changed since", False)
+    (at / "first/item.cpy").write_text("01 n pic 999.\n", encoding="utf-8")
+    compiles("a copybook that now comes first", True)
+    compiles("nothing changed since that", False)
+    compiles("another option", True, "-p:CobolNumericDisplay=digits")
+    compiles("the option back", True)
+    compiles("a variable the source reads", True, environment={"PROOF-VALUE": "7"})
+    compiles("the variable gone", True)
+    (at / "more.cob").write_text(program("more1", "continue."), encoding="utf-8")
+    compiles("a further source", True)
+    (at / "more.cob").unlink()
+    compiles("the source gone", True)
+    (p.work / "base1/base1.cob").write_text(program("base1", "display \"C\"."), encoding="utf-8")
+    compiles("a referenced project changed", True)
+    compiles("nothing changed at the end", False)
+    p.dotnet(at, "clean")
+    compiles("after a clean", True)
+
+
+def design_time(p: Projects) -> None:
+    """What an editor asks of a project compiles nothing and writes no output, and the project tells it its sources; a repository's
+    properties for C# projects do no harm."""
+    at = p.cobol("edited", EXE, files={"edited.cob": FIXED_HELLO.replace("STOP RUN", "FAULT")})
+    p.write({"edited/Directory.Build.props": f"<Project><Import Project=\"../Directory.Build.props\" /><PropertyGroup><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>"
+                                             "<GenerateDocumentationFile>true</GenerateDocumentationFile><DebugType>embedded</DebugType></PropertyGroup></Project>\n"})
+    p.dotnet(at, "restore")
+    before = files(at)
+    asked = json.loads(p.dotnet(at, "msbuild", "-p:DesignTimeBuild=true", "-p:SkipCompilerExecution=true", "-p:ProvideCommandLineArgs=true", "-p:BuildingInsideVisualStudio=true",
+                                "-t:ResolveAssemblyReferencesDesignTime;ResolveProjectReferencesDesignTime;CompileDesignTime", "-getItem:Compile", "-getProperty:Language"))
+    expect("the project's sources", [i["Identity"] for i in asked["Items"]["Compile"]], ["edited.cob"])
+    expect("its language", asked["Properties"]["Language"], "COBOL")
+    expect("a design-time build writes", {f for f in files(at) - before if not f.endswith(".cache")}, set())
+    (at / "edited.cob").write_text(FIXED_HELLO, encoding="utf-8")
+    expect("and the project runs", lines(p.dotnet(at, "run")), ["Hello from COBOL"])
+
+
+def templates(p: Projects) -> None:
+    """dotnet new makes the two projects, and they build."""
+    package = p.packages / f"{TEMPLATES}.{p.version}.nupkg"
+    p.dotnet(p.work, "new", "install", package)
+    p.dotnet(p.work, "new", "cobol-console", "-o", "fresh")
+    expect("the console template's program prints", lines(p.dotnet(p.work / "fresh", "run")), ["Hello from COBOL"])
+    p.dotnet(p.work, "new", "cobol-library", "-o", "freshlib")
+    p.dotnet(p.work / "freshlib", "build")
+
+
+#: Every proof, by the name --only takes.
+PROOFS: dict[str, Callable[[Projects], None]] = {f.__name__.replace("_", "-"): f for f in (
+    one_program, several_sources, options, references, packed, errors_and_warnings, up_to_date, design_time, templates)}
+
+
+def prove(work: Path, packages: Path, version: str, compiler: Path | None = None, only: list[str] | None = None) -> None:
+    """Runs the proofs `only` names, or all, side by side, each in a folder of its own under `work`; NotProven names the first that fails."""
+    environment = proof_environment(work)
+    chosen = {name: PROOFS[name] for name in only or PROOFS}
+
+    def one(name: str) -> str | None:
+        try:
+            chosen[name](Projects(work / name, packages, version, environment, compiler))
+        except NotProven as e:
+            return f"{name}: {e}"
+        print(f"  MSBuild, {name}: proven", flush=True)
+        return None
+
+    # The packages are fetched once, before the proofs ask for them all at the same time.
+    first = Projects(work / "restored", packages, version, environment, compiler)
+    first.dotnet(first.cobol("restored", EXE, files={"restored.cob": FIXED_HELLO}), "restore")
+    with ThreadPoolExecutor(max_workers=max(2, min(4, (os.cpu_count() or 2) // 2))) as pool:
+        failed = [f for f in pool.map(one, chosen) if f]
+    if failed:
+        raise NotProven("\n".join(failed))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--packages", type=Path, required=True, metavar="DIR", help="the directory of the packages")
+    ap.add_argument("--compiler", type=Path, metavar="COBOL.DLL", help="compile with this compiler, not the package's")
+    ap.add_argument("--only", action="append", choices=list(PROOFS), help="a proof to run (repeatable; default: all)")
+    ap.add_argument("--keep", action="store_true", help="keep the run's directory and print it")
+    a = ap.parse_args()
+    found = [m[1] for f in a.packages.glob(f"{SDK}.*.nupkg") if (m := re.fullmatch(re.escape(SDK) + r"\.(\d.*)\.nupkg", f.name))]
+    if len(found) != 1:
+        ap.error(f"{a.packages} holds {len(found)} packages {SDK}, not one")
+    with tempfile.TemporaryDirectory(prefix="cobol-msbuild-", delete=not a.keep, ignore_cleanup_errors=True) as work:
+        if a.keep:
+            print(f"kept: {work}")
+        try:
+            prove(Path(work).resolve(), a.packages.resolve(), found[0], a.compiler.resolve() if a.compiler else None, a.only)
+        except NotProven as e:
+            print(f"=== MSBUILD: NOT PROVEN: {e} ===")
+            return 1
+    print(f"=== MSBUILD: PROVEN on {sys.platform}, version {found[0]} ===")
+    return 0
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(main())

@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -15,12 +14,15 @@ namespace WiseOwl.Cobol.Sdk;
 /// <summary>
 /// The project as a command line of the compiler, in the file the <c>cobol</c> command takes as <c>@file</c>: one argument on each line. The file is
 /// written only when it differs from the one that is there, so its time says when anything the project tells the compiler last changed. Lines
-/// that begin with <c>#</c> are no arguments: they name the compiler, and the variables that set a default of the command, so that a
-/// change of either is a change of the file.
+/// that begin with <c>#</c> are no arguments: they name the compiler, and the variable that sets the command's default back end, so that
+/// a change of either is a change of the file.
 /// </summary>
 public sealed class CobolCommandLine : Task
 {
     private static readonly char[] Separators = [';', ',', ' ', '\t', '\r', '\n'];
+    /// <summary>The one variable that sets a default of the command (the manual's page on environment variables).</summary>
+    private const string BackendVariable = "WISEOWL_COBOL_BACKEND";
+
     private static readonly Regex CobolCode = new("^COBOL[0-9]{4}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>The compiler the project names, its <c>cobol.dll</c>; empty for the package's.</summary>
@@ -97,9 +99,7 @@ public sealed class CobolCommandLine : Task
         var text = new StringBuilder();
         var file = new FileInfo(compiler);
         text.Append("# compiler ").Append(compiler).Append(' ').Append(file.Length).Append(' ').Append(file.LastWriteTimeUtc.Ticks).Append('\n');
-        foreach (var variable in Environment.GetEnvironmentVariables().Cast<DictionaryEntry>()
-                     .Where(e => ((string)e.Key).StartsWith("WISEOWL_COBOL_", StringComparison.OrdinalIgnoreCase)).OrderBy(e => (string)e.Key, StringComparer.Ordinal))
-            text.Append("# ").Append(variable.Key).Append('=').Append(((string?)variable.Value ?? "").Replace('\n', ' ')).Append('\n');
+        text.Append("# ").Append(BackendVariable).Append('=').Append(Environment.GetEnvironmentVariable(BackendVariable)).Append('\n');
         foreach (string argument in arguments) text.Append('"').Append(argument).Append("\"\n");
         if (!string.IsNullOrWhiteSpace(AdditionalOptions)) text.Append(AdditionalOptions!.Trim()).Append('\n');
 
