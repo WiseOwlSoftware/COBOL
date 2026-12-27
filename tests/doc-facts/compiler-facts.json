@@ -1512,8 +1512,10 @@
     "--version"
   ],
   "cliVerbOptions": [
+    "--editor",
     "--explain",
     "--flat",
+    "--force",
     "--frames",
     "--mcs",
     "--operands"

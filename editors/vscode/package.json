@@ -1,0 +1,51 @@
+{
+  "name": "wiseowl-cobol",
+  "displayName": "WiseOwl COBOL",
+  "description": "Syntax coloring for standard COBOL (ISO/IEC 1989: 1985, 2002, 2014 and 2023), in fixed and free form.",
+  "version": "0.0.0",
+  "publisher": "wiseowlsoftware",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "homepage": "https://www.wiseowlsoftware.com/cobol/docs/next/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WiseOwlSoftware/COBOL.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "cobol",
+    "syntax"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "cobol",
+        "aliases": [
+          "COBOL"
+        ],
+        "extensions": [
+          ".cob",
+          ".cbl",
+          ".cobol",
+          ".cpy"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "cobol",
+        "scopeName": "source.cobol.wiseowl",
+        "path": "./syntaxes/cobol.tmLanguage.json",
+        "unbalancedBracketScopes": [
+          "support.type.picture.cobol"
+        ]
+      }
+    ]
+  }
+}

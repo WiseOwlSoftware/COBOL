@@ -282,6 +282,37 @@ which replaces no file. A version is made of one commit: when nuget.org holds a 
 a second attempt only completes the set of the same commit. Started by hand, the workflow is a
 rehearsal: it makes and proves the files, and publishes nothing.
 
+**The extension for Visual Studio Code** (`editors/vscode/`, id `wiseowlsoftware.wiseowl-cobol`) colors COBOL source and holds no
+program. Neither NuGet nor `dotnet tool install` runs a step of a package, so the extension is a file of the compiler's
+package, `vscode/wiseowl-cobol.vsix` beside `cobol.dll`, and the user asks for it with `cobol vscode install`
+(`VsCodeCommand`), which runs the editor's own `--install-extension`. Nothing else starts it and it changes no setting. On Windows the
+editor's command is a .cmd file; `EditorSession` starts it through cmd.exe with every part quoted, so that no character of a path is read as
+part of a command. The file could be left out by starting the editor's program with its `cli.js`, but where that lies is no contract:
+it moved into a folder named for the build.
+
+- *The words.* `scripts/vscode/grammar.py` writes the TextMate grammar; its word lists are the edition tables' sources and the parser's
+  grammar, and `doc_audits.py --check` holds the written file current. The word lists are the union of the editions: a grammar
+  cannot see `--std`.
+- *The package file.* `scripts/vscode/package.py` writes the .vsix in the build of `src/WiseOwl.Cobol.Cli`, without Node, the same bytes on
+  every platform.
+- *The version.* An extension's version is three plain numbers and the Marketplace takes each version once, so `package.py` maps the product's
+  version: major and minor are the same, and the last number is patch x 1000 plus the number of the preview, or plus 999 for a release.
+  1.0.0-preview.1 has 1.0.1, 1.0.0-preview.2 has 1.0.2, 1.0.0 has 1.0.999, 1.0.1-preview.1 has 1.0.1001. It rises with every version of the
+  product. A preview is marked as a pre-release in the manifest, as `vsce --pre-release` does. The Marketplace advises an odd minor
+  for pre-releases, so that the two channels never share a number; the last number does that here, and an odd minor would leave no
+  place for the preview of a patch. Any other form of version stops the build.
+- *Beside another COBOL extension.* Visual Studio Code reads the extensions in the order of their folder names and the last one wins, for a
+  file name's language and for a language's grammar alike (`extensionDescriptionRegistry.ts`, `languagesAssociations.ts`, `TMGrammarFactory.ts`). This
+  one would win over nearly every other and take its files from it, so the command refuses to install beside one unless
+  the user says `--force`. The language id is the usual `cobol`, so settings for `[cobol]` hold, and the scope name
+  `source.cobol.wiseowl` is this grammar's own, so it replaces no other grammar file.
+- *The proof.* `VsCodeExtensionTests` runs the grammar with an engine of its own over two programs and compares every stretch of text with the
+  class the compiler's listing gives it (`ListingSpanClass`). The same comparison with the editor's engine
+  (npm `vscode-textmate`, `vscode-oniguruma`) over the suites' programs is a measurement made by hand after a change of the grammar.
+- *The Marketplace* is the owner's: it needs an account. Create the publisher `wiseowlsoftware` (display name Wise Owl Software) at
+  marketplace.visualstudio.com/manage, choose New extension, Visual Studio Code, and upload the .vsix of the released package. If that id is
+  taken, `publisher` in `editors/vscode/package.json` and `VsCodeCommand.ExtensionId` change together. Open VSX, which VSCodium reads, has an account of its own.
+
 **The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
 The `WiseOwl.COBOL` package is the CLI's publish output, and that output already carries
 `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll` for every platform of `CobolRuntimeReadyToRunIdentifiers` (`win-x64`,
