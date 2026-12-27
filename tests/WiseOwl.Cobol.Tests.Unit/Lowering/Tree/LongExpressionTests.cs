@@ -2,6 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using System.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using WiseOwl.Cobol.Backend.Cil.Cecil;
 using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -19,7 +21,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// ⛔ A LONG STATEMENT COMPILES, OR IS REFUSED WITH THE COMPILER'S OWN DIAGNOSTIC. The standard sets no limit on the operators of an expression (§2023:8.8.1.2) or on
 /// the nesting of statements, so 3,000 terms are added as three are, with checking and without it, on every back end; past the compiler's documented limits
 /// (docs/manual/user-guide/limits.md) COBOL9743 names the limit. Each compile starts on a thread with the 1 MiB stack of a Windows main thread, where a compiler that recursed on its
-/// caller's stack ends the test process.
+/// caller's stack ends the test process. A long program compiles its methods on the threads of the pool on the csharp back end, whose stack is no larger, so the deep
+/// expression in one is compiled as it is in a short one (<see cref="ADeepExpressionInALongProgram_IsEvaluated"/>).
 /// </summary>
 public sealed class LongExpressionTests : WiseOwlCobolTestBase
 {
@@ -86,6 +89,71 @@ public sealed class LongExpressionTests : WiseOwlCobolTestBase
         var result = Compile(source, backEnd, edition);
         Assert.True(result.Success, string.Join('\n', result.Diagnostics.Errors()));
         Assert.Equal((true, "003000", ""), RunAssembly(result.OutputDll));
+    }
+
+    /// <summary>Statements whose C# nests as deep as they are long, each ending in R = 3000 in a program that is long besides: its C# is more than
+    /// <c>RoslynBackend.ConcurrentBuildSourceLength</c> characters. An overflow of a pool thread's stack ends the process, so nothing but the result can say that there is none.</summary>
+    public static TheoryData<string, string> DeepStatements() => new()
+    {
+        { "sum", "COMPUTE R = T(J) " + Repeat("+ T(J)", 2_999) },
+        { "product", "COMPUTE R = 3000 " + Repeat("* T(J)", 2_999) },
+        { "power", "COMPUTE R = 3000 * (T(J) " + Repeat("** T(J)", 2_999) + ")" },
+        { "ADD", "ADD " + Repeat("T(J)", 3_000) + " GIVING R" },
+        { "condition", "IF T(J) " + Repeat("+ T(J)", 2_999) + " = 3000 MOVE 3000 TO R END-IF" },
+        { "boolean", "COMPUTE B = B " + Repeat("B-XOR B", 3_000) + " IF B = B\"1\" MOVE 3000 TO R END-IF" },
+    };
+
+    [Theory]
+    [MemberData(nameof(DeepStatements))]
+    public void ADeepExpressionInALongProgram_IsEvaluated(string what, string statement)
+    {
+        string source = ">>TURN EC-ALL CHECKING ON\n" + Head.Replace("01 R PIC 9(6).", "01 R PIC 9(6).\n01 B PIC 1 USAGE BIT VALUE B\"1\".", StringComparison.Ordinal)
+            + statement + "\n" + Repeat("ADD 1 TO J\nMOVE 1 TO J, T(J)\n", 300) + "\nDISPLAY R\nSTOP RUN.\n";
+        var result = Compile(source, "csharp", 2023);
+        Assert.True(result.Success, what + ": " + string.Join('\n', result.Diagnostics.Errors()));
+        Assert.True(new FileInfo(Path.ChangeExtension(result.OutputDll!, ".g.cs")).Length > RoslynBackend.ConcurrentBuildSourceLength * 5 / 4, "the program is not long");
+        Assert.Equal((true, "003000", ""), RunAssembly(result.OutputDll));
+    }
+
+    /// <summary>Every construct that nests counts: operators, calls, parentheses, blocks, and the ELSE IFs of one chain.</summary>
+    [Theory]
+    [InlineData("", " + 1")]
+    [InlineData("", " && true")]
+    [InlineData("F(", ")")]
+    [InlineData("(", ")")]
+    [InlineData("() => ", "")]
+    public void TheDepthOfAText_IsThatOfItsDeepestNode(string open, string close)
+    {
+        SyntaxNode Text(int levels) => CSharpSyntaxTree.ParseText("class C { object X = " + string.Concat(Enumerable.Repeat(open, levels)) + "1"
+            + string.Concat(Enumerable.Repeat(close, levels)) + "; }").GetRoot();
+        Assert.False(RoslynBackend.NestsDeeperThan(Text(10), 60));
+        Assert.True(RoslynBackend.NestsDeeperThan(Text(100), 100));
+    }
+
+    [Theory]
+    [InlineData("if (a) { } else ", "{ }")]
+    [InlineData("if (a) { ", "", " }")]
+    [InlineData("try { ", "", " } finally { }")]
+    public void TheDepthOfStatements_IsThatOfTheirDeepestNode(string open, string inner, string close = "")
+    {
+        SyntaxNode Text(int levels) => CSharpSyntaxTree.ParseText("class C { void M() { " + string.Concat(Enumerable.Repeat(open, levels)) + inner
+            + string.Concat(Enumerable.Repeat(close, levels)) + " } }").GetRoot();
+        Assert.False(RoslynBackend.NestsDeeperThan(Text(10), 60));
+        Assert.True(RoslynBackend.NestsDeeperThan(Text(100), 100));
+    }
+
+    /// <summary>A short text is compiled on one thread, a long one on several, and a long one that nests deeper than their stack holds on one.</summary>
+    [Fact]
+    public void ALongText_IsCompiledOnSeveralThreadsUnlessItNestsDeep()
+    {
+        string field = "int F = 1" + string.Concat(Enumerable.Repeat(" + 1", 20)) + ";\n";
+        string Class(string body) => "class C {\n" + body + "}\n";
+        string deep = "object D = " + string.Concat(Enumerable.Repeat("(", RoslynBackend.PoolThreadDepth)) + "1" + string.Concat(Enumerable.Repeat(")", RoslynBackend.PoolThreadDepth)) + ";\n";
+        string many = string.Concat(Enumerable.Repeat(field, RoslynBackend.ConcurrentBuildSourceLength / field.Length + 1));
+        Assert.False(RoslynBackend.CompilesOnSeveralThreads(CSharpSyntaxTree.ParseText(Class(field))));
+        Assert.True(RoslynBackend.CompilesOnSeveralThreads(CSharpSyntaxTree.ParseText(Class(many))));
+        Assert.False(RoslynBackend.CompilesOnSeveralThreads(CSharpSyntaxTree.ParseText(Class(many + deep))));
+        Assert.False(RoslynBackend.CompilesOnSeveralThreads(CSharpSyntaxTree.ParseText(Class(deep + many))));
     }
 
     public static TheoryData<string, string, int> TextsPastALimit() => new()
