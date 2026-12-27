@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The application of the judges' verdict files (scripts/spec/upstream_verdicts.py): what refuses a set of files, the cause, links
 and citation each run gets, the record a new key gets, and a second application that changes nothing. Every case builds its own
-slices, measurements and notes; none reads kb/Work, the suite or the committed record."""
+slices, measurements and records; none reads kb, the suite or the committed measurements."""
 import contextlib
 import copy
 import io
@@ -14,6 +14,7 @@ from standard_streams import ensure_utf8
 
 V = selftest_cases.subject(__file__)   # scripts/spec/upstream_verdicts.py
 AT = "2023"
+FIRST = 8600   # the number of the first record a case writes
 NEW = {"key": "thing-refused", "title": "THING is refused", "class": "rejects-legal-source", "rule": "§2023:14.9.29.1",
        "quote": "The RAISE statement causes a specified exception condition to be raised",
        "program": "IDENTIFICATION DIVISION.\nPROGRAM-ID. P.\nPROCEDURE DIVISION.\n    STOP RUN.\n",
@@ -97,46 +98,46 @@ def case_04_a_record_meets_the_registers_bar(expect):
     at = scratch_dir("upstream-verdicts-notes-")
     for n, (new, request) in enumerate((({**NEW}, False), ({**NEW, "class": "feature-missing"}, True),
                                         ({**NEW, "v33dev": "compiles", "in_v33dev": False, "class": "crash", "refuted_by": "read again"}, False),
-                                        ({**NEW, "v33dev": "not tried", "title": 'THING "x": y'}, False)), V.FIRST_ID):
+                                        ({**NEW, "v33dev": "not tried", "title": 'THING "x": y'}, False)), FIRST):
         (at / f"PB{n}.md").write_text(V.record_text(f"PB{n}", new, {("2002", "t1"), (AT, "t2")}, f"from here, key k{n}", request, "2026-01-01"), encoding="utf-8")
     notes = V.work.load(at)
     expect.equal("four notes", len(notes), 4)
     for note in notes:
-        expect.equal(f"{note['id']} meets the bar", V.work.upstream_problems(note), [])
+        expect.equal(f"{note['id']} meets the bar", V.gnucobol_register.record_problems(note), [])
     same, request, gone, untried = notes
     expect.equal("the versions of a defect that is still there", (same["upstream_in"], same["upstream_not_in"]), ([V.RELEASE, V.DEVELOPMENT], []))
     expect.equal("the editions: those of the runs that show it, the rule's and the one it is filed under", same["editions"], ["2002", "2014", "2023"])
     expect.equal("a request is one of the 2023 edition", (request["upstream_edition"], same["upstream_edition"]), ("2023", "2014"))
-    expect.equal("one the development build does not show is fixed upstream", (gone["upstream_status"], gone["upstream_not_in"], gone["status"]),
-                 ("fixed-upstream", [V.DEVELOPMENT], "retired"))
+    expect.equal("one the development build does not show is fixed upstream", (gone["upstream_status"], gone["upstream_not_in"]),
+                 ("fixed-upstream", [V.DEVELOPMENT]))
     expect.equal("one not tried there says nothing of it", (untried["upstream_in"], untried["upstream_not_in"]), ([V.RELEASE], []))
-    expect.equal("the keys are read back", V.recorded_keys(notes), {f"k{V.FIRST_ID + i}": f"PB{V.FIRST_ID + i}" for i in range(4)})
+    expect.equal("the keys are read back", V.recorded_keys(notes), {f"k{FIRST + i}": f"PB{FIRST + i}" for i in range(4)})
 
 
 def case_05_the_files_are_applied_once_and_a_second_time_change_nothing(expect):
     root = scratch_dir("upstream-verdicts-")
-    suite, notes, judge = root / "suite", root / "Work", root / "judge"
+    suite, ours, notes, judge = root / "suite", root / "Work", root / "GnuCOBOL" / "records", root / "judge"
     held = suite / "measurements" / "gnucobol"
-    for made in (held / AT, notes, judge / "verdicts"):
+    for made in (held / AT, ours, notes, judge / "verdicts"):
         made.mkdir(parents=True)
     (held / "record.json").write_text(json.dumps({"version": "cobc (GnuCOBOL) 3.2.0", "complete": [], "owed": {AT: 3}}), encoding="utf-8")
     for test in ("a", "b", "c"):
         (held / AT / f"{test}.json").write_text(json.dumps({"verdict": "FAIL", "bucket": "compile: x", "cause": "unclassified"}), encoding="utf-8")
-    (notes / f"PB{V.FIRST_ID}.md").write_text(V.record_text(f"PB{V.FIRST_ID}", NEW, {(AT, "z")}, "by hand", False, "2026-01-01"), encoding="utf-8")
+    (notes / f"PB{FIRST}.md").write_text(V.record_text(f"PB{FIRST}", NEW, {(AT, "z")}, "by hand", False, "2026-01-01"), encoding="utf-8")
+    (ours / f"PB{FIRST + 5}.md").write_text("a note of our own", encoding="utf-8")
     (judge / "slice-01.json").write_text(json.dumps({"clusters": [{"tests": [{"edition": AT, "test": t} for t in "abc"]}]}), encoding="utf-8")
-    runs = [_run("a", "new", key="thing-refused"), _run("b", "known", note=f"PB{V.FIRST_ID}", citation="§2023:8.1"), _run("c", "undecided")]
+    runs = [_run("a", "new", key="thing-refused"), _run("b", "known", note=f"PB{FIRST}", citation="§2023:8.1"), _run("c", "undecided")]
     verdicts = judge / "verdicts" / "slice-01.json"
     verdicts.write_text(json.dumps({"slice": 1, "runs": runs, "new": [{**NEW, "edition": "2023", "class": "feature-missing"}]}), encoding="utf-8")
 
     def apply(*options):
-        kept, said = (V.work_upstream.SUITE, V.work.WORK, V.suite_rules, V.work.load), io.StringIO()
-        load = V.work.load
-        V.work_upstream.SUITE, V.work.WORK, V.suite_rules, V.work.load = suite, notes, lambda: ({}, {AT: {}}), lambda: load(notes)
+        kept, said = (V.gnucobol_register.SUITE, V.work.WORK, V.work.GNUCOBOL_RECORDS, V.suite_rules), io.StringIO()
+        V.gnucobol_register.SUITE, V.work.WORK, V.work.GNUCOBOL_RECORDS, V.suite_rules = suite, ours, notes, lambda: ({}, {AT: {}})
         try:
             with contextlib.redirect_stdout(said):
                 return V.main([str(judge), *options]), said.getvalue()
         finally:
-            V.work_upstream.SUITE, V.work.WORK, V.suite_rules, V.work.load = kept
+            V.gnucobol_register.SUITE, V.work.WORK, V.work.GNUCOBOL_RECORDS, V.suite_rules = kept
 
     before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
     code, said = apply("--dry-run")
@@ -146,10 +147,11 @@ def case_05_the_files_are_applied_once_and_a_second_time_change_nothing(expect):
     expect("the files are applied, and the undecided run is listed", code == 0 and "2 judged, 1 undecided; 1 new record(s), 2 meas" in said
            and "undecided: 2023 c" in said, said)
     a, b, c = (json.loads((held / AT / f"{t}.json").read_text(encoding="utf-8")) for t in "abc")
-    expect.equal("the new record takes the next free number", a["defects"], [f"PB{V.FIRST_ID + 1}"])
-    [made] = [n for n in V.work.load(notes) if n["id"] == f"PB{V.FIRST_ID + 1}"]
+    expect.equal("the new record takes the number after the highest of both registers", a["defects"], [f"PB{FIRST + 6}"])
+    [made] = [n for n in V.work.load(notes) if n["id"] == f"PB{FIRST + 6}"]
+    expect("the register of each edition lists it", f"records/PB{FIRST + 6}.md" in (notes.parent / f"{AT}.md").read_text(encoding="utf-8"))
     expect.equal("an entry of the edition 2023 is a request, whatever its runs show beside it", made["upstream_edition"], "2023")
-    expect.equal("the known defect is linked, the undecided run is as it was", (b["defects"], c["cause"]), ([f"PB{V.FIRST_ID}"], "unclassified"))
+    expect.equal("the known defect is linked, the undecided run is as it was", (b["defects"], c["cause"]), ([f"PB{FIRST}"], "unclassified"))
     after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
     code, said = apply()
     expect("a second application changes nothing", code == 0 and "0 new record(s), 0 measurement(s) changed" in said
@@ -157,7 +159,7 @@ def case_05_the_files_are_applied_once_and_a_second_time_change_nothing(expect):
     runs[1]["note"] = "PB1"
     verdicts.write_text(json.dumps({"slice": 1, "runs": runs, "new": [NEW]}), encoding="utf-8")
     code, said = apply()
-    expect("a note that is no record of the compiler refuses the whole set", code == 1 and "PB1 is no upstream record" in said
+    expect("a note that is no record of the compiler refuses the whole set", code == 1 and "PB1 is no record of gnucobol" in said
            and "nothing written" in said, said)
 
 
@@ -191,12 +193,12 @@ def case_07_an_entry_no_run_shows_gets_its_record_too(expect):
     kept, _, left = V.standing(verdicts, record)
     expect.equal("it stays when no run fails", ([n["key"] for n in kept[V.EXTRA]["new"]], left), (["dev-only", "mended"], []))
     notes = scratch_dir("upstream-verdicts-extra-notes-")
-    for n, new in enumerate((only, fixed), V.FIRST_ID):
+    for n, new in enumerate((only, fixed), FIRST):
         (notes / f"PB{n}.md").write_text(V.record_text(f"PB{n}", new, set(), f"x, key {new['key']}", False, "2026-01-01"), encoding="utf-8")
     dev, mended = V.work.load(notes)
-    expect.equal("both records meet the bar", [V.work.upstream_problems(n) for n in (dev, mended)], [[], []])
-    expect.equal("a defect of the development build alone", (dev["upstream_version"], dev["upstream_in"], dev["upstream_not_in"], dev["status"]),
-                 (V.DEVELOPMENT, [V.DEVELOPMENT], [V.RELEASE], "open"))
+    expect.equal("both records meet the bar", [V.gnucobol_register.record_problems(n) for n in (dev, mended)], [[], []])
+    expect.equal("a defect of the development build alone", (dev["upstream_version"], dev["upstream_in"], dev["upstream_not_in"]),
+                 (V.DEVELOPMENT, [V.DEVELOPMENT], [V.RELEASE]))
     expect.equal("and one it mended", (mended["upstream_in"], mended["upstream_not_in"]), ([V.RELEASE], [V.DEVELOPMENT]))
 
 

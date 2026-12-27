@@ -1346,7 +1346,7 @@ conformance-suite/
   adapters/<compiler>.json      compile, run, flag and conformance commands, the driver as entry, edition map (§5)
   baselines/<compiler>/<edition>/<test id>.json     the compiler's recorded verdict of one test at one edition (§5)
   measurements/<compiler>/<edition>/<test id>.json  the compiler's verdict of one test an edition's catalog rows name, and a
-                                failure's bucket, cause and upstream records, for every version measured (§5)
+                                failure's bucket, cause and GnuCOBOL records, for every version measured (§5)
   readings/<rule-digest>.json   what readers found the cleared tests to show of one rule text (§6.1.1)
   measurements/<compiler>/record.json  the version line of the compiler measured, the editions whose record is complete, and
                                 per version and edition the most failures with no cause or no link (§5)
@@ -1559,7 +1559,7 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
   (`wrote more than 1024 MiB of files (a runaway)`, `held more than 4096 MiB of memory (a runaway)`), as a crash is, and the
   hang guard is the limit of its time. The working directory goes with the test. The cases are a GnuCOBOL preprocessor loop on a
   REPLACE test, which wrote about 100 GB of temporary file in the 600 s of the hang guard, and two compiles of a partial-word
-  REPLACING test, which came to hold 46 GiB.
+  REPLACING test (kb/GnuCOBOL PB8658), which came to hold 46 GiB.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
   the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
   each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a
@@ -1595,18 +1595,19 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
   WiseOwl's own record it is a FAIL, whose diagnostic belongs at the marked line. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`.
-  **The link to the upstream register.** A failure of either of the first two causes names the `kb/Work` notes of kind
-  `upstream` it shows, `"defects": ["PB<number>", ...]`: one note is one defect or missing feature of the compiler, and many
+  **The link to the GnuCOBOL register.** A failure of either of the first two causes names the records of `kb/GnuCOBOL/records/`
+  it shows, `"defects": ["PB<number>", ...]`: one record is one defect or missing feature of the compiler, and many
   tests show it. A failure that shows a defect and a 2023 request is a nonconformance.
-  Failures of the second cause are counted apart from the nonconformances (`work.py upstream`). The link is part of the test's adjudication,
+  Failures of the second cause are counted apart from the nonconformances (`gnucobol_register.py --list`). The link is part of the test's adjudication,
   so a renamed test carries it and `record` keeps it while the bucket is the same. The generator reads no `kb/` file: it checks the
-  link's shape, and `work.py check` (`scripts/spec/work_upstream.py`) refuses a link to a note that does not exist, is no upstream
-  record of this compiler, is withdrawn, or does not have the defect in a version that shows the failure. A failure with no cause,
+  link's shape, and `scripts/spec/gnucobol_register.py --check` refuses a link to a record that does not exist, is not of this compiler or does
+  not have the defect in a version that shows the failure. The registers `kb/GnuCOBOL/<edition>.md` are written from the records
+  (`--write`), each with every known defect that breaks a rule of its edition. A failure with no cause,
   or the compiler's with no link, is OWED. `record.json` holds for each edition the most that may be owed: `generate.py --check`
   refuses more, so a new failure arrives categorized and linked, and only `measurements.py owed --lower` changes the count, down.
   A recorded verdict that disagrees with the test's header and the profile on whether the test applies is out of date
   (`measurements.misapplied`): the tree is RED until the test is run again.
-  `work.py upstream` gives for each record the tests that show it, and in one line how many defects are known and how many
+  `gnucobol_register.py --list` gives for each record the tests that show it, and in one line how many defects are known and how many
   are not reported.
   **Several versions of one compiler.** The record's own version is the release every change is measured on. Another version
   (`3.3-dev r5751`, `4.0-dev r<revision>`) is measured with `measure_version.py --version V --install DIR`, whole or in parts,
@@ -1614,9 +1615,9 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
   that fail alike share it and it is made once; `"judged"` holds that of a bucket the record's own version does not show. The
   header holds for each version its counts and the editions it is completely measured at (`complete`): until its first
   measurement of an edition is complete, a part that measures more tests adds what they owe, and from then on the count only
-  falls. `work.py upstream` says which versions are not complete. A test with no entry was not measured on that version; `bring_current.py` drops the entries of a test whose program changed. Each
-  version has its own counts, and `work.py upstream` answers for each how many defects are still there and unreported. An
-  upstream record names the versions with and without its defect (`upstream_in`, `upstream_not_in`).
+  falls. `gnucobol_register.py --list` says which versions are not complete. A test with no entry was not measured on that version; `bring_current.py` drops the entries of a test whose program changed. Each
+  version has its own counts, and `gnucobol_register.py --list` answers for each how many defects are still there and unreported. An
+  record names the versions with and without its defect (`upstream_in`, `upstream_not_in`).
   **Judging in bulk.** `python scripts/spec/upstream_verdicts.py DIR` applies the verdict files of several judges together: it
   sets causes and links and writes one record for each new defect, or refuses the whole set and names every gap.
   A population is wider than the edition's suite: a test clears into the suite only once its verdict is recorded (§8

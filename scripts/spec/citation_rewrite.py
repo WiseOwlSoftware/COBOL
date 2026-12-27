@@ -530,7 +530,7 @@ def _couple(plan: Plan, texts: dict[str, str]) -> None:
 
 def never_rewritten(rel: str) -> bool:
     """A file no run rewrites: the work register's note bodies (their owner's history), the DEVLOG, a generated file."""
-    return rel.startswith((audit.REGISTER_HISTORY, "DEVLOG/")) or GENERATED.search(rel) is not None
+    return rel.startswith((*audit.REGISTER_HISTORY, "DEVLOG/")) or GENERATED.search(rel) is not None
 
 
 def plan_for(prefixes: list[str]) -> Plan:

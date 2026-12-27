@@ -26,9 +26,9 @@ discarded. The views of the register are the subcommands below (kb/Work PB3799);
     python scripts/spec/work.py blocked    # open notes waiting on an open blocker, or held (owner, blocked)
     python scripts/spec/work.py unharmed   # open notes with no harm flag: deferred on purpose, never forgotten
     python scripts/spec/work.py analyses   # every analysis note;  landed: finished defects and the rows each closed
-    python scripts/spec/work.py upstream   # records of another project's defects, the tests that show each, and the summary
                                            # (every view takes --json and --top N)
     python scripts/spec/work.py stats      # counts by kind/status/harm
+    python scripts/spec/work.py next-id    # the id of a new note or a new GnuCOBOL record
     python scripts/spec/work.py backfill-editions [--write]             # seed `editions:` where a non-terminal note lacks it
     python scripts/spec/work.py set-editions --from <file.json> [--write]  # a recorded judgment: the value and its reason
     PYTHONPATH=scripts python scripts/selftests/spec/work/test_work.py   # this module's cases (the frontmatter reader among them)
@@ -66,12 +66,9 @@ edition's text (`§1985:` ...) without declaring it unless a recorded judgment (
 the check, the seed and the narrowing are `work_editions.py`; `declared_editions` here is the field's one reader, and
 `edition_status.py` part 3 reads nothing else.
 
-⭐ `kind: upstream` — A RECORD OF ANOTHER PROJECT'S DEFECT. GnuCOBOL's
-departures from ISO and its defects, found by our differentials, are kept as notes carrying a minimal repro, the exact
-command, the observed result, a checked ISO citation and a draft report, so an issue or a patch can be filed later.
-:func:`upstream_problems` holds each to that bar and keeps it OUT of every list of our work (`process_only`, no
-cluster or tier). A failure the conformance suite measured names the records it shows, and each record names the versions that
-have the defect (`work_upstream.py`, the checks and the counts of both); its cases (scripts/selftests/spec/work/test_work.py) hold each way of failing that bar.
+GNUCOBOL'S FAULTS ARE NO WORK OF OURS. They have a register of their own, `kb/GnuCOBOL/` (`gnucobol_register.py`), whose records are
+read by the reader here (`read_notes`) and take their ids from the same numbers (`next_id`, `python scripts/spec/work.py next-id`).
+`check` refuses one filed here (`foreign_problems`).
 
 ⛔ AND THE READER ITSELF IS A GATE: `parse_frontmatter` is THE reader of the register — there is no second one — and
 its cases (scripts/selftests/spec/work/test_work.py) hold it to `tests/version-matrix/work-frontmatter-cases.json`, the
@@ -105,8 +102,10 @@ def clauses_2023(text: str) -> set[str]:
 QUEUE = REPO / "docs" / "rearchitecture" / "CONFORMANCE-FIX-QUEUE.md"
 PLAN = REPO / "docs" / "REARCHITECTURE_PLAN.md"
 WORK = REPO / "kb" / "Work"
+#: The records of GnuCOBOL's faults (`gnucobol_register.py`), whose ids come from the same numbers.
+GNUCOBOL_RECORDS = REPO / "kb" / "GnuCOBOL" / "records"
 
-KINDS = {"defect", "analysis", "adjudication", "decision", "upstream"}
+KINDS = {"defect", "analysis", "adjudication", "decision"}
 STATUSES = {"open", "half", "landed", "owner", "blocked", "retired"}
 #: The statuses that mean an item is DONE — the ONE vocabulary every reader of the register asks (a reader with a
 #: status list of its own would hold statuses that `check` rejects). A view of open work shall exclude every one of them
@@ -494,8 +493,24 @@ def read_notes(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[str]]:
             refused.append(why)
     for d in sorted(work_dir.iterdir() if work_dir.is_dir() else (), key=lambda e: e.name):
         if d.is_dir() and not (work_dir / f"{d.name}.md").is_file():
-            refused.append(f"{d.name}/: addenda of a note that does not exist — kb/Work/{d.name}.md is missing (PB5110)")
+            refused.append(f"{d.name}/: addenda of a note that does not exist — {d.name}.md is missing (PB5110)")
     return items, refused
+
+
+def ids_in(directory: pathlib.Path) -> set[str]:
+    """The ids of the notes (or records) of a register: the names of its files."""
+    return {p.stem for p in directory.glob("*.md") if NOTE_FILE.match(p.name)}
+
+
+def next_id() -> str:
+    """The id of a new note or a new GnuCOBOL record: the number after the highest either register holds, so none is given twice."""
+    return f"PB{max((id_order(i)[0] for i in ids_in(WORK) | ids_in(GNUCOBOL_RECORDS) if i.startswith('PB')), default=0) + 1}"
+
+
+def shared_id_problems() -> list[str]:
+    """An id that both registers hold: one of its two files takes another (`next_id`)."""
+    return [f"{i} is a note of kb/Work and a record of kb/GnuCOBOL: give the newer one another id (`python scripts/spec/work.py next-id`)"
+            for i in sorted(ids_in(WORK) & ids_in(GNUCOBOL_RECORDS), key=id_order)]
 
 
 def load(work_dir: pathlib.Path = WORK) -> list[dict]:
@@ -602,218 +617,20 @@ def flaky_cases_shape(it: dict) -> list[str]:
     return []
 
 
-# ── the `upstream` kind: a record of ANOTHER implementation's defect ────────────────────────────
-#
-# ⭐ WHY A KIND, NOT A DEFECT. Our two differentials find GnuCOBOL's departures from ISO and its outright defects, and the
-# findings lived as counted prose in evidence documents, with the witness programs in git-ignored run directories on one
-# machine. An `upstream` note is the record that survives them: a minimal repro, the exact `cobc`
-# command, the observed result, a checked ISO citation, our compiler's result, the fix site in the other project's
-# source and the state of the report, to the owner's eight-item bar. It is a note about a GnuCOBOL user, never
-# about ours, so it is kept OUT of every list that plans our work by ONE rule, checked below: it is `process_only`
-# (`actionable`, `next`, the ledger's compiler-work counts and the fuzz cadence's open-note rule already read that flag,
-# and its harm flags describe the GnuCOBOL user) and it is in no cluster, tier or blocking chain (so no campaign lane,
-# planner or `next --cluster` ever offers it). `work.py upstream` lists the records, and `unharmed` leaves them out.
-UPSTREAM_CLASSES = ("crash", "wrong-output", "rejects-legal-source", "accepts-forbidden-source",
-                    "not-implemented-at-run-time", "feature-missing")
-UPSTREAM_STATUSES = ("unreported", "reported", "fixed-upstream", "declined", "duplicate", "withdrawn")
-#: The upstream states that end the matter: the note's own `status` is then terminal (and only then). `withdrawn` is the
-#: one ending reached without the other project: vetting found the record is no defect there (an optional element it does
-#: not claim, implementor latitude) or merged it into another record, which the body names; it was never reported, so it
-#: carries no `upstream_ref`, and the fuzz ledger does not count it as a bug found (fuzz_history.from_fuzzing).
-UPSTREAM_DONE = ("fixed-upstream", "declined", "duplicate", "withdrawn")
-#: The upstream states that never reached the other project, so a record in one carries no `upstream_ref`.
-UPSTREAM_UNFILED = ("unreported", "withdrawn")
-UPSTREAM_EDITIONS = tuple(str(y) for y in EDITIONS)
-#: The edition whose behaviour only the newest standard requires: a request for a feature, never a bug against a release
-#: that claims an older `-std` (item 4 of the bar).
-UPSTREAM_FEATURE_EDITION = "2023"
-UPSTREAM_KEYS = ("upstream_project", "upstream_version", "upstream_class", "upstream_status", "upstream_edition",
-                 "upstream_ref", "upstream_in", "upstream_not_in")
-#: The body sections that carry the bar's eight items, by the words each `## ` heading opens with. The class (item 5)
-#: is `upstream_class`, and the checked citation (item 4) is also `spec_refs`.
-UPSTREAM_SECTIONS = ("Minimal test case", "Environment", "Observed result", "Expected result", "Our compiler",
-                     "Fix site", "Upstream state", "Draft issue")
-#: The longest fenced block a record may carry. A minimal repro is a few dozen lines; a longer block is a program lifted
-#: from the other project's GPL testsuite, which the owner forbids committing (standing requirement 3).
-UPSTREAM_MAX_FENCE_LINES = 60
-#: The `## Draft issue` section is the text an owner approves for publication (standing requirement 2), so it
-#: OPENS with its one-line title, `**Title:** ...` followed by a blank line: an instruction to the filer put ahead of
-#: it, or a title wrapped onto a second line, would be copied into the posted issue.
-_DRAFT_TITLE = re.compile(r"\A\s*\*\*Title:\*\*[ \t]+(?P<title>\S[^\n]*)\n[ \t]*(\n|\Z)")
-#: ⛔ A CORRECTION IS APPLIED IN PLACE. A note that states a correction beside the text it contradicts ("where it
-#: differs, this paragraph governs") leaves the uncorrected sentence in the sections a filer copies: the phrase is how
-#: such a note announces itself, so it is refused rather than read around.
-_UNAPPLIED_CORRECTION = re.compile(r"this paragraph governs", re.IGNORECASE)
-#: A fence line: a run of three or more backticks or tildes (CommonMark 0.31 section 4.5, fenced code blocks), with
-#: whatever follows it. Any indentation is accepted, so a fence inside a list item counts too: the guard below would
-#: rather see one fence too many than miss a block.
-_FENCE = re.compile(r"^[ \t]*(?P<run>`{3,}|~{3,})(?P<rest>.*)$")
-_SECTION_HEADING = re.compile(r"^(#{1,2})[ \t]+(.*?)\s*$")
-_SPEC_REF = re.compile(r"\A[0-9A-Z][0-9A-Za-z.]*\Z")
-
-
-def fenced_blocks(body: str) -> tuple[set[int], list[tuple[int, bool]]]:
-    """THE ONE FENCE TRACKER of a note body: `(the indexes of the lines a fenced block opens, holds or
-    closes, every block as (its line count, whether it closed))`.
-
-    ⛔ ONE TRACKER, BECAUSE TWO DRIFTED. `body_sections` and the GPL size guard each kept their own toggle on a
-    backtick-only pattern, so a tilde fence was invisible to both (its program uncounted, its `## ` lines read as
-    headings) and a block whose closing fence was missing was never counted at all. A fence opens on three or more
-    backticks or tildes (a backtick fence's info string holds no backtick) and closes only on a run of the SAME
-    character at least as long with nothing after it (CommonMark 0.31 section 4.5); a block still open at the end of
-    the body is reported, unclosed, with its lines so far."""
-    inside: set[int] = set()
-    blocks: list[tuple[int, bool]] = []
-    for first, last, lines, closed in _scan_fences(body):
-        inside.update(range(first, last + 1))
-        blocks.append((len(lines), closed))
-    return inside, blocks
-
-
-def fenced_block_texts(body: str) -> list[str]:
-    """The text inside every CLOSED fenced block of a note body, in order, as :func:`fenced_blocks` reads the fences (the
-    one tracker: a reader that needs a block's lines, as `scripts/fuzz_triage.py` does to match a repro, asks here)."""
-    return [chr(10).join(lines) for _first, _last, lines, closed in _scan_fences(body) if closed]
-
-
-def _scan_fences(body: str) -> list[tuple[int, int, list[str], bool]]:
-    """Every fenced block of `body` as `(index of its opening fence line, index of its last line, the lines between the
-    fences, whether a closing fence ended it)`: the loop :func:`fenced_blocks` and :func:`fenced_block_texts` share."""
-    out: list[tuple[int, int, list[str], bool]] = []
-    run: str | None = None
-    first = 0
-    held: list[str] = []
-    last = -1
-    for last, line in enumerate(body.splitlines()):
-        m = _FENCE.match(line)
-        if run is None:
-            if m and not (m["run"][0] == "`" and "`" in m["rest"]):
-                run, first, held = m["run"], last, []
-            continue
-        if m and m["run"][0] == run[0] and len(m["run"]) >= len(run) and not m["rest"].strip():
-            out.append((first, last, held, True))
-            run = None
-        else:
-            held.append(line)
-    if run is not None:
-        out.append((first, last, held, False))
-    return out
-
-
-def body_sections(body: str) -> dict[str, str]:
-    """The `## ` sections of a note body as `{heading text: the lines under it up to the next heading of level 1 or 2}`
-    (a `#` line inside a fenced block, as :func:`fenced_blocks` reads them, is no heading)."""
-    fenced, _ = fenced_blocks(body)
-    out: dict[str, list[str]] = {}
-    cur: str | None = None
-    for i, line in enumerate(body.splitlines()):
-        if i not in fenced and (h := _SECTION_HEADING.match(line)):
-            cur = h.group(2) if len(h.group(1)) == 2 else None
-            if cur is not None:
-                out.setdefault(cur, [])
-            continue
-        if cur is not None:
-            out[cur].append(line)
-    return {k: chr(10).join(v) for k, v in out.items()}
-
-
-def section_named(sections: dict[str, str], name: str) -> str | None:
-    """The text of the `## ` section whose heading opens with `name` (case-insensitive; the bar's words, as
-    :data:`UPSTREAM_SECTIONS` names them), or None: the ONE lookup of a bar section, used by :func:`upstream_problems` and
-    by the tools that build an `upstream` record (`scripts/fuzz_triage.py`)."""
-    return next((t for h, t in sections.items() if h.lower().startswith(name.lower())), None)
-
-
-def draft_title(draft_issue: str) -> str | None:
-    """The one-line title a `## Draft issue` section opens with, or None when it does not open with `**Title:** ...`
-    followed by a blank line (the shape :func:`upstream_problems` demands)."""
-    m = _DRAFT_TITLE.match(draft_issue)
-    return m["title"].strip() if m else None
-
-
-def upstream_problems(it: dict) -> list[str]:
-    """What is wrong with one note as an `upstream` record, or (for any other kind) with an `upstream_*` key it carries.
-
-    ⛔ THE BAR IS CHECKED, NOT HOPED FOR: a record that cannot yet meet the owner's eight items stays in the
-    harvest and is never filed half, so a note missing one is refused here rather than waved through as "partial". What
-    is checked is what the note alone can show: the structured fields, the eight body sections non-empty, a spelled
-    citation, the GPL size guard on fenced blocks, and the planning exclusion. Whether the citation is the right clause
-    is `cite.py --check`'s, and whether the repro reduces further is the refuter's; no script decides either."""
-    f = it["_file"]
-    if it.get("kind") != "upstream":
-        return [f"{f}: {k} on a note of kind {it.get('kind')!r} — the upstream_* fields belong to `kind: upstream` "
-                f"records only (kb/Work PB3838)" for k in UPSTREAM_KEYS if k in it]
-    bad: list[str] = []
-
-    def need(why: str) -> None:
-        bad.append(f"{f}: upstream record {why} (kb/Work PB3838)")
-
-    if it.get("process_only") is not True:
-        need("must set `process_only: true`: it describes a defect in another project, so it ranks nothing in our Fix "
-             "next and is counted as no compiler work of ours")
-    for k in ("cluster", "tier", "blocked_by", "inventory_rows", "closes_rows", "frontier_model"):
-        if it.get(k):
-            need(f"names `{k}`, which plans or claims OUR work: a record sits outside every campaign, tier, blocking "
-                 f"chain, inventory row and dispatch (relate it with `related:` instead)")
-    for k in ("upstream_project", "upstream_version"):
-        if not isinstance(it.get(k), str) or not it[k].strip():
-            need(f"has no `{k}` (the project and the exact release the repro was run on)")
-    for k, allowed in (("upstream_class", UPSTREAM_CLASSES), ("upstream_status", UPSTREAM_STATUSES),
-                       ("upstream_edition", UPSTREAM_EDITIONS)):
-        if it.get(k) not in allowed:
-            need(f"has {k} {it.get(k)!r}, not one of {list(allowed)}")
-    if it.get("upstream_edition") == UPSTREAM_FEATURE_EDITION and it.get("upstream_class") != "feature-missing":
-        need(f"claims edition {UPSTREAM_FEATURE_EDITION} with class {it.get('upstream_class')!r}: a behaviour only the "
-             f"newest edition requires is a feature request (class `feature-missing`), never a bug against a release "
-             f"that claims an older -std")
-    import work_upstream  # noqa: PLC0415  (this directory's; it imports this module)
-
-    for why in work_upstream.version_problems(it):
-        need(why)
-    refs = it.get("spec_refs")
-    if not isinstance(refs, list) or not refs or not all(isinstance(r, str) and _SPEC_REF.match(r) for r in refs):
-        need(f"has `spec_refs` {refs!r}: it names the ISO clause(s) the expected result rests on, as clause numbers "
-             f"(each validated with `python scripts/spec/cite.py --check`)")
-    ref = it.get("upstream_ref")
-    if it.get("upstream_status") in UPSTREAM_UNFILED and ref:
-        need(f"is `{it.get('upstream_status')}` but carries upstream_ref {ref!r}")
-    elif it.get("upstream_status") in UPSTREAM_STATUSES and it.get("upstream_status") not in UPSTREAM_UNFILED and not ref:
-        need(f"is `{it.get('upstream_status')}` but has no `upstream_ref` (the ticket or patch link)")
-    if it.get("upstream_status") in UPSTREAM_STATUSES:
-        done = it.get("upstream_status") in UPSTREAM_DONE
-        if done != (it.get("status") in TERMINAL_STATUSES):
-            need(f"has upstream_status {it.get('upstream_status')!r} but status {it.get('status')!r}: the note is "
-                 f"terminal exactly when the matter is ended upstream ({list(UPSTREAM_DONE)})")
-    body = it.get("_body", "")
-    sections = body_sections(body)
-    for name in UPSTREAM_SECTIONS:
-        text = section_named(sections, name)
-        if text is None:
-            need(f"has no `## {name}` section (the bar's eight items, PB3838)")
-        elif not text.strip():
-            need(f"has an empty `## {name}` section")
-        elif name == "Draft issue" and not _DRAFT_TITLE.match(text):
-            need("has a `## Draft issue` section that does not open with its one-line `**Title:** ...` followed by a "
-                 "blank line: the section is the text published as the issue, so nothing precedes the title and the "
-                 "title does not wrap (apply a correction to the draft's own text instead)")
-    if _UNAPPLIED_CORRECTION.search(body):
-        need("states a correction that `governs` text it contradicts: apply the correction in place, in every section "
-             "it touches (Observed, Expected, Fix site, Draft issue), so no section a filer copies still says the "
-             "corrected thing")
-    for n, closed in fenced_blocks(body)[1]:
-        if not closed:
-            need(f"has an unclosed fence ({n} lines to the end of the note): close it, so the size guard and the "
-                 f"sections after it read the note as it renders")
-        if n > UPSTREAM_MAX_FENCE_LINES:
-            need(f"carries a fenced block of {n} lines (the cap is {UPSTREAM_MAX_FENCE_LINES}): a minimal repro is "
-                 f"smaller, and a long block is how GPL testsuite text gets committed")
-    return bad
+def foreign_problems(it: dict) -> list[str]:
+    """A fault of GnuCOBOL filed as work of ours: the kind `upstream`, or a key of such a record on a note."""
+    keys = sorted(k for k in it if k.startswith("upstream_"))
+    if it.get("kind") != "upstream" and not keys:
+        return []
+    said = "has the kind `upstream`" if it.get("kind") == "upstream" else f"has the key(s) {', '.join(keys)}"
+    return [f"{it['_file']}: {said}: a fault of GnuCOBOL is no work of ours, and its record is kb/GnuCOBOL/records/{it['_file']} "
+            f"(scripts/spec/gnucobol_register.py says what it holds)"]
 
 
 def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[str]]:
     """`(the notes under work_dir, every problem of the register)`: the unreadable notes (read_notes), each note's own
     schema, the topology and the site blocks, duplicate ids and, for the repository's OWN register only, the audits
-    that compare it with the rest of the tree (the inventory, the closed departures, the R3 program, the measured failures): a
+    that compare it with the rest of the tree (the inventory, the closed departures, the R3 program, the ids of GnuCOBOL's records): a
     fixture directory (`--work`, this module's cases) has none of those to be compared with."""
     items, bad = read_notes(work_dir)
     for it in items:
@@ -825,7 +642,8 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
         if it.get("id") and it["_file"] != f'{it["id"]}.md':
             bad.append(f'{it["_file"]}: the note\'s id is {it["id"]!r}, so its file is {it["id"]}.md — one note per file, '
                        f'named by its id (kb/Work PB5110)')
-        if it.get("kind") not in KINDS:
+        bad += (foreign := foreign_problems(it))
+        if it.get("kind") not in KINDS and not foreign:
             bad.append(f'{it["_file"]}: kind {it.get("kind")!r} not in {sorted(KINDS)}')
         if it.get("status") not in STATUSES:
             bad.append(f'{it["_file"]}: status {it.get("status")!r} not in {sorted(STATUSES)}')
@@ -861,7 +679,6 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
         bad += flaky_cases_shape(it)
         bad += frontier_model_shape(it)
         bad += process_only_problems(it)
-        bad += upstream_problems(it)
     import work_editions  # noqa: PLC0415  (this directory's; it imports this module)
 
     bad += work_editions.problems(items)
@@ -879,9 +696,7 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
         bad += work_inventory.live_problems(items, TERMINAL_STATUSES)
         bad += closed_departure_problems(items, REPO / "conformance-suite" / "closed-departures.json")
         bad += r3_program_problems(items)
-        import work_upstream  # noqa: PLC0415  (this directory's; it imports this module)
-
-        bad += work_upstream.live_problems(items)
+        bad += shared_id_problems()
     return items, bad
 
 
@@ -950,8 +765,7 @@ HARM_LABELS = {
 }
 HARM_FLAGS = tuple(HARM_LABELS)
 #: The kinds whose open notes must set a harm flag or `process_only: true` (register_problems): the two
-#: kinds that describe our compiler's behavior. A decision or adjudication records a ruling, and an upstream record
-#: describes another project.
+#: kinds that describe our compiler's behavior. A decision or adjudication records a ruling.
 HARM_CHECKED_KINDS = ("defect", "analysis")
 #: The harm words a review finding or an adjudicator's record uses (`wrong-answer`) and the frontmatter flag each files as
 #: (`wrong_answer`): HARM_FLAGS and `silent`, the qualifier no class ranks.
@@ -983,8 +797,8 @@ def inherited_harm(items: list[dict]) -> dict[str, list[str]]:
     or through a chain, would never be listed in `next` by a register that ranked only stored flags, and the harmed
     notes would wait for ever. Derived, never stored: the ONE reading `actionable`,
     `view_notes`, the planner's ready view (clusters.ready_notes_view) and the landing order
-    (prune_worktrees.note_rank) share. Another project's record (kind upstream) inherits nothing, and a link held
-    `owner` ends the walk: the owner has not decided that work, so nothing below it is owed."""
+    (prune_worktrees.note_rank) share. A link held `owner` ends the walk: the owner has not decided that work, so nothing
+    below it is owed."""
     by_id = {i.get("id"): i for i in items}
     owed: dict[str, set[str]] = {}
     for h in items:
@@ -994,8 +808,7 @@ def inherited_harm(items: list[dict]) -> dict[str, list[str]]:
         stack, seen = list(open_blockers(h, by_id)), set()
         while stack:
             b = stack.pop()
-            if (b in seen or b not in by_id or by_id[b].get("kind") == "upstream"
-                    or by_id[b].get("status") not in INHERITING_STATUSES):
+            if b in seen or b not in by_id or by_id[b].get("status") not in INHERITING_STATUSES:
                 continue
             seen.add(b)
             owed.setdefault(b, set()).update(flags)
@@ -1048,19 +861,14 @@ VIEWS = {
     "blocked": ("open notes that wait on an open blocker or are held (status owner or blocked)",
                 lambda it, by_id: _is_open(it) and bool(waiting_on(it, by_id)),
                 lambda it: (it.get("kind", ""), it.get("id", ""))),
-    "unharmed": ("open notes with no harm flag set (the exact complement of `next`'s harm test; an upstream record is "
-                 "another project's defect and is listed by `upstream`)",
-                 lambda it, by_id: (_is_open(it) and it.get("kind") != "upstream"
-                                    and not any(it.get(f) for f in HARM_FLAGS)),
+    "unharmed": ("open notes with no harm flag set (the exact complement of `next`'s harm test)",
+                 lambda it, by_id: _is_open(it) and not any(it.get(f) for f in HARM_FLAGS),
                  lambda it: (it.get("kind", ""), it.get("id", ""))),
     "analyses": ("every analysis note", lambda it, by_id: it.get("kind") == "analysis",
                  lambda it: (it.get("status", ""), it.get("id", ""))),
     "landed": ("defect notes whose landing is done (landed or retired) and the inventory rows each closed; finished "
                "work, never a worklist", lambda it, by_id: it.get("kind") == "defect" and not _is_open(it),
                lambda it: (it.get("id", ""),)),
-    "upstream": ("records of another project's defects (kind upstream), by their state there",
-                 lambda it, by_id: it.get("kind") == "upstream",
-                 lambda it: (it.get("upstream_status", ""), it.get("id", ""))),
 }
 
 
@@ -1076,43 +884,26 @@ def view_notes(items: list[dict], view: str) -> list[dict]:
 def view_row(it: dict, by_id: dict[str, dict]) -> dict:
     """One note as a listing row (the `--json` form of every view): what a reader scans for."""
     title = re.sub(rf"^{re.escape(str(it.get('id')))}\s*[—-]\s*", "", str(it.get("title", "")))
-    row = {"id": it.get("id"), "kind": it.get("kind"), "status": it.get("status"), "severity": it.get("severity"),
+    return {"id": it.get("id"), "kind": it.get("kind"), "status": it.get("status"), "severity": it.get("severity"),
            "area": it.get("area"), "harm": harm_label(it), "title": title,
            "waiting_on": waiting_on(it, by_id), "closes_rows": it.get("closes_rows") or [],
            "closes_rows_reason": it.get("closes_rows_reason") or ""}
-    row.update({k: it[k] for k in UPSTREAM_KEYS if k in it})
-    return row
 
 
-def print_view(items: list[dict], view: str, as_json: bool, top: int | None = None,
-               measured: dict[str, dict] | None = None) -> int:
-    """Print one of VIEWS. `measured` is the second compilers' measured failures (`work_upstream.measured_failures`), which the
-    `upstream` view counts against its records; a fixture register is counted against none."""
+def print_view(items: list[dict], view: str, as_json: bool, top: int | None = None) -> int:
+    """Print one of VIEWS."""
     by_id = {i.get("id"): i for i in items}
     rows = [view_row(i, by_id) for i in view_notes(items, view)]
-    summaries: list[dict] = []
-    if view == "upstream":
-        import work_upstream  # noqa: PLC0415  (this directory's; it imports this module)
-
-        shown, summaries = work_upstream.shown_by(measured or {}), work_upstream.summary(items, measured or {})
-        for r in rows:
-            r["tests"] = shown.get(r["id"], [])
     if as_json:
-        print(json.dumps({"view": view, "notes": rows, **({"summary": summaries} if summaries else {})}, ensure_ascii=False))
+        print(json.dumps({"view": view, "notes": rows}, ensure_ascii=False))
         return 0
     print(f"{view}: {len(rows)} note(s) — {VIEWS[view][0]}")
     for r in rows[:top]:
         detail = "waits on " + ", ".join(r["waiting_on"]) if view == "blocked" else ""
         if view == "landed":
             detail = f"closes {len(r['closes_rows'])} row(s)" if r["closes_rows"] else "closes none"
-        if view == "upstream":
-            print(f"  {r['id']:8} {str(r.get('upstream_status')):14} {str(r.get('upstream_class')):27} "
-                  f"{len(r['tests']):4} test(s)  {r['title'][:110]}".rstrip())
-            continue
         print(f"  {r['id']:8} {str(r['kind']):10} {str(r['status']):7} {str(r['severity']):6} {str(r['area'])[:22]:22} "
               f"{r['harm'][:20]:20} {detail}  {r['title'][:80]}".rstrip())
-    if view == "upstream":
-        work_upstream.print_summary(summaries)
     return 0
 
 
@@ -1832,11 +1623,10 @@ def process_only_problems(it: dict) -> list[str]:
     sites carried it, hidden from `next`. A note whose sites are all compiler code sets a harm flag from HARM_FLAGS,
     or states in `process_only_reason:` why its change reaches no user's program (a drift test that guards a site in
     `src/`, a rename with no behaviour change). A note naming no `src/` site, or one outside it too, is unaffected: its
-    work is tooling, tests or documents. An `upstream` record describes another project and is exempt by its kind. A
-    RESTRUCTURING note (a `**Wave kind:**` of extract, unify, move-and-rename, data-ize, delete or modernize: the
+    work is tooling, tests or documents. A RESTRUCTURING note (a `**Wave kind:**` of extract, unify, move-and-rename, data-ize, delete or modernize: the
     architecture review's behavior-neutral waves, DESIGN-architecture-review.md section 8.7) states its reason by that
     kind: its change reaches no user's program by construction, and the oracle that proves it is the wave's gate."""
-    if (not it.get("process_only") or it.get("kind") == "upstream" or it.get("status") in TERMINAL_STATUSES):
+    if not it.get("process_only") or it.get("status") in TERMINAL_STATUSES:
         return []
     sites = note_sites(it.get("_body", ""))
     if not sites.paths or not all(p.startswith(COMPILER_ROOT) for p in sites.paths):
@@ -1961,7 +1751,7 @@ EDITIONS_COMMANDS = ("backfill-editions", "set-editions")
 
 def main() -> int:
     ap =argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", nargs="?", choices=["migrate", "check", "next", "stats", *EDITIONS_COMMANDS, *VIEWS])
+    ap.add_argument("cmd", nargs="?", choices=["migrate", "check", "next", "next-id", "stats", *EDITIONS_COMMANDS, *VIEWS])
     ap.add_argument("--write", action="store_true", help="backfill-editions, set-editions: write (default: print only)")
     ap.add_argument("--from", dest="source", metavar="FILE", help="set-editions: the JSON records "
                     '[{"id": "PB1", "editions": [2002], "reason": "<one sentence>"}]')
@@ -1972,11 +1762,14 @@ def main() -> int:
                     "order, whatever their harm flags (a campaign; exit 1 when no note names it)")
     a = ap.parse_args()
     if a.cmd is None:
-        ap.error(f"a command (migrate, check, next, stats, {', '.join(VIEWS)})")
+        ap.error(f"a command (migrate, check, next, next-id, stats, {', '.join(VIEWS)})")
     if a.cmd == "migrate":
         return migrate()
     if a.cmd == "check":
         return check(pathlib.Path(a.work))
+    if a.cmd == "next-id":
+        print(next_id())
+        return 0
     if a.cmd in EDITIONS_COMMANDS:
         import work_editions  # noqa: PLC0415  (this directory's; it imports this module)
 
@@ -1989,14 +1782,7 @@ def main() -> int:
         ap.error("--cluster goes with next")
     items = load(pathlib.Path(a.work))
     if a.cmd in VIEWS:
-        measured = None
-        if a.cmd == "upstream" and pathlib.Path(a.work).resolve() == WORK.resolve():
-            import work_upstream  # noqa: PLC0415  (this directory's; it imports this module)
-
-            measured, unread = work_upstream.measured_failures()
-            if unread:
-                raise SystemExit("⛔ " + "\n   ".join(unread))
-        return print_view(items, a.cmd, a.json, a.top, measured)
+        return print_view(items, a.cmd, a.json, a.top)
     if a.cmd == "next" and a.cluster:
         return print_cluster(cluster_order(items, a.cluster), a.json)
     if a.cmd == "next":
