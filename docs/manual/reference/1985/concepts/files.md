@@ -204,8 +204,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-SORT-RELEASE-SIZE-85** (determination): a RELEASE of a record outside the SD's RECORD IS VARYING range at COBOL-85
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
-- **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow
-- **READ-STATUS-46** (documented non-support): a sequential READ whose I-O status is '46' takes neither the AT END nor the NOT AT END &gt; phrase ([§2023:14.9.30.4 GR21](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr21) → GR24)
+- **ADVANCING-PAGE-OVERFLOW** (determination): WRITE ADVANCING PAGE on a logical page is a page overflow
+- **READ-STATUS-46** (determination): a sequential READ whose I-O status is '46' takes neither the AT END nor the NOT AT END phrase ([§2023:14.9.30.4 GR21](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr21) → GR24)
 - **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
 - **DOC-A.1-104** (Annex A.1, implementor-defined): I-O status — the value placed when more than one value applies
 - **DOC-A.1-105** (Annex A.1, implementor-defined): I-O status, permanent error — the technique for correcting it

@@ -65,7 +65,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
-- **MCS** (documented non-support): Message Control System (MCS) asynchronous messaging
+- **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **DOC-A.1-125** (Annex A.1, implementor-defined): NULL — the value of NULL
 <!-- /generated:specifics -->
 

@@ -96,8 +96,8 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
-- **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
-- **MCS** (documented non-support): Message Control System (MCS) asynchronous messaging
+- **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
+- **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **DOC-A.1-125** (Annex A.1, implementor-defined): NULL — the value of NULL
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image

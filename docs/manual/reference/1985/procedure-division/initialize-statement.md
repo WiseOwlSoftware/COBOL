@@ -87,7 +87,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-INITIALIZE-NO-ITEM** (determination): INITIALIZE identifies identifier-1 also when its phrases select no item
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **D-USAGE-BIT** (determination): USAGE BIT — alignment and representation of data ([§2023:13.18.60.4 GR5](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr5) · [§2023:8.5.1.6.3](../../../../standard/2023/clause-8-5/#8-5-1-6-3))
-- **MCS** (documented non-support): Message Control System (MCS) asynchronous messaging
+- **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
 <!-- /generated:specifics -->
 

@@ -166,7 +166,8 @@ UNCHECKED = (":::caution[Transcription, not yet checked against the printed page
 
 
 def _token(rule_id: str) -> int:
-    return 1989 if rule_id.startswith("1989-") else 1985
+    """The edition a catalog id belongs to: `1989-AR-...`, `1985-GR-...`; a 2023 id carries no year (`GR-14.9.25.4-6`)."""
+    return int(rule_id[:4]) if rule_id[:4].isdigit() else 2023
 
 
 def clean(title: str) -> str:
@@ -194,6 +195,7 @@ class Page:
     rules: list[dict] = dataclasses.field(default_factory=list)
     description: str = ""
     order: int = 0
+    root: str = URL_ROOT               # the reference it is a page of: `reference/1985`, or ref_language.py's
 
     @property
     def key(self) -> str:
@@ -201,11 +203,11 @@ class Page:
 
     @property
     def path(self) -> str:
-        return f"{OUT}/{self.group}/{self.slug}.md"
+        return f"docs/manual/{self.root}/{self.group}/{self.slug}.md"
 
     @property
     def url(self) -> str:
-        return f"{URL_ROOT}/{self.group}/{self.slug}/"
+        return f"{self.root}/{self.group}/{self.slug}/"
 
 
 # ── the model ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -520,15 +522,23 @@ def _pages_cited(text: str, m: Model, succ: dict[str, set], via_2023: bool) -> d
 
 
 _CONFORMANCE_KINDS = {"2": "Annex A.3, processor-dependent", "3": "determination", "3.1": "Annex A.2, undefined",
-                      "3.2": "nonstandard extension", "4": "documented non-support", "5": "Annex A.4, optional module",
+                      "3.2": "nonstandard extension", "4": "optional facility", "5": "Annex A.4, optional module",
                       "7": "Annex A.1, implementor-defined", "8": "signed derivation", "9.1": "a COBOL-85 rule not supported"}
 _VIA_2023 = {"2", "3", "3.1", "3.2", "4", "5", "7"}
+
+
+def kind_of(section: str, text: str) -> str:
+    """What an entry of the conformance statement is. Section 4 holds the facilities an implementation may leave out, most of
+    them provided, and the determinations made about their rules."""
+    if section == "4" and "DETERMINATION" in text:
+        return _CONFORMANCE_KINDS["3"]
+    return _CONFORMANCE_KINDS.get(section, "COBOL-85 statement")
 
 
 def _title_of(key: str, text: str) -> str:
     """A conformance entry's title: the bold heading its body opens with, its key dropped, else its first sentence; at
     most 200 characters, never cut inside a citation."""
-    body = ref_pages.FRONTMATTER.sub("", text)
+    body = re.sub(r"^> ?", "", ref_pages.FRONTMATTER.sub("", text), flags=re.MULTILINE)     # an entry may be a blockquote
     cells = re.search(r"^cells: (\[.*\])$", text, re.MULTILINE)
     row = [c for c in json.loads(cells.group(1))[1:] if isinstance(c, str)] if cells else []
     if row:
@@ -556,8 +566,8 @@ def conformance_entries(root: Path = REPO) -> dict[str, list[tuple[str, str, str
         section = path.parent.name
         if path.stem in ("index", "epilogue"):
             continue
-        kind = _CONFORMANCE_KINDS.get(section, "COBOL-85 statement")
         text = path.read_text(encoding="utf-8")
+        kind = kind_of(section, text)
         for key, direct in _pages_cited(text, m, succ, section in _VIA_2023).items():
             out[key].append((path.stem, kind, _title_of(path.stem, text), direct))
     return out
@@ -635,7 +645,8 @@ def rules_seed(page: Page, root: Path) -> str:
                 if lead and not prev.endswith(lead):
                     out.append(f"- {ref_pages.md_escape(lead.replace('║', ''))}")
             shown = ("the general format (see Syntax)" if r["kind"] == "FMT" else _rule_text(r))
-            out.append(f"- `{r['id']}` {ref_standard.link(r['citation'], page.url, root)}: {shown}")
+            mark = f" *({r['mark']})*" if r.get("mark") else ""
+            out.append(f"- `{r['id']}` {ref_standard.link(r['citation'], page.url, root)}{mark}: {shown}")
             prev = r["text"]
         out.append("")
     return "\n".join(out)

@@ -802,9 +802,8 @@ procedure-name transfers as a GO TO (§2023:14.9.33.4 GR3) from the SORT's own d
 A USE procedure invoked by another USE procedure while the SORT is active is reached the same way, so the
 termination happens where the inner one ends. Every activation boundary the signal crosses ends with the range: the
 CALL boundary (`ProgramTable.CallProgram`, which also runs an INITIAL program's implicit CANCEL) and the method
-epilogue unwind as for any signal, and the callee's BY REFERENCE copy-out runs in its activation's `finally` when the
-activation returned OR ended this way (`SortTerminationSignal.EndsActivation`, a declining filter — a condition that
-terminates the run unit owes no copy-out). GOBACK / EXIT PROGRAM / STOP in the SORT's own declarative unwind by their
+epilogue unwind as for any signal, and the callee's BY REFERENCE copy-out runs in its activation's `finally` however the
+activation ends (§2023:14.2.3 GR8; the .NET caller of a run unit reads its arguments after a STOP RUN too). GOBACK / EXIT PROGRAM / STOP in the SORT's own declarative unwind by their
 own signals through the same `finally`. In ANOTHER element's declarative an EXIT PROGRAM or GOBACK is that element's
 return: `__RunUse` notes it with a declining filter on the return signal (`CobolSort.UseProcedureExited`), the return
 completes (copy-out, RETURNING), and the SORT is terminated in the activator (`SortFileTable.AfterActivationReturn`,

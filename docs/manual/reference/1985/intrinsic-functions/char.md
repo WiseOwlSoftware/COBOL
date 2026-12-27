@@ -55,7 +55,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **DOC-A.3-27** (Annex A.3, processor-dependent): CODE-SET clause
-- **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
+- **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 - **DOC-A.1-182** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph, ALPHABET clause — coded character set referenced by the STANDARD-2 phrase
 - **DOC-A.1-186** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph, ALPHABET clause, literal phrase — ordinal number of the characters not specified
 - **DOC-A.1-187** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph, ALPHABET clause — correspondence of the STANDARD-1 and STANDARD-2 phrases with the native character set

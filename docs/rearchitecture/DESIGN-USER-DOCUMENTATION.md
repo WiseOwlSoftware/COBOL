@@ -77,7 +77,7 @@ document it means (the conformance statement) and, once the manual carries it, l
 |---|---|---|
 | 1. Getting started and a tutorial | `install.md`, `getting-started.md`, `tutorial/` | hand-written |
 | 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md`, `deployment.md` | hand-written (§4.6) |
-| 3. Language reference | `reference/1985/` | generated frame, hand-written entries (§4.2) |
+| 3. Language reference | `reference/language/`, `reference/1985/` | generated frame, hand-written entries (§4.2) |
 | 4. Diagnostics reference | `reference/diagnostics/` | generated frame, hand-written cause and example (§4.5) |
 | 5. Runtime reference | `reference/exception-conditions.md`, `reference/run-time-messages.md`; the I-O status values in `user-guide/file-types.md`; `user-guide/environment-variables.md` | §4.4 |
 | 6. Conformance and editions | the conformance statement, `reference/editions.md`, `reference/command-line.md`, `user-guide/editions.md` | §4.4 |
@@ -110,8 +110,18 @@ A page has eight sections:
 | Diagnostics | generated | the codes whose descriptors cite a rule of the page |
 | Proven by | generated | how many conformance-suite tests name a rule of the page in their header |
 
-The 2002, 2014 and 2023 editions are added as annotations of the same entries (decision 5), each from its own rule
-catalog and transcription. `docs/manual/reference/CONTRIBUTING.md` is the writers' brief.
+**Current COBOL.** `scripts/docs/ref_language.py` writes the entries of ISO/IEC 1989:2023 under
+`reference/language/<group>/<element>/`, on the 1985 generator's own model and seeds. The layout is the 1985 reference's:
+its groups, its page names and its eight sections in their order; a group is added only for what COBOL-85 has none of
+(objects, execution). Every rule of clauses 4 to 16 of the 2023 catalog is on exactly one page. The 2014 and 2002 editions
+are annotations of these entries (decision 5), never pages of their own: the Editions section has a hand region that says
+what the two older texts say otherwise, which the writer reads from `--dossier` (each rule beside the 2014 and 2002 rule
+closest to it, and the older rules that match none). The COBOL-85 text of an entry is its page of the 1985 reference, and
+the page links it; `COUNTERPARTS` pairs the elements the two editions name or divide differently. COBOL-85 keeps pages of
+its own because its rules are organized by module and level, and its text is complete. A page is begun with
+`--write <group>/<element>`, so the published book lists only entries that have a writer.
+
+`docs/manual/reference/CONTRIBUTING.md` is the writers' brief.
 
 **What the pages print, for the site to style.** The pages carry no inline styles; a few classes mark what the print
 conventions of the standard say, and the site's stylesheet (`src/styles/cobol-docs.css`) owns how each looks. A general

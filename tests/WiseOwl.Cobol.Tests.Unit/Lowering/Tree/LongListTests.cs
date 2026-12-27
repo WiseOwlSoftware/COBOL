@@ -1,0 +1,247 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
+using WiseOwl.Cobol.Backend.Cil.Cecil;
+using WiseOwl.Cobol.Backend.Cil.Srm;
+using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Lowering;
+using WiseOwl.Cobol.Lowering.Tree;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
+
+/// <summary>
+/// ⛔ THE COST OF A LIST GROWS WITH ITS LENGTH, NOT WITH ITS SQUARE. The arguments of a function, the operands of a statement and the literals of a VALUE clause have no limit of number (an ellipsis,
+/// §2023:5.2.7), so a pass that searches the list for each of its members, or hands the C# compiler a shape whose cost is the square of its size, turns a legal program into one that does not
+/// compile in a useful time. The measures are counts, never a time: the bytes the compilation allocates, and the cases and lambdas one method holds.
+/// </summary>
+public sealed class LongListTests : WiseOwlCobolTestBase
+{
+    private static string List(string item, int count) => string.Concat(Enumerable.Repeat(item + "\n", count));
+
+    private static string Each(int count, Func<int, string> item) => string.Concat(Enumerable.Range(0, count).Select(i => item(i) + "\n"));
+
+    private static string Program(string data, string procedure) => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. LONGLIST.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 S PIC X VALUE "A".
+        01 I PIC S9(4) VALUE 1.
+        01 R PIC S9(9) VALUE 0.
+        01 W PIC X(9000).
+        01 G.
+           05 C PIC 99 VALUE 0.
+           05 D PIC X(4) VALUE "0A0B".
+        {data}
+        PROCEDURE DIVISION.
+        MAIN-P.
+        {procedure}
+            STOP RUN.
+
+        """;
+
+    /// <summary>A program whose <paramref name="list"/> has <paramref name="n"/> members.</summary>
+    private static string Source(string list, int n) => list switch
+    {
+        "MAX" => Program("", $"COMPUTE R = FUNCTION MAX ({List("I", n)})."),
+        "PRESENT-VALUE" => Program("", $"COMPUTE R = FUNCTION PRESENT-VALUE (0 {List("I", n)})."),
+        "CONCAT" => Program("", $"MOVE FUNCTION CONCAT ({List("S", n)}) TO W."),
+        "SUBSTITUTE" => Program("", $"MOVE FUNCTION SUBSTITUTE (S {Each(n, i => $"\"B{i}\" \"C\"")}) TO W."),
+        "STRING" => Program("", $"STRING {List("S", n)} DELIMITED BY SIZE INTO W."),
+        "UNSTRING" => Program("", $"UNSTRING W DELIMITED BY \",\" INTO {List("S", n)}."),
+        "TALLYING" => Program("", $"INSPECT S TALLYING {List("R FOR ALL \"A\"", n)}."),
+        "TALLYING in the counter's group" => Program("", $"INSPECT G TALLYING {List("C FOR ALL \"0\"", n)}."),
+        "TALLYING by different counters" => Program(Each(n, i => $"01 X{i} PIC X.\n01 N{i} PIC 9."), $"INSPECT S TALLYING {Each(n, i => $"N{i} FOR ALL X{i}")}."),
+        "DISPLAY" => Program("", $"DISPLAY {List("S", n)}."),
+        "ADD" => Program("", $"ADD 1 TO {List("R", n)}."),
+        "MOVE" => Program("", $"MOVE I TO {List("R", n)}."),
+        "CALL" => Program("", $"CALL \"NONE\" USING {List("I", n)} ON EXCEPTION CONTINUE END-CALL."),
+        "WHEN" => Program("", $"EVALUATE I {Each(n, i => $"WHEN {i + 2} DISPLAY \"X\"")} END-EVALUATE."),
+        "GO TO" => Program("", $"GO TO {List("MAIN-P", n)} DEPENDING ON R."),
+        "88" => Program($"01 K PIC 9(6) VALUE 7.\n   88 KN VALUES {Each(n, i => i.ToString(CultureInfo.InvariantCulture))}.", "IF KN CONTINUE END-IF."),
+        "table VALUES" => Program($"01 TV.\n   05 TE PIC 9(6) OCCURS {n} VALUES {Each(n, i => i.ToString(CultureInfo.InvariantCulture))} FROM (1).", "DISPLAY TE (1)."),
+        _ => throw new ArgumentOutOfRangeException(nameof(list), list, "no such list"),
+    };
+
+    private CompilerDriver.Result Compile(string source, CodeGenBackend back)
+    {
+        string path = Path.Combine(TempDir, "longlist.cob");
+        File.WriteAllText(path, source);
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), Path.Combine(TempDir, "longlist.dll"), SourceFormat: InitialReferenceFormat.Free), back);
+        Assert.True(result.Success, string.Join('\n', result.Diagnostics.Errors()));
+        return result;
+    }
+
+    /// <summary>The bytes the compilation allocates on its thread, the one every phase of the srm back end runs on, without those of the check of the tree, which only a test host makes: its flow
+    /// analysis holds a bit for each local of a method at each of its statements.</summary>
+    private long Allocated(string source) => DeepStack.Run(() =>
+    {
+        long check = 0, before = GC.GetAllocatedBytesForCurrentThread();
+        Compile(source, new SrmBackend
+        {
+            Lowered = module =>
+            {
+                long start = GC.GetAllocatedBytesForCurrentThread();
+                EmitTreeChecker.Check(module);
+                check = GC.GetAllocatedBytesForCurrentThread() - start;
+            },
+        });
+        return GC.GetAllocatedBytesForCurrentThread() - before - 2 * check;   // the lowering's check and this one
+    });
+
+    /// <summary>Eight times the members allocate at most <paramref name="most"/> times the bytes; a pass that costs the square of the length makes it 40 and more. CALL has more room, because
+    /// its body is divided into methods from about 2,000 arguments, which 750 do not need: a cost that comes once and does not grow from there to the limit of 8,000.</summary>
+    [Theory]
+    [InlineData("MAX", 12)]
+    [InlineData("PRESENT-VALUE", 12)]
+    [InlineData("CONCAT", 12)]
+    [InlineData("SUBSTITUTE", 12)]
+    [InlineData("STRING", 12)]
+    [InlineData("UNSTRING", 12)]
+    [InlineData("TALLYING", 12)]
+    [InlineData("TALLYING in the counter's group", 12)]
+    [InlineData("TALLYING by different counters", 12)]
+    [InlineData("DISPLAY", 12)]
+    [InlineData("ADD", 12)]
+    [InlineData("MOVE", 12)]
+    [InlineData("CALL", 16)]
+    [InlineData("WHEN", 12)]
+    [InlineData("GO TO", 12)]
+    [InlineData("88", 12)]
+    [InlineData("table VALUES", 12)]
+    public void TheCostOfAList_GrowsWithItsLength(string list, int most)
+    {
+        Allocated(Source(list, 10));   // what a first compilation sets up once is no cost of a list
+        long none = Allocated(Source(list, 10)), few = Allocated(Source(list, 750)) - none, many = Allocated(Source(list, 6_000)) - none;
+        Assert.True(many < most * few, $"{list}: 750 members cost {few:N0} bytes and 6,000 cost {many:N0}");
+    }
+
+    /// <summary>The C# compiler takes time that grows with the square of the cases of one switch, so every switch of the tree is within its bound and none loses a case.</summary>
+    [Theory]
+    [InlineData("GO TO")]
+    [InlineData("table VALUES")]
+    public void ASwitchOfManyCases_IsDivided(string list)
+    {
+        const int n = 6_000;
+        EmitModule? module = null;
+        Compile(Source(list, n), new SrmBackend { Lowered = lowered => module = lowered });
+        var switches = EmitWalk.Find<Switch>(module!.Declaration);
+        var expressions = EmitWalk.Find<SwitchExpr>(module.Declaration);
+        Assert.All(switches, s => Assert.InRange(LongSwitch.Cases(s), 0, LongSwitch.Labels));
+        Assert.All(expressions, s => Assert.InRange(s.Arms.Length, 0, LongSwitch.Arms));
+        int[] cases = list == "GO TO" ? [.. switches.SelectMany(s => s.Sections).SelectMany(section => section.Values)]
+            : [.. expressions.SelectMany(s => s.Arms).Select(arm => (int)((ConstantPattern)arm.Pattern).Value.Value!)];
+        Assert.All(Enumerable.Range(list == "GO TO" ? 1 : 0, n - 1), value => Assert.Contains(value, cases.ToHashSet()));
+    }
+
+    /// <summary>The C# compiler takes time that grows with the square of the lambdas of one method, and an argument passed by reference has two.</summary>
+    [Fact]
+    public void TheLambdasOfALongArgumentList_StandInSeveralMethods()
+    {
+        EmitModule? module = null;
+        Compile(Source("CALL", 4_000), new SrmBackend { Lowered = lowered => module = lowered });
+        var lambdas = EmitWalk.Find<MethodDecl>(module!.Declaration).Select(method => EmitWalk.Find<Lambda>(method.Body).Count).ToList();
+        Assert.True(lambdas.Sum() >= 8_000, $"{lambdas.Sum()} lambdas: the test shows nothing");
+        Assert.InRange(lambdas.Max(), 1, 500);
+    }
+
+    public static TheoryData<string> BackEnds() => new("csharp", "srm", "cecil");
+
+    private static CodeGenBackend BackEnd(string name) => name switch { "srm" => new SrmBackend(), "cecil" => new CecilBackend(), _ => new RoslynBackend() };
+
+    /// <summary>GO TO … DEPENDING ON transfers to the procedure-name in the position the item holds, and nowhere for a value outside the list (§2023:14.9.17.4 GR2). The positions asked for stand on both
+    /// sides of the places the switch is divided at.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public void EveryPositionOfALongGoTo_IsReached(string backEnd)
+    {
+        const int n = 1_500;
+        int[] positions = [0, 1, 2, 511, 512, 513, 1_023, 1_024, 1_025, 1_499, 1_500, 1_501];
+        string source = Program($"01 P PIC 9(5).\n01 Z PIC 9(5).\n01 A.\n   05 AE PIC 9(5) OCCURS {positions.Length} VALUES {string.Join(' ', positions)} FROM (1).\n01 X PIC 99.", $"""
+                PERFORM ASK THRU ASK-END VARYING X FROM 1 BY 1 UNTIL X > {positions.Length}.
+                STOP RUN.
+            ASK.
+                MOVE AE (X) TO P.
+                MOVE 0 TO Z.
+                GO TO {Each(n, i => $"Q{i % 7}")} DEPENDING ON P.
+                DISPLAY P " NONE".
+                GO TO ASK-END.
+            {string.Concat(Enumerable.Range(0, 7).Select(q => $"Q{q}.\n    DISPLAY P \" Q{q}\".\n    GO TO ASK-END.\n"))}
+            ASK-END.
+                EXIT.
+            LAST-P.
+            """);
+        var result = Compile(source, BackEnd(backEnd));
+        string expected = string.Join('\n', positions.Select(p => $"{p:D5} {(p is 0 or > n ? "NONE" : "Q" + (p - 1) % 7)}"));
+        var run = RunAssembly(result.OutputDll);
+        Assert.Equal((true, expected, ""), (run.ok, run.stdout.ReplaceLineEndings("\n"), run.detail));
+    }
+
+    /// <summary>The n-th occurrence of a table takes the n-th literal of its VALUES (§2023:13.18.63.4 GR9), on both sides of the places its switch is divided at.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public void EveryOccurrenceOfALongTableValue_HasItsLiteral(string backEnd)
+    {
+        const int n = 700;
+        string source = Program($"01 TV.\n   05 TE PIC 9(5) OCCURS {n + 3} VALUES {Each(n, i => (7 * i).ToString(CultureInfo.InvariantCulture))} FROM (1) 99999 FROM ({n + 1}) TO ({n + 3}).\n01 X PIC 9(5).", $"""
+                PERFORM VARYING X FROM 1 BY 1 UNTIL X > {n}
+                    IF TE (X) NOT = 7 * (X - 1) DISPLAY X " HOLDS " TE (X) END-IF
+                END-PERFORM.
+                DISPLAY TE (1) " " TE ({n}) " " TE ({n + 1}) " " TE ({n + 3}).
+            """);
+        var result = Compile(source, BackEnd(backEnd));
+        Assert.Equal((true, $"00000 {7 * (n - 1):D5} 99999 99999", ""), RunAssembly(result.OutputDll));
+    }
+
+    /// <summary>A list longer than one block of arguments passes each argument at its place: by reference the called program stores into the item, an occurrence identified at the start of the CALL
+    /// (§2023:14.9.4.4 GR3 a), and by content or value it stores into a copy (§2023:14.9.4.4 GR8, GR9).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public void ALongArgumentList_PassesEachArgumentAtItsPlace(string backEnd)
+    {
+        const int n = 70;
+        string Mode(int i) => (i % 3) switch { 0 => "BY REFERENCE", 1 => "BY CONTENT", _ => "BY REFERENCE" };
+        string Argument(int i) => (i % 3) switch { 0 => $"V{i}", 1 => $"V{i}", _ => "T (J)" };
+        string source = Program($"01 J PIC 99 VALUE 5.\n01 TB.\n   05 T PIC 9(4) OCCURS 9 VALUE 0.\n{Each(n, i => $"01 V{i} PIC 9(4) VALUE {i}.")}", $"""
+                CALL "CALLED" USING {Each(n, i => $"{Mode(i)} {Argument(i)}")} BY REFERENCE J.
+                DISPLAY J " " T (5) " " T (6).
+            {Each(n, i => $"    IF V{i} NOT = {(i % 3 == 0 ? 1000 + i : i)} DISPLAY \"V{i} \" V{i} END-IF.")}
+            """)
+            + "END PROGRAM LONGLIST.\n" + $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. CALLED.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 E PIC 9(4).
+            LINKAGE SECTION.
+            {Each(n, i => $"01 A{i} PIC 9(4).")}
+            01 K PIC 99.
+            PROCEDURE DIVISION USING {Each(n, i => $"A{i}")} K.
+            P-1.
+                MOVE 6 TO K.
+            {Each(n, i => i % 3 == 2 ? "    ADD 1 TO A" + i + "." : $"    IF A{i} NOT = {i} DISPLAY \"A{i} \" A{i} END-IF.\n    ADD 1000 TO A{i}.")}
+                GOBACK.
+            END PROGRAM CALLED.
+
+            """;
+        var result = Compile(source, BackEnd(backEnd));
+        // every third argument is the one occurrence T (5), to which the called program adds 1 each time; J is 6 afterwards
+        Assert.Equal((true, $"06 {Enumerable.Range(0, n).Count(i => i % 3 == 2):D4} 0000", ""), RunAssembly(result.OutputDll));
+    }
+
+    /// <summary>A counter in the inspected group is seen by the operands after it (docs/conformance D-INS1), however many there are. G begins as <c>000A0B</c>, so C takes 4 zeros and is 04; the
+    /// second operand finds that 4 and makes it 05, the third that 5, the fourth that 6 and the fifth that 7, which leaves 08.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public void ACounterInTheInspectedGroup_IsSeenByTheNextOperand(string backEnd)
+    {
+        var result = Compile(Program("", "INSPECT G TALLYING C FOR ALL \"0\" C FOR ALL \"4\" C FOR ALL \"5\" C FOR ALL \"6\" C FOR ALL \"7\". DISPLAY C."), BackEnd(backEnd));
+        Assert.Equal((true, "08", ""), RunAssembly(result.OutputDll));
+    }
+}
