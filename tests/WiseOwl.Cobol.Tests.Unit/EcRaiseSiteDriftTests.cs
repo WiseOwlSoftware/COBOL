@@ -165,9 +165,15 @@ public sealed class EcRaiseSiteDriftTests
         Assert.Equal("ISO §2014:14.9.17.2 SR1", EcRaiseSite.Goback.Citation(EditionInfo.Of(2014), EcRaiseRule.GlobalDeclarative));
         Assert.Equal("ISO §2002:14.8.17.2 SR1", EcRaiseSite.Goback.Citation(EditionInfo.Of(2002), EcRaiseRule.GlobalDeclarative));
         Assert.Equal("ISO §2002:14.8.28.2 SR1", EcRaiseSite.Raise.Citation(EditionInfo.Of(2002), EcRaiseRule.Level3));
-        // GOBACK's RAISING phrase answers to EXIT PROGRAM's rules at COBOL-2002 (§2002:14.8.17.3 GR1).
+        // GOBACK's RAISING phrase answers to EXIT's rules at COBOL-2002, through the rule for the source element it is in
+        // (§2002:14.8.17.3 GR1 a program, GR3 a function, GR4 a method).
         Assert.Equal("ISO §2002:14.8.13.2 SR3, by §2002:14.8.17.3 GR1",
             EcRaiseSite.Goback.Citation(EditionInfo.Of(2002), EcRaiseRule.Level3));
+        Assert.Equal("ISO §2002:14.8.13.2 SR5a, by §2002:14.8.17.3 GR3",
+            EcRaiseSite.GobackInFunction.Citation(EditionInfo.Of(2002), EcRaiseRule.Object, "a"));
+        Assert.Equal("ISO §2002:14.8.13.2 SR6, by §2002:14.8.17.3 GR4",
+            EcRaiseSite.GobackInMethod.Citation(EditionInfo.Of(2002), EcRaiseRule.Last));
+        Assert.Equal("ISO §2023:14.9.18.3 SR5", EcRaiseSite.GobackInMethod.Citation(e2023, EcRaiseRule.Last));
         // COBOL-85: EXIT PROGRAM's own GLOBAL rule; a statement or phrase it lacks cites COBOL-2002, which introduced it.
         var e85 = EditionInfo.Of(85);
         Assert.Equal("§1985:X.5.4.3 SR2", exit.Citation(e85, EcRaiseRule.GlobalDeclarative));
@@ -210,7 +216,7 @@ public sealed class EcRaiseSiteDriftTests
 
     /// <summary>⛔ COBOL-2002 and COBOL-2014 number these rules as COBOL-2023 does (the premise of <see cref="EcRaiseSite.Citation"/>),
     /// re-derived from each edition's own text by the rule's words, as the 2023 ordinals are above. GOBACK at
-    /// COBOL-2002 states only its GLOBAL-declarative rule, and its RAISING phrase answers to EXIT PROGRAM's (§2002:14.8.17.3 GR1).</summary>
+    /// COBOL-2002 states only its GLOBAL-declarative rule, and its RAISING phrase answers to EXIT's (§2002:14.8.17.3 GR1, GR3, GR4).</summary>
     [Theory]
     [MemberData(nameof(EarlierSites))]
     public void EarlierEditions_NumberTheRulesAsCobol2023Does(int edition, string verb)
@@ -220,7 +226,7 @@ public sealed class EcRaiseSiteDriftTests
         var rules = EditionSyntaxRules(edition, clause);
         if (site.GlobalDeclarativeRule != 0)
             Assert.Equal(TheRuleSaying(rules, "declarative procedure for which the GLOBAL phrase", clause), site.GlobalDeclarativeRule);
-        if (site.RaisingRulesAreExitProgramsAt2002 && edition == 2002)
+        if (site.OperatesAsExit2002 is not null && edition == 2002)
         {
             Assert.DoesNotContain(rules.Values, t => t.Contains("level-3 exception-name", StringComparison.OrdinalIgnoreCase));
             Assert.Contains("the program operates as if executing an EXIT PROGRAM statement with the RAISING phrase",

@@ -94,7 +94,7 @@ internal sealed class RepertoireArgumentScreen(BinderContext ctx)
         using var _ = ctx.Edition.On(args.Count > 0 ? args[0] : null);
         bool usageRefused = false;
         if (args.Count > 0 && OperandUsage.StaticUsageOf(args[0]) is { } u
-            && u is not (Usage.Display or Usage.National))
+            && !UsageFamilies.IsDisplayOrNational(u))
         {
             usageRefused = true;
             ctx.Edition.Error(DiagnosticArms.BaseConvertArgumentRule.Argument1UsageDisplayNationalData, UsageFamilies.UsageWord(u),

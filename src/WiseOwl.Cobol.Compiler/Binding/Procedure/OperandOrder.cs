@@ -373,7 +373,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             BoundIntrinsicCall or BoundIndexRef or BoundLinageCounterRef or BoundReportCounterRef or BoundOdoExtent => Value(expr),
             // A literal, a refused operand and a value already held change with nothing; an expression that carries its own activations evaluates them
             // with it, and a report's VARYING counter or a position the compiler holds is written by no operand.
-            BoundNumLiteral or BoundExprError or BoundHeldValue or BoundUdfEvaluatedExpr or BoundVaryingCounterRef or BoundPositionRead => expr,
+            BoundNumLiteral or BoundExprError or BoundHeldValue or BoundPerEvaluationExpr or BoundVaryingCounterRef or BoundPositionRead => expr,
             _ => throw new InvalidOperationException($"OperandOrder: {expr.GetType().Name} has no statement of how it is held against a later operand"),
         };
 

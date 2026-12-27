@@ -32,12 +32,12 @@ internal readonly record struct ReferenceRead(Place? Read, IReadOnlyList<BoundSt
 /// arguments that identify a DESTINATION clause's or a VALIDATE-STATUS clause's identifier-1 (<see cref="SubstituteIdentified"/>).
 /// <para>The choice in a condition is made per simple condition, the one place the reference is read: a simple condition <c>c</c> whose references
 /// <c>r1 … rn</c> can read a default becomes the evaluation <c>select(r1) … select(rn); c[ri := read(ri)]</c> (a
-/// <see cref="BoundUdfEvaluated"/>), where <c>select(r)</c> fills <c>read(r)</c> with the default where <c>established(r)</c> holds and with
+/// <see cref="BoundPerEvaluation"/>), where <c>select(r)</c> fills <c>read(r)</c> with the default where <c>established(r)</c> holds and with
 /// the content otherwise. Each simple condition evaluates its references' circumstances when it is itself evaluated, so a simple condition
 /// an AND or OR does not reach evaluates none, and the condition grows by one selection per reference, never by a copy of the simple condition
 /// per combination of circumstances. Each reference's circumstance is a property of the occurrence at that moment, which nothing changes
 /// between the simple conditions of one condition, so selecting for each simple condition alone is the same as selecting for the whole. The
-/// functions a condition activates ahead of a test (a <see cref="BoundUdfEvaluated"/>'s activations) read their arguments' selections, each
+/// functions a condition activates ahead of a test (a <see cref="BoundPerEvaluation"/>'s activations) read their arguments' selections, each
 /// step's filled immediately ahead of it, since a selection's own subscript may be the value an earlier step computed.</para>
 /// <para><b>Every reference, wherever it sits.</b> The rewrite is the generated <see cref="BoundOperandRewrite"/> under the reference policy of
 /// <see cref="BoundReferences"/>: a place in an operand position is one reference (a decorated or wrapping place the outer one), and inside a
@@ -63,13 +63,13 @@ internal static class ValidateDefaultReads
     }
 
     /// <summary><paramref name="value"/>, an expression the statement evaluates (a VARYING clause's FROM or BY, §2023:13.18.64.4 GR3), read as
-    /// <see cref="Substitute"/> reads a condition's operands: the selections ride it as its own evaluation (<see cref="BoundUdfEvaluatedExpr"/>), after the
+    /// <see cref="Substitute"/> reads a condition's operands: the selections ride it as its own evaluation (<see cref="BoundPerEvaluationExpr"/>), after the
     /// functions it activates. Null as <see cref="Substitute"/> is.</summary>
     public static BoundExpr? SubstituteValue(BoundExpr value, Func<Place, ReferenceRead> readOf, out Place? unreached)
     {
-        var (activations, inner) = value is BoundUdfEvaluatedExpr carried ? (carried.Activations, carried.Inner) : ([], value);
+        var (activations, inner) = value is BoundPerEvaluationExpr carried ? (carried.Steps, carried.Inner) : ([], value);
         if (SubstituteIdentified(inner, activations, readsItem: true, readOf, out unreached) is not { } read) return null;
-        return read.Steps.Count == 0 ? read.Value : new BoundUdfEvaluatedExpr(read.Steps, read.Value);
+        return read.Steps.Count == 0 ? read.Value : new BoundPerEvaluationExpr(read.Steps, read.Value);
     }
 
     /// <summary><paramref name="operand"/>, a clause's sending operand or the place of its receiver, with the steps that identify it: the
@@ -104,12 +104,12 @@ internal static class ValidateDefaultReads
                 var compared = t.Rewritten(condition => Rewrite(condition, ref steps));
                 state = steps;
                 return compared;
-            case BoundUdfEvaluated u:
+            case BoundPerEvaluation u:
                 // The functions a later operand of AND or OR activates run ahead of it, so their arguments' selections are filled ahead of them.
-                var activations = SelectedAhead(u.Activations, ref state);
-                return u with { Activations = activations, Inner = Rewrite(u.Inner, ref state) };
+                var activations = SelectedAhead(u.Steps, ref state);
+                return u with { Steps = activations, Inner = Rewrite(u.Inner, ref state) };
             default:
-                return Selected(c, ref state, static (atom, select) => select.Count == 0 ? atom : new BoundUdfEvaluated(select, atom));
+                return Selected(c, ref state, static (atom, select) => select.Count == 0 ? atom : new BoundPerEvaluation(select, atom));
         }
     }
 

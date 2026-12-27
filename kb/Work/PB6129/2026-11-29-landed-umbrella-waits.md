@@ -19,7 +19,7 @@ because each would deadlock:
 - The fix lane's population (`work.actionable`) is unchanged: 53 notes before and after. Every open umbrella has no harm
   flag that the fix lane works.
 - Of the campaigns, PB1754 loses one ready note, PB2119. The other changes are inside old landed or retired campaigns,
-  where nested umbrellas (PB3015, PB1056 and others) are now held.
+  where nested umbrellas (PB3015 and others) are now held.
 - The held-by graph (open `blocked_by` plus `open_led`) has 0 cycles among open notes.
 - `work.py blocked` went from 100 notes to 143.
 

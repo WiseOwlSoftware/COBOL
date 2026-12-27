@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -313,10 +312,9 @@ public sealed class IntrinsicResultTypeTableTests
         foreach (object node in BoundValueWalk.SelfAndDescendants(condition))
             switch (node)
             {
-                // CONVERT's type follows a keyword phrase, which the arguments the resolver reads do not hold: its category carries the choice.
-                case BoundIntrinsicCall { Sig.Result: IntrinsicResultRule.FollowsDestinationFormat } convert:
-                    return convert.ResultCategory is PicCategory.National ? IntrinsicType.National : IntrinsicType.Alphanumeric;
-                case BoundIntrinsicCall call: return call.ResultType;
+                case BoundIntrinsicCall call:
+                    Assert.Equal(IntrinsicSig.CategoryOf(call.ResultType), call.ResultCategory);
+                    return call.ResultType;
                 case BoundNumericLiteral { FunctionType: { } folded }: return folded;
                 case BoundNumLiteral { FunctionType: { } folded }: return folded;
             }

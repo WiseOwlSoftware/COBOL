@@ -825,8 +825,8 @@ correspondence rules — a name with no RD (§2023:13.18.46.3 SR1), a name in tw
 **Every report clause operand is a per-evaluation window.** The PRESENT WHEN conditions, the SOURCE
 and SUM operands, the VARYING FROM/BY expressions and the CODE identifier bind before the first statement and outside
 every statement (`ReportWriterBinder.BindReportGroupClauses`), so the operand-evaluation steps they register (a function
-activation, a §2023:15.4 subscript temporary store) are drained into each operand: a condition as `BoundUdfEvaluated` (its own
-IIFE in the presence probe), a SUM addend or VARYING expression as `BoundUdfEvaluatedExpr`, a SOURCE operand and the CODE
+activation, a §2023:15.4 subscript temporary store) are drained into each operand: a condition as `BoundPerEvaluation` (its own
+IIFE in the presence probe), a SUM addend or VARYING expression as `BoundPerEvaluationExpr`, a SOURCE operand and the CODE
 place beside the value (`ReportFieldSource.Steps`, `ReportCodeModel.Steps`). The emitter runs them at each evaluation
 (`ReportClauseEmitter.Steps`): before the placement in the compose, inside the sum-addition closure, before each
 VARYING setting (a BY with steps is stepped, never the closed form), inside the CODE read. A GENERATE or TERMINATE that can

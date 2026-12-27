@@ -135,6 +135,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             return host.UniversalInvoke.OoBindUniversalInvoke(site, urecv!, methodLiteral: computedName, methodSource: msrc);
         }
         string? methodName = methodAlias is { } alias ? host.InvokeOperand.OoMethodNameOf(alias) : host.InvokeOperand.OoMethodNameOf(inv.invokeMethodName().literal());
+        if (host.InvokeOperand.MethodLiteralHasNoValue(inv.invokeMethodName().literal(), methodAlias)) return new BoundNop();
         if (methodName is null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeMethodNameInvalid.Literal1MethodNameClassAlphanumeric);

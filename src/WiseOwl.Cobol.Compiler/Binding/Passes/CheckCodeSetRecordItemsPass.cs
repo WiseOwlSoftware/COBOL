@@ -169,7 +169,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         if (!CheckSignClausesPass.IsSignedNumericEntry(it) || it.Pic is not { HasSeparateSign: false } pic) return;
         using var _ = binder.Edition.At(it);
         var edition = binder.Edition.Edition;
-        string usage = pic.Usage is Usage.Display or Usage.National ? ""
+        string usage = UsageFamilies.IsDisplayOrNational(pic.Usage) ? ""
             : $"; its usage is {UsageFamilies.UsageWord(pic.Usage)}, and the SIGN clause is for usage display and national only "
                 + $"({edition.CiteRuleFrom2002("§2002:13.16.50.2 SR2", "§2023:13.18.52.3 SR2", y2014: "§2014:13.18.52.2 SR2")})";
         binder.Edition.Error(DiagnosticArms.CodeSetClauseViolation.SignedNumericRecordItemDescribedSign, it.DisplayName, usage);

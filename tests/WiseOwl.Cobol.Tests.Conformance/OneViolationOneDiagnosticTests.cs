@@ -45,6 +45,59 @@ public sealed partial class OneViolationOneDiagnosticTests
             STOP RUN.
         """, edition, "COBOL2423");
 
+    /// <summary>The same literal where a name is written: "literal-1 shall not be a zero-length literal" is no rule X"ABC" breaks, in the
+    /// externalized name of a program (§2023:11.10.3 SR1), the file of an ASSIGN clause (§2023:12.4.5.2 SR4) and the method of an INVOKE
+    /// statement (§2023:14.9.23.3 SR2) or an inline invocation (§2023:8.4.3.4.3 SR3). §2023:8.3.3.2.3 SR6 is the one rule broken.</summary>
+    [Theory]
+    [InlineData(" AS X\"ABC\"", "\"F.DAT\"", "\"NEW\"", "\"M\"")]
+    [InlineData("", "X\"ABC\"", "\"NEW\"", "\"M\"")]
+    [InlineData("", "\"F.DAT\"", "X\"ABC\"", "\"M\"")]
+    [InlineData("", "\"F.DAT\"", "\"NEW\"", "X\"ABC\"")]
+    [InlineData("", "\"F.DAT\"", "\"NEW\"", "BADNAME")]
+    public void AMalformedLiteralWhereANameIsWritten_IsNoZeroLengthLiteral(string asPhrase, string file, string method, string inline)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            AssertOnly($"""
+                IDENTIFICATION DIVISION.
+                CLASS-ID. BADNAMEC INHERITS FROM BASE.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BASE.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                DATA DIVISION.
+                LINKAGE SECTION.
+                01  R PIC X.
+                PROCEDURE DIVISION RETURNING R.
+                    MOVE "A" TO R.
+                END METHOD M.
+                END OBJECT.
+                END CLASS BADNAMEC.
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. BADNAMEP{asPhrase}.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS BADNAMEC.
+                INPUT-OUTPUT SECTION.
+                FILE-CONTROL.
+                    SELECT F ASSIGN TO {file}.
+                DATA DIVISION.
+                FILE SECTION.
+                FD  F.
+                01  F-REC PIC X.
+                WORKING-STORAGE SECTION.
+                01  O USAGE OBJECT REFERENCE BADNAMEC.
+                {(inline == "BADNAME" ? "01  BADNAME CONSTANT AS X\"ABC\"." : "")}
+                PROCEDURE DIVISION.
+                    INVOKE BADNAMEC {method} RETURNING O
+                    DISPLAY O :: {inline}
+                    STOP RUN.
+                """, edition, "COBOL1635");
+    }
+
     /// <summary>A hexadecimal literal whose content is no hexadecimal digit, or no whole number of digit groups, denotes no value
     /// (§2023:8.3.3.2.3 SR5 and SR6, §2023:8.3.3.5.3 SR4), so no rule about the length of an argument or an operand is decided for it: X"GG" is
     /// no argument "of zero length" (§2023:15.70.3 AR1) and NX"00G1" is no zero-length literal (§2023:15.59.3 AR3).</summary>
@@ -56,6 +109,8 @@ public sealed partial class OneViolationOneDiagnosticTests
     [InlineData("DISPLAY FUNCTION ORD(X\"GG\" & X\"4142\")", "COBOL2630")]
     [InlineData("INSPECT W TALLYING N FOR ALL X\"GG\"", "COBOL2630")]
     [InlineData("STRING W DELIMITED BY X\"GG\" INTO W2", "COBOL2630")]
+    [InlineData("CALL X\"GG\"", "COBOL2630")]
+    [InlineData("CANCEL X\"4\"", "COBOL1635")]
     public void AMalformedLiteral_HasNoLengthToJudge(string statement, string code)
     {
         foreach (int edition in new[] { 2002, 2014, 2023 })

@@ -353,7 +353,7 @@ public sealed class FileControlKeyRuleSpecTests
         foreach (int edition in AllEditions)
         {
             var d = Diagnostics(Relative("SEQUENTIAL", "        .", "01 F-REC PIC X(8).", "", EntryOnlyBody), edition);
-            Assert.DoesNotContain(d, e => e.Code == "COBOL0863");
+            Assert.DoesNotContain(d, e => e.Code is "COBOL0863" or "COBOL5701");
         }
     }
 
@@ -393,7 +393,7 @@ public sealed class FileControlKeyRuleSpecTests
             "01 F-REC.\n   05 F-KEY.\n      10 F-K1 PIC X.\n      10 F-K2 PIC X.\n   05 F-ALT PIC X(2).",
             "", WithKeyedVerbBody);
         foreach (int edition in AllEditions)
-            Assert.DoesNotContain(Diagnostics(source, edition), e => e.Code == "COBOL0863");
+            Assert.DoesNotContain(Diagnostics(source, edition), e => e.Code is "COBOL0863" or "COBOL5701");
     }
 
     /// <summary>A sort-merge entry, whose SELECT is the caller's — §2023:12.4.5.1 Format 4 admits ASSIGN and an
@@ -510,7 +510,7 @@ public sealed class FileControlKeyRuleSpecTests
         {
             // The 1985 entry is SELECT and ASSIGN alone (§1985:XI.2.3.3 SR2); ORGANIZATION IS SEQUENTIAL is Format 4's from 2002.
             var d = Diagnostics(SortMerge(edition == 85 ? "        ." : "        ORGANIZATION IS SEQUENTIAL."), edition);
-            Assert.DoesNotContain(d, e => e.Code == "COBOL0863");
+            Assert.DoesNotContain(d, e => e.Code is "COBOL0863" or "COBOL5701");
             Assert.DoesNotContain(d, e => e.Code == "COBOL1900");
         }
     }
@@ -640,8 +640,8 @@ public sealed class FileControlKeyRuleSpecTests
             "WORKING-STORAGE SECTION.\n01 W-RK PIC 9(4).", EntryOnlyBody);
         foreach (int edition in AllEditions)
         {
-            Assert.DoesNotContain(Diagnostics(indexed, edition), e => e.Code == "COBOL0863");
-            Assert.DoesNotContain(Diagnostics(relative, edition), e => e.Code == "COBOL0863");
+            Assert.DoesNotContain(Diagnostics(indexed, edition), e => e.Code is "COBOL0863" or "COBOL5701");
+            Assert.DoesNotContain(Diagnostics(relative, edition), e => e.Code is "COBOL0863" or "COBOL5701");
         }
     }
 
@@ -963,7 +963,7 @@ public sealed class FileControlKeyRuleSpecTests
         {
             var d = Diagnostics(source, edition);
             Assert.DoesNotContain(d, e => e.Message.Contains("SOURCE phrase", StringComparison.Ordinal));
-            Assert.DoesNotContain(d, e => e.Code == "COBOL0863");
+            Assert.DoesNotContain(d, e => e.Code is "COBOL0863" or "COBOL5701");
         }
     }
 

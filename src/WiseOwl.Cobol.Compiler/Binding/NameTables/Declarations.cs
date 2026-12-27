@@ -76,9 +76,15 @@ internal sealed class Declarations
     /// <summary>What <paramref name="name"/> IS declared as, whatever the class: the nearest declaration of the spelling that the written
     /// <paramref name="qualifiers"/> reach, among every class of §1985:X.1.3.8.2 GR1's set (<see cref="NameSet.NearestInNameSet"/>), a
     /// data item included, which <see cref="OtherThanData"/> never answers. For a refusal of an operand of the wrong category, which
-    /// must say what the operand is; null when no class declares it.</summary>
-    public DeclarationFact? NearestDeclaration(string name, IReadOnlyList<string> qualifiers) =>
-        _table.NameSet.NearestInNameSet(name, qualifiers, NameSetClass.All, referencedIn: null);
+    /// must say what the operand is; null when no class declares it. In a method that declares the spelling the method's declaration is the
+    /// answer, and the object's "is inaccessible to this method" (§2023:11.7.4 GR5).</summary>
+    public DeclarationFact? NearestDeclaration(string name, IReadOnlyList<string> qualifiers, Scope scope)
+    {
+        var key = NameKeys.Key(name);
+        if (scope.Method is { } method && _table.MethodTiers.Declares(method, key))
+            return _table.DataNames.TryResolve(key, scope, out _) ? new(DeclarationKind.DataItem) : OtherThanData(name, qualifiers, scope);
+        return _table.NameSet.NearestInNameSet(name, qualifiers, NameSetClass.All, referencedIn: null);
+    }
 
     /// <summary>Does the data description entry <paramref name="entry"/> declare <paramref name="word"/> (its own data-name, never a
     /// subordinate's)? Asked of the entry whose description is being bound (<c>DescriptionDemand.IsBeingDescribed</c>, §2023:13.10.3 SR4).</summary>

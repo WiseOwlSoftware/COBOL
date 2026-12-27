@@ -124,7 +124,7 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundPower n) => PowerLane(n, ctx);
         public NodeLane Visit(BoundIntrinsicCall n) => FunctionValueLane.Of(n, ctx);
         public NodeLane Visit(BoundExprError n) => Whole;
-        public NodeLane Visit(BoundUdfEvaluatedExpr n) => Whole;
+        public NodeLane Visit(BoundPerEvaluationExpr n) => Whole;
         public NodeLane Visit(BoundHeldValue n) => HeldLane(n, ctx);
 
         // ── Operands (an intrinsic function's arguments) ────────────────────────────────────────────────────

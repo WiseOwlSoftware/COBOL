@@ -186,7 +186,8 @@ internal sealed class DynamicResolvePass : IBindPass
 
     /// <summary>The CAPACITY register of <paramref name="table"/> (§2023:13.18.38.4 GR15: "a numeric data item"), an unsigned integer
     /// implicitly defined beside it, under <paramref name="parent"/> (SR30). The one description of a register: the pass mints it once the
-    /// data division is bound, and a constant entry's length phrase measures it before (<see cref="DescriptionDemand.CapacityRegisterNamed"/>).
+    /// data division is bound, a constant entry's length phrase measures it before (<see cref="DescriptionDemand.CapacityRegisterNamed"/>), and a
+    /// compiler temporary's table has one with no name (<see cref="CompilerTemps"/>).
     /// <paramref name="table"/> is null while the table's own entry is still being described.</summary>
     internal static DataItem RegisterOf(DataItem? parent, DataItem? table, string? name, string? written, int uid) => new()
     {

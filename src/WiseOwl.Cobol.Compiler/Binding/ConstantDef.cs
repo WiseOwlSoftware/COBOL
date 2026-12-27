@@ -35,6 +35,16 @@ public sealed record ConstantDef(
     string Name, PicCategory Category, string Text, string? IntegerText, bool IsGlobal, string RawText,
     string Specification, string? WrittenLiteral)
 {
+    /// <summary>Literal-1, or a literal its concatenation expression writes, breaks its own format (<see cref="CobolLiteral.HasNoValue"/>), so the
+    /// constant has no value: <c>LiteralScreen</c> reports it at the entry, and no reference judges its length.</summary>
+    public bool NoValue { get; init; }
+
+    /// <summary>The nonnumeric literal the constant stands for (§2023:13.10.4 GR1), as a written one reads.</summary>
+    internal ConcatFolder.Folded Literal => new(Category, Text) { NoValue = NoValue };
+
+    /// <summary>The constant stands for a zero-length literal.</summary>
+    public bool IsZeroLength => Category is not PicCategory.Numeric && Text.Length == 0 && !NoValue;
+
     /// <summary>What a diagnostic names as the literal the constant stands for: literal-1 as written when it is one
     /// literal token, else the entry's specification.</summary>
     public string StandsFor => WrittenLiteral ?? Specification;

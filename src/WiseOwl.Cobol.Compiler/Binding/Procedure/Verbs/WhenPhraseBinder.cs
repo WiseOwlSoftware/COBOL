@@ -338,13 +338,13 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBindContext h
         // SR9: a variable-length group is §2023:8.5.1.12.1's: "a group item whose data description has at least one
         // dynamic-length elementary item or dynamic-capacity table as a subordinate item". Not an
         // occurs-depending group, whose size is its maximum: through the one definition
-        // (RecordTree.HasVariableLengthSubordinate) so this screen cannot drift from the REDEFINES, VALUE
+        // (VariableLengthCompatibility.IsVariableLength) so this screen cannot drift from the REDEFINES, VALUE
         // and report screens that ask the same question.
         for (int end = 0; end < 2; end++)
         {
             using var atEnd = ctx.Edition.At(range.valueOperand(end));
             if ((end == 0 ? lo : hi) is not BoundFieldOperand { Place.Item: { IsGroup: true } item }) continue;
-            if (!RecordTree.HasVariableLengthSubordinate(item)) continue;
+            if (!VariableLengthCompatibility.IsVariableLength(item)) continue;
             ok = false;
             ctx.Edition.Error(DiagnosticArms.EvaluateRangeOperandInvalid.OperandRangeExpressionReferencesVariableLength,
                 end == 0 ? "first" : "second", WrittenSource.Of(range), item.DisplayName);

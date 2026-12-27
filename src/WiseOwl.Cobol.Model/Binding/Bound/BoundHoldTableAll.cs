@@ -18,12 +18,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// asking the one question they ask of any <see cref="TableAllPlace"/>.</para>
 /// <para><paramref name="Held"/> ranges over one flat level: the elements in enumeration order, however many ALL levels
 /// <paramref name="Source"/> has. Its count is <paramref name="Source"/>'s own when every range is fixed
-/// (<see cref="TableAllPlace.StaticCount"/>), else the number of elements the copy counted, held in
+/// (<see cref="TableAllPlace.StaticCount"/>), the current capacity of the temporary table when that table is a
+/// dynamic-capacity one the copy fills (<see cref="AllCount.Capacity"/>), else the number of elements the copy counted, held in
 /// <paramref name="Count"/> (an <see cref="AllCount.Odo"/> over it, bounded by the product of the levels' maxima).</para>
 /// </summary>
 /// <param name="Source">The enumeration being held, as bound.</param>
 /// <param name="Held">The enumeration over the temporary table that replaces <paramref name="Source"/> in the call.</param>
-/// <param name="Count">The numeric temporary the copy stores the number of elements into; null when the count is static.</param>
+/// <param name="Count">The numeric temporary the copy stores the number of elements into; null when the count is static or is
+/// the temporary table's own current capacity.</param>
 /// <param name="Copy">The store of one element: <paramref name="Source"/>'s element into <paramref name="Held"/>'s, the
 /// identity copy every held operand gets (<c>SendingValueTemp.IdentityStore</c>); a child statement of this node.</param>
 public sealed record BoundHoldTableAll(TableAllPlace Source, TableAllPlace Held, Place? Count, BoundStatement Copy) : BoundStatement;

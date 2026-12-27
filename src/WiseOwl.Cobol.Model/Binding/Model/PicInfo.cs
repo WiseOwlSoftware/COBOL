@@ -833,7 +833,8 @@ public sealed record PicInfo(
 
     /// <summary>An upper bound on the decimal digits of this item's unscaled VALUE: the fact the native renderer's
     /// carrier decisions are made on (<c>NumX.Digits</c>). A DISPLAY / PACKED / plain
-    /// COMPUTATIONAL item holds at most <see cref="Digits"/>; a BinaryCapacity (COMP-5, BINARY-CHAR … -double) item
+    /// COMPUTATIONAL item holds at most <see cref="Digits"/> (its <c>P</c> positions scale the value and are counted by
+    /// <see cref="Scale"/>); a BinaryCapacity (COMP-5, BINARY-CHAR … -double) item
     /// owns its whole container range (COMP-5 by DOC-A.1-208; the BINARY-* usages by DOC-A.1-206, above the minimum ranges of §2023:13.18.60.4
     /// GR12), values past the PICTURE's digits are legal, so its bound
     /// is the container's: 2^(8w−1) &lt; 10^3 / 10^5 / 10^10 / 10^19 for the signed 1/2/4/8-byte widths, one more
@@ -846,7 +847,7 @@ public sealed record PicInfo(
     {
         get
         {
-            int pictured = Math.Max(Digits, DigitPositions);
+            int pictured = Category is PicCategory.Numeric ? Digits : Math.Max(Digits, DigitPositions);
             if (Truncation != NumericTruncation.BinaryCapacity) return Math.Min(pictured, CarrierDigitBound);
             int container = StorageWidth switch { 1 => 3, 2 => 5, 4 => 10, 8 => Signed ? 19 : 20, _ => CarrierDigitBound };
             return Math.Min(Math.Max(pictured, container), CarrierDigitBound);

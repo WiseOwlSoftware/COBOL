@@ -279,6 +279,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // binder's funnel to plan against. No-op unless WITH DEBUGGING MODE collected a debug declarative.
         _debugContentsWidth = new DebugDeclarativeResolver(ctx, this, _debugSubjects, _debugTargets, _debugContentsWidth)
             .FinalizeDebug(_pendingDebug);
+        DebugsUseProcedure = BoundDebugSubject.AnyUseProcedure(_debugSubjects, _entryPc);
     }
 
     /// <summary>The one <c>procedure-name</c> operand resolution for a statement: resolve, or
@@ -544,9 +545,9 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// empty unless a procedure-subject USE FOR DEBUGGING was collected under WITH DEBUGGING MODE.</summary>
     public IReadOnlyList<BoundDebugSubject> DebugSubjects => _debugSubjects;
 
-    /// <summary>Whether a debug subject lies in the declaratives portion - a USE procedure, whose execution a statement causes
-    /// (§1985:XV.3.2.4 GR21), so each statement carries the DEBUG-LINE that cause reports (<see cref="BoundStatement.DebugLine"/>).</summary>
-    public bool DebugsUseProcedure => _debugSubjects.Any(s => s.SubjectPc < _entryPc);
+    /// <summary><see cref="BoundDebugSubject.AnyUseProcedure"/> of the debug subjects, asked once when they are resolved: every
+    /// statement of the program reads it.</summary>
+    public bool DebugsUseProcedure { get; private set; }
 
     private readonly List<BoundDebugTarget> _debugTargets = [];
 

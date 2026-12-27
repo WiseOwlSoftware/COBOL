@@ -361,7 +361,7 @@ internal sealed class CompilerTemps(DataBinder data)
     }
 
     /// <summary>Adds <paramref name="clone"/> to its place in a compiler temporary, and gives a dynamic-capacity table its CAPACITY
-    /// register: the view of the current capacity (§2023:13.18.38.4 GR15) that <c>DynamicResolve</c> mints for a declared table, unnamed
+    /// register (<see cref="Passes.DynamicResolvePass.RegisterOf"/>): the view of the current capacity (§2023:13.18.38.4 GR15), unnamed
     /// here because no reference reaches a temporary's subordinate. A copy without it would have no readable count, so the element moves of
     /// a held variable-length group (§2023:14.6.9.2) could not be built. The register is named after the table once the table has been
     /// added to <paramref name="parent"/>, which fixes the table's name among its siblings.</summary>
@@ -369,13 +369,6 @@ internal sealed class CompilerTemps(DataBinder data)
     {
         parent.AddMember(clone);
         if (clone.OccursSpec is { IsDynamic: true } spec)
-            spec.CapacityRegister = new DataItem
-            {
-                Level = 49,
-                ClrName = NamingConvention.CapacityRegisterName(clone.ClrName),
-                Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),
-                Parent = parent,
-                Uid = data.TakeUid(),
-            };
+            spec.CapacityRegister = Passes.DynamicResolvePass.RegisterOf(parent, clone, name: null, written: null, data.TakeUid());
     }
 }

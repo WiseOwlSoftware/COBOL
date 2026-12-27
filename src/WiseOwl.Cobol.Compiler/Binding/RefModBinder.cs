@@ -187,7 +187,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     {
         if (item.IsGroup)
             return StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item"
-                : RecordTree.HasVariableLengthSubordinate(item)
+                : VariableLengthCompatibility.IsVariableLength(item)
                     ? $"a variable-length group item ({edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12")} — a dynamic-length item or a dynamic-capacity table is subordinate to it)"
                 : null;
         // A leaf subordinate to a strongly-typed group (its own class/category still decides bullets 1-4).
@@ -271,7 +271,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// has no size the program declared (<see cref="RecordTree.HasRefusedDescription"/>), so its reference is not screened.</summary>
     internal static int? FixedPositionCount(DataItem item) =>
         item.IsDynamicLength || item.IsAnyLength || RecordTree.HasOdoOnOrBeneath(item) || item.IsDynamicTable
-        || RecordTree.HasVariableLengthSubordinate(item) || RecordTree.HasRefusedDescription(item)
+        || VariableLengthCompatibility.IsVariableLength(item) || RecordTree.HasRefusedDescription(item)
             ? null
             : RefModPlace.PositionCount(item);
 

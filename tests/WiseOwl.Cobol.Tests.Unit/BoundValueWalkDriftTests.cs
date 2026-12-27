@@ -237,7 +237,7 @@ public sealed class BoundValueWalkDriftTests
         { "range subject", () => IfOf(Cond<BoundRangeMembership>("Left", FunctionOperand())) },
         { "range low bound", () => IfOf(Cond<BoundRangeMembership>("Lo", FunctionOperand())) },
         { "range high bound", () => IfOf(Cond<BoundRangeMembership>("Hi", FunctionOperand())) },
-        { "per-evaluation window", () => IfOf(Cond<BoundUdfEvaluated>("Inner", Cond<BoundClassCondition>("Operand", FunctionOperand()))) },
+        { "per-evaluation window", () => IfOf(Cond<BoundPerEvaluation>("Inner", Cond<BoundClassCondition>("Operand", FunctionOperand()))) },
         { "table comparison step", () => IfOf(Cond<BoundTableComparison>("RightOnly", new TableComparisonStep(null, Cond<BoundClassCondition>("Operand", FunctionOperand())))) },
         { "negated class condition", () => IfOf(Cond<BoundNot>("Operand", Cond<BoundClassCondition>("Operand", FunctionOperand()))) },
         { "CANCEL target", () => new BoundCancel([((string?)null, (BoundOperand?)FunctionOperand(), null)], true) },

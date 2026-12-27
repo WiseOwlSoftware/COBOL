@@ -122,6 +122,11 @@ internal static class OperandClass
         _ => ClassOf1(op) is { } c ? [c] : [],
     };
 
+    /// <summary>The character category a figurative constant takes beside <paramref name="op"/>: national when the operand is of
+    /// class national, else alphanumeric (§2023:8.3.3.6.4 GR1; STRING, §2023:14.9.43.4 GR2, and UNSTRING, §2023:14.9.48.4 GR7).</summary>
+    public static PicCategory CharacterCategoryBeside(BoundOperand op) =>
+        ClassOf(op) is Table2Class.National ? PicCategory.National : PicCategory.Alphanumeric;
+
     /// <summary>The single-class classifier for every operand whose class is fixed: the original body of
     /// <see cref="ClassOf"/>, now reached through <see cref="CandidateClasses"/> so there is one table.</summary>
     private static Table2Class? ClassOf1(BoundOperand op) => op switch
@@ -386,7 +391,7 @@ internal static class OperandClass
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } =>
             ic.ResultType is IntrinsicType.Integer,
         // The run-time LENGTH / BYTE-LENGTH of a variable-length group is the binder's BoundBinary sum marked
-        // FunctionValue: an INTEGER function's value (§2023:15.50.4 RV1 and §2023:15.14.4: the returned value is an integer).
+        // FunctionValue: an INTEGER function's value (§2023:15.50.4 RV3 with the lengths of RV4 and RV7; §2023:15.14.4 RV1).
         BoundComputedOperand { FunctionValue: true, Expr: BoundBinary } => true,
         BoundComputedOperand { Expr: BoundHeldValue held } computed => IsIntegerOperand(computed with { Expr = held.Source }),
         // A counter register is "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1) that

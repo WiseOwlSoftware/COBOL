@@ -464,15 +464,14 @@ public sealed partial class SpecialNamesBinder
     /// walk (the reporting fold is <see cref="LiteralCharsOf"/>'s).</summary>
     private bool IsZeroLengthOperand(Core.LiteralContext lit) =>
         lit.nonNumericLiteral()?.concatenationExpression() is { } ce
-            ? ConcatFolder.Peek(ce, LiteralEnvironment.SpecialNames(_host, refusesSymbolicCharacters: true)).Value.Length == 0
+            ? ConcatFolder.Peek(ce, LiteralEnvironment.SpecialNames(_host, refusesSymbolicCharacters: true)) is { NoValue: false, Value.Length: 0 }
             : CobolLiteral.IsZeroLength(lit.GetText());
 
     /// <summary>The constant-name arm of <see cref="IsZeroLengthOperand"/>: a constant-name is "as if literal-1 … were
     /// written" (§2023:13.10.4 GR1), so a nonnumeric constant whose literal-1 is zero-length is the zero-length literal SR11
-    /// bars. The same structural test <c>ConcatFolder</c> takes of a constant operand (its re-quoted
-    /// <see cref="ConstantDef.RawText"/>).</summary>
+    /// bars (<see cref="ConstantDef.IsZeroLength"/>).</summary>
     private static bool IsZeroLengthConstant(ConstantDef constant) =>
-        constant.Category is not PicCategory.Numeric && CobolLiteral.IsZeroLength(constant.RawText);
+        constant.IsZeroLength;
 
     /// <summary>Whether <paramref name="word"/> is a symbolic-character name of this paragraph: declared by any
     /// SYMBOLIC CHARACTERS clause, read syntactically because the clauses are order-free, or already

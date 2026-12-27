@@ -204,7 +204,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindCo
     /// property-reference argument's GET is not in that wrap but on this list, at its argument's position
     /// (OperandOrder), so it precedes the activation that consumes its temp and follows the
     /// arguments to its left. The hoist is exact here: every conditionally- or repeatedly-evaluated window
-    /// already drained its own suffix into a per-evaluation <see cref="BoundUdfEvaluated"/> wrapper before the
+    /// already drained its own suffix into a per-evaluation <see cref="BoundPerEvaluation"/> wrapper before the
     /// statement completed
     /// binding, so what remains pending is evaluated exactly once per statement execution (a plain operand,
     /// a sole IF condition, a TIMES count, §2023:14.9.28.4 GR7, a first-level VARYING FROM, GR13a init, an
@@ -213,17 +213,17 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindCo
         DrainPending(mark) is { } taken ? new BoundSequence([.. taken, core]) : core;
 
     /// <summary>Attach the function activations registered while <paramref name="cond"/> bound (those past
-    /// <paramref name="mark"/>) to the condition itself as a per-evaluation <see cref="BoundUdfEvaluated"/>
+    /// <paramref name="mark"/>) to the condition itself as a per-evaluation <see cref="BoundPerEvaluation"/>
     /// wrapper: the §2023:8.4.3.2.4 GR1/GR6a "value is determined when the function is referenced at runtime" semantics for a
     /// window the statement evaluates conditionally or repeatedly (§2023:8.8.4.13 GR2). The drained suffix leaves
     /// the pending list, so the statement-level hoist never double-activates them. No pending growth returns
     /// the condition unchanged (zero cost for the UDF-free path).</summary>
     internal BoundCondition AttachPerEvaluation(BoundCondition cond, PendingMark mark) =>
-        DrainPerEvaluation(mark) is { } taken ? new BoundUdfEvaluated(taken, cond) : cond;
+        DrainPerEvaluation(mark) is { } taken ? new BoundPerEvaluation(taken, cond) : cond;
 
     /// <summary>The expression twin of <see cref="AttachPerEvaluation(BoundCondition, PendingMark)"/>: attach the activations registered
     /// while <paramref name="e"/> bound (those past <paramref name="mark"/>) to the operand as a
-    /// <see cref="BoundUdfEvaluatedExpr"/>, for a window the statement evaluates repeatedly, ISO §2023:14.9.28.4
+    /// <see cref="BoundPerEvaluationExpr"/>, for a window the statement evaluates repeatedly, ISO §2023:14.9.28.4
     /// GR12's "item identification … is done each time the content … is used in a setting or augmenting
     /// operation" (§2023:8.4.3.2.4 GR1/GR6a). The drained suffix leaves the pending list, so the statement-level
     /// hoist never double-activates it; no pending growth returns the expression unchanged, so the UDF-free
@@ -231,5 +231,5 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindCo
     /// <para>It is a carrier, not a refusal: the augmenting and re-initialization positions accept the same
     /// construct that the first-level FROM and the UNTIL condition accept.</para></summary>
     internal BoundExpr AttachPerEvaluation(BoundExpr e, PendingMark mark) =>
-        DrainPerEvaluation(mark) is { } taken ? new BoundUdfEvaluatedExpr(taken, e) : e;
+        DrainPerEvaluation(mark) is { } taken ? new BoundPerEvaluationExpr(taken, e) : e;
 }

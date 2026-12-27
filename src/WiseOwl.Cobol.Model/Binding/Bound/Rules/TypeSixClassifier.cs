@@ -189,7 +189,7 @@ internal static class TypeSixClassifier
                 return true;
             case BoundLinageCounterRef or BoundReportCounterRef:
                 return AlgebraicRanges.IsCounterRegister(e);
-            case BoundUdfEvaluatedExpr or BoundHeldValue:
+            case BoundPerEvaluationExpr or BoundHeldValue:
             case BoundNumRef or BoundNumLiteral or BoundIntrinsicCall or BoundExprError:
             default:
                 return false;
@@ -230,7 +230,7 @@ internal static class TypeSixClassifier
                 return Polynomial.OfAtom(terms.AtomOf(e, integer: true, digits: null, scale: 0), ExactRational.One);
             case BoundBinary or BoundPower:
             case BoundNumLiteral or BoundIntrinsicCall or BoundLinageCounterRef or BoundReportCounterRef or BoundExprError
-                or BoundUdfEvaluatedExpr or BoundHeldValue:
+                or BoundPerEvaluationExpr or BoundHeldValue:
             default:
                 return null;
         }
@@ -362,7 +362,7 @@ internal static class TypeSixClassifier
             case BoundLinageCounterRef or BoundReportCounterRef when AlgebraicRanges.IsCounterRegister(e):
                 return Polynomial.OfAtom(ctx.AtomOf(e, integer: true, digits: null, scale: 0), ExactRational.One);
             // The windows that carry a user function's activations hold the expression they evaluate.
-            case BoundUdfEvaluatedExpr udf:
+            case BoundPerEvaluationExpr udf:
                 return Build(udf.Inner, ctx);
             case BoundHeldValue held:
                 return Build(held.Source, ctx);
@@ -445,7 +445,7 @@ internal static class TypeSixClassifier
         (BoundOdoExtent x, BoundOdoExtent y) => PlaceIdentity.Same(x.Depending, y.Depending) && x with { Depending = y.Depending } == y,
         (BoundPositionRead x, BoundPositionRead y) => x == y,
         (BoundHeldValue x, BoundHeldValue y) => x.Ordinal == y.Ordinal,
-        (BoundUdfEvaluatedExpr or BoundExprError, _) => false,
+        (BoundPerEvaluationExpr or BoundExprError, _) => false,
         _ => false,
     };
 

@@ -351,7 +351,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
                 clause, SectionRule(clause));
             return false;
         }
-        if (!Edition.Edition.ScreenOperandRulesOf2014 || described is not { IsGroup: true } || !RecordTree.HasVariableLengthSubordinate(described)) return true;
+        if (!Edition.Edition.ScreenOperandRulesOf2014 || described is null || !VariableLengthCompatibility.IsVariableLength(described)) return true;
         Edition.Error(clause == "FROM"
             ? DiagnosticArms.ScreenOperandItem.IdentifierClauseVariableLengthGroup
             : clause == "TO"

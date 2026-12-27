@@ -187,15 +187,14 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         return new BoundStringStmt(identifiedSendings, identifiedInto, identifiedPointer, onOvf, notOvf)
         {
             // §2023:14.9.43.4 GR2: a figurative literal-1 / literal-2 takes identifier-3's usage.
-            CharacterCategory = OperandClass.ClassOf(intoOperand) is Table2Class.National
-                ? PicCategory.National : PicCategory.Alphanumeric,
+            CharacterCategory = OperandClass.CharacterCategoryBeside(intoOperand),
         };
     }
 
     /// <summary>Whether an operand is a variable-length group (§2023:8.5.1.12), which §2023:14.9.43.3 SR11 bars from identifier-1, -2 and -3 of STRING
     /// and §2023:14.9.48.3 SR10 from identifier-1 to -5 of UNSTRING: the one question every one of those eight positions asks. The rules and the
     /// variable-length items are COBOL-2014's; no COBOL-2002 item has a variable length group's description.</summary>
-    private static bool IsVariableLengthGroup(Place operand) => operand.Item.IsGroup && RecordTree.HasVariableLengthSubordinate(operand.Item);
+    private static bool IsVariableLengthGroup(Place operand) => VariableLengthCompatibility.IsVariableLength(operand.Item);
 
     /// <summary>Bind UNSTRING (ISO §2023:14.9.48). The sender must be category alphanumeric or national (SR2, a
     /// numeric [including usage DISPLAY], numeric-edited, or boolean sender is rejected); each INTO target's data references arrive in
@@ -397,8 +396,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // per receiver category: a copy is where ANY LENGTH, reference-modified and dynamic-length receivers
         // go missing. It is bound after every syntax screen above, so a refused statement mints nothing. The same
         // category is GR7's figurative-delimiter context (BoundUnstringStmt.CharacterCategory).
-        var itemCategory =OperandClass.ClassOf(source) is Table2Class.National
-            ? PicCategory.National : PicCategory.Alphanumeric;
+        var itemCategory = OperandClass.CharacterCategoryBeside(source);
         var examined = ConceptualItem(itemCategory, "unstring");
         Place? delimiting = areas.Any(a => a.DelimiterIn is not null) ? ConceptualItem(itemCategory, "unsdelim") : null;
         var receivers = new List<BoundUnstringReceiver>(areas.Count);
