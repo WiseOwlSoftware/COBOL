@@ -114,7 +114,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.28@1985-MOD-FUNCTION/1989-GR-A_2_28_1-p1`
 - `conformance-suite/cases/A.2.28@1985-MOD-FUNCTION/g85_bf41_01`
@@ -133,4 +133,5 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-as-an-integer`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-rem-of-integers-as-an-integer`
+- `conformance-suite/wiseowl/cases/A.2.28@1985-MOD-FUNCTION/integer_argument_of_scaled_items_past_the_carriers_85`
 <!-- /generated:proven-by -->

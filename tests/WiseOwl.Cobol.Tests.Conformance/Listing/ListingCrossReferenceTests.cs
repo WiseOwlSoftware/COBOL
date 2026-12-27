@@ -95,6 +95,10 @@ public sealed class ListingCrossReferenceTests : IDisposable
 
     private static ListingSymbol Symbol(ListingCrossReference xref, string name) => Assert.Single(xref.Symbols, s => s.Name == name);
 
+    /// <summary>The one symbol of <paramref name="name"/> defined on listing line <paramref name="line"/>.</summary>
+    private static ListingSymbol SymbolAt(ListingCrossReference xref, string name, int? line) =>
+        Assert.Single(xref.Symbols, s => s.Name == name && s.References.Any(r => r.Use == ListingUse.Defined && r.Line == line));
+
     private static List<(int? Line, int? Column, ListingUse Use)> Uses(ListingSymbol symbol) =>
         [.. symbol.References.Select(r => (r.Line, r.Column, r.Use))];
 
@@ -384,15 +388,19 @@ public sealed class ListingCrossReferenceTests : IDisposable
             "       ENVIRONMENT DIVISION.",
             "       CONFIGURATION SECTION.",
             "       REPOSITORY.",
+            "           CLASS BASE",
             "           CLASS ITM",
             "           CLASS HOLDER",
             "           CLASS IHOLD EXPANDS HOLDER USING ITM",
+            "           CLASS BHOLD EXPANDS HOLDER USING BASE",
             "           PROPERTY QTY",
             "           PROPERTY TAGP.",
             "       DATA DIVISION.",
             "       WORKING-STORAGE SECTION.",
             "       01 O OBJECT REFERENCE ITM.",
             "       01 H OBJECT REFERENCE IHOLD.",
+            "       01 J OBJECT REFERENCE BHOLD.",
+            "       01 B OBJECT REFERENCE BASE.",
             "       01 U OBJECT REFERENCE.",
             "       01 N PIC 99.",
             "       PROCEDURE DIVISION.",
@@ -406,6 +414,8 @@ public sealed class ListingCrossReferenceTests : IDisposable
             "           INVOKE U \"SETUP\".",
             "           INVOKE IHOLD \"NEW\" RETURNING H.",
             "           INVOKE H \"KEEP\" USING O.",
+            "           INVOKE BHOLD \"NEW\" RETURNING J.",
+            "           INVOKE J \"KEEP\" USING B.",
             "           STOP RUN.",
             "       END PROGRAM MAINP.",
         ];
@@ -422,28 +432,47 @@ public sealed class ListingCrossReferenceTests : IDisposable
         Assert.DoesNotContain(xref.Symbols, s => s.Kind is ListingSymbolKind.Method or ListingSymbolKind.Property && s.Unreferenced);
         // The method New is the standard class BASE's (§2023:16.2.1), which no line of the source defines.
         var created = Assert.Single(xref.Symbols, s => s.Kind == ListingSymbolKind.Method && s.References.All(r => r.Use != ListingUse.Defined));
-        Assert.Equal([Line("INVOKE ITM"), Line("INVOKE IHOLD")], created.References.Select(r => r.Line ?? 0));
+        Assert.Equal([Line("INVOKE ITM"), Line("INVOKE IHOLD"), Line("INVOKE BHOLD")], created.References.Select(r => r.Line ?? 0));
 
-        // The GET and the SET PROPERTY method of one property-name define one property (§2023:11.7.4 GR6, GR7); an object property refers to
-        // it, and as a receiving operand it is stored into. The property of a PROPERTY clause is its data item.
-        var property = Symbol(xref, "TAGP");
+        // The GET and the SET PROPERTY method of one property-name define one property (§2023:11.7.4 GR6, GR7). The property of a PROPERTY clause
+        // is its data item. The property-specifier of the program is the property-name an object property writes (§2023:8.4.3.9.3 SR1), which as a
+        // receiving operand is stored into; the specifier refers to the property of the one class of the paragraph that has it.
+        (int? Line, int?, ListingUse) defined = At("METHOD-ID. GET PROPERTY TAGP.", "TAGP", ListingUse.Defined), specified = At("PROPERTY TAGP.", "TAGP", ListingUse.Defined);
+        var property = SymbolAt(xref, "TAGP", defined.Line);
         Assert.Equal(ListingSymbolKind.Property, property.Kind);
-        Assert.Equal([At("METHOD-ID. GET PROPERTY TAGP.", "TAGP", ListingUse.Defined), At("METHOD-ID. SET PROPERTY TAGP.", "TAGP", ListingUse.Read),
-            At("MOVE 3 TO TAGP OF O.", "TAGP", ListingUse.Written), At("ADD TAGP OF O TO N.", "TAGP", ListingUse.Read)], Uses(property));
-        Assert.Contains(At("MOVE QTY OF O TO N.", "QTY", ListingUse.Read), Uses(Symbol(xref, "QTY")));
+        Assert.Equal([defined, At("METHOD-ID. SET PROPERTY TAGP.", "TAGP", ListingUse.Read), At("PROPERTY TAGP.", "TAGP", ListingUse.Read)], Uses(property));
+        Assert.Equal([specified, At("MOVE 3 TO TAGP OF O.", "TAGP", ListingUse.Written), At("ADD TAGP OF O TO N.", "TAGP", ListingUse.Read)],
+            Uses(SymbolAt(xref, "TAGP", specified.Line)));
+        Assert.Equal([At("01 QTY PIC 99 PROPERTY.", "01 QTY", ListingUse.Defined), At("MOVE 7 TO QTY.", "QTY", ListingUse.Written), At("PROPERTY QTY", "QTY", ListingUse.Read)],
+            Uses(SymbolAt(xref, "QTY", Line("01 QTY"))));
+        Assert.Equal([At("PROPERTY QTY", "QTY", ListingUse.Defined), At("MOVE QTY OF O TO N.", "QTY", ListingUse.Read)],
+            Uses(SymbolAt(xref, "QTY", At("PROPERTY QTY", "QTY", ListingUse.Defined).Item1)));
 
-        // The parameterized class is defined by its CLASS-ID and named by its END CLASS marker and the EXPANDS phrase; the expansion is defined by
-        // the specifier that creates it (§2023:12.3.8.4 GR5), and the actual parameter refers to its class. Within the definition the
-        // parameter-name is what the source writes, so the references are the parameter-name's.
+        // The parameterized class is defined by its CLASS-ID and named by its END CLASS marker and by the specifiers of its name, which the
+        // EXPANDS phrases of the paragraph name (§2023:12.3.8.3 SR4); an expansion is defined by the specifier that creates it
+        // (§2023:12.3.8.4 GR5), and an actual parameter is the specifier of its name. Within the definition the parameter-name is what the
+        // source writes, so the references are the parameter-name's.
         Assert.Equal([At("CLASS-ID. HOLDER INHERITS FROM BASE USING ELEM.", "HOLDER", ListingUse.Defined), At("END CLASS HOLDER.", "HOLDER", ListingUse.Read),
-            At("CLASS IHOLD EXPANDS HOLDER USING ITM", "HOLDER", ListingUse.Read)], Uses(Symbol(xref, "HOLDER")));
+            At("CLASS HOLDER", "HOLDER", ListingUse.Read)], Uses(SymbolAt(xref, "HOLDER", Line("CLASS-ID. HOLDER"))));
+        Assert.Equal([At("CLASS HOLDER", "HOLDER", ListingUse.Defined), At("CLASS IHOLD EXPANDS HOLDER USING ITM", "HOLDER", ListingUse.Read),
+            At("CLASS BHOLD EXPANDS HOLDER USING BASE", "HOLDER", ListingUse.Read)], Uses(SymbolAt(xref, "HOLDER", At("CLASS HOLDER", "HOLDER", ListingUse.Defined).Item1)));
         Assert.Equal([At("CLASS IHOLD EXPANDS HOLDER USING ITM", "IHOLD", ListingUse.Defined), At("01 H OBJECT REFERENCE IHOLD.", "IHOLD", ListingUse.Read),
             At("INVOKE IHOLD \"NEW\" RETURNING H.", "IHOLD", ListingUse.Read)], Uses(Symbol(xref, "IHOLD")));
-        Assert.Equal([At("CLASS-ID. HOLDER INHERITS FROM BASE USING ELEM.", "ELEM", ListingUse.Defined), At("01 HELD OBJECT REFERENCE ELEM.", "ELEM", ListingUse.Read),
+        Assert.Equal([At("CLASS-ID. HOLDER INHERITS FROM BASE USING ELEM.", "ELEM", ListingUse.Defined), At("CLASS ELEM.", "ELEM", ListingUse.Read), At("01 HELD OBJECT REFERENCE ELEM.", "ELEM", ListingUse.Read),
             At("01 X OBJECT REFERENCE ELEM.", "ELEM", ListingUse.Read)], Uses(Symbol(xref, "ELEM")));
         Assert.Equal([At("CLASS-ID. ITM INHERITS FROM BASE.", "ITM", ListingUse.Defined), At("END CLASS ITM.", "ITM", ListingUse.Read),
-            At("CLASS IHOLD EXPANDS HOLDER USING ITM", "ITM", ListingUse.Read), At("01 O OBJECT REFERENCE ITM.", "ITM", ListingUse.Read),
-            At("INVOKE ITM \"NEW\" RETURNING O.", "ITM", ListingUse.Read)], Uses(Symbol(xref, "ITM")));
+            At("CLASS ITM", "ITM", ListingUse.Read)], Uses(SymbolAt(xref, "ITM", Line("CLASS-ID. ITM"))));
+        Assert.Equal([At("CLASS ITM", "ITM", ListingUse.Defined), At("CLASS IHOLD EXPANDS HOLDER USING ITM", "ITM", ListingUse.Read),
+            At("01 O OBJECT REFERENCE ITM.", "ITM", ListingUse.Read), At("INVOKE ITM \"NEW\" RETURNING O.", "ITM", ListingUse.Read)],
+            Uses(SymbolAt(xref, "ITM", At("CLASS ITM", "ITM", ListingUse.Defined).Item1)));
+
+        // The text of the parameterized class is written once, so each name it declares is one symbol, whichever expansion a reference is made
+        // through. A data description entry stands at its level-number.
+        Assert.Equal([At("METHOD-ID. KEEP.", "KEEP", ListingUse.Defined), At("END METHOD KEEP.", "KEEP", ListingUse.Read),
+            At("INVOKE H \"KEEP\" USING O.", "\"KEEP\"", ListingUse.Read), At("INVOKE J \"KEEP\" USING B.", "\"KEEP\"", ListingUse.Read)], Uses(Symbol(xref, "KEEP")));
+        Assert.Equal([At("01 HELD OBJECT REFERENCE ELEM.", "01 HELD", ListingUse.Defined), At("SET HELD TO X.", "HELD", ListingUse.Written)], Uses(Symbol(xref, "HELD")));
+        Assert.Equal([At("01 X OBJECT REFERENCE ELEM.", "01 X", ListingUse.Defined), At("PROCEDURE DIVISION USING X.", "X", ListingUse.Read),
+            At("SET HELD TO X.", "X", ListingUse.Read)], Uses(Symbol(xref, "X")));
 
         var text = File.ReadAllLines(Path.Combine(_dir, "classes.lst"));
         Assert.Contains(text, row => row.Contains("METHOD     SETUP", StringComparison.Ordinal));
@@ -455,6 +484,122 @@ public sealed class ListingCrossReferenceTests : IDisposable
             int line = Array.FindIndex(classes, row => row.Trim() == content) + 1;
             return (line, classes[line - 1].LastIndexOf(word, StringComparison.Ordinal) + 1, use);
         }
+    }
+
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void TheWordOfARepositorySpecifier_IsASymbolOfItsOwn_AndRefersToTheDefinitionItNames(int edition)
+    {
+        // The word a specifier declares can differ from the name of the definition: "literal-1, if specified, is the name of the class that is
+        // externalized to the operating environment" (§2023:11.3.4 GR1), and the specifier's literal is that name (§2023:12.3.8.4 GR2).
+        string[] source =
+        [
+            "       IDENTIFICATION DIVISION.",
+            "       FUNCTION-ID. TWICE AS \"DOUBLE\".",
+            "       DATA DIVISION.",
+            "       LINKAGE SECTION.",
+            "       01 V PIC 99.",
+            "       01 R PIC 999.",
+            "       PROCEDURE DIVISION USING V RETURNING R.",
+            "           ADD V V GIVING R.",
+            "       END FUNCTION TWICE.",
+            "       IDENTIFICATION DIVISION.",
+            "       PROGRAM-ID. SUBP AS \"SUBX\".",
+            "       PROCEDURE DIVISION.",
+            "           EXIT PROGRAM.",
+            "       END PROGRAM SUBP.",
+            "       IDENTIFICATION DIVISION.",
+            "       INTERFACE-ID. SHOWS AS \"IFACE\".",
+            "       PROCEDURE DIVISION.",
+            "       END INTERFACE SHOWS.",
+            "       IDENTIFICATION DIVISION.",
+            "       CLASS-ID. CRATE AS \"BOX\" INHERITS FROM BASE.",
+            "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.",
+            "       REPOSITORY.",
+            "           CLASS BASE.",
+            "       END CLASS CRATE.",
+            "       IDENTIFICATION DIVISION.",
+            "       PROGRAM-ID. MAINP.",
+            "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.",
+            "       REPOSITORY.",
+            "           CLASS BOXY AS \"BOX\"",
+            "           INTERFACE FACE AS \"IFACE\"",
+            "           PROGRAM CALLEE AS \"SUBX\"",
+            "           FUNCTION DUO AS \"DOUBLE\".",
+            "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.",
+            "       01 O OBJECT REFERENCE BOXY.",
+            "       01 F OBJECT REFERENCE FACE.",
+            "       01 A PIC 99 VALUE 4.",
+            "       01 N PIC 999.",
+            "       PROCEDURE DIVISION.",
+            "       MAIN-P.",
+            "           CALL CALLEE.",
+            "           COMPUTE N = FUNCTION DUO (A).",
+            "           STOP RUN.",
+            "       END PROGRAM MAINP.",
+        ];
+        var xref = CrossReferenceOf("words", source, edition);
+        (string Word, string Specifier, string Reference, string Definition, string DefinedAt)[] specifiers =
+        [
+            ("BOXY", "CLASS BOXY", "REFERENCE BOXY", "CRATE", "CLASS-ID. CRATE"), ("FACE", "INTERFACE FACE", "REFERENCE FACE", "SHOWS", "INTERFACE-ID. SHOWS"),
+            ("CALLEE", "PROGRAM CALLEE", "CALL CALLEE", "SUBP", "PROGRAM-ID. SUBP"), ("DUO", "FUNCTION DUO AS", "FUNCTION DUO (A)", "TWICE", "FUNCTION-ID. TWICE"),
+        ];
+        Assert.All(specifiers, s =>
+        {
+            Assert.Equal([(Line(s.Specifier), Column(s.Specifier, s.Word), ListingUse.Defined), (Line(s.Reference), Column(s.Reference, s.Word), ListingUse.Read)],
+                Uses(Symbol(xref, s.Word)));
+            Assert.Contains((Line(s.Specifier), Column(s.Specifier, s.Word), ListingUse.Read), Uses(Symbol(xref, s.Definition)));
+            Assert.False(Symbol(xref, s.Definition).Unreferenced);
+        });
+
+        int? Line(string content) => Array.FindIndex(source, row => row.Contains(content, StringComparison.Ordinal)) + 1;
+        int? Column(string content, string word) => source[Line(content)!.Value - 1].IndexOf(" " + word, StringComparison.Ordinal) + 2;
+    }
+
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AnOperandThatNamesAnItemOfAnOpenDescription_AndTheOperandOfAnOmittedCondition_AreReferences(int edition)
+    {
+        string[] source =
+        [
+            "       IDENTIFICATION DIVISION.",
+            "       PROGRAM-ID. OPENP.",
+            "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.",
+            "       01 R.",
+            "          05 R-A PIC X(3).",
+            "          05 R-B PIC X(4).",
+            "          05 R-C PIC X(KL).",
+            "       66 R-V RENAMES R-A THRU R-B.",
+            "       01 KL CONSTANT AS LENGTH OF R-V.",
+            "       01 KB CONSTANT AS BYTE-LENGTH OF R-B.",
+            "       01 T TYPEDEF SELECT WHEN T-IS-A.",
+            "          05 T-KEY PIC X(KB).",
+            "             88 T-IS-A VALUE \"A\".",
+            "       LINKAGE SECTION.",
+            "       01 P PIC X.",
+            "       PROCEDURE DIVISION USING OPTIONAL P.",
+            "       MAIN-P.",
+            "           IF P IS OMITTED DISPLAY R-C END-IF.",
+            "           EXIT PROGRAM.",
+            "       END PROGRAM OPENP.",
+        ];
+        var xref = CrossReferenceOf("open", source, edition);
+        // Each is written where the name it refers to is not declared yet, or in a type declaration, which no statement refers into.
+        Assert.Equal([(9, ListingUse.Defined), (10, ListingUse.Read)], Placed("R-V"));
+        Assert.Equal([(7, ListingUse.Defined), (9, ListingUse.Read), (11, ListingUse.Read)], Placed("R-B"));
+        Assert.Equal([(12, ListingUse.Read), (14, ListingUse.Defined)], Placed("T-IS-A"));
+        Assert.Equal([(8, ListingUse.Read), (10, ListingUse.Defined)], Placed("KL"));
+        Assert.Equal([(16, ListingUse.Defined), (17, ListingUse.Read), (19, ListingUse.Read)], Placed("P"));
+
+        IEnumerable<(int, ListingUse)> Placed(string name) => Symbol(xref, name).References.Select(r => (r.Line ?? 0, r.Use));
     }
 
     [Fact]

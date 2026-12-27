@@ -572,10 +572,10 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // NO GET + explicit GET pair, which synthesizes no colliding accessor, is refused too). The clause then defines no
             // accessor: the explicit method keeps the property.
             if (ObjectClassNames.AccessorAmong((factory ? cls.FactoryMethods : cls.Methods).Where(m => m.Origin is OoSymbolOrigin.Source),
-                    subjName) is var explicitAccessor and not '\0')
+                    subjName) is { } explicitAccessor)
             {
                 Edition.Error(DiagnosticArms.PropertyMethodRule.MethodIdPropertyNamesDataName, where,
-                    explicitAccessor == 'G' ? "GET" : "SET", subjName, factory ? "factory" : "object");
+                    explicitAccessor.Accessor == 'G' ? "GET" : "SET", subjName, factory ? "factory" : "object");
                 continue;
             }
 

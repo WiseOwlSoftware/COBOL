@@ -555,9 +555,9 @@ internal static class OoExpansion
     }
 
     /// <summary>The words of the parameterized <paramref name="definition"/> that refer to one of its <paramref name="formals"/>: each
-    /// occurrence an expansion replaces, but the name its own class-specifier or interface-specifier declares.</summary>
+    /// occurrence an expansion replaces, and the word of the class-specifier or interface-specifier that says which of the two it is.</summary>
     internal static IEnumerable<IToken> FormalReferences(ParserRuleContext definition, Core.OoParameterNameContext[] formals) =>
-        UserWordOccurrences(definition, formals).Where(t => ExpansionNames.IsFormal(formals, t.GetText()) && FormalSpecifierName(t) is null).Select(t => t.Symbol);
+        UserWordOccurrences(definition, formals).Where(t => ExpansionNames.IsFormal(formals, t.GetText())).Select(t => t.Symbol);
 
     /// <summary>The REPOSITORY entry whose declared class-name or interface-name is the terminal <paramref name="t"/>, or null.</summary>
     private static Core.RepositoryEntryContext? FormalSpecifierName(ITerminalNode t) =>

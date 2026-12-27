@@ -149,6 +149,7 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
             // SET replaces the rule; `EXCEPTION-OBJECT AS class-name` is the conforming spelling.
             if (senderRef is not null && ctx.Refs.IsExceptionObjectRegister(senderRef))
             {
+                ctx.Symbols.Entries.RecordExceptionObject(senderRef, report: true);
                 var universal = PicInfo.ObjectReferenceItem(ObjectRefDescriptor.Universal);
                 bool conforms = true;
                 for (int i = 0; i < targets.Count; i++)

@@ -792,20 +792,20 @@ public sealed class SymbolTable
     /// specified"), or null when it spells none: inside a METHOD the method's own formals (<paramref name="methodFormals"/>,
     /// §2023:14.9.23.4 GR9), elsewhere the program's or function's (<c>LinkageBinder.Formals</c>). The formals are the source
     /// element's USING operands, so the condition's word is matched against their data-names here, where every comparison of
-    /// names is the table's.</summary>
+    /// names is the table's. The condition names the formal without reading it, so its occurrence is recorded here.</summary>
     internal OmittedProbe? FormalSpelled(Antlr4.Runtime.ParserRuleContext written, IReadOnlyList<OoFormal>? methodFormals,
         out DataItem? item)
     {
         item = null;
         var key = NameKeys.Key(written.GetText().Trim());
-        if (methodFormals is not null)
-        {
-            foreach (var f in methodFormals)
-                if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) { item = f.Item; return f.Probe; }
-            return null;
-        }
-        foreach (var f in _data.Linkage.Formals)
-            if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) { item = f.Item; return f.Probe; }
+        var formals = methodFormals?.Select(static f => (f.Item, f.Probe)) ?? _data.Linkage.Formals.Select(static f => (f.Item, f.Probe));
+        foreach (var (formal, probe) in formals)
+            if (formal.CobolName is { } name && NameKeys.Key(name) == key)
+            {
+                item = formal;
+                if (Entries.RecordsReferences) Entries.Record(DataNames.DataEntryOf(formal), written, report: true);
+                return probe;
+            }
         return null;
     }
 
@@ -835,10 +835,16 @@ public sealed class SymbolTable
     /// <summary>The candidate set of the condition-name a SELECT WHEN clause of <paramref name="record"/> writes, by the lookup of every
     /// other condition-name reference (<see cref="IdentifyConditionName"/>), in the scope that owns the record: a method's own
     /// LOCAL-STORAGE or LINKAGE record names the method's own level-88, which hides the object's of the spelling (§2023:11.7.4 GR5). The
-    /// clause is the reference itself, so its occurrence is recorded here when the set has one member.</summary>
+    /// clause is the reference itself, so its occurrence is recorded here when the set has one member. The clause of a type declaration
+    /// names a condition-name of that declaration when it has one of the spelling: no other reference reaches those (§2023:8.4.2.2.1 SR4).</summary>
     internal List<Condition88> IdentifySelectWhenCondition(DataItem record, WrittenDataName operand)
     {
-        var matches = ConditionNameCandidates(operand.Name, operand.Qualifiers, _data.ScopeOf(record.Root));
+        var scope = _data.ScopeOf(record.Root);
+        List<Condition88> matches = DataForests.InTypeDeclaration(record)
+            ? [.. RecordTree.SelfAndDescendantsOf(record).SelectMany(static d => d.Own88s)
+                .Where(c => CobolNames.Same(c.Name, operand.Name) && QualifierChains.ConditionQualifierChainMatches(c, operand.Qualifiers))]
+            : [];
+        if (matches.Count == 0) matches = ConditionNameCandidates(operand.Name, operand.Qualifiers, scope);
         if (matches is [var one]) RecordClauseOperand(one, operand);
         return matches;
     }
