@@ -222,7 +222,11 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// <summary>Ask whether an invocation matches a method, without saying anything: while the scope is open nothing is recorded
     /// (<see cref="Muted"/>) and the conformance rules are not asked (<see cref="ConformanceChecking"/>), because method
     /// resolution asks the match alone (§2023:9.3.6) and the conformance is asked of the method it binds. Opened by the method search
-    /// (<c>MethodSearchBinder.OoBindSearchedInvoke</c>), which then binds the selected method outside it.</summary>
+    /// (<c>MethodSearchBinder.OoBindSearchedInvoke</c>), which then binds the selected method outside it.
+    /// <para>What a trial meets belongs to no statement: when the scope closes, the statement ledgers (<see cref="ErrorsRecorded"/>, the refusals, the
+    /// unbuilt operands, the deferrals) stand where they stood when it opened, a written reference refused in it is not yet reported
+    /// (<see cref="KeepsReports"/>), and a temporary made in it is declared nowhere (<see cref="CompilerTemps.Create"/>). So the binding that stands
+    /// answers for everything as if no trial had been made.</para></summary>
     internal ProbeScope Probing()
     {
         _probing++;
@@ -230,13 +234,29 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
         return new ProbeScope(this);
     }
 
+    /// <summary>Whether an operand is being bound on trial (<see cref="Probing"/>).</summary>
+    internal bool OnTrial => _probing != 0;
+
+    /// <summary>Whether a diagnostic made now is kept: false in a <see cref="Probing"/> and in a <see cref="Muted"/> scope. A memory of what was
+    /// reported (<see cref="ReferenceReports"/>) is written only while it is true, or the report that stands would be taken for a repetition.</summary>
+    internal bool KeepsReports => _muted == 0;
+
     /// <summary>Closes a <see cref="Probing"/> scope.</summary>
     internal readonly struct ProbeScope(EditionContext context) : IDisposable
     {
+        private readonly int _errors = context.ErrorsRecorded, _refusals = context._refusalsBound, _unbuilt = context._unbuilt.Count,
+            _deferred = context._expansionDeferred.Count;
+        private readonly bool _restsOnRefusedClause = context.RestsOnRefusedClause;
+
         public void Dispose()
         {
             context._probing--;
             context._muted--;
+            context.ErrorsRecorded = _errors;
+            context._refusalsBound = _refusals;
+            context._unbuilt.RemoveRange(_unbuilt, context._unbuilt.Count - _unbuilt);
+            context._expansionDeferred.RemoveRange(_deferred, context._expansionDeferred.Count - _deferred);
+            context.RestsOnRefusedClause = _restsOnRefusedClause;
         }
     }
 

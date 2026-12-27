@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -45,6 +46,23 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
     /// <summary>Set while <see cref="OoBindSearchedInvoke"/> asks how the invocation meets one of several methods, by binding it without a word.</summary>
     internal bool Asking { get; private set; }
 
+    /// <summary>What each inline invocation written in an argument of the outermost search now being made was bound to on trial. How it meets the parameters around it
+    /// depends on the temporary it references alone (§2023:8.4.3.4.4 GR1), which is the same for every method asked about, so it is bound on trial once: an
+    /// invocation nested in the argument of an invocation would otherwise be bound again for each method of each invocation around it, twice as often at
+    /// each level.</summary>
+    private readonly Dictionary<CobolParserCore.InlineMethodInvocationContext, BoundExpr> _onTrial = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>How many searches are open, one inside an argument of another.</summary>
+    private int _searches;
+
+    /// <summary>Bind <paramref name="invocation"/> with <paramref name="bind"/>, or, on trial, answer what it was bound to on trial before.</summary>
+    internal BoundExpr OncePerSearch(CobolParserCore.InlineMethodInvocationContext invocation, Func<CobolParserCore.InlineMethodInvocationContext, BoundExpr> bind)
+    {
+        if (!Asking) return bind(invocation);
+        if (!_onTrial.TryGetValue(invocation, out var bound)) _onTrial[invocation] = bound = bind(invocation);
+        return bound;
+    }
+
     /// <summary>What an invocation does that does not match the method it is bound to, as its warning says it (COBOL9508, §2023:9.3.6 6)):
     /// <paramref name="elsewhere"/> when the class of the object is not known here, so that a class of any compilation can have a method it matches.</summary>
     internal static string NothingLocated(bool elsewhere) => elsewhere
@@ -79,6 +97,7 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
             || form is InvokeForm.Self or InvokeForm.Instance && (search.Containing ?? search.Class) is { IsFinal: true };
         // An argument can be an inline invocation, which makes a search of its own while this one binds its arguments: what each search sets it puts back.
         bool enclosing = ResolvedByObject;
+        _searches++;
         ResolvedByObject = ResolvesByMatch && !madeHere && (!classKnown || !OoConformance.MembersHoldResults(host.OoClasses, ctx.Edition.Edition, candidates));
         try
         {
@@ -98,7 +117,11 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
             if (search.Interface is { } presenting) WarnOfImplementers($"{site.Verb} \"{selected.DisplayName}\"", invoke, presenting);
             return invoke;
         }
-        finally { ResolvedByObject = enclosing; }
+        finally
+        {
+            ResolvedByObject = enclosing;
+            if (--_searches == 0) _onTrial.Clear();
+        }
 
         // A method of the standard class BASE has a call of its own (§2023:16.2).
         BoundStatement Bind(OoMethodSymbol m) => m.Standard is not StandardMethod.None && search.Class is not null
